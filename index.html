@@ -158,8 +158,10 @@ input.invalid{border-color:var(--err)!important;outline:3px solid color-mix(in s
 .schedacts{display:flex;gap:6px;flex:none;padding-top:2px}
 .schedacts .btn.small{min-height:38px;padding:4px 10px;border-radius:11px;font-size:13px;white-space:nowrap}
 .sun{color:var(--err)}.sat{color:var(--blue)}
-.nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:3px solid var(--line);display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:10}
-.nav::-webkit-scrollbar{display:none}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:3px solid var(--line);display:flex;overflow:hidden;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:10}
+.nav .nav-home{flex:none;border-right:2px solid var(--line);border-radius:14px 0 0 14px;margin-right:4px;box-shadow:8px 0 10px -8px rgba(38,50,77,.35)}
+.nav-scroll{display:flex;flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.nav-scroll::-webkit-scrollbar{display:none}
 .nav button{flex:0 0 auto;min-width:74px;min-height:58px;border:0;background:none;font-size:12px;font-weight:800;color:var(--sub);padding:5px 8px;border-radius:14px;cursor:pointer;scroll-snap-align:center}
 .nav button .ico{display:block;font-size:24px}
 .nav button.on{color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
@@ -193,9 +195,13 @@ table{width:100%;max-width:100%;border-collapse:collapse}td,th{word-break:break-
 @keyframes pop{from{transform:scale(.9);opacity:0}}
 
 
-/* ---------- ナビゲーション（v3.2.0: 左ドロワー・Todo/連絡帳単独ページ） ---------- */
+/* ---------- ナビゲーション（v3.2.1: 左ドロワー・Todo/連絡帳単独ページ） ---------- */
 .menubtn{width:48px;height:48px;flex:none;border-radius:50%;border:0;background:var(--surface);box-shadow:0 4px 0 var(--line);font-size:23px;font-weight:900;cursor:pointer;color:inherit;line-height:1}
 .menubtn:active{transform:translateY(3px);box-shadow:none}
+.setbtn{width:48px;height:48px;flex:none;border-radius:50%;border:0;background:var(--surface);box-shadow:0 4px 0 var(--line);font-size:23px;cursor:pointer;color:inherit;line-height:1}
+.setbtn:active{transform:translateY(3px);box-shadow:none}
+.setbtn.on{color:var(--red);outline:3px solid color-mix(in srgb,var(--red) 45%,transparent)}
+.sched-head .setbtn{float:right;margin:2px 0 8px 8px}
 .sched-head .menubtn{float:left;margin:2px 12px 8px 0}
 .pagehead{display:flex;align-items:center;gap:12px;padding:6px 0 14px}
 .pagehead h2{margin:0;font-size:30px;line-height:1.15}
@@ -358,7 +364,7 @@ function seed(){return{
 let storageOK=true;
 function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return seed();const d=JSON.parse(raw);const s=seed();for(const k in s)if(d[k]===undefined)d[k]=s[k];return d}catch(e){storageOK=false;return seed()}}
 let data=load();
-/* v3.2.0: ゴミ箱の自動削除（削除から30日経過で完全削除）。
+/* v3.2.1: ゴミ箱の自動削除（削除から30日経過で完全削除）。
    対象は家計簿・食事・運動・予定・メモ・リスト・Todo・連絡帳・フォルダのすべて。
    フォルダが期限切れの場合は中身（サブフォルダ・メモ・Todo・連絡先）も一緒に消す。 */
 function purgeOldTrash(){
@@ -394,7 +400,7 @@ function balanceOf(accountId,excludeId){
  }
  return bal;
 }
-/* v3.2.0: 家計簿の残高不足チェック（全登録経路共通）。
+/* v3.2.1: 家計簿の残高不足チェック（全登録経路共通）。
    支出は支払い口座、振替は振替元の残高を確認する。
    クレジットカードは残高がマイナスになる前提の口座のため対象外。
    編集時は excludeId の既存取引を残高計算から除外して二重計算を防ぐ。 */
@@ -576,10 +582,12 @@ function explainBalance(){
 /* ---------- 画面状態 ---------- */
 let tab="home";
 let ui={finMonth:today().slice(0,7),mealDate:today(),exDate:today(),schedRange:"week",
- finForm:null,mealForm:null,exForm:null,schedForm:null,schedFormOpen:false,calMonth:today().slice(0,7),draft:null,trendDays:7,noteFolderId:"",contactQuery:"",noteForm:null,contactForm:null,
+ finForm:null,mealForm:null,exForm:null,schedForm:null,schedFormOpen:false,finFormOpen:false,calMonth:today().slice(0,7),draft:null,trendDays:7,noteFolderId:"",contactQuery:"",noteForm:null,contactForm:null,
  drawerOpen:false,todoFolderId:"",todoQuery:"",todoFilter:"all",todoSort:"due",todoForm:null,todoDoneOpen:false,
  contactFolderId:"",contactSort:"pri"};
 const TABS=[["home","🏠","ホーム"],["schedule","📅","予定"],["meal","🍚","食事"],["exercise","🏃","運動"],["finance","👛","家計簿"],["memo","📝","メモ"],["todo","✅","Todo"],["contacts","📇","連絡帳"],["settings","⚙️","設定"]];
+/* 下部メニュー用（設定は右上の⚙️ボタンと左ドロワーへ。ホームは左端固定） */
+const NAV_TABS=TABS.filter(t=>t[0]!=="settings");
 function go(t){
  ui.drawerOpen=false;ui._drawerShown=false;
  if(document.body&&document.body.style)document.body.style.overflow="";
@@ -587,12 +595,16 @@ function go(t){
  if(t==="memo"){ui.memoView="";ui.editNoteId="";ui.memoMenu=null;ui.memoListMenu=false;ui.noteFolderId="";ui.memoQuery=""}
  if(t==="todo"){ui.todoFolderId="";ui.todoQuery="";ui.todoFilter="all";ui.todoForm=null}
  if(t==="contacts"){ui.contactFolderId="";ui.contactQuery="";ui.contactForm=null}
+ if(t==="finance"){ui.finFormOpen=false;ui.finForm=null}
  tab=t;render();window.scrollTo(0,0);
 }
 
-/* ---------- 左ドロワーメニュー（v3.2.0） ---------- */
+/* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 function menuBtnHTML(){
  return '<button type="button" class="menubtn" aria-label="メニューを開く" onclick="openDrawer()">☰</button>';
+}
+function settingsBtnHTML(){
+ return '<button type="button" class="setbtn'+(tab==="settings"?" on":"")+'" aria-label="設定" title="設定" onclick="go(\'settings\')">⚙️</button>';
 }
 function drawerItemHTML(icon,name,sub,onclick,active,badge){
  return '<button type="button" class="drawer-item'+(active?" on":"")+'" onclick="'+onclick+'">'
@@ -610,7 +622,7 @@ function drawerHTML(){
  let h='<div class="drawer-wrap'+(ui._drawerShown?" open":"")+'" id="drawer-wrap">'
   +'<div class="drawer-bg" onclick="closeDrawer()"></div>'
   +'<aside class="drawer" aria-label="メニュー">'
-  +'<div class="drawer-head"><div class="logo">🌱</div><div><b>MY LIFE</b><small>v3.2.0</small></div>'
+  +'<div class="drawer-head"><div class="logo">🌱</div><div><b>MY LIFE</b><small>v3.3.0</small></div>'
   +'<button type="button" class="drawer-close" aria-label="メニューを閉じる" onclick="closeDrawer()">✕</button></div>'
   +'<div class="drawer-sec">メニュー</div>';
  for(const[id,icon,name]of TABS)
@@ -619,7 +631,7 @@ function drawerHTML(){
   +drawerItemHTML("📈","傾向と対策","食事・運動・体重の判定","drawerGo('trend')",tab==="trend","")
   +drawerItemHTML("🛒","買い物リスト","店・品名・金額を家計簿へ","drawerAction('shopping')",false,"")
   +drawerItemHTML("🐱","ミカサに記録","一問一答で全カテゴリ登録","drawerAction('mikasa')",false,"")
-  +'<p class="drawer-foot">記録はこの端末の中に保存されます。<br>下のメニューは横にスクロールできます。</p>'
+  +'<p class="drawer-foot">記録はこの端末の中に保存されます。<br>下のメニューはホーム固定で、右側が横にスクロールできます。設定は右上の⚙️からも開けます。</p>'
   +'</aside></div>';
  return h;
 }
@@ -733,12 +745,14 @@ function shopPreview(){
 }
 function shopBarHTML(){const pv=shopPreview();return liveBarHTML("money",pv.label,pv.value,pv.sub)}
 function updateShopBar(){ui.barMode="shop";const pv=shopPreview();setLiveBar(pv.label,pv.value,pv.sub)}
-function shopToggle(el){ui.shopOpen=el.open;if(el.open)updateShopBar();else updateFinBar()}
+function shopToggle(el){ui.shopOpen=el.open;if(el.open)updateShopBar();else ui.barMode=""}
 if(window.addEventListener)window.addEventListener("error",e=>{try{toast("エラーが出ました："+(e.message||"不明"))}catch(_){}});
 function render(){
- $("nav").innerHTML=TABS.map(([id,icon,name])=>'<button data-tab="'+id+'" class="'+(tab===id?"on":"")+'" onclick="go(\''+id+'\')"><span class="ico">'+icon+"</span>"+name+"</button>").join("");
+ const navBtn=([id,icon,name],cls)=>'<button data-tab="'+id+'" class="'+(cls||"")+(tab===id?"on":"")+'" onclick="go(\''+id+'\')"><span class="ico">'+icon+"</span>"+name+"</button>";
+ $("nav").innerHTML=navBtn(NAV_TABS[0],"nav-home ")
+  +'<div class="nav-scroll" id="nav-scroll">'+NAV_TABS.slice(1).map(t=>navBtn(t)).join("")+"</div>";
  try{
-  const nav=$("nav"),btn=nav&&nav.querySelector?nav.querySelector("button.on"):null;
+  const nav=$("nav"),btn=nav&&nav.querySelector?nav.querySelector(".nav-scroll button.on"):null;
   if(btn&&btn.scrollIntoView)btn.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});
  }catch(e){}
  const warn=storageOK?"":'<div class="banner">⚠️ この開き方では記録が保存できません。Safariで開いてホーム画面に追加し、アイコンから使ってください。</div>';
@@ -749,7 +763,7 @@ function render(){
 }
 /* ---------- ホーム ---------- */
 function headerHTML(){
- return '<div class="top">'+menuBtnHTML()+'<div class="logo">🌱</div><div><h1>MY LIFE</h1><p class="sub">'+dateLabel(today())+(HOLIDAYS[today()]?"・"+HOLIDAYS[today()]:"")+'</p></div><span class="ver">v3.2.0</span></div>';
+ return '<div class="top">'+menuBtnHTML()+'<div class="logo">🌱</div><div><h1>MY LIFE</h1><p class="sub">'+dateLabel(today())+(HOLIDAYS[today()]?"・"+HOLIDAYS[today()]:"")+'</p></div><span class="ver">v3.3.0</span>'+settingsBtnHTML()+'</div>';
 }
 function homeHTML(){
  const b=balanceToday(),ym=today().slice(0,7),ms=monthSummary(ym);
@@ -1005,7 +1019,7 @@ function nowCardHTML(){
 function scheduleHTML(){
  if(ui.schedFormOpen)return schedFormScreenHTML();
  const t=today(),d=parseD(t);
- let h='<div class="sched-head">'+menuBtnHTML()+'<span class="ver" style="float:right">v3.2.0</span><div class="bigdate">'+(d.getMonth()+1)+"月"+d.getDate()+"日（"+DOW[d.getDay()]+"）</div>"
+ let h='<div class="sched-head">'+menuBtnHTML()+settingsBtnHTML()+'<span class="ver" style="float:right">v3.3.0</span><div class="bigdate">'+(d.getMonth()+1)+"月"+d.getDate()+"日（"+DOW[d.getDay()]+"）</div>"
   +'<div class="era">'+d.getFullYear()+"年・"+eraLabel(t)+(HOLIDAYS[t]?"・🎌 "+HOLIDAYS[t]:"")+'</div></div>';
  /* カウントダウンカード（要約＋開閉で1年先まで） */
  const cd=countdownList();
@@ -1055,7 +1069,7 @@ function scheduleHTML(){
 function openSchedForm(){ui.schedForm=null;ui.schedCalTarget="start";ui.schedCalOpen=false;ensureSchedForm();ui.schedFormOpen=true;ui.calMonth=ui.schedForm.date.slice(0,7);render();window.scrollTo(0,0)}
 function closeSchedForm(){ui.schedForm=null;ui.schedFormOpen=false;ui.schedCalOpen=false;render();window.scrollTo(0,0)}
 function schedFormScreenHTML(){ensureSchedForm();const f=ui.schedForm;
- return '<div class="formhead"><button class="backbtn" aria-label="戻る" onclick="closeSchedForm()">←</button><h2>'+(f.id?"予定を編集":"予定を追加")+'</h2><span class="ver">v3.2.0</span></div>'+schedFormHTML();}
+ return '<div class="formhead"><button class="backbtn" aria-label="戻る" onclick="closeSchedForm()">←</button><h2>'+(f.id?"予定を編集":"予定を追加")+'</h2><span class="ver">v3.3.0</span>'+settingsBtnHTML()+'</div>'+schedFormHTML();}
 function calendarHTML(selDate){
  const[y,m]=ui.calMonth.split("-").map(Number);
  const first=new Date(y,m-1,1),last=new Date(y,m,0).getDate();
@@ -1167,11 +1181,11 @@ function mealHTML(){
  return mealTopHTML();
 }
 function mealHeadHTML(title,sub){
- return '<div class="mealhead">'+menuBtnHTML()+'<div><h2>'+title+'</h2><p class="sub">'+sub+'</p></div><span class="ver">v3.2.0</span></div>';
+ return '<div class="mealhead">'+menuBtnHTML()+'<div><h2>'+title+'</h2><p class="sub">'+sub+'</p></div><span class="ver">v3.3.0</span>'+settingsBtnHTML()+'</div>';
 }
 function mealSubHeadHTML(title,sub){
  return '<div class="formhead"><button class="backbtn" aria-label="戻る" onclick="closeMealSub()">←</button>'
-  +'<div><h2>'+title+'</h2><p class="sub" style="margin:0">'+sub+'</p></div><span class="ver">v3.2.0</span></div>';
+  +'<div><h2>'+title+'</h2><p class="sub" style="margin:0">'+sub+'</p></div><span class="ver">v3.3.0</span>'+settingsBtnHTML()+'</div>';
 }
 function closeMealSub(){ui.mealView="";ui.mealForm=null;render();window.scrollTo(0,0)}
 function mealItemQtyLabel(i){
@@ -1422,6 +1436,7 @@ function deleteEx(){if(!confirm("この運動の記録をゴミ箱へ移しま�
 /* ---------- 家計簿 ---------- */
 function ensureFinForm(){if(!ui.finForm)ui.finForm={id:"",type:"expense",date:today(),amount:"",categoryId:(data.expenseCats.find(c=>!c.archived)||{}).id||"",accountId:"paypay",toAccountId:"paypay",memo:"",rent:"",kanri:""}}
 function financeHTML(){
+ if(ui.finFormOpen)return finFormScreenHTML();
  let h=headerHTML();
  const total=data.accounts.filter(a=>!a.archived).reduce((s,a)=>s+balanceOf(a.id),0);
  h+='<div class="card red"><h2 class="h2">👛 残高</h2>'
@@ -1449,8 +1464,31 @@ function financeHTML(){
  h+='<div class="btns"><input type="number" id="fin-budget-food" value="'+esc(data.budgetFood||"")+'" placeholder="食費の月予算（円）" style="flex:2">'
   +'<button class="btn blue" onclick="saveFoodBudget()">予算を保存</button></div></div>';
  h+="</div>";
+ h+=paypaySectionHTML()+pasmoSectionHTML()+supermarketSectionHTML()+shoppingHTML();
+ const txs=alive(data.transactions).filter(t=>t.date.startsWith(ym)).sort((a,b)=>b.date.localeCompare(a.date));
+ h+='<div class="card"><h2 class="h2">🧾 '+ym.replace("-","年")+'月の記録</h2>';
+ h+=txs.length?txs.map(t=>{
+   const cat=t.type==="transfer"?null:byId(t.type==="income"?data.incomeCats:data.expenseCats,t.categoryId);
+   const title=t.type==="transfer"?"🔁 振替 "+accName(t.accountId)+" → "+accName(t.toAccountId)
+     :(cat?cat.icon+" "+esc(cat.name):"その他")+(t.split?"（家賃・管理費）":"");
+   const sub=dateLabel(t.date)+"・"+(t.type==="transfer"?"":accName(t.accountId))+(t.split?"／内訳："+t.split.map(s=>esc((byId(data.expenseCats,s.categoryId)||{}).name||"")+" "+yen(s.amount)).join("＋"):"")+(t.memo?"／"+esc(t.memo):"");
+   return '<div class="row"><span class="grow"><b>'+title+'</b><small>'+sub+'</small></span><b class="'+(t.type==="income"?"pos":t.type==="expense"?"neg":"")+'">'
+    +(t.type==="income"?"+":t.type==="expense"?"−":"")+yen(t.amount)+'</b><button class="btn small" onclick="editFin(\''+t.id+'\')">編集</button></div>'}).join("")
+  :'<p class="muted">この月の記録はありません。</p>';
+ h+="</div>";
+ h+='<div style="height:88px"></div><button class="fab" aria-label="家計簿に記録" onclick="openFinForm()">＋</button>';
+ return h+(ui.barMode==="shop"&&ui.shopOpen?shopBarHTML():"");
+}
+function openFinForm(){ui.finForm=null;ensureFinForm();ui.finFormOpen=true;ui.mikasaForm=false;tab="finance";render();window.scrollTo(0,0)}
+function closeFinForm(){ui.finForm=null;ui.finFormOpen=false;render();window.scrollTo(0,0)}
+function finFormScreenHTML(){
  ensureFinForm();const f=ui.finForm;
- h+='<details class="acc" open><summary>'+(f.id?"✏️ 記録を編集":"➕ 記録する")+'</summary><div class="inner">';
+ return '<div class="formhead"><button class="backbtn" aria-label="戻る" onclick="closeFinForm()">←</button><h2>'+(f.id?"記録を編集":"家計簿に記録")+'</h2><span class="ver">v3.3.0</span>'+settingsBtnHTML()+'</div>'
+  +finFormHTML()+finBarHTML();
+}
+function finFormHTML(){
+ ensureFinForm();const f=ui.finForm;
+ let h='<div class="card">';
  h+='<div class="chips">'+[["income","💴 収入","#3da97c"],["expense","🧾 支出","#e2605c"],["transfer","🔁 振替","#3d9dbd"]]
   .map(([id,name,color])=>'<button type="button" class="chip'+(f.type===id?" on":"")+'" style="--c:'+color+'" onclick="setFinType(\''+id+"')\">"+name+"</button>").join("")+"</div>";
  if(f.type==="expense"&&f.categoryId==="__rent"){
@@ -1474,21 +1512,10 @@ function financeHTML(){
  h+='<label class="field"><span>日付</span><input type="date" id="ff-date" value="'+esc(f.date)+'"></label>'
   +'<label class="field"><span>メモ（任意）</span><input type="text" id="ff-memo" value="'+esc(f.memo)+'"></label>';
  h+='<button class="btn primary full" onclick="saveFin()">'+(f.id?"修正を保存":"登録する")+"</button>";
- if(f.id)h+='<button class="btn danger full" onclick="deleteFin()">この記録を削除</button><button class="btn full" onclick="ui.finForm=null;render()">やめる</button>';
- h+="</div></details>";
- h+=paypaySectionHTML()+pasmoSectionHTML()+supermarketSectionHTML()+shoppingHTML();
- const txs=alive(data.transactions).filter(t=>t.date.startsWith(ym)).sort((a,b)=>b.date.localeCompare(a.date));
- h+='<div class="card"><h2 class="h2">🧾 '+ym.replace("-","年")+'月の記録</h2>';
- h+=txs.length?txs.map(t=>{
-   const cat=t.type==="transfer"?null:byId(t.type==="income"?data.incomeCats:data.expenseCats,t.categoryId);
-   const title=t.type==="transfer"?"🔁 振替 "+accName(t.accountId)+" → "+accName(t.toAccountId)
-     :(cat?cat.icon+" "+esc(cat.name):"その他")+(t.split?"（家賃・管理費）":"");
-   const sub=dateLabel(t.date)+"・"+(t.type==="transfer"?"":accName(t.accountId))+(t.split?"／内訳："+t.split.map(s=>esc((byId(data.expenseCats,s.categoryId)||{}).name||"")+" "+yen(s.amount)).join("＋"):"")+(t.memo?"／"+esc(t.memo):"");
-   return '<div class="row"><span class="grow"><b>'+title+'</b><small>'+sub+'</small></span><b class="'+(t.type==="income"?"pos":t.type==="expense"?"neg":"")+'">'
-    +(t.type==="income"?"+":t.type==="expense"?"−":"")+yen(t.amount)+'</b><button class="btn small" onclick="editFin(\''+t.id+'\')">編集</button></div>'}).join("")
-  :'<p class="muted">この月の記録はありません。</p>';
- h+="</div>";
- return h+(ui.barMode==="shop"?shopBarHTML():finBarHTML());
+ if(f.id)h+='<button class="btn danger full" onclick="deleteFin()">この記録を削除</button>';
+ h+='<button class="btn full" onclick="closeFinForm()">やめる</button>';
+
+ return h+"</div>";
 }
 function moveFinMonth(n){const[y,m]=ui.finMonth.split("-").map(Number);ui.finMonth=dstr(new Date(y,m-1+n,1)).slice(0,7);render()}
 function syncFinForm(){const f=ui.finForm;if(!f)return;
@@ -1522,16 +1549,16 @@ function saveFin(){
  if(!validateTxBalance(rec,f.id||""))return;
  if(f.id)Object.assign(byId(data.transactions,f.id),rec);
  else data.transactions.push({id:uid(),...rec,deletedAt:null});
- ui.finForm=null;save();toast("記録しました");render();
+ ui.finForm=null;ui.finFormOpen=false;save();toast("記録しました");render();window.scrollTo(0,0);
 }
 function editFin(id){
  const t=byId(data.transactions,id);
  ui.finForm={id:t.id,type:t.type,date:t.date,amount:t.amount,categoryId:t.split?"__rent":t.categoryId,accountId:t.accountId,toAccountId:t.toAccountId||"paypay",memo:t.memo||"",
   rent:t.split?(t.split.find(s=>(byId(data.expenseCats,s.categoryId)||{}).name==="家賃")||{}).amount||"":"",
   kanri:t.split?(t.split.find(s=>(byId(data.expenseCats,s.categoryId)||{}).name==="管理費")||{}).amount||"":""};
- tab="finance";render();window.scrollTo(0,0);
+ ui.finFormOpen=true;tab="finance";render();window.scrollTo(0,0);
 }
-function deleteFin(){if(!confirm("この記録をゴミ箱へ移しますか？"))return;byId(data.transactions,ui.finForm.id).deletedAt=new Date().toISOString();ui.finForm=null;save();toast("ゴミ箱へ移しました");render()}
+function deleteFin(){if(!confirm("この記録をゴミ箱へ移しますか？"))return;byId(data.transactions,ui.finForm.id).deletedAt=new Date().toISOString();ui.finForm=null;ui.finFormOpen=false;save();toast("ゴミ箱へ移しました");render();window.scrollTo(0,0)}
 function quickCharge(){
  const v=prompt("PayPayにいくらチャージしましたか？（円）\n銀行口座 → PayPay の振替として記録します");
  const amount=Math.round(Number(v));if(!amount||amount<=0)return;
@@ -1681,7 +1708,7 @@ function shoppingHTML(){
  }else h+='<p class="muted">まだ品目がありません。買い物しながら1つずつ追加してください。</p>';
  return h+"</div></details>";
 }
-function openShopping(){ui.shopOpen=true;ui.barMode="shop";ui.mikasaForm=false;tab="finance";render();window.scrollTo(0,document.body.scrollHeight)}
+function openShopping(){ui.finFormOpen=false;ui.shopOpen=true;ui.barMode="shop";ui.mikasaForm=false;tab="finance";render();window.scrollTo(0,document.body.scrollHeight)}
 
 /* ---------- ミカサ ---------- */
 function mikasaAvatar(size){
@@ -1710,7 +1737,7 @@ function mikasaCardHTML(){
  if(ui.mikasaForm){
   h+='<div class="field" style="margin-top:12px"><span>どのフォームで記録する？</span><div class="chips">'
    +[["schedule","📅 予定","#8a76d6"],["meal","🍚 食事","#3da97c"],["exercise","🏃 運動","#d96a63"],["finance","👛 家計簿","#e09a4e"],["memo","📝 メモ","#3d9dbd"],["todo","✅ Todo","#d9a93a"],["contacts","📇 連絡帳","#d97bb5"],["shopping","🛒 買い物リスト","#3da97c"]]
-     .map(([id,name,c])=>'<button type="button" class="chip" style="--c:'+c+'" onclick="if(\''+id+'\'===\'shopping\')openShopping();else{ui.mikasaForm=false;go(\''+id+'\')}">'+name+'</button>').join("")
+     .map(([id,name,c])=>'<button type="button" class="chip" style="--c:'+c+'" onclick="if(\''+id+'\'===\'shopping\')openShopping();else if(\''+id+'\'===\'finance\')openFinForm();else{ui.mikasaForm=false;go(\''+id+'\')}">'+name+'</button>').join("")
    +'</div></div>';
  }
  h+='<label class="field" style="margin-top:12px"><input type="text" id="nl-text" placeholder="例：明日 10時 予定／田中さん 090-1234-5678／メモ 牛乳を買う"></label>'
@@ -2686,8 +2713,8 @@ function memoHeadHTML(title){
  const d=new Date(),pad=x=>String(x).padStart(2,"0");
  const clock=d.getFullYear()+"/"+pad(d.getMonth()+1)+"/"+pad(d.getDate())+"（"+DOW[d.getDay()]+"） "
   +pad(d.getHours())+":"+pad(d.getMinutes());
- return '<div class="mm-head">'+menuBtnHTML()+'<h2>'+title+'</h2><span class="ver">v3.2.0</span>'
-  +'<span class="mm-clock">'+clock+"</span></div>";
+ return '<div class="mm-head">'+menuBtnHTML()+'<h2>'+title+'</h2><span class="ver">v3.3.0</span>'
+  +'<span class="mm-clock">'+clock+"</span>"+settingsBtnHTML()+"</div>";
 }
 function memoHTML(){
  const s=memoSettings();
@@ -3342,11 +3369,11 @@ function importMemoBackupFile(input){
  const file=input.files&&input.files[0];if(!file)return;
  file.text().then(importMemoBackupText).catch(()=>alert("読み込みに失敗しました"));
 }
-/* ---------- Todo単独ページ＆連絡帳単独ページ（v3.2.0） ---------- */
+/* ---------- Todo単独ページ＆連絡帳単独ページ（v3.2.1） ---------- */
 function pageHeadHTML(icon,title,sub){
  return '<div class="pagehead">'+menuBtnHTML()
   +'<div><h2>'+icon+" "+title+'</h2><p class="sub">'+sub+'</p></div>'
-  +'<span class="ver">v3.2.0</span></div>';
+  +'<span class="ver">v3.3.0</span>'+settingsBtnHTML()+'</div>';
 }
 function folderDescIds(id){
  const out=new Set([id]);let changed=true;
@@ -3863,7 +3890,7 @@ function copyText(text){
  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>toast("コピーしました"));
  else{const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();toast("コピーしました")}
 }
-/* v3.2.0: バックアップ復元の構造検証。不正なら理由を返し、現在データは触らない。 */
+/* v3.2.1: バックアップ復元の構造検証。不正なら理由を返し、現在データは触らない。 */
 function validateBackupData(d){
  const isObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
  if(!isObj(d))return"データ本体がオブジェクトではありません";
@@ -4031,7 +4058,7 @@ function migrateDefaults(){
   }
   if(n.folderId&&!folderExists(n.folderId))n.folderId="";
  });
- /* v3.2.0: Todo単独ページ用に★重要度・手動並び順を「無ければ追加」で移行 */
+ /* v3.2.1: Todo単独ページ用に★重要度・手動並び順を「無ければ追加」で移行 */
  const todoOrderByFolder={};
  data.todos.forEach((t,i)=>{
   if(typeof t.stars!=="number")t.stars=0;
