@@ -36,7 +36,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .pos{color:var(--ok)}.neg{color:var(--err)}
 .explain{background:var(--tint-warm);border-left:8px solid var(--yellow);border-radius:16px;padding:12px 14px;margin-top:12px}
 .explain p{margin:4px 0;font-weight:700}
-.btn{cursor:pointer;border:0;border-radius:16px;min-height:50px;padding:8px 18px;font-weight:800;background:var(--bg);box-shadow:0 4px 0 var(--line);transition:transform .08s}
+.btn{touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:pointer;border:0;border-radius:16px;min-height:50px;padding:8px 18px;font-weight:800;background:var(--bg);box-shadow:0 4px 0 var(--line);transition:transform .08s}
 .btn:active{transform:translateY(3px);box-shadow:none}
 .btn.primary{background:var(--red);color:#fff;box-shadow:0 4px 0 var(--red-d)}
 .btn.blue{background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--blue-d)}
@@ -46,7 +46,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.small{min-height:40px;padding:4px 12px;border-radius:12px;font-size:14px}
 .btns{display:flex;gap:10px;flex-wrap:wrap;max-width:100%}.btns .btn{flex:1;min-width:0}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
-.chip{border:3px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;min-height:42px}
+.chip{touch-action:manipulation;-webkit-user-select:none;user-select:none;border:3px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;min-height:42px}
 .chip.on{border-color:var(--c,var(--red));background:color-mix(in srgb,var(--c,var(--red)) 16%,var(--surface));color:var(--ink);box-shadow:0 3px 0 color-mix(in srgb,var(--c,var(--red)) 45%,transparent)}
 .chip:active{transform:scale(.96)}
 .scrollrow{display:flex;gap:10px;overflow-x:auto;max-width:100%;min-width:0;padding:10px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -105,6 +105,10 @@ details.acc .inner{padding-bottom:14px}
 .switch input:checked+.track{background:var(--ok)}
 .switch input:checked+.track::after{left:27px}
 .schedform{padding:20px}
+.formactions{position:sticky;bottom:calc(82px + env(safe-area-inset-bottom));background:var(--surface);padding:10px 0 4px;margin-top:14px;border-top:2px solid var(--line);z-index:5}
+.formerr{display:none;background:color-mix(in srgb,var(--err) 14%,var(--surface));color:var(--err);border:2px solid var(--err);border-radius:14px;padding:10px 14px;font-weight:800;margin-top:10px}
+.formerr.show{display:block}
+input.invalid{border-color:var(--err)!important;outline:3px solid color-mix(in srgb,var(--err) 35%,transparent)}
 .formhead{display:flex;align-items:center;gap:12px;padding:6px 0 14px}
 .formhead .backbtn{width:48px;height:48px;flex:none;border-radius:50%;border:0;background:var(--surface);box-shadow:0 4px 0 var(--line);font-size:24px;font-weight:900;cursor:pointer;color:inherit}
 .formhead h2{margin:0;font-size:24px}
@@ -115,13 +119,19 @@ details.acc .inner{padding-bottom:14px}
 .dtbox .dtdate{width:100%;border:0;background:var(--bg);border-radius:12px;padding:10px 6px;font-weight:900;font-size:17px;cursor:pointer;margin:6px 0;color:inherit}
 .dtbox .dtdate.on{outline:3px solid var(--blue)}
 .dtbox.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,var(--surface))}
-.dtbox .dttime{width:100%;border:0;background:var(--bg);border-radius:12px;padding:12px 6px;font-weight:900;font-size:19px;cursor:pointer;margin:2px 0;color:inherit;text-align:center}
+.dtbox .dttime{width:100%;border:0;background:none;border-radius:10px;padding:4px 6px 2px;font-weight:800;font-size:16px;cursor:pointer;margin:0;color:var(--sub);text-align:center}
 .dtbox .dttime.on{outline:3px solid var(--blue)}
 .colorrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .colorbtn{width:40px;height:40px;border-radius:50%;border:3px solid rgba(0,0,0,.08);cursor:pointer;padding:0}
 .colorbtn.on{outline:4px solid var(--ink);outline-offset:2px}
 .colorbtn.auto{background:var(--surface);font-size:18px}
 .schedbar{width:8px;align-self:stretch;border-radius:99px;flex:none}
+.schedrow{align-items:flex-start;gap:8px;padding:12px 2px}
+.schedrow .ico{font-size:22px;line-height:1.3}
+.schedrow .grow b{font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+.schedrow small{margin-top:2px;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.schedacts{display:flex;gap:6px;flex:none;padding-top:2px}
+.schedacts .btn.small{min-height:38px;padding:4px 10px;border-radius:11px;font-size:13px;white-space:nowrap}
 .sun{color:var(--err)}.sat{color:var(--blue)}
 .nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:3px solid var(--line);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:10}
 .nav button{border:0;background:none;min-width:0;font-size:12px;font-weight:800;color:var(--sub);padding:4px 0;border-radius:14px;cursor:pointer}
@@ -132,8 +142,8 @@ details.acc .inner{padding-bottom:14px}
 .qty{display:inline-flex;align-items:center;gap:8px}
 .qty button{width:38px;height:38px;border-radius:50%;border:0;background:#f6d67c;color:#5a4300;font-weight:900;font-size:20px;box-shadow:0 3px 0 var(--yellow-d);cursor:pointer}
 table{width:100%;max-width:100%;border-collapse:collapse}td,th{word-break:break-word}th,td{padding:7px 4px;border-bottom:2px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
-.toast{position:fixed;left:16px;right:16px;bottom:calc(168px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:16px;padding:13px 16px;font-weight:800;text-align:center;z-index:30;animation:pop .25s}
-.livebar{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));max-width:532px;margin:0 auto;z-index:15;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:18px;padding:10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 18px rgba(38,50,77,.16);animation:pop .2s}
+.toast{pointer-events:none;position:fixed;left:16px;right:16px;bottom:calc(168px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:16px;padding:13px 16px;font-weight:800;text-align:center;z-index:30;animation:pop .25s}
+.livebar{pointer-events:none;position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));max-width:532px;margin:0 auto;z-index:15;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:18px;padding:10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 18px rgba(38,50,77,.16);animation:pop .2s}
 .livebar.kcal{border-left:10px solid var(--red)}
 .livebar.money{border-left:10px solid var(--ok)}
 .livebar .lb-label{font-weight:800;font-size:14px;color:var(--sub)}
@@ -177,6 +187,13 @@ function addDays(s,n){const d=parseD(s);d.setDate(d.getDate()+n);return dstr(d)}
 function diffDays(a,b){return Math.round((parseD(b)-parseD(a))/864e5)}
 const DOW="日月火水木金土";
 function dateLabel(s){const d=parseD(s);return (d.getMonth()+1)+"月"+d.getDate()+"日（"+DOW[d.getDay()]+"）"}
+function shortDate(s){const d=parseD(s);return (d.getMonth()+1)+"/"+d.getDate()+"（"+DOW[d.getDay()]+"）"}
+function shortTime(t){return t?Number(t.slice(0,2))+t.slice(2):""}
+function schedWhen(o){const s=o.sched;const endD=s.endDate&&s.endDate>s.date?addDays(o.date,diffDays(s.date,s.endDate)):"";
+ if(s.allDay)return shortDate(o.date)+(endD?"〜"+shortDate(endD):"")+" 終日";
+ if(!s.time)return shortDate(o.date)+(endD?"〜"+shortDate(endD):"");
+ if(s.endTime)return endD?shortDate(o.date)+shortTime(s.time)+" 〜 "+shortDate(endD)+shortTime(s.endTime):shortDate(o.date)+shortTime(s.time)+"〜"+shortTime(s.endTime);
+ return shortDate(o.date)+shortTime(s.time)}
 const HOLIDAYS={"2026-01-01":"元日","2026-01-12":"成人の日","2026-02-11":"建国記念の日","2026-02-23":"天皇誕生日","2026-03-20":"春分の日","2026-04-29":"昭和の日","2026-05-03":"憲法記念日","2026-05-04":"みどりの日","2026-05-05":"こどもの日","2026-05-06":"振替休日","2026-07-20":"海の日","2026-08-11":"山の日","2026-09-21":"敬老の日","2026-09-22":"国民の休日","2026-09-23":"秋分の日","2026-10-12":"スポーツの日","2026-11-03":"文化の日","2026-11-23":"勤労感謝の日","2027-01-01":"元日","2027-01-11":"成人の日","2027-02-11":"建国記念の日","2027-02-23":"天皇誕生日","2027-03-20":"春分の日","2027-04-29":"昭和の日","2027-05-03":"憲法記念日","2027-05-04":"みどりの日","2027-05-05":"こどもの日","2027-07-19":"海の日","2027-08-11":"山の日","2027-09-20":"敬老の日","2027-09-23":"秋分の日","2027-10-11":"スポーツの日","2027-11-03":"文化の日","2027-11-23":"勤労感謝の日"};
 function seed(){return{
  profile:{birthYear:"",sex:"",height:"",goalWeight:""},
@@ -462,15 +479,17 @@ function shopPreview(){
 function shopBarHTML(){const pv=shopPreview();return liveBarHTML("money",pv.label,pv.value,pv.sub)}
 function updateShopBar(){ui.barMode="shop";const pv=shopPreview();setLiveBar(pv.label,pv.value,pv.sub)}
 function shopToggle(el){ui.shopOpen=el.open;if(el.open)updateShopBar();else updateFinBar()}
+if(window.addEventListener)window.addEventListener("error",e=>{try{toast("エラーが出ました："+(e.message||"不明"))}catch(_){}});
 function render(){
  $("nav").innerHTML=TABS.map(([id,icon,name])=>'<button class="'+(tab===id?"on":"")+'" onclick="go(\''+id+'\')"><span class="ico">'+icon+"</span>"+name+"</button>").join("");
  const warn=storageOK?"":'<div class="banner">⚠️ この開き方では記録が保存できません。Safariで開いてホーム画面に追加し、アイコンから使ってください。</div>';
  const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,settings:settingsHTML,trend:trendHTML};
- $("app").innerHTML=warn+views[tab]();
+ try{$("app").innerHTML=warn+(views[tab]||views.home)()}
+ catch(err){$("app").innerHTML=warn+'<div class="card"><h2 class="h2">⚠️ 表示エラー</h2><p class="muted">'+esc(err&&err.message||err)+'</p><button type="button" class="btn primary full" onclick="go(\'home\')">ホームへ戻る</button></div>'}
 }
 /* ---------- ホーム ---------- */
 function headerHTML(){
- return '<div class="top"><div class="logo">🌱</div><div><h1>MY LIFE</h1><p class="sub">'+dateLabel(today())+(HOLIDAYS[today()]?"・"+HOLIDAYS[today()]:"")+'</p></div><span class="ver">v1.7.0</span></div>';
+ return '<div class="top"><div class="logo">🌱</div><div><h1>MY LIFE</h1><p class="sub">'+dateLabel(today())+(HOLIDAYS[today()]?"・"+HOLIDAYS[today()]:"")+'</p></div><span class="ver">v1.7.3</span></div>';
 }
 function homeHTML(){
  const b=balanceToday(),ym=today().slice(0,7),ms=monthSummary(ym);
@@ -671,12 +690,11 @@ function schedColor(s){const cat=byId(data.schedCats,s.catId);return s.color||(c
 function schedRow(o){
  const s=o.sched,cat=byId(data.schedCats,s.catId);
  const done=(s.doneDates||[]).includes(o.date);
- const endD=s.endDate&&s.endDate>s.date?addDays(o.date,diffDays(s.date,s.endDate)):"";
- return '<div class="row"><span class="schedbar" style="background:'+schedColor(s)+'"></span><span class="ico">'+(cat?cat.icon:"📌")+'</span><span class="grow"><b style="'+(done?"text-decoration:line-through;color:var(--sub)":"")+'">'+esc(s.title)+'</b>'
-  +"<small>"+dateLabel(o.date)+(s.allDay?" 終日":s.time?" "+s.time+(s.endTime?"〜"+(endD?dateLabel(endD)+" ":"")+s.endTime:""):"")+(cat?"・"+esc(cat.name):"")+(HOLIDAYS[o.date]?"・"+HOLIDAYS[o.date]:"")+"</small></span>"
-  +'<button class="btn small '+(done?"":"yellow")+'" onclick="toggleDone(\''+s.id+"','"+o.date+"')\">"+(done?"戻す":"✓ 完了")+"</button>"
+ return '<div class="row schedrow"><span class="schedbar" style="background:'+schedColor(s)+'"></span><span class="ico">'+(cat?cat.icon:"📌")+'</span><span class="grow"><b style="'+(done?"text-decoration:line-through;color:var(--sub)":"")+'">'+esc(s.title)+'</b>'
+  +"<small>"+schedWhen(o)+(cat?"・"+esc(cat.name):"")+(HOLIDAYS[o.date]?"・"+HOLIDAYS[o.date]:"")+"</small></span>"
+  +'<span class="schedacts"><button class="btn small '+(done?"":"yellow")+'" onclick="toggleDone(\''+s.id+"','"+o.date+"')\">"+(done?"戻す":"✓完了")+"</button>"
   +'<button class="btn small" onclick="editSched(\''+s.id+"')\">編集</button>"
-  +'<button class="btn small danger" aria-label="削除" onclick="deleteSchedById(\''+s.id+"')\">🗑️</button></div>";
+  +'<button class="btn small danger" aria-label="削除" onclick="deleteSchedById(\''+s.id+"')\">🗑️</button></span></div>";
 }
 function toggleDone(id,date){
  const s=byId(data.schedules,id);s.doneDates=s.doneDates||[];
@@ -727,7 +745,7 @@ function nowCardHTML(){
 function scheduleHTML(){
  if(ui.schedFormOpen)return schedFormScreenHTML();
  const t=today(),d=parseD(t);
- let h='<div class="sched-head"><span class="ver" style="float:right">v1.7.0</span><div class="bigdate">'+(d.getMonth()+1)+"月"+d.getDate()+"日（"+DOW[d.getDay()]+"）</div>"
+ let h='<div class="sched-head"><span class="ver" style="float:right">v1.7.3</span><div class="bigdate">'+(d.getMonth()+1)+"月"+d.getDate()+"日（"+DOW[d.getDay()]+"）</div>"
   +'<div class="era">'+d.getFullYear()+"年・"+eraLabel(t)+(HOLIDAYS[t]?"・🎌 "+HOLIDAYS[t]:"")+'</div></div>';
  /* カウントダウンカード（要約＋開閉で1年先まで） */
  const cd=countdownList();
@@ -743,7 +761,7 @@ function scheduleHTML(){
   const[y,m]=ym.split("-");
   h+='<details class="acc" '+(first?"open":"")+' style="box-shadow:none;border:3px solid var(--line)"><summary>'+y+"年"+Number(m)+"月（"+groups[ym].length+'件）</summary><div class="inner">'
    +groups[ym].map(o=>{const days=diffDays(today(),o.date);
-     return '<div class="row"><span class="ico">'+o.cat.icon+'</span><span class="grow"><b>'+esc(o.sched.title)+'</b><small>'+dateLabel(o.date)+(o.sched.time?" "+o.sched.time:"")+"・"+esc(o.cat.name)+'</small></span><b class="'+(days<=7?"neg":"")+'">'+(days===0?"今日！":"あと"+days+"日")+"</b></div>"}).join("")
+     return '<div class="row schedrow"><span class="schedbar" style="background:'+schedColor(o.sched)+'"></span><span class="ico">'+o.cat.icon+'</span><span class="grow"><b>'+esc(o.sched.title)+'</b><small>'+schedWhen(o)+"・"+esc(o.cat.name)+'</small></span><b style="flex:none;white-space:nowrap;padding-top:2px" class="'+(days<=7?"neg":"")+'">'+(days===0?"今日！":"あと"+days+"日")+"</b></div>"}).join("")
    +"</div></details>";
   first=false;
  }
@@ -771,13 +789,13 @@ function scheduleHTML(){
  if(!any)h+='<p class="muted">この期間の予定はありません。</p>';
  h+="</div>";
  h+='<button class="row card" style="cursor:pointer" onclick="go(\'settings\')"><span class="ico">🏷️</span><span class="grow"><b>予定の種類</b><small>追加・名前の変更・カウントダウンの対象</small></span><span class="chev">›</span></button>';
- h+='<button class="fab" aria-label="予定を追加" onclick="openSchedForm()">＋</button>';
+ h+='<div style="height:88px"></div><button class="fab" aria-label="予定を追加" onclick="openSchedForm()">＋</button>';
  return h;
 }
-function openSchedForm(){ui.schedForm=null;ui.schedCalTarget="start";ensureSchedForm();ui.schedFormOpen=true;ui.calMonth=ui.schedForm.date.slice(0,7);render();window.scrollTo(0,0)}
-function closeSchedForm(){ui.schedForm=null;ui.schedFormOpen=false;render();window.scrollTo(0,0)}
+function openSchedForm(){ui.schedForm=null;ui.schedCalTarget="start";ui.schedCalOpen=false;ensureSchedForm();ui.schedFormOpen=true;ui.calMonth=ui.schedForm.date.slice(0,7);render();window.scrollTo(0,0)}
+function closeSchedForm(){ui.schedForm=null;ui.schedFormOpen=false;ui.schedCalOpen=false;render();window.scrollTo(0,0)}
 function schedFormScreenHTML(){ensureSchedForm();const f=ui.schedForm;
- return '<div class="formhead"><button class="backbtn" aria-label="戻る" onclick="closeSchedForm()">←</button><h2>'+(f.id?"予定を編集":"予定を追加")+'</h2><span class="ver">v1.7.0</span></div>'+schedFormHTML();}
+ return '<div class="formhead"><button class="backbtn" aria-label="戻る" onclick="closeSchedForm()">←</button><h2>'+(f.id?"予定を編集":"予定を追加")+'</h2><span class="ver">v1.7.3</span></div>'+schedFormHTML();}
 function calendarHTML(selDate){
  const[y,m]=ui.calMonth.split("-").map(Number);
  const first=new Date(y,m-1,1),last=new Date(y,m,0).getDate();
@@ -797,10 +815,11 @@ function moveCal(n){syncSchedInputs();const[y,m]=ui.calMonth.split("-").map(Numb
 function pickSchedDate(ds){syncSchedInputs();ensureSchedForm();const f=ui.schedForm;
  if(ui.schedCalTarget==="end"){f.endDate=ds;if(f.endDate<f.date)f.date=f.endDate}
  else{f.date=ds;if(!f.endDate||f.endDate<f.date)f.endDate=f.date}
- ui.calMonth=ds.slice(0,7);render()}
+ ui.calMonth=ds.slice(0,7);ui.schedCalOpen=false;render()}
 function ensureSchedForm(){if(!ui.schedForm){const def=data.schedCats.find(c=>!c.archived&&c.name==="ふつう")||data.schedCats.find(c=>!c.archived);
  ui.schedForm={id:"",title:"",date:today(),endDate:today(),time:"",endTime:"",allDay:false,color:"",catId:def?def.id:"",repeat:"none",skipHolidays:false,memo:""}}}
-function pickCalTarget(which){syncSchedInputs();ensureSchedForm();ui.schedCalTarget=which;ui.calMonth=(which==="end"?ui.schedForm.endDate:ui.schedForm.date).slice(0,7);render()}
+function pickCalTarget(which){syncSchedInputs();ensureSchedForm();if(ui.schedCalOpen&&ui.schedCalTarget===which){ui.schedCalOpen=false}else{ui.schedCalTarget=which;ui.schedCalOpen=true;ui.calMonth=(which==="end"?ui.schedForm.endDate:ui.schedForm.date).slice(0,7)}render()}
+function selectSchedSide(which){syncSchedInputs();ensureSchedForm();ui.schedCalTarget=which;render()}
 function pickSchedTime(which,t){syncSchedInputs();ensureSchedForm();if(which==="start")ui.schedForm.time=t;else ui.schedForm.endTime=t;render()}
 const SCHED_COLORS=["#e2605c","#e09a4e","#d9a93a","#f2c94c","#3da97c","#3d9dbd","#5b9bd5","#8a76d6","#d97bb5","#9aa7ba"];
 function schedFormHTML(){
@@ -815,8 +834,7 @@ function schedFormHTML(){
  const dtBox=(label,dateVal,timeVal,which)=>{
   let s='<div class="dtbox'+(target===which?" on":"")+'"><div class="dtlabel">'+label+(target===which?"（選択中）":"")+'</div>';
   s+='<button type="button" class="dtdate'+(target===which?" on":"")+'" onclick="pickCalTarget(\''+which+"')\">📅 "+dateLabel(dateVal)+"</button>";
-  if(f.allDay)s+='<div class="dttime">終日</div>';
-  else s+='<button type="button" class="dttime'+(target===which?" on":"")+'" onclick="pickCalTarget(\''+which+"')\">🕐 "+(timeVal||"時刻なし")+"</button>";
+  if(!f.allDay&&timeVal)s+='<button type="button" class="dttime'+(target===which?" on":"")+'" onclick="selectSchedSide(\''+which+"')\">🕐 "+timeVal+"</button>";
   return s+"</div>";
  };
  h+='<div class="dtgrid">'+dtBox("開始",f.date,f.time,"start")+dtBox("終了",f.endDate,f.endTime,"end")+"</div>";
@@ -826,7 +844,8 @@ function schedFormHTML(){
    +times.map(t=>'<button type="button" class="chip'+(curTime===t?" on":"")+'" onclick="pickSchedTime(\''+target+"','"+t+"')\">"+(t||"時刻なし")+"</button>").join("")
    +"</div></div>";
  }
- h+='<div class="field"><span>'+(target==="end"?"終了日を変更":"開始日を変更")+'（タップで選択）</span>'+calendarHTML(target==="end"?f.endDate:f.date)+"</div>";
+ if(ui.schedCalOpen)h+='<div class="field"><span>'+(target==="end"?"終了日を変更":"開始日を変更")+'（タップで選択）</span>'+calendarHTML(target==="end"?f.endDate:f.date)+"</div>";
+ else h+='<p class="muted" style="margin:2px 0 0">📅 日付をタップするとカレンダーが開きます</p>';
  const repeatName={none:"繰り返さない",daily:"毎日",weekdays:"平日のみ",weekly:"毎週",biweekly:"2週間ごと",fourweekly:"4週間ごと",monthly:"毎月",yearly:"毎年"}[f.repeat]||f.repeat;
  h+='<details class="acc" '+(f.repeat!=="none"?"open":"")+' style="box-shadow:none;border:3px solid var(--line)"><summary>🔁 繰り返し：'+repeatName+(f.skipHolidays?"・祭日は表示しない":"")+'</summary><div class="inner">'
   +'<div class="chips">'
@@ -841,23 +860,35 @@ function schedFormHTML(){
   +'</div><p class="muted">'+(f.color?"選んだ色で表示します。":"種類の色（"+esc(cat?cat.name:"ふつう")+"）で表示します。")+"</p></div>";
  h+='<div class="field"><span>種類</span>'+chips(data.schedCats.filter(c=>!c.archived),f.catId,"pickSchedCat")+"</div>";
  h+='<label class="field"><span>メモ（任意）</span><input type="text" id="sf-memo" value="'+esc(f.memo)+'"></label>';
- h+='<button class="btn primary full" onclick="saveSched()">'+(f.id?"修正を保存":"登録する")+"</button>";
- if(f.id)h+='<button class="btn danger full" onclick="deleteSched()">この予定を削除（ゴミ箱へ）</button>';
- h+='<button class="btn full" onclick="closeSchedForm()">やめる</button>';
+ h+='<div class="formactions"><div class="formerr" id="sf-error" role="alert"></div>'
+  +'<button type="button" class="btn primary full" style="min-height:58px;font-size:18px" onclick="saveSched()">'+(f.id?"修正を保存":"登録する")+"</button>";
+ if(f.id)h+='<button type="button" class="btn danger full" onclick="deleteSched()">この予定を削除（ゴミ箱へ）</button>';
+ h+='<button type="button" class="btn full" onclick="closeSchedForm()">やめる</button></div>';
  return h+"</div>";
 }
 function pickSchedCat(id){syncSchedInputs();ensureSchedForm();ui.schedForm.catId=id;render()}
+function schedFormError(msg,focusId){
+ const e=$("sf-error");if(e){e.textContent="⚠️ "+msg;e.classList.add("show")}
+ toast(msg);
+ const el=focusId?$(focusId):null;
+ if(el){el.classList.add("invalid");el.scrollIntoView({block:"center"});setTimeout(()=>el.focus(),60)}
+}
 function saveSched(){
- const f=ui.schedForm;f.title=$("sf-title").value.trim();f.memo=$("sf-memo").value.trim();
- if(!f.title){alert("予定の名前を入力してください");return}
+ ensureSchedForm();const f=ui.schedForm;
+ const titleEl=$("sf-title"),memoEl=$("sf-memo");
+ f.title=(titleEl?titleEl.value:(f.title||"")).trim();
+ f.memo=(memoEl?memoEl.value:(f.memo||"")).trim();
+ if(titleEl)titleEl.classList.remove("invalid");
+ if(!f.title){schedFormError("予定の名前を入力してください","sf-title");return}
+ if(!f.date)f.date=today();
  if(!f.endDate||f.endDate<f.date)f.endDate=f.date;
  if(f.allDay){f.time="";f.endTime=""}
- else if(f.time&&f.endTime&&f.endDate===f.date&&f.endTime<f.time){alert("終了時刻は開始時刻より後にしてください");return}
+ else if(f.time&&f.endTime&&f.endDate===f.date&&f.endTime<f.time){schedFormError("終了時刻は開始時刻より後にしてください");return}
  if(f.id){Object.assign(byId(data.schedules,f.id),f)}
  else data.schedules.push({...f,id:uid(),doneDates:[],deletedAt:null});
  ui.schedForm=null;ui.schedFormOpen=false;save();toast("予定を保存しました");render();window.scrollTo(0,0);
 }
-function editSched(id){const s=byId(data.schedules,id);ui.schedForm={skipHolidays:false,allDay:false,color:"",endDate:s.date,...s};ui.schedCalTarget="start";ui.schedFormOpen=true;ui.calMonth=s.date.slice(0,7);tab="schedule";render();window.scrollTo(0,0)}
+function editSched(id){const s=byId(data.schedules,id);ui.schedForm={skipHolidays:false,allDay:false,color:"",endDate:s.date,...s};ui.schedCalTarget="start";ui.schedCalOpen=false;ui.schedFormOpen=true;ui.calMonth=s.date.slice(0,7);tab="schedule";render();window.scrollTo(0,0)}
 function deleteSched(){if(!confirm("この予定をゴミ箱へ移しますか？"))return;byId(data.schedules,ui.schedForm.id).deletedAt=new Date().toISOString();ui.schedForm=null;ui.schedFormOpen=false;save();toast("ゴミ箱へ移しました");render();window.scrollTo(0,0)}
 function deleteSchedById(id){const s=byId(data.schedules,id);if(!s||!confirm("「"+s.title+"」をゴミ箱へ移しますか？"))return;s.deletedAt=new Date().toISOString();if(ui.schedForm&&ui.schedForm.id===id){ui.schedForm=null;ui.schedFormOpen=false}save();toast("ゴミ箱へ移しました");render()}
 
