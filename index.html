@@ -17,7 +17,7 @@
 html,body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);margin:0;-webkit-text-size-adjust:100%;overflow-x:hidden;max-width:100%}
 body{padding:env(safe-area-inset-top) env(safe-area-inset-left) 0 env(safe-area-inset-right)}
 button,input,select,textarea{font:inherit;color:inherit}
-.page{max-width:560px;width:100%;margin:0 auto;padding:12px 16px calc(104px + env(safe-area-inset-bottom));overflow-x:clip}
+.page{max-width:560px;width:100%;margin:0 auto;padding:12px 16px calc(116px + env(safe-area-inset-bottom));overflow-x:clip}
 .top{display:flex;align-items:center;gap:10px;padding:8px 0 14px}
 .logo{width:52px;height:52px;border-radius:16px;background:var(--red);display:grid;place-items:center;font-size:30px;box-shadow:0 4px 0 var(--red-d);animation:bob 2.4s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
@@ -52,6 +52,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 .scrollrow{display:flex;gap:10px;overflow-x:auto;max-width:100%;min-width:0;padding:10px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .scrollrow::-webkit-scrollbar{display:none}
 .scrollrow .chip{flex:none;padding:14px 22px;font-size:19px;min-height:58px;border-radius:999px}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:6px}
+.setcard{touch-action:manipulation;text-align:left;background:var(--surface);border:3px solid var(--line);border-top:6px solid #e09a4e;border-radius:16px;padding:12px 14px;cursor:pointer;color:inherit;box-shadow:0 3px 0 var(--line);min-width:0}
+.setcard:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.setcard .setname{font-weight:900;font-size:17px;margin-bottom:6px}
+.setcard .setitem{display:flex;justify-content:space-between;gap:8px;color:var(--sub);font-weight:700;font-size:14px;line-height:1.7}
+.setcard .settotal{margin-top:6px;padding-top:6px;border-top:2px dashed var(--line);font-weight:900;text-align:right}
 .field{display:block;margin:0 0 12px}.field>span{display:block;font-weight:700;margin-bottom:4px}
 input[type=text],input[type=number],input[type=date],textarea,select{width:100%;border:3px solid var(--line);border-radius:14px;padding:11px 12px;background:var(--surface)}
 textarea{min-height:90px}
@@ -71,6 +77,25 @@ details.acc .inner{padding-bottom:14px}
 .catbtn{border:0;border-top:10px solid var(--c);background:var(--surface);border-radius:var(--r);box-shadow:0 5px 0 var(--line);padding:16px;text-align:left;min-height:118px;cursor:pointer;color:inherit}
 .catbtn:active{transform:translateY(3px);box-shadow:none}
 .catbtn .ico{font-size:36px}.catbtn b{display:block;font-size:19px}.catbtn small{color:var(--sub)}
+.mealhead{display:flex;align-items:center;gap:12px;padding:6px 0 14px}
+.mealhead h2{margin:0;font-size:30px;line-height:1.15}
+.mealhead .sub{margin:2px 0 0}
+.datenav{display:flex;align-items:center;gap:10px;margin:0 0 16px}
+.datenav .navbtn{width:52px;height:52px;flex:none;border-radius:16px;border:0;background:var(--surface);box-shadow:0 4px 0 var(--line);font-size:26px;font-weight:900;cursor:pointer;color:inherit}
+.datenav .navbtn:active{transform:translateY(3px);box-shadow:none}
+.datenav .datelabel{flex:1;text-align:center;font-size:24px;font-weight:900;min-width:0}
+.mealcard{border-bottom:10px solid var(--c);min-height:138px}
+.mealcard b{font-size:21px;line-height:1.35;margin:6px 0 4px}
+.mealcard .done{color:var(--ok);font-weight:800}
+.bigtotal{font-size:44px;font-weight:900;line-height:1.15}
+.mealband{display:block;width:100%;text-align:left;border:0;cursor:pointer;color:inherit;background:var(--tint-warm);border-radius:16px;padding:10px 14px;margin-top:8px}
+.mealband:active{transform:translateY(2px)}
+.mealband .mi{display:flex;justify-content:space-between;gap:10px;font-weight:700;line-height:1.9}
+.mealband .mi small{color:var(--sub);font-weight:700}
+.mealrec-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.mealrec-head b{font-size:20px}
+.mealrec-head .kcal{font-size:20px;font-weight:900;white-space:nowrap}
+
 .live{background:var(--surface);color:var(--ink);border-left:10px solid var(--red);border-radius:18px;padding:14px;text-align:center;margin:10px 0;box-shadow:0 4px 0 var(--line)}
 .live small{display:block;opacity:.9}.live b{font-size:36px}
 .progress{height:16px;background:var(--line);border-radius:999px;overflow:hidden}
@@ -95,7 +120,7 @@ details.acc .inner{padding-bottom:14px}
 .seg{display:flex;background:var(--line);border-radius:18px;padding:5px;gap:4px;margin:0 0 14px}
 .seg button{flex:1;min-width:0;border:0;background:none;border-radius:14px;padding:10px 2px;font-weight:800;font-size:16px;color:var(--sub);cursor:pointer}
 .seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.12)}
-.fab{position:fixed;right:18px;bottom:calc(96px + env(safe-area-inset-bottom));width:72px;height:72px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:42px;font-weight:900;line-height:1;box-shadow:0 5px 0 var(--red-d),0 10px 22px rgba(0,0,0,.25);cursor:pointer;z-index:20}
+.fab{position:fixed;right:18px;bottom:calc(106px + env(safe-area-inset-bottom));width:72px;height:72px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:42px;font-weight:900;line-height:1;box-shadow:0 5px 0 var(--red-d),0 10px 22px rgba(0,0,0,.25);cursor:pointer;z-index:20}
 .fab:active{transform:translateY(3px);box-shadow:0 2px 0 var(--red-d)}
 .switchrow{display:flex;align-items:center;gap:12px;padding:10px 2px;font-weight:800}
 .switch{position:relative;width:58px;height:34px;flex:none}
@@ -105,7 +130,7 @@ details.acc .inner{padding-bottom:14px}
 .switch input:checked+.track{background:var(--ok)}
 .switch input:checked+.track::after{left:27px}
 .schedform{padding:20px}
-.formactions{position:sticky;bottom:calc(82px + env(safe-area-inset-bottom));background:var(--surface);padding:10px 0 4px;margin-top:14px;border-top:2px solid var(--line);z-index:5}
+.formactions{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));background:var(--surface);padding:10px 0 4px;margin-top:14px;border-top:2px solid var(--line);z-index:5}
 .formerr{display:none;background:color-mix(in srgb,var(--err) 14%,var(--surface));color:var(--err);border:2px solid var(--err);border-radius:14px;padding:10px 14px;font-weight:800;margin-top:10px}
 .formerr.show{display:block}
 input.invalid{border-color:var(--err)!important;outline:3px solid color-mix(in srgb,var(--err) 35%,transparent)}
@@ -133,8 +158,9 @@ input.invalid{border-color:var(--err)!important;outline:3px solid color-mix(in s
 .schedacts{display:flex;gap:6px;flex:none;padding-top:2px}
 .schedacts .btn.small{min-height:38px;padding:4px 10px;border-radius:11px;font-size:13px;white-space:nowrap}
 .sun{color:var(--err)}.sat{color:var(--blue)}
-.nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:3px solid var(--line);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:10}
-.nav button{border:0;background:none;min-width:0;font-size:12px;font-weight:800;color:var(--sub);padding:4px 0;border-radius:14px;cursor:pointer}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:3px solid var(--line);display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:10}
+.nav::-webkit-scrollbar{display:none}
+.nav button{flex:0 0 auto;min-width:74px;min-height:58px;border:0;background:none;font-size:12px;font-weight:800;color:var(--sub);padding:5px 8px;border-radius:14px;cursor:pointer;scroll-snap-align:center}
 .nav button .ico{display:block;font-size:24px}
 .nav button.on{color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
 .banner{background:#fff3cd;color:#664d03;border-radius:16px;padding:12px 14px;margin-bottom:14px;font-weight:700}
@@ -142,8 +168,8 @@ input.invalid{border-color:var(--err)!important;outline:3px solid color-mix(in s
 .qty{display:inline-flex;align-items:center;gap:8px}
 .qty button{width:38px;height:38px;border-radius:50%;border:0;background:#f6d67c;color:#5a4300;font-weight:900;font-size:20px;box-shadow:0 3px 0 var(--yellow-d);cursor:pointer}
 table{width:100%;max-width:100%;border-collapse:collapse}td,th{word-break:break-word}th,td{padding:7px 4px;border-bottom:2px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
-.toast{pointer-events:none;position:fixed;left:16px;right:16px;bottom:calc(168px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:16px;padding:13px 16px;font-weight:800;text-align:center;z-index:30;animation:pop .25s}
-.livebar{pointer-events:none;position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));max-width:532px;margin:0 auto;z-index:15;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:18px;padding:10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 18px rgba(38,50,77,.16);animation:pop .2s}
+.toast{pointer-events:none;position:fixed;left:16px;right:16px;bottom:calc(178px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:16px;padding:13px 16px;font-weight:800;text-align:center;z-index:30;animation:pop .25s}
+.livebar{pointer-events:none;position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:532px;margin:0 auto;z-index:15;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:18px;padding:10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 18px rgba(38,50,77,.16);animation:pop .2s}
 .livebar.kcal{border-left:10px solid var(--red)}
 .livebar.money{border-left:10px solid var(--ok)}
 .livebar .lb-label{font-weight:800;font-size:14px;color:var(--sub)}
@@ -165,11 +191,114 @@ table{width:100%;max-width:100%;border-collapse:collapse}td,th{word-break:break-
 .okline{color:var(--ok);font-weight:800;font-size:18px}
 .overline{color:var(--err);font-weight:800;font-size:18px}
 @keyframes pop{from{transform:scale(.9);opacity:0}}
+
+
+/* ---------- ナビゲーション（v3.1.0: 左ドロワー・Todo/連絡帳単独ページ） ---------- */
+.menubtn{width:48px;height:48px;flex:none;border-radius:50%;border:0;background:var(--surface);box-shadow:0 4px 0 var(--line);font-size:23px;font-weight:900;cursor:pointer;color:inherit;line-height:1}
+.menubtn:active{transform:translateY(3px);box-shadow:none}
+.sched-head .menubtn{float:left;margin:2px 12px 8px 0}
+.pagehead{display:flex;align-items:center;gap:12px;padding:6px 0 14px}
+.pagehead h2{margin:0;font-size:30px;line-height:1.15}
+.pagehead .sub{margin:2px 0 0}
+.sumgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.sumcard{border:0;border-top:8px solid var(--c);background:var(--surface);border-radius:18px;box-shadow:0 4px 0 var(--line);padding:12px 6px;cursor:pointer;color:inherit;text-align:center;min-height:92px}
+.sumcard:active{transform:translateY(3px);box-shadow:none}
+.sumcard b{display:block;font-size:30px;line-height:1.2}
+.sumcard small{color:var(--sub);font-weight:800}
+.sumcard.on{outline:3px solid var(--c);outline-offset:-3px}
+.foldergrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}
+.foldercard{border:0;border-top:8px solid var(--c,#e09a4e);background:var(--surface);border-radius:18px;box-shadow:0 4px 0 var(--line);padding:13px 14px;cursor:pointer;color:inherit;text-align:left;min-height:84px;min-width:0}
+.foldercard:active{transform:translateY(3px);box-shadow:none}
+.foldercard b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foldercard small{color:var(--sub);font-weight:700}
+.todocheck{width:46px;height:46px;flex:none;border-radius:50%;border:3px solid var(--line);background:var(--surface);font-size:23px;font-weight:900;cursor:pointer;color:var(--ok);line-height:1}
+.todocheck.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.todocheck:active{transform:scale(.93)}
+.due-over{color:var(--err)!important;font-weight:900}
+.due-today{color:#c47b12!important;font-weight:900}
+@media(prefers-color-scheme:dark){.due-today{color:#e8b34b!important}}
+.drawer-wrap{position:fixed;inset:0;z-index:50;pointer-events:none}
+.drawer-bg{position:absolute;inset:0;background:rgba(38,50,77,.45);opacity:0;transition:opacity .25s}
+.drawer{position:absolute;left:0;top:0;bottom:0;width:min(84vw,330px);background:var(--surface);color:var(--ink);box-shadow:8px 0 28px rgba(38,50,77,.25);transform:translateX(-105%);transition:transform .28s ease;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(14px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom))}
+.drawer-wrap.open{pointer-events:auto}
+.drawer-wrap.open .drawer-bg{opacity:1}
+.drawer-wrap.open .drawer{transform:none}
+.drawer-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.drawer-head .logo{width:46px;height:46px;font-size:26px;animation:none}
+.drawer-head b{font-size:21px;display:block;line-height:1.2}
+.drawer-head small{color:var(--sub);font-weight:700}
+.drawer-close{margin-left:auto;width:44px;height:44px;flex:none;border-radius:50%;border:0;background:var(--bg);box-shadow:0 3px 0 var(--line);font-size:20px;font-weight:900;cursor:pointer;color:inherit}
+.drawer-sec{color:var(--sub);font-weight:900;font-size:13px;margin:16px 4px 6px}
+.drawer-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;border-radius:16px;padding:10px;cursor:pointer;color:inherit;min-height:58px}
+.drawer-item:active{transform:scale(.98)}
+.drawer-item.on{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red);font-weight:900}
+.drawer-item .ico{font-size:25px}
+.drawer-item .grow{flex:1;min-width:0}
+.drawer-item small{display:block;color:var(--sub);font-weight:700}
+.drawer-badge{background:var(--red);color:#fff;border-radius:999px;padding:1px 10px;font-weight:900;font-size:13px;flex:none}
+.drawer-foot{color:var(--sub);font-size:13px;font-weight:700;margin:18px 4px 0;border-top:2px solid var(--line);padding-top:12px}
+
+/* ---------- メモ帳（v3.0.0） ---------- */
+.mm-wrap{font-size:calc(16px*var(--mmfs,1))}
+.mm-head{display:flex;align-items:center;gap:10px;padding:6px 2px 12px}
+.mm-head h2{margin:0;font-size:1.7em;line-height:1.15}
+.mm-head .mm-clock{margin-left:auto;color:var(--sub);font-weight:700;font-size:.9em;text-align:right}
+.mm-bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.mm-bar .btn{flex:1;min-width:0}
+.mm-toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.mm-toolbar .btn{flex:1;min-width:0;padding:6px 4px;font-size:.88em}
+.mm-search{margin:0 0 12px}
+.mm-crumb{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-weight:800}
+.mm-crumb .path{color:var(--sub);font-size:.9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-list{background:var(--surface);border-radius:var(--r);box-shadow:0 4px 0 var(--line);padding:6px 10px;margin:0 0 14px}
+.mm-row{display:flex;align-items:center;gap:8px;padding:12px 4px;border-bottom:2px solid var(--line);cursor:pointer;min-height:52px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.mm-row:last-child{border-bottom:0}
+.mm-row:active{background:color-mix(in srgb,var(--blue) 8%,transparent)}
+.mm-row .mm-ico{font-size:1.35em;flex:none}
+.mm-row .mm-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:1.05em}
+.mm-row .mm-meta{color:var(--sub);font-size:.8em;flex:none;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-row .mm-stars{color:#e8b34b;font-size:.85em;flex:none}
+.mm-dot{width:12px;height:12px;border-radius:50%;flex:none}
+.mm-menu-btn{border:0;background:none;color:var(--sub);font-size:1.3em;padding:6px 10px;cursor:pointer;flex:none;min-height:44px}
+.mm-hl{background:var(--surface);border-radius:var(--r);box-shadow:0 4px 0 var(--line);margin:0 0 12px;padding:4px 14px}
+.mm-hl>summary{cursor:pointer;font-weight:900;padding:12px 0;list-style:none}
+.mm-hl>summary::-webkit-details-marker{display:none}
+.mm-hl .inner{padding-bottom:10px}
+.mm-overlay{position:fixed;inset:0;background:rgba(38,50,77,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.mm-sheet{background:var(--surface);color:var(--ink);border-radius:24px 24px 0 0;width:100%;max-width:560px;max-height:86vh;overflow:auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:pop .2s}
+.mm-sheet h3{margin:0 0 12px;font-size:1.2em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-sheet .btn{width:100%;display:block;margin:0 0 8px;text-align:left}
+.mm-sheet .mm-sec{color:var(--sub);font-weight:800;font-size:.85em;margin:12px 0 6px}
+.mm-colors{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}
+.mm-colorbtn{width:40px;height:40px;border-radius:50%;border:3px solid rgba(0,0,0,.08);cursor:pointer;padding:0;color:#fff;font-weight:900}
+.mm-editor{background:var(--surface);border-radius:var(--r);box-shadow:0 4px 0 var(--line);padding:16px;margin:0 0 14px}
+.mm-title{font-size:1.35em;font-weight:900;padding:12px;border-radius:16px}
+.mm-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.mm-tools .btn{min-height:44px;padding:6px 12px}
+.mm-rtbar{display:flex;gap:6px;overflow-x:auto;padding:8px 2px;border-top:2px solid var(--line);border-bottom:2px solid var(--line);margin:0 0 10px;scrollbar-width:none}
+.mm-rtbar::-webkit-scrollbar{display:none}
+.mm-rtbar button,.mm-rtbar select{flex:none;border:2px solid var(--line);background:var(--surface);border-radius:12px;min-height:44px;padding:6px 12px;font-weight:800;cursor:pointer;color:inherit}
+.mm-rtbar input[type=color]{flex:none;width:48px;height:44px;padding:4px;border:2px solid var(--line);border-radius:12px;background:var(--surface)}
+.mm-rich{min-height:320px;outline:0;line-height:1.8;font-size:1.08em;white-space:pre-wrap;word-break:break-word;padding:8px 2px}
+.mm-rich:empty:before{content:attr(data-placeholder);color:var(--sub)}
+.mm-rich h1,.mm-rich h2,.mm-rich h3{margin:.5em 0 .25em;line-height:1.3}
+.mm-rich blockquote{margin:.5em 0;padding-left:12px;border-left:5px solid var(--blue);color:var(--sub)}
+.mm-rich a{color:var(--blue-d);text-decoration:underline}
+.mm-rich ul,.mm-rich ol{white-space:normal;margin:.4em 0;padding-left:1.6em}
+.mm-savestate{color:var(--sub);font-size:.85em;border-top:2px solid var(--line);padding-top:10px;margin-top:10px}
+.mm-tagchip{border:2px solid var(--line);background:var(--tint-blue);border-radius:999px;padding:4px 12px;font-weight:800;cursor:pointer;color:inherit}
+.mm-item{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:2px solid var(--line)}
+.mm-item input[type=checkbox]{width:26px;height:26px;flex:none;accent-color:var(--ok)}
+.mm-item input[type=text]{flex:1;min-width:0;border:0;background:none;outline:0;font-size:1.05em;padding:6px 2px}
+.mm-item.done input[type=text]{text-decoration:line-through;color:var(--sub)}
+.mm-locked{background:var(--tint-warm);border-left:8px solid var(--yellow);border-radius:14px;padding:10px 14px;font-weight:800;margin:10px 0}
+.mm-manual{white-space:pre-wrap;line-height:1.8}
 </style>
 </head>
 <body>
 <div class="page" id="app"></div>
-<nav class="nav" id="nav"></nav>
+<div id="drawer-root"></div>
+<nav class="nav" id="nav" aria-label="メインメニュー"></nav>
 <div id="toast"></div>
 <script>
 "use strict";
@@ -203,15 +332,16 @@ function seed(){return{
   {id:"paypay",name:"PayPay",icon:"📱",color:"#d96a63",initial:0,archived:false},
   {id:"credit",name:"クレジットカード",icon:"💳",color:"#8a76d6",initial:0,archived:false},
   {id:"gyomu",name:"業務スーパー",icon:"🏪",color:"#3da97c",initial:0,archived:false},
-  {id:"ecos",name:"エコス",icon:"🛒",color:"#3d9dbd",initial:0,archived:false}],
+  {id:"ecos",name:"エコス",icon:"🛒",color:"#3d9dbd",initial:0,archived:false},
+  {id:"pasmo",name:"PASMO",icon:"🚃",color:"#3da97c",initial:0,archived:false}],
  incomeCats:[["生活保護費","🏠","#3da97c"],["作業所B工賃","🛠️","#3d9dbd"],["障害年金","🌷","#d97bb5"],["その他","📦","#9aa7ba"]].map(([name,icon,color],i)=>({id:"inc"+i,name,icon,color,archived:false})),
- expenseCats:[["家賃","🏠","#e2605c"],["管理費","🧹","#e09a4e"],["電気","💡","#d9a93a"],["ガス","🔥","#e09a4e"],["水道","💧","#3d9dbd"],["食費","🍚","#3da97c"],["通信費","📶","#8a76d6"],["サブスク","🎬","#d97bb5"],["雑費","🧺","#71809a"],["その他","📦","#9aa7ba"]].map(([name,icon,color],i)=>({id:"exp"+i,name,icon,color,archived:false})),
- transactions:[],budgetFood:0,shoppingCart:{items:[],accountId:"paypay"},
- foods:[["ご飯",234,"茶碗1杯","食べ物"],["白米100グラム",156,"100g","食べ物"],["白米150グラム",234,"150g","食べ物"],["食パン",158,"6枚切り1枚","食べ物"],["卵",91,"1個","食べ物"],["バナナ",93,"1本","食べ物"],["おにぎり",180,"1個","食べ物"],["味噌汁",40,"1杯","食べ物"],["カップ麺",350,"1食","食べ物"],["牛乳",134,"コップ1杯","飲み物"]].map(([name,kcal,unit,group],i)=>({id:"food"+i,name,kcal,unit,group,per100:name==="白米100グラム",archived:false})),
+ expenseCats:[["家賃","🏠","#e2605c"],["管理費","🧹","#e09a4e"],["電気","💡","#d9a93a"],["ガス","🔥","#e09a4e"],["水道","💧","#3d9dbd"],["食費","🍚","#3da97c"],["通信費","📶","#8a76d6"],["サブスク","🎬","#d97bb5"],["交通費","🚃","#3da97c"],["雑費","🧺","#71809a"],["その他","📦","#9aa7ba"]].map(([name,icon,color],i)=>({id:"exp"+i,name,icon,color,archived:false})),
+ transactions:[],budgetFood:0,shoppingCart:{items:[],accountId:"paypay",store:""},
+ foods:[["白米100g",156,"100g","食べ物"],["白米150g",234,"150g","食べ物"],["食パン",158,"6枚切り1枚","食べ物"],["卵",91,"1個","食べ物"],["バナナ",93,"1本","食べ物"],["おにぎり",180,"1個","食べ物"],["味噌汁",40,"1杯","食べ物"],["カップ麺",350,"1食","食べ物"],["牛乳",134,"コップ1杯","飲み物"]].map(([name,kcal,unit,group],i)=>({id:"food"+i,name,kcal,unit,group,per100:name==="白米100g",archived:false})),
  mealSets:[
   {id:"set-asagohan",name:"朝ごはん",items:[{foodId:"",name:"朝ごはん",kcal:300,qty:1}]},
-  {id:"set-bangohan",name:"晩御飯",items:[{foodId:"",name:"晩御飯",kcal:500,qty:1}]},
-  {id:"set-sagyosho-bento",name:"作業所B弁当",items:[{foodId:"",name:"お弁当",kcal:500,qty:1},{foodId:"food2",name:"白米150グラム",kcal:234,qty:1},{foodId:"food7",name:"味噌汁",kcal:40,qty:1}]}],
+  {id:"set-bangohan",name:"晩ごはん",items:[{foodId:"",name:"晩ごはん",kcal:500,qty:1}]},
+  {id:"set-sagyosho-bento",name:"作業所B弁当",items:[{foodId:"",name:"お弁当",kcal:500,qty:1},{foodId:"food2",name:"白米150g",kcal:234,qty:1},{foodId:"food7",name:"味噌汁",kcal:40,qty:1}]}],
  meals:[],
  exTypes:[
   {id:"walk",name:"散歩",kind:"cardio",met:3,part:"",archived:false},
@@ -393,12 +523,86 @@ function explainBalance(){
 /* ---------- 画面状態 ---------- */
 let tab="home";
 let ui={finMonth:today().slice(0,7),mealDate:today(),exDate:today(),schedRange:"week",
- finForm:null,mealForm:null,exForm:null,schedForm:null,schedFormOpen:false,calMonth:today().slice(0,7),draft:null,trendDays:7,noteFolderId:"",contactQuery:"",noteForm:null,contactForm:null};
-const TABS=[["home","🏠","ホーム"],["schedule","📅","予定"],["meal","🍚","食事"],["exercise","🏃","運動"],["finance","👛","家計簿"],["settings","⚙️","設定"]];
-function go(t){tab=t;render();window.scrollTo(0,0)}
+ finForm:null,mealForm:null,exForm:null,schedForm:null,schedFormOpen:false,calMonth:today().slice(0,7),draft:null,trendDays:7,noteFolderId:"",contactQuery:"",noteForm:null,contactForm:null,
+ drawerOpen:false,todoFolderId:"",todoQuery:"",todoFilter:"all",todoSort:"due",todoForm:null,todoDoneOpen:false,
+ contactFolderId:"",contactSort:"pri"};
+const TABS=[["home","🏠","ホーム"],["schedule","📅","予定"],["meal","🍚","食事"],["exercise","🏃","運動"],["finance","👛","家計簿"],["memo","📝","メモ"],["todo","✅","Todo"],["contacts","📇","連絡帳"],["settings","⚙️","設定"]];
+function go(t){
+ ui.drawerOpen=false;ui._drawerShown=false;
+ if(document.body&&document.body.style)document.body.style.overflow="";
+ if(t==="meal"){ui.mealView="";ui.mealForm=null}
+ if(t==="memo"){ui.memoView="";ui.editNoteId="";ui.memoMenu=null;ui.memoListMenu=false;ui.noteFolderId="";ui.memoQuery=""}
+ if(t==="todo"){ui.todoFolderId="";ui.todoQuery="";ui.todoFilter="all";ui.todoForm=null}
+ if(t==="contacts"){ui.contactFolderId="";ui.contactQuery="";ui.contactForm=null}
+ tab=t;render();window.scrollTo(0,0);
+}
+
+/* ---------- 左ドロワーメニュー（v3.1.0） ---------- */
+function menuBtnHTML(){
+ return '<button type="button" class="menubtn" aria-label="メニューを開く" onclick="openDrawer()">☰</button>';
+}
+function drawerItemHTML(icon,name,sub,onclick,active,badge){
+ return '<button type="button" class="drawer-item'+(active?" on":"")+'" onclick="'+onclick+'">'
+  +'<span class="ico">'+icon+'</span><span class="grow">'+esc(name)
+  +(sub?'<small>'+esc(sub)+'</small>':"")+'</span>'
+  +(badge?'<span class="drawer-badge">'+badge+'</span>':"")
+  +'<span class="chev">›</span></button>';
+}
+function drawerHTML(){
+ const todoLeft=alive(data.todos).filter(t=>!t.done).length;
+ const overdue=alive(data.todos).filter(t=>!t.done&&t.due&&t.due<today()).length;
+ const subs={home:"今日のバランス・ミカサ",schedule:"予定とカウントダウン",meal:"朝・昼・夜・間食",
+  exercise:"有酸素・筋トレ",finance:"残高・買い物リスト",memo:"メモ帳・リスト",
+  todo:overdue?"期限切れ "+overdue+"件":"やることと期限",contacts:"電話番号とフォルダ",settings:"プロフィール・バックアップ"};
+ let h='<div class="drawer-wrap'+(ui._drawerShown?" open":"")+'" id="drawer-wrap">'
+  +'<div class="drawer-bg" onclick="closeDrawer()"></div>'
+  +'<aside class="drawer" aria-label="メニュー">'
+  +'<div class="drawer-head"><div class="logo">🌱</div><div><b>MY LIFE</b><small>v3.1.0</small></div>'
+  +'<button type="button" class="drawer-close" aria-label="メニューを閉じる" onclick="closeDrawer()">✕</button></div>'
+  +'<div class="drawer-sec">メニュー</div>';
+ for(const[id,icon,name]of TABS)
+  h+=drawerItemHTML(icon,name,subs[id]||"","drawerGo('"+id+"')",tab===id,id==="todo"&&todoLeft?todoLeft:"");
+ h+='<div class="drawer-sec">便利な入口</div>'
+  +drawerItemHTML("📈","傾向と対策","食事・運動・体重の判定","drawerGo('trend')",tab==="trend","")
+  +drawerItemHTML("🛒","買い物リスト","店・品名・金額を家計簿へ","drawerAction('shopping')",false,"")
+  +drawerItemHTML("🐱","ミカサに記録","一問一答で全カテゴリ登録","drawerAction('mikasa')",false,"")
+  +'<p class="drawer-foot">記録はこの端末の中に保存されます。<br>下のメニューは横にスクロールできます。</p>'
+  +'</aside></div>';
+ return h;
+}
+function renderDrawer(){
+ const root=$("drawer-root");if(!root)return;
+ root.innerHTML=ui.drawerOpen?drawerHTML():"";
+}
+function openDrawer(){
+ ui.drawerOpen=true;ui._drawerShown=false;
+ renderDrawer();
+ if(document.body&&document.body.style)document.body.style.overflow="hidden";
+ const show=()=>{ui._drawerShown=true;const w=$("drawer-wrap");if(w&&w.classList)w.classList.add("open")};
+ if(typeof requestAnimationFrame==="function")requestAnimationFrame(()=>requestAnimationFrame(show));
+ else show();
+}
+function closeDrawer(){
+ if(!ui.drawerOpen)return;
+ ui._drawerShown=false;
+ const w=$("drawer-wrap");if(w&&w.classList)w.classList.remove("open");
+ if(document.body&&document.body.style)document.body.style.overflow="";
+ setTimeout(()=>{if(!ui._drawerShown){ui.drawerOpen=false;renderDrawer()}},280);
+}
+function drawerGo(t){go(t)}
+function drawerAction(kind){
+ ui.drawerOpen=false;ui._drawerShown=false;
+ if(document.body&&document.body.style)document.body.style.overflow="";
+ if(kind==="shopping")openShopping();
+ else if(kind==="mikasa")startWizard();
+ else render();
+}
+if(window.addEventListener)window.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&ui.drawerOpen)closeDrawer();
+});
+function goManage(kind){ui.openManage=kind;tab="settings";render();const el=document.getElementById("manage-"+kind);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
 function chips(items,sel,fn){return '<div class="chips">'+items.map(i=>'<button type="button" class="chip'+(sel===i.id?" on":"")+'" style="--c:'+(i.color||"#e2605c")+'" onclick="'+fn+"('"+i.id+"')\">"+esc(i.icon?i.icon+" ":"")+esc(i.name)+"</button>").join("")+"</div>"}
 function accChips(sel,fn){return chips(data.accounts.filter(a=>!a.archived),sel,fn)}
-function mealAccChips(sel,fn){return chips(data.accounts.filter(a=>!a.archived&&a.id!=="bank"),sel,fn)}
 /* ---------- 固定ライブバー（入力中も常時表示） ---------- */
 function liveBarHTML(kind,label,value,sub){
  return '<div class="livebar-spacer"></div><div class="livebar '+kind+'" id="livebar" role="status">'
@@ -414,15 +618,13 @@ function setLiveBar(label,value,sub){
 }
 function mealBarHTML(){
  const f=ui.mealForm||{};
- const price=Number(f.price)||0;
  return liveBarHTML("kcal","🍚 いまの合計",num(mealFormKcal())+" kcal",
-  mealTypeName(f.type||"lunch")+"・"+(f.items?f.items.length:0)+"品"+(price?"・購入 "+yen(price):""));
+  mealTypeName(f.type||"lunch")+"・"+(f.items?f.items.length:0)+"品");
 }
 function updateMealBar(){
  ensureMealForm();
- const price=Number(ui.mealForm.price)||0;
  setLiveBar(null,num(mealFormKcal())+" kcal",
-  mealTypeName(ui.mealForm.type)+"・"+ui.mealForm.items.length+"品"+(price?"・購入 "+yen(price):""));
+  mealTypeName(ui.mealForm.type)+"・"+ui.mealForm.items.length+"品");
 }
 function exBarHTML(){
  const f=ui.exForm||{},t=byId(data.exTypes,f.typeId);
@@ -474,22 +676,27 @@ function shopPreview(){
  const catName=((byId(data.expenseCats,f.categoryId)||{}).name||"");
  return{label:"🛒 買い物リスト 合計 "+yen(total),
   value:yen(bal-total),
-  sub:accName(cart.accountId)+"残高："+yen(bal)+" → 確定後"+(typed>0&&catName?"（入力中："+catName+" "+yen(typed)+"）":"")};
+  sub:accName(cart.accountId)+"残高："+yen(bal)+" → 確定後"+(typed>0?"（入力中："+(((f.store||"")+" "+(f.name||"")).trim()||catName)+" "+yen(typed)+"）":"")};
 }
 function shopBarHTML(){const pv=shopPreview();return liveBarHTML("money",pv.label,pv.value,pv.sub)}
 function updateShopBar(){ui.barMode="shop";const pv=shopPreview();setLiveBar(pv.label,pv.value,pv.sub)}
 function shopToggle(el){ui.shopOpen=el.open;if(el.open)updateShopBar();else updateFinBar()}
 if(window.addEventListener)window.addEventListener("error",e=>{try{toast("エラーが出ました："+(e.message||"不明"))}catch(_){}});
 function render(){
- $("nav").innerHTML=TABS.map(([id,icon,name])=>'<button class="'+(tab===id?"on":"")+'" onclick="go(\''+id+'\')"><span class="ico">'+icon+"</span>"+name+"</button>").join("");
+ $("nav").innerHTML=TABS.map(([id,icon,name])=>'<button data-tab="'+id+'" class="'+(tab===id?"on":"")+'" onclick="go(\''+id+'\')"><span class="ico">'+icon+"</span>"+name+"</button>").join("");
+ try{
+  const nav=$("nav"),btn=nav&&nav.querySelector?nav.querySelector("button.on"):null;
+  if(btn&&btn.scrollIntoView)btn.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});
+ }catch(e){}
  const warn=storageOK?"":'<div class="banner">⚠️ この開き方では記録が保存できません。Safariで開いてホーム画面に追加し、アイコンから使ってください。</div>';
- const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,settings:settingsHTML,trend:trendHTML};
+ const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML};
  try{$("app").innerHTML=warn+(views[tab]||views.home)()}
  catch(err){$("app").innerHTML=warn+'<div class="card"><h2 class="h2">⚠️ 表示エラー</h2><p class="muted">'+esc(err&&err.message||err)+'</p><button type="button" class="btn primary full" onclick="go(\'home\')">ホームへ戻る</button></div>'}
+ renderDrawer();
 }
 /* ---------- ホーム ---------- */
 function headerHTML(){
- return '<div class="top"><div class="logo">🌱</div><div><h1>MY LIFE</h1><p class="sub">'+dateLabel(today())+(HOLIDAYS[today()]?"・"+HOLIDAYS[today()]:"")+'</p></div><span class="ver">v1.7.3</span></div>';
+ return '<div class="top">'+menuBtnHTML()+'<div class="logo">🌱</div><div><h1>MY LIFE</h1><p class="sub">'+dateLabel(today())+(HOLIDAYS[today()]?"・"+HOLIDAYS[today()]:"")+'</p></div><span class="ver">v3.1.0</span></div>';
 }
 function homeHTML(){
  const b=balanceToday(),ym=today().slice(0,7),ms=monthSummary(ym);
@@ -745,7 +952,7 @@ function nowCardHTML(){
 function scheduleHTML(){
  if(ui.schedFormOpen)return schedFormScreenHTML();
  const t=today(),d=parseD(t);
- let h='<div class="sched-head"><span class="ver" style="float:right">v1.7.3</span><div class="bigdate">'+(d.getMonth()+1)+"月"+d.getDate()+"日（"+DOW[d.getDay()]+"）</div>"
+ let h='<div class="sched-head">'+menuBtnHTML()+'<span class="ver" style="float:right">v3.1.0</span><div class="bigdate">'+(d.getMonth()+1)+"月"+d.getDate()+"日（"+DOW[d.getDay()]+"）</div>"
   +'<div class="era">'+d.getFullYear()+"年・"+eraLabel(t)+(HOLIDAYS[t]?"・🎌 "+HOLIDAYS[t]:"")+'</div></div>';
  /* カウントダウンカード（要約＋開閉で1年先まで） */
  const cd=countdownList();
@@ -788,14 +995,14 @@ function scheduleHTML(){
  }
  if(!any)h+='<p class="muted">この期間の予定はありません。</p>';
  h+="</div>";
- h+='<button class="row card" style="cursor:pointer" onclick="go(\'settings\')"><span class="ico">🏷️</span><span class="grow"><b>予定の種類</b><small>追加・名前の変更・カウントダウンの対象</small></span><span class="chev">›</span></button>';
+ h+='<button class="row card" style="cursor:pointer" onclick="goManage(\'schedCats\')"><span class="ico">🏷️</span><span class="grow"><b>予定の種類</b><small>追加・名前の変更・カウントダウンの対象</small></span><span class="chev">›</span></button>';
  h+='<div style="height:88px"></div><button class="fab" aria-label="予定を追加" onclick="openSchedForm()">＋</button>';
  return h;
 }
 function openSchedForm(){ui.schedForm=null;ui.schedCalTarget="start";ui.schedCalOpen=false;ensureSchedForm();ui.schedFormOpen=true;ui.calMonth=ui.schedForm.date.slice(0,7);render();window.scrollTo(0,0)}
 function closeSchedForm(){ui.schedForm=null;ui.schedFormOpen=false;ui.schedCalOpen=false;render();window.scrollTo(0,0)}
 function schedFormScreenHTML(){ensureSchedForm();const f=ui.schedForm;
- return '<div class="formhead"><button class="backbtn" aria-label="戻る" onclick="closeSchedForm()">←</button><h2>'+(f.id?"予定を編集":"予定を追加")+'</h2><span class="ver">v1.7.3</span></div>'+schedFormHTML();}
+ return '<div class="formhead"><button class="backbtn" aria-label="戻る" onclick="closeSchedForm()">←</button><h2>'+(f.id?"予定を編集":"予定を追加")+'</h2><span class="ver">v3.1.0</span></div>'+schedFormHTML();}
 function calendarHTML(selDate){
  const[y,m]=ui.calMonth.split("-").map(Number);
  const first=new Date(y,m-1,1),last=new Date(y,m,0).getDate();
@@ -893,43 +1100,145 @@ function deleteSched(){if(!confirm("この予定をゴミ箱へ移しますか�
 function deleteSchedById(id){const s=byId(data.schedules,id);if(!s||!confirm("「"+s.title+"」をゴミ箱へ移しますか？"))return;s.deletedAt=new Date().toISOString();if(ui.schedForm&&ui.schedForm.id===id){ui.schedForm=null;ui.schedFormOpen=false}save();toast("ゴミ箱へ移しました");render()}
 
 /* ---------- 食事 ---------- */
-const MEAL_TYPES=[["breakfast","🌅 朝ご飯"],["lunch","☀️ 昼ご飯"],["dinner","🌙 夜ご飯"],["snack","🍪 間食"]];
+const MEAL_TYPES=[["breakfast","🌅 朝ご飯"],["lunch","🍱 昼ご飯"],["dinner","🌙 夜ご飯"],["snack","🍪 間食"]];
+const MEAL_META={breakfast:{icon:"🌅",short:"朝",color:"#f2c94c"},lunch:{icon:"🍱",short:"昼",color:"#e09a4e"},dinner:{icon:"🌙",short:"夜",color:"#8a76d6"},snack:{icon:"🍪",short:"間食",color:"#3da97c"}};
 const mealTypeName=t=>(MEAL_TYPES.find(x=>x[0]===t)||[])[1]||t;
-function ensureMealForm(){if(!ui.mealForm)ui.mealForm={id:"",date:ui.mealDate,type:"lunch",items:[],price:"",accountId:"paypay"}}
+const mealKcalOf=m=>Math.round(m.items.reduce((s,i)=>s+i.kcal*i.qty,0));
+function ensureMealForm(){if(!ui.mealForm)ui.mealForm={id:"",date:ui.mealDate,type:"lunch",items:[]}}
 function mealFormKcal(){ensureMealForm();return Math.round(ui.mealForm.items.reduce((s,i)=>s+i.kcal*i.qty,0))}
 function mealHTML(){
- let h=headerHTML();
- h+='<div class="btns"><button class="btn small" onclick="ui.mealDate=addDays(ui.mealDate,-1);render()">◀ 前の日</button>'
-  +'<b style="flex:1;text-align:center">'+dateLabel(ui.mealDate)+'</b>'
-  +'<button class="btn small" onclick="ui.mealDate=addDays(ui.mealDate,1);render()">次の日 ▶</button></div>';
+ if(ui.mealView==="form"&&ui.mealForm)return mealFormHTML();
+ if(ui.mealView==="list")return mealListHTML();
+ if(ui.mealView==="stats")return mealStatsHTML();
+ if(ui.mealView==="foods")return mealFoodsHTML();
+ return mealTopHTML();
+}
+function mealHeadHTML(title,sub){
+ return '<div class="mealhead">'+menuBtnHTML()+'<div><h2>'+title+'</h2><p class="sub">'+sub+'</p></div><span class="ver">v3.1.0</span></div>';
+}
+function mealSubHeadHTML(title,sub){
+ return '<div class="formhead"><button class="backbtn" aria-label="戻る" onclick="closeMealSub()">←</button>'
+  +'<div><h2>'+title+'</h2><p class="sub" style="margin:0">'+sub+'</p></div><span class="ver">v3.1.0</span></div>';
+}
+function closeMealSub(){ui.mealView="";ui.mealForm=null;render();window.scrollTo(0,0)}
+function mealItemQtyLabel(i){
+ if(i.per100)return Math.round(i.qty*100)+"g";
+ const food=i.foodId?byId(data.foods,i.foodId):null;
+ if(food&&food.unit)return i.qty+food.unit.replace(/^[0-9.]+/,"");
+ return i.qty!==1?"×"+i.qty:"";
+}
+function mealBandHTML(m){
+ return '<button type="button" class="mealband" onclick="editMeal(\''+m.id+'\')">'
+  +m.items.map(i=>'<span class="mi"><span>'+esc(i.name)+' <small>'+esc(mealItemQtyLabel(i))+'</small></span><span>'+num(i.kcal*i.qty)+'kcal</span></span>').join("")
+  +(m.price?'<span class="mi"><small>購入 '+yen(m.price)+'（'+esc(accName(m.accountId))+'）</small><small>タップで編集 ›</small></span>':'<span class="mi"><small></small><small>タップで編集 ›</small></span>')
+  +"</button>";
+}
+function mealTopHTML(){
+ let h=mealHeadHTML("食事","食べたものとカロリー");
+ const isToday=ui.mealDate===today();
+ h+='<div class="datenav"><button type="button" class="navbtn" aria-label="前の日" onclick="ui.mealDate=addDays(ui.mealDate,-1);render()">‹</button>'
+  +'<div class="datelabel">'+dateLabel(ui.mealDate)+(isToday?"　今日":"")+"</div>"
+  +'<button type="button" class="navbtn" aria-label="次の日" onclick="ui.mealDate=addDays(ui.mealDate,1);render()">›</button></div>';
+ if(!isToday)h+='<button class="btn full" style="margin:-6px 0 14px" onclick="ui.mealDate=today();render()">今日に戻る</button>';
  const meals=alive(data.meals).filter(m=>m.date===ui.mealDate);
- h+='<div class="card accent"><h2 class="h2">🍚 この日の合計 '+num(mealKcalOn(ui.mealDate))+'kcal</h2>';
- h+=meals.length?meals.map(m=>'<div class="row"><span class="grow"><b>'+mealTypeName(m.type)+'</b><small>'
-   +m.items.map(i=>esc(i.name)+(i.qty!==1?"×"+i.qty:"")).join("、")+(m.price?"／"+yen(m.price)+"（"+accName(m.accountId)+"）":"")
-   +'</small></span><b>'+num(m.items.reduce((s,i)=>s+i.kcal*i.qty,0))+'kcal</b>'
-   +'<button class="btn small" onclick="editMeal(\''+m.id+'\')">編集</button></div>').join("")
-  :'<p class="muted">この日の食事記録はありません。</p>';
- h+="</div>";
+ h+='<div class="grid2" style="margin-bottom:16px">'+MEAL_TYPES.map(([id])=>{
+  const meta=MEAL_META[id],ms=meals.filter(m=>m.type===id);
+  const total=ms.reduce((s,m)=>s+mealKcalOf(m),0);
+  return '<button type="button" class="catbtn mealcard" style="--c:'+meta.color+'" onclick="openMealType(\''+id+'\')">'
+   +'<span class="ico">'+meta.icon+'</span><b>'+meta.short+'は何食べた？</b>'
+   +(ms.length?'<small class="done">記録あり ✓　'+num(total)+'kcal</small>':'<small>タップして記録</small>')
+   +"</button>"}).join("")+"</div>";
+ h+='<div class="card"><p class="muted" style="margin:0">この日の合計</p><div class="bigtotal">'+num(mealKcalOn(ui.mealDate))+' kcal</div></div>';
+ for(const [id] of MEAL_TYPES){
+  const ms=meals.filter(m=>m.type===id);
+  if(!ms.length)continue;
+  h+='<div class="card"><div class="mealrec-head"><b>'+mealTypeName(id)+'</b><span class="kcal">'+num(ms.reduce((s,m)=>s+mealKcalOf(m),0))+' kcal</span></div>'
+   +ms.map(m=>mealBandHTML(m)).join("")+"</div>";
+ }
+ h+='<div class="card">'
+  +'<button type="button" class="row" onclick="openMealStats()"><span class="ico">📊</span><span class="grow"><b>食事の統計</b><small>週・月の平均、食事別、食品別</small></span><span class="chev">›</span></button>'
+  +'<button type="button" class="row" onclick="openMealFoods()"><span class="ico">🥗</span><span class="grow"><b>食品の登録</b><small>食品とカロリーの一覧</small></span><span class="chev">›</span></button>'
+  +"</div>";
+ return h;
+}
+function openMealType(type){
+ const ms=alive(data.meals).filter(m=>m.date===ui.mealDate&&m.type===type);
+ if(ms.length===1){editMeal(ms[0].id);return}
+ if(ms.length>1){ui.mealListType=type;ui.mealView="list";render();window.scrollTo(0,0);return}
+ newMealForm(type);
+}
+function newMealForm(type){
+ ui.mealForm={id:"",date:ui.mealDate,type,items:[]};
+ ui.mealView="form";tab="meal";render();window.scrollTo(0,0);
+}
+function mealListHTML(){
+ const type=ui.mealListType||"lunch";
+ const ms=alive(data.meals).filter(m=>m.date===ui.mealDate&&m.type===type);
+ let h=mealSubHeadHTML(mealTypeName(type),dateLabel(ui.mealDate)+"の記録（"+ms.length+"件）");
+ h+='<div class="card"><p class="muted" style="margin-top:0">編集する記録をタップしてください。</p>'
+  +ms.map(m=>mealBandHTML(m)).join("")+"</div>";
+ h+='<button class="btn primary full" onclick="newMealForm(\''+type+'\')">➕ もう1件追加する</button>';
+ h+='<button class="btn full" onclick="closeMealSub()">戻る</button>';
+ return h;
+}
+function mealFormHTML(){
  ensureMealForm();const f=ui.mealForm;
- h+='<details class="acc" open><summary>'+(f.id?"✏️ 食事を編集":"➕ 食事を記録")+'</summary><div class="inner">';
-
- h+='<div class="chips">'+MEAL_TYPES.map(([id,name])=>'<button type="button" class="chip'+(f.type===id?" on":"")+'" style="--c:#3da97c" onclick="ui.mealForm.type=\''+id+"';render()\">"+name+"</button>").join("")+"</div>";
- if(data.mealSets.length)h+='<div class="field"><span>セットから入力</span><div class="chips">'
-  +data.mealSets.map(s=>'<button type="button" class="chip" style="--c:#e09a4e" onclick="applyMealSet(\''+s.id+'\')">⭐ '+esc(s.name)+"</button>").join("")+"</div></div>";
+ let h=mealSubHeadHTML(mealTypeName(f.type),dateLabel(f.date)+(f.id?"の記録を編集":"に食べたもの"));
+ h+='<div class="card">';
+ if(data.mealSets.length)h+='<div class="field"><span>セットから入力（タップで反映）</span>'+mealSetCardsHTML("applyMealSet")+"</div>";
  h+='<div class="field"><span>食品をタップで追加</span>'+foodGroupsHTML()+"</div>";
  if(f.items.length)h+=f.items.map((i,idx)=>'<div class="row"><span class="grow"><b>'+esc(i.name)+'</b><small>'+(i.per100?i.kcal+"kcal/100g × "+Math.round(i.qty*100)+"g":i.kcal+"kcal × "+i.qty)+" = "+num(i.kcal*i.qty)+'kcal</small></span>'
   +'<span class="qty"><button onclick="changeQty('+idx+',-1)">−</button><b>'+i.qty+'</b><button onclick="changeQty('+idx+',1)">＋</button></span></div>').join("");
+ else h+='<p class="muted">まだ何も入っていません。セットか食品をタップしてください。</p>';
  h+='<div class="btns"><input type="text" id="mf-manual-name" placeholder="手動：食品名" style="flex:2"><input type="number" id="mf-manual-kcal" placeholder="kcal" style="flex:1"><button class="btn" onclick="addManualItem()">追加</button></div>';
- h+='<label class="field" style="margin-top:12px"><span>購入金額（入れると家計簿の食費にも登録）</span><input type="number" id="mf-price" value="'+esc(f.price)+'" placeholder="例：850" oninput="ui.mealForm.price=this.value;updateMealBar()"></label>';
- h+='<div class="field"><span>支払い口座</span>'+mealAccChips(f.accountId,"pickMealAccount")+"</div>";
+ h+='<p class="muted" style="margin-top:12px">お金の記録は家計簿ページの買い物リストでどうぞ（例：コンビニ あんぱん 120円 食費）。</p>';
  h+='<button class="btn primary full" onclick="saveMeal()">'+(f.id?"修正を保存":"登録する")+"</button>";
  h+='<button class="btn yellow full" onclick="saveMealSet()">⭐ この組み合わせをセットに保存</button>';
- if(f.id)h+='<button class="btn danger full" onclick="deleteMeal()">この食事を削除</button><button class="btn full" onclick="ui.mealForm=null;render()">やめる</button>';
- h+="</div></details>";
- const avg=n=>{const ds=[...Array(n)].map((_,i)=>addDays(today(),-i)).filter(d=>mealKcalOn(d)>0);
-  return ds.length?Math.round(ds.reduce((s,d)=>s+mealKcalOn(d),0)/ds.length):0};
- h+='<details class="acc"><summary>📊 食事の統計</summary><div class="inner"><p>直近7日の1日平均：<b>'+num(avg(7))+'kcal</b></p><p>直近30日の1日平均：<b>'+num(avg(30))+'kcal</b></p><p class="muted">記録のある日だけの平均です。カロリーは目安で、いつでも修正できます。</p></div></details>';
+ if(f.id)h+='<button class="btn full" onclick="newMealForm(\''+f.type+'\')">➕ もう1件（新しい記録）を追加</button>'
+  +'<button class="btn danger full" onclick="deleteMeal()">この食事を削除</button>';
+ h+='<button class="btn full" onclick="closeMealSub()">やめる（戻る）</button>';
+ h+="</div>";
  return h+mealBarHTML();
+}
+function openMealStats(){ui.mealView="stats";render();window.scrollTo(0,0)}
+function mealStatsHTML(){
+ const n=ui.mealStatsDays===30?30:7;
+ const from=addDays(today(),-(n-1));
+ const ms=alive(data.meals).filter(m=>m.date>=from&&m.date<=today());
+ const days=[...new Set(ms.map(m=>m.date))].length;
+ const total=ms.reduce((s,m)=>s+mealKcalOf(m),0);
+ let h=mealSubHeadHTML("📊 食事の統計","週・月の平均、食事別、食品別");
+ h+='<div class="seg">'
+  +'<button type="button" class="'+(n===7?"on":"")+'" onclick="ui.mealStatsDays=7;render()">直近7日</button>'
+  +'<button type="button" class="'+(n===30?"on":"")+'" onclick="ui.mealStatsDays=30;render()">直近30日</button></div>';
+ h+='<div class="card"><p class="muted" style="margin:0">1日平均（記録のある'+days+'日）</p>'
+  +'<div class="bigtotal">'+num(days?Math.round(total/days):0)+' kcal</div>'
+  +'<p class="muted">期間の合計 '+num(total)+'kcal。カロリーは目安で、いつでも修正できます。</p></div>';
+ h+='<div class="card"><h2 class="h2">食事別</h2>'
+  +MEAL_TYPES.map(([id])=>{
+   const t=ms.filter(m=>m.type===id).reduce((s,m)=>s+mealKcalOf(m),0);
+   return '<div class="row"><span class="grow"><b>'+mealTypeName(id)+'</b><small>合計 '+num(t)+'kcal</small></span><b>'+num(days?Math.round(t/days):0)+'kcal/日</b></div>'}).join("")
+  +"</div>";
+ const byFood={};
+ for(const m of ms)for(const i of m.items){
+  if(!byFood[i.name])byFood[i.name]={kcal:0,qty:0};
+  byFood[i.name].kcal+=i.kcal*i.qty;byFood[i.name].qty+=i.qty;
+ }
+ const ranking=Object.entries(byFood).sort((a,b)=>b[1].kcal-a[1].kcal).slice(0,10);
+ h+='<div class="card"><h2 class="h2">食品別（カロリー順）</h2>'
+  +(ranking.length?ranking.map(([name,v],idx)=>'<div class="row"><span class="grow"><b>'+(idx+1)+'. '+esc(name)+'</b><small>'+(Math.round(v.qty*10)/10)+'回分</small></span><b>'+num(v.kcal)+'kcal</b></div>').join("")
+   :'<p class="muted">この期間の食事記録はありません。</p>')
+  +"</div>";
+ h+='<button class="btn full" onclick="closeMealSub()">食事トップに戻る</button>';
+ return h;
+}
+function openMealFoods(){ui.openManage="foods";ui.mealView="foods";render();window.scrollTo(0,0)}
+function mealFoodsHTML(){
+ let h=mealSubHeadHTML("🥗 食品の登録","食品とカロリーの一覧");
+ h+=manageListHTML("🥗 食品",data.foods,"foods");
+ h+=manageListHTML("⭐ 食事セット",data.mealSets.map(s=>({id:s.id,name:s.name,icon:"⭐"})),"mealSets");
+ h+='<button class="btn full" onclick="closeMealSub()">食事トップに戻る</button>';
+ return h;
 }
 function foodGroupsHTML(){
  const foods=data.foods.filter(x=>!x.archived);
@@ -941,26 +1250,33 @@ function foodGroupsHTML(){
   const items=foods.filter(f=>(f.group||"食べ物")===g);
   return '<details class="acc" style="box-shadow:none;border:3px solid var(--line);margin:8px 0" '+(gi===0?"open":"")+'><summary>'
    +(g==="飲み物"?"🥤 ":g==="食べ物"?"🍚 ":"📦 ")+esc(g)+"（"+items.length+'件）</summary><div class="inner"><div class="chips">'
-   +items.map(food=>'<button type="button" class="chip" style="--c:#3d9dbd" onclick="addMealItem(\''+food.id+'\')">'+esc(food.name)+" "+food.kcal+"kcal"+(food.per100?"（100gあたり）":"")+"</button>").join("")
+   +items.map(food=>'<button type="button" class="chip" style="--c:#3d9dbd" onclick="addMealItem(\''+food.id+'\')">'+esc(food.name)+" "+food.kcal+"kcal"+"</button>").join("")
    +"</div></div></details>"}).join("");
 }
-function pickMealAccount(id){ui.mealForm.accountId=id;ui.mealForm.price=$("mf-price")?.value||"";render()}
 function addMealItem(foodId){
  ensureMealForm();const food=byId(data.foods,foodId);
  const ex=ui.mealForm.items.find(i=>i.foodId===foodId);
  if(ex)ex.qty++;else ui.mealForm.items.push({foodId,name:food.name,kcal:food.kcal,qty:1,per100:!!food.per100});
- ui.mealForm.price=$("mf-price")?.value||ui.mealForm.price;render();
+ render();
 }
 function addManualItem(){
  const name=$("mf-manual-name").value.trim(),kcal=Number($("mf-manual-kcal").value);
  if(!name||!kcal){alert("食品名とカロリーを入力してください");return}
  ensureMealForm();ui.mealForm.items.push({foodId:"",name,kcal,qty:1});
- ui.mealForm.price=$("mf-price")?.value||"";render();
+ render();
 }
 function changeQty(idx,d){
  const it=ui.mealForm.items[idx];const step=it.per100?0.5:1;it.qty=Math.round((it.qty+d*step)*2)/2;
  if(it.qty<=0)ui.mealForm.items.splice(idx,1);
- ui.mealForm.price=$("mf-price")?.value||ui.mealForm.price;render();
+ render();
+}
+function mealSetCardsHTML(handler){
+ return '<div class="setgrid">'+data.mealSets.map(s=>{
+  const total=s.items.reduce((a,i)=>a+i.kcal*(i.qty||1),0);
+  return '<button type="button" class="setcard" onclick="'+handler+"('"+s.id+"')\">"
+   +'<div class="setname">⭐ '+esc(s.name)+"</div>"
+   +s.items.map(i=>'<div class="setitem"><span>・'+esc(i.name)+((i.qty||1)!==1?" ×"+i.qty:"")+'</span><span>'+num(i.kcal*(i.qty||1))+"kcal</span></div>").join("")
+   +'<div class="settotal">合計 '+num(total)+"kcal</div></button>"}).join("")+"</div>";
 }
 function applyMealSet(id){const s=byId(data.mealSets,id);ensureMealForm();ui.mealForm.items=JSON.parse(JSON.stringify(s.items));render()}
 function saveMealSet(){
@@ -970,22 +1286,13 @@ function saveMealSet(){
  save();toast("セットに保存しました");render();
 }
 function saveMeal(){
- ensureMealForm();const f=ui.mealForm;f.price=$("mf-price").value;
+ ensureMealForm();const f=ui.mealForm;
  if(!f.items.length){alert("食品を1つ以上追加してください");return}
- const price=Number(f.price)||0;
- let meal;
- if(f.id){meal=byId(data.meals,f.id);Object.assign(meal,{date:f.date,type:f.type,items:f.items,price,accountId:f.accountId})}
- else{meal={id:uid(),date:f.date,type:f.type,items:f.items,price,accountId:f.accountId,txId:"",deletedAt:null};data.meals.push(meal)}
- /* 家計簿連動 */
- const foodCat=data.expenseCats.find(c=>c.name==="食費")||data.expenseCats[0];
- if(price>0){
-  if(meal.txId&&byId(data.transactions,meal.txId))Object.assign(byId(data.transactions,meal.txId),{date:meal.date,amount:price,accountId:f.accountId,memo:"食事："+mealTypeName(meal.type),deletedAt:null});
-  else{const tx={id:uid(),type:"expense",date:meal.date,amount:price,categoryId:foodCat.id,accountId:f.accountId,toAccountId:"",memo:"食事："+mealTypeName(meal.type),split:null,deletedAt:null};
-   data.transactions.push(tx);meal.txId=tx.id}
- }else if(meal.txId&&byId(data.transactions,meal.txId)){byId(data.transactions,meal.txId).deletedAt=new Date().toISOString();meal.txId=""}
- ui.mealForm=null;save();toast("食事を登録しました");render();
+ if(f.id){const meal=byId(data.meals,f.id);Object.assign(meal,{date:f.date,type:f.type,items:f.items})}
+ else data.meals.push({id:uid(),date:f.date,type:f.type,items:f.items,price:0,accountId:"",txId:"",deletedAt:null});
+ ui.mealForm=null;ui.mealView="";save();toast("食事を登録しました");render();window.scrollTo(0,0);
 }
-function editMeal(id){const m=byId(data.meals,id);ui.mealDate=m.date;ui.mealForm={id:m.id,date:m.date,type:m.type,items:JSON.parse(JSON.stringify(m.items)),price:m.price||"",accountId:(!m.accountId||m.accountId==="bank")?"paypay":m.accountId};tab="meal";render()}
+function editMeal(id){const m=byId(data.meals,id);if(!m)return;ui.mealDate=m.date;ui.mealForm={id:m.id,date:m.date,type:m.type,items:JSON.parse(JSON.stringify(m.items))};ui.mealView="form";tab="meal";render();window.scrollTo(0,0)}
 function deleteMeal(){
  const m=byId(data.meals,ui.mealForm.id);
  let also=false;
@@ -993,7 +1300,7 @@ function deleteMeal(){
  else if(!confirm("この食事をゴミ箱へ移しますか？"))return;
  m.deletedAt=new Date().toISOString();
  if(also&&m.txId&&byId(data.transactions,m.txId))byId(data.transactions,m.txId).deletedAt=new Date().toISOString();
- ui.mealForm=null;save();toast("ゴミ箱へ移しました");render();
+ ui.mealForm=null;ui.mealView="";save();toast("ゴミ箱へ移しました");render();window.scrollTo(0,0);
 }
 /* ---------- 運動 ---------- */
 function ensureExForm(){if(!ui.exForm)ui.exForm={id:"",date:ui.exDate,kind:"cardio",typeId:"walk",minutes:20,loadKg:"",sets:3,reps:10}}
@@ -1020,9 +1327,9 @@ function exerciseHTML(){
  h+='<div class="field" style="margin-top:12px"><span>種目</span><div class="chips">'
   +data.exTypes.filter(t=>!t.archived&&t.kind===f.kind).map(t=>'<button type="button" class="chip'+(f.typeId===t.id?" on":"")+'" style="--c:'+(f.kind==="cardio"?"#3da97c":"#d96a63")+'" onclick="ui.exForm.typeId=\''+t.id+"';syncExForm();render()\">"+esc(t.name)+(t.part?"（"+esc(t.part)+"）":"")+"</button>").join("")+"</div></div>";
  if(f.kind==="cardio"){
-  h+='<div class="field"><span>時間（分）</span><div class="chips">'
+  h+='<div class="field"><span>運動した時間（分）</span><p class="muted" style="margin:2px 0 8px">上のボタンで選ぶか、下の欄に直接入力してください（例：25分なら「25」）</p><div class="chips">'
    +[5,10,15,20,30,45,60].map(m=>'<button type="button" class="chip'+(Number(f.minutes)===m?" on":"")+'" style="--c:#3da97c" onclick="ui.exForm.minutes='+m+';render()">'+m+"分</button>").join("")+"</div>"
-   +'<input type="number" id="ef-minutes" value="'+esc(f.minutes)+'" oninput="ui.exForm.minutes=this.value;updateExLive()"></div>';
+   +'<input type="number" id="ef-minutes" placeholder="時間を直接入力（分）" value="'+esc(f.minutes)+'" oninput="ui.exForm.minutes=this.value;updateExLive()"></div>';
  }else{
   h+='<label class="field"><span>重量 kg</span><input type="number" id="ef-load" value="'+esc(f.loadKg)+'" oninput="ui.exForm.loadKg=this.value;updateExLive()"></label>'
    +'<div class="field"><span>セット数</span><div class="chips">'+[1,2,3,4,5].map(n=>'<button type="button" class="chip'+(Number(f.sets)===n?" on":"")+'" style="--c:#d96a63" onclick="ui.exForm.sets='+n+';syncExForm();render()">'+n+"セット</button>").join("")+"</div></div>"
@@ -1116,7 +1423,7 @@ function financeHTML(){
  h+='<button class="btn primary full" onclick="saveFin()">'+(f.id?"修正を保存":"登録する")+"</button>";
  if(f.id)h+='<button class="btn danger full" onclick="deleteFin()">この記録を削除</button><button class="btn full" onclick="ui.finForm=null;render()">やめる</button>';
  h+="</div></details>";
- h+=paypaySectionHTML()+supermarketSectionHTML()+shoppingHTML();
+ h+=paypaySectionHTML()+pasmoSectionHTML()+supermarketSectionHTML()+shoppingHTML();
  const txs=alive(data.transactions).filter(t=>t.date.startsWith(ym)).sort((a,b)=>b.date.localeCompare(a.date));
  h+='<div class="card"><h2 class="h2">🧾 '+ym.replace("-","年")+'月の記録</h2>';
  h+=txs.length?txs.map(t=>{
@@ -1195,6 +1502,13 @@ function paypaySectionHTML(){
   +'<button class="btn" onclick="quickFriend(-1)">友達に送った</button>'
   +'<button class="btn" onclick="quickFriend(1)">友達から受け取った</button></div></div></details>';
 }
+function pasmoSectionHTML(){
+ const a=data.accounts.find(x=>x.id==="pasmo"&&!x.archived);if(!a)return"";
+ return '<details class="acc"><summary>🚃 PASMO</summary><div class="inner">'
+  +'<p class="muted">現在の残高：<b>'+yen(balanceOf("pasmo"))+'</b></p>'
+  +'<div class="btns"><button class="btn" onclick="quickStoreCharge(\'cash\',\'pasmo\')">現金からチャージ</button></div>'
+  +'<p class="muted">現金 → PASMO の振替として記録します（収支には入りません）。電車代は支出で支払い口座にPASMOを選んでください。</p></div></details>';
+}
 function supermarketSectionHTML(){
  const stores=data.accounts.filter(a=>!a.archived&&(a.id==="gyomu"||a.id==="ecos"));
  if(!stores.length)return"";
@@ -1212,10 +1526,11 @@ function quickStoreCharge(fromId,toId){
 }
 /* ---------- 買い物リスト ---------- */
 function ensureShop(){
- if(!data.shoppingCart||typeof data.shoppingCart!=="object")data.shoppingCart={items:[],accountId:"paypay"};
+ if(!data.shoppingCart||typeof data.shoppingCart!=="object")data.shoppingCart={items:[],accountId:"paypay",store:""};
  if(!Array.isArray(data.shoppingCart.items))data.shoppingCart.items=[];
+ if(typeof data.shoppingCart.store!=="string")data.shoppingCart.store="";
  if(!byId(data.accounts,data.shoppingCart.accountId)||data.shoppingCart.accountId==="bank")data.shoppingCart.accountId="paypay";
- if(!ui.shopForm)ui.shopForm={name:"",amount:"",categoryId:(data.expenseCats.find(c=>c.name==="食費"&&!c.archived)||data.expenseCats[0]||{}).id||"",editIdx:-1};
+ if(!ui.shopForm)ui.shopForm={store:data.shoppingCart.store||"",name:"",amount:"",categoryId:(data.expenseCats.find(c=>c.name==="食費"&&!c.archived)||data.expenseCats[0]||{}).id||"",editIdx:-1};
  return data.shoppingCart;
 }
 function shopTotals(){
@@ -1225,23 +1540,27 @@ function shopTotals(){
 }
 function syncShopForm(){
  if(!ui.shopForm)return;
+ if($("shop-store"))ui.shopForm.store=$("shop-store").value;
  if($("shop-name"))ui.shopForm.name=$("shop-name").value;
  if($("shop-amount"))ui.shopForm.amount=$("shop-amount").value;
+ if(data.shoppingCart)data.shoppingCart.store=ui.shopForm.store||"";
 }
+const SHOP_STORES=["コンビニ","業務スーパー","エコス","スーパー","ドラッグストア","100円ショップ"];
+function pickShopStore(name){ensureShop();syncShopForm();ui.shopForm.store=name;data.shoppingCart.store=name;save();render()}
 function pickShopCat(id){syncShopForm();ui.shopForm.categoryId=id;render()}
 function pickShopAccount(id){syncShopForm();ensureShop().accountId=id;save();render()}
 function addShopItem(){
  ensureShop();syncShopForm();ui.shopOpen=true;const f=ui.shopForm;
  const amount=Math.round(Number(f.amount));
  if(!amount||amount<=0){alert("金額を入力してください");return}
- const item={id:f.editIdx>=0?data.shoppingCart.items[f.editIdx].id:uid(),name:f.name.trim(),categoryId:f.categoryId,amount};
+ const item={id:f.editIdx>=0?data.shoppingCart.items[f.editIdx].id:uid(),store:(f.store||"").trim(),name:f.name.trim(),categoryId:f.categoryId,amount};
  if(f.editIdx>=0)data.shoppingCart.items[f.editIdx]=item;else data.shoppingCart.items.push(item);
- ui.shopForm={name:"",amount:"",categoryId:f.categoryId,editIdx:-1};
+ ui.shopForm={store:f.store||"",name:"",amount:"",categoryId:f.categoryId,editIdx:-1};data.shoppingCart.store=f.store||"";
  save();render();
 }
 function editShopItem(idx){
  ensureShop();const i=data.shoppingCart.items[idx];if(!i)return;
- ui.shopForm={name:i.name||"",amount:i.amount,categoryId:i.categoryId,editIdx:idx};ui.shopOpen=true;render();
+ ui.shopForm={store:i.store||"",name:i.name||"",amount:i.amount,categoryId:i.categoryId,editIdx:idx};ui.shopOpen=true;render();
 }
 function deleteShopItem(idx){
  ensureShop();data.shoppingCart.items.splice(idx,1);
@@ -1251,7 +1570,7 @@ function deleteShopItem(idx){
 function clearShop(){
  ensureShop();if(!data.shoppingCart.items.length)return;
  if(!confirm("買い物リストを空にしますか？家計簿には記録されません。"))return;
- data.shoppingCart.items=[];ui.shopForm=null;save();render();
+ data.shoppingCart.items=[];data.shoppingCart.store="";ui.shopForm=null;save();render();
 }
 function confirmShop(){
  const cart=ensureShop();if(!cart.items.length){alert("品目を追加してください");return}
@@ -1260,28 +1579,30 @@ function confirmShop(){
  for(const categoryId in groups){
   const items=groups[categoryId];
   const amount=items.reduce((s,i)=>s+i.amount,0);
-  const names=items.map(i=>i.name).filter(Boolean);
+  const names=items.map(i=>((i.store||"")+" "+(i.name||"")).trim()).filter(Boolean);
   data.transactions.push({id:uid(),type:"expense",date:today(),amount,categoryId,accountId:cart.accountId,toAccountId:"",
-   memo:"買い物リスト"+(names.length?"："+names.join("、"):""),split:null,deletedAt:null});
+   memo:names.length?names.join("、"):"買い物リスト",split:null,deletedAt:null});
  }
- cart.items=[];ui.shopForm=null;save();toast("買い物を家計簿に記録しました");render();
+ cart.items=[];cart.store="";ui.shopForm=null;save();toast("買い物を家計簿に記録しました");render();
 }
 function shoppingHTML(){
  const cart=ensureShop(),f=ui.shopForm,t=shopTotals();
  const cats=data.expenseCats.filter(c=>!c.archived);
  const bal=balanceOf(cart.accountId),after=bal-t.total;
  let h='<details class="acc" id="shopping-section" ontoggle="shopToggle(this)" '+(ui.shopOpen||cart.items.length?"open":"")+'><summary>🛒 買い物リスト'+(cart.items.length?"（"+cart.items.length+"品・"+yen(t.total)+"）":"")+'</summary><div class="inner">';
- h+='<p class="muted">品目を追加するたび、合計・カテゴリ別小計・支払い口座の残高プレビューがその場で変わります。確定するとカテゴリごとに家計簿へ記録します。</p>';
+ h+='<p class="muted">店・品名・金額・カテゴリで記録します（例：コンビニ あんぱん 120円 食費）。追加するたび合計・カテゴリ別小計・残高プレビュー・食費予算がその場で変わり、確定するとカテゴリごとに家計簿へ記録します。</p>';
  h+='<div class="field"><span>支払い口座</span>'+chips(data.accounts.filter(a=>!a.archived&&a.id!=="bank"),cart.accountId,"pickShopAccount")+"</div>";
- h+='<div class="grid2"><label class="field"><span>品名（任意）</span><input type="text" id="shop-name" value="'+esc(f.name)+'" placeholder="例：牛乳"></label>'
-  +'<label class="field"><span>金額（円）</span><input type="number" id="shop-amount" value="'+esc(f.amount)+'" placeholder="例：298" oninput="ui.shopForm.amount=this.value;updateShopBar()"></label></div>';
+ h+='<label class="field"><span>店名</span><input type="text" id="shop-store" value="'+esc(f.store||"")+'" placeholder="例：コンビニ" oninput="ui.shopForm.store=this.value;if(data.shoppingCart)data.shoppingCart.store=this.value"></label>';
+ h+='<div class="chips" style="margin-bottom:10px">'+SHOP_STORES.map(s=>'<button type="button" class="chip'+(f.store===s?" on":"")+'" style="--c:#3da97c" onclick="pickShopStore(\''+s+'\')">🏪 '+s+"</button>").join("")+"</div>";
+ h+='<div class="grid2"><label class="field"><span>品名</span><input type="text" id="shop-name" value="'+esc(f.name)+'" placeholder="例：あんぱん"></label>'
+  +'<label class="field"><span>金額（円）</span><input type="number" id="shop-amount" value="'+esc(f.amount)+'" placeholder="例：120" oninput="ui.shopForm.amount=this.value;updateShopBar()"></label></div>';
  h+='<div class="field"><span>カテゴリ</span>'+chips(cats,f.categoryId,"pickShopCat")+"</div>";
  h+='<button class="btn primary full" onclick="addShopItem()">'+(f.editIdx>=0?"品目を修正する":"➕ 品目を追加")+"</button>";
  if(f.editIdx>=0)h+='<button class="btn full" onclick="ui.shopForm=null;render()">編集をやめる</button>';
  if(cart.items.length){
   h+='<div style="margin-top:12px">'+cart.items.map((i,idx)=>{
     const c=byId(data.expenseCats,i.categoryId);
-    return '<div class="row"><span class="grow"><b>'+esc(i.name||(c?c.name:"品目"))+'</b><small>'+(c?c.icon+" "+esc(c.name):"")+'</small></span><b>'+yen(i.amount)+'</b>'
+    return '<div class="row"><span class="grow"><b>'+esc(((i.store||"")+" "+(i.name||"")).trim()||(c?c.name:"品目"))+'</b><small>'+(c?c.icon+" "+esc(c.name):"")+'</small></span><b>'+yen(i.amount)+'</b>'
      +'<button class="btn small" onclick="editShopItem('+idx+')">編集</button>'
      +'<button class="btn small danger" onclick="deleteShopItem('+idx+')">削除</button></div>'}).join("")+"</div>";
   h+='<div class="explain"><p>🧾 合計 '+yen(t.total)+'</p>'
@@ -1325,7 +1646,7 @@ function mikasaCardHTML(){
  if(ui.wiz)h+=wizHTML();
  if(ui.mikasaForm){
   h+='<div class="field" style="margin-top:12px"><span>どのフォームで記録する？</span><div class="chips">'
-   +[["schedule","📅 予定","#8a76d6"],["meal","🍚 食事","#3da97c"],["exercise","🏃 運動","#d96a63"],["finance","👛 家計簿","#e09a4e"],["memo","📝 メモ・連絡帳","#3d9dbd"],["shopping","🛒 買い物リスト","#3da97c"]]
+   +[["schedule","📅 予定","#8a76d6"],["meal","🍚 食事","#3da97c"],["exercise","🏃 運動","#d96a63"],["finance","👛 家計簿","#e09a4e"],["memo","📝 メモ","#3d9dbd"],["todo","✅ Todo","#d9a93a"],["contacts","📇 連絡帳","#d97bb5"],["shopping","🛒 買い物リスト","#3da97c"]]
      .map(([id,name,c])=>'<button type="button" class="chip" style="--c:'+c+'" onclick="if(\''+id+'\'===\'shopping\')openShopping();else{ui.mikasaForm=false;go(\''+id+'\')}">'+name+'</button>').join("")
    +'</div></div>';
  }
@@ -1377,6 +1698,7 @@ function interpret(text){
   return{kind:"todo",lines:["Todoに追加します","内容："+body,"期限："+dateLabel(date)],data:{text:body,due:date}};
  }
  /* PayPayチャージ */
+ if(/pasmo|パスモ/i.test(t)&&/チャージ/.test(t)&&amount)return{kind:"transfer",lines:["振替を記録します","現金 → PASMO","金額："+yen(amount)],data:{type:"transfer",date:today(),amount,accountId:"cash",toAccountId:"pasmo",memo:"PASMOチャージ（現金）"}};
  if(/チャージ/.test(t)&&amount)return{kind:"transfer",lines:["振替を記録します","銀行口座 → PayPay","金額："+yen(amount)],data:{type:"transfer",date:today(),amount,accountId:"bank",toAccountId:"paypay",memo:"PayPay手動チャージ"}};
  /* 友達送金 */
  if(/友達|友人/.test(t)&&amount){
@@ -1401,9 +1723,8 @@ function interpret(text){
   const foods=data.foods.filter(f=>!f.archived&&t.includes(f.name));
   const items=foods.length?foods.map(f=>({foodId:f.id,name:f.name,kcal:f.kcal,qty:1}))
     :[{foodId:"",name:mealTypeName(type).replace(/^\S+\s/,""),kcal:kcalM?Number(kcalM[1]):0,qty:1}];
-  const accountId=/現金/.test(t)?"cash":/クレジット|カード/.test(t)?"credit":"paypay";
-  return{kind:"meal",lines:["食事を記録します",mealTypeName(type),"合計："+num(items.reduce((s,i)=>s+i.kcal,0))+"kcal",amount?"購入金額："+yen(amount)+"（"+accName(accountId)+"・家計簿の食費にも登録）":""],
-   data:{date:today(),type,items,price:amount||0,accountId}};
+  return{kind:"meal",lines:["食事を記録します",mealTypeName(type),"合計："+num(items.reduce((s,i)=>s+i.kcal,0))+"kcal"],
+   data:{date:today(),type,items,price:0,accountId:""}};
  }
  /* 家計簿 */
  if(amount){
@@ -1437,20 +1758,22 @@ function draftHTML(){
 }
 function saveDraft(){
  const d=ui.draft;if(!d)return;
- if(d.kind==="contact")data.contacts.push({id:uid(),folderId:ensureContactFolder(),...d.data,deletedAt:null});
+ if(d.kind==="contact"){
+  const fid=ensureContactFolder();
+  data.contacts.push({id:uid(),folderId:fid,...d.data,stars:0,deletedAt:null,updatedAt:Date.now()});
+  ui.contactFolderId=fid;tab="contacts";
+ }
  else if(d.kind==="note")data.notes.push({id:uid(),folderId:defaultNoteFolderId(),...d.data,deletedAt:null});
- else if(d.kind==="todo")data.todos.push({id:uid(),folderId:ui.noteFolderId||"",...d.data,done:false,deletedAt:null});
+ else if(d.kind==="todo"){
+  data.todos.push({id:uid(),folderId:validFolderId(ui.todoFolderId)?ui.todoFolderId:"",...d.data,done:false,stars:0,sortOrder:nextTodoSortOrder(validFolderId(ui.todoFolderId)?ui.todoFolderId:""),deletedAt:null,updatedAt:Date.now()});
+  tab="todo";
+ }
  else if(d.kind==="transfer"||d.kind==="finance"){
   const cat=d.data.categoryId||(d.data.type==="income"?data.incomeCats.at(-1).id:data.expenseCats.at(-1).id);
   data.transactions.push({id:uid(),type:d.data.type,date:d.data.date,amount:d.data.amount,categoryId:d.data.type==="transfer"?"":cat,accountId:d.data.accountId,toAccountId:d.data.toAccountId||"",memo:d.data.memo||"",split:null,deletedAt:null});
  }
  else if(d.kind==="exercise")data.exLogs.push({id:uid(),...d.data,deletedAt:null});
- else if(d.kind==="meal"){
-  const meal={id:uid(),...d.data,txId:"",deletedAt:null};data.meals.push(meal);
-  if(meal.price>0){const foodCat=data.expenseCats.find(c=>c.name==="食費")||data.expenseCats[0];
-   const tx={id:uid(),type:"expense",date:meal.date,amount:meal.price,categoryId:foodCat.id,accountId:meal.accountId,toAccountId:"",memo:"食事："+mealTypeName(meal.type),split:null,deletedAt:null};
-   data.transactions.push(tx);meal.txId=tx.id}
- }
+ else if(d.kind==="meal")data.meals.push({id:uid(),...d.data,price:0,accountId:"",txId:"",deletedAt:null});
  else if(d.kind==="schedule")data.schedules.push({id:uid(),...d.data,endTime:"",endDate:"",allDay:false,color:"",repeat:"none",skipHolidays:false,memo:"",doneDates:[],deletedAt:null});
  ui.draft=null;save();toast("ミカサが記録しました⭐");render();
 }
@@ -1496,9 +1819,6 @@ function wizSteps(){
   steps.push({key:"type",q:"どの食事？",type:"choice",
     options:MEAL_TYPES.map(([id,label])=>({id,label,color:"#3da97c"}))});
   steps.push({key:"items",q:"食べたものをタップしてね。セットも使えるよ。",type:"multiFood"});
-  steps.push({key:"price",q:"購入金額は？買ってない・分からないときは「なし」でOK。",type:"number",optional:true,unit:"円",
-    options:[{id:0,label:"なし",color:"#9aa7ba"},{id:500,label:"500円",color:"#3da97c"},{id:850,label:"850円",color:"#3da97c"},{id:1000,label:"1,000円",color:"#3da97c"}]});
-  if(Number(a.price)>0)steps.push({key:"accountId",q:"支払いはどれ？",type:"choice",options:accOpts(true)});
  }
  if(w.cat==="exercise"){
   steps.push({key:"kind",q:"有酸素と筋トレ、どっち？",type:"choice",options:[
@@ -1520,7 +1840,7 @@ function wizSteps(){
  if(w.cat==="finance"){
   steps.push({key:"kind",q:"家計簿のどれを記録する？",type:"choice",options:[
     {id:"income",label:"💴 収入",color:"#3da97c"},{id:"expense",label:"🧾 支出",color:"#e2605c"},
-    {id:"transfer",label:"🔁 振替",color:"#3d9dbd"},{id:"paypay",label:"📱 PayPay",color:"#d96a63"},
+    {id:"transfer",label:"🔁 振替",color:"#3d9dbd"},{id:"paypay",label:"📱 PayPay",color:"#d96a63"},{id:"pasmo",label:"🚃 PASMOチャージ",color:"#3da97c"},
     {id:"shopping",label:"🛒 買い物リスト",color:"#3da97c"}]});
   const amtOpts=[500,1000,3000,5000,10000].map(m=>({id:m,label:num(m)+"円",color:"#e09a4e"}));
   if(a.kind==="income"||a.kind==="expense"){
@@ -1553,6 +1873,8 @@ function wizSteps(){
     steps.push({key:"amount",q:"金額はいくら？",type:"number",unit:"円",options:amtOpts});
    }
   }
+  if(a.kind==="pasmo")
+   steps.push({key:"amount",q:"PASMOに現金でいくらチャージした？",type:"number",unit:"円",options:[500,1000,2000,3000,5000].map(m=>({id:m,label:num(m)+"円",color:"#3da97c"}))});
   if(a.kind==="shopping"){
    steps.push({key:"openShopping",q:"買い物リストを開くね。品目を1つずつ追加してね。",type:"choice",options:[
     {id:"open",label:"🛒 買い物リストを開く",color:"#3da97c"}]});
@@ -1743,8 +2065,7 @@ function wizSummary(){
  if(w.cat==="meal"){
   lines.push("🍚 食事",dateLabel(a.date)+"・"+mealTypeName(a.type),
    "内容："+(a.items||[]).map(i=>i.name+(i.qty!==1?"×"+i.qty:"")).join("、"),
-   "合計："+num(wizMealKcal())+"kcal",
-   Number(a.price)>0?"購入金額："+yen(a.price)+"（"+accName(a.accountId)+"・家計簿の食費にも登録）":"購入金額：なし");
+   "合計："+num(wizMealKcal())+"kcal");
  }
  if(w.cat==="exercise"){
   const t=byId(data.exTypes,a.typeId);
@@ -1755,6 +2076,7 @@ function wizSummary(){
  if(w.cat==="finance"){
   if(a.categoryId==="__rent")lines.push("🏠 家賃・管理費（一括）","家賃："+yen(a.rent||0)+"＋管理費："+yen(a.kanri||0)+"＝"+yen((a.rent||0)+(a.kanri||0)),"引き落とし："+accName(a.accountId));
   else if(a.kind==="paypay"&&a.paypayKind==="charge")lines.push("📱 PayPayチャージ","銀行口座 → PayPay","金額："+yen(a.amount||0));
+  else if(a.kind==="pasmo")lines.push("🚃 PASMOチャージ","現金 → PASMO","金額："+yen(a.amount||0));
   else if(a.kind==="transfer")lines.push("🔁 振替",accName(a.accountId)+" → "+accName(a.toAccountId),"金額："+yen(a.amount||0));
   else if(a.kind==="paypay"&&(a.paypayKind==="friendOut"||a.paypayKind==="friendIn"))
    lines.push(a.paypayKind==="friendOut"?"💸 友達にPayPay送金":"🙏 友達からPayPay受け取り",
@@ -1775,15 +2097,8 @@ function wizSave(){
  if(w.cat==="schedule")
   data.schedules.push({id:uid(),title:a.title,date:a.date,time:a.time||"",endTime:"",catId:a.catId,repeat:"none",memo:"",doneDates:[],deletedAt:null});
  if(w.cat==="meal"){
-  const meal={id:uid(),date:a.date,type:a.type,items:JSON.parse(JSON.stringify(a.items||[])),
-   price:Number(a.price)||0,accountId:a.accountId||"paypay",txId:"",deletedAt:null};
-  data.meals.push(meal);
-  if(meal.price>0){
-   const foodCat=data.expenseCats.find(c=>c.name==="食費")||data.expenseCats[0];
-   const tx={id:uid(),type:"expense",date:meal.date,amount:meal.price,categoryId:foodCat.id,
-    accountId:meal.accountId,toAccountId:"",memo:"食事："+mealTypeName(meal.type),split:null,deletedAt:null};
-   data.transactions.push(tx);meal.txId=tx.id;
-  }
+  data.meals.push({id:uid(),date:a.date,type:a.type,items:JSON.parse(JSON.stringify(a.items||[])),
+   price:0,accountId:"",txId:"",deletedAt:null});
  }
  if(w.cat==="exercise")
   data.exLogs.push({id:uid(),date:today(),kind:a.kind,typeId:a.typeId,
@@ -1799,6 +2114,8 @@ function wizSave(){
     accountId:a.accountId||"bank",toAccountId:"",memo:"家賃・管理費一括引き落とし",split};
   }else if(a.kind==="paypay"&&a.paypayKind==="charge")
    rec={type:"transfer",date:today(),amount:a.amount,categoryId:"",accountId:"bank",toAccountId:"paypay",memo:"PayPay手動チャージ",split:null};
+  else if(a.kind==="pasmo")
+   rec={type:"transfer",date:today(),amount:a.amount,categoryId:"",accountId:"cash",toAccountId:"pasmo",memo:"PASMOチャージ（現金）",split:null};
   else if(a.kind==="transfer")
    rec={type:"transfer",date:today(),amount:a.amount,categoryId:"",accountId:a.accountId,toAccountId:a.toAccountId,memo:"",split:null};
   else if(a.kind==="paypay"&&(a.paypayKind==="friendOut"||a.paypayKind==="friendIn")){
@@ -1821,7 +2138,7 @@ function wizSave(){
   }
   data.notes.push({id:uid(),folderId:fid,title:a.title||"",body:a.body||"",deletedAt:null});
  }
- if(w.cat==="todo")data.todos.push({id:uid(),folderId:a.folderId||"",text:a.text||"",due:a.due||"",done:false,deletedAt:null});
+ if(w.cat==="todo")data.todos.push({id:uid(),folderId:a.folderId||"",text:a.text||"",due:a.due||"",done:false,stars:0,sortOrder:nextTodoSortOrder(a.folderId||""),deletedAt:null,updatedAt:Date.now()});
  if(w.cat==="contact"){
   let fid=a.folderId;
   if(fid==="__new"||!validFolderId(fid)){
@@ -1830,7 +2147,7 @@ function wizSave(){
    if(existing)fid=existing.id;
    else{const f={id:uid(),name,parentId:"",deletedAt:null};data.folders.push(f);fid=f.id}
   }
-  data.contacts.push({id:uid(),folderId:fid,name:a.name||"",phone:a.phone||"",memo:a.memo||"",deletedAt:null});
+  data.contacts.push({id:uid(),folderId:fid,name:a.name||"",phone:a.phone||"",memo:a.memo||"",stars:0,deletedAt:null,updatedAt:Date.now()});
  }
  save();w.done=true;toast("記録しました⭐");render();
 }
@@ -1849,6 +2166,12 @@ function wizFinPreview(){
   sub="PayPay残高："+yen(balanceOf("paypay"))+" → 記録後";
   return{label,value:yen(previewBalance("paypay",rec,"")),sub};
  }
+ if(a.kind==="pasmo"){
+  rec={type:"transfer",amount,accountId:"cash",toAccountId:"pasmo"};
+  label="🚃 PASMOチャージ "+yen(amount);
+  sub="PASMO残高："+yen(balanceOf("pasmo"))+" → 記録後";
+  return{label,value:yen(previewBalance("pasmo",rec,"")),sub};
+ }
  if(a.kind==="transfer"){
   rec={type:"transfer",amount,accountId:a.accountId||"bank",toAccountId:a.toAccountId||"paypay"};
   label="🔁 振替 "+yen(amount);
@@ -1865,10 +2188,9 @@ function wizFinPreview(){
 function wizBarHTML(){
  const w=ui.wiz;if(!w||w.done||!w.cat)return"";
  const a=w.a,step=wizStep();
- if(w.cat==="meal"&&["items","price","accountId","confirm"].includes(step.key)){
-  const price=step.key==="price"?(parseNumberJP(ui.wizTyping)||0):(Number(a.price)||0);
+ if(w.cat==="meal"&&["items","confirm"].includes(step.key)){
   return liveBarHTML("kcal","🍚 いまの合計",num(wizMealKcal())+" kcal",
-   mealTypeName(a.type||"lunch")+"・"+(a.items?a.items.length:0)+"品"+(price?"・購入 "+yen(price):""));
+   mealTypeName(a.type||"lunch")+"・"+(a.items?a.items.length:0)+"品");
  }
  if(w.cat==="exercise"&&a.typeId){
   const t=byId(data.exTypes,a.typeId);
@@ -1891,9 +2213,8 @@ function updateWizBar(){
  const w=ui.wiz;if(!w)return;
  const a=w.a,step=wizStep();
  if(w.cat==="meal"){
-  const price=step.key==="price"?(parseNumberJP(ui.wizTyping)||0):(Number(a.price)||0);
   setLiveBar(null,num(wizMealKcal())+" kcal",
-   mealTypeName(a.type||"lunch")+"・"+(a.items?a.items.length:0)+"品"+(price?"・購入 "+yen(price):""));
+   mealTypeName(a.type||"lunch")+"・"+(a.items?a.items.length:0)+"品");
  }else if(w.cat==="exercise"){
   const t=byId(data.exTypes,a.typeId),typed=parseNumberJP(ui.wizTyping);
   let kcal=wizExKcal();
@@ -1907,8 +2228,13 @@ function updateWizBar(){
 function wizHTML(){
  const w=ui.wiz;if(!w)return"";
  if(w.done){
+  const dest={schedule:["schedule","📅 予定ページへ"],meal:["meal","🍚 食事ページへ"],
+   exercise:["exercise","🏃 運動ページへ"],finance:["finance","👛 家計簿へ"],
+   memo:["memo","📝 メモページへ"],todo:["todo","✅ Todoページへ"],
+   contact:["contacts","📇 連絡帳へ"]}[w.cat];
   return '<div style="margin-top:12px">'+mikasaBubble(["記録しました⭐","続けて記録する？"])
    +'<div class="btns" style="margin-top:10px"><button class="btn primary" onclick="startWizard()">続けて記録する</button>'
+   +(dest?'<button class="btn blue" onclick="ui.wiz=null;go(\''+dest[0]+'\')">'+dest[1]+"</button>":"")
    +'<button class="btn" onclick="wizCancel()">終わる</button></div></div>';
  }
  const steps=wizSteps(),step=steps[Math.min(w.i,steps.length-1)];
@@ -1925,8 +2251,7 @@ function wizHTML(){
  if(step.type==="multiFood"){
   const items=w.a.items||[];
 
-  if(data.mealSets.length)h+='<div class="field"><span>セットから選ぶ</span><div class="chips">'
-   +data.mealSets.map(s=>'<button type="button" class="chip" style="--c:#e09a4e" onclick="wizApplySet(\''+s.id+'\')">⭐ '+esc(s.name)+"</button>").join("")+"</div></div>";
+  if(data.mealSets.length)h+='<div class="field"><span>セットから選ぶ（タップで反映）</span>'+mealSetCardsHTML("wizApplySet")+"</div>";
   const foods=data.foods.filter(x=>!x.archived),groups=[];
   for(const f of foods){const g=f.group||"食べ物";if(!groups.includes(g))groups.push(g)}
   groups.sort((x,y)=>{const order=["食べ物","飲み物"];const ix=order.indexOf(x),iy=order.indexOf(y);
@@ -1964,38 +2289,60 @@ function wizHTML(){
  return h+wizBarHTML()+"</div>";
 }
 
-/* ---------- メモ＆Todo＆連絡帳 ---------- */
+/* ---------- メモ帳＆Todo＆連絡帳（v3.0.0: メモ帳設計に作り替え） ---------- */
+function memoSettings(){
+ if(!data.memoSettings||typeof data.memoSettings!=="object")data.memoSettings={};
+ const s=data.memoSettings;
+ if(!["manual","name","upd","pri"].includes(s.sortMode))s.sortMode="manual";
+ if(typeof s.fontScale!=="number")s.fontScale=1;
+ if(typeof s.limit!=="number")s.limit=10;
+ if(typeof s.pinOpen!=="boolean")s.pinOpen=true;
+ if(typeof s.folderImpOpen!=="boolean")s.folderImpOpen=true;
+ if(typeof s.noteImpOpen!=="boolean")s.noteImpOpen=true;
+ return s;
+}
+const MEMO_SORTS={manual:"手動",name:"あいうえお",upd:"更新順",pri:"重要度"};
+const MEMO_PALETTE=["#e2605c","#e09a4e","#3da97c","#3d9dbd","#8a76d6","#9aa7ba"];
+function normJP(s){return String(s||"").normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96))}
+function folderChain(id){const a=[];let cur=byId(data.folders,id),guard=0;while(cur&&guard++<50){a.unshift(cur);cur=byId(data.folders,cur.parentId)}return a}
+function inTrashFolder(id){return folderChain(id).some(f=>f.deletedAt)}
+function inArchFolder(id){return folderChain(id).some(f=>f.archived)}
+function folderVisible(f){return !!f&&!f.deletedAt&&!f.archived&&!inTrashFolder(f.parentId)&&!inArchFolder(f.parentId)}
+function noteVisible(n){return !!n&&!n.deletedAt&&!n.archived&&!inTrashFolder(n.folderId)&&!inArchFolder(n.folderId)}
 function folderOrderValue(f){return typeof f.sortOrder==="number"?f.sortOrder:1e9}
 function sortedFolders(arr){
+ const mode=memoSettings().sortMode;
  return [...arr].sort((a,b)=>{
-  if(ui.folderSort==="star"&&(b.stars||0)!==(a.stars||0))return (b.stars||0)-(a.stars||0);
+  if(mode==="name")return normJP(a.name).localeCompare(normJP(b.name),"ja");
+  if(mode==="upd")return (b.updatedAt||0)-(a.updatedAt||0);
+  if(mode==="pri"&&(b.stars||0)!==(a.stars||0))return (b.stars||0)-(a.stars||0);
   return folderOrderValue(a)-folderOrderValue(b);
  });
 }
 function folderChildren(parentId){
- return sortedFolders(data.folders.filter(f=>!f.deletedAt&&(f.parentId||"")===(parentId||"")));
+ return sortedFolders(data.folders.filter(f=>folderVisible(f)&&(f.parentId||"")===(parentId||"")));
 }
-function aliveFolders(){return sortedFolders(data.folders.filter(f=>!f.deletedAt))}
-/* ★5段階の大事さ */
+function aliveFolders(){return sortedFolders(data.folders.filter(f=>folderVisible(f)))}
+/* ★5段階の重要度 */
 function starHTML(kind,id,value){
  const v=value||0;
- return '<span class="stars" aria-label="大事さ '+v+'／5">'
+ return '<span class="stars" aria-label="重要度 '+v+'／5">'
   +[1,2,3,4,5].map(n=>'<button type="button" class="starbtn'+(n<=v?" on":"")+'" aria-label="★'+n+'" '
     +'onclick="event.preventDefault();event.stopPropagation();setStars(\''+kind+'\',\''+id+'\','+n+')">'+(n<=v?"★":"☆")+"</button>").join("")
   +"</span>";
 }
 function starPickerHTML(formKey,value){
  const v=value||0;
- return '<div class="field"><span>大事さ（★5段階、同じ星をもう一度で解除）</span><span class="stars">'
+ return '<div class="field"><span>重要度（★5段階、同じ星をもう一度で解除）</span><span class="stars">'
   +[1,2,3,4,5].map(n=>'<button type="button" class="starbtn'+(n<=v?" on":"")+'" style="font-size:30px" '
     +'onclick="syncStarForm(\''+formKey+'\');ui.'+formKey+'.stars=(ui.'+formKey+'.stars==='+n+'?0:'+n+');render()">'+(n<=v?"★":"☆")+"</button>").join("")
   +"</span></div>";
 }
 function syncStarForm(formKey){
- if(formKey==="noteForm"&&ui.noteForm){
-  if($("note-title"))ui.noteForm.title=$("note-title").value;
-  if($("note-body"))ui.noteForm.body=$("note-body").value;
-  if($("note-folder"))ui.noteForm.folderId=$("note-folder").value;
+ if(formKey==="todoForm"&&ui.todoForm){
+  if($("td-text"))ui.todoForm.text=$("td-text").value;
+  if($("td-due"))ui.todoForm.due=$("td-due").value;
+  if($("td-folder"))ui.todoForm.folderId=$("td-folder").value;
  }
  if(formKey==="contactForm"&&ui.contactForm){
   if($("ct-name"))ui.contactForm.name=$("ct-name").value;
@@ -2007,9 +2354,21 @@ function syncStarForm(formKey){
 function setStars(kind,id,n){
  const item=byId(data[kind],id);if(!item)return;
  item.stars=item.stars===n?0:n;
+ item.updatedAt=Date.now();
  save();render();
 }
-/* フォルダ並び替え（同じ階層内） */
+function noteImportance(n){
+ let v=n.stars||0;
+ for(const f of folderChain(n.folderId))v=Math.max(v,f.stars||0);
+ return v;
+}
+function importantReason(n){
+ const parts=[];
+ for(const f of folderChain(n.folderId))if((f.stars||0)>=4)parts.push(f.name+"（重要度"+f.stars+"）");
+ if((n.stars||0)>=4)parts.push("メモ重要度"+n.stars);
+ return parts.join("・");
+}
+/* フォルダ並び替え（同じ階層内・ドラッグ維持） */
 function siblingManual(parentId){
  return data.folders.filter(f=>!f.deletedAt&&(f.parentId||"")===(parentId||""))
   .sort((a,b)=>folderOrderValue(a)-folderOrderValue(b));
@@ -2032,13 +2391,13 @@ function moveFolder(id,dir){
  const idx=sibs.findIndex(f=>f.id===id),next=idx+dir;
  if(idx<0||next<0||next>=sibs.length)return;
  reorderFolder(id,sibs[next].id,dir<0);
- ui.folderSort="manual";render();
+ memoSettings().sortMode="manual";save();render();
 }
 let folderDrag=null;
 function folderDragStart(ev,id){
  ev.preventDefault();ev.stopPropagation();
  const folder=byId(data.folders,id);if(!folder)return;
- ui.folderSort="manual";
+ memoSettings().sortMode="manual";save();
  folderDrag={id,parentId:folder.parentId||"",targetId:"",before:true};
  const wrap=document.querySelector('[data-folder-row="'+id+'"]');
  if(wrap)wrap.classList.add("dragging");
@@ -2073,227 +2432,1241 @@ function folderDragEnd(){
  if(targetId)reorderFolder(id,targetId,before);
  render();
 }
-function validFolderId(id){return !!(id&&data.folders.some(f=>f.id===id&&!f.deletedAt))}
+function validFolderId(id){return !!(id&&data.folders.some(f=>f.id===id&&!f.deletedAt&&!f.archived))}
+function folderExists(id){return !!(id&&data.folders.some(f=>f.id===id))}
 function ensureNamedFolder(name){
  let f=data.folders.find(f=>!f.deletedAt&&f.name===name&&!f.parentId);
- if(!f){f={id:uid(),name,parentId:"",deletedAt:null};data.folders.push(f)}
+ if(!f){f={id:uid(),name,parentId:"",deletedAt:null,stars:0,sortOrder:data.folders.length,updatedAt:Date.now()};data.folders.push(f)}
+ if(f.archived)f.archived=false;
  return f.id;
 }
 function ensureMemoFolder(){return ensureNamedFolder("メモ")}
 function ensureContactFolder(){return ensureNamedFolder("連絡帳")}
-/* v1.2.1: 単体連絡先をなくす。フォルダ外の連絡先は「連絡帳」フォルダへ移す */
+/* 連絡先はフォルダ必須。フォルダ自体が無い連絡先だけ「連絡帳」へ移す（ゴミ箱内フォルダは復元できるよう触らない） */
 function migrateTopContacts(){
- const orphans=data.contacts.filter(c=>!c.deletedAt&&!validFolderId(c.folderId));
+ const orphans=data.contacts.filter(c=>!c.deletedAt&&!folderExists(c.folderId));
  if(!orphans.length)return;
  const fid=ensureContactFolder();
  for(const c of orphans)c.folderId=fid;
 }
-/* v1.2.1: 単体メモをなくす。トップ階層や削除済みフォルダのメモは「メモ」フォルダへ移す */
+/* v3.0.0からは最上位メモも可。旧関数は互換のため残す（呼ばない） */
 function migrateTopNotes(){
- const orphans=data.notes.filter(n=>!n.deletedAt&&!validFolderId(n.folderId));
- if(!orphans.length)return;
- const fid=ensureMemoFolder();
- for(const n of orphans)n.folderId=fid;
+ const orphans=data.notes.filter(n=>!n.deletedAt&&n.folderId&&!folderExists(n.folderId));
+ for(const n of orphans)n.folderId="";
 }
 function defaultNoteFolderId(){return validFolderId(ui.noteFolderId)?ui.noteFolderId:ensureMemoFolder()}
-function folderPath(id){const names=[];let cur=byId(data.folders,id);while(cur){names.unshift(cur.name);cur=byId(data.folders,cur.parentId)}return names.join(" / ")}
+function folderPath(id){return folderChain(id).map(f=>f.name).join(" / ")}
+/* ---------- 書式付き本文（サニタイズ） ---------- */
+function memoEscText(s){
+ return String(s).replace(/&(?!(amp|lt|gt|quot|#39|nbsp);)/g,"&amp;").replace(/</g,"&lt;");
+}
+function sanitizeHTML(html){
+ const allowed={b:1,strong:1,i:1,em:1,u:1,s:1,strike:1,del:1,h1:1,h2:1,h3:1,p:1,div:1,br:1,ul:1,ol:1,li:1,blockquote:1,a:1,span:1,font:1};
+ const src=String(html||"");
+ let out="",last=0,m;
+ const re=/<(\/?)([a-zA-Z][a-zA-Z0-9]*)((?:\s+[^<>]*?)?)(\/?)>/g;
+ while((m=re.exec(src))){
+  out+=memoEscText(src.slice(last,m.index));
+  last=re.lastIndex;
+  const tag=m[2].toLowerCase();
+  if(!allowed[tag])continue;
+  if(m[1]){if(tag!=="br")out+="</"+tag+">";continue}
+  if(tag==="br"){out+="<br>";continue}
+  let attrs="";
+  if(tag==="a"){
+   const href=((m[3].match(/href\s*=\s*"([^"]*)"/i)||m[3].match(/href\s*=\s*'([^']*)'/i)||[])[1]||"").trim();
+   if(/^(https?:|mailto:)/i.test(href))attrs=' href="'+esc(href)+'" target="_blank" rel="noopener"';
+  }
+  if(tag==="span"||tag==="font"){
+   const col=(m[3].match(/color\s*[:=]\s*"?\s*(#[0-9a-fA-F]{3,8}|[a-zA-Z]+)/)||[])[1];
+   if(col)attrs=' style="color:'+col+'"';
+  }
+  out+="<"+tag+attrs+">";
+ }
+ out+=memoEscText(src.slice(last));
+ return out;
+}
+function htmlToText(html){
+ return String(html||"")
+  .replace(/<br\s*\/?>/gi,"\n")
+  .replace(/<\/(p|div|li|h1|h2|h3|blockquote)>/gi,"\n")
+  .replace(/<[^>]*>/g,"")
+  .replace(/&nbsp;/g," ").replace(/&lt;/g,"<").replace(/&gt;/g,">")
+  .replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,"&")
+  .replace(/\n{3,}/g,"\n\n").trim();
+}
+function bodyToHtml(s){
+ const linked=esc(s||"").replace(/(https?:\/\/[^\s<]+)/g,u=>{
+  const clean=u.replace(/[。、,，．)）]+$/,"");
+  return '<a href="'+clean+'" target="_blank" rel="noopener">'+clean+"</a>"+u.slice(clean.length);
+ });
+ return linked.replace(/\r?\n/g,"<br>");
+}
+function noteHtml(n){return sanitizeHTML(n.html!=null?n.html:bodyToHtml(n.body||""))}
+function notePlainText(n){
+ if(n.kind==="list")return (n.items||[]).map(i=>i.t).join(" ");
+ return n.body||htmlToText(n.html||"");
+}
+/* ---------- 一覧 ---------- */
+function memoChildren(parentId){
+ const mode=memoSettings().sortMode;
+ const folders=data.folders.filter(f=>folderVisible(f)&&(f.parentId||"")===(parentId||""))
+  .map(item=>({kind:"folder",item}));
+ const notes=data.notes.filter(n=>noteVisible(n)&&(n.folderId||"")===(parentId||""))
+  .map(item=>({kind:"note",item}));
+ const all=folders.concat(notes);
+ const nameOf=x=>x.kind==="folder"?x.item.name:(x.item.title||"無題");
+ all.sort((a,b)=>{
+  if(mode==="name")return (a.kind==="folder"?0:1)-(b.kind==="folder"?0:1)
+   ||normJP(nameOf(a)).localeCompare(normJP(nameOf(b)),"ja");
+  if(mode==="upd")return (b.item.updatedAt||0)-(a.item.updatedAt||0);
+  if(mode==="pri"){
+   const pa=a.kind==="folder"?(a.item.stars||0):noteImportance(a.item);
+   const pb=b.kind==="folder"?(b.item.stars||0):noteImportance(b.item);
+   if(pb!==pa)return pb-pa;
+  }
+  const oa=typeof a.item.sortOrder==="number"?a.item.sortOrder:1e9;
+  const ob=typeof b.item.sortOrder==="number"?b.item.sortOrder:1e9;
+  if(oa!==ob)return oa-ob;
+  return (a.kind==="folder"?0:1)-(b.kind==="folder"?0:1);
+ });
+ return all;
+}
+function memoSearchResults(q){
+ const s=normJP(q);
+ const folders=data.folders.filter(f=>folderVisible(f)&&normJP(f.name+" "+(f.tags||[]).map(t=>"#"+t).join(" ")).includes(s))
+  .map(item=>({kind:"folder",item}));
+ const notes=data.notes.filter(n=>{
+  if(!noteVisible(n))return false;
+  const cat=(byId(data.memoCats||[],n.catId)||{}).name||"";
+  const text=(n.title||"")+" "+notePlainText(n)+" "+(n.tags||[]).map(t=>"#"+t).join(" ")+" "+cat;
+  return normJP(text).includes(s);
+ }).map(item=>({kind:"note",item}));
+ return folders.concat(notes);
+}
+function memoRowHTML(entry,opts){
+ opts=opts||{};
+ const{kind,item}=entry;
+ const isF=kind==="folder";
+ const name=isF?item.name:(item.title||"無題のメモ");
+ const icon=isF?((item.stars||0)>=4?"⭐📁":"📁"):(item.kind==="list"?"☑️":"📝");
+ const badges=(item.locked?"🔒 ":"")+(item.archived?"📦 ":"")+(item.fromTpl?"📌 ":"")+(item.pinned?"📍 ":"");
+ const cat=!isF&&item.catId?(byId(data.memoCats||[],item.catId)||{}).name:"";
+ const meta=[cat?"["+cat+"]":"",(item.tags&&item.tags.length)?"#"+item.tags.join(" #"):"",
+  opts.showPath?folderPath(isF?item.parentId:item.folderId):""].filter(Boolean).join(" ");
+ const click=isF?"openMemoFolder('"+item.id+"')":"openNote('"+item.id+"')";
+ let h='<div class="mm-row folderwrap" '+(isF?'data-folder-row="'+item.id+'" data-parent="'+esc(item.parentId||"")+'"':"")
+  +' onclick="memoRowClick(event,function(){'+click+"})\""
+  +' onpointerdown="memoPressStart(event,\''+kind+"','"+item.id+'\')"'
+  +' onpointerup="memoPressCancel()" onpointermove="memoPressCancel()" onpointerleave="memoPressCancel()"'
+  +' oncontextmenu="event.preventDefault();openMemoMenu(\''+kind+"','"+item.id+'\')">';
+ if(isF)h+='<span class="draghandle" title="ドラッグで並び替え" onpointerdown="folderDragStart(event,\''+item.id+'\')" onclick="event.preventDefault();event.stopPropagation()">☰</span>';
+ if(item.color)h+='<span class="mm-dot" style="background:'+esc(item.color)+'"></span>';
+ h+='<span class="mm-ico">'+icon+'</span><span class="mm-name">'+esc(badges+name)+"</span>";
+ if(meta)h+='<span class="mm-meta">'+esc(meta)+"</span>";
+ const imp=isF?(item.stars||0):noteImportance(item);
+ if(imp)h+='<span class="mm-stars">'+"★".repeat(imp)+"</span>";
+ h+='<button type="button" class="mm-menu-btn" aria-label="メニュー" onclick="event.stopPropagation();openMemoMenu(\''+kind+"','"+item.id+'\')">⋯</button></div>';
+ return h;
+}
+let memoPressTimer=null;
+function memoPressStart(ev,kind,id){
+ if(ev.target.closest&&ev.target.closest(".draghandle,.mm-menu-btn"))return;
+ memoPressCancel();
+ memoPressTimer=setTimeout(()=>{ui._memoLpAt=Date.now();openMemoMenu(kind,id)},550);
+}
+function memoPressCancel(){if(memoPressTimer){clearTimeout(memoPressTimer);memoPressTimer=null}}
+function memoRowClick(ev,fn){
+ if(ui._memoLpAt&&Date.now()-ui._memoLpAt<900){ui._memoLpAt=0;return}
+ fn();
+}
+function openMemoFolder(id){
+ if(!validFolderId(id)&&!folderVisible(byId(data.folders,id)))return;
+ ui.noteFolderId=id;ui.memoQuery="";render();window.scrollTo(0,0);
+}
+function memoBack(){
+ if(ui.memoView){ui.memoView="";ui.editNoteId="";render();window.scrollTo(0,0);return}
+ if(ui.memoQuery){ui.memoQuery="";render();return}
+ const cur=byId(data.folders,ui.noteFolderId);
+ ui.noteFolderId=cur?(cur.parentId||""):"";
+ render();window.scrollTo(0,0);
+}
+function cycleMemoSort(){
+ const order=["manual","name","upd","pri"],s=memoSettings();
+ s.sortMode=order[(order.indexOf(s.sortMode)+1)%order.length];
+ save();render();
+}
+function setMemoSort(mode){memoSettings().sortMode=mode;save();render()}
+function highlightsHTML(){
+ const s=memoSettings(),limit=s.limit===0?9999:(s.limit||10);
+ const pins=data.notes.filter(n=>noteVisible(n)&&n.pinned);
+ const impFolders=data.folders.filter(f=>folderVisible(f)&&(f.stars||0)>=4)
+  .sort((a,b)=>(b.stars||0)-(a.stars||0)||normJP(a.name).localeCompare(normJP(b.name),"ja"));
+ const impNotes=data.notes.filter(n=>noteVisible(n)&&noteImportance(n)>=4)
+  .sort((a,b)=>noteImportance(b)-noteImportance(a)||normJP(a.title).localeCompare(normJP(b.title),"ja"));
+ const section=(title,list,key,entryOf)=>{
+  let h='<details class="mm-hl" '+(s[key]?"open":"")+' ontoggle="memoSettings().'+key+'=this.open;save()"><summary>'
+   +title+"　"+list.length+"件</summary><div class=\"inner\">";
+  h+=list.length?list.slice(0,limit).map(x=>memoRowHTML(entryOf(x),{showPath:true})).join("")
+   :'<p class="muted">ありません。</p>';
+  if(list.length>limit)h+='<p class="muted">ほか '+(list.length-limit)+'件（設定で表示件数を変えられます）</p>';
+  return h+"</div></details>";
+ };
+ return section("📌 ピン留め",pins,"pinOpen",n=>({kind:"note",item:n}))
+  +section("⭐ 重要なフォルダ",impFolders,"folderImpOpen",f=>({kind:"folder",item:f}))
+  +section("⭐ 重要なメモ",impNotes,"noteImpOpen",n=>({kind:"note",item:n}));
+}
+function memoHeadHTML(title){
+ const d=new Date(),pad=x=>String(x).padStart(2,"0");
+ const clock=d.getFullYear()+"/"+pad(d.getMonth()+1)+"/"+pad(d.getDate())+"（"+DOW[d.getDay()]+"） "
+  +pad(d.getHours())+":"+pad(d.getMinutes());
+ return '<div class="mm-head">'+menuBtnHTML()+'<h2>'+title+'</h2><span class="ver">v3.1.0</span>'
+  +'<span class="mm-clock">'+clock+"</span></div>";
+}
 function memoHTML(){
- let h=headerHTML();
- h+='<div class="card yellow"><h2 class="h2">📝 メモ＆Todo</h2><p class="muted">いまのフォルダ：'+(ui.noteFolderId?esc(folderPath(ui.noteFolderId)):"（トップ）")+'</p>'
-  +'<div class="btns"><button class="btn yellow" onclick="addFolder()">📁 フォルダを作る</button>'
-  +(ui.noteFolderId?'<button class="btn" onclick="ui.noteFolderId=\''+(byId(data.folders,ui.noteFolderId)?.parentId||"")+'\';render()">⬆ 上のフォルダへ</button>':"")
-  +'</div>'
-  +'<div class="chips" style="margin-top:10px">'
-  +'<button type="button" class="chip'+(ui.folderSort!=="star"?" on":"")+'" style="--c:#e09a4e" onclick="ui.folderSort=\'manual\';render()">☰ 手動の順（ドラッグ）</button>'
-  +'<button type="button" class="chip'+(ui.folderSort==="star"?" on":"")+'" style="--c:#f5a623" onclick="ui.folderSort=\'star\';render()">★ 大事な順</button>'
-  +'<button type="button" class="chip'+(ui.starOnly?" on":"")+'" style="--c:#e2605c" onclick="ui.starOnly=!ui.starOnly;render()">★★★★ 以上だけ</button>'
-  +'</div><p class="muted" style="margin:4px 0 0">フォルダは左の ☰ をドラッグ（長押しして動かす）で並び替えできます。★はタップで大事さを付けられます。</p></div>';
- h+=folderTreeHTML("",0);
- /* 現在フォルダの中身 */
- const notes=alive(data.notes).filter(n=>(n.folderId||"")===(ui.noteFolderId||""))
-  .filter(n=>!ui.starOnly||(n.stars||0)>=4)
-  .sort((a,b)=>ui.folderSort==="star"?(b.stars||0)-(a.stars||0):0);
- const todos=alive(data.todos).filter(t=>(t.folderId||"")===(ui.noteFolderId||""));
- h+='<div class="card"><h2 class="h2">✅ Todo</h2>';
- h+=todos.length?todos.map(t=>'<div class="row"><button class="btn small '+(t.done?"":"yellow")+'" onclick="toggleTodo(\''+t.id+'\')">'+(t.done?"✓":"○")+'</button>'
-   +'<span class="grow"><b style="'+(t.done?"text-decoration:line-through;color:var(--sub)":"")+'">'+esc(t.text)+'</b>'
-   +(t.due?'<small class="'+(!t.done&&t.due<today()?"neg":"")+'">期限：'+dateLabel(t.due)+(!t.done&&t.due<today()?"（期限切れ）":"")+"</small>":"")+'</span>'
-   +'<button class="btn small" onclick="editTodo(\''+t.id+'\')">編集</button><button class="btn small danger" onclick="deleteTodo(\''+t.id+'\')">削除</button></div>').join("")
-  :'<p class="muted">Todoはありません。</p>';
- h+='<div class="btns"><input type="text" id="todo-text" placeholder="Todoを追加" style="flex:2"><input type="date" id="todo-due" style="flex:1"><button class="btn primary" onclick="addTodo()">追加</button></div></div>';
- h+='<div class="card"><h2 class="h2">🗒️ メモ</h2>';
- h+=notes.length?notes.map(n=>'<details class="acc" style="box-shadow:none;border:3px solid var(--line)"><summary>'+starHTML("notes",n.id,n.stars)+" "+esc(n.title||"（無題）")+'</summary><div class="inner"><p style="white-space:pre-wrap">'+esc(n.body)+'</p>'
-   +'<div class="btns"><button class="btn small" onclick="editNote(\''+n.id+'\')">編集</button><button class="btn small danger" onclick="deleteNote(\''+n.id+'\')">削除</button></div></div></details>').join("")
-  :'<p class="muted">'+(ui.starOnly?"★4以上のメモはありません。":"メモはありません。")+'</p>';
- const folders=aliveFolders();
- if(!ui.noteForm)ui.noteForm={id:"",title:"",body:"",folderId:"",stars:0};
- if(folders.length){
-  const selFolder=validFolderId(ui.noteForm?.folderId)?ui.noteForm.folderId
-   :(validFolderId(ui.noteFolderId)?ui.noteFolderId:folders[0].id);
-  h+='<label class="field"><span>フォルダ（必須）</span><select id="note-folder">'
-   +folders.map(f=>'<option value="'+f.id+'"'+(f.id===selFolder?" selected":"")+'>📁 '+esc(folderPath(f.id))+'</option>').join("")
-   +'</select></label>'
-   +'<button class="btn small yellow" onclick="addFolderForNote()">📁 新しいフォルダを作る</button>'
-   +starPickerHTML("noteForm",ui.noteForm?.stars||0)
-   +'<label class="field"><span>タイトル</span><input type="text" id="note-title" value="'+esc(ui.noteForm?.title||"")+'"></label>'
-   +'<label class="field"><span>本文</span><textarea id="note-body">'+esc(ui.noteForm?.body||"")+'</textarea></label>'
-   +'<button class="btn primary full" onclick="saveNote()">'+(ui.noteForm?.id?"メモを修正":"このフォルダにメモを追加")+"</button>";
- }else{
-  h+='<p class="muted">メモはフォルダの中に作ります。まずフォルダを作ってください。</p>'
-   +'<button class="btn yellow full" onclick="addFolder()">📁 フォルダを作る</button>';
+ const s=memoSettings();
+ let h='<div class="mm-wrap" style="--mmfs:'+s.fontScale+'">';
+ if(ui.memoView==="edit")h+=noteEditorHTML();
+ else if(ui.memoView==="settings")h+=memoSettingsHTML();
+ else if(ui.memoView==="trash")h+=memoTrashHTML();
+ else if(ui.memoView==="archive")h+=memoArchiveHTML();
+ else h+=memoMainHTML();
+ if(ui.memoMenu)h+=memoMenuHTML();
+ if(ui.memoListMenu)h+=memoListMenuHTML();
+ return h+"</div>";
+}
+function memoMainHTML(){
+ const s=memoSettings();
+ const curId=validFolderId(ui.noteFolderId)?ui.noteFolderId:"";
+ if(ui.noteFolderId&&!curId)ui.noteFolderId="";
+ const cur=byId(data.folders,curId);
+ const q=(ui.memoQuery||"").trim();
+ let h=memoHeadHTML(q?"🔍 検索":cur?"📁 "+esc(cur.name):"📒 メモ帳");
+ h+='<div class="mm-search"><input type="search" id="memo-q" placeholder="検索（フォルダ名・タイトル・本文・#タグ）" value="'+esc(ui.memoQuery||"")+'" '
+  +'oninput="ui.memoQuery=this.value;render();const e=document.getElementById(\'memo-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}"></div>';
+ h+='<div class="mm-bar"><button class="btn yellow" onclick="addFolder()">＋フォルダ</button>'
+  +'<button class="btn primary" onclick="createNote()">＋メモ</button>'
+  +'<button class="btn blue" onclick="ui.memoListMenu=true;render()">＋リスト</button></div>';
+ if(!q&&!curId)h+=highlightsHTML();
+ if(curId&&!q){
+  h+='<div class="mm-crumb"><button class="btn small" onclick="memoBack()">‹ 戻る</button>'
+   +'<span class="path">現在：'+esc(folderPath(curId))+"</span>"
+   +'<button class="btn small" style="margin-left:auto" onclick="openMemoMenu(\'folder\',\''+curId+'\')">⋯</button></div>';
  }
+ const entries=q?memoSearchResults(q):memoChildren(curId);
+ h+='<div class="mm-list">';
+ h+=entries.length?entries.map(e=>memoRowHTML(e,{showPath:!!q})).join("")
+  :'<p class="muted" style="padding:10px 4px">'+(q?"見つかりませんでした。":"まだ何もありません。「＋メモ」や「＋フォルダ」から作れます。")+"</p>";
  h+="</div>";
- /* 連絡帳 */
- h+='<div class="card accent"><h2 class="h2">📇 連絡帳</h2>'
-  +'<label class="field"><input type="text" id="contact-q" placeholder="名前・電話番号で検索" value="'+esc(ui.contactQuery||"")+'" oninput="ui.contactQuery=this.value;render();const e=document.getElementById(\'contact-q\');e.focus();e.setSelectionRange(e.value.length,e.value.length)"></label>';
- const q=(ui.contactQuery||"").trim();
- const contacts=alive(data.contacts).filter(c=>!q||c.name.includes(q)||c.phone.includes(q)||(c.memo||"").includes(q))
-  .filter(c=>!ui.starOnly||(c.stars||0)>=4)
-  .sort((a,b)=>ui.folderSort==="star"?(b.stars||0)-(a.stars||0)||a.name.localeCompare(b.name,"ja"):a.name.localeCompare(b.name,"ja"));
- const contactRow=c=>'<div class="row"><span class="ico">👤</span><span class="grow"><b>'+esc(c.name)+'</b> '+starHTML("contacts",c.id,c.stars)+'<small>'+esc(c.phone)+(c.memo?"／"+esc(c.memo):"")+'</small></span>'
-   +(c.phone?'<a class="btn small blue" style="text-decoration:none" href="tel:'+esc(c.phone.replace(/[^0-9+]/g,""))+'">📞 電話</a>':"")
-   +'<button class="btn small" onclick="editContact(\''+c.id+'\')">編集</button><button class="btn small danger" onclick="deleteContact(\''+c.id+'\')">削除</button></div>';
- if(!contacts.length)h+='<p class="muted">'+(q?"見つかりませんでした。":"連絡先はありません。")+'</p>';
- else{
-  const byFolder={};
-  for(const c of contacts)(byFolder[c.folderId]=byFolder[c.folderId]||[]).push(c);
-  h+=aliveFolders().filter(f=>byFolder[f.id]).map(f=>
-   '<details class="acc" style="box-shadow:none;border:3px solid var(--line)" '+(q?"open":"")
-   +'><summary>📁 '+esc(folderPath(f.id))+' <span class="muted">'+byFolder[f.id].length+'件</span></summary><div class="inner">'
-   +byFolder[f.id].map(contactRow).join("")+"</div></details>").join("");
+ const trashCount=memoTrashItems().length;
+ h+='<div class="mm-toolbar">'
+  +'<button class="btn" onclick="memoBack()"'+(!curId&&!q?" disabled":"")+'>‹戻る</button>'
+  +'<button class="btn" onclick="ui.memoView=\'trash\';render()">🗑 ゴミ箱'+(trashCount?" ("+trashCount+")":"")+"</button>"
+  +'<button class="btn" onclick="ui.memoView=\'archive\';render()">📦 アーカイブ</button>'
+  +'<button class="btn" onclick="cycleMemoSort()">並び: '+MEMO_SORTS[s.sortMode]+"</button>"
+  +'<button class="btn" onclick="ui.memoView=\'settings\';render()">⚙ 設定</button></div>';
+ return h;
+}
+/* ---------- 作成・編集 ---------- */
+function nextMemoSortOrder(parentId){
+ const sibs=memoChildren(parentId||"");
+ return sibs.length?Math.max(...sibs.map(x=>typeof x.item.sortOrder==="number"?x.item.sortOrder:0))+1:0;
+}
+function addFolder(){
+ const name=prompt("フォルダ名");if(!name||!name.trim())return;
+ const parentId=validFolderId(ui.noteFolderId)?ui.noteFolderId:"";
+ const f={id:uid(),name:name.trim(),parentId,deletedAt:null,stars:0,archived:false,locked:false,
+  tags:[],color:"",sortOrder:nextMemoSortOrder(parentId),updatedAt:Date.now()};
+ data.folders.push(f);save();toast("フォルダを作りました");render();
+}
+function createNote(kind,opts){
+ opts=opts||{};
+ const folderId=opts.folderId!==undefined?opts.folderId:(validFolderId(ui.noteFolderId)?ui.noteFolderId:"");
+ const n={id:uid(),folderId,title:opts.title||(kind==="list"?"新しいリスト":"無題のメモ"),
+  body:"",html:"",kind:kind||"note",items:opts.items||[],stars:0,pinned:false,archived:false,
+  locked:false,tags:[],color:"",catId:opts.catId||"",fromTpl:!!opts.fromTpl,
+  sortOrder:nextMemoSortOrder(folderId),updatedAt:Date.now(),deletedAt:null};
+ data.notes.push(n);save();
+ openNote(n.id);
+ return n;
+}
+function createListFromTpl(tplId){
+ const t=byId(data.memoTpls||[],tplId);if(!t)return;
+ ui.memoListMenu=false;
+ createNote("list",{title:t.name,catId:t.catId||"",fromTpl:true,
+  items:(t.items||[]).map(i=>({t:i.t,c:false}))});
+}
+function memoListMenuHTML(){
+ const cats=(data.memoCats||[]).filter(c=>(data.memoTpls||[]).some(t=>t.catId===c.id));
+ let h='<div class="mm-overlay" onclick="if(event.target===this){ui.memoListMenu=false;render()}"><div class="mm-sheet">'
+  +"<h3>☑️ リストを作成</h3>"
+  +'<button class="btn primary" onclick="ui.memoListMenu=false;createNote(\'list\')">空のリスト</button>';
+ if(cats.length){
+  h+='<div class="mm-sec">定番から作る</div>';
+  for(const c of cats){
+   h+='<div class="mm-sec">'+esc(c.name)+"</div>";
+   for(const t of data.memoTpls.filter(t=>t.catId===c.id))
+    h+='<button class="btn" onclick="createListFromTpl(\''+t.id+'\')">📌 '+esc(t.name)
+     +' <span class="muted">'+(t.items||[]).length+"項目</span></button>";
+  }
  }
+ h+='<button class="btn" onclick="ui.memoListMenu=false;render()">閉じる</button></div></div>';
+ return h;
+}
+function openNote(id){
+ const n=byId(data.notes,id);if(!n||n.deletedAt)return;
+ ui.editNoteId=id;ui.memoView="edit";ui.memoSaveState="保存済み";
+ tab="memo";render();window.scrollTo(0,0);
+}
+function editNote(id){openNote(id)}
+function closeNoteEditor(){
+ ui.memoView="";ui.editNoteId="";render();window.scrollTo(0,0);
+}
+function touchNote(n){
+ n.updatedAt=Date.now();save();
+ ui.memoSaveState="✓ 保存しました";
+ const el=$("mm-savestate");
+ if(el)el.textContent=ui.memoSaveState+" ・ 更新 "+new Date(n.updatedAt).toLocaleString("ja-JP");
+}
+function memoTitleInput(el){
+ const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
+ n.title=el.value;touchNote(n);
+}
+function memoBodyInput(el){
+ const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
+ n.html=sanitizeHTML(el.innerHTML);
+ n.body=htmlToText(n.html);
+ touchNote(n);
+}
+function syncRichFromDOM(){
+ const el=$("mm-rich");
+ if(el)memoBodyInput(el);
+}
+function memoFormat(cmd,value){
+ const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
+ const el=$("mm-rich");if(el)el.focus();
+ if(document.execCommand)document.execCommand(cmd,false,value||null);
+ syncRichFromDOM();
+}
+function memoInsertText(s){
+ const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
+ if(n.kind==="list"){
+  const el=$("mm-item-new");
+  if(el){el.focus();el.value+=s;return}
+ }
+ const el=$("mm-rich");if(!el)return;
+ el.focus();
+ let done=false;
+ if(document.execCommand){try{done=document.execCommand("insertText",false,s)}catch(e){done=false}}
+ if(!done)el.innerHTML=sanitizeHTML(el.innerHTML+esc(s));
+ syncRichFromDOM();
+}
+function memoInsertDate(){
+ const d=new Date(),pad=x=>String(x).padStart(2,"0");
+ memoInsertText(d.getFullYear()+"/"+pad(d.getMonth()+1)+"/"+pad(d.getDate())+"（"+DOW[d.getDay()]+"）");
+}
+function memoInsertTime(){
+ const d=new Date(),pad=x=>String(x).padStart(2,"0");
+ memoInsertText(pad(d.getHours())+":"+pad(d.getMinutes()));
+}
+function memoLink(){
+ const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
+ const sel=window.getSelection?window.getSelection():null;
+ const selected=sel?String(sel.toString()||""):"";
+ const label=selected||prompt("リンクにする文字","リンク");
+ if(!label)return;
+ let u=prompt("リンク先（URLまたはメールアドレス）","https://");
+ if(!u)return;
+ u=u.trim();
+ if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(u))u="mailto:"+u;
+ else if(!/^https?:\/\//i.test(u))u="https://"+u;
+ const el=$("mm-rich");if(el)el.focus();
+ if(selected&&document.execCommand)document.execCommand("createLink",false,u);
+ else if(document.execCommand)document.execCommand("insertHTML",false,
+  '<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(label)+"</a>");
+ syncRichFromDOM();
+}
+function memoPaste(ev){
+ const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
+ ev.preventDefault();
+ const text=((ev.clipboardData||window.clipboardData).getData("text/plain")||"").replace(/\r\n?/g,"\n");
+ if(document.execCommand)document.execCommand("insertText",false,text);
+ syncRichFromDOM();
+}
+function noteEditorHTML(){
+ const n=byId(data.notes,ui.editNoteId);
+ if(!n)return memoHeadHTML("📒 メモ帳")+'<div class="card"><p class="muted">メモが見つかりません。</p>'
+  +'<button class="btn primary full" onclick="closeNoteEditor()">‹ 一覧へ戻る</button></div>';
+ const isList=n.kind==="list",locked=!!n.locked;
+ let h='<div class="mm-editor">';
+ h+='<div class="btns"><button class="btn" style="flex:none" onclick="closeNoteEditor()">‹ 一覧</button>'
+  +'<input type="text" class="mm-title" id="mm-title" placeholder="タイトル" value="'+esc(n.title||"")+'" '
+  +(locked?"readonly":"")+' oninput="memoTitleInput(this)" style="flex:2;min-width:0">'
+  +'<button class="btn danger" style="flex:none" onclick="trashMemoItem(\'note\',\''+n.id+'\')">🗑</button></div>';
+ h+='<div class="mm-tools">'+starHTML("notes",n.id,n.stars)
+  +'<button class="btn small" onclick="memoInsertDate()"'+(locked?" disabled":"")+'>📅 日付</button>'
+  +'<button class="btn small" onclick="memoInsertTime()"'+(locked?" disabled":"")+'>🕐 時刻</button>'
+  +'<button class="btn small" onclick="openMemoMenu(\'note\',\''+n.id+'\')">⋯</button>'
+  +'<button class="btn small" onclick="toggleArchiveMemo(\'note\',\''+n.id+'\')" title="アーカイブ">📦</button>'
+  +'<button class="btn small" onclick="toggleLockMemo(\'note\',\''+n.id+'\')" title="ロック">'+(locked?"🔒":"🔓")+"</button></div>";
+ if(locked)h+='<div class="mm-locked">🔒 ロック中です。編集するには🔒をタップして解除してください。</div>';
+ if(n.tags&&n.tags.length)
+  h+='<div class="chips">'+n.tags.map(t=>'<button type="button" class="mm-tagchip" onclick="ui.memoView=\'\';ui.memoQuery=\'#'+esc(t)+'\';render()">#'+esc(t)+"</button>").join("")+"</div>";
+ if(isList){
+  const cat=(byId(data.memoCats||[],n.catId)||{}).name;
+  if(cat)h+='<p class="muted">カテゴリ：'+esc(cat)+(n.fromTpl?"（定番リストから作成）":"")+"</p>";
+  h+='<div class="btns"><input type="text" id="mm-item-new" placeholder="項目を追加" style="flex:2" '
+   +(locked?"disabled":"")+' onkeydown="if(event.key===\'Enter\'&&!event.isComposing)listAddItem()">'
+   +'<button class="btn primary" onclick="listAddItem()"'+(locked?" disabled":"")+'>追加</button></div>';
+  const items=[...(n.items||[]).map((it,i)=>({it,i})).filter(x=>!x.it.c),
+               ...(n.items||[]).map((it,i)=>({it,i})).filter(x=>x.it.c)];
+  h+=items.length?items.map(({it,i})=>
+   '<div class="mm-item'+(it.c?" done":"")+'"><input type="checkbox" '+(it.c?"checked":"")
+   +(locked?" disabled":"")+' onchange="listToggleItem('+i+')">'
+   +'<input type="text" value="'+esc(it.t)+'" '+(locked?"readonly":"")
+   +' oninput="listEditItem('+i+',this.value)">'
+   +'<button class="mm-menu-btn" aria-label="削除" onclick="listDeleteItem('+i+')"'+(locked?" disabled":"")+'>✕</button></div>').join("")
+   :'<p class="muted">項目はまだありません。</p>';
+  h+='<div class="btns" style="margin-top:10px"><button class="btn" onclick="listUncheckAll()"'+(locked?" disabled":"")+'>すべて外す</button>'
+   +'<button class="btn" onclick="listDeleteChecked()"'+(locked?" disabled":"")+'>チェック済みを削除</button></div>';
+ }else{
+  h+='<div class="mm-rtbar">'
+   +'<button type="button" onclick="memoFormat(\'bold\')"'+(locked?" disabled":"")+'><b>B</b></button>'
+   +'<button type="button" onclick="memoFormat(\'italic\')"'+(locked?" disabled":"")+'><i>I</i></button>'
+   +'<button type="button" onclick="memoFormat(\'underline\')"'+(locked?" disabled":"")+'><u>U</u></button>'
+   +'<button type="button" onclick="memoFormat(\'strikeThrough\')"'+(locked?" disabled":"")+'><s>S</s></button>'
+   +'<input type="color" value="#2f819e" title="文字色" onchange="memoFormat(\'foreColor\',this.value)"'+(locked?" disabled":"")+">"
+   +'<select title="見出し" onchange="memoFormat(\'formatBlock\',this.value);this.value=\'p\'"'+(locked?" disabled":"")+'>'
+   +'<option value="p">本文</option><option value="h1">見出し1</option><option value="h2">見出し2</option><option value="h3">見出し3</option></select>'
+   +'<button type="button" onclick="memoFormat(\'insertUnorderedList\')"'+(locked?" disabled":"")+'>箇条書き</button>'
+   +'<button type="button" onclick="memoFormat(\'insertOrderedList\')"'+(locked?" disabled":"")+'>番号</button>'
+   +'<button type="button" onclick="memoFormat(\'formatBlock\',\'blockquote\')"'+(locked?" disabled":"")+'>引用</button>'
+   +'<button type="button" onclick="memoLink()"'+(locked?" disabled":"")+'>リンク</button>'
+   +'<button type="button" onclick="memoFormat(\'unlink\')"'+(locked?" disabled":"")+'>解除</button></div>';
+  h+='<div class="mm-rich" id="mm-rich" contenteditable="'+(!locked)+'" data-placeholder="ここに入力すると自動で保存されます" '
+   +'oninput="memoBodyInput(this)" onpaste="memoPaste(event)">'+noteHtml(n)+"</div>";
+ }
+ h+='<div class="mm-savestate" id="mm-savestate">'+esc(ui.memoSaveState||"保存済み")
+  +(n.updatedAt?" ・ 更新 "+new Date(n.updatedAt).toLocaleString("ja-JP"):"")+"</div>";
+ h+='<div class="btns" style="margin-top:10px"><button class="btn" onclick="closeNoteEditor()">‹ 戻る</button></div>';
+ return h+"</div>";
+}
+function listAddItem(){
+ const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
+ const el=$("mm-item-new"),v=el?el.value.trim():"";
+ if(!v)return;
+ n.items=n.items||[];n.items.push({t:v,c:false});
+ touchNote(n);render();
+ const e2=$("mm-item-new");if(e2)e2.focus();
+}
+function listToggleItem(i){
+ const n=byId(data.notes,ui.editNoteId);if(!n||n.locked||!n.items[i])return;
+ n.items[i].c=!n.items[i].c;touchNote(n);render();
+}
+function listEditItem(i,v){
+ const n=byId(data.notes,ui.editNoteId);if(!n||n.locked||!n.items[i])return;
+ n.items[i].t=v;touchNote(n);
+}
+function listDeleteItem(i){
+ const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
+ n.items.splice(i,1);touchNote(n);render();
+}
+function listUncheckAll(){
+ const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
+ (n.items||[]).forEach(it=>it.c=false);touchNote(n);render();
+}
+function listDeleteChecked(){
+ const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
+ n.items=(n.items||[]).filter(it=>!it.c);touchNote(n);render();
+}
+function saveNote(){syncRichFromDOM();save();toast("メモを保存しました");closeNoteEditor()}
+function deleteNote(id){trashMemoItem("note",id)}
+/* ---------- ⋯メニューと項目操作 ---------- */
+function memoItem(kind,id){return byId(kind==="folder"?data.folders:data.notes,id)}
+function openMemoMenu(kind,id){ui.memoMenu={kind,id,mode:""};render()}
+function closeMemoMenu(){ui.memoMenu=null;render()}
+function memoMenuHTML(){
+ const{kind,id,mode}=ui.memoMenu||{};
+ const item=memoItem(kind,id);
+ if(!item)return "";
+ const isF=kind==="folder",locked=!!item.locked;
+ const name=isF?item.name:(item.title||"無題のメモ");
+ let h='<div class="mm-overlay" onclick="if(event.target===this)closeMemoMenu()"><div class="mm-sheet">'
+  +"<h3>"+(isF?"📁 ":"📝 ")+esc(name)+"</h3>";
+ if(mode==="move"){
+  h+='<div class="mm-sec">移動先を選択</div>'
+   +'<button class="btn" onclick="moveMemoItem(\''+kind+"','"+id+"','')\">（最上位）</button>";
+  const walk=(parentId,depth)=>{
+   for(const f of folderChildren(parentId)){
+    if(isF&&(f.id===id||folderChain(f.id).some(x=>x.id===id)))continue;
+    h+='<button class="btn" style="margin-left:'+(depth*18)+'px" onclick="moveMemoItem(\''+kind+"','"+id+"','"+f.id+'\')">📁 '+esc(f.name)+"</button>";
+    walk(f.id,depth+1);
+   }
+  };
+  walk("",0);
+  h+='<button class="btn" onclick="ui.memoMenu.mode=\'\';render()">‹ 戻る</button>';
+ }else if(mode==="cat"){
+  h+='<div class="mm-sec">カテゴリ</div>'
+   +'<button class="btn" onclick="setNoteCategory(\''+id+"','')\">"+(!item.catId?"✓ ":"")+"なし</button>";
+  for(const c of data.memoCats||[])
+   h+='<button class="btn" onclick="setNoteCategory(\''+id+"','"+c.id+'\')">'
+    +(item.catId===c.id?"✓ ":"")+esc(c.name)+"</button>";
+  h+='<button class="btn" onclick="ui.memoMenu.mode=\'\';render()">‹ 戻る</button>';
+ }else{
+  if(!locked)h+='<button class="btn" onclick="renameMemoItem(\''+kind+"','"+id+'\')">✏️ 名前を変更</button>';
+  h+='<div class="mm-sec">重要度</div><div>'+starHTML(kind==="folder"?"folders":"notes",id,item.stars)+"</div>";
+  h+='<button class="btn" onclick="toggleLockMemo(\''+kind+"','"+id+'\')">'
+   +(locked?"🔓 ロックを解除":"🔒 ロックする")+"</button>";
+  h+='<div class="mm-sec">色</div><div class="mm-colors">'
+   +MEMO_PALETTE.map(c=>'<button type="button" class="mm-colorbtn" style="background:'+c+'" '
+     +'onclick="setMemoColor(\''+kind+"','"+id+"','"+c+'\')">'+(item.color===c?"✓":"")+"</button>").join("")
+   +'<button type="button" class="mm-colorbtn" style="background:var(--surface);color:var(--sub)" '
+   +'onclick="setMemoColor(\''+kind+"','"+id+"','')\">なし</button></div>";
+  h+='<button class="btn" onclick="editMemoTags(\''+kind+"','"+id+'\')">🏷 タグ: '
+   +esc((item.tags||[]).map(t=>"#"+t).join(" ")||"なし")+"</button>";
+  if(!locked){
+   if(!isF)h+='<button class="btn" onclick="togglePinNote(\''+id+'\')">'
+    +(item.pinned?"📍 ピン留めを解除":"📌 ピン留め")+"</button>";
+   if(!isF&&item.kind==="list"){
+    const cat=(byId(data.memoCats||[],item.catId)||{}).name||"なし";
+    h+='<button class="btn" onclick="ui.memoMenu.mode=\'cat\';render()">🗂 カテゴリ: '+esc(cat)+"</button>";
+   }
+   h+='<button class="btn" onclick="toggleArchiveMemo(\''+kind+"','"+id+'\')">'
+    +(item.archived?"📤 アーカイブを解除":"📦 アーカイブ")+"</button>";
+   h+='<button class="btn" onclick="ui.memoMenu.mode=\'move\';render()">移動…</button>';
+   h+='<div class="btns"><button class="btn" onclick="shiftMemoItem(\''+kind+"','"+id+'\',-1)">↑ 上へ</button>'
+    +'<button class="btn" onclick="shiftMemoItem(\''+kind+"','"+id+'\',1)">↓ 下へ</button></div>';
+   if(isF){
+    h+='<button class="btn" onclick="ui.memoMenu=null;ui.noteFolderId=\''+id+'\';createNote()">ここにメモを作成</button>';
+    h+='<button class="btn" onclick="ui.memoMenu=null;ui.noteFolderId=\''+id+'\';addFolder()">ここにフォルダを作成</button>';
+   }
+   h+='<button class="btn danger" onclick="trashMemoItem(\''+kind+"','"+id+'\')">🗑 ゴミ箱へ</button>';
+  }else{
+   h+='<p class="muted">ロック中は、名前変更・移動・削除などができません。先にロックを解除してください。</p>';
+  }
+ }
+ h+='<button class="btn" onclick="closeMemoMenu()">閉じる</button></div></div>';
+ return h;
+}
+function renameMemoItem(kind,id){
+ const item=memoItem(kind,id);if(!item||item.locked)return;
+ const cur=kind==="folder"?item.name:(item.title||"");
+ const name=prompt("名前を変更",cur);
+ if(name===null)return;
+ if(kind==="folder")item.name=name.trim()||item.name;
+ else item.title=name;
+ item.updatedAt=Date.now();ui.memoMenu=null;save();render();
+}
+function renameFolder(id){renameMemoItem("folder",id)}
+function setMemoColor(kind,id,color){
+ const item=memoItem(kind,id);if(!item)return;
+ item.color=item.color===color?"":color;item.updatedAt=Date.now();save();render();
+}
+function editMemoTags(kind,id){
+ const item=memoItem(kind,id);if(!item)return;
+ const v=prompt("タグ（スペース区切り。例: 買い物 急ぎ）",(item.tags||[]).join(" "));
+ if(v===null)return;
+ item.tags=v.split(/[\s,、　#]+/).filter(Boolean);
+ item.updatedAt=Date.now();ui.memoMenu=null;save();render();
+}
+function togglePinNote(id){
+ const n=byId(data.notes,id);if(!n||n.locked)return;
+ n.pinned=!n.pinned;n.updatedAt=Date.now();ui.memoMenu=null;save();render();
+}
+function setNoteCategory(id,catId){
+ const n=byId(data.notes,id);if(!n)return;
+ n.catId=catId;n.updatedAt=Date.now();ui.memoMenu=null;save();render();
+}
+function toggleLockMemo(kind,id){
+ const item=memoItem(kind,id);if(!item)return;
+ item.locked=!item.locked;item.updatedAt=Date.now();
+ ui.memoMenu=null;save();toast(item.locked?"ロックしました🔒":"ロックを解除しました");render();
+}
+function hasLockedDescendant(folderId){
+ return data.folders.some(f=>f.locked&&folderChain(f.id).some(x=>x.id===folderId))
+  ||data.notes.some(n=>n.locked&&folderChain(n.folderId).some(x=>x.id===folderId));
+}
+function toggleArchiveMemo(kind,id){
+ const item=memoItem(kind,id);if(!item)return;
+ if(item.locked&&!item.archived){alert("ロックを解除してください。");return}
+ if(item.archived){
+  item.archived=false;
+  const parentId=kind==="folder"?item.parentId:item.folderId;
+  if(parentId&&(!folderExists(parentId)||inTrashFolder(parentId)||inArchFolder(parentId))){
+   if(kind==="folder")item.parentId="";else item.folderId="";
+  }
+ }else{
+  item.archived=true;
+  if(kind==="folder"&&folderChain(ui.noteFolderId).some(f=>f.id===id))ui.noteFolderId="";
+  if(ui.editNoteId===id){ui.memoView="";ui.editNoteId=""}
+ }
+ item.updatedAt=Date.now();ui.memoMenu=null;save();render();
+}
+function moveMemoItem(kind,id,targetId){
+ const item=memoItem(kind,id);if(!item||item.locked)return;
+ if(kind==="folder"){
+  if(targetId===id||folderChain(targetId).some(f=>f.id===id)){alert("そのフォルダの中へは移動できません。");return}
+  item.parentId=targetId||"";
+ }else item.folderId=targetId||"";
+ item.sortOrder=nextMemoSortOrder(targetId||"");
+ item.updatedAt=Date.now();ui.memoMenu=null;save();toast("移動しました");render();
+}
+function shiftMemoItem(kind,id,dir){
+ const item=memoItem(kind,id);if(!item||item.locked)return;
+ const parentId=kind==="folder"?(item.parentId||""):(item.folderId||"");
+ const sibs=memoChildren(parentId);
+ const idx=sibs.findIndex(x=>x.kind===kind&&x.item.id===id);
+ const next=idx+dir;
+ if(idx<0||next<0||next>=sibs.length)return;
+ const tmp=sibs[idx];sibs[idx]=sibs[next];sibs[next]=tmp;
+ sibs.forEach((x,i)=>{x.item.sortOrder=i});
+ memoSettings().sortMode="manual";
+ item.updatedAt=Date.now();ui.memoMenu=null;save();render();
+}
+/* ---------- ゴミ箱・アーカイブ ---------- */
+function memoTrashItems(){
+ const out=[];
+ for(const f of data.folders)if(f.deletedAt)out.push({kind:"folder",item:f});
+ for(const n of data.notes)if(n.deletedAt)out.push({kind:"note",item:n});
+ for(const t of data.todos)if(t.deletedAt)out.push({kind:"todo",item:t});
+ for(const c of data.contacts)if(c.deletedAt)out.push({kind:"contact",item:c});
+ return out.sort((a,b)=>String(b.item.deletedAt).localeCompare(String(a.item.deletedAt)));
+}
+function trashMemoItem(kind,id){
+ const item=memoItem(kind,id);if(!item)return;
+ if(item.locked||(kind==="folder"&&hasLockedDescendant(id))){
+  alert("ロック中のものが含まれています。ロックを解除してください。");return;
+ }
+ if(!confirm("ゴミ箱へ移しますか？（ゴミ箱から戻せます）"))return;
+ item.deletedAt=new Date().toISOString();item.updatedAt=Date.now();
+ ui.memoMenu=null;
+ if(ui.editNoteId===id){ui.memoView="";ui.editNoteId=""}
+ if(kind==="folder"&&folderChain(ui.noteFolderId).some(f=>f.id===id))ui.noteFolderId="";
+ save();toast("ゴミ箱へ移しました");render();
+}
+function deleteFolder(id){trashMemoItem("folder",id)}
+function restoreMemoItem(kind,id){
+ const arr={folder:data.folders,note:data.notes,todo:data.todos,contact:data.contacts}[kind];
+ const item=byId(arr,id);if(!item)return;
+ item.deletedAt=null;
+ if(kind==="folder"&&item.parentId&&(!folderExists(item.parentId)||inTrashFolder(item.parentId)))item.parentId="";
+ if(kind==="note"&&item.folderId&&(!folderExists(item.folderId)||inTrashFolder(item.folderId)))item.folderId="";
+ if(kind==="contact"&&!validFolderId(item.folderId))item.folderId=ensureContactFolder();
+ if(kind==="todo"&&item.folderId&&!folderExists(item.folderId))item.folderId="";
+ save();toast("復元しました");render();
+}
+function purgeMemoItem(kind,id,skipConfirm){
+ if(!skipConfirm&&!confirm("完全に削除しますか？元に戻せません。"))return;
+ if(kind==="folder"){
+  const folderIds=new Set([id]);
+  let changed=true;
+  while(changed){changed=false;
+   for(const f of data.folders)if(!folderIds.has(f.id)&&folderIds.has(f.parentId)){folderIds.add(f.id);changed=true}}
+  data.folders=data.folders.filter(f=>!folderIds.has(f.id));
+  data.notes=data.notes.filter(n=>!folderIds.has(n.folderId));
+  data.todos=data.todos.filter(t=>!folderIds.has(t.folderId));
+  data.contacts=data.contacts.filter(c=>!folderIds.has(c.folderId));
+ }else{
+  const key={note:"notes",todo:"todos",contact:"contacts"}[kind];
+  data[key]=data[key].filter(x=>x.id!==id);
+ }
+ save();render();
+}
+function emptyMemoTrash(){
+ if(!confirm("ゴミ箱を空にしますか？完全に削除され、元に戻せません。"))return;
+ for(const{kind,item}of memoTrashItems())purgeMemoItem(kind,item.id,true);
+ save();toast("ゴミ箱を空にしました");render();
+}
+function memoTrashHTML(){
+ const items=memoTrashItems();
+ let h=memoHeadHTML("🗑 ゴミ箱");
+ h+='<div class="mm-bar"><button class="btn" onclick="memoBack()">‹戻る</button>'
+  +(items.length?'<button class="btn danger" onclick="emptyMemoTrash()">ゴミ箱を空にする</button>':"")+"</div>";
+ h+='<div class="mm-list">';
+ if(!items.length)h+='<p class="muted" style="padding:10px 4px">ゴミ箱は空です。</p>';
+ for(const{kind,item}of items){
+  const icon={folder:"📁",note:item.kind==="list"?"☑️":"📝",todo:"✅",contact:"👤"}[kind];
+  const name=kind==="folder"?item.name:kind==="note"?(item.title||"無題のメモ"):kind==="todo"?item.text:item.name;
+  h+='<div class="mm-row"><span class="mm-ico">'+icon+'</span><span class="mm-name">'+esc(name)+"</span>"
+   +'<button class="btn small blue" onclick="restoreMemoItem(\''+kind+"','"+item.id+'\')">復元</button>'
+   +'<button class="btn small danger" onclick="purgeMemoItem(\''+kind+"','"+item.id+'\')">完全削除</button></div>';
+ }
+ return h+"</div>";
+}
+function memoArchiveHTML(){
+ const folders=data.folders.filter(f=>f.archived&&!f.deletedAt&&!inArchFolder(f.parentId));
+ const notes=data.notes.filter(n=>n.archived&&!n.deletedAt&&!inArchFolder(n.folderId));
+ let h=memoHeadHTML("📦 アーカイブ");
+ h+='<div class="mm-bar"><button class="btn" onclick="memoBack()">‹戻る</button></div>'
+  +'<p class="muted">見ないけれど残しておくものです。「解除」で一覧に戻ります。</p><div class="mm-list">';
+ if(!folders.length&&!notes.length)h+='<p class="muted" style="padding:10px 4px">空です。</p>';
+ for(const f of folders)
+  h+='<div class="mm-row"><span class="mm-ico">📁</span><span class="mm-name">'+esc(f.name)+"</span>"
+   +'<button class="btn small blue" onclick="toggleArchiveMemo(\'folder\',\''+f.id+'\')">📤 解除</button>'
+   +'<button class="mm-menu-btn" onclick="openMemoMenu(\'folder\',\''+f.id+'\')">⋯</button></div>';
+ for(const n of notes)
+  h+='<div class="mm-row" onclick="openNote(\''+n.id+'\')"><span class="mm-ico">'+(n.kind==="list"?"☑️":"📝")
+   +'</span><span class="mm-name">'+esc(n.title||"無題のメモ")+"</span>"
+   +'<button class="btn small blue" onclick="event.stopPropagation();toggleArchiveMemo(\'note\',\''+n.id+'\')">📤 解除</button>'
+   +'<button class="mm-menu-btn" onclick="event.stopPropagation();openMemoMenu(\'note\',\''+n.id+'\')">⋯</button></div>';
+ return h+"</div>";
+}
+/* ---------- メモ帳の設定・カテゴリ・定番リスト・バックアップ ---------- */
+const MEMO_MANUAL=`■ 基本
+・「＋フォルダ」「＋メモ」「＋リスト」で作成します
+・フォルダやメモを長押し（または右の「⋯」）で、名前変更・移動・ゴミ箱・ロックなどのメニューが開きます
+・フォルダは左の ☰ をドラッグで並び替えできます
+・入力すると自動で保存されます
+
+■ 便利な機能
+・★重要度、色、タグ、🔒ロック（誤操作防止）、📦アーカイブ（見ないけれど残す）
+・「📅 日付」「🕐 時刻」ボタンで今の日時を入れられます
+・検索はひらがな・カタカナを区別しません。タグも検索できます
+・並び順は下のボタンで切り替え（手動／あいうえお／更新順／重要度）
+
+■ ピン留め・重要なフォルダ・重要なメモ
+・メモの「⋯」から「📌 ピン留め」を選ぶと、トップのピン留めに表示されます
+・重要度4・5のフォルダは「重要なフォルダ」に自動表示されます
+・重要度4・5のメモと、重要度4・5のフォルダ内のメモは「重要なメモ」に自動表示されます
+
+■ 文章の書式
+・太字・斜体・下線・取り消し線・文字色・見出し・箇条書き・番号・引用を使えます
+・文字を選んで「リンク」を押すとURLリンクを設定できます。「解除」で外せます
+
+■ 大切なこと
+・データはこの端末の中だけに保存されます。ときどきバックアップを保存してください
+・消したものはゴミ箱から戻せます`;
+function memoSettingsHTML(){
+ const s=memoSettings();
+ let h=memoHeadHTML("⚙ メモ帳の設定");
+ h+='<div class="mm-bar"><button class="btn" onclick="memoBack()">‹戻る</button></div>';
+ h+='<div class="card"><h2 class="h2">文字サイズ</h2><div class="chips">'
+  +[[0.9,"小"],[1,"標準"],[1.15,"大"],[1.3,"特大"],[1.5,"最大"]].map(([v,name])=>
+   '<button type="button" class="chip'+(s.fontScale===v?" on":"")+'" style="--c:#3d9dbd" '
+   +'onclick="memoSettings().fontScale='+v+';save();render()">'+name+"</button>").join("")
+  +"</div></div>";
+ h+='<div class="card"><h2 class="h2">並び順</h2><div class="chips">'
+  +Object.keys(MEMO_SORTS).map(k=>'<button type="button" class="chip'+(s.sortMode===k?" on":"")
+   +'" style="--c:#3da97c" onclick="setMemoSort(\''+k+'\')">'+MEMO_SORTS[k]+"</button>").join("")
+  +"</div>"
+  +'<label class="field"><span>重要なフォルダ／メモの表示件数</span><select onchange="memoSettings().limit=Number(this.value);save();render()">'
+  +[[10,"10件"],[20,"20件"],[30,"30件"],[50,"50件"],[100,"100件"],[0,"全部"]].map(([v,name])=>
+   '<option value="'+v+'"'+(s.limit===v?" selected":"")+">"+name+"</option>").join("")
+  +"</select></label></div>";
+ /* カテゴリと定番リスト */
+ h+='<div class="card"><h2 class="h2">🗂 カテゴリと定番リスト</h2>';
+ if(!(data.memoCats||[]).length)h+='<p class="muted">カテゴリはまだありません。リスト用のカテゴリ（例：買い物、支払い）を作れます。</p>';
+ for(const c of data.memoCats||[]){
+  const tpls=(data.memoTpls||[]).filter(t=>t.catId===c.id);
+  h+='<details class="acc" style="box-shadow:none;border:3px solid var(--line)"><summary>'
+   +(c.color?'<span class="mm-dot" style="background:'+esc(c.color)+';display:inline-block"></span> ':"")
+   +esc(c.name)+' <span class="muted">定番'+tpls.length+"件</span></summary><div class=\"inner\">";
+  h+=tpls.length?tpls.map(t=>'<div class="row"><span class="grow"><b>📌 '+esc(t.name)+"</b><small>"
+    +esc((t.items||[]).map(i=>i.t).join("、"))+'</small></span>'
+    +'<button class="btn small" onclick="editMemoTpl(\''+t.id+'\')">編集</button>'
+    +'<button class="btn small danger" onclick="deleteMemoTpl(\''+t.id+'\')">削除</button></div>').join("")
+   :'<p class="muted">定番リストはまだありません。</p>';
+  if(ui.tplForm&&ui.tplForm.catId===c.id)h+=memoTplFormHTML();
+  else h+='<button class="btn yellow full" onclick="ui.tplForm={id:\'\',catId:\''+c.id+'\',name:\'\',itemsText:\'\'};render()">＋定番リストを追加</button>';
+  h+='<div class="btns" style="margin-top:8px"><button class="btn small" onclick="editMemoCat(\''+c.id+'\')">カテゴリ名を変更</button>'
+   +'<button class="btn small danger" onclick="deleteMemoCat(\''+c.id+'\')">カテゴリを削除</button></div>';
+  h+="</div></details>";
+ }
+ h+='<button class="btn blue full" onclick="addMemoCat()">＋カテゴリを追加</button></div>';
+ /* バックアップ */
+ h+='<div class="card"><h2 class="h2">💾 JSONバックアップ</h2>'
+  +'<p class="muted">メモ帳のデータ（フォルダ・メモ・リスト・Todo・連絡先・カテゴリ・定番リスト）をJSONで保存／復元します。復元するとメモ帳のデータを上書きします。</p>'
+  +'<button class="btn primary full" onclick="exportMemoBackup()">JSONバックアップを保存</button>'
+  +'<label class="field" style="margin-top:10px"><span>ファイルから復元</span>'
+  +'<input type="file" accept=".json,application/json" onchange="importMemoBackupFile(this)"></label>'
+  +'<label class="field"><span>コピー／貼り付け用</span>'
+  +'<textarea id="memo-backup-text" placeholder="バックアップJSONを貼り付けて「貼り付けから復元」"></textarea></label>'
+  +'<div class="btns"><button class="btn" onclick="copyMemoBackup()">📋 コピーする</button>'
+  +'<button class="btn" onclick="importMemoBackupText(document.getElementById(\'memo-backup-text\').value)">貼り付けから復元</button></div></div>';
+ h+='<details class="acc"><summary>📖 取説</summary><div class="inner"><p class="mm-manual">'
+  +esc(MEMO_MANUAL)+"</p></div></details>";
+ return h;
+}
+function memoTplFormHTML(){
+ const f=ui.tplForm;
+ return '<label class="field"><span>定番リストの名前</span>'
+  +'<input type="text" id="tpl-name" value="'+esc(f.name)+'" placeholder="例：毎月の支払い"></label>'
+  +'<label class="field"><span>項目（1行に1項目）</span>'
+  +'<textarea id="tpl-items" placeholder="家賃&#10;電気代&#10;ガス代">'+esc(f.itemsText)+"</textarea></label>"
+  +'<div class="btns"><button class="btn primary" onclick="saveMemoTpl()">保存</button>'
+  +'<button class="btn" onclick="ui.tplForm=null;render()">やめる</button></div>';
+}
+function addMemoCat(){
+ const name=prompt("カテゴリ名（例：買い物）");
+ if(!name||!name.trim())return;
+ data.memoCats=data.memoCats||[];
+ data.memoCats.push({id:uid(),name:name.trim(),color:MEMO_PALETTE[data.memoCats.length%MEMO_PALETTE.length]});
+ save();render();
+}
+function editMemoCat(id){
+ const c=byId(data.memoCats||[],id);if(!c)return;
+ const name=prompt("カテゴリ名",c.name);
+ if(name===null||!name.trim())return;
+ c.name=name.trim();save();render();
+}
+function deleteMemoCat(id){
+ const c=byId(data.memoCats||[],id);if(!c)return;
+ if(!confirm("「"+c.name+"」を削除しますか？定番リストも消えます。このカテゴリのリストはカテゴリなしになります。"))return;
+ data.memoCats=data.memoCats.filter(x=>x.id!==id);
+ data.memoTpls=(data.memoTpls||[]).filter(t=>t.catId!==id);
+ for(const n of data.notes)if(n.catId===id)n.catId="";
+ save();render();
+}
+function editMemoTpl(id){
+ const t=byId(data.memoTpls||[],id);if(!t)return;
+ ui.tplForm={id:t.id,catId:t.catId,name:t.name,itemsText:(t.items||[]).map(i=>i.t).join("\n")};
+ render();
+}
+function saveMemoTpl(){
+ const f=ui.tplForm;if(!f)return;
+ const name=($("tpl-name")?.value||"").trim();
+ if(!name){alert("定番リストの名前を入力してください");return}
+ const items=($("tpl-items")?.value||"").split("\n").map(s=>s.trim()).filter(Boolean).map(s=>({t:s}));
+ data.memoTpls=data.memoTpls||[];
+ if(f.id){const t=byId(data.memoTpls,f.id);if(t){t.name=name;t.items=items}}
+ else data.memoTpls.push({id:uid(),catId:f.catId,name,items});
+ ui.tplForm=null;save();toast("定番リストを保存しました");render();
+}
+function deleteMemoTpl(id){
+ if(!confirm("この定番リストを削除しますか？"))return;
+ data.memoTpls=(data.memoTpls||[]).filter(t=>t.id!==id);
+ save();render();
+}
+function memoBackupJSON(){
+ return JSON.stringify({format:"mylife-memo-backup",version:1,exportedAt:new Date().toISOString(),
+  folders:data.folders,notes:data.notes,todos:data.todos,contacts:data.contacts,
+  memoCats:data.memoCats||[],memoTpls:data.memoTpls||[]},null,2);
+}
+function exportMemoBackup(){
+ const d=new Date(),pad=x=>String(x).padStart(2,"0");
+ const name="mylife-memo-backup-"+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())
+  +"-"+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+".json";
+ const blob=new Blob([memoBackupJSON()],{type:"application/json"});
+ const file=new File([blob],name,{type:"application/json"});
+ if(navigator.canShare&&navigator.canShare({files:[file]}))
+  navigator.share({files:[file],title:"メモ帳バックアップ"}).catch(()=>{});
+ else{
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ }
+ toast("バックアップを保存しました");
+}
+function copyMemoBackup(){copyText(memoBackupJSON())}
+function importMemoBackupText(text){
+ let obj;try{obj=JSON.parse(text)}catch(e){alert("読み込めません（JSONではありません）");return}
+ if(!obj||obj.format!=="mylife-memo-backup"||!Array.isArray(obj.folders)||!Array.isArray(obj.notes)){
+  alert("メモ帳のバックアップファイルではありません");return;
+ }
+ if(!confirm("メモ帳のデータをこの内容に置き換えます。よろしいですか？"))return;
+ data.folders=obj.folders;data.notes=obj.notes;
+ data.todos=Array.isArray(obj.todos)?obj.todos:[];
+ data.contacts=Array.isArray(obj.contacts)?obj.contacts:[];
+ data.memoCats=Array.isArray(obj.memoCats)?obj.memoCats:[];
+ data.memoTpls=Array.isArray(obj.memoTpls)?obj.memoTpls:[];
+ ui.noteFolderId="";ui.memoView="";ui.editNoteId="";
+ ensureFields();save();toast("復元が完了しました");render();
+}
+function importMemoBackupFile(input){
+ const file=input.files&&input.files[0];if(!file)return;
+ file.text().then(importMemoBackupText).catch(()=>alert("読み込みに失敗しました"));
+}
+/* ---------- Todo単独ページ＆連絡帳単独ページ（v3.1.0） ---------- */
+function pageHeadHTML(icon,title,sub){
+ return '<div class="pagehead">'+menuBtnHTML()
+  +'<div><h2>'+icon+" "+title+'</h2><p class="sub">'+sub+'</p></div>'
+  +'<span class="ver">v3.1.0</span></div>';
+}
+function folderDescIds(id){
+ const out=new Set([id]);let changed=true;
+ while(changed){changed=false;
+  for(const f of data.folders)if(!out.has(f.id)&&out.has(f.parentId)){out.add(f.id);changed=true}}
+ return out;
+}
+function folderOptionsHTML(selected,includeTop,topLabel){
+ let h=includeTop?'<option value=""'+(!selected?" selected":"")+">"+esc(topLabel||"📂 トップ（フォルダなし）")+"</option>":"";
+ h+=aliveFolders().map(f=>'<option value="'+f.id+'"'+(f.id===selected?" selected":"")+">📁 "+esc(folderPath(f.id))+"</option>").join("");
+ return h;
+}
+function folderCardsHTML(parentId,kind){
+ const kids=folderChildren(parentId||"");
+ if(!kids.length)return "";
+ const openFn=kind==="todo"?"openTodoFolder":"openContactFolder";
+ let h='<div class="foldergrid">';
+ for(const f of kids){
+  const ids=folderDescIds(f.id);
+  const count=kind==="todo"
+   ?alive(data.todos).filter(t=>!t.done&&ids.has(t.folderId)).length
+   :alive(data.contacts).filter(c=>ids.has(c.folderId)).length;
+  const unit=kind==="todo"?"未完了 ":"";
+  h+='<button type="button" class="foldercard" style="--c:'+esc(f.color||"#e09a4e")+'" onclick="'+openFn+"('"+f.id+'\')">'
+   +"<b>📁 "+esc(f.name)+"</b><small>"+unit+count+"件"
+   +((f.stars||0)?"　"+"★".repeat(f.stars):"")+"</small></button>";
+ }
+ return h+"</div>";
+}
+function folderCrumbHTML(currentId,kind){
+ if(!currentId)return "";
+ const backFn=kind==="todo"?"todoBack()":"contactBack()";
+ const topFn=kind==="todo"?"ui.todoFolderId='';render()":"ui.contactFolderId='';render()";
+ return '<div class="mm-crumb"><button class="btn small" onclick="'+backFn+'">‹ 戻る</button>'
+  +'<span class="path">現在：'+esc(folderPath(currentId))+"</span>"
+  +'<button class="btn small" style="margin-left:auto" onclick="'+topFn+'">全体へ</button></div>';
+}
+function createChildFolder(parentId){
+ const name=prompt("フォルダ名");
+ if(!name||!name.trim())return null;
+ const f={id:uid(),name:name.trim(),parentId:parentId||"",deletedAt:null,stars:0,archived:false,
+  locked:false,tags:[],color:"",sortOrder:nextMemoSortOrder(parentId||""),updatedAt:Date.now()};
+ data.folders.push(f);save();toast("フォルダを作りました");
+ return f;
+}
+
+/* ----- Todo ----- */
+function nextTodoSortOrder(folderId){
+ const sibs=data.todos.filter(t=>!t.deletedAt&&(t.folderId||"")===(folderId||""));
+ return sibs.length?Math.max(...sibs.map(t=>typeof t.sortOrder==="number"?t.sortOrder:0))+1:1;
+}
+function ensureTodoForm(){
+ if(!ui.todoForm)ui.todoForm={id:"",text:"",due:"",folderId:validFolderId(ui.todoFolderId)?ui.todoFolderId:"",stars:0};
+ return ui.todoForm;
+}
+function syncTodoForm(){
+ if(!ui.todoForm)return;
+ if($("td-text"))ui.todoForm.text=$("td-text").value;
+ if($("td-due"))ui.todoForm.due=$("td-due").value;
+ if($("td-folder"))ui.todoForm.folderId=$("td-folder").value;
+}
+function setTodoDueQuick(v){ensureTodoForm();syncTodoForm();ui.todoForm.due=v;render()}
+function todoDueInfo(t){
+ if(!t.due)return{label:"期限なし",cls:""};
+ const d=diffDays(today(),t.due);
+ if(!t.done&&d<0)return{label:"期限："+dateLabel(t.due)+"（期限切れ）",cls:"due-over"};
+ if(d===0)return{label:"期限：今日まで",cls:t.done?"":"due-today"};
+ if(d===1)return{label:"期限：明日まで",cls:""};
+ return{label:"期限："+dateLabel(t.due),cls:""};
+}
+function sortTodos(arr){
+ const mode=ui.todoSort||"due";
+ const dueKey=t=>t.due||"9999-12-31";
+ return [...arr].sort((a,b)=>{
+  if(mode==="pri"&&(b.stars||0)!==(a.stars||0))return (b.stars||0)-(a.stars||0);
+  if(mode==="manual"){
+   const oa=typeof a.sortOrder==="number"?a.sortOrder:1e9;
+   const ob=typeof b.sortOrder==="number"?b.sortOrder:1e9;
+   if(oa!==ob)return oa-ob;
+   return folderPath(a.folderId).localeCompare(folderPath(b.folderId),"ja");
+  }
+  if(dueKey(a)!==dueKey(b))return dueKey(a)<dueKey(b)?-1:1;
+  if((b.stars||0)!==(a.stars||0))return (b.stars||0)-(a.stars||0);
+  return (a.updatedAt||0)-(b.updatedAt||0);
+ });
+}
+function todoMatchesFilter(t){
+ const f=ui.todoFilter||"all";
+ if(f==="all")return true;
+ if(!t.due)return false;
+ const d=diffDays(today(),t.due);
+ if(f==="overdue")return d<0;
+ if(f==="today")return d===0;
+ if(f==="tomorrow")return d===1;
+ if(f==="week")return d>=0&&d<=6;
+ return true;
+}
+function todoRowHTML(t,showPath){
+ const due=todoDueInfo(t);
+ let h='<div class="row" style="align-items:flex-start">'
+  +'<button type="button" class="todocheck'+(t.done?" done":"")+'" aria-label="'+(t.done?"未完了に戻す":"完了にする")+'" '
+  +'onclick="toggleTodo(\''+t.id+'\')">'+(t.done?"✓":"○")+"</button>"
+  +'<span class="grow"><b style="'+(t.done?"text-decoration:line-through;color:var(--sub)":"")+'">'+esc(t.text)+"</b> "
+  +starHTML("todos",t.id,t.stars)
+  +'<small class="'+due.cls+'">'+esc(due.label)
+  +(showPath&&t.folderId?"　📁 "+esc(folderPath(t.folderId)):"")+"</small></span>";
+ if((ui.todoSort||"due")==="manual"&&!t.done)
+  h+='<span style="display:flex;flex-direction:column;gap:4px;flex:none">'
+   +'<button class="btn small" aria-label="上へ" onclick="moveTodo(\''+t.id+'\',-1)">↑</button>'
+   +'<button class="btn small" aria-label="下へ" onclick="moveTodo(\''+t.id+'\',1)">↓</button></span>';
+ h+='<span style="display:flex;flex-direction:column;gap:4px;flex:none">'
+  +'<button class="btn small" onclick="editTodo(\''+t.id+'\')">編集</button>'
+  +'<button class="btn small danger" onclick="deleteTodo(\''+t.id+'\')">削除</button></span></div>';
+ return h;
+}
+function todoHTML(){
+ const curId=validFolderId(ui.todoFolderId)?ui.todoFolderId:"";
+ if(ui.todoFolderId&&!curId)ui.todoFolderId="";
+ const q=(ui.todoQuery||"").trim();
+ const filtering=!!q||(ui.todoFilter||"all")!=="all";
+ const all=alive(data.todos);
+ const open=all.filter(t=>!t.done);
+ const counts={
+  overdue:open.filter(t=>t.due&&t.due<today()).length,
+  today:open.filter(t=>t.due===today()).length,
+  tomorrow:open.filter(t=>t.due===addDays(today(),1)).length};
+ let scoped=all.filter(t=>{
+  if(q&&!normJP(t.text+" "+folderPath(t.folderId)).includes(normJP(q)))return false;
+  if(!todoMatchesFilter(t))return false;
+  if(filtering)return true;
+  if(curId)return (t.folderId||"")===curId;
+  return true;
+ });
+ const openList=sortTodos(scoped.filter(t=>!t.done));
+ const doneList=scoped.filter(t=>t.done).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+ const f=ensureTodoForm();
+ let h=pageHeadHTML("✅","Todo","やること・期限・フォルダ");
+ h+='<div class="sumgrid">'
+  +[["overdue","期限切れ",counts.overdue,"#d96a63"],["today","今日まで",counts.today,"#e09a4e"],
+    ["tomorrow","明日まで",counts.tomorrow,"#3d9dbd"]]
+   .map(([id,label,n,c])=>'<button type="button" class="sumcard'+(ui.todoFilter===id?" on":"")+'" style="--c:'+c+'" '
+    +'onclick="ui.todoFilter=ui.todoFilter===\''+id+'\'?\'all\':\''+id+'\';render()"><small>'+label+"</small><b>"+n+"</b></button>").join("")
+  +"</div>";
+ h+='<div class="mm-search"><input type="search" id="todo-q" placeholder="Todoを検索" value="'+esc(ui.todoQuery||"")+'" '
+  +'oninput="ui.todoQuery=this.value;render();const e=document.getElementById(\'todo-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}"></div>';
+ h+='<div class="chips">'
+  +[["all","すべて"],["overdue","期限切れ"],["today","今日"],["tomorrow","明日"],["week","今週"]]
+   .map(([id,label])=>'<button type="button" class="chip'+((ui.todoFilter||"all")===id?" on":"")+'" style="--c:#d9a93a" '
+    +'onclick="ui.todoFilter=\''+id+'\';render()">'+label+"</button>").join("")
+  +"</div>";
+ h+='<div class="chips"><span class="muted" style="align-self:center;font-weight:800">並び：</span>'
+  +[["due","期限順"],["pri","重要度順"],["manual","手動"]]
+   .map(([id,label])=>'<button type="button" class="chip'+((ui.todoSort||"due")===id?" on":"")+'" style="--c:#3da97c" '
+    +'onclick="ui.todoSort=\''+id+'\';render()">'+label+"</button>").join("")
+  +"</div>";
+ if(!filtering){
+  h+=folderCrumbHTML(curId,"todo");
+  h+=folderCardsHTML(curId,"todo");
+  h+='<button class="btn yellow full" style="margin-bottom:14px" onclick="addTodoFolder()">📁 フォルダを作る'
+   +(curId?"（このフォルダの中に）":"")+"</button>";
+ }
+ /* 追加・編集フォーム */
+ h+='<div class="card yellow"><h2 class="h2">'+(f.id?"✏️ Todoを編集":"➕ Todoを追加")+"</h2>"
+  +'<label class="field"><span>やること</span><input type="text" id="td-text" placeholder="例：提出する" value="'+esc(f.text||"")+'" '
+  +'onkeydown="if(event.key===\'Enter\'&&!event.isComposing)saveTodo()"></label>'
+  +'<label class="field"><span>期限</span><input type="date" id="td-due" value="'+esc(f.due||"")+'"></label>'
+  +'<div class="chips">'
+  +[["今日",today()],["明日",addDays(today(),1)],["期限なし",""]]
+   .map(([label,v])=>'<button type="button" class="chip'+((f.due||"")===v?" on":"")+'" style="--c:#e09a4e" '
+    +'onclick="setTodoDueQuick(\''+v+'\')">'+label+"</button>").join("")
+  +"</div>"
+  +'<label class="field"><span>フォルダ</span><select id="td-folder">'
+  +folderOptionsHTML(f.folderId||"",true)+"</select></label>"
+  +starPickerHTML("todoForm",f.stars||0)
+  +'<button class="btn primary full" onclick="saveTodo()">'+(f.id?"修正を保存":"追加する")+"</button>"
+  +(f.id?'<button class="btn full" onclick="ui.todoForm=null;render()">編集をやめる</button>':"")
+  +"</div>";
+ const scopeLabel=filtering?"（検索・絞り込み中）":curId?"（"+esc(folderPath(curId))+"）":"（全部のフォルダ）";
+ h+='<div class="card"><h2 class="h2">✅ 未完了 '+openList.length+"件"+scopeLabel+"</h2>";
+ h+=openList.length?openList.map(t=>todoRowHTML(t,filtering||!curId)).join("")
+  :'<p class="muted">未完了のTodoはありません。</p>';
+ if((ui.todoSort||"due")==="manual")
+  h+='<p class="muted">手動の並びは、同じフォルダの中で↑↓ボタンで変えられます。</p>';
+ h+="</div>";
+ h+='<details class="acc" '+(ui.todoDoneOpen?"open":"")+' ontoggle="ui.todoDoneOpen=this.open">'
+  +"<summary>✓ 完了済み "+doneList.length+'件</summary><div class="inner">'
+  +(doneList.length?doneList.map(t=>todoRowHTML(t,filtering||!curId)).join("")
+    :'<p class="muted">完了済みはありません。</p>')
+  +"</div></details>";
+ return h;
+}
+function openTodoFolder(id){
+ if(!validFolderId(id))return;
+ ui.todoFolderId=id;ui.todoQuery="";ui.todoFilter="all";
+ if(ui.todoForm&&!ui.todoForm.id)ui.todoForm.folderId=id;
+ render();window.scrollTo(0,0);
+}
+function todoBack(){
+ const cur=byId(data.folders,ui.todoFolderId);
+ ui.todoFolderId=cur?(cur.parentId||""):"";
+ render();window.scrollTo(0,0);
+}
+function addTodoFolder(){
+ const f=createChildFolder(validFolderId(ui.todoFolderId)?ui.todoFolderId:"");
+ if(f){ensureTodoForm();ui.todoForm.folderId=f.id;render()}
+}
+function saveTodo(){
+ ensureTodoForm();syncTodoForm();
+ const f=ui.todoForm,text=(f.text||"").trim();
+ if(!text){alert("Todoを入力してください");return}
+ const folderId=validFolderId(f.folderId)?f.folderId:"";
+ if(f.id){
+  const t=byId(data.todos,f.id);
+  if(t)Object.assign(t,{text,due:f.due||"",folderId,stars:f.stars||0,updatedAt:Date.now()});
+ }else{
+  data.todos.push({id:uid(),folderId,text,done:false,due:f.due||"",stars:f.stars||0,
+   sortOrder:nextTodoSortOrder(folderId),deletedAt:null,updatedAt:Date.now()});
+ }
+ ui.todoForm=null;save();toast("Todoを保存しました");render();
+}
+function addTodo(){saveTodo()}
+function toggleTodo(id){
+ const t=byId(data.todos,id);if(!t)return;
+ t.done=!t.done;t.updatedAt=Date.now();save();render();
+}
+function editTodo(id){
+ const t=byId(data.todos,id);if(!t)return;
+ ui.todoForm={id:t.id,text:t.text,due:t.due||"",folderId:t.folderId||"",stars:t.stars||0};
+ tab="todo";render();window.scrollTo(0,0);
+}
+function deleteTodo(id){
+ if(!confirm("このTodoをゴミ箱へ移しますか？"))return;
+ const t=byId(data.todos,id);if(!t)return;
+ t.deletedAt=new Date().toISOString();t.updatedAt=Date.now();
+ if(ui.todoForm&&ui.todoForm.id===id)ui.todoForm=null;
+ save();render();
+}
+function moveTodo(id,dir){
+ const t=byId(data.todos,id);if(!t)return;
+ const sibs=sortTodos(alive(data.todos).filter(x=>!x.done&&(x.folderId||"")===(t.folderId||"")));
+ /* sortTodosは現在の並び設定に依存するため、手動順で並べ直す */
+ sibs.sort((a,b)=>((typeof a.sortOrder==="number"?a.sortOrder:1e9)-(typeof b.sortOrder==="number"?b.sortOrder:1e9)));
+ const idx=sibs.findIndex(x=>x.id===id),next=idx+dir;
+ if(idx<0||next<0||next>=sibs.length)return;
+ const tmp=sibs[idx];sibs[idx]=sibs[next];sibs[next]=tmp;
+ sibs.forEach((x,i)=>{x.sortOrder=i+1});
+ t.updatedAt=Date.now();save();render();
+}
+
+/* ----- 連絡帳 ----- */
+function ensureContactForm(){
+ if(!ui.contactForm){
+  const cur=validFolderId(ui.contactFolderId)?ui.contactFolderId:"";
+  const def=cur||(aliveFolders().find(f=>f.name==="連絡帳"&&!f.parentId)||aliveFolders()[0]||{}).id||"";
+  ui.contactForm={id:"",name:"",phone:"",memo:"",folderId:def,stars:0};
+ }
+ return ui.contactForm;
+}
+function syncContactForm(){
+ if(!ui.contactForm)return;
+ if($("ct-name"))ui.contactForm.name=$("ct-name").value;
+ if($("ct-phone"))ui.contactForm.phone=$("ct-phone").value;
+ if($("ct-memo"))ui.contactForm.memo=$("ct-memo").value;
+ if($("ct-folder"))ui.contactForm.folderId=$("ct-folder").value;
+}
+function contactRowHTML(c,showPath){
+ return '<div class="row" style="align-items:flex-start"><span class="ico">👤</span>'
+  +'<span class="grow"><b>'+esc(c.name)+"</b> "+starHTML("contacts",c.id,c.stars)
+  +"<small>"+esc(c.phone||"電話番号なし")+(c.memo?"／"+esc(c.memo):"")
+  +(showPath&&c.folderId?"<br>📁 "+esc(folderPath(c.folderId)):"")+"</small></span>"
+  +'<span style="display:flex;flex-direction:column;gap:4px;flex:none">'
+  +(c.phone?'<a class="btn small blue" style="text-decoration:none;text-align:center" href="tel:'
+    +esc(c.phone.replace(/[^0-9+]/g,""))+'">📞 電話</a>':"")
+  +'<button class="btn small" onclick="editContact(\''+c.id+'\')">編集</button>'
+  +'<button class="btn small danger" onclick="deleteContact(\''+c.id+'\')">削除</button></span></div>';
+}
+function contactsHTML(){
+ const curId=validFolderId(ui.contactFolderId)?ui.contactFolderId:"";
+ if(ui.contactFolderId&&!curId)ui.contactFolderId="";
+ const q=(ui.contactQuery||"").trim();
+ const all=alive(data.contacts);
+ let scoped=all.filter(c=>{
+  if(q)return normJP(c.name+" "+(c.phone||"")+" "+(c.memo||"")+" "+folderPath(c.folderId)).includes(normJP(q));
+  if(curId)return (c.folderId||"")===curId;
+  return true;
+ });
+ scoped=[...scoped].sort((a,b)=>{
+  if((ui.contactSort||"pri")==="pri"&&(b.stars||0)!==(a.stars||0))return (b.stars||0)-(a.stars||0);
+  return normJP(a.name).localeCompare(normJP(b.name),"ja");
+ });
+ const f=ensureContactForm();
  const cFolders=aliveFolders();
- if(!ui.contactForm)ui.contactForm={id:"",name:"",phone:"",memo:"",folderId:"",stars:0};
+ let h=pageHeadHTML("📇","連絡帳","フォルダの中に連絡先を作ります");
+ h+='<div class="mm-search"><input type="search" id="contact-q" placeholder="名前・電話番号・メモで検索" value="'+esc(ui.contactQuery||"")+'" '
+  +'oninput="ui.contactQuery=this.value;render();const e=document.getElementById(\'contact-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}"></div>';
+ h+='<div class="chips"><span class="muted" style="align-self:center;font-weight:800">並び：</span>'
+  +[["pri","重要度順"],["name","名前順"]]
+   .map(([id,label])=>'<button type="button" class="chip'+((ui.contactSort||"pri")===id?" on":"")+'" style="--c:#d97bb5" '
+    +'onclick="ui.contactSort=\''+id+'\';render()">'+label+"</button>").join("")
+  +"</div>";
+ if(!q){
+  h+=folderCrumbHTML(curId,"contacts");
+  h+=folderCardsHTML(curId,"contacts");
+  h+='<button class="btn yellow full" style="margin-bottom:14px" onclick="addContactFolder()">📁 フォルダを作る'
+   +(curId?"（このフォルダの中に）":"")+"</button>";
+ }
+ /* 追加・編集フォーム（フォルダ必須） */
+ h+='<div class="card accent"><h2 class="h2">'+(f.id?"✏️ 連絡先を編集":"➕ 連絡先を追加")+"</h2>";
  if(cFolders.length){
-  const selCFolder=validFolderId(ui.contactForm?.folderId)?ui.contactForm.folderId
-   :(cFolders.find(f=>f.name==="連絡帳"&&!f.parentId)||cFolders[0]).id;
+  const selCFolder=validFolderId(f.folderId)?f.folderId
+   :(cFolders.find(x=>x.name==="連絡帳"&&!x.parentId)||cFolders[0]).id;
   h+='<label class="field"><span>フォルダ（必須）</span><select id="ct-folder">'
-   +cFolders.map(f=>'<option value="'+f.id+'"'+(f.id===selCFolder?" selected":"")+'>📁 '+esc(folderPath(f.id))+'</option>').join("")
-   +'</select></label>'
-   +'<button class="btn small yellow" onclick="addFolderForContact()">📁 新しいフォルダを作る</button>'
-   +'<div class="grid2"><label class="field"><span>名前</span><input type="text" id="ct-name" value="'+esc(ui.contactForm?.name||"")+'"></label>'
-   +'<label class="field"><span>電話番号</span><input type="text" id="ct-phone" value="'+esc(ui.contactForm?.phone||"")+'" placeholder="090-1234-5678"></label></div>'
-   +starPickerHTML("contactForm",ui.contactForm?.stars||0)
-   +'<label class="field"><span>メモ</span><input type="text" id="ct-memo" value="'+esc(ui.contactForm?.memo||"")+'"></label>'
-   +'<button class="btn primary full" onclick="saveContact()">'+(ui.contactForm?.id?"連絡先を修正":"このフォルダに連絡先を追加")+"</button>";
+   +folderOptionsHTML(selCFolder,false)+"</select></label>"
+   +'<div class="grid2"><label class="field"><span>名前</span><input type="text" id="ct-name" value="'+esc(f.name||"")+'"></label>'
+   +'<label class="field"><span>電話番号</span><input type="text" id="ct-phone" value="'+esc(f.phone||"")+'" placeholder="090-1234-5678"></label></div>'
+   +starPickerHTML("contactForm",f.stars||0)
+   +'<label class="field"><span>メモ</span><input type="text" id="ct-memo" value="'+esc(f.memo||"")+'"></label>'
+   +'<button class="btn primary full" onclick="saveContact()">'+(f.id?"連絡先を修正":"このフォルダに連絡先を追加")+"</button>"
+   +(f.id?'<button class="btn full" onclick="ui.contactForm=null;render()">編集をやめる</button>':"");
  }else{
   h+='<p class="muted">連絡先はフォルダの中に作ります。まずフォルダを作ってください。</p>'
-   +'<button class="btn yellow full" onclick="addFolder()">📁 フォルダを作る</button>';
+   +'<button class="btn yellow full" onclick="addContactFolder()">📁 フォルダを作る</button>';
  }
+ h+="</div>";
+ const scopeLabel=q?"（検索中）":curId?"（"+esc(folderPath(curId))+"）":"（全部のフォルダ）";
+ h+='<div class="card"><h2 class="h2">👤 連絡先 '+scoped.length+"件"+scopeLabel+"</h2>";
+ h+=scoped.length?scoped.map(c=>contactRowHTML(c,!!q||!curId)).join("")
+  :'<p class="muted">'+(q?"見つかりませんでした。":"連絡先はありません。")+"</p>";
  h+="</div>";
  return h;
 }
-function folderTreeHTML(parentId,depth){
- const kids=folderChildren(parentId);
- if(!kids.length)return depth===0?'<div class="card"><p class="muted">フォルダはまだありません。「フォルダを作る」から作れます。</p></div>':"";
- return kids.filter(f=>!ui.starOnly||(f.stars||0)>=4||folderChildren(f.id).length).map(f=>{
-  const noteCount=alive(data.notes).filter(n=>n.folderId===f.id).length;
-  const todoCount=alive(data.todos).filter(t=>t.folderId===f.id&&!t.done).length;
-  const contactCount=alive(data.contacts).filter(c=>c.folderId===f.id).length;
-  return '<div class="folderwrap" data-folder-row="'+f.id+'" data-parent="'+esc(f.parentId||"")+'">'
-   +'<details class="acc" style="margin-left:'+(depth*16)+'px" '+(ui.noteFolderId===f.id?"open":"")+'><summary>'
-   +'<span class="draghandle" title="ドラッグで並び替え" onpointerdown="folderDragStart(event,\''+f.id+'\')" onclick="event.preventDefault();event.stopPropagation()">☰</span>'
-   +"📁 "+esc(f.name)+" "+starHTML("folders",f.id,f.stars)
-   +' <span class="muted">メモ'+noteCount+"・Todo残り"+todoCount+"・連絡先"+contactCount+'</span></summary><div class="inner">'
-   +'<div class="btns"><button class="btn small blue" onclick="ui.noteFolderId=\''+f.id+'\';render()">このフォルダを開く</button>'
-   +'<button class="btn small" onclick="moveFolder(\''+f.id+'\',-1)" aria-label="上へ移動">⬆</button>'
-   +'<button class="btn small" onclick="moveFolder(\''+f.id+'\',1)" aria-label="下へ移動">⬇</button>'
-   +'<button class="btn small" onclick="renameFolder(\''+f.id+'\')">名前変更</button>'
-   +'<button class="btn small danger" onclick="deleteFolder(\''+f.id+'\')">削除</button></div>'
-   +folderTreeHTML(f.id,depth+1)+"</div></details></div>"}).join("");
+function openContactFolder(id){
+ if(!validFolderId(id))return;
+ ui.contactFolderId=id;ui.contactQuery="";
+ if(ui.contactForm&&!ui.contactForm.id)ui.contactForm.folderId=id;
+ render();window.scrollTo(0,0);
 }
-function addFolder(){
- const name=prompt("フォルダ名");if(!name)return;
- const f={id:uid(),name,parentId:ui.noteFolderId||"",deletedAt:null};
- data.folders.push(f);ui.noteFolderId=f.id;save();toast("フォルダを作りました");render();
+function contactBack(){
+ const cur=byId(data.folders,ui.contactFolderId);
+ ui.contactFolderId=cur?(cur.parentId||""):"";
+ render();window.scrollTo(0,0);
 }
-function addFolderForNote(){
- /* 入力途中のタイトル・本文を保持したままフォルダを作る */
- ui.noteForm={id:ui.noteForm?.id||"",title:$("note-title")?.value||"",body:$("note-body")?.value||"",folderId:"",stars:ui.noteForm?.stars||0};
- const name=prompt("フォルダ名");if(!name){render();return}
- const f={id:uid(),name,parentId:validFolderId(ui.noteFolderId)?ui.noteFolderId:"",deletedAt:null};
- data.folders.push(f);ui.noteFolderId=f.id;ui.noteForm.folderId=f.id;
- save();toast("フォルダを作りました");render();
+function addContactFolder(){
+ syncContactForm();
+ const f=createChildFolder(validFolderId(ui.contactFolderId)?ui.contactFolderId:"");
+ if(f){ensureContactForm();ui.contactForm.folderId=f.id;render()}
 }
-function renameFolder(id){const f=byId(data.folders,id);const name=prompt("フォルダ名",f.name);if(!name)return;f.name=name;save();render()}
-function deleteFolder(id){
- const folder=byId(data.folders,id);
- const notesInside=data.notes.filter(n=>!n.deletedAt&&n.folderId===id);
- const contactsInside=data.contacts.filter(c=>!c.deletedAt&&c.folderId===id);
- const isMemoFolder=folder&&folder.name==="メモ"&&!folder.parentId;
- const isContactFolder=folder&&folder.name==="連絡帳"&&!folder.parentId;
- const parts=[];
- if(notesInside.length)parts.push(isMemoFolder
-  ?"中のメモ"+notesInside.length+"件は一緒にゴミ箱へ移ります"
-  :"中のメモ"+notesInside.length+"件は「メモ」フォルダへ移動します");
- if(contactsInside.length)parts.push(isContactFolder
-  ?"中の連絡先"+contactsInside.length+"件は一緒にゴミ箱へ移ります"
-  :"中の連絡先"+contactsInside.length+"件は「連絡帳」フォルダへ移動します");
- const msg="このフォルダを削除しますか？"+(parts.length?parts.join("。")+"（単体にはなりません）。":"")+"Todoはトップへ移動します。";
- if(!confirm(msg))return;
- const now=new Date().toISOString();
- if(notesInside.length){
-  if(isMemoFolder)for(const n of notesInside)n.deletedAt=now;
-  else{const fid=ensureMemoFolder();for(const n of notesInside)n.folderId=fid}
- }
- if(contactsInside.length){
-  if(isContactFolder)for(const c of contactsInside)c.deletedAt=now;
-  else{const fid=ensureContactFolder();for(const c of contactsInside)c.folderId=fid}
- }
- for(const t of data.todos)if(t.folderId===id)t.folderId="";
- for(const f of data.folders)if(f.parentId===id)f.parentId=folder?.parentId||"";
- folder.deletedAt=new Date().toISOString();
- if(ui.noteFolderId===id)ui.noteFolderId="";
- save();render();
-}
-function addTodo(){
- const text=$("todo-text").value.trim();if(!text){alert("Todoを入力してください");return}
- data.todos.push({id:uid(),folderId:ui.noteFolderId||"",text,done:false,due:$("todo-due").value,deletedAt:null});
- save();render();
-}
-function toggleTodo(id){const t=byId(data.todos,id);t.done=!t.done;save();render()}
-function editTodo(id){const t=byId(data.todos,id);const text=prompt("Todo",t.text);if(text===null)return;t.text=text;
- const due=prompt("期限（YYYY-MM-DD、空欄でなし）",t.due||"");if(due!==null)t.due=due;save();render()}
-function deleteTodo(id){if(!confirm("このTodoを削除しますか？"))return;byId(data.todos,id).deletedAt=new Date().toISOString();save();render()}
-function saveNote(){
- const title=$("note-title").value.trim(),body=$("note-body").value;
- const folderId=$("note-folder")?.value||"";
- if(!validFolderId(folderId)){alert("メモを入れるフォルダを選んでください");return}
- if(!title&&!body){alert("メモを入力してください");return}
- const stars=ui.noteForm?.stars||0;
- if(ui.noteForm?.id)Object.assign(byId(data.notes,ui.noteForm.id),{title,body,folderId,stars});
- else data.notes.push({id:uid(),folderId,title,body,stars,deletedAt:null});
- ui.noteForm=null;ui.noteFolderId=folderId;save();toast("メモを保存しました");render();
-}
-function editNote(id){const n=byId(data.notes,id);ui.noteForm={id:n.id,title:n.title,body:n.body,folderId:n.folderId,stars:n.stars||0};ui.noteFolderId=n.folderId||"";tab="memo";render()}
-function deleteNote(id){if(!confirm("このメモを削除しますか？"))return;byId(data.notes,id).deletedAt=new Date().toISOString();save();render()}
-function addFolderForContact(){
- ui.contactForm={id:ui.contactForm?.id||"",name:$("ct-name")?.value||"",phone:$("ct-phone")?.value||"",memo:$("ct-memo")?.value||"",folderId:"",stars:ui.contactForm?.stars||0};
- const name=prompt("フォルダ名");if(!name){render();return}
- const f={id:uid(),name,parentId:"",deletedAt:null};
- data.folders.push(f);ui.contactForm.folderId=f.id;
- save();toast("フォルダを作りました");render();
-}
+function addFolderForContact(){addContactFolder()}
+function addFolderForNote(){addFolder()}
 function saveContact(){
- const name=$("ct-name").value.trim(),phone=$("ct-phone").value.trim(),memo=$("ct-memo").value.trim();
- const folderId=$("ct-folder")?.value||"";
+ ensureContactForm();syncContactForm();
+ const f=ui.contactForm;
+ const name=(f.name||"").trim(),phone=(f.phone||"").trim(),memo=(f.memo||"").trim();
+ const folderId=f.folderId||"";
  if(!validFolderId(folderId)){alert("連絡先を入れるフォルダを選んでください");return}
  if(!name){alert("名前を入力してください");return}
- const stars=ui.contactForm?.stars||0;
- if(ui.contactForm?.id)Object.assign(byId(data.contacts,ui.contactForm.id),{name,phone,memo,folderId,stars});
- else data.contacts.push({id:uid(),folderId,name,phone,memo,stars,deletedAt:null});
+ const stars=f.stars||0;
+ if(f.id){
+  const c=byId(data.contacts,f.id);
+  if(c)Object.assign(c,{name,phone,memo,folderId,stars,updatedAt:Date.now()});
+ }else{
+  data.contacts.push({id:uid(),folderId,name,phone,memo,stars,deletedAt:null,updatedAt:Date.now()});
+ }
  ui.contactForm=null;save();toast("連絡先を保存しました");render();
 }
-function editContact(id){const c=byId(data.contacts,id);ui.contactForm={id:c.id,name:c.name,phone:c.phone,memo:c.memo,folderId:c.folderId,stars:c.stars||0};tab="memo";render()}
-function deleteContact(id){if(!confirm("この連絡先を削除しますか？"))return;byId(data.contacts,id).deletedAt=new Date().toISOString();save();render()}
+function editContact(id){
+ const c=byId(data.contacts,id);if(!c)return;
+ ui.contactForm={id:c.id,name:c.name,phone:c.phone,memo:c.memo,folderId:c.folderId,stars:c.stars||0};
+ ui.contactFolderId=validFolderId(c.folderId)?c.folderId:"";
+ ui.contactQuery="";
+ tab="contacts";render();window.scrollTo(0,0);
+}
+function deleteContact(id){
+ if(!confirm("この連絡先をゴミ箱へ移しますか？"))return;
+ const c=byId(data.contacts,id);if(!c)return;
+ c.deletedAt=new Date().toISOString();c.updatedAt=Date.now();
+ if(ui.contactForm&&ui.contactForm.id===id)ui.contactForm=null;
+ save();render();
+}
 
 /* ---------- 設定 ---------- */
 function manageListHTML(title,items,kind){
- return '<details class="acc"><summary>'+title+'</summary><div class="inner">'
+ return '<details class="acc" id="manage-'+kind+'"'+(ui.openManage===kind?" open":"")+'><summary>'+title+'</summary><div class="inner">'
  +items.map(i=>'<div class="row"><span class="grow">'+(i.icon?i.icon+" ":"")+'<b>'+esc(i.name)+'</b>'
    +(i.archived?' <span class="muted">（非表示）</span>':"")
    +(kind==="schedCats"&&i.countdown?' <span class="muted">🔔カウントダウン</span>':"")
-   +(kind==="foods"?' <span class="muted">'+esc(i.group||"食べ物")+"・"+i.kcal+"kcal/"+esc(i.unit)+(i.per100?"（100g基準）":"")+"</span>":"")
+   +(kind==="foods"?' <span class="muted">'+esc(i.group||"食べ物")+"・"+i.kcal+"kcal/"+esc(i.unit)+"</span>":"")
    +(kind==="exTypes"?' <span class="muted">'+(i.kind==="cardio"?"有酸素 "+i.met+"METs":"筋トレ "+esc(i.part))+"</span>":"")
    +'</span><button class="btn small" onclick="editMaster(\''+kind+"','"+i.id+'\')">編集</button>'
    +'<button class="btn small" onclick="toggleArchive(\''+kind+"','"+i.id+'\')">'+(i.archived?"表示":"非表示")+"</button>"
@@ -2455,10 +3828,16 @@ function pasteImport(){const v=$("paste-backup").value.trim();if(!v){alert("バ�
 function ensureFields(){
  const s=seed();
  for(const k in s)if(data[k]===undefined)data[k]=s[k];
- for(const k of["folders","notes","todos","contacts"])if(!Array.isArray(data[k]))data[k]=[];
+ for(const k of["folders","notes","todos","contacts","memoCats","memoTpls"])if(!Array.isArray(data[k]))data[k]=[];
+ if(!data.memoSettings||typeof data.memoSettings!=="object")data.memoSettings={};
  migrateDefaults();
 }
 function migrateDefaults(){
+ /* v3.0.0: PASMO口座と交通費カテゴリを「無ければ追加」で移行 */
+ if(!data.accounts.some(a=>a.id==="pasmo"||a.name==="PASMO"))
+  data.accounts.push({id:"pasmo",name:"PASMO",icon:"🚃",color:"#3da97c",initial:0,archived:false});
+ if(!data.expenseCats.some(c=>c.name==="交通費"))
+  data.expenseCats.splice(Math.max(0,data.expenseCats.findIndex(c=>c.name==="雑費")),0,{id:uid(),name:"交通費",icon:"🚃",color:"#3da97c",archived:false});
  /* v1.2.0: スーパーのチャージ先口座と買い物リストを「無ければ追加」で移行 */
  for(const acc of[
   {id:"gyomu",name:"業務スーパー",icon:"🏪",color:"#3da97c",initial:0,archived:false},
@@ -2480,18 +3859,23 @@ function migrateDefaults(){
   else if(per100)f.per100=true;
   return f;
  };
- addFood("白米100グラム",156,"100g",true);
- const hakumai150=addFood("白米150グラム",234,"150g",false);
+ /* v1.7.5: ご飯234kcalを削除（非表示）、白米のグラム表記をgに統一 */
+ for(const f of data.foods){if(f.name==="ご飯"&&f.kcal===234)f.archived=true;if(f.name==="白米100グラム")f.name="白米100g";if(f.name==="白米150グラム")f.name="白米150g"}
+ for(const s of data.mealSets)for(const it of s.items){if(it.name==="白米150グラム")it.name="白米150g";if(it.name==="白米100グラム")it.name="白米100g"}
+ addFood("白米100g",156,"100g",true);
+ const hakumai150=addFood("白米150g",234,"150g",false);
  const miso=addFood("味噌汁",40,"1杯",false);
  for(const f of data.foods)if(f.name==="作業所Bお弁当")f.archived=true;
+ /* v1.8.0: 晩御飯を晩ごはんに改名（朝ごはんと表記を揃える） */
+ for(const s of data.mealSets){if(s.name==="晩御飯")s.name="晩ごはん";for(const it of s.items)if(it.name==="晩御飯")it.name="晩ごはん"}
  const addSet=(name,items)=>{if(!data.mealSets.some(s=>s.name===name))data.mealSets.push({id:uid(),name,items})};
  addSet("朝ごはん",[{foodId:"",name:"朝ごはん",kcal:300,qty:1}]);
- addSet("晩御飯",[{foodId:"",name:"晩御飯",kcal:500,qty:1}]);
+ addSet("晩ごはん",[{foodId:"",name:"晩ごはん",kcal:500,qty:1}]);
  addSet("作業所B弁当",[
   {foodId:"",name:"お弁当",kcal:500,qty:1},
-  {foodId:hakumai150.id,name:"白米150グラム",kcal:234,qty:1},
+  {foodId:hakumai150.id,name:"白米150g",kcal:234,qty:1},
   {foodId:miso.id,name:"味噌汁",kcal:40,qty:1}]);
- migrateTopNotes();
+ /* v3.0.0: 最上位メモも可のため migrateTopNotes は呼ばない */
  migrateTopContacts();
  /* v1.4.0: 予定の種類「ふつう」と祭日スキップ設定を「無ければ追加」で移行 */
  if(!data.schedCats.some(c=>c.name==="ふつう"))data.schedCats.unshift({id:uid(),name:"ふつう",icon:"📌",color:"#9aa7ba",countdown:false,archived:false});
@@ -2509,9 +3893,50 @@ function migrateDefaults(){
  }
  for(const n of data.notes)if(typeof n.stars!=="number")n.stars=0;
  for(const c of data.contacts)if(typeof c.stars!=="number")c.stars=0;
+ /* v3.0.0: メモ帳設計への移行（既存のフォルダ・メモ・Todo・連絡先はそのまま） */
+ memoSettings();
+ for(const f of data.folders){
+  if(typeof f.archived!=="boolean")f.archived=false;
+  if(typeof f.locked!=="boolean")f.locked=false;
+  if(!Array.isArray(f.tags))f.tags=[];
+  if(typeof f.color!=="string")f.color="";
+  if(typeof f.updatedAt!=="number")f.updatedAt=Date.now();
+ }
+ const noteOrderByFolder={};
+ data.notes.forEach((n,i)=>{
+  if(n.kind!=="list")n.kind="note";
+  if(!Array.isArray(n.items))n.items=[];
+  if(typeof n.pinned!=="boolean")n.pinned=false;
+  if(typeof n.archived!=="boolean")n.archived=false;
+  if(typeof n.locked!=="boolean")n.locked=false;
+  if(!Array.isArray(n.tags))n.tags=[];
+  if(typeof n.color!=="string")n.color="";
+  if(typeof n.catId!=="string")n.catId="";
+  if(typeof n.fromTpl!=="boolean")n.fromTpl=false;
+  if(typeof n.updatedAt!=="number")n.updatedAt=Date.now()+i;
+  if(typeof n.sortOrder!=="number"){
+   const key=n.folderId||"";
+   noteOrderByFolder[key]=(noteOrderByFolder[key]||0)+1;
+   n.sortOrder=1000+noteOrderByFolder[key];
+  }
+  if(n.folderId&&!folderExists(n.folderId))n.folderId="";
+ });
+ /* v3.1.0: Todo単独ページ用に★重要度・手動並び順を「無ければ追加」で移行 */
+ const todoOrderByFolder={};
+ data.todos.forEach((t,i)=>{
+  if(typeof t.stars!=="number")t.stars=0;
+  if(typeof t.due!=="string")t.due="";
+  if(typeof t.done!=="boolean")t.done=!!t.done;
+  if(typeof t.sortOrder!=="number"){
+   const key=t.folderId||"";
+   todoOrderByFolder[key]=(todoOrderByFolder[key]||0)+1;
+   t.sortOrder=todoOrderByFolder[key];
+  }
+  if(typeof t.updatedAt!=="number")t.updatedAt=Date.now()+i;
+ });
+ for(const c of data.contacts)if(typeof c.updatedAt!=="number")c.updatedAt=Date.now();
 }
 ensureFields();
-TABS.splice(5,0,["memo","📝","メモ"]);
 render();
 </script>
 </body>
