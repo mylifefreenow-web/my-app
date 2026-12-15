@@ -193,7 +193,7 @@ table{width:100%;max-width:100%;border-collapse:collapse}td,th{word-break:break-
 @keyframes pop{from{transform:scale(.9);opacity:0}}
 
 
-/* ---------- ナビゲーション（v3.1.0: 左ドロワー・Todo/連絡帳単独ページ） ---------- */
+/* ---------- ナビゲーション（v3.2.0: 左ドロワー・Todo/連絡帳単独ページ） ---------- */
 .menubtn{width:48px;height:48px;flex:none;border-radius:50%;border:0;background:var(--surface);box-shadow:0 4px 0 var(--line);font-size:23px;font-weight:900;cursor:pointer;color:inherit;line-height:1}
 .menubtn:active{transform:translateY(3px);box-shadow:none}
 .sched-head .menubtn{float:left;margin:2px 12px 8px 0}
@@ -358,20 +358,73 @@ function seed(){return{
 let storageOK=true;
 function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return seed();const d=JSON.parse(raw);const s=seed();for(const k in s)if(d[k]===undefined)d[k]=s[k];return d}catch(e){storageOK=false;return seed()}}
 let data=load();
-(function purge(){const limit=addDays(today(),-30);for(const k of["transactions","meals","exLogs","schedules"])data[k]=data[k].filter(x=>!x.deletedAt||x.deletedAt.slice(0,10)>=limit)})();
+/* v3.2.0: ゴミ箱の自動削除（削除から30日経過で完全削除）。
+   対象は家計簿・食事・運動・予定・メモ・リスト・Todo・連絡帳・フォルダのすべて。
+   フォルダが期限切れの場合は中身（サブフォルダ・メモ・Todo・連絡先）も一緒に消す。 */
+function purgeOldTrash(){
+ const limit=addDays(today(),-30);
+ const expired=x=>!!(x&&x.deletedAt&&String(x.deletedAt).slice(0,10)<limit);
+ for(const k of["transactions","meals","exLogs","schedules","notes","todos","contacts"])
+  if(Array.isArray(data[k]))data[k]=data[k].filter(x=>!expired(x));
+ if(Array.isArray(data.folders)){
+  const folderIds=new Set(data.folders.filter(expired).map(f=>f.id));
+  if(folderIds.size){
+   let changed=true;
+   while(changed){changed=false;
+    for(const f of data.folders)if(!folderIds.has(f.id)&&folderIds.has(f.parentId)){folderIds.add(f.id);changed=true}}
+   data.folders=data.folders.filter(f=>!folderIds.has(f.id));
+   for(const k of["notes","todos","contacts"])
+    if(Array.isArray(data[k]))data[k]=data[k].filter(x=>!folderIds.has(x.folderId));
+  }
+ }
+}
+purgeOldTrash();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(data));storageOK=true}catch(e){storageOK=false}}
 function toast(msg){$("toast").innerHTML='<div class="toast">'+esc(msg)+"</div>";setTimeout(()=>$("toast").innerHTML="",2600)}
 const alive=a=>a.filter(x=>!x.deletedAt);
 const byId=(a,id)=>a.find(x=>x.id===id);
 const accName=id=>byId(data.accounts,id)?.name||"（不明）";
-function balanceOf(accountId){
+function balanceOf(accountId,excludeId){
  const acc=byId(data.accounts,accountId);let bal=acc?Number(acc.initial)||0:0;
  for(const t of alive(data.transactions)){
+  if(excludeId&&t.id===excludeId)continue;
   if(t.type==="income"&&t.accountId===accountId)bal+=t.amount;
   else if(t.type==="expense"&&t.accountId===accountId)bal-=t.amount;
   else if(t.type==="transfer"){if(t.accountId===accountId)bal-=t.amount;if(t.toAccountId===accountId)bal+=t.amount}
  }
  return bal;
+}
+/* v3.2.0: 家計簿の残高不足チェック（全登録経路共通）。
+   支出は支払い口座、振替は振替元の残高を確認する。
+   クレジットカードは残高がマイナスになる前提の口座のため対象外。
+   編集時は excludeId の既存取引を残高計算から除外して二重計算を防ぐ。 */
+function txBalanceError(recs,excludeId){
+ const need={};
+ for(const rec of recs){
+  if(!rec||(rec.type!=="expense"&&rec.type!=="transfer"))continue;
+  const amount=Math.round(Number(rec.amount))||0;
+  if(amount<=0)continue;
+  if(rec.type==="transfer"&&rec.accountId&&rec.accountId===rec.toAccountId)
+   return{message:"振替元と振替先が同じです。別の口座を選んでください。登録を中止しました。"};
+  if(!rec.accountId||!byId(data.accounts,rec.accountId))
+   return{message:"支払い口座が見つかりません。登録を中止しました。"};
+  if(rec.accountId==="credit")continue;
+  need[rec.accountId]=(need[rec.accountId]||0)+amount;
+ }
+ for(const accountId in need){
+  const bal=balanceOf(accountId,excludeId);
+  if(need[accountId]>bal)
+   return{accountId,balance:bal,amount:need[accountId],shortage:need[accountId]-bal,
+    message:"残高が不足しています。\n口座："+accName(accountId)
+     +"\n残高："+yen(bal)+"\n登録金額："+yen(need[accountId])
+     +"\n不足金額："+yen(need[accountId]-bal)+"\n登録を中止しました。"};
+ }
+ return null;
+}
+function validateTxBalance(recs,excludeId){
+ const err=txBalanceError(Array.isArray(recs)?recs:[recs],excludeId);
+ if(err){alert(err.message);return false}
+ return true;
 }
 function monthSummary(ym){
  let income=0,expense=0;const byCat={};
@@ -537,7 +590,7 @@ function go(t){
  tab=t;render();window.scrollTo(0,0);
 }
 
-/* ---------- 左ドロワーメニュー（v3.1.0） ---------- */
+/* ---------- 左ドロワーメニュー（v3.2.0） ---------- */
 function menuBtnHTML(){
  return '<button type="button" class="menubtn" aria-label="メニューを開く" onclick="openDrawer()">☰</button>';
 }
@@ -557,7 +610,7 @@ function drawerHTML(){
  let h='<div class="drawer-wrap'+(ui._drawerShown?" open":"")+'" id="drawer-wrap">'
   +'<div class="drawer-bg" onclick="closeDrawer()"></div>'
   +'<aside class="drawer" aria-label="メニュー">'
-  +'<div class="drawer-head"><div class="logo">🌱</div><div><b>MY LIFE</b><small>v3.1.0</small></div>'
+  +'<div class="drawer-head"><div class="logo">🌱</div><div><b>MY LIFE</b><small>v3.2.0</small></div>'
   +'<button type="button" class="drawer-close" aria-label="メニューを閉じる" onclick="closeDrawer()">✕</button></div>'
   +'<div class="drawer-sec">メニュー</div>';
  for(const[id,icon,name]of TABS)
@@ -696,7 +749,7 @@ function render(){
 }
 /* ---------- ホーム ---------- */
 function headerHTML(){
- return '<div class="top">'+menuBtnHTML()+'<div class="logo">🌱</div><div><h1>MY LIFE</h1><p class="sub">'+dateLabel(today())+(HOLIDAYS[today()]?"・"+HOLIDAYS[today()]:"")+'</p></div><span class="ver">v3.1.0</span></div>';
+ return '<div class="top">'+menuBtnHTML()+'<div class="logo">🌱</div><div><h1>MY LIFE</h1><p class="sub">'+dateLabel(today())+(HOLIDAYS[today()]?"・"+HOLIDAYS[today()]:"")+'</p></div><span class="ver">v3.2.0</span></div>';
 }
 function homeHTML(){
  const b=balanceToday(),ym=today().slice(0,7),ms=monthSummary(ym);
@@ -952,7 +1005,7 @@ function nowCardHTML(){
 function scheduleHTML(){
  if(ui.schedFormOpen)return schedFormScreenHTML();
  const t=today(),d=parseD(t);
- let h='<div class="sched-head">'+menuBtnHTML()+'<span class="ver" style="float:right">v3.1.0</span><div class="bigdate">'+(d.getMonth()+1)+"月"+d.getDate()+"日（"+DOW[d.getDay()]+"）</div>"
+ let h='<div class="sched-head">'+menuBtnHTML()+'<span class="ver" style="float:right">v3.2.0</span><div class="bigdate">'+(d.getMonth()+1)+"月"+d.getDate()+"日（"+DOW[d.getDay()]+"）</div>"
   +'<div class="era">'+d.getFullYear()+"年・"+eraLabel(t)+(HOLIDAYS[t]?"・🎌 "+HOLIDAYS[t]:"")+'</div></div>';
  /* カウントダウンカード（要約＋開閉で1年先まで） */
  const cd=countdownList();
@@ -1002,7 +1055,7 @@ function scheduleHTML(){
 function openSchedForm(){ui.schedForm=null;ui.schedCalTarget="start";ui.schedCalOpen=false;ensureSchedForm();ui.schedFormOpen=true;ui.calMonth=ui.schedForm.date.slice(0,7);render();window.scrollTo(0,0)}
 function closeSchedForm(){ui.schedForm=null;ui.schedFormOpen=false;ui.schedCalOpen=false;render();window.scrollTo(0,0)}
 function schedFormScreenHTML(){ensureSchedForm();const f=ui.schedForm;
- return '<div class="formhead"><button class="backbtn" aria-label="戻る" onclick="closeSchedForm()">←</button><h2>'+(f.id?"予定を編集":"予定を追加")+'</h2><span class="ver">v3.1.0</span></div>'+schedFormHTML();}
+ return '<div class="formhead"><button class="backbtn" aria-label="戻る" onclick="closeSchedForm()">←</button><h2>'+(f.id?"予定を編集":"予定を追加")+'</h2><span class="ver">v3.2.0</span></div>'+schedFormHTML();}
 function calendarHTML(selDate){
  const[y,m]=ui.calMonth.split("-").map(Number);
  const first=new Date(y,m-1,1),last=new Date(y,m,0).getDate();
@@ -1114,11 +1167,11 @@ function mealHTML(){
  return mealTopHTML();
 }
 function mealHeadHTML(title,sub){
- return '<div class="mealhead">'+menuBtnHTML()+'<div><h2>'+title+'</h2><p class="sub">'+sub+'</p></div><span class="ver">v3.1.0</span></div>';
+ return '<div class="mealhead">'+menuBtnHTML()+'<div><h2>'+title+'</h2><p class="sub">'+sub+'</p></div><span class="ver">v3.2.0</span></div>';
 }
 function mealSubHeadHTML(title,sub){
  return '<div class="formhead"><button class="backbtn" aria-label="戻る" onclick="closeMealSub()">←</button>'
-  +'<div><h2>'+title+'</h2><p class="sub" style="margin:0">'+sub+'</p></div><span class="ver">v3.1.0</span></div>';
+  +'<div><h2>'+title+'</h2><p class="sub" style="margin:0">'+sub+'</p></div><span class="ver">v3.2.0</span></div>';
 }
 function closeMealSub(){ui.mealView="";ui.mealForm=null;render();window.scrollTo(0,0)}
 function mealItemQtyLabel(i){
@@ -1463,9 +1516,10 @@ function saveFin(){
  }else{
   const amount=Math.round(Number(f.amount));
   if(!amount||amount<=0){alert("金額は1円以上の整数で入力してください");return}
-  if(f.type==="transfer"&&f.accountId===f.toAccountId){alert("振替元と振替先は別のものを選んでください");return}
+  if(f.type==="transfer"&&f.accountId===f.toAccountId){alert("振替元と振替先が同じです。別の口座を選んでください。登録を中止しました。");return}
   rec={type:f.type,date:f.date,amount,categoryId:f.type==="transfer"?"":f.categoryId,accountId:f.accountId,toAccountId:f.type==="transfer"?f.toAccountId:"",memo:f.memo,split:null};
  }
+ if(!validateTxBalance(rec,f.id||""))return;
  if(f.id)Object.assign(byId(data.transactions,f.id),rec);
  else data.transactions.push({id:uid(),...rec,deletedAt:null});
  ui.finForm=null;save();toast("記録しました");render();
@@ -1481,14 +1535,18 @@ function deleteFin(){if(!confirm("この記録をゴミ箱へ移しますか？"
 function quickCharge(){
  const v=prompt("PayPayにいくらチャージしましたか？（円）\n銀行口座 → PayPay の振替として記録します");
  const amount=Math.round(Number(v));if(!amount||amount<=0)return;
- data.transactions.push({id:uid(),type:"transfer",date:today(),amount,categoryId:"",accountId:"bank",toAccountId:"paypay",memo:"PayPay手動チャージ",split:null,deletedAt:null});
+ const rec={type:"transfer",date:today(),amount,categoryId:"",accountId:"bank",toAccountId:"paypay",memo:"PayPay手動チャージ",split:null};
+ if(!validateTxBalance(rec))return;
+ data.transactions.push({id:uid(),...rec,deletedAt:null});
  save();toast("チャージを記録しました");render();
 }
 function quickFriend(dir){
  const name=prompt(dir>0?"誰から受け取りましたか？（任意）":"誰に送りましたか？（任意）")||"";
  const v=prompt("いくらですか？（円）");const amount=Math.round(Number(v));if(!amount||amount<=0)return;
  const cat=dir>0?(data.incomeCats.find(c=>c.name==="その他")||data.incomeCats[0]):(data.expenseCats.find(c=>c.name==="その他")||data.expenseCats[0]);
- data.transactions.push({id:uid(),type:dir>0?"income":"expense",date:today(),amount,categoryId:cat.id,accountId:"paypay",toAccountId:"",memo:(dir>0?"友達からPayPay送金":"友達へPayPay送金")+(name?"（"+name+"）":""),split:null,deletedAt:null});
+ const rec={type:dir>0?"income":"expense",date:today(),amount,categoryId:cat.id,accountId:"paypay",toAccountId:"",memo:(dir>0?"友達からPayPay送金":"友達へPayPay送金")+(name?"（"+name+"）":""),split:null};
+ if(!validateTxBalance(rec))return;
+ data.transactions.push({id:uid(),...rec,deletedAt:null});
  save();toast("記録しました");render();
 }
 function saveFoodBudget(){
@@ -1521,7 +1579,9 @@ function supermarketSectionHTML(){
 function quickStoreCharge(fromId,toId){
  const v=prompt(accName(toId)+"にいくらチャージしましたか？（円）\n"+accName(fromId)+" → "+accName(toId)+" の振替として記録します");
  const amount=Math.round(Number(v));if(!amount||amount<=0)return;
- data.transactions.push({id:uid(),type:"transfer",date:today(),amount,categoryId:"",accountId:fromId,toAccountId:toId,memo:accName(toId)+"へチャージ",split:null,deletedAt:null});
+ const rec={type:"transfer",date:today(),amount,categoryId:"",accountId:fromId,toAccountId:toId,memo:accName(toId)+"へチャージ",split:null};
+ if(!validateTxBalance(rec))return;
+ data.transactions.push({id:uid(),...rec,deletedAt:null});
  save();toast("チャージを記録しました");render();
 }
 /* ---------- 買い物リスト ---------- */
@@ -1576,13 +1636,16 @@ function confirmShop(){
  const cart=ensureShop();if(!cart.items.length){alert("品目を追加してください");return}
  const groups={};
  for(const i of cart.items)(groups[i.categoryId]=groups[i.categoryId]||[]).push(i);
+ const recs=[];
  for(const categoryId in groups){
   const items=groups[categoryId];
   const amount=items.reduce((s,i)=>s+i.amount,0);
   const names=items.map(i=>((i.store||"")+" "+(i.name||"")).trim()).filter(Boolean);
-  data.transactions.push({id:uid(),type:"expense",date:today(),amount,categoryId,accountId:cart.accountId,toAccountId:"",
-   memo:names.length?names.join("、"):"買い物リスト",split:null,deletedAt:null});
+  recs.push({type:"expense",date:today(),amount,categoryId,accountId:cart.accountId,toAccountId:"",
+   memo:names.length?names.join("、"):"買い物リスト",split:null});
  }
+ if(!validateTxBalance(recs))return;
+ for(const rec of recs)data.transactions.push({id:uid(),...rec,deletedAt:null});
  cart.items=[];cart.store="";ui.shopForm=null;save();toast("買い物を家計簿に記録しました");render();
 }
 function shoppingHTML(){
@@ -1770,7 +1833,9 @@ function saveDraft(){
  }
  else if(d.kind==="transfer"||d.kind==="finance"){
   const cat=d.data.categoryId||(d.data.type==="income"?data.incomeCats.at(-1).id:data.expenseCats.at(-1).id);
-  data.transactions.push({id:uid(),type:d.data.type,date:d.data.date,amount:d.data.amount,categoryId:d.data.type==="transfer"?"":cat,accountId:d.data.accountId,toAccountId:d.data.toAccountId||"",memo:d.data.memo||"",split:null,deletedAt:null});
+  const rec={type:d.data.type,date:d.data.date,amount:d.data.amount,categoryId:d.data.type==="transfer"?"":cat,accountId:d.data.accountId,toAccountId:d.data.toAccountId||"",memo:d.data.memo||"",split:null};
+  if(!validateTxBalance(rec))return;
+  data.transactions.push({id:uid(),...rec,deletedAt:null});
  }
  else if(d.kind==="exercise")data.exLogs.push({id:uid(),...d.data,deletedAt:null});
  else if(d.kind==="meal")data.meals.push({id:uid(),...d.data,price:0,accountId:"",txId:"",deletedAt:null});
@@ -2126,6 +2191,7 @@ function wizSave(){
     memo:(income?"友達からPayPay送金":"友達へPayPay送金")+(a.friendName?"（"+a.friendName+"）":""),split:null};
   }else
    rec={type:a.kind,date:today(),amount:a.amount,categoryId:a.categoryId,accountId:a.accountId,toAccountId:"",memo:"",split:null};
+  if(!validateTxBalance(rec))return;
   data.transactions.push({id:uid(),...rec,deletedAt:null});
  }
  if(w.cat==="memo"){
@@ -2620,7 +2686,7 @@ function memoHeadHTML(title){
  const d=new Date(),pad=x=>String(x).padStart(2,"0");
  const clock=d.getFullYear()+"/"+pad(d.getMonth()+1)+"/"+pad(d.getDate())+"（"+DOW[d.getDay()]+"） "
   +pad(d.getHours())+":"+pad(d.getMinutes());
- return '<div class="mm-head">'+menuBtnHTML()+'<h2>'+title+'</h2><span class="ver">v3.1.0</span>'
+ return '<div class="mm-head">'+menuBtnHTML()+'<h2>'+title+'</h2><span class="ver">v3.2.0</span>'
   +'<span class="mm-clock">'+clock+"</span></div>";
 }
 function memoHTML(){
@@ -3081,7 +3147,8 @@ function memoTrashHTML(){
  const items=memoTrashItems();
  let h=memoHeadHTML("🗑 ゴミ箱");
  h+='<div class="mm-bar"><button class="btn" onclick="memoBack()">‹戻る</button>'
-  +(items.length?'<button class="btn danger" onclick="emptyMemoTrash()">ゴミ箱を空にする</button>':"")+"</div>";
+  +(items.length?'<button class="btn danger" onclick="emptyMemoTrash()">ゴミ箱を空にする</button>':"")+"</div>"
+  +'<p class="muted">削除から30日たつと、自動で完全に削除されます。</p>';
  h+='<div class="mm-list">';
  if(!items.length)h+='<p class="muted" style="padding:10px 4px">ゴミ箱は空です。</p>';
  for(const{kind,item}of items){
@@ -3259,15 +3326,15 @@ function exportMemoBackup(){
 function copyMemoBackup(){copyText(memoBackupJSON())}
 function importMemoBackupText(text){
  let obj;try{obj=JSON.parse(text)}catch(e){alert("読み込めません（JSONではありません）");return}
- if(!obj||obj.format!=="mylife-memo-backup"||!Array.isArray(obj.folders)||!Array.isArray(obj.notes)){
+ if(!obj||obj.format!=="mylife-memo-backup"){
   alert("メモ帳のバックアップファイルではありません");return;
  }
+ const memoBackupErr=validateMemoBackup(obj);
+ if(memoBackupErr){alert("バックアップの内容が不正なため、復元を中止しました。\n理由："+memoBackupErr+"\n現在のデータはそのままです。");return}
  if(!confirm("メモ帳のデータをこの内容に置き換えます。よろしいですか？"))return;
  data.folders=obj.folders;data.notes=obj.notes;
- data.todos=Array.isArray(obj.todos)?obj.todos:[];
- data.contacts=Array.isArray(obj.contacts)?obj.contacts:[];
- data.memoCats=Array.isArray(obj.memoCats)?obj.memoCats:[];
- data.memoTpls=Array.isArray(obj.memoTpls)?obj.memoTpls:[];
+ data.todos=obj.todos;data.contacts=obj.contacts;
+ data.memoCats=obj.memoCats;data.memoTpls=obj.memoTpls;
  ui.noteFolderId="";ui.memoView="";ui.editNoteId="";
  ensureFields();save();toast("復元が完了しました");render();
 }
@@ -3275,11 +3342,11 @@ function importMemoBackupFile(input){
  const file=input.files&&input.files[0];if(!file)return;
  file.text().then(importMemoBackupText).catch(()=>alert("読み込みに失敗しました"));
 }
-/* ---------- Todo単独ページ＆連絡帳単独ページ（v3.1.0） ---------- */
+/* ---------- Todo単独ページ＆連絡帳単独ページ（v3.2.0） ---------- */
 function pageHeadHTML(icon,title,sub){
  return '<div class="pagehead">'+menuBtnHTML()
   +'<div><h2>'+icon+" "+title+'</h2><p class="sub">'+sub+'</p></div>'
-  +'<span class="ver">v3.1.0</span></div>';
+  +'<span class="ver">v3.2.0</span></div>';
 }
 function folderDescIds(id){
  const out=new Set([id]);let changed=true;
@@ -3751,7 +3818,7 @@ function settingsHTML(){
   +'<button class="btn yellow full" onclick="pasteImport()">貼り付けから復元</button></div></details>';
  /* ゴミ箱 */
  const trash=[];
- for(const[kind,label]of[["transactions","家計簿"],["meals","食事"],["exLogs","運動"],["schedules","予定"],["notes","メモ"],["todos","Todo"],["contacts","連絡帳"]])
+ for(const[kind,label]of[["transactions","家計簿"],["meals","食事"],["exLogs","運動"],["schedules","予定"],["notes","メモ"],["todos","Todo"],["contacts","連絡帳"],["folders","フォルダ"]])
   for(const x of data[kind]||[])if(x.deletedAt)trash.push({kind,label,x});
  h+='<details class="acc"><summary>🗑️ ゴミ箱（'+trash.length+'件）</summary><div class="inner">'
   +'<p class="muted">削除から30日たつと、自動で完全に削除されます。</p>'
@@ -3796,12 +3863,53 @@ function copyText(text){
  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>toast("コピーしました"));
  else{const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();toast("コピーしました")}
 }
+/* v3.2.0: バックアップ復元の構造検証。不正なら理由を返し、現在データは触らない。 */
+function validateBackupData(d){
+ const isObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
+ if(!isObj(d))return"データ本体がオブジェクトではありません";
+ if(!isObj(d.profile))return"プロフィール（profile）がありません";
+ const arrays=["accounts","incomeCats","expenseCats","transactions","foods","mealSets","meals",
+  "exTypes","exLogs","schedCats","schedules","weights","folders","notes","todos","contacts"];
+ for(const k of arrays){
+  if(!Array.isArray(d[k]))return"「"+k+"」が配列ではありません";
+  for(const x of d[k])if(!isObj(x))return"「"+k+"」の中身が不正です";
+ }
+ for(const k of["memoCats","memoTpls"])
+  if(d[k]!==undefined&&!Array.isArray(d[k]))return"「"+k+"」が配列ではありません";
+ for(const a of d.accounts){
+  if(typeof a.id!=="string"||!a.id||typeof a.name!=="string")return"口座データが不正です";
+  if(a.initial!==undefined&&!Number.isFinite(Number(a.initial)))return"口座の初期残高が不正です";
+ }
+ for(const t of d.transactions){
+  if(!["income","expense","transfer"].includes(t.type))return"家計簿データの種類が不正です";
+  if(!Number.isFinite(Number(t.amount))||Number(t.amount)<=0)return"家計簿データの金額が不正です";
+  if(typeof t.date!=="string"||typeof t.accountId!=="string")return"家計簿データが不正です";
+ }
+ for(const s of d.mealSets)if(!Array.isArray(s.items))return"食事セットのデータが不正です";
+ for(const m of d.meals)if(!Array.isArray(m.items))return"食事データが不正です";
+ for(const k of["folders","notes","todos","contacts"])
+  for(const x of d[k])if(typeof x.id!=="string"||!x.id)return"「"+k+"」のIDが不正です";
+ if(d.budgetFood!==undefined&&!Number.isFinite(Number(d.budgetFood)))return"食費予算が不正です";
+ if(d.shoppingCart!==undefined&&(!isObj(d.shoppingCart)||!Array.isArray(d.shoppingCart.items)))
+  return"買い物リストのデータが不正です";
+ if(d.lastBackupAt!==undefined&&typeof d.lastBackupAt!=="string")return"最終バックアップ日時が不正です";
+ return null;
+}
+function validateMemoBackup(obj){
+ const isObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
+ if(!isObj(obj))return"データ本体がオブジェクトではありません";
+ for(const k of["folders","notes","todos","contacts","memoCats","memoTpls"]){
+  if(!Array.isArray(obj[k]))return"「"+k+"」が配列ではありません";
+  for(const x of obj[k])if(!isObj(x)||typeof x.id!=="string"||!x.id)return"「"+k+"」の中身が不正です";
+ }
+ return null;
+}
 function backupJSON(){return JSON.stringify({format:"mylife-rebuild-backup",version:1,exportedAt:new Date().toISOString(),data},null,2)}
 function exportBackup(){
+ data.lastBackupAt=new Date().toISOString();save();
  const blob=new Blob([backupJSON()],{type:"application/json"});
  const name="mylife-backup-"+today()+".json";
  const file=new File([blob],name,{type:"application/json"});
- data.lastBackupAt=new Date().toISOString();save();
  if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(()=>{});
  else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
  toast("バックアップを保存しました");render();
@@ -3810,6 +3918,8 @@ function copyBackup(){data.lastBackupAt=new Date().toISOString();save();copyText
 function applyImport(text){
  let obj;try{obj=JSON.parse(text)}catch(e){alert("ファイルを読み込めません（JSONではありません）");return}
  if(!obj||obj.format!=="mylife-rebuild-backup"||!obj.data){alert("MY LIFE のバックアップファイルではありません");return}
+ const backupErr=validateBackupData(obj.data);
+ if(backupErr){alert("バックアップの内容が不正なため、復元を中止しました。\n理由："+backupErr+"\n現在のデータはそのままです。");return}
  if(!confirm("現在のデータをすべてこの内容に置き換えます。実行前に、現在のデータを安全のためにファイルへ保存します。よろしいですか？"))return;
  exportBackupSilent();
  data=obj.data;ensureFields();save();toast("復元が完了しました");render();
@@ -3921,7 +4031,7 @@ function migrateDefaults(){
   }
   if(n.folderId&&!folderExists(n.folderId))n.folderId="";
  });
- /* v3.1.0: Todo単独ページ用に★重要度・手動並び順を「無ければ追加」で移行 */
+ /* v3.2.0: Todo単独ページ用に★重要度・手動並び順を「無ければ追加」で移行 */
  const todoOrderByFolder={};
  data.todos.forEach((t,i)=>{
   if(typeof t.stars!=="number")t.stars=0;
