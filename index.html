@@ -666,6 +666,8 @@ html{scroll-padding-top:80px;scroll-padding-bottom:200px}
 .formactions .btn.full{width:auto;flex:1 1 0;min-width:0;margin-top:0}
 .formactions .btn.primary.full{flex:1.6 1 0}
 .formactions .btn.danger.full{flex:1 1 100%;order:3}
+/* v7.0.3: 削除ボタンは固定ボタン欄の中に入れる（外だと欄が重なってタップが届かない） */
+.formactions .btn.wide.full{flex:1 1 100%;order:4}
 .formactions .formerr,.formactions .mm-savestate{flex:1 1 100%}
 html[data-hand=left] .formactions .btn.primary.full,html[data-hand=right] .formactions .btn.primary.full{width:auto;margin:0}
 html[data-hand=right] .formactions .btn.primary.full{order:2}
@@ -713,7 +715,7 @@ details.acc>summary{font-size:17px}
 /* 14. 文字色の3階層（本文=ink／補助=sub／薄い=faint） */
 .muted,.sub,.row small,.stats small{color:var(--sub)}
 .chev,details.acc>summary::after,.empty p{color:var(--faint)}
-::placeholder{color:var(--faint);opacity:1}
+::placeholder{color:var(--faint);opacity:.75;font-style:italic}
 /* 3. 単位を小さく薄く（小さすぎない下限つき） */
 .unit{font-size:max(11px,.4em);font-weight:700;color:var(--faint);margin-left:2px}
 /* 4・5. チップの大きさ統一＋選択中は✓と太枠 */
@@ -975,6 +977,198 @@ html[data-font="large"] .excard{min-height:100px}
 .nowcard{padding:12px var(--pad)}
 .nowcard .nowtitle{margin:4px 0 2px}
 .nowcard .nextbox{margin-top:8px}
+/* ---------- v6.5.0: 全ページ共通ヘッダー（タイトル1行・日付は省略なし・バージョンは⚙️の上） ---------- */
+html{scroll-padding-top:88px}
+.apphead{position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:8px;
+ margin:-10px -16px 12px;padding:8px 16px 10px;
+ background:color-mix(in srgb,var(--bg) 93%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+ box-shadow:0 1px 0 var(--line-soft)}
+.apphead-title{flex:1;min-width:0}
+.apphead-title h1,.apphead-title h2{margin:0;font-size:21px;line-height:1.2;letter-spacing:.03em;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apphead-sub{margin:1px 0 0;color:var(--sub);font-size:13.5px;font-weight:700;line-height:1.3;white-space:nowrap}
+.apphead-right{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px}
+.apphead .ver{margin:0;padding:0 6px;background:none;box-shadow:none;color:var(--faint);
+ font-size:11px;font-weight:800;line-height:1.4;white-space:nowrap}
+.apphead .menubtn,.apphead .setbtn{width:42px;height:42px;font-size:20px}
+.apphead .backbtn{width:42px;height:42px;flex:none;border-radius:50%;border:0;background:var(--surface);
+ box-shadow:0 4px 0 var(--line);font-size:21px;font-weight:900;cursor:pointer;color:inherit;line-height:1}
+.apphead .backbtn:active{transform:translateY(3px);box-shadow:none}
+.apphead .logo{width:42px;height:42px;flex:none;font-size:24px;border-radius:13px}
+html[data-font="large"] .apphead-title h1,html[data-font="large"] .apphead-title h2{font-size:23px}
+html[data-font="large"] .apphead-sub{font-size:15px}
+@media(max-width:380px){.apphead-title h1,.apphead-title h2{font-size:19px}.apphead-sub{font-size:12.5px}}
+/* キーボード表示中は固定を外し、入力欄の見える範囲を狭めない（v5.8.5の挙動維持） */
+html.kb-open .apphead{position:static}
+.mm-editor-head{top:64px}
+
+/* ---------- v6.6.0: 見た目・操作感10項目（Switch風の直感操作、機能・データは不変） ---------- */
+/* 1. 改行の総点検: 見出し・ボタンはきれいな位置で折る/1行に収める */
+body{line-break:strict}
+h1,h2,h3,.h2,details.acc>summary,.empty p{text-wrap:balance}
+p,.muted,.explain,.helpbox{text-wrap:pretty}
+.btn,.chip,.seg button,.nav button,.pinbtn,.mm-toolbar .btn{white-space:nowrap;overflow-wrap:normal}
+.btn.full{white-space:normal;text-wrap:balance}
+.row .grow b,.schedrow .grow b,.todotap b,.foldercard b,.setcard .setname{overflow-wrap:anywhere;line-height:1.35}
+.menutile .mmain b,.quickbtn b,.prog b,.mealcard b,.excard b,.catbtn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apphead-title h1,.apphead-title h2,.apphead-sub{white-space:nowrap}
+@media(max-width:380px){.btn{padding-left:12px;padding-right:12px}.mm-bar .btn,.mm-toolbar .btn{font-size:14px}}
+/* 2. フォームの大きさ統一: 高さ44px基準（チップ40pxと同じ系統、文字はiOSズーム防止に16px維持） */
+input[type=text],input[type=number],input[type=date],input[type=time],input[type=search],select{
+ min-height:44px;padding:8px 12px;font-size:16px;line-height:1.35}
+textarea{min-height:78px;padding:9px 12px;font-size:16px;line-height:1.55}
+.field{margin:0 0 10px}
+.field>span{margin-bottom:4px}
+.schedform .bigtitle{font-size:19px;padding:10px 12px;border-radius:13px}
+.dtbox{padding:10px;border-width:2px;border-radius:15px}
+.dtbox .dtdate{padding:8px 6px;font-size:16px;margin:5px 0}
+.mm-search input[type=search]{padding:9px 16px 9px 42px}
+.mm-title{font-size:1.18em;padding:9px 12px}
+.mm-rtbar button,.mm-rtbar select{min-height:40px;padding:4px 10px}
+.mm-rtbar input[type=color]{height:40px}
+html[data-font="large"] input[type=text],html[data-font="large"] input[type=number],
+html[data-font="large"] input[type=date],html[data-font="large"] input[type=time],
+html[data-font="large"] input[type=search],html[data-font="large"] select{min-height:48px;font-size:18px}
+html[data-font="large"] textarea{font-size:18px}
+/* 3. 選択カーソルの強化: 選んでいる/開いている/触れている項目に同じ青枠 */
+.menutile.open,.drawer-item.on,.nav button.on,.sumcard.on,.prog.on{
+ outline:2.5px solid color-mix(in srgb,var(--cursor) 75%,transparent);outline-offset:-2.5px}
+details.acc[open],details.menuitem[open],.mm-hl[open]{
+ border-color:color-mix(in srgb,var(--cursor) 45%,var(--line-soft))}
+.row:active,.mm-row:active,.drawer-item:active,details.acc>summary:active,
+details.menuitem>summary:active,.homelink:active,.foldercard:active,.catbtn:active,.prog:active{
+ background:color-mix(in srgb,var(--cursor) 10%,transparent);
+ outline:2.5px solid color-mix(in srgb,var(--cursor) 70%,transparent);outline-offset:-2.5px;border-radius:14px}
+button:focus-visible,[tabindex]:focus-visible,summary:focus-visible,a:focus-visible{
+ outline:3px solid var(--cursor);outline-offset:2px}
+.chip.on,.seg button.on{outline:2.5px solid color-mix(in srgb,var(--cursor) 65%,transparent);outline-offset:-2.5px}
+/* 4. 押した感触の統一: 全部同じ沈み込み（2px） */
+.btn,.chip,.catbtn,.setcard,.mealband,.pinbtn,.prog,.quickbtn,.foldercard,.sumcard,
+.menutile,.drawer-item,.nav button,.seg button,.calckey,.datenav .navbtn,.menubtn,.setbtn,
+.backbtn,.fab,.qty button,.todocheck,.mm-tagchip,.mm-menu-btn,.drawer-close{
+ transition:transform .07s ease-out,box-shadow .07s ease-out,background-color .12s ease-out}
+.btn:active,.chip:active,.catbtn:active,.setcard:active,.mealband:active,.pinbtn:active,
+.prog:active,.quickbtn:active,.foldercard:active,.sumcard:active,.menutile:active,
+.drawer-item:active,.nav button:active,.seg button:active,.calckey:active,
+.datenav .navbtn:active,.menubtn:active,.setbtn:active,.backbtn:active,.fab:active,
+.qty button:active,.todocheck:active,.mm-tagchip:active,.mm-menu-btn:active,.drawer-close:active{
+ transform:translateY(2px)}
+/* 5. 画面切替の動き: 短い横スライド（タブ切替時だけ） */
+@keyframes pagein{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.page-in{animation:pagein .2s ease-out}
+/* v6.7.0: スライド切替の方向に合わせた入り（右スライド=次は右から、左スライド=前は左から） */
+@keyframes pageinprev{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+.page-in-prev{animation:pageinprev .2s ease-out}
+/* 6. アイコンの大きさ統一: 一覧は38px角・左端一直線（下部メニューと大カードは一段違い） */
+.ico,.schedrow .ico,.drawer-item .ico,.mm-row .mm-ico,.menutile .mico{
+ width:38px;height:38px;line-height:38px;font-size:23px;border-radius:12px;text-align:center;flex:none}
+.catbtn .ico{width:42px;height:42px;line-height:42px;font-size:26px;border-radius:13px}
+.nav button .ico{width:auto;height:30px;line-height:30px;font-size:25px;background:none}
+.row,.mm-row,.drawer-item,.homelink{gap:10px}
+.row{padding:11px 2px}
+.drawer-item{padding:9px 10px;min-height:56px}
+/* 7. 余白の最終調整: 縦12px・横10pxのリズム */
+:root{--gap:12px;--pad:15px}
+.card,details.acc,.nowcard,.gamemenu,details.menuitem{margin:0 0 var(--gap)}
+.grid2,.tilerow,.quickgrid{gap:10px}
+.chips{gap:7px;margin:5px 0}
+.btns{gap:9px}
+.h2{margin:0 0 8px}
+.card p{margin:5px 0}
+/* 8. 数字の見せ場: 主役の数字だけ大きく、説明は小さく */
+.bignum,.bigtotal{font-size:38px;letter-spacing:-.01em;line-height:1.12}
+.stats b,.sumcard b,.live b{font-size:29px;letter-spacing:-.01em;line-height:1.15}
+.lb-value{font-size:30px;letter-spacing:-.01em}
+.stats small,.sumcard small,.live small,.lb-label,.lb-sub{font-size:12.5px;color:var(--sub);font-weight:700}
+.unit{font-size:max(11px,.38em);color:var(--faint)}
+html[data-font="large"] .bignum,html[data-font="large"] .bigtotal{font-size:42px}
+/* 9. 下部メニューの選択印: 丸印＋アイコン少し拡大 */
+.nav button .ico{transition:transform .15s ease-out}
+.nav button.on{font-weight:900}
+.nav button.on .ico{transform:translateY(-1px) scale(1.14)}
+.nav button.on::after{width:7px;height:7px;bottom:3px;background:var(--cursor)}
+/* 10. 空の画面: ミカサの一言で短く、大きな空白を作らない */
+.empty{padding:10px 8px}
+.empty .mikasa-empty{font-size:24px;margin:0 0 2px}
+.empty p{margin:0 0 8px;font-size:15px}
+.empty .btn{min-width:160px;min-height:44px}
+/* 動きを減らす設定・OS低減時は動きを止める（上の統一より優先） */
+html[data-motion=reduce] .page-in,html[data-motion=reduce] .page-in-prev,html[data-motion=reduce] .menudetail{animation:none!important}
+html[data-motion=reduce] *:active{transform:none!important}
+html[data-motion=reduce] .nav button.on .ico{transform:none!important}
+@media(prefers-reduced-motion:reduce){
+ .page-in,.page-in-prev,.menudetail,.logo{animation:none!important}
+ *:active{transform:none!important}
+ .nav button .ico{transition:none}
+ .nav button.on .ico{transform:none}
+}
+
+/* v7.0.0: 食事写真・貼り付け確認 */
+.mealphoto-row{display:flex;gap:10px;align-items:center}
+.mealphoto-thumb{width:84px;height:84px;object-fit:cover;border-radius:14px;border:2px solid var(--line);flex:none}
+.mealband-wrap{display:flex;gap:10px;align-items:center}
+.mealband-wrap .mealband{flex:1;min-width:0}
+.mealband-thumb{width:56px;height:56px;object-fit:cover;border-radius:12px;border:2px solid var(--line);flex:none;padding:0;background:none;cursor:pointer}
+.photoviewer{position:fixed;inset:0;background:rgba(10,14,20,.86);z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+.photoviewer img{max-width:100%;max-height:78vh;border-radius:16px}
+.pasteitem{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
+.pastegrid{display:grid;grid-template-columns:1fr 118px;gap:8px}
+.pastegrid .field{margin-bottom:8px}
+input[type=file]{width:100%;font-size:15px;padding:8px 0}
+/* v7.0.2: ヘッダー日付に西暦・和暦（全幅で省略なし）＋バージョン太字 */
+html{scroll-padding-top:108px}
+.apphead{display:block}
+.apphead-row{display:flex;align-items:center;gap:8px}
+.apphead-sub{margin:3px 2px 0;white-space:normal;overflow-wrap:anywhere}
+.apphead .ver{font-size:12px;font-weight:900;color:var(--sub)}
+.drawer-head small{font-weight:900}
+.mm-editor-head{top:96px}
+
+/* ---------- v7.1.0: ホームの天気（小さな1行カード） ---------- */
+.weatherline{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:9px 12px;
+ background:var(--surface);border:2px solid var(--line);border-radius:15px;box-shadow:0 3px 0 var(--line)}
+.weatherline .wico{font-size:22px;flex:none;line-height:1}
+.weatherline .wmain{flex:1;min-width:0;font-weight:800;font-size:15px;line-height:1.35}
+.weatherline .wmain small{display:block;font-weight:600;color:var(--muted);font-size:12.5px}
+.weatherline .btn{flex:none}
+
+/* ---------- v7.1.1: 設定画面などの全幅ボタンの高さ・余白を統一 ---------- */
+/* 保存ボタンだけ大きく見え、下のボタンに影が重なって見えた問題への対応。
+   主ボタンは色だけで区別し、大きさは他の全幅ボタンと同系統にする。 */
+.btn.full{min-height:48px;padding:9px 16px;font-size:16px;line-height:1.4;
+ margin-top:10px;border-radius:15px;box-shadow:0 3px 0 var(--line)}
+.btn.primary.full{box-shadow:0 3px 0 var(--red-d)}
+.btn.danger.full{box-shadow:inset 0 0 0 2px var(--err),0 3px 0 var(--line)}
+/* アコーディオンの中に入れ子になったアコーディオン（体重の記録一覧など）も、
+   上のボタンと同じ高さ・余白・角丸で並ぶようにする */
+details.acc .inner>details.acc{margin:10px 0 0;padding:0 14px;
+ border:2px solid var(--line)!important;border-radius:15px;box-shadow:0 3px 0 var(--line)}
+details.acc .inner>details.acc>summary{min-height:48px;padding:11px 0;
+ font-size:16px;line-height:1.4;display:flex;align-items:center}
+details.acc .inner>details.acc>summary::after{margin-left:auto;padding-left:8px;float:none}
+html[data-font="large"] .btn.full{min-height:52px;font-size:17px}
+html[data-font="large"] details.acc .inner>details.acc>summary{min-height:52px;font-size:17px}
+
+/* ---------- v7.1.3: 引き落とし日一覧をコンパクトに ---------- */
+/* 近い順に3件だけ出し、残りと登録フォームは開閉式にして縦長を防ぐ */
+.debit-summary{margin:2px 0 4px;color:var(--sub);font-size:13.5px;font-weight:700}
+.debit-row{align-items:center;gap:8px;padding:9px 2px;cursor:default}
+.debit-row::after{left:2px}
+.debit-row .grow{min-width:0}
+.debit-row .debit-title{display:flex;align-items:baseline;gap:8px;min-width:0}
+.debit-row .debit-title b{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}
+.debit-row .debit-when{flex:none;font-weight:900;color:var(--blue-d);white-space:nowrap}
+.debit-row small{font-size:13px;line-height:1.45}
+.debit-row .btn.small{min-height:38px;padding:3px 10px}
+details.acc.debit-more,details.acc.debit-form{margin:10px 0 0;padding:0 12px;
+ border:2px solid var(--line);border-radius:15px;box-shadow:none;background:var(--surface)}
+details.acc.debit-more>summary,details.acc.debit-form>summary{min-height:46px;padding:10px 0;
+ font-size:15.5px;display:flex;align-items:center;gap:8px}
+details.acc.debit-more>summary::after,details.acc.debit-form>summary::after{margin-left:auto;float:none}
+details.acc.debit-more .inner,details.acc.debit-form .inner{padding-bottom:12px}
+html[data-font="large"] .debit-row small{font-size:14.5px}
+html[data-font="large"] details.acc.debit-more>summary,
+html[data-font="large"] details.acc.debit-form>summary{font-size:17px}
 </style>
 </head>
 <body>
@@ -1021,7 +1215,7 @@ function schedWhen(o){const s=o.sched;const endD=s.endDate&&s.endDate>s.date?add
  return shortDate(o.date)+shortTime(s.time)}
 const HOLIDAYS={"2026-01-01":"元日","2026-01-12":"成人の日","2026-02-11":"建国記念の日","2026-02-23":"天皇誕生日","2026-03-20":"春分の日","2026-04-29":"昭和の日","2026-05-03":"憲法記念日","2026-05-04":"みどりの日","2026-05-05":"こどもの日","2026-05-06":"振替休日","2026-07-20":"海の日","2026-08-11":"山の日","2026-09-21":"敬老の日","2026-09-22":"国民の休日","2026-09-23":"秋分の日","2026-10-12":"スポーツの日","2026-11-03":"文化の日","2026-11-23":"勤労感謝の日","2027-01-01":"元日","2027-01-11":"成人の日","2027-02-11":"建国記念の日","2027-02-23":"天皇誕生日","2027-03-20":"春分の日","2027-04-29":"昭和の日","2027-05-03":"憲法記念日","2027-05-04":"みどりの日","2027-05-05":"こどもの日","2027-07-19":"海の日","2027-08-11":"山の日","2027-09-20":"敬老の日","2027-09-23":"秋分の日","2027-10-11":"スポーツの日","2027-11-03":"文化の日","2027-11-23":"勤労感謝の日"};
 function seed(){return{
- profile:{birthYear:"",sex:"",height:"",goalWeight:""},
+ profile:{birthYear:"",sex:"",height:"",goalWeight:"",prefecture:"",city:""},
  accounts:[
   {id:"cash",name:"現金",icon:"👛",color:"#3da97c",initial:0,archived:false},
   {id:"bank",name:"銀行口座",icon:"🏦",color:"#5b9bd5",initial:0,archived:false},
@@ -1056,7 +1250,7 @@ function seed(){return{
   {id:"quick-asagohan",kind:"mealSet",setId:"set-asagohan",setName:"朝ごはん",mealType:"breakfast",label:"朝ごはん",icon:"🌅"},
   {id:"quick-bangohan",kind:"mealSet",setId:"set-bangohan",setName:"晩ごはん",mealType:"dinner",label:"晩ごはん",icon:"🌙"},
   {id:"quick-walk30",kind:"exercise",exTypeId:"walk",minutes:30,label:"散歩30分",icon:"🏃"}],
- water:{},display:{fontScale:"normal",autoNightDark:true,handMode:"left",reduceMotion:false,memoTodoSide:"memo"},homePins:[],mikasaLearn:{rules:[],lastExpenseAccountId:"",lastIncomeAccountId:""},
+ water:{},display:{fontScale:"normal",autoNightDark:true,handMode:"left",reduceMotion:false,memoTodoSide:"memo",swipeNav:true},homePins:[],mikasaLearn:{rules:[],lastExpenseAccountId:"",lastIncomeAccountId:""},
  mikasaKeywords:[
   {id:"kw-shokuhi",word:"食費",type:"expense",categoryId:"exp5",catName:"食費",accountId:""},
   {id:"kw-denki",word:"電気代",type:"expense",categoryId:"exp2",catName:"電気",accountId:""},
@@ -1071,7 +1265,7 @@ function seed(){return{
   {id:"kw-kochin",word:"工賃",type:"income",categoryId:"inc1",catName:"作業所B工賃",accountId:""},
   {id:"kw-nenkin",word:"年金",type:"income",categoryId:"inc2",catName:"障害年金",accountId:""},
   {id:"kw-hogo",word:"保護費",type:"income",categoryId:"inc0",catName:"生活保護費",accountId:""}],
- fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:250000,payments:[]},setupGuide:{skipped:{},doneSteps:[]},deviceChecks:{},morningChecks:{},bentoDismissed:{},debits:[],sleepLogs:[],sleepPending:null,usage:{},drafts:{},lastBackupAt:""
+ fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:250000,payments:[]},setupGuide:{skipped:{},doneSteps:[]},deviceChecks:{},morningChecks:{},bentoDismissed:{},debits:[],sleepLogs:[],sleepPending:null,usage:{},drafts:{},weatherCache:null,lastBackupAt:""
 }}
 let storageOK=true;
 function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return seed();const d=JSON.parse(raw);const s=seed();for(const k in s)if(d[k]===undefined)d[k]=s[k];return d}catch(e){storageOK=false;return seed()}}
@@ -1116,6 +1310,10 @@ function celebrate(msg,opts){
 const alive=a=>a.filter(x=>!x.deletedAt);
 const byId=(a,id)=>a.find(x=>x.id===id);
 const accName=id=>byId(data.accounts,id)?.name||"（不明）";
+/* v6.5.2: 業務スーパー・エコスは現金のみのチャージ */
+const CASH_ONLY_CHARGE_IDS=["gyomu","ecos"];
+const isCashOnlyChargeAccount=id=>CASH_ONLY_CHARGE_IDS.includes(id);
+const chargeSourceId=(fromId,toId)=>isCashOnlyChargeAccount(toId)?"cash":fromId;
 function balanceOf(accountId,excludeId){
  const acc=byId(data.accounts,accountId);let bal=acc?Number(acc.initial)||0:0;
  for(const t of alive(data.transactions)){
@@ -1164,6 +1362,68 @@ function shortageOf(accountId,amount,excludeId){
  if(!accountId||accountId==="credit"||amount<=0||!byId(data.accounts,accountId))return null;
  const bal=balanceOf(accountId,excludeId);
  return amount>bal?{accountId,balance:bal,amount,shortage:amount-bal}:null;
+}
+/* v6.8.0: PayPay不足分チャージ一括記録。
+   PayPay残高が足りない支出では、銀行口座から不足分を手動チャージしてから
+   支払う実態に合わせ、チャージ（振替）と支出をまとめて記録できる。
+   チャージ額は不足分ぴったりが初期値で、500円単位の切り上げも選べる。 */
+function paypayTopupInfo(amount,excludeId){
+ const sh=shortageOf("paypay",amount,excludeId);
+ if(!sh)return null;
+ return{...sh,rounded:Math.ceil(sh.shortage/500)*500,bankBalance:balanceOf("bank")};
+}
+function setPaypayTopup(ctx,val){
+ const el=document.getElementById("ppt-input-"+ctx);
+ if(el){el.value=fmtAmt(val);el.focus()}
+}
+function paypayTopupSave(ctx){
+ ui.paypayTopupCtx=ctx;
+ try{
+  if(ctx==="fin")saveFin();
+  else if(ctx==="shop")confirmShop();
+  else if(ctx==="receipt")confirmReceiptPaste();
+  else if(ctx==="draft")saveDraft();
+  else if(ctx==="wiz")wizSave();
+ }finally{ui.paypayTopupCtx=null}
+}
+/* 一括記録の準備。戻り値 {rec}（不足なしなら rec:null）、中止時は null を返す */
+function preparePaypayTopup(ctx,amount,excludeId,date){
+ const info=paypayTopupInfo(amount,excludeId);
+ if(!info)return{rec:null};
+ const el=document.getElementById("ppt-input-"+ctx);
+ const charge=el?Math.round(parseAmt(el.value)):info.shortage;
+ if(!charge||charge<info.shortage){
+  alert("チャージ額は不足分の"+yen(info.shortage)+"以上にしてください。登録を中止しました。");
+  if(el)el.focus();
+  return null;
+ }
+ if(info.bankBalance<charge){
+  alert("銀行口座の残高が足りません。\n銀行口座残高："+yen(info.bankBalance)
+   +"\nチャージ額："+yen(charge)+"\n不足金額："+yen(charge-info.bankBalance)
+   +"\nチャージ額を減らすか、銀行口座の今の残高を合わせてから記録してください。登録を中止しました。");
+  return null;
+ }
+ return{rec:{type:"transfer",date:date||today(),amount:charge,categoryId:"",accountId:"bank",
+  toAccountId:"paypay",memo:"PayPay手動チャージ（不足分）",split:null}};
+}
+function paypayTopupHTML(ctx,amount,excludeId){
+ const info=paypayTopupInfo(amount,excludeId);
+ if(!info)return"";
+ const bankShort=info.bankBalance<info.shortage;
+ return '<div style="border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;background:var(--bg)">'
+  +'<p style="margin:0 0 4px"><b>📱 不足分を銀行口座からチャージして支払う</b></p>'
+  +'<p class="muted" style="margin:0 0 8px">PayPay残高 '+yen(info.balance)+' に対して記録は '+yen(info.amount)
+  +' で、あと <b class="neg">'+yen(info.shortage)+'</b> 足りません。銀行口座（残高 '+yen(info.bankBalance)+'）からチャージして、そのまま支払いまでまとめて記録できます。</p>'
+  +(bankShort?'<p class="neg" style="margin:0 0 8px;font-weight:800">⚠️ 銀行口座の残高も不足分に足りません。チャージ額を減らすか、銀行口座の今の残高を合わせてください。</p>':"")
+  +'<label class="field"><span>チャージ額（円）</span>'
+  +'<input type="text" inputmode="numeric" id="ppt-input-'+ctx+'" value="'+esc(fmtAmt(info.shortage))+'" oninput="fmtMoney(this)"></label>'
+  +'<div class="chips">'
+  +'<button type="button" class="chip" style="--c:#3d9dbd" onclick="setPaypayTopup(\''+ctx+'\','+info.shortage+')">不足分ぴったり '+yen(info.shortage)+'</button>'
+  +(info.rounded!==info.shortage
+    ?'<button type="button" class="chip" style="--c:#e09a4e" onclick="setPaypayTopup(\''+ctx+'\','+info.rounded+')">500円単位で切り上げ '+yen(info.rounded)+'</button>':"")
+  +'</div>'
+  +'<button type="button" class="btn primary full" style="margin-top:8px" onclick="paypayTopupSave(\''+ctx+'\')">不足分を銀行口座からチャージして支払う</button>'
+  +'</div>';
 }
 /* 「今の残高」に合わせて初期残高を調整する（記録の前にある金額として扱う） */
 function setCurrentBalance(accountId,entered,excludeId){
@@ -1216,6 +1476,7 @@ function balanceFixHTML(ctx,accountId,amount,excludeId,switchFn,opts){
   +(allInitialZero()
     ?'<p class="muted">まだ口座の残高を入れていないみたいです。今ある金額を入れると、そのまま記録できます。</p>'
     :'<p class="muted">今ある金額に残高を合わせるか、残高のある口座に切り替えてください。</p>');
+ if(opts.paypayTopup&&accountId==="paypay")h+=paypayTopupHTML(ctx,amount,excludeId);
  if(open){
   h+='<label class="field"><span>'+esc(accName(accountId))+'の今の残高（円）</span>'
    +'<input type="text" inputmode="numeric" id="bf-input-'+ctx+'" placeholder="例：3,000" oninput="fmtMoney(this)"></label>'
@@ -1252,11 +1513,13 @@ function validateTxBalance(recs,excludeId,opts){
  const err=txBalanceError(list,excludeId);
  if(!err)return true;
  if(err.accountId&&opts.ctx){
-  /* 入力画面の中に案内ボックスがある場面：残高入力フォームを開いて止める */
+  /* 入力画面の中に案内ボックスがある場面：残高入力フォームを開いて止める。
+     PayPayの支出不足は、不足分チャージの導線を優先して案内する（v6.8.0） */
   syncBeforeBalanceFix();
-  ui.balanceFix={ctx:opts.ctx,accountId:err.accountId};
+  const paypayExpense=err.accountId==="paypay"&&list.some(r=>r&&r.type==="expense"&&r.accountId==="paypay");
+  ui.balanceFix=paypayExpense?null:{ctx:opts.ctx,accountId:err.accountId};
   render();
-  toast(accName(err.accountId)+"の残高があと"+yen(err.shortage)+"足りません。今の残高を入れてね");
+  toast(accName(err.accountId)+"の残高があと"+yen(err.shortage)+"足りません。"+(paypayExpense?"不足分チャージもできます":"今の残高を入れてね"));
   const el=document.getElementById("bf-input-"+opts.ctx);
   if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.focus()}
   return false;
@@ -1602,7 +1865,7 @@ function debtHTML(){
  const simMonthsInput=Math.round(Number(ui.debtSimMonths))||0;
  const monthsForMonthly=debtMonthsFor(simMonthly,st.remain);
  const monthlyForMonths=debtMonthlyFor(simMonthsInput,st.remain);
- let h='<div class="formhead"><button class="backbtn" aria-label="戻る" onclick="closeDebt()">←</button><h2>💸 返済</h2><span class="ver">v6.4.2</span>'+settingsBtnHTML()+'</div>';
+ let h=appHeadHTML({title:"💸 返済",back:"closeDebt()"});
  /* 進み具合 */
  h+='<div class="card accent"><h2 class="h2">返済の進み具合'+helpBtn("debt")+'</h2>'+helpBox("debt")
   +'<p style="margin:4px 0"><span class="bignum">'+Math.round(st.pct)+'<span class="unit">％</span></span>'
@@ -1843,6 +2106,76 @@ function go(t){
  tab=t;render();window.scrollTo(0,0);
 }
 
+/* ---------- v6.7.0: 端からの横スライドでページ切替（下部メニューと同じ順番） ---------- */
+/* 右スライド（指を右へ）で次、左スライドで前。端のページでは止まる（ループなし）。
+   横スクロールのチップ列・カレンダー・ドラッグ並び替え・長押し・縦スクロールと
+   競合しないよう、開始位置は画面の左右の端付近だけに限定する。 */
+const SWIPE_EDGE=28;      /* 端とみなす幅(px) */
+const SWIPE_MIN_X=64;     /* 切替に必要な横移動量(px) */
+const SWIPE_MAX_MS=1000;  /* これより遅いドラッグは切替しない */
+function swipeNavOn(){return !data.display||data.display.swipeNav!==false}
+function setSwipeNav(v){
+ if(!data.display||typeof data.display!=="object")data.display={};
+ data.display.swipeNav=!!v;save();
+ toast(v?"スライド切替をオンにしました":"スライド切替をオフにしました");render();
+}
+function swipeCurrentId(){return (tab==="memo"||tab==="todo")?"memotodo":tab}
+function swipeTargetId(dir){
+ const order=NAV_TABS.map(t=>t[0]);
+ const i=order.indexOf(swipeCurrentId());
+ if(i<0)return "";
+ const j=i+(dir>0?1:-1);
+ return (j<0||j>=order.length)?"":order[j];
+}
+/* 入力画面・メニュー表示中・順番にない画面（設定・検索・傾向）では切替しない */
+function swipeNavBlocked(){
+ if(!swipeNavOn())return true;
+ if(!NAV_TABS.some(t=>t[0]===swipeCurrentId()))return true;
+ if(ui.drawerOpen||ui.lpMenu||ui.memoMenu||ui.memoListMenu||ui.photoViewId)return true;
+ if(ui.wiz||ui.draft||ui.setupGuide)return true; /* 段階的入力・ミカサ確認・初期設定ガイド */
+ if(ui.schedFormOpen||ui.finFormOpen||ui.exFormOpen||ui.debtOpen)return true;
+ if(ui.mealView||ui.memoView)return true; /* 食事の各画面・メモエディタ等 */
+ if((ui.todoForm&&ui.todoForm.id)||(ui.contactForm&&ui.contactForm.id))return true; /* Todo・連絡帳は編集時のみ（追加欄はページ内） */
+ if(typeof folderDrag!=="undefined"&&folderDrag)return true; /* フォルダのドラッグ並び替え中 */
+ return false;
+}
+/* 判定だけの純粋関数。s/e は {x,y,t}、width は画面幅。戻り値 1=次 -1=前 0=なし */
+function swipeJudge(s,e,width){
+ if(!s||!e||!(width>0))return 0;
+ if(!(s.x<=SWIPE_EDGE||s.x>=width-SWIPE_EDGE))return 0; /* 端から始まっていない */
+ const dx=e.x-s.x,dy=e.y-s.y;
+ if(Math.abs(dx)<SWIPE_MIN_X)return 0;
+ if(Math.abs(dx)<Math.abs(dy)*1.6)return 0; /* 縦スクロール寄り */
+ if(e.t-s.t>SWIPE_MAX_MS)return 0;
+ return dx>0?1:-1;
+}
+let swipeStart=null;
+function swipeTouchStart(ev){
+ swipeStart=null;
+ if(swipeNavBlocked())return;
+ if(!ev||!ev.touches||ev.touches.length!==1)return; /* 2本指は対象外 */
+ const t=ev.touches[0],target=ev.target;
+ if(target&&target.closest&&target.closest("input,select,textarea,[contenteditable],.scrollrow,.nav,.draghandle,.mm-overlay,.drawer"))return;
+ const width=(typeof window!=="undefined"&&window.innerWidth)||0;
+ if(!(t.clientX<=SWIPE_EDGE||t.clientX>=width-SWIPE_EDGE))return;
+ swipeStart={x:t.clientX,y:t.clientY,t:Date.now()};
+}
+function swipeTouchEnd(ev){
+ const s=swipeStart;swipeStart=null;
+ if(!s||swipeNavBlocked())return;
+ if(ui._lpAt&&Date.now()-ui._lpAt<600)return; /* 長押しメニューが開いた直後は切替しない */
+ const t=ev&&ev.changedTouches&&ev.changedTouches[0];
+ if(!t)return;
+ const width=(typeof window!=="undefined"&&window.innerWidth)||0;
+ const dir=swipeJudge(s,{x:t.clientX,y:t.clientY,t:Date.now()},width);
+ if(!dir)return;
+ const dest=swipeTargetId(dir);
+ if(!dest)return; /* 端のページではそれ以上行かない */
+ ui._swipeDir=dir;
+ go(dest); /* メモ・Todoは前回開いていた側が開く */
+}
+function swipeTouchCancel(){swipeStart=null}
+
 /* ---------- v4.6.0: ページ直行アイコン（URLのハッシュで開く場所を指定） ---------- */
 const DEEP_LINKS=[["schedule","📅","予定"],["finance-input","👛","家計簿の入力"],["finance","👛","家計簿"],
  ["meal","🍚","食事"],["exercise","🏃","運動"],["water","💧","水"],["mikasa","🪜","段階的入力"],
@@ -1856,7 +2189,7 @@ function applyDeepLink(hash){
  if(key==="finance-input"){openFinForm();return key}
  if(key==="mikasa"){startWizard();return key}
  if(key==="water"){
-  ui.homeOpen="water";go("home");
+  ui.exDate=today();go("exercise");
   try{const el=document.getElementById("water-card");if(el&&el.scrollIntoView)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"})}catch(e){}
   return key;
  }
@@ -1877,6 +2210,23 @@ function deepLinksHTML(){
 }
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
+/* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
+const APP_VERSION="v7.1.4";
+function appHeadHTML(o){
+ o=o||{};
+ const t=today();
+ const baseSub=t.slice(0,4)+"年"+dateLabel(t)+"・"+eraLabel(t)+(HOLIDAYS[t]?"・🎌 "+HOLIDAYS[t]:"");
+ const extra=(o.sub!=null&&o.sub!==baseSub)?String(o.sub):"";
+ const sub=extra?baseSub+"・"+extra:baseSub;
+ const left=o.back?'<button type="button" class="backbtn" aria-label="戻る" onclick="'+o.back+'">←</button>'
+  :menuBtnHTML()+(o.search?searchBtnHTML():"");
+ return '<div class="apphead"><div class="apphead-row">'+left
+  +(o.logo?'<div class="logo">'+o.logo+'</div>':"")
+  +'<div class="apphead-title"><h2>'+o.title+'</h2></div>'
+  +'<div class="apphead-right"><span class="ver">'+APP_VERSION+'</span>'+settingsBtnHTML()+'</div></div>'
+  +(sub?'<p class="apphead-sub">'+sub+'</p>':"")
+  +'</div>';
+}
 function menuBtnHTML(){
  return '<button type="button" class="menubtn" aria-label="メニューを開く" onclick="openDrawer()">☰</button>';
 }
@@ -1914,7 +2264,7 @@ const HELP_TEXT={
  financeRecord:"収入は入ってきたお金、支出は使ったお金、振替は口座から口座へ移したお金です。例：銀行口座からPayPayへのチャージは振替です。",
  financeCategory:"何のためのお金かを選びます。よく使うカテゴリと口座は、使っていくうちに前に出てくるようになります。収入と支出のカテゴリは分かれているので、間違えにくくなっています。家賃・管理費（一括）は、内訳を入れると1件の引き落としとして記録されます。",
  financeAccount:"お金が入る口座、または出ていく口座を選びます。残高が足りない支出や振替は、間違い防止のため登録できません。クレジットカードは後払いなので対象外です。",
- charge:"チャージは振替として記録します。例：現金1,000円をPASMOに入れると、現金が1,000円減り、PASMOが1,000円増えます。使ったときは支出で記録してください。",
+ charge:"チャージは振替として記録します。業務スーパー・エコスとPASMOは現金のみ、PayPayは銀行口座からの手動チャージです。例：現金1,000円を業務スーパーに入れると、現金が1,000円減り、業務スーパーが1,000円増えます。使ったときは支出で記録してください。",
  shopping:"店・品名・金額・カテゴリを入れて品目を追加します。例：「コンビニ・あんぱん・120円・食費」。最後に確定すると、カテゴリごとに家計簿へ記録されます。確定前なら直せます。",
  memoPin:"ピン留めすると、大切なメモが上の「📌 ピン留め」に集まります。★4つ以上の重要なフォルダとメモは、メモページを開いたらすぐ見える上の「⭐ 重要」に出ます（折りたたみの中には隠れません）。",
  memoDue:"メモに期限を付けると、そのメモがTodoリストにも出ます（📝メモの印つき）。メモ自体は消えません。Todo側で完了にチェックを入れると、メモ側にも「完了」が付きます。期限を外すとTodoからは消えます。予定ページ・ホーム・朝の確認リスト・バッジにも一緒に出ます。",
@@ -1924,7 +2274,8 @@ const HELP_TEXT={
  todoDue:"期限を入れると、期限切れ・今日まで・明日までが分かりやすく出ます。期限のあるTodoは予定ページにも「✅ Todo（期限）」として出て、どちらで完了にしても連動します。期限を付けたメモも「📝メモ」の印つきでここに出ます。タップするとメモが開き、完了チェックはメモ側にも反映されます。決まっていないものは「期限なし」で大丈夫です。",
  todoStars:"★が多いほど大切なTodoです。重要度順に並べ替えると、★の多いものが上に来ます。同じ星をもう一度押すと解除できます。",
  contactFolder:"連絡先はフォルダの中に作ります。例：「家族」「病院」「友達」のように分けると探しやすくなります。フォルダは後から増やせます。",
- settingsProfile:"生まれ年・身長・体重・目標体重から、摂取カロリーの目安を計算します。体重が変わったら、ホームか設定で記録し直してください。",
+ settingsProfile:"生まれ年・身長・体重・目標体重から、摂取カロリーの目安を計算します。体重が変わったら、ホームか設定で記録し直してください。都道府県・市区町村を入れると、ホームにその場所の今日の天気が出ます。天気の取得のときだけ、県・市の名前が天気サービス（Open-Meteo）に送られます。住所の番地までは入れないでください。",
+ weather:"プロフィールの都道府県・市区町村の、今日の天気です。天気サービス（Open-Meteo、無料）から取得し、結果は端末の中に保存して3時間は再利用するので、毎回は通信しません。右のボタンで今すぐ更新できます。通信できないときは、前回の天気か、短い案内が出ます。気温は最高／最低、降水確率は今日いちばん高い時間帯の目安です。",
  initialBalance:"アプリを使い始めた時点で、各口座にあった金額です。例：財布に3,000円あったら、現金の初期残高は3,000円です。あとの収入・支出で残高が変わります。",
  backup:"記録はこの端末の中に保存されます。バックアップを保存しておくと、機種変更や間違って消したときに復元できます。復元すると今の記録と置き換わるので、内容を確認してから行ってください。",
  trash:"ゴミ箱のものは元に戻せます。削除から30日たつと自動で完全に削除され、戻せなくなります。",
@@ -1932,7 +2283,7 @@ const HELP_TEXT={
  memoImportant:"★4つ以上のフォルダやメモがここに集まります。大切なものに★を付けると、後から探しやすくなります。",
  stars:"★が多いほど大切という印です。重要度順に並べ替えると、★の多いものが上に来ます。同じ星をもう一度押すと解除できます。",
  quick:"よく使う記録を1回押すだけで登録できます。例：「作業所B弁当」を押すと、今日の昼ごはんに登録されます。間違えたら、表示される「取り消す」で戻せます。「編集」で追加・削除もできます。",
- progress:"今日の食事・運動・体重・予定が済んだかどうかです。緑の丸が済んだもの、グレーがまだのものです。押すとそのページへ行けます。予定は、今日の予定を全部完了にすると緑になります（予定がない日も緑です）。下のメニューの赤い数字は、まだ済んでいない件数です。記録したり完了にしたりすると消えます。食事は朝10時・昼14時・夜21時を過ぎて未記録の分、運動は17時を過ぎて未記録のときに出ます。水分は17時を過ぎて目標の半分未満のとき、ホームのバッジに1つ増えます。",
+ progress:"今日の食事・運動・体重・予定が済んだかどうかです。緑の丸が済んだもの、グレーがまだのものです。押すとそのページへ行けます。予定は、今日の予定を全部完了にすると緑になります（予定がない日も緑です）。下のメニューの赤い数字は、まだ済んでいない件数です。記録したり完了にしたりすると消えます。食事は朝10時・昼14時・夜21時を過ぎて未記録の分、運動は17時を過ぎて未記録のときに出ます。水分は17時を過ぎて目標の半分未満のとき、運動のバッジに1つ増えます（水の記録は運動ページにあります）。",
  nightDark:"オンにすると、22時から朝6時まで画面が自動で暗くなります。iPhone自体のダークモードとは別に働きます。朝になると元の表示に戻ります。",
  fontSize:"アプリ全体の文字の大きさです。疲れた日や夜は「大きめ」が読みやすくなります。メモ帳の文字サイズは、メモの設定で別に変えられます。",
  water:"1日の水分の目安です。最新の体重×約30ml（65歳以上は約25ml）を、コップ1杯200mlで割って杯数にしています。例：65kgなら約1,950mlで10杯が目安です。体重が未記録のときは一般的な目安として8杯を表示します。食事からも水分は取れるので、無理に飲み切る必要はありません。医師から水分量の指示がある場合は、そちらを優先してください。ミカサに「水 1杯」「水飲んだ」と書いても記録できます。",
@@ -1954,9 +2305,14 @@ hogo:"生活保護費の内訳です。家賃扶助と生活扶助を入れる�
 debt:"返済ページです。元金（最初は250,000円、編集できます）に対して、返済した分が何％か、残りいくらかが見られます。利息はなしで計算します。「返済を記録する」で金額と日付を入れると、家計簿の支出（返済カテゴリ）にも記録できます（連動なしも選べます）。シミュレーションでは、毎月いくら返したら何年何ヶ月で終わるか、逆に何ヶ月で返したい場合の毎月額が分かります。ミカサのアドバイスは、今月の「あと残る額」から見た無理のない目安です。生活費や予備のお金は残して、無理のない範囲でどうぞ。",
 usableMoney:"使えるお金は、今月の収入（生活保護費＋作業所B工賃など）から、必須の家賃と管理費を引いた金額です。例：110,000円−家賃・管理費45,000円＝65,000円。工賃が入るとその分増えます。家賃・管理費や生活保護費がまだ記録されていない月は、設定の内訳を使った見込みとして表示します。「あと残る額」は、使えるお金から家賃・管理費以外の支出を引いたもので、月末に残れば貯金に回せる額です。カテゴリ別の％は、この使えるお金に対する割合です。",
 bento:"予定に作業所Bがある日は、昼ごろホームで「作業所B弁当を記録する？」と提案します。押すと今日の昼ごはんに登録されます。昼を記録済みの日や、「今日はしない」を押した日は出ません。",
+tobacco:"メモに「タバコ」と入っている支出を集めた集計です。カテゴリが雑費以外でも集計に入ります。ミカサに「コンビニ タバコ 600」と入れると、そのまま記録されてここに出ます。今月の回数・金額、買った日の一覧、月ごとの推移、平均で何日に1回買っているか、月平均の回数・金額、前回買ってからの日数が見られます。月平均は、最初の記録の月から今月までの月数で割った目安です。",
+vending:"メモに「自販機」と入っている支出を集めた集計です。カテゴリが食費以外でも集計に入ります。ミカサに「自販機 コーヒー 現金 120」と入れると、そのまま記録されてここに出ます。今月の回数・金額、買った日の一覧、月ごとの推移、平均で何日に1回買っているか、月平均の回数・金額、前回買ってからの日数が見られます。月平均は、最初の記録の月から今月までの月数で割った目安です。",
 debit:"毎月の引き落とし日を登録しておくと、あと何日かと、口座残高が足りているかが見えます。例：「家賃・管理費・毎月27日・45,000円・銀行口座」。金額は目安で大丈夫です。実際の支払いは、引き落とされたら家計簿に支出として記録してください。",
 eve:"明日、種類が注射・病院の予定があると、前日にホームと朝の確認リストでお知らせします。例：「明日は注射の日」。準備や持ち物の確認に使ってください。",
 sleep:"寝た時刻と起きた時刻から睡眠時間を計算します。「今寝る」を押しておくと、起きたときに「今起きた」で1回で記録できます。時刻を直接入れて保存することもでき、記録は編集・削除できます。週の振り返りに平均睡眠時間が出ます。",
+receiptPaste:"レシートの写真をモコのチャットに送ると、店名・品名・金額・カテゴリの行に読み取って、貼れる形で返します。例：「業務スーパー 食材 1800円 食費」「業務スーパー 洗剤 500円 雑費」。ここに貼って「読み取る」を押すと、1行ずつ品名・金額・カテゴリに分かれて出るので、1つずつ確認・修正・削除してから、まとめて家計簿に記録できます。支払い口座は選べて、業務スーパー・エコスの行があるとその口座が最初に選ばれます。合計と記録後の残高も出て、残高が足りないときは案内が出ます。読み取りは完璧ではないので、金額はレシートと見比べてください。",
+mealPaste:"外食の写真をモコのチャットに送ると、品名とカロリーの目安を、貼れる形で返します。例：「ラーメン 650kcal」「餃子 300kcal」。ここに貼って「読み取る」を押すと、1品ずつ確認・修正・削除してから、選んだ食事（朝・昼・夜・間食）にまとめて記録できます。カロリーは写真からの目安なので、量に合わせて直してください。",
+mealPhoto:"食事の写真を付けられます。写真は小さく縮小して、この端末の中だけに保存されます。記録一覧に小さな写真が出て、タップすると大きく見られます。削除は食事の編集画面からできます。写真が増えると保存容量を圧迫するので、20枚を超えるとお知らせします。写真だけではカロリーは入らないので、品名とカロリーは手動欄・食品タップ・貼り付けで入れてください。外食の写真をモコのチャットに送ると、品名とカロリーの目安を貼れる形で返します。",
 chatgpt:"記録を文章にまとめてコピーします。ChatGPTに貼り付けると、その内容が外部に送られます。金額や体重も含まれるので、送る前に確認してください。"
 };
 function helpBtn(id){
@@ -1990,7 +2346,7 @@ function drawerHTML(){
  let h='<div class="drawer-wrap'+(ui._drawerShown?" open":"")+'" id="drawer-wrap">'
   +'<div class="drawer-bg" onclick="closeDrawer()"></div>'
   +'<aside class="drawer" aria-label="メニュー">'
-  +'<div class="drawer-head"><div class="logo">🌱</div><div><b>MY LIFE</b><small>v6.4.2</small></div>'
+  +'<div class="drawer-head"><div class="logo">🌱</div><div><b>MY LIFE</b><small>'+APP_VERSION+'</small></div>'
   +'<button type="button" class="drawer-close" aria-label="メニューを閉じる" onclick="closeDrawer()">✕</button></div>'
   +'<div class="drawer-sec">メニュー</div>';
  for(const[id,icon,name]of TABS){
@@ -2039,7 +2395,7 @@ if(window.addEventListener)window.addEventListener("keydown",e=>{
 });
 function goManage(kind){ui.openManage=kind;tab="settings";render();const el=document.getElementById("manage-"+kind);if(el)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"})}
 function chips(items,sel,fn){return '<div class="chips">'+items.map(i=>'<button type="button" class="chip'+(sel===i.id?" on":"")+'" style="--c:'+(i.color||"#e2605c")+'" onclick="'+fn+"('"+i.id+"')\">"+esc(i.icon?i.icon+" ":"")+esc(i.name)+"</button>").join("")+"</div>"}
-function accChips(sel,fn){return chips(sortByUsage(data.accounts.filter(a=>!a.archived),"accounts"),sel,fn)}
+function accChips(sel,fn,onlyIds){return chips(sortByUsage(data.accounts.filter(a=>!a.archived&&(!onlyIds||onlyIds.includes(a.id))),"accounts"),sel,fn)}
 /* ---------- v5.8.0: よく使う順・夜の自動ダーク・入力途中の下書き・長押しメニュー ---------- */
 function usageMap(kind){
  if(!data.usage||typeof data.usage!=="object"||Array.isArray(data.usage))data.usage={};
@@ -2120,7 +2476,7 @@ function persistDrafts(){
   const f=forms[kind];
   if(!f||f.id)continue;
   if(draftDirty(kind,f)){
-   const copy=JSON.parse(JSON.stringify(f));
+   const copy=JSON.parse(JSON.stringify(f));if(kind==="meal")delete copy.photo; /* 写真は容量のため下書きに入れない */
    const prev=d[kind]&&JSON.stringify(d[kind].form);
    if(prev!==JSON.stringify(copy)){d[kind]={form:copy,savedAt:new Date().toISOString()};changed=true}
   }else if(d[kind]){delete d[kind];changed=true}
@@ -2138,7 +2494,7 @@ function discardDraft(kind){
  clearDraft(kind);
  if(kind==="fin"){ui.finForm=null;ensureFinForm()}
  else if(kind==="sched"){ui.schedForm=null;ensureSchedForm();ui.calMonth=ui.schedForm.date.slice(0,7)}
- else if(kind==="meal"&&ui.mealForm)ui.mealForm={id:"",date:ui.mealForm.date,type:ui.mealForm.type,items:[]};
+ else if(kind==="meal"&&ui.mealForm)ui.mealForm={id:"",date:ui.mealForm.date,type:ui.mealForm.type,items:[],photo:""};
  else if(kind==="ex"&&ui.exForm){
   const kindEx=ui.exForm.kind,first=data.exTypes.find(t=>!t.archived&&t.kind===kindEx);
   ui.exForm={id:"",date:ui.exForm.date,kind:kindEx,typeId:first?first.id:"",minutes:20,loadKg:"",sets:3,reps:10};
@@ -2255,7 +2611,8 @@ function duplicateSched(id){
 }
 function duplicateTx(id){
  const t=byId(data.transactions,id);if(!t)return;
- const rec={type:t.type,date:today(),amount:t.amount,categoryId:t.categoryId,accountId:t.accountId,
+ const rec={type:t.type,date:today(),amount:t.amount,categoryId:t.categoryId,
+  accountId:t.type==="transfer"?chargeSourceId(t.accountId,t.toAccountId):t.accountId,
   toAccountId:t.toAccountId||"",memo:t.memo||"",split:t.split?JSON.parse(JSON.stringify(t.split)):null};
  if(!validateTxBalance(rec,"")){render();return}
  data.transactions.push({id:uid(),...rec,deletedAt:null});
@@ -2369,11 +2726,11 @@ function previewBalance(accountId,rec,oldId){
 }
 function finPreview(){
  ensureFinForm();const f=ui.finForm,amount=finAmountOf(f);
- const rec={type:f.type,amount,accountId:f.accountId,toAccountId:f.type==="transfer"?f.toAccountId:""};
+ const rec={type:f.type,amount,accountId:f.type==="transfer"?chargeSourceId(f.accountId,f.toAccountId):f.accountId,toAccountId:f.type==="transfer"?f.toAccountId:""};
  if(f.type==="transfer"){
   return{label:"🔁 振替 "+yen(amount),
-   value:yen(previewBalance(f.accountId,rec,f.id)),
-   sub:accName(f.accountId)+" → "+accName(f.toAccountId)+"（"+yen(previewBalance(f.toAccountId,rec,f.id))+"）"};
+   value:yen(previewBalance(rec.accountId,rec,f.id)),
+   sub:accName(rec.accountId)+" → "+accName(f.toAccountId)+"（"+yen(previewBalance(f.toAccountId,rec,f.id))+"）"};
  }
  const cat=f.categoryId==="__rent"?"家賃・管理費（一括）":((byId(f.type==="income"?data.incomeCats:data.expenseCats,f.categoryId)||{}).name||"");
  return{label:(f.type==="income"?"💴 収入 ":"🧾 支出 ")+yen(amount)+(cat?"・"+cat:""),
@@ -2472,10 +2829,10 @@ function navBadges(now){
  const schedule=occurrencesOn(t).filter(o=>!(o.sched.doneDates||[]).includes(t)).length;
  const weight=data.weights.some(w=>w.date===t)?0:1;
  const water=(hour>=17&&waterCupsOn(t)<waterTarget().cups/2)?1:0;
- const home=weight+water;
+ const home=weight;
  const meal=[["breakfast",10],["lunch",14],["dinner",21]]
   .filter(([type,at])=>hour>=at&&!alive(data.meals).some(m=>m.date===t&&m.type===type)).length;
- const exercise=(hour>=17&&!alive(data.exLogs).some(e=>e.date===t))?1:0;
+ const exercise=((hour>=17&&!alive(data.exLogs).some(e=>e.date===t))?1:0)+water;
  const todo=allTodoItems().filter(x=>!x.done&&x.due&&x.due<=t).length;
  return{home,weight,water,schedule,meal,exercise,todo};
 }
@@ -2492,17 +2849,27 @@ function render(){
   const badge=id==="memotodo"?bd.todo:bd[id];
   return '<button data-tab="'+id+'" class="'+(cls||"")+(active?"on":"")+'" onclick="go(\''+id+'\')"><span class="ico">'+icon+"</span>"+name+badgeHTML(badge)+"</button>";
  };
+ /* v6.8.1: 下部メニューの自動スクロールはページ切替時だけ。
+    同じページ内の再描画（並び替え・チップ選択等）では横スクロール位置を保持し、
+    メニューが勝手に動かないようにする */
+ const navTabChanged=ui._lastTab!==tab;
+ const prevNavScrollEl=$("nav-scroll");
+ const prevNavScrollLeft=prevNavScrollEl?prevNavScrollEl.scrollLeft:null;
  $("nav").innerHTML=navBtn(NAV_TABS[0],"nav-home ")
   +'<div class="nav-scroll" id="nav-scroll">'+NAV_TABS.slice(1).map(t=>navBtn(t)).join("")+"</div>";
  try{
   const nav=$("nav"),btn=nav&&nav.querySelector?nav.querySelector(".nav-scroll button.on"):null;
-  if(btn&&btn.scrollIntoView)btn.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",inline:"center",block:"nearest"});
+  if(navTabChanged){
+   if(btn&&btn.scrollIntoView)btn.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",inline:"center",block:"nearest"});
+  }else if(prevNavScrollLeft!==null){
+   const sc=$("nav-scroll");if(sc)sc.scrollLeft=prevNavScrollLeft;
+  }
  }catch(e){}
  const warn=storageOK?"":'<div class="banner">⚠️ この開き方では記録が保存できません。Safariで開いてホーム画面に追加し、アイコンから使ってください。</div>';
  const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML};
  const appEl=$("app");
- if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in");void appEl.offsetWidth;appEl.classList.add("page-in")}}
- try{$("app").innerHTML=warn+(views[tab]||views.home)()+(ui.lpMenu?lpMenuHTML():"")}
+ if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
+ try{$("app").innerHTML=warn+(views[tab]||views.home)()+(ui.lpMenu?lpMenuHTML():"")+(ui.photoViewId?photoViewerHTML():"")}
  catch(err){$("app").innerHTML=warn+'<div class="card"><h2 class="h2">⚠️ 表示エラー</h2><p class="muted">'+esc(err&&err.message||err)+'</p><button type="button" class="btn primary full" onclick="go(\'home\')">ホームへ戻る</button></div>'}
  scrollHourRows();
  renderDrawer();
@@ -2759,7 +3126,7 @@ function searchResultsHTML(){
 }
 function renderSearchResults(){const el=$("search-results");if(el)el.innerHTML=searchResultsHTML()}
 function searchHTML(){
- return '<div class="top">'+menuBtnHTML()+'<div class="logo">🔍</div><div><h1 style="font-size:24px">横断検索</h1><p class="sub">メモ・予定・家計簿・連絡帳・Todo</p></div><span class="ver">v6.4.2</span>'+settingsBtnHTML()+"</div>"
+ return appHeadHTML({title:"🔍 横断検索",sub:"メモ・予定・家計簿・連絡帳・Todo"})
   +'<div class="card"><h2 class="h2">探す言葉'+helpBtn("globalSearch")+"</h2>"+helpBox("globalSearch")
   +'<input type="text" id="global-search" placeholder="例：タバコ、病院、牛乳" value="'+esc(ui.searchQuery||"")+'" oninput="ui.searchQuery=this.value;renderSearchResults()"></div>'
   +'<div id="search-results">'+searchResultsHTML()+"</div>";
@@ -2818,6 +3185,9 @@ function dismissBentoProposal(){
  save();render();
 }
 /* 引き落とし日のカウントダウン */
+/* v7.0.1: 引き落としに使える口座は銀行口座・PayPay・クレジットカードのみ */
+const DEBIT_ACCOUNT_IDS=["bank","paypay","credit"];
+function debitAccountId(id){return DEBIT_ACCOUNT_IDS.includes(id)?id:"bank"}
 function debitsData(){
  if(!Array.isArray(data.debits))data.debits=[];
  return data.debits;
@@ -2848,40 +3218,54 @@ function debitLineHTML(debit){
  const info=debitInfo(debit);
  const when=info.days===0?"今日":info.days===1?"明日":"あと"+info.days+"日";
  const judge=info.isCredit
-  ?'<span class="okline">クレジットカード（あと払い）</span>'
+  ?'<span class="okline">あと払い</span>'
   :info.enough
    ?'<span class="okline">残高は足りてる ✓</span>'
    :'<span class="overline">残高が足りない ⚠️ あと'+yen(info.short)+'</span>';
- return '<div class="row" style="flex-wrap:wrap"><span class="grow"><b>🏦 '+esc(debit.name)+'</b>'
-  +'<small>'+when+'（'+dateLabel(info.date)+'）・目安 '+yen(info.amount)+'・'+esc(accName(debit.accountId))
-  +'残高 '+yen(info.balance)+'</small><small>'+judge+'</small></span>'
-  +'<button type="button" class="btn small" onclick="editDebit(\''+debit.id+'\')">編集</button>'
-  +'<button type="button" class="btn small danger" aria-label="削除" onclick="deleteDebit(\''+debit.id+'\')">🗑️</button></div>';
+ return '<div class="row debit-row"><span class="grow">'
+  +'<span class="debit-title"><b>'+esc(debit.name)+'</b><span class="debit-when">'+when+'</span></span>'
+  +'<small>毎月'+(Number(debit.day)||1)+'日（次は'+dateLabel(info.date)+'）・目安 '+yen(info.amount)+'</small>'
+  +'<small>'+esc(accName(debit.accountId))+' 残高 '+yen(info.balance)+'・'+judge+'</small></span>'
+  +'<button type="button" class="btn small" aria-label="'+esc(debit.name)+'を編集" onclick="editDebit(\''+debit.id+'\')">編集</button>'
+  +'<button type="button" class="btn small danger" aria-label="'+esc(debit.name)+'を削除" onclick="deleteDebit(\''+debit.id+'\')">🗑️</button></div>';
 }
 function debitsHTML(){
  const list=debitsSorted();
- const f=ui.debitForm||{id:"",name:"",day:27,amount:"",accountId:"bank"};
+ const f0=ui.debitForm||{id:"",name:"",day:27,amount:"",accountId:"bank"};
+ const f=Object.assign({},f0,{accountId:debitAccountId(f0.accountId)});
+ const visible=list.slice(0,3),rest=list.slice(3);
  let h='<div class="card"><h2 class="h2">🏦 引き落とし日'+helpBtn("debit")+'</h2>'+helpBox("debit");
- if(list.length)h+=list.map(debitLineHTML).join("");
- else h+='<p class="muted">まだ登録がありません。家賃・管理費や電気代の引き落とし日を入れておくと、あと何日かと残高が足りているかが見えます。</p>';
- h+='<div style="border-top:2px solid var(--line);margin-top:10px;padding-top:10px"><b>'+(f.id?"引き落としを編集":"引き落としを登録")+'</b>'
+ if(list.length){
+  h+='<p class="debit-summary">近い順に表示・全'+list.length+'件</p>'
+   +visible.map(debitLineHTML).join("");
+  if(rest.length){
+   h+='<details class="acc debit-more" ontoggle="ui.debitMoreOpen=this.open"'+(ui.debitMoreOpen?" open":"")+'>'
+    +'<summary>残り'+rest.length+'件をもっと見る</summary><div class="inner">'
+    +rest.map(debitLineHTML).join("")+'</div></details>';
+  }
+ }else{
+  h+='<p class="muted">まだ登録がありません。家賃・管理費や電気代の引き落とし日を入れておくと、あと何日かと残高が足りているかが見えます。</p>';
+ }
+ h+='<details class="acc debit-form" ontoggle="ui.debitFormOpen=this.open"'+(f.id||ui.debitFormOpen?" open":"")+'>'
+  +'<summary>'+(f.id?"✏️ 引き落としを編集":"＋ 引き落としを登録")+'</summary><div class="inner">'
   +'<label class="field"><span>項目名</span><input type="text" id="debit-name" value="'+esc(f.name)+'" placeholder="例：家賃・管理費"></label>'
   +'<div class="btns" style="align-items:flex-end">'
   +'<label class="field" style="flex:1 1 90px;margin:0"><span>毎月◯日</span><input type="number" id="debit-day" min="1" max="31" value="'+esc(f.day)+'"></label>'
   +'<label class="field" style="flex:2 1 140px;margin:0"><span>金額の目安（円）</span><input type="text" inputmode="numeric" id="debit-amount" value="'+esc(fmtAmt(f.amount))+'" placeholder="例：45,000" oninput="fmtMoney(this)"></label>'
   +'<label class="field" style="flex:2 1 140px;margin:0"><span>口座</span><select id="debit-account">'
-  +data.accounts.filter(a=>!a.archived).map(a=>'<option value="'+a.id+'"'+(f.accountId===a.id?" selected":"")+'>'+esc(a.name)+'</option>').join("")
+  +data.accounts.filter(a=>DEBIT_ACCOUNT_IDS.includes(a.id)&&(!a.archived||f.accountId===a.id)).map(a=>'<option value="'+a.id+'"'+(f.accountId===a.id?" selected":"")+'>'+esc(a.name)+'</option>').join("")
   +'</select></label></div>'
+  +(f0.id&&f0.accountId!==f.accountId?'<p class="muted">元の口座（'+esc(accName(f0.accountId))+'）は引き落としでは選べないため、銀行口座に寄せています。保存すると銀行口座になります。</p>':"")
   +'<div class="btns"><button type="button" class="btn primary" onclick="saveDebit()">'+(f.id?"保存する":"登録する")+'</button>'
   +(f.id?'<button type="button" class="btn" onclick="cancelDebitEdit()">やめる</button>':"")
-  +'</div></div></div>';
+  +'</div></div></details></div>';
  return h;
 }
 function saveDebit(){
  const name=($("debit-name").value||"").trim();
  const day=Math.min(31,Math.max(1,Math.round(Number($("debit-day").value))||0));
  const amount=Math.round(parseAmt($("debit-amount").value));
- const accountId=$("debit-account").value;
+ const accountId=debitAccountId($("debit-account").value);
  if(!name){alert("項目名を入力してください");return}
  if(!day){alert("毎月何日か入力してください");return}
  if(!Number.isFinite(amount)||amount<=0){alert("金額の目安を入力してください");return}
@@ -2891,19 +3275,22 @@ function saveDebit(){
   const d=byId(list,id);
   if(d)Object.assign(d,{name,day,amount,accountId});
  }else list.push({id:uid(),name,day,amount,accountId});
- ui.debitForm=null;
+ ui.debitForm=null;ui.debitFormOpen=false;
  save();toast("引き落とし日を保存しました");render();
 }
 function editDebit(id){
  const d=byId(debitsData(),id);if(!d)return;
  ui.debitForm={id:d.id,name:d.name,day:d.day,amount:d.amount,accountId:d.accountId};
+ ui.debitFormOpen=true;
  render();
+ const el=$("debit-name");
+ if(el&&el.scrollIntoView)el.scrollIntoView({block:"center"});
 }
-function cancelDebitEdit(){ui.debitForm=null;render()}
+function cancelDebitEdit(){ui.debitForm=null;ui.debitFormOpen=false;render()}
 function deleteDebit(id){
  if(!confirmDelete("引き落とし日の登録","項目名・日・金額の目安が消えます",false))return;
  data.debits=debitsData().filter(d=>d.id!==id);
- if(ui.debitForm&&ui.debitForm.id===id)ui.debitForm=null;
+ if(ui.debitForm&&ui.debitForm.id===id){ui.debitForm=null;ui.debitFormOpen=false}
  save();toast("削除しました");render();
 }
 function debitHomeLineHTML(){
@@ -3040,9 +3427,165 @@ function deleteSleepLog(id){
  save();toast("削除しました");render();
 }
 
+
+/* ---------- v7.1.0: 天気（Open-Meteo、キー不要。結果は3時間キャッシュ） ---------- */
+const WEATHER_TTL_MS=3*60*60*1000;      /* キャッシュの有効時間（3時間） */
+const WEATHER_RETRY_MS=10*60*1000;      /* 失敗したら10分は自動で再試行しない */
+let weatherState={status:"idle",key:"",failedAt:0}; /* idle|loading|error（保存しない） */
+function weatherPlace(){
+ const p=data.profile||{};
+ return{pref:String(p.prefecture||"").trim(),city:String(p.city||"").trim()};
+}
+function weatherKey(){const w=weatherPlace();return w.pref+"|"+w.city}
+function weatherCacheData(){
+ const c=data.weatherCache;
+ if(!c||typeof c!=="object"||Array.isArray(c))return null;
+ if(typeof c.key!=="string"||typeof c.date!=="string"||!Number.isFinite(Number(c.fetchedAt)))return null;
+ return c;
+}
+function weatherFresh(){
+ const c=weatherCacheData();
+ return !!c&&c.key===weatherKey()&&c.date===today()
+  &&(Date.now()-Number(c.fetchedAt))<WEATHER_TTL_MS;
+}
+function weatherCodeInfo(code){
+ const c=Number(code);
+ if(c===0)return["☀️","快晴"];
+ if(c===1)return["🌤️","晴れ"];
+ if(c===2)return["⛅","晴れ時々くもり"];
+ if(c===3)return["☁️","くもり"];
+ if(c===45||c===48)return["🌫️","霧"];
+ if(c>=51&&c<=57)return["🌦️","霧雨"];
+ if(c>=61&&c<=67)return["🌧️","雨"];
+ if(c>=71&&c<=77)return["🌨️","雪"];
+ if(c>=80&&c<=82)return["🌦️","にわか雨"];
+ if(c===85||c===86)return["🌨️","雪"];
+ if(c>=95)return["⛈️","雷雨"];
+ return["🌤️","天気"];
+}
+function weatherNeedsFetch(){
+ const w=weatherPlace();
+ if(!w.pref||!w.city)return false;
+ if(weatherFresh())return false;
+ if(weatherState.status==="loading"&&weatherState.key===weatherKey())return false;
+ if(weatherState.status==="error"&&weatherState.key===weatherKey()
+  &&(Date.now()-weatherState.failedAt)<WEATHER_RETRY_MS)return false;
+ return true;
+}
+/* ホーム描画のついでに呼ばれる。描画の邪魔をしないよう少し遅らせて取得する */
+function maybeFetchWeather(){
+ if(!weatherNeedsFetch())return;
+ weatherState={status:"loading",key:weatherKey(),failedAt:0};
+ setTimeout(()=>{fetchWeather(false)},0);
+}
+function refreshWeather(){
+ const w=weatherPlace();
+ if(!w.pref||!w.city){go("settings");return}
+ if(weatherState.status==="loading")return;
+ weatherState={status:"loading",key:weatherKey(),failedAt:0};
+ render();
+ fetchWeather(true);
+}
+async function fetchWeather(manual){
+ const w=weatherPlace(),key=weatherKey();
+ try{
+  if(typeof fetch!=="function")throw new Error("no fetch");
+  /* 県・市から位置を引く（日本の候補を優先し、県名が合うものを選ぶ） */
+  const geoUrl="https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(w.city)
+   +"&count=10&language=ja&format=json";
+  const geoRes=await fetch(geoUrl);
+  if(!geoRes||!geoRes.ok)throw new Error("geocoding failed");
+  const geo=await geoRes.json();
+  let results=(geo&&Array.isArray(geo.results))?geo.results:[];
+  const norm=x=>String(x||"").replace(/(都|道|府|県)$/,"");
+  const jpOf=list=>list.filter(r=>r&&r.country_code==="JP"
+   &&Number.isFinite(Number(r.latitude))&&Number.isFinite(Number(r.longitude)));
+  let jp=jpOf(results);
+  /* 同名の市が他県にもあるときは、県名を付けてもう一度探す */
+  if(!jp.some(r=>norm(r.admin1)===norm(w.pref))){
+   try{
+    const geo2Res=await fetch("https://geocoding-api.open-meteo.com/v1/search?name="
+     +encodeURIComponent(w.city+" "+w.pref)+"&count=10&language=ja&format=json");
+    if(geo2Res&&geo2Res.ok){
+     const geo2=await geo2Res.json();
+     const results2=(geo2&&Array.isArray(geo2.results))?geo2.results:[];
+     if(results2.length){results=results2;jp=jpOf(results2)}
+    }
+   }catch(e){}
+  }
+  const place=jp.find(r=>norm(r.admin1)===norm(w.pref))||jp[0]||results[0];
+  if(!place||!Number.isFinite(Number(place.latitude)))throw new Error("place not found");
+  const fcUrl="https://api.open-meteo.com/v1/forecast?latitude="+Number(place.latitude)
+   +"&longitude="+Number(place.longitude)
+   +"&current=temperature_2m,weather_code"
+   +"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+   +"&timezone=Asia%2FTokyo&forecast_days=1";
+  const fcRes=await fetch(fcUrl);
+  if(!fcRes||!fcRes.ok)throw new Error("forecast failed");
+  const fc=await fcRes.json();
+  const daily=fc&&fc.daily,current=fc&&fc.current;
+  if(!daily||!Array.isArray(daily.weather_code)||!daily.weather_code.length)throw new Error("no daily");
+  const numOrNull=v=>(v===null||v===undefined||!Number.isFinite(Number(v)))?null:Number(v);
+  data.weatherCache={
+   key:key,date:today(),fetchedAt:Date.now(),
+   placeName:String(place.name||w.city),prefecture:w.pref,city:w.city,
+   lat:Number(place.latitude),lon:Number(place.longitude),
+   code:Number(daily.weather_code[0]),
+   currentTemp:current?numOrNull(current.temperature_2m):null,
+   currentCode:current?numOrNull(current.weather_code):null,
+   tempMax:numOrNull((daily.temperature_2m_max||[])[0]),
+   tempMin:numOrNull((daily.temperature_2m_min||[])[0]),
+   precipProb:numOrNull((daily.precipitation_probability_max||[])[0])
+  };
+  weatherState={status:"idle",key:key,failedAt:0};
+  save();
+ }catch(e){
+  weatherState={status:"error",key:key,failedAt:Date.now()};
+  if(manual)toast("天気を取得できませんでした");
+ }
+ if(tab==="home")render();
+}
+function weatherHTML(){
+ const w=weatherPlace();
+ maybeFetchWeather();
+ if(!w.pref||!w.city){
+  return '<div class="weatherline"><span class="wico">🌤️</span>'
+   +'<span class="wmain">今日の天気<small>設定のプロフィールで県・市を入れると、ここに出ます</small></span>'
+   +'<button type="button" class="btn small blue" onclick="go(\'settings\')">入れる</button></div>';
+ }
+ const c=weatherCacheData();
+ const usable=c&&c.key===weatherKey()&&c.date===today()?c:null;
+ const loading=weatherState.status==="loading"&&weatherState.key===weatherKey();
+ const failed=weatherState.status==="error"&&weatherState.key===weatherKey();
+ if(!usable){
+  return '<div class="weatherline"><span class="wico">🌤️</span>'
+   +'<span class="wmain">'+esc(w.pref+w.city)+'の天気<small>'
+   +(loading?"取得しています…":failed?"取得できませんでした。通信を確認してください":"まだ取得していません")
+   +'</small></span>'
+   +helpBtn("weather")
+   +'<button type="button" class="btn small blue" onclick="refreshWeather()">'+(loading?"…":"更新")+'</button></div>';
+ }
+ const info=weatherCodeInfo(usable.code); /* 「今日は」は日単位の天気で出す */
+ const r1=v=>v===null||v===undefined?"—":String(Math.round(Number(v)));
+ const parts=[];
+ if(usable.tempMax!==null&&usable.tempMax!==undefined)parts.push("最高"+r1(usable.tempMax)+"°");
+ if(usable.tempMin!==null&&usable.tempMin!==undefined)parts.push("最低"+r1(usable.tempMin)+"°");
+ if(usable.precipProb!==null&&usable.precipProb!==undefined)parts.push("降水"+r1(usable.precipProb)+"%");
+ const sub=esc(w.pref+w.city)+(parts.length?"・"+parts.join("／"):"")
+  +(failed?"・更新できませんでした":loading?"・更新中…":"");
+ return '<div class="weatherline"><span class="wico">'+info[0]+'</span>'
+  +'<span class="wmain">今日は'+esc(info[1])
+  +(usable.currentTemp!==null&&usable.currentTemp!==undefined?"　今 "+r1(usable.currentTemp)+"°":"")
+  +'<small>'+sub+'</small></span>'
+  +helpBtn("weather")
+  +'<button type="button" class="btn small" aria-label="天気を更新" onclick="refreshWeather()">⟳</button></div>'
+  +helpBox("weather");
+}
+
 /* ---------- ホーム ---------- */
-function headerHTML(){
- return '<div class="top">'+menuBtnHTML()+searchBtnHTML()+'<div class="logo">🌱</div><div class="top-title"><h1>MY LIFE</h1><p class="sub">'+dateLabel(today())+(HOLIDAYS[today()]?"・"+HOLIDAYS[today()]:"")+'</p></div><span class="ver">v6.4.2</span>'+settingsBtnHTML()+'</div>';
+function headerHTML(title){
+ if(!title||title==="MY LIFE")return appHeadHTML({title:"MY LIFE",logo:"🌱",search:true});
+ return appHeadHTML({title:title});
 }
 /* ---------- v6.0.0: ホームは2列タイル（タップで、その行の下に全幅で詳細） ---------- */
 function toggleHomeItem(id){
@@ -3105,7 +3648,6 @@ function homeHTML(){
  const{ongoing,next}=nowNextSched();
  const bd=navBadges();
  const st=streakInfo();
- const wt=waterTarget(),wc=waterCupsOn(today());
  const w=latestWeight();
  const wr=weekReview();
  const quickList=Array.isArray(data.quickRecords)?data.quickRecords:[];
@@ -3113,6 +3655,7 @@ function homeHTML(){
  let h=headerHTML();
  /* お知らせはあるときだけ、メニューの上に小さく */
  h+='<div class="home-top">';
+ h+=weatherHTML();
  h+=backupReminderHTML();
  h+=balanceGuideHTML();
  h+=fixedHomeLinkHTML();
@@ -3172,9 +3715,6 @@ function homeHTML(){
  todayItems.push({id:"progress",icon:"✅",title:"今日の進み具合",
   summary:(st.count>0?"連続記録 "+st.count+"日目":"連続記録はまだ0日")+(bd.home+bd.meal+bd.exercise+bd.schedule>0?"・未完了 "+(bd.home+bd.meal+bd.exercise+bd.schedule)+"件":"・全部済んでいます"),
   detail:todayProgressHTML(),badge:bd.home+bd.meal+bd.exercise+bd.schedule});
- todayItems.push({id:"water",icon:"💧",title:"水を飲んでね",
-  summary:wc+"杯 ／ 目安 "+wt.cups+"杯"+(wc>=wt.cups?"・達成 ✓":"・あと"+(wt.cups-wc)+"杯"),
-  detail:waterCardHTML(),badge:bd.water});
  todayItems.push({id:"balance",icon:"📊",title:"今日のバランス",summary:balSummary,detail:balanceCardHTML(b)});
  todayItems.push({id:"schedule",icon:"📅",title:"次の予定",summary:schedSummary,detail:schedDetail,badge:bd.schedule});
  h+='<div class="gamemenu">';
@@ -3222,7 +3762,7 @@ function trendHTML(){
  const n=ui.trendDays||7;
  const o=balanceOn(today()),plan=goalPlan(today()),wt=weightTrend(n),f=trendFindings(n);
  const goal=Number(data.profile.goalWeight)||null;
- let h=headerHTML();
+ let h=headerHTML("📊 傾向と対策");
  h+='<button class="btn" onclick="go(\'home\')">◀ ホームへ戻る</button>';
  h+='<div class="card accent" style="margin-top:12px"><h2 class="h2" style="font-size:22px">傾向と対策'+helpBtn("trend")+'</h2>'+helpBox("trend")
   +'<p class="muted">食事・運動・体重から、いまの状態とこれからを見ます</p></div>';
@@ -3465,9 +4005,7 @@ function nowCardHTML(){
 }
 function scheduleHTML(){
  if(ui.schedFormOpen)return schedFormScreenHTML();
- const t=today(),d=parseD(t);
- let h='<div class="sched-head">'+menuBtnHTML()+settingsBtnHTML()+'<span class="ver" style="float:right">v6.4.2</span><div class="bigdate">'+(d.getMonth()+1)+"月"+d.getDate()+"日（"+DOW[d.getDay()]+"）</div>"
-  +'<div class="era">'+d.getFullYear()+"年・"+eraLabel(t)+(HOLIDAYS[t]?"・🎌 "+HOLIDAYS[t]:"")+'</div></div>';
+ let h=appHeadHTML({title:"📅 予定"});
  /* カウントダウンカード（要約＋開閉で1年先まで） */
  const cd=countdownList();
  const cdNames=data.schedCats.filter(c=>!c.archived&&c.countdown).map(c=>c.name).join("・");
@@ -3508,7 +4046,7 @@ function scheduleHTML(){
   if(!singleDay&&!occ.length&&!todos.length&&!HOLIDAYS[dd])continue;
   any=true;
   if(!singleDay)h+='<div class="daydate">'+dateLabel(dd)+(dd===today()?"（今日）":"")+"</div>";
-  if(HOLIDAYS[dd])h+='<p class="muted" style="font-weight:800;color:var(--err);margin:4px 2px">'+(singleDay?dateLabel(dd)+" ":"")+"🎌 "+HOLIDAYS[dd]+"</p>";
+  if(HOLIDAYS[dd]&&!singleDay)h+='<p class="muted" style="font-weight:800;color:var(--err);margin:4px 2px">'+"🎌 "+HOLIDAYS[dd]+"</p>";
   h+=daySectionsHTML(dd,occ,singleDay);
  }
  if(!any)h+=emptyHTML("まだ予定も期限のTodoもありません。",'<button class="btn primary" onclick="openSchedForm()">＋ 予定を追加</button>');
@@ -3520,7 +4058,7 @@ function scheduleHTML(){
 function openSchedForm(){const dr=getDraft("sched");ui.schedForm=dr?JSON.parse(JSON.stringify(dr.form)):null;ui._draftRestored=dr?"sched":"";ui.schedCalTarget="start";ui.schedCalOpen=false;ensureSchedForm();ui.schedFormOpen=true;ui.calMonth=ui.schedForm.date.slice(0,7);render();window.scrollTo(0,0)}
 function closeSchedForm(){if(!ui.schedForm||!ui.schedForm.id)clearDraft("sched");ui.schedForm=null;ui.schedFormOpen=false;ui.schedCalOpen=false;render();window.scrollTo(0,0)}
 function schedFormScreenHTML(){ensureSchedForm();const f=ui.schedForm;
- return '<div class="formhead"><button class="backbtn" aria-label="戻る" onclick="closeSchedForm()">←</button><h2>'+(f.id?"予定を編集":"予定を追加")+'</h2><span class="ver">v6.4.2</span>'+settingsBtnHTML()+'</div>'+schedFormHTML();}
+ return appHeadHTML({title:(f.id?"予定を編集":"予定を追加"),back:"closeSchedForm()"})+schedFormHTML();}
 function calendarHTML(selDate){
  const[y,m]=ui.calMonth.split("-").map(Number);
  const first=new Date(y,m-1,1),last=new Date(y,m,0).getDate();
@@ -3632,7 +4170,7 @@ function saveSched(){
  ui.schedForm=null;ui.schedFormOpen=false;save();celebrate("予定を保存しました");render();window.scrollTo(0,0);
 }
 function editSched(id){const s=byId(data.schedules,id);ui.schedForm={skipHolidays:false,allDay:false,color:"",endDate:s.date,...s};ui.schedCalTarget="start";ui.schedCalOpen=false;ui.schedFormOpen=true;ui.calMonth=s.date.slice(0,7);tab="schedule";render();window.scrollTo(0,0)}
-function deleteSched(){if(!confirmDelete("予定","予定名と日時が消えます"))return;byId(data.schedules,ui.schedForm.id).deletedAt=new Date().toISOString();ui.schedForm=null;ui.schedFormOpen=false;save();toast("ゴミ箱へ移しました");render();window.scrollTo(0,0)}
+function deleteSched(){const x=ui.schedForm&&byId(data.schedules,ui.schedForm.id);if(!x)return;if(!confirmDelete("予定","予定名と日時が消えます"))return;x.deletedAt=new Date().toISOString();ui.schedForm=null;ui.schedFormOpen=false;save();toast("ゴミ箱へ移しました");render();window.scrollTo(0,0)}
 function deleteSchedById(id){const s=byId(data.schedules,id);if(!s||!confirm("「"+s.title+"」をゴミ箱へ移しますか？"))return;s.deletedAt=new Date().toISOString();if(ui.schedForm&&ui.schedForm.id===id){ui.schedForm=null;ui.schedFormOpen=false}save();toast("ゴミ箱へ移しました");render()}
 
 /* ---------- 食事 ---------- */
@@ -3640,7 +4178,7 @@ const MEAL_TYPES=[["breakfast","🌅 朝ご飯"],["lunch","🍱 昼ご飯"],["di
 const MEAL_META={breakfast:{icon:"🌅",short:"朝",name:"朝ごはん",color:"#f2c94c"},lunch:{icon:"🍱",short:"昼",name:"昼ごはん",color:"#e09a4e"},dinner:{icon:"🌙",short:"夜",name:"夜ごはん",color:"#8a76d6"},snack:{icon:"🍪",short:"間食",name:"間食",color:"#3da97c"}};
 const mealTypeName=t=>(MEAL_TYPES.find(x=>x[0]===t)||[])[1]||t;
 const mealKcalOf=m=>Math.round(m.items.reduce((s,i)=>s+i.kcal*i.qty,0));
-function ensureMealForm(){if(!ui.mealForm)ui.mealForm={id:"",date:ui.mealDate,type:"lunch",items:[]}}
+function ensureMealForm(){if(!ui.mealForm)ui.mealForm={id:"",date:ui.mealDate,type:"lunch",items:[],photo:""}}
 function mealFormKcal(){ensureMealForm();return Math.round(ui.mealForm.items.reduce((s,i)=>s+i.kcal*i.qty,0))}
 function mealHTML(){
  if(ui.mealView==="form"&&ui.mealForm)return mealFormHTML();
@@ -3650,11 +4188,10 @@ function mealHTML(){
  return mealTopHTML();
 }
 function mealHeadHTML(title,sub){
- return '<div class="mealhead">'+menuBtnHTML()+'<div><h2>'+title+'</h2><p class="sub">'+sub+'</p></div><span class="ver">v6.4.2</span>'+settingsBtnHTML()+'</div>';
+ return appHeadHTML({title:"🍚 "+title,sub:sub});
 }
 function mealSubHeadHTML(title,sub){
- return '<div class="formhead"><button class="backbtn" aria-label="戻る" onclick="closeMealSub()">←</button>'
-  +'<div><h2>'+title+'</h2><p class="sub" style="margin:0">'+sub+'</p></div><span class="ver">v6.4.2</span>'+settingsBtnHTML()+'</div>';
+ return appHeadHTML({title:title,sub:sub,back:"closeMealSub()"});
 }
 function closeMealSub(){if(ui.mealView==="form"&&(!ui.mealForm||!ui.mealForm.id))clearDraft("meal");ui.mealView="";ui.mealForm=null;render();window.scrollTo(0,0)}
 function mealItemQtyLabel(i){
@@ -3664,10 +4201,12 @@ function mealItemQtyLabel(i){
  return i.qty!==1?"×"+i.qty:"";
 }
 function mealBandHTML(m){
- return '<button type="button" class="mealband"'+lpAttrs("meal",m.id)+' onclick="editMeal(\''+m.id+'\')">'
+ const band='<button type="button" class="mealband"'+lpAttrs("meal",m.id)+' onclick="editMeal(\''+m.id+'\')">'
   +m.items.map(i=>'<span class="mi"><span>'+esc(i.name)+' <small>'+esc(mealItemQtyLabel(i))+'</small></span><span>'+num(i.kcal*i.qty)+'kcal</span></span>').join("")
   +(m.price?'<span class="mi"><small>購入 '+yen(m.price)+'（'+esc(accName(m.accountId))+'）</small><small>タップで編集 ›</small></span>':'<span class="mi"><small></small><small>タップで編集 ›</small></span>')
   +"</button>";
+ if(!m.photo)return band;
+ return '<div class="mealband-wrap"><button type="button" class="mealband-thumb" aria-label="写真を大きく見る" onclick="viewMealPhoto(\''+m.id+'\')"><img class="mealband-thumb" src="'+m.photo+'" alt="食事の写真" style="border:0"></button>'+band+"</div>";
 }
 function mealTopHTML(){
  let h=mealHeadHTML("食事","食べたものとカロリー");
@@ -3692,6 +4231,7 @@ function mealTopHTML(){
   h+='<div class="card"><div class="mealrec-head"><b>'+mealTypeName(id)+'</b><span class="kcal">'+num(ms.reduce((s,m)=>s+mealKcalOf(m),0))+' kcal</span></div>'
    +ms.map(m=>mealBandHTML(m)).join("")+"</div>";
  }
+ h+=mealPasteHTML();
  h+='<div class="card">'
   +'<button type="button" class="row" onclick="openMealStats()"><span class="ico">📊</span><span class="grow"><b>食事の統計</b><small>週・月の平均、食事別、食品別</small></span><span class="chev">›</span></button>'
   +'<button type="button" class="row" onclick="openMealFoods()"><span class="ico">🥗</span><span class="grow"><b>食品の登録</b><small>食品とカロリーの一覧</small></span><span class="chev">›</span></button>'
@@ -3709,14 +4249,14 @@ function newMealForm(type){
  if(dr&&dr.form.type===type&&dr.form.date===ui.mealDate){
   ui.mealForm=JSON.parse(JSON.stringify(dr.form));ui._draftRestored="meal";
  }else{
-  ui.mealForm={id:"",date:ui.mealDate,type,items:[]};ui._draftRestored="";
+  ui.mealForm={id:"",date:ui.mealDate,type,items:[],photo:""};ui._draftRestored="";
  }
  ui.mealView="form";tab="meal";render();window.scrollTo(0,0);
 }
 function mealListHTML(){
  const type=ui.mealListType||"lunch";
  const ms=alive(data.meals).filter(m=>m.date===ui.mealDate&&m.type===type);
- let h=mealSubHeadHTML(mealTypeName(type),dateLabel(ui.mealDate)+"の記録（"+ms.length+"件）");
+ let h=mealSubHeadHTML(mealTypeName(type),(ui.mealDate===today()?"":dateLabel(ui.mealDate)+"の")+"記録（"+ms.length+"件）");
  h+='<div class="card"><p class="muted" style="margin-top:0">編集する記録をタップしてください。</p>'
   +ms.map(m=>mealBandHTML(m)).join("")+"</div>";
  h+='<button class="btn primary full" onclick="newMealForm(\''+type+'\')">➕ もう1件追加する</button>';
@@ -3725,7 +4265,7 @@ function mealListHTML(){
 }
 function mealFormHTML(){
  ensureMealForm();const f=ui.mealForm;
- let h=mealSubHeadHTML(mealTypeName(f.type),dateLabel(f.date)+(f.id?"の記録を編集":"に食べたもの"));
+ let h=mealSubHeadHTML(mealTypeName(f.type),f.date===today()?(f.id?"記録を編集":"食べたもの"):(dateLabel(f.date)+(f.id?"の記録を編集":"に食べたもの")));
  h+=draftBannerHTML("meal")+'<div class="card">';
  if(data.mealSets.length)h+='<div class="field"><span>セットから入力（タップで反映）'+helpBtn("mealSet")+'</span>'+helpBox("mealSet")+mealSetCardsHTML("applyMealSet")+"</div>";
  h+='<div class="field"><span>食品をタップで追加'+helpBtn("mealFoods")+'</span>'+helpBox("mealFoods")+foodGroupsHTML()+"</div>";
@@ -3734,12 +4274,14 @@ function mealFormHTML(){
  else h+=emptyHTML("まだ何も入っていません。");
  h+='<div class="btns"><input type="text" id="mf-manual-name" placeholder="手動：食品名" style="flex:2 1 140px"><input type="number" id="mf-manual-kcal" placeholder="kcal" style="flex:1 1 84px"><button class="btn" onclick="addManualItem()">追加</button></div>';
  h+=numPadHTML("mf-manual-kcal",{label:"カロリー"});
+ h+=mealPhotoFieldHTML();
  h+='<div class="formactions">'
-  +'<button class="btn primary full" style="min-height:58px;font-size:18px" onclick="saveMeal()">'+(f.id?"修正を保存":"登録する")+"</button>"
-  +'<button class="btn full" onclick="closeMealSub()">やめる（戻る）</button></div>';
- h+='<button class="btn yellow full" onclick="saveMealSet()">⭐ この組み合わせをセットに保存</button>';
- if(f.id)h+='<button class="btn full" onclick="newMealForm(\''+f.type+'\')">➕ もう1件（新しい記録）を追加</button>'
-  +'<button class="btn danger full" onclick="deleteMeal()">この食事を削除</button>';
+  +'<button type="button" class="btn primary full" style="min-height:58px;font-size:18px" onclick="saveMeal()">'+(f.id?"修正を保存":"登録する")+"</button>"
+  +'<button type="button" class="btn full" onclick="closeMealSub()">やめる（戻る）</button>'
+  +(f.id?'<button type="button" class="btn danger full" onclick="deleteMeal()">この食事を削除</button>':"")
+  +'<button type="button" class="btn yellow wide full" onclick="saveMealSet()">⭐ この組み合わせをセットに保存</button>'
+  +(f.id?'<button type="button" class="btn wide full" onclick="newMealForm(\''+f.type+'\')">➕ もう1件（新しい記録）を追加</button>':"")
+  +'</div>';
  h+="</div>";
  return h+mealBarHTML();
 }
@@ -3831,15 +4373,17 @@ function saveMealSet(){
 function saveMeal(){
  ensureMealForm();const f=ui.mealForm;
  if(!f.items.length){alert("食品を1つ以上追加してください");return}
- if(f.id){const meal=byId(data.meals,f.id);Object.assign(meal,{date:f.date,type:f.type,items:f.items})}
- else data.meals.push({id:uid(),date:f.date,type:f.type,items:f.items,price:0,accountId:"",txId:"",deletedAt:null});
+ if(f.id){const meal=byId(data.meals,f.id);Object.assign(meal,{date:f.date,type:f.type,items:f.items,photo:f.photo||""})}
+ else data.meals.push({id:uid(),date:f.date,type:f.type,items:f.items,photo:f.photo||"",price:0,accountId:"",txId:"",deletedAt:null});
  for(const i of f.items)if(i.foodId)bumpUsage("foods",i.foodId);
  clearDraft("meal");
- ui.mealForm=null;ui.mealView="";save();celebrate("食事を登録しました");render();window.scrollTo(0,0);
+ ui.mealForm=null;ui.mealView="";save();
+ if(!storageOK)alert("保存できませんでした。食事の写真が多いと容量が足りなくなることがあります。古い写真を削除するか、バックアップを取ってから試してください。");
+ celebrate("食事を登録しました");render();window.scrollTo(0,0);
 }
-function editMeal(id){const m=byId(data.meals,id);if(!m)return;ui.mealDate=m.date;ui.mealForm={id:m.id,date:m.date,type:m.type,items:JSON.parse(JSON.stringify(m.items))};ui.mealView="form";tab="meal";render();window.scrollTo(0,0)}
+function editMeal(id){const m=byId(data.meals,id);if(!m)return;ui.mealDate=m.date;ui.mealForm={id:m.id,date:m.date,type:m.type,items:JSON.parse(JSON.stringify(m.items)),photo:m.photo||""};ui.mealView="form";tab="meal";render();window.scrollTo(0,0)}
 function deleteMeal(){
- const m=byId(data.meals,ui.mealForm.id);
+ const m=ui.mealForm&&byId(data.meals,ui.mealForm.id);if(!m)return;
  let also=false;
  if(m.txId)also=confirm("家計簿の食費記録も一緒に削除しますか？\nOK：一緒に削除／キャンセル：食事だけ削除");
  else if(!confirmDelete("食事の記録","品目とカロリーの記録が消えます"))return;
@@ -3847,6 +4391,368 @@ function deleteMeal(){
  if(also&&m.txId&&byId(data.transactions,m.txId))byId(data.transactions,m.txId).deletedAt=new Date().toISOString();
  ui.mealForm=null;ui.mealView="";save();toast("ゴミ箱へ移しました");render();window.scrollTo(0,0);
 }
+/* ---------- v7.0.0: 食事の写真・レシート貼り付け・食事貼り付け ----------
+   アプリ内だけで写真判定・レシート読み取りはできないため、
+   モコ（チャット）で読み取った結果を貼り付けて、1つずつ確認・修正・削除してから
+   まとめて記録できる形にした。食事写真は縮小して端末内に保存する。 */
+function mealPhotoStats(){
+ let count=0,bytes=0;
+ for(const m of alive(data.meals))if(m.photo){count++;bytes+=Math.round(String(m.photo).length*3/4)}
+ return{count,bytes};
+}
+function mealPhotoWarnHTML(){
+ const st=mealPhotoStats();
+ if(st.count<20&&st.bytes<1500000)return"";
+ const mb=(st.bytes/1048576).toFixed(1);
+ return '<p class="neg" style="font-weight:800;margin:6px 0">⚠️ 食事の写真が'+st.count+'枚（約'+mb+'MB）あります。写真が増えると保存容量を圧迫して、記録が保存できなくなることがあります。古い食事の写真は、編集画面から削除してください。</p>';
+}
+function shrinkMealPhoto(dataUrl,done){
+ try{
+  const img=new Image();
+  img.onload=function(){
+   try{
+    const make=function(maxSide,quality){
+     const scale=Math.min(1,maxSide/Math.max(img.width,img.height));
+     const w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));
+     const cv=document.createElement("canvas");cv.width=w;cv.height=h;
+     cv.getContext("2d").drawImage(img,0,0,w,h);
+     return cv.toDataURL("image/jpeg",quality);
+    };
+    let out=make(800,0.72);
+    if(out.length>350000)out=make(640,0.6);
+    if(out.length>350000)out=make(480,0.55);
+    done(out);
+   }catch(e){done("")}
+  };
+  img.onerror=function(){done("")};
+  img.src=dataUrl;
+ }catch(e){done("")}
+}
+function handleMealPhoto(input){
+ const file=input&&input.files&&input.files[0];
+ if(!file)return;
+ if(file.type&&file.type.indexOf("image/")!==0){alert("画像ファイルを選んでください");return}
+ const reader=new FileReader();
+ reader.onload=function(){
+  shrinkMealPhoto(String(reader.result||""),function(out){
+   if(!out){alert("写真を読み込めませんでした。別の写真で試してください");return}
+   ensureMealForm();ui.mealForm.photo=out;render();
+   toast("写真を付けました（縮小して保存します）");
+  });
+ };
+ reader.onerror=function(){alert("写真を読み込めませんでした")};
+ reader.readAsDataURL(file);
+}
+function removeMealPhoto(){
+ ensureMealForm();ui.mealForm.photo="";ui.photoViewId="";render();
+ toast("写真を外しました（保存すると反映されます）");
+}
+function viewMealPhoto(id){ui.photoViewId=id;render()}
+function closePhotoViewer(){ui.photoViewId="";render()}
+function photoViewerHTML(){
+ let src="";
+ if(ui.photoViewId==="form")src=(ui.mealForm&&ui.mealForm.photo)||"";
+ else{const m=byId(data.meals,ui.photoViewId);src=(m&&m.photo)||""}
+ if(!src)return"";
+ return '<div class="photoviewer" role="dialog" aria-label="食事の写真" onclick="closePhotoViewer()">'
+  +'<img src="'+src+'" alt="食事の写真">'
+  +'<button type="button" class="btn" onclick="closePhotoViewer()">閉じる</button></div>';
+}
+function mealPhotoFieldHTML(){
+ ensureMealForm();const f=ui.mealForm;
+ let h='<div class="field"><span>📷 写真（任意）'+helpBtn("mealPhoto")+'</span>'+helpBox("mealPhoto");
+ if(f.photo){
+  h+='<div class="mealphoto-row"><img class="mealphoto-thumb" src="'+f.photo+'" alt="食事の写真">'
+   +'<div class="btns" style="flex:1"><button type="button" class="btn" onclick="viewMealPhoto(\'form\')">拡大する</button>'
+   +'<button type="button" class="btn danger" onclick="removeMealPhoto()">写真を削除</button></div></div>'
+   +'<label class="field" style="margin-top:8px"><span>別の写真に変える</span>'
+   +'<input type="file" accept="image/*" onchange="handleMealPhoto(this)"></label>';
+ }else{
+  h+='<input type="file" accept="image/*" onchange="handleMealPhoto(this)">'
+   +'<p class="muted" style="margin:4px 0 0">外食の写真を残せます。写真は縮小してこの端末の中に保存されます。品名とカロリーは下の手動欄や食品タップで入れてください。</p>';
+ }
+ const st=mealPhotoStats();
+ if(st.count)h+='<p class="muted" style="margin:4px 0 0">保存中の食事写真：'+st.count+'枚（約'+Math.max(1,Math.round(st.bytes/1024))+'KB）</p>';
+ h+=mealPhotoWarnHTML();
+ return h+"</div>";
+}
+/* ----- 貼り付け分解（共通） ----- */
+const normDigits=s=>String(s||"").replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+function pasteLines(text){
+ return String(text||"").split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+}
+const RECEIPT_STORE_WORDS=["自販機","コンビニ","業務スーパー","エコス","スーパー","ドラッグストア","100円ショップ","イオン","マックスバリュ","西友","ライフ","サミット","OKストア","業務用スーパー"];
+const RECEIPT_CAT_ALIAS={"食材":"食費","食品":"食費","飲み物":"食費","お菓子":"食費","洗剤":"雑費","日用品":"雑費","タバコ":"雑費","たばこ":"雑費","電気代":"電気","ガス代":"ガス","水道代":"水道","電話代":"通信費","携帯代":"通信費","電車代":"交通費","バス代":"交通費"};
+function receiptCatByName(name){
+ return data.expenseCats.find(c=>!c.archived&&c.name===name)
+  ||data.expenseCats.find(c=>c.name===name)||null;
+}
+function inferReceiptCat(text){
+ for(const alias in RECEIPT_CAT_ALIAS)
+  if(text.indexOf(alias)>=0)return receiptCatByName(RECEIPT_CAT_ALIAS[alias]);
+ for(const c of data.expenseCats)if(c.name&&text.indexOf(c.name)>=0)return c;
+ if(/タバコ|たばこ|煙草|洗剤|シャンプー|石けん|石鹸|ティッシュ|トイレットペーパー|ゴミ袋|電池/.test(text))
+  return receiptCatByName("雑費");
+ if(/自販機|コーヒー|お茶|ジュース|あんぱん|パン|おにぎり|弁当|牛乳|卵/.test(text))
+  return receiptCatByName("食費");
+ return null;
+}
+function parseReceiptText(text){
+ const items=[];let accountId="";
+ for(const raw of pasteLines(text)){
+  const line=normDigits(raw);
+  if(/^(合計|小計|総計|お会計|税込合計)/.test(line))continue;
+  const tokens=line.split(/[\s　]+/).filter(Boolean);
+  /* 支払い口座の言葉があれば拾う */
+  const accWords={"現金":"cash","PayPay":"paypay","ペイペイ":"paypay","銀行口座":"bank","口座":"bank","クレジットカード":"credit","クレジット":"credit","カード":"credit","業務スーパー":"gyomu","エコス":"ecos","PASMO":"pasmo"};
+  let amount=null,amountIdx=-1;
+  tokens.forEach((t,i)=>{
+   const m=t.match(/^[¥￥]?([0-9][0-9,]*)(円)?$/);
+   if(m&&(m[2]||amount===null)){amount=Math.round(Number(m[1].replace(/,/g,"")));amountIdx=i}
+  });
+  if(amount===null){
+   const m=line.match(/([0-9][0-9,]*)\s*円/);
+   if(m)amount=Math.round(Number(m[1].replace(/,/g,"")));
+  }
+  if(!amount||amount<=0)continue;
+  let cat=null;
+  const rest=[];
+  tokens.forEach((t,i)=>{
+   if(i===amountIdx)return;
+   const bare=t.replace(/^[¥￥]/,"").replace(/円$/,"");
+   if(/^[0-9][0-9,]*$/.test(bare)&&amountIdx>=0)return;
+   const c=i===tokens.length-1?(receiptCatByName(t)||(RECEIPT_CAT_ALIAS[t]?receiptCatByName(RECEIPT_CAT_ALIAS[t]):null)):null;
+   if(c&&!cat){cat=c;return}
+   if(accWords[t]&&t!=="業務スーパー"&&t!=="エコス"){if(!accountId)accountId=accWords[t];return}
+   rest.push(t);
+  });
+  let store="",nameTokens=rest;
+  if(rest.length>=2&&(RECEIPT_STORE_WORDS.includes(rest[0])
+     ||/(スーパー|コンビニ|ドラッグストア|ショップ|マート|ストア|百貨店|薬局|店)$/.test(rest[0])
+     ||(rest.length>=3&&cat))){
+   store=rest[0];nameTokens=rest.slice(1);
+  }
+  const name=nameTokens.join(" ").trim();
+  if(!cat)cat=inferReceiptCat(name)||receiptCatByName("その他")||data.expenseCats[0];
+  items.push({store:store,name:name||(cat?cat.name:"品目"),amount:amount,categoryId:cat?cat.id:""});
+  if(!accountId&&store==="業務スーパー")accountId="gyomu";
+  if(!accountId&&store==="エコス")accountId="ecos";
+ }
+ return{items:items,accountId:accountId};
+}
+function parseMealPasteText(text){
+ const items=[];
+ for(const raw of pasteLines(text)){
+  const line=normDigits(raw);
+  if(/^(合計|総計)/.test(line))continue;
+  let kcal=null,name="";
+  let m=line.match(/^(.*?)[\s　]*([0-9][0-9,]*)\s*(kcal|カロリー|キロカロリー)?\s*$/i);
+  if(m&&m[1].trim()){name=m[1].trim();kcal=Math.round(Number(m[2].replace(/,/g,"")))}
+  else{
+   m=line.match(/^([0-9][0-9,]*)\s*(kcal|カロリー|キロカロリー)[\s　]*(.+)$/i);
+   if(m){kcal=Math.round(Number(m[1].replace(/,/g,"")));name=m[3].trim()}
+  }
+  if(!name||!kcal||kcal<=0)continue;
+  items.push({name:name,kcal:kcal});
+ }
+ return items;
+}
+/* ----- レシート貼り付け ----- */
+function ensureReceiptPaste(){
+ if(!ui.receiptPaste)ui.receiptPaste={text:"",items:null,accountId:"paypay",date:today()};
+ return ui.receiptPaste;
+}
+function receiptPasteTotal(){
+ const rp=ensureReceiptPaste();
+ return (rp.items||[]).reduce((s,i)=>s+(Number(i.amount)||0),0);
+}
+function syncReceiptPaste(){
+ const rp=ensureReceiptPaste();
+ if($("rp-text"))rp.text=$("rp-text").value;
+ if($("rp-date")&&$("rp-date").value)rp.date=$("rp-date").value;
+ if(rp.items)rp.items.forEach((it,i)=>{
+  if($("rp-store-"+i))it.store=$("rp-store-"+i).value.trim();
+  if($("rp-name-"+i))it.name=$("rp-name-"+i).value.trim();
+  if($("rp-amount-"+i))it.amount=Math.round(parseAmt($("rp-amount-"+i).value))||0;
+  if($("rp-cat-"+i))it.categoryId=$("rp-cat-"+i).value;
+ });
+ return rp;
+}
+function updateReceiptTotal(){
+ syncReceiptPaste();
+ const el=$("rp-total");if(el)el.textContent=yen(receiptPasteTotal());
+}
+function fillReceiptExample(){
+ const rp=ensureReceiptPaste();
+ rp.text="業務スーパー 食材 1800円 食費\n業務スーパー 洗剤 500円 雑費";
+ ui.receiptOpen=true;render();
+ toast("例を入れました。「読み取る」を押してみてね");
+}
+function parseReceiptPaste(){
+ const rp=syncReceiptPaste();
+ if(!rp.text||!rp.text.trim()){alert("レシートの文章を貼ってね。\n薄い文字は例です。試すときは「例を入れる」を押してください");return}
+ const parsed=parseReceiptText(rp.text);
+ if(!parsed.items.length){alert("読み取れる行がありませんでした。\n例：「業務スーパー 食材 1800円 食費」のように、店名・品名・金額・カテゴリの行を貼ってください");return}
+ rp.items=parsed.items;
+ if(parsed.accountId)rp.accountId=parsed.accountId;
+ ui.receiptOpen=true;render();
+ toast(parsed.items.length+"件を読み取りました。1つずつ確認してね");
+}
+function pickReceiptAccount(id){syncReceiptPaste();ensureReceiptPaste().accountId=id;ui.receiptOpen=true;render()}
+function deleteReceiptItem(idx){syncReceiptPaste();ensureReceiptPaste().items.splice(idx,1);ui.receiptOpen=true;render()}
+function addReceiptItem(){
+ syncReceiptPaste();const rp=ensureReceiptPaste();
+ if(!rp.items)rp.items=[];
+ const cat=receiptCatByName("その他")||data.expenseCats[0];
+ rp.items.push({store:"",name:"",amount:0,categoryId:cat?cat.id:""});
+ ui.receiptOpen=true;render();
+}
+function clearReceiptPaste(){
+ ui.receiptPaste={text:"",items:null,accountId:"paypay",date:today()};
+ ui.receiptOpen=true;render();
+}
+function confirmReceiptPaste(){
+ const rp=syncReceiptPaste();
+ if(!rp.items||!rp.items.length){alert("先にレシートの文章を貼って「読み取る」を押してください");return}
+ for(const it of rp.items){
+  if(!it.name||!it.amount||it.amount<=0){alert("品名と金額が入っていない行があります。直すか、その行を削除してください");return}
+  if(!byId(data.expenseCats,it.categoryId)){alert("カテゴリが選ばれていない行があります");return}
+ }
+ const recs=rp.items.map(it=>({type:"expense",date:rp.date||today(),amount:Math.round(it.amount),
+  categoryId:it.categoryId,accountId:rp.accountId,toAccountId:"",
+  memo:((it.store||"")+" "+it.name).trim(),split:null}));
+ let topupRec=null;
+ if(ui.paypayTopupCtx==="receipt"&&rp.accountId==="paypay"){
+  const t=preparePaypayTopup("receipt",receiptPasteTotal(),"",rp.date||today());if(!t)return;topupRec=t.rec;
+ }
+ if(!topupRec&&!validateTxBalance(recs,"",{ctx:"receipt"}))return;
+ if(topupRec)data.transactions.push({id:uid(),...topupRec,deletedAt:null});
+ for(const rec of recs){data.transactions.push({id:uid(),...rec,deletedAt:null});
+  bumpUsage("expenseCats",rec.categoryId)}
+ bumpUsage("accounts",rp.accountId);
+ const n=recs.length,total=receiptPasteTotal();
+ ui.receiptPaste={text:"",items:null,accountId:rp.accountId,date:rp.date};
+ save();celebrate("レシート"+n+"件・"+yen(total)+"を家計簿に記録しました");render();
+}
+function receiptPasteHTML(){
+ const rp=ensureReceiptPaste();
+ const cats=data.expenseCats.filter(c=>!c.archived);
+ let h='<details class="acc" id="receipt-section" ontoggle="ui.receiptOpen=this.open" '+(ui.receiptOpen?"open":"")
+  +'><summary>🧾 レシート貼り付け'+(rp.items&&rp.items.length?"（"+rp.items.length+"件・"+yen(receiptPasteTotal())+"）":"")
+  +helpBtn("receiptPaste")+'</summary><div class="inner">'+helpBox("receiptPaste");
+ h+='<p class="muted" style="margin:0 0 8px">レシートの写真をモコのチャットに送ると、貼れる形で返します。ここに貼って「読み取る」を押すと、1つずつ確認・修正・削除してからまとめて記録できます。</p>';
+ h+='<label class="field"><span>レシートの文章（1行に1品目・薄い文字は例です）</span>'
+  +'<textarea id="rp-text" rows="4" placeholder="例）業務スーパー 食材 1800円 食費&#10;例）業務スーパー 洗剤 500円 雑費">'+esc(rp.text)+'</textarea></label>';
+ h+='<div class="btns"><button type="button" class="btn blue" style="flex:2" onclick="parseReceiptPaste()">読み取る</button>'
+  +'<button type="button" class="btn" onclick="fillReceiptExample()">例を入れる</button></div>';
+ if(rp.items){
+  h+='<div class="field" style="margin-top:10px"><span>支払い口座</span>'
+   +chips(data.accounts.filter(a=>!a.archived),rp.accountId,"pickReceiptAccount")+"</div>";
+  h+='<label class="field"><span>日付</span><input type="date" id="rp-date" value="'+esc(rp.date||today())+'" onchange="syncReceiptPaste()"></label>';
+  if(rp.items.length){
+   h+=rp.items.map((it,i)=>{
+    const catOpts=cats.map(c=>'<option value="'+c.id+'"'+(c.id===it.categoryId?" selected":"")+">"+c.icon+" "+esc(c.name)+"</option>").join("");
+    return '<div class="pasteitem"><div class="pastegrid">'
+     +'<label class="field"><span>店名</span><input type="text" id="rp-store-'+i+'" value="'+esc(it.store||"")+'" placeholder="店名"></label>'
+     +'<label class="field"><span>金額（円）</span><input type="text" inputmode="numeric" id="rp-amount-'+i+'" value="'+esc(fmtAmt(it.amount||""))+'" oninput="ui.receiptPaste.items['+i+'].amount=fmtMoney(this);updateReceiptTotal()"></label></div>'
+     +'<div class="pastegrid"><label class="field"><span>品名</span><input type="text" id="rp-name-'+i+'" value="'+esc(it.name||"")+'" placeholder="品名"></label>'
+     +'<label class="field"><span>カテゴリ</span><select id="rp-cat-'+i+'">'+catOpts+'</select></label></div>'
+     +'<button type="button" class="btn small danger" onclick="deleteReceiptItem('+i+')">この行を削除</button></div>';
+   }).join("");
+   const total=receiptPasteTotal(),bal=balanceOf(rp.accountId);
+   h+='<div class="explain"><p>🧾 合計 <b id="rp-total">'+yen(total)+'</b>（'+rp.items.length+'件）</p>'
+    +'<p>'+esc(accName(rp.accountId))+'残高：'+yen(bal)+' → <span class="'+(bal-total<0?"neg":"")+'">'+yen(bal-total)+'</span>（記録後）</p></div>';
+   h+=balanceFixHTML("receipt",rp.accountId,total,"","pickReceiptAccount",{paypayTopup:true});
+   h+='<button type="button" class="btn primary full" onclick="confirmReceiptPaste()">確認した内容で家計簿に記録する</button>';
+  }else h+=emptyHTML("行がありません。文章を貼り直すか、行を追加してください。");
+  h+='<div class="btns"><button type="button" class="btn" onclick="addReceiptItem()">➕ 行を追加</button>'
+   +'<button type="button" class="btn" onclick="clearReceiptPaste()">貼り付けを消す</button></div>';
+ }
+ return h+"</div></details>";
+}
+/* ----- 食事の貼り付け ----- */
+function ensureMealPaste(){
+ if(!ui.mealPaste)ui.mealPaste={text:"",items:null,type:"lunch"};
+ return ui.mealPaste;
+}
+function mealPasteTotal(){
+ return (ensureMealPaste().items||[]).reduce((s,i)=>s+(Number(i.kcal)||0),0);
+}
+function syncMealPaste(){
+ const mp=ensureMealPaste();
+ if($("mp-text"))mp.text=$("mp-text").value;
+ if(mp.items)mp.items.forEach((it,i)=>{
+  if($("mp-name-"+i))it.name=$("mp-name-"+i).value.trim();
+  if($("mp-kcal-"+i))it.kcal=Math.round(Number($("mp-kcal-"+i).value))||0;
+ });
+ return mp;
+}
+function updateMealPasteTotal(){
+ syncMealPaste();
+ const el=$("mp-total");if(el)el.textContent=num(mealPasteTotal())+"kcal";
+}
+function fillMealPasteExample(){
+ const mp=ensureMealPaste();
+ mp.text="ラーメン 650kcal\n餃子 300kcal";
+ ui.mealPasteOpen=true;render();
+ toast("例を入れました。「読み取る」を押してみてね");
+}
+function parseMealPaste(){
+ const mp=syncMealPaste();
+ if(!mp.text||!mp.text.trim()){alert("品名とカロリーの文章を貼ってね。\n薄い文字は例です。試すときは「例を入れる」を押してください");return}
+ const items=parseMealPasteText(mp.text);
+ if(!items.length){alert("読み取れる行がありませんでした。\n例：「ラーメン 650kcal」のように、品名とカロリーの行を貼ってください");return}
+ mp.items=items;ui.mealPasteOpen=true;render();
+ toast(items.length+"品を読み取りました。1つずつ確認してね");
+}
+function pickMealPasteType(type){syncMealPaste();ensureMealPaste().type=type;ui.mealPasteOpen=true;render()}
+function deleteMealPasteItem(idx){syncMealPaste();ensureMealPaste().items.splice(idx,1);ui.mealPasteOpen=true;render()}
+function addMealPasteItem(){
+ syncMealPaste();const mp=ensureMealPaste();
+ if(!mp.items)mp.items=[];
+ mp.items.push({name:"",kcal:0});ui.mealPasteOpen=true;render();
+}
+function clearMealPaste(){ui.mealPaste={text:"",items:null,type:ensureMealPaste().type};ui.mealPasteOpen=true;render()}
+function confirmMealPaste(){
+ const mp=syncMealPaste();
+ if(!mp.items||!mp.items.length){alert("先に品名とカロリーの文章を貼って「読み取る」を押してください");return}
+ for(const it of mp.items)
+  if(!it.name||!it.kcal||it.kcal<=0){alert("品名とカロリーが入っていない行があります。直すか、その行を削除してください");return}
+ const total=mealPasteTotal();
+ data.meals.push({id:uid(),date:ui.mealDate,type:mp.type,
+  items:mp.items.map(it=>({foodId:"",name:it.name,kcal:Math.round(it.kcal),qty:1})),
+  photo:"",price:0,accountId:"",txId:"",deletedAt:null});
+ ui.mealPaste={text:"",items:null,type:mp.type};
+ save();celebrate(mealTypeName(mp.type)+"に"+num(total)+"kcalを記録しました");render();window.scrollTo(0,0);
+}
+function mealPasteHTML(){
+ const mp=ensureMealPaste();
+ let h='<details class="acc" ontoggle="ui.mealPasteOpen=this.open" '+(ui.mealPasteOpen?"open":"")
+  +'><summary>📋 貼り付けで記録'+(mp.items&&mp.items.length?"（"+mp.items.length+"品・"+num(mealPasteTotal())+"kcal）":"")
+  +helpBtn("mealPaste")+'</summary><div class="inner">'+helpBox("mealPaste");
+ h+='<p class="muted" style="margin:0 0 8px">外食の写真をモコのチャットに送ると、品名とカロリーを貼れる形で返します。ここに貼って「読み取る」を押すと、1つずつ確認・修正・削除してから記録できます。</p>';
+ h+='<div class="field"><span>どの食事？（'+dateLabel(ui.mealDate)+'）</span><div class="chips">'
+  +MEAL_TYPES.map(([id])=>'<button type="button" class="chip'+(mp.type===id?" on":"")+'" style="--c:'+MEAL_META[id].color+'" onclick="pickMealPasteType(\''+id+'\')">'+MEAL_META[id].icon+" "+MEAL_META[id].name+"</button>").join("")
+  +"</div></div>";
+ h+='<label class="field"><span>品名とカロリー（1行に1品目・薄い文字は例です）</span>'
+  +'<textarea id="mp-text" rows="4" placeholder="例）ラーメン 650kcal&#10;例）餃子 300kcal">'+esc(mp.text)+'</textarea></label>';
+ h+='<div class="btns"><button type="button" class="btn blue" style="flex:2" onclick="parseMealPaste()">読み取る</button>'
+  +'<button type="button" class="btn" onclick="fillMealPasteExample()">例を入れる</button></div>';
+ if(mp.items){
+  if(mp.items.length){
+   h+=mp.items.map((it,i)=>'<div class="pasteitem"><div class="pastegrid">'
+    +'<label class="field"><span>品名</span><input type="text" id="mp-name-'+i+'" value="'+esc(it.name||"")+'" placeholder="品名"></label>'
+    +'<label class="field"><span>カロリー（kcal）</span><input type="number" inputmode="numeric" id="mp-kcal-'+i+'" value="'+esc(it.kcal||"")+'" oninput="updateMealPasteTotal()"></label></div>'
+    +'<button type="button" class="btn small danger" onclick="deleteMealPasteItem('+i+')">この行を削除</button></div>').join("");
+   h+='<div class="explain"><p>🍚 合計 <b id="mp-total">'+num(mealPasteTotal())+'kcal</b>（'+mp.items.length+'品）</p></div>';
+   h+='<button type="button" class="btn primary full" onclick="confirmMealPaste()">確認した内容で'+mealTypeName(mp.type)+'に記録する</button>';
+  }else h+=emptyHTML("行がありません。文章を貼り直すか、行を追加してください。");
+  h+='<div class="btns"><button type="button" class="btn" onclick="addMealPasteItem()">➕ 行を追加</button>'
+   +'<button type="button" class="btn" onclick="clearMealPaste()">貼り付けを消す</button></div>';
+ }
+ return h+"</div></details>";
+}
+
 /* ---------- 運動 ---------- */
 function ensureExForm(){if(!ui.exForm)ui.exForm={id:"",date:ui.exDate,kind:"cardio",typeId:"walk",minutes:20,loadKg:"",sets:3,reps:10}}
 function exFormKcal(){ensureExForm();const f=ui.exForm,t=byId(data.exTypes,f.typeId);if(!t)return 0;
@@ -3930,9 +4836,7 @@ function exFormScreenHTML(){
  ensureExForm();const f=ui.exForm;
  const isStrength=f.kind==="strength";
  const title=(isStrength?"🏋️ 筋トレ":"🏃 有酸素")+(f.id?"を編集":"を記録");
- let h='<div class="formhead"><button class="backbtn" aria-label="戻る" onclick="closeExForm()">←</button>'
-  +'<div><h2>'+title+'</h2><p class="sub" style="margin:0">'+dateLabel(f.date)+'</p></div>'
-  +'<span class="ver">v6.4.2</span>'+settingsBtnHTML()+'</div>';
+ let h=appHeadHTML({title:title,sub:(f.date===today()?"":"対象日 "+dateLabel(f.date)),back:"closeExForm()"});
  h+=draftBannerHTML("ex")+'<div class="card">';
  h+='<div class="field"><span>種目'+helpBtn("exType")+'</span>'+helpBox("exType")+'<div class="chips">'
   +sortByUsage(data.exTypes.filter(t=>!t.archived&&t.kind===f.kind),"exTypes").map(t=>'<button type="button" class="chip'+(f.typeId===t.id?" on":"")+'" style="--c:'+(f.kind==="cardio"?"#3da97c":"#d96a63")+'" onclick="setExType(\''+t.id+"')\">"+esc(t.name)+(t.part?"（"+esc(t.part)+"）":"")+"</button>").join("")+"</div></div>";
@@ -3952,9 +4856,9 @@ function exFormScreenHTML(){
  }
  if(!latestWeight())h+='<p class="muted">体重が未記録のため65kgで計算しています。</p>';
  h+='<p class="muted" style="margin:10px 0 0">消費カロリーの計算'+helpBtn("exCalc")+'</p>'+helpBox("exCalc");
- h+='<div class="formactions"><button class="btn primary full" style="min-height:58px;font-size:18px" onclick="saveEx()">'+(f.id?"修正を保存":"登録する")+"</button>"
-  +'<button class="btn full" onclick="closeExForm()">やめる（戻る）</button></div>';
- if(f.id)h+='<button class="btn danger full" onclick="deleteEx()">この記録を削除</button>';
+ h+='<div class="formactions"><button type="button" class="btn primary full" style="min-height:58px;font-size:18px" onclick="saveEx()">'+(f.id?"修正を保存":"登録する")+"</button>"
+  +'<button type="button" class="btn full" onclick="closeExForm()">やめる（戻る）</button>'
+  +(f.id?'<button type="button" class="btn danger full" onclick="deleteEx()">この記録を削除</button>':"")+'</div>';
  h+="</div>";
  return h+exBarHTML();
 }
@@ -3980,14 +4884,68 @@ function saveEx(){
  ui.exForm=null;ui.exFormOpen=false;save();celebrate("運動を登録しました（"+num(kcal)+"kcal消費）");render();window.scrollTo(0,0);
 }
 function editEx(id){const e=byId(data.exLogs,id);if(!e)return;ui.exDate=e.date;ui.exForm={id:e.id,date:e.date,kind:e.kind,typeId:e.typeId,minutes:e.minutes,loadKg:e.loadKg||"",sets:e.sets||3,reps:e.reps||10};ui.exFormOpen=true;tab="exercise";render();window.scrollTo(0,0)}
-function deleteEx(){if(!confirmDelete("運動の記録","種目と消費カロリーの記録が消えます"))return;byId(data.exLogs,ui.exForm.id).deletedAt=new Date().toISOString();ui.exForm=null;ui.exFormOpen=false;save();toast("ゴミ箱へ移しました");render();window.scrollTo(0,0)}
+function deleteEx(){const e=ui.exForm&&byId(data.exLogs,ui.exForm.id);if(!e)return;if(!confirmDelete("運動の記録","種目と消費カロリーの記録が消えます"))return;e.deletedAt=new Date().toISOString();ui.exForm=null;ui.exFormOpen=false;save();toast("ゴミ箱へ移しました");render();window.scrollTo(0,0)}
 
 /* ---------- 家計簿 ---------- */
 function ensureFinForm(){if(!ui.finForm)ui.finForm={id:"",type:"expense",date:today(),amount:"",categoryId:(data.expenseCats.find(c=>!c.archived)||{}).id||"",accountId:"paypay",toAccountId:"paypay",memo:"",rent:"",kanri:""}}
+/* ---------- v6.9.0: タバコ・自販機の集計（メモの言葉で集める支出） ---------- */
+const MEMO_STATS=[
+ {key:"tobacco",icon:"🚬",name:"タバコ",re:/タバコ|たばこ|煙草/,example:"コンビニ タバコ 600",help:"tobacco"},
+ {key:"vending",icon:"🥤",name:"自販機",re:/自販機|自動販売機/,example:"自販機 コーヒー 現金 120",help:"vending"}];
+function memoPurchases(re){
+ return alive(data.transactions)
+  .filter(t=>t.type==="expense"&&re.test(String(t.memo||""))
+   &&Number(t.amount)>0&&/^\d{4}-\d{2}-\d{2}$/.test(String(t.date||"")))
+  .sort((a,b)=>a.date.localeCompare(b.date));
+}
+function memoStatsCardHTML(cfg){
+ const list=memoPurchases(cfg.re),cur=today().slice(0,7);
+ const curList=list.filter(t=>t.date.startsWith(cur));
+ const curAmt=curList.reduce((s,t)=>s+Number(t.amount),0);
+ let h='<details class="acc"><summary>'+cfg.icon+" "+cfg.name
+  +(list.length?"（今月 "+curList.length+"回・"+yen(curAmt)+"）":"（まだ記録がありません）")
+  +helpBtn(cfg.help)+'</summary><div class="inner">'+helpBox(cfg.help);
+ if(!list.length){
+  h+='<p class="muted" style="margin:4px 0">まだ'+cfg.name+'の記録がありません。ミカサに「'+cfg.example+'」と入れるか、家計簿の支出メモに「'+cfg.name+'」と書くと、ここに集計が出ます。</p>';
+  return h+"</div></details>";
+ }
+ const last=list[list.length-1],daysSince=diffDays(last.date,today());
+ const totalAmt=list.reduce((s,t)=>s+Number(t.amount),0);
+ h+='<div class="stats"><div><small>今月の回数</small><b style="font-size:24px">'+curList.length+'<span class="unit">回</span></b></div>'
+  +'<div><small>今月の金額</small><b style="font-size:24px">'+yenHTML(curAmt)+'</b></div>'
+  +'<div><small>前回購入から</small><b style="font-size:24px">'+(daysSince<=0?"今日":daysSince+'<span class="unit">日</span>')+'</b></div></div>';
+ if(list.length>=2){
+  const span=diffDays(list[0].date,last.date),avgGap=span/(list.length-1);
+  h+='<p style="margin:6px 0 0">平均で約<b>'+(Math.round(avgGap*10)/10)+'日に1回</b>買っています。</p>';
+ }
+ const fy=+list[0].date.slice(0,4),fm=+list[0].date.slice(5,7);
+ const cy=+cur.slice(0,4),cm=+cur.slice(5,7);
+ const months=Math.max(1,(cy-fy)*12+(cm-fm)+1);
+ h+='<p style="margin:4px 0 0">月平均は約<b>'+(Math.round(list.length/months*10)/10)+'回・'+yen(totalAmt/months)+'</b>です（'+list[0].date.slice(0,4)+'年'+fm+'月から今月までの'+months+'か月で割った目安）。</p>';
+ /* 月ごとの推移（直近6か月） */
+ h+='<h3 style="margin:12px 0 4px">月ごとの回数・金額</h3>';
+ for(let i=5;i>=0;i--){
+  const d=new Date(cy,cm-1-i,1),ym=dstr(d).slice(0,7);
+  const ml=list.filter(t=>t.date.startsWith(ym));
+  const ma=ml.reduce((s,t)=>s+Number(t.amount),0);
+  h+='<div class="row" style="padding:4px 0"><span class="grow">'+d.getFullYear()+'年'+(d.getMonth()+1)+'月'+(ym===cur?"（今月）":"")+'</span>'
+   +'<span class="muted" style="flex:none;min-width:56px;text-align:right">'+ml.length+'回</span>'
+   +'<b style="flex:none;min-width:84px;text-align:right">'+yen(ma)+'</b></div>';
+ }
+ /* 購入日一覧（新しい順・直近20件） */
+ const shown=list.slice(-20).reverse();
+ h+='<h3 style="margin:12px 0 4px">買った日（新しい順'+(list.length>shown.length?"・直近"+shown.length+"件":"")+'）</h3>'
+  +shown.map(t=>'<div class="row" style="padding:4px 0"><span class="grow"><b>'
+   +(t.date.slice(0,4)===today().slice(0,4)?"":t.date.slice(0,4)+"年")+dateLabel(t.date)+'</b>'
+   +(t.memo?'<small>'+esc(t.memo)+'</small>':"")+'</span><b>'+yen(t.amount)+'</b></div>').join("");
+ return h+"</div></details>";
+}
+function tobaccoStatsHTML(){return memoStatsCardHTML(MEMO_STATS[0])}
+function vendingStatsHTML(){return memoStatsCardHTML(MEMO_STATS[1])}
 function financeHTML(){
  if(ui.finFormOpen)return finFormScreenHTML();
  if(ui.debtOpen)return debtHTML();
- let h=headerHTML();
+ let h=headerHTML("👛 家計簿");
  h+=balanceGuideHTML();
  const total=data.accounts.filter(a=>!a.archived).reduce((s,a)=>s+balanceOf(a.id),0);
  h+='<div class="card red"><h2 class="h2">👛 残高'+helpBtn("financeBalance")+'</h2>'+helpBox("financeBalance")
@@ -4059,7 +5017,7 @@ function financeHTML(){
  h+='<div class="btns"><input type="text" inputmode="numeric" id="fin-budget-food" value="'+esc(fmtAmt(data.budgetFood||""))+'" placeholder="食費の月予算（円）" style="flex:2 1 160px" oninput="fmtMoney(this)">'
   +'<button class="btn blue" onclick="saveFoodBudget()">予算を保存</button></div></div>';
  h+="</div>";
- h+=paypaySectionHTML()+pasmoSectionHTML()+supermarketSectionHTML()+shoppingHTML();
+ h+=paypaySectionHTML()+pasmoSectionHTML()+supermarketSectionHTML()+shoppingHTML()+receiptPasteHTML();
  const txs=alive(data.transactions).filter(t=>t.date.startsWith(ym)).sort((a,b)=>b.date.localeCompare(a.date));
  h+='<div class="card"><h2 class="h2">🧾 '+ym.replace("-","年")+'月の記録'+helpBtn("financeRecord")+'</h2>'+helpBox("financeRecord");
  h+=txs.length?txs.map(t=>{
@@ -4071,6 +5029,7 @@ function financeHTML(){
     +(t.type==="income"?"+":t.type==="expense"?"−":"")+yen(t.amount)+'</b><button class="btn small" onclick="editFin(\''+t.id+'\')">編集</button></div>'}).join("")
   :emptyHTML("まだ記録がありません。",'<button class="btn primary" onclick="openFinForm()">＋ 記録する</button>');
  h+="</div>";
+ h+=MEMO_STATS.map(c=>memoStatsCardHTML(c)).join("");
  h+=debtSummaryCardHTML();
  h+='<div style="height:76px"></div><button class="fab" aria-label="家計簿に記録" onclick="openFinForm()">＋</button>';
  return h+(ui.barMode==="shop"&&ui.shopOpen?shopBarHTML():"");
@@ -4079,7 +5038,7 @@ function openFinForm(){const dr=getDraft("fin");ui.finForm=dr?JSON.parse(JSON.st
 function closeFinForm(){if(!ui.finForm||!ui.finForm.id)clearDraft("fin");ui.finForm=null;ui.finFormOpen=false;render();window.scrollTo(0,0)}
 function finFormScreenHTML(){
  ensureFinForm();const f=ui.finForm;
- return '<div class="formhead"><button class="backbtn" aria-label="戻る" onclick="closeFinForm()">←</button><h2>'+(f.id?"記録を編集":"家計簿に記録")+'</h2><span class="ver">v6.4.2</span>'+settingsBtnHTML()+'</div>'
+ return appHeadHTML({title:(f.id?"記録を編集":"家計簿に記録"),back:"closeFinForm()"})
   +finFormHTML()+finBarHTML();
 }
 function finFormHTML(){
@@ -4114,17 +5073,20 @@ function finFormHTML(){
   h+='<div class="field"><span>カテゴリ（'+(f.type==="income"?"収入":"支出")+'）'+helpBtn("financeCategory")+'</span>'+helpBox("financeCategory")+chips(cats,f.categoryId,"pickFinCat")+"</div>";
  }
  if(f.type==="transfer"){
-  h+='<div class="field"><span>振替元'+helpBtn("financeAccount")+'</span>'+helpBox("financeAccount")+accChips(f.accountId,"pickFinAccount")+"</div>"
-   +'<div class="field"><span>振替先</span>'+accChips(f.toAccountId,"pickFinToAccount")+"</div>";
+  const cashOnly=isCashOnlyChargeAccount(f.toAccountId);
+  h+='<div class="field"><span>振替先</span>'+accChips(f.toAccountId,"pickFinToAccount")+"</div>"
+   +'<div class="field"><span>振替元'+(cashOnly?"（現金のみ）":"")+helpBtn("financeAccount")+'</span>'+helpBox("financeAccount")
+   +(cashOnly?'<p class="muted" style="margin:4px 0 8px">'+esc(accName(f.toAccountId))+'は現金のみのチャージです。</p>':"")
+   +accChips(cashOnly?"cash":f.accountId,"pickFinAccount",cashOnly?["cash"]:null)+"</div>";
  }else{
   h+='<div class="field"><span>'+(f.type==="income"?"入金先":f.categoryId==="__rent"?"引き落とし口座":"支払い口座")+helpBtn("financeAccount")+'</span>'+helpBox("financeAccount")+accChips(f.accountId,"pickFinAccount")+"</div>";
  }
  h+='<label class="field"><span>日付</span><input type="date" id="ff-date" value="'+esc(f.date)+'"></label>'
   +'<label class="field"><span>メモ（任意）</span><input type="text" id="ff-memo" value="'+esc(f.memo)+'"></label>';
- h+=balanceFixHTML("fin",f.accountId,f.type==="income"?0:finAmountOf(f),f.id||"","pickFinAccount");
- h+='<div class="formactions"><button class="btn primary full" style="min-height:58px;font-size:18px" onclick="saveFin()">'+(f.id?"修正を保存":"登録する")+"</button>"
-  +'<button class="btn full" onclick="closeFinForm()">やめる</button></div>';
- if(f.id)h+='<button class="btn danger full" onclick="deleteFin()">この記録を削除</button>';
+ h+=balanceFixHTML("fin",f.type==="transfer"?chargeSourceId(f.accountId,f.toAccountId):f.accountId,f.type==="income"?0:finAmountOf(f),f.id||"","pickFinAccount",{paypayTopup:f.type==="expense"});
+ h+='<div class="formactions"><button type="button" class="btn primary full" style="min-height:58px;font-size:18px" onclick="saveFin()">'+(f.id?"修正を保存":"登録する")+"</button>"
+  +'<button type="button" class="btn full" onclick="closeFinForm()">やめる</button>'
+  +(f.id?'<button type="button" class="btn danger full" onclick="deleteFin()">この記録を削除</button>':"")+'</div>';
 
  return h+"</div>";
 }
@@ -4140,8 +5102,8 @@ function setFinType(type){ensureFinForm();syncFinForm();ui.finForm.type=type;
  if(type==="expense")ui.finForm.categoryId=(data.expenseCats.find(c=>!c.archived)||{}).id||"";
  render()}
 function pickFinCat(id){syncFinForm();ui.finForm.categoryId=id;if(id==="__rent")ui.finForm.accountId="bank";render()}
-function pickFinAccount(id){syncFinForm();ui.finForm.accountId=id;render()}
-function pickFinToAccount(id){syncFinForm();ui.finForm.toAccountId=id;render()}
+function pickFinAccount(id){syncFinForm();ui.finForm.accountId=ui.finForm.type==="transfer"?chargeSourceId(id,ui.finForm.toAccountId):id;render()}
+function pickFinToAccount(id){syncFinForm();ui.finForm.toAccountId=id;if(isCashOnlyChargeAccount(id))ui.finForm.accountId="cash";render()}
 function saveFin(){
  ensureFinForm();syncFinForm();const f=ui.finForm;
  let rec;
@@ -4154,10 +5116,16 @@ function saveFin(){
  }else{
   const amount=Math.round(Number(f.amount));
   if(!amount||amount<=0){alert("金額は1円以上の整数で入力してください");return}
-  if(f.type==="transfer"&&f.accountId===f.toAccountId){alert("振替元と振替先が同じです。別の口座を選んでください。登録を中止しました。");return}
-  rec={type:f.type,date:f.date,amount,categoryId:f.type==="transfer"?"":f.categoryId,accountId:f.accountId,toAccountId:f.type==="transfer"?f.toAccountId:"",memo:f.memo,split:null};
+  const sourceId=f.type==="transfer"?chargeSourceId(f.accountId,f.toAccountId):f.accountId;
+  if(f.type==="transfer"&&sourceId===f.toAccountId){alert("振替元と振替先が同じです。別の口座を選んでください。登録を中止しました。");return}
+  rec={type:f.type,date:f.date,amount,categoryId:f.type==="transfer"?"":f.categoryId,accountId:sourceId,toAccountId:f.type==="transfer"?f.toAccountId:"",memo:f.memo,split:null};
  }
- if(!validateTxBalance(rec,f.id||"",{ctx:"fin"}))return;
+ let topupRec=null;
+ if(ui.paypayTopupCtx==="fin"&&rec.type==="expense"&&rec.accountId==="paypay"){
+  const t=preparePaypayTopup("fin",rec.amount,f.id||"",rec.date);if(!t)return;topupRec=t.rec;
+ }
+ if(!topupRec&&!validateTxBalance(rec,f.id||"",{ctx:"fin"}))return;
+ if(topupRec)data.transactions.push({id:uid(),...topupRec,deletedAt:null});
  if(f.id)Object.assign(byId(data.transactions,f.id),rec);
  else data.transactions.push({id:uid(),...rec,deletedAt:null});
  if(rec.split)for(const sp of rec.split)bumpUsage("expenseCats",sp.categoryId);
@@ -4173,7 +5141,7 @@ function editFin(id){
   kanri:t.split?(t.split.find(s=>(byId(data.expenseCats,s.categoryId)||{}).name==="管理費")||{}).amount||"":""};
  ui.finFormOpen=true;tab="finance";render();window.scrollTo(0,0);
 }
-function deleteFin(){if(!confirmDelete("家計簿の記録","金額・カテゴリ・口座の記録が消えます"))return;byId(data.transactions,ui.finForm.id).deletedAt=new Date().toISOString();ui.finForm=null;ui.finFormOpen=false;save();toast("ゴミ箱へ移しました");render();window.scrollTo(0,0)}
+function deleteFin(){const t=ui.finForm&&byId(data.transactions,ui.finForm.id);if(!t)return;if(!confirmDelete("家計簿の記録","金額・カテゴリ・口座の記録が消えます"))return;t.deletedAt=new Date().toISOString();ui.finForm=null;ui.finFormOpen=false;save();toast("ゴミ箱へ移しました");render();window.scrollTo(0,0)}
 function quickCharge(){
  const v=prompt("PayPayにいくらチャージしましたか？（円）\n銀行口座 → PayPay の振替として記録します");
  const amount=Math.round(parseAmt(v));if(!amount||amount<=0)return;
@@ -4213,12 +5181,13 @@ function supermarketSectionHTML(){
  const stores=data.accounts.filter(a=>!a.archived&&(a.id==="gyomu"||a.id==="ecos"));
  if(!stores.length)return"";
  return '<details class="acc"><summary>🏪 スーパーチャージ'+helpBtn("charge--super")+'</summary><div class="inner">'+helpBox("charge--super")
+  +'<p class="muted">業務スーパー・エコスは現金のみのチャージです。</p>' 
   +stores.map(a=>'<div class="row"><span class="ico">'+a.icon+'</span><span class="grow"><b>'+esc(a.name)+'</b><small>残高 '+yen(balanceOf(a.id))+'</small></span></div>'
-   +'<div class="btns"><button class="btn" onclick="quickStoreCharge(\'cash\',\''+a.id+'\')">現金からチャージ</button>'
-   +'<button class="btn" onclick="quickStoreCharge(\'bank\',\''+a.id+'\')">銀行口座からチャージ</button></div>').join("")
+   +'<div class="btns"><button class="btn" onclick="quickStoreCharge(\'cash\',\''+a.id+'\')">現金からチャージ</button></div>').join("")
   +"</div></details>";
 }
 function quickStoreCharge(fromId,toId){
+ fromId=chargeSourceId(fromId,toId);
  const v=prompt(accName(toId)+"にいくらチャージしましたか？（円）\n"+accName(fromId)+" → "+accName(toId)+" の振替として記録します");
  const amount=Math.round(parseAmt(v));if(!amount||amount<=0)return;
  const rec={type:"transfer",date:today(),amount,categoryId:"",accountId:fromId,toAccountId:toId,memo:accName(toId)+"へチャージ",split:null};
@@ -4286,7 +5255,13 @@ function confirmShop(){
   recs.push({type:"expense",date:today(),amount,categoryId,accountId:cart.accountId,toAccountId:"",
    memo:names.length?names.join("、"):"買い物リスト",split:null});
  }
- if(!validateTxBalance(recs,"",{ctx:"shop"}))return;
+ let topupRec=null;
+ if(ui.paypayTopupCtx==="shop"&&cart.accountId==="paypay"){
+  const total=recs.reduce((sum,r)=>sum+r.amount,0);
+  const t=preparePaypayTopup("shop",total,"",today());if(!t)return;topupRec=t.rec;
+ }
+ if(!topupRec&&!validateTxBalance(recs,"",{ctx:"shop"}))return;
+ if(topupRec)data.transactions.push({id:uid(),...topupRec,deletedAt:null});
  for(const rec of recs)data.transactions.push({id:uid(),...rec,deletedAt:null});
  cart.items=[];cart.store="";ui.shopForm=null;save();celebrate("買い物を家計簿に記録しました");render();
 }
@@ -4314,7 +5289,7 @@ function shoppingHTML(){
   h+='<div class="explain"><p>🧾 合計 '+yen(t.total)+'</p>'
    +Object.entries(t.byCat).map(([cid,amt])=>{const c=byId(data.expenseCats,cid);return "<p>"+(c?c.icon+" "+esc(c.name):"その他")+"："+yen(amt)+"</p>"}).join("")
    +'<p>'+esc(accName(cart.accountId))+'残高：'+yen(bal)+' → <span class="'+(after<0?"neg":"")+'">'+yen(after)+'</span>（確定後）</p></div>';
-  h+=balanceFixHTML("shop",cart.accountId,t.total,"","pickShopAccount",{excludeBank:true});
+  h+=balanceFixHTML("shop",cart.accountId,t.total,"","pickShopAccount",{excludeBank:true,paypayTopup:true});
   const foodCat=data.expenseCats.find(c=>c.name==="食費");
   if(data.budgetFood>0&&foodCat&&t.byCat[foodCat.id]){
    const used=monthSummary(today().slice(0,7)).byCat[foodCat.id]||0;
@@ -4533,7 +5508,7 @@ function setReduceMotion(v){
  toast(v?"動きを減らしました":"動きを元に戻しました");render();
 }
 const PIN_ITEMS=[["debt","💸","返済"],["debits","🏦","引き落とし日"],["search","🔍","横断検索"],
- ["fininput","👛","家計簿の入力"],["mikasa","🪜","段階的入力"],["water","💧","水"],
+ ["fininput","👛","家計簿の入力"],["mikasa","🪜","段階的入力"],
  ["trend","📊","傾向と対策"],["backup","💾","バックアップ"]];
 function homePins(){
  if(!Array.isArray(data.homePins))data.homePins=[];
@@ -4553,7 +5528,6 @@ function openPin(id){
  if(id==="search"){go("search");return}
  if(id==="fininput"){openFinForm();return}
  if(id==="mikasa"){startWizard();return}
- if(id==="water"){applyDeepLink("#water");return}
  if(id==="trend"){go("trend");return}
  if(id==="backup"){ui.openBackup=true;go("settings");return}
  go("home");
@@ -5033,6 +6007,13 @@ function interpret(text){
   return{kind:"water",lines:["水分を記録します","水 "+cups+"杯（今日は合計"+after+"杯／目安"+waterTarget().cups+"杯）"],data:{date:today(),cups}};
  }
  /* チャージ（振替） */
+ const storeChargeId=/業務スーパー/.test(t)?"gyomu":/エコス/.test(t)?"ecos":"";
+ if(storeChargeId&&/チャージ/.test(t)&&amount){
+  const bankNamed=/銀行|口座/.test(t);
+  return{kind:"transfer",lines:["振替を記録します","現金 → "+accName(storeChargeId),"金額："+yen(amount),
+   bankNamed?accName(storeChargeId)+"は現金のみのチャージなので、現金からとして記録します。":""],
+   data:{type:"transfer",date:today(),amount,accountId:"cash",toAccountId:storeChargeId,memo:accName(storeChargeId)+"へチャージ（現金）"}};
+ }
  if(/pasmo|パスモ/i.test(t)&&/チャージ/.test(t)&&amount)return{kind:"transfer",lines:["振替を記録します","現金 → PASMO","金額："+yen(amount)],data:{type:"transfer",date:today(),amount,accountId:"cash",toAccountId:"pasmo",memo:"PASMOチャージ（現金）"}};
  if(/チャージ/.test(t)&&amount)return{kind:"transfer",lines:["振替を記録します","銀行口座 → PayPay","金額："+yen(amount)],data:{type:"transfer",date:today(),amount,accountId:"bank",toAccountId:"paypay",memo:"PayPay手動チャージ"}};
  /* 友達とのPayPay送金・受け取り（確認画面で直せる家計簿の下書きに） */
@@ -5113,7 +6094,7 @@ function draftHTML(){
      :'<div class="field"><span>'+(d.data.type==="income"?"入金先":"支払い口座")+'</span>'+chips(accs,d.data.accountId,"draftSetAcc")+'</div>')
    +'<label class="field"><span>メモ（店名・品名）</span><input type="text" value="'+esc(d.data.memo||"")+'" onchange="draftSetMemo(this.value)"></label>'
    +'<p class="muted" style="margin:6px 0">'+dateLabel(d.data.date)+'・'+esc(accName(d.data.accountId))+'残高 '+yen(bal)+' → 記録後 <b class="'+(short?"neg":"")+'">'+yen(after)+'</b>'+(short?'（残高が足りません）':'')+'</p>'
-   +balanceFixHTML("draft",d.data.accountId,d.data.type==="expense"?d.data.amount:0,"","draftSetAcc")
+   +balanceFixHTML("draft",d.data.accountId,d.data.type==="expense"?d.data.amount:0,"","draftSetAcc",{paypayTopup:d.data.type==="expense"})
    +(d.keyword?'<p class="muted" style="margin:6px 0">🔑 キーワード「'+esc(d.keyword)+'」で読み取ったよ</p>':"")
    +(d.learned?'<p class="muted" style="margin:6px 0">⭐ 前に直してくれた組み合わせで読み取ったよ</p>':"")
    +'<div class="btns"><button class="btn primary wiz-main" onclick="saveDraft()">'+(d.askAccount&&!d.accountChosen?"この支払いで保存":"この内容で保存")+'</button>'
@@ -5140,8 +6121,13 @@ function saveDraft(){
  else if(d.kind==="transfer"||d.kind==="finance"){
   const cat=d.data.categoryId||(d.data.type==="income"?data.incomeCats.at(-1).id:data.expenseCats.at(-1).id);
   if(!(Number(d.data.amount)>0)){alert("金額を入力してください。登録を中止しました。");return}
-  const rec={type:d.data.type,date:d.data.date,amount:Math.round(Number(d.data.amount)),categoryId:d.data.type==="transfer"?"":cat,accountId:d.data.accountId,toAccountId:d.data.toAccountId||"",memo:d.data.memo||"",split:null};
-  if(!validateTxBalance(rec,"",{ctx:"draft"}))return;
+  const rec={type:d.data.type,date:d.data.date,amount:Math.round(Number(d.data.amount)),categoryId:d.data.type==="transfer"?"":cat,accountId:d.data.type==="transfer"?chargeSourceId(d.data.accountId,d.data.toAccountId):d.data.accountId,toAccountId:d.data.toAccountId||"",memo:d.data.memo||"",split:null};
+  let topupRec=null;
+  if(ui.paypayTopupCtx==="draft"&&rec.type==="expense"&&rec.accountId==="paypay"){
+   const t=preparePaypayTopup("draft",rec.amount,"",rec.date);if(!t)return;topupRec=t.rec;
+  }
+  if(!topupRec&&!validateTxBalance(rec,"",{ctx:"draft"}))return;
+  if(topupRec)data.transactions.push({id:uid(),...topupRec,deletedAt:null});
   data.transactions.push({id:uid(),...rec,deletedAt:null});
   if(rec.categoryId)bumpUsage(rec.type==="income"?"incomeCats":"expenseCats",rec.categoryId);
   bumpUsage("accounts",rec.accountId);
@@ -5238,8 +6224,12 @@ function wizSteps(){
    }
   }
   if(a.kind==="transfer"){
-   steps.push({key:"accountId",q:"振替元はどこ？",type:"choice",options:accOpts(false)});
    steps.push({key:"toAccountId",q:"振替先はどこ？",type:"choice",options:accOpts(false)});
+   if(a.toAccountId){
+    const cashOnly=isCashOnlyChargeAccount(a.toAccountId);
+    steps.push({key:"accountId",q:cashOnly?accName(a.toAccountId)+"は現金のみのチャージだよ。振替元は現金でいい？":"振替元はどこ？",
+     type:"choice",options:cashOnly?accOpts(false).filter(o=>o.id==="cash"):accOpts(false)});
+   }
    steps.push({key:"amount",q:"金額はいくら？",type:"number",unit:"円",options:amtOpts});
   }
   if(a.kind==="paypay"){
@@ -5295,7 +6285,12 @@ function wizPick(value){
  const step=wizStep();
  if(step.key==="cat"){w.cat=value;w.a={};w.i=1;render();return}
  if(step.key==="openShopping"){ui.wiz=null;openShopping();return}
- w.a[step.key]=value;w.i++;render();
+ w.a[step.key]=value;
+ if(w.cat==="finance"&&w.a.kind==="transfer"){
+  if(step.key==="accountId")w.a.accountId=chargeSourceId(value,w.a.toAccountId);
+  if(step.key==="toAccountId"&&isCashOnlyChargeAccount(value))w.a.accountId="cash";
+ }
+ w.i++;render();
 }
 function wizPickHour(hh){ui.wizHour=hh;render()}
 function wizPickMinute(mm){const hh=(ui.wizHour===undefined||ui.wizHour===null)?new Date().getHours():ui.wizHour;ui.wizHour=null;wizPick(fmtTime(hh,mm))}
@@ -5462,7 +6457,7 @@ function wizSummary(){
   if(a.categoryId==="__rent")lines.push("🏠 家賃・管理費（一括）","家賃："+yen(a.rent||0)+"＋管理費："+yen(a.kanri||0)+"＝"+yen((a.rent||0)+(a.kanri||0)),"引き落とし："+accName(a.accountId));
   else if(a.kind==="paypay"&&a.paypayKind==="charge")lines.push("📱 PayPayチャージ","銀行口座 → PayPay","金額："+yen(a.amount||0));
   else if(a.kind==="pasmo")lines.push("🚃 PASMOチャージ","現金 → PASMO","金額："+yen(a.amount||0));
-  else if(a.kind==="transfer")lines.push("🔁 振替",accName(a.accountId)+" → "+accName(a.toAccountId),"金額："+yen(a.amount||0));
+  else if(a.kind==="transfer")lines.push("🔁 振替",accName(chargeSourceId(a.accountId,a.toAccountId))+" → "+accName(a.toAccountId),"金額："+yen(a.amount||0));
   else if(a.kind==="paypay"&&(a.paypayKind==="friendOut"||a.paypayKind==="friendIn"))
    lines.push(a.paypayKind==="friendOut"?"💸 友達にPayPay送金":"🙏 友達からPayPay受け取り",
      (a.friendName?"相手："+a.friendName:""),"金額："+yen(a.amount||0));
@@ -5484,16 +6479,16 @@ function wizFinanceNeed(){
  if(a.categoryId==="__rent")return{accountId:a.accountId||"bank",amount:(Number(a.rent)||0)+(Number(a.kanri)||0),switchable:true};
  if(a.kind==="paypay"&&a.paypayKind==="charge")return{accountId:"bank",amount:Number(a.amount)||0,switchable:false};
  if(a.kind==="pasmo")return{accountId:"cash",amount:Number(a.amount)||0,switchable:false};
- if(a.kind==="transfer")return{accountId:a.accountId,amount:Number(a.amount)||0,switchable:true};
- if(a.kind==="paypay"&&a.paypayKind==="friendOut")return{accountId:"paypay",amount:Number(a.amount)||0,switchable:false};
- if(a.kind==="expense")return{accountId:a.accountId,amount:Number(a.amount)||0,switchable:true};
+ if(a.kind==="transfer")return{accountId:chargeSourceId(a.accountId,a.toAccountId),amount:Number(a.amount)||0,switchable:!isCashOnlyChargeAccount(a.toAccountId)};
+ if(a.kind==="paypay"&&a.paypayKind==="friendOut")return{accountId:"paypay",amount:Number(a.amount)||0,switchable:false,topup:true};
+ if(a.kind==="expense")return{accountId:a.accountId,amount:Number(a.amount)||0,switchable:true,topup:a.accountId==="paypay"};
  return null;
 }
-function wizFixAccount(id){if(ui.wiz){ui.wiz.a.accountId=id;render()}}
+function wizFixAccount(id){if(ui.wiz){ui.wiz.a.accountId=ui.wiz.a.kind==="transfer"?chargeSourceId(id,ui.wiz.a.toAccountId):id;render()}}
 function wizBalanceFixHTML(){
  const need=wizFinanceNeed();
  if(!need)return"";
- return balanceFixHTML("wiz",need.accountId,need.amount,"",need.switchable?"wizFixAccount":null);
+ return balanceFixHTML("wiz",need.accountId,need.amount,"",need.switchable?"wizFixAccount":null,{paypayTopup:!!need.topup});
 }
 function wizSave(){
  const w=ui.wiz,a=w.a;
@@ -5525,7 +6520,7 @@ function wizSave(){
   else if(a.kind==="pasmo")
    rec={type:"transfer",date:today(),amount:a.amount,categoryId:"",accountId:"cash",toAccountId:"pasmo",memo:"PASMOチャージ（現金）",split:null};
   else if(a.kind==="transfer")
-   rec={type:"transfer",date:today(),amount:a.amount,categoryId:"",accountId:a.accountId,toAccountId:a.toAccountId,memo:"",split:null};
+   rec={type:"transfer",date:today(),amount:a.amount,categoryId:"",accountId:chargeSourceId(a.accountId,a.toAccountId),toAccountId:a.toAccountId,memo:"",split:null};
   else if(a.kind==="paypay"&&(a.paypayKind==="friendOut"||a.paypayKind==="friendIn")){
    const income=a.paypayKind==="friendIn";
    const cat=income?(data.incomeCats.find(c=>c.name==="その他")||data.incomeCats[0])
@@ -5534,7 +6529,12 @@ function wizSave(){
     memo:(income?"友達からPayPay送金":"友達へPayPay送金")+(a.friendName?"（"+a.friendName+"）":""),split:null};
   }else
    rec={type:a.kind,date:today(),amount:a.amount,categoryId:a.categoryId,accountId:a.accountId,toAccountId:"",memo:"",split:null};
-  if(!validateTxBalance(rec,"",{ctx:"wiz"}))return;
+  let topupRec=null;
+  if(ui.paypayTopupCtx==="wiz"&&rec.type==="expense"&&rec.accountId==="paypay"){
+   const t=preparePaypayTopup("wiz",rec.amount,"",rec.date);if(!t)return;topupRec=t.rec;
+  }
+  if(!topupRec&&!validateTxBalance(rec,"",{ctx:"wiz"}))return;
+  if(topupRec)data.transactions.push({id:uid(),...topupRec,deletedAt:null});
   data.transactions.push({id:uid(),...rec,deletedAt:null});
   if(rec.split)for(const sp of rec.split)bumpUsage("expenseCats",sp.categoryId);
   else if(rec.categoryId)bumpUsage(rec.type==="income"?"incomeCats":"expenseCats",rec.categoryId);
@@ -5585,7 +6585,7 @@ function wizFinPreview(){
   return{label,value:yen(previewBalance("pasmo",rec,"")),sub};
  }
  if(a.kind==="transfer"){
-  rec={type:"transfer",amount,accountId:a.accountId||"bank",toAccountId:a.toAccountId||"paypay"};
+  rec={type:"transfer",amount,accountId:chargeSourceId(a.accountId||"bank",a.toAccountId||"paypay"),toAccountId:a.toAccountId||"paypay"};
   label="🔁 振替 "+yen(amount);
   sub=accName(rec.accountId)+" → "+accName(rec.toAccountId);
   return{label,value:yen(previewBalance(rec.accountId,rec,"")),sub};
@@ -6056,11 +7056,7 @@ function highlightsHTML(){
  return h;
 }
 function memoHeadHTML(title){
- const d=new Date(),pad=x=>String(x).padStart(2,"0");
- const clock=d.getFullYear()+"/"+pad(d.getMonth()+1)+"/"+pad(d.getDate())+"（"+DOW[d.getDay()]+"） "
-  +pad(d.getHours())+":"+pad(d.getMinutes());
- return '<div class="mm-head">'+menuBtnHTML()+'<h2>'+title+'</h2><span class="ver">v6.4.2</span>'
-  +'<span class="mm-clock">'+clock+"</span>"+settingsBtnHTML()+"</div>";
+ return appHeadHTML({title:title});
 }
 function memoHTML(){
  const s=memoSettings();
@@ -6278,8 +7274,9 @@ function noteEditorHTML(){
  if(!n)return memoHeadHTML("📒 メモ帳")+'<div class="card"><p class="muted">メモが見つかりません。</p>'
   +'<button class="btn primary full" onclick="closeNoteEditor()">‹ 一覧へ戻る</button></div>';
  const isList=n.kind==="list",locked=!!n.locked;
- let h='<div class="mm-editor">';
- h+='<div class="btns mm-editor-head"><button class="btn" style="flex:none" onclick="closeNoteEditor()">‹ 一覧</button>'
+ let h=appHeadHTML({title:isList?"📋 リスト":"📒 メモ",back:"closeNoteEditor()"});
+ h+='<div class="mm-editor">';
+ h+='<div class="btns mm-editor-head">'
   +'<input type="text" class="mm-title" id="mm-title" placeholder="タイトル" value="'+esc(n.title||"")+'" '
   +(locked?"readonly":"")+' oninput="memoTitleInput(this)" style="flex:2;min-width:0">'
   +'<button class="btn danger" style="flex:none" onclick="trashMemoItem(\'note\',\''+n.id+'\')">🗑</button></div>';
@@ -6760,9 +7757,7 @@ function importMemoBackupFile(input){
 }
 /* ---------- Todo単独ページ＆連絡帳単独ページ（v3.2.1） ---------- */
 function pageHeadHTML(icon,title,sub){
- return '<div class="pagehead">'+menuBtnHTML()
-  +'<div><h2>'+icon+" "+title+'</h2><p class="sub">'+sub+'</p></div>'
-  +'<span class="ver">v6.4.2</span>'+settingsBtnHTML()+'</div>';
+ return appHeadHTML({title:icon+" "+title,sub:sub});
 }
 function folderDescIds(id){
  const out=new Set([id]);let changed=true;
@@ -7331,11 +8326,11 @@ return '<details class="acc"><summary>🐱 初期設定ガイド'+helpBtn("setup
 +(rest?"初期設定ガイドを始める":"初期設定ガイドをもう一度やる")+'</button></div></details>';
 }
 const MANUAL_SECTIONS=[
-["🏠 ホーム","大きな見出しと2列タイルの画面です。タイルをタップすると、その下に詳細が大きく開きます。ミカサへの記録、いつもの記録、今日の進み具合、水、今日のバランス、次の予定、残高、体重、週の振り返りがここにあります。朝は「朝の確認リスト」も出ます。"],
+["🏠 ホーム","大きな見出しと2列タイルの画面です。タイルをタップすると、その下に詳細が大きく開きます。ミカサへの記録、いつもの記録、今日の進み具合、今日のバランス、次の予定、残高、体重、週の振り返りがここにあります。朝は「朝の確認リスト」も出ます。"],
 ["🐱 ミカサに記録","「段階的入力」はミカサが1つずつ質問する入力方法で、🎤で声でも答えられます。「書く」は気軽な一文で伝える方法です。例：「電気代 口座 5000」「コンビニ タバコ 600」「明日 10時 予定」「散歩 20分」「体重 65.5kg」「水 1杯」。キーワードを登録しておくと最優先で読み取ります。"],
 ["📅 予定","今日・明日・1週間・今月・来月で予定を見られます。赤い＋で追加し、繰り返しや「祭日は表示しない」も設定できます。病院・注射・更新などはカウントダウンで1年先まで見られます。完了にするとバッジが消えます。"],
 ["🍚 食事","朝・昼・夜・間食のカードをタップすると、その食事だけの入力画面が開きます。セット（作業所B弁当など）や食品タップでカロリーを入れられます。お金の記録は家計簿の買い物リストでどうぞ。"],
-["🏃 運動","有酸素と筋トレのカードから、それぞれ専用の入力画面が開きます。時間や重量を入れると消費カロリーがその場で分かります。"],
+["🏃 運動","有酸素と筋トレのカードから、それぞれ専用の入力画面が開きます。時間や重量を入れると消費カロリーがその場で分かります。水（水分）の記録もこのページにあります。"],
 ["👛 家計簿","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で収入・支出・振替を記録し、金額は入力欄と電卓を切り替えられます。PayPay・PASMO・スーパーのチャージ、買い物リスト、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。"],
 ["📝 メモ・Todo","下のメニューの「メモ・Todo」から開き、上部の切り替えでメモとTodoを行き来できます。最後に開いていた側が次も開きます。メモはフォルダ・メモ・チェックリストを入れるメモ帳です。ピン留め、★の重要度、タグ、ロック、アーカイブ、ゴミ箱があります。入力すると自動で保存されます。メモに期限を付けるとTodoリストにも出て、完了も連動します。★4つ以上の重要なフォルダとメモは、メモページの上の「⭐ 重要」にすぐ見える形で出ます。"],
 ["✅ Todo","「メモ・Todo」の上部の切り替えで開く、やることの一覧です。期限を入れると期限切れ・今日まで・明日までが分かり、★で重要度も付けられます。フォルダで分けることもできます。期限を付けたメモも「📝メモ」の印つきでここに出ます。"],
@@ -7531,7 +8526,7 @@ return h+"</div></details>";
 }
 
 function settingsHTML(){
- let h=headerHTML();
+ let h=headerHTML("⚙️ 設定");
  const p=data.profile;
  h+='<details class="acc" open><summary>👤 プロフィールと体重'+helpBtn("settingsProfile")+'</summary><div class="inner">'+helpBox("settingsProfile")
   +'<div class="grid2"><label class="field"><span>生まれ年</span><input type="number" id="pf-birth" value="'+esc(p.birthYear)+'" placeholder="例：1976"></label>'
@@ -7540,6 +8535,9 @@ function settingsHTML(){
   +[["male","男性"],["female","女性"],["","回答しない"]].map(([id,name])=>'<button type="button" class="chip'+(p.sex===id?" on":"")+'" onclick="data.profile.sex=\''+id+"';save();render()\">"+name+"</button>").join("")+"</div></div>"
   +'<div class="grid2"><label class="field"><span>今の体重 kg</span><input type="number" step="0.1" id="pf-weight" value="'+esc(latestWeight()||"")+'" placeholder="今日の体重"></label>'
   +'<label class="field"><span>目標体重 kg</span><input type="number" step="0.1" id="pf-goal" value="'+esc(p.goalWeight)+'"></label></div>'
+  +'<div class="grid2"><label class="field"><span>都道府県</span><input type="text" id="pf-pref" value="'+esc(p.prefecture||"")+'" placeholder="例：○○県"></label>'
+  +'<label class="field"><span>市区町村</span><input type="text" id="pf-city" value="'+esc(p.city||"")+'" placeholder="例：○○市"></label></div>'
+  +'<p class="muted">県・市を入れると、ホームに今日の天気が出ます。番地までは入れないでください。</p>'
   +'<button class="btn yellow full" onclick="addWeight(\'pf-weight\')">⚖️ 今日の体重を記録</button>'
   +'<button class="btn primary full" onclick="saveProfile()">プロフィールを保存</button>'
   +(bmr()?'<p class="muted">基礎代謝 約'+num(bmr())+'kcal'+(intakeTarget()!==null?'／摂取の目安 '+num(intakeTarget())+'kcal':"")+"</p>":"")
@@ -7558,6 +8556,9 @@ function settingsHTML(){
   +'<div class="chips">'+[["left","🤚 左利き"],["right","✋ 右利き"],["normal","通常"]].map(([id,name])=>'<button type="button" class="chip'+(handMode()===id?" on":"")+'" style="--c:#3d9dbd" onclick="setHandMode(\''+id+'\')">'+name+"</button>").join("")+"</div>"
   +'<div class="switchrow" style="margin-top:12px"><label class="switch"><input type="checkbox" '+(reduceMotionOn()?"checked":"")+' onchange="setReduceMotion(this.checked)"><span class="track"></span></label>'
   +'<span>動きを減らす（アニメーションを止める）</span></div>'
+  +'<div class="switchrow" style="margin-top:12px"><label class="switch"><input type="checkbox" '+(swipeNavOn()?"checked":"")+' onchange="setSwipeNav(this.checked)"><span class="track"></span></label>'
+  +'<span>端から横スライドでページ切替（右で次・左で前）</span></div>'
+  +'<p class="muted">画面の左右の端から横にスライドすると、下のメニューと同じ順番でページが変わります。入力画面では切り替わりません。</p>'
   +'<p class="muted" style="margin:12px 0 6px">📌 お気に入りピン：選んだ項目がホームの上に固定されます。</p>'
   +'<div class="chips">'+PIN_ITEMS.map(([id,icon,name])=>'<button type="button" class="chip'+(homePins().includes(id)?" on":"")+'" style="--c:#e09a4e" onclick="togglePin(\''+id+'\')">'+icon+" "+name+"</button>").join("")+"</div>"
   +'<div class="btns" style="margin-top:12px"><button type="button" class="btn blue" onclick="speakToday()">🔊 今日を読み上げ</button>'
@@ -7618,6 +8619,12 @@ function settingsHTML(){
 }
 function saveProfile(){
  data.profile.birthYear=$("pf-birth").value;data.profile.height=$("pf-height").value;data.profile.goalWeight=$("pf-goal").value;
+ const prefEl=$("pf-pref"),cityEl=$("pf-city");
+ const newPref=prefEl?prefEl.value.trim():"",newCity=cityEl?cityEl.value.trim():"";
+ if(newPref!==(data.profile.prefecture||"")||newCity!==(data.profile.city||"")){
+  data.profile.prefecture=newPref;data.profile.city=newCity;
+  data.weatherCache=null;weatherState={status:"idle",key:"",failedAt:0};
+ }
  save();toast("プロフィールを保存しました");render();
 }
 function saveInitials(){for(const a of data.accounts)a.initial=parseAmt($("init-"+a.id).value)||0;if(!allInitialZero())data.balanceGuideDone=true;save();toast("初期残高を保存しました");render()}
@@ -7672,13 +8679,23 @@ function validateBackupData(d){
   if(typeof t.date!=="string"||typeof t.accountId!=="string")return"家計簿データが不正です";
  }
  for(const s of d.mealSets)if(!Array.isArray(s.items))return"食事セットのデータが不正です";
- for(const m of d.meals)if(!Array.isArray(m.items))return"食事データが不正です";
+ for(const m of d.meals){if(!Array.isArray(m.items))return"食事データが不正です";
+  if(m.photo!==undefined&&m.photo!==""&&(typeof m.photo!=="string"||m.photo.indexOf("data:image/")!==0||m.photo.length>2000000))return"食事の写真データが不正です"}
  for(const k of["folders","notes","todos","contacts"])
   for(const x of d[k])if(typeof x.id!=="string"||!x.id)return"「"+k+"」のIDが不正です";
  for(const n of d.notes){
   if(n.due!==undefined&&n.due!==""&&(typeof n.due!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(n.due)))return"メモの期限データが不正です";
   if(n.dueTime!==undefined&&n.dueTime!==""&&(typeof n.dueTime!=="string"||!/^\d{2}:\d{2}$/.test(n.dueTime)))return"メモの期限データが不正です";
   if(n.todoDone!==undefined&&typeof n.todoDone!=="boolean")return"メモの完了データが不正です";
+ }
+ if(d.profile.prefecture!==undefined&&typeof d.profile.prefecture!=="string")return"プロフィールの都道府県が不正です";
+ if(d.profile.city!==undefined&&typeof d.profile.city!=="string")return"プロフィールの市区町村が不正です";
+ if(d.weatherCache!==undefined&&d.weatherCache!==null){
+  const wc=d.weatherCache;
+  if(!isObj(wc)||typeof wc.key!=="string"||typeof wc.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(wc.date)
+   ||!Number.isFinite(Number(wc.fetchedAt))||!Number.isFinite(Number(wc.code)))return"天気データが不正です";
+  for(const k of["currentTemp","tempMax","tempMin","precipProb","lat","lon"])
+   if(wc[k]!==undefined&&wc[k]!==null&&!Number.isFinite(Number(wc[k])))return"天気データが不正です";
  }
  if(d.budgetFood!==undefined&&!Number.isFinite(Number(d.budgetFood)))return"食費予算が不正です";
  if(d.hogo!==undefined){
@@ -7729,6 +8746,7 @@ function validateBackupData(d){
  if(d.display!==undefined&&d.display.handMode!==undefined&&!["left","right","normal"].includes(d.display.handMode))return"片手モード設定のデータが不正です";
  if(d.display!==undefined&&d.display.reduceMotion!==undefined&&typeof d.display.reduceMotion!=="boolean")return"動きの設定のデータが不正です";
  if(d.display!==undefined&&d.display.memoTodoSide!==undefined&&!["memo","todo"].includes(d.display.memoTodoSide))return"メモ・Todo表示の設定データが不正です";
+ if(d.display!==undefined&&d.display.swipeNav!==undefined&&typeof d.display.swipeNav!=="boolean")return"スライド切替の設定データが不正です";
  if(d.homePins!==undefined&&(!Array.isArray(d.homePins)||d.homePins.some(x=>typeof x!=="string")))return"お気に入りピンのデータが不正です";
  if(d.usage!==undefined){
   if(!isObj(d.usage))return"よく使う順のデータが不正です";
@@ -7939,6 +8957,14 @@ setupGuideData();deviceChecksData();morningChecksData();
  }
  /* v6.3.0: メモ・Todo一体化で最後に開いていた側を「無ければ追加」で移行 */
  if(!["memo","todo"].includes(data.display.memoTodoSide))data.display.memoTodoSide="memo";
+ /* v7.1.0: プロフィールの県・市と天気キャッシュを「無ければ追加」で移行 */
+ if(!data.profile||typeof data.profile!=="object")data.profile={};
+ if(typeof data.profile.prefecture!=="string")data.profile.prefecture="";
+ if(typeof data.profile.city!=="string")data.profile.city="";
+ if(data.weatherCache!==null&&data.weatherCache!==undefined&&!weatherCacheData())data.weatherCache=null;
+ if(data.weatherCache===undefined)data.weatherCache=null;
+ /* v6.7.0: スライド切替（初期値はオン）を「無ければ追加」で移行 */
+ if(typeof data.display.swipeNav!=="boolean")data.display.swipeNav=true;
  if(!Array.isArray(data.homePins))data.homePins=[];
  data.homePins=data.homePins.filter(id=>PIN_ITEMS.some(x=>x[0]===id));
  if(!data.usage||typeof data.usage!=="object"||Array.isArray(data.usage))data.usage={};
@@ -8056,6 +9082,10 @@ if(typeof document!=="undefined"&&document.addEventListener){
  document.addEventListener("input",()=>{clearTimeout(draftTimer);draftTimer=setTimeout(persistDrafts,400)});
  document.addEventListener("visibilitychange",()=>{if(document.hidden)persistDrafts();applyNightTheme()});
  document.addEventListener("focusin",keyboardFocusIn);
+ /* v6.7.0: 端からの横スライドでページ切替（スクロールを止めないよう passive） */
+ document.addEventListener("touchstart",swipeTouchStart,{passive:true});
+ document.addEventListener("touchend",swipeTouchEnd,{passive:true});
+ document.addEventListener("touchcancel",swipeTouchCancel,{passive:true});
  document.addEventListener("focusout",keyboardFocusOut);
  document.addEventListener("click",e=>{
   if(ui._lpAt&&Date.now()-ui._lpAt<600&&!(e.target.closest&&e.target.closest(".lpmenu"))){
