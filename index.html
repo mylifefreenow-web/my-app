@@ -1582,7 +1582,7 @@ function seed(){return{
   {id:"kw-kochin",word:"工賃",type:"income",categoryId:"inc1",catName:"作業所B工賃",accountId:""},
   {id:"kw-nenkin",word:"年金",type:"income",categoryId:"inc2",catName:"障害年金",accountId:""},
   {id:"kw-hogo",word:"保護費",type:"income",categoryId:"inc0",catName:"生活保護費",accountId:""}],
- fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:250000,payments:[]},setupGuide:{skipped:{},doneSteps:[]},deviceChecks:{},morningChecks:{},bentoDismissed:{},debits:[],sleepLogs:[],sleepPending:null,usage:{},drafts:{},weatherCache:null,lastBackupAt:""
+ fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:250000,payments:[]},setupGuide:{skipped:{},doneSteps:[]},deviceChecks:{},morningChecks:{},bentoDismissed:{},debits:[],sleepLogs:[],sleepPending:null,usage:{},drafts:{},weatherCache:null,lastBackupAt:"",defaultListsDone:false
 }}
 let storageOK=true;
 function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return seed();const d=JSON.parse(raw);const s=seed();for(const k in s)if(d[k]===undefined)d[k]=s[k];return d}catch(e){storageOK=false;return seed()}}
@@ -2752,8 +2752,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.2.11";
-const APP_BUILD="2026/12/16 21:26";
+const APP_VERSION="v10.2.12";
+const APP_BUILD="2026/12/16 21:37";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -10574,6 +10574,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v10.2.12","デフォルトのリスト7件（買い物・やりたいこと・欲しいもの・観たい映画・観たいドラマ・やりたいゲーム・開発したいアプリ）を追加した"],
  ["2026年12月16日","v10.2.11","メモの＋リストに見本（買い物・持ち物・欲しいもの）を追加し、ワンタップで作れるようにした"],
  ["2026年12月16日","v10.2.10","メモページでフォルダアイコンが下の文字に重なる表示を直した"],
  ["2026年12月16日","v10.2.9","メモページ下部のボタン列を2段のグリッドに作り直し、重ならず文字が切れないようにした"],
@@ -10878,6 +10879,7 @@ function validateBackupData(d){
   }
  }
  if(d.balanceGuideDone!==undefined&&typeof d.balanceGuideDone!=="boolean")return"残高案内の記録が不正です";
+ if(d.defaultListsDone!==undefined&&typeof d.defaultListsDone!=="boolean")return"デフォルトリストの記録が不正です";
  if(d.bentoDismissed!==undefined){
   if(!isObj(d.bentoDismissed))return"弁当提案の見送りデータが不正です";
   for(const k in d.bentoDismissed)if(typeof d.bentoDismissed[k]!=="boolean")return"弁当提案の見送りデータが不正です";
@@ -11270,6 +11272,29 @@ setupGuideData();deviceChecksData();morningChecksData();
   if(typeof t.updatedAt!=="number")t.updatedAt=Date.now()+i;
  });
  for(const c of data.contacts)if(typeof c.updatedAt!=="number")c.updatedAt=Date.now();
+ /* v10.2.12: デフォルトのリスト7件を一度だけ追加する。
+    既に同じ名前（絵文字つき・空白違い含む）のリストがあれば重複させない。
+    追加済みフラグを立てるので、ユーザーが後で消しても復活しない。 */
+ if(data.defaultListsDone!==true){
+  const normTitle=t=>String(t||"").replace(/^[\s\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]+/u,"").replace(/[\s　]+/g,"");
+  const defaults=[
+   ["default-list-shopping","買い物リスト"],
+   ["default-list-want-to-do","やりたいこと リスト"],
+   ["default-list-want","欲しいもの リスト"],
+   ["default-list-movie","観たい映画 リスト"],
+   ["default-list-drama","観たいドラマ リスト"],
+   ["default-list-game","やりたいゲーム リスト"],
+   ["default-list-app","開発したいアプリ リスト"]];
+  let order=data.notes.filter(n=>!(n.folderId||"")).reduce((m,n)=>Math.max(m,typeof n.sortOrder==="number"?n.sortOrder:0),0);
+  for(const [id,title] of defaults){
+   if(data.notes.some(n=>n.id===id||(n.kind==="list"&&normTitle(n.title)===normTitle(title))))continue;
+   order++;
+   data.notes.push({id,folderId:"",title,body:"",html:"",kind:"list",items:[],stars:0,pinned:false,
+    archived:false,locked:false,tags:[],color:"",catId:"",fromTpl:false,sortOrder:order,
+    updatedAt:Date.now(),deletedAt:null,due:"",dueTime:"",todoDone:false});
+  }
+  data.defaultListsDone=true;
+ }
 }
 
 /* ---------- v5.8.5: キーボード表示の判定（登録ボタン欄の重なり防止） ---------- */
