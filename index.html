@@ -1452,6 +1452,15 @@ html[data-font="large"] .mealcard{min-height:100px}
 .todo-sheet .chip,.mm-sheet .chip{min-width:0}
 .edit-sheet .livebar{min-width:0;max-width:100%}
 .edit-sheet .livebar>*{min-width:0}
+/* v10.3.13: 有酸素・筋トレの入力シートは同じ高さ・同じバランスにそろえ、揺れないようにする */
+.todo-sheet.ex-sheet{height:88dvh;max-height:88dvh;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto}
+.ex-sheet>.card{flex:1 0 auto;display:flex;flex-direction:column;min-width:0}
+.ex-sheet .formactions{margin-top:auto}
+.ex-sheet .livebar{animation:none;flex:none}
+.ex-sheet .chip:active{transform:none}
+.ex-sheet .ex-chiprow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:5px 0}
+.ex-sheet .ex-chiprow .chip{min-width:0;width:100%;padding-left:2px;padding-right:2px;white-space:nowrap;font-size:14.5px}
+html[data-font="large"] .ex-sheet .ex-chiprow .chip{font-size:15.5px}
 /* v10.3.12: 入力シート表示中は背景をスクロールさせない（全シート共通） */
 html.sheet-open,body.sheet-open{overflow:hidden;overscroll-behavior:none}
 .todo-sheet,.mm-sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
@@ -2799,8 +2808,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.3.12";
-const APP_BUILD="2026/12/16 22:43";
+const APP_VERSION="v10.3.13";
+const APP_BUILD="2026/12/16 22:45";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -3442,9 +3451,9 @@ function badgeHTML(n){
  return '<span class="navbadge" aria-label="未完了'+n+'件">'+badgeLabel(n)+"</span>";
 }
 /* v10.2.0: 下からの編集シート（Todo・予定と同じ方式を他カテゴリにも） */
-function editSheetHTML(title,closeFn,inner,deleteFn){
+function editSheetHTML(title,closeFn,inner,deleteFn,extraClass){
  return '<div class="todo-sheet-back" onclick="'+closeFn+'"></div>'
-  +'<div class="todo-sheet edit-sheet" role="dialog" aria-label="'+esc(title)+'">'
+  +'<div class="todo-sheet edit-sheet'+(extraClass?" "+extraClass:"")+'" role="dialog" aria-label="'+esc(title)+'">'
   +'<div class="todo-sheet-head">'
   +(deleteFn?'<button type="button" class="iconbtn" aria-label="削除" onclick="'+deleteFn+'">🗑</button>':"")
   +'<b>'+esc(title)+'</b><span class="sp"></span>'
@@ -3479,7 +3488,10 @@ function render(){
  const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML};
  const appEl=$("app");
  if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
- try{$("app").innerHTML=warn+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"")+(ui.photoViewId?photoViewerHTML():"")}
+ const prevExSheet=appEl&&appEl.querySelector?appEl.querySelector(".todo-sheet.ex-sheet"):null;
+ const prevExScroll=prevExSheet?prevExSheet.scrollTop:null;
+ try{$("app").innerHTML=warn+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"")+(ui.photoViewId?photoViewerHTML():"");
+  if(prevExScroll!==null&&appEl.querySelector){const ns=appEl.querySelector(".todo-sheet.ex-sheet");if(ns){ns.scrollTop=prevExScroll;ns.scrollLeft=0}}}
  catch(err){$("app").innerHTML=warn+'<div class="card"><h2 class="h2">⚠️ 表示エラー</h2><p class="muted">'+esc(err&&err.message||err)+'</p><button type="button" class="btn primary full" onclick="go(\'home\')">ホームへ戻る</button></div>'}
  scrollHourRows();
  renderDrawer();
@@ -6235,9 +6247,9 @@ function exSheetHTML(){
    +'<input type="number" id="ef-load" placeholder="例：20" value="'+esc(f.loadKg)+'" oninput="ui.exForm.loadKg=this.value;updateExLive()"></label>'+numPadHTML("ef-load",{decimal:true,label:"重量"})
    +'<div class="field"><span>何回・何セット？</span>'
    +'<div style="display:grid;grid-template-columns:1fr;gap:10px">'
-   +'<div><small class="muted">回数（1セット）</small><div class="chips" style="flex-wrap:nowrap">'+[10,20,30,40,50].map(n=>'<button type="button" class="chip'+(Number(f.reps)===n?" on":"")+'" style="--c:#d96a63;flex:1;padding-left:2px;padding-right:2px" aria-pressed="'+(Number(f.reps)===n)+'" onclick="setExField(\'reps\','+n+',\'ef-reps\')">'+n+"回</button>").join("")+"</div>"
+   +'<div><small class="muted">回数（1セット）</small><div class="ex-chiprow">'+[10,20,30,40,50].map(n=>'<button type="button" class="chip'+(Number(f.reps)===n?" on":"")+'" style="--c:#d96a63" aria-pressed="'+(Number(f.reps)===n)+'" onclick="setExField(\'reps\','+n+',\'ef-reps\')">'+n+"回</button>").join("")+"</div>"
    +'<input type="number" id="ef-reps" aria-label="回数を直接入力" placeholder="回数" value="'+esc(f.reps)+'" oninput="ui.exForm.reps=this.value;updateExLive()"></div>'
-   +'<div><small class="muted">セット数</small><div class="chips" style="flex-wrap:nowrap">'+[1,2,3,4,5].map(n=>'<button type="button" class="chip'+(Number(f.sets)===n?" on":"")+'" style="--c:#d96a63;flex:1;padding-left:2px;padding-right:2px" aria-pressed="'+(Number(f.sets)===n)+'" onclick="setExField(\'sets\','+n+',\'ef-sets\')">'+n+"セット</button>").join("")+"</div>"
+   +'<div><small class="muted">セット数</small><div class="ex-chiprow">'+[1,2,3,4,5].map(n=>'<button type="button" class="chip'+(Number(f.sets)===n?" on":"")+'" style="--c:#d96a63" aria-pressed="'+(Number(f.sets)===n)+'" onclick="setExField(\'sets\','+n+',\'ef-sets\')">'+n+"セット</button>").join("")+"</div>"
    +'<input type="number" id="ef-sets" aria-label="セット数を直接入力" placeholder="セット数" value="'+esc(f.sets)+'" oninput="ui.exForm.sets=this.value;updateExLive()"></div>'
    +"</div>"
    +'<p class="muted" style="margin:8px 0 0">'+esc(strengthLabel(f.loadKg,f.reps,f.sets))+"（合計"+num((Number(f.reps)||0)*(Number(f.sets)||0))+"回）</p></div>";
@@ -6248,7 +6260,7 @@ function exSheetHTML(){
   +'<button type="button" class="btn full" onclick="closeExForm()">戻る</button>'
   +(f.id?'<button type="button" class="btn danger sub full" onclick="deleteEx()">🗑 削除</button>':"")+'</div>';
  h+="</div>";
- return editSheetHTML(title,"closeExForm()",h+exBarHTML());
+ return editSheetHTML(title,"closeExForm()",h+exBarHTML(),null,"ex-sheet");
 }
 function syncExForm(){const f=ui.exForm;if(!f)return;
  /* 軽作業は2時間／4時間の2択で分数入力欄がない。種目切替直後の再描画で
@@ -10715,6 +10727,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v10.3.13","有酸素と筋トレの入力シートを同じ大きさ・同じバランスにそろえ、入力画面が上下左右に揺れないようにした"],
  ["2026年12月16日","v10.3.12","有酸素などの入力シートが開いている間は、背景がスクロールしないようにした"],
  ["2026年12月16日","v10.3.11","筋トレ記録などの下からの編集シートが画面からはみ出さないようにした"],
  ["2026年12月16日","v10.3.10","ゴミ箱に「全部削除」ボタンを付け、確認してから全件完全に削除できるようにした"],
