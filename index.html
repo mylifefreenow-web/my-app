@@ -2786,8 +2786,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.3.9";
-const APP_BUILD="2026/12/16 22:25";
+const APP_VERSION="v10.3.10";
+const APP_BUILD="2026/12/16 22:37";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -4850,7 +4850,8 @@ function schedTrashHTML(){
  const items=data.schedules.filter(x=>x.deletedAt)
   .sort((a,b)=>String(b.deletedAt).localeCompare(String(a.deletedAt)));
  let h='<div class="todo-subbar"><button class="btn small" onclick="ui.schedView=\'list\';render()">‹ 戻る</button>'
-  +'<b>🗑 ゴミ箱 '+items.length+"件</b></div>"
+  +'<b>🗑 ゴミ箱 '+items.length+"件</b>"
+  +(items.length?'<button class="btn small danger" onclick="purgeAllSchedTrash()">全部削除</button>':"")+"</div>"
   +'<p class="muted">削除から30日たつと、自動で完全に削除されます。</p><div class="todo-list">';
  if(!items.length)h+=emptyHTML("ゴミ箱は空です。");
  for(const x of items){
@@ -4862,6 +4863,13 @@ function schedTrashHTML(){
  return h+"</div>";
 }
 function restoreSched(id){const x=byId(data.schedules,id);if(!x)return;x.deletedAt=null;save();toast("復元しました");render()}
+function purgeAllSchedTrash(){
+ const n=data.schedules.filter(x=>x.deletedAt).length;
+ if(!n){toast("ゴミ箱は空です");return}
+ if(!confirm("ゴミ箱の予定 "+n+"件を全部完全に削除しますか？\n元に戻せません。"))return;
+ data.schedules=data.schedules.filter(x=>!x.deletedAt);
+ save();toast("ゴミ箱を全部削除しました");render();
+}
 function purgeSched(id){
  const x=byId(data.schedules,id);if(!x)return;
  if(!confirm("「"+x.title+"」を完全に削除しますか？元に戻せません。"))return;
@@ -9790,7 +9798,8 @@ function todoTrashHTML(){
  const items=data.todos.filter(t=>t.deletedAt)
   .sort((a,b)=>String(b.deletedAt).localeCompare(String(a.deletedAt)));
  let h='<div class="todo-subbar"><button class="btn small" onclick="ui.todoView=\'list\';render()">‹ 戻る</button>'
-  +'<b>🗑 ゴミ箱 '+items.length+"件</b></div>"
+  +'<b>🗑 ゴミ箱 '+items.length+"件</b>"
+  +(items.length?'<button class="btn small danger" onclick="purgeAllTodoTrash()">全部削除</button>':"")+"</div>"
   +'<p class="muted">削除から30日たつと、自動で完全に削除されます。</p><div class="todo-list">';
  if(!items.length)h+=emptyHTML("ゴミ箱は空です。");
  for(const t of items){
@@ -9800,6 +9809,13 @@ function todoTrashHTML(){
    +'<button class="btn small danger" onclick="purgeMemoItem(\'todo\',\''+t.id+'\')">完全に削除</button></span></div>';
  }
  return h+"</div>";
+}
+function purgeAllTodoTrash(){
+ const n=data.todos.filter(t=>t.deletedAt).length;
+ if(!n){toast("ゴミ箱は空です");return}
+ if(!confirm("ゴミ箱のTodo "+n+"件を全部完全に削除しますか？\n元に戻せません。"))return;
+ data.todos=data.todos.filter(t=>!t.deletedAt);
+ save();toast("ゴミ箱を全部削除しました");render();
 }
 function trashDoneTodos(){
  const done=alive(data.todos).filter(t=>t.done);
@@ -10679,6 +10695,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v10.3.10","ゴミ箱に「全部削除」ボタンを付け、確認してから全件完全に削除できるようにした"],
  ["2026年12月16日","v10.3.9","キーワードの編集フォームが開いたらその場所まで移動するようにした"],
  ["2026年12月16日","v10.3.8","カテゴリなどのチップをタップしても並びが動かないようにした"],
  ["2026年12月16日","v10.3.7","天気の更新ボタンを押しやすい大きさにした"],
@@ -10883,6 +10900,7 @@ function settingsHTML(){
  for(const[kind,label]of[["transactions","家計簿"],["meals","食事"],["exLogs","運動"],["schedules","予定"],["notes","メモ"],["todos","Todo"],["contacts","連絡帳"],["folders","フォルダ"]])
   for(const x of data[kind]||[])if(x.deletedAt)trash.push({kind,label,x});
  h+='<details class="acc"><summary>🗑️ ゴミ箱（'+trash.length+'件）'+helpBtn("trash")+'</summary><div class="inner">'+helpBox("trash")
+  +(trash.length?'<button class="btn danger full" onclick="purgeAllTrash()">🗑 全部削除（'+trash.length+'件）</button>':"")
   +(trash.length?trash.map(({kind,label,x})=>'<div class="row"><span class="grow"><b>'+label+'</b><small>'+esc(x.title||x.name||x.text||x.memo||x.date||"")+"／"+String(x.deletedAt).slice(0,10)+'に削除</small></span>'
     +'<button class="btn small blue" onclick="restoreTrash(\''+kind+"','"+x.id+'\')">元に戻す</button>'
     +'<button class="btn small danger" onclick="purgeTrash(\''+kind+"','"+x.id+'\')">完全に削除</button></div>').join("")
@@ -10913,6 +10931,15 @@ function restoreTrash(kind,id){
  save();toast("元に戻しました");render();
 }
 function purgeTrash(kind,id){const x=byId(data[kind],id);if(!confirm("ゴミ箱から完全に削除しますか？\n消えるもの：「"+((x&&(x.title||x.name||x.text||x.memo||x.date))||"記録")+"」\n完全に削除すると、元に戻せません。"))return;data[kind]=data[kind].filter(x=>x.id!==id);save();render()}
+/* v10.3.10: ゴミ箱の一括削除（確認してから全件完全に削除） */
+function purgeAllTrash(){
+ const kinds=["transactions","meals","exLogs","schedules","notes","todos","contacts","folders"];
+ const n=kinds.reduce((a,k)=>a+(data[k]||[]).filter(x=>x.deletedAt).length,0);
+ if(!n){toast("ゴミ箱は空です");return}
+ if(!confirm("ゴミ箱の中身 "+n+"件を全部完全に削除しますか？\n元に戻せません。"))return;
+ for(const k of kinds)data[k]=(data[k]||[]).filter(x=>!x.deletedAt);
+ save();toast("ゴミ箱を全部削除しました");render();
+}
 function deleteAll(){const n=alive(data.transactions).length+alive(data.meals).length+alive(data.exLogs).length+alive(data.schedules).length+alive(data.notes).length+alive(data.todos).length+alive(data.contacts).length;if(!confirm("すべての記録を削除しますか？\n消えるもの：家計簿・食事・運動・予定・メモ・Todo・連絡帳など約"+n+"件と、体重・水分・睡眠・返済の記録。\nゴミ箱にも残らず、元に戻せません。先にバックアップをおすすめします。"))return;
  const keep={profile:data.profile,display:data.display};data=seed();data.profile=keep.profile;if(keep.display)data.display=keep.display;ensureFields();save();toast("すべて削除しました");render()}
 function chatgptSummary(){
