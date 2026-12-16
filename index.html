@@ -807,6 +807,21 @@ html[data-font="large"] .menutile .mmain small{font-size:13.5px}
 .menudetail{animation:menuopen .22s ease-out}
 .menudetail>.card,.menudetail>details.acc{margin:0 0 10px}
 .menudetail>:last-child{margin-bottom:0}
+/* v8.2.4: 更新ポップアップ／水不足バッジ */
+.update-popup-wrap{position:fixed;inset:0;z-index:60;display:grid;place-items:center;
+ background:rgba(30,38,58,.38);padding:24px}
+.update-popup{background:var(--surface);color:var(--ink);border-radius:20px;
+ padding:22px 20px;max-width:340px;width:100%;text-align:center;
+ box-shadow:0 14px 36px rgba(38,50,77,.28);animation:pop .25s}
+.update-popup b{display:block;font-size:19px;margin-bottom:6px}
+.update-popup p{margin:0;color:var(--sub);font-weight:700;line-height:1.55}
+.update-popup .btn{margin-top:14px;min-width:120px}
+.update-spin{display:block;font-size:30px;margin-bottom:8px;animation:updatespin 1.1s linear infinite}
+@keyframes updatespin{to{transform:rotate(360deg)}}
+html[data-motion=reduce] .update-spin{animation:none}
+@media(prefers-reduced-motion:reduce){.update-spin{animation:none}}
+.progbadge.water{background:#3d9dbd;font-size:12px}
+.water-note{margin:8px 2px 2px;color:var(--sub);font-weight:700;line-height:1.55}
 /* v8.2.3: 開いた詳細の閉じるボタン／ミカサタイルのMマーク */
 .menudetail-close{display:flex;justify-content:flex-end;margin:0 0 6px}
 .menudetail-close .btn{min-height:36px;padding:2px 14px;border-radius:999px;font-size:14px;
@@ -2381,8 +2396,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v8.2.3";
-const APP_BUILD="2026/12/16 18:17";
+const APP_VERSION="v8.2.4";
+const APP_BUILD="2026/12/16 18:21";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -2457,7 +2472,7 @@ const HELP_TEXT={
  memoImportant:"★4つ以上のフォルダやメモがここに集まります。大切なものに★を付けると、後から探しやすくなります。",
  stars:"★が多いほど大切という印です。重要度順に並べ替えると、★の多いものが上に来ます。同じ星をもう一度押すと解除できます。",
  quick:"よく使う記録を1回押すだけで登録できます。例：「作業所B弁当」を押すと、今日の昼ごはんに登録されます。間違えたら、表示される「取り消す」で戻せます。「編集」で追加・削除もできます。",
- progress:"今日の食事・運動・体重・予定が済んだかどうかです。緑の丸が済んだもの、グレーがまだのものです。押すとそのページへ行けます。予定は、今日の予定を全部完了にすると緑になります（予定がない日も緑です）。下のメニューの赤い数字は、まだ済んでいない件数です。記録したり完了にしたりすると消えます。食事は朝10時・昼14時・夜21時を過ぎて未記録の分、運動は17時を過ぎて未記録のときに出ます。水分は17時を過ぎて目標の半分未満のとき、運動のバッジに1つ増えます（水の記録は運動ページにあります）。",
+ progress:"今日の食事・運動・体重・予定が済んだかどうかです。緑の丸が済んだもの、グレーがまだのものです。押すとそのページへ行けます。予定は、今日の予定を全部完了にすると緑になります（予定がない日も緑です）。下のメニューの赤い数字は、まだ済んでいない件数です。記録したり完了にしたりすると消えます。食事は朝10時・昼14時・夜21時を過ぎて未記録の分、運動は17時を過ぎて未記録のときに出ます。水分は17時を過ぎて目標の半分未満のとき、下のメニューの運動バッジに1つ増えます（水の記録は運動ページにあります）。今日の進み具合では、運動が済んでいれば運動に赤い数字は付けず、💧と「水不足」で理由が分かるようにします。",
  nightDark:"オンにすると、22時から朝6時まで画面が自動で暗くなります。iPhone自体のダークモードとは別に働きます。朝になると元の表示に戻ります。",
  fontSize:"アプリ全体の文字の大きさです。疲れた日や夜は「大きめ」が読みやすくなります。メモ帳の文字サイズは、メモの設定で別に変えられます。",
  water:"1日の水分の目安です。最新の体重×約30ml（65歳以上は約25ml）を、コップ1杯200mlで割って杯数にしています。例：65kgなら約1,950mlで10杯が目安です。体重が未記録のときは一般的な目安として8杯を表示します。食事からも水分は取れるので、無理に飲み切る必要はありません。医師から水分量の指示がある場合は、そちらを優先してください。ミカサに「水 1杯」「水飲んだ」と書いても記録できます。",
@@ -2470,7 +2485,7 @@ const HELP_TEXT={
  globalSearch:"メモ・予定・家計簿・連絡帳・Todoをまとめて探せます。例：「タバコ」と入れると、メモも家計簿の記録も出ます。結果を押すと、その記録の画面へ移動します。ひらがなとカタカナの違いは気にしなくて大丈夫です。",
  backupReminder:"最後にバックアップしてから30日以上たつと、ホームでお知らせします。記録はこの端末の中だけにあるので、月に1回くらいのバックアップが安心です。バックアップを保存すると、お知らせは消えます。",
  setupGuide:"残高・プロフィール（生まれ年・身長・今の体重・目標体重・県・市）・食費予算・生活保護費の内訳・返済の元金を、ミカサと一問一答で順番に入れる入口です。県・市はトップ画面の天気に、生活保護費の内訳は使えるお金の計算に使います。終わっていない項目だけが出て、全部終わると入口は消えます。スキップもでき、設定からいつでも再実行できます。例：現金の残高に3000と入れると、現金残高が3,000円に合います。",
- aboutApp:"バージョンとビルド（作られた日時）、記録がこの端末に保存できているか、保存容量の目安が見られます。「更新を確認して再読み込み」は、古い画面が残っているときに、キャッシュを避けて読み直すボタンです。画面右上のバージョン番号の下にある⟳ボタンでも同じことができます。どちらも記録は消えません。",
+ aboutApp:"バージョンとビルド（作られた日時）、記録がこの端末に保存できているか、保存容量の目安が見られます。「更新を確認して再読み込み」は、古い画面が残っているときに、キャッシュを避けて読み直すボタンです。画面右上のバージョン番号の下にある「⟳ 更新」ボタンでも同じことができます。押すと「更新しています。しばらくお待ちください」と出て、読み直したあとに「更新完了」と今のバージョンが表示されます。バージョンが変わっていないときは、そのことも表示されます。どちらも記録は消えません。",
  errorLog:"実機で出たエラーの記録です。日時と内容が新しい順に並びます。個人情報は入れない形で保存され、バックアップにも含まれません。直してほしいときは「コピーする」でコピーして、モコのチャットに貼ってください。",
  manual:"各ページの使い方を短くまとめた取説です。項目ごとの細かい説明は、各画面の「？」ボタンでも見られます。",
 morning:"朝に、体重・水・今日の予定・Todoをまとめて確認するリストです。予定とTodoは分けて出ます。体重と水はその場で記録でき、Todoは○で完了にできます。全部済むとホームから消えます。下のメニューの赤い数字（バッジ）とも連動しています。",
@@ -2516,7 +2531,7 @@ function drawerHTML(){
  const bd=navBadges();
  const overdue=allTodoItems().filter(t=>!t.done&&t.due&&t.due<today()).length;
  const subs={home:"今日のバランス・ミカサ",schedule:"予定とカウントダウン",meal:"朝・昼・夜・間食",
-  exercise:"有酸素・筋トレ",finance:"残高・買い物リスト",
+  exercise:bd.water?"有酸素・筋トレ・💧水不足":"有酸素・筋トレ",finance:"残高・買い物リスト",
   memotodo:overdue?"メモ帳・Todo（期限切れ "+overdue+"件）":"メモ帳・やることと期限",
   contacts:"電話番号とフォルダ",settings:"プロフィール・バックアップ"};
  let h='<div class="drawer-wrap'+(ui._drawerShown?" open":"")+'" id="drawer-wrap">'
@@ -3007,9 +3022,11 @@ function navBadges(now){
  const home=weight;
  const meal=[["breakfast",10],["lunch",14],["dinner",21]]
   .filter(([type,at])=>hour>=at&&!alive(data.meals).some(m=>m.date===t&&m.type===type)).length;
- const exercise=((hour>=17&&!alive(data.exLogs).some(e=>e.date===t))?1:0)+water;
+ const exerciseOnly=(hour>=17&&!alive(data.exLogs).some(e=>e.date===t))?1:0;
+ const exercise=exerciseOnly+water;
  const todo=allTodoItems().filter(x=>!x.done&&x.due&&x.due<=t).length;
- return{home,weight,water,schedule,meal,exercise,todo};
+ return{home,weight,water,waterCups:waterCupsOn(t),waterTargetCups:waterTarget().cups,
+  schedule,meal,exercise,exerciseOnly,todo};
 }
 function badgeLabel(n){return n>9?"9+":String(n)}
 function badgeHTML(n){
@@ -3900,7 +3917,7 @@ function homeHTML(){
  if(morningVisible())todayItems.push({id:"morning",icon:"🌅",title:"朝の確認リスト",
   summary:"あと"+morningRemaining()+"件（体重・水・予定・Todo）",detail:morningListHTML(),badge:morningRemaining()});
  todayItems.push({id:"progress",icon:"✅",title:"今日の進み具合",
-  summary:(st.count>0?"連続記録 "+st.count+"日目":"連続記録はまだ0日")+(bd.home+bd.meal+bd.exercise+bd.schedule>0?"・未完了 "+(bd.home+bd.meal+bd.exercise+bd.schedule)+"件":"・全部済んでいます"),
+  summary:(st.count>0?"連続記録 "+st.count+"日目":"連続記録はまだ0日")+(bd.home+bd.meal+bd.exercise+bd.schedule>0?"・未完了 "+(bd.home+bd.meal+bd.exercise+bd.schedule)+"件"+(bd.water?"（水不足を含む）":""):"・全部済んでいます"),
   detail:todayProgressHTML(),badge:bd.home+bd.meal+bd.exercise+bd.schedule});
  todayItems.push({id:"balance",icon:"📊",title:"今日のバランス",summary:balSummary,detail:balanceCardHTML(b)});
  todayItems.push({id:"schedule",icon:"📅",title:"次の予定",summary:schedSummary,detail:schedDetail,badge:bd.schedule});
@@ -5967,7 +5984,7 @@ function focusWeight(){
  const el=$("weight-input");
  if(el){el.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>el.focus(),350)}
 }
-function todayProgressHTML(){
+function todayProgressHTML(now){
  const t=today();
  const meal=alive(data.meals).some(m=>m.date===t);
  const ex=alive(data.exLogs).some(e=>e.date===t);
@@ -5975,16 +5992,22 @@ function todayProgressHTML(){
  const todays=occurrencesOn(t);
  const schedDone=todays.filter(o=>(o.sched.doneDates||[]).includes(t)).length;
  const sched=todays.length===0||schedDone===todays.length;
- const bd=navBadges();
+ const bd=navBadges(now);
+ const exSub=(ex?num(exKcalOn(t))+"kcal":"まだ")+(bd.water?"・💧水不足":"");
  const items=[
-  [meal,"🍚 食事",meal?num(mealKcalOn(t))+"kcal":"まだ","go('meal')",bd.meal],
-  [ex,"🏃 運動",ex?num(exKcalOn(t))+"kcal":"まだ","go('exercise')",bd.exercise],
-  [wt,"⚖️ 体重",wt?"記録済み":"まだ","focusWeight()",bd.weight],
-  [sched,"📅 予定",todays.length?schedDone+"/"+todays.length+"件完了":"予定なし","go('schedule')",bd.schedule]];
+  [meal,"🍚 食事",meal?num(mealKcalOn(t))+"kcal":"まだ","go('meal')",bd.meal,""],
+  [ex,"🏃 運動",exSub,"go('exercise')",bd.exerciseOnly,
+   bd.water&&!bd.exerciseOnly?'<span class="progbadge water" aria-label="水が不足しています">💧</span>':""],
+  [wt,"⚖️ 体重",wt?"記録済み":"まだ","focusWeight()",bd.weight,""],
+  [sched,"📅 予定",todays.length?schedDone+"/"+todays.length+"件完了":"予定なし","go('schedule')",bd.schedule,""]];
+ const waterNote=bd.water
+  ?'<p class="water-note">💧 '+(ex?"運動は済んでいます。残っているのは水です":"水が不足しています")
+   +'（今'+bd.waterCups+'杯／目安'+bd.waterTargetCups+'杯）。水の記録は運動ページにあります。</p>'
+  :"";
  return '<div class="card" style="padding-bottom:6px"><h2 class="h2">今日の進み具合'+helpBtn("progress")+'</h2>'+helpBox("progress")+helpBox("streak")
-  +'<div class="progrow">'+items.map(([on,name,sub,fn,n])=>
-   '<button type="button" class="prog'+(on?" on":"")+'" onclick="'+fn+'">'+(n?'<span class="progbadge" aria-label="未完了'+n+'件">'+badgeLabel(n)+"</span>":"")+'<span class="progdot">'+(on?"✓":"○")+'</span><b>'+name+'</b><small>'+sub+"</small></button>").join("")
-  +"</div>"+streakLineHTML()+"</div>";
+  +'<div class="progrow">'+items.map(([on,name,sub,fn,n,extra])=>
+   '<button type="button" class="prog'+(on?" on":"")+'" onclick="'+fn+'">'+(n?'<span class="progbadge" aria-label="未完了'+n+'件">'+badgeLabel(n)+"</span>":extra)+'<span class="progdot">'+(on?"✓":"○")+'</span><b>'+name+'</b><small>'+sub+"</small></button>").join("")
+  +"</div>"+waterNote+streakLineHTML()+"</div>";
 }
 function quickSetOf(q){return data.mealSets.find(s=>s.id===q.setId)||data.mealSets.find(s=>s.name===q.setName)}
 function quickDoneToday(q){
@@ -9469,12 +9492,57 @@ function fmtErrWhen(iso){
  const p=n=>String(n).padStart(2,"0");
  return d.getFullYear()+"/"+p(d.getMonth()+1)+"/"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
 }
-function reloadFresh(){
+/* v8.2.4: 更新ボタン。押したら「しばらくお待ちください」を出し、
+   読み直したあとに「更新完了（バージョン）」を表示する。
+   バージョンが変わっていない場合も、そのことが分かる表示にする。 */
+const UPDATE_PENDING_KEY=KEY+"-update-pending";
+const LAST_VERSION_KEY=KEY+"-last-version";
+function showUpdatePopup(title,msg,waiting){
  try{
-  const u=new URL(location.href);
-  u.searchParams.set("r",String(Date.now()));
-  location.replace(u.toString());
- }catch(e){location.reload()}
+  let wrap=document.getElementById("update-popup");
+  if(!wrap){wrap=document.createElement("div");wrap.id="update-popup";document.body.appendChild(wrap)}
+  wrap.innerHTML='<div class="update-popup-wrap" role="alertdialog" aria-label="'+esc(title)+'">'
+   +'<div class="update-popup">'
+   +(waiting?'<span class="update-spin" aria-hidden="true">⟳</span>':"")
+   +'<b>'+esc(title)+'</b><p>'+esc(msg)+'</p>'
+   +(waiting?"":'<button type="button" class="btn primary" onclick="closeUpdatePopup()">OK</button>')
+   +'</div></div>';
+ }catch(e){}
+}
+function closeUpdatePopup(){
+ const wrap=document.getElementById("update-popup");
+ if(wrap)wrap.innerHTML="";
+}
+function reloadFresh(){
+ try{sessionStorage.setItem(UPDATE_PENDING_KEY,JSON.stringify({from:APP_VERSION,at:Date.now()}))}catch(e){}
+ try{localStorage.setItem(UPDATE_PENDING_KEY,JSON.stringify({from:APP_VERSION,at:Date.now()}))}catch(e){}
+ showUpdatePopup("更新しています","しばらくお待ちください…",true);
+ setTimeout(()=>{
+  try{
+   const u=new URL(location.href);
+   u.searchParams.set("r",String(Date.now()));
+   location.replace(u.toString());
+  }catch(e){location.reload()}
+ },450);
+}
+function checkUpdateResult(){
+ let pending=null,last=null;
+ try{pending=JSON.parse(sessionStorage.getItem(UPDATE_PENDING_KEY)||"null")}catch(e){}
+ if(!pending){try{pending=JSON.parse(localStorage.getItem(UPDATE_PENDING_KEY)||"null")}catch(e){}}
+ try{sessionStorage.removeItem(UPDATE_PENDING_KEY)}catch(e){}
+ try{localStorage.removeItem(UPDATE_PENDING_KEY)}catch(e){}
+ try{last=localStorage.getItem(LAST_VERSION_KEY)}catch(e){}
+ try{localStorage.setItem(LAST_VERSION_KEY,APP_VERSION)}catch(e){}
+ if(last&&last!==APP_VERSION){
+  showUpdatePopup("更新完了","最新版 "+APP_VERSION+" になりました。記録はそのまま残っています。",false);
+  return "updated";
+ }
+ if(pending&&Date.now()-(Number(pending.at)||0)<10*60*1000){
+  showUpdatePopup("再読み込み完了",
+   "今のバージョンは "+APP_VERSION+" のままです。新しい版がまだ届いていないかもしれません。少し待って、もう一度「⟳ 更新」を押してください。",false);
+  return "same";
+ }
+ return "";
 }
 function errorLogText(){
  const list=errorLogRead();
@@ -10107,6 +10175,7 @@ if(typeof document!=="undefined"&&document.addEventListener){
 }
 if(typeof window!=="undefined"&&window.setInterval)setInterval(()=>applyNightTheme(),60000);
 applyDeepLink();
+checkUpdateResult();
 </script>
 </body>
 </html>
