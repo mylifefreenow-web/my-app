@@ -1277,6 +1277,10 @@ html[data-font="large"] .hist-date{font-size:14.5px}
 /* v8.6.1: NOWカードに薄い色（夜間表示でも --tint-blue が暗い色に切り替わる） */
 .nowcard{background:linear-gradient(180deg,var(--tint-blue),color-mix(in srgb,var(--tint-blue) 55%,var(--surface)))}
 .nowcard .nowlabel{color:var(--blue-d)}
+/* v8.7.3: iOSの日付入力が最小幅で列からはみ出し、隣の欄と重なるのを防ぐ */
+.grid2>*{min-width:0}
+.field input,.field select,.field textarea{min-width:0;max-width:100%}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;width:100%;min-width:0}
 </style>
 </head>
 <body>
@@ -2595,8 +2599,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v8.7.2";
-const APP_BUILD="2026/12/16 19:23";
+const APP_VERSION="v8.7.3";
+const APP_BUILD="2026/12/16 19:26";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -9904,6 +9908,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v8.7.3","体重の日付欄と体重欄が重ならないよう修正"],
  ["2026年12月16日","v8.7.2","ホームの体重の記録ボタンが画面内に収まるよう配置を修正"],
  ["2026年12月16日","v8.7.1","体重入力で733→73.3と自動で小数点。当日分は確認なしで更新"],
  ["2026年12月16日","v8.7.0","過去の日付でも体重を記録できるように"],
