@@ -2599,8 +2599,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v8.7.4";
-const APP_BUILD="2026/12/16 19:27";
+const APP_VERSION="v8.8.0";
+const APP_BUILD="2026/12/16 19:31";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -4152,24 +4152,104 @@ function homeHTML(){
  h+="</div>";
  return h;
 }
+/* v8.8.0: 体重グラフ（点に日付・kg、目標の破線、薄い塗り、軸の目盛り） */
+function kgText(v){return (Math.round(v*10)/10).toFixed(1)}
+function kgDiffText(v){const r=Math.round(v*10)/10;return (r>0?"+":r<0?"−":"±")+Math.abs(r).toFixed(1)+"kg"}
+function weightGraphSVG(points,goal){
+ const pts=[...points].sort((a,b)=>a.date.localeCompare(b.date));
+ if(!pts.length)return "";
+ const L=40,R=330,T=26,B=158,H=190;
+ const vals=pts.map(p=>p.kg).concat(goal? [goal]:[]);
+ let lo=Math.min(...vals),hi=Math.max(...vals);
+ if(hi-lo<2){const mid=(hi+lo)/2;lo=mid-1;hi=mid+1}
+ const pad=(hi-lo)*0.12;lo-=pad;hi+=pad;
+ const span=diffDays(pts[0].date,pts[pts.length-1].date);
+ const X=(p,i)=>pts.length===1?(L+R)/2:(span>0?L+diffDays(pts[0].date,p.date)/span*(R-L):L+i/(pts.length-1)*(R-L));
+ const Y=kg=>T+(1-(kg-lo)/(hi-lo))*(B-T);
+ const f=v=>Math.round(v*10)/10;
+ let s='<svg viewBox="0 0 340 '+H+'" style="width:100%;display:block" role="img" aria-label="体重の推移グラフ">';
+ /* 軸の目盛り（4本） */
+ for(let i=0;i<=3;i++){
+  const gv=lo+(hi-lo)*i/3,y=Y(gv);
+  s+='<line x1="'+L+'" x2="'+R+'" y1="'+f(y)+'" y2="'+f(y)+'" stroke="var(--line)" stroke-width="1"/>'
+   +'<text x="'+(L-5)+'" y="'+f(y+3.5)+'" font-size="10.5" text-anchor="end" fill="var(--faint)">'+kgText(gv)+'</text>';
+ }
+ s+='<text x="'+(L-5)+'" y="14" font-size="10.5" text-anchor="end" fill="var(--faint)">kg</text>';
+ /* 目標体重の破線 */
+ if(goal){
+  const gy=Y(goal);
+  s+='<line x1="'+L+'" x2="'+R+'" y1="'+f(gy)+'" y2="'+f(gy)+'" stroke="var(--ok)" stroke-width="1.8" stroke-dasharray="6 4" opacity="0.85"/>'
+   +'<text x="'+R+'" y="'+f(gy-5)+'" font-size="11" font-weight="700" text-anchor="end" fill="var(--ok)" style="paint-order:stroke" stroke="var(--surface)" stroke-width="3">目標 '+kgText(goal)+'kg</text>';
+ }
+ const coords=pts.map((p,i)=>({x:X(p,i),y:Y(p.kg),p}));
+ if(pts.length>=2){
+  /* 薄い塗りつぶし＋線 */
+  s+='<polygon points="'+coords.map(c=>f(c.x)+","+f(c.y)).join(" ")+" "+f(coords[coords.length-1].x)+","+B+" "+f(coords[0].x)+","+B
+   +'" fill="var(--blue)" opacity="0.14"/>';
+  s+='<polyline fill="none" stroke="var(--blue-d)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="'
+   +coords.map(c=>f(c.x)+","+f(c.y)).join(" ")+'"/>';
+ }
+ /* 点とkg表示（多いときは最初・最小・最大・最新だけ） */
+ let labelIdx=new Set(coords.map((c,i)=>i));
+ if(coords.length>8){
+  labelIdx=new Set([0,coords.length-1]);
+  let mn=0,mx=0;coords.forEach((c,i)=>{if(c.p.kg<coords[mn].p.kg)mn=i;if(c.p.kg>coords[mx].p.kg)mx=i});
+  labelIdx.add(mn);labelIdx.add(mx);
+ }
+ coords.forEach((c,i)=>{
+  const last=i===coords.length-1;
+  s+='<circle cx="'+f(c.x)+'" cy="'+f(c.y)+'" r="'+(last?5.5:4)+'" fill="'+(last?"var(--blue-d)":"var(--surface)")+'" stroke="var(--blue-d)" stroke-width="2.2"/>';
+  if(labelIdx.has(i)){
+   const above=c.y>T+16;
+   const anchor=c.x<L+24?"start":c.x>R-24?"end":"middle";
+   s+='<text x="'+f(c.x)+'" y="'+f(above?c.y-10:c.y+18)+'" font-size="'+(last?13:11.5)+'" font-weight="'+(last?800:600)
+    +'" text-anchor="'+anchor+'" fill="var(--ink)" style="paint-order:stroke" stroke="var(--surface)" stroke-width="3.5">'+kgText(c.p.kg)+'</text>';
+  }
+ });
+ /* 日付表示（最初・真ん中・最新） */
+ const dateIdx=pts.length===1?[0]:(pts.length>4?[0,Math.floor((pts.length-1)/2),pts.length-1]:[0,pts.length-1]);
+ [...new Set(dateIdx)].forEach(i=>{
+  const c=coords[i];
+  const anchor=pts.length===1?"middle":i===0?"start":i===pts.length-1?"end":"middle";
+  s+='<text x="'+f(c.x)+'" y="'+(B+18)+'" font-size="11" text-anchor="'+anchor+'" fill="var(--sub)">'
+   +(+c.p.date.slice(5,7))+"/"+(+c.p.date.slice(8))+'</text>';
+ });
+ return s+"</svg>";
+}
+function weightSummaryHTML(){
+ const all=[...data.weights].sort((a,b)=>a.date.localeCompare(b.date));
+ if(!all.length)return "";
+ const first=all[0],latest=all[all.length-1];
+ const goal=Number(data.profile.goalWeight)||null;
+ const total=latest.kg-first.kg;
+ const weekAgoDate=addDays(latest.date,-7);
+ const weekBase=[...all].reverse().find(x=>x.date<=weekAgoDate);
+ const week=weekBase?latest.kg-weekBase.kg:null;
+ const stat=(label,value)=>'<div style="flex:1;min-width:0;background:var(--tint-blue);border-radius:14px;padding:8px 6px;text-align:center">'
+  +'<small style="display:block;color:var(--sub);font-size:11.5px;font-weight:700">'+label+'</small>'
+  +'<b style="font-size:16px;white-space:nowrap">'+value+'</b></div>';
+ let h='<div style="display:flex;gap:8px;margin:10px 0">';
+ h+=all.length>=2?stat("スタートから",kgDiffText(total)):stat("記録","1件目");
+ h+=stat("今週の変化",week===null?"—":kgDiffText(week));
+ if(goal){
+  const remain=Math.round((latest.kg-goal)*10)/10;
+  h+=stat("目標まで",Math.abs(remain)<=0.05?"達成 🎉":"あと"+Math.abs(remain).toFixed(1)+"kg");
+ }else h+=stat("目標","未設定");
+ h+="</div>";
+ /* ミカサの一言（増えた日も責めない） */
+ let line;
+ if(all.length===1)line="最初の記録だね！ここから一緒に見ていこう。";
+ else if(goal&&Math.abs(latest.kg-goal)<=0.05)line="目標体重に到達したよ！すごい、よく頑張ったね🎉";
+ else if(total<=-0.1)line="スタートから"+Math.abs(total).toFixed(1)+"kg減ってるよ。この調子でいこう！";
+ else if(week!==null&&week<=-0.1)line="今週は"+Math.abs(week).toFixed(1)+"kg減ってるね。いい流れだよ。";
+ else if(Math.abs(total)<0.1)line="大きく変わらず安定してるね。記録を続けてるのがえらいよ。";
+ else line="体重は日によって上下するもの。記録を続けてるのが一番えらいよ。";
+ h+=mikasaBubble([line]);
+ return h;
+}
 function weightTrendChart(wt,goal){
- if(wt.points.length<2)return '<p class="muted">体重を2回以上記録すると、推移のグラフが出ます。</p>';
- const vals=wt.points.map(pt=>pt.kg).concat(goal===null?[]:[goal]);
- const lo=Math.floor(Math.min(...vals)-0.5),hi=Math.ceil(Math.max(...vals)+0.5);
- const span=Math.max(1,diffDays(wt.from,today()));
- const X=ds=>34+diffDays(wt.from,ds)/span*300;
- const Y=kg=>8+(1-(kg-lo)/(hi-lo))*114;
- let s='<svg viewBox="0 0 340 146" style="width:100%" role="img" aria-label="体重の推移">';
- for(const gv of [lo,(lo+hi)/2,hi])
-  s+='<line x1="34" x2="336" y1="'+Y(gv)+'" y2="'+Y(gv)+'" stroke="#dbe5f0"/><text x="30" y="'+(Y(gv)+4)+'" font-size="10" text-anchor="end" fill="#71809a">'+gv.toFixed(0)+"</text>";
- if(goal!==null)
-  s+='<line x1="34" x2="336" y1="'+Y(goal)+'" y2="'+Y(goal)+'" stroke="#d96a63" stroke-dasharray="5 4"/><text x="334" y="'+(Y(goal)-4)+'" font-size="10" text-anchor="end" fill="#c24e4a">目標 '+goal+"kg</text>";
- s+='<polyline fill="none" stroke="#3d9dbd" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="'
-  +wt.points.map(pt=>X(pt.date)+","+Y(pt.kg)).join(" ")+'"/>';
- s+=wt.points.map(pt=>'<circle cx="'+X(pt.date)+'" cy="'+Y(pt.kg)+'" r="3.5" fill="#3d9dbd"/>').join("");
- s+='<text x="34" y="142" font-size="10" fill="#71809a">'+(+wt.from.slice(5,7))+"/"+(+wt.from.slice(8))+"</text>";
- s+='<text x="336" y="142" font-size="10" text-anchor="end" fill="#71809a">'+(+today().slice(5,7))+"/"+(+today().slice(8))+"</text></svg>";
- return s;
+ if(!wt.points.length)return '<p class="muted">体重を記録すると、推移のグラフが出ます。</p>';
+ return weightGraphSVG(wt.points,goal);
 }
 function trendHTML(){
  const n=ui.trendDays||7;
@@ -4231,11 +4311,12 @@ function trendHTML(){
 }
 function weightChart(){
  const w=[...data.weights].sort((a,b)=>a.date.localeCompare(b.date)).slice(-30);
- if(w.length<2)return "";
- const min=Math.min(...w.map(x=>x.kg))-0.5,max=Math.max(...w.map(x=>x.kg))+0.5;
- const pts=w.map((x,i)=>(i/(w.length-1)*320+10)+","+(90-(x.kg-min)/(max-min)*80)).join(" ");
- return '<svg viewBox="0 0 340 100" style="width:100%"><polyline points="'+pts+'" fill="none" stroke="#3d9dbd" stroke-width="3" stroke-linecap="round"/></svg>'
-  +'<p class="muted">体重の推移（直近'+w.length+'件）</p>';
+ if(!w.length)return "";
+ const goal=Number(data.profile.goalWeight)||null;
+ return weightSummaryHTML()
+  +weightGraphSVG(w,goal)
+  +'<p class="muted" style="margin:2px 0 0">体重の推移（直近'+w.length+'件）'
+  +(w.length===1?"。もう1回記録すると線でつながります":"")+'</p>';
 }
 function weightDateInputId(inputId){
  return inputId==="pf-weight"?"pf-weight-date":inputId==="morning-weight"?"":"weight-date";
@@ -9917,6 +9998,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v8.8.0","体重グラフを作り直し（日付・kg表示、目標の破線、変化の要約とミカサの一言）"],
  ["2026年12月16日","v8.7.4","ホームの次の予定から、終わった今日の予定を除くように"],
  ["2026年12月16日","v8.7.3","体重の日付欄と体重欄が重ならないよう修正"],
  ["2026年12月16日","v8.7.2","ホームの体重の記録ボタンが画面内に収まるよう配置を修正"],
