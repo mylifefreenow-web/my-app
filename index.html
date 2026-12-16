@@ -2607,7 +2607,7 @@ const NAV_TABS=TABS.filter(t=>t[0]!=="settings");
 function go(t){
  if(t==="memotodo")t=memoTodoSide();
  rememberMemoTodoSide(t);
- ui.drawerOpen=false;ui._drawerShown=false;
+ ui.drawerOpen=false;ui._drawerShown=false;ui.weightForm=null;
  if(document.body&&document.body.style)document.body.style.overflow="";
  if(t==="meal"){ui.mealView="";ui.mealForm=null}
  if(t==="memo"){ui.memoView="";ui.editNoteId="";ui.memoMenu=null;ui.memoListMenu=false;ui.noteFolderId="";ui.memoQuery=""}
@@ -2619,12 +2619,13 @@ function go(t){
  tab=t;render();window.scrollTo(0,0);
 }
 
-/* ---------- v6.7.0: 端からの横スライドでページ切替（下部メニューと同じ順番） ---------- */
+/* ---------- v6.7.0: 横スライドでページ切替（下部メニューと同じ順番） ---------- */
 /* 右スライド（指を右へ）で次、左スライドで前。端のページでは止まる（ループなし）。
-   横スクロールのチップ列・カレンダー・ドラッグ並び替え・長押し・縦スクロールと
-   競合しないよう、開始位置は画面の左右の端付近だけに限定する。 */
-const SWIPE_EDGE=28;      /* 端とみなす幅(px) */
-const SWIPE_MIN_X=64;     /* 切替に必要な横移動量(px) */
+   v10.2.2: 軽いタッチで移動できるよう、端とみなす幅を広げ、必要な移動量を短くした。
+   横スクロールのチップ列・カレンダー・ドラッグ並び替え・長押し・縦スクロールとは
+   競合しないよう、それらの部品の上では開始しない。入力シートの中でも切替できる。 */
+const SWIPE_EDGE=96;      /* 端とみなす幅(px) */
+const SWIPE_MIN_X=36;     /* 切替に必要な横移動量(px) */
 const SWIPE_MAX_MS=1000;  /* これより遅いドラッグは切替しない */
 function swipeNavOn(){return !data.display||data.display.swipeNav!==false}
 function setSwipeNav(v){
@@ -2640,16 +2641,16 @@ function swipeTargetId(dir){
  const j=i+(dir>0?1:-1);
  return (j<0||j>=order.length)?"":order[j];
 }
-/* 入力画面・メニュー表示中・順番にない画面（設定・検索・傾向）では切替しない */
+/* メニュー表示中・順番にない画面（設定・検索・傾向）では切替しない。
+   入力シート（予定・家計簿・食事・運動・Todo・連絡帳など）の中でも切替できる。
+   移動先では go() がそのページの入力状態を閉じるので、シートが残ることはない。 */
 function swipeNavBlocked(){
  if(!swipeNavOn())return true;
  if(!NAV_TABS.some(t=>t[0]===swipeCurrentId()))return true;
  if(ui.drawerOpen||ui.lpMenu||ui.memoMenu||ui.memoListMenu||ui.photoViewId)return true;
  if(typeof receiptCameraState!=="undefined"&&receiptCameraState.open)return true; /* レシート撮影中 */
  if(ui.wiz||ui.draft||ui.setupGuide)return true; /* 段階的入力・ミカサ確認・初期設定ガイド */
- if(ui.schedFormOpen||ui.schedDetail||ui.finFormOpen||ui.exFormOpen||ui.debtOpen)return true;
- if(ui.mealView||ui.memoView)return true; /* 食事の各画面・メモエディタ等 */
- if(ui.todoFormOpen||ui.todoListForm||ui.contactFormOpen||ui.debitFormOpen||ui.debtFormOpen||ui.weightForm)return true; /* 下からの編集シート表示中 */
+ if(ui.memoView)return true; /* メモエディタ（本文の横操作と競合するため） */
  if(typeof folderDrag!=="undefined"&&folderDrag)return true; /* フォルダのドラッグ並び替え中 */
  return false;
 }
@@ -2669,7 +2670,7 @@ function swipeTouchStart(ev){
  if(swipeNavBlocked())return;
  if(!ev||!ev.touches||ev.touches.length!==1)return; /* 2本指は対象外 */
  const t=ev.touches[0],target=ev.target;
- if(target&&target.closest&&target.closest("input,select,textarea,[contenteditable],.scrollrow,.nav,.draghandle,.mm-overlay,.drawer,.receipt-camera"))return;
+ if(target&&target.closest&&target.closest("input,select,textarea,[contenteditable],.scrollrow,.nav,.draghandle,.mm-overlay,.drawer,.receipt-camera,.cal,.todo-tabs,.mm-rtbar"))return;
  const width=(typeof window!=="undefined"&&window.innerWidth)||0;
  if(!(t.clientX<=SWIPE_EDGE||t.clientX>=width-SWIPE_EDGE))return;
  swipeStart={x:t.clientX,y:t.clientY,t:Date.now()};
@@ -2725,8 +2726,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.2.1";
-const APP_BUILD="2026/12/16 20:56";
+const APP_VERSION="v10.2.2";
+const APP_BUILD="2026/12/16 20:55";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -10451,6 +10452,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v10.2.2","横スライドのページ切替を軽いタッチでできるように（端の幅を広げ、必要な移動量を短縮）。入力シートの中でも切替可能に"],
  ["2026年12月16日","v10.2.1","運動・食事カードの記録表示がはみ出して切れる問題を修正"],
  ["2026年12月16日","v10.2.0","一覧はシンプルに、編集は下からのシート方式を家計簿・食事・運動・連絡帳・引き落とし日・返済・体重にも横展開"],
  ["2026年12月16日","v10.1.0","Todoの期限設定をカレンダー（月表示・日曜赤・土曜青・選択日は丸）＋時刻チップ＋繰り返しに。予定の編集シートも同じ形に統一"],
@@ -10575,8 +10577,8 @@ function settingsHTML(){
   +'<div class="switchrow" style="margin-top:12px"><label class="switch"><input type="checkbox" '+(reduceMotionOn()?"checked":"")+' onchange="setReduceMotion(this.checked)"><span class="track"></span></label>'
   +'<span>動きを減らす（アニメーションを止める）</span></div>'
   +'<div class="switchrow" style="margin-top:12px"><label class="switch"><input type="checkbox" '+(swipeNavOn()?"checked":"")+' onchange="setSwipeNav(this.checked)"><span class="track"></span></label>'
-  +'<span>端から横スライドでページ切替（右で次・左で前）</span></div>'
-  +'<p class="muted">画面の左右の端から横にスライドすると、下のメニューと同じ順番でページが変わります。入力画面では切り替わりません。</p>'
+  +'<span>横スライドでページ切替（右で次・左で前）</span></div>'
+  +'<p class="muted">画面の左右のはしの方から軽く横にスライドすると、下のメニューと同じ順番でページが変わります。入力シートの中でも切り替わります。横にスクロールするチップやカレンダーの上では切り替わりません。</p>'
   +'<p class="muted" style="margin:12px 0 6px">📌 お気に入りピン：選んだ項目がホームの上に固定されます。</p>'
   +'<div class="chips">'+PIN_ITEMS.map(([id,icon,name])=>'<button type="button" class="chip'+(homePins().includes(id)?" on":"")+'" style="--c:#e09a4e" onclick="togglePin(\''+id+'\')">'+icon+" "+name+"</button>").join("")+"</div>"
   +'<div class="btns" style="margin-top:12px"><button type="button" class="btn blue" onclick="speakToday()">🔊 今日を読み上げ</button>'
