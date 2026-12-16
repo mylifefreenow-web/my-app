@@ -2808,8 +2808,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.3.13";
-const APP_BUILD="2026/12/16 22:45";
+const APP_VERSION="v10.3.14";
+const APP_BUILD="2026/12/16 22:49";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -2872,7 +2872,7 @@ const HELP_TEXT={
  memoTools:"文字を選んで太字・色・見出し・箇条書きなどを付けられます。📅と🕐は今日の日付と今の時刻を入れます。入力すると自動で保存されます。",
  todoDue:"期限を入れると、期限切れ・今日まで・明日までが分かりやすく出ます。期限の時刻も予定と同じチップで入れられます（時刻なしでも大丈夫です）。期限のあるTodoは予定ページにも「✅ Todo（期限）」として出て、どちらで完了にしても連動します。期限を付けたメモも「📝メモ」の印つきでここに出ます。タップするとメモが開き、完了チェックはメモ側にも反映されます。決まっていないものは「期限なし」で大丈夫です。",
  todoStars:"★が多いほど大切なTodoです。重要度順に並べ替えると、★の多いものが上に来ます。同じ星をもう一度押すと解除できます。",
- contactFolder:"連絡先はフォルダの中に作ります。病院・ヘルパー事業所・訪問看護・作業所B・市役所・スーパー・薬局のフォルダを用意しています。住所・営業時間・担当者・URLも入れられます。フォルダは後から増やせます。",
+ contactFolder:"連絡先はフォルダの中に作ります。病院・ヘルパー事業所・訪問看護・作業所B・市役所・スーパー・薬局のフォルダを用意しています。住所・営業時間・担当者・URL・片道の運賃も入れられます（往復は×2で自動表示）。フォルダは後から増やせます。",
  settingsProfile:"生まれ年・身長・体重・目標体重から、摂取カロリーの目安を計算します。体重が変わったら、ホームか設定で記録し直してください。都道府県・市区町村を入れると、ホームにその場所の今日の天気が出ます。天気の取得のときだけ、県・市の名前が天気サービス（Open-Meteo）に送られます。住所の番地までは入れないでください。",
  weather:"プロフィールの都道府県・市区町村の、今日の天気です。天気サービス（Open-Meteo、無料）から取得し、結果は端末の中に保存して3時間は再利用するので、毎回は通信しません。右のボタンで今すぐ更新できます。通信できないときは、前回の天気か、短い案内が出ます。気温は最高／最低、降水確率は今日いちばん高い時間帯の目安です。",
  initialBalance:"アプリを使い始めた時点で、各口座にあった金額です。例：財布に3,000円あったら、現金の初期残高は3,000円です。あとの収入・支出で残高が変わります。",
@@ -3719,7 +3719,7 @@ function globalSearch(q){
   const cat=t.type==="transfer"?null:byId(t.type==="income"?data.incomeCats:data.expenseCats,t.categoryId);
   return hit((t.memo||"")+" "+(cat?cat.name:"")+" "+accName(t.accountId)+" "+t.amount+" "+t.date);
  }).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20);
- const contacts=alive(data.contacts).filter(c=>hit((c.name||"")+" "+(c.phone||"")+" "+(c.address||"")+" "+(c.hours||"")+" "+(c.person||"")+" "+(c.url||"")+" "+(c.memo||""))).slice(0,20);
+ const contacts=alive(data.contacts).filter(c=>hit((c.name||"")+" "+(c.phone||"")+" "+(c.address||"")+" "+(c.hours||"")+" "+(c.person||"")+" "+(c.url||"")+" "+(contactFareOneWay(c)?"片道 "+contactFareOneWay(c)+" 往復 "+contactFareOneWay(c)*2:"")+" "+(c.memo||""))).slice(0,20);
  const todos=alive(data.todos).filter(t=>hit(t.text||"")).slice(0,20);
  return{notes,schedules,transactions,contacts,todos};
 }
@@ -8248,7 +8248,7 @@ function wizSave(){
    if(existing)fid=existing.id;
    else{const f={id:uid(),name,parentId:"",scope:"contacts",deletedAt:null};data.folders.push(f);fid=f.id}
   }
-  data.contacts.push({id:uid(),folderId:fid,name:a.name||"",phone:a.phone||"",address:"",hours:"",person:"",url:"",memo:a.memo||"",stars:0,deletedAt:null,updatedAt:Date.now()});
+  data.contacts.push({id:uid(),folderId:fid,name:a.name||"",phone:a.phone||"",address:"",hours:"",person:"",url:"",fareOneWay:null,memo:a.memo||"",stars:0,deletedAt:null,updatedAt:Date.now()});
  }
  save();w.done=true;celebrate("記録しました");render();
 }
@@ -8464,6 +8464,7 @@ function syncStarForm(formKey){
   if($("ct-hours"))ui.contactForm.hours=$("ct-hours").value;
   if($("ct-person"))ui.contactForm.person=$("ct-person").value;
   if($("ct-url"))ui.contactForm.url=$("ct-url").value;
+  if($("ct-fare"))ui.contactForm.fareOneWay=$("ct-fare").value;
   if($("ct-memo"))ui.contactForm.memo=$("ct-memo").value;
   if($("ct-folder"))ui.contactForm.folderId=$("ct-folder").value;
  }
@@ -10041,7 +10042,7 @@ function ensureContactForm(){
  if(!ui.contactForm){
   const cur=validFolderId(ui.contactFolderId,"contacts")?ui.contactFolderId:"";
   const def=cur||(aliveFolders("contacts").find(f=>f.name==="連絡帳"&&!f.parentId)||aliveFolders("contacts")[0]||{}).id||"";
-  ui.contactForm={id:"",name:"",phone:"",address:"",hours:"",person:"",url:"",memo:"",folderId:def,stars:0};
+  ui.contactForm={id:"",name:"",phone:"",address:"",hours:"",person:"",url:"",fareOneWay:"",memo:"",folderId:def,stars:0};
  }
  return ui.contactForm;
 }
@@ -10053,15 +10054,20 @@ function syncContactForm(){
  if($("ct-hours"))ui.contactForm.hours=$("ct-hours").value;
  if($("ct-person"))ui.contactForm.person=$("ct-person").value;
   if($("ct-url"))ui.contactForm.url=$("ct-url").value;
+ if($("ct-fare"))ui.contactForm.fareOneWay=$("ct-fare").value;
  if($("ct-memo"))ui.contactForm.memo=$("ct-memo").value;
  if($("ct-folder"))ui.contactForm.folderId=$("ct-folder").value;
 }
+/* v10.3.14: 片道の運賃だけ保存し、往復は×2で自動計算する */
+function contactFareOneWay(c){const n=Number(c&&c.fareOneWay);return Number.isFinite(n)&&n>0?Math.round(n):0}
+function contactFareHTML(c){const one=contactFareOneWay(c);return one?"<br>🚃 片道 "+yen(one)+"・往復 "+yen(one*2):""}
+function updateContactFareRound(){const input=$("ct-fare"),out=$("ct-fare-round");if(!input||!out)return;const one=Number(String(input.value).replace(/[^0-9]/g,""));out.textContent=one>0?"往復 "+yen(one*2)+"（片道×2）":"往復は片道×2で自動計算します"}
 function contactRowHTML(c,showPath){
  return '<div class="row rowtap" style="align-items:flex-start"'+lpAttrs("contact",c.id)+' onclick="editContact(\''+c.id+'\')"><span class="ico">👤</span>'
   +'<span class="grow"><b>'+esc(c.name)+"</b> "+starHTML("contacts",c.id,c.stars)
   +"<small>"+esc(c.phone||"電話番号なし")+(c.hours?"<br>🕐 "+esc(c.hours):"")
   +(c.person?"<br>👤 担当："+esc(c.person):"")+(c.address?"<br>📍 "+esc(c.address):"")
-  +(normalizeUrl(c.url)?"<br>"+urlLinkHTML(c.url,"🔗 URLを開く"):"")
+  +(normalizeUrl(c.url)?"<br>"+urlLinkHTML(c.url,"🔗 URLを開く"):"")+contactFareHTML(c)
   +(c.memo?"<br>"+esc(c.memo):"")
   +(showPath&&c.folderId?"<br>📁 "+esc(folderPath(c.folderId)):"")+"</small></span>"
   +(c.phone?'<a class="btn small blue" style="text-decoration:none;text-align:center;flex:none" onclick="event.stopPropagation()" href="tel:'
@@ -10089,6 +10095,7 @@ function contactSheetHTML(){
    +'<div class="grid2"><label class="field"><span>営業時間・受付時間</span><input type="text" id="ct-hours" value="'+esc(f.hours||"")+'" placeholder="例：9:00〜17:00（土日休み）"></label>'
    +'<label class="field"><span>担当者</span><input type="text" id="ct-person" value="'+esc(f.person||"")+'" placeholder="例：◯◯さん"></label></div>'
    +'<label class="field"><span>URL</span><input type="url" inputmode="url" id="ct-url" value="'+esc(f.url||"")+'" placeholder="例：https://example.com"></label>'
+   +'<label class="field"><span>片道の運賃（円）</span><input type="number" inputmode="numeric" min="0" step="1" id="ct-fare" value="'+esc(f.fareOneWay??"")+'" placeholder="例：210" oninput="updateContactFareRound()"><small class="muted" id="ct-fare-round">'+(contactFareOneWay(f)?"往復 "+yen(contactFareOneWay(f)*2)+"（片道×2）":"往復は片道×2で自動計算します")+'</small></label>'
    +starPickerHTML("contactForm",f.stars||0)
    +'<label class="field"><span>メモ</span><input type="text" id="ct-memo" value="'+esc(f.memo||"")+'" placeholder="例：受付は2階、予約は電話で"></label>'
    +'<button type="button" class="savebtn" onclick="saveContact()">'+(f.id?"保存する":"追加する")+"</button>";
@@ -10104,7 +10111,7 @@ function contactsHTML(){
  const q=(ui.contactQuery||"").trim();
  const all=alive(data.contacts);
  let scoped=all.filter(c=>{
-  if(q)return normJP(c.name+" "+(c.phone||"")+" "+(c.address||"")+" "+(c.hours||"")+" "+(c.person||"")+" "+(c.url||"")+" "+(c.memo||"")+" "+folderPath(c.folderId)).includes(normJP(q));
+  if(q)return normJP(c.name+" "+(c.phone||"")+" "+(c.address||"")+" "+(c.hours||"")+" "+(c.person||"")+" "+(c.url||"")+" "+(contactFareOneWay(c)?"片道 "+contactFareOneWay(c)+" 往復 "+contactFareOneWay(c)*2:"")+" "+(c.memo||"")+" "+folderPath(c.folderId)).includes(normJP(q));
   if(curId)return (c.folderId||"")===curId;
   return true;
  });
@@ -10165,6 +10172,9 @@ function saveContact(){
  const name=(f.name||"").trim(),phone=(f.phone||"").trim(),memo=(f.memo||"").trim();
  const address=(f.address||"").trim(),hours=(f.hours||"").trim(),person=(f.person||"").trim();
  const urlRaw=(f.url||"").trim(),url=normalizeUrl(urlRaw);
+ const fareRaw=String(f.fareOneWay??"").trim().replace(/,/g,"");
+ const fareOneWay=fareRaw===""?null:Number(fareRaw);
+ if(fareRaw!==""&&(!Number.isFinite(fareOneWay)||fareOneWay<0||!Number.isInteger(fareOneWay))){alert("片道の運賃は0以上の整数（円）で入力してください");return}
  if(urlRaw&&!url){alert("URLの形式を確認してください（例：https://example.com）");return}
  const folderId=f.folderId||"";
  if(!validFolderId(folderId,"contacts")){alert("連絡先を入れるフォルダを選んでください");return}
@@ -10172,22 +10182,22 @@ function saveContact(){
  const stars=f.stars||0;
  if(f.id){
   const c=byId(data.contacts,f.id);
-  if(c)Object.assign(c,{name,phone,address,hours,person,url:url||"",memo,folderId,stars,updatedAt:Date.now()});
+  if(c)Object.assign(c,{name,phone,address,hours,person,url:url||"",fareOneWay,memo,folderId,stars,updatedAt:Date.now()});
  }else{
-  data.contacts.push({id:uid(),folderId,name,phone,address,hours,person,url:url||"",memo,stars,deletedAt:null,updatedAt:Date.now()});
+  data.contacts.push({id:uid(),folderId,name,phone,address,hours,person,url:url||"",fareOneWay,memo,stars,deletedAt:null,updatedAt:Date.now()});
  }
  ui.contactForm=null;ui.contactFormOpen=false;save();celebrate("連絡先を保存しました");render();
 }
 function editContact(id){
  const c=byId(data.contacts,id);if(!c)return;
- ui.contactForm={id:c.id,name:c.name,phone:c.phone,address:c.address||"",hours:c.hours||"",person:c.person||"",url:c.url||"",memo:c.memo,folderId:c.folderId,stars:c.stars||0};
+ ui.contactForm={id:c.id,name:c.name,phone:c.phone,address:c.address||"",hours:c.hours||"",person:c.person||"",url:c.url||"",fareOneWay:contactFareOneWay(c)||"",memo:c.memo,folderId:c.folderId,stars:c.stars||0};
  ui.contactFormOpen=true;
  const jump=tab!=="contacts";
  if(jump){ui.contactFolderId=validFolderId(c.folderId,"contacts")?c.folderId:"";ui.contactQuery=""}
  tab="contacts";render();if(jump)window.scrollTo(0,0);
 }
 function deleteContact(id){
- if(!confirmDelete("連絡先","名前・電話・住所・営業時間・担当者・URL・メモが消えます"))return;
+ if(!confirmDelete("連絡先","名前・電話・住所・営業時間・担当者・URL・片道の運賃・メモが消えます"))return;
  const c=byId(data.contacts,id);if(!c)return;
  c.deletedAt=new Date().toISOString();c.updatedAt=Date.now();
  if(ui.contactForm&&ui.contactForm.id===id){ui.contactForm=null;ui.contactFormOpen=false}
@@ -10727,6 +10737,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v10.3.14","連絡帳に片道の運賃欄を追加し、往復（片道×2）を自動表示するようにした"],
  ["2026年12月16日","v10.3.13","有酸素と筋トレの入力シートを同じ大きさ・同じバランスにそろえ、入力画面が上下左右に揺れないようにした"],
  ["2026年12月16日","v10.3.12","有酸素などの入力シートが開いている間は、背景がスクロールしないようにした"],
  ["2026年12月16日","v10.3.11","筋トレ記録などの下からの編集シートが画面からはみ出さないようにした"],
@@ -11063,6 +11074,7 @@ function validateBackupData(d){
  if(d.defaultContactFoldersDone!==undefined&&typeof d.defaultContactFoldersDone!=="boolean")return"連絡帳フォルダの記録が不正です";
  for(const c of d.contacts)for(const k of["address","hours","person","url"])
   if(c[k]!==undefined&&typeof c[k]!=="string")return"連絡先データが不正です";
+ for(const c of d.contacts)if(c.fareOneWay!==undefined&&c.fareOneWay!==null&&(!Number.isFinite(Number(c.fareOneWay))||Number(c.fareOneWay)<0))return"連絡先の運賃データが不正です";
  if(d.bentoDismissed!==undefined){
   if(!isObj(d.bentoDismissed))return"弁当提案の見送りデータが不正です";
   for(const k in d.bentoDismissed)if(typeof d.bentoDismissed[k]!=="boolean")return"弁当提案の見送りデータが不正です";
@@ -11154,6 +11166,7 @@ function validateMemoBackup(obj){
  }
  for(const f of obj.folders)if(f.scope!==undefined&&!["memo","contacts"].includes(f.scope))return"フォルダの用途データが不正です";
  for(const c of obj.contacts)if(c.url!==undefined&&(typeof c.url!=="string"||(c.url&&!normalizeUrl(c.url))))return"連絡先のURLデータが不正です";
+ for(const c of obj.contacts)if(c.fareOneWay!==undefined&&c.fareOneWay!==null&&(!Number.isFinite(Number(c.fareOneWay))||Number(c.fareOneWay)<0))return"連絡先の運賃データが不正です";
  for(const n of obj.notes){
   if(n.due!==undefined&&n.due!==""&&(typeof n.due!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(n.due)))return"メモの期限データが不正です";
   if(n.dueTime!==undefined&&n.dueTime!==""&&(typeof n.dueTime!=="string"||!/^\d{2}:\d{2}$/.test(n.dueTime)))return"メモの期限データが不正です";
@@ -11475,6 +11488,8 @@ setupGuideData();deviceChecksData();morningChecksData();
  for(const c of data.contacts)if(typeof c.updatedAt!=="number")c.updatedAt=Date.now();
  /* v10.3.0: 連絡先に住所・営業時間・担当者を「無ければ追加」で移行 */
  for(const c of data.contacts)for(const k of["address","hours","person","url"])if(typeof c[k]!=="string")c[k]="";
+ /* v10.3.14: 片道の運賃を「無ければ追加」で移行（往復は保存せず×2で表示） */
+ for(const c of data.contacts)if(c.fareOneWay!==null&&(!Number.isFinite(Number(c.fareOneWay))||Number(c.fareOneWay)<=0))c.fareOneWay=null;else if(c.fareOneWay!==null)c.fareOneWay=Math.round(Number(c.fareOneWay));
  /* v10.3.0: 連絡帳のデフォルトフォルダを一度だけ追加する。
     同じ名前の連絡帳用フォルダ（ゴミ箱内含む）があれば重複させない。
     追加済みフラグを立てるので、ユーザーが後で消しても復活しない。 */
