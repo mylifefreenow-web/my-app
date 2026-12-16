@@ -199,6 +199,17 @@ input.invalid{border-color:var(--err)!important;outline:3px solid color-mix(in s
 .tagchip.sched{background:var(--blue);color:#fff}
 .todotap{background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .todotap b{font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+/* v9.3.1: Todo行は横書き固定（★ボタンの入れ子で崩れない構造＋min-width:0） */
+.todorow{align-items:flex-start}
+.todomain{flex:1;min-width:0}
+.todomain .todotap{display:block;width:100%;min-width:0}
+.todomain .todotap b{display:inline;overflow-wrap:anywhere;word-break:normal}
+.todometa{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-top:3px;min-width:0}
+.todometa small{display:inline;margin:0;white-space:normal}
+.todorow .tagchip{white-space:nowrap;flex:none}
+.todorow .stars{flex:none}
+.todorow .stars .starbtn{font-size:15px;padding:1px 0}
+.todorow .schedacts{flex:none}
 .sun{color:var(--err)}.sat{color:var(--blue)}
 .nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:3px solid var(--line);display:flex;overflow:hidden;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:10}
 .nav .nav-home{flex:none;border-right:2px solid var(--line);border-radius:14px 0 0 14px;margin-right:4px;box-shadow:8px 0 10px -8px rgba(38,50,77,.35)}
@@ -2656,8 +2667,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v9.3.0";
-const APP_BUILD="2026/12/16 20:22";
+const APP_VERSION="v9.3.1";
+const APP_BUILD="2026/12/16 20:26";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -2720,7 +2731,7 @@ const HELP_TEXT={
  memoLock:"ロックすると、間違って編集・移動・削除できなくなります。パスワードではありません。🔒をもう一度押すと、いつでも解除できます。",
  memoArchive:"アーカイブは、消さずに普段の一覧から隠す場所です。あとで戻せます。もう要らないものはゴミ箱へ入れてください。",
  memoTools:"文字を選んで太字・色・見出し・箇条書きなどを付けられます。📅と🕐は今日の日付と今の時刻を入れます。入力すると自動で保存されます。",
- todoDue:"期限を入れると、期限切れ・今日まで・明日までが分かりやすく出ます。期限のあるTodoは予定ページにも「✅ Todo（期限）」として出て、どちらで完了にしても連動します。期限を付けたメモも「📝メモ」の印つきでここに出ます。タップするとメモが開き、完了チェックはメモ側にも反映されます。決まっていないものは「期限なし」で大丈夫です。",
+ todoDue:"期限を入れると、期限切れ・今日まで・明日までが分かりやすく出ます。期限の時刻も予定と同じチップで入れられます（時刻なしでも大丈夫です）。期限のあるTodoは予定ページにも「✅ Todo（期限）」として出て、どちらで完了にしても連動します。期限を付けたメモも「📝メモ」の印つきでここに出ます。タップするとメモが開き、完了チェックはメモ側にも反映されます。決まっていないものは「期限なし」で大丈夫です。",
  todoStars:"★が多いほど大切なTodoです。重要度順に並べ替えると、★の多いものが上に来ます。同じ星をもう一度押すと解除できます。",
  contactFolder:"連絡先はフォルダの中に作ります。例：「家族」「病院」「友達」のように分けると探しやすくなります。フォルダは後から増やせます。",
  settingsProfile:"生まれ年・身長・体重・目標体重から、摂取カロリーの目安を計算します。体重が変わったら、ホームか設定で記録し直してください。都道府県・市区町村を入れると、ホームにその場所の今日の天気が出ます。天気の取得のときだけ、県・市の名前が天気サービス（Open-Meteo）に送られます。住所の番地までは入れないでください。",
@@ -3574,7 +3585,7 @@ function searchResultsHTML(){
  if(r.contacts.length)h+='<div class="card"><h2 class="h2">📇 連絡帳（'+r.contacts.length+'件）</h2>'
   +r.contacts.map(c=>row("👤",c.name,(c.phone||"電話番号なし")+(c.memo?"・"+c.memo:""),"contact",c.id)).join("")+"</div>";
  if(r.todos.length)h+='<div class="card"><h2 class="h2">✅ Todo（'+r.todos.length+'件）</h2>'
-  +r.todos.map(t=>row(t.done?"✅":"⬜",t.text,(t.done?"完了":"未完了")+(t.due?"・期限 "+dateLabel(t.due):""),"todo",t.id)).join("")+"</div>";
+  +r.todos.map(t=>row(t.done?"✅":"⬜",t.text,(t.done?"完了":"未完了")+(t.due?"・期限 "+dateLabel(t.due)+(t.dueTime?" "+t.dueTime:""):""),"todo",t.id)).join("")+"</div>";
  return h;
 }
 function renderSearchResults(){const el=$("search-results");if(el)el.innerHTML=searchResultsHTML()}
@@ -4591,7 +4602,7 @@ function memoTodoItem(n){
   updatedAt:n.updatedAt||0};
 }
 function allTodoItems(){
- const normal=alive(data.todos).map(t=>({...t,isMemo:false,dueTime:""}));
+ const normal=alive(data.todos).map(t=>({...t,isMemo:false,dueTime:typeof t.dueTime==="string"?t.dueTime:""}));
  const memos=data.notes.filter(n=>noteVisible(n)&&noteDueValid(n)).map(memoTodoItem);
  return normal.concat(memos);
 }
@@ -4612,12 +4623,13 @@ function todoSchedRowHTML(x){
   +(x.dueTime?" "+x.dueTime:"")+(overdue?"）":"");
  return '<div class="row schedrow todorow"'+(x.isMemo?"":lpAttrs("todo",x.id))+'><span class="schedbar" style="background:#d9a93a"></span>'
   +'<button type="button" class="todocheck" aria-label="Todoを完了にする" onclick="toggleTodo(\''+x.id+'\')">○</button>'
-  +'<button type="button" class="grow todotap" onclick="editTodo(\''+x.id+'\')" aria-label="'+(x.isMemo?"メモを開く":"Todoを編集")+'">'
+  +'<span class="todomain"><button type="button" class="todotap" onclick="editTodo(\''+x.id+'\')" aria-label="'+(x.isMemo?"メモを開く":"Todoを編集")+'">'
   +(x.isMemo?'<span class="tagchip memo">📝メモ</span> ':'<span class="tagchip todo">Todo</span> ')
-  +'<b>'+esc(x.text)+'</b> '
+  +'<b>'+esc(x.text)+'</b></button>'
+  +'<span class="todometa">'
   +(x.isMemo?(x.stars?'<span class="stars memo-stars">'+"★".repeat(x.stars)+"</span>":""):starHTML("todos",x.id,x.stars))
   +'<small class="'+(overdue?"due-over":x.due===today()?"due-today":"")+'">'+when
-  +(x.folderId?"　📁 "+esc(folderPath(x.folderId)):"")+'</small></button>'
+  +(x.folderId?"　📁 "+esc(folderPath(x.folderId)):"")+'</small></span></span>'
   +'<span class="schedacts"><button class="btn small" onclick="editTodo(\''+x.id+'\')">'+(x.isMemo?"メモを開く":"編集")+'</button></span></div>';
 }
 function daySectionsHTML(date,occ,showEmpty){
@@ -9229,7 +9241,7 @@ function nextTodoSortOrder(folderId){
  return sibs.length?Math.max(...sibs.map(t=>typeof t.sortOrder==="number"?t.sortOrder:0))+1:1;
 }
 function ensureTodoForm(){
- if(!ui.todoForm)ui.todoForm={id:"",text:"",due:"",folderId:validFolderId(ui.todoFolderId)?ui.todoFolderId:"",stars:0};
+ if(!ui.todoForm)ui.todoForm={id:"",text:"",due:"",dueTime:"",folderId:validFolderId(ui.todoFolderId)?ui.todoFolderId:"",stars:0};
  return ui.todoForm;
 }
 function syncTodoForm(){
@@ -9238,7 +9250,10 @@ function syncTodoForm(){
  if($("td-due"))ui.todoForm.due=$("td-due").value;
  if($("td-folder"))ui.todoForm.folderId=$("td-folder").value;
 }
-function setTodoDueQuick(v){ensureTodoForm();syncTodoForm();ui.todoForm.due=v;render()}
+function setTodoDueQuick(v){ensureTodoForm();syncTodoForm();ui.todoForm.due=v;if(!v)ui.todoForm.dueTime="";render()}
+function pickTodoTime(t){ensureTodoForm();syncTodoForm();ui.todoForm.dueTime=t;if(t&&!ui.todoForm.due)ui.todoForm.due=today();render()}
+function pickTodoHour(hh){pickTodoTime(fmtTime(hh,0))}
+function pickTodoMinute(mm){ensureTodoForm();const p=parseTimeParts(ui.todoForm.dueTime);pickTodoTime(fmtTime(p?p.h:new Date().getHours(),mm))}
 function todoDueInfo(t){
  if(!t.due)return{label:"期限なし",cls:""};
  const d=diffDays(today(),t.due),tm=t.dueTime?" "+t.dueTime:"";
@@ -9355,6 +9370,9 @@ function todoHTML(){
    .map(([label,v])=>'<button type="button" class="chip'+((f.due||"")===v?" on":"")+'" style="--c:#e09a4e" '
     +'onclick="setTodoDueQuick(\''+v+'\')">'+label+"</button>").join("")
   +"</div>"
+  +'<div class="field"><span>🕐 期限の時刻（任意）（'+(f.dueTime||"時刻なし")+'）</span>'
+  +timePickerHTML(f.dueTime||"","pickTodoHour(","pickTodoMinute(","pickTodoTime('')")
+  +'</div>'
   +'<label class="field"><span>フォルダ'+helpBtn("contactFolder")+'</span>'+helpBox("contactFolder")+'<select id="td-folder">'
   +folderOptionsHTML(f.folderId||"",true)+"</select></label>"
   +starPickerHTML("todoForm",f.stars||0)
@@ -9395,9 +9413,9 @@ function saveTodo(){
  const folderId=validFolderId(f.folderId)?f.folderId:"";
  if(f.id){
   const t=byId(data.todos,f.id);
-  if(t)Object.assign(t,{text,due:f.due||"",folderId,stars:f.stars||0,updatedAt:Date.now()});
+  if(t)Object.assign(t,{text,due:f.due||"",dueTime:f.due?(f.dueTime||""):"",folderId,stars:f.stars||0,updatedAt:Date.now()});
  }else{
-  data.todos.push({id:uid(),folderId,text,done:false,due:f.due||"",stars:f.stars||0,
+  data.todos.push({id:uid(),folderId,text,done:false,due:f.due||"",dueTime:f.due?(f.dueTime||""):"",stars:f.stars||0,
    sortOrder:nextTodoSortOrder(folderId),deletedAt:null,updatedAt:Date.now()});
  }
  ui.todoForm=null;save();celebrate("Todoを保存しました");render();
@@ -9415,7 +9433,7 @@ function toggleTodo(id){
 function editTodo(id){
  if(isMemoTodoId(id)){openNote(id.slice(5));return}
  const t=byId(data.todos,id);if(!t)return;
- ui.todoForm={id:t.id,text:t.text,due:t.due||"",folderId:t.folderId||"",stars:t.stars||0};
+ ui.todoForm={id:t.id,text:t.text,due:t.due||"",dueTime:t.dueTime||"",folderId:t.folderId||"",stars:t.stars||0};
  tab="todo";rememberMemoTodoSide("todo");render();window.scrollTo(0,0);
 }
 function deleteTodo(id){
@@ -10102,6 +10120,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v9.3.1","予定ページのTodo行が縦書きに崩れる問題を修正。Todoに期限の時刻（予定と同じ時刻チップ）を入れられるように"],
  ["2026年12月16日","v9.3.0","使えるお金の表面を「実質あと使える額」と金額だけにし、内訳はタップで開く形に（家計簿・ホーム共通）"],
  ["2026年12月16日","v9.2.3","紙コップのコーヒーの食品名を「Bブラックコーヒー」「Bカフェオレ」に変更"],
  ["2026年12月16日","v9.2.2","食品の飲み物にブラックコーヒー（紙コップ）7kcalとカフェオレ（紙コップ）70kcalを追加"],
@@ -10355,6 +10374,9 @@ function validateBackupData(d){
   if(m.photo!==undefined&&m.photo!==""&&(typeof m.photo!=="string"||m.photo.indexOf("data:image/")!==0||m.photo.length>2000000))return"食事の写真データが不正です"}
  for(const k of["folders","notes","todos","contacts"])
   for(const x of d[k])if(typeof x.id!=="string"||!x.id)return"「"+k+"」のIDが不正です";
+ for(const t of d.todos){
+  if(t.dueTime!==undefined&&t.dueTime!==""&&(typeof t.dueTime!=="string"||!/^\d{2}:\d{2}$/.test(t.dueTime)))return"Todoの期限データが不正です";
+ }
  for(const n of d.notes){
   if(n.due!==undefined&&n.due!==""&&(typeof n.due!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(n.due)))return"メモの期限データが不正です";
   if(n.dueTime!==undefined&&n.dueTime!==""&&(typeof n.dueTime!=="string"||!/^\d{2}:\d{2}$/.test(n.dueTime)))return"メモの期限データが不正です";
@@ -10765,6 +10787,8 @@ setupGuideData();deviceChecksData();morningChecksData();
  data.todos.forEach((t,i)=>{
   if(typeof t.stars!=="number")t.stars=0;
   if(typeof t.due!=="string")t.due="";
+  if(typeof t.dueTime!=="string"||(t.dueTime&&!/^\d{2}:\d{2}$/.test(t.dueTime)))t.dueTime="";
+  if(!t.due)t.dueTime="";
   if(typeof t.done!=="boolean")t.done=!!t.done;
   if(typeof t.sortOrder!=="number"){
    const key=t.folderId||"";
