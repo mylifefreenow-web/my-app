@@ -2667,8 +2667,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v9.3.2";
-const APP_BUILD="2026/12/16 20:27";
+const APP_VERSION="v9.4.0";
+const APP_BUILD="2026/12/16 20:32";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -8505,33 +8505,38 @@ function memoMainHTML(){
  if(ui.noteFolderId&&!curId)ui.noteFolderId="";
  const cur=byId(data.folders,curId);
  const q=(ui.memoQuery||"").trim();
+ const inFolder=!!curId&&!q;
  let h=memoHeadHTML(q?"🔍 検索":cur?"📁 "+esc(cur.name):"📒 メモ帳");
+ if(inFolder)h+='<div class="mm-crumb"><button class="btn small" onclick="memoBack()">‹ 戻る</button>'
+  +'<span class="path">現在：'+esc(folderPath(curId))+"</span>"
+  +'<button class="btn small" style="margin-left:auto" onclick="ui.noteFolderId=\'\';render()">全体へ</button>'
+  +'<button class="btn small" onclick="openMemoMenu(\'folder\',\''+curId+'\')">⋯</button></div>';
+ if(!inFolder){
  h+=memoTodoSegHTML();
  h+='<div class="mm-search"><input type="search" id="memo-q" placeholder="検索（フォルダ名・タイトル・本文・#タグ）" value="'+esc(ui.memoQuery||"")+'" '
   +'oninput="ui.memoQuery=this.value;render();const e=document.getElementById(\'memo-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}"></div>';
+ }
  h+='<div class="mm-bar"><button class="btn yellow" onclick="addFolder()">＋フォルダ</button>'
   +'<button class="btn primary" onclick="createNote()">＋メモ</button>'
   +'<button class="btn blue" onclick="ui.memoListMenu=true;render()">＋リスト</button></div>';
- h+='<p class="muted" style="margin:0 0 10px">ピン留め・重要度'+helpBtn("memoPin")+'　ロック'+helpBtn("memoLock")+'　アーカイブ'+helpBtn("memoArchive")+'</p>'
+ if(!inFolder)h+='<p class="muted" style="margin:0 0 10px">ピン留め・重要度'+helpBtn("memoPin")+'　ロック'+helpBtn("memoLock")+'　アーカイブ'+helpBtn("memoArchive")+'</p>'
   +helpBox("memoPin")+helpBox("memoLock")+helpBox("memoArchive");
  if(!q&&!curId)h+=highlightsHTML();
- if(curId&&!q){
-  h+='<div class="mm-crumb"><button class="btn small" onclick="memoBack()">‹ 戻る</button>'
-   +'<span class="path">現在：'+esc(folderPath(curId))+"</span>"
-   +'<button class="btn small" style="margin-left:auto" onclick="openMemoMenu(\'folder\',\''+curId+'\')">⋯</button></div>';
- }
+ /* crumb is emitted right under the header when inside a folder */
  const entries=q?memoSearchResults(q):memoChildren(curId);
  h+='<div class="mm-list">';
  h+=entries.length?entries.map(e=>memoRowHTML(e,{showPath:!!q})).join("")
   :'<p class="muted" style="padding:10px 4px">'+(q?"見つかりませんでした。":"まだ何もありません。「＋メモ」や「＋フォルダ」から作れます。")+"</p>";
  h+="</div>";
  const trashCount=memoTrashItems().length;
+ if(!inFolder){
  h+='<div class="mm-toolbar">'
   +'<button class="btn" onclick="memoBack()"'+(!curId&&!q?" disabled":"")+'>‹戻る</button>'
   +'<button class="btn" onclick="ui.memoView=\'trash\';render()">🗑 ゴミ箱'+(trashCount?" ("+trashCount+")":"")+"</button>"
   +'<button class="btn" onclick="ui.memoView=\'archive\';render()">📦 アーカイブ</button>'
   +'<button class="btn" onclick="cycleMemoSort()">並び: '+MEMO_SORTS[s.sortMode]+"</button>"
   +'<button class="btn" onclick="ui.memoView=\'settings\';render()">⚙ 設定</button></div>';
+ }
  return h;
 }
 /* ---------- 作成・編集 ---------- */
@@ -9332,7 +9337,9 @@ function todoHTML(){
  const openList=sortTodos(scoped.filter(t=>!t.done));
  const doneList=scoped.filter(t=>t.done).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
  const f=ensureTodoForm();
+ const inFolder=!!curId&&!filtering;
  let h=pageHeadHTML("✅","Todo","やること・期限・フォルダ");
+ if(!inFolder){
  h+=memoTodoSegHTML();
  h+='<div class="sumgrid">'
   +[["overdue","期限切れ",counts.overdue,"#d96a63"],["today","今日まで",counts.today,"#e09a4e"],
@@ -9352,6 +9359,7 @@ function todoHTML(){
    .map(([id,label])=>'<button type="button" class="chip'+((ui.todoSort||"due")===id?" on":"")+'" style="--c:#3da97c" '
     +'onclick="ui.todoSort=\''+id+'\';render()">'+label+"</button>").join("")
   +"</div>";
+ }
  if(!filtering){
   h+=folderCrumbHTML(curId,"todo");
   h+=folderCardsHTML(curId,"todo");
@@ -9496,7 +9504,9 @@ function contactsHTML(){
  });
  const f=ensureContactForm();
  const cFolders=aliveFolders();
+ const inFolder=!!curId&&!q;
  let h=pageHeadHTML("📇","連絡帳","フォルダの中に連絡先を作ります");
+ if(!inFolder){
  h+='<p class="muted" style="margin:0 0 10px">フォルダの使い方'+helpBtn("contactFolder--top")+'</p>'+helpBox("contactFolder--top");
  h+='<div class="mm-search"><input type="search" id="contact-q" placeholder="名前・電話番号・メモで検索" value="'+esc(ui.contactQuery||"")+'" '
   +'oninput="ui.contactQuery=this.value;render();const e=document.getElementById(\'contact-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}"></div>';
@@ -9505,6 +9515,7 @@ function contactsHTML(){
    .map(([id,label])=>'<button type="button" class="chip'+((ui.contactSort||"pri")===id?" on":"")+'" style="--c:#d97bb5" '
     +'onclick="ui.contactSort=\''+id+'\';render()">'+label+"</button>").join("")
   +"</div>";
+ }
  if(!q){
   h+=folderCrumbHTML(curId,"contacts");
   h+=folderCardsHTML(curId,"contacts");
@@ -10118,6 +10129,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v9.4.0","フォルダの中は現在地・戻る・中身・追加だけのスッキリ表示に"],
  ["2026年12月16日","v9.3.2","ヘッダーの日付の後ろの説明を全ページで削除"],
  ["2026年12月16日","v9.3.1","予定ページのTodo行が縦書きに崩れる問題を修正。Todoに期限の時刻（予定と同じ時刻チップ）を入れられるように"],
  ["2026年12月16日","v9.3.0","使えるお金の表面を「実質あと使える額」と金額だけにし、内訳はタップで開く形に（家計簿・ホーム共通）"],
