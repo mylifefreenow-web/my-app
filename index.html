@@ -2752,8 +2752,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.2.12";
-const APP_BUILD="2026/12/16 21:37";
+const APP_VERSION="v10.2.13";
+const APP_BUILD="2026/12/16 21:38";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -7489,7 +7489,7 @@ function interpret(text){
   else if(/明後日まで/.test(body))due=addDays(today(),2);
   else if(md&&/まで|期限/.test(body))due=date;
   if(due)body=body.replace(/今日までに?|今日中|明日までに?|明日中|明後日までに?|\d{1,2}月\d{1,2}日までに?/g,"").replace(/\s+/g," ").trim()||body;
-  const fname=validFolderId(ui.noteFolderId)?folderPath(ui.noteFolderId):"メモ";
+  const fname=validFolderId(ui.noteFolderId,"memo")?folderPath(ui.noteFolderId):"メモ";
   return{kind:"note",lines:["メモに保存します","フォルダ："+fname,"内容："+body,
    due?"期限："+dateLabel(due)+"（Todoリストにも出ます）":""],
    data:{title:body.slice(0,20),body,due}}}
@@ -7650,7 +7650,7 @@ function saveDraft(){
   sortOrder:nextMemoSortOrder(defaultNoteFolderId()),updatedAt:Date.now(),deletedAt:null,
   due:d.data.due||"",dueTime:"",todoDone:false});
  else if(d.kind==="todo"){
-  data.todos.push({id:uid(),folderId:validFolderId(ui.todoFolderId)?ui.todoFolderId:"",...d.data,done:false,stars:0,sortOrder:nextTodoSortOrder(validFolderId(ui.todoFolderId)?ui.todoFolderId:""),deletedAt:null,updatedAt:Date.now()});
+  data.todos.push({id:uid(),folderId:validFolderId(ui.todoFolderId,"memo")?ui.todoFolderId:"",...d.data,done:false,stars:0,sortOrder:nextTodoSortOrder(validFolderId(ui.todoFolderId,"memo")?ui.todoFolderId:""),deletedAt:null,updatedAt:Date.now()});
   tab="todo";rememberMemoTodoSide("todo");
  }
  else if(d.kind==="transfer"||d.kind==="finance"){
@@ -7700,7 +7700,7 @@ function wizSteps(){
  const accOpts=excludeBank=>sortByUsage(data.accounts.filter(x=>!x.archived&&(!excludeBank||x.id!=="bank")),"accounts")
    .map(x=>({id:x.id,label:x.icon+" "+x.name,color:x.color}));
  const folderOpts=[{id:"",label:"📂 トップ",color:"#9aa7ba"}]
-   .concat(data.folders.filter(f=>!f.deletedAt).map(f=>({id:f.id,label:"📁 "+folderPath(f.id),color:"#e09a4e"})));
+   .concat(aliveFolders("memo").map(f=>({id:f.id,label:"📁 "+folderPath(f.id),color:"#e09a4e"})));
  if(w.cat==="schedule"){
   steps.push({key:"date",q:"いつの予定？",type:"date",options:[
     {id:today(),label:"今日",color:"#e2605c"},{id:addDays(today(),1),label:"明日",color:"#e09a4e"},
@@ -7809,7 +7809,7 @@ function wizSteps(){
   }
  }
  if(w.cat==="memo"){
-  const memoFolderOpts=aliveFolders().map(f=>({id:f.id,label:"📁 "+folderPath(f.id),color:"#e09a4e"}))
+  const memoFolderOpts=aliveFolders("memo").map(f=>({id:f.id,label:"📁 "+folderPath(f.id),color:"#e09a4e"}))
    .concat([{id:"__new",label:"＋ 新しいフォルダを作る",color:"#3da97c"}]);
   steps.push({key:"folderId",q:"メモはフォルダの中に作るよ。どのフォルダに入れる？",type:"choice",options:memoFolderOpts});
   if(a.folderId==="__new")
@@ -7828,7 +7828,7 @@ function wizSteps(){
   steps.push({key:"folderId",q:"どのフォルダに入れる？",type:"choice",options:folderOpts});
  }
  if(w.cat==="contact"){
-  const contactFolderOpts=aliveFolders().map(f=>({id:f.id,label:"📁 "+folderPath(f.id),color:"#d97bb5"}))
+  const contactFolderOpts=aliveFolders("contacts").map(f=>({id:f.id,label:"📁 "+folderPath(f.id),color:"#d97bb5"}))
    .concat([{id:"__new",label:"＋ 新しいフォルダを作る",color:"#3da97c"}]);
   steps.push({key:"folderId",q:"連絡先はフォルダの中に作るよ。どのフォルダに入れる？",type:"choice",options:contactFolderOpts});
   if(a.folderId==="__new")
@@ -8139,11 +8139,11 @@ function wizSave(){
  }
  if(w.cat==="memo"){
   let fid=a.folderId;
-  if(fid==="__new"||!validFolderId(fid)){
+  if(fid==="__new"||!validFolderId(fid,"memo")){
    const name=(a.newFolderName||"").trim()||"メモ";
-   const existing=data.folders.find(f=>!f.deletedAt&&f.name===name&&!f.parentId);
+   const existing=data.folders.find(f=>!f.deletedAt&&folderScope(f)==="memo"&&f.name===name&&!f.parentId);
    if(existing)fid=existing.id;
-   else{const f={id:uid(),name,parentId:"",deletedAt:null};data.folders.push(f);fid=f.id}
+   else{const f={id:uid(),name,parentId:"",scope:"memo",deletedAt:null};data.folders.push(f);fid=f.id}
   }
   data.notes.push({id:uid(),folderId:fid,title:a.title||"",body:a.body||"",html:"",kind:"note",items:[],
    stars:0,pinned:false,archived:false,locked:false,tags:[],color:"",catId:"",
@@ -8153,11 +8153,11 @@ function wizSave(){
  if(w.cat==="todo")data.todos.push({id:uid(),folderId:a.folderId||"",text:a.text||"",due:a.due||"",done:false,stars:0,sortOrder:nextTodoSortOrder(a.folderId||""),deletedAt:null,updatedAt:Date.now()});
  if(w.cat==="contact"){
   let fid=a.folderId;
-  if(fid==="__new"||!validFolderId(fid)){
+  if(fid==="__new"||!validFolderId(fid,"contacts")){
    const name=(a.newFolderName||"").trim()||"連絡帳";
-   const existing=data.folders.find(f=>!f.deletedAt&&f.name===name&&!f.parentId);
+   const existing=data.folders.find(f=>!f.deletedAt&&folderScope(f)==="contacts"&&f.name===name&&!f.parentId);
    if(existing)fid=existing.id;
-   else{const f={id:uid(),name,parentId:"",deletedAt:null};data.folders.push(f);fid=f.id}
+   else{const f={id:uid(),name,parentId:"",scope:"contacts",deletedAt:null};data.folders.push(f);fid=f.id}
   }
   data.contacts.push({id:uid(),folderId:fid,name:a.name||"",phone:a.phone||"",memo:a.memo||"",stars:0,deletedAt:null,updatedAt:Date.now()});
  }
@@ -8338,10 +8338,15 @@ function sortedFolders(arr){
   return folderOrderValue(a)-folderOrderValue(b);
  });
 }
-function folderChildren(parentId){
- return sortedFolders(data.folders.filter(f=>folderVisible(f)&&(f.parentId||"")===(parentId||"")));
+/* v10.2.13: フォルダの用途を分ける（メモ・Todo用 / 連絡帳用）。
+   既存フォルダは移行時に中身から振り分け、データ自体は消さない。 */
+function folderScope(f){return f&&f.scope==="contacts"?"contacts":"memo"}
+function folderChildren(parentId,scope){
+ const parent=parentId?byId(data.folders,parentId):null;
+ const useScope=scope||(parent?folderScope(parent):"memo");
+ return sortedFolders(data.folders.filter(f=>folderVisible(f)&&folderScope(f)===useScope&&(f.parentId||"")===(parentId||"")));
 }
-function aliveFolders(){return sortedFolders(data.folders.filter(f=>folderVisible(f)))}
+function aliveFolders(scope){return sortedFolders(data.folders.filter(f=>folderVisible(f)&&(!scope||folderScope(f)===scope)))}
 /* ★5段階の重要度 */
 function starHTML(kind,id,value){
  const v=value||0;
@@ -8451,16 +8456,17 @@ function folderDragEnd(){
  if(targetId)reorderFolder(id,targetId,before);
  render();
 }
-function validFolderId(id){return !!(id&&data.folders.some(f=>f.id===id&&!f.deletedAt&&!f.archived))}
+function validFolderId(id,scope){return !!(id&&data.folders.some(f=>f.id===id&&!f.deletedAt&&!f.archived&&(!scope||folderScope(f)===scope)))}
 function folderExists(id){return !!(id&&data.folders.some(f=>f.id===id))}
-function ensureNamedFolder(name){
- let f=data.folders.find(f=>!f.deletedAt&&f.name===name&&!f.parentId);
- if(!f){f={id:uid(),name,parentId:"",deletedAt:null,stars:0,sortOrder:data.folders.length,updatedAt:Date.now()};data.folders.push(f)}
+function ensureNamedFolder(name,scope){
+ const useScope=scope==="contacts"?"contacts":"memo";
+ let f=data.folders.find(f=>!f.deletedAt&&folderScope(f)===useScope&&f.name===name&&!f.parentId);
+ if(!f){f={id:uid(),name,parentId:"",scope:useScope,deletedAt:null,stars:0,sortOrder:data.folders.length,updatedAt:Date.now()};data.folders.push(f)}
  if(f.archived)f.archived=false;
  return f.id;
 }
-function ensureMemoFolder(){return ensureNamedFolder("メモ")}
-function ensureContactFolder(){return ensureNamedFolder("連絡帳")}
+function ensureMemoFolder(){return ensureNamedFolder("メモ","memo")}
+function ensureContactFolder(){return ensureNamedFolder("連絡帳","contacts")}
 /* 連絡先はフォルダ必須。フォルダ自体が無い連絡先だけ「連絡帳」へ移す（ゴミ箱内フォルダは復元できるよう触らない） */
 function migrateTopContacts(){
  const orphans=data.contacts.filter(c=>!c.deletedAt&&!folderExists(c.folderId));
@@ -8473,7 +8479,7 @@ function migrateTopNotes(){
  const orphans=data.notes.filter(n=>!n.deletedAt&&n.folderId&&!folderExists(n.folderId));
  for(const n of orphans)n.folderId="";
 }
-function defaultNoteFolderId(){return validFolderId(ui.noteFolderId)?ui.noteFolderId:ensureMemoFolder()}
+function defaultNoteFolderId(){return validFolderId(ui.noteFolderId,"memo")?ui.noteFolderId:ensureMemoFolder()}
 function folderPath(id){return folderChain(id).map(f=>f.name).join(" / ")}
 /* ---------- 書式付き本文（サニタイズ） ---------- */
 function memoEscText(s){
@@ -8529,7 +8535,7 @@ function notePlainText(n){
 /* ---------- 一覧 ---------- */
 function memoChildren(parentId){
  const mode=memoSettings().sortMode;
- const folders=data.folders.filter(f=>folderVisible(f)&&(f.parentId||"")===(parentId||""))
+ const folders=data.folders.filter(f=>folderVisible(f)&&folderScope(f)==="memo"&&(f.parentId||"")===(parentId||""))
   .map(item=>({kind:"folder",item}));
  const notes=data.notes.filter(n=>noteVisible(n)&&(n.folderId||"")===(parentId||""))
   .map(item=>({kind:"note",item}));
@@ -8553,7 +8559,7 @@ function memoChildren(parentId){
 }
 function memoSearchResults(q){
  const s=normJP(q);
- const folders=data.folders.filter(f=>folderVisible(f)&&normJP(f.name+" "+(f.tags||[]).map(t=>"#"+t).join(" ")).includes(s))
+ const folders=data.folders.filter(f=>folderVisible(f)&&folderScope(f)==="memo"&&normJP(f.name+" "+(f.tags||[]).map(t=>"#"+t).join(" ")).includes(s))
   .map(item=>({kind:"folder",item}));
  const notes=data.notes.filter(n=>{
   if(!noteVisible(n))return false;
@@ -8605,7 +8611,7 @@ function memoRowClick(ev,fn){
  fn();
 }
 function openMemoFolder(id){
- if(!validFolderId(id)&&!folderVisible(byId(data.folders,id)))return;
+ if(!validFolderId(id,"memo")&&!(folderVisible(byId(data.folders,id))&&folderScope(byId(data.folders,id))==="memo"))return;
  ui.noteFolderId=id;ui.memoQuery="";render();window.scrollTo(0,0);
 }
 function memoBack(){
@@ -8624,7 +8630,7 @@ function setMemoSort(mode){memoSettings().sortMode=mode;save();render()}
 function highlightsHTML(){
  const s=memoSettings(),limit=s.limit===0?9999:(s.limit||10);
  const pins=data.notes.filter(n=>noteVisible(n)&&n.pinned);
- const impFolders=data.folders.filter(f=>folderVisible(f)&&(f.stars||0)>=4)
+ const impFolders=data.folders.filter(f=>folderVisible(f)&&folderScope(f)==="memo"&&(f.stars||0)>=4)
   .sort((a,b)=>(b.stars||0)-(a.stars||0)||normJP(a.name).localeCompare(normJP(b.name),"ja"));
  const impNotes=data.notes.filter(n=>noteVisible(n)&&noteImportance(n)>=4)
   .sort((a,b)=>noteImportance(b)-noteImportance(a)||normJP(a.title).localeCompare(normJP(b.title),"ja"));
@@ -8672,7 +8678,7 @@ function memoHTML(){
 }
 function memoMainHTML(){
  const s=memoSettings();
- const curId=validFolderId(ui.noteFolderId)?ui.noteFolderId:"";
+ const curId=validFolderId(ui.noteFolderId,"memo")?ui.noteFolderId:"";
  if(ui.noteFolderId&&!curId)ui.noteFolderId="";
  const cur=byId(data.folders,curId);
  const q=(ui.memoQuery||"").trim();
@@ -8717,14 +8723,14 @@ function nextMemoSortOrder(parentId){
 }
 function addFolder(){
  const name=prompt("フォルダ名");if(!name||!name.trim())return;
- const parentId=validFolderId(ui.noteFolderId)?ui.noteFolderId:"";
- const f={id:uid(),name:name.trim(),parentId,deletedAt:null,stars:0,archived:false,locked:false,
+ const parentId=validFolderId(ui.noteFolderId,"memo")?ui.noteFolderId:"";
+ const f={id:uid(),name:name.trim(),parentId,scope:"memo",deletedAt:null,stars:0,archived:false,locked:false,
   tags:[],color:"",sortOrder:nextMemoSortOrder(parentId),updatedAt:Date.now()};
  data.folders.push(f);save();toast("フォルダを作りました");render();
 }
 function createNote(kind,opts){
  opts=opts||{};
- const folderId=opts.folderId!==undefined?opts.folderId:(validFolderId(ui.noteFolderId)?ui.noteFolderId:"");
+ const folderId=opts.folderId!==undefined?opts.folderId:(validFolderId(ui.noteFolderId,"memo")?ui.noteFolderId:"");
  const n={id:uid(),folderId,title:opts.title||(kind==="list"?"新しいリスト":"無題のメモ"),
   body:"",html:"",kind:kind||"note",items:opts.items||[],stars:0,pinned:false,archived:false,
   locked:false,tags:[],color:"",catId:opts.catId||"",fromTpl:!!opts.fromTpl,
@@ -9148,7 +9154,7 @@ function restoreMemoItem(kind,id){
  item.deletedAt=null;
  if(kind==="folder"&&item.parentId&&(!folderExists(item.parentId)||inTrashFolder(item.parentId)))item.parentId="";
  if(kind==="note"&&item.folderId&&(!folderExists(item.folderId)||inTrashFolder(item.folderId)))item.folderId="";
- if(kind==="contact"&&!validFolderId(item.folderId))item.folderId=ensureContactFolder();
+ if(kind==="contact"&&!validFolderId(item.folderId,"contacts"))item.folderId=ensureContactFolder();
  if(kind==="todo"&&item.folderId&&!folderExists(item.folderId))item.folderId="";
  save();toast("復元しました");render();
 }
@@ -9192,7 +9198,7 @@ function memoTrashHTML(){
  return h+"</div>";
 }
 function memoArchiveHTML(){
- const folders=data.folders.filter(f=>f.archived&&!f.deletedAt&&!inArchFolder(f.parentId));
+ const folders=data.folders.filter(f=>folderScope(f)==="memo"&&f.archived&&!f.deletedAt&&!inArchFolder(f.parentId));
  const notes=data.notes.filter(n=>n.archived&&!n.deletedAt&&!inArchFolder(n.folderId));
  let h=memoHeadHTML("📦 アーカイブ");
  h+='<div class="mm-bar"><button class="btn" onclick="memoBack()">‹戻る</button></div>'
@@ -9383,13 +9389,13 @@ function folderDescIds(id){
   for(const f of data.folders)if(!out.has(f.id)&&out.has(f.parentId)){out.add(f.id);changed=true}}
  return out;
 }
-function folderOptionsHTML(selected,includeTop,topLabel){
+function folderOptionsHTML(selected,includeTop,topLabel,scope){
  let h=includeTop?'<option value=""'+(!selected?" selected":"")+">"+esc(topLabel||"📂 トップ（フォルダなし）")+"</option>":"";
- h+=aliveFolders().map(f=>'<option value="'+f.id+'"'+(f.id===selected?" selected":"")+">📁 "+esc(folderPath(f.id))+"</option>").join("");
+ h+=aliveFolders(scope||"memo").map(f=>'<option value="'+f.id+'"'+(f.id===selected?" selected":"")+">📁 "+esc(folderPath(f.id))+"</option>").join("");
  return h;
 }
 function folderCardsHTML(parentId,kind){
- const kids=folderChildren(parentId||"");
+ const kids=folderChildren(parentId||"",kind==="contacts"?"contacts":"memo");
  if(!kids.length)return "";
  const openFn=kind==="todo"?"openTodoFolder":"openContactFolder";
  let h='<div class="foldergrid">';
@@ -9415,10 +9421,10 @@ function folderCrumbHTML(currentId,kind){
   +(kind==="contacts"?'<button class="btn small" onclick="openFolderEdit(\''+currentId+'\')">✏️ 編集</button>':"")
   +'<button class="btn small" style="margin-left:auto" onclick="'+topFn+'">全体へ</button></div>';
 }
-function createChildFolder(parentId){
+function createChildFolder(parentId,scope){
  const name=prompt("フォルダ名");
  if(!name||!name.trim())return null;
- const f={id:uid(),name:name.trim(),parentId:parentId||"",deletedAt:null,stars:0,archived:false,
+ const f={id:uid(),name:name.trim(),parentId:parentId||"",scope:scope==="contacts"?"contacts":"memo",deletedAt:null,stars:0,archived:false,
   locked:false,tags:[],color:"",sortOrder:nextMemoSortOrder(parentId||""),updatedAt:Date.now()};
  data.folders.push(f);save();toast("フォルダを作りました");
  return f;
@@ -9444,7 +9450,7 @@ function saveFolderEdit(){
  const name=(e.name||"").trim();
  if(!name){alert("名前を入力してください");return}
  const parentId=e.parentId||"";
- if(parentId&&(!validFolderId(parentId)||folderDescIds(f.id).has(parentId))){
+ if(parentId&&(!validFolderId(parentId,folderScope(f))||folderDescIds(f.id).has(parentId))){
   alert("そのフォルダの中へは移動できません。");return;
  }
  f.name=name;f.parentId=parentId;f.updatedAt=Date.now();
@@ -9460,7 +9466,7 @@ function deleteFolderEdit(){
  const nTodo=alive(data.todos).filter(t=>ids.has(t.folderId)).length;
  const nNote=alive(data.notes).filter(n=>ids.has(n.folderId)).length;
  const nContact=alive(data.contacts).filter(c=>ids.has(c.folderId)).length;
- const nSub=aliveFolders().filter(x=>x.id!==f.id&&ids.has(x.id)).length;
+ const nSub=aliveFolders(folderScope(f)).filter(x=>x.id!==f.id&&ids.has(x.id)).length;
  const parts=[];
  if(nTodo)parts.push("Todo "+nTodo+"件");
  if(nNote)parts.push("メモ "+nNote+"件");
@@ -9491,7 +9497,7 @@ function folderEditHTML(){
    +'onkeydown="if(event.key===\'Enter\'&&!event.isComposing)saveFolderEdit()"></label>'
    +'<label class="field"><span>入れるフォルダ</span><select id="fe-parent">'
    +'<option value=""'+(!e.parentId?" selected":"")+">なし（トップ）</option>"
-   +aliveFolders().filter(x=>!desc.has(x.id))
+   +aliveFolders(folderScope(f)).filter(x=>!desc.has(x.id))
      .map(x=>'<option value="'+x.id+'"'+(x.id===e.parentId?" selected":"")+">📁 "+esc(folderPath(x.id))+"</option>").join("")
    +"</select></label>"
    +'<button type="button" class="btn primary" onclick="saveFolderEdit()">保存する</button>'
@@ -9508,7 +9514,7 @@ function nextTodoSortOrder(folderId){
  return sibs.length?Math.max(...sibs.map(t=>typeof t.sortOrder==="number"?t.sortOrder:0))+1:1;
 }
 function ensureTodoForm(){
- if(!ui.todoForm)ui.todoForm={id:"",text:"",due:"",dueTime:"",folderId:validFolderId(ui.todoFolderId)?ui.todoFolderId:"",stars:0,color:"",repeat:"none"};
+ if(!ui.todoForm)ui.todoForm={id:"",text:"",due:"",dueTime:"",folderId:validFolderId(ui.todoFolderId,"memo")?ui.todoFolderId:"",stars:0,color:"",repeat:"none"};
  return ui.todoForm;
 }
 function syncTodoForm(){
@@ -9628,7 +9634,7 @@ function todoTabsHTML(curId,all){
  h+='<button type="button" class="todo-tab" aria-label="カレンダー" onclick="go(\'schedule\')">📅</button>';
  h+='<button type="button" class="todo-tab'+(special&&ui.todoFilter==="due"?" on":"")+'" onclick="todoShowFilter(\'due\')">🕐 期限付き<b>'+dueN+"</b></button>";
  h+='<button type="button" class="todo-tab'+(special&&ui.todoFilter==="today"?" on":"")+'" onclick="todoShowFilter(\'today\')">📆 今日<b>'+todayN+"</b></button>";
- for(const f of aliveFolders()){
+ for(const f of aliveFolders("memo")){
   const label=(f.parentId?"↳ ":"")+f.name;
   h+='<button type="button" class="todo-tab'+(curId===f.id?" on":"")+'" onclick="openTodoFolder(\''+f.id+'\')">'
    +esc(label)+"<b>"+todoOpenCountIn(f.id)+"</b></button>";
@@ -9651,7 +9657,7 @@ function todoMenuHTML(all){
  h+='<button type="button" class="mrow" onclick="todoShowFilter(\'today\')">📆 今日<span class="cnt">'+todayN+"</span></button>";
  h+='<button type="button" class="mrow" onclick="ui.todoView=\'trash\';ui.todoMenuOpen=false;render()">🗑 ゴミ箱<span class="cnt">'+trashN+"</span></button>";
  h+="<h3>作成したリスト</h3>";
- const folders=aliveFolders();
+ const folders=aliveFolders("memo");
  if(!folders.length)h+='<p class="muted" style="margin:6px 2px">リストはまだありません。下の「リストを追加」から作れます。</p>';
  for(const f of folders){
   h+='<div class="mrow-wrap"><button type="button" class="mrow" onclick="openTodoFolder(\''+f.id+'\')">☰ '+esc(folderPath(f.id))
@@ -9662,7 +9668,7 @@ function todoMenuHTML(all){
  return h+"</div>";
 }
 function openTodoListForm(){
- ui.todoListForm={name:"",parentId:validFolderId(ui.todoFolderId)?ui.todoFolderId:"",pos:"last",sort:ui.todoSort||"due"};
+ ui.todoListForm={name:"",parentId:validFolderId(ui.todoFolderId,"memo")?ui.todoFolderId:"",pos:"last",sort:ui.todoSort||"due"};
  ui.todoMenuOpen=false;render();window.scrollTo(0,0);
 }
 function syncTodoListForm(){
@@ -9676,12 +9682,12 @@ function saveTodoList(){
  syncTodoListForm();
  const f=ui.todoListForm,name=(f.name||"").trim();
  if(!name){alert("リスト名を入力してください");return}
- const parentId=validFolderId(f.parentId)?f.parentId:"";
+ const parentId=validFolderId(f.parentId,"memo")?f.parentId:"";
  const sibs=folderChildren(parentId);
  let order;
  if(f.pos==="first")order=sibs.length?Math.min(...sibs.map(x=>folderOrderValue(x)))-1:0;
  else order=sibs.length?Math.max(...sibs.map(x=>folderOrderValue(x)))+1:0;
- const folder={id:uid(),name,parentId,deletedAt:null,stars:0,archived:false,locked:false,tags:[],color:"",
+ const folder={id:uid(),name,parentId,scope:"memo",deletedAt:null,stars:0,archived:false,locked:false,tags:[],color:"",
   sortOrder:order,updatedAt:Date.now()};
  data.folders.push(folder);
  if(["due","pri","manual"].includes(f.sort))ui.todoSort=f.sort;
@@ -9732,12 +9738,12 @@ function trashDoneTodos(){
 }
 function openTodoAdd(){
  ui.todoView="list";
- ui.todoForm={id:"",text:"",due:"",dueTime:"",folderId:validFolderId(ui.todoFolderId)?ui.todoFolderId:"",stars:0,color:"",repeat:"none"};
+ ui.todoForm={id:"",text:"",due:"",dueTime:"",folderId:validFolderId(ui.todoFolderId,"memo")?ui.todoFolderId:"",stars:0,color:"",repeat:"none"};
  ui.todoFormOpen=true;ui.todoCalMonth=today().slice(0,7);render();
  const e=$("td-text");if(e)e.focus();
 }
 function todoHTML(){
- const curId=validFolderId(ui.todoFolderId)?ui.todoFolderId:"";
+ const curId=validFolderId(ui.todoFolderId,"memo")?ui.todoFolderId:"";
  if(ui.todoFolderId&&!curId)ui.todoFolderId="";
  const q=(ui.todoQuery||"").trim();
  const filtering=!!q||!["all","due","today"].includes(ui.todoFilter||"all")&&ui.todoFilter!=="all";
@@ -9831,7 +9837,7 @@ function todoHTML(){
  return h+folderEditHTML();
 }
 function openTodoFolder(id){
- if(!validFolderId(id))return;
+ if(!validFolderId(id,"memo"))return;
  ui.todoView="list";ui.todoMenuOpen=false;
  ui.todoFolderId=id;ui.todoQuery="";ui.todoFilter="all";
  if(ui.todoForm&&!ui.todoForm.id)ui.todoForm.folderId=id;
@@ -9847,7 +9853,7 @@ function saveTodo(){
  ensureTodoForm();syncTodoForm();
  const f=ui.todoForm,text=(f.text||"").trim();
  if(!text){alert("Todoを入力してください");return}
- const folderId=validFolderId(f.folderId)?f.folderId:"";
+ const folderId=validFolderId(f.folderId,"memo")?f.folderId:"";
  if(f.id){
   const t=byId(data.todos,f.id);
   if(t)Object.assign(t,{text,due:f.due||"",dueTime:f.due?(f.dueTime||""):"",folderId,stars:f.stars||0,color:f.color||"",repeat:f.due?(f.repeat||"none"):"none",updatedAt:Date.now()});
@@ -9900,8 +9906,8 @@ function moveTodo(id,dir){
 /* ----- 連絡帳 ----- */
 function ensureContactForm(){
  if(!ui.contactForm){
-  const cur=validFolderId(ui.contactFolderId)?ui.contactFolderId:"";
-  const def=cur||(aliveFolders().find(f=>f.name==="連絡帳"&&!f.parentId)||aliveFolders()[0]||{}).id||"";
+  const cur=validFolderId(ui.contactFolderId,"contacts")?ui.contactFolderId:"";
+  const def=cur||(aliveFolders("contacts").find(f=>f.name==="連絡帳"&&!f.parentId)||aliveFolders("contacts")[0]||{}).id||"";
   ui.contactForm={id:"",name:"",phone:"",memo:"",folderId:def,stars:0};
  }
  return ui.contactForm;
@@ -9924,19 +9930,19 @@ function contactRowHTML(c,showPath){
 }
 function openContactAdd(){
  ui.contactForm=null;ensureContactForm();
- if(validFolderId(ui.contactFolderId))ui.contactForm.folderId=ui.contactFolderId;
+ if(validFolderId(ui.contactFolderId,"contacts"))ui.contactForm.folderId=ui.contactFolderId;
  ui.contactFormOpen=true;render();
 }
 function closeContactSheet(){ui.contactForm=null;ui.contactFormOpen=false;render()}
 function contactSheetHTML(){
  const f=ensureContactForm();
- const cFolders=aliveFolders();
+ const cFolders=aliveFolders("contacts");
  let inner="";
  if(cFolders.length){
-  const selCFolder=validFolderId(f.folderId)?f.folderId
+  const selCFolder=validFolderId(f.folderId,"contacts")?f.folderId
    :(cFolders.find(x=>x.name==="連絡帳"&&!x.parentId)||cFolders[0]).id;
   inner='<label class="field"><span>フォルダ（必須）'+helpBtn("contactFolder")+'</span>'+helpBox("contactFolder")+'<select id="ct-folder">'
-   +folderOptionsHTML(selCFolder,false)+"</select></label>"
+   +folderOptionsHTML(selCFolder,false,"","contacts")+"</select></label>"
    +'<div class="grid2"><label class="field"><span>名前</span><input type="text" id="ct-name" value="'+esc(f.name||"")+'"></label>'
    +'<label class="field"><span>電話番号</span><input type="text" id="ct-phone" value="'+esc(f.phone||"")+'" placeholder="090-1234-5678"></label></div>'
    +starPickerHTML("contactForm",f.stars||0)
@@ -9949,7 +9955,7 @@ function contactSheetHTML(){
  return editSheetHTML(f.id?"連絡先を編集":"連絡先を追加","closeContactSheet()",inner,f.id?"deleteContact('"+f.id+"')":"");
 }
 function contactsHTML(){
- const curId=validFolderId(ui.contactFolderId)?ui.contactFolderId:"";
+ const curId=validFolderId(ui.contactFolderId,"contacts")?ui.contactFolderId:"";
  if(ui.contactFolderId&&!curId)ui.contactFolderId="";
  const q=(ui.contactQuery||"").trim();
  const all=alive(data.contacts);
@@ -9962,7 +9968,7 @@ function contactsHTML(){
   if((ui.contactSort||"pri")==="pri"&&(b.stars||0)!==(a.stars||0))return (b.stars||0)-(a.stars||0);
   return normJP(a.name).localeCompare(normJP(b.name),"ja");
  });
- const cFolders=aliveFolders();
+ const cFolders=aliveFolders("contacts");
  const inFolder=!!curId&&!q;
  let h=pageHeadHTML("📇","連絡帳","フォルダの中に連絡先を作ります");
  if(!inFolder){
@@ -9992,7 +9998,7 @@ function contactsHTML(){
  return h+(ui.contactFormOpen?contactSheetHTML():"")+folderEditHTML();
 }
 function openContactFolder(id){
- if(!validFolderId(id))return;
+ if(!validFolderId(id,"contacts"))return;
  ui.contactFolderId=id;ui.contactQuery="";
  if(ui.contactForm&&!ui.contactForm.id)ui.contactForm.folderId=id;
  render();window.scrollTo(0,0);
@@ -10004,7 +10010,7 @@ function contactBack(){
 }
 function addContactFolder(){
  syncContactForm();
- const f=createChildFolder(validFolderId(ui.contactFolderId)?ui.contactFolderId:"");
+ const f=createChildFolder(validFolderId(ui.contactFolderId,"contacts")?ui.contactFolderId:"","contacts");
  if(f){if(ui.contactForm)ui.contactForm.folderId=f.id;render()}
 }
 function addFolderForContact(){addContactFolder()}
@@ -10014,7 +10020,7 @@ function saveContact(){
  const f=ui.contactForm;
  const name=(f.name||"").trim(),phone=(f.phone||"").trim(),memo=(f.memo||"").trim();
  const folderId=f.folderId||"";
- if(!validFolderId(folderId)){alert("連絡先を入れるフォルダを選んでください");return}
+ if(!validFolderId(folderId,"contacts")){alert("連絡先を入れるフォルダを選んでください");return}
  if(!name){alert("名前を入力してください");return}
  const stars=f.stars||0;
  if(f.id){
@@ -10030,7 +10036,7 @@ function editContact(id){
  ui.contactForm={id:c.id,name:c.name,phone:c.phone,memo:c.memo,folderId:c.folderId,stars:c.stars||0};
  ui.contactFormOpen=true;
  const jump=tab!=="contacts";
- if(jump){ui.contactFolderId=validFolderId(c.folderId)?c.folderId:"";ui.contactQuery=""}
+ if(jump){ui.contactFolderId=validFolderId(c.folderId,"contacts")?c.folderId:"";ui.contactQuery=""}
  tab="contacts";render();if(jump)window.scrollTo(0,0);
 }
 function deleteContact(id){
@@ -10574,6 +10580,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v10.2.13","連絡帳には連絡先用のフォルダだけを表示し、メモ・Todoのフォルダと混ざらないようにした"],
  ["2026年12月16日","v10.2.12","デフォルトのリスト7件（買い物・やりたいこと・欲しいもの・観たい映画・観たいドラマ・やりたいゲーム・開発したいアプリ）を追加した"],
  ["2026年12月16日","v10.2.11","メモの＋リストに見本（買い物・持ち物・欲しいもの）を追加し、ワンタップで作れるようにした"],
  ["2026年12月16日","v10.2.10","メモページでフォルダアイコンが下の文字に重なる表示を直した"],
@@ -10792,8 +10799,8 @@ function saveProfile(){
 function saveInitials(){for(const a of data.accounts)a.initial=parseAmt($("init-"+a.id).value)||0;if(!allInitialZero())data.balanceGuideDone=true;save();toast("初期残高を保存しました");render()}
 function restoreTrash(kind,id){
  const x=byId(data[kind],id);x.deletedAt=null;
- if(kind==="notes"&&!validFolderId(x.folderId))x.folderId=ensureMemoFolder();
- if(kind==="contacts"&&!validFolderId(x.folderId))x.folderId=ensureContactFolder();
+ if(kind==="notes"&&!validFolderId(x.folderId,"memo"))x.folderId=ensureMemoFolder();
+ if(kind==="contacts"&&!validFolderId(x.folderId,"contacts"))x.folderId=ensureContactFolder();
  save();toast("元に戻しました");render();
 }
 function purgeTrash(kind,id){const x=byId(data[kind],id);if(!confirm("ゴミ箱から完全に削除しますか？\n消えるもの：「"+((x&&(x.title||x.name||x.text||x.memo||x.date))||"記録")+"」\n完全に削除すると、元に戻せません。"))return;data[kind]=data[kind].filter(x=>x.id!==id);save();render()}
@@ -10845,6 +10852,7 @@ function validateBackupData(d){
   if(m.photo!==undefined&&m.photo!==""&&(typeof m.photo!=="string"||m.photo.indexOf("data:image/")!==0||m.photo.length>2000000))return"食事の写真データが不正です"}
  for(const k of["folders","notes","todos","contacts"])
   for(const x of d[k])if(typeof x.id!=="string"||!x.id)return"「"+k+"」のIDが不正です";
+ for(const f of d.folders)if(f.scope!==undefined&&!["memo","contacts"].includes(f.scope))return"フォルダの用途データが不正です";
  for(const t of d.todos){
   if(t.dueTime!==undefined&&t.dueTime!==""&&(typeof t.dueTime!=="string"||!/^\d{2}:\d{2}$/.test(t.dueTime)))return"Todoの期限データが不正です";
  }
@@ -10969,6 +10977,7 @@ function validateMemoBackup(obj){
   if(!Array.isArray(obj[k]))return"「"+k+"」が配列ではありません";
   for(const x of obj[k])if(!isObj(x)||typeof x.id!=="string"||!x.id)return"「"+k+"」の中身が不正です";
  }
+ for(const f of obj.folders)if(f.scope!==undefined&&!["memo","contacts"].includes(f.scope))return"フォルダの用途データが不正です";
  for(const n of obj.notes){
   if(n.due!==undefined&&n.due!==""&&(typeof n.due!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(n.due)))return"メモの期限データが不正です";
   if(n.dueTime!==undefined&&n.dueTime!==""&&(typeof n.dueTime!=="string"||!/^\d{2}:\d{2}$/.test(n.dueTime)))return"メモの期限データが不正です";
@@ -11203,6 +11212,20 @@ setupGuideData();deviceChecksData();morningChecksData();
  for(const k in data.usage)if(!data.usage[k]||typeof data.usage[k]!=="object"||Array.isArray(data.usage[k]))data.usage[k]={};
  if(!data.drafts||typeof data.drafts!=="object"||Array.isArray(data.drafts))data.drafts={};
  for(const k in data.drafts)if(!data.drafts[k]||typeof data.drafts[k]!=="object"||!data.drafts[k].form||typeof data.drafts[k].form!=="object")delete data.drafts[k];
+ /* v10.2.13: 既存フォルダの用途を振り分ける。連絡先が入っているフォルダと
+    「連絡帳」フォルダ（とその子）は連絡帳用、それ以外はメモ・Todo用。
+    フォルダや中身は消さず、表示先だけを分ける。 */
+ {
+  const contactFolderIds=new Set();
+  const addChain=id=>{for(const f of folderChain(id))contactFolderIds.add(f.id)};
+  for(const c of data.contacts)if(c.folderId)addChain(c.folderId);
+  for(const f of data.folders)if(!f.parentId&&f.name==="連絡帳")contactFolderIds.add(f.id);
+  let changed=true;
+  while(changed){changed=false;
+   for(const f of data.folders)if(!contactFolderIds.has(f.id)&&contactFolderIds.has(f.parentId)){contactFolderIds.add(f.id);changed=true}}
+  for(const f of data.folders)
+   if(f.scope!=="memo"&&f.scope!=="contacts")f.scope=contactFolderIds.has(f.id)?"contacts":"memo";
+ }
  /* v3.0.0: 最上位メモも可のため migrateTopNotes は呼ばない */
  migrateTopContacts();
  /* v1.4.0: 予定の種類「ふつう」と祭日スキップ設定を「無ければ追加」で移行 */
