@@ -991,6 +991,14 @@ html[data-theme=dark] .duepill.due-today{color:#e8c15a}
 .todo-menu .mrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line-soft,var(--line));padding:11px 2px;font:inherit;font-size:14.5px;font-weight:700;color:inherit;cursor:pointer}
 .todo-menu .mrow:last-child{border-bottom:0}
 .todo-menu .mrow .cnt{margin-left:auto;color:var(--sub);font-weight:800}
+/* v10.2.6: リスト（フォルダ）の編集入口 */
+.todo-menu .mrow-wrap{display:flex;align-items:center;border-bottom:1px solid var(--line-soft,var(--line))}
+.todo-menu .mrow-wrap .mrow{border-bottom:0;flex:1;min-width:0}
+.listeditbtn{flex:0 0 auto;border:1.5px solid var(--line-soft,var(--line));background:var(--surface);color:inherit;border-radius:10px;min-width:40px;min-height:36px;font-size:15px;cursor:pointer;margin-left:6px}
+.foldercard-wrap{position:relative;min-width:0}
+.foldercard-wrap .foldercard{width:100%;height:100%}
+.foldercard-wrap .foldercard b{padding-right:34px}
+.foldereditbtn{position:absolute;top:6px;right:6px;border:1.5px solid var(--line-soft,var(--line));background:var(--surface);color:inherit;border-radius:10px;min-width:36px;min-height:32px;font-size:14px;cursor:pointer}
 .todo-list{background:var(--surface);border-radius:18px;padding:2px 14px;margin:0 0 12px}
 .row.todoline2{align-items:flex-start;gap:12px;padding:14px 2px;border-bottom:1px solid var(--line-soft,var(--line))}
 .row.todoline2:last-child{border-bottom:0}
@@ -1408,6 +1416,9 @@ html[data-font="large"] .formactions .btn.sub{min-height:40px!important;font-siz
 /* v10.2.5: 削除ボタンを少し大きくし、保存と間隔を空けて誤タップを防ぐ */
 .formactions .btn.danger.sub.full{min-height:48px!important;padding:8px 10px;font-size:15.5px!important;margin-top:14px}
 html[data-font="large"] .formactions .btn.danger.sub.full{min-height:52px!important;font-size:16.5px!important}
+/* v10.2.6: 食事カードの「何食べた？」を削除し、1行分詰める */
+.mealcard{min-height:104px}
+html[data-font="large"] .mealcard{min-height:112px}
 </style>
 </head>
 <body>
@@ -2593,7 +2604,7 @@ let tab="home";
 let ui={finMonth:today().slice(0,7),mealDate:today(),exDate:today(),schedRange:"today",
  finForm:null,mealForm:null,exForm:null,schedForm:null,schedFormOpen:false,schedDetail:null,schedMenuOpen:false,schedEditList:false,schedView:"list",finFormOpen:false,exFormOpen:false,calMonth:today().slice(0,7),draft:null,trendDays:7,noteFolderId:"",contactQuery:"",noteForm:null,contactForm:null,
  drawerOpen:false,weightPeriod:"month",weightOpen:false,todoFolderId:"",todoQuery:"",todoFilter:"all",todoSort:"due",todoForm:null,todoDoneOpen:false,todoFormOpen:false,todoMenuOpen:false,todoView:"list",todoListForm:null,todoEditList:false,todoCalMonth:today().slice(0,7),
- contactFolderId:"",contactSort:"pri",exportMonth:today().slice(0,7),setupGuide:null,homeOpen:""};
+ contactFolderId:"",contactSort:"pri",folderEdit:null,exportMonth:today().slice(0,7),setupGuide:null,homeOpen:""};
 const TABS=[["home","🏠","ホーム"],["schedule","📅","予定"],["meal","🍚","食事"],["exercise","🏃","運動"],["finance","👛","家計簿"],["memotodo","📝","メモ・Todo"],["contacts","📇","連絡帳"],["settings","⚙️","設定"]];
 /* v6.3.0: メモとTodoは下部メニュー・ドロワーで1項目。内部の画面は memo / todo のままで、
    最後に開いていた側を data.display.memoTodoSide に覚える */
@@ -2615,7 +2626,7 @@ const NAV_TABS=TABS.filter(t=>t[0]!=="settings");
 function go(t){
  if(t==="memotodo")t=memoTodoSide();
  rememberMemoTodoSide(t);
- ui.drawerOpen=false;ui._drawerShown=false;ui.weightForm=null;
+ ui.drawerOpen=false;ui._drawerShown=false;ui.weightForm=null;ui.folderEdit=null;
  if(document.body&&document.body.style)document.body.style.overflow="";
  if(t==="meal"){ui.mealView="";ui.mealForm=null}
  if(t==="memo"){ui.memoView="";ui.editNoteId="";ui.memoMenu=null;ui.memoListMenu=false;ui.noteFolderId="";ui.memoQuery=""}
@@ -2734,8 +2745,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.2.5";
-const APP_BUILD="2026/12/16 21:06";
+const APP_VERSION="v10.2.6";
+const APP_BUILD="2026/12/16 21:12";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -5059,7 +5070,7 @@ function mealTopHTML(){
   const meta=MEAL_META[id],ms=meals.filter(m=>m.type===id);
   const total=ms.reduce((s,m)=>s+mealKcalOf(m),0);
   return '<button type="button" class="catbtn mealcard" style="--c:'+meta.color+'" onclick="openMealType(\''+id+'\')">'
-   +'<span class="ico">'+meta.icon+'</span><b>'+meta.name+'</b><small class="cardsub">何食べた？</small>'
+   +'<span class="ico">'+meta.icon+'</span><b>'+meta.name+'</b>'
    +(ms.length?'<small class="done">記録あり ✓　'+num(total)+'kcal</small>':'<small>タップして記録</small>')
    +"</button>"}).join("")+"</div>";
  h+='<div class="card"><p class="muted" style="margin:0">この日の合計</p><div class="bigtotal">'+kcalHTML(mealKcalOn(ui.mealDate))+'</div></div>';
@@ -9368,9 +9379,10 @@ function folderCardsHTML(parentId,kind){
    ?allTodoItems().filter(t=>!t.done&&ids.has(t.folderId)).length
    :alive(data.contacts).filter(c=>ids.has(c.folderId)).length;
   const unit=kind==="todo"?"未完了 ":"";
-  h+='<button type="button" class="foldercard" style="--c:'+esc(f.color||"#e09a4e")+'" onclick="'+openFn+"('"+f.id+'\')">'
+  h+='<div class="foldercard-wrap"><button type="button" class="foldercard" style="--c:'+esc(f.color||"#e09a4e")+'" onclick="'+openFn+"('"+f.id+'\')">'
    +"<b>📁 "+esc(f.name)+"</b><small>"+unit+count+"件"
-   +((f.stars||0)?"　"+"★".repeat(f.stars):"")+"</small></button>";
+   +((f.stars||0)?"　"+"★".repeat(f.stars):"")+"</small></button>"
+   +'<button type="button" class="foldereditbtn" aria-label="「'+esc(f.name)+'」フォルダを編集" onclick="openFolderEdit(\''+f.id+'\')">✏️</button></div>';
  }
  return h+"</div>";
 }
@@ -9380,6 +9392,7 @@ function folderCrumbHTML(currentId,kind){
  const topFn=kind==="todo"?"ui.todoFolderId='';render()":"ui.contactFolderId='';render()";
  return '<div class="mm-crumb"><button class="btn small" onclick="'+backFn+'">‹ 戻る</button>'
   +'<span class="path">現在：'+esc(folderPath(currentId))+"</span>"
+  +(kind==="contacts"?'<button class="btn small" onclick="openFolderEdit(\''+currentId+'\')">✏️ 編集</button>':"")
   +'<button class="btn small" style="margin-left:auto" onclick="'+topFn+'">全体へ</button></div>';
 }
 function createChildFolder(parentId){
@@ -9389,6 +9402,84 @@ function createChildFolder(parentId){
   locked:false,tags:[],color:"",sortOrder:nextMemoSortOrder(parentId||""),updatedAt:Date.now()};
  data.folders.push(f);save();toast("フォルダを作りました");
  return f;
+}
+/* v10.2.6: リスト（フォルダ）の名前変更・移動・削除。中のものは既存のゴミ箱の仕組みで一緒に隠れ、戻せる */
+function openFolderEdit(id){
+ const f=byId(data.folders,id);
+ if(!f||f.deletedAt)return;
+ ui.folderEdit={id:f.id,name:f.name,parentId:f.parentId||""};
+ ui.todoMenuOpen=false;render();
+}
+function closeFolderEdit(){ui.folderEdit=null;render()}
+function syncFolderEdit(){
+ if(!ui.folderEdit)return;
+ if($("fe-name"))ui.folderEdit.name=$("fe-name").value;
+ if($("fe-parent"))ui.folderEdit.parentId=$("fe-parent").value;
+}
+function saveFolderEdit(){
+ syncFolderEdit();
+ const e=ui.folderEdit,f=e&&byId(data.folders,e.id);
+ if(!f||f.deletedAt){ui.folderEdit=null;render();return}
+ if(f.locked){alert("ロック中は変更できません。先にロックを解除してください。");return}
+ const name=(e.name||"").trim();
+ if(!name){alert("名前を入力してください");return}
+ const parentId=e.parentId||"";
+ if(parentId&&(!validFolderId(parentId)||folderDescIds(f.id).has(parentId))){
+  alert("そのフォルダの中へは移動できません。");return;
+ }
+ f.name=name;f.parentId=parentId;f.updatedAt=Date.now();
+ ui.folderEdit=null;save();toast("保存しました");render();
+}
+function deleteFolderEdit(){
+ const e=ui.folderEdit,f=e&&byId(data.folders,e.id);
+ if(!f||f.deletedAt){ui.folderEdit=null;render();return}
+ if(f.locked||hasLockedDescendant(f.id)){
+  alert("ロック中のものが含まれています。ロックを解除してください。");return;
+ }
+ const ids=folderDescIds(f.id);
+ const nTodo=alive(data.todos).filter(t=>ids.has(t.folderId)).length;
+ const nNote=alive(data.notes).filter(n=>ids.has(n.folderId)).length;
+ const nContact=alive(data.contacts).filter(c=>ids.has(c.folderId)).length;
+ const nSub=aliveFolders().filter(x=>x.id!==f.id&&ids.has(x.id)).length;
+ const parts=[];
+ if(nTodo)parts.push("Todo "+nTodo+"件");
+ if(nNote)parts.push("メモ "+nNote+"件");
+ if(nContact)parts.push("連絡先 "+nContact+"件");
+ if(nSub)parts.push("子フォルダ "+nSub+"件");
+ if(!confirm("「"+f.name+"」をゴミ箱へ移しますか？"
+  +(parts.length?"\n中身（"+parts.join("・")+"）も一緒に隠れます。":"")
+  +"\nゴミ箱から戻せます。"))return;
+ f.deletedAt=new Date().toISOString();f.updatedAt=Date.now();
+ ui.folderEdit=null;ui.todoMenuOpen=false;
+ if(ids.has(ui.todoFolderId))ui.todoFolderId="";
+ if(ids.has(ui.contactFolderId))ui.contactFolderId="";
+ if(ids.has(ui.noteFolderId))ui.noteFolderId="";
+ save();toast("ゴミ箱へ移しました");render();
+}
+function folderEditHTML(){
+ const e=ui.folderEdit;
+ if(!e)return "";
+ const f=byId(data.folders,e.id);
+ if(!f||f.deletedAt)return "";
+ const desc=folderDescIds(f.id);
+ let h='<div class="mm-overlay" onclick="if(event.target===this)closeFolderEdit()"><div class="mm-sheet" role="dialog" aria-label="フォルダを編集">'
+  +"<h3>📁 フォルダを編集</h3>";
+ if(f.locked){
+  h+='<p class="muted">「'+esc(f.name)+'」はロック中です。名前変更・移動・削除は、メモページでロックを解除してからできます。</p>';
+ }else{
+  h+='<label class="field"><span>名前</span><input type="text" id="fe-name" value="'+esc(e.name||"")+'" '
+   +'onkeydown="if(event.key===\'Enter\'&&!event.isComposing)saveFolderEdit()"></label>'
+   +'<label class="field"><span>入れるフォルダ</span><select id="fe-parent">'
+   +'<option value=""'+(!e.parentId?" selected":"")+">なし（トップ）</option>"
+   +aliveFolders().filter(x=>!desc.has(x.id))
+     .map(x=>'<option value="'+x.id+'"'+(x.id===e.parentId?" selected":"")+">📁 "+esc(folderPath(x.id))+"</option>").join("")
+   +"</select></label>"
+   +'<button type="button" class="btn primary" onclick="saveFolderEdit()">保存する</button>'
+   +'<button type="button" class="btn danger" style="margin-top:14px" onclick="deleteFolderEdit()">🗑 このフォルダを削除（ゴミ箱へ）</button>'
+   +'<p class="muted">削除しても中身は消えず、フォルダごとゴミ箱へ移ります。ゴミ箱から戻せます。</p>';
+ }
+ h+='<button type="button" class="btn" onclick="closeFolderEdit()">閉じる</button></div></div>';
+ return h;
 }
 
 /* ----- Todo ----- */
@@ -9543,8 +9634,9 @@ function todoMenuHTML(all){
  const folders=aliveFolders();
  if(!folders.length)h+='<p class="muted" style="margin:6px 2px">リストはまだありません。下の「リストを追加」から作れます。</p>';
  for(const f of folders){
-  h+='<button type="button" class="mrow" onclick="openTodoFolder(\''+f.id+'\')">☰ '+esc(folderPath(f.id))
-   +'<span class="cnt">'+todoOpenCountIn(f.id)+"</span></button>";
+  h+='<div class="mrow-wrap"><button type="button" class="mrow" onclick="openTodoFolder(\''+f.id+'\')">☰ '+esc(folderPath(f.id))
+   +'<span class="cnt">'+todoOpenCountIn(f.id)+'</span></button>'
+   +'<button type="button" class="listeditbtn" aria-label="「'+esc(f.name)+'」リストを編集" onclick="openFolderEdit(\''+f.id+'\')">✏️</button></div>';
  }
  h+='<button type="button" class="mrow" style="color:var(--blue-d);font-weight:900" onclick="openTodoListForm()">＋ リストを追加</button>';
  return h+"</div>";
@@ -9649,6 +9741,7 @@ function todoHTML(){
  /* 編集（並び・検索）／その他（メニュー） */
  h+='<div class="todo-subbar">'
   +'<button class="btn small" aria-expanded="'+(!!ui.todoEditList)+'" onclick="ui.todoEditList=!ui.todoEditList;render()">編集</button>'
+  +(curId?'<button class="btn small" onclick="openFolderEdit(\''+curId+'\')">✏️ リスト編集</button>':"")
   +'<span class="sp"></span>'
   +'<button class="btn small" aria-expanded="'+(!!ui.todoMenuOpen)+'" onclick="ui.todoMenuOpen=!ui.todoMenuOpen;render()">その他</button></div>';
  h+=todoMenuHTML(all);
@@ -9715,7 +9808,7 @@ function todoHTML(){
   +'<button type="button" class="todo-addbtn" aria-label="Todoを追加" onclick="openTodoAdd()">＋</button>'
   +'<button type="button" class="todo-trashbtn" aria-label="完了済みをゴミ箱へ" onclick="trashDoneTodos()">🗑</button>'
   +"</div>";
- return h;
+ return h+folderEditHTML();
 }
 function openTodoFolder(id){
  if(!validFolderId(id))return;
@@ -9876,7 +9969,7 @@ function contactsHTML(){
  h+=scoped.length?scoped.map(c=>contactRowHTML(c,!!q||!curId)).join("")
   :emptyHTML(q?"見つかりませんでした。":"まだ連絡先がありません。");
  h+="</div>";
- return h+(ui.contactFormOpen?contactSheetHTML():"");
+ return h+(ui.contactFormOpen?contactSheetHTML():"")+folderEditHTML();
 }
 function openContactFolder(id){
  if(!validFolderId(id))return;
@@ -10161,8 +10254,8 @@ const MANUAL_SECTIONS=[
 ["🏃 運動","有酸素と筋トレのカードから、下からそれぞれ専用の入力シートが開きます。記録をタップすると編集シートが開きます。時間や重量を入れると消費カロリーがその場で分かります。水（水分）の記録もこのページにあります。"],
 ["👛 家計簿","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で下からシートが開いて収入・支出・振替を記録し、記録をタップすると編集シートが開きます。金額は入力欄と電卓を切り替えられます。PayPay・PASMO・スーパーのチャージ（業務スーパー・エコスは現金のみ）、買い物リスト、レシート読み取り（撮影すると品名・カテゴリ・値段・支払い方法を読み取ります）、引き落とし日、タバコ・自販機の集計、返済ページ、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。PayPayが足りないときは、不足分を銀行口座からチャージして支払う一括記録もできます。"],
 ["📝 メモ・Todo","下のメニューの「メモ・Todo」から開き、上部の切り替えでメモとTodoを行き来できます。最後に開いていた側が次も開きます。メモはフォルダ・メモ・チェックリストを入れるメモ帳です。ピン留め、★の重要度、タグ、ロック、アーカイブ、ゴミ箱があります。入力すると自動で保存されます。メモに期限を付けるとTodoリストにも出て、完了も連動します。★4つ以上の重要なフォルダとメモは、メモページの上の「⭐ 重要」にすぐ見える形で出ます。"],
-["✅ Todo","「メモ・Todo」の上部の切り替えで開く、やることの一覧です。期限を入れると期限切れ・今日まで・明日までが分かり、★で重要度も付けられます。フォルダで分けることもできます。期限を付けたメモも「📝メモ」の印つきでここに出ます。"],
-["📇 連絡帳","連絡先をフォルダの中に作ります。名前・電話・メモで検索でき、📞で電話をかけられます。連絡先をタップすると、下から編集シートが開きます。"],
+["✅ Todo","「メモ・Todo」の上部の切り替えで開く、やることの一覧です。期限を入れると期限切れ・今日まで・明日までが分かり、★で重要度も付けられます。フォルダで分けることもできます。リストの名前変更や削除は、リストを選んで「✏️ リスト編集」か、「その他」の各リストの✏️からできます。期限を付けたメモも「📝メモ」の印つきでここに出ます。"],
+["📇 連絡帳","連絡先をフォルダの中に作ります。名前・電話・メモで検索でき、📞で電話をかけられます。連絡先をタップすると、下から編集シートが開きます。フォルダの名前変更や削除は、フォルダの✏️からできます。"],
 ["⚙️ 設定","プロフィール（県・市は天気に使います）、初期残高、生活保護費の内訳、カテゴリや食品の管理、文字の大きさ、初期設定ガイド、取説、記録の書き出し、実機確認チェックリスト、ページ直行アイコン、ChatGPT相談、このアプリについて、アップデート記録、エラーの記録、バックアップと復元、ゴミ箱があります。記録はこの端末の中だけにあるので、月に1回くらいのバックアップが安心です。"]
 ];
 function manualHTML(){
@@ -10461,6 +10554,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v10.2.6","Todoのリスト（フォルダ）と連絡帳のフォルダを編集・削除できる入口を追加（名前変更・移動・ゴミ箱へ）。食事カードの「何食べた？」を削除して1行詰めた"],
  ["2026年12月16日","v10.2.5","編集シートの削除ボタンを少し大きくし、保存ボタンとの間隔を空けて誤タップを防ぐようにした"],
  ["2026年12月16日","v10.2.4","NOWカードの「FREETIME」の文字間隔を少し開けた"],
  ["2026年12月16日","v10.2.3","予定一覧で「ふつう」の種類表示を出さないようにし、行の右側にゴミ箱ボタンを追加。NOWカードの色を少し濃く"],
