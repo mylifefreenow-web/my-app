@@ -1025,6 +1025,10 @@ html[data-theme=dark] .todotap2 .duesmall.due-today{color:#e8c15a}
 .edit-sheet .todo-sheet-head{position:sticky;top:-14px;background:var(--surface);padding:14px 0 8px;margin:-14px 0 8px;z-index:7}
 .rowtap{cursor:pointer}
 .rowtap:active{background:var(--tint-blue)}
+/* v10.2.1: 運動・食事カードの記録表示がはみ出さないよう改行を許可 */
+.mealcard,.excard{min-width:0;overflow:hidden}
+.mealcard small,.excard small{max-width:100%}
+.mealcard .done,.excard .done{white-space:normal;overflow-wrap:anywhere;line-height:1.45}
 
 html[data-font="large"] .row.todoline .grow b{font-size:18px}
 html[data-font="large"] .duepill{font-size:13.5px}
@@ -2721,8 +2725,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.2.0";
-const APP_BUILD="2026/12/16 20:52";
+const APP_VERSION="v10.2.1";
+const APP_BUILD="2026/12/16 20:56";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -10447,6 +10451,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v10.2.1","運動・食事カードの記録表示がはみ出して切れる問題を修正"],
  ["2026年12月16日","v10.2.0","一覧はシンプルに、編集は下からのシート方式を家計簿・食事・運動・連絡帳・引き落とし日・返済・体重にも横展開"],
  ["2026年12月16日","v10.1.0","Todoの期限設定をカレンダー（月表示・日曜赤・土曜青・選択日は丸）＋時刻チップ＋繰り返しに。予定の編集シートも同じ形に統一"],
  ["2026年12月16日","v10.0.0","Todoと予定のページを作り直し（タブ・丸チェックのシンプルな行・タップで下から編集シート・下部のゴミ箱と＋）"],
