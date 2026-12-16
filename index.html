@@ -2778,7 +2778,7 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.3.4";
+const APP_VERSION="v10.3.5";
 const APP_BUILD="2026/12/16 22:05";
 function appHeadHTML(o){
  o=o||{};
@@ -6733,7 +6733,7 @@ function quickRecordsHTML(){
  }else h+=emptyHTML("まだありません。「編集」から追加できます。");
  h+='<button class="btn full" style="margin-top:8px" onclick="toggleQuickEdit()">'+(ui.quickEdit?"編集を終わる":"✏️ いつもの記録を編集（追加・削除）")+"</button>";
  if(ui.quickEdit){
-  const d=ui.quickDraft||{kind:"mealSet",setId:(data.mealSets[0]||{}).id||"",mealType:"lunch",exTypeId:"walk",minutes:30,loadKg:20,reps:10,sets:3};
+  const d=ui.quickDraft||{kind:"",setId:"",mealType:"",exTypeId:"",minutes:0,loadKg:0,reps:0,sets:0};
   h+='<div style="border-top:2px solid var(--line);margin-top:12px;padding-top:12px"><b>新しく追加</b>'
    +'<div class="chips"><button type="button" class="chip'+(d.kind==="mealSet"?" on":"")+'" style="--c:#3da97c" onclick="setQuickDraft(\'kind\',\'mealSet\')">🍚 食事セット</button>'
    +'<button type="button" class="chip'+(d.kind==="exercise"?" on":"")+'" style="--c:#d96a63" onclick="setQuickDraft(\'kind\',\'exercise\')">🏃 運動</button></div>';
@@ -6742,7 +6742,7 @@ function quickRecordsHTML(){
     +data.mealSets.map(s=>'<button type="button" class="chip'+(d.setId===s.id?" on":"")+'" style="--c:#e09a4e" onclick="setQuickDraft(\'setId\',\''+s.id+'\')">⭐ '+esc(s.name)+"</button>").join("")+"</div></div>"
     +'<div class="field"><span>どの食事に登録するか</span><div class="chips">'
     +MEAL_TYPES.map(([id,name])=>'<button type="button" class="chip'+(d.mealType===id?" on":"")+'" style="--c:#3da97c" onclick="setQuickDraft(\'mealType\',\''+id+'\')">'+name+"</button>").join("")+"</div></div>";
-  }else{
+  }else if(d.kind==="exercise"){
    const qt=byId(data.exTypes,d.exTypeId);
    h+='<div class="field"><span>種目</span><div class="chips">'
     +data.exTypes.filter(t=>!t.archived).map(t=>'<button type="button" class="chip'+(d.exTypeId===t.id?" on":"")+'" style="--c:#d96a63" onclick="setQuickDraft(\'exTypeId\',\''+t.id+'\')">'+esc(t.name)+"</button>").join("")+"</div></div>";
@@ -6756,6 +6756,7 @@ function quickRecordsHTML(){
      +[10,15,20,30,45,60].map(m=>'<button type="button" class="chip'+(Number(d.minutes)===m?" on":"")+'" style="--c:#d96a63" onclick="setQuickDraft(\'minutes\','+m+')">'+m+"分</button>").join("")+"</div></div>";
    }
   }
+  if(!d.kind)h+='<p class="sub">食事セットか運動を選んでね。</p>';
   h+='<button class="btn primary full" onclick="addQuickRecord()">➕ いつもの記録に追加</button></div>';
  }
  return h+"</div>";
@@ -6763,15 +6764,15 @@ function quickRecordsHTML(){
 function toggleQuickEdit(){
  ui.quickEdit=!ui.quickEdit;
  if(ui.quickEdit&&!ui.quickDraft)
-  ui.quickDraft={kind:"mealSet",setId:(data.mealSets[0]||{}).id||"",mealType:"lunch",exTypeId:"walk",minutes:30,loadKg:20,reps:10,sets:3};
+  ui.quickDraft={kind:"",setId:"",mealType:"",exTypeId:"",minutes:0,loadKg:0,reps:0,sets:0};
  render();
 }
 function setQuickDraft(k,v){
- if(!ui.quickDraft)ui.quickDraft={kind:"mealSet",setId:(data.mealSets[0]||{}).id||"",mealType:"lunch",exTypeId:"walk",minutes:30,loadKg:20,reps:10,sets:3};
+ if(!ui.quickDraft)ui.quickDraft={kind:"",setId:"",mealType:"",exTypeId:"",minutes:0,loadKg:0,reps:0,sets:0};
  ui.quickDraft[k]=v;render();
 }
 function addQuickRecord(){
- const d=ui.quickDraft;if(!d)return;
+ const d=ui.quickDraft;if(!d||!d.kind){alert("食事セットか運動を選んでください");return}
  if(!Array.isArray(data.quickRecords))data.quickRecords=[];
  /* v4.0.0: ミカサ気軽入力の学習データを「無ければ追加」で移行 */
  if(!data.mikasaLearn||typeof data.mikasaLearn!=="object")data.mikasaLearn={rules:[],lastExpenseAccountId:"",lastIncomeAccountId:""};
@@ -6779,17 +6780,20 @@ function addQuickRecord(){
  if(d.kind==="mealSet"){
   const set=byId(data.mealSets,d.setId);
   if(!set){alert("セットを選んでください");return}
+  if(!d.mealType){alert("どの食事か選んでください");return}
   data.quickRecords.push({id:uid(),kind:"mealSet",setId:set.id,setName:set.name,mealType:d.mealType,
    label:set.name,icon:(MEAL_META[d.mealType]||{}).icon||"🍚"});
  }else{
   const t=byId(data.exTypes,d.exTypeId);
   if(!t){alert("種目を選んでください");return}
   if(t.kind==="strength"){
-   const loadKg=Number(d.loadKg)||20,reps=Number(d.reps)||10,sets=Number(d.sets)||3;
+   if(!d.loadKg||!d.reps||!d.sets){alert("重量・回数・セット数を選んでください");return}
+   const loadKg=Number(d.loadKg),reps=Number(d.reps),sets=Number(d.sets);
    data.quickRecords.push({id:uid(),kind:"exercise",exTypeId:t.id,minutes:0,loadKg,reps,sets,
     label:t.name+" "+strengthLabel(loadKg,reps,sets),icon:"🏋️"});
-  }else data.quickRecords.push({id:uid(),kind:"exercise",exTypeId:t.id,minutes:Number(d.minutes)||30,
-   label:t.name+exMinutesLabel(Number(d.minutes)||30),icon:"🏃"});
+  }else if(!d.minutes){alert("時間を選んでください");return}
+  data.quickRecords.push({id:uid(),kind:"exercise",exTypeId:t.id,minutes:Number(d.minutes),
+   label:t.name+exMinutesLabel(Number(d.minutes)),icon:"🏃"});
  }
  save();toast("いつもの記録に追加しました");render();
 }
@@ -10666,6 +10670,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v10.3.5","いつもの記録の追加フォームは最初は未選択にして、選んでから追加する形にした"],
  ["2026年12月16日","v10.3.4","予定一覧で完了済みとこれからの予定の間に色付きの境界線を入れた（完了を戻すと位置も連動）"],
  ["2026年12月16日","v10.3.3","完了した予定は名前と時刻に横線を入れ、小さく薄く表示するようにした"],
  ["2026年12月16日","v10.3.2","メモ・リスト作成時にタイトルを選択状態にし、期限の時刻を選んでいる途中で画面が切り替わらないようにした。予定ページのTodoにゴミ箱を付け、完了前に確認するようにした"],
