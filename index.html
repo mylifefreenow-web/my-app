@@ -1474,7 +1474,8 @@ html.sheet-open,body.sheet-open{overflow:hidden;overscroll-behavior:none}
 <div id="toast"></div>
 <script>
 "use strict";
-/* MY LIFE 作り直し版 — 単一ファイル / localStorage保存 / 外部通信なし */
+/* MY LIFE 作り直し版 — 単一ファイル / 基本データはlocalStorageに保存。
+   天気機能を使う場合のみ、設定した都道府県・市区町村を外部の天気サービス（Open-Meteo）へ送る。 */
 const KEY="mylife-rebuild-v1";
 /* v8.2.4: 更新完了ポップアップ用。起動時点で既存データがあったか */
 let hadStoredDataAtLoad=false;
@@ -1574,7 +1575,14 @@ function fmtMoney(el){const caret=el.selectionStart==null?el.value.length:el.sel
  return raw}
 function dstr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 const today=()=>dstr(new Date());
-function parseD(s){const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)}
+function parseD(s){const[a,b,c]=String(s||"").split("-").map(Number);return new Date(a,b-1,c)}
+/* v10.4.0: 2026-02-31のような存在しない日付を弾く共通チェック */
+function isValidDateString(v){
+ if(typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;
+ const[y,m,d]=v.split("-").map(Number);
+ const dt=new Date(y,m-1,d);
+ return dt.getFullYear()===y&&dt.getMonth()===m-1&&dt.getDate()===d;
+}
 function addDays(s,n){const d=parseD(s);d.setDate(d.getDate()+n);return dstr(d)}
 function diffDays(a,b){return Math.round((parseD(b)-parseD(a))/864e5)}
 const DOW="日月火水木金土";
@@ -1586,7 +1594,7 @@ function schedWhen(o){const s=o.sched;const endD=s.endDate&&s.endDate>s.date?add
  if(!s.time)return shortDate(o.date)+(endD?"〜"+shortDate(endD):"");
  if(s.endTime)return endD?shortDate(o.date)+shortTime(s.time)+" 〜 "+shortDate(endD)+shortTime(s.endTime):shortDate(o.date)+shortTime(s.time)+"〜"+shortTime(s.endTime);
  return shortDate(o.date)+shortTime(s.time)}
-const HOLIDAYS={"2026-01-01":"元日","2026-01-12":"成人の日","2026-02-11":"建国記念の日","2026-02-23":"天皇誕生日","2026-03-20":"春分の日","2026-04-29":"昭和の日","2026-05-03":"憲法記念日","2026-05-04":"みどりの日","2026-05-05":"こどもの日","2026-05-06":"振替休日","2026-07-20":"海の日","2026-08-11":"山の日","2026-09-21":"敬老の日","2026-09-22":"国民の休日","2026-09-23":"秋分の日","2026-10-12":"スポーツの日","2026-11-03":"文化の日","2026-11-23":"勤労感謝の日","2027-01-01":"元日","2027-01-11":"成人の日","2027-02-11":"建国記念の日","2027-02-23":"天皇誕生日","2027-03-20":"春分の日","2027-04-29":"昭和の日","2027-05-03":"憲法記念日","2027-05-04":"みどりの日","2027-05-05":"こどもの日","2027-07-19":"海の日","2027-08-11":"山の日","2027-09-20":"敬老の日","2027-09-23":"秋分の日","2027-10-11":"スポーツの日","2027-11-03":"文化の日","2027-11-23":"勤労感謝の日"};
+const HOLIDAYS={"2026-01-01":"元日","2026-01-12":"成人の日","2026-02-11":"建国記念の日","2026-02-23":"天皇誕生日","2026-03-20":"春分の日","2026-04-29":"昭和の日","2026-05-03":"憲法記念日","2026-05-04":"みどりの日","2026-05-05":"こどもの日","2026-05-06":"振替休日","2026-07-20":"海の日","2026-08-11":"山の日","2026-09-21":"敬老の日","2026-09-22":"国民の休日","2026-09-23":"秋分の日","2026-10-12":"スポーツの日","2026-11-03":"文化の日","2026-11-23":"勤労感謝の日","2027-01-01":"元日","2027-01-11":"成人の日","2027-02-11":"建国記念の日","2027-02-23":"天皇誕生日","2027-03-20":"春分の日","2027-04-29":"昭和の日","2027-05-03":"憲法記念日","2027-05-04":"みどりの日","2027-05-05":"こどもの日","2027-07-19":"海の日","2027-08-11":"山の日","2027-09-20":"敬老の日","2027-09-23":"秋分の日","2027-10-11":"スポーツの日","2027-11-03":"文化の日","2027-11-23":"勤労感謝の日","2028-01-01":"元日","2028-01-10":"成人の日","2028-02-11":"建国記念の日","2028-02-23":"天皇誕生日","2028-03-20":"春分の日","2028-04-29":"昭和の日","2028-05-03":"憲法記念日","2028-05-04":"みどりの日","2028-05-05":"こどもの日","2028-07-17":"海の日","2028-08-11":"山の日","2028-09-18":"敬老の日","2028-09-22":"秋分の日","2028-10-09":"スポーツの日","2028-11-03":"文化の日","2028-11-23":"勤労感謝の日","2029-01-01":"元日","2029-01-08":"成人の日","2029-02-11":"建国記念の日","2029-02-12":"振替休日","2029-02-23":"天皇誕生日","2029-03-20":"春分の日","2029-04-29":"昭和の日","2029-04-30":"振替休日","2029-05-03":"憲法記念日","2029-05-04":"みどりの日","2029-05-05":"こどもの日","2029-07-16":"海の日","2029-08-11":"山の日","2029-09-17":"敬老の日","2029-09-23":"秋分の日","2029-09-24":"振替休日","2029-10-08":"スポーツの日","2029-11-03":"文化の日","2029-11-23":"勤労感謝の日","2030-01-01":"元日","2030-01-14":"成人の日","2030-02-11":"建国記念の日","2030-02-23":"天皇誕生日","2030-03-20":"春分の日","2030-04-29":"昭和の日","2030-05-03":"憲法記念日","2030-05-04":"みどりの日","2030-05-05":"こどもの日","2030-05-06":"振替休日","2030-07-15":"海の日","2030-08-11":"山の日","2030-08-12":"振替休日","2030-09-16":"敬老の日","2030-09-23":"秋分の日","2030-10-14":"スポーツの日","2030-11-03":"文化の日","2030-11-04":"振替休日","2030-11-23":"勤労感謝の日"};
 function seed(){return{
  profile:{birthYear:"",sex:"",height:"",goalWeight:"",prefecture:"",city:""},
  accounts:[
@@ -1641,7 +1649,37 @@ function seed(){return{
  fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:250000,payments:[]},setupGuide:{skipped:{},doneSteps:[]},deviceChecks:{},morningChecks:{},bentoDismissed:{},debits:[],sleepLogs:[],sleepPending:null,usage:{},drafts:{},weatherCache:null,lastBackupAt:"",defaultListsDone:false,defaultContactFoldersDone:false
 }}
 let storageOK=true;
-function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return seed();const d=JSON.parse(raw);const s=seed();for(const k in s)if(d[k]===undefined)d[k]=s[k];return d}catch(e){storageOK=false;return seed()}}
+/* v10.4.0: 保存データの一部が壊れていても（null・文字列など）起動できるよう、
+   読み込み時に型を正規化する。壊れた項目だけ初期値・空に戻し、正常な記録はそのまま残す。 */
+function normalizeData(d){
+ const isObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
+ if(!isObj(d))return seed();
+ const s=seed();
+ for(const k in s){
+  if(d[k]===undefined){d[k]=s[k];continue}
+  if(Array.isArray(s[k])&&!Array.isArray(d[k]))d[k]=s[k];
+  else if(isObj(s[k])&&!isObj(d[k]))d[k]=s[k];
+ }
+ for(const k of["folders","notes","todos","contacts","memoCats","memoTpls"])
+  if(!Array.isArray(d[k]))d[k]=[];
+ /* 配列の中にnull等が混ざっていると移行処理で落ちるため、オブジェクト以外を取り除く */
+ for(const k of["accounts","incomeCats","expenseCats","transactions","foods","mealSets","meals",
+  "exTypes","exLogs","schedCats","schedules","weights","quickRecords","mikasaKeywords",
+  "debits","sleepLogs","folders","notes","todos","contacts","memoCats","memoTpls"])
+  if(Array.isArray(d[k]))d[k]=d[k].filter(isObj);
+ for(const k of["mealSets","meals"])for(const x of d[k])if(!Array.isArray(x.items))x.items=[];
+ if(!isObj(d.shoppingCart)||!Array.isArray(d.shoppingCart.items))d.shoppingCart=s.shoppingCart;
+ if(!Array.isArray(d.mikasaLearn.rules))d.mikasaLearn.rules=[];
+ if(!Array.isArray(d.debt.payments))d.debt.payments=[];
+ if(!isObj(d.setupGuide.skipped))d.setupGuide.skipped={};
+ if(!Array.isArray(d.setupGuide.doneSteps))d.setupGuide.doneSteps=[];
+ if(d.weatherCache!==null&&!isObj(d.weatherCache))d.weatherCache=null;
+ if(d.sleepPending!==null&&!isObj(d.sleepPending))d.sleepPending=null;
+ if(!Number.isFinite(Number(d.budgetFood)))d.budgetFood=0;
+ if(typeof d.lastBackupAt!=="string")d.lastBackupAt="";
+ return d;
+}
+function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return seed();return normalizeData(JSON.parse(raw))}catch(e){storageOK=false;return seed()}}
 let data=load();
 /* v3.2.1: ゴミ箱の自動削除（削除から30日経過で完全削除）。
    対象は家計簿・食事・運動・予定・メモ・リスト・Todo・連絡帳・フォルダのすべて。
@@ -2808,8 +2846,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.3.16";
-const APP_BUILD="2026/12/16 23:01";
+const APP_VERSION="v10.4.0";
+const APP_BUILD="2026/12/17 00:05";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -4109,6 +4147,14 @@ function refreshWeather(){
  render();
  fetchWeather(true);
 }
+/* v10.4.0: 天気取得が返ってこないときに待ち続けないよう、8秒で打ち切る */
+async function fetchWithTimeout(url,ms){
+ if(typeof AbortController==="undefined")return fetch(url);
+ const controller=new AbortController();
+ const timer=setTimeout(()=>{try{controller.abort()}catch(e){}},ms||8000);
+ try{return await fetch(url,{signal:controller.signal})}
+ finally{clearTimeout(timer)}
+}
 async function fetchWeather(manual){
  const w=weatherPlace(),key=weatherKey();
  try{
@@ -4116,7 +4162,7 @@ async function fetchWeather(manual){
   /* 県・市から位置を引く（日本の候補を優先し、県名が合うものを選ぶ） */
   const geoUrl="https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(w.city)
    +"&count=10&language=ja&format=json";
-  const geoRes=await fetch(geoUrl);
+  const geoRes=await fetchWithTimeout(geoUrl);
   if(!geoRes||!geoRes.ok)throw new Error("geocoding failed");
   const geo=await geoRes.json();
   let results=(geo&&Array.isArray(geo.results))?geo.results:[];
@@ -4127,7 +4173,7 @@ async function fetchWeather(manual){
   /* 同名の市が他県にもあるときは、県名を付けてもう一度探す */
   if(!jp.some(r=>norm(r.admin1)===norm(w.pref))){
    try{
-    const geo2Res=await fetch("https://geocoding-api.open-meteo.com/v1/search?name="
+    const geo2Res=await fetchWithTimeout("https://geocoding-api.open-meteo.com/v1/search?name="
      +encodeURIComponent(w.city+" "+w.pref)+"&count=10&language=ja&format=json");
     if(geo2Res&&geo2Res.ok){
      const geo2=await geo2Res.json();
@@ -4143,7 +4189,7 @@ async function fetchWeather(manual){
    +"&current=temperature_2m,weather_code"
    +"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
    +"&timezone=Asia%2FTokyo&forecast_days=1";
-  const fcRes=await fetch(fcUrl);
+  const fcRes=await fetchWithTimeout(fcUrl);
   if(!fcRes||!fcRes.ok)throw new Error("forecast failed");
   const fc=await fcRes.json();
   const daily=fc&&fc.daily,current=fc&&fc.current;
@@ -10737,6 +10783,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.4.0","コードレビューへの対応。保存データの一部が壊れていても起動できるようにし、起動に失敗したときは復旧の案内を出すようにした。存在しない日付（2月31日など）を弾く確認を追加し、祝日データを2030年まで対応させ、天気取得に時間制限を付けた"],
  ["2026年12月16日","v10.3.16","「すべての記録を削除」を設定の表から外して「初期化」の項目の中に格納し、削除前に本当に削除するか確認するようにした"],
  ["2026年12月16日","v10.3.15","アップデート記録にコピーボタンを付け、記録全体をコピーして貼り付けられるようにした"],
  ["2026年12月16日","v10.3.14","連絡帳に片道の運賃欄を追加し、往復（片道×2）を自動表示するようにした"],
@@ -11047,19 +11094,27 @@ function validateBackupData(d){
  for(const t of d.transactions){
   if(!["income","expense","transfer"].includes(t.type))return"家計簿データの種類が不正です";
   if(!Number.isFinite(Number(t.amount))||Number(t.amount)<=0)return"家計簿データの金額が不正です";
-  if(typeof t.date!=="string"||typeof t.accountId!=="string")return"家計簿データが不正です";
+  if(!isValidDateString(t.date)||typeof t.accountId!=="string")return"家計簿データが不正です";
  }
  for(const s of d.mealSets)if(!Array.isArray(s.items))return"食事セットのデータが不正です";
- for(const m of d.meals){if(!Array.isArray(m.items))return"食事データが不正です";
+ for(const sc of d.schedules){
+  if(!isValidDateString(sc.date))return"予定データの日付が不正です";
+  if(sc.endDate!==undefined&&sc.endDate!==""&&!isValidDateString(sc.endDate))return"予定データの日付が不正です";
+ }
+ for(const x of d.exLogs)if(x.date!==undefined&&!isValidDateString(x.date))return"運動データの日付が不正です";
+ for(const x of d.weights)if(x.date!==undefined&&!isValidDateString(x.date))return"体重データの日付が不正です";
+ for(const m of d.meals){if(m.date!==undefined&&!isValidDateString(m.date))return"食事データの日付が不正です";
+  if(!Array.isArray(m.items))return"食事データが不正です";
   if(m.photo!==undefined&&m.photo!==""&&(typeof m.photo!=="string"||m.photo.indexOf("data:image/")!==0||m.photo.length>2000000))return"食事の写真データが不正です"}
  for(const k of["folders","notes","todos","contacts"])
   for(const x of d[k])if(typeof x.id!=="string"||!x.id)return"「"+k+"」のIDが不正です";
  for(const f of d.folders)if(f.scope!==undefined&&!["memo","contacts"].includes(f.scope))return"フォルダの用途データが不正です";
  for(const t of d.todos){
+  if(t.due!==undefined&&t.due!==""&&!isValidDateString(t.due))return"Todoの期限データが不正です";
   if(t.dueTime!==undefined&&t.dueTime!==""&&(typeof t.dueTime!=="string"||!/^\d{2}:\d{2}$/.test(t.dueTime)))return"Todoの期限データが不正です";
  }
  for(const n of d.notes){
-  if(n.due!==undefined&&n.due!==""&&(typeof n.due!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(n.due)))return"メモの期限データが不正です";
+  if(n.due!==undefined&&n.due!==""&&!isValidDateString(n.due))return"メモの期限データが不正です";
   if(n.dueTime!==undefined&&n.dueTime!==""&&(typeof n.dueTime!=="string"||!/^\d{2}:\d{2}$/.test(n.dueTime)))return"メモの期限データが不正です";
   if(n.todoDone!==undefined&&typeof n.todoDone!=="boolean")return"メモの完了データが不正です";
   if(n.url!==undefined&&(typeof n.url!=="string"||(n.url&&!normalizeUrl(n.url))))return"メモのURLデータが不正です";
@@ -11068,7 +11123,7 @@ function validateBackupData(d){
  if(d.profile.city!==undefined&&typeof d.profile.city!=="string")return"プロフィールの市区町村が不正です";
  if(d.weatherCache!==undefined&&d.weatherCache!==null){
   const wc=d.weatherCache;
-  if(!isObj(wc)||typeof wc.key!=="string"||typeof wc.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(wc.date)
+  if(!isObj(wc)||typeof wc.key!=="string"||!isValidDateString(wc.date)
    ||!Number.isFinite(Number(wc.fetchedAt))||!Number.isFinite(Number(wc.code)))return"天気データが不正です";
   for(const k of["currentTemp","tempMax","tempMin","precipProb","lat","lon"])
    if(wc[k]!==undefined&&wc[k]!==null&&!Number.isFinite(Number(wc[k])))return"天気データが不正です";
@@ -11085,7 +11140,7 @@ function validateBackupData(d){
   if(d.debt.payments!==undefined){
    if(!Array.isArray(d.debt.payments))return"返済履歴が不正です";
    for(const x of d.debt.payments)
-    if(!isObj(x)||typeof x.id!=="string"||!x.id||typeof x.date!=="string"
+    if(!isObj(x)||typeof x.id!=="string"||!x.id||!isValidDateString(x.date)
      ||!Number.isFinite(Number(x.amount))||Number(x.amount)<=0)return"返済履歴が不正です";
   }
  }
@@ -11111,12 +11166,12 @@ function validateBackupData(d){
   if(!Array.isArray(d.sleepLogs))return"睡眠データが不正です";
   for(const x of d.sleepLogs)
    if(!isObj(x)||typeof x.id!=="string"||!x.id
-    ||typeof x.sleepDate!=="string"||typeof x.sleepTime!=="string"
-    ||typeof x.wakeDate!=="string"||typeof x.wakeTime!=="string"
+    ||!isValidDateString(x.sleepDate)||typeof x.sleepTime!=="string"
+    ||!isValidDateString(x.wakeDate)||typeof x.wakeTime!=="string"
     ||!Number.isFinite(Number(x.minutes))||Number(x.minutes)<=0||Number(x.minutes)>1440)return"睡眠データが不正です";
  }
  if(d.sleepPending!==undefined&&d.sleepPending!==null
-  &&(!isObj(d.sleepPending)||typeof d.sleepPending.sleepDate!=="string"||typeof d.sleepPending.sleepTime!=="string"))
+  &&(!isObj(d.sleepPending)||!isValidDateString(d.sleepPending.sleepDate)||typeof d.sleepPending.sleepTime!=="string"))
   return"睡眠データが不正です";
  if(d.shoppingCart!==undefined&&(!isObj(d.shoppingCart)||!Array.isArray(d.shoppingCart.items)))
   return"買い物リストのデータが不正です";
@@ -11185,10 +11240,11 @@ function validateMemoBackup(obj){
   for(const x of obj[k])if(!isObj(x)||typeof x.id!=="string"||!x.id)return"「"+k+"」の中身が不正です";
  }
  for(const f of obj.folders)if(f.scope!==undefined&&!["memo","contacts"].includes(f.scope))return"フォルダの用途データが不正です";
+ for(const t of obj.todos)if(t.due!==undefined&&t.due!==""&&!isValidDateString(t.due))return"Todoの期限データが不正です";
  for(const c of obj.contacts)if(c.url!==undefined&&(typeof c.url!=="string"||(c.url&&!normalizeUrl(c.url))))return"連絡先のURLデータが不正です";
  for(const c of obj.contacts)if(c.fareOneWay!==undefined&&c.fareOneWay!==null&&(!Number.isFinite(Number(c.fareOneWay))||Number(c.fareOneWay)<0))return"連絡先の運賃データが不正です";
  for(const n of obj.notes){
-  if(n.due!==undefined&&n.due!==""&&(typeof n.due!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(n.due)))return"メモの期限データが不正です";
+  if(n.due!==undefined&&n.due!==""&&!isValidDateString(n.due))return"メモの期限データが不正です";
   if(n.dueTime!==undefined&&n.dueTime!==""&&(typeof n.dueTime!=="string"||!/^\d{2}:\d{2}$/.test(n.dueTime)))return"メモの期限データが不正です";
   if(n.todoDone!==undefined&&typeof n.todoDone!=="boolean")return"メモの完了データが不正です";
   if(n.url!==undefined&&(typeof n.url!=="string"||(n.url&&!normalizeUrl(n.url))))return"メモのURLデータが不正です";
@@ -11248,9 +11304,7 @@ function importBackup(input){
 function pasteImport(){const v=$("paste-backup").value.trim();if(!v){alert("バックアップを貼り付けてください");return}applyImport(v)}
 /* ---------- 初期化 ---------- */
 function ensureFields(){
- const s=seed();
- for(const k in s)if(data[k]===undefined)data[k]=s[k];
- for(const k of["folders","notes","todos","contacts","memoCats","memoTpls"])if(!Array.isArray(data[k]))data[k]=[];
+ data=normalizeData(data);
  if(!data.memoSettings||typeof data.memoSettings!=="object")data.memoSettings={};
  migrateDefaults();
 }
@@ -11482,7 +11536,7 @@ setupGuideData();deviceChecksData();morningChecksData();
   }
   if(n.folderId&&!folderExists(n.folderId))n.folderId="";
   /* v6.2.0: メモの期限（Todo一体化）を「無ければ追加」で移行 */
-  if(typeof n.due!=="string"||(n.due&&!/^\d{4}-\d{2}-\d{2}$/.test(n.due)))n.due="";
+  if(typeof n.due!=="string"||(n.due&&!isValidDateString(n.due)))n.due="";
   if(typeof n.dueTime!=="string"||(n.dueTime&&!/^\d{2}:\d{2}$/.test(n.dueTime)))n.dueTime="";
   if(!n.due)n.dueTime="";
   if(typeof n.todoDone!=="boolean")n.todoDone=false;
@@ -11494,7 +11548,7 @@ setupGuideData();deviceChecksData();morningChecksData();
   if(typeof t.stars!=="number")t.stars=0;
   if(typeof t.color!=="string")t.color="";
   if(!["none","daily","weekly","monthly"].includes(t.repeat))t.repeat="none";
-  if(typeof t.due!=="string")t.due="";
+  if(typeof t.due!=="string"||(t.due&&!isValidDateString(t.due)))t.due="";
   if(typeof t.dueTime!=="string"||(t.dueTime&&!/^\d{2}:\d{2}$/.test(t.dueTime)))t.dueTime="";
   if(!t.due)t.dueTime="";
   if(typeof t.done!=="boolean")t.done=!!t.done;
@@ -11592,6 +11646,29 @@ function keyboardViewportChanged(){
  if(vv.height<window.innerHeight*0.75)setKeyboardOpen(true);
  else if(!isTextEntryEl(typeof document!=="undefined"?document.activeElement:null))setKeyboardOpen(false);
 }
+/* v10.4.0: 起動時に例外が出ても真っ白にせず、復旧の案内を出す */
+function showBootRecovery(e){
+ try{logAppError("起動","起動に失敗しました："+((e&&e.message)||e))}catch(_){}
+ try{
+  const app=$("app");
+  if(!app)return;
+  app.innerHTML='<div class="card" style="margin:16px"><h2>⚠️ データの読み込みに失敗しました</h2>'
+   +'<p>保存データが壊れている可能性があります。記録はまだ消えていません。</p>'
+   +'<p class="muted">まず再読み込みを試してください。直らない場合は、バックアップファイルから復元できます。'
+   +'念のため、今の保存データをコピーして残すこともできます。</p>'
+   +'<button type="button" class="btn full primary" onclick="location.reload()">再読み込みする</button>'
+   +'<label class="btn full" style="display:block;text-align:center;margin-top:10px">バックアップから復元する'
+   +'<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this)"></label>'
+   +'<button type="button" class="btn full" style="margin-top:10px" onclick="copyStoredRawData()">今の保存データをコピーする</button>'
+   +'</div>';
+ }catch(_){}
+}
+function copyStoredRawData(){
+ let raw="";
+ try{raw=localStorage.getItem(KEY)||""}catch(e){}
+ copyText(raw||"（保存データがありません）");
+}
+try{
 ensureFields();
 applyNightTheme();
 if(typeof window!=="undefined"&&window.addEventListener)window.addEventListener("hashchange",()=>applyDeepLink());
@@ -11615,6 +11692,7 @@ if(typeof document!=="undefined"&&document.addEventListener){
 if(typeof window!=="undefined"&&window.setInterval)setInterval(()=>applyNightTheme(),60000);
 applyDeepLink();
 checkUpdateResult();
+}catch(e){showBootRecovery(e)}
 </script>
 </body>
 </html>
