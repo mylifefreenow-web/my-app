@@ -1020,6 +1020,8 @@ html[data-theme=dark] .todotap2 .duesmall.due-today{color:#e8c15a}
 .row.todoline2.done.scheddone .todotap2 b{font-size:13.5px;line-height:1.3;text-decoration:line-through}
 .row.todoline2.done.scheddone .todotap2 .duesmall{font-size:11.5px;margin-top:0;text-decoration:line-through}
 .row.todoline2.done.scheddone .sched-delbtn{width:32px;height:32px;font-size:14px}
+/* v10.3.4: 完了済み予定とこれからの予定の境界線（夜間でも見える青） */
+.sched-boundary{height:3px;border-radius:999px;background:var(--blue);opacity:.9;margin:10px 2px}
 /* v10.2.3: 予定行の右側のゴミ箱ボタン */
 .sched-delbtn{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line-soft,var(--line));background:var(--bg);font-size:17px;cursor:pointer;color:inherit;align-self:center}
 .sched-delbtn:active{transform:translateY(1px)}
@@ -2776,8 +2778,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.3.3";
-const APP_BUILD="2026/12/16 22:01";
+const APP_VERSION="v10.3.4";
+const APP_BUILD="2026/12/16 22:05";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -4771,7 +4773,16 @@ function daySectionsHTML(date,occ,showEmpty){
  let h="";
  if(occ.length||showEmpty){
   h+='<div class="daysec sched">📅 予定<span class="cnt">'+occ.length+'件</span></div>';
-  h+=occ.length?occ.map(o=>schedRow(o)).join(""):'<p class="muted" style="margin:6px 2px">予定はありません。</p>';
+  if(occ.length){
+   let seenDone=false,boundaryDone=false;
+   h+=occ.map(o=>{
+    const done=schedDone(o.sched,o.date);
+    let line="";
+    if(done)seenDone=true;
+    else if(seenDone&&!boundaryDone){line='<div class="sched-boundary" role="separator" aria-label="完了済みとこれからの予定の境界"></div>';boundaryDone=true}
+    return line+schedRow(o);
+   }).join("");
+  }else h+='<p class="muted" style="margin:6px 2px">予定はありません。</p>';
  }
  if(todos.length||showEmpty){
   h+='<div class="daysec todo">✅ Todo（期限）<span class="cnt">'+todos.length+'件</span></div>';
@@ -10655,6 +10666,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v10.3.4","予定一覧で完了済みとこれからの予定の間に色付きの境界線を入れた（完了を戻すと位置も連動）"],
  ["2026年12月16日","v10.3.3","完了した予定は名前と時刻に横線を入れ、小さく薄く表示するようにした"],
  ["2026年12月16日","v10.3.2","メモ・リスト作成時にタイトルを選択状態にし、期限の時刻を選んでいる途中で画面が切り替わらないようにした。予定ページのTodoにゴミ箱を付け、完了前に確認するようにした"],
  ["2026年12月16日","v10.3.1","メモと連絡帳にURL欄を追加し、一覧や編集画面からタップで開けるようにした"],
