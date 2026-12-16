@@ -911,10 +911,10 @@ html[data-font="large"] .mm-search input[type=search]{font-size:18px;padding-top
 .mm-menu-btn{width:38px;height:38px;min-height:38px;border-radius:50%;background:var(--bg);
  color:var(--sub);font-size:1.15em;padding:0;line-height:1}
 .mm-menu-btn:active{background:color-mix(in srgb,var(--cursor) 14%,transparent)}
-/* メモ：下部ツールバー */
-.mm-toolbar{gap:8px;margin-top:2px}
-.mm-toolbar .btn{min-height:44px;border-radius:13px;font-size:.85em;background:var(--panel);
- border:1.5px solid var(--line-soft);box-shadow:0 2px 0 var(--line-soft);padding:6px 4px}
+/* メモ：下部ツールバー（2段グリッドで重ならない） */
+.mm-toolbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:2px}
+.mm-toolbar .btn{min-height:44px;border-radius:13px;font-size:.9em;background:var(--panel);
+ border:1.5px solid var(--line-soft);box-shadow:0 2px 0 var(--line-soft);padding:6px 2px;min-width:0}
 .mm-toolbar .btn:disabled{opacity:.45}
 /* メモ：エディタ */
 .mm-editor{background:var(--panel);border:1.5px solid var(--line-soft);border-radius:18px;
@@ -2752,8 +2752,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.2.8";
-const APP_BUILD="2026/12/16 21:17";
+const APP_VERSION="v10.2.9";
+const APP_BUILD="2026/12/16 21:19";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -10561,6 +10561,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v10.2.9","メモページ下部のボタン列を2段のグリッドに作り直し、重ならず文字が切れないようにした"],
  ["2026年12月16日","v10.2.8","フォルダの現在地表示を目立たせ、長い名前も切れずに見えるようにした"],
  ["2026年12月16日","v10.2.7","食事カードと運動カードを、アイコンの横に名前が並ぶ形にそろえた"],
  ["2026年12月16日","v10.2.6","Todoのリスト（フォルダ）と連絡帳のフォルダを編集・削除できる入口を追加（名前変更・移動・ゴミ箱へ）。食事カードの「何食べた？」を削除して1行詰めた"],
