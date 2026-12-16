@@ -1316,6 +1316,9 @@ html[data-font="large"] .fin-mode .chip{font-size:14px;min-height:36px}
 .btn.full{min-height:44px;padding:7px 14px;font-size:15.5px}
 html[data-font="large"] .formactions .btn,html[data-font="large"] .btn.wiz-main{min-height:46px!important;font-size:16px!important}
 html[data-font="large"] .btn.full{min-height:48px;font-size:16.5px}
+/* v9.0.2: 主な操作（保存する・戻る）と補助ボタン（削除など）を分ける */
+.formactions .btn.sub{min-height:36px!important;padding:4px 6px;font-size:13.5px!important;flex:1 1 30%;opacity:.92}
+html[data-font="large"] .formactions .btn.sub{min-height:40px!important;font-size:14.5px!important}
 </style>
 </head>
 <body>
@@ -2328,8 +2331,8 @@ function debtHTML(){
   h+=balanceFixHTML("debt",f.accountId,Number(f.amount)||0,existing?existing.txId||"":"","pickDebtAccount");
  }
  h+='<label class="field"><span>メモ（任意）</span><input type="text" id="debt-memo" value="'+esc(f.memo)+'" placeholder="例：今月分"></label>'
-  +'<div class="formactions nobar"><button type="button" class="btn primary full" onclick="saveDebtPayment()">'+(f.id?"修正を保存":"返済を記録する")+'</button>'
-  +(f.id?'<button type="button" class="btn full" onclick="cancelDebtEdit()">編集をやめる</button>':"")
+  +'<div class="formactions nobar"><button type="button" class="btn primary full" onclick="saveDebtPayment()">'+(f.id?"保存する":"返済を記録する")+'</button>'
+  +(f.id?'<button type="button" class="btn full" onclick="cancelDebtEdit()">戻る</button>':"")
   +'</div></div>';
  /* 履歴 */
  const pays=debtPayments();
@@ -2634,8 +2637,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v9.0.1";
-const APP_BUILD="2026/12/16 19:47";
+const APP_VERSION="v9.0.2";
+const APP_BUILD="2026/12/16 19:49";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -4548,7 +4551,7 @@ function schedDetailScreenHTML(){
  h+="</div>";
  h+='<button type="button" class="btn primary full" onclick="toggleDone(\''+s.id+"','"+d.date+"')\">"+(done?"✓ 完了を取り消す":"✓ 完了にする")+"</button>";
  h+='<button type="button" class="btn blue full" onclick="editSched(\''+s.id+"')\">編集する</button>";
- h+='<button type="button" class="btn danger full" onclick="deleteSchedById(\''+s.id+"')\">この予定を削除</button>";
+ h+='<button type="button" class="btn danger full" onclick="deleteSchedById(\''+s.id+"')\">🗑 削除</button>";
  return h;
 }
 function toggleDone(id,date){
@@ -4790,9 +4793,9 @@ function schedFormHTML(){
  h+='<div class="field"><span>種類'+helpBtn("schedKind")+'</span>'+helpBox("schedKind")+chips(sortByUsage(data.schedCats.filter(c=>!c.archived),"schedCats"),f.catId,"pickSchedCat")+"</div>";
  h+='<label class="field"><span>メモ（任意）</span><input type="text" id="sf-memo" value="'+esc(f.memo)+'"></label>';
  h+='<div class="formactions nobar"><div class="formerr" id="sf-error" role="alert"></div>'
-  +'<button type="button" class="btn primary full" onclick="saveSched()">'+(f.id?"修正を保存":"登録する")+"</button>";
- if(f.id)h+='<button type="button" class="btn danger full" onclick="deleteSched()">この予定を削除（ゴミ箱へ）</button>';
- h+='<button type="button" class="btn full" onclick="closeSchedForm()">やめる</button></div>';
+  +'<button type="button" class="btn primary full" onclick="saveSched()">'+(f.id?"保存する":"登録する")+"</button>";
+ if(f.id)h+='<button type="button" class="btn danger sub full" onclick="deleteSched()">🗑 削除（ゴミ箱へ）</button>';
+ h+='<button type="button" class="btn full" onclick="closeSchedForm()">戻る</button></div>';
  return h+"</div>";
 }
 function pickSchedCat(id){syncSchedInputs();ensureSchedForm();ui.schedForm.catId=id;render()}
@@ -4926,11 +4929,11 @@ function mealFormHTML(){
  h+=numPadHTML("mf-manual-kcal",{label:"カロリー"});
  h+=mealPhotoFieldHTML();
  h+='<div class="formactions">'
-  +'<button type="button" class="btn primary full" onclick="saveMeal()">'+(f.id?"修正を保存":"登録する")+"</button>"
-  +'<button type="button" class="btn full" onclick="closeMealSub()">やめる（戻る）</button>'
-  +(f.id?'<button type="button" class="btn danger full" onclick="deleteMeal()">この食事を削除</button>':"")
-  +'<button type="button" class="btn yellow wide full" onclick="saveMealSet()">⭐ この組み合わせをセットに保存</button>'
-  +(f.id?'<button type="button" class="btn wide full" onclick="newMealForm(\''+f.type+'\')">➕ もう1件（新しい記録）を追加</button>':"")
+  +'<button type="button" class="btn primary full" onclick="saveMeal()">'+(f.id?"保存する":"登録する")+"</button>"
+  +'<button type="button" class="btn full" onclick="closeMealSub()">戻る</button>'
+  +(f.id?'<button type="button" class="btn danger sub full" onclick="deleteMeal()">🗑 削除</button>':"")
+  +'<button type="button" class="btn yellow wide sub full" onclick="saveMealSet()">⭐ セットに保存</button>'
+  +(f.id?'<button type="button" class="btn wide sub full" onclick="newMealForm(\''+f.type+'\')">➕ もう1件追加</button>':"")
   +'</div>';
  h+="</div>";
  return h+mealBarHTML();
@@ -5966,9 +5969,9 @@ function exFormScreenHTML(){
  }
  if(!latestWeight())h+='<p class="muted">体重が未記録のため65kgで計算しています。</p>';
  h+='<p class="muted" style="margin:10px 0 0">消費カロリーの計算'+helpBtn("exCalc")+'</p>'+helpBox("exCalc");
- h+='<div class="formactions"><button type="button" class="btn primary full" onclick="saveEx()">'+(f.id?"修正を保存":"登録する")+"</button>"
-  +'<button type="button" class="btn full" onclick="closeExForm()">やめる（戻る）</button>'
-  +(f.id?'<button type="button" class="btn danger full" onclick="deleteEx()">この記録を削除</button>':"")+'</div>';
+ h+='<div class="formactions"><button type="button" class="btn primary full" onclick="saveEx()">'+(f.id?"保存する":"登録する")+"</button>"
+  +'<button type="button" class="btn full" onclick="closeExForm()">戻る</button>'
+  +(f.id?'<button type="button" class="btn danger sub full" onclick="deleteEx()">🗑 削除</button>':"")+'</div>';
  h+="</div>";
  return h+exBarHTML();
 }
@@ -6198,9 +6201,9 @@ function finFormHTML(){
   +'<label class="field"><span>日付</span><input type="date" id="ff-date" value="'+esc(f.date)+'"></label>'
   +'<label class="field"><span>メモ（任意）</span><input type="text" id="ff-memo" value="'+esc(f.memo)+'"></label></div></section>';
  h+=balanceFixHTML("fin",f.type==="transfer"?chargeSourceId(f.accountId,f.toAccountId):f.accountId,f.type==="income"?0:finAmountOf(f),f.id||"","pickFinAccount",{paypayTopup:f.type==="expense"});
- h+='<div class="formactions"><button type="button" class="btn primary full" onclick="saveFin()">'+(f.id?"修正を保存":"登録する")+"</button>"
-  +'<button type="button" class="btn full" onclick="closeFinForm()">やめる</button>'
-  +(f.id?'<button type="button" class="btn danger full" onclick="deleteFin()">この記録を削除</button>':"")+'</div>';
+ h+='<div class="formactions"><button type="button" class="btn primary full" onclick="saveFin()">'+(f.id?"保存する":"登録する")+"</button>"
+  +'<button type="button" class="btn full" onclick="closeFinForm()">戻る</button>'
+  +(f.id?'<button type="button" class="btn danger sub full" onclick="deleteFin()">🗑 削除</button>':"")+'</div>';
 
  return h+"</div>";
 }
@@ -6393,7 +6396,7 @@ function shoppingHTML(){
  if(ui.shopCalc)h+='<div class="calcdisp"><span id="shop-calc-display">'+yen(Number(f.amount)||0)+'</span></div>'+calcKeysHTML("shop");
  h+='<div class="field"><span>カテゴリ</span>'+chips(cats,f.categoryId,"pickShopCat")+"</div>";
  h+='<button class="btn primary full" onclick="addShopItem()">'+(f.editIdx>=0?"品目を修正する":"➕ 品目を追加")+"</button>";
- if(f.editIdx>=0)h+='<button class="btn full" onclick="ui.shopForm=null;render()">編集をやめる</button>';
+ if(f.editIdx>=0)h+='<button class="btn full" onclick="ui.shopForm=null;render()">戻る</button>';
  if(cart.items.length){
   h+='<div style="margin-top:12px">'+cart.items.map((i,idx)=>{
     const c=byId(data.expenseCats,i.categoryId);
@@ -9313,8 +9316,8 @@ function todoHTML(){
   +'<label class="field"><span>フォルダ'+helpBtn("contactFolder")+'</span>'+helpBox("contactFolder")+'<select id="td-folder">'
   +folderOptionsHTML(f.folderId||"",true)+"</select></label>"
   +starPickerHTML("todoForm",f.stars||0)
-  +'<button class="btn primary full" onclick="saveTodo()">'+(f.id?"修正を保存":"追加する")+"</button>"
-  +(f.id?'<button class="btn full" onclick="ui.todoForm=null;render()">編集をやめる</button>':"")
+  +'<button class="btn primary full" onclick="saveTodo()">'+(f.id?"保存する":"追加する")+"</button>"
+  +(f.id?'<button class="btn full" onclick="ui.todoForm=null;render()">戻る</button>':"")
   +"</div>";
  const scopeLabel=filtering?"（検索・絞り込み中）":curId?"（"+esc(folderPath(curId))+"）":"（全部のフォルダ）";
  h+='<div class="card"><h2 class="h2">✅ 未完了 '+openList.length+"件"+scopeLabel+"</h2>";
@@ -9462,7 +9465,7 @@ function contactsHTML(){
    +starPickerHTML("contactForm",f.stars||0)
    +'<label class="field"><span>メモ</span><input type="text" id="ct-memo" value="'+esc(f.memo||"")+'"></label>'
    +'<button class="btn primary full" onclick="saveContact()">'+(f.id?"連絡先を修正":"このフォルダに連絡先を追加")+"</button>"
-   +(f.id?'<button class="btn full" onclick="ui.contactForm=null;render()">編集をやめる</button>':"");
+   +(f.id?'<button class="btn full" onclick="ui.contactForm=null;render()">戻る</button>':"");
  }else{
   h+='<p class="muted">連絡先はフォルダの中に作ります。まずフォルダを作ってください。</p>'
    +'<button class="btn yellow full" onclick="addContactFolder()">📁 フォルダを作る</button>';
@@ -10057,6 +10060,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v9.0.2","編集ボタンを「保存する・戻る」と小さな補助ボタン（削除・セットに保存等）に整理"],
  ["2026年12月16日","v9.0.1","登録・保存・やめる・削除等のボタン欄を全体的に一回り小さくした"],
  ["2026年12月16日","v9.0.0","家計簿入力画面を整理（種類・金額・カテゴリ・口座・日付メモを区切り、登録ボタンと残高バーの重なりを解消）"],
  ["2026年12月16日","v8.9.0","体重グラフに期間タブ（週・月・3ヶ月・6ヶ月・年）と点タップの吹き出し、期間の平均を追加"],
