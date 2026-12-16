@@ -1272,6 +1272,9 @@ html[data-font="large"] .set-group{font-size:15px}
 .hist-item .hist-text{color:var(--sub);overflow-wrap:anywhere}
 html[data-font="large"] .hist-item{font-size:15px}
 html[data-font="large"] .hist-date{font-size:14.5px}
+/* v8.6.1: NOWカードに薄い色（夜間表示でも --tint-blue が暗い色に切り替わる） */
+.nowcard{background:linear-gradient(180deg,var(--tint-blue),color-mix(in srgb,var(--tint-blue) 55%,var(--surface)))}
+.nowcard .nowlabel{color:var(--blue-d)}
 </style>
 </head>
 <body>
@@ -2590,8 +2593,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v8.6.0";
-const APP_BUILD="2026/12/16 19:08";
+const APP_VERSION="v8.6.1";
+const APP_BUILD="2026/12/16 19:09";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -9827,6 +9830,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v8.6.1","予定ページのNOWカードに薄い色を追加"],
  ["2026年12月16日","v8.6.0","予定一覧をシンプルにし、タップで詳細画面へ"],
  ["2026年12月16日","v8.5.1","「スーパーチャージ」を「スーパーへチャージ」に"],
  ["2026年12月16日","v8.5.0","実質あと使える額（引き落とし予定と食費予算の残りを確保）"],
@@ -9866,7 +9870,7 @@ const UPDATE_HISTORY=[
 ];
 function updateHistoryHTML(){
  let h='<details class="acc"><summary>📜 アップデート記録'+helpBtn("updateHistory")+'</summary><div class="inner">'+helpBox("updateHistory");
- h+='<p class="muted">過去にこんな作業をしました。新しい順です。<br>作業開始は2026年12月16日未明（0時ごろの依頼から）で、同日19時台までにv8.6.0まで来ています。今日一日でここまで進みました。</p>';
+ h+='<p class="muted">過去にこんな作業をしました。新しい順です。<br>作業開始は2026年12月16日未明（0時ごろの依頼から）で、同日19時台までにv8.6.1まで来ています。今日一日でここまで進みました。</p>';
  let lastDate="";
  for(const [date,ver,text] of UPDATE_HISTORY){
   if(date!==lastDate){h+='<div class="hist-date">'+esc(date)+'</div>';lastDate=date}
