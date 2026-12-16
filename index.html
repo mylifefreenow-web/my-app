@@ -1013,6 +1013,13 @@ html[data-theme=dark] .duepill.due-today{color:#e8c15a}
 html[data-theme=dark] .todotap2 .duesmall.due-today{color:#e8c15a}
 .row.todoline2.done .todotap2{opacity:.55}
 .row.todoline2.done .todotap2 b{text-decoration:line-through}
+/* v10.3.3: 完了した予定は小さく薄く、名前と時刻に横線 */
+.row.todoline2.done.scheddone{align-items:center;gap:10px;padding:7px 2px}
+.row.todoline2.done.scheddone .todocheck{width:30px;height:30px;font-size:15px;border-width:2px}
+.row.todoline2.done.scheddone .todotap2{opacity:.5;padding:0}
+.row.todoline2.done.scheddone .todotap2 b{font-size:13.5px;line-height:1.3;text-decoration:line-through}
+.row.todoline2.done.scheddone .todotap2 .duesmall{font-size:11.5px;margin-top:0;text-decoration:line-through}
+.row.todoline2.done.scheddone .sched-delbtn{width:32px;height:32px;font-size:14px}
 /* v10.2.3: 予定行の右側のゴミ箱ボタン */
 .sched-delbtn{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line-soft,var(--line));background:var(--bg);font-size:17px;cursor:pointer;color:inherit;align-self:center}
 .sched-delbtn:active{transform:translateY(1px)}
@@ -2769,8 +2776,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.3.2";
-const APP_BUILD="2026/12/16 21:52";
+const APP_VERSION="v10.3.3";
+const APP_BUILD="2026/12/16 22:01";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -4672,7 +4679,7 @@ function schedRow(o){
  const s=o.sched;
  const done=(s.doneDates||[]).includes(o.date);
  const cat=byId(data.schedCats,s.catId);
- return '<div class="row todoline2'+(done?" done":"")+'"'+lpAttrs("sched",s.id)+'>'
+ return '<div class="row todoline2'+(done?" done scheddone":"")+'"'+lpAttrs("sched",s.id)+'>'
   +'<button type="button" class="todocheck'+(done?" done":"")+'" style="border-color:'+schedColor(s)
   +(done?';background:'+schedColor(s):"")+'" aria-label="'+(done?"完了を取り消す":"完了にする")+'" '
   +'onclick="toggleDone(\''+s.id+"','"+o.date+"')\">"+(done?"✓":"○")+"</button>"
@@ -4886,7 +4893,7 @@ function scheduleHTML(){
   const[y,m]=ym.split("-");
   h+='<details class="acc" '+(first?"open":"")+' style="box-shadow:none;border:3px solid var(--line)"><summary>'+y+"年"+Number(m)+"月（"+groups[ym].length+'件）</summary><div class="inner">'
    +groups[ym].map(o=>{const days=diffDays(today(),o.date);
-     return '<div class="row todoline2'+(o.done?" done":"")+'">'
+     return '<div class="row todoline2'+(o.done?" done scheddone":"")+'">'
       +'<button type="button" class="todocheck'+(o.done?" done":"")+'" style="border-color:'+schedColor(o.sched)
       +(o.done?';background:'+schedColor(o.sched):"")+'" aria-label="完了の切替" onclick="toggleDone(\''+o.sched.id+"','"+o.date+"')\">"+(o.done?"✓":"○")+"</button>"
       +'<span class="grow"><button type="button" class="todotap2" aria-label="予定を編集" onclick="editSched(\''+o.sched.id+"')\">"
@@ -10648,6 +10655,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v10.3.3","完了した予定は名前と時刻に横線を入れ、小さく薄く表示するようにした"],
  ["2026年12月16日","v10.3.2","メモ・リスト作成時にタイトルを選択状態にし、期限の時刻を選んでいる途中で画面が切り替わらないようにした。予定ページのTodoにゴミ箱を付け、完了前に確認するようにした"],
  ["2026年12月16日","v10.3.1","メモと連絡帳にURL欄を追加し、一覧や編集画面からタップで開けるようにした"],
  ["2026年12月16日","v10.3.0","連絡帳に病院・ヘルパー事業所・訪問看護・作業所B・市役所・スーパー・薬局のフォルダを用意し、住所・営業時間・担当者も入れられるようにした"],
