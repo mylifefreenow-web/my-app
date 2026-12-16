@@ -2595,8 +2595,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v8.6.3";
-const APP_BUILD="2026/12/16 19:13";
+const APP_VERSION="v8.7.0";
+const APP_BUILD="2026/12/16 19:15";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -2627,9 +2627,9 @@ function searchBtnHTML(){
 /* ---------- 「？」ヘルプ（v3.8.1：説明は開いたときだけ表示） ---------- */
 const HELP_TEXT={
  balance:"摂取は食事で入ったカロリー、消費は体を動かすために使った目安です。差し引きがマイナスなら、消費の方が多い日です。例：「あと300kcal」は、目安まであと300kcal食べられるという意味です。",
- weight:"体重は毎日だいたい同じ時間に測ると比べやすくなります。1日で少し増減しても、水分などで変わるので、数日の流れを見てください。",
+ weight:"日付を選ぶと、過去の体重も記録できます（初期値は今日）。体重は毎日だいたい同じ時間に測ると比べやすくなります。1日で少し増減しても、水分などで変わるので、数日の流れを見てください。",
  trend:"直近の食事・運動・体重から、目標に近づいているかを見ます。✅は良い流れ、⚠️は見直すとよい点、ℹ️は知っておくとよいことです。数字は目安です。基礎代謝や運動消費も推定値なので、体調が気になるときは医師などに相談してください。",
- mikasa:"「書く」は気軽な一文で伝える方法です。例：「電気代 口座 5000」「自販機 コーヒー 現金 120」「コンビニ タバコ 600」のように、品名・支払い方法・金額を書くと、カテゴリと口座を読み取って家計簿に入れます。違ったら確認画面でタップして直せます。直した組み合わせは次回から覚えます。下の「キーワード」で、食費・電気代などの言葉とカテゴリ・支払い口座を登録しておくと最優先で読み取ります。口座が書かれていないときは、確認画面で「支払いはどれ？」と聞きます。「明日 10時 予定」「散歩 20分」「軽作業 2時間」「チェストプレス 20kg 10回 3セット」「メモ 牛乳を買う」「メモ 明日までに提出（期限つきメモはTodoにも出ます）」「体重 65.5kg」「水 1杯」も使えます。「天気は？」「引き落とし確認」「返済 4000円」「レシート読み取り」「初期設定」「保存できてる？」と書くと、天気や引き落としを答えたり、レシート撮影・返済記録・初期設定ガイドへ案内したりします。例文チップは時間帯と今日の記録状況（体重・食事・運動が済んだかどうか）に合わせて入れ替わります。段階フォームはミカサが1つずつ質問し、🎤で声でも答えられます。",
+ mikasa:"「書く」は気軽な一文で伝える方法です。例：「電気代 口座 5000」「自販機 コーヒー 現金 120」「コンビニ タバコ 600」のように、品名・支払い方法・金額を書くと、カテゴリと口座を読み取って家計簿に入れます。違ったら確認画面でタップして直せます。直した組み合わせは次回から覚えます。下の「キーワード」で、食費・電気代などの言葉とカテゴリ・支払い口座を登録しておくと最優先で読み取ります。口座が書かれていないときは、確認画面で「支払いはどれ？」と聞きます。「明日 10時 予定」「散歩 20分」「軽作業 2時間」「チェストプレス 20kg 10回 3セット」「メモ 牛乳を買う」「メモ 明日までに提出（期限つきメモはTodoにも出ます）」「体重 65.5kg」「体重 65kg 昨日」「水 1杯」も使えます。「天気は？」「引き落とし確認」「返済 4000円」「レシート読み取り」「初期設定」「保存できてる？」と書くと、天気や引き落としを答えたり、レシート撮影・返済記録・初期設定ガイドへ案内したりします。例文チップは時間帯と今日の記録状況（体重・食事・運動が済んだかどうか）に合わせて入れ替わります。段階フォームはミカサが1つずつ質問し、🎤で声でも答えられます。",
  mikasaKeywords:"ミカサが最優先で読み取る言葉の一覧です。例：「電気代」を電気カテゴリに登録しておくと、「5000円 電気代」で家計簿に入ります。支払い口座も登録でき、登録していない場合は確認画面で「支払いはどれ？」と聞きます。追加・編集・削除ができます。",
  countdown:"イベント・病院・注射・更新など、種類で対象にした予定を1年先まで見られます。予定の種類で、カウントダウンに入れるかどうかを変えられます。",
  schedRange:"今日・明日・1週間・今月・来月で絞って見られます。「📅 予定」と「✅ Todo（期限）」に分かれて出ます。Todoの○をタップすると完了になり、Todoページにも反映されます。期限切れのTodoは今日のところに出ます。赤い＋で予定を追加し、各予定の編集ボタンで直せます。",
@@ -4040,7 +4040,10 @@ function weightCardHTML(){
  return '<div class="card"><h2 class="h2">⚖️ 体重'+helpBtn("weight")+'</h2>'+helpBox("weight")
   +'<p style="margin:0 0 8px;font-weight:800">'+(w?'<span class="bignum" style="font-size:26px">'+w+'<span class="unit">kg</span></span>':"まだ記録がありません")
   +(data.profile.goalWeight?'<small class="muted">　目標 '+esc(data.profile.goalWeight)+'kg</small>':"")+'</p>'
-  +'<div class="inputrow"><input type="number" step="0.1" id="weight-input" placeholder="今日の体重 kg" aria-label="今日の体重"><button type="button" class="btn primary" onclick="addWeight()">記録</button></div>'
+  +'<div class="inputrow"><label class="field" style="flex:1 1 150px;margin:0"><span>日付</span><input type="date" id="weight-date" value="'+today()+'" max="'+today()+'" aria-label="体重の日付"></label>'
+  +'<label class="field" style="flex:1 1 120px;margin:0"><span>体重 kg</span><input type="number" step="0.1" id="weight-input" placeholder="例：65.5" aria-label="体重"></label>'
+  +'<button type="button" class="btn primary" onclick="addWeight()">記録</button></div>'
+  +'<p class="muted" style="margin:6px 0 0">日付を変えると、過去の体重も記録できます。</p>'
   +numPadHTML("weight-input",{decimal:true,label:"体重"})
   +'<details class="acc" style="box-shadow:none;border:2px solid var(--line);margin:12px 0 0"><summary>体重グラフと記録一覧</summary><div class="inner">'
   +weightChart()+weightListHTML(14)+"</div></details></div>";
@@ -4229,12 +4232,27 @@ function weightChart(){
  return '<svg viewBox="0 0 340 100" style="width:100%"><polyline points="'+pts+'" fill="none" stroke="#3d9dbd" stroke-width="3" stroke-linecap="round"/></svg>'
   +'<p class="muted">体重の推移（直近'+w.length+'件）</p>';
 }
+function weightDateInputId(inputId){
+ return inputId==="pf-weight"?"pf-weight-date":inputId==="morning-weight"?"":"weight-date";
+}
+function validWeightDate(ds){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(ds||""))return false;
+ const d=parseD(ds);
+ return !isNaN(d)&&dstr(d)===ds&&ds<=today();
+}
 function addWeight(inputId){
- const v=parseFloat($(inputId||"weight-input").value);
+ const id=inputId||"weight-input";
+ const v=parseFloat($(id).value);
  if(!v||v<20||v>300){alert("体重を正しく入力してください");return}
- const ex=data.weights.find(x=>x.date===today());
- if(ex)ex.kg=v;else data.weights.push({id:uid(),date:today(),kg:v});
- save();celebrate("体重を記録しました");render();
+ const dateId=weightDateInputId(id);
+ const dateEl=dateId?$(dateId):null;
+ const date=dateEl?dateEl.value:today();
+ if(!validWeightDate(date)){alert("日付を正しく選んでください。未来の日付は記録できません。");return}
+ const ex=data.weights.find(x=>x.date===date);
+ if(ex&&ex.kg!==v&&!confirm(dateLabel(date)+"には "+ex.kg+"kg の記録があります。"+v+"kg に上書きしますか？"))return;
+ if(ex)ex.kg=v;else data.weights.push({id:uid(),date,kg:v});
+ data.weights.sort((a,b)=>a.date.localeCompare(b.date));
+ save();celebrate(date===today()?"体重を記録しました":dateLabel(date)+"の体重を記録しました");render();
 }
 function weightListHTML(limit){
  const w=[...data.weights].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,limit||14);
@@ -4247,7 +4265,16 @@ function editWeight(id){
  const x=byId(data.weights,id);if(!x)return;
  const v=parseFloat(prompt(dateLabel(x.date)+"の体重（kg）",x.kg));
  if(!v||v<20||v>300)return;
- x.kg=v;save();toast("体重を修正しました");render();
+ const ds=prompt("日付（年-月-日）",x.date);
+ if(ds===null)return;
+ const date=String(ds).trim();
+ if(!validWeightDate(date)){alert("日付を正しく入力してください。未来の日付は記録できません。");return}
+ const other=data.weights.find(w=>w.id!==id&&w.date===date);
+ if(other&&!confirm(dateLabel(date)+"には "+other.kg+"kg の記録があります。"+v+"kg に上書きして、元の記録を1件にまとめますか？"))return;
+ if(other)data.weights=data.weights.filter(w=>w.id!==other.id);
+ x.date=date;x.kg=v;
+ data.weights.sort((a,b)=>a.date.localeCompare(b.date));
+ save();toast("体重を修正しました");render();
 }
 function deleteWeight(id){
  if(!confirmDelete("体重記録","その日の体重が消えます",false))return;
@@ -6999,7 +7026,10 @@ function interpret(text){
  const amount=amt?amt.amount:null;
  const phoneM=t.match(/(0\d{1,4}[- ]?\d{1,4}[- ]?\d{3,4})/);
  let date=today();
- if(/昨日|きのう/.test(t))date=addDays(today(),-1);
+ const daysAgoM=t.match(/(\d+)\s*日前/);
+ if(daysAgoM)date=addDays(today(),-Number(daysAgoM[1]));
+ else if(/一昨日|おととい/.test(t))date=addDays(today(),-2);
+ else if(/昨日|きのう/.test(t))date=addDays(today(),-1);
  else if(/明日|あした/.test(t))date=addDays(today(),1);
  else if(/明後日|あさって/.test(t))date=addDays(today(),2);
  const md=t.match(/(\d{1,2})月(\d{1,2})日/);
@@ -7073,7 +7103,16 @@ function interpret(text){
  /* 体重（例：体重 65.5kg） */
  const kgM=t.match(/体重\s*(\d+(?:\.\d+)?)\s*(?:kg|キロ)?/);
  if(kgM){const kg=Number(kgM[1]);
-  if(kg>=20&&kg<=300)return{kind:"weight",lines:["体重を記録します",dateLabel(today())+"・"+kg+"kg"],data:{date:today(),kg}};}
+  if(kg>=20&&kg<=300){
+   let wdate=date;
+   /* 月日だけが未来になる場合は、過去の記録として前年に寄せる */
+   if(md&&wdate>today())wdate=(Number(wdate.slice(0,4))-1)+wdate.slice(4);
+   const future=wdate>today();
+   if(future)wdate=today();
+   const ex=data.weights.find(x=>x.date===wdate);
+   return{kind:"weight",lines:["体重を記録します",dateLabel(wdate)+"・"+kg+"kg",
+    ex&&ex.kg!==kg?"この日には "+ex.kg+"kg の記録があるので、上書きします。":"",
+    future?"未来の日付は記録できないので、今日の分として記録します。":""],data:{date:wdate,kg}};}}
  /* 水分（例：水 1杯／水飲んだ）。水道代は家計簿なので除く */
  if(/水/.test(t)&&!/水道/.test(t)&&(/杯/.test(t)||/飲んだ|飲む|飲み/.test(t))){
   const cupM=t.match(/(\d+)\s*杯/)||t.match(/([一二三四五])\s*杯/);
@@ -9536,7 +9575,7 @@ return '<details class="acc"><summary>🐱 初期設定ガイド'+helpBtn("setup
 }
 const MANUAL_SECTIONS=[
 ["🏠 ホーム","2列タイルの画面です。タイルをタップすると、その下に詳細が大きく開きます。上の方に天気（設定のプロフィールで県・市を入れると出ます）、ミカサへの記録、いつもの記録、今日の進み具合、今日のバランス、次の予定、残高、体重、週の振り返りがあります。朝は「朝の確認リスト」も出ます。保存に失敗すると画面の上に警告が出ます。"],
-["🐱 ミカサに記録","「段階的入力」はミカサが1つずつ質問する入力方法で、🎤で声でも答えられます。「書く」は気軽な一文で伝える方法です。例：「電気代 口座 5000」「コンビニ タバコ 600」「自販機 コーヒー 現金 120」「明日 10時 予定」「散歩 20分」「チェストプレス 20kg 10回 3セット」「メモ 明日までに提出」「体重 65.5kg」「水 1杯」「天気は？」「引き落とし確認」「返済 4000円」「レシート読み取り」「初期設定」。キーワードを登録しておくと最優先で読み取ります。"],
+["🐱 ミカサに記録","「段階的入力」はミカサが1つずつ質問する入力方法で、🎤で声でも答えられます。「書く」は気軽な一文で伝える方法です。例：「電気代 口座 5000」「コンビニ タバコ 600」「自販機 コーヒー 現金 120」「明日 10時 予定」「散歩 20分」「チェストプレス 20kg 10回 3セット」「メモ 明日までに提出」「体重 65.5kg」「体重 65kg 昨日」「水 1杯」「天気は？」「引き落とし確認」「返済 4000円」「レシート読み取り」「初期設定」。キーワードを登録しておくと最優先で読み取ります。"],
 ["📅 予定","今日・明日・1週間・今月・来月で予定を見られます。赤い＋で追加し、繰り返しや「祭日は表示しない」も設定できます。病院・注射・更新などはカウントダウンで1年先まで見られます。完了にするとバッジが消えます。"],
 ["🍚 食事","朝・昼・夜・間食のカードをタップすると、その食事だけの入力画面が開きます。セット（作業所B弁当など）や食品タップでカロリーを入れられ、写真も付けられます。品名とカロリーの文章を貼ってまとめて記録もできます。お金の記録は家計簿の買い物リストやレシート読み取りでどうぞ。"],
 ["🏃 運動","有酸素と筋トレのカードから、それぞれ専用の入力画面が開きます。時間や重量を入れると消費カロリーがその場で分かります。水（水分）の記録もこのページにあります。"],
@@ -9842,6 +9881,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v8.7.0","過去の日付でも体重を記録できるように"],
  ["2026年12月16日","v8.6.3","完了した予定を一覧・カウントダウンでも分かる表示に"],
  ["2026年12月16日","v8.6.2","予定ページの初期表示を「今日」に変更"],
  ["2026年12月16日","v8.6.1","予定ページのNOWカードに薄い色を追加"],
@@ -9884,7 +9924,7 @@ const UPDATE_HISTORY=[
 ];
 function updateHistoryHTML(){
  let h='<details class="acc"><summary>📜 アップデート記録'+helpBtn("updateHistory")+'</summary><div class="inner">'+helpBox("updateHistory");
- h+='<p class="muted">過去にこんな作業をしました。新しい順です。<br>作業開始は2026年12月16日未明（0時ごろの依頼から）で、同日19時台までにv8.6.3まで来ています。今日一日でここまで進みました。</p>';
+ h+='<p class="muted">過去にこんな作業をしました。新しい順です。<br>作業開始は2026年12月16日未明（0時ごろの依頼から）で、同日19時台までにv8.7.0まで来ています。今日一日でここまで進みました。</p>';
  let lastDate="";
  for(const [date,ver,text] of UPDATE_HISTORY){
   if(date!==lastDate){h+='<div class="hist-date">'+esc(date)+'</div>';lastDate=date}
@@ -9914,12 +9954,14 @@ function settingsHTML(){
   +'<label class="field"><span>身長 cm</span><input type="number" id="pf-height" value="'+esc(p.height)+'"></label></div>'
   +'<div class="field"><span>性別</span><div class="chips">'
   +[["male","男性"],["female","女性"],["","回答しない"]].map(([id,name])=>'<button type="button" class="chip'+(p.sex===id?" on":"")+'" onclick="data.profile.sex=\''+id+"';save();render()\">"+name+"</button>").join("")+"</div></div>"
-  +'<div class="grid2"><label class="field"><span>今の体重 kg</span><input type="number" step="0.1" id="pf-weight" value="'+esc(latestWeight()||"")+'" placeholder="今日の体重"></label>'
+  +'<div class="grid2"><label class="field"><span>体重 kg</span><input type="number" step="0.1" id="pf-weight" value="'+esc(latestWeight()||"")+'" placeholder="例：65.5"></label>'
   +'<label class="field"><span>目標体重 kg</span><input type="number" step="0.1" id="pf-goal" value="'+esc(p.goalWeight)+'"></label></div>'
   +'<div class="grid2"><label class="field"><span>都道府県</span><input type="text" id="pf-pref" value="'+esc(p.prefecture||"")+'" placeholder="例：○○県"></label>'
   +'<label class="field"><span>市区町村</span><input type="text" id="pf-city" value="'+esc(p.city||"")+'" placeholder="例：○○市"></label></div>'
   +'<p class="muted">県・市を入れると、ホームに今日の天気が出ます。番地までは入れないでください。</p>'
-  +'<button class="btn yellow full" onclick="addWeight(\'pf-weight\')">⚖️ 今日の体重を記録</button>'
+  +'<label class="field"><span>体重の日付</span><input type="date" id="pf-weight-date" value="'+today()+'" max="'+today()+'"></label>'
+  +'<p class="muted">日付を変えると、過去の体重も記録できます。</p>'
+  +'<button class="btn yellow full" onclick="addWeight(\'pf-weight\')">⚖️ 体重を記録</button>'
   +'<button class="btn primary full" onclick="saveProfile()">プロフィールを保存</button>'
   +(bmr()?'<p class="muted">基礎代謝 約'+num(bmr())+'kcal'+(intakeTarget()!==null?'／摂取の目安 '+num(intakeTarget())+'kcal':"")+"</p>":"")
   +weightChart()
