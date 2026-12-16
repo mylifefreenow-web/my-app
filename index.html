@@ -2752,8 +2752,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.2.10";
-const APP_BUILD="2026/12/16 21:22";
+const APP_VERSION="v10.2.11";
+const APP_BUILD="2026/12/16 21:26";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -8739,11 +8739,24 @@ function createListFromTpl(tplId){
  createNote("list",{title:t.name,catId:t.catId||"",fromTpl:true,
   items:(t.items||[]).map(i=>({t:i.t,c:false}))});
 }
+const SAMPLE_LISTS=[
+ {name:"🛒 買い物リスト",items:["牛乳","卵","パン","お米","洗剤"]},
+ {name:"🎒 持ち物リスト",items:["財布","スマホ","鍵","ハンカチ","ティッシュ"]},
+ {name:"⭐ 欲しいものリスト",items:["欲しいもの1","欲しいもの2","欲しいもの3"]}
+];
+function createSampleList(i){
+ const t=SAMPLE_LISTS[i];if(!t)return;
+ ui.memoListMenu=false;
+ createNote("list",{title:t.name,items:t.items.map(x=>({t:x,c:false}))});
+}
 function memoListMenuHTML(){
  const cats=(data.memoCats||[]).filter(c=>(data.memoTpls||[]).some(t=>t.catId===c.id));
  let h='<div class="mm-overlay" onclick="if(event.target===this){ui.memoListMenu=false;render()}"><div class="mm-sheet">'
   +"<h3>☑️ リストを作成</h3>"
-  +'<button class="btn primary" onclick="ui.memoListMenu=false;createNote(\'list\')">空のリスト</button>';
+  +'<button class="btn primary" onclick="ui.memoListMenu=false;createNote(\'list\')">空のリスト</button>'
+  +'<div class="mm-sec">見本から作る（作った後は自由に編集・削除できます）</div>'
+  +SAMPLE_LISTS.map((t,i)=>'<button class="btn" onclick="createSampleList('+i+')">'+esc(t.name)
+   +' <span class="muted">'+t.items.length+"項目</span></button>").join("");
  if(cats.length){
   h+='<div class="mm-sec">定番から作る</div>';
   for(const c of cats){
@@ -10561,6 +10574,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v10.2.11","メモの＋リストに見本（買い物・持ち物・欲しいもの）を追加し、ワンタップで作れるようにした"],
  ["2026年12月16日","v10.2.10","メモページでフォルダアイコンが下の文字に重なる表示を直した"],
  ["2026年12月16日","v10.2.9","メモページ下部のボタン列を2段のグリッドに作り直し、重ならず文字が切れないようにした"],
  ["2026年12月16日","v10.2.8","フォルダの現在地表示を目立たせ、長い名前も切れずに見えるようにした"],
