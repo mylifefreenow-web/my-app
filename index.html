@@ -1209,6 +1209,18 @@ details.acc.debit-more .inner,details.acc.debit-form .inner{padding-bottom:12px}
 html[data-font="large"] .debit-row small{font-size:14.5px}
 html[data-font="large"] details.acc.debit-more>summary,
 html[data-font="large"] details.acc.debit-form>summary{font-size:17px}
+
+/* ---------- v7.4.0: このアプリについて・エラーの記録 ---------- */
+.about-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+ padding:9px 2px;border-bottom:1.5px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.about-row .about-k{flex:none;color:var(--sub);font-weight:700}
+.about-row .about-v{text-align:right;font-weight:800;overflow-wrap:anywhere}
+.about-row .about-v.ok{color:var(--green-d,#2e7d52)}
+.about-row .about-v.ng{color:var(--err)}
+.err-item{padding:9px 2px;border-bottom:1.5px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.err-item .err-when{color:var(--sub);font-size:13.5px;font-weight:700}
+.err-item .err-msg{margin-top:2px;overflow-wrap:anywhere;line-height:1.45}
+html[data-font="large"] .err-item .err-when{font-size:15px}
 </style>
 </head>
 <body>
@@ -1223,6 +1235,63 @@ const KEY="mylife-rebuild-v1";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+/* ---------- v7.4.0: エラーの記録（実機のエラーを設定で見られるように） ----------
+   本体データとは別のキーに保存するので、バックアップには含まれません。
+   個人情報が入らないよう、URLはファイル名だけにし、長い数字列は伏せます。 */
+const ERR_KEY=KEY+"-errors";
+const ERR_MAX=50;
+function sanitizeErrorText(t){
+ let x=String(t??"");
+ x=x.replace(/https?:\/\/[^\s"'<>]+/g,m=>{
+  const path=m.split(/[?#]/)[0].replace(/\/+$/,"");
+  const base=path.split("/").pop();
+  return base||"(URL)";
+ });
+ x=x.replace(/\d{7,}/g,"◯◯◯");
+ return x.slice(0,300);
+}
+function errorLogRead(){
+ try{const raw=localStorage.getItem(ERR_KEY);const a=raw?JSON.parse(raw):[];
+  return Array.isArray(a)?a.filter(e=>e&&typeof e==="object"&&typeof e.at==="string"&&typeof e.msg==="string"):[];
+ }catch(e){return[]}
+}
+function errorLogWrite(list){
+ try{localStorage.setItem(ERR_KEY,JSON.stringify(list.slice(0,ERR_MAX)))}catch(e){}
+}
+function logAppError(kind,msg,src,line){
+ try{
+  const entry={at:new Date().toISOString(),kind:String(kind||"error").slice(0,20),
+   msg:sanitizeErrorText(msg||"不明なエラー")};
+  const file=src?sanitizeErrorText(src):"";
+  if(file)entry.src=file+(line?":"+line:"");
+  const list=errorLogRead();
+  const last=list[0];
+  if(last&&last.kind===entry.kind&&last.msg===entry.msg
+   &&Date.now()-Date.parse(last.at)<60000){
+   last.count=(last.count||1)+1;last.at=entry.at;
+  }else list.unshift(entry);
+  errorLogWrite(list);
+ }catch(e){}
+}
+if(window.addEventListener){
+ window.addEventListener("error",e=>{
+  try{
+   const t=e&&e.target;
+   if(t&&t!==window&&(t.tagName==="SCRIPT"||t.tagName==="LINK"||t.tagName==="IMG")){
+    logAppError("読み込み","読み込めませんでした："+(t.src||t.href||t.tagName));
+    return;
+   }
+   logAppError("error",(e&&e.message)||"不明なエラー",e&&e.filename,e&&e.lineno);
+   try{toast("エラーが出ました："+((e&&e.message)||"不明"))}catch(_){}
+  }catch(_){}
+ },true);
+ window.addEventListener("unhandledrejection",e=>{
+  try{
+   const r=e&&e.reason;
+   logAppError("非同期",(r&&r.message)||String(r||"不明なエラー"));
+  }catch(_){}
+ });
+}
 const yen=n=>Math.round(n).toLocaleString("ja-JP")+"円";
 const yenHTML=n=>num(n)+'<span class="unit">円</span>';
 const kcalHTML=n=>num(n)+'<span class="unit">kcal</span>';
@@ -2253,7 +2322,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v7.3.0";
+const APP_VERSION="v7.4.0";
+const APP_BUILD="2026/12/16 17:03";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -2338,7 +2408,9 @@ const HELP_TEXT={
  globalSearch:"メモ・予定・家計簿・連絡帳・Todoをまとめて探せます。例：「タバコ」と入れると、メモも家計簿の記録も出ます。結果を押すと、その記録の画面へ移動します。ひらがなとカタカナの違いは気にしなくて大丈夫です。",
  backupReminder:"最後にバックアップしてから30日以上たつと、ホームでお知らせします。記録はこの端末の中だけにあるので、月に1回くらいのバックアップが安心です。バックアップを保存すると、お知らせは消えます。",
  setupGuide:"残高・プロフィール（生まれ年・身長・今の体重・目標体重）・食費予算を、ミカサと一問一答で順番に入れる入口です。終わっていない項目だけが出て、全部終わると入口は消えます。スキップもでき、設定からいつでも再実行できます。例：現金の残高に3000と入れると、現金残高が3,000円に合います。",
-manual:"各ページの使い方を短くまとめた取説です。項目ごとの細かい説明は、各画面の「？」ボタンでも見られます。",
+ aboutApp:"バージョンとビルド（作られた日時）、記録がこの端末に保存できているか、保存容量の目安が見られます。「更新を確認して再読み込み」は、古い画面が残っているときに、キャッシュを避けて読み直すボタンです。記録は消えません。",
+ errorLog:"実機で出たエラーの記録です。日時と内容が新しい順に並びます。個人情報は入れない形で保存され、バックアップにも含まれません。直してほしいときは「コピーする」でコピーして、モコのチャットに貼ってください。",
+ manual:"各ページの使い方を短くまとめた取説です。項目ごとの細かい説明は、各画面の「？」ボタンでも見られます。",
 morning:"朝に、体重・水・今日の予定・Todoをまとめて確認するリストです。予定とTodoは分けて出ます。体重と水はその場で記録でき、Todoは○で完了にできます。全部済むとホームから消えます。下のメニューの赤い数字（バッジ）とも連動しています。",
 exportText:"月の家計簿（収入・支出・カテゴリ別・口座残高）と体重の推移を、文章でコピーできます。メモアプリやChatGPTに貼り付ける用です。金額や体重が含まれるので、送る前に確認してください。",
 myos:"週の振り返りを、My OS（自分だけのWikipedia）の記録に貼れる一文に変換します。コピーしてMy OSの記録欄に貼ると、年表にも反映されやすい形になっています。",
@@ -2795,7 +2867,6 @@ function shopPreview(){
 function shopBarHTML(){const pv=shopPreview();return liveBarHTML("money",pv.label,pv.value,pv.sub)}
 function updateShopBar(){ui.barMode="shop";const pv=shopPreview();setLiveBar(pv.label,pv.value,pv.sub)}
 function shopToggle(el){ui.shopOpen=el.open;if(el.open)updateShopBar();else ui.barMode=""}
-if(window.addEventListener)window.addEventListener("error",e=>{try{toast("エラーが出ました："+(e.message||"不明"))}catch(_){}});
 /* ---------- v4.4.0: 水分（コップ何杯） ---------- */
 function waterData(){
  if(!data.water||typeof data.water!=="object"||Array.isArray(data.water))data.water={};
@@ -9013,6 +9084,78 @@ h+='<button type="button" class="btn full" onclick="resetDeviceChecks()">チェ�
 return h+"</div></details>";
 }
 
+/* ---------- v7.4.0: このアプリについて・エラーの記録 ---------- */
+function storageProbe(){
+ try{
+  const k=KEY+"-probe";
+  localStorage.setItem(k,"1");localStorage.removeItem(k);
+  return storageOK;
+ }catch(e){return false}
+}
+function fmtBytes(bytes){
+ if(bytes>=1048576)return (bytes/1048576).toFixed(2)+"MB";
+ return Math.max(1,Math.round(bytes/1024))+"KB";
+}
+function dataBytes(){
+ try{return new Blob([JSON.stringify(data)]).size}
+ catch(e){return JSON.stringify(data).length}
+}
+function errorLogBytes(){
+ try{return new Blob([localStorage.getItem(ERR_KEY)||""]).size}catch(e){return 0}
+}
+function fmtErrWhen(iso){
+ const d=new Date(iso);
+ if(isNaN(d))return String(iso).slice(0,16).replace("T"," ");
+ const p=n=>String(n).padStart(2,"0");
+ return d.getFullYear()+"/"+p(d.getMonth()+1)+"/"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
+}
+function reloadFresh(){
+ try{
+  const u=new URL(location.href);
+  u.searchParams.set("r",String(Date.now()));
+  location.replace(u.toString());
+ }catch(e){location.reload()}
+}
+function errorLogText(){
+ const list=errorLogRead();
+ const lines=["MY LIFE "+APP_VERSION+"（ビルド "+APP_BUILD+"）エラーの記録 "+list.length+"件"];
+ for(const e of list)
+  lines.push(fmtErrWhen(e.at)+"（"+e.kind+"）"+(e.count>1?" ×"+e.count:"")+"\n"+e.msg+(e.src?"\n"+e.src:""));
+ return lines.join("\n\n");
+}
+function copyErrorLog(){copyText(errorLogText())}
+function clearErrorLog(){
+ if(!confirm("エラーの記録を消しますか？\n消えるもの：記録されたエラー "+errorLogRead().length+"件\nアプリの記録（家計簿・食事など）は消えません。"))return;
+ errorLogWrite([]);toast("エラーの記録を消しました");render();
+}
+function aboutAppHTML(){
+ const ok=storageProbe();
+ const bytes=dataBytes()+errorLogBytes();
+ const pct=Math.min(100,Math.round(bytes/(5*1048576)*100));
+ let h='<details class="acc"><summary>ℹ️ このアプリについて'+helpBtn("aboutApp")+'</summary><div class="inner">'+helpBox("aboutApp");
+ h+='<div class="about-row"><span class="about-k">バージョン</span><span class="about-v">'+APP_VERSION+'</span></div>';
+ h+='<div class="about-row"><span class="about-k">ビルド</span><span class="about-v">'+APP_BUILD+'</span></div>';
+ h+='<div class="about-row"><span class="about-k">データの保護</span><span class="about-v '+(ok?"ok":"ng")+'">'
+  +(ok?"保護されています":"⚠️ 保存できていません")+'</span></div>';
+ h+='<div class="about-row"><span class="about-k">保存容量</span><span class="about-v">'
+  +fmtBytes(bytes)+' 使用中（目安 約5MBの'+pct+'%）</span></div>';
+ if(!ok)h+='<p class="muted">この開き方では記録が保存できません。Safariで開いてホーム画面に追加し、アイコンから使ってください。</p>';
+ h+='<button type="button" class="btn full" onclick="reloadFresh()">更新を確認して再読み込み</button>';
+ return h+"</div></details>";
+}
+function errorLogHTML(){
+ const list=errorLogRead();
+ let h='<details class="acc"><summary>⚠️ エラーの記録（'+list.length+'件）'+helpBtn("errorLog")+'</summary><div class="inner">'+helpBox("errorLog");
+ if(!list.length)h+='<p class="muted">エラーは記録されていません。</p>';
+ else{
+  h+=list.map(e=>'<div class="err-item"><div class="err-when">'+esc(fmtErrWhen(e.at))
+   +'（'+esc(e.kind)+'）'+(e.count>1?" ×"+e.count:"")+'</div>'
+   +'<div class="err-msg">'+esc(e.msg)+(e.src?'<br><span class="muted">'+esc(e.src)+'</span>':"")+'</div></div>').join("");
+  h+='<div class="btns" style="margin-top:10px"><button type="button" class="btn blue" onclick="copyErrorLog()">📋 コピーする</button>'
+   +'<button type="button" class="btn danger" onclick="clearErrorLog()">記録を消す</button></div>';
+ }
+ return h+"</div></details>";
+}
 function settingsHTML(){
  let h=headerHTML("⚙️ 設定");
  const p=data.profile;
@@ -9102,6 +9245,8 @@ function settingsHTML(){
     +'<button class="btn small danger" onclick="purgeTrash(\''+kind+"','"+x.id+'\')">完全に削除</button></div>').join("")
    :'<p class="muted">ゴミ箱は空です。</p>')
   +"</div></details>";
+ h+=aboutAppHTML();
+ h+=errorLogHTML();
  h+='<div class="card"><button class="btn danger full" onclick="deleteAll()">すべての記録を削除</button></div>';
  return h;
 }
