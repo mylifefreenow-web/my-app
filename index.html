@@ -2786,8 +2786,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.3.8";
-const APP_BUILD="2026/12/16 22:23";
+const APP_VERSION="v10.3.9";
+const APP_BUILD="2026/12/16 22:25";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -7190,16 +7190,17 @@ function captureKwWord(){
  const el=typeof document!=="undefined"?document.getElementById("kw-word"):null;
  if(el&&ui.kwForm)ui.kwForm.word=el.value;
 }
+function kwScrollToForm(){try{const el=document.getElementById("kw-form");if(el&&el.scrollIntoView)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"})}catch(e){}}
 function kwNew(){
  const cats=data.expenseCats.filter(c=>!c.archived);
  ui.kwForm={id:"",word:"",type:"expense",categoryId:(cats.find(c=>c.name==="食費")||cats[0]||{}).id||"",accountId:""};
- ui.kwOpen=true;render();
+ ui.kwOpen=true;render();kwScrollToForm();
 }
 function kwEdit(id){
  const k=kwData().find(x=>x.id===id);if(!k)return;
  ui.kwForm={id:k.id,word:k.word,type:k.type==="income"?"income":"expense",
   categoryId:(kwCatOf(k)||{}).id||k.categoryId||"",accountId:k.accountId||""};
- ui.kwOpen=true;render();
+ ui.kwOpen=true;render();kwScrollToForm();
 }
 function kwCancel(){ui.kwForm=null;render()}
 function kwSetType(type){
@@ -7261,7 +7262,7 @@ function mikasaKeywordsHTML(){
   const cats=sortByUsage((f.type==="income"?data.incomeCats:data.expenseCats).filter(c=>!c.archived),f.type==="income"?"incomeCats":"expenseCats");
   const accs=[{id:"",name:"指定なし（毎回聞く）",icon:"❓",color:"#9aa7ba"}]
    .concat(data.accounts.filter(a=>!a.archived));
-  h+='<div style="border-top:2px solid var(--line);margin-top:10px;padding-top:10px"><b>'
+  h+='<div id="kw-form" style="border-top:2px solid var(--line);margin-top:10px;padding-top:10px"><b>'
    +(f.id?"キーワードを編集":"キーワードを追加")+'</b>'
    +'<label class="field"><span>キーワード（例：電気代）</span>'
    +'<input type="text" id="kw-word" value="'+esc(f.word||"")+'" placeholder="入力してください"></label>'
@@ -10678,6 +10679,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v10.3.9","キーワードの編集フォームが開いたらその場所まで移動するようにした"],
  ["2026年12月16日","v10.3.8","カテゴリなどのチップをタップしても並びが動かないようにした"],
  ["2026年12月16日","v10.3.7","天気の更新ボタンを押しやすい大きさにした"],
  ["2026年12月16日","v10.3.6","体重グラフの期間タブ「月」を「1ヶ月」にして、週→1ヶ月→3ヶ月→6ヶ月→年の順が分かるようにした"],
