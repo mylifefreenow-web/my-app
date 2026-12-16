@@ -1452,6 +1452,10 @@ html[data-font="large"] .mealcard{min-height:100px}
 .todo-sheet .chip,.mm-sheet .chip{min-width:0}
 .edit-sheet .livebar{min-width:0;max-width:100%}
 .edit-sheet .livebar>*{min-width:0}
+/* v10.3.12: 入力シート表示中は背景をスクロールさせない（全シート共通） */
+html.sheet-open,body.sheet-open{overflow:hidden;overscroll-behavior:none}
+.todo-sheet,.mm-sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.todo-sheet-back,.photoviewer,.receipt-camera,.update-popup-wrap{touch-action:none;overscroll-behavior:none}
 </style>
 </head>
 <body>
@@ -2795,8 +2799,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.3.11";
-const APP_BUILD="2026/12/16 22:41";
+const APP_VERSION="v10.3.12";
+const APP_BUILD="2026/12/16 22:43";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -2956,10 +2960,17 @@ function renderDrawer(){
  const root=$("drawer-root");if(!root)return;
  root.innerHTML=ui.drawerOpen?drawerHTML():"";
 }
+/* v10.3.12: シート／メニューが開いている間だけ背景スクロールを止める */
+function syncSheetScrollLock(){
+ const app=$("app");
+ const open=!!(ui.drawerOpen||(app&&app.querySelector&&app.querySelector(".todo-sheet,.mm-overlay,.photoviewer")));
+ if(document.documentElement&&document.documentElement.classList)document.documentElement.classList.toggle("sheet-open",open);
+ if(document.body&&document.body.classList)document.body.classList.toggle("sheet-open",open);
+ if(document.body&&document.body.style)document.body.style.overflow=open?"hidden":"";
+}
 function openDrawer(){
  ui.drawerOpen=true;ui._drawerShown=false;
- renderDrawer();
- if(document.body&&document.body.style)document.body.style.overflow="hidden";
+ renderDrawer();syncSheetScrollLock();
  const show=()=>{ui._drawerShown=true;const w=$("drawer-wrap");if(w&&w.classList)w.classList.add("open")};
  if(typeof requestAnimationFrame==="function")requestAnimationFrame(()=>requestAnimationFrame(show));
  else show();
@@ -2968,8 +2979,7 @@ function closeDrawer(){
  if(!ui.drawerOpen)return;
  ui._drawerShown=false;
  const w=$("drawer-wrap");if(w&&w.classList)w.classList.remove("open");
- if(document.body&&document.body.style)document.body.style.overflow="";
- setTimeout(()=>{if(!ui._drawerShown){ui.drawerOpen=false;renderDrawer()}},280);
+ setTimeout(()=>{if(!ui._drawerShown){ui.drawerOpen=false;renderDrawer();syncSheetScrollLock()}},280);
 }
 function drawerGo(t){go(t)}
 function drawerAction(kind){
@@ -3473,6 +3483,7 @@ function render(){
  catch(err){$("app").innerHTML=warn+'<div class="card"><h2 class="h2">⚠️ 表示エラー</h2><p class="muted">'+esc(err&&err.message||err)+'</p><button type="button" class="btn primary full" onclick="go(\'home\')">ホームへ戻る</button></div>'}
  scrollHourRows();
  renderDrawer();
+ syncSheetScrollLock();
 }
 
 /* ---------- v4.6.0: 連続記録・週の振り返り・固定費提案・月末見通し・横断検索・バックアップ催促 ---------- */
@@ -10704,6 +10715,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v10.3.12","有酸素などの入力シートが開いている間は、背景がスクロールしないようにした"],
  ["2026年12月16日","v10.3.11","筋トレ記録などの下からの編集シートが画面からはみ出さないようにした"],
  ["2026年12月16日","v10.3.10","ゴミ箱に「全部削除」ボタンを付け、確認してから全件完全に削除できるようにした"],
  ["2026年12月16日","v10.3.9","キーワードの編集フォームが開いたらその場所まで移動するようにした"],
