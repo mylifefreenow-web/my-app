@@ -2373,8 +2373,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v8.2.0";
-const APP_BUILD="2026/12/16 18:00";
+const APP_VERSION="v8.2.1";
+const APP_BUILD="2026/12/16 18:01";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -5468,10 +5468,10 @@ function exFormScreenHTML(){
   h+='<label class="field"><span>重量 kg'+helpBtn("exStrength")+'</span>'+helpBox("exStrength")
    +'<input type="number" id="ef-load" placeholder="例：20" value="'+esc(f.loadKg)+'" oninput="ui.exForm.loadKg=this.value;updateExLive()"></label>'+numPadHTML("ef-load",{decimal:true,label:"重量"})
    +'<div class="field"><span>何回・何セット？</span>'
-   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
-   +'<div><small class="muted">回数（1セット）</small><div class="chips">'+[5,10,15].map(n=>'<button type="button" class="chip'+(Number(f.reps)===n?" on":"")+'" style="--c:#d96a63" aria-pressed="'+(Number(f.reps)===n)+'" onclick="syncExForm();ui.exForm.reps='+n+';render()">'+n+"回</button>").join("")+"</div>"
+   +'<div style="display:grid;grid-template-columns:1fr;gap:10px">'
+   +'<div><small class="muted">回数（1セット）</small><div class="chips" style="flex-wrap:nowrap">'+[10,20,30,40,50].map(n=>'<button type="button" class="chip'+(Number(f.reps)===n?" on":"")+'" style="--c:#d96a63;flex:1;padding-left:2px;padding-right:2px" aria-pressed="'+(Number(f.reps)===n)+'" onclick="syncExForm();ui.exForm.reps='+n+';render()">'+n+"回</button>").join("")+"</div>"
    +'<input type="number" id="ef-reps" aria-label="回数を直接入力" placeholder="回数" value="'+esc(f.reps)+'" oninput="ui.exForm.reps=this.value;updateExLive()"></div>'
-   +'<div><small class="muted">セット数</small><div class="chips">'+[1,2,3].map(n=>'<button type="button" class="chip'+(Number(f.sets)===n?" on":"")+'" style="--c:#d96a63" aria-pressed="'+(Number(f.sets)===n)+'" onclick="syncExForm();ui.exForm.sets='+n+';render()">'+n+"セット</button>").join("")+"</div>"
+   +'<div><small class="muted">セット数</small><div class="chips" style="flex-wrap:nowrap">'+[1,2,3,4,5].map(n=>'<button type="button" class="chip'+(Number(f.sets)===n?" on":"")+'" style="--c:#d96a63;flex:1;padding-left:2px;padding-right:2px" aria-pressed="'+(Number(f.sets)===n)+'" onclick="syncExForm();ui.exForm.sets='+n+';render()">'+n+"セット</button>").join("")+"</div>"
    +'<input type="number" id="ef-sets" aria-label="セット数を直接入力" placeholder="セット数" value="'+esc(f.sets)+'" oninput="ui.exForm.sets=this.value;updateExLive()"></div>'
    +"</div>"
    +'<p class="muted" style="margin:8px 0 0">'+esc(strengthLabel(f.loadKg,f.reps,f.sets))+"（合計"+num((Number(f.reps)||0)*(Number(f.sets)||0))+"回）</p></div>";
@@ -6010,8 +6010,9 @@ function quickRecordsHTML(){
     +data.exTypes.filter(t=>!t.archived).map(t=>'<button type="button" class="chip'+(d.exTypeId===t.id?" on":"")+'" style="--c:#d96a63" onclick="setQuickDraft(\'exTypeId\',\''+t.id+'\')">'+esc(t.name)+"</button>").join("")+"</div></div>";
    if(qt&&qt.kind==="strength"){
     h+='<div class="field"><span>重量</span><div class="chips">'+[10,20,30,40,50].map(m=>'<button type="button" class="chip'+(Number(d.loadKg)===m?" on":"")+'" style="--c:#d96a63" onclick="setQuickDraft(\'loadKg\','+m+')">'+m+"kg</button>").join("")+"</div></div>"
-     +'<div class="field"><span>回数・セット数</span><div class="chips">'+[5,10,15].map(n=>'<button type="button" class="chip'+(Number(d.reps)===n?" on":"")+'" style="--c:#d96a63" onclick="setQuickDraft(\'reps\','+n+')">'+n+"回</button>").join("")
-     +[1,2,3].map(n=>'<button type="button" class="chip'+(Number(d.sets)===n?" on":"")+'" style="--c:#d96a63" onclick="setQuickDraft(\'sets\','+n+')">'+n+"セット</button>").join("")+"</div></div>";
+     +'<div class="field"><span>回数</span><div class="chips" style="flex-wrap:nowrap">'+[10,20,30,40,50].map(n=>'<button type="button" class="chip'+(Number(d.reps)===n?" on":"")+'" style="--c:#d96a63;flex:1;padding-left:2px;padding-right:2px" onclick="setQuickDraft(\'reps\','+n+')">'+n+"回</button>").join("")+"</div></div>"
+     +'<div class="field"><span>セット数</span><div class="chips" style="flex-wrap:nowrap">'
+     +[1,2,3,4,5].map(n=>'<button type="button" class="chip'+(Number(d.sets)===n?" on":"")+'" style="--c:#d96a63;flex:1;padding-left:2px;padding-right:2px" onclick="setQuickDraft(\'sets\','+n+')">'+n+"セット</button>").join("")+"</div></div>";
    }else{
     h+='<div class="field"><span>時間</span><div class="chips">'
      +[10,15,20,30,45,60].map(m=>'<button type="button" class="chip'+(Number(d.minutes)===m?" on":"")+'" style="--c:#d96a63" onclick="setQuickDraft(\'minutes\','+m+')">'+m+"分</button>").join("")+"</div></div>";
@@ -6977,7 +6978,7 @@ function wizSteps(){
    steps.push({key:"loadKg",q:"重量は何kg？",type:"number",unit:"kg",
      options:[10,20,30,40,50,60,80].map(m=>({id:m,label:m+"kg",color:"#d96a63"}))});
    steps.push({key:"reps",q:"何回やった？（1セットの回数）",type:"choice",
-     options:[5,8,10,12,15,20].map(n=>({id:n,label:n+"回",color:"#d96a63"}))});
+     options:[10,20,30,40,50].map(n=>({id:n,label:n+"回",color:"#d96a63"}))});
    steps.push({key:"sets",q:"何セット？",type:"choice",
      options:[1,2,3,4,5].map(n=>({id:n,label:n+"セット",color:"#d96a63"}))});
   }
