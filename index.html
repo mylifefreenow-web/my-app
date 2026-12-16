@@ -1247,6 +1247,10 @@ html[data-font="large"] details.acc.debit-form>summary{font-size:17px}
 .err-item .err-when{color:var(--sub);font-size:13.5px;font-weight:700}
 .err-item .err-msg{margin-top:2px;overflow-wrap:anywhere;line-height:1.45}
 html[data-font="large"] .err-item .err-when{font-size:15px}
+/* v8.4.0: 設定画面のグループ見出し */
+.set-group{margin:20px 4px 8px;color:var(--sub);font-size:13.5px;font-weight:800;letter-spacing:.04em}
+.set-group:first-of-type{margin-top:4px}
+html[data-font="large"] .set-group{font-size:15px}
 /* v8.3.0: アップデート記録（文字は小さめ） */
 .hist-date{margin:14px 2px 2px;color:var(--sub);font-size:13px;font-weight:800}
 .hist-date:first-child{margin-top:2px}
@@ -2408,8 +2412,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v8.3.0";
-const APP_BUILD="2026/12/16 18:26";
+const APP_VERSION="v8.4.0";
+const APP_BUILD="2026/12/16 18:33";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -2478,7 +2482,7 @@ const HELP_TEXT={
  settingsProfile:"生まれ年・身長・体重・目標体重から、摂取カロリーの目安を計算します。体重が変わったら、ホームか設定で記録し直してください。都道府県・市区町村を入れると、ホームにその場所の今日の天気が出ます。天気の取得のときだけ、県・市の名前が天気サービス（Open-Meteo）に送られます。住所の番地までは入れないでください。",
  weather:"プロフィールの都道府県・市区町村の、今日の天気です。天気サービス（Open-Meteo、無料）から取得し、結果は端末の中に保存して3時間は再利用するので、毎回は通信しません。右のボタンで今すぐ更新できます。通信できないときは、前回の天気か、短い案内が出ます。気温は最高／最低、降水確率は今日いちばん高い時間帯の目安です。",
  initialBalance:"アプリを使い始めた時点で、各口座にあった金額です。例：財布に3,000円あったら、現金の初期残高は3,000円です。あとの収入・支出で残高が変わります。",
- backup:"記録はこの端末の中に保存されます。バックアップを保存しておくと、機種変更や間違って消したときに復元できます。復元すると今の記録と置き換わるので、内容を確認してから行ってください。",
+ backup:"記録はこの端末の中に保存されます。バックアップを保存しておくと、機種変更や間違って消したときに復元できます。復元すると今の記録と置き換わりますが、復元前の記録は端末の中に控えとして残るので、間違えたら「復元前の控えに戻す」で戻せます。",
  trash:"ゴミ箱のものは元に戻せます。削除から30日たつと自動で完全に削除され、戻せなくなります。",
  categories:"カテゴリや種目は追加・名前変更・非表示・削除ができます。使われているものは、過去の記録を守るため削除ではなく非表示になります。",
  memoImportant:"★4つ以上のフォルダやメモがここに集まります。大切なものに★を付けると、後から探しやすくなります。",
@@ -9589,6 +9593,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v8.4.0","復元時のファイル画面をなくし、設定画面をグループ分け"],
  ["2026年12月16日","v8.3.0","アップデート記録ページを追加"],
  ["2026年12月16日","v8.2.4","更新ポップアップ・水不足表示"],
  ["2026年12月16日","v8.2.0","筋トレに回数・セット数を追加"],
@@ -9623,7 +9628,7 @@ const UPDATE_HISTORY=[
 ];
 function updateHistoryHTML(){
  let h='<details class="acc"><summary>📜 アップデート記録'+helpBtn("updateHistory")+'</summary><div class="inner">'+helpBox("updateHistory");
- h+='<p class="muted">過去にこんな作業をしました。新しい順です。<br>作業開始は2026年12月16日未明（0時ごろの依頼から）で、同日18時台までにv8.3.0まで来ています。今日一日でここまで進みました。</p>';
+ h+='<p class="muted">過去にこんな作業をしました。新しい順です。<br>作業開始は2026年12月16日未明（0時ごろの依頼から）で、同日18時台までにv8.4.0まで来ています。今日一日でここまで進みました。</p>';
  let lastDate="";
  for(const [date,ver,text] of UPDATE_HISTORY){
   if(date!==lastDate){h+='<div class="hist-date">'+esc(date)+'</div>';lastDate=date}
@@ -9647,7 +9652,8 @@ function errorLogHTML(){
 function settingsHTML(){
  let h=headerHTML("⚙️ 設定");
  const p=data.profile;
- h+='<details class="acc" open><summary>👤 プロフィールと体重'+helpBtn("settingsProfile")+'</summary><div class="inner">'+helpBox("settingsProfile")
+ h+='<div class="set-group">👤 プロフィール</div>';
+ h+='<details class="acc"><summary>👤 プロフィールと体重'+helpBtn("settingsProfile")+'</summary><div class="inner">'+helpBox("settingsProfile")
   +'<div class="grid2"><label class="field"><span>生まれ年</span><input type="number" id="pf-birth" value="'+esc(p.birthYear)+'" placeholder="例：1976"></label>'
   +'<label class="field"><span>身長 cm</span><input type="number" id="pf-height" value="'+esc(p.height)+'"></label></div>'
   +'<div class="field"><span>性別</span><div class="chips">'
@@ -9662,6 +9668,7 @@ function settingsHTML(){
   +(bmr()?'<p class="muted">基礎代謝 約'+num(bmr())+'kcal'+(intakeTarget()!==null?'／摂取の目安 '+num(intakeTarget())+'kcal':"")+"</p>":"")
   +weightChart()
   +'<details class="acc" style="box-shadow:none;border:3px solid var(--line)"><summary>体重の記録一覧（編集・削除）</summary><div class="inner">'+weightListHTML(30)+"</div></details></div></details>";
+ h+='<div class="set-group">🎨 表示・操作</div>';
  h+='<details class="acc"><summary>🔤 文字の大きさ'+helpBtn("fontSize")+'</summary><div class="inner">'+helpBox("fontSize")
   +'<div class="chips"><button type="button" class="chip'+((data.display&&data.display.fontScale)==="large"?"":" on")+'" style="--c:#3d9dbd" onclick="setFontScale(\'normal\')">標準</button>'
   +'<button type="button" class="chip'+((data.display&&data.display.fontScale)==="large"?" on":"")+'" style="--c:#e09a4e" onclick="setFontScale(\'large\')">大きめ</button></div>'
@@ -9683,6 +9690,7 @@ function settingsHTML(){
   +'<div class="btns" style="margin-top:12px"><button type="button" class="btn blue" onclick="speakToday()">🔊 今日を読み上げ</button>'
   +'<button type="button" class="btn" onclick="stopSpeech()">⏹ 止める</button></div>'
   +"</div></details>";
+ h+='<div class="set-group">👛 お金</div>';
  h+='<details class="acc" id="initials-section"'+(ui.openInitials?" open":"")+'><summary>👛 口座と初期残高'+helpBtn("initialBalance")+'</summary><div class="inner">'+helpBox("initialBalance")
   +data.accounts.map(a=>'<div class="row"><span class="ico">'+a.icon+'</span><span class="grow"><b>'+esc(a.name)+'</b><small>現在の残高 '+yen(balanceOf(a.id))+'</small></span>'
     +'<input type="text" inputmode="numeric" id="init-'+a.id+'" value="'+esc(fmtAmt(a.initial))+'" style="width:118px;flex:none" aria-label="初期残高" oninput="fmtMoney(this)"></div>').join("")
@@ -9696,12 +9704,14 @@ function settingsHTML(){
   +'<label class="field"><span>管理費の目安（円）</span><input type="text" inputmode="numeric" id="hogo-kanri" value="'+esc(fmtAmt(hg.kanriEstimate||""))+'" placeholder="例：5,000" oninput="fmtMoney(this)"></label>'
   +(hogoTotal()>0?'<p class="muted">支給額の合計 '+yen(hogoTotal())+'／家賃・管理費の見込み '+yen(hg.rentAid+hg.kanriEstimate)+'／使えるお金の目安 '+yen(hogoTotal()-hg.rentAid-hg.kanriEstimate)+'（工賃などの収入が入ると増えます）</p>':"")
   +'<button class="btn primary full" onclick="saveHogoSettings()">内訳を保存</button></div></details>';
+ h+='<div class="set-group">🗂️ カテゴリ管理</div>';
  h+=manageListHTML("💴 収入カテゴリ",data.incomeCats,"incomeCats");
  h+=manageListHTML("🧾 支出カテゴリ",data.expenseCats,"expenseCats");
  h+=manageListHTML("📅 予定の種類",data.schedCats,"schedCats");
  h+=manageListHTML("🍚 食品",data.foods,"foods");
  h+=manageListHTML("⭐ 食事セット",data.mealSets.map(s=>({id:s.id,name:s.name,icon:"⭐"})),"mealSets");
  h+=manageListHTML("🏃 運動の種目",data.exTypes,"exTypes");
+ h+='<div class="set-group">🧭 使い方・確認</div>';
  h+=setupSettingsHTML();
  h+=manualHTML();
  h+=exportHTML();
@@ -9714,6 +9724,7 @@ function settingsHTML(){
   +'<div class="btns"><button class="btn blue" onclick="copyText(document.getElementById(\'chatgpt-text\').value)">📋 コピーする</button>'
   +'<a class="btn yellow" style="text-decoration:none;text-align:center" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPTを開く</a></div></div></details>';
  /* バックアップ */
+ h+='<div class="set-group">💾 バックアップ・データ</div>';
  const bytes=new Blob([JSON.stringify(data)]).size;
  h+='<details class="acc" id="backup-section"'+(ui.openBackup?" open":"")+'><summary>💾 バックアップと復元'+helpBtn("backup")+'</summary><div class="inner">'+helpBox("backup")
   +'<p class="muted">保存容量：約 '+(bytes>=1048576?(bytes/1048576).toFixed(2)+"MB":Math.max(1,Math.round(bytes/1024))+"KB")
@@ -9722,7 +9733,9 @@ function settingsHTML(){
   +'<label class="field" style="margin-top:10px"><span>バックアップファイルから復元</span><input type="file" accept=".json,application/json" onchange="importBackup(this)"></label>'
   +'<button class="btn blue full" onclick="copyBackup()">バックアップをコピー</button>'
   +'<label class="field" style="margin-top:10px"><span>貼り付けて復元</span><textarea id="paste-backup" placeholder="コピーしたバックアップを貼り付け"></textarea></label>'
-  +'<button class="btn yellow full" onclick="pasteImport()">貼り付けから復元</button></div></details>';
+  +'<button class="btn yellow full" onclick="pasteImport()">貼り付けから復元</button>'
+  +beforeRestoreHTML()
+  +'</div></details>';
  /* ゴミ箱 */
  const trash=[];
  for(const[kind,label]of[["transactions","家計簿"],["meals","食事"],["exLogs","運動"],["schedules","予定"],["notes","メモ"],["todos","Todo"],["contacts","連絡帳"],["folders","フォルダ"]])
@@ -9733,10 +9746,11 @@ function settingsHTML(){
     +'<button class="btn small danger" onclick="purgeTrash(\''+kind+"','"+x.id+'\')">完全に削除</button></div>').join("")
    :'<p class="muted">ゴミ箱は空です。</p>')
   +"</div></details>";
+ h+='<div class="card"><button class="btn danger full" onclick="deleteAll()">すべての記録を削除</button></div>';
+ h+='<div class="set-group">ℹ️ このアプリについて</div>';
  h+=aboutAppHTML();
  h+=updateHistoryHTML();
  h+=errorLogHTML();
- h+='<div class="card"><button class="btn danger full" onclick="deleteAll()">すべての記録を削除</button></div>';
  return h;
 }
 function saveProfile(){
@@ -9948,14 +9962,35 @@ function applyImport(text){
  if(!obj||obj.format!=="mylife-rebuild-backup"||!obj.data){alert("MY LIFE のバックアップファイルではありません");return}
  const backupErr=validateBackupData(obj.data);
  if(backupErr){alert("バックアップの内容が不正なため、復元を中止しました。\n理由："+backupErr+"\n現在のデータはそのままです。");return}
- if(!confirm("現在のデータをすべてこの内容に置き換えます。実行前に、現在のデータを安全のためにファイルへ保存します。よろしいですか？"))return;
- exportBackupSilent();
+ if(!confirm("現在のデータをすべてこの内容に置き換えます。復元前の記録は、この端末の中に控えとして残ります。よろしいですか？"))return;
+ if(!stashBeforeRestore()&&!confirm("端末の中に控えを残せませんでした（容量不足の可能性があります）。控えなしで復元を続けますか？"))return;
  data=obj.data;ensureFields();save();toast("復元が完了しました");render();
 }
-function exportBackupSilent(){
- const blob=new Blob([backupJSON()],{type:"application/json"});
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="mylife-before-restore-"+today()+".json";a.click();
- setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+/* v8.4.0: 復元前の控えはダウンロード画面を出さず、端末の中（localStorage）に残す */
+const BEFORE_RESTORE_KEY=KEY+"-before-restore";
+function stashBeforeRestore(){
+ try{localStorage.setItem(BEFORE_RESTORE_KEY,backupJSON());return true}catch(e){return false}
+}
+function beforeRestoreInfo(){
+ try{
+  const raw=localStorage.getItem(BEFORE_RESTORE_KEY);
+  if(!raw)return null;
+  const obj=JSON.parse(raw);
+  if(!obj||obj.format!=="mylife-rebuild-backup"||!obj.data)return null;
+  return obj;
+ }catch(e){return null}
+}
+function beforeRestoreHTML(){
+ const info=beforeRestoreInfo();
+ if(!info)return "";
+ const when=info.exportedAt?String(info.exportedAt).slice(0,10):"";
+ return '<p class="muted" style="margin-top:12px">復元前の控えが端末の中にあります'+(when?"（"+esc(when)+"）":"")+'。復元を間違えたら、ここから戻せます。</p>'
+  +'<button class="btn full" onclick="restoreBeforeRestore()">復元前の控えに戻す</button>';
+}
+function restoreBeforeRestore(){
+ const info=beforeRestoreInfo();
+ if(!info){alert("復元前の控えが見つかりませんでした");render();return}
+ applyImport(JSON.stringify(info));
 }
 function importBackup(input){
  const file=input.files[0];if(!file)return;
