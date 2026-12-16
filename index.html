@@ -1443,6 +1443,15 @@ html[data-font="large"] .mealcard{min-height:100px}
 .chip::before{content:"✓ ";visibility:hidden}
 .chip.on::before{content:"✓ ";visibility:visible}
 .scrollrow .chip::before,.minrow .chip::before{content:""}
+/* v10.3.11: 下からの編集シートが画面幅からはみ出さないようにする（全シート共通） */
+.todo-sheet{width:100%;max-width:100vw;overflow-x:hidden}
+.mm-sheet{width:min(100%,560px);max-width:100vw;overflow-x:hidden}
+.todo-sheet .card,.todo-sheet .field,.mm-sheet .field{min-width:0;max-width:100%}
+.todo-sheet input,.todo-sheet select,.todo-sheet textarea,.mm-sheet input,.mm-sheet select,.mm-sheet textarea{max-width:100%}
+.todo-sheet .chips,.mm-sheet .chips{max-width:100%}
+.todo-sheet .chip,.mm-sheet .chip{min-width:0}
+.edit-sheet .livebar{min-width:0;max-width:100%}
+.edit-sheet .livebar>*{min-width:0}
 </style>
 </head>
 <body>
@@ -2786,8 +2795,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.3.10";
-const APP_BUILD="2026/12/16 22:37";
+const APP_VERSION="v10.3.11";
+const APP_BUILD="2026/12/16 22:41";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -10695,6 +10704,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v10.3.11","筋トレ記録などの下からの編集シートが画面からはみ出さないようにした"],
  ["2026年12月16日","v10.3.10","ゴミ箱に「全部削除」ボタンを付け、確認してから全件完全に削除できるようにした"],
  ["2026年12月16日","v10.3.9","キーワードの編集フォームが開いたらその場所まで移動するようにした"],
  ["2026年12月16日","v10.3.8","カテゴリなどのチップをタップしても並びが動かないようにした"],
