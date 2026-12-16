@@ -1582,7 +1582,7 @@ function seed(){return{
   {id:"kw-kochin",word:"工賃",type:"income",categoryId:"inc1",catName:"作業所B工賃",accountId:""},
   {id:"kw-nenkin",word:"年金",type:"income",categoryId:"inc2",catName:"障害年金",accountId:""},
   {id:"kw-hogo",word:"保護費",type:"income",categoryId:"inc0",catName:"生活保護費",accountId:""}],
- fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:250000,payments:[]},setupGuide:{skipped:{},doneSteps:[]},deviceChecks:{},morningChecks:{},bentoDismissed:{},debits:[],sleepLogs:[],sleepPending:null,usage:{},drafts:{},weatherCache:null,lastBackupAt:"",defaultListsDone:false
+ fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:250000,payments:[]},setupGuide:{skipped:{},doneSteps:[]},deviceChecks:{},morningChecks:{},bentoDismissed:{},debits:[],sleepLogs:[],sleepPending:null,usage:{},drafts:{},weatherCache:null,lastBackupAt:"",defaultListsDone:false,defaultContactFoldersDone:false
 }}
 let storageOK=true;
 function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return seed();const d=JSON.parse(raw);const s=seed();for(const k in s)if(d[k]===undefined)d[k]=s[k];return d}catch(e){storageOK=false;return seed()}}
@@ -2752,8 +2752,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.2.13";
-const APP_BUILD="2026/12/16 21:38";
+const APP_VERSION="v10.3.0";
+const APP_BUILD="2026/12/16 21:43";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -2816,7 +2816,7 @@ const HELP_TEXT={
  memoTools:"文字を選んで太字・色・見出し・箇条書きなどを付けられます。📅と🕐は今日の日付と今の時刻を入れます。入力すると自動で保存されます。",
  todoDue:"期限を入れると、期限切れ・今日まで・明日までが分かりやすく出ます。期限の時刻も予定と同じチップで入れられます（時刻なしでも大丈夫です）。期限のあるTodoは予定ページにも「✅ Todo（期限）」として出て、どちらで完了にしても連動します。期限を付けたメモも「📝メモ」の印つきでここに出ます。タップするとメモが開き、完了チェックはメモ側にも反映されます。決まっていないものは「期限なし」で大丈夫です。",
  todoStars:"★が多いほど大切なTodoです。重要度順に並べ替えると、★の多いものが上に来ます。同じ星をもう一度押すと解除できます。",
- contactFolder:"連絡先はフォルダの中に作ります。例：「家族」「病院」「友達」のように分けると探しやすくなります。フォルダは後から増やせます。",
+ contactFolder:"連絡先はフォルダの中に作ります。病院・ヘルパー事業所・訪問看護・作業所B・市役所・スーパー・薬局のフォルダを用意しています。住所・営業時間・担当者も入れられます。フォルダは後から増やせます。",
  settingsProfile:"生まれ年・身長・体重・目標体重から、摂取カロリーの目安を計算します。体重が変わったら、ホームか設定で記録し直してください。都道府県・市区町村を入れると、ホームにその場所の今日の天気が出ます。天気の取得のときだけ、県・市の名前が天気サービス（Open-Meteo）に送られます。住所の番地までは入れないでください。",
  weather:"プロフィールの都道府県・市区町村の、今日の天気です。天気サービス（Open-Meteo、無料）から取得し、結果は端末の中に保存して3時間は再利用するので、毎回は通信しません。右のボタンで今すぐ更新できます。通信できないときは、前回の天気か、短い案内が出ます。気温は最高／最低、降水確率は今日いちばん高い時間帯の目安です。",
  initialBalance:"アプリを使い始めた時点で、各口座にあった金額です。例：財布に3,000円あったら、現金の初期残高は3,000円です。あとの収入・支出で残高が変わります。",
@@ -3653,7 +3653,7 @@ function globalSearch(q){
   const cat=t.type==="transfer"?null:byId(t.type==="income"?data.incomeCats:data.expenseCats,t.categoryId);
   return hit((t.memo||"")+" "+(cat?cat.name:"")+" "+accName(t.accountId)+" "+t.amount+" "+t.date);
  }).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20);
- const contacts=alive(data.contacts).filter(c=>hit((c.name||"")+" "+(c.phone||"")+" "+(c.memo||""))).slice(0,20);
+ const contacts=alive(data.contacts).filter(c=>hit((c.name||"")+" "+(c.phone||"")+" "+(c.address||"")+" "+(c.hours||"")+" "+(c.person||"")+" "+(c.memo||""))).slice(0,20);
  const todos=alive(data.todos).filter(t=>hit(t.text||"")).slice(0,20);
  return{notes,schedules,transactions,contacts,todos};
 }
@@ -8159,7 +8159,7 @@ function wizSave(){
    if(existing)fid=existing.id;
    else{const f={id:uid(),name,parentId:"",scope:"contacts",deletedAt:null};data.folders.push(f);fid=f.id}
   }
-  data.contacts.push({id:uid(),folderId:fid,name:a.name||"",phone:a.phone||"",memo:a.memo||"",stars:0,deletedAt:null,updatedAt:Date.now()});
+  data.contacts.push({id:uid(),folderId:fid,name:a.name||"",phone:a.phone||"",address:"",hours:"",person:"",memo:a.memo||"",stars:0,deletedAt:null,updatedAt:Date.now()});
  }
  save();w.done=true;celebrate("記録しました");render();
 }
@@ -8371,6 +8371,9 @@ function syncStarForm(formKey){
  if(formKey==="contactForm"&&ui.contactForm){
   if($("ct-name"))ui.contactForm.name=$("ct-name").value;
   if($("ct-phone"))ui.contactForm.phone=$("ct-phone").value;
+  if($("ct-address"))ui.contactForm.address=$("ct-address").value;
+  if($("ct-hours"))ui.contactForm.hours=$("ct-hours").value;
+  if($("ct-person"))ui.contactForm.person=$("ct-person").value;
   if($("ct-memo"))ui.contactForm.memo=$("ct-memo").value;
   if($("ct-folder"))ui.contactForm.folderId=$("ct-folder").value;
  }
@@ -9908,7 +9911,7 @@ function ensureContactForm(){
  if(!ui.contactForm){
   const cur=validFolderId(ui.contactFolderId,"contacts")?ui.contactFolderId:"";
   const def=cur||(aliveFolders("contacts").find(f=>f.name==="連絡帳"&&!f.parentId)||aliveFolders("contacts")[0]||{}).id||"";
-  ui.contactForm={id:"",name:"",phone:"",memo:"",folderId:def,stars:0};
+  ui.contactForm={id:"",name:"",phone:"",address:"",hours:"",person:"",memo:"",folderId:def,stars:0};
  }
  return ui.contactForm;
 }
@@ -9916,13 +9919,18 @@ function syncContactForm(){
  if(!ui.contactForm)return;
  if($("ct-name"))ui.contactForm.name=$("ct-name").value;
  if($("ct-phone"))ui.contactForm.phone=$("ct-phone").value;
+ if($("ct-address"))ui.contactForm.address=$("ct-address").value;
+ if($("ct-hours"))ui.contactForm.hours=$("ct-hours").value;
+ if($("ct-person"))ui.contactForm.person=$("ct-person").value;
  if($("ct-memo"))ui.contactForm.memo=$("ct-memo").value;
  if($("ct-folder"))ui.contactForm.folderId=$("ct-folder").value;
 }
 function contactRowHTML(c,showPath){
  return '<div class="row rowtap" style="align-items:flex-start"'+lpAttrs("contact",c.id)+' onclick="editContact(\''+c.id+'\')"><span class="ico">👤</span>'
   +'<span class="grow"><b>'+esc(c.name)+"</b> "+starHTML("contacts",c.id,c.stars)
-  +"<small>"+esc(c.phone||"電話番号なし")+(c.memo?"／"+esc(c.memo):"")
+  +"<small>"+esc(c.phone||"電話番号なし")+(c.hours?"<br>🕐 "+esc(c.hours):"")
+  +(c.person?"<br>👤 担当："+esc(c.person):"")+(c.address?"<br>📍 "+esc(c.address):"")
+  +(c.memo?"<br>"+esc(c.memo):"")
   +(showPath&&c.folderId?"<br>📁 "+esc(folderPath(c.folderId)):"")+"</small></span>"
   +(c.phone?'<a class="btn small blue" style="text-decoration:none;text-align:center;flex:none" onclick="event.stopPropagation()" href="tel:'
     +esc(c.phone.replace(/[^0-9+]/g,""))+'">📞 電話</a>':'<span class="chev">›</span>')
@@ -9943,10 +9951,13 @@ function contactSheetHTML(){
    :(cFolders.find(x=>x.name==="連絡帳"&&!x.parentId)||cFolders[0]).id;
   inner='<label class="field"><span>フォルダ（必須）'+helpBtn("contactFolder")+'</span>'+helpBox("contactFolder")+'<select id="ct-folder">'
    +folderOptionsHTML(selCFolder,false,"","contacts")+"</select></label>"
-   +'<div class="grid2"><label class="field"><span>名前</span><input type="text" id="ct-name" value="'+esc(f.name||"")+'"></label>'
-   +'<label class="field"><span>電話番号</span><input type="text" id="ct-phone" value="'+esc(f.phone||"")+'" placeholder="090-1234-5678"></label></div>'
+   +'<label class="field"><span>名前（施設名・お店の名前）</span><input type="text" id="ct-name" value="'+esc(f.name||"")+'" placeholder="例：◯◯病院、◯◯スーパー"></label>'
+   +'<label class="field"><span>電話番号</span><input type="tel" inputmode="tel" id="ct-phone" value="'+esc(f.phone||"")+'" placeholder="090-1234-5678"></label>'
+   +'<label class="field"><span>住所</span><input type="text" id="ct-address" value="'+esc(f.address||"")+'" placeholder="例：◯◯市◯◯町1-2-3"></label>'
+   +'<div class="grid2"><label class="field"><span>営業時間・受付時間</span><input type="text" id="ct-hours" value="'+esc(f.hours||"")+'" placeholder="例：9:00〜17:00（土日休み）"></label>'
+   +'<label class="field"><span>担当者</span><input type="text" id="ct-person" value="'+esc(f.person||"")+'" placeholder="例：◯◯さん"></label></div>'
    +starPickerHTML("contactForm",f.stars||0)
-   +'<label class="field"><span>メモ</span><input type="text" id="ct-memo" value="'+esc(f.memo||"")+'"></label>'
+   +'<label class="field"><span>メモ</span><input type="text" id="ct-memo" value="'+esc(f.memo||"")+'" placeholder="例：受付は2階、予約は電話で"></label>'
    +'<button type="button" class="savebtn" onclick="saveContact()">'+(f.id?"保存する":"追加する")+"</button>";
  }else{
   inner='<p class="muted">連絡先はフォルダの中に作ります。まずフォルダを作ってください。</p>'
@@ -9960,7 +9971,7 @@ function contactsHTML(){
  const q=(ui.contactQuery||"").trim();
  const all=alive(data.contacts);
  let scoped=all.filter(c=>{
-  if(q)return normJP(c.name+" "+(c.phone||"")+" "+(c.memo||"")+" "+folderPath(c.folderId)).includes(normJP(q));
+  if(q)return normJP(c.name+" "+(c.phone||"")+" "+(c.address||"")+" "+(c.hours||"")+" "+(c.person||"")+" "+(c.memo||"")+" "+folderPath(c.folderId)).includes(normJP(q));
   if(curId)return (c.folderId||"")===curId;
   return true;
  });
@@ -9973,7 +9984,7 @@ function contactsHTML(){
  let h=pageHeadHTML("📇","連絡帳","フォルダの中に連絡先を作ります");
  if(!inFolder){
  h+='<p class="muted" style="margin:0 0 10px">フォルダの使い方'+helpBtn("contactFolder--top")+'</p>'+helpBox("contactFolder--top");
- h+='<div class="mm-search"><input type="search" id="contact-q" placeholder="名前・電話番号・メモで検索" value="'+esc(ui.contactQuery||"")+'" '
+ h+='<div class="mm-search"><input type="search" id="contact-q" placeholder="名前・電話番号・住所・担当者で検索" value="'+esc(ui.contactQuery||"")+'" '
   +'oninput="ui.contactQuery=this.value;render();const e=document.getElementById(\'contact-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}"></div>';
  h+='<div class="chips"><span class="muted" style="align-self:center;font-weight:800">並び：</span>'
   +[["pri","重要度順"],["name","名前順"]]
@@ -10019,28 +10030,29 @@ function saveContact(){
  ensureContactForm();syncContactForm();
  const f=ui.contactForm;
  const name=(f.name||"").trim(),phone=(f.phone||"").trim(),memo=(f.memo||"").trim();
+ const address=(f.address||"").trim(),hours=(f.hours||"").trim(),person=(f.person||"").trim();
  const folderId=f.folderId||"";
  if(!validFolderId(folderId,"contacts")){alert("連絡先を入れるフォルダを選んでください");return}
  if(!name){alert("名前を入力してください");return}
  const stars=f.stars||0;
  if(f.id){
   const c=byId(data.contacts,f.id);
-  if(c)Object.assign(c,{name,phone,memo,folderId,stars,updatedAt:Date.now()});
+  if(c)Object.assign(c,{name,phone,address,hours,person,memo,folderId,stars,updatedAt:Date.now()});
  }else{
-  data.contacts.push({id:uid(),folderId,name,phone,memo,stars,deletedAt:null,updatedAt:Date.now()});
+  data.contacts.push({id:uid(),folderId,name,phone,address,hours,person,memo,stars,deletedAt:null,updatedAt:Date.now()});
  }
  ui.contactForm=null;ui.contactFormOpen=false;save();celebrate("連絡先を保存しました");render();
 }
 function editContact(id){
  const c=byId(data.contacts,id);if(!c)return;
- ui.contactForm={id:c.id,name:c.name,phone:c.phone,memo:c.memo,folderId:c.folderId,stars:c.stars||0};
+ ui.contactForm={id:c.id,name:c.name,phone:c.phone,address:c.address||"",hours:c.hours||"",person:c.person||"",memo:c.memo,folderId:c.folderId,stars:c.stars||0};
  ui.contactFormOpen=true;
  const jump=tab!=="contacts";
  if(jump){ui.contactFolderId=validFolderId(c.folderId,"contacts")?c.folderId:"";ui.contactQuery=""}
  tab="contacts";render();if(jump)window.scrollTo(0,0);
 }
 function deleteContact(id){
- if(!confirmDelete("連絡先","名前・電話・メモが消えます"))return;
+ if(!confirmDelete("連絡先","名前・電話・住所・営業時間・担当者・メモが消えます"))return;
  const c=byId(data.contacts,id);if(!c)return;
  c.deletedAt=new Date().toISOString();c.updatedAt=Date.now();
  if(ui.contactForm&&ui.contactForm.id===id){ui.contactForm=null;ui.contactFormOpen=false}
@@ -10580,6 +10592,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v10.3.0","連絡帳に病院・ヘルパー事業所・訪問看護・作業所B・市役所・スーパー・薬局のフォルダを用意し、住所・営業時間・担当者も入れられるようにした"],
  ["2026年12月16日","v10.2.13","連絡帳には連絡先用のフォルダだけを表示し、メモ・Todoのフォルダと混ざらないようにした"],
  ["2026年12月16日","v10.2.12","デフォルトのリスト7件（買い物・やりたいこと・欲しいもの・観たい映画・観たいドラマ・やりたいゲーム・開発したいアプリ）を追加した"],
  ["2026年12月16日","v10.2.11","メモの＋リストに見本（買い物・持ち物・欲しいもの）を追加し、ワンタップで作れるようにした"],
@@ -10888,6 +10901,9 @@ function validateBackupData(d){
  }
  if(d.balanceGuideDone!==undefined&&typeof d.balanceGuideDone!=="boolean")return"残高案内の記録が不正です";
  if(d.defaultListsDone!==undefined&&typeof d.defaultListsDone!=="boolean")return"デフォルトリストの記録が不正です";
+ if(d.defaultContactFoldersDone!==undefined&&typeof d.defaultContactFoldersDone!=="boolean")return"連絡帳フォルダの記録が不正です";
+ for(const c of d.contacts)for(const k of["address","hours","person"])
+  if(c[k]!==undefined&&typeof c[k]!=="string")return"連絡先データが不正です";
  if(d.bentoDismissed!==undefined){
   if(!isObj(d.bentoDismissed))return"弁当提案の見送りデータが不正です";
   for(const k in d.bentoDismissed)if(typeof d.bentoDismissed[k]!=="boolean")return"弁当提案の見送りデータが不正です";
@@ -11295,6 +11311,30 @@ setupGuideData();deviceChecksData();morningChecksData();
   if(typeof t.updatedAt!=="number")t.updatedAt=Date.now()+i;
  });
  for(const c of data.contacts)if(typeof c.updatedAt!=="number")c.updatedAt=Date.now();
+ /* v10.3.0: 連絡先に住所・営業時間・担当者を「無ければ追加」で移行 */
+ for(const c of data.contacts)for(const k of["address","hours","person"])if(typeof c[k]!=="string")c[k]="";
+ /* v10.3.0: 連絡帳のデフォルトフォルダを一度だけ追加する。
+    同じ名前の連絡帳用フォルダ（ゴミ箱内含む）があれば重複させない。
+    追加済みフラグを立てるので、ユーザーが後で消しても復活しない。 */
+ if(data.defaultContactFoldersDone!==true){
+  const defaults=[
+   ["default-contact-hospital","病院"],
+   ["default-contact-helper","ヘルパー事業所"],
+   ["default-contact-houkan","訪問看護"],
+   ["default-contact-sagyosho","作業所B"],
+   ["default-contact-cityhall","市役所"],
+   ["default-contact-super","スーパー"],
+   ["default-contact-pharmacy","薬局"]];
+  let order=data.folders.filter(f=>!f.parentId&&folderScope(f)==="contacts")
+   .reduce((m,f)=>Math.max(m,typeof f.sortOrder==="number"?f.sortOrder:0),0);
+  for(const [id,name] of defaults){
+   if(data.folders.some(f=>f.id===id||(!f.parentId&&folderScope(f)==="contacts"&&f.name===name)))continue;
+   order++;
+   data.folders.push({id,name,parentId:"",scope:"contacts",deletedAt:null,stars:0,sortOrder:order,
+    archived:false,locked:false,tags:[],color:"",updatedAt:Date.now()});
+  }
+  data.defaultContactFoldersDone=true;
+ }
  /* v10.2.12: デフォルトのリスト7件を一度だけ追加する。
     既に同じ名前（絵文字つき・空白違い含む）のリストがあれば重複させない。
     追加済みフラグを立てるので、ユーザーが後で消しても復活しない。 */
