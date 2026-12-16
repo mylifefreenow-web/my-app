@@ -1708,6 +1708,21 @@ purgeOldTrash();
    成功トースト／お祝い表示を出さない（toast/celebrate 側で抑止）。
    保存方式は localStorage のまま変更しない。 */
 let saveFailed=false;
+/* v10.4.1: 最後に保存できた時刻。データ本体には入れず、別キーで保持する
+   （保存のたびに記録データ自体を書き換えないため）。 */
+const LAST_SAVED_KEY=KEY+"-last-saved-at";
+let lastSavedAt="";
+try{const v=localStorage.getItem(LAST_SAVED_KEY);if(v&&!Number.isNaN(Date.parse(v)))lastSavedAt=v}catch(e){}
+function fmtSavedAt(v){
+ const d=new Date(v);if(Number.isNaN(d.getTime()))return "";
+ const pad=x=>String(x).padStart(2,"0");
+ return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日 "+pad(d.getHours())+":"+pad(d.getMinutes());
+}
+function saveStateLabel(){
+ if(saveFailed||!storageOK)return "⚠️ 保存できていません";
+ if(!lastSavedAt)return "まだ保存されていません";
+ return "✓ 保存済み（"+fmtSavedAt(lastSavedAt)+"）";
+}
 const SAVE_FAIL_TEXT="⚠️ 保存できていません。今の変更はこの画面を閉じると消える可能性があります。";
 function saveFailureBannerHTML(){
  if(storageOK&&!saveFailed)return "";
@@ -1729,6 +1744,8 @@ function save(){
   localStorage.setItem(KEY,text);
   if(localStorage.getItem(KEY)!==text)throw new Error("保存内容を確認できませんでした");
   storageOK=true;saveFailed=false;
+  lastSavedAt=new Date().toISOString();
+  try{localStorage.setItem(LAST_SAVED_KEY,lastSavedAt)}catch(e){}
   try{if(ui&&ui.memoSaveState&&ui.memoSaveState.includes("保存できていません"))ui.memoSaveState="✓ 保存しました"}catch(_){}
   return true;
  }catch(e){
@@ -2482,7 +2499,7 @@ function saveDebtPayment(){
 function deleteDebtPayment(id){
  const d=debtData();
  const p=d.payments.find(x=>x.id===id);if(!p)return;
- if(!confirmDelete("返済の記録","金額と日付の履歴が消えます"+(p.txId?"\n家計簿の支出もゴミ箱へ移します。":"")))return;
+ if(!confirmDelete("返済の記録 "+yen(p.amount||0)+(isValidDateString(p.date)?"（"+dateLabel(p.date)+"）":""),"金額と日付の履歴が消えます"+(p.txId?"\n家計簿の支出もゴミ箱へ移します。":"")))return;
  if(p.txId){const t=byId(data.transactions,p.txId);if(t)t.deletedAt=new Date().toISOString()}
  d.payments=d.payments.filter(x=>x.id!==id);
  if(ui.debtForm&&ui.debtForm.id===id){ui.debtForm=null;ui.debtFormOpen=false}
@@ -2846,8 +2863,11 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.4.0";
-const APP_BUILD="2026/12/17 00:05";
+const APP_VERSION="v10.4.1";
+const APP_BUILD="2026/12/17 00:12";
+/* データ形式の版。アプリの版とは分けて管理し、バックアップにも記録する。
+   復元時はこの値が無くても（旧バックアップ）そのまま読み込める。 */
+const DATA_SCHEMA_VERSION=1;
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -2933,7 +2953,7 @@ const HELP_TEXT={
  globalSearch:"メモ・予定・家計簿・連絡帳・Todoをまとめて探せます。例：「タバコ」と入れると、メモも家計簿の記録も出ます。結果を押すと、その記録の画面へ移動します。ひらがなとカタカナの違いは気にしなくて大丈夫です。",
  backupReminder:"最後にバックアップしてから30日以上たつと、ホームでお知らせします。記録はこの端末の中だけにあるので、月に1回くらいのバックアップが安心です。バックアップを保存すると、お知らせは消えます。",
  setupGuide:"残高・プロフィール（生まれ年・身長・今の体重・目標体重・県・市）・食費予算・生活保護費の内訳・返済の元金を、ミカサと一問一答で順番に入れる入口です。県・市はトップ画面の天気に、生活保護費の内訳は使えるお金の計算に使います。終わっていない項目だけが出て、全部終わると入口は消えます。スキップもでき、設定からいつでも再実行できます。例：現金の残高に3000と入れると、現金残高が3,000円に合います。",
- aboutApp:"バージョンとビルド（作られた日時）、記録がこの端末に保存できているか、保存容量の目安が見られます。「更新を確認して再読み込み」は、古い画面が残っているときに、キャッシュを避けて読み直すボタンです。画面右上のバージョン番号の下にある「⟳ 更新」ボタンでも同じことができます。押すと「更新しています。しばらくお待ちください」と出て、読み直したあとに「更新完了」と今のバージョンが表示されます。バージョンが変わっていないときは、そのことも表示されます。どちらも記録は消えません。",
+ aboutApp:"バージョンとビルド（作られた日時）、最後に保存できた時刻、記録がこの端末に保存できているか、保存容量の目安が見られます。「更新を確認して再読み込み」は、古い画面が残っているときに、キャッシュを避けて読み直すボタンです。画面右上のバージョン番号の下にある「⟳ 更新」ボタンでも同じことができます。押すと「更新しています。しばらくお待ちください」と出て、読み直したあとに「更新完了」と今のバージョンが表示されます。バージョンが変わっていないときは、そのことも表示されます。どちらも記録は消えません。",
  errorLog:"実機で出たエラーの記録です。日時と内容が新しい順に並びます。個人情報は入れない形で保存され、バックアップにも含まれません。直してほしいときは「コピーする」でコピーして、モコのチャットに貼ってください。",
  updateHistory:"これまでの主な更新を、西暦の日付つきで新しい順にまとめた記録です。過去にこんな作業をしました、という振り返り用です。「コピーする」で記録全体をコピーして、他の場所に貼り付けられます。",
  manual:"各ページの使い方を短くまとめた取説です。項目ごとの細かい説明は、各画面の「？」ボタンでも見られます。",
@@ -3267,7 +3287,7 @@ function duplicateTx(id){
  save();toast("今日の日付で複製しました");render();
 }
 function deleteTxById(id){
- const t=byId(data.transactions,id);if(!t||!confirmDelete("家計簿の記録","金額・カテゴリ・口座の記録が消えます"))return;
+ const t=byId(data.transactions,id);if(!t||!confirmDelete(txDeleteLabel(t),"金額・カテゴリ・口座の記録が消えます"))return;
  t.deletedAt=new Date().toISOString();
  if(ui.finForm&&ui.finForm.id===id){ui.finForm=null;ui.finFormOpen=false}
  save();toast("ゴミ箱へ移しました");render();
@@ -3287,8 +3307,8 @@ function duplicateMeal(id){
 function deleteMealById(id){
  const m=byId(data.meals,id);if(!m)return;
  let also=false;
- if(m.txId)also=confirm("家計簿の食費記録も一緒に削除しますか？\nOK：一緒に削除／キャンセル：食事だけ削除");
- else if(!confirmDelete("食事の記録","品目とカロリーの記録が消えます"))return;
+ if(m.txId)also=confirm("「"+mealDeleteLabel(m)+"」を削除します。家計簿の食費記録「"+txDeleteLabel(byId(data.transactions,m.txId))+"」も一緒に削除しますか？\nOK：一緒に削除／キャンセル：食事だけ削除");
+ else if(!confirmDelete(mealDeleteLabel(m),"品目とカロリーの記録が消えます"))return;
  m.deletedAt=new Date().toISOString();
  if(also&&m.txId&&byId(data.transactions,m.txId))byId(data.transactions,m.txId).deletedAt=new Date().toISOString();
  if(ui.mealForm&&ui.mealForm.id===id){ui.mealForm=null;ui.mealView=""}
@@ -3300,7 +3320,7 @@ function duplicateEx(id){
  save();toast("運動を複製しました");render();
 }
 function deleteExById(id){
- const e=byId(data.exLogs,id);if(!e||!confirmDelete("運動の記録","種目と消費カロリーの記録が消えます"))return;
+ const e=byId(data.exLogs,id);if(!e||!confirmDelete(exDeleteLabel(e),"種目と消費カロリーの記録が消えます"))return;
  e.deletedAt=new Date().toISOString();
  if(ui.exForm&&ui.exForm.id===id){ui.exForm=null;ui.exFormOpen=false}
  save();toast("ゴミ箱へ移しました");render();
@@ -3948,7 +3968,8 @@ function editDebit(id){
 }
 function cancelDebitEdit(){ui.debitForm=null;ui.debitFormOpen=false;render()}
 function deleteDebit(id){
- if(!confirmDelete("引き落とし日の登録","項目名・日・金額の目安が消えます",false))return;
+ const d=byId(debitsData(),id);
+ if(!confirmDelete(d?("引き落とし「"+d.name+"」毎月"+d.day+"日・目安"+yen(d.amount||0)):"引き落とし日の登録","項目名・日・金額の目安が消えます",false))return;
  data.debits=debitsData().filter(d=>d.id!==id);
  if(ui.debitForm&&ui.debitForm.id===id){ui.debitForm=null;ui.debitFormOpen=false}
  save();toast("削除しました");render();
@@ -4082,7 +4103,8 @@ function editSleepLog(id){
 }
 function cancelSleepEdit(){ui.sleepDraft=null;render()}
 function deleteSleepLog(id){
- if(!confirmDelete("睡眠記録","寝た時刻と起きた時刻が消えます",false))return;
+ const x=byId(sleepLogsData(),id);
+ if(!confirmDelete(x?("睡眠記録 "+(isValidDateString(x.sleepDate)?dateLabel(x.sleepDate):"")+(x.sleepTime?" "+x.sleepTime:"")+" → "+(isValidDateString(x.wakeDate)?dateLabel(x.wakeDate):"")+(x.wakeTime?" "+x.wakeTime:"")):"睡眠記録","寝た時刻と起きた時刻が消えます",false))return;
  data.sleepLogs=sleepLogsData().filter(x=>x.id!==id);
  if(ui.sleepDraft&&ui.sleepDraft.id===id)ui.sleepDraft=null;
  save();toast("削除しました");render();
@@ -4689,7 +4711,8 @@ function saveWeightEdit(){
  save();toast("体重を修正しました");render();
 }
 function deleteWeight(id){
- if(!confirmDelete("体重記録","その日の体重が消えます",false))return;
+ const x=byId(data.weights,id);
+ if(!confirmDelete(x?("体重記録 "+(isValidDateString(x.date)?dateLabel(x.date):"")+" "+x.kg+"kg"):"体重記録","その日の体重が消えます",false))return;
  data.weights=data.weights.filter(x=>x.id!==id);
  if(ui.weightForm&&ui.weightForm.id===id)ui.weightForm=null;
  save();render();
@@ -5156,7 +5179,7 @@ function saveSched(){
  save();celebrate("予定を保存しました");render();
 }
 function editSched(id){const s=byId(data.schedules,id);ui.schedForm={skipHolidays:false,allDay:false,color:"",endDate:s.date,...s};ui.schedCalTarget="start";ui.schedCalOpen=false;ui.schedFormOpen=true;ui.schedDetail=null;ui.calMonth=s.date.slice(0,7);tab="schedule";render()}
-function deleteSched(){const x=ui.schedForm&&byId(data.schedules,ui.schedForm.id);if(!x)return;if(!confirmDelete("予定","予定名と日時が消えます"))return;x.deletedAt=new Date().toISOString();ui.schedForm=null;ui.schedFormOpen=false;ui.schedDetail=null;save();toast("ゴミ箱へ移しました");render()}
+function deleteSched(){const x=ui.schedForm&&byId(data.schedules,ui.schedForm.id);if(!x)return;if(!confirmDelete("予定「"+x.title+"」"+(isValidDateString(x.date)?"（"+dateLabel(x.date)+(x.time?" "+x.time:"")+"）":""),"予定名と日時が消えます"))return;x.deletedAt=new Date().toISOString();ui.schedForm=null;ui.schedFormOpen=false;ui.schedDetail=null;save();toast("ゴミ箱へ移しました");render()}
 function deleteSchedById(id){const s=byId(data.schedules,id);if(!s||!confirm("「"+s.title+"」をゴミ箱へ移しますか？"))return;s.deletedAt=new Date().toISOString();if(ui.schedForm&&ui.schedForm.id===id){ui.schedForm=null;ui.schedFormOpen=false}if(ui.schedDetail&&ui.schedDetail.id===id)ui.schedDetail=null;save();toast("ゴミ箱へ移しました");render()}
 
 /* ---------- 食事 ---------- */
@@ -5372,8 +5395,8 @@ function editMeal(id){const m=byId(data.meals,id);if(!m)return;ui.mealDate=m.dat
 function deleteMeal(){
  const m=ui.mealForm&&byId(data.meals,ui.mealForm.id);if(!m)return;
  let also=false;
- if(m.txId)also=confirm("家計簿の食費記録も一緒に削除しますか？\nOK：一緒に削除／キャンセル：食事だけ削除");
- else if(!confirmDelete("食事の記録","品目とカロリーの記録が消えます"))return;
+ if(m.txId)also=confirm("「"+mealDeleteLabel(m)+"」を削除します。家計簿の食費記録「"+txDeleteLabel(byId(data.transactions,m.txId))+"」も一緒に削除しますか？\nOK：一緒に削除／キャンセル：食事だけ削除");
+ else if(!confirmDelete(mealDeleteLabel(m),"品目とカロリーの記録が消えます"))return;
  m.deletedAt=new Date().toISOString();
  if(also&&m.txId&&byId(data.transactions,m.txId))byId(data.transactions,m.txId).deletedAt=new Date().toISOString();
  ui.mealForm=null;ui.mealView="";save();toast("ゴミ箱へ移しました");render();
@@ -6333,7 +6356,7 @@ function saveEx(){
  ui.exForm=null;ui.exFormOpen=false;save();celebrate("運動を登録しました（"+num(kcal)+"kcal消費）");render();
 }
 function editEx(id){const e=byId(data.exLogs,id);if(!e)return;ui.exDate=e.date;ui.exForm={id:e.id,date:e.date,kind:e.kind,typeId:e.typeId,minutes:e.minutes,loadKg:e.loadKg||"",sets:e.sets||3,reps:e.reps||10};ui.exFormOpen=true;const jump=tab!=="exercise";tab="exercise";render();if(jump)window.scrollTo(0,0)}
-function deleteEx(){const e=ui.exForm&&byId(data.exLogs,ui.exForm.id);if(!e)return;if(!confirmDelete("運動の記録","種目と消費カロリーの記録が消えます"))return;e.deletedAt=new Date().toISOString();ui.exForm=null;ui.exFormOpen=false;save();toast("ゴミ箱へ移しました");render()}
+function deleteEx(){const e=ui.exForm&&byId(data.exLogs,ui.exForm.id);if(!e)return;if(!confirmDelete(exDeleteLabel(e),"種目と消費カロリーの記録が消えます"))return;e.deletedAt=new Date().toISOString();ui.exForm=null;ui.exFormOpen=false;save();toast("ゴミ箱へ移しました");render()}
 
 /* ---------- 家計簿 ---------- */
 function ensureFinForm(){if(!ui.finForm)ui.finForm={id:"",type:"expense",date:today(),amount:"",categoryId:(data.expenseCats.find(c=>!c.archived)||{}).id||"",accountId:"paypay",toAccountId:"paypay",memo:"",rent:"",kanri:""}}
@@ -6593,7 +6616,7 @@ function editFin(id){
   kanri:t.split?(t.split.find(s=>(byId(data.expenseCats,s.categoryId)||{}).name==="管理費")||{}).amount||"":""};
  ui.finFormOpen=true;const jump=tab!=="finance";tab="finance";render();if(jump)window.scrollTo(0,0);
 }
-function deleteFin(){const t=ui.finForm&&byId(data.transactions,ui.finForm.id);if(!t)return;if(!confirmDelete("家計簿の記録","金額・カテゴリ・口座の記録が消えます"))return;t.deletedAt=new Date().toISOString();ui.finForm=null;ui.finFormOpen=false;save();toast("ゴミ箱へ移しました");render()}
+function deleteFin(){const t=ui.finForm&&byId(data.transactions,ui.finForm.id);if(!t)return;if(!confirmDelete(txDeleteLabel(t),"金額・カテゴリ・口座の記録が消えます"))return;t.deletedAt=new Date().toISOString();ui.finForm=null;ui.finFormOpen=false;save();toast("ゴミ箱へ移しました");render()}
 function quickCharge(){
  const v=prompt("PayPayにいくらチャージしましたか？（円）\n銀行口座 → PayPay の振替として記録します");
  const amount=Math.round(parseAmt(v));if(!amount||amount<=0)return;
@@ -6692,7 +6715,7 @@ function deleteShopItem(idx){
 }
 function clearShop(){
  ensureShop();if(!data.shoppingCart.items.length)return;
- if(!confirm("買い物リストを空にしますか？家計簿には記録されません。"))return;
+ if(!confirm("買い物リストの品目 "+data.shoppingCart.items.length+"件を空にしますか？家計簿には記録されません。"))return;
  data.shoppingCart.items=[];data.shoppingCart.store="";ui.shopForm=null;save();render();
 }
 function confirmShop(){
@@ -6892,6 +6915,8 @@ function addQuickRecord(){
  save();toast("いつもの記録に追加しました");render();
 }
 function deleteQuickRecord(id){
+ const q=(data.quickRecords||[]).find(x=>x.id===id);
+ if(!confirm("いつもの記録「"+((q&&(q.label||q.setName))||"記録")+"」を削除しますか？\n食事・運動の記録自体は消えません。"))return;
  data.quickRecords=(data.quickRecords||[]).filter(q=>q.id!==id);
  save();toast("削除しました");render();
 }
@@ -7117,6 +7142,37 @@ function numPadKey(id,key,decimal,money){
  el.value=numPadApply(el.value,key,decimal,money);
  if((el.getAttribute("oninput")||"").includes("formatWeightInput"))formatWeightInput(el);
  try{el.dispatchEvent(new Event("input",{bubbles:true}))}catch(e){}
+}
+/* v10.4.1: 削除確認に対象そのもの（名前・金額・日付）を出すための表示名 */
+function txDeleteLabel(t){
+ if(!t)return "家計簿の記録";
+ const when=isValidDateString(t.date)?dateLabel(t.date):"";
+ if(t.type==="transfer")
+  return "振替 "+accName(t.accountId)+" → "+accName(t.toAccountId)+" "+yen(t.amount||0)+(when?"（"+when+"）":"");
+ const cat=byId(t.type==="income"?data.incomeCats:data.expenseCats,t.categoryId);
+ const name=(cat?cat.name:"その他")+(t.split?"（家賃・管理費）":"");
+ return name+" "+yen(t.amount||0)+(when?"（"+when+"）":"")+(t.memo?"／"+t.memo:"");
+}
+function mealDeleteLabel(m){
+ if(!m)return "食事の記録";
+ const meta=(typeof MEAL_META!=="undefined"&&MEAL_META[m.type])?MEAL_META[m.type].name:m.type;
+ const items=(m.items||[]).map(i=>i.name).filter(Boolean).join("・");
+ const kcal=(typeof mealKcalOf==="function")?mealKcalOf(m):0;
+ return (isValidDateString(m.date)?dateLabel(m.date)+" ":"")+meta+(items?"："+items:"")+(kcal?"（"+num(kcal)+"kcal）":"");
+}
+function exDeleteLabel(e){
+ if(!e)return "運動の記録";
+ const t=byId(data.exTypes,e.typeId);
+ const detail=e.kind==="strength"?strengthLabel(e.loadKg,e.reps,e.sets):exMinutesLabel(e.minutes);
+ return (isValidDateString(e.date)?dateLabel(e.date)+" ":"")+(t?t.name:"運動")+" "+detail+(e.kcal?"（"+num(e.kcal)+"kcal）":"");
+}
+function memoTrashLabel(kind,item){
+ if(!item)return "記録";
+ if(kind==="folder")return "フォルダ「"+(item.name||"")+"」";
+ if(kind==="note")return (item.kind==="list"?"リスト":"メモ")+"「"+(item.title||"無題のメモ")+"」";
+ if(kind==="todo")return "Todo「"+(item.text||"")+"」";
+ if(kind==="contact")return "連絡先「"+(item.name||"")+"」";
+ return "「"+(item.title||item.name||item.text||"記録")+"」";
 }
 /* 削除確認：何が消えるかと、ゴミ箱から戻せるかを具体的に出す */
 function confirmDelete(label,detail,recoverable){
@@ -9300,7 +9356,7 @@ function trashMemoItem(kind,id){
  if(item.locked||(kind==="folder"&&hasLockedDescendant(id))){
   alert("ロック中のものが含まれています。ロックを解除してください。");return;
  }
- if(!confirm("ゴミ箱へ移しますか？（ゴミ箱から戻せます）"))return;
+ if(!confirm(memoTrashLabel(kind,item)+"をゴミ箱へ移しますか？"+(kind==="folder"?"\n中身も一緒に隠れます。":"")+"\nゴミ箱から戻せます。"))return;
  item.deletedAt=new Date().toISOString();item.updatedAt=Date.now();
  ui.memoMenu=null;
  if(ui.editNoteId===id){ui.memoView="";ui.editNoteId=""}
@@ -9319,7 +9375,11 @@ function restoreMemoItem(kind,id){
  save();toast("復元しました");render();
 }
 function purgeMemoItem(kind,id,skipConfirm){
- if(!skipConfirm&&!confirm("完全に削除しますか？元に戻せません。"))return;
+ if(!skipConfirm){
+  const arr={folder:data.folders,note:data.notes,todo:data.todos,contact:data.contacts}[kind];
+  const item=arr?byId(arr,id):null;
+  if(!confirm(memoTrashLabel(kind,item)+"を完全に削除しますか？"+(kind==="folder"?"\n中身も一緒に完全に削除されます。":"")+"\n元に戻せません。"))return;
+ }
  if(kind==="folder"){
   const folderIds=new Set([id]);
   let changed=true;
@@ -9336,7 +9396,8 @@ function purgeMemoItem(kind,id,skipConfirm){
  save();render();
 }
 function emptyMemoTrash(){
- if(!confirm("ゴミ箱を空にしますか？完全に削除され、元に戻せません。"))return;
+ const n=memoTrashItems().length;
+ if(!confirm("ゴミ箱の中身 "+n+"件を全部完全に削除しますか？\n元に戻せません。"))return;
  for(const{kind,item}of memoTrashItems())purgeMemoItem(kind,item.id,true);
  save();toast("ゴミ箱を空にしました");render();
 }
@@ -9497,19 +9558,18 @@ function saveMemoTpl(){
  ui.tplForm=null;save();toast("定番リストを保存しました");render();
 }
 function deleteMemoTpl(id){
- if(!confirm("この定番リストを削除しますか？"))return;
+ const t=byId(data.memoTpls||[],id);
+ if(!confirm("定番リスト「"+((t&&t.name)||"")+"」を削除しますか？"))return;
  data.memoTpls=(data.memoTpls||[]).filter(t=>t.id!==id);
  save();render();
 }
 function memoBackupJSON(){
- return JSON.stringify({format:"mylife-memo-backup",version:1,exportedAt:new Date().toISOString(),
+ return JSON.stringify({format:"mylife-memo-backup",version:1,appVersion:APP_VERSION,schemaVersion:DATA_SCHEMA_VERSION,exportedAt:new Date().toISOString(),
   folders:data.folders,notes:data.notes,todos:data.todos,contacts:data.contacts,
   memoCats:data.memoCats||[],memoTpls:data.memoTpls||[]},null,2);
 }
 function exportMemoBackup(){
- const d=new Date(),pad=x=>String(x).padStart(2,"0");
- const name="mylife-memo-backup-"+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())
-  +"-"+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+".json";
+ const name="mylife-memo-backup-"+backupFileStamp()+".json";
  const blob=new Blob([memoBackupJSON()],{type:"application/json"});
  const file=new File([blob],name,{type:"application/json"});
  if(navigator.canShare&&navigator.canShare({files:[file]}))
@@ -10052,7 +10112,8 @@ function confirmToggleTodo(id){
 }
 function deleteTodoFromSched(id){
  if(isMemoTodoId(id)){
-  if(!confirm("このTodoを削除しますか？\nメモ自体は残り、期限だけ外れます。"))return;
+  const x=findTodoItem(id);
+  if(!confirm("Todo「"+((x&&x.text)||"")+"」を削除しますか？\nメモ自体は残り、期限だけ外れます。"))return;
   clearMemoDue(id.slice(5));return;
  }
  deleteTodo(id);
@@ -10065,8 +10126,8 @@ function editTodo(id){
  tab="todo";rememberMemoTodoSide("todo");render();window.scrollTo(0,0);
 }
 function deleteTodo(id){
- if(!confirmDelete("Todo","内容と期限が消えます"))return;
  const t=byId(data.todos,id);if(!t)return;
+ if(!confirmDelete("Todo「"+t.text+"」"+(isValidDateString(t.due)?"（期限 "+dateLabel(t.due)+"）":""),"内容と期限が消えます"))return;
  t.deletedAt=new Date().toISOString();t.updatedAt=Date.now();
  if(ui.todoForm&&ui.todoForm.id===id){ui.todoForm=null;ui.todoFormOpen=false}
  save();render();
@@ -10243,8 +10304,8 @@ function editContact(id){
  tab="contacts";render();if(jump)window.scrollTo(0,0);
 }
 function deleteContact(id){
- if(!confirmDelete("連絡先","名前・電話・住所・営業時間・担当者・URL・片道の運賃・メモが消えます"))return;
  const c=byId(data.contacts,id);if(!c)return;
+ if(!confirmDelete("連絡先「"+c.name+"」","名前・電話・住所・営業時間・担当者・URL・片道の運賃・メモが消えます"))return;
  c.deletedAt=new Date().toISOString();c.updatedAt=Date.now();
  if(ui.contactForm&&ui.contactForm.id===id){ui.contactForm=null;ui.contactFormOpen=false}
  save();render();
@@ -10293,7 +10354,8 @@ function editMaster(kind,id){
 function toggleArchive(kind,id){const i=byId(masterArray(kind),id);i.archived=!i.archived;save();render()}
 function deleteMaster(kind,id){
  if(masterUsed(kind,id)){byId(masterArray(kind),id).archived=true;save();toast("使われているため、非表示にしました");render();return}
- if(!confirm("削除しますか？"))return;
+ const item=byId(masterArray(kind),id);
+ if(!confirm("「"+((item&&item.name)||"項目")+"」を削除しますか？"))return;
  const arr=masterArray(kind);arr.splice(arr.findIndex(x=>x.id===id),1);save();render();
 }
 
@@ -10770,6 +10832,7 @@ function aboutAppHTML(){
  let h='<details class="acc"><summary>ℹ️ このアプリについて'+helpBtn("aboutApp")+'</summary><div class="inner">'+helpBox("aboutApp");
  h+='<div class="about-row"><span class="about-k">バージョン</span><span class="about-v">'+APP_VERSION+'</span></div>';
  h+='<div class="about-row"><span class="about-k">ビルド</span><span class="about-v">'+APP_BUILD+'</span></div>';
+ h+='<div class="about-row"><span class="about-k">保存状態</span><span class="about-v '+(ok&&!saveFailed?"ok":"ng")+'">'+esc(saveStateLabel())+'</span></div>';
  h+='<div class="about-row"><span class="about-k">データの保護</span><span class="about-v '+(ok?"ok":"ng")+'">'
   +(ok?"保護されています":"⚠️ 保存できていません")+'</span></div>';
  h+='<div class="about-row"><span class="about-k">保存容量</span><span class="about-v">'
@@ -10783,6 +10846,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.4.1","追加の改善提案への対応。「このアプリについて」で最後に保存した時刻が分かるようにし、バックアップのファイル名に時刻まで入れて同じ日に何度保存しても上書きしにくくした。バックアップにはアプリの版とデータ形式の版も記録するようにし（古いバックアップも今までどおり復元できる）、削除の確認では対象の名前・金額・日付が出るようにした"],
  ["2026年12月17日","v10.4.0","コードレビューへの対応。保存データの一部が壊れていても起動できるようにし、起動に失敗したときは復旧の案内を出すようにした。存在しない日付（2月31日など）を弾く確認を追加し、祝日データを2030年まで対応させ、天気取得に時間制限を付けた"],
  ["2026年12月16日","v10.3.16","「すべての記録を削除」を設定の表から外して「初期化」の項目の中に格納し、削除前に本当に削除するか確認するようにした"],
  ["2026年12月16日","v10.3.15","アップデート記録にコピーボタンを付け、記録全体をコピーして貼り付けられるようにした"],
@@ -11251,11 +11315,17 @@ function validateMemoBackup(obj){
  }
  return null;
 }
-function backupJSON(){return JSON.stringify({format:"mylife-rebuild-backup",version:1,exportedAt:new Date().toISOString(),data},null,2)}
+/* v10.4.1: バックアップ名に時刻まで入れ、同じ日に何度保存しても上書きしにくくする */
+function backupFileStamp(){
+ const d=new Date(),pad=x=>String(x).padStart(2,"0");
+ return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())
+  +"-"+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds());
+}
+function backupJSON(){return JSON.stringify({format:"mylife-rebuild-backup",version:1,appVersion:APP_VERSION,schemaVersion:DATA_SCHEMA_VERSION,exportedAt:new Date().toISOString(),data},null,2)}
 function exportBackup(){
  data.lastBackupAt=new Date().toISOString();save();
  const blob=new Blob([backupJSON()],{type:"application/json"});
- const name="mylife-backup-"+today()+".json";
+ const name="mylife-backup-"+backupFileStamp()+".json";
  const file=new File([blob],name,{type:"application/json"});
  if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(()=>{});
  else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
