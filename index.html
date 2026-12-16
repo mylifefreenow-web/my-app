@@ -898,7 +898,7 @@ html[data-font="large"] .mm-search input[type=search]{font-size:18px;padding-top
 .mm-row:last-child::after{display:none}
 .mm-row:active{background:color-mix(in srgb,var(--cursor) 10%,transparent)}
 .mm-row .mm-ico{flex:none;width:40px;height:40px;line-height:40px;text-align:center;
- font-size:21px;border-radius:13px;background:var(--tint-blue)}
+ font-size:21px;border-radius:13px;background:var(--tint-blue);overflow:hidden;white-space:nowrap}
 .mm-row .mm-ico.is-folder{background:var(--tint-warm)}
 .mm-row .mm-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .mm-row .mm-name{font-weight:800;font-size:1.02em;letter-spacing:.01em;line-height:1.35;
@@ -2752,8 +2752,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.2.9";
-const APP_BUILD="2026/12/16 21:19";
+const APP_VERSION="v10.2.10";
+const APP_BUILD="2026/12/16 21:22";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -8568,7 +8568,7 @@ function memoRowHTML(entry,opts){
  const{kind,item}=entry;
  const isF=kind==="folder";
  const name=isF?item.name:(item.title||"無題のメモ");
- const icon=isF?((item.stars||0)>=4?"⭐📁":"📁"):(item.kind==="list"?"☑️":"📝");
+ const icon=isF?"📁":(item.kind==="list"?"☑️":"📝");
  const badges=(item.locked?"🔒 ":"")+(item.archived?"📦 ":"")+(item.fromTpl?"📌 ":"")+(item.pinned?"📍 ":"");
  const cat=!isF&&item.catId?(byId(data.memoCats||[],item.catId)||{}).name:"";
  const upd=!isF&&item.updatedAt?(()=>{const d=new Date(item.updatedAt);
@@ -10561,6 +10561,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v10.2.10","メモページでフォルダアイコンが下の文字に重なる表示を直した"],
  ["2026年12月16日","v10.2.9","メモページ下部のボタン列を2段のグリッドに作り直し、重ならず文字が切れないようにした"],
  ["2026年12月16日","v10.2.8","フォルダの現在地表示を目立たせ、長い名前も切れずに見えるようにした"],
  ["2026年12月16日","v10.2.7","食事カードと運動カードを、アイコンの横に名前が並ぶ形にそろえた"],
