@@ -1302,6 +1302,8 @@ html{scroll-padding-top:108px}
 .weatherline .wmain{flex:1;min-width:0;font-weight:800;font-size:15px;line-height:1.35}
 .weatherline .wmain small{display:block;font-weight:600;color:var(--muted);font-size:12.5px}
 .weatherline .btn{flex:none}
+/* v10.3.7: 天気の更新ボタンは押しやすい大きさに */
+.weatherline .btn.weather-refresh{min-width:48px;min-height:48px;padding:6px 14px;font-size:20px;line-height:1}
 
 /* ---------- v7.1.1: 設定画面などの全幅ボタンの高さ・余白を統一 ---------- */
 /* 保存ボタンだけ大きく見え、下のボタンに影が重なって見えた問題への対応。
@@ -2778,8 +2780,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.3.6";
-const APP_BUILD="2026/12/16 22:12";
+const APP_VERSION="v10.3.7";
+const APP_BUILD="2026/12/16 22:15";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -4146,7 +4148,7 @@ function weatherHTML(){
    +(loading?"取得しています…":failed?"取得できませんでした。通信を確認してください":"まだ取得していません")
    +'</small></span>'
    +helpBtn("weather")
-   +'<button type="button" class="btn small blue" onclick="refreshWeather()">'+(loading?"…":"更新")+'</button></div>';
+   +'<button type="button" class="btn small blue weather-refresh" onclick="refreshWeather()">'+(loading?"…":"更新")+'</button></div>';
  }
  const info=weatherCodeInfo(usable.code); /* 「今日は」は日単位の天気で出す */
  const r1=v=>v===null||v===undefined?"—":String(Math.round(Number(v)));
@@ -4161,7 +4163,7 @@ function weatherHTML(){
   +(usable.currentTemp!==null&&usable.currentTemp!==undefined?"　今 "+r1(usable.currentTemp)+"°":"")
   +'<small>'+sub+'</small></span>'
   +helpBtn("weather")
-  +'<button type="button" class="btn small" aria-label="天気を更新" onclick="refreshWeather()">⟳</button></div>'
+  +'<button type="button" class="btn small weather-refresh" aria-label="天気を更新" onclick="refreshWeather()">⟳</button></div>'
   +helpBox("weather");
 }
 
@@ -10670,6 +10672,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v10.3.7","天気の更新ボタンを押しやすい大きさにした"],
  ["2026年12月16日","v10.3.6","体重グラフの期間タブ「月」を「1ヶ月」にして、週→1ヶ月→3ヶ月→6ヶ月→年の順が分かるようにした"],
  ["2026年12月16日","v10.3.5","いつもの記録の追加フォームは最初は未選択にして、選んでから追加する形にした"],
  ["2026年12月16日","v10.3.4","予定一覧で完了済みとこれからの予定の間に色付きの境界線を入れた（完了を戻すと位置も連動）"],
