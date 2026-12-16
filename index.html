@@ -2808,8 +2808,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.3.15";
-const APP_BUILD="2026/12/16 22:57";
+const APP_VERSION="v10.3.16";
+const APP_BUILD="2026/12/16 23:01";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -10737,6 +10737,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v10.3.16","「すべての記録を削除」を設定の表から外して「初期化」の項目の中に格納し、削除前に本当に削除するか確認するようにした"],
  ["2026年12月16日","v10.3.15","アップデート記録にコピーボタンを付け、記録全体をコピーして貼り付けられるようにした"],
  ["2026年12月16日","v10.3.14","連絡帳に片道の運賃欄を追加し、往復（片道×2）を自動表示するようにした"],
  ["2026年12月16日","v10.3.13","有酸素と筋トレの入力シートを同じ大きさ・同じバランスにそろえ、入力画面が上下左右に揺れないようにした"],
@@ -10966,7 +10967,11 @@ function settingsHTML(){
     +'<button class="btn small danger" onclick="purgeTrash(\''+kind+"','"+x.id+'\')">完全に削除</button></div>').join("")
    :'<p class="muted">ゴミ箱は空です。</p>')
   +"</div></details>";
- h+='<div class="card"><button class="btn danger full" onclick="deleteAll()">すべての記録を削除</button></div>';
+ /* v10.3.16: 誤タップ防止のため、初期化の項目の中に格納 */
+ h+='<details class="acc"><summary>⚠️ 初期化</summary><div class="inner">'
+  +'<p class="muted">すべての記録を削除して、最初の状態に戻します。ゴミ箱にも残らず、元に戻せません。する前にバックアップをおすすめします。</p>'
+  +'<button class="btn danger full" onclick="deleteAll()">すべての記録を削除</button>'
+  +"</div></details>";
  h+='<div class="set-group">ℹ️ このアプリについて</div>';
  h+=aboutAppHTML();
  h+=updateHistoryHTML();
@@ -11000,7 +11005,8 @@ function purgeAllTrash(){
  for(const k of kinds)data[k]=(data[k]||[]).filter(x=>!x.deletedAt);
  save();toast("ゴミ箱を全部削除しました");render();
 }
-function deleteAll(){const n=alive(data.transactions).length+alive(data.meals).length+alive(data.exLogs).length+alive(data.schedules).length+alive(data.notes).length+alive(data.todos).length+alive(data.contacts).length;if(!confirm("すべての記録を削除しますか？\n消えるもの：家計簿・食事・運動・予定・メモ・Todo・連絡帳など約"+n+"件と、体重・水分・睡眠・返済の記録。\nゴミ箱にも残らず、元に戻せません。先にバックアップをおすすめします。"))return;
+function deleteAll(){const n=alive(data.transactions).length+alive(data.meals).length+alive(data.exLogs).length+alive(data.schedules).length+alive(data.notes).length+alive(data.todos).length+alive(data.contacts).length;if(!confirm("本当にすべての記録を削除しますか？\n消えるもの：家計簿・食事・運動・予定・メモ・Todo・連絡帳など約"+n+"件と、体重・水分・睡眠・返済の記録。\nゴミ箱にも残らず、元に戻せません。先にバックアップをおすすめします。"))return;
+ if(!confirm("最終確認です。本当に削除してよいですか？\nこの操作は取り消せません。"))return;
  const keep={profile:data.profile,display:data.display};data=seed();data.profile=keep.profile;if(keep.display)data.display=keep.display;ensureFields();save();toast("すべて削除しました");render()}
 function chatgptSummary(){
  const b=balanceToday(),ms=monthSummary(today().slice(0,7));
