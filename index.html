@@ -1307,6 +1307,15 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;width:
 html[data-font="large"] .finsec-head{font-size:15px}
 html[data-font="large"] .finform .chip{font-size:16px;min-height:44px}
 html[data-font="large"] .fin-mode .chip{font-size:14px;min-height:36px}
+/* v9.0.1: 登録・保存・やめる・削除等のボタン欄を一回り小さく */
+.formactions{gap:6px;padding:6px;border-radius:13px}
+.formactions .btn,.btn.wiz-main{min-height:42px!important;padding:5px 10px;font-size:15px!important;line-height:1.25;border-radius:11px}
+.formactions .btn.primary.full{flex:1.35 1 0}
+.formactions .btn.danger.full,.formactions .btn.wide.full{flex:1 1 44%}
+.formactions:not(:has(.wide)) .btn.danger.full{flex:1 1 100%}
+.btn.full{min-height:44px;padding:7px 14px;font-size:15.5px}
+html[data-font="large"] .formactions .btn,html[data-font="large"] .btn.wiz-main{min-height:46px!important;font-size:16px!important}
+html[data-font="large"] .btn.full{min-height:48px;font-size:16.5px}
 </style>
 </head>
 <body>
@@ -2319,7 +2328,7 @@ function debtHTML(){
   h+=balanceFixHTML("debt",f.accountId,Number(f.amount)||0,existing?existing.txId||"":"","pickDebtAccount");
  }
  h+='<label class="field"><span>メモ（任意）</span><input type="text" id="debt-memo" value="'+esc(f.memo)+'" placeholder="例：今月分"></label>'
-  +'<div class="formactions nobar"><button type="button" class="btn primary full" style="min-height:58px;font-size:18px" onclick="saveDebtPayment()">'+(f.id?"修正を保存":"返済を記録する")+'</button>'
+  +'<div class="formactions nobar"><button type="button" class="btn primary full" onclick="saveDebtPayment()">'+(f.id?"修正を保存":"返済を記録する")+'</button>'
   +(f.id?'<button type="button" class="btn full" onclick="cancelDebtEdit()">編集をやめる</button>':"")
   +'</div></div>';
  /* 履歴 */
@@ -2625,8 +2634,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v9.0.0";
-const APP_BUILD="2026/12/16 19:43";
+const APP_VERSION="v9.0.1";
+const APP_BUILD="2026/12/16 19:47";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -4781,7 +4790,7 @@ function schedFormHTML(){
  h+='<div class="field"><span>種類'+helpBtn("schedKind")+'</span>'+helpBox("schedKind")+chips(sortByUsage(data.schedCats.filter(c=>!c.archived),"schedCats"),f.catId,"pickSchedCat")+"</div>";
  h+='<label class="field"><span>メモ（任意）</span><input type="text" id="sf-memo" value="'+esc(f.memo)+'"></label>';
  h+='<div class="formactions nobar"><div class="formerr" id="sf-error" role="alert"></div>'
-  +'<button type="button" class="btn primary full" style="min-height:58px;font-size:18px" onclick="saveSched()">'+(f.id?"修正を保存":"登録する")+"</button>";
+  +'<button type="button" class="btn primary full" onclick="saveSched()">'+(f.id?"修正を保存":"登録する")+"</button>";
  if(f.id)h+='<button type="button" class="btn danger full" onclick="deleteSched()">この予定を削除（ゴミ箱へ）</button>';
  h+='<button type="button" class="btn full" onclick="closeSchedForm()">やめる</button></div>';
  return h+"</div>";
@@ -4917,7 +4926,7 @@ function mealFormHTML(){
  h+=numPadHTML("mf-manual-kcal",{label:"カロリー"});
  h+=mealPhotoFieldHTML();
  h+='<div class="formactions">'
-  +'<button type="button" class="btn primary full" style="min-height:58px;font-size:18px" onclick="saveMeal()">'+(f.id?"修正を保存":"登録する")+"</button>"
+  +'<button type="button" class="btn primary full" onclick="saveMeal()">'+(f.id?"修正を保存":"登録する")+"</button>"
   +'<button type="button" class="btn full" onclick="closeMealSub()">やめる（戻る）</button>'
   +(f.id?'<button type="button" class="btn danger full" onclick="deleteMeal()">この食事を削除</button>':"")
   +'<button type="button" class="btn yellow wide full" onclick="saveMealSet()">⭐ この組み合わせをセットに保存</button>'
@@ -5957,7 +5966,7 @@ function exFormScreenHTML(){
  }
  if(!latestWeight())h+='<p class="muted">体重が未記録のため65kgで計算しています。</p>';
  h+='<p class="muted" style="margin:10px 0 0">消費カロリーの計算'+helpBtn("exCalc")+'</p>'+helpBox("exCalc");
- h+='<div class="formactions"><button type="button" class="btn primary full" style="min-height:58px;font-size:18px" onclick="saveEx()">'+(f.id?"修正を保存":"登録する")+"</button>"
+ h+='<div class="formactions"><button type="button" class="btn primary full" onclick="saveEx()">'+(f.id?"修正を保存":"登録する")+"</button>"
   +'<button type="button" class="btn full" onclick="closeExForm()">やめる（戻る）</button>'
   +(f.id?'<button type="button" class="btn danger full" onclick="deleteEx()">この記録を削除</button>':"")+'</div>';
  h+="</div>";
@@ -6189,7 +6198,7 @@ function finFormHTML(){
   +'<label class="field"><span>日付</span><input type="date" id="ff-date" value="'+esc(f.date)+'"></label>'
   +'<label class="field"><span>メモ（任意）</span><input type="text" id="ff-memo" value="'+esc(f.memo)+'"></label></div></section>';
  h+=balanceFixHTML("fin",f.type==="transfer"?chargeSourceId(f.accountId,f.toAccountId):f.accountId,f.type==="income"?0:finAmountOf(f),f.id||"","pickFinAccount",{paypayTopup:f.type==="expense"});
- h+='<div class="formactions"><button type="button" class="btn primary full" style="min-height:58px;font-size:18px" onclick="saveFin()">'+(f.id?"修正を保存":"登録する")+"</button>"
+ h+='<div class="formactions"><button type="button" class="btn primary full" onclick="saveFin()">'+(f.id?"修正を保存":"登録する")+"</button>"
   +'<button type="button" class="btn full" onclick="closeFinForm()">やめる</button>'
   +(f.id?'<button type="button" class="btn danger full" onclick="deleteFin()">この記録を削除</button>':"")+'</div>';
 
@@ -10048,6 +10057,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v9.0.1","登録・保存・やめる・削除等のボタン欄を全体的に一回り小さくした"],
  ["2026年12月16日","v9.0.0","家計簿入力画面を整理（種類・金額・カテゴリ・口座・日付メモを区切り、登録ボタンと残高バーの重なりを解消）"],
  ["2026年12月16日","v8.9.0","体重グラフに期間タブ（週・月・3ヶ月・6ヶ月・年）と点タップの吹き出し、期間の平均を追加"],
  ["2026年12月16日","v8.8.0","体重グラフを作り直し（日付・kg表示、目標の破線、変化の要約とミカサの一言）"],
