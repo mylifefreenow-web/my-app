@@ -1828,6 +1828,122 @@ function hogoSettings(){
  return data.hogo;
 }
 function hogoTotal(){const h=hogoSettings();return h.rentAid+h.livingAid}
+/* ---------- v8.5.0: これからの引き落とし予定と食費予算の残りを確保 ----------
+   「あと残る額」だけだと、電話・ガス・ネット・サブスク等の引き落としが
+   これから来る分まで使ってしまう心配があるため、登録済み引き落とし日を
+   全部対象に、今月これから来る分を差し引いて「実質あと使える額」を出す。
+   ・家賃・管理費は使えるお金側で既に引いているので、目安がその額を超える
+     分だけを不足分として引く（二重計上しない）。
+   ・既に支出として記録済みの分は、記録済み額を差し引いて残りだけ引く。
+   ・食費予算の残り（予算−今月の食費）も、あと食費に使う分として確保する。
+     使った食費は支出として既に引いているので、未使用分だけを引く。
+     食費の引き落とし予定と重なる分は二重に引かない。 */
+function debitDateInMonth(debit,ym){
+ const[y,m]=String(ym).split("-").map(Number);
+ if(!y||!m)return "";
+ const last=new Date(y,m,0).getDate();
+ return dstr(new Date(y,m-1,Math.min(Math.max(1,Number(debit.day)||1),last)));
+}
+function normalizeMoneyName(s){
+ return String(s||"").toLowerCase().replace(/[\s　・･\-_()（）\[\]【】]/g,"")
+  .replace(/引き落とし|引落|口座振替|自動振替|支払い|支払|料金|代金/g,"");
+}
+function debitCategoryName(debit){
+ const name=String(debit&&debit.name||"");
+ const exact=data.expenseCats.filter(c=>c.name&&name.includes(c.name))
+  .sort((a,b)=>b.name.length-a.name.length)[0];
+ if(exact)return exact.name;
+ const rules=[
+  [/家賃/,"家賃"],[/管理費/,"管理費"],
+  [/電気|電力/,"電気"],[/ガス/,"ガス"],[/水道|上下水道/,"水道"],
+  [/電話|携帯|スマホ|通信|ネット|インターネット|光回線|wi-?fi|ドコモ|ソフトバンク|楽天モバイル|ワイモバイル/i,"通信費"],
+  [/サブスク|netflix|amazon|prime|spotify|youtube|hulu|disney|apple|google|icloud/i,"サブスク"],
+  [/pasmo|suica|交通|電車|バス|定期/i,"交通費"],
+  [/返済|ローン|借入/,"返済"],
+  [/食費|食品|スーパー|コンビニ|弁当|宅配|ミール/,"食費"],
+  [/タバコ|煙草|日用品|洗剤|雑費/,"雑費"]
+ ];
+ for(const[re,cat]of rules)if(re.test(name))return cat;
+ return "";
+}
+function upcomingDebits(ym,housingTotal){
+ const currentYm=today().slice(0,7);
+ if(ym<currentYm)return{items:[],total:0,accountWarnings:[]};
+ const from=ym===currentYm?today():ym+"-01";
+ const debits=(Array.isArray(data.debits)?data.debits:[])
+  .filter(d=>d&&typeof d==="object"&&String(d.name||"").trim()&&Number(d.amount)>0)
+  .map(d=>({debit:d,date:debitDateInMonth(d,ym),amount:Math.round(Number(d.amount))||0,
+   categoryName:debitCategoryName(d)}))
+  .filter(x=>x.date&&x.date>=from)
+  .sort((a,b)=>a.date.localeCompare(b.date)||b.amount-a.amount);
+ /* 記録済み支出のプール（家賃・管理費は使えるお金側で処理するので除く） */
+ const pool=[];
+ for(const t of alive(data.transactions)){
+  if(t.type!=="expense"||!String(t.date).startsWith(ym))continue;
+  const parts=t.split&&t.split.length?t.split:[{categoryId:t.categoryId,amount:t.amount}];
+  for(const p of parts){
+   const cat=byId(data.expenseCats,p.categoryId);
+   if(cat&&(cat.name==="家賃"||cat.name==="管理費"))continue;
+   pool.push({date:t.date,accountId:t.accountId,categoryName:cat?cat.name:"",
+    memo:String(t.memo||""),remaining:Math.round(Number(p.amount))||0});
+  }
+ }
+ const housingDebits=debits.filter(x=>x.categoryName==="家賃"||x.categoryName==="管理費"
+  ||/家賃|管理費/.test(String(x.debit.name||"")));
+ const housingEstimate=housingDebits.reduce((s,x)=>s+x.amount,0);
+ let housingCoverLeft=Math.max(0,Math.round(Number(housingTotal)||0));
+ const items=[];
+ for(const x of debits){
+  const d=x.debit;
+  let covered=0,recorded=0;
+  if(housingDebits.includes(x)){
+   covered=Math.min(x.amount,housingCoverLeft);
+   housingCoverLeft-=covered;
+  }else{
+   const debitKey=normalizeMoneyName(d.name);
+   const scored=pool.filter(p=>p.remaining>0).map(p=>{
+    const memoKey=normalizeMoneyName(p.memo);
+    const memoHit=debitKey.length>=2&&memoKey.length>=2
+     &&(memoKey.includes(debitKey)||debitKey.includes(memoKey));
+    const catHit=!!x.categoryName&&p.categoryName===x.categoryName;
+    const accHit=p.accountId===d.accountId;
+    const amtClose=Math.abs(p.remaining-x.amount)<=Math.max(1000,x.amount*0.2);
+    const genericCat=["食費","雑費","その他",""].includes(x.categoryName);
+    let score=0;
+    if(memoHit)score=100;
+    else if(catHit&&accHit&&!genericCat)score=80;
+    else if(catHit&&amtClose&&!genericCat)score=70;
+    else if(accHit&&p.remaining===x.amount)score=60;
+    else if(catHit&&accHit&&amtClose)score=50;
+    return{p,score};
+   }).filter(s=>s.score>0).sort((a,b)=>b.score-a.score||b.p.date.localeCompare(a.p.date));
+   let need=x.amount;
+   for(const s of scored){
+    if(need<=0)break;
+    const use=Math.min(need,s.p.remaining);
+    s.p.remaining-=use;recorded+=use;need-=use;
+   }
+   covered=recorded;
+  }
+  const reserveAmount=Math.max(0,x.amount-covered);
+  items.push({id:d.id,name:String(d.name),date:x.date,day:Number(d.day)||1,
+   accountId:d.accountId,categoryName:x.categoryName,amount:x.amount,
+   coveredAmount:covered,recordedAmount:recorded,reserveAmount,
+   housing:housingDebits.includes(x)});
+ }
+ const total=items.reduce((s,x)=>s+x.reserveAmount,0);
+ /* 口座ごとに、これからの引き落とし合計が今の残高を超えていないか */
+ const byAccount={};
+ for(const x of items){
+  if(x.reserveAmount<=0||x.accountId==="credit")continue;
+  byAccount[x.accountId]=(byAccount[x.accountId]||0)+x.reserveAmount;
+ }
+ const accountWarnings=Object.keys(byAccount).map(accountId=>{
+  const balance=balanceOf(accountId),amount=byAccount[accountId];
+  return{accountId,amount,balance,short:Math.max(0,amount-balance)};
+ }).filter(w=>w.short>0);
+ return{items,total,housingEstimate,accountWarnings};
+}
 function usableMoney(ym){
  const ms=monthSummary(ym),h=hogoSettings();
  const rentCat=data.expenseCats.find(c=>c.name==="家賃");
@@ -1850,11 +1966,29 @@ function usableMoney(ym){
  const housingEstimated=(rentRecorded===0&&h.rentAid>0)||(kanriRecorded===0&&h.kanriEstimate>0);
  const usable=incomeBase-rentDed-kanriDed;
  const otherExpense=ms.expense-rentRecorded-kanriRecorded;
+ const remainingBeforeDebits=usable-otherExpense;
+ const upcoming=upcomingDebits(ym,rentDed+kanriDed);
+ /* 食費予算の残りは、あと食費に使う分として確保する。
+    使った食費は otherExpense で既に引いているので、未使用分だけ。
+    食費の引き落とし予定と重なる分は二重に引かない。 */
+ const foodCat=data.expenseCats.find(c=>c.name==="食費");
+ const foodUsed=foodCat?(ms.byCat[foodCat.id]||0):0;
+ const foodBudget=Math.max(0,Math.round(Number(data.budgetFood))||0);
+ const foodBudgetRemaining=foodBudget>0?foodBudget-foodUsed:0;
+ const foodReserveGross=ym<today().slice(0,7)?0:Math.max(0,foodBudgetRemaining);
+ const foodDebitReserve=upcoming.items
+  .filter(x=>x.categoryName==="食費").reduce((s,x)=>s+x.reserveAmount,0);
+ const foodOverlap=Math.min(foodReserveGross,foodDebitReserve);
+ const foodReserve=foodReserveGross-foodOverlap;
+ const remaining=remainingBeforeDebits-upcoming.total-foodReserve;
  return{ym,configured:hogoTotal()>0||hogoIncome>0,
   hogoIncome,kochin,otherIncome,incomeBase,incomeEstimated,
   rentRecorded,kanriRecorded,rentDed,kanriDed,housingEstimated,
   housingTotal:rentDed+kanriDed,usable,otherExpense,
-  remaining:usable-otherExpense,
+  remainingBeforeDebits,upcomingDebits:upcoming.items,
+  upcomingDebitTotal:upcoming.total,debitAccountWarnings:upcoming.accountWarnings,
+  foodBudget,foodUsed,foodBudgetRemaining,foodReserveGross,foodOverlap,foodReserve,
+  remaining,practicalRemaining:remaining,
   estimate:incomeEstimated||housingEstimated};
 }
 function usableMoneyHTML(ym){
@@ -1869,12 +2003,43 @@ function usableMoneyHTML(ym){
  if(u.kochin>0)incParts.push("作業所B工賃 "+yen(u.kochin));
  const restIncome=u.otherIncome-u.kochin;
  if(restIncome>0)incParts.push("その他の収入 "+yen(restIncome));
+ const debitLines=u.upcomingDebits.filter(x=>x.reserveAmount>0).map(x=>{
+   const note=x.housing&&x.coveredAmount>0
+    ?"目安 "+yen(x.amount)+" のうち、家賃・管理費で引いた分を除く不足分"
+    :x.recordedAmount>0
+     ?"目安 "+yen(x.amount)+" のうち、記録済み "+yen(x.recordedAmount)+" を除く分"
+     :"目安 "+yen(x.amount);
+   return '<div class="row" style="border:0;padding:3px 0 3px 14px"><span class="grow">'
+    +esc(x.name)+'<small>'+dateLabel(x.date)+'・'+esc(accName(x.accountId))+'・'+note+'</small></span>'
+    +'<b>−'+yen(x.reserveAmount)+'</b></div>';
+  }).join("");
+ const foodLine=u.foodBudget>0
+  ?"予算 "+yen(u.foodBudget)+" − 今月の食費 "+yen(u.foodUsed)
+   +(u.foodBudgetRemaining<0?"（予算を "+yen(-u.foodBudgetRemaining)+" 超過）":"")
+   +(u.foodOverlap>0?"。食費の引き落とし予定と重なる "+yen(u.foodOverlap)+" は二重に引いていません":"")
+  :"食費予算が未設定なので、食費の確保分は引いていません";
+ const warnings=[];
+ if(u.remaining<0)
+  warnings.push("⚠️ 実質あと使える額がマイナスです。これからの引き落としと食費予算の残りを考えると、あと "+yen(-u.remaining)+" 足りません。");
+ for(const w of u.debitAccountWarnings)
+  warnings.push("⚠️ "+accName(w.accountId)+"の今の残高 "+yen(w.balance)
+   +" に対して、これからの引き落とし予定が合計 "+yen(w.amount)
+   +" あります。あと "+yen(w.short)+" 足りません。");
  return '<div class="card accent"><h2 class="h2">💴 使えるお金'+(u.estimate?"（見込み）":"")+helpBtn("usableMoney")+'</h2>'+helpBox("usableMoney")
   +'<p style="margin:4px 0"><span class="bignum">'+yenHTML(u.usable)+'</span></p>'
   +'<p class="muted" style="margin:2px 0">収入 '+yen(u.incomeBase)+(incParts.length?"（"+incParts.join("＋")+"）":"")
   +' − 家賃・管理費 '+yen(u.housingTotal)+(u.housingEstimated?"（見込み）":"（記録済み）")+'</p>'
-  +'<div class="row"><span class="grow"><b>あと残る額</b><small>家賃・管理費以外の支出 '+yen(u.otherExpense)+' を引いた額。月末に残れば貯金に回せます</small></span>'
-  +'<b style="font-size:22px" class="'+(u.remaining<0?"neg":"pos")+'">'+yenHTML(u.remaining)+'</b></div>'
+  +'<div class="row"><span class="grow"><b>あと残る額</b><small>家賃・管理費以外の支出 '+yen(u.otherExpense)+' を引いた額</small></span>'
+  +'<b style="font-size:22px" class="'+(u.remainingBeforeDebits<0?"neg":"pos")+'">'+yenHTML(u.remainingBeforeDebits)+'</b></div>'
+  +'<div class="row"><span class="grow"><b>− これからの引き落とし予定</b><small>'
+  +(u.upcomingDebitTotal>0?"電話・ガス・ネット・サブスクなど、登録済み引き落とし日の今月これから来る分":"今月これから来る引き落とし予定はありません")
+  +'</small></span><b style="font-size:20px">−'+yenHTML(u.upcomingDebitTotal)+'</b></div>'
+  +debitLines
+  +'<div class="row"><span class="grow"><b>− 食費予算の残り</b><small>'+foodLine+'</small></span>'
+  +'<b style="font-size:20px">−'+yenHTML(u.foodReserve)+'</b></div>'
+  +'<div class="row" style="border-top:2px solid var(--line)"><span class="grow"><b>実質あと使える額</b><small>引き落とし予定と食費予算の残りを確保したあと、自由に使える目安です</small></span>'
+  +'<b style="font-size:24px" class="'+(u.remaining<0?"neg":"pos")+'">'+yenHTML(u.remaining)+'</b></div>'
+  +warnings.map(w=>'<p class="neg" style="margin:6px 0 0;font-weight:800">'+esc(w)+'</p>').join("")
   +(u.estimate?'<p class="muted" style="margin:2px 0">まだ記録されていない分は、設定の内訳で見込んでいます。記録すると実際の金額に変わります。</p>':"")
   +'</div>';
 }
@@ -1891,7 +2056,7 @@ function saveHogoSettings(){
 /* ---------- v5.5.0: 返済ページ ----------
    元金（初期値250,000円・編集可能）・利息なし。
    返済の記録は家計簿の支出（返済カテゴリ）と連動でき、残高不足チェックも適用する。
-   アドバイスは「あと残る額」から見た目安で、断定的な金融助言にはしない。 */
+   アドバイスは「実質あと使える額」から見た目安で、断定的な金融助言にはしない。 */
 function debtData(){
  if(!data.debt||typeof data.debt!=="object"||Array.isArray(data.debt))data.debt={principal:250000,payments:[]};
  const v=Math.round(Number(data.debt.principal));
@@ -1960,10 +2125,10 @@ function debtAdvice(now){
  if(st.remain<=0){
   lines.push("完済おめでとう⭐ よく頑張ったね！");
  }else if(base<=0){
-  lines.push("今月は「あと残る額」が"+yen(um.remaining)+"で、返済に回す余裕は少なめだよ。");
+  lines.push("今月は「実質あと使える額」が"+yen(um.remaining)+"で、返済に回す余裕は少なめだよ。");
   lines.push("無理に返さず、まず生活費を優先して大丈夫。残る額がプラスになってから少しずつでいいよ（あくまで目安だよ）。");
  }else{
-  lines.push("今月、返済前で残る見込みは約"+yen(base)+"だよ（使えるお金から家賃・管理費以外の支出を引いた額）。");
+  lines.push("今月、返済前で残る見込みは約"+yen(base)+"だよ（あと残る額から、これからの引き落とし予定と食費予算の残りを確保した額）。");
   if(ideal>0){
    const months=debtMonthsFor(ideal,st.remain);
    lines.push("無理のない目安は、残る額の25〜50％＝毎月"+yen(idealLow)+"〜"+yen(idealHigh)+"くらい。真ん中の"+yen(ideal)+"なら、"+debtDurationLabel(months)+"（"+debtPayoffLabel(months,now)+"）で完済できる計算だよ。");
@@ -2412,8 +2577,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v8.4.1";
-const APP_BUILD="2026/12/16 18:40";
+const APP_VERSION="v8.5.0";
+const APP_BUILD="2026/12/16 18:43";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -2465,7 +2630,7 @@ const HELP_TEXT={
  exStats:"直近7日間の運動消費を7で割った、1日あたりの平均です。運動しなかった日も含めて計算します。",
  catAverage:"カテゴリごとの月平均です。表示している月より前の直近6か月のうち、記録のある月だけで平均します。例：電気代を3か月入力すると「月平均 4,200円（直近3か月）」と出て、今月が平均よりいくら多い・少ないかも分かります。記録が1か月分だけのときは「1か月分のみ」と表示します。年間の見通しでは、月平均×12の年間見込みと、月平均を少し切り上げて丸めた「翌年の月予算の目安」が出ます。翌年の予算を組むときの参考にしてください。",
  financeBalance:"口座ごとの今のお金です。収入で増え、支出で減ります。チャージや振替は、お金の置き場所が変わるだけなので、収入・支出には入りません。",
- foodBudget:"1か月の食費の上限を決めると、使った分と残りが見えます。例：予算20,000円で食費5,000円なら、残り15,000円です。0にすると予算なしになります。",
+ foodBudget:"1か月の食費の上限を決めると、使った分と残りが見えます。例：予算20,000円で食費5,000円なら、残り15,000円です。残りは、あと食費に使う分として「実質あと使える額」から確保されます。使った食費は支出として既に引いているので二重にはなりません。0にすると予算なしになります。",
  financeRecord:"収入は入ってきたお金、支出は使ったお金、振替は口座から口座へ移したお金です。例：銀行口座からPayPayへのチャージは振替です。",
  financeCategory:"何のためのお金かを選びます。よく使うカテゴリと口座は、使っていくうちに前に出てくるようになります。収入と支出のカテゴリは分かれているので、間違えにくくなっています。家賃・管理費（一括）は、内訳を入れると1件の引き落としとして記録されます。",
  financeAccount:"お金が入る口座、または出ていく口座を選びます。残高が足りない支出や振替は、間違い防止のため登録できません。クレジットカードは後払いなので対象外です。",
@@ -2510,12 +2675,12 @@ exportText:"月の家計簿（収入・支出・カテゴリ別・口座残高�
 myos:"週の振り返りを、My OS（自分だけのWikipedia）の記録に貼れる一文に変換します。コピーしてMy OSの記録欄に貼ると、年表にも反映されやすい形になっています。",
 deviceCheck:"音声入力やドラッグなど、実機でしか分からない動作の確認リストです。試せたら「確認する」を押してチェックしてください。チェックは保存されます。",
 hogo:"生活保護費の内訳です。家賃扶助と生活扶助を入れると、合計が支給額になります。例：家賃扶助40,000円＋生活扶助70,000円＝110,000円。管理費の目安は、家賃と一緒に引き落とされる管理費のいつもの金額です。収入の記録は今まで通り「生活保護費」1件で大丈夫です。",
-debt:"返済ページです。元金（最初は250,000円、編集できます）に対して、返済した分が何％か、残りいくらかが見られます。利息はなしで計算します。「返済を記録する」で金額と日付を入れると、家計簿の支出（返済カテゴリ）にも記録できます（連動なしも選べます）。シミュレーションでは、毎月いくら返したら何年何ヶ月で終わるか、逆に何ヶ月で返したい場合の毎月額が分かります。ミカサのアドバイスは、今月の「あと残る額」から見た無理のない目安です。生活費や予備のお金は残して、無理のない範囲でどうぞ。",
-usableMoney:"使えるお金は、今月の収入（生活保護費＋作業所B工賃など）から、必須の家賃と管理費を引いた金額です。例：110,000円−家賃・管理費45,000円＝65,000円。工賃が入るとその分増えます。家賃・管理費や生活保護費がまだ記録されていない月は、設定の内訳を使った見込みとして表示します。「あと残る額」は、使えるお金から家賃・管理費以外の支出を引いたもので、月末に残れば貯金に回せる額です。カテゴリ別の％は、この使えるお金に対する割合です。",
+debt:"返済ページです。元金（最初は250,000円、編集できます）に対して、返済した分が何％か、残りいくらかが見られます。利息はなしで計算します。「返済を記録する」で金額と日付を入れると、家計簿の支出（返済カテゴリ）にも記録できます（連動なしも選べます）。シミュレーションでは、毎月いくら返したら何年何ヶ月で終わるか、逆に何ヶ月で返したい場合の毎月額が分かります。ミカサのアドバイスは、今月の「実質あと使える額」から見た無理のない目安です。生活費や予備のお金は残して、無理のない範囲でどうぞ。",
+usableMoney:"使えるお金は、今月の収入（生活保護費＋作業所B工賃など）から、必須の家賃と管理費を引いた金額です。例：110,000円−家賃・管理費45,000円＝65,000円。工賃が入るとその分増えます。家賃・管理費や生活保護費がまだ記録されていない月は、設定の内訳を使った見込みとして表示します。「あと残る額」は、使えるお金から家賃・管理費以外の支出を引いた額です。そこから、電話・ガス・ネット・サブスクなど登録済み引き落とし日の今月これから来る分と、食費予算の残り（予算−今月の食費）を確保したものが「実質あと使える額」です。家賃・管理費は使えるお金で既に引いているので二重には引きません。既に支出として記録済みの分も二重に引きません。カテゴリ別の％は、この使えるお金に対する割合です。",
 bento:"予定に作業所Bがある日は、昼ごろホームで「作業所B弁当を記録する？」と提案します。押すと今日の昼ごはんに登録されます。昼を記録済みの日や、「今日はしない」を押した日は出ません。",
 tobacco:"メモに「タバコ」と入っている支出を集めた集計です。カテゴリが雑費以外でも集計に入ります。ミカサに「コンビニ タバコ 600」と入れると、そのまま記録されてここに出ます。今月の回数・金額、買った日の一覧、月ごとの推移、平均で何日に1回買っているか、月平均の回数・金額、前回買ってからの日数が見られます。月平均は、最初の記録の月から今月までの月数で割った目安です。",
 vending:"メモに「自販機」と入っている支出を集めた集計です。カテゴリが食費以外でも集計に入ります。ミカサに「自販機 コーヒー 現金 120」と入れると、そのまま記録されてここに出ます。今月の回数・金額、買った日の一覧、月ごとの推移、平均で何日に1回買っているか、月平均の回数・金額、前回買ってからの日数が見られます。月平均は、最初の記録の月から今月までの月数で割った目安です。",
-debit:"毎月の引き落とし日を登録しておくと、あと何日かと、引き落としできるかが見えます。例：「家賃・管理費・毎月27日・45,000円・銀行口座」。金額は目安で大丈夫です。実際の支払いは、引き落とされたら家計簿に支出として記録してください。",
+debit:"毎月の引き落とし日を登録しておくと、あと何日かと、引き落としできるかが見えます。例：「家賃・管理費・毎月27日・45,000円・銀行口座」。電話・ガス・ネット・サブスクなども登録しておくと、今月これから来る分が「実質あと使える額」から確保されます。金額は目安で大丈夫です。実際の支払いは、引き落とされたら家計簿に支出として記録してください。記録済みの分は二重に引かれません。",
 eve:"明日、種類が注射・病院の予定があると、前日にホームと朝の確認リストでお知らせします。例：「明日は注射の日」。準備や持ち物の確認に使ってください。",
 sleep:"寝た時刻と起きた時刻から睡眠時間を計算します。「今寝る」を押しておくと、起きたときに「今起きた」で1回で記録できます。時刻を直接入れて保存することもでき、記録は編集・削除できます。週の振り返りに平均睡眠時間が出ます。",
 receiptPaste:"「撮影して読み取る」を押すとカメラ画面が開きます。レシート全体を枠に入れて、枠が緑になって「撮影可能です」と出たら撮影してください。枠の色は明るさなどからの目安です。カメラが使えないときは、従来の写真選択に案内します。写真を選ぶ形でも、この端末のブラウザの中で文字を読み取り、この端末のブラウザの中で文字を読み取り、品名・カテゴリ・金額の確認一覧を自動で作ります。最初だけ読み取り部品と言語データを通信で読み込むため、少し時間がかかります。写真は外部に送られません。読み取りは完璧ではないので、1つずつ確認・修正・削除してから、まとめて家計簿に記録してください。記録ボタンの近くに「支払い方法」を大きく表示します。レシートの「現金」「お預かり」「PayPay」「クレジット」などの文字や店名から支払い方法を推定し、推定した場合はその旨を表示します。分からないときは、記録前に支払い方法を選ぶよう案内します。合計と記録後の残高も出て、残高が足りないときは案内が出ます。うまく読めないときは、明るい場所でレシート全体をまっすぐ大きく撮り直してください。文章を貼る形も予備として残しています。",
@@ -3949,7 +4114,7 @@ function homeHTML(){
  h+=homeGroupHTML("きょうのようす",todayItems,openId);
  h+=homeGroupHTML("おかねとからだ",[
   {id:"finance",icon:"👛",title:"残高",
-   summary:"合計 "+yen(totalBal)+"・今月の収支 "+(ms.balance>=0?"+":"−")+yen(Math.abs(ms.balance))+(um.configured?"・使えるお金 "+yen(um.usable)+(um.estimate?"（見込み）":""):""),
+   summary:"合計 "+yen(totalBal)+"・今月の収支 "+(ms.balance>=0?"+":"−")+yen(Math.abs(ms.balance))+(um.configured?"・実質あと使える額 "+yen(um.remaining)+(um.estimate?"（見込み）":""):""),
    detail:finDetail},
   {id:"weight",icon:"⚖️",title:"体重",
    summary:w?("最新 "+w+"kg"+(data.profile.goalWeight?"・目標 "+data.profile.goalWeight+"kg":"")):"まだ記録がありません",
@@ -6278,7 +6443,7 @@ function mikasaSpeechText(){
  const totalBal=data.accounts.filter(a=>!a.archived).reduce((sum,a)=>sum+balanceOf(a.id),0);
  parts.push("残高の合計は"+num(totalBal)+"円です。");
  const um=usableMoney(today().slice(0,7));
- if(um.configured)parts.push("今月の使えるお金は"+num(um.usable)+"円"+(um.estimate?"の見込み":"")+"で、あと残る額は"+num(um.remaining)+"円です。");
+ if(um.configured)parts.push("今月の使えるお金は"+num(um.usable)+"円"+(um.estimate?"の見込み":"")+"で、あと残る額は"+num(um.remainingBeforeDebits)+"円です。これからの引き落とし予定"+num(um.upcomingDebitTotal)+"円と、食費予算の残り"+num(um.foodReserve)+"円を確保すると、実質あと使える額は"+num(um.remaining)+"円です。"+(um.remaining<0?"実質あと使える額がマイナスなので注意してください。":"")+um.debitAccountWarnings.map(w=>accName(w.accountId)+"は、これからの引き落とし予定に対してあと"+num(w.short)+"円不足しています。").join(""));
  const wt=waterTarget(),wc=waterCupsOn(today());
  parts.push("水は"+wc+"杯飲んでいて、目安は"+wt.cups+"杯です。");
  const w=latestWeight();
@@ -6725,6 +6890,25 @@ function mikasaDebitCheckDraft(){
   const info=debitInfo(d);
   lines.push(d.name+"：毎月"+(Number(d.day)||1)+"日（"+(info.days===0?"今日":info.days===1?"明日":"あと"+info.days+"日")+"）・目安"+yen(info.amount)+"・"+accName(d.accountId)+(info.isCredit?"・あと払いです":info.enough?"・引き落とし可 ✓":"・残高不足（あと"+yen(info.short)+"）⚠️"));
  }
+ const um=usableMoney(today().slice(0,7));
+ lines.push("今月これからの引き落とし予定は合計"+yen(um.upcomingDebitTotal)+"だよ（記録済みの分と、家賃・管理費で既に引いた分は除いているよ）。");
+ if(um.foodBudget>0)lines.push("食費予算の残りは"+yen(Math.max(0,um.foodBudgetRemaining))+"（予算"+yen(um.foodBudget)+"−今月の食費"+yen(um.foodUsed)+"）で、あと食費に使う分として確保しているよ。");
+ if(um.configured)lines.push("あと残る額"+yen(um.remainingBeforeDebits)+"から引き落とし予定と食費予算の残りを引くと、実質あと使える額は"+yen(um.remaining)+"だよ。"+(um.remaining<0?"マイナスだから注意してね⚠️":""));
+ for(const w of um.debitAccountWarnings)
+  lines.push("⚠️ "+accName(w.accountId)+"は今の残高"+yen(w.balance)+"に対して、これからの引き落とし予定が合計"+yen(w.amount)+"あるよ。あと"+yen(w.short)+"足りないよ。");
+ return mikasaInfoDraft(lines,"finance","家計簿で見る");
+}
+function mikasaMoneyCheckDraft(){
+ const um=usableMoney(today().slice(0,7));
+ if(!um.configured)
+  return mikasaInfoDraft(["使えるお金は、設定で生活保護費の内訳を入れると計算できるよ。",
+   "今月これからの引き落とし予定は合計"+yen(um.upcomingDebitTotal)+"、食費予算の残りは"+yen(um.foodReserve)+"だよ。"],"settings","設定を開く");
+ const lines=[
+  "使えるお金は"+yen(um.usable)+(um.estimate?"（見込み）":"")+"、あと残る額は"+yen(um.remainingBeforeDebits)+"だよ。",
+  "そこから、これからの引き落とし予定"+yen(um.upcomingDebitTotal)+"と、食費予算の残り"+yen(um.foodReserve)+"を確保すると、実質あと使える額は"+yen(um.remaining)+"だよ。"+(um.remaining<0?"マイナスだから注意してね⚠️":"")
+ ];
+ for(const w of um.debitAccountWarnings)
+  lines.push("⚠️ "+accName(w.accountId)+"は今の残高"+yen(w.balance)+"に対して、これからの引き落とし予定が合計"+yen(w.amount)+"あるよ。あと"+yen(w.short)+"足りないよ。");
  return mikasaInfoDraft(lines,"finance","家計簿で見る");
 }
 function mikasaDebtCheckDraft(){
@@ -6777,6 +6961,7 @@ function interpret(text){
   return mikasaInfoDraft(["睡眠は予定で追加する形だよ。予定に「就寝」などを入れてね。"],"","");
  if(/写真/.test(t)&&amount===null)
   return mikasaInfoDraft(["食事の写真は、食事入力の「📷 写真」で付けられるよ。外食の写真をモコのチャットに送ると、品名とカロリーの目安を貼れる形で返すので、食事ページの貼り付け入口で確認して記録できるよ。"],"mealpaste","食事ページを開く");
+ if(/実質あと使える|あと使える額|使えるお金|あと残る額/.test(t)&&amount===null)return mikasaMoneyCheckDraft();
  /* 引き落とし：確認と登録（例：引き落とし 電気代 27日 5000円） */
  if(/引き落とし|引落/.test(t)){
   const dayM=t.match(/(\d{1,2})\s*日/);
@@ -9594,6 +9779,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v8.5.0","実質あと使える額（引き落とし予定と食費予算の残りを確保）"],
  ["2026年12月16日","v8.4.1","引き落とし日の言い回しを「引き落とし可／残高不足」に"],
  ["2026年12月16日","v8.4.0","復元時のファイル画面をなくし、設定画面をグループ分け"],
  ["2026年12月16日","v8.3.0","アップデート記録ページを追加"],
@@ -9630,7 +9816,7 @@ const UPDATE_HISTORY=[
 ];
 function updateHistoryHTML(){
  let h='<details class="acc"><summary>📜 アップデート記録'+helpBtn("updateHistory")+'</summary><div class="inner">'+helpBox("updateHistory");
- h+='<p class="muted">過去にこんな作業をしました。新しい順です。<br>作業開始は2026年12月16日未明（0時ごろの依頼から）で、同日18時台までにv8.4.1まで来ています。今日一日でここまで進みました。</p>';
+ h+='<p class="muted">過去にこんな作業をしました。新しい順です。<br>作業開始は2026年12月16日未明（0時ごろの依頼から）で、同日18時台までにv8.5.0まで来ています。今日一日でここまで進みました。</p>';
  let lastDate="";
  for(const [date,ver,text] of UPDATE_HISTORY){
   if(date!==lastDate){h+='<div class="hist-date">'+esc(date)+'</div>';lastDate=date}
