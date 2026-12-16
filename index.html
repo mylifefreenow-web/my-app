@@ -1477,12 +1477,17 @@ html.sheet-open,body.sheet-open{overflow:hidden;overscroll-behavior:none}
 /* MY LIFE 作り直し版 — 単一ファイル / 基本データはlocalStorageに保存。
    天気機能を使う場合のみ、設定した都道府県・市区町村を外部の天気サービス（Open-Meteo）へ送る。 */
 const KEY="mylife-rebuild-v1";
+/* データ形式の版。アプリの版とは分けて管理し、通常データとバックアップの両方に記録する。
+   復元時はこの値が無くても（旧バックアップ）そのまま読み込める。 */
+const DATA_SCHEMA_VERSION=2;
 /* v8.2.4: 更新完了ポップアップ用。起動時点で既存データがあったか */
 let hadStoredDataAtLoad=false;
 try{hadStoredDataAtLoad=!!localStorage.getItem(KEY)}catch(e){}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-/* v10.3.1: メモ・連絡帳のURL。http/httpsだけを開ける形にそろえる */
+/* v10.3.1: メモ・連絡帳のURL。仕様は「外部URLのみ」:
+   http/httpsで、ホスト名にドットを含むものだけを開ける形にそろえる。
+   localhost・家庭内サーバー等のローカルURLは安全のため登録できない。 */
 function normalizeUrl(v){
  const raw=String(v||"").trim();
  if(!raw)return "";
@@ -1594,8 +1599,17 @@ function schedWhen(o){const s=o.sched;const endD=s.endDate&&s.endDate>s.date?add
  if(!s.time)return shortDate(o.date)+(endD?"〜"+shortDate(endD):"");
  if(s.endTime)return endD?shortDate(o.date)+shortTime(s.time)+" 〜 "+shortDate(endD)+shortTime(s.endTime):shortDate(o.date)+shortTime(s.time)+"〜"+shortTime(s.endTime);
  return shortDate(o.date)+shortTime(s.time)}
-const HOLIDAYS={"2026-01-01":"元日","2026-01-12":"成人の日","2026-02-11":"建国記念の日","2026-02-23":"天皇誕生日","2026-03-20":"春分の日","2026-04-29":"昭和の日","2026-05-03":"憲法記念日","2026-05-04":"みどりの日","2026-05-05":"こどもの日","2026-05-06":"振替休日","2026-07-20":"海の日","2026-08-11":"山の日","2026-09-21":"敬老の日","2026-09-22":"国民の休日","2026-09-23":"秋分の日","2026-10-12":"スポーツの日","2026-11-03":"文化の日","2026-11-23":"勤労感謝の日","2027-01-01":"元日","2027-01-11":"成人の日","2027-02-11":"建国記念の日","2027-02-23":"天皇誕生日","2027-03-20":"春分の日","2027-04-29":"昭和の日","2027-05-03":"憲法記念日","2027-05-04":"みどりの日","2027-05-05":"こどもの日","2027-07-19":"海の日","2027-08-11":"山の日","2027-09-20":"敬老の日","2027-09-23":"秋分の日","2027-10-11":"スポーツの日","2027-11-03":"文化の日","2027-11-23":"勤労感謝の日","2028-01-01":"元日","2028-01-10":"成人の日","2028-02-11":"建国記念の日","2028-02-23":"天皇誕生日","2028-03-20":"春分の日","2028-04-29":"昭和の日","2028-05-03":"憲法記念日","2028-05-04":"みどりの日","2028-05-05":"こどもの日","2028-07-17":"海の日","2028-08-11":"山の日","2028-09-18":"敬老の日","2028-09-22":"秋分の日","2028-10-09":"スポーツの日","2028-11-03":"文化の日","2028-11-23":"勤労感謝の日","2029-01-01":"元日","2029-01-08":"成人の日","2029-02-11":"建国記念の日","2029-02-12":"振替休日","2029-02-23":"天皇誕生日","2029-03-20":"春分の日","2029-04-29":"昭和の日","2029-04-30":"振替休日","2029-05-03":"憲法記念日","2029-05-04":"みどりの日","2029-05-05":"こどもの日","2029-07-16":"海の日","2029-08-11":"山の日","2029-09-17":"敬老の日","2029-09-23":"秋分の日","2029-09-24":"振替休日","2029-10-08":"スポーツの日","2029-11-03":"文化の日","2029-11-23":"勤労感謝の日","2030-01-01":"元日","2030-01-14":"成人の日","2030-02-11":"建国記念の日","2030-02-23":"天皇誕生日","2030-03-20":"春分の日","2030-04-29":"昭和の日","2030-05-03":"憲法記念日","2030-05-04":"みどりの日","2030-05-05":"こどもの日","2030-05-06":"振替休日","2030-07-15":"海の日","2030-08-11":"山の日","2030-08-12":"振替休日","2030-09-16":"敬老の日","2030-09-23":"秋分の日","2030-10-14":"スポーツの日","2030-11-03":"文化の日","2030-11-04":"振替休日","2030-11-23":"勤労感謝の日"};
+/* 祝日データ（2030年まで）。2031年以降は年ごとのブロックを追加するだけでよい。 */
+const HOLIDAYS_BY_YEAR={
+ "2026":{"2026-01-01":"元日","2026-01-12":"成人の日","2026-02-11":"建国記念の日","2026-02-23":"天皇誕生日","2026-03-20":"春分の日","2026-04-29":"昭和の日","2026-05-03":"憲法記念日","2026-05-04":"みどりの日","2026-05-05":"こどもの日","2026-05-06":"振替休日","2026-07-20":"海の日","2026-08-11":"山の日","2026-09-21":"敬老の日","2026-09-22":"国民の休日","2026-09-23":"秋分の日","2026-10-12":"スポーツの日","2026-11-03":"文化の日","2026-11-23":"勤労感謝の日"},
+ "2027":{"2027-01-01":"元日","2027-01-11":"成人の日","2027-02-11":"建国記念の日","2027-02-23":"天皇誕生日","2027-03-20":"春分の日","2027-04-29":"昭和の日","2027-05-03":"憲法記念日","2027-05-04":"みどりの日","2027-05-05":"こどもの日","2027-07-19":"海の日","2027-08-11":"山の日","2027-09-20":"敬老の日","2027-09-23":"秋分の日","2027-10-11":"スポーツの日","2027-11-03":"文化の日","2027-11-23":"勤労感謝の日"},
+ "2028":{"2028-01-01":"元日","2028-01-10":"成人の日","2028-02-11":"建国記念の日","2028-02-23":"天皇誕生日","2028-03-20":"春分の日","2028-04-29":"昭和の日","2028-05-03":"憲法記念日","2028-05-04":"みどりの日","2028-05-05":"こどもの日","2028-07-17":"海の日","2028-08-11":"山の日","2028-09-18":"敬老の日","2028-09-22":"秋分の日","2028-10-09":"スポーツの日","2028-11-03":"文化の日","2028-11-23":"勤労感謝の日"},
+ "2029":{"2029-01-01":"元日","2029-01-08":"成人の日","2029-02-11":"建国記念の日","2029-02-12":"振替休日","2029-02-23":"天皇誕生日","2029-03-20":"春分の日","2029-04-29":"昭和の日","2029-04-30":"振替休日","2029-05-03":"憲法記念日","2029-05-04":"みどりの日","2029-05-05":"こどもの日","2029-07-16":"海の日","2029-08-11":"山の日","2029-09-17":"敬老の日","2029-09-23":"秋分の日","2029-09-24":"振替休日","2029-10-08":"スポーツの日","2029-11-03":"文化の日","2029-11-23":"勤労感謝の日"},
+ "2030":{"2030-01-01":"元日","2030-01-14":"成人の日","2030-02-11":"建国記念の日","2030-02-23":"天皇誕生日","2030-03-20":"春分の日","2030-04-29":"昭和の日","2030-05-03":"憲法記念日","2030-05-04":"みどりの日","2030-05-05":"こどもの日","2030-05-06":"振替休日","2030-07-15":"海の日","2030-08-11":"山の日","2030-08-12":"振替休日","2030-09-16":"敬老の日","2030-09-23":"秋分の日","2030-10-14":"スポーツの日","2030-11-03":"文化の日","2030-11-04":"振替休日","2030-11-23":"勤労感謝の日"},
+};
+const HOLIDAYS=Object.assign({},...Object.values(HOLIDAYS_BY_YEAR));
 function seed(){return{
+ schemaVersion:0,
  profile:{birthYear:"",sex:"",height:"",goalWeight:"",prefecture:"",city:""},
  accounts:[
   {id:"cash",name:"現金",icon:"👛",color:"#3da97c",initial:0,archived:false},
@@ -1651,32 +1665,42 @@ function seed(){return{
 let storageOK=true;
 /* v10.4.0: 保存データの一部が壊れていても（null・文字列など）起動できるよう、
    読み込み時に型を正規化する。壊れた項目だけ初期値・空に戻し、正常な記録はそのまま残す。 */
+let normalizeExcludedCount=0;
+let normalizeExcludedByKey={};
 function normalizeData(d){
  const isObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
- if(!isObj(d))return seed();
+ const excluded={};
+ const drop=(k,n)=>{if(n>0)excluded[k]=(excluded[k]||0)+n};
+ if(!isObj(d)){normalizeExcludedCount=Math.max(normalizeExcludedCount,1);return seed()}
  const s=seed();
  for(const k in s){
   if(d[k]===undefined){d[k]=s[k];continue}
-  if(Array.isArray(s[k])&&!Array.isArray(d[k]))d[k]=s[k];
-  else if(isObj(s[k])&&!isObj(d[k]))d[k]=s[k];
+  if(Array.isArray(s[k])&&!Array.isArray(d[k])){drop(k,1);d[k]=s[k]}
+  else if(isObj(s[k])&&!isObj(d[k])){drop(k,1);d[k]=s[k]}
  }
  for(const k of["folders","notes","todos","contacts","memoCats","memoTpls"])
-  if(!Array.isArray(d[k]))d[k]=[];
+  if(!Array.isArray(d[k])){drop(k,1);d[k]=[]}
  /* 配列の中にnull等が混ざっていると移行処理で落ちるため、オブジェクト以外を取り除く */
  for(const k of["accounts","incomeCats","expenseCats","transactions","foods","mealSets","meals",
   "exTypes","exLogs","schedCats","schedules","weights","quickRecords","mikasaKeywords",
   "debits","sleepLogs","folders","notes","todos","contacts","memoCats","memoTpls"])
-  if(Array.isArray(d[k]))d[k]=d[k].filter(isObj);
- for(const k of["mealSets","meals"])for(const x of d[k])if(!Array.isArray(x.items))x.items=[];
- if(!isObj(d.shoppingCart)||!Array.isArray(d.shoppingCart.items))d.shoppingCart=s.shoppingCart;
- if(!Array.isArray(d.mikasaLearn.rules))d.mikasaLearn.rules=[];
- if(!Array.isArray(d.debt.payments))d.debt.payments=[];
- if(!isObj(d.setupGuide.skipped))d.setupGuide.skipped={};
- if(!Array.isArray(d.setupGuide.doneSteps))d.setupGuide.doneSteps=[];
- if(d.weatherCache!==null&&!isObj(d.weatherCache))d.weatherCache=null;
- if(d.sleepPending!==null&&!isObj(d.sleepPending))d.sleepPending=null;
- if(!Number.isFinite(Number(d.budgetFood)))d.budgetFood=0;
+  if(Array.isArray(d[k])){const before=d[k].length;d[k]=d[k].filter(isObj);drop(k,before-d[k].length)}
+ for(const k of["mealSets","meals"])for(const x of d[k])if(!Array.isArray(x.items)){drop(k+".items",1);x.items=[]}
+ if(!isObj(d.shoppingCart)||!Array.isArray(d.shoppingCart.items)){drop("shoppingCart",1);d.shoppingCart=s.shoppingCart}
+ if(!Array.isArray(d.mikasaLearn.rules)){drop("mikasaLearn.rules",1);d.mikasaLearn.rules=[]}
+ if(!Array.isArray(d.debt.payments)){drop("debt.payments",1);d.debt.payments=[]}
+ if(!isObj(d.setupGuide.skipped)){drop("setupGuide.skipped",1);d.setupGuide.skipped={}}
+ if(!Array.isArray(d.setupGuide.doneSteps)){drop("setupGuide.doneSteps",1);d.setupGuide.doneSteps=[]}
+ if(d.weatherCache!==null&&!isObj(d.weatherCache)){drop("weatherCache",1);d.weatherCache=null}
+ if(d.sleepPending!==null&&!isObj(d.sleepPending)){drop("sleepPending",1);d.sleepPending=null}
+ if(!Number.isFinite(Number(d.budgetFood))){drop("budgetFood",1);d.budgetFood=0}
  if(typeof d.lastBackupAt!=="string")d.lastBackupAt="";
+ if(!Number.isFinite(Number(d.schemaVersion))||Number(d.schemaVersion)<0)d.schemaVersion=0;
+ const total=Object.values(excluded).reduce((a,b)=>a+b,0);
+ if(total>0){
+  normalizeExcludedCount=total;normalizeExcludedByKey=excluded;
+  try{logAppError("読み込み","壊れた項目を"+total+"件除外して起動しました（"+Object.keys(excluded).join("・")+"）")}catch(e){}
+ }
  return d;
 }
 function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return seed();return normalizeData(JSON.parse(raw))}catch(e){storageOK=false;return seed()}}
@@ -1708,6 +1732,16 @@ purgeOldTrash();
    成功トースト／お祝い表示を出さない（toast/celebrate 側で抑止）。
    保存方式は localStorage のまま変更しない。 */
 let saveFailed=false;
+/* v10.5.0: 保存失敗時のロールバック用。最後に保存できた内容を保持し、
+   保存に失敗したら変更を破棄してこの状態に戻す（画面だけ成功に見せない）。 */
+let lastPersistedText=null;
+try{lastPersistedText=localStorage.getItem(KEY)}catch(e){}
+function rollbackToPersisted(){
+ try{
+  data=lastPersistedText?normalizeData(JSON.parse(lastPersistedText)):seed();
+  ensureFields();
+ }catch(e){try{data=seed();ensureFields()}catch(_){}}
+}
 /* v10.4.1: 最後に保存できた時刻。データ本体には入れず、別キーで保持する
    （保存のたびに記録データ自体を書き換えないため）。 */
 const LAST_SAVED_KEY=KEY+"-last-saved-at";
@@ -1723,7 +1757,7 @@ function saveStateLabel(){
  if(!lastSavedAt)return "まだ保存されていません";
  return "✓ 保存済み（"+fmtSavedAt(lastSavedAt)+"）";
 }
-const SAVE_FAIL_TEXT="⚠️ 保存できていません。今の変更はこの画面を閉じると消える可能性があります。";
+const SAVE_FAIL_TEXT="⚠️ 保存できなかったため、今の変更は取り消しました。";
 function saveFailureBannerHTML(){
  if(storageOK&&!saveFailed)return "";
  return '<div class="banner" role="alert" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:2px solid var(--err)">'
@@ -1740,9 +1774,11 @@ function showSaveFailureToast(){
 }
 function save(){
  try{
+  if(!Number.isFinite(Number(data.schemaVersion)))data.schemaVersion=DATA_SCHEMA_VERSION;
   const text=JSON.stringify(data);
   localStorage.setItem(KEY,text);
   if(localStorage.getItem(KEY)!==text)throw new Error("保存内容を確認できませんでした");
+  lastPersistedText=text;
   storageOK=true;saveFailed=false;
   lastSavedAt=new Date().toISOString();
   try{localStorage.setItem(LAST_SAVED_KEY,lastSavedAt)}catch(e){}
@@ -1751,10 +1787,11 @@ function save(){
  }catch(e){
   const first=!saveFailed;
   storageOK=false;saveFailed=true;
+  rollbackToPersisted();
   logAppError("保存","記録を保存できませんでした："+((e&&e.message)||e));
   showSaveFailureToast();
   if(first){
-   try{alert(SAVE_FAIL_TEXT+"\n成功した表示は出していません。\nまず設定の「バックアップと復元」でバックアップをコピーして残してください。容量不足の場合は古い食事写真の削除なども試してください。")}catch(_){}
+   try{alert(SAVE_FAIL_TEXT+"\nもう一度入力し直してください。成功した表示は出していません。\nまず設定の「バックアップと復元」でバックアップをコピーして残してください。容量不足の場合は古い食事写真の削除なども試してください。")}catch(_){}
   }
   return false;
  }
@@ -2863,11 +2900,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.4.1";
-const APP_BUILD="2026/12/17 00:12";
-/* データ形式の版。アプリの版とは分けて管理し、バックアップにも記録する。
-   復元時はこの値が無くても（旧バックアップ）そのまま読み込める。 */
-const DATA_SCHEMA_VERSION=1;
+const APP_VERSION="v10.5.0";
+const APP_BUILD="2026/12/17 00:25";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -5428,9 +5462,11 @@ function shrinkMealPhoto(dataUrl,done){
      cv.getContext("2d").drawImage(img,0,0,w,h);
      return cv.toDataURL("image/jpeg",quality);
     };
-    let out=make(800,0.72);
-    if(out.length>350000)out=make(640,0.6);
-    if(out.length>350000)out=make(480,0.55);
+    /* v10.5.0: 容量超過を防ぐため強めに圧縮する（長辺720px・品質0.68から段階的に） */
+    let out=make(720,0.68);
+    if(out.length>220000)out=make(560,0.58);
+    if(out.length>220000)out=make(420,0.5);
+    if(out.length>220000)out=make(320,0.45);
     done(out);
    }catch(e){done("")}
   };
@@ -10835,6 +10871,7 @@ function aboutAppHTML(){
  h+='<div class="about-row"><span class="about-k">保存状態</span><span class="about-v '+(ok&&!saveFailed?"ok":"ng")+'">'+esc(saveStateLabel())+'</span></div>';
  h+='<div class="about-row"><span class="about-k">データの保護</span><span class="about-v '+(ok?"ok":"ng")+'">'
   +(ok?"保護されています":"⚠️ 保存できていません")+'</span></div>';
+ if(normalizeExcludedCount>0)h+='<div class="about-row"><span class="about-k">読み込み時の修復</span><span class="about-v ng">壊れた項目を'+normalizeExcludedCount+'件除外しました</span></div>';
  h+='<div class="about-row"><span class="about-k">保存容量</span><span class="about-v">'
   +fmtBytes(bytes)+' 使用中（目安 約5MBの'+pct+'%）</span></div>';
  if(!ok)h+='<p class="muted">この開き方では記録が保存できません。Safariで開いてホーム画面に追加し、アイコンから使ってください。</p>';
@@ -10846,6 +10883,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.5.0","優先順位への対応。保存に失敗したら今の変更を取り消して元の状態に戻すようにし、食事写真の圧縮を強くして容量超過を防ぎやすくした。バックアップ保存・コピーでも保存結果を確認し、データ形式の版を通常データにも記録、移行処理を版ごとに分け、壊れた項目を除外した件数を記録するようにした。祝日データは年ごとに整理し、URLは外部URLのみ登録できる仕様を明記した"],
  ["2026年12月17日","v10.4.1","追加の改善提案への対応。「このアプリについて」で最後に保存した時刻が分かるようにし、バックアップのファイル名に時刻まで入れて同じ日に何度保存しても上書きしにくくした。バックアップにはアプリの版とデータ形式の版も記録するようにし（古いバックアップも今までどおり復元できる）、削除の確認では対象の名前・金額・日付が出るようにした"],
  ["2026年12月17日","v10.4.0","コードレビューへの対応。保存データの一部が壊れていても起動できるようにし、起動に失敗したときは復旧の案内を出すようにした。存在しない日付（2月31日など）を弾く確認を追加し、祝日データを2030年まで対応させ、天気取得に時間制限を付けた"],
  ["2026年12月16日","v10.3.16","「すべての記録を削除」を設定の表から外して「初期化」の項目の中に格納し、削除前に本当に削除するか確認するようにした"],
@@ -11323,15 +11361,22 @@ function backupFileStamp(){
 }
 function backupJSON(){return JSON.stringify({format:"mylife-rebuild-backup",version:1,appVersion:APP_VERSION,schemaVersion:DATA_SCHEMA_VERSION,exportedAt:new Date().toISOString(),data},null,2)}
 function exportBackup(){
- data.lastBackupAt=new Date().toISOString();save();
+ data.lastBackupAt=new Date().toISOString();
+ const saved=save(); /* 失敗時はロールバック済み。バックアップ自体は残すため書き出しは続ける */
  const blob=new Blob([backupJSON()],{type:"application/json"});
  const name="mylife-backup-"+backupFileStamp()+".json";
  const file=new File([blob],name,{type:"application/json"});
  if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(()=>{});
  else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
- toast("バックアップを保存しました");render();
+ if(saved)toast("バックアップを保存しました");else alert("バックアップファイルは作りましたが、アプリ内の保存に失敗したため「最終バックアップ日時」は記録されていません。");render();
 }
-function copyBackup(){data.lastBackupAt=new Date().toISOString();save();copyText(backupJSON());render()}
+function copyBackup(){
+ data.lastBackupAt=new Date().toISOString();
+ const saved=save(); /* 失敗時はロールバック済み。コピー自体は続ける */
+ copyText(backupJSON());
+ if(!saved)alert("バックアップはコピーしましたが、アプリ内の保存に失敗したため「最終バックアップ日時」は記録されていません。");
+ render();
+}
 function applyImport(text){
  let obj;try{obj=JSON.parse(text)}catch(e){alert("ファイルを読み込めません（JSONではありません）");return}
  if(!obj||obj.format!=="mylife-rebuild-backup"||!obj.data){alert("MY LIFE のバックアップファイルではありません");return}
@@ -11376,7 +11421,20 @@ function pasteImport(){const v=$("paste-backup").value.trim();if(!v){alert("バ�
 function ensureFields(){
  data=normalizeData(data);
  if(!data.memoSettings||typeof data.memoSettings!=="object")data.memoSettings={};
- migrateDefaults();
+ migrateData();
+}
+/* v10.5.0: マイグレーションをデータ形式の版ごとに分ける。
+   版が上がるたびに、ここへ「if(version<N){...}」を追加していく。
+   既存の移行（〜v10.4.1の初期値補完等）は schemaVersion 2 への移行として一度だけ実行する。
+   ただし初期値の補完は冪等なものが多いため、復元直後など版が古いデータでは必ず実行される。 */
+function migrateData(){
+ const version=Number(data.schemaVersion)||0;
+ if(version<2){
+  migrateDefaults();
+  data.schemaVersion=2;
+ }
+ /* 現行版（2以上）のデータでは移行を再実行しない。
+    新しい初期値や形式変更は、DATA_SCHEMA_VERSIONを上げてここに追加する。 */
 }
 function migrateDefaults(){
  /* v3.0.0: PASMO口座と交通費カテゴリを「無ければ追加」で移行 */
