@@ -1262,9 +1262,11 @@ html[data-font="large"] details.acc.debit-form>summary{font-size:17px}
 .err-item .err-msg{margin-top:2px;overflow-wrap:anywhere;line-height:1.45}
 html[data-font="large"] .err-item .err-when{font-size:15px}
 /* v8.4.0: 設定画面のグループ見出し */
-.set-group{margin:20px 4px 8px;color:var(--sub);font-size:13.5px;font-weight:800;letter-spacing:.04em}
+.set-group,.fin-group{margin:20px 4px 8px;color:var(--sub);font-size:13.5px;font-weight:800;letter-spacing:.04em}
 .set-group:first-of-type{margin-top:4px}
-html[data-font="large"] .set-group{font-size:15px}
+html[data-font="large"] .set-group,html[data-font="large"] .fin-group{font-size:15px}
+.card>details.acc{margin:10px 0 0;padding:0 14px;box-shadow:none}
+.card>details.acc>summary{min-height:48px;padding:11px 0}
 /* v8.3.0: アップデート記録（文字は小さめ） */
 .hist-date{margin:14px 2px 2px;color:var(--sub);font-size:13px;font-weight:800}
 .hist-date:first-child{margin-top:2px}
@@ -1862,7 +1864,7 @@ function annualOutlookHTML(ym,expAvg,incAvg){
  const expRows=rows(data.expenseCats,expAvg),incRows=rows(data.incomeCats,incAvg);
  if(!expRows&&!incRows)return "";
  const es=sum(data.expenseCats,expAvg),is=sum(data.incomeCats,incAvg);
- let h='<details class="acc" style="box-shadow:none;border:3px solid var(--line)"><summary>📅 年間の見通し（翌年の予算目安）'+helpBtn("catAverage--annual")+'</summary><div class="inner">'
+ let h='<details class="acc"><summary>📅 年間の見通し（翌年の予算目安）'+helpBtn("catAverage--annual")+'</summary><div class="inner">'
   +helpBox("catAverage--annual");
  if(expRows)h+='<h3 style="margin:4px 0">支出</h3>'+expRows
   +'<div class="row" style="border-top:2px solid var(--line);padding:6px 0 2px"><span class="grow"><b>支出の合計</b></span>'
@@ -2641,8 +2643,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v9.1.0";
-const APP_BUILD="2026/12/16 20:00";
+const APP_VERSION="v9.2.0";
+const APP_BUILD="2026/12/16 20:10";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -6072,10 +6074,13 @@ function financeHTML(){
   +data.accounts.filter(a=>!a.archived).map(a=>'<div class="row"><span class="ico">'+a.icon+'</span><span class="grow">'+esc(a.name)+'</span><b style="font-size:20px" class="'+(balanceOf(a.id)<0?"neg":"")+'">'+yenHTML(balanceOf(a.id))+"</b></div>").join("")
   +'<div class="row"><span class="grow"><b>合計</b></span><b class="bignum" style="font-size:26px">'+yenHTML(total)+"</b></div>"
   +"</div>";
- h+=fixedProposalsHTML();
- h+=debitsHTML();
  const ym=ui.finMonth,ms=monthSummary(ym);
  h+=usableMoneyHTML(ym);
+ h+=fixedProposalsHTML();
+ h+=debitsHTML();
+ h+='<div class="fin-group">🛒 よく使う</div>';
+ h+=shoppingHTML()+receiptPasteHTML()+paypaySectionHTML()+pasmoSectionHTML()+supermarketSectionHTML();
+ h+='<div class="fin-group">📊 今月のようす</div>';
  h+='<div class="card"><div class="btns" style="align-items:center"><button class="btn small" onclick="moveFinMonth(-1)">◀</button><b style="flex:1;text-align:center">'+ym.replace("-","年")+'月</b><button class="btn small" onclick="moveFinMonth(1)">▶</button></div>'
   +'<div class="stats"><div><small>収入</small><b class="pos" style="font-size:24px">'+yenHTML(ms.income)+'</b></div>'
   +'<div><small>支出</small><b class="neg" style="font-size:24px">'+yenHTML(ms.expense)+'</b></div>'
@@ -6089,7 +6094,7 @@ function financeHTML(){
  const catRows=Object.entries(catRowMap).sort((a,b)=>b[1]-a[1]||((expAvg[b[0]]||{}).avg||0)-((expAvg[a[0]]||{}).avg||0));
  if(catRows.length){
   const um2=usableMoney(ym);
-  h+='<details class="acc" open style="box-shadow:none;border:3px solid var(--line)"><summary>支出のカテゴリ別'+(um2.configured?"（使えるお金に対する％）":"")+helpBtn("catAverage")+'</summary><div class="inner">'
+  h+='<details class="acc"><summary>📊 支出のカテゴリ別'+(um2.configured?"（使えるお金に対する％）":"")+helpBtn("catAverage")+'</summary><div class="inner">'
   +helpBox("catAverage")
   +catRows.map(([cid,amt])=>{
     const c=byId(data.expenseCats,cid);
@@ -6109,7 +6114,7 @@ function financeHTML(){
  Object.keys(incAvg).forEach(cid=>{if(!(cid in incRowMap)){const c=byId(data.incomeCats,cid);if(c&&!c.archived)incRowMap[cid]=0}});
  const incRows=Object.entries(incRowMap).sort((a,b)=>b[1]-a[1]||((incAvg[b[0]]||{}).avg||0)-((incAvg[a[0]]||{}).avg||0));
  if(incRows.length){
-  h+='<details class="acc" style="box-shadow:none;border:3px solid var(--line)"><summary>収入のカテゴリ別（月平均つき）'+helpBtn("catAverage--income")+'</summary><div class="inner">'
+  h+='<details class="acc"><summary>💴 収入のカテゴリ別（月平均つき）'+helpBtn("catAverage--income")+'</summary><div class="inner">'
   +helpBox("catAverage--income")
   +incRows.map(([cid,amt])=>{
     const c=byId(data.incomeCats,cid);
@@ -6137,8 +6142,8 @@ function financeHTML(){
  h+='<div class="btns"><input type="text" inputmode="numeric" id="fin-budget-food" value="'+esc(fmtAmt(data.budgetFood||""))+'" placeholder="食費の月予算（円）" style="flex:2 1 160px" oninput="fmtMoney(this)">'
   +'<button class="btn blue" onclick="saveFoodBudget()">予算を保存</button></div></div>';
  h+="</div>";
- h+=paypaySectionHTML()+pasmoSectionHTML()+supermarketSectionHTML()+shoppingHTML()+receiptPasteHTML();
  const txs=alive(data.transactions).filter(t=>t.date.startsWith(ym)).sort((a,b)=>b.date.localeCompare(a.date));
+ h+='<div class="fin-group">🧾 記録</div>';
  h+='<div class="card"><h2 class="h2">🧾 '+ym.replace("-","年")+'月の記録'+helpBtn("financeRecord")+'</h2>'+helpBox("financeRecord");
  h+=txs.length?txs.map(t=>{
    const cat=t.type==="transfer"?null:byId(t.type==="income"?data.incomeCats:data.expenseCats,t.categoryId);
@@ -6149,6 +6154,7 @@ function financeHTML(){
     +(t.type==="income"?"+":t.type==="expense"?"−":"")+yen(t.amount)+'</b><button class="btn small" onclick="editFin(\''+t.id+'\')">編集</button></div>'}).join("")
   :emptyHTML("まだ記録がありません。",'<button class="btn primary" onclick="openFinForm()">＋ 記録する</button>');
  h+="</div>";
+ h+='<div class="fin-group">📈 ふりかえり</div>';
  h+=MEMO_STATS.map(c=>memoStatsCardHTML(c)).join("");
  h+=debtSummaryCardHTML();
  h+='<div style="height:76px"></div><button class="fab" aria-label="家計簿に記録" onclick="openFinForm()">＋</button>';
@@ -6285,7 +6291,7 @@ function saveFoodBudget(){
  data.budgetFood=v>0?v:0;save();toast(data.budgetFood?"食費予算を保存しました":"食費予算をなしにしました");render();
 }
 function paypaySectionHTML(){
- return '<details class="acc"><summary>📱 PayPay'+helpBtn("charge--paypay")+'</summary><div class="inner">'+helpBox("charge--paypay")
+ return '<details class="acc"><summary>📱 PayPayチャージ・送金'+helpBtn("charge--paypay")+'</summary><div class="inner">'+helpBox("charge--paypay")
   +'<p class="muted">現在の残高：<b>'+yen(balanceOf("paypay"))+'</b></p>'
   +'<div class="btns"><button class="btn" onclick="quickCharge()">チャージを記録</button>'
   +'<button class="btn" onclick="quickFriend(-1)">友達に送った</button>'
@@ -6293,7 +6299,7 @@ function paypaySectionHTML(){
 }
 function pasmoSectionHTML(){
  const a=data.accounts.find(x=>x.id==="pasmo"&&!x.archived);if(!a)return"";
- return '<details class="acc"><summary>🚃 PASMO'+helpBtn("charge--pasmo")+'</summary><div class="inner">'+helpBox("charge--pasmo")
+ return '<details class="acc"><summary>🚃 PASMOチャージ'+helpBtn("charge--pasmo")+'</summary><div class="inner">'+helpBox("charge--pasmo")
   +'<p class="muted">現在の残高：<b>'+yen(balanceOf("pasmo"))+'</b></p>'
   +'<div class="btns"><button class="btn" onclick="quickStoreCharge(\'cash\',\'pasmo\')">現金からチャージ</button></div>'
   +'</div></details>';
@@ -6390,7 +6396,7 @@ function shoppingHTML(){
  const cart=ensureShop(),f=ui.shopForm,t=shopTotals();
  const cats=data.expenseCats.filter(c=>!c.archived);
  const bal=balanceOf(cart.accountId),after=bal-t.total;
- let h='<details class="acc" id="shopping-section" ontoggle="shopToggle(this)" '+(ui.shopOpen||cart.items.length?"open":"")+'><summary>🛒 買い物リスト'+(cart.items.length?"（"+cart.items.length+"品・"+yen(t.total)+"）":"")+helpBtn("shopping")+'</summary><div class="inner">'+helpBox("shopping");
+ let h='<details class="acc" id="shopping-section" ontoggle="shopToggle(this)" '+(ui.shopOpen||cart.items.length?"open":"")+'><summary>🛒 買い物リスト'+(cart.items.length?"（"+cart.items.length+"品・"+yen(t.total)+"）":"（店で入れて家計簿へ）")+helpBtn("shopping")+'</summary><div class="inner">'+helpBox("shopping");
  h+='<div class="field"><span>支払い口座</span>'+chips(data.accounts.filter(a=>!a.archived&&a.id!=="bank"),cart.accountId,"pickShopAccount")+"</div>";
  h+='<label class="field"><span>店名</span><input type="text" id="shop-store" value="'+esc(f.store||"")+'" placeholder="例：コンビニ" oninput="ui.shopForm.store=this.value;if(data.shoppingCart)data.shoppingCart.store=this.value"></label>';
  h+='<div class="chips" style="margin-bottom:10px">'+SHOP_STORES.map(s=>'<button type="button" class="chip'+(f.store===s?" on":"")+'" style="--c:#3da97c" onclick="pickShopStore(\''+s+'\')">🏪 '+s+"</button>").join("")+"</div>";
@@ -6421,7 +6427,7 @@ function shoppingHTML(){
  }else h+=emptyHTML("まだ品目がありません。");
  return h+"</div></details>";
 }
-function openShopping(){ui.finFormOpen=false;ui.shopOpen=true;ui.barMode="shop";tab="finance";render();window.scrollTo(0,document.body.scrollHeight)}
+function openShopping(){ui.finFormOpen=false;ui.shopOpen=true;ui.barMode="shop";tab="finance";render();try{const el=document.getElementById("shopping-section");if(el)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"})}catch(e){}}
 
 
 /* ---------- v4.0.0: 今日の進み具合・いつもの記録・文字サイズ・電卓 ---------- */
@@ -10080,6 +10086,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v9.2.0","家計簿ページを整理（残高・使えるお金を上に、買い物リスト・レシート・チャージを見つけやすく、統計・返済は下に）"],
  ["2026年12月16日","v9.1.0","食品に茹でたラーメン・目玉焼き・食パン6枚切り1枚・食パン8枚切り1枚・むね肉100gを追加"],
  ["2026年12月16日","v9.0.4","「セットに保存」は品目が2つ以上のときだけ表示。登録ボタンの文字が折り返さないよう幅を確保"],
  ["2026年12月16日","v9.0.3","食事で品目がないときは「セットに保存」を出さないように。新規入力では削除ボタンを出さない形に統一"],
