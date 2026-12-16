@@ -2595,8 +2595,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v8.7.0";
-const APP_BUILD="2026/12/16 19:15";
+const APP_VERSION="v8.7.1";
+const APP_BUILD="2026/12/16 19:20";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -2627,7 +2627,7 @@ function searchBtnHTML(){
 /* ---------- 「？」ヘルプ（v3.8.1：説明は開いたときだけ表示） ---------- */
 const HELP_TEXT={
  balance:"摂取は食事で入ったカロリー、消費は体を動かすために使った目安です。差し引きがマイナスなら、消費の方が多い日です。例：「あと300kcal」は、目安まであと300kcal食べられるという意味です。",
- weight:"日付を選ぶと、過去の体重も記録できます（初期値は今日）。体重は毎日だいたい同じ時間に測ると比べやすくなります。1日で少し増減しても、水分などで変わるので、数日の流れを見てください。",
+ weight:"733のように連続で打つと、73.3と自動で小数点が入ります。今日の分は、朝と夕方で変わっても確認なしで上書き更新できます。日付を選ぶと、過去の体重も記録できます（初期値は今日）。体重は毎日だいたい同じ時間に測ると比べやすくなります。1日で少し増減しても、水分などで変わるので、数日の流れを見てください。",
  trend:"直近の食事・運動・体重から、目標に近づいているかを見ます。✅は良い流れ、⚠️は見直すとよい点、ℹ️は知っておくとよいことです。数字は目安です。基礎代謝や運動消費も推定値なので、体調が気になるときは医師などに相談してください。",
  mikasa:"「書く」は気軽な一文で伝える方法です。例：「電気代 口座 5000」「自販機 コーヒー 現金 120」「コンビニ タバコ 600」のように、品名・支払い方法・金額を書くと、カテゴリと口座を読み取って家計簿に入れます。違ったら確認画面でタップして直せます。直した組み合わせは次回から覚えます。下の「キーワード」で、食費・電気代などの言葉とカテゴリ・支払い口座を登録しておくと最優先で読み取ります。口座が書かれていないときは、確認画面で「支払いはどれ？」と聞きます。「明日 10時 予定」「散歩 20分」「軽作業 2時間」「チェストプレス 20kg 10回 3セット」「メモ 牛乳を買う」「メモ 明日までに提出（期限つきメモはTodoにも出ます）」「体重 65.5kg」「体重 65kg 昨日」「水 1杯」も使えます。「天気は？」「引き落とし確認」「返済 4000円」「レシート読み取り」「初期設定」「保存できてる？」と書くと、天気や引き落としを答えたり、レシート撮影・返済記録・初期設定ガイドへ案内したりします。例文チップは時間帯と今日の記録状況（体重・食事・運動が済んだかどうか）に合わせて入れ替わります。段階フォームはミカサが1つずつ質問し、🎤で声でも答えられます。",
  mikasaKeywords:"ミカサが最優先で読み取る言葉の一覧です。例：「電気代」を電気カテゴリに登録しておくと、「5000円 電気代」で家計簿に入ります。支払い口座も登録でき、登録していない場合は確認画面で「支払いはどれ？」と聞きます。追加・編集・削除ができます。",
@@ -4041,7 +4041,7 @@ function weightCardHTML(){
   +'<p style="margin:0 0 8px;font-weight:800">'+(w?'<span class="bignum" style="font-size:26px">'+w+'<span class="unit">kg</span></span>':"まだ記録がありません")
   +(data.profile.goalWeight?'<small class="muted">　目標 '+esc(data.profile.goalWeight)+'kg</small>':"")+'</p>'
   +'<div class="inputrow"><label class="field" style="flex:1 1 150px;margin:0"><span>日付</span><input type="date" id="weight-date" value="'+today()+'" max="'+today()+'" aria-label="体重の日付"></label>'
-  +'<label class="field" style="flex:1 1 120px;margin:0"><span>体重 kg</span><input type="number" step="0.1" id="weight-input" placeholder="例：65.5" aria-label="体重"></label>'
+  +'<label class="field" style="flex:1 1 120px;margin:0"><span>体重 kg</span><input type="text" inputmode="decimal" id="weight-input" placeholder="例：65.5" aria-label="体重" oninput="formatWeightInput(this)"></label>'
   +'<button type="button" class="btn primary" onclick="addWeight()">記録</button></div>'
   +'<p class="muted" style="margin:6px 0 0">日付を変えると、過去の体重も記録できます。</p>'
   +numPadHTML("weight-input",{decimal:true,label:"体重"})
@@ -4240,16 +4240,36 @@ function validWeightDate(ds){
  const d=parseD(ds);
  return !isNaN(d)&&dstr(d)===ds&&ds<=today();
 }
+/* 体重入力：733のように連続で打つと73.3と表示する。自分で小数点を打った場合はそのまま */
+function formatWeightValue(raw){
+ const v=String(raw??"").replace(/[^0-9.]/g,"");
+ if(v.includes(".")){const[a,...rest]=v.split(".");return a+"."+rest.join("").slice(0,1)}
+ if(v.length<=2)return v;
+ return v.slice(0,-1)+"."+v.slice(-1);
+}
+function formatWeightInput(el){
+ if(!el)return;
+ const pos=el.selectionStart;
+ const before=String(el.value||"");
+ const after=formatWeightValue(before);
+ if(after===before)return;
+ el.value=after;
+ try{const np=pos===null||pos===undefined?after.length:Math.min(after.length,pos+(after.length-before.length));el.setSelectionRange(np,np)}catch(e){}
+}
+function parseWeightValue(raw){
+ const v=parseFloat(formatWeightValue(raw));
+ return Number.isFinite(v)?v:NaN;
+}
 function addWeight(inputId){
  const id=inputId||"weight-input";
- const v=parseFloat($(id).value);
+ const v=parseWeightValue($(id).value);
  if(!v||v<20||v>300){alert("体重を正しく入力してください");return}
  const dateId=weightDateInputId(id);
  const dateEl=dateId?$(dateId):null;
  const date=dateEl?dateEl.value:today();
  if(!validWeightDate(date)){alert("日付を正しく選んでください。未来の日付は記録できません。");return}
  const ex=data.weights.find(x=>x.date===date);
- if(ex&&ex.kg!==v&&!confirm(dateLabel(date)+"には "+ex.kg+"kg の記録があります。"+v+"kg に上書きしますか？"))return;
+ if(ex&&ex.kg!==v&&date!==today()&&!confirm(dateLabel(date)+"には "+ex.kg+"kg の記録があります。"+v+"kg に上書きしますか？"))return;
  if(ex)ex.kg=v;else data.weights.push({id:uid(),date,kg:v});
  data.weights.sort((a,b)=>a.date.localeCompare(b.date));
  save();celebrate(date===today()?"体重を記録しました":dateLabel(date)+"の体重を記録しました");render();
@@ -4263,14 +4283,14 @@ function weightListHTML(limit){
 }
 function editWeight(id){
  const x=byId(data.weights,id);if(!x)return;
- const v=parseFloat(prompt(dateLabel(x.date)+"の体重（kg）",x.kg));
+ const v=parseWeightValue(prompt(dateLabel(x.date)+"の体重（kg）",x.kg));
  if(!v||v<20||v>300)return;
  const ds=prompt("日付（年-月-日）",x.date);
  if(ds===null)return;
  const date=String(ds).trim();
  if(!validWeightDate(date)){alert("日付を正しく入力してください。未来の日付は記録できません。");return}
  const other=data.weights.find(w=>w.id!==id&&w.date===date);
- if(other&&!confirm(dateLabel(date)+"には "+other.kg+"kg の記録があります。"+v+"kg に上書きして、元の記録を1件にまとめますか？"))return;
+ if(other&&date!==today()&&!confirm(dateLabel(date)+"には "+other.kg+"kg の記録があります。"+v+"kg に上書きして、元の記録を1件にまとめますか？"))return;
  if(other)data.weights=data.weights.filter(w=>w.id!==other.id);
  x.date=date;x.kg=v;
  data.weights.sort((a,b)=>a.date.localeCompare(b.date));
@@ -6601,6 +6621,7 @@ function numPadApply(cur,key,decimal,money){
 function numPadKey(id,key,decimal,money){
  const el=$(id);if(!el)return;
  el.value=numPadApply(el.value,key,decimal,money);
+ if((el.getAttribute("oninput")||"").includes("formatWeightInput"))formatWeightInput(el);
  try{el.dispatchEvent(new Event("input",{bubbles:true}))}catch(e){}
 }
 /* 削除確認：何が消えるかと、ゴミ箱から戻せるかを具体的に出す */
@@ -7102,7 +7123,7 @@ function interpret(text){
  }
  /* 体重（例：体重 65.5kg） */
  const kgM=t.match(/体重\s*(\d+(?:\.\d+)?)\s*(?:kg|キロ)?/);
- if(kgM){const kg=Number(kgM[1]);
+ if(kgM){const kg=parseWeightValue(kgM[1]);
   if(kg>=20&&kg<=300){
    let wdate=date;
    /* 月日だけが未来になる場合は、過去の記録として前年に寄せる */
@@ -9515,8 +9536,9 @@ data.profile.birthYear=String(y);
 if(v<100||v>250){bad("身長をcmで入力してください（例：165）。");return}
 data.profile.height=String(Math.round(v*10)/10);
 }else if(step.kind==="weight"||step.kind==="goalWeight"){
-if(v<20||v>300){bad("体重をkgで入力してください（例：65.5）。");return}
-const kg=Math.round(v*10)/10;
+const wv=parseWeightValue(raw);
+if(wv<20||wv>300){bad("体重をkgで入力してください（例：65.5）。");return}
+const kg=Math.round(wv*10)/10;
 if(step.kind==="weight"){
 const ex=data.weights.find(x=>x.date===today());
 if(ex)ex.kg=kg;else data.weights.push({id:uid(),date:today(),kg});
@@ -9552,6 +9574,7 @@ return '<div class="card accent" id="setup-guide"><h2 class="h2">🐱 初期設�
 +(step.kind==="info"?"":'<label class="field" style="margin-top:12px"><span>'+esc(step.q)+(step.unit?'（'+esc(step.unit)+'）':"")+'</span>'
 +((step.kind==="account"||step.kind==="foodBudget"||step.kind==="hogoRentAid"||step.kind==="hogoLivingAid"||step.kind==="hogoKanri"||step.kind==="debtPrincipal")?'<input type="text" inputmode="numeric" id="setup-input" placeholder="'+esc(step.placeholder)+'" value="'+esc(fmtAmt(step.value))+'" oninput="fmtMoney(this)">'
 :(step.kind==="prefecture"||step.kind==="city")?'<input type="text" id="setup-input" placeholder="'+esc(step.placeholder)+'" value="'+esc(step.value)+'">'
+:(step.kind==="weight"||step.kind==="goalWeight")?'<input type="text" inputmode="decimal" id="setup-input" placeholder="'+esc(step.placeholder)+'" value="'+esc(step.value)+'" oninput="formatWeightInput(this)">'
 :'<input type="number" inputmode="decimal" step="any" id="setup-input" placeholder="'+esc(step.placeholder)+'" value="'+esc(step.value)+'">')+'</label>')
 +'<p class="muted">'+esc(step.hint)+'</p>'
 +'<div class="btns"><button type="button" class="btn primary" style="flex:2" onclick="setupNext()">次へ</button>'
@@ -9637,7 +9660,7 @@ for(const it of items){
 h+='<div class="row" style="flex-wrap:wrap"><span class="ico">'+it.icon+'</span><span class="grow"><b>'
 +(it.done?"✓ ":"")+esc(it.name)+'</b><small>'+esc(it.detail)+'</small></span>';
 if(it.id==="weight"&&!it.done)
-h+='<input type="number" step="0.1" id="morning-weight" placeholder="kg" style="width:96px;flex:none" aria-label="今日の体重">'
+h+='<input type="text" inputmode="decimal" id="morning-weight" placeholder="kg" oninput="formatWeightInput(this)" style="width:96px;flex:none" aria-label="今日の体重">'
 +'<button type="button" class="btn small primary" onclick="addWeight(\'morning-weight\')">記録</button>';
 else if(it.id==="water"&&!it.done)
 h+='<button type="button" class="btn small primary" onclick="addWater(1)">＋1杯</button>';
@@ -9881,6 +9904,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v8.7.1","体重入力で733→73.3と自動で小数点。当日分は確認なしで更新"],
  ["2026年12月16日","v8.7.0","過去の日付でも体重を記録できるように"],
  ["2026年12月16日","v8.6.3","完了した予定を一覧・カウントダウンでも分かる表示に"],
  ["2026年12月16日","v8.6.2","予定ページの初期表示を「今日」に変更"],
@@ -9924,7 +9948,7 @@ const UPDATE_HISTORY=[
 ];
 function updateHistoryHTML(){
  let h='<details class="acc"><summary>📜 アップデート記録'+helpBtn("updateHistory")+'</summary><div class="inner">'+helpBox("updateHistory");
- h+='<p class="muted">過去にこんな作業をしました。新しい順です。<br>作業開始は2026年12月16日未明（0時ごろの依頼から）で、同日19時台までにv8.7.0まで来ています。今日一日でここまで進みました。</p>';
+ h+='<p class="muted">過去にこんな作業をしました。新しい順です。<br>作業開始は2026年12月16日未明（0時ごろの依頼から）で、同日19時台までにv8.7.1まで来ています。今日一日でここまで進みました。</p>';
  let lastDate="";
  for(const [date,ver,text] of UPDATE_HISTORY){
   if(date!==lastDate){h+='<div class="hist-date">'+esc(date)+'</div>';lastDate=date}
@@ -9954,8 +9978,8 @@ function settingsHTML(){
   +'<label class="field"><span>身長 cm</span><input type="number" id="pf-height" value="'+esc(p.height)+'"></label></div>'
   +'<div class="field"><span>性別</span><div class="chips">'
   +[["male","男性"],["female","女性"],["","回答しない"]].map(([id,name])=>'<button type="button" class="chip'+(p.sex===id?" on":"")+'" onclick="data.profile.sex=\''+id+"';save();render()\">"+name+"</button>").join("")+"</div></div>"
-  +'<div class="grid2"><label class="field"><span>体重 kg</span><input type="number" step="0.1" id="pf-weight" value="'+esc(latestWeight()||"")+'" placeholder="例：65.5"></label>'
-  +'<label class="field"><span>目標体重 kg</span><input type="number" step="0.1" id="pf-goal" value="'+esc(p.goalWeight)+'"></label></div>'
+  +'<div class="grid2"><label class="field"><span>体重 kg</span><input type="text" inputmode="decimal" id="pf-weight" oninput="formatWeightInput(this)" value="'+esc(latestWeight()||"")+'" placeholder="例：65.5"></label>'
+  +'<label class="field"><span>目標体重 kg</span><input type="text" inputmode="decimal" id="pf-goal" oninput="formatWeightInput(this)" value="'+esc(p.goalWeight)+'"></label></div>'
   +'<div class="grid2"><label class="field"><span>都道府県</span><input type="text" id="pf-pref" value="'+esc(p.prefecture||"")+'" placeholder="例：○○県"></label>'
   +'<label class="field"><span>市区町村</span><input type="text" id="pf-city" value="'+esc(p.city||"")+'" placeholder="例：○○市"></label></div>'
   +'<p class="muted">県・市を入れると、ホームに今日の天気が出ます。番地までは入れないでください。</p>'
@@ -10052,7 +10076,7 @@ function settingsHTML(){
  return h;
 }
 function saveProfile(){
- data.profile.birthYear=$("pf-birth").value;data.profile.height=$("pf-height").value;data.profile.goalWeight=$("pf-goal").value;
+ data.profile.birthYear=$("pf-birth").value;data.profile.height=$("pf-height").value;data.profile.goalWeight=$("pf-goal").value?String(parseWeightValue($("pf-goal").value)):"";
  const prefEl=$("pf-pref"),cityEl=$("pf-city");
  const newPref=prefEl?prefEl.value.trim():"",newCity=cityEl?cityEl.value.trim():"";
  if(newPref!==(data.profile.prefecture||"")||newCity!==(data.profile.city||"")){
