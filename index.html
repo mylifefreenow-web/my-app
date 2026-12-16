@@ -1441,7 +1441,7 @@ function seed(){return{
  incomeCats:[["生活保護費","🏠","#3da97c"],["作業所B工賃","🛠️","#3d9dbd"],["障害年金","🌷","#d97bb5"],["その他","📦","#9aa7ba"]].map(([name,icon,color],i)=>({id:"inc"+i,name,icon,color,archived:false})),
  expenseCats:[["家賃","🏠","#e2605c"],["管理費","🧹","#e09a4e"],["電気","💡","#d9a93a"],["ガス","🔥","#e09a4e"],["水道","💧","#3d9dbd"],["食費","🍚","#3da97c"],["通信費","📶","#8a76d6"],["サブスク","🎬","#d97bb5"],["交通費","🚃","#3da97c"],["雑費","🧺","#71809a"],["返済","💸","#8a76d6"],["その他","📦","#9aa7ba"]].map(([name,icon,color],i)=>({id:"exp"+i,name,icon,color,archived:false})),
  transactions:[],budgetFood:0,shoppingCart:{items:[],accountId:"paypay",store:""},
- foods:[["白米100g",156,"100g","食べ物"],["白米150g",234,"150g","食べ物"],["食パン",158,"6枚切り1枚","食べ物"],["卵",91,"1個","食べ物"],["バナナ",93,"1本","食べ物"],["おにぎり",180,"1個","食べ物"],["味噌汁",40,"1杯","食べ物"],["カップ麺",350,"1食","食べ物"],["牛乳",134,"コップ1杯","飲み物"]].map(([name,kcal,unit,group],i)=>({id:"food"+i,name,kcal,unit,group,per100:name==="白米100g",archived:false})),
+ foods:[["白米100g",156,"100g","食べ物","food0"],["白米150g",234,"150g","食べ物","food1"],["食パン6枚切り1枚",158,"1枚","食べ物","food2"],["食パン8枚切り1枚",119,"1枚","食べ物","food11"],["卵",91,"1個","食べ物","food3"],["目玉焼き",90,"1個","食べ物","food10"],["バナナ",93,"1本","食べ物","food4"],["おにぎり",180,"1個","食べ物","food5"],["味噌汁",40,"1杯","食べ物","food6"],["茹でたラーメン",340,"麺1玉（約230g）","食べ物","food9"],["カップ麺",350,"1食","食べ物","food7"],["むね肉100g",108,"皮なし","食べ物","food12"],["牛乳",134,"コップ1杯","飲み物","food8"]].map(([name,kcal,unit,group,id])=>({id,name,kcal,unit,group,per100:name==="白米100g",archived:false})),
  mealSets:[
   {id:"set-asagohan",name:"朝ごはん",items:[{foodId:"",name:"朝ごはん",kcal:300,qty:1}]},
   {id:"set-bangohan",name:"晩ごはん",items:[{foodId:"",name:"晩ごはん",kcal:500,qty:1}]},
@@ -2641,8 +2641,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v9.0.4";
-const APP_BUILD="2026/12/16 19:55";
+const APP_VERSION="v9.1.0";
+const APP_BUILD="2026/12/16 20:00";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -6881,6 +6881,22 @@ function mikasaVoice(){
  });
 }
 /* ---------- ことばで入力（ミカサ） ---------- */
+function foodsMentioned(text){
+ const aliases={
+  "茹でたラーメン":["ラーメン"],
+  "食パン6枚切り1枚":["食パン6枚切り","6枚切り","食パン"],
+  "食パン8枚切り1枚":["食パン8枚切り","8枚切り"],
+  "むね肉100g":["鶏むね肉","鶏胸肉","むね肉","胸肉"]
+ };
+ const matched=[];
+ for(const food of data.foods.filter(f=>!f.archived)){
+  const terms=[food.name,...(aliases[food.name]||[])].filter(term=>term&&text.includes(term));
+  if(terms.length)matched.push({food,term:terms.sort((a,b)=>b.length-a.length)[0]});
+ }
+ return matched
+  .filter(item=>!matched.some(other=>other!==item&&other.term.length>item.term.length&&other.term.includes(item.term)))
+  .map(item=>item.food);
+}
 function parseNatural(){
  const text=($("nl-text")?.value||"").trim();
  if(!text){alert("ことばを入力してください");return}
@@ -7342,7 +7358,7 @@ function interpret(text){
  if(mealWord||kcalWord){
   const type=/朝/.test(t)?"breakfast":/夜|晩|夕/.test(t)?"dinner":/間食|おやつ/.test(t)?"snack":"lunch";
   const kcalM=t.match(/(\d+)\s*(?:kcal|カロリー)/);
-  const foods=data.foods.filter(f=>!f.archived&&t.includes(f.name));
+  const foods=foodsMentioned(t);
   const items=foods.length?foods.map(f=>({foodId:f.id,name:f.name,kcal:f.kcal,qty:1}))
     :[{foodId:"",name:mealTypeName(type).replace(/^\S+\s/,""),kcal:kcalM?Number(kcalM[1]):(amt?amt.amount:0),qty:1}];
   return{kind:"meal",lines:["食事を記録します",mealTypeName(type),"合計："+num(items.reduce((s,i)=>s+i.kcal,0))+"kcal"],
@@ -7714,7 +7730,7 @@ function wizAnswerText(text){
  if(step.type==="multiFood"){
   let hit=false;
   for(const s of data.mealSets)if(t.includes(s.name)){wizApplySet(s.id);hit=true}
-  for(const f of data.foods.filter(x=>!x.archived))if(t.includes(f.name)){wizToggleFood(f.id);hit=true}
+  for(const f of foodsMentioned(t)){wizToggleFood(f.id);hit=true}
   if(/次|決定|これで|おわり|終わり/.test(t)){wizFoodNext();return true}
   return hit;
  }
@@ -10064,6 +10080,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v9.1.0","食品に茹でたラーメン・目玉焼き・食パン6枚切り1枚・食パン8枚切り1枚・むね肉100gを追加"],
  ["2026年12月16日","v9.0.4","「セットに保存」は品目が2つ以上のときだけ表示。登録ボタンの文字が折り返さないよう幅を確保"],
  ["2026年12月16日","v9.0.3","食事で品目がないときは「セットに保存」を出さないように。新規入力では削除ボタンを出さない形に統一"],
  ["2026年12月16日","v9.0.2","編集ボタンを「保存する・戻る」と小さな補助ボタン（削除・セットに保存等）に整理"],
@@ -10518,10 +10535,15 @@ function migrateDefaults(){
  const misoNew=data.foods.find(f=>f.name==="味噌汁");
  if(misoOld&&!misoNew){misoOld.name="味噌汁";misoOld.kcal=40}
  else if(misoOld&&misoNew)misoOld.archived=true;
- const addFood=(name,kcal,unit,per100)=>{
+ const addFood=(name,kcal,unit,per100,preferredId)=>{
   let f=data.foods.find(x=>x.name===name);
-  if(!f){f={id:uid(),name,kcal,unit,group:"食べ物",per100:!!per100,archived:false};data.foods.push(f)}
-  else if(per100)f.per100=true;
+  if(!f){
+   const id=preferredId&&!data.foods.some(x=>x.id===preferredId)?preferredId:uid();
+   f={id,name,kcal,unit,group:"食べ物",per100:!!per100,archived:false};data.foods.push(f);
+  }else{
+   if(per100)f.per100=true;
+   if(!f.group)f.group="食べ物";
+  }
   return f;
  };
  /* v1.7.5: ご飯234kcalを削除（非表示）、白米のグラム表記をgに統一 */
@@ -10530,6 +10552,17 @@ function migrateDefaults(){
  addFood("白米100g",156,"100g",true);
  const hakumai150=addFood("白米150g",234,"150g",false);
  const miso=addFood("味噌汁",40,"1杯",false);
+ /* v9.1.0: 食品5品を「無ければ追加」で移行。旧「食パン」は6枚切りだったので、
+    初期値のままなら名前だけ寄せてIDと既存記録を保つ。 */
+ const bread6=data.foods.find(f=>f.name==="食パン6枚切り1枚");
+ const oldBread=data.foods.find(f=>f.name==="食パン"&&Number(f.kcal)===158&&f.unit==="6枚切り1枚");
+ if(oldBread&&!bread6){oldBread.name="食パン6枚切り1枚";oldBread.unit="1枚";oldBread.group="食べ物"}
+ else if(oldBread&&bread6)oldBread.archived=true;
+ addFood("茹でたラーメン",340,"麺1玉（約230g）",false,"food9");
+ addFood("目玉焼き",90,"1個",false,"food10");
+ addFood("食パン6枚切り1枚",158,"1枚",false,"food2");
+ addFood("食パン8枚切り1枚",119,"1枚",false,"food11");
+ addFood("むね肉100g",108,"皮なし",false,"food12");
  for(const f of data.foods)if(f.name==="作業所Bお弁当")f.archived=true;
  /* v1.8.0: 晩御飯を晩ごはんに改名（朝ごはんと表記を揃える） */
  for(const s of data.mealSets){if(s.name==="晩御飯")s.name="晩ごはん";for(const it of s.items)if(it.name==="晩御飯")it.name="晩ごはん"}
