@@ -1281,6 +1281,32 @@ html[data-font="large"] .hist-date{font-size:14.5px}
 .grid2>*{min-width:0}
 .field input,.field select,.field textarea{min-width:0;max-width:100%}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;width:100%;min-width:0}
+/* v9.0.0: 家計簿入力画面の整理（セクション分け・チップ格子・残高バーとの重なり解消） */
+.finform{padding-top:6px;padding-bottom:18px}
+.finsec{padding:12px 0 4px;border-top:1.5px solid var(--line-soft)}
+.finsec:first-child{border-top:none;padding-top:6px}
+.finsec-head{display:flex;align-items:center;gap:6px;margin:0 0 8px;color:var(--sub);font-size:13.5px;font-weight:800;letter-spacing:.03em}
+.finsec-head .finno{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--tint-blue);color:var(--blue-d);font-size:12px;font-weight:900;flex:none}
+.finform .helpbtn{width:22px;height:22px;min-width:22px;font-size:13px;margin-left:2px;border-width:1.5px}
+.finform .chips{margin:0 0 6px}
+.finform .chip{min-height:40px;padding:6px 10px;font-size:14.5px;white-space:normal;line-height:1.3;text-align:center}
+.fin-type{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.fin-type .chip{font-size:15.5px;font-weight:800}
+.fin-amount-head{justify-content:space-between}
+.fin-amount-head .finsec-title{display:flex;align-items:center;gap:6px}
+.fin-mode{display:flex;gap:6px}
+.fin-mode .chip{min-height:32px;padding:3px 11px;font-size:13px}
+.finform #ff-amount{font-size:22px;font-weight:800;min-height:52px;text-align:right;padding-right:16px}
+.fin-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.fin-accs{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.fin-datememo{display:grid;grid-template-columns:minmax(0,158px) minmax(0,1fr);gap:10px}
+.fin-datememo .field{margin:0}
+.fin-datememo .field>span{font-size:13px;margin-bottom:3px}
+@media(max-width:360px){.fin-datememo{grid-template-columns:1fr}.fin-cats{grid-template-columns:repeat(2,1fr)}}
+.finform .formactions{bottom:calc(192px + env(safe-area-inset-bottom));margin-top:16px}
+html[data-font="large"] .finsec-head{font-size:15px}
+html[data-font="large"] .finform .chip{font-size:16px;min-height:44px}
+html[data-font="large"] .fin-mode .chip{font-size:14px;min-height:36px}
 </style>
 </head>
 <body>
@@ -2599,8 +2625,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v8.9.0";
-const APP_BUILD="2026/12/16 19:32";
+const APP_VERSION="v9.0.0";
+const APP_BUILD="2026/12/16 19:43";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -2789,8 +2815,8 @@ if(window.addEventListener)window.addEventListener("keydown",e=>{
  if(e.key==="Escape"&&ui.drawerOpen)closeDrawer();
 });
 function goManage(kind){ui.openManage=kind;tab="settings";render();const el=document.getElementById("manage-"+kind);if(el)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"})}
-function chips(items,sel,fn){return '<div class="chips">'+items.map(i=>'<button type="button" class="chip'+(sel===i.id?" on":"")+'" style="--c:'+(i.color||"#e2605c")+'" onclick="'+fn+"('"+i.id+"')\">"+esc(i.icon?i.icon+" ":"")+esc(i.name)+"</button>").join("")+"</div>"}
-function accChips(sel,fn,onlyIds){return chips(sortByUsage(data.accounts.filter(a=>!a.archived&&(!onlyIds||onlyIds.includes(a.id))),"accounts"),sel,fn)}
+function chips(items,sel,fn,cls){return '<div class="chips'+(cls?" "+cls:"")+'">'+items.map(i=>'<button type="button" class="chip'+(sel===i.id?" on":"")+'" style="--c:'+(i.color||"#e2605c")+'" onclick="'+fn+"('"+i.id+"')\">"+esc(i.icon?i.icon+" ":"")+esc(i.name)+"</button>").join("")+"</div>"}
+function accChips(sel,fn,onlyIds,cls){return chips(sortByUsage(data.accounts.filter(a=>!a.archived&&(!onlyIds||onlyIds.includes(a.id))),"accounts"),sel,fn,cls)}
 /* ---------- v5.8.0: よく使う順・夜の自動ダーク・入力途中の下書き・長押しメニュー ---------- */
 function usageMap(kind){
  if(!data.usage||typeof data.usage!=="object"||Array.isArray(data.usage))data.usage={};
@@ -3130,7 +3156,7 @@ function finPreview(){
  const cat=f.categoryId==="__rent"?"家賃・管理費（一括）":((byId(f.type==="income"?data.incomeCats:data.expenseCats,f.categoryId)||{}).name||"");
  return{label:(f.type==="income"?"💴 収入 ":"🧾 支出 ")+yen(amount)+(cat?"・"+cat:""),
   value:yen(previewBalance(f.accountId,rec,f.id)),
-  sub:accName(f.accountId)+"残高："+yen(balanceOf(f.accountId))+" → 記録後"+(f.type!=="income"&&shortageOf(f.accountId,amount,f.id)?"・残高不足（あと"+yen(shortageOf(f.accountId,amount,f.id).shortage)+"）":"")};
+  sub:accName(f.accountId)+" "+yen(balanceOf(f.accountId))+" → 記録後"+(f.type!=="income"&&shortageOf(f.accountId,amount,f.id)?"・残高不足（あと"+yen(shortageOf(f.accountId,amount,f.id).shortage)+"）":"")};
 }
 function finBarHTML(){const pv=finPreview();return liveBarHTML("money",pv.label,pv.value,pv.sub)}
 function updateFinBar(){ui.barMode="fin";const pv=finPreview();setLiveBar(pv.label,pv.value,pv.sub)}
@@ -6121,14 +6147,14 @@ function finFormScreenHTML(){
 }
 function finFormHTML(){
  ensureFinForm();const f=ui.finForm;
- let h=draftBannerHTML("fin")+'<div class="card">';
- h+='<div class="field"><span>記録の種類'+helpBtn("financeRecord")+'</span>'+helpBox("financeRecord")+'</div>';
- h+='<div class="chips">'+[["income","💴 収入","#3da97c"],["expense","🧾 支出","#e2605c"],["transfer","🔁 振替","#3d9dbd"]]
-  .map(([id,name,color])=>'<button type="button" class="chip'+(f.type===id?" on":"")+'" style="--c:'+color+'" onclick="setFinType(\''+id+"')\">"+name+"</button>").join("")+"</div>";
+ let h=draftBannerHTML("fin")+'<div class="card finform">';
+ h+='<section class="finsec"><div class="finsec-head"><span class="finno">1</span>種類'+helpBtn("financeRecord")+'</div>'+helpBox("financeRecord");
+ h+='<div class="chips fin-type">'+[["income","💴 収入","#3da97c"],["expense","🧾 支出","#e2605c"],["transfer","🔁 振替","#3d9dbd"]]
+  .map(([id,name,color])=>'<button type="button" class="chip'+(f.type===id?" on":"")+'" style="--c:'+color+'" onclick="setFinType(\''+id+"')\">"+name+"</button>").join("")+"</div></section>";
  const calcMode=ui.finCalcMode==="calc",isRent=f.type==="expense"&&f.categoryId==="__rent";
- h+='<div class="field"><span>金額（円）'+helpBtn("calc")+'</span>'+helpBox("calc")
-  +'<div class="chips"><button type="button" class="chip'+(!calcMode?" on":"")+'" style="--c:#3d9dbd" onclick="setFinCalcMode(\'input\')">⌨️ 入力欄</button>'
-  +'<button type="button" class="chip'+(calcMode?" on":"")+'" style="--c:#e09a4e" onclick="setFinCalcMode(\'calc\')">🧮 電卓</button></div>';
+ h+='<section class="finsec"><div class="finsec-head fin-amount-head"><span class="finsec-title"><span class="finno">2</span>金額（円）'+helpBtn("calc")+'</span>'
+  +'<span class="fin-mode"><button type="button" class="chip'+(!calcMode?" on":"")+'" style="--c:#3d9dbd" onclick="setFinCalcMode(\'input\')">入力欄</button>'
+  +'<button type="button" class="chip'+(calcMode?" on":"")+'" style="--c:#e09a4e" onclick="setFinCalcMode(\'calc\')">電卓</button></span></div>'+helpBox("calc");
  if(isRent&&calcMode){
   const tgt=ui.finCalcTarget==="kanri"?"kanri":"rent";
   h+='<div class="chips"><button type="button" class="chip'+(tgt==="rent"?" on":"")+'" style="--c:#e2605c" onclick="ui.finCalcTarget=\'rent\';render()">家賃 '+yen(Number(f.rent)||0)+'</button>'
@@ -6143,24 +6169,25 @@ function finFormHTML(){
   h+='<input type="text" inputmode="numeric" id="ff-amount" value="'+esc(fmtAmt(f.amount))+'" placeholder="例：850" oninput="ui.finForm.amount=fmtMoney(this);updateFinBar()">';
  }
  if(calcMode)h+=calcKeysHTML("fin");
- h+="</div>";
+ h+="</section>";
  if(f.type==="income"||f.type==="expense"){
   const rentCatsHidden=["家賃","管理費"].every(n=>{const c=data.expenseCats.find(x=>x.name===n);return !c||c.archived});
   const cats=sortByUsage((f.type==="income"?data.incomeCats:data.expenseCats).filter(c=>!c.archived),f.type==="income"?"incomeCats":"expenseCats")
    .concat(f.type==="expense"&&!rentCatsHidden?[{id:"__rent",name:"家賃・管理費（一括）",icon:"🏠",color:"#e09a4e"}]:[]);
-  h+='<div class="field"><span>カテゴリ（'+(f.type==="income"?"収入":"支出")+'）'+helpBtn("financeCategory")+'</span>'+helpBox("financeCategory")+chips(cats,f.categoryId,"pickFinCat")+"</div>";
+  h+='<section class="finsec"><div class="finsec-head"><span class="finno">3</span>カテゴリ（'+(f.type==="income"?"収入":"支出")+'）'+helpBtn("financeCategory")+'</div>'+helpBox("financeCategory")+chips(cats,f.categoryId,"pickFinCat","fin-cats")+"</section>";
  }
  if(f.type==="transfer"){
   const cashOnly=isCashOnlyChargeAccount(f.toAccountId);
-  h+='<div class="field"><span>振替先</span>'+accChips(f.toAccountId,"pickFinToAccount")+"</div>"
-   +'<div class="field"><span>振替元'+(cashOnly?"（現金のみ）":"")+helpBtn("financeAccount")+'</span>'+helpBox("financeAccount")
+  h+='<section class="finsec"><div class="finsec-head"><span class="finno">3</span>振替先</div>'+accChips(f.toAccountId,"pickFinToAccount",null,"fin-accs")+"</section>"
+   +'<section class="finsec"><div class="finsec-head"><span class="finno">4</span>振替元'+(cashOnly?"（現金のみ）":"")+helpBtn("financeAccount")+'</div>'+helpBox("financeAccount")
    +(cashOnly?'<p class="muted" style="margin:4px 0 8px">'+esc(accName(f.toAccountId))+'は現金のみのチャージです。</p>':"")
-   +accChips(cashOnly?"cash":f.accountId,"pickFinAccount",cashOnly?["cash"]:null)+"</div>";
+   +accChips(cashOnly?"cash":f.accountId,"pickFinAccount",cashOnly?["cash"]:null,"fin-accs")+"</section>";
  }else{
-  h+='<div class="field"><span>'+(f.type==="income"?"入金先":f.categoryId==="__rent"?"引き落とし口座":"支払い口座")+helpBtn("financeAccount")+'</span>'+helpBox("financeAccount")+accChips(f.accountId,"pickFinAccount")+"</div>";
+  h+='<section class="finsec"><div class="finsec-head"><span class="finno">4</span>'+(f.type==="income"?"入金先":f.categoryId==="__rent"?"引き落とし口座":"支払い口座")+helpBtn("financeAccount")+'</div>'+helpBox("financeAccount")+accChips(f.accountId,"pickFinAccount",null,"fin-accs")+"</section>";
  }
- h+='<label class="field"><span>日付</span><input type="date" id="ff-date" value="'+esc(f.date)+'"></label>'
-  +'<label class="field"><span>メモ（任意）</span><input type="text" id="ff-memo" value="'+esc(f.memo)+'"></label>';
+ h+='<section class="finsec"><div class="finsec-head"><span class="finno">5</span>日付・メモ</div><div class="fin-datememo">'
+  +'<label class="field"><span>日付</span><input type="date" id="ff-date" value="'+esc(f.date)+'"></label>'
+  +'<label class="field"><span>メモ（任意）</span><input type="text" id="ff-memo" value="'+esc(f.memo)+'"></label></div></section>';
  h+=balanceFixHTML("fin",f.type==="transfer"?chargeSourceId(f.accountId,f.toAccountId):f.accountId,f.type==="income"?0:finAmountOf(f),f.id||"","pickFinAccount",{paypayTopup:f.type==="expense"});
  h+='<div class="formactions"><button type="button" class="btn primary full" style="min-height:58px;font-size:18px" onclick="saveFin()">'+(f.id?"修正を保存":"登録する")+"</button>"
   +'<button type="button" class="btn full" onclick="closeFinForm()">やめる</button>'
@@ -10021,6 +10048,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v9.0.0","家計簿入力画面を整理（種類・金額・カテゴリ・口座・日付メモを区切り、登録ボタンと残高バーの重なりを解消）"],
  ["2026年12月16日","v8.9.0","体重グラフに期間タブ（週・月・3ヶ月・6ヶ月・年）と点タップの吹き出し、期間の平均を追加"],
  ["2026年12月16日","v8.8.0","体重グラフを作り直し（日付・kg表示、目標の破線、変化の要約とミカサの一言）"],
  ["2026年12月16日","v8.7.4","ホームの次の予定から、終わった今日の予定を除くように"],
