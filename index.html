@@ -990,7 +990,8 @@ html{scroll-padding-top:88px}
 .apphead-sub{margin:1px 0 0;color:var(--sub);font-size:13.5px;font-weight:700;line-height:1.3;white-space:nowrap}
 .apphead-right{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px}
 .apphead-btns{display:flex;gap:6px;align-items:center}
-.apphead .refreshbtn{font-weight:900}
+.apphead .setbtn.refreshbtn{font-weight:900;width:auto;padding:0 12px;font-size:15px;display:inline-flex;align-items:center;gap:4px;color:var(--blue-d)}
+.apphead .refresh-ico{font-size:22px;line-height:1}
 .apphead .ver{margin:0;padding:0 6px;background:none;box-shadow:none;color:var(--faint);
  font-size:11px;font-weight:800;line-height:1.4;white-space:nowrap}
 .apphead .menubtn,.apphead .setbtn{width:42px;height:42px;font-size:20px}
@@ -2373,8 +2374,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v8.2.1";
-const APP_BUILD="2026/12/16 18:01";
+const APP_VERSION="v8.2.2";
+const APP_BUILD="2026/12/16 18:04";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -2394,7 +2395,7 @@ function menuBtnHTML(){
  return '<button type="button" class="menubtn" aria-label="メニューを開く" onclick="openDrawer()">☰</button>';
 }
 function refreshBtnHTML(){
- return '<button type="button" class="setbtn refreshbtn" aria-label="最新版に更新" title="最新版に更新（記録は消えません）" onclick="reloadFresh()">⟳</button>';
+ return '<button type="button" class="setbtn refreshbtn" aria-label="最新版に更新" title="最新版に更新（記録は消えません）" onclick="reloadFresh()"><span class="refresh-ico">⟳</span>更新</button>';
 }
 function settingsBtnHTML(){
  return '<button type="button" class="setbtn'+(tab==="settings"?" on":"")+'" aria-label="設定" title="設定" onclick="go(\'settings\')">⚙️</button>';
@@ -5430,13 +5431,18 @@ function setExType(id){
  else if(f.kind==="cardio"&&Number(f.minutes)>=120)f.minutes=20;
  render();
 }
+function setExField(key,val,inputId){
+ ensureExForm();syncExForm();ui.exForm[key]=val;
+ const el=inputId?$(inputId):null;if(el)el.value=val;
+ render();
+}
 function lightWorkMinutesHTML(cur){
  const c=Number(cur)||0;
  const opts=LIGHT_WORK_MINUTES.slice();
  if(c>0&&!opts.includes(c))opts.push(c);
  opts.sort((a,b)=>a-b);
  return '<div class="chips" role="group" aria-label="軽作業の時間">'
-  +opts.map(m=>'<button type="button" class="chip'+(c===m?" on":"")+'" style="--c:#3da97c" aria-pressed="'+(c===m)+'" onclick="ui.exForm.minutes='+m+';render()">'+exMinutesLabel(m)+"</button>").join("")
+  +opts.map(m=>'<button type="button" class="chip'+(c===m?" on":"")+'" style="--c:#3da97c" aria-pressed="'+(c===m)+'" onclick="setExField(\'minutes\','+m+',\'ef-minutes\')">'+exMinutesLabel(m)+"</button>").join("")
   +"</div>";
 }
 function exMinutesScrollHTML(cur){
@@ -5445,7 +5451,7 @@ function exMinutesScrollHTML(cur){
  if(c>0&&!opts.includes(c))opts.push(c);
  opts.sort((a,b)=>a-b);
  return '<div class="scrollrow" role="group" aria-label="運動した時間">'
-  +opts.map(m=>'<button type="button" class="chip'+(c===m?" on":"")+'" style="--c:#3da97c" aria-pressed="'+(c===m)+'" onclick="ui.exForm.minutes='+m+';render()">'+m+"分</button>").join("")
+  +opts.map(m=>'<button type="button" class="chip'+(c===m?" on":"")+'" style="--c:#3da97c" aria-pressed="'+(c===m)+'" onclick="setExField(\'minutes\','+m+',\'ef-minutes\')">'+m+"分</button>").join("")
   +"</div>";
 }
 function exFormScreenHTML(){
@@ -5469,9 +5475,9 @@ function exFormScreenHTML(){
    +'<input type="number" id="ef-load" placeholder="例：20" value="'+esc(f.loadKg)+'" oninput="ui.exForm.loadKg=this.value;updateExLive()"></label>'+numPadHTML("ef-load",{decimal:true,label:"重量"})
    +'<div class="field"><span>何回・何セット？</span>'
    +'<div style="display:grid;grid-template-columns:1fr;gap:10px">'
-   +'<div><small class="muted">回数（1セット）</small><div class="chips" style="flex-wrap:nowrap">'+[10,20,30,40,50].map(n=>'<button type="button" class="chip'+(Number(f.reps)===n?" on":"")+'" style="--c:#d96a63;flex:1;padding-left:2px;padding-right:2px" aria-pressed="'+(Number(f.reps)===n)+'" onclick="syncExForm();ui.exForm.reps='+n+';render()">'+n+"回</button>").join("")+"</div>"
+   +'<div><small class="muted">回数（1セット）</small><div class="chips" style="flex-wrap:nowrap">'+[10,20,30,40,50].map(n=>'<button type="button" class="chip'+(Number(f.reps)===n?" on":"")+'" style="--c:#d96a63;flex:1;padding-left:2px;padding-right:2px" aria-pressed="'+(Number(f.reps)===n)+'" onclick="setExField(\'reps\','+n+',\'ef-reps\')">'+n+"回</button>").join("")+"</div>"
    +'<input type="number" id="ef-reps" aria-label="回数を直接入力" placeholder="回数" value="'+esc(f.reps)+'" oninput="ui.exForm.reps=this.value;updateExLive()"></div>'
-   +'<div><small class="muted">セット数</small><div class="chips" style="flex-wrap:nowrap">'+[1,2,3,4,5].map(n=>'<button type="button" class="chip'+(Number(f.sets)===n?" on":"")+'" style="--c:#d96a63;flex:1;padding-left:2px;padding-right:2px" aria-pressed="'+(Number(f.sets)===n)+'" onclick="syncExForm();ui.exForm.sets='+n+';render()">'+n+"セット</button>").join("")+"</div>"
+   +'<div><small class="muted">セット数</small><div class="chips" style="flex-wrap:nowrap">'+[1,2,3,4,5].map(n=>'<button type="button" class="chip'+(Number(f.sets)===n?" on":"")+'" style="--c:#d96a63;flex:1;padding-left:2px;padding-right:2px" aria-pressed="'+(Number(f.sets)===n)+'" onclick="setExField(\'sets\','+n+',\'ef-sets\')">'+n+"セット</button>").join("")+"</div>"
    +'<input type="number" id="ef-sets" aria-label="セット数を直接入力" placeholder="セット数" value="'+esc(f.sets)+'" oninput="ui.exForm.sets=this.value;updateExLive()"></div>'
    +"</div>"
    +'<p class="muted" style="margin:8px 0 0">'+esc(strengthLabel(f.loadKg,f.reps,f.sets))+"（合計"+num((Number(f.reps)||0)*(Number(f.sets)||0))+"回）</p></div>";
