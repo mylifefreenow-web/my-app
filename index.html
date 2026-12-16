@@ -121,6 +121,8 @@ details.acc .inner{padding-bottom:14px}
 .nowcard .nowrow{display:flex;justify-content:space-between;align-items:baseline}
 .nowcard .nowlabel{letter-spacing:.18em;font-weight:800;font-size:17px}
 .nowcard .nowtitle{font-size:42px;font-weight:900;letter-spacing:.06em;margin:14px 0 6px;line-height:1.15;word-break:break-all}
+/* v10.2.4: FREETIMEの文字間隔を少し開ける */
+.nowcard .nowtitle.freetime{letter-spacing:.16em}
 .nowcard .nextbox{border-left:5px solid var(--blue);padding-left:14px;margin-top:14px;font-size:17px;font-weight:700}
 .nowcard .nextbox b{font-size:21px}
 .seg{display:flex;background:var(--line);border-radius:18px;padding:5px;gap:4px;margin:0 0 14px}
@@ -2729,8 +2731,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.2.3";
-const APP_BUILD="2026/12/16 21:05";
+const APP_VERSION="v10.2.4";
+const APP_BUILD="2026/12/16 21:06";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -4760,7 +4762,7 @@ function nowCardHTML(){
    +'<div class="nextbox">いまの予定です<br><b>'+(cat?cat.icon+" ":"")+esc(ongoing.sched.title)+'</b><br>'
    +(ongoing.sched.time||"")+(ongoing.sched.endTime?"〜"+ongoing.sched.endTime:"")+'</div>';
  }else{
-  h+='<div class="nowtitle">FREETIME</div>';
+  h+='<div class="nowtitle freetime">FREETIME</div>';
   if(next){
    const mins=Math.max(0,Math.round((next.start-now)/60000));
    const wait=mins>=1440?Math.floor(mins/1440)+"日"+Math.floor(mins%1440/60)+"時間":Math.floor(mins/60)+"時間"+(mins%60)+"分";
@@ -10456,6 +10458,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v10.2.4","NOWカードの「FREETIME」の文字間隔を少し開けた"],
  ["2026年12月16日","v10.2.3","予定一覧で「ふつう」の種類表示を出さないようにし、行の右側にゴミ箱ボタンを追加。NOWカードの色を少し濃く"],
  ["2026年12月16日","v10.2.2","横スライドのページ切替を軽いタッチでできるように（端の幅を広げ、必要な移動量を短縮）。入力シートの中でも切替可能に"],
  ["2026年12月16日","v10.2.1","運動・食事カードの記録表示がはみ出して切れる問題を修正"],
