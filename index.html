@@ -2450,7 +2450,7 @@ function explainBalance(){
 
 /* ---------- 画面状態 ---------- */
 let tab="home";
-let ui={finMonth:today().slice(0,7),mealDate:today(),exDate:today(),schedRange:"week",
+let ui={finMonth:today().slice(0,7),mealDate:today(),exDate:today(),schedRange:"today",
  finForm:null,mealForm:null,exForm:null,schedForm:null,schedFormOpen:false,schedDetail:null,finFormOpen:false,exFormOpen:false,calMonth:today().slice(0,7),draft:null,trendDays:7,noteFolderId:"",contactQuery:"",noteForm:null,contactForm:null,
  drawerOpen:false,todoFolderId:"",todoQuery:"",todoFilter:"all",todoSort:"due",todoForm:null,todoDoneOpen:false,
  contactFolderId:"",contactSort:"pri",exportMonth:today().slice(0,7),setupGuide:null,homeOpen:""};
@@ -2593,8 +2593,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v8.6.1";
-const APP_BUILD="2026/12/16 19:09";
+const APP_VERSION="v8.6.2";
+const APP_BUILD="2026/12/16 19:11";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -9830,6 +9830,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v8.6.2","予定ページの初期表示を「今日」に変更"],
  ["2026年12月16日","v8.6.1","予定ページのNOWカードに薄い色を追加"],
  ["2026年12月16日","v8.6.0","予定一覧をシンプルにし、タップで詳細画面へ"],
  ["2026年12月16日","v8.5.1","「スーパーチャージ」を「スーパーへチャージ」に"],
@@ -9870,7 +9871,7 @@ const UPDATE_HISTORY=[
 ];
 function updateHistoryHTML(){
  let h='<details class="acc"><summary>📜 アップデート記録'+helpBtn("updateHistory")+'</summary><div class="inner">'+helpBox("updateHistory");
- h+='<p class="muted">過去にこんな作業をしました。新しい順です。<br>作業開始は2026年12月16日未明（0時ごろの依頼から）で、同日19時台までにv8.6.1まで来ています。今日一日でここまで進みました。</p>';
+ h+='<p class="muted">過去にこんな作業をしました。新しい順です。<br>作業開始は2026年12月16日未明（0時ごろの依頼から）で、同日19時台までにv8.6.2まで来ています。今日一日でここまで進みました。</p>';
  let lastDate="";
  for(const [date,ver,text] of UPDATE_HISTORY){
   if(date!==lastDate){h+='<div class="hist-date">'+esc(date)+'</div>';lastDate=date}
