@@ -2599,8 +2599,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v8.7.3";
-const APP_BUILD="2026/12/16 19:26";
+const APP_VERSION="v8.7.4";
+const APP_BUILD="2026/12/16 19:27";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -4054,7 +4054,8 @@ function weightCardHTML(){
 }
 function homeHTML(){
  const b=balanceToday(),ms=monthSummary(today().slice(0,7));
- const todays=occurrencesOn(today());
+ /* ホームの「次の予定」では、終了時刻を過ぎた今日の予定は出さない（進行中は残す） */
+ const todays=occurrencesOn(today()).filter(o=>occurrenceEnd(o)>new Date());
  const todayTodos=todosForDay(today());
  const totalBal=data.accounts.filter(a=>!a.archived).reduce((s,a)=>s+balanceOf(a.id),0);
  const mainAccs=["cash","bank","paypay"].map(id=>byId(data.accounts,id)).filter(a=>a&&!a.archived);
@@ -4100,7 +4101,7 @@ function homeHTML(){
    const done=(o.sched.doneDates||[]).includes(today());
    return '<div class="row schedrow'+(done?" done":"")+'"><button type="button" class="grow schedtap" aria-label="予定の詳細を開く" onclick="openSchedDetail(\''+o.sched.id+"','"+today()+"')\">"+'<small>'+esc(schedTimeText(o))+(done?'　<span class="scheddone-label">✓ 完了</span>':"")+'</small><b style="'+(done?"text-decoration:line-through;color:var(--sub)":"")+'">'+(done?"✓ ":"")+esc(o.sched.title)+'</b></button></div>';
   }).join("");
- }else schedDetail+='<p class="muted">今日の予定はありません。</p>';
+ }else schedDetail+='<p class="muted">今日の残りの予定はありません。</p>';
  schedDetail+='<div class="daysec todo">✅ Todo（期限）<span class="cnt">'+todayTodos.length+'件</span></div>';
  schedDetail+=todayTodos.length?todayTodos.map(x=>todoSchedRowHTML(x)).join(""):'<p class="muted">期限のTodoはありません。</p>';
  schedDetail+='<button type="button" class="btn blue full" onclick="go(\'schedule\')">📅 予定ページを開く</button></div>';
@@ -4339,6 +4340,14 @@ function nextOccurrence(s,from){
 function occurrencesOn(date){
  return alive(data.schedules).filter(s=>nextOccurrence(s,date)===date)
   .map(s=>({sched:s,date})).sort((a,b)=>(a.sched.time||"99").localeCompare(b.sched.time||"99"));
+}
+/* 予定の回の終了日時。終日・時刻なしはその日の終わり、終了時刻なしは開始から1時間（nowNextSchedと同じ基準） */
+function occurrenceEnd(o){
+ const s=o.sched;
+ const endD=s.endDate&&s.endDate>s.date?addDays(o.date,diffDays(s.date,s.endDate)):o.date;
+ if(s.allDay||!s.time)return schedDateTime(addDays(endD,1),"00:00");
+ if(s.endTime)return schedDateTime(endD,s.endTime);
+ return new Date(schedDateTime(o.date,s.time).getTime()+60*60000);
 }
 function schedDone(s,date){return (s.doneDates||[]).includes(date)}
 function countdownList(){
@@ -9908,6 +9917,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v8.7.4","ホームの次の予定から、終わった今日の予定を除くように"],
  ["2026年12月16日","v8.7.3","体重の日付欄と体重欄が重ならないよう修正"],
  ["2026年12月16日","v8.7.2","ホームの体重の記録ボタンが画面内に収まるよう配置を修正"],
  ["2026年12月16日","v8.7.1","体重入力で733→73.3と自動で小数点。当日分は確認なしで更新"],
