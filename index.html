@@ -1258,6 +1258,9 @@ html[data-font="large"] .err-item .err-when{font-size:15px}
 "use strict";
 /* MY LIFE 作り直し版 — 単一ファイル / localStorage保存 / 外部通信なし */
 const KEY="mylife-rebuild-v1";
+/* v8.2.4: 更新完了ポップアップ用。起動時点で既存データがあったか */
+let hadStoredDataAtLoad=false;
+try{hadStoredDataAtLoad=!!localStorage.getItem(KEY)}catch(e){}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -2397,7 +2400,7 @@ function deepLinksHTML(){
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
 const APP_VERSION="v8.2.4";
-const APP_BUILD="2026/12/16 18:21";
+const APP_BUILD="2026/12/16 18:24";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -9533,7 +9536,7 @@ function checkUpdateResult(){
  try{localStorage.removeItem(UPDATE_PENDING_KEY)}catch(e){}
  try{last=localStorage.getItem(LAST_VERSION_KEY)}catch(e){}
  try{localStorage.setItem(LAST_VERSION_KEY,APP_VERSION)}catch(e){}
- if(last&&last!==APP_VERSION){
+ if((last&&last!==APP_VERSION)||(!last&&hadStoredDataAtLoad)){
   showUpdatePopup("更新完了","最新版 "+APP_VERSION+" になりました。記録はそのまま残っています。",false);
   return "updated";
  }
