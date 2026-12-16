@@ -1437,6 +1437,12 @@ html[data-font="large"] .formactions .btn.danger.sub.full{min-height:52px!import
 .mealcard small,.excard small{flex-basis:100%}
 .mealcard{min-height:92px}
 html[data-font="large"] .mealcard{min-height:100px}
+/* v10.3.8: チップ選択で幅が変わらず並びが動かないよう、✓の場所を常に確保し太さもそろえる */
+.chip{font-weight:800}
+.chip.on{font-weight:800}
+.chip::before{content:"✓ ";visibility:hidden}
+.chip.on::before{content:"✓ ";visibility:visible}
+.scrollrow .chip::before,.minrow .chip::before{content:""}
 </style>
 </head>
 <body>
@@ -2780,8 +2786,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.3.7";
-const APP_BUILD="2026/12/16 22:15";
+const APP_VERSION="v10.3.8";
+const APP_BUILD="2026/12/16 22:23";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -10672,6 +10678,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v10.3.8","カテゴリなどのチップをタップしても並びが動かないようにした"],
  ["2026年12月16日","v10.3.7","天気の更新ボタンを押しやすい大きさにした"],
  ["2026年12月16日","v10.3.6","体重グラフの期間タブ「月」を「1ヶ月」にして、週→1ヶ月→3ヶ月→6ヶ月→年の順が分かるようにした"],
  ["2026年12月16日","v10.3.5","いつもの記録の追加フォームは最初は未選択にして、選んでから追加する形にした"],
