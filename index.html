@@ -1115,6 +1115,46 @@ html[data-motion=reduce] .nav button.on .ico{transform:none!important}
 .pastegrid{display:grid;grid-template-columns:1fr 118px;gap:8px}
 .pastegrid .field{margin-bottom:8px}
 input[type=file]{width:100%;font-size:15px;padding:8px 0}
+/* v7.2.0: レシート写真OCR */
+.receipt-photo-btns{display:flex;gap:8px;margin:10px 0}
+.receipt-photo-btns label{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer}
+.receipt-photo-btns input{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
+.receipt-ocr-status{margin:10px 0;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:var(--tint-blue)}
+.receipt-ocr-status.error{background:var(--tint-warm);border-color:var(--warn)}
+.receipt-ocr-bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:8px}
+.receipt-ocr-bar i{display:block;height:100%;background:var(--blue);border-radius:999px;transition:width .25s}
+.receipt-preview{width:100%;max-height:260px;object-fit:contain;border:2px solid var(--line);border-radius:14px;background:var(--surface)}
+.receipt-paste-sub{margin-top:12px;border-top:2px dashed var(--line);padding-top:8px}
+.receipt-paste-sub>summary{cursor:pointer;font-weight:800;color:var(--sub);padding:6px 2px}
+/* v7.2.1: レシート反映時の支払い方法確認（記録ボタンの近くで目立たせる） */
+.receipt-paymethod{border:3px solid var(--blue);border-radius:16px;padding:12px;margin:12px 0;background:var(--tint-blue)}
+.receipt-paymethod.unknown{border-color:var(--warn);background:var(--tint-warm)}
+.receipt-paymethod-title{font-size:19px;font-weight:900;margin:0 0 4px}
+.receipt-paymethod-note{margin:0 0 10px;color:var(--sub);font-weight:700}
+.receipt-paymethod .chips{margin:0}
+
+/* v7.3.0: レシート撮影画面（読み取れそうなときに緑枠） */
+.receipt-photo-btns>*{flex:1}
+.receipt-photo-btns>button{display:flex;align-items:center;justify-content:center;text-align:center}
+.receipt-camera{position:fixed;inset:0;z-index:400;background:#05080c;color:#fff;display:flex;flex-direction:column}
+.receipt-camera-top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:rgba(5,8,12,.92)}
+.receipt-camera-top b{flex:1;font-size:18px}
+.receipt-camera-close{border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;min-width:46px;height:46px;font-size:20px;font-weight:900}
+.receipt-camera-stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#000}
+.receipt-camera video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.receipt-camera-guide{position:absolute;left:50%;top:47%;width:min(82vw,430px);height:min(66vh,640px);height:min(66dvh,640px);transform:translate(-50%,-50%);border:4px solid rgba(255,255,255,.92);border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.42);pointer-events:none;transition:border-color .18s,box-shadow .18s}
+.receipt-camera.ready .receipt-camera-guide{border-color:#22c55e;box-shadow:0 0 0 9999px rgba(0,0,0,.42),0 0 0 3px rgba(34,197,94,.35),0 0 24px rgba(34,197,94,.75)}
+.receipt-camera-status{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);max-width:calc(100% - 28px);padding:9px 16px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;font-weight:900;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.receipt-camera.ready .receipt-camera-status{background:#16a34a}
+.receipt-camera-error{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);padding:18px;border-radius:18px;background:rgba(20,26,36,.94);border:2px solid rgba(255,255,255,.35);text-align:center;line-height:1.6}
+.receipt-camera-error[hidden]{display:none}
+.receipt-camera-controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:14px 18px calc(16px + env(safe-area-inset-bottom));background:rgba(5,8,12,.94)}
+.receipt-camera-shutter{width:78px;height:78px;border-radius:50%;border:6px solid #fff;background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 4px rgba(0,0,0,.45);cursor:pointer}
+.receipt-camera.ready .receipt-camera-shutter{background:#22c55e}
+.receipt-camera-shutter:disabled{opacity:.45}
+.receipt-camera-fallback{justify-self:end;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:10px 13px;font-weight:800}
+html[data-motion="reduce"] .receipt-camera-guide{transition:none}
+@media (prefers-reduced-motion:reduce){.receipt-camera-guide{transition:none}}
 /* v7.0.2: ヘッダー日付に西暦・和暦（全幅で省略なし）＋バージョン太字 */
 html{scroll-padding-top:108px}
 .apphead{display:block}
@@ -1438,6 +1478,7 @@ function setCurrentBalance(accountId,entered,excludeId){
 function syncBeforeBalanceFix(){
  try{if(typeof syncFinForm==="function")syncFinForm()}catch(e){}
  try{if(typeof syncShopForm==="function")syncShopForm()}catch(e){}
+ try{if(typeof syncReceiptPaste==="function")syncReceiptPaste()}catch(e){}
 }
 function openBalanceFix(ctx,accountId){
  syncBeforeBalanceFix();
@@ -2132,6 +2173,7 @@ function swipeNavBlocked(){
  if(!swipeNavOn())return true;
  if(!NAV_TABS.some(t=>t[0]===swipeCurrentId()))return true;
  if(ui.drawerOpen||ui.lpMenu||ui.memoMenu||ui.memoListMenu||ui.photoViewId)return true;
+ if(typeof receiptCameraState!=="undefined"&&receiptCameraState.open)return true; /* レシート撮影中 */
  if(ui.wiz||ui.draft||ui.setupGuide)return true; /* 段階的入力・ミカサ確認・初期設定ガイド */
  if(ui.schedFormOpen||ui.finFormOpen||ui.exFormOpen||ui.debtOpen)return true;
  if(ui.mealView||ui.memoView)return true; /* 食事の各画面・メモエディタ等 */
@@ -2155,7 +2197,7 @@ function swipeTouchStart(ev){
  if(swipeNavBlocked())return;
  if(!ev||!ev.touches||ev.touches.length!==1)return; /* 2本指は対象外 */
  const t=ev.touches[0],target=ev.target;
- if(target&&target.closest&&target.closest("input,select,textarea,[contenteditable],.scrollrow,.nav,.draghandle,.mm-overlay,.drawer"))return;
+ if(target&&target.closest&&target.closest("input,select,textarea,[contenteditable],.scrollrow,.nav,.draghandle,.mm-overlay,.drawer,.receipt-camera"))return;
  const width=(typeof window!=="undefined"&&window.innerWidth)||0;
  if(!(t.clientX<=SWIPE_EDGE||t.clientX>=width-SWIPE_EDGE))return;
  swipeStart={x:t.clientX,y:t.clientY,t:Date.now()};
@@ -2211,7 +2253,7 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v7.1.4";
+const APP_VERSION="v7.3.0";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -2310,7 +2352,7 @@ vending:"メモに「自販機」と入っている支出を集めた集計で�
 debit:"毎月の引き落とし日を登録しておくと、あと何日かと、口座残高が足りているかが見えます。例：「家賃・管理費・毎月27日・45,000円・銀行口座」。金額は目安で大丈夫です。実際の支払いは、引き落とされたら家計簿に支出として記録してください。",
 eve:"明日、種類が注射・病院の予定があると、前日にホームと朝の確認リストでお知らせします。例：「明日は注射の日」。準備や持ち物の確認に使ってください。",
 sleep:"寝た時刻と起きた時刻から睡眠時間を計算します。「今寝る」を押しておくと、起きたときに「今起きた」で1回で記録できます。時刻を直接入れて保存することもでき、記録は編集・削除できます。週の振り返りに平均睡眠時間が出ます。",
-receiptPaste:"レシートの写真をモコのチャットに送ると、店名・品名・金額・カテゴリの行に読み取って、貼れる形で返します。例：「業務スーパー 食材 1800円 食費」「業務スーパー 洗剤 500円 雑費」。ここに貼って「読み取る」を押すと、1行ずつ品名・金額・カテゴリに分かれて出るので、1つずつ確認・修正・削除してから、まとめて家計簿に記録できます。支払い口座は選べて、業務スーパー・エコスの行があるとその口座が最初に選ばれます。合計と記録後の残高も出て、残高が足りないときは案内が出ます。読み取りは完璧ではないので、金額はレシートと見比べてください。",
+receiptPaste:"「撮影して読み取る」を押すとカメラ画面が開きます。レシート全体を枠に入れて、枠が緑になって「撮影可能です」と出たら撮影してください。枠の色は明るさなどからの目安です。カメラが使えないときは、従来の写真選択に案内します。写真を選ぶ形でも、この端末のブラウザの中で文字を読み取り、この端末のブラウザの中で文字を読み取り、品名・カテゴリ・金額の確認一覧を自動で作ります。最初だけ読み取り部品と言語データを通信で読み込むため、少し時間がかかります。写真は外部に送られません。読み取りは完璧ではないので、1つずつ確認・修正・削除してから、まとめて家計簿に記録してください。記録ボタンの近くに「支払い方法」を大きく表示します。レシートの「現金」「お預かり」「PayPay」「クレジット」などの文字や店名から支払い方法を推定し、推定した場合はその旨を表示します。分からないときは、記録前に支払い方法を選ぶよう案内します。合計と記録後の残高も出て、残高が足りないときは案内が出ます。うまく読めないときは、明るい場所でレシート全体をまっすぐ大きく撮り直してください。文章を貼る形も予備として残しています。",
 mealPaste:"外食の写真をモコのチャットに送ると、品名とカロリーの目安を、貼れる形で返します。例：「ラーメン 650kcal」「餃子 300kcal」。ここに貼って「読み取る」を押すと、1品ずつ確認・修正・削除してから、選んだ食事（朝・昼・夜・間食）にまとめて記録できます。カロリーは写真からの目安なので、量に合わせて直してください。",
 mealPhoto:"食事の写真を付けられます。写真は小さく縮小して、この端末の中だけに保存されます。記録一覧に小さな写真が出て、タップすると大きく見られます。削除は食事の編集画面からできます。写真が増えると保存容量を圧迫するので、20枚を超えるとお知らせします。写真だけではカロリーは入らないので、品名とカロリーは手動欄・食品タップ・貼り付けで入れてください。外食の写真をモコのチャットに送ると、品名とカロリーの目安を貼れる形で返します。",
 chatgpt:"記録を文章にまとめてコピーします。ChatGPTに貼り付けると、その内容が外部に送られます。金額や体重も含まれるので、送る前に確認してください。"
@@ -4488,14 +4530,51 @@ function receiptCatByName(name){
   ||data.expenseCats.find(c=>c.name===name)||null;
 }
 function inferReceiptCat(text){
+ const t=String(text||"");
+ /* ユーザーのキーワード辞書（支出）を最優先 */
+ try{
+  const kw=matchMikasaKeyword(t);
+  if(kw&&kw.type==="expense"){const c=kwCatOf(kw);if(c)return c}
+ }catch(e){}
  for(const alias in RECEIPT_CAT_ALIAS)
-  if(text.indexOf(alias)>=0)return receiptCatByName(RECEIPT_CAT_ALIAS[alias]);
- for(const c of data.expenseCats)if(c.name&&text.indexOf(c.name)>=0)return c;
- if(/タバコ|たばこ|煙草|洗剤|シャンプー|石けん|石鹸|ティッシュ|トイレットペーパー|ゴミ袋|電池/.test(text))
+  if(t.indexOf(alias)>=0)return receiptCatByName(RECEIPT_CAT_ALIAS[alias]);
+ /* ミカサのカテゴリ推定ルールも活用 */
+ try{
+  for(const rule of MIKASA_EXPENSE_RULES){
+   if(rule[0].test(t)){
+    const c=receiptCatByName(rule[1])||(rule[2]?receiptCatByName(rule[2]):null);
+    if(c)return c;
+   }
+  }
+ }catch(e){}
+ for(const c of data.expenseCats)if(c.name&&c.name!=="その他"&&t.indexOf(c.name)>=0)return c;
+ if(/タバコ|たばこ|煙草|洗剤|柔軟剤|漂白|シャンプー|リンス|石けん|石鹸|歯磨|歯ブラシ|ティッシュ|トイレット|ゴミ袋|ごみ袋|ラップ|アルミホイル|キッチンペーパー|電池|マスク|除菌|掃除|スポンジ|日用品|文具|ノート|ボールペン/.test(t))
   return receiptCatByName("雑費");
- if(/自販機|コーヒー|お茶|ジュース|あんぱん|パン|おにぎり|弁当|牛乳|卵/.test(text))
+ if(/自販機|コーヒー|お茶|紅茶|ジュース|あんぱん|パン|おにぎり|弁当|牛乳|卵|米|ごはん|ご飯|麺|ラーメン|うどん|そば|パスタ|肉|豚|牛|鶏|魚|野菜|果物|りんご|バナナ|みかん|惣菜|サラダ|スープ|カレー|冷凍|ヨーグルト|チーズ|バター|ジャム|ハム|ソーセージ|豆腐|納豆|味噌|醤油|しょうゆ|砂糖|塩|食用油|お菓子|チョコ|クッキー|アイス|プリン|ケーキ/.test(t))
   return receiptCatByName("食費");
  return null;
+}
+/* v7.2.1: レシート文字・店名から支払い方法を推定する。
+   明示された支払い方法を店名より優先し、推定理由も確認画面へ返す。 */
+function inferReceiptPayment(text,store){
+ const t=normDigits(text||"").replace(/[\s　]/g,"");
+ const st=String(store||"").replace(/[\s　]/g,"");
+ const rules=[
+  [/PayPay|ペイペイ/i,"paypay","PayPay"],
+  [/クレジットカード|クレジット|カード支払|カード払|カード利用|VISA|Mastercard|JCB|AMEX/i,"credit","クレジットカード"],
+  [/お預かり|お預り|お釣り|おつり|釣銭|現金/i,"cash","現金"],
+  [/口座引き落とし|口座振替|銀行口座/i,"bank","銀行口座"],
+  [/PASMO/i,"pasmo","PASMO"]
+ ];
+ for(const rule of rules){
+  if(rule[0].test(t))return{accountId:rule[1],accountInferred:true,
+   accountSource:"レシートの「"+rule[2]+"」から推定しました。違ったら下のチップで直してね"};
+ }
+ if(st==="業務スーパー"||t.indexOf("業務スーパー")>=0)
+  return{accountId:"gyomu",accountInferred:true,accountSource:"店名「業務スーパー」から推定しました。違ったら下のチップで直してね"};
+ if(st==="エコス"||t.indexOf("エコス")>=0)
+  return{accountId:"ecos",accountInferred:true,accountSource:"店名「エコス」から推定しました。違ったら下のチップで直してね"};
+ return{accountId:"",accountInferred:false,accountSource:""};
 }
 function parseReceiptText(text){
  const items=[];let accountId="";
@@ -4538,7 +4617,368 @@ function parseReceiptText(text){
   if(!accountId&&store==="業務スーパー")accountId="gyomu";
   if(!accountId&&store==="エコス")accountId="ecos";
  }
- return{items:items,accountId:accountId};
+ const payment=inferReceiptPayment(text,(items.find(it=>it.store)||{}).store||"");
+ if(payment.accountId)accountId=payment.accountId;
+ return{items:items,accountId:accountId,
+  accountInferred:!!accountId,
+  accountSource:payment.accountSource||(accountId?"文章の支払い方法から推定しました。違ったら下のチップで直してね":"")};
+}
+
+/* ----- v7.2.0: レシート写真OCR（ブラウザ内・Tesseract.js） ----- */
+function cleanReceiptItemName(name){
+ let n=String(name||"").trim();
+ n=n.replace(/^[\s※＊*・\-–—:：|｜]+/,"").replace(/[\s※＊*・\-–—:：|｜]+$/,"");
+ n=n.replace(/^\d{4,}[\s\-]+/,""); /* 商品コードらしき先頭の数字を外す */
+ n=n.replace(/[\s　]+(?=[ぁ-んァ-ヶ一-龥])/g,"").replace(/([ぁ-んァ-ヶ一-龥])[\s　]+/g,"$1");
+ n=n.replace(/\s+/g," ").trim();
+ n=n.replace(/[\s　]*\d+\s*(個|点|本|袋|パック|枚)$/,"").trim();
+ return n;
+}
+function parseReceiptOcrText(text){
+ const items=[];let store="",accountId="",date="";
+ const storeWords=["業務スーパー","エコス","セブンイレブン","ファミリーマート","ローソン","ミニストップ","デイリーヤマザキ","イオン","マックスバリュ","西友","ライフ","サミット","OKストア","ドラッグストア","コンビニ","スーパー"];
+ const skipRe=/合計|小計|総計|税込|税抜|消費税|内税|外税|対象額|お預|お釣|釣銭|ポイント|残高|電話|TEL|住所|領収|レシート|ありがとう|ご来店|登録番号|インボイス|割引|値引|クーポン|還元|電子マネー|交通系|レジ|担当|責任者|お会計|支払|クレジット|現金|PayPay|ペイペイ/i;
+ let pendingName="";
+ const lines=pasteLines(text);
+ lines.forEach((raw,idx)=>{
+  let line=normDigits(raw).replace(/[|｜]/g," ").replace(/\s+/g," ").trim();
+  const compact=line.replace(/[\s　]/g,"");
+  if(!date){
+   const dm=compact.match(/(20\d{2})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})日?/);
+   if(dm&&+dm[2]>=1&&+dm[2]<=12&&+dm[3]>=1&&+dm[3]<=31)
+    date=dm[1]+"-"+String(dm[2]).padStart(2,"0")+"-"+String(dm[3]).padStart(2,"0");
+  }
+  if(!store&&idx<8){
+   for(const w of storeWords){
+    if(compact.indexOf(w)>=0){store=w;break}
+   }
+   if(!store&&idx<4&&/(スーパー|コンビニ|ドラッグ|マート|ストア|薬局|百貨店|商店|食品館)$/.test(compact)
+      &&compact.length>=3&&compact.length<=20&&!/\d/.test(compact))store=compact;
+   if(store==="業務スーパー")accountId="gyomu";
+   if(store==="エコス")accountId="ecos";
+  }
+  if(skipRe.test(compact))return;
+  if(/^\d{4}[\/\-.年]/.test(compact)||/^\d{1,2}:\d{2}/.test(compact)||/^〒/.test(compact))return;
+  if(/^(店名|住所|電話|日付|時刻|No\.?|番号)/i.test(compact))return;
+  /* 金額だけの行は、直前の品名行と組み合わせる */
+  const onlyAmt=compact.match(/^[¥￥]?([0-9][0-9,]*)円?[※*軽]?$/);
+  if(onlyAmt&&pendingName){
+   const amount=Math.round(Number(onlyAmt[1].replace(/,/g,"")));
+   if(amount>=10&&amount<=200000){
+    const name=cleanReceiptItemName(pendingName);
+    if(name){
+     const cat=inferReceiptCat(name)||receiptCatByName(/スーパー|コンビニ|エコス|イオン|西友|ライフ|サミット|マックスバリュ/.test(store)?"食費":"その他")||data.expenseCats[0];
+     items.push({store:store,name:name,amount:amount,categoryId:cat?cat.id:""});
+    }
+   }
+   pendingName="";return;
+  }
+  let name="",amount=null;
+  /* 例: 牛乳 @198×2 396 / 牛乳 198*2 396 */
+  let m=line.match(/^(.*?)[\s　]*[@＠]?\s*([0-9][0-9,]*)\s*[x×*]\s*(\d+)\s*[¥￥]?\s*([0-9][0-9,]*)\s*円?\s*[※*軽]?\s*$/);
+  if(m&&m[1].trim()){name=m[1];amount=Math.round(Number(m[4].replace(/,/g,"")))}
+  if(amount===null){
+   /* 例: 洗剤 500 / 洗剤 ¥500 / 洗剤 500円 */
+   m=line.match(/^(.*?)[\s　:：]*[¥￥]?\s*([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)\s*円?\s*[※*軽]?\s*$/);
+   if(m&&m[1].trim()){name=m[1];amount=Math.round(Number(m[2].replace(/,/g,"")))}
+  }
+  if(amount!==null&&amount>=10&&amount<=200000){
+   name=cleanReceiptItemName(name);
+   /* 品名が数字・記号だけ、または店名そのものは品目にしない */
+   if(name&&/[ぁ-んァ-ヶ一-龥a-zA-Z]/.test(name)&&name!==store&&!/^\d+$/.test(name)){
+    const cat=inferReceiptCat(name)||receiptCatByName(/スーパー|コンビニ|エコス|イオン|西友|ライフ|サミット|マックスバリュ/.test(store)?"食費":"その他")||data.expenseCats[0];
+    items.push({store:store,name:name,amount:amount,categoryId:cat?cat.id:""});
+    pendingName="";return;
+   }
+  }
+  /* 金額のない行は、次の行が金額だけの場合に備えて品名候補にする */
+  if(idx>=2&&compact.length>=2&&compact.length<=30&&/[ぁ-んァ-ヶ一-龥]/.test(compact)
+     &&!/\d{3,}/.test(compact)&&compact!==store)pendingName=line;
+ });
+ const payment=inferReceiptPayment(text,store);
+ return{items:items,store:store,accountId:payment.accountId||accountId,
+  accountInferred:!!(payment.accountId||accountId),
+  accountSource:payment.accountSource||(accountId?"店名から推定しました。違ったら下のチップで直してね":""),date:date};
+}
+let receiptOcrLibPromise=null;
+function loadReceiptOcrLib(){
+ if(typeof window!=="undefined"&&window.Tesseract)return Promise.resolve(window.Tesseract);
+ if(receiptOcrLibPromise)return receiptOcrLibPromise;
+ receiptOcrLibPromise=new Promise((resolve,reject)=>{
+  const sc=document.createElement("script");
+  sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+  sc.onload=()=>{if(window.Tesseract)resolve(window.Tesseract);else{receiptOcrLibPromise=null;reject(new Error("ocr lib missing"))}};
+  sc.onerror=()=>{receiptOcrLibPromise=null;reject(new Error("ocr lib load failed"))};
+  document.head.appendChild(sc);
+ });
+ return receiptOcrLibPromise;
+}
+function setReceiptOcr(state,progress,message){
+ const rp=ensureReceiptPaste();
+ rp.ocr={state:state,progress:Math.max(0,Math.min(100,Math.round(progress||0))),message:message||""};
+ const box=$("rp-ocr-status"),msg=$("rp-ocr-msg"),bar=$("rp-ocr-bar-fill");
+ if(box&&msg&&bar){
+  box.className="receipt-ocr-status"+(state==="error"?" error":"");
+  msg.textContent=rp.ocr.message+(state==="loading"||state==="recognizing"?"（"+rp.ocr.progress+"%）":"");
+  bar.style.width=rp.ocr.progress+"%";
+ }else{ui.receiptOpen=true;render()}
+}
+function prepareReceiptImage(file){
+ return new Promise(resolve=>{
+  try{
+   const url=URL.createObjectURL(file);
+   const img=new Image();
+   img.onload=function(){
+    try{
+     let w=img.width,h=img.height;
+     const maxSide=2200,minSide=1400;
+     if(Math.max(w,h)>maxSide){const k=maxSide/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}
+     else if(Math.max(w,h)<minSide){const k=minSide/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}
+     const cv=document.createElement("canvas");cv.width=w;cv.height=h;
+     const ctx=cv.getContext("2d");
+     try{ctx.filter="grayscale(1) contrast(1.25)"}catch(e){}
+     ctx.drawImage(img,0,0,w,h);
+     URL.revokeObjectURL(url);
+     if(cv.toBlob)cv.toBlob(b=>resolve(b||file),"image/jpeg",0.92);
+     else resolve(file);
+    }catch(e){URL.revokeObjectURL(url);resolve(file)}
+   };
+   img.onerror=function(){URL.revokeObjectURL(url);resolve(file)};
+   img.src=url;
+  }catch(e){resolve(file)}
+ });
+}
+
+/* ----- v7.3.0: レシート撮影画面（緑枠ガイド） ----- */
+let receiptCameraState={open:false,stream:null,timer:null,ready:false,candidate:null,streak:0,busy:false,overlay:null};
+function receiptPixelStats(data,w,h,rect,inside){
+ let n=0,bright=0,dark=0,sum=0;
+ const step=Math.max(2,Math.floor(Math.min(w,h)/90)||2);
+ for(let y=Math.floor(step/2);y<h;y+=step){
+  for(let x=Math.floor(step/2);x<w;x+=step){
+   const inRect=x>=rect.x&&x<rect.x+rect.w&&y>=rect.y&&y<rect.y+rect.h;
+   if(inRect!==inside)continue;
+   const i=(y*w+x)*4,r=data[i]||0,g=data[i+1]||0,b=data[i+2]||0;
+   const lum=.2126*r+.7152*g+.0722*b;
+   const mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+   const sat=mx?((mx-mn)/mx):0;
+   n++;sum+=lum;
+   if(lum>=165&&sat<=.38)bright++;
+   if(lum<=115)dark++;
+  }
+ }
+ if(!n)return{count:0,bright:0,dark:0,mean:0};
+ return{count:n,bright:bright/n,dark:dark/n,mean:sum/n};
+}
+function analyzeReceiptFramePixels(data,w,h,rect){
+ if(!data||!(w>0)||!(h>0)||!rect||!(rect.w>0)||!(rect.h>0))
+  return{ready:false,reason:"no-frame",inside:null,outside:null,contrast:0};
+ const r={x:Math.max(0,Math.min(w-1,rect.x)),y:Math.max(0,Math.min(h-1,rect.y))};
+ r.w=Math.max(1,Math.min(w-r.x,rect.w));r.h=Math.max(1,Math.min(h-r.y,rect.h));
+ const inside=receiptPixelStats(data,w,h,r,true);
+ const outside=receiptPixelStats(data,w,h,r,false);
+ const contrast=inside.bright-(outside.count?outside.bright:0);
+ /* 白い紙が枠の半分以上＋文字らしい暗い部分が少しある＋周りより明るい、で緑枠。
+    レシートが画面いっぱいのときは、枠内が十分に明るければ周りとの差がなくてもよい。 */
+ const ready=inside.bright>=.55&&inside.mean>=145&&inside.dark>=.015&&inside.dark<=.42
+  &&(contrast>=.16||inside.bright>=.78);
+ let reason="ready";
+ if(!ready){
+  if(inside.mean<105)reason="dark";
+  else if(inside.bright<.55)reason="paper";
+  else if(inside.dark<.015)reason="text";
+  else if(inside.dark>.42)reason="shadow";
+  else reason="contrast";
+ }
+ return{ready:ready,reason:reason,inside:inside,outside:outside,contrast:contrast};
+}
+function receiptGuideSourceRect(videoW,videoH,stageRect,guideRect){
+ if(!(videoW>0)||!(videoH>0)||!stageRect||!guideRect)return null;
+ const scale=Math.max(stageRect.width/videoW,stageRect.height/videoH);
+ const offsetX=(stageRect.width-videoW*scale)/2;
+ const offsetY=(stageRect.height-videoH*scale)/2;
+ const x=(guideRect.left-stageRect.left-offsetX)/scale;
+ const y=(guideRect.top-stageRect.top-offsetY)/scale;
+ const w=guideRect.width/scale,h=guideRect.height/scale;
+ const cx=Math.max(0,Math.min(videoW-1,x)),cy=Math.max(0,Math.min(videoH-1,y));
+ return{x:cx,y:cy,w:Math.max(1,Math.min(videoW-cx,w)),h:Math.max(1,Math.min(videoH-cy,h))};
+}
+function setReceiptCameraReady(ready){
+ const st=receiptCameraState;
+ if(st.ready===ready)return;
+ st.ready=ready;
+ if(!st.overlay)return;
+ st.overlay.classList.toggle("ready",ready);
+ const status=st.overlay.querySelector(".receipt-camera-status");
+ if(status)status.textContent=ready?"撮影可能です":"レシート全体を枠に入れてね";
+}
+function updateReceiptCameraGuide(){
+ const st=receiptCameraState;
+ if(!st.open||!st.overlay)return;
+ const video=st.overlay.querySelector("video");
+ const stage=st.overlay.querySelector(".receipt-camera-stage");
+ const guide=st.overlay.querySelector(".receipt-camera-guide");
+ if(!video||!stage||!guide||!video.videoWidth||!video.videoHeight)return;
+ try{
+  const src=receiptGuideSourceRect(video.videoWidth,video.videoHeight,
+   stage.getBoundingClientRect(),guide.getBoundingClientRect());
+  if(!src)return;
+  const cw=180,ch=Math.max(80,Math.min(320,Math.round(cw*video.videoHeight/video.videoWidth)));
+  const cv=document.createElement("canvas");cv.width=cw;cv.height=ch;
+  const ctx=cv.getContext("2d",{willReadFrequently:true});
+  ctx.drawImage(video,0,0,cw,ch);
+  const img=ctx.getImageData(0,0,cw,ch);
+  const kx=cw/video.videoWidth,ky=ch/video.videoHeight;
+  const result=analyzeReceiptFramePixels(img.data,cw,ch,
+   {x:src.x*kx,y:src.y*ky,w:src.w*kx,h:src.h*ky});
+  /* 一瞬の明暗で枠が点滅しないよう、2回続けて同じ判定で切り替える */
+  if(st.candidate===result.ready)st.streak++;
+  else{st.candidate=result.ready;st.streak=1}
+  if(st.streak>=2)setReceiptCameraReady(result.ready);
+ }catch(e){/* 解析できない端末では白枠のまま撮影できる */}
+}
+function showReceiptCameraError(message){
+ const st=receiptCameraState;
+ if(!st.overlay)return;
+ const box=st.overlay.querySelector(".receipt-camera-error");
+ const status=st.overlay.querySelector(".receipt-camera-status");
+ const shutter=st.overlay.querySelector(".receipt-camera-shutter");
+ if(box){box.hidden=false;box.querySelector("p").textContent=message}
+ if(status)status.textContent="カメラを使えませんでした";
+ if(shutter)shutter.disabled=true;
+ setReceiptCameraReady(false);
+}
+async function openReceiptCamera(){
+ const rp=ensureReceiptPaste();
+ if(rp.ocrBusy){toast("今、レシートを読み取っています");return}
+ if(receiptCameraState.open)return;
+ syncReceiptPaste();
+ const overlay=document.createElement("div");
+ overlay.className="receipt-camera";
+ overlay.setAttribute("role","dialog");
+ overlay.setAttribute("aria-label","レシート撮影");
+ overlay.innerHTML='<div class="receipt-camera-top"><button type="button" class="receipt-camera-close" aria-label="閉じる" onclick="closeReceiptCamera()">×</button><b>レシートを撮影</b></div>'
+  +'<div class="receipt-camera-stage"><video autoplay muted playsinline></video>'
+  +'<div class="receipt-camera-guide" aria-hidden="true"></div>'
+  +'<div class="receipt-camera-status" role="status" aria-live="polite">レシート全体を枠に入れてね</div>'
+  +'<div class="receipt-camera-error" hidden><p></p><button type="button" class="btn blue" onclick="receiptCameraFallback()">写真を選ぶ</button></div></div>'
+  +'<div class="receipt-camera-controls"><span></span>'
+  +'<button type="button" class="receipt-camera-shutter" aria-label="撮影する" onclick="captureReceiptCamera()"></button>'
+  +'<button type="button" class="receipt-camera-fallback" onclick="receiptCameraFallback()">写真を選ぶ</button></div>';
+ document.body.appendChild(overlay);
+ receiptCameraState={open:true,stream:null,timer:null,ready:false,candidate:null,streak:0,busy:false,overlay:overlay};
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  showReceiptCameraError("この端末・ブラウザではアプリ内カメラを使えません。下の「写真を選ぶ」から、従来どおり撮影または写真選択で読み取ってください。");
+  return;
+ }
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({
+   video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:2560}},audio:false});
+  if(!receiptCameraState.open||receiptCameraState.overlay!==overlay){
+   stream.getTracks().forEach(t=>t.stop());return;
+  }
+  receiptCameraState.stream=stream;
+  const video=overlay.querySelector("video");
+  video.srcObject=stream;
+  try{await video.play()}catch(e){}
+  updateReceiptCameraGuide();
+  receiptCameraState.timer=setInterval(updateReceiptCameraGuide,300);
+ }catch(e){
+  showReceiptCameraError("カメラの許可が得られないか、カメラを使えませんでした。下の「写真を選ぶ」から、従来どおり撮影または写真選択で読み取ってください。");
+ }
+}
+function closeReceiptCamera(){
+ const st=receiptCameraState;
+ if(st.timer)clearInterval(st.timer);
+ if(st.stream)st.stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});
+ if(st.overlay&&st.overlay.parentNode)st.overlay.parentNode.removeChild(st.overlay);
+ receiptCameraState={open:false,stream:null,timer:null,ready:false,candidate:null,streak:0,busy:false,overlay:null};
+}
+function receiptCameraFallback(){
+ closeReceiptCamera();
+ const input=document.getElementById("receipt-camera-file")||document.getElementById("receipt-photo-file");
+ if(input)input.click();
+ else toast("写真選択を開けませんでした。家計簿ページの「写真を選ぶ」を押してください");
+}
+function captureReceiptCamera(){
+ const st=receiptCameraState;
+ if(!st.open||st.busy||!st.overlay)return;
+ const video=st.overlay.querySelector("video");
+ if(!video||!video.videoWidth||!video.videoHeight){
+  showReceiptCameraError("カメラ映像をまだ取得できていません。少し待つか、下の「写真を選ぶ」を使ってください。");
+  return;
+ }
+ st.busy=true;
+ const shutter=st.overlay.querySelector(".receipt-camera-shutter");
+ if(shutter)shutter.disabled=true;
+ try{
+  let w=video.videoWidth,h=video.videoHeight;
+  const maxSide=2200;
+  if(Math.max(w,h)>maxSide){const k=maxSide/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}
+  const cv=document.createElement("canvas");cv.width=w;cv.height=h;
+  cv.getContext("2d").drawImage(video,0,0,w,h);
+  const done=blob=>{
+   if(!blob){st.busy=false;if(shutter)shutter.disabled=false;
+    showReceiptCameraError("写真を作れませんでした。下の「写真を選ぶ」を使ってください。");return}
+   closeReceiptCamera();
+   handleReceiptPhotoBlob(blob);
+  };
+  if(cv.toBlob)cv.toBlob(done,"image/jpeg",.92);
+  else done(null);
+ }catch(e){
+  st.busy=false;if(shutter)shutter.disabled=false;
+  showReceiptCameraError("撮影に失敗しました。下の「写真を選ぶ」を使ってください。");
+ }
+}
+async function handleReceiptPhotoBlob(file){
+ if(!file)return;
+ if(file.type&&file.type.indexOf("image/")!==0){alert("画像ファイルを選んでください");return}
+ const rp=ensureReceiptPaste();
+ if(rp.ocrBusy){toast("今、レシートを読み取っています");return}
+ syncReceiptPaste();
+ rp.ocrBusy=true;
+ try{if(rp.ocrPreview&&URL.revokeObjectURL)URL.revokeObjectURL(rp.ocrPreview)}catch(e){}
+ try{rp.ocrPreview=URL.createObjectURL(file)}catch(e){rp.ocrPreview=""}
+ ui.receiptOpen=true;
+ setReceiptOcr("loading",3,"読み取り部品を読み込んでいます（最初だけ通信します）");
+ try{
+  const Tesseract=await loadReceiptOcrLib();
+  setReceiptOcr("recognizing",8,"写真を準備しています");
+  const image=await prepareReceiptImage(file);
+  const result=await Tesseract.recognize(image,"jpn",{logger:function(m){
+   if(!m)return;
+   const pct=Math.round((m.progress||0)*100);
+   if(m.status==="recognizing text")setReceiptOcr("recognizing",15+Math.round(pct*0.83),"レシートの文字を読み取っています");
+   else if(/language|traineddata/i.test(m.status||""))setReceiptOcr("loading",5+Math.round(pct*0.08),"日本語の読み取りデータを読み込んでいます（最初だけ通信します）");
+   else if(m.status)setReceiptOcr("loading",5,"読み取りの準備をしています");
+  }});
+  const text=(result&&result.data&&result.data.text)||"";
+  const parsed=parseReceiptOcrText(text);
+  rp.text=text;
+  if(!parsed.items.length){
+   setReceiptOcr("error",0,"品目を読み取れませんでした。明るい場所で、レシート全体をまっすぐ大きく撮り直してみてください。下の「文章で貼る」に読み取った文字を入れたので、直して使うこともできます。");
+   ui.receiptOpen=true;render();
+   return;
+  }
+  rp.items=parsed.items;
+  rp.accountId=parsed.accountId||"";
+  rp.accountInferred=!!parsed.accountInferred;
+  rp.accountSource=parsed.accountSource||"";
+  if(parsed.date)rp.date=parsed.date;
+  setReceiptOcr("done",100,"読み取りました。1つずつ確認してね（精度は完璧ではありません）");
+  ui.receiptOpen=true;render();
+  toast(parsed.items.length+"件を読み取りました。1つずつ確認してね");
+ }catch(e){
+  setReceiptOcr("error",0,"読み取りに失敗しました。通信できる場所で、明るくまっすぐ撮った写真で試してください。");
+  ui.receiptOpen=true;render();
+ }finally{
+  rp.ocrBusy=false;
+ }
+}
+function handleReceiptPhoto(input){
+ const file=input&&input.files&&input.files[0];
+ if(input)input.value="";
+ if(file)handleReceiptPhotoBlob(file);
 }
 function parseMealPasteText(text){
  const items=[];
@@ -4559,8 +4999,15 @@ function parseMealPasteText(text){
 }
 /* ----- レシート貼り付け ----- */
 function ensureReceiptPaste(){
- if(!ui.receiptPaste)ui.receiptPaste={text:"",items:null,accountId:"paypay",date:today()};
- return ui.receiptPaste;
+ if(!ui.receiptPaste)ui.receiptPaste={text:"",items:null,accountId:"",accountInferred:false,accountSource:"",date:today(),ocr:null,ocrPreview:"",ocrBusy:false};
+ const rp=ui.receiptPaste;
+ if(rp.accountId===undefined)rp.accountId="";
+ if(rp.accountInferred===undefined)rp.accountInferred=false;
+ if(rp.accountSource===undefined)rp.accountSource="";
+ if(rp.ocr===undefined)rp.ocr=null;
+ if(rp.ocrPreview===undefined)rp.ocrPreview="";
+ if(rp.ocrBusy===undefined)rp.ocrBusy=false;
+ return rp;
 }
 function receiptPasteTotal(){
  const rp=ensureReceiptPaste();
@@ -4594,11 +5041,17 @@ function parseReceiptPaste(){
  const parsed=parseReceiptText(rp.text);
  if(!parsed.items.length){alert("読み取れる行がありませんでした。\n例：「業務スーパー 食材 1800円 食費」のように、店名・品名・金額・カテゴリの行を貼ってください");return}
  rp.items=parsed.items;
- if(parsed.accountId)rp.accountId=parsed.accountId;
+ rp.accountId=parsed.accountId||"";
+ rp.accountInferred=!!parsed.accountInferred;
+ rp.accountSource=parsed.accountSource||"";
  ui.receiptOpen=true;render();
  toast(parsed.items.length+"件を読み取りました。1つずつ確認してね");
 }
-function pickReceiptAccount(id){syncReceiptPaste();ensureReceiptPaste().accountId=id;ui.receiptOpen=true;render()}
+function pickReceiptAccount(id){
+ syncReceiptPaste();const rp=ensureReceiptPaste();
+ rp.accountId=id;rp.accountInferred=false;rp.accountSource="手動で選択しました";
+ ui.receiptOpen=true;render();
+}
 function deleteReceiptItem(idx){syncReceiptPaste();ensureReceiptPaste().items.splice(idx,1);ui.receiptOpen=true;render()}
 function addReceiptItem(){
  syncReceiptPaste();const rp=ensureReceiptPaste();
@@ -4608,12 +5061,16 @@ function addReceiptItem(){
  ui.receiptOpen=true;render();
 }
 function clearReceiptPaste(){
- ui.receiptPaste={text:"",items:null,accountId:"paypay",date:today()};
+ const old=ensureReceiptPaste();
+ try{if(old.ocrPreview&&URL.revokeObjectURL)URL.revokeObjectURL(old.ocrPreview)}catch(e){}
+ ui.receiptPaste={text:"",items:null,accountId:"",accountInferred:false,accountSource:"",date:today(),ocr:null,ocrPreview:"",ocrBusy:false};
  ui.receiptOpen=true;render();
 }
 function confirmReceiptPaste(){
  const rp=syncReceiptPaste();
- if(!rp.items||!rp.items.length){alert("先にレシートの文章を貼って「読み取る」を押してください");return}
+ if(!rp.items||!rp.items.length){alert("先にレシートの写真を選んで読み取るか、文章を貼って「読み取る」を押してください");return}
+ const payAcc=byId(data.accounts,rp.accountId);
+ if(!payAcc||payAcc.archived){alert("支払い方法は何ですか？\n記録ボタンの近くの「支払い方法」から、現金・PayPay・クレジットカードなどを選んでください");return}
  for(const it of rp.items){
   if(!it.name||!it.amount||it.amount<=0){alert("品名と金額が入っていない行があります。直すか、その行を削除してください");return}
   if(!byId(data.expenseCats,it.categoryId)){alert("カテゴリが選ばれていない行があります");return}
@@ -4631,24 +5088,50 @@ function confirmReceiptPaste(){
   bumpUsage("expenseCats",rec.categoryId)}
  bumpUsage("accounts",rp.accountId);
  const n=recs.length,total=receiptPasteTotal();
- ui.receiptPaste={text:"",items:null,accountId:rp.accountId,date:rp.date};
+ try{if(rp.ocrPreview&&URL.revokeObjectURL)URL.revokeObjectURL(rp.ocrPreview)}catch(e){}
+ ui.receiptPaste={text:"",items:null,accountId:"",accountInferred:false,accountSource:"",date:rp.date,ocr:null,ocrPreview:"",ocrBusy:false};
  save();celebrate("レシート"+n+"件・"+yen(total)+"を家計簿に記録しました");render();
+}
+function receiptPaymentHTML(rp){
+ const acc=byId(data.accounts,rp.accountId);
+ const selected=acc&&!acc.archived?acc:null;
+ const note=selected
+  ?(rp.accountInferred?(rp.accountSource||"レシートから推定しました。違ったら下のチップで直してね")
+                     :(rp.accountSource||"この支払い方法で家計簿に記録します"))
+  :"支払い方法が分かりませんでした。記録する前に、下から選んでください";
+ return '<div class="receipt-paymethod'+(selected?"":" unknown")+'" role="group" aria-label="支払い方法の確認">'
+  +'<p class="receipt-paymethod-title">💴 支払い方法：'+(selected?esc(selected.icon+" "+selected.name):"未選択")+'</p>'
+  +'<p class="receipt-paymethod-note">'+esc(note)+'</p>'
+  +chips(data.accounts.filter(a=>!a.archived),selected?selected.id:"","pickReceiptAccount")
+  +'</div>';
 }
 function receiptPasteHTML(){
  const rp=ensureReceiptPaste();
  const cats=data.expenseCats.filter(c=>!c.archived);
  let h='<details class="acc" id="receipt-section" ontoggle="ui.receiptOpen=this.open" '+(ui.receiptOpen?"open":"")
-  +'><summary>🧾 レシート貼り付け'+(rp.items&&rp.items.length?"（"+rp.items.length+"件・"+yen(receiptPasteTotal())+"）":"")
+  +'><summary>🧾 レシート読み取り'+(rp.items&&rp.items.length?"（"+rp.items.length+"件・"+yen(receiptPasteTotal())+"）":"")
   +helpBtn("receiptPaste")+'</summary><div class="inner">'+helpBox("receiptPaste");
- h+='<p class="muted" style="margin:0 0 8px">レシートの写真をモコのチャットに送ると、貼れる形で返します。ここに貼って「読み取る」を押すと、1つずつ確認・修正・削除してからまとめて記録できます。</p>';
- h+='<label class="field"><span>レシートの文章（1行に1品目・薄い文字は例です）</span>'
-  +'<textarea id="rp-text" rows="4" placeholder="例）業務スーパー 食材 1800円 食費&#10;例）業務スーパー 洗剤 500円 雑費">'+esc(rp.text)+'</textarea></label>';
- h+='<div class="btns"><button type="button" class="btn blue" style="flex:2" onclick="parseReceiptPaste()">読み取る</button>'
-  +'<button type="button" class="btn" onclick="fillReceiptExample()">例を入れる</button></div>';
+ h+='<p class="muted" style="margin:0 0 8px">レシートの写真を選ぶと、品名・カテゴリ・金額を自動で作ります。精度は完璧ではないので、1つずつ確認してね。最初だけ読み取り部品を通信で読み込みます。</p>';
+ h+='<div class="receipt-photo-btns">'
+  +'<button type="button" class="btn primary" onclick="openReceiptCamera()">📷 撮影して読み取る</button>'
+  +'<label class="btn blue">🖼️ 写真を選ぶ<input id="receipt-photo-file" type="file" accept="image/*" onchange="handleReceiptPhoto(this)"></label>'
+  +'<input id="receipt-camera-file" type="file" accept="image/*" capture="environment" onchange="handleReceiptPhoto(this)" style="display:none"></div>';
+ if(rp.ocrPreview)h+='<img class="receipt-preview" src="'+esc(rp.ocrPreview)+'" alt="選んだレシートの写真">';
+ if(rp.ocr){
+  const busy=rp.ocr.state==="loading"||rp.ocr.state==="recognizing";
+  h+='<div id="rp-ocr-status" class="receipt-ocr-status'+(rp.ocr.state==="error"?" error":"")+'" role="status">'
+   +'<div id="rp-ocr-msg">'+esc(rp.ocr.message)+(busy?"（"+rp.ocr.progress+"%）":"")+'</div>'
+   +(busy?'<div class="receipt-ocr-bar"><i id="rp-ocr-bar-fill" style="width:'+rp.ocr.progress+'%"></i></div>'
+          :'<div class="receipt-ocr-bar" style="display:none"><i id="rp-ocr-bar-fill" style="width:'+rp.ocr.progress+'%"></i></div>')
+   +'</div>';
+ }
+ h+='<details class="receipt-paste-sub"><summary>文章で貼る（予備）</summary>'
+  +'<label class="field"><span>レシートの文章（1行に1品目・薄い文字は例です）</span>'
+  +'<textarea id="rp-text" rows="4" placeholder="例）業務スーパー 食材 1800円 食費&#10;例）業務スーパー 洗剤 500円 雑費">'+esc(rp.text)+'</textarea></label>'
+  +'<div class="btns"><button type="button" class="btn blue" style="flex:2" onclick="parseReceiptPaste()">読み取る</button>'
+  +'<button type="button" class="btn" onclick="fillReceiptExample()">例を入れる</button></div></details>';
  if(rp.items){
-  h+='<div class="field" style="margin-top:10px"><span>支払い口座</span>'
-   +chips(data.accounts.filter(a=>!a.archived),rp.accountId,"pickReceiptAccount")+"</div>";
-  h+='<label class="field"><span>日付</span><input type="date" id="rp-date" value="'+esc(rp.date||today())+'" onchange="syncReceiptPaste()"></label>';
+  h+='<label class="field" style="margin-top:10px"><span>日付</span><input type="date" id="rp-date" value="'+esc(rp.date||today())+'" onchange="syncReceiptPaste()"></label>';
   if(rp.items.length){
    h+=rp.items.map((it,i)=>{
     const catOpts=cats.map(c=>'<option value="'+c.id+'"'+(c.id===it.categoryId?" selected":"")+">"+c.icon+" "+esc(c.name)+"</option>").join("");
@@ -4659,14 +5142,19 @@ function receiptPasteHTML(){
      +'<label class="field"><span>カテゴリ</span><select id="rp-cat-'+i+'">'+catOpts+'</select></label></div>'
      +'<button type="button" class="btn small danger" onclick="deleteReceiptItem('+i+')">この行を削除</button></div>';
    }).join("");
-   const total=receiptPasteTotal(),bal=balanceOf(rp.accountId);
+   const total=receiptPasteTotal();
+   const payAcc=byId(data.accounts,rp.accountId);
+   const hasPayAcc=payAcc&&!payAcc.archived;
+   const bal=hasPayAcc?balanceOf(rp.accountId):0;
    h+='<div class="explain"><p>🧾 合計 <b id="rp-total">'+yen(total)+'</b>（'+rp.items.length+'件）</p>'
-    +'<p>'+esc(accName(rp.accountId))+'残高：'+yen(bal)+' → <span class="'+(bal-total<0?"neg":"")+'">'+yen(bal-total)+'</span>（記録後）</p></div>';
-   h+=balanceFixHTML("receipt",rp.accountId,total,"","pickReceiptAccount",{paypayTopup:true});
+    +(hasPayAcc?'<p>'+esc(accName(rp.accountId))+'残高：'+yen(bal)+' → <span class="'+(bal-total<0?"neg":"")+'">'+yen(bal-total)+'</span>（記録後）</p>'
+               :'<p>支払い方法を選ぶと、記録後の残高も表示します。</p>')+'</div>';
+   h+=receiptPaymentHTML(rp);
+   if(hasPayAcc)h+=balanceFixHTML("receipt",rp.accountId,total,"","pickReceiptAccount",{paypayTopup:true});
    h+='<button type="button" class="btn primary full" onclick="confirmReceiptPaste()">確認した内容で家計簿に記録する</button>';
   }else h+=emptyHTML("行がありません。文章を貼り直すか、行を追加してください。");
   h+='<div class="btns"><button type="button" class="btn" onclick="addReceiptItem()">➕ 行を追加</button>'
-   +'<button type="button" class="btn" onclick="clearReceiptPaste()">貼り付けを消す</button></div>';
+   +'<button type="button" class="btn" onclick="clearReceiptPaste()">読み取りを消す</button></div>';
  }
  return h+"</div></details>";
 }
