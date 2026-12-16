@@ -807,6 +807,13 @@ html[data-font="large"] .menutile .mmain small{font-size:13.5px}
 .menudetail{animation:menuopen .22s ease-out}
 .menudetail>.card,.menudetail>details.acc{margin:0 0 10px}
 .menudetail>:last-child{margin-bottom:0}
+/* v8.2.3: 開いた詳細の閉じるボタン／ミカサタイルのMマーク */
+.menudetail-close{display:flex;justify-content:flex-end;margin:0 0 6px}
+.menudetail-close .btn{min-height:36px;padding:2px 14px;border-radius:999px;font-size:14px;
+ background:var(--panel);border:1.5px solid var(--line-soft);
+ box-shadow:0 2px 6px rgba(43,54,80,.05);color:var(--sub)}
+.menutile .tile-m{display:grid;place-items:center;width:100%;height:100%;
+ background:#2b3650;color:#fff;border-radius:12px;font-weight:900;font-size:22px;line-height:1}
 /* ホーム上部（お知らせ・ピン・読み上げ）は詰めて縦長にしない */
 .home-top .banner,.home-top .draftbanner{margin:0 0 8px;padding:9px 12px}
 .home-top .card{margin:0 0 10px}
@@ -2374,8 +2381,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v8.2.2";
-const APP_BUILD="2026/12/16 18:04";
+const APP_VERSION="v8.2.3";
+const APP_BUILD="2026/12/16 18:17";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -3763,6 +3770,13 @@ function toggleHomeItem(id){
  try{const el=document.getElementById("tile-"+id);
   if(el&&el.scrollIntoView)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"nearest"})}catch(e){}
 }
+function closeHomeItem(id){
+ if(id==="mikasa"&&(ui.wiz||ui.draft))return; /* 入力中は閉じない */
+ ui.homeOpen="";
+ render();
+ try{const el=document.getElementById("tile-"+id);
+  if(el&&el.scrollIntoView)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"nearest"})}catch(e){}
+}
 function homeTileHTML(it,openId){
  const open=openId===it.id;
  return '<button type="button" class="menutile'+(open?" open":"")+(it.badge?" hasbadge":"")+'" id="tile-'+it.id+'"'
@@ -3778,7 +3792,12 @@ function homeGroupHTML(label,items,openId){
   const pair=items.slice(i,i+2);
   h+='<div class="tilerow'+(pair.length===1?" solo":"")+'">'+pair.map(it=>homeTileHTML(it,openId)).join("")+'</div>';
   const opened=pair.find(it=>it.id===openId);
-  if(opened)h+='<div class="menudetail" id="menu-'+opened.id+'">'+opened.detail+'</div>';
+  if(opened){
+   const canClose=!(opened.id==="mikasa"&&(ui.wiz||ui.draft)); /* 入力中は閉じるボタンを出さない */
+   h+='<div class="menudetail" id="menu-'+opened.id+'">'
+    +(canClose?'<div class="menudetail-close"><button type="button" class="btn small" aria-label="'+esc(opened.title)+'を閉じる" onclick="closeHomeItem(\''+opened.id+'\')">× 閉じる</button></div>':"")
+    +opened.detail+'</div>';
+  }
  }
  return h;
 }
@@ -3887,7 +3906,7 @@ function homeHTML(){
  todayItems.push({id:"schedule",icon:"📅",title:"次の予定",summary:schedSummary,detail:schedDetail,badge:bd.schedule});
  h+='<div class="gamemenu">';
  h+=homeGroupHTML("きろくする",[
-  {id:"mikasa",icon:"🐱",title:"ミカサに記録",summary:"段階的入力・気軽な一文で記録",detail:mikasaCardHTML()},
+  {id:"mikasa",icon:'<span class="tile-m" aria-hidden="true">M</span>',title:"ミカサに記録",summary:"段階的入力・気軽な一文で記録",detail:mikasaCardHTML()},
   {id:"quick",icon:"⭐",title:"いつもの記録",
    summary:quickList.length?"今日 "+quickDone+"／"+quickList.length+"件 登録済み":"よく使う記録を1タップで",
    detail:quickRecordsHTML()}
