@@ -2100,6 +2100,7 @@ function exerciseKcal(type,minutes,loadKg,sets,reps){
  return Math.round(1.05*(type.met||6)*(estMins/60)*w+(loadKg||0)*(sets||0)*(reps||0)*0.0012);
 }
 /* v6.4.0: 軽作業（座っての箱折り・チラシ数えなど）。時間は2時間／4時間の2択 */
+function strengthLabel(loadKg,reps,sets){return (loadKg||"?")+"kg × "+(reps||0)+"回 × "+(sets||0)+"セット"}
 function isLightWorkType(t){return !!t&&(t.id==="light_work"||t.name==="軽作業")}
 function exMinutesLabel(minutes){
  const m=Math.round(Number(minutes)||0);
@@ -2372,8 +2373,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v8.1.1";
-const APP_BUILD="2026/12/16 17:52";
+const APP_VERSION="v8.2.0";
+const APP_BUILD="2026/12/16 18:00";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -2406,7 +2407,7 @@ const HELP_TEXT={
  balance:"摂取は食事で入ったカロリー、消費は体を動かすために使った目安です。差し引きがマイナスなら、消費の方が多い日です。例：「あと300kcal」は、目安まであと300kcal食べられるという意味です。",
  weight:"体重は毎日だいたい同じ時間に測ると比べやすくなります。1日で少し増減しても、水分などで変わるので、数日の流れを見てください。",
  trend:"直近の食事・運動・体重から、目標に近づいているかを見ます。✅は良い流れ、⚠️は見直すとよい点、ℹ️は知っておくとよいことです。数字は目安です。基礎代謝や運動消費も推定値なので、体調が気になるときは医師などに相談してください。",
- mikasa:"「書く」は気軽な一文で伝える方法です。例：「電気代 口座 5000」「自販機 コーヒー 現金 120」「コンビニ タバコ 600」のように、品名・支払い方法・金額を書くと、カテゴリと口座を読み取って家計簿に入れます。違ったら確認画面でタップして直せます。直した組み合わせは次回から覚えます。下の「キーワード」で、食費・電気代などの言葉とカテゴリ・支払い口座を登録しておくと最優先で読み取ります。口座が書かれていないときは、確認画面で「支払いはどれ？」と聞きます。「明日 10時 予定」「散歩 20分」「軽作業 2時間」「メモ 牛乳を買う」「メモ 明日までに提出（期限つきメモはTodoにも出ます）」「体重 65.5kg」「水 1杯」も使えます。「天気は？」「引き落とし確認」「返済 4000円」「レシート読み取り」「初期設定」「保存できてる？」と書くと、天気や引き落としを答えたり、レシート撮影・返済記録・初期設定ガイドへ案内したりします。例文チップは時間帯と今日の記録状況（体重・食事・運動が済んだかどうか）に合わせて入れ替わります。段階フォームはミカサが1つずつ質問し、🎤で声でも答えられます。",
+ mikasa:"「書く」は気軽な一文で伝える方法です。例：「電気代 口座 5000」「自販機 コーヒー 現金 120」「コンビニ タバコ 600」のように、品名・支払い方法・金額を書くと、カテゴリと口座を読み取って家計簿に入れます。違ったら確認画面でタップして直せます。直した組み合わせは次回から覚えます。下の「キーワード」で、食費・電気代などの言葉とカテゴリ・支払い口座を登録しておくと最優先で読み取ります。口座が書かれていないときは、確認画面で「支払いはどれ？」と聞きます。「明日 10時 予定」「散歩 20分」「軽作業 2時間」「チェストプレス 20kg 10回 3セット」「メモ 牛乳を買う」「メモ 明日までに提出（期限つきメモはTodoにも出ます）」「体重 65.5kg」「水 1杯」も使えます。「天気は？」「引き落とし確認」「返済 4000円」「レシート読み取り」「初期設定」「保存できてる？」と書くと、天気や引き落としを答えたり、レシート撮影・返済記録・初期設定ガイドへ案内したりします。例文チップは時間帯と今日の記録状況（体重・食事・運動が済んだかどうか）に合わせて入れ替わります。段階フォームはミカサが1つずつ質問し、🎤で声でも答えられます。",
  mikasaKeywords:"ミカサが最優先で読み取る言葉の一覧です。例：「電気代」を電気カテゴリに登録しておくと、「5000円 電気代」で家計簿に入ります。支払い口座も登録でき、登録していない場合は確認画面で「支払いはどれ？」と聞きます。追加・編集・削除ができます。",
  countdown:"イベント・病院・注射・更新など、種類で対象にした予定を1年先まで見られます。予定の種類で、カウントダウンに入れるかどうかを変えられます。",
  schedRange:"今日・明日・1週間・今月・来月で絞って見られます。「📅 予定」と「✅ Todo（期限）」に分かれて出ます。Todoの○をタップすると完了になり、Todoページにも反映されます。期限切れのTodoは今日のところに出ます。赤い＋で予定を追加し、各予定の編集ボタンで直せます。",
@@ -2421,7 +2422,7 @@ const HELP_TEXT={
  exType:"実際に行った種目を選んでください。種目ごとに運動の強さが違うため、消費カロリーの目安も変わります。",
  exTime:"横スクロールで20分・40分・60分から選べます。それ以上や25分のような端数は、下の小さな欄に直接入力してください。長く運動した日は、記録をもう1件追加しても大丈夫です。軽作業だけは、2時間と4時間の2択です。",
  exStrength:"重量は使った重さ、セット数はひとまとまりの回数、回数は1セットで何回したかです。例：20kgを10回×3セットなら、重量20・回数10・セット数3です。",
- exCalc:"消費カロリーは目安です。有酸素は運動の強さ・時間・体重から、筋トレは重さ・回数・セット数などから計算します。体重を記録すると、より合った目安になります。",
+ exCalc:"消費カロリーは目安です。有酸素は運動の強さ・時間・体重から計算します。筋トレは、回数×セット数から運動した時間の目安を出し、重量の分も少し足して計算します。回数やセット数を増やすと消費も増えます。体重を記録すると、より合った目安になります。",
  exStats:"直近7日間の運動消費を7で割った、1日あたりの平均です。運動しなかった日も含めて計算します。",
  catAverage:"カテゴリごとの月平均です。表示している月より前の直近6か月のうち、記録のある月だけで平均します。例：電気代を3か月入力すると「月平均 4,200円（直近3か月）」と出て、今月が平均よりいくら多い・少ないかも分かります。記録が1か月分だけのときは「1か月分のみ」と表示します。年間の見通しでは、月平均×12の年間見込みと、月平均を少し切り上げて丸めた「翌年の月予算の目安」が出ます。翌年の予算を組むときの参考にしてください。",
  financeBalance:"口座ごとの今のお金です。収入で増え、支出で減ります。チャージや振替は、お金の置き場所が変わるだけなので、収入・支出には入りません。",
@@ -2868,7 +2869,7 @@ function updateMealBar(){
 function exBarHTML(){
  const f=ui.exForm||{},t=byId(data.exTypes,f.typeId);
  return liveBarHTML("kcal","🔥 消費カロリー（推定）",num(exFormKcal())+" kcal",
-  (t?t.name:"")+(f.kind==="strength"?"・"+(f.loadKg||0)+"kg×"+(f.sets||0)+"セット×"+(f.reps||0)+"回":"・"+exMinutesLabel(f.minutes||0)));
+  (t?t.name:"")+(f.kind==="strength"?"・"+strengthLabel(f.loadKg,f.reps,f.sets):"・"+exMinutesLabel(f.minutes||0)));
 }
 function finAmountOf(f){
  if(!f)return 0;
@@ -5406,14 +5407,17 @@ function exerciseHTML(){
  h+='<div class="card"><h2 class="h2">この日の記録</h2>';
  h+=logs.length?logs.map(e=>{const t=byId(data.exTypes,e.typeId);
    return '<div class="row"'+lpAttrs("ex",e.id)+'><span class="ico">'+(e.kind==="strength"?"🏋️":"🏃")+'</span><span class="grow"><b>'+esc(t?t.name:"（不明）")+'</b><small>'
-    +(e.kind==="strength"?(e.loadKg||"?")+"kg × "+e.sets+"セット × "+e.reps+"回":exMinutesLabel(e.minutes))
+    +(e.kind==="strength"?strengthLabel(e.loadKg,e.reps,e.sets):exMinutesLabel(e.minutes))
     +'</small></span><b>'+num(e.kcal)+'kcal</b><button class="btn small" onclick="editEx(\''+e.id+'\')">編集</button></div>'}).join("")
   :emptyHTML("まだ運動の記録がありません。");
  h+="</div>";
  h+=waterCardHTML(new Date(),ui.exDate);
  const avg7=Math.round([...Array(7)].map((_,i)=>exKcalOn(addDays(today(),-i))).reduce((a,b)=>a+b,0)/7);
+ const st7=alive(data.exLogs).filter(e=>e.kind==="strength"&&e.date>addDays(today(),-7)&&e.date<=today());
+ const stReps=st7.reduce((sum,e)=>sum+(Number(e.reps)||0)*(Number(e.sets)||0),0);
  h+='<details class="acc"><summary>📊 運動の統計'+helpBtn("exStats")+'</summary><div class="inner">'+helpBox("exStats")
-  +'<p>直近7日の1日平均消費：<b>'+num(avg7)+'kcal</b></p></div></details>';
+  +'<p>直近7日の1日平均消費：<b>'+num(avg7)+'kcal</b></p>'
+  +'<p>直近7日の筋トレ：<b>'+st7.length+'件・合計'+num(stReps)+'回</b></p></div></details>';
  return h;
 }
 const EX_MINUTE_OPTIONS=[20,40,60];
@@ -5462,9 +5466,15 @@ function exFormScreenHTML(){
    +'<input type="number" id="ef-minutes" aria-label="時間を直接入力（分）" placeholder="端数は直接入力（例：25）" value="'+esc(f.minutes)+'" style="max-width:220px" oninput="ui.exForm.minutes=this.value;updateExLive()"></div>'+numPadHTML("ef-minutes",{label:"分数"});
  }else{
   h+='<label class="field"><span>重量 kg'+helpBtn("exStrength")+'</span>'+helpBox("exStrength")
-   +'<input type="number" id="ef-load" placeholder="例：20" value="'+esc(f.loadKg)+'" oninput="ui.exForm.loadKg=this.value;updateExLive()"></label>'+numPadHTML("ef-load",{decimal:true,label:"重量"});
-   +'<div class="field"><span>セット数</span><div class="chips">'+[1,2,3,4,5].map(n=>'<button type="button" class="chip'+(Number(f.sets)===n?" on":"")+'" style="--c:#d96a63" onclick="ui.exForm.sets='+n+';syncExForm();render()">'+n+"セット</button>").join("")+"</div></div>"
-   +'<div class="field"><span>回数</span><div class="chips">'+[5,8,10,12,15,20].map(n=>'<button type="button" class="chip'+(Number(f.reps)===n?" on":"")+'" style="--c:#d96a63" onclick="ui.exForm.reps='+n+';syncExForm();render()">'+n+"回</button>").join("")+"</div></div>";
+   +'<input type="number" id="ef-load" placeholder="例：20" value="'+esc(f.loadKg)+'" oninput="ui.exForm.loadKg=this.value;updateExLive()"></label>'+numPadHTML("ef-load",{decimal:true,label:"重量"})
+   +'<div class="field"><span>何回・何セット？</span>'
+   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
+   +'<div><small class="muted">回数（1セット）</small><div class="chips">'+[5,10,15].map(n=>'<button type="button" class="chip'+(Number(f.reps)===n?" on":"")+'" style="--c:#d96a63" aria-pressed="'+(Number(f.reps)===n)+'" onclick="syncExForm();ui.exForm.reps='+n+';render()">'+n+"回</button>").join("")+"</div>"
+   +'<input type="number" id="ef-reps" aria-label="回数を直接入力" placeholder="回数" value="'+esc(f.reps)+'" oninput="ui.exForm.reps=this.value;updateExLive()"></div>'
+   +'<div><small class="muted">セット数</small><div class="chips">'+[1,2,3].map(n=>'<button type="button" class="chip'+(Number(f.sets)===n?" on":"")+'" style="--c:#d96a63" aria-pressed="'+(Number(f.sets)===n)+'" onclick="syncExForm();ui.exForm.sets='+n+';render()">'+n+"セット</button>").join("")+"</div>"
+   +'<input type="number" id="ef-sets" aria-label="セット数を直接入力" placeholder="セット数" value="'+esc(f.sets)+'" oninput="ui.exForm.sets=this.value;updateExLive()"></div>'
+   +"</div>"
+   +'<p class="muted" style="margin:8px 0 0">'+esc(strengthLabel(f.loadKg,f.reps,f.sets))+"（合計"+num((Number(f.reps)||0)*(Number(f.sets)||0))+"回）</p></div>";
  }
  if(!latestWeight())h+='<p class="muted">体重が未記録のため65kgで計算しています。</p>';
  h+='<p class="muted" style="margin:10px 0 0">消費カロリーの計算'+helpBtn("exCalc")+'</p>'+helpBox("exCalc");
@@ -5478,17 +5488,20 @@ function syncExForm(){const f=ui.exForm;if(!f)return;
  /* 軽作業は2時間／4時間の2択で分数入力欄がない。種目切替直後の再描画で
     古い分数入力欄の値が上書きしないよう、軽作業のときは読まない */
  if($("ef-minutes")&&!isLightWorkType(byId(data.exTypes,f.typeId)))f.minutes=$("ef-minutes").value;
- if($("ef-load"))f.loadKg=$("ef-load").value;}
+ if($("ef-load"))f.loadKg=$("ef-load").value;
+ if($("ef-reps"))f.reps=$("ef-reps").value;
+ if($("ef-sets"))f.sets=$("ef-sets").value;}
 function updateExLive(){
  const f=ui.exForm||{},t=byId(data.exTypes,f.typeId);
  setLiveBar(null,num(exFormKcal())+" kcal",
-  (t?t.name:"")+(f.kind==="strength"?"・"+(f.loadKg||0)+"kg×"+(f.sets||0)+"セット×"+(f.reps||0)+"回":"・"+exMinutesLabel(f.minutes||0)));
+  (t?t.name:"")+(f.kind==="strength"?"・"+strengthLabel(f.loadKg,f.reps,f.sets):"・"+exMinutesLabel(f.minutes||0)));
 }
 function setExKind(kind){openExForm(kind)}
 function saveEx(){
  ensureExForm();syncExForm();const f=ui.exForm;
  const kcal=exFormKcal();
  if(f.kind==="cardio"&&!(Number(f.minutes)>0)){alert("時間を入力してください");return}
+ if(f.kind==="strength"&&(!(Number(f.reps)>0)||!(Number(f.sets)>0))){alert("回数とセット数を入力してください");return}
  const rec={date:f.date,kind:f.kind,typeId:f.typeId,minutes:f.kind==="strength"?0:Number(f.minutes)||0,loadKg:Number(f.loadKg)||0,sets:Number(f.sets)||0,reps:Number(f.reps)||0,kcal};
  if(f.id)Object.assign(byId(data.exLogs,f.id),rec);
  else data.exLogs.push({id:uid(),...rec,deletedAt:null});
@@ -5952,7 +5965,9 @@ function quickSetOf(q){return data.mealSets.find(s=>s.id===q.setId)||data.mealSe
 function quickDoneToday(q){
  const t=today();
  if(q.kind==="mealSet")return alive(data.meals).some(m=>m.date===t&&m.type===q.mealType);
- if(q.kind==="exercise")return alive(data.exLogs).some(e=>e.date===t&&e.typeId===q.exTypeId&&Number(e.minutes)===Number(q.minutes));
+ if(q.kind==="exercise"){const qt=byId(data.exTypes,q.exTypeId);
+  if(qt&&qt.kind==="strength")return alive(data.exLogs).some(e=>e.date===t&&e.typeId===q.exTypeId&&Number(e.reps)===Number(q.reps||10)&&Number(e.sets)===Number(q.sets||3));
+  return alive(data.exLogs).some(e=>e.date===t&&e.typeId===q.exTypeId&&Number(e.minutes)===Number(q.minutes));}
  return false;
 }
 function quickSubLabel(q){
@@ -5963,6 +5978,7 @@ function quickSubLabel(q){
   return short+(set?"・"+num(kcal)+"kcal":"・セットなし");
  }
  const t=byId(data.exTypes,q.exTypeId);
+ if(t&&t.kind==="strength")return t.name+"・"+strengthLabel(q.loadKg,q.reps||10,q.sets||3);
  return (t?t.name:"")+"・"+exMinutesLabel(q.minutes);
 }
 function quickRecordsHTML(){
@@ -5979,7 +5995,7 @@ function quickRecordsHTML(){
  }else h+=emptyHTML("まだありません。「編集」から追加できます。");
  h+='<button class="btn full" style="margin-top:8px" onclick="toggleQuickEdit()">'+(ui.quickEdit?"編集を終わる":"✏️ いつもの記録を編集（追加・削除）")+"</button>";
  if(ui.quickEdit){
-  const d=ui.quickDraft||{kind:"mealSet",setId:(data.mealSets[0]||{}).id||"",mealType:"lunch",exTypeId:"walk",minutes:30};
+  const d=ui.quickDraft||{kind:"mealSet",setId:(data.mealSets[0]||{}).id||"",mealType:"lunch",exTypeId:"walk",minutes:30,loadKg:20,reps:10,sets:3};
   h+='<div style="border-top:2px solid var(--line);margin-top:12px;padding-top:12px"><b>新しく追加</b>'
    +'<div class="chips"><button type="button" class="chip'+(d.kind==="mealSet"?" on":"")+'" style="--c:#3da97c" onclick="setQuickDraft(\'kind\',\'mealSet\')">🍚 食事セット</button>'
    +'<button type="button" class="chip'+(d.kind==="exercise"?" on":"")+'" style="--c:#d96a63" onclick="setQuickDraft(\'kind\',\'exercise\')">🏃 運動</button></div>';
@@ -5989,10 +6005,17 @@ function quickRecordsHTML(){
     +'<div class="field"><span>どの食事に登録するか</span><div class="chips">'
     +MEAL_TYPES.map(([id,name])=>'<button type="button" class="chip'+(d.mealType===id?" on":"")+'" style="--c:#3da97c" onclick="setQuickDraft(\'mealType\',\''+id+'\')">'+name+"</button>").join("")+"</div></div>";
   }else{
-   h+='<div class="field"><span>種目（有酸素）</span><div class="chips">'
-    +data.exTypes.filter(t=>!t.archived&&t.kind==="cardio").map(t=>'<button type="button" class="chip'+(d.exTypeId===t.id?" on":"")+'" style="--c:#d96a63" onclick="setQuickDraft(\'exTypeId\',\''+t.id+'\')">'+esc(t.name)+"</button>").join("")+"</div></div>"
-    +'<div class="field"><span>時間</span><div class="chips">'
-    +[10,15,20,30,45,60].map(m=>'<button type="button" class="chip'+(Number(d.minutes)===m?" on":"")+'" style="--c:#d96a63" onclick="setQuickDraft(\'minutes\','+m+')">'+m+"分</button>").join("")+"</div></div>";
+   const qt=byId(data.exTypes,d.exTypeId);
+   h+='<div class="field"><span>種目</span><div class="chips">'
+    +data.exTypes.filter(t=>!t.archived).map(t=>'<button type="button" class="chip'+(d.exTypeId===t.id?" on":"")+'" style="--c:#d96a63" onclick="setQuickDraft(\'exTypeId\',\''+t.id+'\')">'+esc(t.name)+"</button>").join("")+"</div></div>";
+   if(qt&&qt.kind==="strength"){
+    h+='<div class="field"><span>重量</span><div class="chips">'+[10,20,30,40,50].map(m=>'<button type="button" class="chip'+(Number(d.loadKg)===m?" on":"")+'" style="--c:#d96a63" onclick="setQuickDraft(\'loadKg\','+m+')">'+m+"kg</button>").join("")+"</div></div>"
+     +'<div class="field"><span>回数・セット数</span><div class="chips">'+[5,10,15].map(n=>'<button type="button" class="chip'+(Number(d.reps)===n?" on":"")+'" style="--c:#d96a63" onclick="setQuickDraft(\'reps\','+n+')">'+n+"回</button>").join("")
+     +[1,2,3].map(n=>'<button type="button" class="chip'+(Number(d.sets)===n?" on":"")+'" style="--c:#d96a63" onclick="setQuickDraft(\'sets\','+n+')">'+n+"セット</button>").join("")+"</div></div>";
+   }else{
+    h+='<div class="field"><span>時間</span><div class="chips">'
+     +[10,15,20,30,45,60].map(m=>'<button type="button" class="chip'+(Number(d.minutes)===m?" on":"")+'" style="--c:#d96a63" onclick="setQuickDraft(\'minutes\','+m+')">'+m+"分</button>").join("")+"</div></div>";
+   }
   }
   h+='<button class="btn primary full" onclick="addQuickRecord()">➕ いつもの記録に追加</button></div>';
  }
@@ -6001,11 +6024,11 @@ function quickRecordsHTML(){
 function toggleQuickEdit(){
  ui.quickEdit=!ui.quickEdit;
  if(ui.quickEdit&&!ui.quickDraft)
-  ui.quickDraft={kind:"mealSet",setId:(data.mealSets[0]||{}).id||"",mealType:"lunch",exTypeId:"walk",minutes:30};
+  ui.quickDraft={kind:"mealSet",setId:(data.mealSets[0]||{}).id||"",mealType:"lunch",exTypeId:"walk",minutes:30,loadKg:20,reps:10,sets:3};
  render();
 }
 function setQuickDraft(k,v){
- if(!ui.quickDraft)ui.quickDraft={kind:"mealSet",setId:(data.mealSets[0]||{}).id||"",mealType:"lunch",exTypeId:"walk",minutes:30};
+ if(!ui.quickDraft)ui.quickDraft={kind:"mealSet",setId:(data.mealSets[0]||{}).id||"",mealType:"lunch",exTypeId:"walk",minutes:30,loadKg:20,reps:10,sets:3};
  ui.quickDraft[k]=v;render();
 }
 function addQuickRecord(){
@@ -6022,7 +6045,11 @@ function addQuickRecord(){
  }else{
   const t=byId(data.exTypes,d.exTypeId);
   if(!t){alert("種目を選んでください");return}
-  data.quickRecords.push({id:uid(),kind:"exercise",exTypeId:t.id,minutes:Number(d.minutes)||30,
+  if(t.kind==="strength"){
+   const loadKg=Number(d.loadKg)||20,reps=Number(d.reps)||10,sets=Number(d.sets)||3;
+   data.quickRecords.push({id:uid(),kind:"exercise",exTypeId:t.id,minutes:0,loadKg,reps,sets,
+    label:t.name+" "+strengthLabel(loadKg,reps,sets),icon:"🏋️"});
+  }else data.quickRecords.push({id:uid(),kind:"exercise",exTypeId:t.id,minutes:Number(d.minutes)||30,
    label:t.name+exMinutesLabel(Number(d.minutes)||30),icon:"🏃"});
  }
  save();toast("いつもの記録に追加しました");render();
@@ -6045,9 +6072,11 @@ function registerQuick(id){
  }else if(q.kind==="exercise"){
   const t=byId(data.exTypes,q.exTypeId);
   if(!t){alert("種目が見つかりません。編集から削除してください。");return}
-  const minutes=Number(q.minutes)||30;
-  const kcal=exerciseKcal(t,minutes,0,0,0);
-  const rec={id:uid(),date:today(),kind:t.kind,typeId:t.id,minutes,loadKg:0,sets:0,reps:0,kcal,deletedAt:null};
+  const isSt=t.kind==="strength";
+  const minutes=isSt?0:(Number(q.minutes)||30);
+  const loadKg=isSt?(Number(q.loadKg)||0):0,reps=isSt?(Number(q.reps)||10):0,sets=isSt?(Number(q.sets)||3):0;
+  const kcal=exerciseKcal(t,minutes,loadKg,sets,reps);
+  const rec={id:uid(),date:today(),kind:t.kind,typeId:t.id,minutes,loadKg,sets,reps,kcal,deletedAt:null};
   data.exLogs.push(rec);
   ui.lastQuick={kind:"exercise",id:rec.id};
   save();render();
@@ -6312,7 +6341,7 @@ function mikasaExamples(now){
  const other=[hour<15?"今日 15時 予定":"明日 10時 予定","メモ 牛乳を買う","Todo 明日までに提出","メモ 薬の残りを確認"];
  push(other[(seed+band)%other.length]);
  /* v7.5.0: 新しい機能の例文も日替わりで混ぜる（全部ミカサで読み取れる文） */
- const fresh=["軽作業 2時間","レシート読み取り","天気は？","引き落とし確認","返済 4000円","メモ 明日までに提出"];
+ const fresh=["チェストプレス 20kg 10回 3セット","軽作業 2時間","レシート読み取り","天気は？","引き落とし確認","返済 4000円","メモ 明日までに提出"];
  if(list.length<4)push(fresh[seed%fresh.length]);
  else list.splice(2,0,fresh[seed%fresh.length]);
  /* 全部済んでいる日などは家計簿・メモ系で埋める */
@@ -6759,12 +6788,13 @@ function interpret(text){
  /* 運動 */
  const exType=data.exTypes.find(x=>!x.archived&&t.includes(x.name))||(/散歩|歩/.test(t)?byId(data.exTypes,"walk"):null);
  const minM=t.match(/(\d+)\s*分/),hourM=t.match(/(\d+(?:\.\d+)?)\s*時間/);
- if(exType&&(minM||hourM||/セット/.test(t))){
+ const loadM0=t.match(/(\d+(?:\.\d+)?)\s*(?:kg|キロ)/),setM0=t.match(/(\d+)\s*セット/),repM0=t.match(/(\d+)\s*回/);
+ if(exType&&(minM||hourM||setM0||repM0||(exType.kind==="strength"&&loadM0))){
   const minutes=minM?Number(minM[1]):hourM?Math.round(Number(hourM[1])*60):0;
-  const loadM=t.match(/(\d+(?:\.\d+)?)\s*(?:kg|キロ)/),setM=t.match(/(\d+)\s*セット/);
-  const kcal=exerciseKcal(exType,minutes,loadM?Number(loadM[1]):0,setM?Number(setM[1]):3,10);
-  return{kind:"exercise",lines:["運動を記録します","種目："+exType.name,exType.kind==="strength"?(loadM?loadM[1]+"kg × ":"")+(setM?setM[1]:"3")+"セット":exMinutesLabel(minutes),"消費：約"+num(kcal)+"kcal"],
-   data:{date:today(),kind:exType.kind,typeId:exType.id,minutes,loadKg:loadM?Number(loadM[1]):0,sets:setM?Number(setM[1]):3,reps:10,kcal}};
+  const loadKg=loadM0?Number(loadM0[1]):0,sets=setM0?Number(setM0[1]):3,reps=repM0?Number(repM0[1]):10;
+  const kcal=exerciseKcal(exType,minutes,loadKg,sets,reps);
+  return{kind:"exercise",lines:["運動を記録します","種目："+exType.name,exType.kind==="strength"?strengthLabel(loadKg,reps,sets):exMinutesLabel(minutes),"消費：約"+num(kcal)+"kcal"],
+   data:{date:today(),kind:exType.kind,typeId:exType.id,minutes:exType.kind==="strength"?0:minutes,loadKg,sets,reps,kcal}};
  }
  /* 家計簿（気軽な一文）：円・口座・店名・カテゴリ語があれば食事より先に家計簿へ。
     食事名＋数字だけ（例：朝ごはん 300）は食事のカロリーとして扱う。 */
@@ -6946,10 +6976,10 @@ function wizSteps(){
   if(a.kind==="strength"){
    steps.push({key:"loadKg",q:"重量は何kg？",type:"number",unit:"kg",
      options:[10,20,30,40,50,60,80].map(m=>({id:m,label:m+"kg",color:"#d96a63"}))});
+   steps.push({key:"reps",q:"何回やった？（1セットの回数）",type:"choice",
+     options:[5,8,10,12,15,20].map(n=>({id:n,label:n+"回",color:"#d96a63"}))});
    steps.push({key:"sets",q:"何セット？",type:"choice",
      options:[1,2,3,4,5].map(n=>({id:n,label:n+"セット",color:"#d96a63"}))});
-   steps.push({key:"reps",q:"何回？",type:"choice",
-     options:[5,8,10,12,15,20].map(n=>({id:n,label:n+"回",color:"#d96a63"}))});
   }
  }
  if(w.cat==="finance"){
@@ -7230,7 +7260,7 @@ function wizSummary(){
  if(w.cat==="exercise"){
   const t=byId(data.exTypes,a.typeId);
   lines.push("🏃 運動","種目："+(t?t.name:""),
-   a.kind==="strength"?(a.loadKg||0)+"kg × "+(a.sets||0)+"セット × "+(a.reps||0)+"回":exMinutesLabel(a.minutes||0),
+   a.kind==="strength"?strengthLabel(a.loadKg,a.reps,a.sets):exMinutesLabel(a.minutes||0),
    "消費：約"+num(wizExKcal())+"kcal");
  }
  if(w.cat==="finance"){
@@ -9190,7 +9220,7 @@ return '<details class="acc"><summary>🐱 初期設定ガイド'+helpBtn("setup
 }
 const MANUAL_SECTIONS=[
 ["🏠 ホーム","2列タイルの画面です。タイルをタップすると、その下に詳細が大きく開きます。上の方に天気（設定のプロフィールで県・市を入れると出ます）、ミカサへの記録、いつもの記録、今日の進み具合、今日のバランス、次の予定、残高、体重、週の振り返りがあります。朝は「朝の確認リスト」も出ます。保存に失敗すると画面の上に警告が出ます。"],
-["🐱 ミカサに記録","「段階的入力」はミカサが1つずつ質問する入力方法で、🎤で声でも答えられます。「書く」は気軽な一文で伝える方法です。例：「電気代 口座 5000」「コンビニ タバコ 600」「自販機 コーヒー 現金 120」「明日 10時 予定」「散歩 20分」「軽作業 2時間」「メモ 明日までに提出」「体重 65.5kg」「水 1杯」「天気は？」「引き落とし確認」「返済 4000円」「レシート読み取り」「初期設定」。キーワードを登録しておくと最優先で読み取ります。"],
+["🐱 ミカサに記録","「段階的入力」はミカサが1つずつ質問する入力方法で、🎤で声でも答えられます。「書く」は気軽な一文で伝える方法です。例：「電気代 口座 5000」「コンビニ タバコ 600」「自販機 コーヒー 現金 120」「明日 10時 予定」「散歩 20分」「チェストプレス 20kg 10回 3セット」「メモ 明日までに提出」「体重 65.5kg」「水 1杯」「天気は？」「引き落とし確認」「返済 4000円」「レシート読み取り」「初期設定」。キーワードを登録しておくと最優先で読み取ります。"],
 ["📅 予定","今日・明日・1週間・今月・来月で予定を見られます。赤い＋で追加し、繰り返しや「祭日は表示しない」も設定できます。病院・注射・更新などはカウントダウンで1年先まで見られます。完了にするとバッジが消えます。"],
 ["🍚 食事","朝・昼・夜・間食のカードをタップすると、その食事だけの入力画面が開きます。セット（作業所B弁当など）や食品タップでカロリーを入れられ、写真も付けられます。品名とカロリーの文章を貼ってまとめて記録もできます。お金の記録は家計簿の買い物リストやレシート読み取りでどうぞ。"],
 ["🏃 運動","有酸素と筋トレのカードから、それぞれ専用の入力画面が開きます。時間や重量を入れると消費カロリーがその場で分かります。水（水分）の記録もこのページにあります。"],
