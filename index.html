@@ -2769,8 +2769,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.3.1";
-const APP_BUILD="2026/12/16 21:46";
+const APP_VERSION="v10.3.2";
+const APP_BUILD="2026/12/16 21:52";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -4750,13 +4750,14 @@ function todoSchedRowHTML(x){
  const when=(overdue?"期限切れ "+dateLabel(x.due):x.due===today()?"今日まで":"期限："+dateLabel(x.due))
   +(x.dueTime?" "+x.dueTime:"");
  return '<div class="row todoline2"'+(x.isMemo?"":lpAttrs("todo",x.id))+'>'
-  +'<button type="button" class="todocheck" style="border-color:#d9a93a" aria-label="Todoを完了にする" onclick="toggleTodo(\''+x.id+'\')">○</button>'
+  +'<button type="button" class="todocheck" style="border-color:#d9a93a" aria-label="Todoを完了にする" onclick="confirmToggleTodo(\''+x.id+'\')">○</button>'
   +'<span class="grow"><button type="button" class="todotap2" onclick="editTodo(\''+x.id+'\')" aria-label="'+(x.isMemo?"メモを開く":"Todoを編集")+'">'
   +(x.isMemo?'<span class="tagchip memo">📝メモ</span> ':'<span class="tagchip todo">Todo</span> ')
   +"<b>"+esc(x.text)+"</b>"
   +(x.stars?' <span class="stars memo-stars">'+"★".repeat(x.stars)+"</span>":"")
   +'<span class="duesmall '+(overdue?"due-over":x.due===today()?"due-today":"")+'">'+esc(when)
-  +(x.folderId?"　📁 "+esc(folderPath(x.folderId)):"")+"</span></button></span></div>";
+  +(x.folderId?"　📁 "+esc(folderPath(x.folderId)):"")+"</span></button></span>"
+  +'<button type="button" class="sched-delbtn" aria-label="このTodoを削除" onclick="deleteTodoFromSched(\''+x.id+'\')">🗑</button></div>';
 }
 function daySectionsHTML(date,occ,showEmpty){
  const todos=todosForDay(date);
@@ -8758,6 +8759,7 @@ function createNote(kind,opts){
   locked:false,tags:[],color:"",catId:opts.catId||"",fromTpl:!!opts.fromTpl,
   sortOrder:nextMemoSortOrder(folderId),updatedAt:Date.now(),deletedAt:null,due:"",dueTime:"",todoDone:false};
  data.notes.push(n);save();
+ ui._selectMemoTitle=true;
  openNote(n.id);
  return n;
 }
@@ -8801,6 +8803,10 @@ function openNote(id){
  const n=byId(data.notes,id);if(!n||n.deletedAt)return;
  ui.editNoteId=id;ui.memoView="edit";ui.memoSaveState=saveFailed?"⚠️ 保存できていません":"保存済み";
  tab="memo";rememberMemoTodoSide("memo");render();window.scrollTo(0,0);
+ if(ui._selectMemoTitle){ui._selectMemoTitle=false;const el=$("mm-title");if(el&&!n.locked){el.focus();if(el.select)el.select()}}
+}
+function memoTitleFocus(el){
+ if(el&&(el.value==="無題のメモ"||el.value==="新しいリスト")&&el.select)setTimeout(()=>{try{el.select()}catch(e){}},0);
 }
 function editNote(id){openNote(id)}
 function closeNoteEditor(){
@@ -8892,9 +8898,9 @@ function noteDueBoxHTML(n,locked){
   +'</div>'+helpBox("memoDue");
  h+='<div class="mm-due-fields">'
   +'<input type="date" id="mm-due" aria-label="期限の日付" value="'+esc(has?n.due:"")+'"'+(locked?" disabled":"")
-  +' onchange="setNoteDue()">'
+  +' onchange="setNoteDue(true)">'
   +'<input type="time" id="mm-duetime" aria-label="期限の時刻（任意）" value="'+esc(has?(n.dueTime||""):"")+'"'+(locked?" disabled":"")
-  +' onchange="setNoteDue()"></div>';
+  +' onchange="setNoteDue(true)"></div>';
  h+='<div class="btns">'
   +[["今日",today()],["明日",addDays(today(),1)],["1週間後",addDays(today(),7)]]
    .map(([label,v])=>'<button type="button" class="chip'+(has&&n.due===v?" on":"")+'" style="--c:#d9a93a" onclick="setNoteDueQuick(\''+v+'\')"'+(locked?" disabled":"")+'>'+label+'</button>').join("")
@@ -8905,7 +8911,7 @@ function noteDueBoxHTML(n,locked){
   +'。Todoリスト・予定ページ・ホームにも出ます。</p>';
  return h+"</div>";
 }
-function setNoteDue(){
+function setNoteDue(fromInput){
  const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
  const dEl=$("mm-due"),tEl=$("mm-duetime");
  const due=dEl?dEl.value:"",dueTime=tEl?tEl.value:"";
@@ -8913,7 +8919,9 @@ function setNoteDue(){
  if(dueTime&&!/^\d{2}:\d{2}$/.test(dueTime)){alert("期限の時刻が不正です");render();return}
  n.due=due;n.dueTime=due?dueTime:"";
  if(!due)n.todoDone=false;
- touchNote(n);render();
+ touchNote(n);
+ /* 時刻・日付を選んでいる途中で再描画するとピッカーが閉じてしまうため、入力欄からの変更では描画しない */
+ if(!fromInput)render();
 }
 function setNoteDueQuick(v){
  const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
@@ -8932,7 +8940,7 @@ function noteEditorHTML(){
  h+='<div class="mm-editor">';
  h+='<div class="btns mm-editor-head">'
   +'<input type="text" class="mm-title" id="mm-title" placeholder="タイトル" value="'+esc(n.title||"")+'" '
-  +(locked?"readonly":"")+' oninput="memoTitleInput(this)" style="flex:2;min-width:0">'
+  +(locked?"readonly":"")+' oninput="memoTitleInput(this)" onfocus="memoTitleFocus(this)" style="flex:2;min-width:0">'
   +'<button class="btn danger" style="flex:none" onclick="trashMemoItem(\'note\',\''+n.id+'\')">🗑</button></div>';
  h+='<div class="mm-tools">'+starHTML("notes",n.id,n.stars)
   +'<button class="btn small" onclick="memoInsertDate()"'+(locked?" disabled":"")+'>📅 日付</button>'
@@ -9911,6 +9919,18 @@ function toggleTodo(id){
  }
  t.done=!t.done;t.updatedAt=Date.now();save();render();
 }
+function confirmToggleTodo(id){
+ const x=findTodoItem(id);if(!x)return;
+ if(!x.done&&!confirm("「"+x.text+"」を完了にしますか？"))return;
+ toggleTodo(id);
+}
+function deleteTodoFromSched(id){
+ if(isMemoTodoId(id)){
+  if(!confirm("このTodoを削除しますか？\nメモ自体は残り、期限だけ外れます。"))return;
+  clearMemoDue(id.slice(5));return;
+ }
+ deleteTodo(id);
+}
 function editTodo(id){
  if(isMemoTodoId(id)){openNote(id.slice(5));return}
  const t=byId(data.todos,id);if(!t)return;
@@ -10628,6 +10648,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v10.3.2","メモ・リスト作成時にタイトルを選択状態にし、期限の時刻を選んでいる途中で画面が切り替わらないようにした。予定ページのTodoにゴミ箱を付け、完了前に確認するようにした"],
  ["2026年12月16日","v10.3.1","メモと連絡帳にURL欄を追加し、一覧や編集画面からタップで開けるようにした"],
  ["2026年12月16日","v10.3.0","連絡帳に病院・ヘルパー事業所・訪問看護・作業所B・市役所・スーパー・薬局のフォルダを用意し、住所・営業時間・担当者も入れられるようにした"],
  ["2026年12月16日","v10.2.13","連絡帳には連絡先用のフォルダだけを表示し、メモ・Todoのフォルダと混ざらないようにした"],
