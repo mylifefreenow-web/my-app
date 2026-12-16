@@ -1001,6 +1001,9 @@ html[data-theme=dark] .duepill.due-today{color:#e8c15a}
 html[data-theme=dark] .todotap2 .duesmall.due-today{color:#e8c15a}
 .row.todoline2.done .todotap2{opacity:.55}
 .row.todoline2.done .todotap2 b{text-decoration:line-through}
+/* v10.2.3: 予定行の右側のゴミ箱ボタン */
+.sched-delbtn{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line-soft,var(--line));background:var(--bg);font-size:17px;cursor:pointer;color:inherit;align-self:center}
+.sched-delbtn:active{transform:translateY(1px)}
 .todo-bottombar{position:sticky;bottom:calc(86px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px;padding:8px 2px;z-index:6}
 .todo-trashbtn{width:56px;height:56px;border-radius:50%;border:1.5px solid var(--line-soft,var(--line));background:var(--surface);font-size:24px;cursor:pointer;box-shadow:0 3px 0 var(--line);flex:none}
 .todo-addbtn{width:62px;height:62px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:34px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 4px 0 var(--blue-d),0 8px 18px rgba(0,0,0,.18);flex:none}
@@ -1351,8 +1354,8 @@ html[data-font="large"] .set-group,html[data-font="large"] .fin-group{font-size:
 .hist-item .hist-text{color:var(--sub);overflow-wrap:anywhere}
 html[data-font="large"] .hist-item{font-size:15px}
 html[data-font="large"] .hist-date{font-size:14.5px}
-/* v8.6.1: NOWカードに薄い色（夜間表示でも --tint-blue が暗い色に切り替わる） */
-.nowcard{background:linear-gradient(180deg,var(--tint-blue),color-mix(in srgb,var(--tint-blue) 55%,var(--surface)))}
+/* v10.2.3: NOWカードの色を少し濃く（強すぎない範囲。夜間表示でも暗い色に切り替わる） */
+.nowcard{background:linear-gradient(180deg,color-mix(in srgb,var(--blue) 26%,var(--tint-blue)),color-mix(in srgb,var(--blue) 12%,var(--surface)))}
 .nowcard .nowlabel{color:var(--blue-d)}
 /* v8.7.3: iOSの日付入力が最小幅で列からはみ出し、隣の欄と重なるのを防ぐ */
 .grid2>*{min-width:0}
@@ -2726,8 +2729,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.2.2";
-const APP_BUILD="2026/12/16 20:55";
+const APP_VERSION="v10.2.3";
+const APP_BUILD="2026/12/16 21:05";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -4635,8 +4638,9 @@ function schedRow(o){
   +'onclick="toggleDone(\''+s.id+"','"+o.date+"')\">"+(done?"✓":"○")+"</button>"
   +'<span class="grow"><button type="button" class="todotap2" aria-label="予定を編集" onclick="editSched(\''+s.id+"')\">"
   +"<b>"+esc(s.title)+"</b>"
-  +'<span class="duesmall">'+esc(schedTimeText(o))+(cat?"　"+esc(cat.icon)+" "+esc(cat.name):"")
-  +(done?"　✓ 完了":"")+"</span></button></span></div>";
+  +'<span class="duesmall">'+esc(schedTimeText(o))+(cat&&cat.name!=="ふつう"?"　"+esc(cat.icon)+" "+esc(cat.name):"")
+  +(done?"　✓ 完了":"")+"</span></button></span>"
+  +'<button type="button" class="sched-delbtn" aria-label="この予定を削除" onclick="deleteSchedById(\''+s.id+"')\">🗑</button></div>";
 }
 function openSchedDetail(id,date){
  const s=byId(data.schedules,id);if(!s||s.deletedAt)return;
@@ -10452,6 +10456,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v10.2.3","予定一覧で「ふつう」の種類表示を出さないようにし、行の右側にゴミ箱ボタンを追加。NOWカードの色を少し濃く"],
  ["2026年12月16日","v10.2.2","横スライドのページ切替を軽いタッチでできるように（端の幅を広げ、必要な移動量を短縮）。入力シートの中でも切替可能に"],
  ["2026年12月16日","v10.2.1","運動・食事カードの記録表示がはみ出して切れる問題を修正"],
  ["2026年12月16日","v10.2.0","一覧はシンプルに、編集は下からのシート方式を家計簿・食事・運動・連絡帳・引き落とし日・返済・体重にも横展開"],
