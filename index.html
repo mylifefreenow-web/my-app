@@ -2412,8 +2412,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v8.4.0";
-const APP_BUILD="2026/12/16 18:33";
+const APP_VERSION="v8.4.1";
+const APP_BUILD="2026/12/16 18:40";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -2515,7 +2515,7 @@ usableMoney:"使えるお金は、今月の収入（生活保護費＋作業所B
 bento:"予定に作業所Bがある日は、昼ごろホームで「作業所B弁当を記録する？」と提案します。押すと今日の昼ごはんに登録されます。昼を記録済みの日や、「今日はしない」を押した日は出ません。",
 tobacco:"メモに「タバコ」と入っている支出を集めた集計です。カテゴリが雑費以外でも集計に入ります。ミカサに「コンビニ タバコ 600」と入れると、そのまま記録されてここに出ます。今月の回数・金額、買った日の一覧、月ごとの推移、平均で何日に1回買っているか、月平均の回数・金額、前回買ってからの日数が見られます。月平均は、最初の記録の月から今月までの月数で割った目安です。",
 vending:"メモに「自販機」と入っている支出を集めた集計です。カテゴリが食費以外でも集計に入ります。ミカサに「自販機 コーヒー 現金 120」と入れると、そのまま記録されてここに出ます。今月の回数・金額、買った日の一覧、月ごとの推移、平均で何日に1回買っているか、月平均の回数・金額、前回買ってからの日数が見られます。月平均は、最初の記録の月から今月までの月数で割った目安です。",
-debit:"毎月の引き落とし日を登録しておくと、あと何日かと、口座残高が足りているかが見えます。例：「家賃・管理費・毎月27日・45,000円・銀行口座」。金額は目安で大丈夫です。実際の支払いは、引き落とされたら家計簿に支出として記録してください。",
+debit:"毎月の引き落とし日を登録しておくと、あと何日かと、引き落としできるかが見えます。例：「家賃・管理費・毎月27日・45,000円・銀行口座」。金額は目安で大丈夫です。実際の支払いは、引き落とされたら家計簿に支出として記録してください。",
 eve:"明日、種類が注射・病院の予定があると、前日にホームと朝の確認リストでお知らせします。例：「明日は注射の日」。準備や持ち物の確認に使ってください。",
 sleep:"寝た時刻と起きた時刻から睡眠時間を計算します。「今寝る」を押しておくと、起きたときに「今起きた」で1回で記録できます。時刻を直接入れて保存することもでき、記録は編集・削除できます。週の振り返りに平均睡眠時間が出ます。",
 receiptPaste:"「撮影して読み取る」を押すとカメラ画面が開きます。レシート全体を枠に入れて、枠が緑になって「撮影可能です」と出たら撮影してください。枠の色は明るさなどからの目安です。カメラが使えないときは、従来の写真選択に案内します。写真を選ぶ形でも、この端末のブラウザの中で文字を読み取り、この端末のブラウザの中で文字を読み取り、品名・カテゴリ・金額の確認一覧を自動で作ります。最初だけ読み取り部品と言語データを通信で読み込むため、少し時間がかかります。写真は外部に送られません。読み取りは完璧ではないので、1つずつ確認・修正・削除してから、まとめて家計簿に記録してください。記録ボタンの近くに「支払い方法」を大きく表示します。レシートの「現金」「お預かり」「PayPay」「クレジット」などの文字や店名から支払い方法を推定し、推定した場合はその旨を表示します。分からないときは、記録前に支払い方法を選ぶよう案内します。合計と記録後の残高も出て、残高が足りないときは案内が出ます。うまく読めないときは、明るい場所でレシート全体をまっすぐ大きく撮り直してください。文章を貼る形も予備として残しています。",
@@ -3427,14 +3427,15 @@ function debitLineHTML(debit){
  const info=debitInfo(debit);
  const when=info.days===0?"今日":info.days===1?"明日":"あと"+info.days+"日";
  const judge=info.isCredit
-  ?'<span class="okline">あと払い</span>'
+  ?'<span class="okline">あと払いです</span>'
   :info.enough
-   ?'<span class="okline">残高は足りてる ✓</span>'
-   :'<span class="overline">残高が足りない ⚠️ あと'+yen(info.short)+'</span>';
+   ?'<span class="okline">引き落とし可 ✓</span>'
+   :'<span class="overline">残高不足（あと'+yen(info.short)+'）⚠️</span>';
  return '<div class="row debit-row"><span class="grow">'
   +'<span class="debit-title"><b>'+esc(debit.name)+'</b><span class="debit-when">'+when+'</span></span>'
   +'<small>毎月'+(Number(debit.day)||1)+'日（次は'+dateLabel(info.date)+'）・目安 '+yen(info.amount)+'</small>'
-  +'<small>'+esc(accName(debit.accountId))+' 残高 '+yen(info.balance)+'・'+judge+'</small></span>'
+  +'<small>'+esc(accName(debit.accountId))+' 残高 '+yen(info.balance)+'</small>'
+  +'<small>'+judge+'</small></span>'
   +'<button type="button" class="btn small" aria-label="'+esc(debit.name)+'を編集" onclick="editDebit(\''+debit.id+'\')">編集</button>'
   +'<button type="button" class="btn small danger" aria-label="'+esc(debit.name)+'を削除" onclick="deleteDebit(\''+debit.id+'\')">🗑️</button></div>';
 }
@@ -3453,7 +3454,7 @@ function debitsHTML(){
     +rest.map(debitLineHTML).join("")+'</div></details>';
   }
  }else{
-  h+='<p class="muted">まだ登録がありません。家賃・管理費や電気代の引き落とし日を入れておくと、あと何日かと残高が足りているかが見えます。</p>';
+  h+='<p class="muted">まだ登録がありません。家賃・管理費や電気代の引き落とし日を入れておくと、あと何日かと引き落としできるかが見えます。</p>';
  }
  h+='<details class="acc debit-form" ontoggle="ui.debitFormOpen=this.open"'+(f.id||ui.debitFormOpen?" open":"")+'>'
   +'<summary>'+(f.id?"✏️ 引き落としを編集":"＋ 引き落としを登録")+'</summary><div class="inner">'
@@ -3508,7 +3509,7 @@ function debitHomeLineHTML(){
  const d=list[0],info=debitInfo(d);
  const when=info.days===0?"今日":info.days===1?"明日":"あと"+info.days+"日";
  return '<p class="muted" style="margin:6px 0">🏦 次の引き落とし：'+esc(d.name)+' '+when+'・目安 '+yen(info.amount)
-  +(info.enough?"・残高は足りてる ✓":"・残高が足りない ⚠️")+'</p>';
+  +(info.isCredit?"・あと払いです":info.enough?"・引き落とし可 ✓":"・残高不足（あと"+yen(info.short)+"）⚠️")+'</p>';
 }
 /* 注射・通院の前日お知らせ */
 function eveNotices(from){
@@ -6288,7 +6289,7 @@ function mikasaSpeechText(){
  if(dst.paid>0||dst.principal!==250000)parts.push("返済の残りは"+num(dst.remain)+"円で、返済済みは"+Math.round(dst.pct)+"パーセントです。");
  const nd=debitsSorted()[0];
  if(nd){const info=debitInfo(nd);
-  parts.push("次の引き落としは"+nd.name+"で、"+(info.days===0?"今日":info.days===1?"明日":"あと"+info.days+"日")+"、目安"+num(info.amount)+"円です。");}
+  parts.push("次の引き落としは"+nd.name+"で、"+(info.days===0?"今日":info.days===1?"明日":"あと"+info.days+"日")+"、目安"+num(info.amount)+"円です。"+(info.isCredit?"あと払いです。":info.enough?"引き落とし可です。":"残高不足です。あと"+num(info.short)+"円必要です。"));}
  return parts.join("");
 }
 function speakToday(){
@@ -6722,7 +6723,7 @@ function mikasaDebitCheckDraft(){
  const lines=["登録している引き落としは"+list.length+"件だよ。"];
  for(const d of list.slice(0,5)){
   const info=debitInfo(d);
-  lines.push(d.name+"：毎月"+(Number(d.day)||1)+"日（"+(info.days===0?"今日":info.days===1?"明日":"あと"+info.days+"日")+"）・目安"+yen(info.amount)+"・"+accName(d.accountId)+(info.enough?"・残高は足りてる ✓":"・残高が足りない ⚠️"));
+  lines.push(d.name+"：毎月"+(Number(d.day)||1)+"日（"+(info.days===0?"今日":info.days===1?"明日":"あと"+info.days+"日")+"）・目安"+yen(info.amount)+"・"+accName(d.accountId)+(info.isCredit?"・あと払いです":info.enough?"・引き落とし可 ✓":"・残高不足（あと"+yen(info.short)+"）⚠️"));
  }
  return mikasaInfoDraft(lines,"finance","家計簿で見る");
 }
@@ -9160,7 +9161,7 @@ steps.push({id:"debtPrincipal",kind:"debtPrincipal",icon:"💸",q:"返済の元�
 hint:"返済ページの計算に使います。利息はなしで計算します。返済がなければスキップして大丈夫。",unit:"円",placeholder:"例：250,000",
 done:debtData().payments.length>0||Number(debtData().principal)!==250000,value:debtData().principal||""});
 steps.push({id:"debitGuide",kind:"info",icon:"🏦",q:"引き落とし日は登録した？",
-hint:"家賃・電気代などの毎月の引き落としは、家計簿ページの「🏦 引き落とし日」や、ミカサに「引き落とし 電気代 27日 5000円」と書いて登録できます。あと何日かと残高が足りるかが見られます。",
+hint:"家賃・電気代などの毎月の引き落としは、家計簿ページの「🏦 引き落とし日」や、ミカサに「引き落とし 電気代 27日 5000円」と書いて登録できます。あと何日かと引き落としできるかが見られます。",
 unit:"",placeholder:"",done:debitsData().length>0,value:""});
 return steps;
 }
@@ -9593,6 +9594,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v8.4.1","引き落とし日の言い回しを「引き落とし可／残高不足」に"],
  ["2026年12月16日","v8.4.0","復元時のファイル画面をなくし、設定画面をグループ分け"],
  ["2026年12月16日","v8.3.0","アップデート記録ページを追加"],
  ["2026年12月16日","v8.2.4","更新ポップアップ・水不足表示"],
@@ -9628,7 +9630,7 @@ const UPDATE_HISTORY=[
 ];
 function updateHistoryHTML(){
  let h='<details class="acc"><summary>📜 アップデート記録'+helpBtn("updateHistory")+'</summary><div class="inner">'+helpBox("updateHistory");
- h+='<p class="muted">過去にこんな作業をしました。新しい順です。<br>作業開始は2026年12月16日未明（0時ごろの依頼から）で、同日18時台までにv8.4.0まで来ています。今日一日でここまで進みました。</p>';
+ h+='<p class="muted">過去にこんな作業をしました。新しい順です。<br>作業開始は2026年12月16日未明（0時ごろの依頼から）で、同日18時台までにv8.4.1まで来ています。今日一日でここまで進みました。</p>';
  let lastDate="";
  for(const [date,ver,text] of UPDATE_HISTORY){
   if(date!==lastDate){h+='<div class="hist-date">'+esc(date)+'</div>';lastDate=date}
