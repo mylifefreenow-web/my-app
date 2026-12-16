@@ -1249,6 +1249,14 @@ details.acc.debit-more .inner,details.acc.debit-form .inner{padding-bottom:12px}
 html[data-font="large"] .debit-row small{font-size:14.5px}
 html[data-font="large"] details.acc.debit-more>summary,
 html[data-font="large"] details.acc.debit-form>summary{font-size:17px}
+/* v9.3.0: 使えるお金は表面を「実質あと使える額」だけにし、内訳はタップで開く */
+details.acc.usable-acc>summary{display:flex;align-items:center;gap:10px;min-height:56px;padding:12px 0}
+details.acc.usable-acc>summary::after{margin-left:2px;float:none;flex:none}
+details.acc.usable-acc .usable-label{flex:1;min-width:0;line-height:1.35}
+details.acc.usable-acc .usable-label small{display:block;color:var(--sub);font-size:13px;font-weight:700}
+details.acc.usable-acc .usable-amount{flex:none;font-size:26px;font-weight:900;white-space:nowrap}
+html[data-font="large"] details.acc.usable-acc .usable-amount{font-size:28px}
+html[data-font="large"] details.acc.usable-acc .usable-label small{font-size:14.5px}
 
 /* ---------- v7.4.0: このアプリについて・エラーの記録 ---------- */
 .about-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
@@ -2090,10 +2098,15 @@ function usableMoneyHTML(ym){
   warnings.push("⚠️ "+accName(w.accountId)+"の今の残高 "+yen(w.balance)
    +" に対して、これからの引き落とし予定が合計 "+yen(w.amount)
    +" あります。あと "+yen(w.short)+" 足りません。");
- return '<div class="card accent"><h2 class="h2">💴 使えるお金'+(u.estimate?"（見込み）":"")+helpBtn("usableMoney")+'</h2>'+helpBox("usableMoney")
-  +'<p style="margin:4px 0"><span class="bignum">'+yenHTML(u.usable)+'</span></p>'
-  +'<p class="muted" style="margin:2px 0">収入 '+yen(u.incomeBase)+(incParts.length?"（"+incParts.join("＋")+"）":"")
-  +' − 家賃・管理費 '+yen(u.housingTotal)+(u.housingEstimated?"（見込み）":"（記録済み）")+'</p>'
+ /* v9.3.0: 表面は「実質あと使える額」と金額だけ。内訳はタップで開く */
+ return '<details class="acc usable-acc"><summary><span class="usable-label">💴 実質あと使える額'
+  +(u.estimate?"（見込み）":"")+'<small>タップで内訳</small></span>'
+  +'<span class="usable-amount '+(u.remaining<0?"neg":"pos")+'">'+yenHTML(u.remaining)+'</span></summary>'
+  +'<div class="inner">'
+  +'<div class="row"><span class="grow"><b>使えるお金'+(u.estimate?"（見込み）":"")+'</b>'+helpBtn("usableMoney")
+  +'<small>収入 '+yen(u.incomeBase)+(incParts.length?"（"+incParts.join("＋")+"）":"")
+  +' − 家賃・管理費 '+yen(u.housingTotal)+(u.housingEstimated?"（見込み）":"（記録済み）")+'</small></span>'
+  +'<b style="font-size:22px">'+yenHTML(u.usable)+'</b></div>'+helpBox("usableMoney")
   +'<div class="row"><span class="grow"><b>あと残る額</b><small>家賃・管理費以外の支出 '+yen(u.otherExpense)+' を引いた額</small></span>'
   +'<b style="font-size:22px" class="'+(u.remainingBeforeDebits<0?"neg":"pos")+'">'+yenHTML(u.remainingBeforeDebits)+'</b></div>'
   +'<div class="row"><span class="grow"><b>− これからの引き落とし予定</b><small>'
@@ -2106,7 +2119,7 @@ function usableMoneyHTML(ym){
   +'<b style="font-size:24px" class="'+(u.remaining<0?"neg":"pos")+'">'+yenHTML(u.remaining)+'</b></div>'
   +warnings.map(w=>'<p class="neg" style="margin:6px 0 0;font-weight:800">'+esc(w)+'</p>').join("")
   +(u.estimate?'<p class="muted" style="margin:2px 0">まだ記録されていない分は、設定の内訳で見込んでいます。記録すると実際の金額に変わります。</p>':"")
-  +'</div>';
+  +'</div></details>';
 }
 function goHogoSettings(){
  ui.openHogo=true;tab="settings";render();
@@ -2643,8 +2656,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v9.2.3";
-const APP_BUILD="2026/12/16 20:17";
+const APP_VERSION="v9.3.0";
+const APP_BUILD="2026/12/16 20:22";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -2742,7 +2755,7 @@ myos:"週の振り返りを、My OS（自分だけのWikipedia）の記録に貼
 deviceCheck:"音声入力やドラッグなど、実機でしか分からない動作の確認リストです。試せたら「確認する」を押してチェックしてください。チェックは保存されます。",
 hogo:"生活保護費の内訳です。家賃扶助と生活扶助を入れると、合計が支給額になります。例：家賃扶助40,000円＋生活扶助70,000円＝110,000円。管理費の目安は、家賃と一緒に引き落とされる管理費のいつもの金額です。収入の記録は今まで通り「生活保護費」1件で大丈夫です。",
 debt:"返済ページです。元金（最初は250,000円、編集できます）に対して、返済した分が何％か、残りいくらかが見られます。利息はなしで計算します。「返済を記録する」で金額と日付を入れると、家計簿の支出（返済カテゴリ）にも記録できます（連動なしも選べます）。シミュレーションでは、毎月いくら返したら何年何ヶ月で終わるか、逆に何ヶ月で返したい場合の毎月額が分かります。ミカサのアドバイスは、今月の「実質あと使える額」から見た無理のない目安です。生活費や予備のお金は残して、無理のない範囲でどうぞ。",
-usableMoney:"使えるお金は、今月の収入（生活保護費＋作業所B工賃など）から、必須の家賃と管理費を引いた金額です。例：110,000円−家賃・管理費45,000円＝65,000円。工賃が入るとその分増えます。家賃・管理費や生活保護費がまだ記録されていない月は、設定の内訳を使った見込みとして表示します。「あと残る額」は、使えるお金から家賃・管理費以外の支出を引いた額です。そこから、電話・ガス・ネット・サブスクなど登録済み引き落とし日の今月これから来る分と、食費予算の残り（予算−今月の食費）を確保したものが「実質あと使える額」です。家賃・管理費は使えるお金で既に引いているので二重には引きません。既に支出として記録済みの分も二重に引きません。カテゴリ別の％は、この使えるお金に対する割合です。",
+usableMoney:"使えるお金は、今月の収入（生活保護費＋作業所B工賃など）から、必須の家賃と管理費を引いた金額です。例：110,000円−家賃・管理費45,000円＝65,000円。工賃が入るとその分増えます。家賃・管理費や生活保護費がまだ記録されていない月は、設定の内訳を使った見込みとして表示します。「あと残る額」は、使えるお金から家賃・管理費以外の支出を引いた額です。そこから、電話・ガス・ネット・サブスクなど登録済み引き落とし日の今月これから来る分と、食費予算の残り（予算−今月の食費）を確保したものが「実質あと使える額」です。家賃・管理費は使えるお金で既に引いているので二重には引きません。既に支出として記録済みの分も二重に引きません。カテゴリ別の％は、この使えるお金に対する割合です。画面では「実質あと使える額」と金額だけを表示し、タップすると内訳（使えるお金・あと残る額・引き落とし予定・食費予算の残り）が開きます。もう一度タップすると閉じます。",
 bento:"予定に作業所Bがある日は、昼ごろホームで「作業所B弁当を記録する？」と提案します。押すと今日の昼ごはんに登録されます。昼を記録済みの日や、「今日はしない」を押した日は出ません。",
 tobacco:"メモに「タバコ」と入っている支出を集めた集計です。カテゴリが雑費以外でも集計に入ります。ミカサに「コンビニ タバコ 600」と入れると、そのまま記録されてここに出ます。今月の回数・金額、買った日の一覧、月ごとの推移、平均で何日に1回買っているか、月平均の回数・金額、前回買ってからの日数が見られます。月平均は、最初の記録の月から今月までの月数で割った目安です。",
 vending:"メモに「自販機」と入っている支出を集めた集計です。カテゴリが食費以外でも集計に入ります。ミカサに「自販機 コーヒー 現金 120」と入れると、そのまま記録されてここに出ます。今月の回数・金額、買った日の一覧、月ごとの推移、平均で何日に1回買っているか、月平均の回数・金額、前回買ってからの日数が見られます。月平均は、最初の記録の月から今月までの月数で割った目安です。",
@@ -10089,6 +10102,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月16日","v9.3.0","使えるお金の表面を「実質あと使える額」と金額だけにし、内訳はタップで開く形に（家計簿・ホーム共通）"],
  ["2026年12月16日","v9.2.3","紙コップのコーヒーの食品名を「Bブラックコーヒー」「Bカフェオレ」に変更"],
  ["2026年12月16日","v9.2.2","食品の飲み物にブラックコーヒー（紙コップ）7kcalとカフェオレ（紙コップ）70kcalを追加"],
  ["2026年12月16日","v9.2.1","ミカサで「自販機 缶コーヒー」は130円の食費として読み取り。食品の飲み物に缶コーヒー60kcalを追加"],
