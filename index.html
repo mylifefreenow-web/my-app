@@ -1725,6 +1725,8 @@ input,select,textarea{font-size:max(16px,1em)!important}
 
 .nav button{min-height:56px}
 .nav button:active{transform:scale(.96)}
+
+.mm-overlay .mm-sheet{width:100%}
 </style>
 </head>
 <body>
@@ -3230,7 +3232,7 @@ function quickAddHTML(){
  if(!ui.quickAdd)return "";
  const items=[["schedule","予定","日時を決める"],["meal","食事","食べたもの"],["exercise","運動","有酸素・筋トレ"],["finance","家計簿","収入か支出"],["memo","メモ","一文・文章"],["todo","Todo","やること"],["contacts","連絡帳","病院・お店など"]];
  return '<div class="mm-overlay" onclick="if(event.target===this){ui.quickAdd=false;render()}"><div class="mm-sheet">'
-  +'<div style="display:flex;align-items:center"><h2 class="h2" style="flex:1;text-align:center">何を記録しますか？</h2><button type="button" class="btn small" onclick="ui.quickAdd=false;render()">閉じる</button></div>'
+    +'<div style="display:flex;align-items:center;gap:12px"><h2 class="h2" style="flex:1;text-align:center;white-space:nowrap;margin:0">何を記録しますか？</h2><button type="button" class="btn small" style="flex:none;width:auto" onclick="ui.quickAdd=false;render()">閉じる</button></div>' 
   +'<div class="quick-grid">'+items.map(([id,name,sub])=>'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;startWizard(\''+id+'\')"><b>'+name+'</b><small>'+sub+'</small></button>').join("")
   +'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;ui.mikasaInput=\'水 1杯\';tab=\'mikasa\';render();parseNatural()"><b>水 1杯</b><small>水分を記録</small></button></div>'
   +'<button type="button" class="btn full" style="margin-top:14px" onclick="ui.quickAdd=false;go(\'mikasa\')">ミカサで記録</button>'
@@ -3440,8 +3442,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.27.3";
-const APP_BUILD="2026/12/17 22:50";
+const APP_VERSION="v10.27.4";
+const APP_BUILD="2026/12/17 22:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -12432,6 +12434,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.27.4","＋の記録シートの見出しが縦書きになっていたのを直し、バランスを整えた。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.3","ページを移ると＋の記録シートが閉じるようにした。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.2","＋の記録シートが下にそのまま出ていたのを直し、下メニューのタップ感を良くした。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.1","アプリのタイルの文字を濃くして、夜でも見えるようにした。既存の記録はそのまま"],
