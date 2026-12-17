@@ -3407,8 +3407,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.26.5";
-const APP_BUILD="2026/12/17 21:55";
+const APP_VERSION="v10.26.6";
+const APP_BUILD="2026/12/17 21:57";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -5079,7 +5079,7 @@ function weatherHourlyHTML(c){
  h+=cell("天気",rows.map(r=>{
   const info=weatherCodeInfo(r.code);
   return '<td class="wicon'+cls(r)+'" aria-label="'+esc(weatherShortLabel(r.code))+'">'
-   +info[0]+'<small>'+esc(weatherShortLabel(r.code))+'</small></td>';
+   +info[0]+'</td>';
  }));
  h+=cell("降水",rows.map(r=>'<td class="'+cls(r).trim()+'"><b>'+precipText(r.precip)+'</b><small>mm'
   +(r.precipProb===null?"":"・"+Math.round(r.precipProb)+"%")+'</small></td>'));
@@ -5125,13 +5125,12 @@ function weatherHTML(){
  if(usable.tempMin!==null&&usable.tempMin!==undefined)parts.push("最低"+r1(usable.tempMin)+"°");
  if(usable.precipProb!==null&&usable.precipProb!==undefined)parts.push("降水確率"+r1(usable.precipProb)+"%");
  if(usable.currentWind!==null&&usable.currentWind!==undefined)parts.push("風"+r1(usable.currentWind)+"m/s");
- const sub=esc(w.pref+w.city)+"・今日は"+esc(dailyInfo[1])
+ const sub=esc(w.pref+w.city)
   +(parts.length?"・"+parts.join("／"):"")
   +(failed?"・更新できませんでした":loading?"・更新中…":"");
  const feel=weatherTempFeel(usable.currentTemp);
  return '<div class="weather-card"><div class="weatherline"><span class="wico">'+currentInfo[0]+'</span>'
-  +'<span class="wmain"><span class="wnowlabel">今の天気</span>'
-  +esc(currentInfo[1])
+  +'<span class="wmain"><span class="wnowlabel">今の天気</span>' 
   +(usable.currentTemp!==null&&usable.currentTemp!==undefined
    ?'　<span class="wnowtemp">'+temp1(usable.currentTemp)+'℃</span>'
     +(feel?'　<span class="wfeel">'+esc(feel)+'</span>':""):"")
@@ -12395,6 +12394,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.26.6","天気は文字を外してアイコンだけにした。気温や降水確率はそのまま。既存の記録はそのまま"],
  ["2026年12月17日","v10.26.5","取り消しポップアップを4秒に短くし、全体で下にずらした。既存の記録はそのまま"],
  ["2026年12月17日","v10.26.4","ゴミ箱ボタンの位置を少し下げて、行の真ん中にそろえた。既存の記録はそのまま"],
  ["2026年12月17日","v10.26.3","カウントダウンの予定にもゴミ箱ボタンを付けた。押すと確認してゴミ箱へ移せる。既存の記録はそのまま"],
