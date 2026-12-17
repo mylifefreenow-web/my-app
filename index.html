@@ -1321,6 +1321,41 @@ html{scroll-padding-top:108px}
 .weatherline .btn{flex:none}
 /* v10.3.7: 天気の更新ボタンは押しやすい大きさに */
 .weatherline .btn.weather-refresh{min-width:48px;min-height:48px;padding:6px 14px;font-size:20px;line-height:1}
+/* v10.9.0: 今の天気＋1時間ごとの横スクロール表（天気の詳細） */
+.weather-card{margin:0 0 10px;background:var(--surface);border:2px solid var(--line);
+ border-radius:15px;box-shadow:0 3px 0 var(--line);overflow:hidden;max-width:100%}
+.weather-card .weatherline{margin:0;border:0;border-radius:0;box-shadow:none;padding:10px 12px}
+.weather-card .wico{font-size:34px}
+.weather-card .wmain{font-size:16px}
+.wnowlabel{display:block;color:var(--blue-d);font-size:13px;font-weight:900;line-height:1.25}
+.wnowtemp{font-size:28px;font-weight:900;line-height:1.15;white-space:nowrap}
+.wfeel{font-weight:900;white-space:nowrap}
+.weather-toggle{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+ min-height:48px;padding:8px 12px;border:0;border-top:2px solid var(--line);
+ background:var(--tint-blue);color:var(--blue-d);font:inherit;font-weight:900;cursor:pointer;
+ touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.weather-detail{border-top:2px solid var(--line);padding:10px 0 8px}
+.weather-detail-title{margin:0 12px 8px;font-weight:900}
+.weather-detail-note{margin:8px 12px 2px;color:var(--sub);font-size:12.5px;font-weight:700;line-height:1.45}
+.weather-hourly-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0;
+ -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;
+ scrollbar-width:none}
+.weather-hourly-scroll::-webkit-scrollbar{display:none}
+.weather-hourly{border-collapse:separate;border-spacing:0;min-width:100%;font-size:14px}
+.weather-hourly th,.weather-hourly td{min-width:58px;max-width:58px;padding:6px 3px;
+ text-align:center;vertical-align:middle;border-bottom:2px solid var(--line);
+ border-right:1px solid var(--line);line-height:1.3;white-space:nowrap}
+.weather-hourly th:first-child,.weather-hourly td:first-child{position:sticky;left:0;z-index:2;
+ min-width:50px;max-width:50px;background:var(--surface);color:var(--sub);font-weight:900;
+ border-right:2px solid var(--line)}
+.weather-hourly .wdate{font-weight:900;color:var(--blue-d)}
+.weather-hourly .whour{font-size:17px;font-weight:900}
+.weather-hourly .wicon{font-size:25px;line-height:1.15}
+.weather-hourly small{display:block;color:var(--sub);font-size:11px;font-weight:700;line-height:1.25}
+.weather-hourly .wnowcol{background:var(--tint-blue)}
+.weather-hourly .wwind-arrow{display:inline-block;color:var(--blue-d);font-size:18px;line-height:1}
+html[data-font="large"] .weather-hourly{font-size:15px}
+html[data-font="large"] .weather-hourly th,html[data-font="large"] .weather-hourly td{min-width:62px;max-width:62px}
 
 /* ---------- v7.1.1: 設定画面などの全幅ボタンの高さ・余白を統一 ---------- */
 /* 保存ボタンだけ大きく見え、下のボタンに影が重なって見えた問題への対応。
@@ -2785,7 +2820,7 @@ let tab="home";
 let ui={finMonth:today().slice(0,7),mealDate:today(),exDate:today(),schedRange:"today",
  finForm:null,mealForm:null,exForm:null,schedForm:null,schedFormOpen:false,schedDetail:null,schedMenuOpen:false,schedEditList:false,schedView:"list",finFormOpen:false,exFormOpen:false,exAddOpen:false,mealAddOpen:false,memoAddOpen:false,todoAddOpen:false,contactAddOpen:false,calMonth:today().slice(0,7),draft:null,trendDays:7,noteFolderId:"",contactQuery:"",noteForm:null,contactForm:null,
  drawerOpen:false,weightPeriod:"month",weightOpen:false,todoFolderId:"",todoQuery:"",todoFilter:"all",todoSort:"due",todoForm:null,todoDoneOpen:false,todoFormOpen:false,todoMenuOpen:false,todoView:"list",todoListForm:null,todoEditList:false,todoCalMonth:today().slice(0,7),
- contactFolderId:"",contactSort:"pri",folderEdit:null,exportMonth:today().slice(0,7),setupGuide:null,homeOpen:""};
+ contactFolderId:"",contactSort:"pri",folderEdit:null,exportMonth:today().slice(0,7),setupGuide:null,homeOpen:"",weatherOpen:false};
 const TABS=[["home","🏠","ホーム"],["schedule","📅","予定"],["meal","🍚","食事"],["exercise","🏃","運動"],["finance","👛","家計簿"],["memotodo","📝","メモ・Todo"],["contacts","📇","連絡帳"],["settings","⚙️","設定"]];
 /* v6.3.0: メモとTodoは下部メニュー・ドロワーで1項目。内部の画面は memo / todo のままで、
    最後に開いていた側を data.display.memoTodoSide に覚える */
@@ -2870,7 +2905,7 @@ function swipeTouchStart(ev){
  if(swipeNavBlocked())return;
  if(!ev||!ev.touches||ev.touches.length!==1)return; /* 2本指は対象外 */
  const t=ev.touches[0],target=ev.target;
- if(target&&target.closest&&target.closest("input,select,textarea,[contenteditable],.scrollrow,.nav,.draghandle,.mm-overlay,.drawer,.receipt-camera,.cal,.todo-tabs,.mm-rtbar"))return;
+ if(target&&target.closest&&target.closest("input,select,textarea,[contenteditable],.scrollrow,.nav,.draghandle,.mm-overlay,.drawer,.receipt-camera,.cal,.todo-tabs,.mm-rtbar,.weather-hourly-scroll"))return;
  const width=(typeof window!=="undefined"&&window.innerWidth)||0;
  if(!(t.clientX<=SWIPE_EDGE||t.clientX>=width-SWIPE_EDGE))return;
  swipeStart={x:t.clientX,y:t.clientY,t:Date.now()};
@@ -2926,8 +2961,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.8.5";
-const APP_BUILD="2026/12/17 13:28";
+const APP_VERSION="v10.9.0";
+const APP_BUILD="2026/12/17 13:32";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -3025,7 +3060,7 @@ const HELP_TEXT={
  todoStars:"★が多いほど大切なTodoです。重要度順に並べ替えると、★の多いものが上に来ます。同じ星をもう一度押すと解除できます。",
  contactFolder:"連絡先はフォルダの中に作ります。病院・ヘルパー事業所・訪問看護・作業所B・市役所・スーパー・薬局のフォルダを用意しています。住所・営業時間・担当者・URL・片道の運賃も入れられます（往復は×2で自動表示）。フォルダは後から増やせます。",
  settingsProfile:"生まれ年・身長・体重・目標体重から、摂取カロリーの目安を計算します。体重が変わったら、ホームか設定で記録し直してください。都道府県・市区町村を入れると、ホームにその場所の今日の天気が出ます。天気の取得のときだけ、県・市の名前が天気サービス（Open-Meteo）に送られます。住所の番地までは入れないでください。",
- weather:"プロフィールの都道府県・市区町村の、今日の天気です。天気サービス（Open-Meteo、無料）から取得し、結果は端末の中に保存して3時間は再利用するので、毎回は通信しません。右のボタンで今すぐ更新できます。通信できないときは、前回の天気か、短い案内が出ます。気温は最高／最低、降水確率は今日いちばん高い時間帯の目安です。",
+ weather:"プロフィールの都道府県・市区町村の天気です。ウェザーニュースのデータではなく、無料の天気サービス（Open-Meteo）から取得します。今の天気と気温が出て、「1時間ごとの天気を見る」を押すと、時刻・天気・降水量と降水確率・気温・風の表が開き、横にスクロールできます。結果は端末の中に保存して3時間は再利用するので、毎回は通信しません。右のボタンで今すぐ更新できます。通信できないときは、前回の天気か、短い案内が出ます。",
  initialBalance:"アプリを使い始めた時点で、各口座にあった金額です。例：財布に3,000円あったら、現金の初期残高は3,000円です。あとの収入・支出で残高が変わります。",
  backup:"記録はこの端末の中に保存されます。バックアップを保存しておくと、機種変更や間違って消したときに復元できます。復元すると今の記録と置き換わりますが、復元前の記録は端末の中に控えとして残るので、間違えたら「復元前の控えに戻す」で戻せます。",
  trash:"ゴミ箱のものは元に戻せます。削除から30日たつと自動で完全に削除され、戻せなくなります。",
@@ -4231,7 +4266,7 @@ function weatherCacheData(){
 }
 function weatherFresh(){
  const c=weatherCacheData();
- return !!c&&c.key===weatherKey()&&c.date===today()
+ return !!c&&c.key===weatherKey()&&c.date===today()&&c.hourlyChecked===true
   &&(Date.now()-Number(c.fetchedAt))<WEATHER_TTL_MS;
 }
 function weatherCodeInfo(code){
@@ -4311,15 +4346,26 @@ async function fetchWeather(manual){
   if(!place||!Number.isFinite(Number(place.latitude)))throw new Error("place not found");
   const fcUrl="https://api.open-meteo.com/v1/forecast?latitude="+Number(place.latitude)
    +"&longitude="+Number(place.longitude)
-   +"&current=temperature_2m,weather_code"
+   +"&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m"
+   +"&hourly=temperature_2m,weather_code,precipitation,precipitation_probability,wind_speed_10m,wind_direction_10m"
    +"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
-   +"&timezone=Asia%2FTokyo&forecast_days=1";
+   +"&timezone=Asia%2FTokyo&forecast_days=2&wind_speed_unit=ms";
   const fcRes=await fetchWithTimeout(fcUrl);
   if(!fcRes||!fcRes.ok)throw new Error("forecast failed");
   const fc=await fcRes.json();
   const daily=fc&&fc.daily,current=fc&&fc.current;
   if(!daily||!Array.isArray(daily.weather_code)||!daily.weather_code.length)throw new Error("no daily");
   const numOrNull=v=>(v===null||v===undefined||!Number.isFinite(Number(v)))?null:Number(v);
+  const hourlyRaw=(fc&&fc.hourly&&Array.isArray(fc.hourly.time))?fc.hourly:{};
+  const hourly=(hourlyRaw.time||[]).slice(0,48).map((time,i)=>({
+   time:String(time||""),
+   code:numOrNull((hourlyRaw.weather_code||[])[i]),
+   temp:numOrNull((hourlyRaw.temperature_2m||[])[i]),
+   precip:numOrNull((hourlyRaw.precipitation||[])[i]),
+   precipProb:numOrNull((hourlyRaw.precipitation_probability||[])[i]),
+   wind:numOrNull((hourlyRaw.wind_speed_10m||[])[i]),
+   windDir:numOrNull((hourlyRaw.wind_direction_10m||[])[i])
+  })).filter(x=>/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(x.time));
   data.weatherCache={
    key:key,date:today(),fetchedAt:Date.now(),
    placeName:String(place.name||w.city),prefecture:w.pref,city:w.city,
@@ -4327,6 +4373,9 @@ async function fetchWeather(manual){
    code:Number(daily.weather_code[0]),
    currentTemp:current?numOrNull(current.temperature_2m):null,
    currentCode:current?numOrNull(current.weather_code):null,
+   currentWind:current?numOrNull(current.wind_speed_10m):null,
+   currentWindDir:current?numOrNull(current.wind_direction_10m):null,
+   hourly:hourly,hourlyChecked:true,
    tempMax:numOrNull((daily.temperature_2m_max||[])[0]),
    tempMin:numOrNull((daily.temperature_2m_min||[])[0]),
    precipProb:numOrNull((daily.precipitation_probability_max||[])[0])
@@ -4338,6 +4387,96 @@ async function fetchWeather(manual){
   if(manual)toast("天気を取得できませんでした");
  }
  if(tab==="home")render();
+}
+
+function weatherShortLabel(code){
+ const c=Number(code);
+ if(c===0)return"快晴";
+ if(c===1)return"晴れ";
+ if(c===2)return"晴れ時々くもり";
+ if(c===3)return"くもり";
+ if(c===45||c===48)return"霧";
+ if(c>=51&&c<=57)return"霧雨";
+ if(c>=61&&c<=67)return"雨";
+ if(c>=71&&c<=77)return"雪";
+ if(c>=80&&c<=82)return"にわか雨";
+ if(c===85||c===86)return"雪";
+ if(c>=95)return"雷雨";
+ return"天気";
+}
+function weatherTempFeel(v){
+ if(v===null||v===undefined||!Number.isFinite(Number(v)))return"";
+ const t=Number(v);
+ if(t<5)return"とても寒い";
+ if(t<10)return"寒い";
+ if(t<15)return"肌寒い";
+ if(t<20)return"過ごしやすい";
+ if(t<25)return"暖かい";
+ if(t<30)return"暑い";
+ return"とても暑い";
+}
+function toggleWeatherDetail(){ui.weatherOpen=!ui.weatherOpen;render()}
+/* v10.9.0: 保存済みの1時間ごと予報を、今の時刻から24時間分だけ安全に取り出す */
+function weatherHourlyRows(c){
+ const list=(c&&Array.isArray(c.hourly))?c.hourly:[];
+ const now=new Date();
+ const floor=new Date(now.getFullYear(),now.getMonth(),now.getDate(),now.getHours()).getTime();
+ const rows=[];
+ for(const x of list){
+  if(!x||typeof x!=="object"||Array.isArray(x))continue;
+  const m=String(x.time||"").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+  if(!m)continue;
+  const at=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]),Number(m[4]),Number(m[5]));
+  if(!Number.isFinite(at.getTime())||at.getTime()<floor)continue;
+  const num=v=>(v===null||v===undefined||!Number.isFinite(Number(v)))?null:Number(v);
+  rows.push({at:at,code:num(x.code),temp:num(x.temp),precip:num(x.precip),
+   precipProb:num(x.precipProb),wind:num(x.wind),windDir:num(x.windDir)});
+ }
+ rows.sort((a,b)=>a.at-b.at);
+ return rows.slice(0,24);
+}
+function weatherHourlyHTML(c){
+ const rows=weatherHourlyRows(c);
+ if(!rows.length)return '<div class="weather-detail"><p class="weather-detail-note">'
+  +'1時間ごとの予報はまだありません。右上の⟳で更新してください。</p></div>';
+ const now=new Date();
+ const wd=["日","月","火","水","木","金","土"];
+ const cell=(label,values)=>'<tr><th scope="row">'+label+'</th>'+values.join("")+'</tr>';
+ const cls=r=>(r.at.getFullYear()===now.getFullYear()&&r.at.getMonth()===now.getMonth()
+  &&r.at.getDate()===now.getDate()&&r.at.getHours()===now.getHours())?" wnowcol":"";
+ const precipText=v=>{
+  if(v===null)return"—";
+  if(v===0)return"0";
+  return (Math.round(v*10)/10).toString();
+ };
+ let h='<div class="weather-detail"><p class="weather-detail-title">🕐 1時間ごとの天気</p>'
+  +'<div class="weather-hourly-scroll" role="region" aria-label="1時間ごとの天気。横にスクロールできます">'
+  +'<table class="weather-hourly"><caption class="sr-only" style="position:absolute;left:-9999px">時刻・天気・降水・気温・風の1時間ごとの予報</caption><tbody>';
+ h+=cell("日",rows.map((r,i)=>{
+  const show=i===0||r.at.getHours()===0;
+  const label=show?((i===0?(r.at.getMonth()+1)+"/":"")+r.at.getDate()+"("+wd[r.at.getDay()]+")"):"";
+  return '<td class="wdate'+cls(r)+'">'+esc(label)+'</td>';
+ }));
+ h+=cell("時",rows.map(r=>'<td class="whour'+cls(r)+'">'+r.at.getHours()
+  +(cls(r)?'<small>今</small>':"")+'</td>'));
+ h+=cell("天気",rows.map(r=>{
+  const info=weatherCodeInfo(r.code);
+  return '<td class="wicon'+cls(r)+'" aria-label="'+esc(weatherShortLabel(r.code))+'">'
+   +info[0]+'<small>'+esc(weatherShortLabel(r.code))+'</small></td>';
+ }));
+ h+=cell("降水",rows.map(r=>'<td class="'+cls(r).trim()+'"><b>'+precipText(r.precip)+'</b><small>mm'
+  +(r.precipProb===null?"":"・"+Math.round(r.precipProb)+"%")+'</small></td>'));
+ h+=cell("気温",rows.map(r=>'<td class="'+cls(r).trim()+'"><b>'
+  +(r.temp===null?"—":Math.round(r.temp))+'</b><small>°C</small></td>'));
+ h+=cell("風",rows.map(r=>{
+  const arrow=r.windDir===null?"":'<span class="wwind-arrow" aria-hidden="true" style="transform:rotate('
+   +Math.round(r.windDir+90)+'deg)">➤</span>';
+  return '<td class="'+cls(r).trim()+'">'+arrow+'<small><b>'
+   +(r.wind===null?"—":Math.round(r.wind))+'</b> m/s</small></td>';
+ }));
+ h+='</tbody></table></div>'
+  +'<p class="weather-detail-note">横にスクロールできます。降水は量（mm）と確率、風は向きと速さです。</p></div>';
+ return h;
 }
 function weatherHTML(){
  const w=weatherPlace();
@@ -4359,20 +4498,34 @@ function weatherHTML(){
    +helpBtn("weather")
    +'<button type="button" class="btn small blue weather-refresh" onclick="refreshWeather()">'+(loading?"…":"更新")+'</button></div>';
  }
- const info=weatherCodeInfo(usable.code); /* 「今日は」は日単位の天気で出す */
+ const dailyInfo=weatherCodeInfo(usable.code);
+ const currentInfo=weatherCodeInfo(usable.currentCode===null||usable.currentCode===undefined
+  ?usable.code:usable.currentCode);
  const r1=v=>v===null||v===undefined?"—":String(Math.round(Number(v)));
+ const temp1=v=>v===null||v===undefined?"":(Math.round(Number(v)*10)/10).toFixed(1);
  const parts=[];
  if(usable.tempMax!==null&&usable.tempMax!==undefined)parts.push("最高"+r1(usable.tempMax)+"°");
  if(usable.tempMin!==null&&usable.tempMin!==undefined)parts.push("最低"+r1(usable.tempMin)+"°");
- if(usable.precipProb!==null&&usable.precipProb!==undefined)parts.push("降水"+r1(usable.precipProb)+"%");
- const sub=esc(w.pref+w.city)+(parts.length?"・"+parts.join("／"):"")
+ if(usable.precipProb!==null&&usable.precipProb!==undefined)parts.push("降水確率"+r1(usable.precipProb)+"%");
+ if(usable.currentWind!==null&&usable.currentWind!==undefined)parts.push("風"+r1(usable.currentWind)+"m/s");
+ const sub=esc(w.pref+w.city)+"・今日は"+esc(dailyInfo[1])
+  +(parts.length?"・"+parts.join("／"):"")
   +(failed?"・更新できませんでした":loading?"・更新中…":"");
- return '<div class="weatherline"><span class="wico">'+info[0]+'</span>'
-  +'<span class="wmain">今日は'+esc(info[1])
-  +(usable.currentTemp!==null&&usable.currentTemp!==undefined?"　今 "+r1(usable.currentTemp)+"°":"")
+ const feel=weatherTempFeel(usable.currentTemp);
+ return '<div class="weather-card"><div class="weatherline"><span class="wico">'+currentInfo[0]+'</span>'
+  +'<span class="wmain"><span class="wnowlabel">今の天気</span>'
+  +esc(currentInfo[1])
+  +(usable.currentTemp!==null&&usable.currentTemp!==undefined
+   ?'　<span class="wnowtemp">'+temp1(usable.currentTemp)+'℃</span>'
+    +(feel?'　<span class="wfeel">'+esc(feel)+'</span>':""):"")
   +'<small>'+sub+'</small></span>'
   +helpBtn("weather")
   +'<button type="button" class="btn small weather-refresh" aria-label="天気を更新" onclick="refreshWeather()">⟳</button></div>'
+  +'<button type="button" class="weather-toggle" aria-expanded="'+(!!ui.weatherOpen)
+  +'" onclick="toggleWeatherDetail()">🕐 1時間ごとの天気を'
+  +(ui.weatherOpen?"閉じる ▲":"見る ›")+'</button>'
+  +(ui.weatherOpen?weatherHourlyHTML(usable):"")
+  +'</div>'
   +helpBox("weather");
 }
 
@@ -7285,9 +7438,9 @@ function weatherSpeechLine(){
  if(!place.pref||!place.city)return "";
  const c=weatherCacheData();
  if(!c||c.key!==weatherKey()||c.date!==today())return "";
- const info=weatherCodeInfo(c.code);
+ const info=weatherCodeInfo(c.currentCode===null||c.currentCode===undefined?c.code:c.currentCode);
  const r1=v=>(v===null||v===undefined)?null:Math.round(Number(v));
- let line="今日の天気は"+info[1]+"です。";
+ let line="今の天気は"+info[1]+"です。";
  if(r1(c.currentTemp)!==null)line+="今は"+r1(c.currentTemp)+"度、";
  if(r1(c.tempMax)!==null)line+="最高"+r1(c.tempMax)+"度、";
  if(r1(c.tempMin)!==null)line+="最低"+r1(c.tempMin)+"度、";
@@ -10846,7 +10999,7 @@ return '<details class="acc"><summary>🐱 初期設定ガイド'+helpBtn("setup
 +(rest?"初期設定ガイドを始める":"初期設定ガイドをもう一度やる")+'</button></div></details>';
 }
 const MANUAL_SECTIONS=[
-["🏠 ホーム","2列タイルの画面です。タイルをタップすると、その下に詳細が大きく開きます。上の方に天気（設定のプロフィールで県・市を入れると出ます）があり、タイルはミカサへの記録、いつもの記録、今日の進み具合（今日のバランスと週の振り返りもこの中）、次の予定、残高、体重です。朝は「朝の確認リスト」も出ます。保存に失敗すると画面の上に警告が出ます。"],
+["🏠 ホーム","2列タイルの画面です。タイルをタップすると、その下に詳細が大きく開きます。上の方に今の天気と気温（設定のプロフィールで県・市を入れると出ます）があり、「1時間ごとの天気を見る」で時刻・天気・降水・気温・風の横スクロール表が開きます。タイルはミカサへの記録、いつもの記録、今日の進み具合（今日のバランスと週の振り返りもこの中）、次の予定、残高、体重です。朝は「朝の確認リスト」も出ます。保存に失敗すると画面の上に警告が出ます。"],
 ["🐱 ミカサに記録","「段階的入力」はミカサが1つずつ質問する入力方法で、🎤で声でも答えられます。「書く」は気軽な一文で伝える方法です。例：「電気代 口座 5000」「コンビニ タバコ 600」「自販機 コーヒー 現金 120」「明日 10時 予定」「散歩 20分」「チェストプレス 20kg 10回 3セット」「メモ 明日までに提出」「体重 65.5kg」「体重 65kg 昨日」「水 1杯」「天気は？」「引き落とし確認」「返済 4000円」「レシート読み取り」「初期設定」。キーワードを登録しておくと最優先で読み取ります。"],
 ["📅 予定","今日・明日・1週間・今月・来月のタブで予定を見られます。下の＋で追加し、予定タップで編集シートが開きます。繰り返しや「祭日は表示しない」も設定できます。病院・注射・更新などはカウントダウンで1年先まで見られます。完了にするとバッジが消えます。"],
 ["🍚 食事","下の＋をタップして朝・昼・夜・間食を選ぶと、下からその食事だけの入力シートが開きます。記録をタップすると編集シートが開きます。セット（作業所B弁当など）や食品タップでカロリーを入れられ、写真も付けられます。品名とカロリーの文章を貼ってまとめて記録もできます。お金の記録は家計簿の買い物カートやレシート読み取りでどうぞ。"],
@@ -11155,6 +11308,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.9.0","天気を分かりやすくした。今の天気と気温が大きく出て、「1時間ごとの天気を見る」を押すと、時刻・天気・降水量と降水確率・気温・風の表が開き、横にスクロールできる。データはウェザーニュースではなく、今までどおり無料のOpen-Meteoから取得する"],
  ["2026年12月17日","v10.8.5","家計簿の「買い物リスト（店で入れて家計簿へ）」の名前を「買い物カート」に変え、「買うものを先に入れておいて、買ったら支出として登録する欄です。」という説明を太字で入れた"],
  ["2026年12月17日","v10.8.4","家計簿の新規の支出は、カテゴリ・支払い口座とも何も選ばれていない状態で開くようにした（「タバコを買う」は支出・タバコが選ばれたまま）。品名（カテゴリ）・値段（金額）・支払い方法が足りないまま登録すると、ポップアップで足りないものを知らせる"],
  ["2026年12月17日","v10.8.3","タバコのカード左側の表示（タバコ・前回の金額と口座）を外し、「履歴」と「タバコを買う」ボタンだけのすっきりした形にした"],
@@ -11514,8 +11668,17 @@ function validateBackupData(d){
   const wc=d.weatherCache;
   if(!isObj(wc)||typeof wc.key!=="string"||!isValidDateString(wc.date)
    ||!Number.isFinite(Number(wc.fetchedAt))||!Number.isFinite(Number(wc.code)))return"天気データが不正です";
-  for(const k of["currentTemp","tempMax","tempMin","precipProb","lat","lon"])
+  for(const k of["currentTemp","currentCode","currentWind","currentWindDir","tempMax","tempMin","precipProb","lat","lon"])
    if(wc[k]!==undefined&&wc[k]!==null&&!Number.isFinite(Number(wc[k])))return"天気データが不正です";
+  if(wc.hourlyChecked!==undefined&&typeof wc.hourlyChecked!=="boolean")return"天気データが不正です";
+  if(wc.hourly!==undefined){
+   if(!Array.isArray(wc.hourly)||wc.hourly.length>72)return"天気データが不正です";
+   for(const x of wc.hourly){
+    if(!isObj(x)||typeof x.time!=="string"||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(x.time))return"天気データが不正です";
+    for(const k of["code","temp","precip","precipProb","wind","windDir"])
+     if(x[k]!==undefined&&x[k]!==null&&!Number.isFinite(Number(x[k])))return"天気データが不正です";
+   }
+  }
  }
  if(d.budgetFood!==undefined&&!Number.isFinite(Number(d.budgetFood)))return"食費予算が不正です";
  if(d.hogo!==undefined){
