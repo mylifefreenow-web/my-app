@@ -3395,8 +3395,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.22.3";
-const APP_BUILD="2026/12/17 20:21";
+const APP_VERSION="v10.22.4";
+const APP_BUILD="2026/12/17 20:22";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -8562,7 +8562,7 @@ function mikasaCardHTML(){
  let h='<div class="card yellow"><div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:none;text-align:center">'+mikasaAvatar(72)+'<div style="font-size:12px;font-weight:800">ミカサ</div></div>'
   +'<div style="flex:1;background:var(--bg);border-radius:4px 18px 18px 18px;padding:12px 14px"><p style="margin:0;font-weight:800;font-size:18px">こんにちは！なにを記録する？'+helpBtn("mikasa")+'</p>'
   +'</div></div>'+helpBox("mikasa");
- if(ui.wiz)h+=wizHTML();
+ if(ui.wiz){h+=wizHTML();if(ui.draft)h+=draftHTML();h+=mikasaKeywordsHTML();return h+"</div>"}
  const examples=mikasaExamples();
  h+='<label class="field" style="margin-top:12px"><span style="color:var(--ink);font-weight:900">短い言葉で入力してください</span>'
   +'<span style="display:flex;gap:8px"><input type="text" id="nl-text" style="flex:1;min-width:0;border:3px solid var(--ink);background:var(--surface);font-weight:800" placeholder="例：運動／食事／予定" onkeydown="if(event.key===\'Enter\')parseNatural()">'
@@ -12315,6 +12315,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.22.4","ミカサの質問中は、入力欄・カテゴリの言葉・例文を隠すようにした。質問と選択肢だけが見える。既存の記録はそのまま"],
  ["2026年12月17日","v10.22.3","ミカサの選択肢の文字を、アプリ全体に合わせて左寄せにそろえた。既存の記録はそのまま"],
  ["2026年12月17日","v10.22.2","ミカサの入力欄を濃い太い色で囲み、目立つようにした。既存の記録はそのまま"],
  ["2026年12月17日","v10.22.1","ミカサの入力欄を分かりやすくした。「短い言葉で入力してください」の欄と送るボタンを上に置き、予定・食事・運動・家計簿・メモ・Todo・連絡帳の言葉を押しても始められる。段階的入力は「質問に答えて入力する」にした。既存の記録はそのまま"],
