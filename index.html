@@ -1699,6 +1699,9 @@ input,select,textarea{font-size:max(16px,1em)!important}
 .card.yellow .btn{text-align:left}
 
 .card.yellow input,.card.yellow select,.card.yellow textarea{border:3px solid var(--ink)!important;background:var(--surface);font-weight:800}
+
+.wiz-nav{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;margin-top:12px}
+.wiz-nav .btn{min-height:56px;font-size:18px;padding:12px 8px;text-align:left}
 </style>
 </head>
 <body>
@@ -3399,8 +3402,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.23.4";
-const APP_BUILD="2026/12/17 20:43";
+const APP_VERSION="v10.23.5";
+const APP_BUILD="2026/12/17 20:46";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -9816,6 +9819,7 @@ function wizHTML(){
    +'<button class="btn" onclick="wizCancel()">終わる</button></div></div>';
  }
  const steps=wizSteps(),step=steps[Math.min(w.i,steps.length-1)];
+ let wizNextBtn="";
  let h='<div style="margin-top:12px">'+mikasaBubble([step.q]);
  h+='<p class="muted" style="margin:8px 0 0">ステップ '+(Math.min(w.i,steps.length-1)+1)+" / "+steps.length+"</p>";
  if(step.type==="choice"||step.type==="date"){
@@ -9824,13 +9828,14 @@ function wizHTML(){
    +opts.map(o=>'<button type="button" class="chip" style="--c:'+(o.color||"#e2605c")+'" onclick="wizPick(\''+o.id+'\')">'+esc(o.label)+"</button>").join("")+"</div>";
   if(step.type==="date")
    h+='<div class="btns" style="margin-top:8px"><input type="date" id="wiz-date" style="flex:2 1 160px">'
-     +'<button class="btn blue" onclick="const v=document.getElementById(\'wiz-date\').value;if(v)wizPick(v);else alert(\'日付を選んでください\')">次へ ›</button></div>';
+     +'</div>';
+   wizNextBtn='<button class="btn primary" onclick="const v=document.getElementById(\'wiz-date\').value;if(v)wizPick(v);else alert(\'日付を選んでください\')">次へ ›</button>';
  }
  if(step.type==="time"){
   const pending=(ui.wizHour===undefined?null:ui.wizHour);
   h+='<p class="muted" style="margin:8px 0 0">'+(pending===null?"まず時を選んでね（今の時間から表示してるよ）":pending+"時だね。そのままでよければ下のボタン、分は+15分などで選んでね")+'</p>';
   h+=timePickerHTML("","wizPickHour(","wizPickMinute(","wizPickNoTime()",pending);
-  if(pending!==null)h+='<button class="btn primary full wiz-main" onclick="wizPickMinute(0)">'+pending+':00で次へ ›</button>';
+  if(pending!==null)wizNextBtn='<button class="btn primary" onclick="wizPickMinute(0)">'+pending+':00で次へ ›</button>';
  }
  if(step.type==="multiFood"){
   const items=w.a.items||[];
@@ -9848,25 +9853,28 @@ function wizHTML(){
       +esc(f.name)+" "+f.kcal+"kcal"+(sel?" ×"+sel.qty:"")+"</button>"}).join("")
    +"</div></div></details>").join("");
   if(items.length)h+='<p class="muted">選んだもの：'+items.map(i=>esc(i.name)+(i.qty!==1?"×"+i.qty:"")).join("、")+"</p>";
-  h+='<button class="btn primary full wiz-main" onclick="wizFoodNext()">次へ ›</button>';
+  wizNextBtn='<button class="btn primary" onclick="wizFoodNext()">次へ ›</button>';
  }
  if(step.type==="text"||step.type==="number"){
   if(step.options&&step.options.length)h+='<div class="'+(step.scroll?"scrollrow":"chips")+'" style="margin-top:10px">'
    +step.options.map(o=>'<button type="button" class="chip" style="--c:'+(o.color||"#e09a4e")+'" onclick="wizPick('+o.id+')">'+esc(o.label)+"</button>").join("")+"</div>";
   h+='<div class="btns" style="margin-top:8px"><input type="'+(step.unit==="円"?"text":step.type==="number"?"number":"text")+'"'+(step.unit==="円"?' inputmode="numeric"':"")+' id="wiz-input" placeholder="'+esc(step.placeholder||(step.unit?"例：850":""))+'" style="flex:2 1 150px" oninput="ui.wizTyping='+(step.unit==="円"?"fmtMoney(this)":"this.value")+';updateWizBar()">'
-   +'<button class="btn blue" onclick="wizNextText()">次へ ›</button></div>';
+   +'</div>';
+  wizNextBtn='<button class="btn primary" onclick="wizNextText()">次へ ›</button>';
 
  }
  if(step.type==="confirm"){
   h+='<div class="card" style="box-shadow:none;border:3px solid var(--line);margin-top:10px">'
    +wizSummary().map(l=>"<p style='margin:4px 0'>・"+esc(l)+"</p>").join("")
    +wizBalanceFixHTML()
-   +'<button class="btn primary full wiz-main" onclick="wizSave()">✅ 登録する</button></div>';
+   +'</div>';
+  wizNextBtn='<button class="btn primary" onclick="wizSave()">✅ 登録する</button>';
  }
- h+='<div class="btns" style="margin-top:10px">'
-  +(w.i>0?'<button class="btn" onclick="wizBack()">◀ 戻る</button>':"")
-  +(step.optional?'<button class="btn" onclick="wizSkip()">スキップ</button>':"")
-  +'<button class="btn danger" onclick="wizCancel()">やめる</button></div>';
+ h+='<div class="wiz-nav">'
+  +(w.i>0?'<button class="btn" onclick="wizBack()">◀ 戻る</button>':'<span></span>')
+  +(wizNextBtn||(step.optional?'<button class="btn" onclick="wizSkip()">スキップ</button>':'<span></span>'))
+  +'<button class="btn danger" onclick="wizCancel()">やめる</button></div>'
+  +(step.optional&&wizNextBtn?'<button class="btn full" style="margin-top:8px" onclick="wizSkip()">スキップ</button>':"");
  const partial=wizSummary().filter(l=>l&&!/：$/.test(l)&&!/0円|0kcal|期限：なし/.test(l));
  if(partial.length&&step.type!=="confirm")
   h+='<div class="card" style="box-shadow:none;border:3px solid var(--line);margin-top:12px"><b>いま入力したもの</b>'
@@ -12326,6 +12334,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.23.5","ミカサの下のボタンを「戻る・次へ・やめる」の3つ横並びにした。次へは真ん中で少し大きく、3つとも同じ高さ。最後は真ん中が「登録する」。既存の記録はそのまま"],
  ["2026年12月17日","v10.23.4","ミカサの入力欄を全部、濃い太い色で囲むようにした。日付・文字・数字の欄すべて。既存の記録はそのまま"],
  ["2026年12月17日","v10.23.3","ミカサの途中のボタンは「次へ」にそろえた。最後の確認だけ「登録する」。既存の記録はそのまま"],
  ["2026年12月17日","v10.23.2","ミカサの「いま入力したもの」で、まだ入れていない0円・0kcal・期限なしを出さないようにした。全カテゴリで入力済みのものだけが見える。既存の記録はそのまま"],
