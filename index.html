@@ -846,7 +846,7 @@ html[data-font="large"] .menutile .mmain small{font-size:13.5px}
  padding:22px 20px;max-width:340px;width:100%;text-align:center;
  box-shadow:0 14px 36px rgba(38,50,77,.28);animation:pop .25s}
 .update-popup b{display:block;font-size:19px;margin-bottom:6px}
-.update-popup p{margin:0;color:var(--sub);font-weight:700;line-height:1.55}
+.update-popup p{margin:0;color:var(--sub);font-weight:700;line-height:1.55;white-space:pre-line;text-align:left}
 .update-popup .btn{margin-top:14px;min-width:120px}
 .update-spin{display:block;font-size:30px;margin-bottom:8px;animation:updatespin 1.1s linear infinite}
 @keyframes updatespin{to{transform:rotate(360deg)}}
@@ -3132,8 +3132,8 @@ function copyAppLink(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.13.4";
-const APP_BUILD="2026/12/17 18:22";
+const APP_VERSION="v10.14.0";
+const APP_BUILD="2026/12/17 18:33";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -3236,7 +3236,7 @@ const HELP_TEXT={
  settingsProfile:"生まれ年・身長・体重・目標体重から、摂取カロリーの目安を計算します。体重が変わったら、ホームか設定で記録し直してください。都道府県・市区町村を入れると、ホームにその場所の今日の天気が出ます。天気の取得のときだけ、県・市の名前が天気サービス（Open-Meteo）に送られます。住所の番地までは入れないでください。",
  weather:"プロフィールの都道府県・市区町村の天気です。ウェザーニュースのデータではなく、無料の天気サービス（Open-Meteo）から取得します。今の天気と気温が出て、「1時間ごとの天気を見る」を押すと、時刻・天気・降水量と降水確率・気温・風の表が開き、横にスクロールできます。結果は端末の中に保存して3時間は再利用するので、毎回は通信しません。右のボタンで今すぐ更新できます。通信できないときは、前回の天気か、短い案内が出ます。",
  initialBalance:"アプリを使い始めた時点で、各口座にあった金額です。例：財布に3,000円あったら、現金の初期残高は3,000円です。あとの収入・支出で残高が変わります。",
- backup:"記録はこの端末の中に保存されます。バックアップを保存しておくと、機種変更や間違って消したときに復元できます。復元すると今の記録と置き換わりますが、復元前の記録は端末の中に控えとして残るので、間違えたら「復元前の控えに戻す」で戻せます。",
+ backup:"記録はこの端末の中に保存されます。バックアップを保存しておくと、機種変更や間違って消したときに復元できます。保存したときは予定・食事・運動・家計簿などの件数が出て、復元したときに同じ件数か比べます。中身の照合番号も一緒に入るので、ファイルが壊れていないかも分かります。復元すると今の記録と置き換わりますが、復元前の記録は端末の中に控えとして残るので、間違えたら「復元前の控えに戻す」で戻せます。",
  trash:"ゴミ箱のものは元に戻せます。削除から30日たつと自動で完全に削除され、戻せなくなります。",
  categories:"カテゴリや種目は追加・名前変更・非表示・削除ができます。使われているものは、過去の記録を守るため削除ではなく非表示になります。",
  memoImportant:"★4つ以上のフォルダやメモがここに集まります。大切なものに★を付けると、後から探しやすくなります。",
@@ -11793,6 +11793,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.14.0","バックアップ保存・コピーのときに、予定・食事・運動・家計簿・メモなど種類ごとの件数と記録の合計を表示するようにした。件数と中身の照合番号をバックアップに入れ、復元したときにすべて同じか確かめて「完全一致です」と表示する。件数が違うときは違う種類を出し、照合番号が合わない壊れたファイルでは復元を中止する。設定のバックアップ欄にも今の記録の件数を表示。古いバックアップも今までどおり復元でき、件数で比べる。既存の記録はそのまま"],
  ["2026年12月17日","v10.13.4","設定の「アイコンは1つだけ」に、アイコンの絵を新しくする手順を追加した。バックアップ保存とこのアプリのリンクをコピーするボタンを置き、古いアイコン削除からSafariで追加し直し、新しいアイコンで復元する順番を案内する。既存の記録はそのまま"],
  ["2026年12月17日","v10.13.3","アイコンのMをSMOKE TICKETのSに寄せた。黒地に白いMで、文字の高さは近く、太さと幅を細くした。アプリ内のMマークも同じ形にし、閉じて開き直すと変化が分かる。ホーム画面のアイコン自体はiPhoneが古い絵を覚えているため、追加し直すまで変わらない。既存の記録はそのまま"],
  ["2026年12月17日","v10.13.2","トップ画面などヘッダーのバージョン番号を大きく分かりやすくした。まだ開発中のため、どの版を使っているかすぐ分かるように。既存の記録はそのまま"],
@@ -12054,6 +12055,7 @@ function settingsHTML(){
  h+='<details class="acc" id="backup-section"'+(ui.openBackup?" open":"")+'><summary>バックアップと復元'+helpBtn("backup")+'</summary><div class="inner">'+helpBox("backup")
   +'<p class="muted">保存容量：約 '+(bytes>=1048576?(bytes/1048576).toFixed(2)+"MB":Math.max(1,Math.round(bytes/1024))+"KB")
   +'／最終バックアップ：'+(data.lastBackupAt?String(data.lastBackupAt).slice(0,10):"まだありません")+'</p>'
+  +'<p class="muted" style="white-space:pre-line">今の記録\n'+esc(backupCountsText(backupCounts(data)))+'</p>'
   +'<button class="btn primary full" onclick="exportBackup()">バックアップを保存</button>'
   +'<label class="field" style="margin-top:10px"><span>バックアップファイルから復元</span><input type="file" accept=".json,application/json" onchange="importBackup(this)"></label>'
   +'<button class="btn blue full" onclick="copyBackup()">バックアップをコピー</button>'
@@ -12334,21 +12336,100 @@ function backupFileStamp(){
  return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())
   +"-"+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds());
 }
-function backupJSON(){return JSON.stringify({format:"mylife-rebuild-backup",version:1,appVersion:APP_VERSION,schemaVersion:DATA_SCHEMA_VERSION,exportedAt:new Date().toISOString(),data},null,2)}
+/* v10.14.0: バックアップ時に種類ごとの件数と中身の照合番号を一緒に入れ、
+    復元したときに「本当に全部戻ったか」を件数と照合番号で確かめられるようにする。 */
+const BACKUP_COUNT_LABELS={schedules:"予定",meals:"食事",mealItems:"食事の品目",exLogs:"運動",transactions:"家計簿",weights:"体重",waterDays:"水（日数）",waterCups:"水（杯）",notes:"メモ",lists:"リスト",todos:"Todo",contacts:"連絡帳",folders:"フォルダ",debits:"引き落とし",debtPayments:"返済",sleepLogs:"睡眠",photos:"写真",trash:"ゴミ箱"};
+function backupCounts(d){
+ d=d&&typeof d==="object"?d:{};
+ const arr=k=>Array.isArray(d[k])?d[k].filter(x=>x&&typeof x==="object"):[];
+ const alive=k=>arr(k).filter(x=>!x.deletedAt);
+ const notes=alive("notes");
+ const meals=alive("meals");
+ const water=d.water&&typeof d.water==="object"&&!Array.isArray(d.water)?d.water:{};
+ const waterValues=Object.values(water).map(v=>Number(v)||0).filter(v=>v>0);
+ const trashKeys=["transactions","meals","exLogs","schedules","notes","todos","contacts","folders"];
+ return {
+  schedules:alive("schedules").length,
+  meals:meals.length,
+  mealItems:meals.reduce((n,m)=>n+(Array.isArray(m.items)?m.items.length:0),0),
+  exLogs:alive("exLogs").length,
+  transactions:alive("transactions").length,
+  weights:alive("weights").length,
+  waterDays:waterValues.length,
+  waterCups:waterValues.reduce((n,v)=>n+v,0),
+  notes:notes.filter(x=>x.kind!=="list").length,
+  lists:notes.filter(x=>x.kind==="list").length,
+  todos:alive("todos").length,
+  contacts:alive("contacts").length,
+  folders:alive("folders").length,
+  debits:alive("debits").length,
+  debtPayments:d.debt&&Array.isArray(d.debt.payments)?d.debt.payments.length:0,
+  sleepLogs:alive("sleepLogs").length,
+  photos:meals.filter(m=>typeof m.photo==="string"&&m.photo.indexOf("data:image/")===0).length,
+  trash:trashKeys.reduce((n,k)=>n+arr(k).filter(x=>x.deletedAt).length,0)
+ };
+}
+function backupCountsTotal(c){
+ return ["schedules","meals","exLogs","transactions","weights","notes","lists","todos","contacts","debits","debtPayments","sleepLogs"]
+  .reduce((n,k)=>n+(Number(c&&c[k])||0),0);
+}
+function backupCountsText(c){
+ c=c||{};
+ const n=k=>Number(c[k])||0;
+ return "予定 "+n("schedules")+"件・食事 "+n("meals")+"件（品目 "+n("mealItems")+"）\n"
+  +"運動 "+n("exLogs")+"件・家計簿 "+n("transactions")+"件\n"
+  +"体重 "+n("weights")+"件・水 "+n("waterDays")+"日分（"+n("waterCups")+"杯）\n"
+  +"メモ "+n("notes")+"件・リスト "+n("lists")+"件・Todo "+n("todos")+"件\n"
+  +"連絡帳 "+n("contacts")+"件・フォルダ "+n("folders")+"件\n"
+  +"引き落とし "+n("debits")+"件・返済 "+n("debtPayments")+"件・睡眠 "+n("sleepLogs")+"件\n"
+  +"写真 "+n("photos")+"枚・ゴミ箱 "+n("trash")+"件\n"
+  +"記録の合計 "+backupCountsTotal(c)+"件";
+}
+function backupHash(d){
+ const text=JSON.stringify(d||{});
+ let h1=0xdeadbeef,h2=0x41c6ce57;
+ for(let i=0;i<text.length;i++){
+  const ch=text.charCodeAt(i);
+  h1=Math.imul(h1^ch,2654435761);
+  h2=Math.imul(h2^ch,1597334677);
+ }
+ h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+ h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+ return (h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0");
+}
+function backupSummary(d){
+ const counts=backupCounts(d);
+ return {counts,total:backupCountsTotal(counts),hashVersion:1,hash:backupHash(d)};
+}
+function backupJSON(){return JSON.stringify({format:"mylife-rebuild-backup",version:1,appVersion:APP_VERSION,schemaVersion:DATA_SCHEMA_VERSION,exportedAt:new Date().toISOString(),summary:backupSummary(data),data},null,2)}
+function showBackupCountsPopup(title,counts,note){
+ const msg=backupCountsText(counts)+(note?"\n\n"+note:"");
+ if(typeof showUpdatePopup==="function")showUpdatePopup(title,msg,false);else toast(title);
+}
 function exportBackup(){
  data.lastBackupAt=new Date().toISOString();
  const saved=save(); /* 失敗時はロールバック済み。バックアップ自体は残すため書き出しは続ける */
+ const counts=backupCounts(data);
  const blob=new Blob([backupJSON()],{type:"application/json"});
  const name="mylife-backup-"+backupFileStamp()+".json";
  const file=new File([blob],name,{type:"application/json"});
- if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(()=>{});
- else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
- if(saved)toast("バックアップを保存しました");else alert("バックアップファイルは作りましたが、アプリ内の保存に失敗したため「最終バックアップ日時」は記録されていません。");render();
+ const done=()=>{
+  render();
+  if(!saved)alert("バックアップファイルは作りましたが、アプリ内の保存に失敗したため「最終バックアップ日時」は記録されていません。");
+  showBackupCountsPopup("バックアップを保存しました",counts,"復元したときに、この件数と比べます。");
+ };
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  navigator.share({files:[file]}).then(done).catch(()=>{render();toast("バックアップの保存をキャンセルしました")});
+ }else{
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  done();
+ }
 }
 function copyBackup(){
  data.lastBackupAt=new Date().toISOString();
  const saved=save(); /* 失敗時はロールバック済み。コピー自体は続ける */
- copyText(backupJSON());
+ const counts=backupCounts(data);
+ copyText(backupJSON(),()=>showBackupCountsPopup("バックアップをコピーしました",counts,"復元したときに、この件数と比べます。"));
  if(!saved)alert("バックアップはコピーしましたが、アプリ内の保存に失敗したため「最終バックアップ日時」は記録されていません。");
  render();
 }
@@ -12357,9 +12438,29 @@ function applyImport(text){
  if(!obj||obj.format!=="mylife-rebuild-backup"||!obj.data){alert("MY LIFE のバックアップファイルではありません");return}
  const backupErr=validateBackupData(obj.data);
  if(backupErr){alert("バックアップの内容が不正なため、復元を中止しました。\n理由："+backupErr+"\n現在のデータはそのままです。");return}
- if(!confirm("現在のデータをすべてこの内容に置き換えます。復元前の記録は、この端末の中に控えとして残ります。よろしいですか？"))return;
+ const summary=obj.summary&&typeof obj.summary==="object"?obj.summary:null;
+ const expected=summary&&summary.counts&&typeof summary.counts==="object"?summary.counts:backupCounts(obj.data);
+ const hashOk=summary&&summary.hash?backupHash(obj.data)===summary.hash:null;
+ if(hashOk===false){alert("バックアップの中身が、保存したときの照合番号と合いません。\nファイルが途中で壊れている可能性があるため、復元を中止しました。\n現在のデータはそのままです。");return}
+ const checkNote=hashOk===true?"中身の照合番号も合っています。":"古いバックアップのため、照合番号はありません。件数で比べます。";
+ if(!confirm("この内容で復元します。\n\n"+backupCountsText(expected)+"\n\n"+checkNote+"\n現在のデータをすべて置き換えます。復元前の記録は、この端末の中に控えとして残ります。よろしいですか？"))return;
  if(!stashBeforeRestore()&&!confirm("端末の中に控えを残せませんでした（容量不足の可能性があります）。控えなしで復元を続けますか？"))return;
- data=obj.data;ensureFields();save();toast("復元が完了しました");render();
+ data=obj.data;ensureFields();
+ const saved=save();
+ const actual=backupCounts(data);
+ const diffs=Object.keys(BACKUP_COUNT_LABELS)
+  .filter(k=>(Number(expected[k])||0)!==(Number(actual[k])||0))
+  .map(k=>BACKUP_COUNT_LABELS[k]+"：バックアップ "+(Number(expected[k])||0)+"件 → 復元後 "+(Number(actual[k])||0)+"件");
+ render();
+ if(!saved){
+  showBackupCountsPopup("復元を保存できませんでした",actual,"保存に失敗したため、変更は取り消されています。もう一度試してください。");
+ }else if(diffs.length){
+  showBackupCountsPopup("復元しましたが、件数が違います",actual,"違うところ\n"+diffs.join("\n")+"\n\n復元前の控えは端末の中に残っています。");
+ }else if(hashOk===true){
+  showBackupCountsPopup("復元が完了しました。完全一致です",actual,"バックアップしたときの件数と、すべて同じです。\n中身の照合番号も合っています。");
+ }else{
+  showBackupCountsPopup("復元が完了しました。件数が一致しました",actual,"バックアップの中の件数と、すべて同じです。\n古いバックアップのため、照合番号での確認はありません。");
+ }
 }
 /* v8.4.0: 復元前の控えはダウンロード画面を出さず、端末の中（localStorage）に残す */
 const BEFORE_RESTORE_KEY=KEY+"-before-restore";
