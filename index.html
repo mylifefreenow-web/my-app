@@ -1479,7 +1479,7 @@ html.sheet-open,body.sheet-open{overflow:hidden;overscroll-behavior:none}
 const KEY="mylife-rebuild-v1";
 /* データ形式の版。アプリの版とは分けて管理し、通常データとバックアップの両方に記録する。
    復元時はこの値が無くても（旧バックアップ）そのまま読み込める。 */
-const DATA_SCHEMA_VERSION=3;
+const DATA_SCHEMA_VERSION=4;
 /* v8.2.4: 更新完了ポップアップ用。起動時点で既存データがあったか */
 let hadStoredDataAtLoad=false;
 try{hadStoredDataAtLoad=!!localStorage.getItem(KEY)}catch(e){}
@@ -1659,7 +1659,8 @@ function seed(){return{
   {id:"kw-kotsu",word:"交通費",type:"expense",categoryId:"exp8",catName:"交通費",accountId:""},
   {id:"kw-kochin",word:"工賃",type:"income",categoryId:"inc1",catName:"作業所B工賃",accountId:""},
   {id:"kw-nenkin",word:"年金",type:"income",categoryId:"inc2",catName:"障害年金",accountId:""},
-  {id:"kw-hogo",word:"保護費",type:"income",categoryId:"inc0",catName:"生活保護費",accountId:""}],
+  {id:"kw-hogo",word:"保護費",type:"income",categoryId:"inc0",catName:"生活保護費",accountId:""},
+  {id:"kw-water-1cup",word:"水 1杯",type:"water",categoryId:"",catName:"水分",accountId:""}],
  fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:250000,payments:[]},setupGuide:{skipped:{},doneSteps:[]},deviceChecks:{},morningChecks:{},bentoDismissed:{},debits:[],sleepLogs:[],sleepPending:null,usage:{},drafts:{},weatherCache:null,lastBackupAt:"",defaultListsDone:false,defaultContactFoldersDone:false
 }}
 let storageOK=true;
@@ -2900,8 +2901,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.5.1";
-const APP_BUILD="2026/12/17 09:11";
+const APP_VERSION="v10.5.2";
+const APP_BUILD="2026/12/17 09:14";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -2933,7 +2934,7 @@ const HELP_TEXT={
  weight:"733のように連続で打つと、73.3と自動で小数点が入ります。今日の分は、朝と夕方で変わっても確認なしで上書き更新できます。日付を選ぶと、過去の体重も記録できます（初期値は今日）。体重は毎日だいたい同じ時間に測ると比べやすくなります。1日で少し増減しても、水分などで変わるので、数日の流れを見てください。",
  trend:"直近の食事・運動・体重から、目標に近づいているかを見ます。✅は良い流れ、⚠️は見直すとよい点、ℹ️は知っておくとよいことです。数字は目安です。基礎代謝や運動消費も推定値なので、体調が気になるときは医師などに相談してください。",
  mikasa:"「書く」は気軽な一文で伝える方法です。例：「電気代 口座 5000」「自販機 缶コーヒー」（130円で読み取ります）「コンビニ タバコ 600」のように、品名・支払い方法・金額を書くと、カテゴリと口座を読み取って家計簿に入れます。違ったら確認画面でタップして直せます。直した組み合わせは次回から覚えます。下の「キーワード」で、食費・電気代などの言葉とカテゴリ・支払い口座を登録しておくと最優先で読み取ります。口座が書かれていないときは、確認画面で「支払いはどれ？」と聞きます。「明日 10時 予定」「散歩 20分」「軽作業 2時間」「チェストプレス 20kg 10回 3セット」「メモ 牛乳を買う」「メモ 明日までに提出（期限つきメモはTodoにも出ます）」「体重 65.5kg」「体重 65kg 昨日」「水 1杯」も使えます。「天気は？」「引き落とし確認」「返済 4000円」「レシート読み取り」「初期設定」「保存できてる？」と書くと、天気や引き落としを答えたり、レシート撮影・返済記録・初期設定ガイドへ案内したりします。例文チップは時間帯と今日の記録状況（体重・食事・運動が済んだかどうか）に合わせて入れ替わります。段階フォームはミカサが1つずつ質問し、🎤で声でも答えられます。",
- mikasaKeywords:"ミカサが最優先で読み取る言葉の一覧です。例：「電気代」を電気カテゴリに登録しておくと、「5000円 電気代」で家計簿に入ります。支払い口座も登録でき、登録していない場合は確認画面で「支払いはどれ？」と聞きます。追加・編集・削除ができます。",
+ mikasaKeywords:"ミカサが最優先で読み取る言葉の一覧です。例：「電気代」を電気カテゴリに登録しておくと、「5000円 電気代」で家計簿に入ります。支払い口座も登録でき、登録していない場合は確認画面で「支払いはどれ？」と聞きます。「水 1杯」のような水分の言葉も登録でき、水分記録として読み取ります。追加・編集・削除ができます。",
  countdown:"イベント・病院・注射・更新など、種類で対象にした予定を1年先まで見られます。予定の種類で、カウントダウンに入れるかどうかを変えられます。",
  schedRange:"今日・明日・1週間・今月・来月で絞って見られます。「📅 予定」と「✅ Todo（期限）」に分かれて出ます。Todoの○をタップすると完了になり、Todoページにも反映されます。期限切れのTodoは今日のところに出ます。下の＋で予定を追加し、予定をタップすると下から編集シートが開きます。",
  schedDateTime:"開始か終了の日付を押すとカレンダーが開きます。時刻は1時間ごとの横スクロール（今の時間から表示します）で時を選び、時を選ぶと「○時ちょうど（:00）」になり、分は下の「+15分／+30分／+45分」で足せます。選んでいる側（開始／終了）に入ります。時刻が決まっていない予定は「時刻なし」で大丈夫です。",
@@ -7345,8 +7346,9 @@ function defaultMikasaKeywords(){
   ["水道代","expense","水道"],["通信費","expense","通信費"],["家賃","expense","家賃"],
   ["管理費","expense","管理費"],["タバコ","expense","雑費"],["サブスク","expense","サブスク"],
   ["交通費","expense","交通費"],["工賃","income","作業所B工賃"],["年金","income","障害年金"],
-  ["保護費","income","生活保護費"]];
+  ["保護費","income","生活保護費"],["水 1杯","water","水分"]];
  return defs.map(([word,type,catName])=>{
+  if(type==="water")return{id:"kw-water-1cup",word,type,categoryId:"",catName,accountId:""};
   const cat=(type==="income"?data.incomeCats:data.expenseCats).find(c=>c.name===catName);
   return{id:uid(),word,type,categoryId:cat?cat.id:"",catName,accountId:""};
  });
@@ -7356,9 +7358,18 @@ function kwData(){
  return data.mikasaKeywords;
 }
 /* ユーザーのキーワードを最優先で照合（長い言葉から） */
-function matchMikasaKeyword(t){
+function matchMikasaKeyword(t,financeOnly){
  const low=String(t||"").toLowerCase();
- return kwData().filter(k=>k&&typeof k.word==="string"&&k.word.trim()&&low.includes(k.word.trim().toLowerCase()))
+ return kwData().filter(k=>k&&typeof k.word==="string"&&k.word.trim()
+   &&(!financeOnly||k.type==="expense"||k.type==="income")
+   &&low.includes(k.word.trim().toLowerCase()))
+  .sort((a,b)=>b.word.length-a.word.length)[0]||null;
+}
+function matchWaterKeyword(t){
+ const norm=v=>String(v||"").replace(/[\s　]+/g,"").toLowerCase();
+ const low=norm(t);
+ return kwData().filter(k=>k&&k.type==="water"&&typeof k.word==="string"&&k.word.trim()
+   &&low.includes(norm(k.word)))
   .sort((a,b)=>b.word.length-a.word.length)[0]||null;
 }
 function kwCatOf(k){
@@ -7377,7 +7388,7 @@ function kwNew(){
 }
 function kwEdit(id){
  const k=kwData().find(x=>x.id===id);if(!k)return;
- ui.kwForm={id:k.id,word:k.word,type:k.type==="income"?"income":"expense",
+ ui.kwForm={id:k.id,word:k.word,type:["income","water"].includes(k.type)?k.type:"expense",
   categoryId:(kwCatOf(k)||{}).id||k.categoryId||"",accountId:k.accountId||""};
  ui.kwOpen=true;render();kwScrollToForm();
 }
@@ -7385,6 +7396,7 @@ function kwCancel(){ui.kwForm=null;render()}
 function kwSetType(type){
  captureKwWord();if(!ui.kwForm)return;
  ui.kwForm.type=type;
+ if(type==="water"){render();return}
  const cats=sortByUsage((type==="income"?data.incomeCats:data.expenseCats).filter(c=>!c.archived),type==="income"?"incomeCats":"expenseCats");
  if(!byId(cats,ui.kwForm.categoryId))ui.kwForm.categoryId=(cats[0]||{}).id||"";
  render();
@@ -7396,14 +7408,19 @@ function kwSave(){
  const f=ui.kwForm;if(!f)return;
  const word=String(f.word||"").trim();
  if(!word){alert("キーワードを入力してください");return}
- const cats=sortByUsage((f.type==="income"?data.incomeCats:data.expenseCats).filter(c=>!c.archived),f.type==="income"?"incomeCats":"expenseCats");
- const cat=byId(cats,f.categoryId);
- if(!cat){alert("カテゴリを選んでください");return}
  const dup=kwData().find(k=>k.id!==f.id&&String(k.word).trim().toLowerCase()===word.toLowerCase());
  if(dup){alert("「"+word+"」はもう登録されています。そちらを編集してください。");return}
- const acc=f.accountId?byId(data.accounts,f.accountId):null;
- const rec={id:f.id||uid(),word,type:f.type,categoryId:cat.id,catName:cat.name,
-  accountId:acc&&!acc.archived?acc.id:""};
+ let rec;
+ if(f.type==="water"){
+  rec={id:f.id||uid(),word,type:"water",categoryId:"",catName:"水分",accountId:""};
+ }else{
+  const cats=sortByUsage((f.type==="income"?data.incomeCats:data.expenseCats).filter(c=>!c.archived),f.type==="income"?"incomeCats":"expenseCats");
+  const cat=byId(cats,f.categoryId);
+  if(!cat){alert("カテゴリを選んでください");return}
+  const acc=f.accountId?byId(data.accounts,f.accountId):null;
+  rec={id:f.id||uid(),word,type:f.type,categoryId:cat.id,catName:cat.name,
+   accountId:acc&&!acc.archived?acc.id:""};
+ }
  if(f.id){
   const i=kwData().findIndex(k=>k.id===f.id);
   if(i>=0)data.mikasaKeywords[i]=rec;else data.mikasaKeywords.push(rec);
@@ -7423,15 +7440,15 @@ function mikasaKeywordsHTML(){
   +(ui.kwOpen||ui.kwForm?" open":"")+' ontoggle="ui.kwOpen=this.open">'
   +'<summary>🔑 キーワード（'+list.length+'件）'+helpBtn("mikasaKeywords")+'</summary><div class="inner">'
   +helpBox("mikasaKeywords")
-  +'<p class="muted" style="margin:4px 0 8px">言葉を登録しておくと、「あんぱん 200円 食費」「5000円 電気代」のように書くだけで家計簿に入ります。支払い口座も登録でき、登録していない言葉は確認画面で聞きます。</p>';
+  +'<p class="muted" style="margin:4px 0 8px">言葉を登録しておくと、「あんぱん 200円 食費」「5000円 電気代」のように書くだけで家計簿に入ります。支払い口座も登録でき、登録していない言葉は確認画面で聞きます。「水 1杯」は水分記録になります。</p>';
  if(list.length){
   h+=list.map(k=>{
    const cat=kwCatOf(k);
    const acc=k.accountId?byId(data.accounts,k.accountId):null;
+   const dest=k.type==="water"?"💧 水分記録":(cat?esc(cat.icon+" "+cat.name):"カテゴリなし")
+    +"・"+(acc?esc(acc.icon+" "+acc.name):"口座は毎回聞く");
    return '<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)">'
-    +'<div style="flex:1;min-width:0"><b>'+esc(k.word)+'</b> <span class="muted">→ '
-    +(cat?esc(cat.icon+" "+cat.name):"カテゴリなし")
-    +"・"+(acc?esc(acc.icon+" "+acc.name):"口座は毎回聞く")+"</span></div>"
+    +'<div style="flex:1;min-width:0"><b>'+esc(k.word)+'</b> <span class="muted">→ '+dest+"</span></div>"
     +'<button type="button" class="btn small" onclick="kwEdit(\''+k.id+'\')">編集</button>'
     +'<button type="button" class="btn small" onclick="kwDelete(\''+k.id+'\')">削除</button></div>';
   }).join("");
@@ -7445,11 +7462,14 @@ function mikasaKeywordsHTML(){
    +(f.id?"キーワードを編集":"キーワードを追加")+'</b>'
    +'<label class="field"><span>キーワード（例：電気代）</span>'
    +'<input type="text" id="kw-word" value="'+esc(f.word||"")+'" placeholder="入力してください"></label>'
-   +'<div class="field"><span>収入／支出</span><div class="chips">'
+   +'<div class="field"><span>種類</span><div class="chips">'
    +'<button type="button" class="chip'+(f.type==="expense"?" on":"")+'" style="--c:#e2605c" onclick="kwSetType(\'expense\')">🧾 支出</button>'
-   +'<button type="button" class="chip'+(f.type==="income"?" on":"")+'" style="--c:#3da97c" onclick="kwSetType(\'income\')">💴 収入</button></div></div>'
-   +'<div class="field"><span>カテゴリ</span>'+chips(cats,f.categoryId,"kwSetCat")+'</div>'
-   +'<div class="field"><span>支払い口座（任意）</span>'+chips(accs,f.accountId||"","kwSetAcc")+'</div>'
+   +'<button type="button" class="chip'+(f.type==="income"?" on":"")+'" style="--c:#3da97c" onclick="kwSetType(\'income\')">💴 収入</button>'
+   +'<button type="button" class="chip'+(f.type==="water"?" on":"")+'" style="--c:#3d9dbd" onclick="kwSetType(\'water\')">💧 水分</button></div></div>'
+   +(f.type==="water"
+     ?'<p class="muted" style="margin:4px 0 8px">この言葉を書くと、水分を1杯記録します。</p>'
+     :'<div class="field"><span>カテゴリ</span>'+chips(cats,f.categoryId,"kwSetCat")+'</div>'
+      +'<div class="field"><span>支払い口座（任意）</span>'+chips(accs,f.accountId||"","kwSetAcc")+'</div>')
    +'<div class="btns"><button class="btn primary" onclick="kwSave()">保存する</button>'
    +'<button class="btn" onclick="kwCancel()">やめる</button></div></div>';
  }else{
@@ -7515,7 +7535,7 @@ function financeMemo(t,amt,cat){
 function guessFinance(t,amt,date){
  const learn=mikasaLearnData();
  /* v5.1.0: ユーザーのキーワード辞書を最優先で照合 */
- const kw=matchMikasaKeyword(t);
+ const kw=matchMikasaKeyword(t,true);
  const income=kw?kw.type==="income":/給料|給与|収入|入金|もらった|受け取|振り込まれ|工賃|年金|保護費/.test(t);
  const type=income?"income":"expense";
  const cats=sortByUsage((income?data.incomeCats:data.expenseCats).filter(c=>!c.archived),income?"incomeCats":"expenseCats");
@@ -7738,14 +7758,15 @@ function interpret(text){
    return{kind:"weight",lines:["体重を記録します",dateLabel(wdate)+"・"+kg+"kg",
     ex&&ex.kg!==kg?"この日には "+ex.kg+"kg の記録があるので、上書きします。":"",
     future?"未来の日付は記録できないので、今日の分として記録します。":""],data:{date:wdate,kg}};}}
- /* 水分（例：水 1杯／水飲んだ）。水道代は家計簿なので除く */
- if(/水/.test(t)&&!/水道/.test(t)&&(/杯/.test(t)||/飲んだ|飲む|飲み/.test(t))){
+ /* 水分（例：水 1杯／水飲んだ）。登録キーワードを優先し、水道代は家計簿なので除く */
+ const waterKw=! /水道/.test(t)?matchWaterKeyword(t):null;
+ if(waterKw||(/水/.test(t)&&!/水道/.test(t)&&(/杯/.test(t)||/飲んだ|飲む|飲み/.test(t)))){
   const cupM=t.match(/(\d+)\s*杯/)||t.match(/([一二三四五])\s*杯/);
   let cups=1;
   if(cupM)cups=/^\d+$/.test(cupM[1])?Number(cupM[1]):"一二三四五".indexOf(cupM[1])+1;
   cups=Math.min(10,Math.max(1,cups));
   const after=waterCupsOn(today())+cups;
-  return{kind:"water",lines:["水分を記録します","水 "+cups+"杯（今日は合計"+after+"杯／目安"+waterTarget().cups+"杯）"],data:{date:today(),cups}};
+  return{kind:"water",keyword:waterKw?waterKw.word:"",lines:["水分を記録します","水 "+cups+"杯（今日は合計"+after+"杯／目安"+waterTarget().cups+"杯）"],data:{date:today(),cups}};
  }
  /* チャージ（振替） */
  const storeChargeId=/業務スーパー/.test(t)?"gyomu":/エコス/.test(t)?"ecos":"";
@@ -7783,7 +7804,7 @@ function interpret(text){
     食事名＋数字だけ（例：朝ごはん 300）は食事のカロリーとして扱う。 */
  const mealWord=/ランチ|朝ご飯|朝ごはん|昼ご飯|昼ごはん|夜ご飯|夜ごはん|晩ご飯|晩ごはん|間食|おやつ|弁当|食べ/.test(t);
  const kcalWord=/kcal|カロリー/.test(t);
- const finSignal=amt&&(matchMikasaKeyword(t)||amt.hasYen||/paypay|ペイペイ|現金|口座|銀行|引き落とし|カード|pasmo|パスモ|業務スーパー|エコス|コンビニ|自販機|自動販売機|スーパー|電気|ガス|水道|家賃|管理費|通信|スマホ|携帯|サブスク|タバコ|たばこ|電車|バス|食費|雑費|交通費|給料|給与|収入|入金|工賃|年金|保護費|もらった|受け取/i.test(t)||!mealWord);
+ const finSignal=amt&&(matchMikasaKeyword(t,true)||amt.hasYen||/paypay|ペイペイ|現金|口座|銀行|引き落とし|カード|pasmo|パスモ|業務スーパー|エコス|コンビニ|自販機|自動販売機|スーパー|電気|ガス|水道|家賃|管理費|通信|スマホ|携帯|サブスク|タバコ|たばこ|電車|バス|食費|雑費|交通費|給料|給与|収入|入金|工賃|年金|保護費|もらった|受け取/i.test(t)||!mealWord);
  if(amt&&!kcalWord&&finSignal)return guessFinance(t,amt,date);
  /* 食事 */
  if(mealWord||kcalWord){
@@ -10884,6 +10905,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.5.2","ミカサのキーワードに「水 1杯」を登録し、水分記録として読み取るようにした"],
  ["2026年12月17日","v10.5.1","食品にハム1枚（25kcal）を追加し、朝ごはんセットを白米100g・目玉焼き・ハム1枚の3点（合計271kcal）にした"],
  ["2026年12月17日","v10.5.0","優先順位への対応。保存に失敗したら今の変更を取り消して元の状態に戻すようにし、食事写真の圧縮を強くして容量超過を防ぎやすくした。バックアップ保存・コピーでも保存結果を確認し、データ形式の版を通常データにも記録、移行処理を版ごとに分け、壊れた項目を除外した件数を記録するようにした。祝日データは年ごとに整理し、URLは外部URLのみ登録できる仕様を明記した"],
  ["2026年12月17日","v10.4.1","追加の改善提案への対応。「このアプリについて」で最後に保存した時刻が分かるようにし、バックアップのファイル名に時刻まで入れて同じ日に何度保存しても上書きしにくくした。バックアップにはアプリの版とデータ形式の版も記録するようにし（古いバックアップも今までどおり復元できる）、削除の確認では対象の名前・金額・日付が出るようにした"],
@@ -11315,7 +11337,7 @@ function validateBackupData(d){
   if(!Array.isArray(d.mikasaKeywords))return"ミカサのキーワードデータが不正です";
   for(const k of d.mikasaKeywords)
    if(!isObj(k)||typeof k.word!=="string"||!k.word.trim()
-    ||(k.type!==undefined&&k.type!=="expense"&&k.type!=="income")
+    ||(k.type!==undefined&&k.type!=="expense"&&k.type!=="income"&&k.type!=="water")
     ||(k.categoryId!==undefined&&typeof k.categoryId!=="string")
     ||(k.accountId!==undefined&&typeof k.accountId!=="string"))
     return"ミカサのキーワードデータが不正です";
@@ -11439,8 +11461,28 @@ function migrateData(){
   migrateBreakfastSet();
   data.schemaVersion=3;
  }
- /* 現行版（3以上）のデータでは移行を再実行しない。
+ if(version<4){
+  migrateWaterKeyword();
+  data.schemaVersion=4;
+ }
+ /* 現行版（4以上）のデータでは移行を再実行しない。
     新しい初期値や形式変更は、DATA_SCHEMA_VERSIONを上げてここに追加する。 */
+}
+/* v10.5.2: 「水 1杯」をミカサの水分キーワードとして一度だけ登録する。
+   空白の有無だけ違う既存の言葉があれば重複させず、その言葉を水分用にそろえる。
+   登録後にユーザーが削除した場合は、版が進んでいるため復活しない。 */
+function migrateWaterKeyword(){
+ if(!Array.isArray(data.mikasaKeywords))data.mikasaKeywords=defaultMikasaKeywords();
+ const norm=v=>String(v||"").replace(/[\s　]+/g,"").toLowerCase();
+ const existing=data.mikasaKeywords.find(k=>k&&norm(k.word)===norm("水 1杯"));
+ if(existing){
+  existing.word="水 1杯";existing.type="water";
+  existing.categoryId="";existing.catName="水分";existing.accountId="";
+  if(!existing.id)existing.id=data.mikasaKeywords.some(k=>k.id==="kw-water-1cup")?uid():"kw-water-1cup";
+  return;
+ }
+ const id=data.mikasaKeywords.some(k=>k.id==="kw-water-1cup")?uid():"kw-water-1cup";
+ data.mikasaKeywords.push({id,word:"水 1杯",type:"water",categoryId:"",catName:"水分",accountId:""});
 }
 /* v10.5.1: ハム1枚と朝ごはんセット（白米100g・目玉焼き・ハム1枚）を一度だけ追加する。
    既存の「朝ごはん」が初期値のまま（300kcalの1点）なら中身を3点に置き換え、
@@ -11567,6 +11609,7 @@ function migrateDefaults(){
  if(!Array.isArray(data.mikasaKeywords))data.mikasaKeywords=defaultMikasaKeywords();
  data.mikasaKeywords=data.mikasaKeywords.filter(k=>k&&typeof k==="object"&&typeof k.word==="string"&&k.word.trim());
  for(const k of data.mikasaKeywords){
+  if(k.type==="water"){k.categoryId="";k.catName="水分";k.accountId="";if(!k.id)k.id=uid();continue}
   if(k.type!=="income")k.type="expense";
   if(typeof k.accountId!=="string")k.accountId="";
   const cats=k.type==="income"?data.incomeCats:data.expenseCats;
