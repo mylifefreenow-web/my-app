@@ -801,8 +801,8 @@ input[type=text]:focus,input[type=number]:focus,input[type=date]:focus,input[typ
 .empty .mikasa-empty{font-size:26px;line-height:1.2;margin:0 0 4px}
 .empty p{margin:0 0 10px;font-weight:700;font-size:15px}
 /* 20. ダーク表示の色調整（白すぎる部分を落とす） */
-@media(prefers-color-scheme:dark){:root{--bg:#1b2333;--surface:#242f45;--ink:#dde5f0;--sub:#9fb0c6;--faint:#7e90ab;--line:#323f58;--tint-blue:#27374d;--tint-warm:#363023}}
-html[data-theme=dark]{--bg:#1b2333;--surface:#242f45;--ink:#dde5f0;--sub:#9fb0c6;--faint:#7e90ab;--line:#323f58;--tint-blue:#27374d;--tint-warm:#363023;--panel:color-mix(in srgb,var(--surface) 90%,transparent)}
+@media(prefers-color-scheme:dark){:root{--bg:#273146;--surface:#32405a;--ink:#f2f6fb;--sub:#c2cfdf;--faint:#7e90ab;--line:#323f58;--tint-blue:#27374d;--tint-warm:#363023}}
+html[data-theme=dark]{--bg:#273146;--surface:#32405a;--ink:#f2f6fb;--sub:#c2cfdf;--faint:#7e90ab;--line:#323f58;--tint-blue:#27374d;--tint-warm:#363023;--panel:color-mix(in srgb,var(--surface) 90%,transparent)}
 html[data-theme=dark] .btn.primary{color:#fdf3f2}
 
 /* ---------- v6.0.0: ホームは2列タイル（縦長解消・詳細は行の下に全幅） ---------- */
@@ -3407,8 +3407,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.26.6";
-const APP_BUILD="2026/12/17 21:57";
+const APP_VERSION="v10.26.7";
+const APP_BUILD="2026/12/17 22:01";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -5799,7 +5799,7 @@ function nowCardHTML(){
   const cat=byId(data.schedCats,ongoing.sched.catId);
   const remainMins=Math.max(0,Math.ceil((ongoing.end-now)/60000));
   const remain=remainMins>=1440?Math.floor(remainMins/1440)+"日"+Math.floor(remainMins%1440/60)+"時間":remainMins>=60?Math.floor(remainMins/60)+"時間"+(remainMins%60)+"分":remainMins+"分";
-  h+='<div class="nowtitle">'+esc(ongoing.sched.title)+'</div>'
+    h+='<div style="display:flex;align-items:center;gap:12px"><button type="button" class="todocheck" style="--checkc:'+schedColor(ongoing.sched)+'" aria-label="完了にする" onclick="toggleDone(\''+ongoing.sched.id+"','"+ongoing.date+'\')"></button><div class="nowtitle" style="flex:1">'+esc(ongoing.sched.title)+'</div><button type="button" class="rowtrash" aria-label="ゴミ箱へ" onclick="deleteSchedById(\''+ongoing.sched.id+'\')">🗑</button></div>' 
    +'<div class="nextbox">いまの予定です（あと'+remain+'）<br><b>'+""+esc(ongoing.sched.title)+'</b><br>'
    +(ongoing.sched.time||"")+(ongoing.sched.endTime?"〜"+ongoing.sched.endTime:"")+'</div>';
  }else{
@@ -12394,6 +12394,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.26.7","夜の暗い画面を少し明るくして見やすくした。NOWの予定にも〇で完了とゴミ箱ボタンを付けた。既存の記録はそのまま"],
  ["2026年12月17日","v10.26.6","天気は文字を外してアイコンだけにした。気温や降水確率はそのまま。既存の記録はそのまま"],
  ["2026年12月17日","v10.26.5","取り消しポップアップを4秒に短くし、全体で下にずらした。既存の記録はそのまま"],
  ["2026年12月17日","v10.26.4","ゴミ箱ボタンの位置を少し下げて、行の真ん中にそろえた。既存の記録はそのまま"],
