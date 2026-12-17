@@ -3469,7 +3469,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.27.42";
+const APP_VERSION="v10.27.43";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -9462,7 +9462,7 @@ function wizNextQueued(){
  if(next)startWizard(next);
 }
 function wizCancel(){ui.wiz=null;render()}
-function wizBack(){if(!ui.wiz)return;if(ui.wiz.i>0){const steps=wizSteps();ui.wiz.i--;for(let j=ui.wiz.i;j<steps.length;j++)delete ui.wiz.a[steps[j].key]}else ui.wiz=null;render()}
+function wizBack(){if(!ui.wiz)return;if(ui.wiz.i>0){const steps=wizSteps();ui.wiz.i--;for(let j=ui.wiz.i;j<steps.length;j++)delete ui.wiz.a[steps[j].key];if(ui.wiz.i===0){ui.wiz.cat=null;ui.wiz.a={}}}else ui.wiz=null;render()}
 function wizSteps(){
  const w=ui.wiz,a=w.a;
  const catStep={key:"cat",q:"なにを記録する？一言で言ってもいいよ。",type:"choice",
@@ -12564,6 +12564,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月18日","v10.27.43","ミカサで最初まで戻ったとき、空の登録確認にならないよう直した。既存の記録はそのまま"],
  ["2026年12月18日","v10.27.42","入力完成で終わるを押したらトップ画面へ戻るようにした。既存の記録はそのまま"],
  ["2026年12月18日","v10.27.41","ミカサで戻ったとき、いま入力したものも一緒に巻き戻るようにし、予定に繰り返し選択を追加した。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.40","テストで付けたSpotifyリンクを外した。既存の記録はそのまま"],
