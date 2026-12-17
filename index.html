@@ -3224,8 +3224,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.15.0";
-const APP_BUILD="2026/12/17 18:43";
+const APP_VERSION="v10.15.1";
+const APP_BUILD="2026/12/17 18:46";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -6888,8 +6888,24 @@ function exSheetHTML(){
  const title=(isStrength?"筋トレ":"有酸素")+(f.id?"を編集":"を記録");
  let h=(f.date===today()?"":'<p class="muted" style="margin:0 0 8px">対象日：'+dateLabel(f.date)+'</p>');
  h+=draftBannerHTML("ex")+'<div class="card">';
- h+='<div class="field"><span>種目'+helpBtn("exType")+'</span>'+helpBox("exType")+'<div class="chips">'
-  +sortByUsage(data.exTypes.filter(t=>!t.archived&&t.kind===f.kind),"exTypes").map(t=>'<button type="button" class="chip'+(f.typeId===t.id?" on":"")+'" style="--c:'+(f.kind==="cardio"?"#3da97c":"#d96a63")+'" onclick="setExType(\''+t.id+"')\">"+esc(t.name)+(t.part?"（"+esc(t.part)+"）":"")+(f.kind==="strength"?' <small class="muted">'+strengthLoadLabel(t)+"</small>":"")+"</button>").join("")+"</div></div>";
+ const exTypeList=sortByUsage(data.exTypes.filter(t=>!t.archived&&t.kind===f.kind),"exTypes");
+ h+='<div class="field"><span>種目'+helpBtn("exType")+'</span>'+helpBox("exType");
+ if(f.kind==="strength"){
+  /* v10.15.1: 種目と前回のキロ数は一体化せず、横に分離した箱で出す */
+  h+='<div style="display:grid;gap:8px;margin:6px 0">'
+   +exTypeList.map(t=>{
+     const kg=lastStrengthLoad(t),on=f.typeId===t.id;
+     return '<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch">'
+      +'<button type="button" class="chip'+(on?" on":"")+'" style="--c:#d96a63;text-align:left" onclick="setExType(\''+t.id+'\')">'
+      +esc(t.name)+(t.part?"（"+esc(t.part)+"）":"")+"</button>"
+      +'<button type="button" aria-label="'+esc(t.name)+"の前回は"+(kg>0?kg+"kg":"未記録")+'" style="min-width:92px;border:2px solid '+(on?"#d96a63":"var(--line)")+';background:var(--surface);border-radius:999px;padding:7px 14px;font-weight:700;color:var(--muted);cursor:pointer" onclick="setExType(\''+t.id+'\')">'
+      +(kg>0?kg+"kg":"未記録")+"</button></div>";
+    }).join("")+"</div>";
+ }else{
+  h+='<div class="chips">'
+   +exTypeList.map(t=>'<button type="button" class="chip'+(f.typeId===t.id?" on":"")+'" style="--c:#3da97c" onclick="setExType(\''+t.id+"')\">"+esc(t.name)+(t.part?"（"+esc(t.part)+"）":"")+"</button>").join("")+"</div>";
+ }
+ h+="</div>";
  if(f.kind==="cardio"&&isLightWorkType(byId(data.exTypes,f.typeId))){
   h+='<div class="field"><span>作業した時間'+helpBtn("exTime")+'</span>'+helpBox("exTime")
    +'<p class="muted" style="margin:0 0 8px">座っての軽い作業（お菓子の箱折り・チラシ数えなど）です。2時間か4時間から選んでね。</p>'
@@ -11892,6 +11908,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.15.1","筋トレの種目と前回のキロ数を分離した。種目のボタンの中に入れず、横に別の箱で「20kg」のように出す。キロ数の箱を押してもその種目を選べる。既存の記録はそのまま"],
  ["2026年12月17日","v10.15.0","筋トレの種目ごとに前回のキロ数を覚えるようにした。チェストプレス・ラットプルダウン・レッグプレスなど、種目の横に「前回 ◯kg」が出て、種目を選ぶと重量欄にもそのキロ数が入る。キロ数を変えて登録すると次回からその数字を覚える。過去の記録がある種目は最新のキロ数を自動で拾う。ミカサの段階的入力でも種目の横と重量の選択肢に前回が出る。既存の記録はそのまま"],
  ["2026年12月17日","v10.14.1","設定「使い方・確認」に「自分以外のアクセス」を追加した。アカウント登録なしの無料カウンターで、記録のない端末が公開URLを開いた回数を1日1回だけ数える。記録がある端末は持ち主として数えず、予定・家計簿・メモなどの記録は送らない。合計と直近7日分を見られる。botなどで増えることもある目安の数字。既存の記録はそのまま"],
  ["2026年12月17日","v10.14.0","バックアップ保存・コピーのときに、予定・食事・運動・家計簿・メモなど種類ごとの件数と記録の合計を表示するようにした。件数と中身の照合番号をバックアップに入れ、復元したときにすべて同じか確かめて「完全一致です」と表示する。件数が違うときは違う種類を出し、照合番号が合わない壊れたファイルでは復元を中止する。設定のバックアップ欄にも今の記録の件数を表示。古いバックアップも今までどおり復元でき、件数で比べる。既存の記録はそのまま"],
