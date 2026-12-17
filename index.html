@@ -3125,8 +3125,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.12.3";
-const APP_BUILD="2026/12/17 16:38";
+const APP_VERSION="v10.12.4";
+const APP_BUILD="2026/12/17 16:57";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -3357,7 +3357,26 @@ if(window.addEventListener)window.addEventListener("keydown",e=>{
  if(e.key==="Escape"&&ui.drawerOpen)closeDrawer();
 });
 function goManage(kind){ui.openManage=kind;tab="settings";render();const el=document.getElementById("manage-"+kind);if(el)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"})}
-function chips(items,sel,fn,cls){return '<div class="chips'+(cls?" "+cls:"")+'">'+items.map(i=>'<button type="button" class="chip'+(sel===i.id?" on":"")+'" style="--c:'+(i.color||"#e2605c")+'" onclick="'+fn+"('"+i.id+"')\">"+esc(i.name)+"</button>").join("")+"</div>"}
+/* v10.12.4: 固定費と違い削る努力ができる食費・コンビニ・タバコだけ、
+   家計簿のカテゴリ・履歴で絵文字を付けて気づきやすくする。他は文字だけのまま */
+function finHighlightEmoji(name,memo){
+ const n=String(name||"").trim(),m=String(memo||"");
+ if(n==="タバコ"||/タバコ|たばこ|煙草/.test(m))return "🚬";
+ if(n==="コンビニ"||/コンビニ|セブンイレブン|セブン-イレブン|ファミリーマート|ファミマ|ローソン|ミニストップ|デイリーヤマザキ|ニューデイズ|NewDays/i.test(m))return "🏪";
+ if(n==="食費")return "🍚";
+ return "";
+}
+function finCatLabel(cat,memo){
+ if(!cat)return "その他";
+ const e=finHighlightEmoji(cat.name,memo);
+ return (e?e+" ":"")+esc(cat.name);
+}
+function chips(items,sel,fn,cls,highlightFin){
+ return '<div class="chips'+(cls?" "+cls:"")+'">'+items.map(i=>{
+  const e=highlightFin?finHighlightEmoji(i.name,""):"";
+  return '<button type="button" class="chip'+(sel===i.id?" on":"")+'" style="--c:'+(i.color||"#e2605c")+'" onclick="'+fn+"('"+i.id+"')\">"+(e?e+" ":"")+esc(i.name)+"</button>";
+ }).join("")+"</div>";
+}
 function accChips(sel,fn,onlyIds,cls){return chips(sortByUsage(data.accounts.filter(a=>!a.archived&&(!onlyIds||onlyIds.includes(a.id))),"accounts"),sel,fn,cls)}
 /* ---------- v5.8.0: よく使う順・夜の自動ダーク・入力途中の下書き・長押しメニュー ---------- */
 function usageMap(kind){
@@ -4103,7 +4122,8 @@ function searchResultsHTML(){
  if(r.transactions.length)h+='<div class="card"><h2 class="h2">家計簿（'+r.transactions.length+'件）</h2>'
   +r.transactions.map(t=>{
     const cat=t.type==="transfer"?null:byId(t.type==="income"?data.incomeCats:data.expenseCats,t.categoryId);
-    const title=(cat?cat.name:t.type==="transfer"?"振替":"その他")+" "+yen(t.amount);
+    const hl=t.type==="expense"?finHighlightEmoji(cat?cat.name:"",t.memo):"";
+    const title=(hl?hl+" ":"")+(cat?cat.name:t.type==="transfer"?"振替":"その他")+" "+yen(t.amount);
     return row("👛",title,dateLabel(t.date)+"・"+accName(t.accountId)+(t.memo?"・"+t.memo:""),"transaction",t.id)}).join("")+"</div>";
  if(r.contacts.length)h+='<div class="card"><h2 class="h2">連絡帳（'+r.contacts.length+'件）</h2>'
   +r.contacts.map(c=>row("👤",c.name,(c.phone||"電話番号なし")+(c.memo?"・"+c.memo:""),"contact",c.id)).join("")+"</div>";
@@ -6845,7 +6865,7 @@ function memoStatsCardHTML(cfg){
  const list=memoPurchases(cfg.re),cur=today().slice(0,7);
  const curList=list.filter(t=>t.date.startsWith(cur));
  const curAmt=curList.reduce((s,t)=>s+Number(t.amount),0);
- let h='<details class="acc"><summary>'+cfg.name
+ let h='<details class="acc"><summary>'+(cfg.key==="tobacco"?cfg.icon+" ":"")+cfg.name
   +(list.length?"（今月 "+curList.length+"回・"+yen(curAmt)+"）":"（まだ記録がありません）")
   +helpBtn(cfg.help)+'</summary><div class="inner">'+helpBox(cfg.help);
  if(!list.length){
@@ -6912,11 +6932,11 @@ function tobaccoHistoryHTML(){
  const total=list.reduce((sum,t)=>sum+Number(t.amount),0);
  const shown=ui.tobaccoHistoryAll?list:list.slice(0,20);
  let h='<div style="border-top:2px solid var(--line);margin-top:10px;padding-top:8px">'
-  +'<div class="row" style="border:0;padding:2px 0"><span class="grow"><b>タバコの履歴</b><small>全'+list.length+'回・合計 '+yen(total)+'（新しい順）</small></span></div>'
+  +'<div class="row" style="border:0;padding:2px 0"><span class="grow"><b>🚬 タバコの履歴</b><small>全'+list.length+'回・合計 '+yen(total)+'（新しい順）</small></span></div>'
   +shown.map(t=>{
     const cat=byId(data.expenseCats,t.categoryId);
     return '<div class="row rowtap" onclick="editFin(\''+t.id+'\')"><span class="grow"><b>'+t.date.slice(0,4)+'年'+dateLabel(t.date)+'</b>'
-     +'<small>'+accName(t.accountId)+(cat?"・"+esc(cat.name):"")+(t.memo&&t.memo!=="タバコ"?"／"+esc(t.memo):"")+'</small></span>'
+     +'<small>'+accName(t.accountId)+(cat?"・"+finCatLabel(cat,t.memo):"")+(t.memo&&t.memo!=="タバコ"?"／"+esc(t.memo):"")+'</small></span>'
      +'<b class="neg">−'+yen(t.amount)+'</b><span class="chev">›</span></div>'}).join("");
  if(list.length>shown.length)h+='<button type="button" class="btn full" style="margin-top:8px" onclick="ui.tobaccoHistoryAll=true;render()">過去の履歴をすべて見る（あと'+(list.length-shown.length)+'件）</button>';
  else if(ui.tobaccoHistoryAll&&list.length>20)h+='<button type="button" class="btn full" style="margin-top:8px" onclick="ui.tobaccoHistoryAll=false;render()">新しい20件だけ表示</button>';
@@ -6926,7 +6946,7 @@ function tobaccoBuyHTML(){
  const count=memoPurchases(MEMO_STATS[0].re).length;
  return '<div class="card"><div class="row" style="border:0;padding:2px 0">'
   +'<button type="button" class="btn small" style="flex:none" onclick="ui.tobaccoHistoryOpen=!ui.tobaccoHistoryOpen;render()">履歴'+(count?"（"+count+"）":"")+'</button>'
-  +'<button type="button" class="btn primary" style="flex:1" onclick="openTobaccoForm()">タバコを買う</button></div>'
+  +'<button type="button" class="btn primary" style="flex:1" onclick="openTobaccoForm()">🚬 タバコを買う</button></div>'
   +(ui.tobaccoHistoryOpen?tobaccoHistoryHTML():"")+'</div>';
 }
 function openTobaccoForm(){
@@ -6983,7 +7003,7 @@ function financeHTML(){
     const pct=um2.configured&&um2.usable>0?amt/um2.usable*100:null;
     const pctTxt=isHousing?"必須":(pct===null?(ms.expense?Math.round(amt/ms.expense*100)+"%":""):"約"+Math.round(pct)+"%");
     const barPct=isHousing?(um2.housingTotal>0?amt/um2.housingTotal*100:0):(pct===null?(ms.expense?amt/ms.expense*100:0):pct);
-    return '<div style="margin:8px 0"><div class="row" style="border:0;padding:2px 0"><span class="grow"><b>'+(c?esc(c.name):"その他")+'</b></span>'
+    return '<div style="margin:8px 0"><div class="row" style="border:0;padding:2px 0"><span class="grow"><b>'+finCatLabel(c)+'</b></span>'
      +'<b>'+yen(amt)+'</b><span class="muted" style="flex:none;min-width:52px;text-align:right">'+pctTxt+'</span></div>'
      +'<div class="progress" style="height:10px"><i style="width:'+Math.min(100,Math.max(0,barPct))+'%'+(c?";background:"+c.color:"")+'"></i></div>'
      +catAvgLineHTML(expAvg[cid],amt,ym)+'</div>';
@@ -7033,8 +7053,9 @@ function financeHTML(){
  /* v10.11.2: 記録は新しい5件だけ出し、残りは折りたたみから見る */
  const txRow=t=>{
    const cat=t.type==="transfer"?null:byId(t.type==="income"?data.incomeCats:data.expenseCats,t.categoryId);
+   const hl=t.type==="expense"?finHighlightEmoji(cat?cat.name:"",t.memo):"";
    const title=t.type==="transfer"?"振替 "+accName(t.accountId)+" → "+accName(t.toAccountId)
-     :(cat?esc(cat.name):"その他")+(t.split?"（家賃・管理費）":"");
+     :(hl?hl+" ":"")+(cat?esc(cat.name):"その他")+(t.split?"（家賃・管理費）":"");
    const sub=dateLabel(t.date)+"・"+(t.type==="transfer"?"":accName(t.accountId))+(t.split?"／内訳："+t.split.map(s=>esc((byId(data.expenseCats,s.categoryId)||{}).name||"")+" "+yen(s.amount)).join("＋"):"")+(t.memo?"／"+esc(t.memo):"");
    return '<div class="row rowtap"'+lpAttrs("tx",t.id)+' onclick="editFin(\''+t.id+'\')"><span class="grow"><b>'+title+'</b><small>'+sub+'</small></span><b class="'+(t.type==="income"?"pos":t.type==="expense"?"neg":"")+'">'
     +(t.type==="income"?"+":t.type==="expense"?"−":"")+yen(t.amount)+'</b><span class="chev">›</span></div>'};
@@ -7099,7 +7120,7 @@ function finFormHTML(){
   const rentCatsHidden=["家賃","管理費"].every(n=>{const c=data.expenseCats.find(x=>x.name===n);return !c||c.archived});
   const cats=sortByUsage((f.type==="income"?data.incomeCats:data.expenseCats).filter(c=>!c.archived),f.type==="income"?"incomeCats":"expenseCats")
    .concat(f.type==="expense"&&!rentCatsHidden?[{id:"__rent",name:"家賃・管理費（一括）",icon:"🏠",color:"#e09a4e"}]:[]);
-  h+='<section class="finsec"><div class="finsec-head"><span class="finno">3</span>カテゴリ（'+(f.type==="income"?"収入":"支出")+'）'+helpBtn("financeCategory")+'</div>'+helpBox("financeCategory")+chips(cats,f.categoryId,"pickFinCat","fin-cats")+"</section>";
+  h+='<section class="finsec"><div class="finsec-head"><span class="finno">3</span>カテゴリ（'+(f.type==="income"?"収入":"支出")+'）'+helpBtn("financeCategory")+'</div>'+helpBox("financeCategory")+chips(cats,f.categoryId,"pickFinCat","fin-cats",true)+"</section>";
  }
  if(f.type==="transfer"){
   const cashOnly=isCashOnlyChargeAccount(f.toAccountId);
@@ -7415,7 +7436,7 @@ function shoppingHTML(){
  if(ui.shopStep===1){
   h+=shopStepHead(1,"どこで買いますか？");
   const shopPreset=SHOP_STORES.slice(0,-1),shopOtherOn=!!ui.shopStoreOther||!!(f.store&&!shopPreset.includes(f.store));
-  h+='<div class="chips">'+SHOP_STORES.map(s=>'<button type="button" class="chip'+((s==="その他"?shopOtherOn:f.store===s)?" on":"")+'" style="--c:#3da97c" onclick="pickShopStore(\''+s+'\')">'+s+"</button>").join("")+"</div>";
+  h+='<div class="chips">'+SHOP_STORES.map(s=>'<button type="button" class="chip'+((s==="その他"?shopOtherOn:f.store===s)?" on":"")+'" style="--c:#3da97c" onclick="pickShopStore(\''+s+'\')">'+(s==="コンビニ"?"🏪 ":"")+s+"</button>").join("")+"</div>";
   h+='<p class="muted"><b>選択肢にない店は「その他」を押して、下に店名を入力してください。</b></p>';
   h+='<label class="field"><span>店名を入力（選択肢にない場合）</span><input type="text" id="shop-store" value="'+esc(shopPreset.includes(f.store)?"":(f.store==="その他"?"":(f.store||"")))+'" placeholder="例：〇〇商店" oninput="ui.shopStoreOther=true;ui.shopForm.store=this.value;if(data.shoppingCart)data.shoppingCart.store=this.value"></label>';
   if(cart.items.length)h+='<p class="muted">カートには前の品目が'+cart.items.length+'件（'+yen(t.total)+'）入っています。決定のときに一緒に計上します。</p>';
@@ -7439,7 +7460,8 @@ function shoppingHTML(){
    h+='<p style="margin-top:12px"><b>カートに入っている品目</b></p>'
     +cart.items.map((i,idx)=>{
       const c=byId(data.expenseCats,i.categoryId);
-      return '<div class="row"><span class="grow"><b>'+esc(((i.store||"")+" "+(i.name||"")).trim()||(c?c.name:"品目"))+'</b><small>'+(c?esc(c.name):"")+'</small></span><b>'+yen(i.amount)+'</b>'
+      const hl=finHighlightEmoji(c?c.name:"",(i.store||"")+" "+(i.name||""));
+      return '<div class="row"><span class="grow"><b>'+(hl?hl+" ":"")+esc(((i.store||"")+" "+(i.name||"")).trim()||(c?c.name:"品目"))+'</b><small>'+(c?finCatLabel(c):"")+'</small></span><b>'+yen(i.amount)+'</b>'
        +'<button type="button" class="btn small danger" aria-label="品目を削除" onclick="deleteShopItem('+idx+')">🗑</button></div>'}).join("");
   }
   h+='<div class="explain"><p>合計 <b id="shop-draft-total">'+yen(grand)+'</b>'+(t.total?'（カート分 '+yen(t.total)+' を含む）':"")+'</p></div>';
@@ -7448,18 +7470,18 @@ function shoppingHTML(){
   h+=shopStepHead(3,"どのカテゴリにしますか？");
   if(shopDraftValidRows().length){
    h+='<p class="muted">'+esc(f.store||"")+'・'+shopDraftValidRows().map(i=>esc(i.name.trim())+(Number(i.qty)>1?"×"+Number(i.qty):"")).join("、")+'　合計 '+yen(draftTotal)+'</p>';
-   h+='<div class="field"><span>カテゴリ</span>'+chips(cats,f.categoryId,"pickShopCat")+"</div>";
+   h+='<div class="field"><span>カテゴリ</span>'+chips(cats,f.categoryId,"pickShopCat","",true)+"</div>";
    h+='<p class="muted">カテゴリを選ぶと確認画面に進みます。</p>';
   }else{
    h+='<p>カートの品目は、入っているカテゴリごとに計上します。</p>';
-   h+=Object.entries(t.byCat).map(([cid,amt])=>{const c=byId(data.expenseCats,cid);return "<p>"+(c?esc(c.name):"その他")+"に <b>"+yen(amt)+"</b> 計上します</p>"}).join("");
+   h+=Object.entries(t.byCat).map(([cid,amt])=>{const c=byId(data.expenseCats,cid);return "<p>"+finCatLabel(c)+"に <b>"+yen(amt)+"</b> 計上します</p>"}).join("");
   }
   h+=shopNavHTML("戻る","次へ","shopNext");
  }else{
   h+=shopStepHead(4,"確認してください");
   const cat=byId(data.expenseCats,f.categoryId);
   if(shopDraftValidRows().length){
-   h+='<p><b>'+esc(cat?cat.name:"カテゴリ")+'に'+yen(draftTotal)+'計上します</b></p>';
+   h+='<p><b>'+(cat?finCatLabel(cat,f.store):"カテゴリ")+'に'+yen(draftTotal)+'計上します</b></p>';
    h+=ui.shopDraft.map((row,idx)=>{
      if(!(row.name||"").trim()||!shopDraftRowTotal(row))return "";
      return '<div class="row"><span class="grow"><b>'+esc(row.name.trim())+'</b><small>'+esc(f.store||"")+'・'+(Number(row.qty)||1)+'個 × '+yen(Math.round(Number(String(row.amount).replace(/,/g,"")))||0)+'</small></span><b>'+yen(shopDraftRowTotal(row))+'</b>'
@@ -7470,9 +7492,10 @@ function shoppingHTML(){
    h+='<p style="margin-top:10px"><b>カートに入っている品目も一緒に計上します</b></p>'
     +cart.items.map((i,idx)=>{
       const c=byId(data.expenseCats,i.categoryId);
-      return '<div class="row"><span class="grow"><b>'+esc(((i.store||"")+" "+(i.name||"")).trim()||(c?c.name:"品目"))+'</b><small>'+(c?esc(c.name):"")+'</small></span><b>'+yen(i.amount)+'</b>'
+      const hl=finHighlightEmoji(c?c.name:"",(i.store||"")+" "+(i.name||""));
+      return '<div class="row"><span class="grow"><b>'+(hl?hl+" ":"")+esc(((i.store||"")+" "+(i.name||"")).trim()||(c?c.name:"品目"))+'</b><small>'+(c?finCatLabel(c):"")+'</small></span><b>'+yen(i.amount)+'</b>'
        +'<button type="button" class="btn small danger" aria-label="品目を削除" onclick="deleteShopItem('+idx+')">🗑</button></div>'}).join("")
-    +Object.entries(t.byCat).map(([cid,amt])=>{const c=byId(data.expenseCats,cid);return "<p>"+(c?esc(c.name):"その他")+"に <b>"+yen(amt)+"</b> 計上します</p>"}).join("");
+    +Object.entries(t.byCat).map(([cid,amt])=>{const c=byId(data.expenseCats,cid);return "<p>"+finCatLabel(c)+"に <b>"+yen(amt)+"</b> 計上します</p>"}).join("");
   }
   h+='<div class="field"><span>支払い口座</span>'+chips(data.accounts.filter(a=>!a.archived&&a.id!=="bank"),cart.accountId,"pickShopAccount")+"</div>";
   h+='<div class="explain"><p>合計 '+yen(grand)+'</p>'
@@ -11763,6 +11786,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.12.4","家賃・光熱費のような固定費と違い、削る努力ができる食費・コンビニ・タバコだけ、家計簿のカテゴリと履歴に絵文字を付けて気づきやすくした（食費🍚・コンビニ🏪・タバコ🚬）。コンビニはメモや店名から、タバコはカテゴリやメモから見分ける。他のカテゴリは文字だけのまま。既存の記録はそのまま"],
  ["2026年12月17日","v10.12.3","追加シートの右に空白が残るのを直した。文字の大きさを小さくした段階でも、シートは画面幅いっぱいに広がる。同じシートを使う場所もそろえた。既存の記録はそのまま"],
  ["2026年12月17日","v10.12.2","メモの追加シートをメモ・リスト・フォルダの3つ横並びにして、バランスを整えた。リストを選ぶと今までどおり見本・定番のリスト作成が開く。既存のメモ・リスト・フォルダはそのまま"],
  ["2026年12月17日","v10.12.1","メモ画面の行を、パッと見でフォルダなのかメモなのか分かる形にした。フォルダは › とフォルダの絵、メモはメモの絵、リストはリストの絵で、右に … を置いた。既存のメモ・フォルダ・リストや編集・削除はそのまま"],
