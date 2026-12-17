@@ -3238,7 +3238,7 @@ const NAV_TABS=TABS.filter(t=>t[0]!=="settings");
 function appsHTML(){
  const groups=[
   ["計画",[["schedule","📅","予定","今日からの予定"],["todo","✅","Todo","やること"]]],
-  ["記録",[["meal","🍚","食事","朝・昼・夜・間食"],["exercise","🏃","運動","有酸素・筋トレ・水"],["memo","📝","メモ","メモ・リスト"],["trend","📈","傾向","体重・カロリー"]]],
+  ["記録",[["meal","🍚","食事","朝・昼・夜・間食"],["exercise","🏃","運動","有酸素・筋トレ・水"],["memo","📝","メモ","メモ・リスト"],["trend","✨","インサイト","傾向をまとめて見る"]]],
   ["暮らし",[["finance","👛","家計簿","収入・支出・残高"],["contacts","📇","連絡帳","病院・お店など"],["mikasa","<span style=\"display:inline-grid;place-items:center;width:34px;height:34px;background:#000;color:#fff;border-radius:9px;font-weight:900\">M</span>","ミカサ","短い言葉で記録"],["settings","⚙️","設定","表示・バックアップ"]]]
  ];
  let h=appHeadHTML({title:"アプリ"}),i=0;
@@ -3463,7 +3463,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.27.18";
+const APP_VERSION="v10.27.19";
 const APP_BUILD="2026/12/17 23:23";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5504,10 +5504,17 @@ function trendHTML(){
  const n=ui.trendDays||7;
  const o=balanceOn(today()),plan=goalPlan(today()),wt=weightTrend(n),f=trendFindings(n);
  const goal=Number(data.profile.goalWeight)||null;
- let h=headerHTML("📊 傾向と対策");
+ let h=headerHTML("✨ インサイト");
  h+='<button class="btn" onclick="go(\'home\')">◀ ホームへ戻る</button>';
- h+='<div class="card accent" style="margin-top:12px"><h2 class="h2" style="font-size:22px">傾向と対策'+helpBtn("trend")+'</h2>'+helpBox("trend")
+ h+='<div class="card accent" style="margin-top:12px"><h2 class="h2" style="font-size:22px">インサイト'+helpBtn("trend")+'</h2>'+helpBox("trend")
   +'<p class="muted">食事・運動・体重から、いまの状態とこれからを見ます</p></div>';
+ h+='<div class="card"><h2 class="h2">まとめて見る</h2>'
+  +'<div class="quick-grid">'
+  +'<button type="button" class="quick-tile" onclick="go(\'finance\')"><b>👛 家計簿</b><small>食費・コンビニ・タバコ</small></button>'
+  +'<button type="button" class="quick-tile" onclick="go(\'exercise\')"><b>🏃 運動・水</b><small>消費と水分</small></button>'
+  +'<button type="button" class="quick-tile" onclick="go(\'meal\')"><b>🍚 食事</b><small>摂取カロリー</small></button>'
+  +'<button type="button" class="quick-tile" onclick="go(\'timeline\')"><b>🕐 タイムライン</b><small>日ごとの記録</small></button>'
+  +'</div></div>';
  /* 今日のバランス */
  h+='<div class="card accent"><h2 class="h2">今日のバランス'+helpBtn("balance")+'</h2>'+helpBox("balance");
  if(o.ready){
@@ -12475,6 +12482,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.27.19","傾向をインサイトに集約し、家計簿・運動・食事・タイムラインへすぐ行けるようにした。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.18","タイムラインとカレンダーの切り替えを分かりやすくし、履歴の表示をタイムラインに戻した。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.17","タイムラインのカレンダーの日を大きくして押しやすくした。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.16","サブタイトルを太字で大きくし、ボックスの余白を広げて読みやすくした。既存の記録はそのまま"],
