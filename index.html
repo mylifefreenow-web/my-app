@@ -3463,8 +3463,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.27.19";
-const APP_BUILD="2026/12/17 23:23";
+const APP_VERSION="v10.27.20";
+const APP_BUILD="2026/12/17 23:26";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -4465,7 +4465,9 @@ function searchResultsHTML(){
  const r=globalSearch(q);
  const kind=ui.searchKind||"all",period=ui.searchPeriod||"all";
  const ym=today().slice(0,7),yy=today().slice(0,4);
- const inPeriod=d=>period==="all"||(d&&(period==="month"?String(d).slice(0,7)===ym:String(d).slice(0,4)===yy));
+ const inPeriod=d=>{if(period==="all")return true;if(!d)return false;
+  if(period==="week"){const t=parseD(today()),dow=(t.getDay()+6)%7,mon=addDays(today(),-dow),sun=addDays(mon,6);return d>=mon&&d<=sun}
+  return period==="month"?String(d).slice(0,7)===ym:String(d).slice(0,4)===yy};
  if(kind!=="all"&&kind!=="memotodo")r.notes=[];
  if(kind!=="all"&&kind!=="schedule")r.schedules=[];
  if(kind!=="all"&&kind!=="transaction")r.transactions=[];
@@ -4635,7 +4637,7 @@ function searchHTML(){
   +[["all","全部"],["memotodo","メモ・Todo"],["schedule","予定"],["meal","食事"],["exercise","運動"],["transaction","家計簿"],["contact","連絡帳"]].map(([id,name])=>'<button type="button" class="chip'+((ui.searchKind||"all")===id?" on":"")+'" style="--c:#3d9dbd" onclick="ui.searchKind=\''+id+'\';render()">'+name+"</button>").join("")
   +"</div>"
   +'<div class="search-filters">'
-  +[["all","期間：全部"],["month","今月"],["year","今年"]].map(([id,name])=>'<button type="button" class="chip'+((ui.searchPeriod||"all")===id?" on":"")+'" style="--c:#3da97c" onclick="ui.searchPeriod=\''+id+'\';render()">'+name+"</button>").join("")
+  +[["all","期間：全部"],["week","今週"],["month","今月"],["year","今年"]].map(([id,name])=>'<button type="button" class="chip'+((ui.searchPeriod||"all")===id?" on":"")+'" style="--c:#3da97c" onclick="ui.searchPeriod=\''+id+'\';render()">'+name+"</button>").join("")
   +"</div></div>"
   +'<div id="search-results">'+searchResultsHTML()+"</div>";
 }
@@ -12482,6 +12484,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.27.20","検索の期間に今週を追加した。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.19","傾向をインサイトに集約し、家計簿・運動・食事・タイムラインへすぐ行けるようにした。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.18","タイムラインとカレンダーの切り替えを分かりやすくし、履歴の表示をタイムラインに戻した。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.17","タイムラインのカレンダーの日を大きくして押しやすくした。既存の記録はそのまま"],
