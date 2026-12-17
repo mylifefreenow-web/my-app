@@ -280,7 +280,8 @@ table{width:100%;max-width:100%;border-collapse:collapse}td,th{word-break:break-
 .foldercard:active{transform:translateY(3px);box-shadow:none}
 .foldercard b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .foldercard small{color:var(--sub);font-weight:700}
-.todocheck{width:46px;height:46px;flex:none;border-radius:50%;border:3px solid var(--line);background:var(--surface);font-size:23px;font-weight:900;cursor:pointer;color:var(--ok);line-height:1}
+/* v10.10.5: 左の丸はひとつだけの○。右のゴミ箱（40px）と同じ大きさ・高さ */
+.todocheck{width:40px;height:40px;flex:none;align-self:center;display:grid;place-items:center;padding:0;border-radius:50%;border:3px solid var(--line);background:var(--surface);font-size:20px;font-weight:900;cursor:pointer;color:var(--ok);line-height:1}
 .todocheck.done{background:var(--ok);border-color:var(--ok);color:#fff}
 .todocheck:active{transform:scale(.93)}
 .due-over{color:var(--err)!important;font-weight:900}
@@ -530,7 +531,7 @@ textarea{min-height:76px}
 .sumcard b{font-size:26px}
 .foldergrid{gap:8px;margin:0 0 11px}
 .foldercard{min-height:68px;padding:11px 12px;border-radius:16px}
-.todocheck{width:42px;height:42px;font-size:21px}
+.todocheck{width:40px;height:40px;font-size:20px}
 .drawer-item{min-height:52px;padding:8px 10px}
 .drawer-item .ico{font-size:23px}
 .drawer-sec{margin:12px 4px 4px}
@@ -963,7 +964,7 @@ html[data-font="large"] .mm-search input[type=search]{font-size:18px;padding-top
 .row.todoline .stars .starbtn:not(.on){color:color-mix(in srgb,var(--faint) 55%,transparent)}
 .todocheck{width:40px;height:40px;border:2.5px solid color-mix(in srgb,var(--blue) 45%,var(--line));
  background:color-mix(in srgb,var(--tint-blue) 60%,transparent);font-size:19px;color:var(--faint);
- margin-top:1px;transition:transform .08s}
+ transition:transform .08s}
 .todocheck.done{background:var(--ok);border-color:var(--ok);color:#fff;font-size:21px;
  box-shadow:0 2px 0 color-mix(in srgb,var(--ok) 55%,transparent)}
 html[data-motion=reduce] .todocheck{transition:none}
@@ -1015,7 +1016,7 @@ html[data-theme=dark] .todotap2 .duesmall.due-today{color:#e8c15a}
 .row.todoline2.done .todotap2 b{text-decoration:line-through}
 /* v10.3.3: 完了した予定は小さく薄く、名前と時刻に横線 */
 .row.todoline2.done.scheddone{align-items:center;gap:10px;padding:7px 2px}
-.row.todoline2.done.scheddone .todocheck{width:30px;height:30px;font-size:15px;border-width:2px}
+.row.todoline2.done.scheddone .todocheck{width:32px;height:32px;font-size:15px;border-width:2px}
 .row.todoline2.done.scheddone .todotap2{opacity:.5;padding:0}
 .row.todoline2.done.scheddone .todotap2 b{font-size:13.5px;line-height:1.3;text-decoration:line-through}
 .row.todoline2.done.scheddone .todotap2 .duesmall{font-size:11.5px;margin-top:0;text-decoration:line-through}
@@ -2967,7 +2968,7 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.10.4";
+const APP_VERSION="v10.10.5";
 const APP_BUILD="2026/12/17 13:54";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5055,7 +5056,7 @@ function schedRow(o){
  return '<div class="row todoline2'+(done?" done scheddone":"")+'"'+lpAttrs("sched",s.id)+'>'
   +'<button type="button" class="todocheck'+(done?" done":"")+'" style="border-color:'+schedColor(s)
   +(done?';background:'+schedColor(s):"")+'" aria-label="'+(done?"完了を取り消す":"完了にする")+'" '
-  +'onclick="toggleDone(\''+s.id+"','"+o.date+"')\">"+(done?"✓":"○")+"</button>"
+  +'onclick="toggleDone(\''+s.id+"','"+o.date+"')\">"+(done?"✓":"")+"</button>"
   +'<span class="grow"><button type="button" class="todotap2" aria-label="予定を編集" onclick="editSched(\''+s.id+"')\">"
   +"<b>"+esc(s.title)+"</b>"
   +'<span class="duesmall">'+esc(schedTimeText(o))+(cat&&cat.name!=="ふつう"?"　"+esc(cat.icon)+" "+esc(cat.name):"")
@@ -5130,7 +5131,7 @@ function todoSchedRowHTML(x){
  const when=(overdue?"期限切れ "+dateLabel(x.due):x.due===today()?"今日まで":"期限："+dateLabel(x.due))
   +(x.dueTime?" "+x.dueTime:"");
  return '<div class="row todoline2"'+(x.isMemo?"":lpAttrs("todo",x.id))+'>'
-  +'<button type="button" class="todocheck" style="border-color:#d9a93a" aria-label="Todoを完了にする" onclick="confirmToggleTodo(\''+x.id+'\')">○</button>'
+  +'<button type="button" class="todocheck" style="border-color:#d9a93a" aria-label="Todoを完了にする" onclick="confirmToggleTodo(\''+x.id+'\')"></button>'
   +'<span class="grow"><button type="button" class="todotap2" onclick="editTodo(\''+x.id+'\')" aria-label="'+(x.isMemo?"メモを開く":"Todoを編集")+'">'
   +(x.isMemo?'<span class="tagchip memo">📝メモ</span> ':'<span class="tagchip todo">Todo</span> ')
   +"<b>"+esc(x.text)+"</b>"
@@ -5287,7 +5288,7 @@ function scheduleHTML(){
    +groups[ym].map(o=>{const days=diffDays(today(),o.date);
      return '<div class="row todoline2'+(o.done?" done scheddone":"")+'">'
       +'<button type="button" class="todocheck'+(o.done?" done":"")+'" style="border-color:'+schedColor(o.sched)
-      +(o.done?';background:'+schedColor(o.sched):"")+'" aria-label="完了の切替" onclick="toggleDone(\''+o.sched.id+"','"+o.date+"')\">"+(o.done?"✓":"○")+"</button>"
+      +(o.done?';background:'+schedColor(o.sched):"")+'" aria-label="完了の切替" onclick="toggleDone(\''+o.sched.id+"','"+o.date+"')\">"+(o.done?"✓":"")+"</button>"
       +'<span class="grow"><button type="button" class="todotap2" aria-label="予定を編集" onclick="editSched(\''+o.sched.id+"')\">"
       +"<b>"+esc(o.sched.title)+"</b>"
       +'<span class="duesmall">'+esc(dateLabel(o.date))+"　"+esc(schedTimeText(o))
@@ -10383,7 +10384,7 @@ function todoRowHTML(t,showPath){
   +(t.color&&!t.done?' style="border-color:'+esc(t.color)+'"':"")
   +(t.color&&t.done?' style="background:'+esc(t.color)+';border-color:'+esc(t.color)+'"':"")
   +' aria-label="'+(t.done?"未完了に戻す":"完了にする")+'" '
-  +'onclick="toggleTodo(\''+t.id+'\')">'+(t.done?"✓":"○")+"</button>"
+  +'onclick="toggleTodo(\''+t.id+'\')">'+(t.done?"✓":"")+"</button>"
   +'<span class="grow"><button type="button" class="todotap2" onclick="editTodo(\''+t.id+'\')" '
   +'aria-label="'+(t.isMemo?"メモを開く":"Todoを編集")+'">'
   +(t.isMemo?'<span class="tagchip memo">📝メモ</span> ':"")
@@ -11214,7 +11215,7 @@ h+=it.list.map(o=>{const done=(o.sched.doneDates||[]).includes(today());
 return '<button type="button" class="schedtap" style="display:block;margin:2px 0 2px 44px" aria-label="予定の詳細を開く" onclick="openSchedDetail(\''+o.sched.id+"','"+today()+"')\">"+'<span class="tagchip sched">予定</span> <small style="display:inline">'+esc(schedTimeText(o))+'</small> <b style="display:inline;font-size:16px;'+(done?"text-decoration:line-through;color:var(--sub)":"")+'">'+(done?"✓ ":"")+esc(o.sched.title)+(done?' <span class="scheddone-label">✓ 完了</span>':"")+'</b></button>' }).join("");
 if(it.id==="todo"&&it.list.length){
 h+=it.list.slice(0,5).map(x=>'<div class="row todorow" style="margin:4px 0 4px 36px;padding:6px 8px">'
-+'<button type="button" class="todocheck" style="width:36px;height:36px;font-size:18px" aria-label="Todoを完了にする" onclick="toggleTodo(\''+x.id+'\')">○</button>'
++'<button type="button" class="todocheck" style="width:36px;height:36px;font-size:18px" aria-label="Todoを完了にする" onclick="toggleTodo(\''+x.id+'\')"></button>'
 +'<button type="button" class="grow todotap" onclick="editTodo(\''+x.id+'\')">'+(x.isMemo?'<span class="tagchip memo">📝メモ</span>':'<span class="tagchip todo">Todo</span>')+' <b style="font-size:15px">'+esc(x.text||"")+"</b>"
 +'<small class="'+(x.due<today()?"due-over":"due-today")+'">'+(x.due<today()?"⚠️ 期限切れ（期限："+dateLabel(x.due)+(x.dueTime?" "+x.dueTime:"")+"）":"期限：今日まで"+(x.dueTime?" "+x.dueTime:""))+"</small></button></div>").join("");
 if(it.list.length>5)h+='<p class="muted" style="margin:2px 0 2px 44px">ほか'+(it.list.length-5)+"件</p>";
@@ -11441,6 +11442,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.10.5","予定・Todo一覧の左の二重丸をひとつだけの○にし、右側のゴミ箱アイコンと同じ大きさ・高さに合わせた"],
  ["2026年12月17日","v10.10.4","タバコカテゴリのアイコンを星から🚬に変えた。既存データで星になっていたタバコカテゴリも一度だけそろえる"],
  ["2026年12月17日","v10.10.3","入力画面の下のボタン（保存する・戻る・削除）の幅のバランスを直し、「戻る」が潰れないようにした。「セットに保存」などの補助ボタンは下の行に回る"],
  ["2026年12月17日","v10.10.2","買い物カートの店を選ぶボタン（コンビニ・業務スーパー・エコス・スーパー・ドラッグストア・100円ショップ・その他）の絵文字を全部外し、文字だけにした"],
