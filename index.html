@@ -3469,7 +3469,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.27.44";
+const APP_VERSION="v10.27.45";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4611,11 +4611,16 @@ function timelineHTML(){
   +'<button type="button" class="btn small" onclick="ui.timelineDate=addDays(\''+date+'\',1);ui.timelineMonth=ui.timelineDate.slice(0,7);render()">次の日 ›</button></div>';
  if(!items.length)h+='<button type="button" class="btn full" style="margin-top:12px" onclick="openSchedFormOn(\''+date+'\')">この日の記録はまだありません。<br>タップして予定を入力</button>';
  else{
-  h+='<div class="timeline">'+items.map(it=>'<div class="timeline-item" onclick="go(\''+it.go+'\')">'
+  const nowHM=String(new Date().getHours()).padStart(2,"0")+":"+String(new Date().getMinutes()).padStart(2,"0");
+  let nowShown=false;
+  h+='<div class="timeline">'+items.map(it=>{
+   let line="";
+   if(date===today()&&!nowShown&&it.sort>nowHM){nowShown=true;line='<div style="border-top:5px solid #e2605c;margin:14px 0 6px;position:relative"><span style="position:absolute;right:0;top:-14px;background:#e2605c;color:#fff;font-weight:900;border-radius:999px;padding:2px 10px">現在 '+nowHM+'</span></div>'}
+   return line+'<div class="timeline-item" onclick="go(\''+it.go+'\')">'
    +'<div class="timeline-time">'+esc(it.time)+"・"+esc(it.kind)+"</div>"
    +'<div class="timeline-title">'+esc(it.title)+"</div>"
    +(it.sub?'<div class="timeline-sub">'+esc(it.sub)+"</div>":"")
-   +"</div>").join("")+"</div>";
+   +"</div>"}).join("")+(date===today()&&!nowShown?'<div style="border-top:5px solid #e2605c;margin:14px 0 6px;position:relative"><span style="position:absolute;right:0;top:-14px;background:#e2605c;color:#fff;font-weight:900;border-radius:999px;padding:2px 10px">現在 '+nowHM+'</span></div>':"")+"</div>";
  }
  h+="</div>";
  }
@@ -12564,6 +12569,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月18日","v10.27.45","タイムラインに現在の時刻を示す赤い太線を付けた。既存の記録はそのまま"],
  ["2026年12月18日","v10.27.44","真ん中の＋から連絡帳と水1杯が正しく開くよう直した。既存の記録はそのまま"],
  ["2026年12月18日","v10.27.43","ミカサで最初まで戻ったとき、空の登録確認にならないよう直した。既存の記録はそのまま"],
  ["2026年12月18日","v10.27.42","入力完成で終わるを押したらトップ画面へ戻るようにした。既存の記録はそのまま"],
