@@ -2052,6 +2052,7 @@ function undoComplete(){
 }
 function backBtnHTML(){
  if(tab==="home"||!(ui.navStack&&ui.navStack.length))return "";
+ if(ui.todoListForm||ui.todoFormOpen||ui.schedFormOpen||ui.finFormOpen||ui.mealForm||ui.exFormOpen||ui.contactFormOpen||ui.folderCreate)return "";
  return '<button type="button" class="back-fab" aria-label="前のページへ戻る" onclick="backNav()">←</button>';
 }
 function backNav(){
@@ -3392,8 +3393,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.21.3";
-const APP_BUILD="2026/12/17 20:07";
+const APP_VERSION="v10.21.4";
+const APP_BUILD="2026/12/17 20:09";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -11286,7 +11287,7 @@ function todoMenuHTML(all){
 }
 function openTodoListForm(){
  ui.todoListForm={name:"",parentId:validFolderId(ui.todoFolderId,"memo")?ui.todoFolderId:"",pos:"last",sort:ui.todoSort||"due"};
- ui.todoMenuOpen=false;render();window.scrollTo(0,0);
+ ui.todoMenuOpen=false;ui._focusId="tl-name";render();window.scrollTo(0,0);
 }
 function syncTodoListForm(){
  if(!ui.todoListForm)return;
@@ -12287,6 +12288,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.21.4","リストの追加で、リスト名を自動で選ぶようにした。開いたらすぐ打てる。入力中は左下の戻るボタンを隠し、保存ボタンに重ならないようにした。既存の記録はそのまま"],
  ["2026年12月17日","v10.21.3","メモ・フォルダ作成・Todoですぐ入力できない場所を直した。新しいメモとリストは題名、Todoは本文を自動で選ぶ。フォルダ作成は入力シートになり、フォルダ名をすぐ打てる。既存の記録はそのまま"],
  ["2026年12月17日","v10.21.2","入力欄の自動選択を広げた。横断検索は検索バー、買い物カートは店を選んだ後の品名、家計簿は種類を選んだ後の金額、連絡帳は名前を自動で選ぶ。メモの題名とミカサの書く欄は今まで通りすぐ打てる。既存の記録はそのまま"],
  ["2026年12月17日","v10.21.1","予定入力を開いたとき、予定名の入力欄を自動で選ぶようにした。すぐ打てる。既存の記録はそのまま"],
