@@ -2961,8 +2961,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.10.0";
-const APP_BUILD="2026/12/17 13:41";
+const APP_VERSION="v10.10.1";
+const APP_BUILD="2026/12/17 13:49";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -3050,7 +3050,7 @@ const HELP_TEXT={
  financeCategory:"何のためのお金かを選びます。新規の支出では、間違えて記録しないよう最初は何も選ばれていません。よく使うカテゴリと口座は、使っていくうちに前に出てくるようになります。収入と支出のカテゴリは分かれているので、間違えにくくなっています。家賃・管理費（一括）は、内訳を入れると1件の引き落としとして記録されます。",
  financeAccount:"お金が入る口座、または出ていく口座を選びます。新規の支出では支払い口座も最初は未選択で、品名（カテゴリ）・値段（金額）・支払い方法が足りないまま登録すると、ポップアップで足りないものを知らせます。残高が足りない支出や振替は、間違い防止のため登録できません。クレジットカードは後払いなので対象外です。",
  charge:"チャージは振替として記録します。業務スーパー・エコスとPASMOは現金のみ、PayPayは銀行口座からの手動チャージです。例：現金1,000円を業務スーパーに入れると、現金が1,000円減り、業務スーパーが1,000円増えます。使ったときは支出で記録してください。",
- shopping:"買い物カートは、買うものを先に入れておいて、買ったら支出として登録する欄です。開くと「どこで買いますか？」から始まり、店→品名・個数・金額→カテゴリ→確認の順に進みます。個数は1〜5個から選べ、金額は個数に合わせてその場で合計されます。例：「コンビニ・あんぱん2個・120円・食費」。確認画面で「食費に240円計上します」と出て、「決定」を押すと家計簿へ記録されます。品名の横の🗑で消せます。",
+ shopping:"買い物カートは、買うものを先に入れておいて、買ったら支出として登録する欄です。開くと「どこで買いますか？」から始まり、店→品名・個数・金額→カテゴリ→確認の順に進みます。選択肢にない店は「その他」を押して店名を入力できます。個数は1〜5個から選べ、金額は個数に合わせてその場で合計されます。例：「コンビニ・あんぱん2個・120円・食費」。確認画面で「食費に240円計上します」と出て、「決定」を押すと家計簿へ記録されます。品名の横の🗑で消せます。",
  memoPin:"ピン留めすると、大切なメモが上の「📌 ピン留め」に集まります。★4つ以上の重要なフォルダとメモは、メモページを開いたらすぐ見える上の「⭐ 重要」に出ます（折りたたみの中には隠れません）。",
  memoDue:"メモに期限を付けると、そのメモがTodoリストにも出ます（📝メモの印つき）。メモ自体は消えません。Todo側で完了にチェックを入れると、メモ側にも「完了」が付きます。期限を外すとTodoからは消えます。予定ページ・ホーム・朝の確認リスト・バッジにも一緒に出ます。",
  memoLock:"ロックすると、間違って編集・移動・削除できなくなります。パスワードではありません。🔒をもう一度押すと、いつでも解除できます。",
@@ -7075,16 +7075,16 @@ function shopDraftValidRows(){ensureShop();return ui.shopDraft.filter(i=>(i.name
 function shopDraftTotal(){if(!Array.isArray(ui.shopDraft))return 0;return ui.shopDraft.reduce((sum,i)=>sum+shopDraftRowTotal(i),0)}
 function syncShopForm(){
  if(!ui.shopForm)return;
- if($("shop-store"))ui.shopForm.store=$("shop-store").value;
+ if($("shop-store")&&($("shop-store").value.trim()||ui.shopStoreOther))ui.shopForm.store=$("shop-store").value;
  if(Array.isArray(ui.shopDraft))ui.shopDraft.forEach((row,idx)=>{
   if($("shop-draft-name-"+idx))row.name=$("shop-draft-name-"+idx).value;
   if($("shop-draft-amount-"+idx))row.amount=$("shop-draft-amount-"+idx).value.replace(/,/g,"");
  });
  if(data.shoppingCart)data.shoppingCart.store=ui.shopForm.store||"";
 }
-function resetShopWizard(){ui.shopForm=null;ui.shopDraft=[{name:"",qty:1,amount:""}];ui.shopStep=1}
+function resetShopWizard(){ui.shopForm=null;ui.shopDraft=[{name:"",qty:1,amount:""}];ui.shopStep=1;ui.shopStoreOther=false}
 const SHOP_STORES=["コンビニ","業務スーパー","エコス","スーパー","ドラッグストア","100円ショップ","その他"];
-function pickShopStore(name){ensureShop();syncShopForm();ui.shopForm.store=name;data.shoppingCart.store=name;save();render()}
+function pickShopStore(name){ensureShop();syncShopForm();if(name==="その他"){ui.shopStoreOther=true;if(SHOP_STORES.includes(ui.shopForm.store))ui.shopForm.store="";data.shoppingCart.store=ui.shopForm.store;save();render();const el=$("shop-store");if(el)el.focus();return}ui.shopStoreOther=false;ui.shopForm.store=name;data.shoppingCart.store=name;save();render()}
 function pickShopCat(id){syncShopForm();ui.shopForm.categoryId=id;ui.shopStep=4;ui.shopOpen=true;render()}
 function pickShopAccount(id){syncShopForm();ensureShop().accountId=id;save();render()}
 function shopDraftInput(idx,field,el){
@@ -7116,7 +7116,7 @@ function validateShopDraft(){
 function shopNext(){
  ensureShop();syncShopForm();ui.shopOpen=true;
  if(ui.shopStep===1){
-  if(!(ui.shopForm.store||"").trim()){alert("どこで買うか選んでください");return}
+  if(!(ui.shopForm.store||"").trim()){alert("どこで買うか選ぶか、店名を入力してください");return}
   data.shoppingCart.store=ui.shopForm.store.trim();save();ui.shopStep=2;
  }else if(ui.shopStep===2){
   if(!validateShopDraft())return;
@@ -7182,7 +7182,7 @@ function confirmShop(extraItems){
 }
 function decideShop(){
  ensureShop();syncShopForm();
- if(!(ui.shopForm.store||"").trim()){alert("どこで買うか選んでください");ui.shopStep=1;render();return}
+ if(!(ui.shopForm.store||"").trim()){alert("どこで買うか選ぶか、店名を入力してください");ui.shopStep=1;render();return}
  if(!validateShopDraft()){ui.shopStep=2;render();return}
  const rows=shopDraftValidRows();
  if(rows.length&&!ui.shopForm.categoryId){alert("カテゴリを選んでください");ui.shopStep=3;render();return}
@@ -7207,8 +7207,10 @@ function shoppingHTML(){
  let h='<details class="acc" id="shopping-section" ontoggle="shopToggle(this)" '+(ui.shopOpen||cart.items.length?"open":"")+'><summary>🛒 買い物カート'+(cart.items.length?"（"+cart.items.length+"品・"+yen(t.total)+"）":"")+helpBtn("shopping")+'</summary><div class="inner"><p><b>買うものを先に入れておいて、買ったら支出として登録する欄です。</b></p>'+helpBox("shopping");
  if(ui.shopStep===1){
   h+=shopStepHead(1,"どこで買いますか？");
-  h+='<div class="chips">'+SHOP_STORES.map(s=>'<button type="button" class="chip'+(f.store===s?" on":"")+'" style="--c:#3da97c" onclick="pickShopStore(\''+s+'\')">🏪 '+s+"</button>").join("")+"</div>";
-  h+='<label class="field"><span>店名（その他・自由入力）</span><input type="text" id="shop-store" value="'+esc(f.store||"")+'" placeholder="例：コンビニ" oninput="ui.shopForm.store=this.value;if(data.shoppingCart)data.shoppingCart.store=this.value"></label>';
+  const shopPreset=SHOP_STORES.slice(0,-1),shopOtherOn=!!ui.shopStoreOther||!!(f.store&&!shopPreset.includes(f.store));
+  h+='<div class="chips">'+SHOP_STORES.map(s=>'<button type="button" class="chip'+((s==="その他"?shopOtherOn:f.store===s)?" on":"")+'" style="--c:#3da97c" onclick="pickShopStore(\''+s+'\')">🏪 '+s+"</button>").join("")+"</div>";
+  h+='<p class="muted"><b>選択肢にない店は「その他」を押して、下に店名を入力してください。</b></p>';
+  h+='<label class="field"><span>店名を入力（選択肢にない場合）</span><input type="text" id="shop-store" value="'+esc(shopPreset.includes(f.store)?"":(f.store==="その他"?"":(f.store||"")))+'" placeholder="例：〇〇商店" oninput="ui.shopStoreOther=true;ui.shopForm.store=this.value;if(data.shoppingCart)data.shoppingCart.store=this.value"></label>';
   if(cart.items.length)h+='<p class="muted">カートには前の品目が'+cart.items.length+'件（'+yen(t.total)+'）入っています。決定のときに一緒に計上します。</p>';
   h+=shopNavHTML("","次へ","shopNext");
  }else if(ui.shopStep===2){
@@ -7218,7 +7220,7 @@ function shoppingHTML(){
    const qty=Math.min(5,Math.max(1,Number(row.qty)||1));
    return '<div style="border:1.5px solid var(--line);border-radius:14px;padding:10px;margin:8px 0">'
     +'<div class="grid2"><label class="field"><span>品名</span><input type="text" id="shop-draft-name-'+idx+'" value="'+esc(row.name||"")+'" placeholder="例：あんぱん" oninput="shopDraftInput('+idx+',\'name\',this)"></label>'
-    +'<label class="field"><span>金額（1個あたり・円）</span><input type="text" inputmode="numeric" id="shop-draft-amount-'+idx+'" value="'+esc(fmtAmt(row.amount))+'" placeholder="例：120" oninput="shopDraftInput('+idx+',\'amount\',this)"></label></div>'
+    +'<label class="field"><span>金額</span><input type="text" inputmode="numeric" id="shop-draft-amount-'+idx+'" value="'+esc(fmtAmt(row.amount))+'" placeholder="例：120" oninput="shopDraftInput('+idx+',\'amount\',this)"></label></div>'
     +'<div class="field"><span>個数</span><div class="scrollrow" aria-label="個数">'
     +[1,2,3,4,5].map(q=>'<button type="button" class="chip'+(qty===q?" on":"")+'" style="--c:#3da97c" onclick="pickShopQty('+idx+','+q+')">'+q+'個</button>').join("")
     +'</div></div>'
@@ -11429,6 +11431,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.10.1","買い物カートの「金額（1個あたり・円）」を「金額」に短くした。店の選択肢にない場合は「その他」を押して店名を入力できることが分かる表示にした"],
  ["2026年12月17日","v10.10.0","買い物カートを段階型フォームにした。開くと「どこで買いますか？」でコンビニ・スーパーなどの店を選び、次に品名（最初は空欄）・個数（最初は1個、1〜5個の横スクロール）・金額を入れると小計と合計がその場で加算・減算され、品名ごとに削除ボタンも付けた。最後に雑費・食費などのカテゴリを選ぶと「食費に◯円計上します」の確認画面が出て、「戻る」「決定」で家計簿へ計上する。カートに入っていた品目と支払い口座はそのまま使える"],
  ["2026年12月17日","v10.9.0","天気を分かりやすくした。今の天気と気温が大きく出て、「1時間ごとの天気を見る」を押すと、時刻・天気・降水量と降水確率・気温・風の表が開き、横にスクロールできる。データはウェザーニュースではなく、今までどおり無料のOpen-Meteoから取得する"],
  ["2026年12月17日","v10.8.5","家計簿の「買い物リスト（店で入れて家計簿へ）」の名前を「買い物カート」に変え、「買うものを先に入れておいて、買ったら支出として登録する欄です。」という説明を太字で入れた"],
