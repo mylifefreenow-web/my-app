@@ -3469,7 +3469,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.27.37";
+const APP_VERSION="v10.27.38";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -8464,6 +8464,7 @@ function feedbackHTML(){
  const text=ui.feedbackText||"";
  return appHeadHTML({title:"フィードバック",sub:"直してほしいことをまとめて書けます"})
   +'<div class="card"><p class="muted">気づいたことを、1行に1つずつ書いてください。あとでまとめてコピーして、モコに送れます。</p>'
+  +'<div class="chips" style="margin-bottom:12px">'+["ホーム","予定","食事","運動","家計簿","メモ","Todo","連絡帳","ミカサ","検索","タイムライン","インサイト","読み上げ","設定","その他"].map(name=>'<button type="button" class="chip'+((ui.feedbackPage||"その他")===name?" on":"")+'" onclick="ui.feedbackPage=\''+name+'\';render()">'+name+'</button>').join("")+'</div>'
   +'<textarea id="feedbackText" rows="10" style="width:100%;box-sizing:border-box" placeholder="例：\n予定の文字が小さい\n家計簿のボタンが押しにくい" oninput="ui.feedbackText=this.value">'+esc(text)+'</textarea>'
   +'<button type="button" class="btn blue full" style="margin-top:12px" onclick="copyFeedback()">まとめてコピー</button>'
   +'<button type="button" class="btn full" style="margin-top:10px" onclick="ui.feedbackText=\'\';render()">消す</button></div>';
@@ -8471,7 +8472,7 @@ function feedbackHTML(){
 async function copyFeedback(){
  const text=(ui.feedbackText||"").trim();
  if(!text){toast("まだ書かれていません");return}
- const body="マイライフの修正をお願いします。\n\n"+text;
+ const body="マイライフの修正をお願いします。\nページ："+(ui.feedbackPage||"その他")+"\n\n"+text;
  try{await navigator.clipboard.writeText(body);toast("コピーしました")}
  catch(e){toast("コピーできませんでした")}
 }
@@ -12559,6 +12560,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.27.38","フィードバックでページを選べるようにした。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.37","アプリページにフィードバックの入口を付けた。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.36","フィードバックページを追加し、修正をまとめてコピーできるようにした。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.35","Yahoo!トピックの文字を白く見える色にした。既存の記録はそのまま"],
