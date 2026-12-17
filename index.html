@@ -3405,8 +3405,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.25.0";
-const APP_BUILD="2026/12/17 21:18";
+const APP_VERSION="v10.25.1";
+const APP_BUILD="2026/12/17 21:22";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -9142,7 +9142,7 @@ function interpret(text){
  let time="";
  if(timeM){let hh=Number(timeM[2]);if(timeM[1]==="午後"&&hh<12)hh+=12;time=String(hh).padStart(2,"0")+":"+String(timeM[3]||"00").padStart(2,"0")}
  const title=t.replace(/明日|あした|明後日|あさって|今日|昨日|きのう/g,"").replace(/\d{1,2}月\d{1,2}日/g,"").replace(/(午前|午後)?\s*\d{1,2}時(\d{1,2}分)?/g,"").trim();
- if(title){
+ if(title&&(/明日|あした|明後日|あさって|今日|昨日|きのう|予定|病院|通院|歯医者|\d{1,2}月\d{1,2}日/.test(t)||timeM)){
   const cat=data.schedCats.find(c=>!c.archived&&t.includes(c.name))||(/病院|通院|歯医者/.test(t)?data.schedCats.find(c=>c.name==="病院"):data.schedCats[0]);
   return{kind:"schedule",lines:["予定を登録します","名前："+title,"日付："+dateLabel(date)+(time?" "+time:""),"種類："+(cat?cat.name:"")],
    data:{title,date,time,catId:cat?cat.id:""}};
@@ -12357,6 +12357,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.25.1","ミカサで分からない言葉を予定にしないようにした。日付や時刻、予定の言葉があるときだけ予定として読み取る。既存の記録はそのまま"],
  ["2026年12月17日","v10.25.0","ミカサに「食事 運動」のようにカテゴリを並べて入れると、順番に記録できるようにした。食事が終わったら「次は運動を記録」が出る。既存の記録はそのまま"],
  ["2026年12月17日","v10.24.2","ミカサのカテゴリの言葉に「水 1杯」を追加した。押すと確認画面が出る。既存の記録はそのまま"],
  ["2026年12月17日","v10.24.1","水は目安の50％を超えたら合格にした。目安11杯なら6杯で赤いバッジが消える。表示にも合格ラインを出した。既存の記録はそのまま"],
