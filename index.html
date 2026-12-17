@@ -2851,6 +2851,26 @@ function exerciseKcal(type,minutes,loadKg,sets,reps){
 }
 /* v6.4.0: 軽作業（座っての箱折り・チラシ数えなど）。時間は2時間／4時間の2択 */
 function strengthLabel(loadKg,reps,sets){return (loadKg||"?")+"kg × "+(reps||0)+"回 × "+(sets||0)+"セット"}
+/* v10.15.0: マシンごとに前回のキロ数を覚える。
+   種目（exTypes）に lastLoadKg を持ち、記録を消しても前回のキロ数は残る。
+   まだ覚えていない場合は、過去の筋トレ記録から最新のキロ数を拾う。 */
+function lastStrengthLoad(t){
+ if(!t||t.kind!=="strength")return 0;
+ const saved=Number(t.lastLoadKg)||0;
+ if(saved>0)return saved;
+ const logs=alive(data.exLogs).filter(e=>e.kind==="strength"&&e.typeId===t.id&&Number(e.loadKg)>0);
+ if(!logs.length)return 0;
+ logs.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ return Number(logs[logs.length-1].loadKg)||0;
+}
+function rememberStrengthLoad(typeId,loadKg){
+ const t=byId(data.exTypes,typeId),kg=Number(loadKg)||0;
+ if(t&&t.kind==="strength"&&kg>0)t.lastLoadKg=kg;
+}
+function strengthLoadLabel(t){
+ const kg=lastStrengthLoad(t);
+ return kg>0?"前回 "+kg+"kg":"前回 未記録";
+}
 function isLightWorkType(t){return !!t&&(t.id==="light_work"||t.name==="軽作業")}
 function exMinutesLabel(minutes){
  const m=Math.round(Number(minutes)||0);
@@ -3204,8 +3224,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.14.1";
-const APP_BUILD="2026/12/17 18:37";
+const APP_VERSION="v10.15.0";
+const APP_BUILD="2026/12/17 18:43";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -6776,7 +6796,7 @@ function openExForm(kind){
   ui.exForm=JSON.parse(JSON.stringify(dr.form));ui._draftRestored="ex";
  }else{
   const first=data.exTypes.find(t=>!t.archived&&t.kind===kind);
-  ui.exForm={id:"",date:ui.exDate,kind,typeId:first?first.id:"",minutes:20,loadKg:"",sets:3,reps:10};
+  ui.exForm={id:"",date:ui.exDate,kind,typeId:first?first.id:"",minutes:20,loadKg:kind==="strength"&&first?(lastStrengthLoad(first)||""):"",sets:3,reps:10};
   ui._draftRestored="";
  }
  ui.exAddOpen=false;ui.exFormOpen=true;tab="exercise";render();
@@ -6834,6 +6854,7 @@ function setExType(id){
  ensureExForm();syncExForm();const f=ui.exForm;
  f.typeId=id;
  const t=byId(data.exTypes,id);
+ if(f.kind==="strength")f.loadKg=t?(lastStrengthLoad(t)||""):"";
  if(isLightWorkType(t)){if(!LIGHT_WORK_MINUTES.includes(Number(f.minutes)))f.minutes=120}
  else if(f.kind==="cardio"&&Number(f.minutes)>=120)f.minutes=20;
  render();
@@ -6868,7 +6889,7 @@ function exSheetHTML(){
  let h=(f.date===today()?"":'<p class="muted" style="margin:0 0 8px">対象日：'+dateLabel(f.date)+'</p>');
  h+=draftBannerHTML("ex")+'<div class="card">';
  h+='<div class="field"><span>種目'+helpBtn("exType")+'</span>'+helpBox("exType")+'<div class="chips">'
-  +sortByUsage(data.exTypes.filter(t=>!t.archived&&t.kind===f.kind),"exTypes").map(t=>'<button type="button" class="chip'+(f.typeId===t.id?" on":"")+'" style="--c:'+(f.kind==="cardio"?"#3da97c":"#d96a63")+'" onclick="setExType(\''+t.id+"')\">"+esc(t.name)+(t.part?"（"+esc(t.part)+"）":"")+"</button>").join("")+"</div></div>";
+  +sortByUsage(data.exTypes.filter(t=>!t.archived&&t.kind===f.kind),"exTypes").map(t=>'<button type="button" class="chip'+(f.typeId===t.id?" on":"")+'" style="--c:'+(f.kind==="cardio"?"#3da97c":"#d96a63")+'" onclick="setExType(\''+t.id+"')\">"+esc(t.name)+(t.part?"（"+esc(t.part)+"）":"")+(f.kind==="strength"?' <small class="muted">'+strengthLoadLabel(t)+"</small>":"")+"</button>").join("")+"</div></div>";
  if(f.kind==="cardio"&&isLightWorkType(byId(data.exTypes,f.typeId))){
   h+='<div class="field"><span>作業した時間'+helpBtn("exTime")+'</span>'+helpBox("exTime")
    +'<p class="muted" style="margin:0 0 8px">座っての軽い作業（お菓子の箱折り・チラシ数えなど）です。2時間か4時間から選んでね。</p>'
@@ -6918,6 +6939,7 @@ function saveEx(){
  const rec={date:f.date,kind:f.kind,typeId:f.typeId,minutes:f.kind==="strength"?0:Number(f.minutes)||0,loadKg:Number(f.loadKg)||0,sets:Number(f.sets)||0,reps:Number(f.reps)||0,kcal};
  if(f.id)Object.assign(byId(data.exLogs,f.id),rec);
  else data.exLogs.push({id:uid(),...rec,deletedAt:null});
+ if(f.kind==="strength")rememberStrengthLoad(f.typeId,f.loadKg);
  bumpUsage("exTypes",f.typeId);clearDraft("ex");
  ui.exForm=null;ui.exFormOpen=false;save();celebrate("運動を登録しました（"+num(kcal)+"kcal消費）");render();
 }
@@ -7761,7 +7783,8 @@ function registerQuick(id){
   const kcal=exerciseKcal(t,minutes,loadKg,sets,reps);
   const rec={id:uid(),date:today(),kind:t.kind,typeId:t.id,minutes,loadKg,sets,reps,kcal,deletedAt:null};
   data.exLogs.push(rec);
-  ui.lastQuick={kind:"exercise",id:rec.id};
+  if(isSt)rememberStrengthLoad(t.id,loadKg);
+   ui.lastQuick={kind:"exercise",id:rec.id};
   save();render();
   celebrate("「"+q.label+"」を登録しました（"+num(kcal)+"kcal消費）",{undo:true});
  }
@@ -8801,7 +8824,7 @@ function saveDraft(){
  }
  else if(d.kind==="water"){const w=waterData();w[d.data.date]=Math.min(30,waterCupsOn(d.data.date)+(Number(d.data.cups)||1));}
  else if(d.kind==="weight"){const ex=data.weights.find(x=>x.date===d.data.date);if(ex)ex.kg=d.data.kg;else data.weights.push({id:uid(),...d.data});}
- else if(d.kind==="exercise"){data.exLogs.push({id:uid(),...d.data,deletedAt:null});bumpUsage("exTypes",d.data.typeId)}
+ else if(d.kind==="exercise"){data.exLogs.push({id:uid(),...d.data,deletedAt:null});if(d.data.kind==="strength")rememberStrengthLoad(d.data.typeId,d.data.loadKg);bumpUsage("exTypes",d.data.typeId)}
  else if(d.kind==="meal"){data.meals.push({id:uid(),...d.data,price:0,accountId:"",txId:"",deletedAt:null});
   for(const i of d.data.items||[])if(i.foodId)bumpUsage("foods",i.foodId)}
  else if(d.kind==="schedule"){data.schedules.push({id:uid(),...d.data,endTime:"",endDate:"",allDay:false,color:"",repeat:"none",skipHolidays:false,memo:"",doneDates:[],deletedAt:null});bumpUsage("schedCats",d.data.catId)}
@@ -8853,15 +8876,18 @@ function wizSteps(){
     {id:"cardio",label:"有酸素",color:"#3da97c"},{id:"strength",label:"筋トレ",color:"#d96a63"}]});
   if(a.kind)steps.push({key:"typeId",q:"種目はどれ？",type:"choice",
     options:sortByUsage(data.exTypes.filter(t=>!t.archived&&t.kind===a.kind),"exTypes")
-      .map(t=>({id:t.id,label:t.name+(t.part?"（"+t.part+"）":""),color:a.kind==="cardio"?"#3da97c":"#d96a63"}))});
+      .map(t=>({id:t.id,label:t.name+(t.part?"（"+t.part+"）":"")+(a.kind==="strength"?"　"+strengthLoadLabel(t):""),color:a.kind==="cardio"?"#3da97c":"#d96a63"}))});
   if(a.kind==="cardio"&&isLightWorkType(byId(data.exTypes,a.typeId)))
    steps.push({key:"minutes",q:"軽作業は何時間やった？2時間と4時間の2択だよ",type:"choice",
     options:LIGHT_WORK_MINUTES.map(m=>({id:m,label:exMinutesLabel(m),color:"#3da97c"}))});
   else if(a.kind==="cardio")steps.push({key:"minutes",q:"何分やった？横にスクロールして選んでね（端数は下の欄へ）",type:"number",unit:"分",scroll:true,
     options:EX_MINUTE_OPTIONS.map(m=>({id:m,label:m+"分",color:"#3da97c"}))});
   if(a.kind==="strength"){
-   steps.push({key:"loadKg",q:"重量は何kg？",type:"number",unit:"kg",
-     options:[10,20,30,40,50,60,80].map(m=>({id:m,label:m+"kg",color:"#d96a63"}))});
+   const prevLoad=lastStrengthLoad(byId(data.exTypes,a.typeId));
+   const loadOpts=[10,20,30,40,50,60,80];
+   if(prevLoad>0&&!loadOpts.includes(prevLoad))loadOpts.unshift(prevLoad);
+   steps.push({key:"loadKg",q:"重量は何kg？"+(prevLoad>0?"（前回は"+prevLoad+"kg）":""),type:"number",unit:"kg",
+     options:loadOpts.map(m=>({id:m,label:(m===prevLoad?"前回 ":"")+m+"kg",color:"#d96a63"}))});
    steps.push({key:"reps",q:"何回やった？（1セットの回数）",type:"choice",
      options:[10,20,30,40,50].map(n=>({id:n,label:n+"回",color:"#d96a63"}))});
    steps.push({key:"sets",q:"何セット？",type:"choice",
@@ -9207,6 +9233,7 @@ function wizSave(){
   data.exLogs.push({id:uid(),date:today(),kind:a.kind,typeId:a.typeId,
    minutes:a.kind==="strength"?0:Number(a.minutes)||0,loadKg:Number(a.loadKg)||0,
    sets:Number(a.sets)||0,reps:Number(a.reps)||0,kcal:wizExKcal(),deletedAt:null});
+   if(a.kind==="strength")rememberStrengthLoad(a.typeId,a.loadKg);
   bumpUsage("exTypes",a.typeId);
  }
  if(w.cat==="finance"&&a.kind==="debit"){
@@ -11865,6 +11892,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.15.0","筋トレの種目ごとに前回のキロ数を覚えるようにした。チェストプレス・ラットプルダウン・レッグプレスなど、種目の横に「前回 ◯kg」が出て、種目を選ぶと重量欄にもそのキロ数が入る。キロ数を変えて登録すると次回からその数字を覚える。過去の記録がある種目は最新のキロ数を自動で拾う。ミカサの段階的入力でも種目の横と重量の選択肢に前回が出る。既存の記録はそのまま"],
  ["2026年12月17日","v10.14.1","設定「使い方・確認」に「自分以外のアクセス」を追加した。アカウント登録なしの無料カウンターで、記録のない端末が公開URLを開いた回数を1日1回だけ数える。記録がある端末は持ち主として数えず、予定・家計簿・メモなどの記録は送らない。合計と直近7日分を見られる。botなどで増えることもある目安の数字。既存の記録はそのまま"],
  ["2026年12月17日","v10.14.0","バックアップ保存・コピーのときに、予定・食事・運動・家計簿・メモなど種類ごとの件数と記録の合計を表示するようにした。件数と中身の照合番号をバックアップに入れ、復元したときにすべて同じか確かめて「完全一致です」と表示する。件数が違うときは違う種類を出し、照合番号が合わない壊れたファイルでは復元を中止する。設定のバックアップ欄にも今の記録の件数を表示。古いバックアップも今までどおり復元でき、件数で比べる。既存の記録はそのまま"],
  ["2026年12月17日","v10.13.4","設定の「アイコンは1つだけ」に、アイコンの絵を新しくする手順を追加した。バックアップ保存とこのアプリのリンクをコピーするボタンを置き、古いアイコン削除からSafariで追加し直し、新しいアイコンで復元する順番を案内する。既存の記録はそのまま"],
