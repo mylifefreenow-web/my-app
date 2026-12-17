@@ -2780,7 +2780,7 @@ function explainBalance(){
 /* ---------- 画面状態 ---------- */
 let tab="home";
 let ui={finMonth:today().slice(0,7),mealDate:today(),exDate:today(),schedRange:"today",
- finForm:null,mealForm:null,exForm:null,schedForm:null,schedFormOpen:false,schedDetail:null,schedMenuOpen:false,schedEditList:false,schedView:"list",finFormOpen:false,exFormOpen:false,calMonth:today().slice(0,7),draft:null,trendDays:7,noteFolderId:"",contactQuery:"",noteForm:null,contactForm:null,
+ finForm:null,mealForm:null,exForm:null,schedForm:null,schedFormOpen:false,schedDetail:null,schedMenuOpen:false,schedEditList:false,schedView:"list",finFormOpen:false,exFormOpen:false,exAddOpen:false,mealAddOpen:false,calMonth:today().slice(0,7),draft:null,trendDays:7,noteFolderId:"",contactQuery:"",noteForm:null,contactForm:null,
  drawerOpen:false,weightPeriod:"month",weightOpen:false,todoFolderId:"",todoQuery:"",todoFilter:"all",todoSort:"due",todoForm:null,todoDoneOpen:false,todoFormOpen:false,todoMenuOpen:false,todoView:"list",todoListForm:null,todoEditList:false,todoCalMonth:today().slice(0,7),
  contactFolderId:"",contactSort:"pri",folderEdit:null,exportMonth:today().slice(0,7),setupGuide:null,homeOpen:""};
 const TABS=[["home","🏠","ホーム"],["schedule","📅","予定"],["meal","🍚","食事"],["exercise","🏃","運動"],["finance","👛","家計簿"],["memotodo","📝","メモ・Todo"],["contacts","📇","連絡帳"],["settings","⚙️","設定"]];
@@ -2811,7 +2811,7 @@ function go(t){
  if(t==="todo"){ui.todoFolderId="";ui.todoQuery="";ui.todoFilter="all";ui.todoForm=null;ui.todoFormOpen=false;ui.todoMenuOpen=false;ui.todoView="list";ui.todoListForm=null;ui.todoEditList=false}
  if(t==="contacts"){ui.contactFolderId="";ui.contactQuery="";ui.contactForm=null;ui.contactFormOpen=false}
  if(t==="finance"){ui.finFormOpen=false;ui.finForm=null;ui.debtOpen=false;ui.debtFormOpen=false;ui.debitFormOpen=false}
- if(t==="exercise"){ui.exFormOpen=false;ui.exForm=null}
+ if(t==="exercise"){ui.exFormOpen=false;ui.exForm=null;ui.exAddOpen=false}
  if(t==="schedule"){ui.schedDetail=null;ui.schedFormOpen=false;ui.schedMenuOpen=false;ui.schedView="list"}
  tab=t;render();window.scrollTo(0,0);
 }
@@ -2923,14 +2923,14 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.6.0";
-const APP_BUILD="2026/12/17 09:37";
+const APP_VERSION="v10.7.0";
+const APP_BUILD="2026/12/17 11:02";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
  schedule:"予定は行をタップで編集、追加は右上の＋から。期限のTodoもここに出ます",
  meal:"食事の記録は下の＋から。朝・昼・夜・間食を選ぶと入力が開きます",
- exercise:"有酸素・筋トレのカードをタップで記録。水の記録もこのページにあります",
+ exercise:"下の＋から有酸素・筋トレを選んで記録。水の記録もこのページにあります",
  finance:"記録は＋から。買い物リスト・引き落とし・返済もこのページにあります",
  memo:"メモは＋から追加。期限を付けるとTodoにも出ます",
  todo:"やることは＋から追加。○をタップすると完了になります",
@@ -2999,7 +2999,7 @@ const HELP_TEXT={
  mealSet:"よく食べる組み合わせを1回で入れられます。例：作業所B弁当を押すと、お弁当・白米150g・味噌汁が入ります。入れた後に数量も変えられます。",
  mealFoods:"よく使う食品は前に出てきます。食品を押すと追加され、もう一度押すと数が増えます。＋／−で量を変えられます。一覧にないものは下の手動欄に食品名とkcalを入れてください。",
  mealStats:"直近7日・30日の平均です。記録のある日だけで平均するので、記録していない日は0kcalとして数えません。",
- exerciseKind:"有酸素は散歩やトレッドミルなど、続けて体を動かす運動です。軽作業は座ってお菓子の箱を折ったりチラシを数えたりする軽い作業で、時間は2時間と4時間の2択です。筋トレは重さを使って筋肉に力を入れる運動です。カードを押すと、下からその種類だけの入力シートが開きます。記録をタップすると編集シートが開きます。",
+ exerciseKind:"有酸素は散歩やトレッドミルなど、続けて体を動かす運動です。軽作業は座ってお菓子の箱を折ったりチラシを数えたりする軽い作業で、時間は2時間と4時間の2択です。筋トレは重さを使って筋肉に力を入れる運動です。下の＋を押して種類を選ぶと、その種類だけの入力シートが開きます。記録をタップすると編集シートが開きます。",
  exType:"実際に行った種目を選んでください。種目ごとに運動の強さが違うため、消費カロリーの目安も変わります。",
  exTime:"横スクロールで20分・40分・60分から選べます。それ以上や25分のような端数は、下の小さな欄に直接入力してください。長く運動した日は、記録をもう1件追加しても大丈夫です。軽作業だけは、2時間と4時間の2択です。",
  exStrength:"重量は使った重さ、セット数はひとまとまりの回数、回数は1セットで何回したかです。例：20kgを10回×3セットなら、重量20・回数10・セット数3です。",
@@ -4510,10 +4510,13 @@ function homeHTML(){
  const todayItems=[];
  if(morningVisible())todayItems.push({id:"morning",icon:"🌅",title:"朝の確認リスト",
   summary:"あと"+morningRemaining()+"件（体重・水・予定・Todo）",detail:morningListHTML(),badge:morningRemaining()});
+ /* v10.7.0: ホームのタイルを減らし、今日のバランスと週の振り返りは
+    「今日の進み具合」の詳細の中にまとめる（タップで見られる形は維持） */
  todayItems.push({id:"progress",icon:"✅",title:"今日の進み具合",
-  summary:(st.count>0?"連続記録 "+st.count+"日目":"連続記録はまだ0日")+(bd.home+bd.meal+bd.exercise+bd.schedule>0?"・未完了 "+(bd.home+bd.meal+bd.exercise+bd.schedule)+"件"+(bd.water?"（水不足を含む）":""):"・全部済んでいます"),
-  detail:todayProgressHTML(),badge:bd.home+bd.meal+bd.exercise+bd.schedule});
- todayItems.push({id:"balance",icon:"📊",title:"今日のバランス",summary:balSummary,detail:balanceCardHTML(b)});
+  summary:(st.count>0?"連続記録 "+st.count+"日目":"連続記録はまだ0日")+(bd.home+bd.meal+bd.exercise+bd.schedule>0?"・未完了 "+(bd.home+bd.meal+bd.exercise+bd.schedule)+"件"+(bd.water?"（水不足を含む）":""):"・全部済んでいます")+"・"+balSummary,
+  detail:todayProgressHTML()+balanceCardHTML(b)
+   +'<div class="card"><h2 class="h2">📅 '+wr.label+'の振り返り'+helpBtn("weekly")+'</h2>'+helpBox("weekly")+weeklyInnerHTML(wr)+myosWeeklyHTML()+'</div>',
+  badge:bd.home+bd.meal+bd.exercise+bd.schedule});
  todayItems.push({id:"schedule",icon:"📅",title:"次の予定",summary:schedSummary,detail:schedDetail,badge:bd.schedule});
  h+='<div class="gamemenu">';
  h+=homeGroupHTML("きろくする",[
@@ -4529,10 +4532,7 @@ function homeHTML(){
    detail:finDetail},
   {id:"weight",icon:"⚖️",title:"体重",
    summary:w?("最新 "+w+"kg"+(data.profile.goalWeight?"・目標 "+data.profile.goalWeight+"kg":"")):"まだ記録がありません",
-   detail:weightCardHTML(),badge:bd.weight},
-  {id:"weekly",icon:"📅",title:"週の振り返り",
-   summary:wr.label+"・運動 "+wr.exCount+"回・食費 "+yen(wr.food),
-   detail:'<div class="card"><h2 class="h2">📅 '+wr.label+'の振り返り'+helpBtn("weekly")+'</h2>'+helpBox("weekly")+weeklyInnerHTML(wr)+myosWeeklyHTML()+'</div>'}
+   detail:weightCardHTML(),badge:bd.weight}
  ],openId);
  h+="</div>";
  return h;
@@ -6329,7 +6329,22 @@ function openExForm(kind){
   ui.exForm={id:"",date:ui.exDate,kind,typeId:first?first.id:"",minutes:20,loadKg:"",sets:3,reps:10};
   ui._draftRestored="";
  }
- ui.exFormOpen=true;tab="exercise";render();
+ ui.exAddOpen=false;ui.exFormOpen=true;tab="exercise";render();
+}
+function openExAdd(){ui.exAddOpen=true;render()}
+function closeExAdd(){ui.exAddOpen=false;render()}
+function pickExKind(kind){ui.exAddOpen=false;openExForm(kind)}
+function exAddSheetHTML(logs){
+ const inner='<p class="muted" style="margin:0 0 12px">どの運動を記録しますか？'+helpBtn("exerciseKind")+"</p>"+helpBox("exerciseKind")
+  +'<div class="grid2">'+[["cardio","🏃","有酸素","#3da97c"],["strength","🏋️","筋トレ","#d96a63"]]
+   .map(([kind,icon,name,color])=>{
+    const ks=logs.filter(e=>e.kind===kind);
+    const kcal=ks.reduce((sum,e)=>sum+(e.kcal||0),0);
+    return '<button type="button" class="catbtn excard" style="--c:'+color+'" onclick="pickExKind(\''+kind+'\')">'
+     +'<span class="ico">'+icon+"</span><b>"+name+"</b>"
+     +(ks.length?'<small class="done">記録あり ✓　'+ks.length+"件・"+num(kcal)+"kcal</small>":'<small>タップして記録</small>')
+     +"</button>"}).join("")+"</div>";
+ return editSheetHTML("🏃 運動を記録","closeExAdd()",inner);
 }
 function closeExForm(){if(!ui.exForm||!ui.exForm.id)clearDraft("ex");ui.exForm=null;ui.exFormOpen=false;render()}
 function exerciseHTML(){
@@ -6340,17 +6355,7 @@ function exerciseHTML(){
   +'<div class="datelabel">'+dateLabel(ui.exDate)+(isToday?"　今日":"")+"</div>"
   +'<button type="button" class="navbtn" aria-label="次の日" onclick="ui.exDate=addDays(ui.exDate,1);render()">›</button></div>';
  if(!isToday)h+='<button class="btn full" style="margin:-4px 0 12px" onclick="ui.exDate=today();render()">今日に戻る</button>';
- h+='<h2 class="h2">何の運動をした？'+helpBtn("exerciseKind")+'</h2>'+helpBox("exerciseKind");
- h+='<div class="grid2" style="margin-bottom:12px">'
-  +[["cardio","🏃","有酸素","#3da97c"],["strength","🏋️","筋トレ","#d96a63"]]
-   .map(([kind,icon,name,color])=>{
-    const ks=logs.filter(e=>e.kind===kind);
-    const kcal=ks.reduce((sum,e)=>sum+(e.kcal||0),0);
-    return '<button type="button" class="catbtn excard" style="--c:'+color+'" onclick="openExForm(\''+kind+'\')">'
-     +'<span class="ico">'+icon+'</span><b>'+name+'</b>'
-     +(ks.length?'<small class="done">記録あり ✓　'+ks.length+'件・'+num(kcal)+'kcal</small>':"")
-     +"</button>"}).join("")
-  +"</div>";
+ /* v10.7.0: 食事ページと同じく、下の＋から有酸素・筋トレを選んで入力する */
  h+='<div class="card red"><p class="muted" style="margin:0">🔥 この日の消費</p>'
   +'<div class="bigtotal">'+kcalHTML(exKcalOn(ui.exDate))+'</div></div>';
  h+='<div class="card"><h2 class="h2">この日の記録</h2>';
@@ -6358,7 +6363,7 @@ function exerciseHTML(){
    return '<div class="row rowtap"'+lpAttrs("ex",e.id)+' onclick="editEx(\''+e.id+'\')"><span class="ico">'+(e.kind==="strength"?"🏋️":"🏃")+'</span><span class="grow"><b>'+esc(t?t.name:"（不明）")+'</b><small>'
     +(e.kind==="strength"?strengthLabel(e.loadKg,e.reps,e.sets):exMinutesLabel(e.minutes))
     +'</small></span><b>'+num(e.kcal)+'kcal</b><span class="chev">›</span></div>'}).join("")
-  :emptyHTML("まだ運動の記録がありません。");
+  :emptyHTML("まだ運動の記録がありません。",'<button class="btn primary" onclick="openExAdd()">＋ 運動を記録</button>');
  h+="</div>";
  h+=waterCardHTML(new Date(),ui.exDate);
  const avg7=Math.round([...Array(7)].map((_,i)=>exKcalOn(addDays(today(),-i))).reduce((a,b)=>a+b,0)/7);
@@ -6367,6 +6372,10 @@ function exerciseHTML(){
  h+='<details class="acc"><summary>📊 運動の統計'+helpBtn("exStats")+'</summary><div class="inner">'+helpBox("exStats")
   +'<p>直近7日の1日平均消費：<b>'+num(avg7)+'kcal</b></p>'
   +'<p>直近7日の筋トレ：<b>'+st7.length+'件・合計'+num(stReps)+'回</b></p></div></details>';
+ h+='<div class="todo-bottombar">'
+  +'<button type="button" class="todo-addbtn" aria-label="運動を記録" onclick="openExAdd()">＋</button>'
+  +"</div>";
+ if(ui.exAddOpen)h+=exAddSheetHTML(logs);
  return h+(ui.exFormOpen&&ui.exForm?exSheetHTML():"");
 }
 const EX_MINUTE_OPTIONS=[20,40,60];
@@ -6462,7 +6471,7 @@ function saveEx(){
  bumpUsage("exTypes",f.typeId);clearDraft("ex");
  ui.exForm=null;ui.exFormOpen=false;save();celebrate("運動を登録しました（"+num(kcal)+"kcal消費）");render();
 }
-function editEx(id){const e=byId(data.exLogs,id);if(!e)return;ui.exDate=e.date;ui.exForm={id:e.id,date:e.date,kind:e.kind,typeId:e.typeId,minutes:e.minutes,loadKg:e.loadKg||"",sets:e.sets||3,reps:e.reps||10};ui.exFormOpen=true;const jump=tab!=="exercise";tab="exercise";render();if(jump)window.scrollTo(0,0)}
+function editEx(id){const e=byId(data.exLogs,id);if(!e)return;ui.exDate=e.date;ui.exForm={id:e.id,date:e.date,kind:e.kind,typeId:e.typeId,minutes:e.minutes,loadKg:e.loadKg||"",sets:e.sets||3,reps:e.reps||10};ui.exAddOpen=false;ui.exFormOpen=true;const jump=tab!=="exercise";tab="exercise";render();if(jump)window.scrollTo(0,0)}
 function deleteEx(){const e=ui.exForm&&byId(data.exLogs,ui.exForm.id);if(!e)return;if(!confirmDelete(exDeleteLabel(e),"種目と消費カロリーの記録が消えます"))return;e.deletedAt=new Date().toISOString();ui.exForm=null;ui.exFormOpen=false;save();toast("ゴミ箱へ移しました");render()}
 
 /* ---------- 家計簿 ---------- */
@@ -6526,14 +6535,15 @@ function financeHTML(){
  let h=headerHTML("👛 家計簿");
  h+=balanceGuideHTML();
  const total=data.accounts.filter(a=>!a.archived).reduce((s,a)=>s+balanceOf(a.id),0);
+ /* v10.7.0: 家計簿の上部は残高（合計）と実質あと使える額だけ。
+    口座ごとの内訳はタップで開く詳細に、引き落とし・固定費の提案は下のふりかえりに残す */
  h+='<div class="card red"><h2 class="h2">👛 残高'+helpBtn("financeBalance")+'</h2>'+helpBox("financeBalance")
-  +data.accounts.filter(a=>!a.archived).map(a=>'<div class="row"><span class="ico">'+a.icon+'</span><span class="grow">'+esc(a.name)+'</span><b style="font-size:20px" class="'+(balanceOf(a.id)<0?"neg":"")+'">'+yenHTML(balanceOf(a.id))+"</b></div>").join("")
   +'<div class="row"><span class="grow"><b>合計</b></span><b class="bignum" style="font-size:26px">'+yenHTML(total)+"</b></div>"
-  +"</div>";
+  +'<details class="acc" style="box-shadow:none;border:2px solid var(--line);margin:10px 0 0"><summary>口座ごとの残高</summary><div class="inner">'
+  +data.accounts.filter(a=>!a.archived).map(a=>'<div class="row"><span class="ico">'+a.icon+'</span><span class="grow">'+esc(a.name)+'</span><b style="font-size:20px" class="'+(balanceOf(a.id)<0?"neg":"")+'">'+yenHTML(balanceOf(a.id))+"</b></div>").join("")
+  +"</div></details></div>";
  const ym=ui.finMonth,ms=monthSummary(ym);
  h+=usableMoneyHTML(ym);
- h+=fixedProposalsHTML();
- h+=debitsHTML();
  h+='<div class="fin-group">🛒 よく使う</div>';
  h+=shoppingHTML()+receiptPasteHTML()+paypaySectionHTML()+pasmoSectionHTML()+supermarketSectionHTML();
  h+='<div class="fin-group">📊 今月のようす</div>';
@@ -6611,6 +6621,8 @@ function financeHTML(){
   :emptyHTML("まだ記録がありません。",'<button class="btn primary" onclick="openFinForm()">＋ 記録する</button>');
  h+="</div>";
  h+='<div class="fin-group">📈 ふりかえり</div>';
+ h+=fixedProposalsHTML();
+ h+=debitsHTML();
  h+=MEMO_STATS.map(c=>memoStatsCardHTML(c)).join("");
  h+=debtSummaryCardHTML();
  h+='<div style="height:76px"></div><button class="fab" aria-label="家計簿に記録" onclick="openFinForm()">＋</button>';
@@ -10666,11 +10678,11 @@ return '<details class="acc"><summary>🐱 初期設定ガイド'+helpBtn("setup
 +(rest?"初期設定ガイドを始める":"初期設定ガイドをもう一度やる")+'</button></div></details>';
 }
 const MANUAL_SECTIONS=[
-["🏠 ホーム","2列タイルの画面です。タイルをタップすると、その下に詳細が大きく開きます。上の方に天気（設定のプロフィールで県・市を入れると出ます）、ミカサへの記録、いつもの記録、今日の進み具合、今日のバランス、次の予定、残高、体重、週の振り返りがあります。朝は「朝の確認リスト」も出ます。保存に失敗すると画面の上に警告が出ます。"],
+["🏠 ホーム","2列タイルの画面です。タイルをタップすると、その下に詳細が大きく開きます。上の方に天気（設定のプロフィールで県・市を入れると出ます）があり、タイルはミカサへの記録、いつもの記録、今日の進み具合（今日のバランスと週の振り返りもこの中）、次の予定、残高、体重です。朝は「朝の確認リスト」も出ます。保存に失敗すると画面の上に警告が出ます。"],
 ["🐱 ミカサに記録","「段階的入力」はミカサが1つずつ質問する入力方法で、🎤で声でも答えられます。「書く」は気軽な一文で伝える方法です。例：「電気代 口座 5000」「コンビニ タバコ 600」「自販機 コーヒー 現金 120」「明日 10時 予定」「散歩 20分」「チェストプレス 20kg 10回 3セット」「メモ 明日までに提出」「体重 65.5kg」「体重 65kg 昨日」「水 1杯」「天気は？」「引き落とし確認」「返済 4000円」「レシート読み取り」「初期設定」。キーワードを登録しておくと最優先で読み取ります。"],
 ["📅 予定","今日・明日・1週間・今月・来月のタブで予定を見られます。下の＋で追加し、予定タップで編集シートが開きます。繰り返しや「祭日は表示しない」も設定できます。病院・注射・更新などはカウントダウンで1年先まで見られます。完了にするとバッジが消えます。"],
 ["🍚 食事","下の＋をタップして朝・昼・夜・間食を選ぶと、下からその食事だけの入力シートが開きます。記録をタップすると編集シートが開きます。セット（作業所B弁当など）や食品タップでカロリーを入れられ、写真も付けられます。品名とカロリーの文章を貼ってまとめて記録もできます。お金の記録は家計簿の買い物リストやレシート読み取りでどうぞ。"],
-["🏃 運動","有酸素と筋トレのカードから、下からそれぞれ専用の入力シートが開きます。記録をタップすると編集シートが開きます。時間や重量を入れると消費カロリーがその場で分かります。水（水分）の記録もこのページにあります。"],
+["🏃 運動","下の＋を押すと有酸素・筋トレを選ぶシートが開き、選ぶとそれぞれ専用の入力シートが開きます。記録をタップすると編集シートが開きます。時間や重量を入れると消費カロリーがその場で分かります。水（水分）の記録もこのページにあります。"],
 ["👛 家計簿","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で下からシートが開いて収入・支出・振替を記録し、記録をタップすると編集シートが開きます。金額は入力欄と電卓を切り替えられます。PayPay・PASMO・スーパーのチャージ（業務スーパー・エコスは現金のみ）、買い物リスト、レシート読み取り（撮影すると品名・カテゴリ・値段・支払い方法を読み取ります）、引き落とし日、タバコ・自販機の集計、返済ページ、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。PayPayが足りないときは、不足分を銀行口座からチャージして支払う一括記録もできます。"],
 ["📝 メモ・Todo","下のメニューの「メモ・Todo」から開き、上部の切り替えでメモとTodoを行き来できます。最後に開いていた側が次も開きます。メモはフォルダ・メモ・チェックリストを入れるメモ帳です。ピン留め、★の重要度、タグ、ロック、アーカイブ、ゴミ箱があります。入力すると自動で保存されます。メモに期限を付けるとTodoリストにも出て、完了も連動します。★4つ以上の重要なフォルダとメモは、メモページの上の「⭐ 重要」にすぐ見える形で出ます。"],
 ["✅ Todo","「メモ・Todo」の上部の切り替えで開く、やることの一覧です。期限を入れると期限切れ・今日まで・明日までが分かり、★で重要度も付けられます。フォルダで分けることもできます。リストの名前変更や削除は、リストを選んで「✏️ リスト編集」か、「その他」の各リストの✏️からできます。期限を付けたメモも「📝メモ」の印つきでここに出ます。"],
@@ -10975,6 +10987,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.7.0","スッキリ化3点。運動ページも下の＋から有酸素・筋トレを選んで入力する形にし、ホームのタイルを減らして今日の分を中心にし（今日のバランスと週の振り返りは今日の進み具合の中）、家計簿の上部は残高と実質あと使える額だけにした（口座の内訳はタップで開き、引き落としと固定費の提案は下に残した）"],
  ["2026年12月17日","v10.6.0","食事ページを予定ページと同じ形にした。下の＋を押すと朝・昼・夜・間食を選ぶシートが開き、選ぶと入力シートが開く。食事トップは合計と記録だけですっきりした"],
  ["2026年12月17日","v10.5.4","入力画面の下のボタン（保存する・戻る・削除）の高さをそろえ、幅のバランスを整えた"],
  ["2026年12月17日","v10.5.3","導線を整えた。朝の確認リストへの入口をホームの上とメニューに置き、各ページの上に「次の一手」を短く表示するようにした"],
