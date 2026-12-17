@@ -1622,6 +1622,11 @@ html[data-font-level="large2"] body{zoom:1.08}
 .mm-row .mm-chev{flex:none;width:16px;text-align:center;color:var(--sub);font-size:22px;font-weight:700;line-height:1}
 .mm-row .mm-ico{flex:none;width:38px;height:auto;line-height:1.2;text-align:center;font-size:29px;background:none!important;border-radius:0}
 .mm-row .mm-menu-btn{font-size:22px;font-weight:700;letter-spacing:1px;color:var(--sub)}
+/* v10.12.2: メモ追加シートはメモ／リスト／フォルダの3つを横並びにしてバランスを取る */
+.memo-add-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.memo-add-grid .mealcard{min-height:104px;padding:14px 10px}
+.memo-add-grid .mealcard b{font-size:19px}
+.memo-add-grid .mealcard small{white-space:normal;line-height:1.45}
 </style>
 </head>
 <body>
@@ -3112,8 +3117,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.12.1";
-const APP_BUILD="2026/12/17 16:32";
+const APP_VERSION="v10.12.2";
+const APP_BUILD="2026/12/17 16:35";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -3121,7 +3126,7 @@ const PAGE_GUIDES={
  meal:"食事の記録は下の＋から。朝・昼・夜・間食を選ぶと入力が開きます",
  exercise:"下の＋から有酸素・筋トレを選んで記録。水の記録もこのページにあります",
  finance:"記録は＋から。買い物カート・引き落とし・返済もこのページにあります",
- memo:"追加は下の＋から。メモ・フォルダを選べます。期限を付けるとTodoにも出ます",
+ memo:"追加は下の＋から。メモ・リスト・フォルダを選べます。期限を付けるとTodoにも出ます",
  list:"リストだけを集めた画面です。追加は下の＋から、見本・定番も選べます",
  todo:"追加は下の＋から。Todo・リストを選べます。○をタップすると完了になります",
  contacts:"追加は下の＋から。連絡先・フォルダを選べます。電話ボタンでそのまま掛けられます",
@@ -9733,7 +9738,7 @@ function memoMainHTML(){
  const entries=q?memoSearchResults(q,tab):isListPage?listEntries():memoChildren(curId).filter(e=>e.kind==="folder"||e.item.kind!=="list");
  h+='<div class="mm-list">';
  h+=entries.length?entries.map(e=>memoRowHTML(e,{showPath:!!q||isListPage})).join("")
-  :'<p class="muted" style="padding:10px 4px">'+(q?"見つかりませんでした。":(isListPage?"まだリストがありません。下の＋から作れます。":"まだ何もありません。下の＋からメモ・フォルダを作れます。"))+"</p>";
+  :'<p class="muted" style="padding:10px 4px">'+(q?"見つかりませんでした。":(isListPage?"まだリストがありません。下の＋から作れます。":"まだ何もありません。下の＋からメモ・リスト・フォルダを作れます。"))+"</p>";
  h+="</div>";
  const trashCount=memoTrashItems().length;
  if(!inFolder){
@@ -9746,7 +9751,7 @@ function memoMainHTML(){
  }
  /* v10.8.0: 食事・運動と同じく、下の＋から何を追加するか選ぶ */
  h+='<div class="todo-bottombar">'
-  +'<button type="button" class="todo-addbtn" aria-label="'+(isListPage?"リストを追加":"メモ・フォルダを追加")+'" onclick="openMemoAdd()">＋</button>'
+  +'<button type="button" class="todo-addbtn" aria-label="'+(isListPage?"リストを追加":"メモ・リスト・フォルダを追加")+'" onclick="openMemoAdd()">＋</button>'
   +"</div>";
  if(ui.memoAddOpen)h+=memoAddSheetHTML();
  return h;
@@ -9762,8 +9767,9 @@ function pickMemoAdd(kind){
 function memoAddSheetHTML(){
  const cur=validFolderId(ui.noteFolderId,"memo")?byId(data.folders,ui.noteFolderId):null;
  const inner='<p class="muted" style="margin:0 0 12px">何を追加しますか？'+(cur?'（いま「'+esc(cur.name)+'」の中）':"")+"</p>"
-  +'<div class="grid2">'
+  +'<div class="memo-add-grid">'
   +'<button type="button" class="catbtn mealcard" style="--c:#5aa7c2" onclick="pickMemoAdd(\'note\')"><b>メモ</b><small>文章を書く</small></button>'
+  +'<button type="button" class="catbtn mealcard" style="--c:#7fb069" onclick="pickMemoAdd(\'list\')"><b>リスト</b><small>項目を並べる</small></button>'
   +'<button type="button" class="catbtn mealcard" style="--c:#e09a4e" onclick="pickMemoAdd(\'folder\')"><b>フォルダ</b><small>まとめる場所</small></button>'
   +"</div>";
  return editSheetHTML("📒 追加する","closeMemoAdd()",inner);
@@ -10294,7 +10300,7 @@ function memoArchiveHTML(){
 /* ---------- メモ帳の設定・カテゴリ・定番リスト・バックアップ ---------- */
 const MEMO_MANUAL=`■ 基本
 ・上の切り替えは「メモ／リスト／Todo」の3つです。リストはリスト画面に集まります
-・下の「＋」から、メモ画面ではメモ・フォルダ、リスト画面ではリストを作成します
+・下の「＋」から、メモ画面ではメモ・リスト・フォルダ、リスト画面ではリストを作成します
 ・フォルダやメモを長押し（または右の「⋯」）で、名前変更・移動・ゴミ箱・ロックなどのメニューが開きます
 ・フォルダは左の ☰ をドラッグで並び替えできます
 ・入力すると自動で保存されます
@@ -11749,6 +11755,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.12.2","メモの追加シートをメモ・リスト・フォルダの3つ横並びにして、バランスを整えた。リストを選ぶと今までどおり見本・定番のリスト作成が開く。既存のメモ・リスト・フォルダはそのまま"],
  ["2026年12月17日","v10.12.1","メモ画面の行を、パッと見でフォルダなのかメモなのか分かる形にした。フォルダは › とフォルダの絵、メモはメモの絵、リストはリストの絵で、右に … を置いた。既存のメモ・フォルダ・リストや編集・削除はそのまま"],
  ["2026年12月17日","v10.12.0","メモ／Todoの切り替えに「リスト」を入れて、メモ・リスト・Todoの3つにした。リストはフォルダの中のものも含めてリスト画面に集まり、メモ画面からはリストを外してすっきりした。メモの追加はメモ・フォルダ、リストの追加はリスト画面の下の＋から。既存のメモ・リスト・Todoはそのまま。メモ画面は検索欄と、ピン留め・重要なフォルダ・重要なメモの件数つき折りたたみ行、間隔を空けたシンプルなフォルダ行にした"],
  ["2026年12月17日","v10.11.5","返済アドバイスで使った読みやすさの配慮を全体に広げた。ヘルプ・取説・ミカサ・各ページの説明など、長い文は文の切れ目で改行し、段落の間隔を空け、まとまりごとに薄い色分けをする。色は強くしていない"],
