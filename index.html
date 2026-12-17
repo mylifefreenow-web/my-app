@@ -3129,11 +3129,83 @@ function copyAppLink(){
  const url=location.origin+location.pathname+"?r=10134";
  copyText(url,()=>{ if(typeof showUpdatePopup==="function")showUpdatePopup("リンクをコピーしました","次にホーム画面の古いMY LIFEを削除して、Safariのアドレス欄に貼り付けてください。",false); else toast("リンクをコピーしました"); });
 }
+/* v10.14.1: アカウント不要の簡単なアクセス数。
+   記録がある端末は持ち主として数えず、記録のない端末が開いたときだけ1日1回数える。
+   数えるのは回数だけで、予定・家計簿・メモなどの記録は送らない。
+   外部の無料カウンターを使うため、数字は目安（botやいたずらで増えることもある）。 */
+const ACCESS_COUNTER_NS="mylife-0783f56057f711feb34212c8";
+const ACCESS_OWNER_KEY=KEY+"-owner-device";
+const ACCESS_COUNTED_KEY=KEY+"-access-counted-date";
+function accessCounterIsOwner(){
+ try{
+  if(localStorage.getItem(ACCESS_OWNER_KEY)==="1")return true;
+  const d=data||{};
+  const profile=d.profile||{};
+  const hasProfile=Object.values(profile).some(v=>String(v||"").trim()!=="");
+  const hasInitial=Array.isArray(d.accounts)&&d.accounts.some(a=>Number(a&&a.initial)||0);
+  if(backupCountsTotal(backupCounts(d))>0||d.lastBackupAt||hasProfile||hasInitial||Number(d.budgetFood)>0){
+   localStorage.setItem(ACCESS_OWNER_KEY,"1");
+   return true;
+  }
+ }catch(e){}
+ return false;
+}
+function accessCounterFetch(path){
+ const ctl=typeof AbortController!=="undefined"?new AbortController():null;
+ const timer=ctl?setTimeout(()=>ctl.abort(),5000):null;
+ return fetch("https://abacus.jasoncameron.dev/"+path,ctl?{signal:ctl.signal}:undefined)
+  .then(r=>{
+   if(timer)clearTimeout(timer);
+   if(r.status===404)return {value:0};
+   if(!r.ok)throw new Error("counter "+r.status);
+   return r.json();
+  })
+  .catch(e=>{if(timer)clearTimeout(timer);throw e});
+}
+function countOtherAccess(){
+ try{
+  if(typeof fetch!=="function"||accessCounterIsOwner())return;
+  const day=today();
+  if(localStorage.getItem(ACCESS_COUNTED_KEY)===day)return;
+  localStorage.setItem(ACCESS_COUNTED_KEY,day);
+  accessCounterFetch("hit/"+ACCESS_COUNTER_NS+"/total").catch(()=>{});
+  accessCounterFetch("hit/"+ACCESS_COUNTER_NS+"/day-"+day).catch(()=>{});
+ }catch(e){}
+}
+function markOwnerDevice(){
+ try{localStorage.setItem(ACCESS_OWNER_KEY,"1")}catch(e){}
+ toast("この端末は自分として数えません");
+ render();
+}
+function accessCounterHTML(){
+ const owner=accessCounterIsOwner();
+ let h='<details class="acc"><summary>自分以外のアクセス</summary><div class="inner">';
+ h+='<p class="muted">公開URLを、記録のない端末が開いた回数の目安です。1つの端末では1日1回だけ数えます。</p>';
+ h+='<p class="muted">数えるのは回数だけで、予定・家計簿・メモなどの記録は送りません。botなどで増えることもあります。</p>';
+ h+='<p class="muted">'+(owner?"この端末は自分として数えていません。":"この端末は、まだ自分として登録されていません。")+'</p>';
+ h+='<button type="button" class="btn primary full" onclick="loadAccessCounts()">アクセス数を見る</button>';
+ if(!owner)h+='<button type="button" class="btn full" style="margin-top:10px" onclick="markOwnerDevice()">この端末は自分として数えない</button>';
+ h+='<p class="muted" id="access-count-result" style="white-space:pre-line;margin-top:12px"></p>';
+ return h+"</div></details>";
+}
+function loadAccessCounts(){
+ const el=document.getElementById("access-count-result");
+ if(el)el.textContent="数えています…";
+ const days=[0,1,2,3,4,5,6].map(i=>addDays(today(),-i));
+ const get=key=>accessCounterFetch("get/"+ACCESS_COUNTER_NS+"/"+key).then(x=>Number(x&&x.value)||0);
+ Promise.all([get("total")].concat(days.map(d=>get("day-"+d))))
+  .then(values=>{
+   const lines=["合計 "+values[0]+"回",""];
+   days.forEach((d,i)=>lines.push(dateLabel(d)+" "+values[i+1]+"回"));
+   if(el)el.textContent=lines.join("\n");
+  })
+  .catch(()=>{if(el)el.textContent="アクセス数を取得できませんでした。通信できる場所でもう一度押してください。"});
+}
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.14.0";
-const APP_BUILD="2026/12/17 18:33";
+const APP_VERSION="v10.14.1";
+const APP_BUILD="2026/12/17 18:37";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -11793,6 +11865,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.14.1","設定「使い方・確認」に「自分以外のアクセス」を追加した。アカウント登録なしの無料カウンターで、記録のない端末が公開URLを開いた回数を1日1回だけ数える。記録がある端末は持ち主として数えず、予定・家計簿・メモなどの記録は送らない。合計と直近7日分を見られる。botなどで増えることもある目安の数字。既存の記録はそのまま"],
  ["2026年12月17日","v10.14.0","バックアップ保存・コピーのときに、予定・食事・運動・家計簿・メモなど種類ごとの件数と記録の合計を表示するようにした。件数と中身の照合番号をバックアップに入れ、復元したときにすべて同じか確かめて「完全一致です」と表示する。件数が違うときは違う種類を出し、照合番号が合わない壊れたファイルでは復元を中止する。設定のバックアップ欄にも今の記録の件数を表示。古いバックアップも今までどおり復元でき、件数で比べる。既存の記録はそのまま"],
  ["2026年12月17日","v10.13.4","設定の「アイコンは1つだけ」に、アイコンの絵を新しくする手順を追加した。バックアップ保存とこのアプリのリンクをコピーするボタンを置き、古いアイコン削除からSafariで追加し直し、新しいアイコンで復元する順番を案内する。既存の記録はそのまま"],
  ["2026年12月17日","v10.13.3","アイコンのMをSMOKE TICKETのSに寄せた。黒地に白いMで、文字の高さは近く、太さと幅を細くした。アプリ内のMマークも同じ形にし、閉じて開き直すと変化が分かる。ホーム画面のアイコン自体はiPhoneが古い絵を覚えているため、追加し直すまで変わらない。既存の記録はそのまま"],
@@ -12043,6 +12116,7 @@ function settingsHTML(){
  h+=exportHTML();
  h+=deviceCheckHTML();
  h+=deepLinksHTML();
+  h+=accessCounterHTML();
  /* ChatGPT相談 */
  h+='<details class="acc"><summary>ChatGPTに相談'+helpBtn("chatgpt")+'</summary><div class="inner">'+helpBox("chatgpt")
   +'<p class="muted">貼り付けると外部に送られます。送る前に確認してください。</p>'
@@ -12969,6 +13043,7 @@ if(typeof document!=="undefined"&&document.addEventListener){
 if(typeof window!=="undefined"&&window.setInterval)setInterval(()=>applyNightTheme(),60000);
 applyDeepLink();
 checkUpdateResult();
+countOtherAccess();
 }catch(e){showBootRecovery(e)}
 </script>
 </body>
