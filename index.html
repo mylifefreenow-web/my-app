@@ -1687,6 +1687,9 @@ input,select,textarea{font-size:max(16px,1em)!important}
 .timeline-nav .btn{min-height:44px;padding:6px 4px;font-size:14.5px;white-space:nowrap}
 .timeline-nav-title{text-align:center;font-size:17px;font-weight:900;line-height:1.35;white-space:nowrap}
 .timeline-nav-title small{display:block;font-size:13px;color:var(--sub);font-weight:800}
+
+/* v10.20.6: ＋とゴミ箱は全ページ同じ位置に固定 */
+.todo-bottombar{position:fixed;left:16px;bottom:calc(92px + env(safe-area-inset-bottom));padding:0;z-index:20}
 </style>
 </head>
 <body>
@@ -3354,8 +3357,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.20.5";
-const APP_BUILD="2026/12/17 19:49";
+const APP_VERSION="v10.20.6";
+const APP_BUILD="2026/12/17 19:52";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -12227,6 +12230,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.20.6","＋ボタンとゴミ箱ボタンの位置を全ページでそろえた。内容が短いページでも上に浮かず、左下の同じ位置に固定される。既存の記録はそのまま"],
  ["2026年12月17日","v10.20.5","予定入力シートの「予定を追加」の下に、本日の日付と曜日を表示した。ヘッダーが隠れていても今日が分かる。既存の記録はそのまま"],
  ["2026年12月17日","v10.20.4","Todoの左の○をタップしたとき、すぐ完了にならず「完了にしますか？」の確認が出るようにした。右スワイプで完了するときも同じ確認が出る。完了済みを未完了に戻すときは確認なし。既存の記録はそのまま"],
  ["2026年12月17日","v10.20.3","タイムラインの空の日をタップしても予定入力が開かなかったのを直した。空の欄と、記録カレンダーで記録のない日をタップすると、その日の予定入力が直接開く。既存の記録はそのまま"],
