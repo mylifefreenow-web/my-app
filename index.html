@@ -2923,7 +2923,7 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.7.1";
+const APP_VERSION="v10.7.2";
 const APP_BUILD="2026/12/17 11:06";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5016,8 +5016,10 @@ function nowCardHTML(){
  let h='<div class="nowcard"><div class="nowrow"><span class="nowlabel">NOW</span></div>';
  if(ongoing){
   const cat=byId(data.schedCats,ongoing.sched.catId);
+  const remainMins=Math.max(0,Math.ceil((ongoing.end-now)/60000));
+  const remain=remainMins>=1440?Math.floor(remainMins/1440)+"日"+Math.floor(remainMins%1440/60)+"時間":remainMins>=60?Math.floor(remainMins/60)+"時間"+(remainMins%60)+"分":remainMins+"分";
   h+='<div class="nowtitle">'+esc(ongoing.sched.title)+'</div>'
-   +'<div class="nextbox">いまの予定です<br><b>'+(cat?cat.icon+" ":"")+esc(ongoing.sched.title)+'</b><br>'
+   +'<div class="nextbox">いまの予定です（あと'+remain+'）<br><b>'+(cat?cat.icon+" ":"")+esc(ongoing.sched.title)+'</b><br>'
    +(ongoing.sched.time||"")+(ongoing.sched.endTime?"〜"+ongoing.sched.endTime:"")+'</div>';
  }else{
   h+='<div class="nowtitle freetime">FREETIME</div>';
@@ -11006,6 +11008,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.7.2","NOWカードに、今の予定が終わるまでの残り時間（あと◯時間◯分）を表示するようにした"],
  ["2026年12月17日","v10.7.1","運動ページの真ん中の記録ボタンを外し（下の＋はそのまま）、家計簿の「よく使う」に「タバコを買う」ボタンを付けた。前回の金額と口座が入った状態で開き、金額・口座を選んで記録でき、タバコ集計にも連動する"],
  ["2026年12月17日","v10.7.0","スッキリ化3点。運動ページも下の＋から有酸素・筋トレを選んで入力する形にし、ホームのタイルを減らして今日の分を中心にし（今日のバランスと週の振り返りは今日の進み具合の中）、家計簿の上部は残高と実質あと使える額だけにした（口座の内訳はタップで開き、引き落としと固定費の提案は下に残した）"],
  ["2026年12月17日","v10.6.0","食事ページを予定ページと同じ形にした。下の＋を押すと朝・昼・夜・間食を選ぶシートが開き、選ぶと入力シートが開く。食事トップは合計と記録だけですっきりした"],
