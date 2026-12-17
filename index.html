@@ -2923,8 +2923,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.7.0";
-const APP_BUILD="2026/12/17 11:02";
+const APP_VERSION="v10.7.1";
+const APP_BUILD="2026/12/17 11:06";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -6363,7 +6363,7 @@ function exerciseHTML(){
    return '<div class="row rowtap"'+lpAttrs("ex",e.id)+' onclick="editEx(\''+e.id+'\')"><span class="ico">'+(e.kind==="strength"?"🏋️":"🏃")+'</span><span class="grow"><b>'+esc(t?t.name:"（不明）")+'</b><small>'
     +(e.kind==="strength"?strengthLabel(e.loadKg,e.reps,e.sets):exMinutesLabel(e.minutes))
     +'</small></span><b>'+num(e.kcal)+'kcal</b><span class="chev">›</span></div>'}).join("")
-  :emptyHTML("まだ運動の記録がありません。",'<button class="btn primary" onclick="openExAdd()">＋ 運動を記録</button>');
+  :emptyHTML("まだ運動の記録がありません。下の＋から記録できます。");
  h+="</div>";
  h+=waterCardHTML(new Date(),ui.exDate);
  const avg7=Math.round([...Array(7)].map((_,i)=>exKcalOn(addDays(today(),-i))).reduce((a,b)=>a+b,0)/7);
@@ -6530,6 +6530,24 @@ function memoStatsCardHTML(cfg){
 }
 function tobaccoStatsHTML(){return memoStatsCardHTML(MEMO_STATS[0])}
 function vendingStatsHTML(){return memoStatsCardHTML(MEMO_STATS[1])}
+/* v10.7.1: 家計簿の「よく使う」からタバコ購入をすぐ記録する。
+   メモに「タバコ」を入れるので既存のタバコ集計にそのまま連動する */
+function lastTobaccoTx(){const list=memoPurchases(MEMO_STATS[0].re);return list.length?list[list.length-1]:null}
+function tobaccoBuyHTML(){
+ const last=lastTobaccoTx();
+ return '<div class="card"><div class="row" style="border:0;padding:2px 0"><span class="ico">🚬</span><span class="grow"><b>タバコ</b>'
+  +'<small>'+(last?"前回 "+yen(last.amount)+"・"+accName(last.accountId):"金額と口座を選んで記録")+'</small></span>'
+  +'<button type="button" class="btn primary" onclick="openTobaccoForm()">タバコを買う</button></div></div>';
+}
+function openTobaccoForm(){
+ const last=lastTobaccoTx();
+ const cat=data.expenseCats.find(c=>!c.archived&&c.name==="雑費")||data.expenseCats.find(c=>!c.archived);
+ const lastAcc=last?data.accounts.find(a=>a.id===last.accountId&&!a.archived):null;
+ const cash=data.accounts.find(a=>a.id==="cash"&&!a.archived);
+ const acc=lastAcc||cash||data.accounts.find(a=>!a.archived);
+ ui.finForm={id:"",type:"expense",date:today(),amount:last?last.amount:"",categoryId:cat?cat.id:"",accountId:acc?acc.id:"",toAccountId:"paypay",memo:"タバコ",rent:"",kanri:""};
+ ui._draftRestored="";ui.finFormOpen=true;tab="finance";render();
+}
 function financeHTML(){
  if(ui.debtOpen)return debtHTML();
  let h=headerHTML("👛 家計簿");
@@ -6545,6 +6563,7 @@ function financeHTML(){
  const ym=ui.finMonth,ms=monthSummary(ym);
  h+=usableMoneyHTML(ym);
  h+='<div class="fin-group">🛒 よく使う</div>';
+ h+=tobaccoBuyHTML();
  h+=shoppingHTML()+receiptPasteHTML()+paypaySectionHTML()+pasmoSectionHTML()+supermarketSectionHTML();
  h+='<div class="fin-group">📊 今月のようす</div>';
  h+='<div class="card"><div class="btns" style="align-items:center"><button class="btn small" onclick="moveFinMonth(-1)">◀</button><b style="flex:1;text-align:center">'+ym.replace("-","年")+'月</b><button class="btn small" onclick="moveFinMonth(1)">▶</button></div>'
@@ -10987,6 +11006,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.7.1","運動ページの真ん中の記録ボタンを外し（下の＋はそのまま）、家計簿の「よく使う」に「タバコを買う」ボタンを付けた。前回の金額と口座が入った状態で開き、金額・口座を選んで記録でき、タバコ集計にも連動する"],
  ["2026年12月17日","v10.7.0","スッキリ化3点。運動ページも下の＋から有酸素・筋トレを選んで入力する形にし、ホームのタイルを減らして今日の分を中心にし（今日のバランスと週の振り返りは今日の進み具合の中）、家計簿の上部は残高と実質あと使える額だけにした（口座の内訳はタップで開き、引き落としと固定費の提案は下に残した）"],
  ["2026年12月17日","v10.6.0","食事ページを予定ページと同じ形にした。下の＋を押すと朝・昼・夜・間食を選ぶシートが開き、選ぶと入力シートが開く。食事トップは合計と記録だけですっきりした"],
  ["2026年12月17日","v10.5.4","入力画面の下のボタン（保存する・戻る・削除）の高さをそろえ、幅のバランスを整えた"],
