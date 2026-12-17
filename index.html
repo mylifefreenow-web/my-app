@@ -3393,8 +3393,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.21.4";
-const APP_BUILD="2026/12/17 20:09";
+const APP_VERSION="v10.22.0";
+const APP_BUILD="2026/12/17 20:12";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -8621,16 +8621,31 @@ function defaultMikasaKeywords(){
   ["水道代","expense","水道"],["通信費","expense","通信費"],["家賃","expense","家賃"],
   ["管理費","expense","管理費"],["タバコ","expense","雑費"],["サブスク","expense","サブスク"],
   ["交通費","expense","交通費"],["工賃","income","作業所B工賃"],["年金","income","障害年金"],
-  ["保護費","income","生活保護費"],["水 1杯","water","水分"]];
+  ["保護費","income","生活保護費"],["水 1杯","water","水分"],
+  ["予定","category","schedule"],["食事","category","meal"],["運動","category","exercise"],
+  ["家計簿","category","finance"],["メモ","category","memo"],["Todo","category","todo"],
+  ["連絡帳","category","contact"]];
  return defs.map(([word,type,catName])=>{
   if(type==="water")return{id:"kw-water-1cup",word,type,categoryId:"",catName,accountId:""};
+  if(type==="category")return{id:"kw-cat-"+catName,word,type,categoryId:"",catName,accountId:""};
   const cat=(type==="income"?data.incomeCats:data.expenseCats).find(c=>c.name===catName);
   return{id:uid(),word,type,categoryId:cat?cat.id:"",catName,accountId:""};
  });
 }
 function kwData(){
  if(!Array.isArray(data.mikasaKeywords))data.mikasaKeywords=defaultMikasaKeywords();
+ if(!data._catKwSeeded){
+  data._catKwSeeded=true;
+  for(const k of defaultMikasaKeywords().filter(x=>x.type==="category")){
+   if(!data.mikasaKeywords.some(x=>x&&String(x.word).trim().toLowerCase()===k.word.toLowerCase()))
+    data.mikasaKeywords.push(k);
+  }
+ }
  return data.mikasaKeywords;
+}
+function kwCatLabel(catId){
+ const found=(typeof WIZ_CATS!=="undefined"?WIZ_CATS:[]).find(c=>c[0]===catId);
+ return found?found[1]:catId;
 }
 /* ユーザーのキーワードを最優先で照合（長い言葉から） */
 function matchMikasaKeyword(t,financeOnly){
@@ -8688,6 +8703,9 @@ function kwSave(){
  let rec;
  if(f.type==="water"){
   rec={id:f.id||uid(),word,type:"water",categoryId:"",catName:"水分",accountId:""};
+ }else if(f.type==="category"){
+  if(!f.catName){alert("カテゴリを選んでください");return}
+  rec={id:f.id||uid(),word,type:"category",categoryId:"",catName:f.catName,accountId:""};
  }else{
   const cats=sortByUsage((f.type==="income"?data.incomeCats:data.expenseCats).filter(c=>!c.archived),f.type==="income"?"incomeCats":"expenseCats");
   const cat=byId(cats,f.categoryId);
@@ -8720,7 +8738,7 @@ function mikasaKeywordsHTML(){
   h+=list.map(k=>{
    const cat=kwCatOf(k);
    const acc=k.accountId?byId(data.accounts,k.accountId):null;
-   const dest=k.type==="water"?"水分記録":(cat?esc(cat.name):"カテゴリなし")
+   const dest=k.type==="water"?"水分記録":k.type==="category"?esc(kwCatLabel(k.catName))+"の記録":(cat?esc(cat.name):"カテゴリなし")
     +"・"+(acc?esc(acc.name):"口座は毎回聞く");
    return '<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)">'
     +'<div style="flex:1;min-width:0"><b>'+esc(k.word)+'</b> <span class="muted">→ '+dest+"</span></div>"
@@ -8740,9 +8758,13 @@ function mikasaKeywordsHTML(){
    +'<div class="field"><span>種類</span><div class="chips">'
    +'<button type="button" class="chip'+(f.type==="expense"?" on":"")+'" style="--c:#e2605c" onclick="kwSetType(\'expense\')">支出</button>'
    +'<button type="button" class="chip'+(f.type==="income"?" on":"")+'" style="--c:#3da97c" onclick="kwSetType(\'income\')">収入</button>'
-   +'<button type="button" class="chip'+(f.type==="water"?" on":"")+'" style="--c:#3d9dbd" onclick="kwSetType(\'water\')">水分</button></div></div>'
+   +'<button type="button" class="chip'+(f.type==="water"?" on":"")+'" style="--c:#3d9dbd" onclick="kwSetType(\'water\')">水分</button>'
+   +'<button type="button" class="chip'+(f.type==="category"?" on":"")+'" style="--c:#8a76d6" onclick="kwSetType(\'category\')">カテゴリ</button></div></div>'
    +(f.type==="water"
      ?'<p class="muted" style="margin:4px 0 8px">この言葉を書くと、水分を1杯記録します。</p>'
+     :f.type==="category"
+     ?'<div class="field"><span>カテゴリ</span><div class="chips">'+WIZ_CATS.map(c=>'<button type="button" class="chip'+(f.catName===c[0]?" on":"")+'" style="--c:'+c[2]+'" onclick="ui.kwForm.catName=\''+c[0]+'\';captureKwWord();render()">'+c[1]+"</button>").join("")+"</div></div>"
+      +'<p class="muted" style="margin:4px 0 8px">この言葉を書くと、そのカテゴリの記録が始まります。例：「運動」→有酸素か筋トレか聞きます。</p>'
      :'<div class="field"><span>カテゴリ</span>'+chips(cats,f.categoryId,"kwSetCat")+'</div>'
       +'<div class="field"><span>支払い口座（任意）</span>'+chips(accs,f.accountId||"","kwSetAcc")+'</div>')
    +'<div class="btns"><button class="btn primary" onclick="kwSave()">保存する</button>'
@@ -9205,6 +9227,8 @@ function saveDraft(){
 const WIZ_CATS=[["schedule","予定","#8a76d6"],["meal","食事","#3da97c"],["exercise","運動","#d96a63"],["finance","家計簿","#e09a4e"],["memo","メモ","#3d9dbd"],["todo","Todo","#d9a93a"],["contact","連絡帳","#d97bb5"]];
 function wizCatFromText(text){
  const t=String(text||"").replace(/[\s　、。！!？?]/g,"");
+ const kw=kwData().find(k=>k&&k.type==="category"&&String(k.word).trim().toLowerCase()===t.toLowerCase());
+ if(kw)return kw.catName;
  const map={schedule:["予定","スケジュール"],meal:["食事","ご飯","ごはん","ランチ"],exercise:["運動","筋トレ","有酸素","軽作業"],finance:["家計簿","銀行","お金","収入","支出","レシート","引き落とし","返済"],memo:["メモ"],todo:["todo","Todo","TODO","やること"],contact:["連絡帳","連絡先"]};
  for(const cat in map)if(map[cat].some(w=>t===w))return cat;
  return null;
@@ -12288,6 +12312,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.22.0","ミカサのキーワードに下のカテゴリを全部入れた。予定・食事・運動・家計簿・メモ・Todo・連絡帳と書くと、その記録が始まる。例：「運動」→有酸素と筋トレ、どっち？と聞く。キーワードの編集でもカテゴリを選べる。既存の記録はそのまま"],
  ["2026年12月17日","v10.21.4","リストの追加で、リスト名を自動で選ぶようにした。開いたらすぐ打てる。入力中は左下の戻るボタンを隠し、保存ボタンに重ならないようにした。既存の記録はそのまま"],
  ["2026年12月17日","v10.21.3","メモ・フォルダ作成・Todoですぐ入力できない場所を直した。新しいメモとリストは題名、Todoは本文を自動で選ぶ。フォルダ作成は入力シートになり、フォルダ名をすぐ打てる。既存の記録はそのまま"],
  ["2026年12月17日","v10.21.2","入力欄の自動選択を広げた。横断検索は検索バー、買い物カートは店を選んだ後の品名、家計簿は種類を選んだ後の金額、連絡帳は名前を自動で選ぶ。メモの題名とミカサの書く欄は今まで通りすぐ打てる。既存の記録はそのまま"],
