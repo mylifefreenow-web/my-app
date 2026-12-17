@@ -1702,6 +1702,9 @@ input,select,textarea{font-size:max(16px,1em)!important}
 
 .wiz-nav{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;margin-top:12px}
 .wiz-nav .btn{min-height:56px;font-size:18px;padding:12px 8px;text-align:left}
+
+.mikasa-full{font-size:20px;line-height:1.7}
+.mikasa-full .btn{min-height:60px;font-size:19px}
 </style>
 </head>
 <body>
@@ -3402,8 +3405,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.23.6";
-const APP_BUILD="2026/12/17 20:47";
+const APP_VERSION="v10.23.7";
+const APP_BUILD="2026/12/17 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -8569,6 +8572,8 @@ function mikasaHTML(){
  return appHeadHTML({title:"🐱 ミカサ",sub:"短い言葉で記録"})+mikasaCardHTML();
 }
 function mikasaCardHTML(){
+ if(ui.draft)return '<div class="card yellow mikasa-full">'+draftHTML()+'</div>';
+ if(ui.wiz)return '<div class="card yellow mikasa-full">'+wizHTML()+'</div>';
  let h='<div class="card yellow"><div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:none;text-align:center">'+mikasaAvatar(72)+'<div style="font-size:12px;font-weight:800">ミカサ</div></div>'
   +'<div style="flex:1;background:var(--bg);border-radius:4px 18px 18px 18px;padding:12px 14px"><p style="margin:0;font-weight:800;font-size:18px">こんにちは！なにを記録する？'+helpBtn("mikasa")+'</p>'
   +'</div></div>'+helpBox("mikasa");
@@ -12334,6 +12339,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.23.7","ミカサの確認画面と質問画面を画面完結にした。上の入力欄や挨拶は出さず、確認内容を大きく表示する。既存の記録はそのまま"],
  ["2026年12月17日","v10.23.6","ミカサの下のボタンは左から「次へ・戻る・やめる」にした。左利きで押しやすい形。既存の記録はそのまま"],
  ["2026年12月17日","v10.23.5","ミカサの下のボタンを「戻る・次へ・やめる」の3つ横並びにした。次へは真ん中で少し大きく、3つとも同じ高さ。最後は真ん中が「登録する」。既存の記録はそのまま"],
  ["2026年12月17日","v10.23.4","ミカサの入力欄を全部、濃い太い色で囲むようにした。日付・文字・数字の欄すべて。既存の記録はそのまま"],
