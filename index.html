@@ -1137,6 +1137,7 @@ html.kb-open .apphead{position:static}
 /* 1. 改行の総点検: 見出し・ボタンはきれいな位置で折る/1行に収める */
 body{line-break:strict}
 h1,h2,h3,.h2,details.acc>summary,.empty p{text-wrap:balance}
+.empty p{word-break:auto-phrase}
 p,.muted,.explain,.helpbox{text-wrap:pretty}
 .btn,.chip,.seg button,.nav button,.pinbtn,.mm-toolbar .btn{white-space:nowrap;overflow-wrap:normal}
 .btn.full{white-space:normal;text-wrap:balance}
@@ -1587,7 +1588,7 @@ if(window.addEventListener){
 const yen=n=>Math.round(n).toLocaleString("ja-JP")+"円";
 const yenHTML=n=>num(n)+'<span class="unit">円</span>';
 const kcalHTML=n=>num(n)+'<span class="unit">kcal</span>';
-const emptyHTML=(msg,btn)=>'<div class="empty"><p class="mikasa-empty" aria-hidden="true">🐱</p><p>'+msg+"</p>"+(btn||"")+"</div>";
+const emptyHTML=(msg,btn)=>'<div class="empty"><p class="mikasa-empty" aria-hidden="true">🐱</p><p>'+String(msg).replace(/。(?=.)/g,"。<br>")+"</p>"+(btn||"")+"</div>";
 const num=n=>Math.round(n).toLocaleString("ja-JP");
 /* 金額入力の桁区切り（v5.2.2）: 表示はカンマ付き、値はカンマなしで扱う */
 const parseAmt=v=>{const t=String(v??"").replace(/[,，、\s　]/g,"");return t===""||t==="-"?NaN:Number(t)};
@@ -2923,8 +2924,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.7.2";
-const APP_BUILD="2026/12/17 11:06";
+const APP_VERSION="v10.7.3";
+const APP_BUILD="2026/12/17 11:08";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -11008,6 +11009,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.7.3","記録が無いときの案内文の改行を直した。文の途中で切れず、文の切れ目で改行する"],
  ["2026年12月17日","v10.7.2","NOWカードに、今の予定が終わるまでの残り時間（あと◯時間◯分）を表示するようにした"],
  ["2026年12月17日","v10.7.1","運動ページの真ん中の記録ボタンを外し（下の＋はそのまま）、家計簿の「よく使う」に「タバコを買う」ボタンを付けた。前回の金額と口座が入った状態で開き、金額・口座を選んで記録でき、タバコ集計にも連動する"],
  ["2026年12月17日","v10.7.0","スッキリ化3点。運動ページも下の＋から有酸素・筋トレを選んで入力する形にし、ホームのタイルを減らして今日の分を中心にし（今日のバランスと週の振り返りは今日の進み具合の中）、家計簿の上部は残高と実質あと使える額だけにした（口座の内訳はタップで開き、引き落としと固定費の提案は下に残した）"],
