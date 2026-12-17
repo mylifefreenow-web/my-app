@@ -1682,6 +1682,11 @@ input,select,textarea{font-size:max(16px,1em)!important}
 .record-day.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--surface))}
 .record-day .dots{display:flex;justify-content:center;gap:3px;margin-top:3px;min-height:7px}
 .record-day .dot{width:7px;height:7px;border-radius:50%}
+
+.timeline-nav{display:grid;grid-template-columns:92px minmax(0,1fr) 92px;align-items:center;gap:8px}
+.timeline-nav .btn{min-height:44px;padding:6px 4px;font-size:14.5px;white-space:nowrap}
+.timeline-nav-title{text-align:center;font-size:17px;font-weight:900;line-height:1.35;white-space:nowrap}
+.timeline-nav-title small{display:block;font-size:13px;color:var(--sub);font-weight:800}
 </style>
 </head>
 <body>
@@ -3349,8 +3354,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.20.0";
-const APP_BUILD="2026/12/17 19:33";
+const APP_VERSION="v10.20.1";
+const APP_BUILD="2026/12/17 19:39";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -4433,9 +4438,9 @@ function timelineHTML(){
  const first=new Date(y,m-1,1),lastDay=new Date(y,m,0).getDate(),startDow=first.getDay();
  const items=timelineItems(date);
  let h=appHeadHTML({title:"🕐 1日のタイムライン",sub:"予定・食事・運動・家計簿・Todo"});
- h+='<div class="card"><div class="btns" style="align-items:center">'
+ h+='<div class="card"><div class="timeline-nav">'
   +'<button type="button" class="btn small" onclick="ui.timelineDate=addDays(\''+date+'\',-1);ui.timelineMonth=ui.timelineDate.slice(0,7);render()">‹ 前の日</button>'
-  +'<b style="flex:1;text-align:center">'+esc(dateLabel(date))+(date===today()?"（今日）":"")+"</b>"
+  +'<div class="timeline-nav-title">'+esc(dateLabel(date))+(date===today()?"<small>今日</small>":"")+"</div>"
   +'<button type="button" class="btn small" onclick="ui.timelineDate=addDays(\''+date+'\',1);ui.timelineMonth=ui.timelineDate.slice(0,7);render()">次の日 ›</button></div>';
  if(!items.length)h+='<p class="muted">この日の記録はまだありません。</p>';
  else{
@@ -4446,9 +4451,9 @@ function timelineHTML(){
    +"</div>").join("")+"</div>";
  }
  h+="</div>";
- h+='<div class="card"><div class="btns" style="align-items:center">'
+ h+='<div class="card"><div class="timeline-nav">'
   +'<button type="button" class="btn small" onclick="ui.timelineMonth=addDays(\''+ym+'-01\',-1).slice(0,7);render()">‹ 前の月</button>'
-  +'<b style="flex:1;text-align:center">'+y+"年"+m+'月 記録カレンダー</b>'
+  +'<div class="timeline-nav-title">'+y+"年"+m+'月<small>記録カレンダー</small></div>'
   +'<button type="button" class="btn small" onclick="ui.timelineMonth=addDays(\''+ym+'-'+String(lastDay).padStart(2,"0")+'\',1).slice(0,7);render()">次の月 ›</button></div>'
   +'<p class="muted" style="margin:8px 0 0">色の点は、食事・運動・家計簿・予定の記録です。日を押すと上のタイムラインが変わります。</p>'
   +'<div class="record-cal">'
@@ -12210,6 +12215,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.20.1","タイムラインと記録カレンダーの前後ボタンと真ん中の文字のバランスを直した。ボタンは小さくそろえ、日付と年月は改行せず、今日・記録カレンダーは小さい文字で下に置いた。既存の記録はそのまま"],
  ["2026年12月17日","v10.20.0","1日のタイムライン・記録カレンダー・自動補完を取り入れた。左メニュー「1日のタイムライン」で、予定・食事・運動・家計簿・Todo・水・体重を時間順に見られ、下の記録カレンダーで食事・運動・家計簿・予定のある日に色の点が付く。日を押すとその日のタイムラインに変わる。食品名・買い物カートの品名と店名・家計簿メモは、打つ途中で過去の候補が出る。既存の記録はそのまま"],
  ["2026年12月17日","v10.19.1","スワイプで指に付いて行が動くようにした。予定・Todo・メモ・リスト・フォルダの行が横に動き、離すと戻る。メモ・リスト・フォルダは右スワイプでピン留めの付け外し、左スワイプでゴミ箱へ移す確認が出る。既存の記録はそのまま"],
  ["2026年12月17日","v10.19.0","スワイプ・一括選択・検索の絞り込みを取り入れた。予定とTodoは右スワイプで完了、左スワイプでゴミ箱へ移せる（確認と取り消しは今まで通り）。予定・Todo・メモのゴミ箱では、チェックで複数選んでまとめて戻す／完全に削除できる。横断検索は種類（メモ・予定・家計簿・連絡帳・Todo）と期間（全部・今月・今年）で絞れる。既存の記録はそのまま"],
