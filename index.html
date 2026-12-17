@@ -3257,11 +3257,11 @@ function appsHTML(){
 }
 function quickAddHTML(){
  if(!ui.quickAdd)return "";
- const items=[["schedule","📅","予定","日時を決める"],["meal","🍚","食事","食べたもの"],["exercise","🏃","運動","有酸素・筋トレ"],["finance","👛","家計簿","収入か支出"],["memo","📝","メモ","一文・文章"],["todo","✅","Todo","やること"],["contacts","📇","連絡帳","病院・お店など"]];
+ const items=[["schedule","📅","予定","日時を決める"],["meal","🍚","食事","食べたもの"],["exercise","🏃","運動","有酸素・筋トレ"],["finance","👛","家計簿","収入か支出"],["memo","📝","メモ","一文・文章"],["todo","✅","Todo","やること"],["contact","📇","連絡帳","病院・お店など"]];
  return '<div class="mm-overlay" onclick="if(event.target===this){ui.quickAdd=false;render()}"><div class="mm-sheet">'
     +'<div style="display:flex;align-items:center;gap:12px"><h2 class="h2" style="flex:1;text-align:center;white-space:nowrap;margin:0">何を記録しますか？</h2><button type="button" class="btn small" style="flex:none;width:auto" onclick="ui.quickAdd=false;render()">閉じる</button></div>' 
   +'<div class="quick-grid">'+items.map(([id,icon,name,sub])=>'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;startWizard(\''+id+'\')"><span style="font-size:26px">'+icon+'</span><b>'+name+'</b><small>'+sub+'</small></button>').join("")
-  +'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;ui.mikasaInput=\'水 1杯\';tab=\'mikasa\';render();parseNatural()"><span style="font-size:26px">💧</span><b>水 1杯</b><small>水分を記録</small></button></div>'
+  +'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;tab=\'mikasa\';ui.draft={kind:\'water\',keyword:\'水 1杯\',lines:[\'水分を記録します\',\'水 1杯\'],data:{date:today(),cups:1}};render()"><span style="font-size:26px">💧</span><b>水 1杯</b><small>水分を記録</small></button></div>'
   +'<button type="button" class="btn full" style="margin-top:14px" onclick="ui.quickAdd=false;go(\'mikasa\')">ミカサで記録</button>'
   +'</div></div>';
 }
@@ -3469,7 +3469,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.27.43";
+const APP_VERSION="v10.27.44";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12564,6 +12564,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月18日","v10.27.44","真ん中の＋から連絡帳と水1杯が正しく開くよう直した。既存の記録はそのまま"],
  ["2026年12月18日","v10.27.43","ミカサで最初まで戻ったとき、空の登録確認にならないよう直した。既存の記録はそのまま"],
  ["2026年12月18日","v10.27.42","入力完成で終わるを押したらトップ画面へ戻るようにした。既存の記録はそのまま"],
  ["2026年12月18日","v10.27.41","ミカサで戻ったとき、いま入力したものも一緒に巻き戻るようにし、予定に繰り返し選択を追加した。既存の記録はそのまま"],
