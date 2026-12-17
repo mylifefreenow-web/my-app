@@ -3405,8 +3405,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.25.3";
-const APP_BUILD="2026/12/17 21:28";
+const APP_VERSION="v10.26.0";
+const APP_BUILD="2026/12/17 21:39";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -4504,7 +4504,20 @@ function timelineHTML(){
  const[y,m]=ym.split("-").map(Number);
  const first=new Date(y,m-1,1),lastDay=new Date(y,m,0).getDate(),startDow=first.getDay();
  const items=timelineItems(date);
- let h=appHeadHTML({title:"🕐 1日のタイムライン",sub:"予定・食事・運動・家計簿・Todo"});
+ let h=appHeadHTML({title:"タイムライン",sub:"予定・食事・運動・家計簿・Todo"});
+ const range=ui.timelineRange||"day";
+ h+='<div class="card"><div class="chips">'
+  +[["day","1日"],["week","1週間"],["month","1ヶ月"]].map(([id,name])=>'<button type="button" class="chip'+(range===id?" on":"")+'" style="--c:#3d9dbd" onclick="ui.timelineRange=\''+id+'\';render()">'+name+'</button>').join("")
+  +'</div>';
+ if(range!=="day"){
+  const days=range==="week"?7:30;
+  for(let i=0;i<days;i++){
+   const ds=addDays(date,i),its=timelineItems(ds);
+   h+='<button type="button" class="row" onclick="ui.timelineDate=\''+ds+'\';ui.timelineRange=\'day\';render()"><span style="flex:1;text-align:left"><b>'+esc(dateLabel(ds))+'</b><br><small>'
+    +(its.length?esc(its.map(x=>x.kind+"："+x.title).join("／")):"記録なし")+'</small></span><span>›</span></button>';
+  }
+  h+='</div>';
+ }
  h+='<div class="card"><div class="timeline-nav">'
   +'<button type="button" class="btn small" onclick="ui.timelineDate=addDays(\''+date+'\',-1);ui.timelineMonth=ui.timelineDate.slice(0,7);render()">‹ 前の日</button>'
   +'<div class="timeline-nav-title">'+esc(dateLabel(date))+(date===today()?"<small>今日</small>":"")+"</div>"
@@ -11322,7 +11335,7 @@ function todoTabsHTML(curId,all){
  const todayN=open.filter(t=>t.due&&t.due<=today()).length;
  const special=ui.todoView==="list"&&!curId;
  let h='<div class="todo-tabs" role="tablist" aria-label="Todoのリスト">';
- h+='<button type="button" class="todo-tab" aria-label="カレンダー" onclick="go(\'schedule\')">カレンダー</button>';
+ h+='<button type="button" class="todo-tab" aria-label="カレンダー" onclick="go(\'timeline\')">カレンダー</button>';
  h+='<button type="button" class="todo-tab'+(special&&ui.todoFilter==="due"?" on":"")+'" onclick="todoShowFilter(\'due\')">期限付き<b>'+dueN+"</b></button>";
  h+='<button type="button" class="todo-tab'+(special&&ui.todoFilter==="today"?" on":"")+'" onclick="todoShowFilter(\'today\')">今日<b>'+todayN+"</b></button>";
  for(const f of aliveFolders("memo")){
@@ -11343,7 +11356,7 @@ function todoMenuHTML(all){
  const todayN=open.filter(t=>t.due&&t.due<=today()).length;
  const trashN=data.todos.filter(t=>t.deletedAt).length;
  let h='<div class="todo-menu"><h3>メニュー</h3>';
- h+='<button type="button" class="mrow" onclick="go(\'schedule\')">カレンダー</button>';
+ h+='<button type="button" class="mrow" onclick="go(\'timeline\')">カレンダー</button>';
  h+='<button type="button" class="mrow" onclick="todoShowFilter(\'due\')">期限付き<span class="cnt">'+dueN+"</span></button>";
  h+='<button type="button" class="mrow" onclick="todoShowFilter(\'today\')">今日<span class="cnt">'+todayN+"</span></button>";
  h+='<button type="button" class="mrow" onclick="ui.todoView=\'trash\';ui.todoMenuOpen=false;render()">ゴミ箱<span class="cnt">'+trashN+"</span></button>";
@@ -12361,6 +12374,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.26.0","Todoのカレンダータブからタイムラインへ行くようにした。タイムラインは1日・1週間・1ヶ月を切り替えられ、週と月は日ごとの記録を一覧で見られる。既存の記録はそのまま"],
  ["2026年12月17日","v10.25.3","各ページの「次の一手」を外した。ホームだけ一言アドバイスとYahoo!ニュースへのリンクを置いた。既存の記録はそのまま"],
  ["2026年12月17日","v10.25.2","ミカサのカテゴリ選択で、日付用の次へボタンが出てエラーになる問題を直した。「いま入力したもの」の0分も出さない。既存の記録はそのまま"],
  ["2026年12月17日","v10.25.1","ミカサで分からない言葉を予定にしないようにした。日付や時刻、予定の言葉があるときだけ予定として読み取る。既存の記録はそのまま"],
