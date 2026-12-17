@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1636,6 +1636,15 @@ html[data-font-level="large2"] body{zoom:1.08}
 .drawer{width:min(84%,330px)}
 .photoviewer img{max-height:78%}
 .receipt-camera-guide{width:min(82%,430px);height:min(66%,640px)}
+
+/* v10.16.0: 入力で画面が横にずれないよう、シートと入力欄を画面幅の中に収める */
+html,body{overflow-x:clip;max-width:100%}
+.todo-sheet,.mm-sheet{left:0;right:0;width:auto;max-width:100%;box-sizing:border-box;overflow-x:hidden}
+.todo-sheet *,.mm-sheet *{box-sizing:border-box;min-width:0}
+input,select,textarea{font-size:max(16px,1em)!important}
+.pulldown-wrap{position:relative;display:block;min-width:0;max-width:100%}
+.pulldown-select{width:100%;min-height:52px;border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 34px 7px 16px;font-weight:700;color:var(--ink);appearance:none;-webkit-appearance:none}
+.pulldown-chev{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -2871,6 +2880,13 @@ function strengthLoadLabel(t){
  const kg=lastStrengthLoad(t);
  return kg>0?"前回 "+kg+"kg":"前回 未記録";
 }
+/* v10.16.0: 決まった選択肢から選ぶ場所はプルダウンに揃える */
+function pulldownHTML(label,current,options,onchange){
+ const cur=String(current);
+ return '<span class="pulldown-wrap"><select class="pulldown-select" aria-label="'+esc(label)+'" onchange="'+onchange+'">'
+  +options.map(o=>'<option value="'+esc(o[0])+'"'+(cur===String(o[0])?" selected":"")+">"+esc(o[1])+"</option>").join("")
+  +'</select><span class="pulldown-chev" aria-hidden="true">⌄</span></span>';
+}
 function isLightWorkType(t){return !!t&&(t.id==="light_work"||t.name==="軽作業")}
 function exMinutesLabel(minutes){
  const m=Math.round(Number(minutes)||0);
@@ -3224,8 +3240,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.15.4";
-const APP_BUILD="2026/12/17 18:56";
+const APP_VERSION="v10.16.0";
+const APP_BUILD="2026/12/17 18:59";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -3975,6 +3991,7 @@ function render(){
  try{$("app").innerHTML=warn+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"")+(ui.photoViewId?photoViewerHTML():"");
   if(prevExScroll!==null&&appEl.querySelector){const ns=appEl.querySelector(".todo-sheet.ex-sheet");if(ns){ns.scrollTop=prevExScroll;ns.scrollLeft=0}}}
  catch(err){$("app").innerHTML=warn+'<div class="card"><h2 class="h2">⚠️ 表示エラー</h2><p class="muted">'+esc(err&&err.message||err)+'</p><button type="button" class="btn primary full" onclick="go(\'home\')">ホームへ戻る</button></div>'}
+ if(typeof window!=="undefined"&&window.scrollX)window.scrollTo(0,window.scrollY||0);
  scrollHourRows();
  renderDrawer();
  syncSheetScrollLock();
@@ -6871,12 +6888,12 @@ function exLoadSelectHTML(t,on){
  const cur=lastStrengthLoad(t);
  const opts=EX_LOAD_OPTIONS.slice();
  if(cur>0&&!opts.includes(cur)){opts.push(cur);opts.sort((a,b)=>a-b)}
- return '<span style="position:relative;display:block;min-width:92px">'
+ return '<span class="pulldown-wrap" style="width:92px">'
   +'<select aria-label="'+esc(t.name)+'のキロ数" onchange="setExLoad(\''+t.id+'\',Number(this.value))" '
-  +'style="width:100%;min-height:52px;border:2px solid '+(on?"#d96a63":"var(--line)")+';background:var(--surface);border-radius:999px;padding:7px 30px 7px 14px;font:inherit;font-weight:700;color:var(--muted);text-align:center;appearance:none;-webkit-appearance:none">'
+  +'class="pulldown-select" style="border-color:'+(on?"#d96a63":"var(--line)")+';color:var(--muted);text-align:center">'
   +(cur>0?"":'<option value="" selected>未記録</option>')
   +opts.map(kg=>'<option value="'+kg+'"'+(cur===kg?" selected":"")+">"+kg+"</option>").join("")
-  +'</select><span aria-hidden="true" style="position:absolute;right:13px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted)">⌄</span></span>';
+  +'</select><span aria-hidden="true" class="pulldown-chev">⌄</span></span>';
 }
 function setExField(key,val,inputId){
  ensureExForm();syncExForm();ui.exForm[key]=val;
@@ -6914,8 +6931,8 @@ function exSheetHTML(){
   h+='<div style="display:grid;gap:8px;margin:6px 0">'
    +exTypeList.map(t=>{
      const kg=lastStrengthLoad(t),on=f.typeId===t.id;
-     return '<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch">'
-      +'<button type="button" class="chip'+(on?" on":"")+'" style="--c:#d96a63;text-align:left" onclick="setExType(\''+t.id+'\')">'
+     return '<div style="display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;align-items:stretch">'
+      +'<button type="button" class="chip'+(on?" on":"")+'" style="--c:#d96a63;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" onclick="setExType(\''+t.id+'\')">'
       +esc(t.name)+(t.part?"（"+esc(t.part)+"）":"")+"</button>"
       +exLoadSelectHTML(t,on)+"</div>";
     }).join("")+"</div>";
@@ -6927,18 +6944,18 @@ function exSheetHTML(){
  if(f.kind==="cardio"&&isLightWorkType(byId(data.exTypes,f.typeId))){
   h+='<div class="field"><span>作業した時間'+helpBtn("exTime")+'</span>'+helpBox("exTime")
    +'<p class="muted" style="margin:0 0 8px">座っての軽い作業（お菓子の箱折り・チラシ数えなど）です。2時間か4時間から選んでね。</p>'
-   +lightWorkMinutesHTML(f.minutes)+"</div>";
+   +pulldownHTML("作業した時間",f.minutes,LIGHT_WORK_MINUTES.map(m=>[m,exMinutesLabel(m)]),"setExField('minutes',Number(this.value))")+"</div>";
  }else if(f.kind==="cardio"){
   h+='<div class="field"><span>運動した時間'+helpBtn("exTime")+'</span>'+helpBox("exTime")
-   +exMinutesScrollHTML(f.minutes)
-   +'<input type="number" id="ef-minutes" aria-label="時間を直接入力（分）" placeholder="端数は直接入力（例：25）" value="'+esc(f.minutes)+'" style="max-width:220px" oninput="ui.exForm.minutes=this.value;updateExLive()"></div>'+numPadHTML("ef-minutes",{label:"分数"});
+   +pulldownHTML("運動した時間",f.minutes,Array.from({length:24},(_,i)=>(i+1)*5).concat(Number(f.minutes)>0&&Number(f.minutes)%5? [Number(f.minutes)]:[]).sort((a,b)=>a-b).map(m=>[m,m+"分"]),"setExField('minutes',Number(this.value))")
+   +"</div>";
  }else{
   h+='<div class="field"><span>何回・何セット？</span>'
-   +'<div style="display:grid;grid-template-columns:1fr;gap:10px">'
-   +'<div><small class="muted">回数（1セット）</small><div class="ex-chiprow">'+[10,20,30,40,50].map(n=>'<button type="button" class="chip'+(Number(f.reps)===n?" on":"")+'" style="--c:#d96a63" aria-pressed="'+(Number(f.reps)===n)+'" onclick="setExField(\'reps\','+n+',\'ef-reps\')">'+n+"回</button>").join("")+"</div>"
-   +'<input type="number" id="ef-reps" aria-label="回数を直接入力" placeholder="回数" value="'+esc(f.reps)+'" oninput="ui.exForm.reps=this.value;updateExLive()"></div>'
-   +'<div><small class="muted">セット数</small><div class="ex-chiprow">'+[1,2,3,4,5].map(n=>'<button type="button" class="chip'+(Number(f.sets)===n?" on":"")+'" style="--c:#d96a63" aria-pressed="'+(Number(f.sets)===n)+'" onclick="setExField(\'sets\','+n+',\'ef-sets\')">'+n+"セット</button>").join("")+"</div>"
-   +'<input type="number" id="ef-sets" aria-label="セット数を直接入力" placeholder="セット数" value="'+esc(f.sets)+'" oninput="ui.exForm.sets=this.value;updateExLive()"></div>'
+   +'<div class="grid2">'
+   +'<div><small class="muted">回数（1セット）</small>'
+   +pulldownHTML("回数",f.reps,[10,20,30,40,50].map(n=>[n,n+"回"]),"setExField('reps',Number(this.value))")+"</div>"
+   +'<div><small class="muted">セット数</small>'
+   +pulldownHTML("セット数",f.sets,[1,2,3,4,5].map(n=>[n,n+"セット"]),"setExField('sets',Number(this.value))")+"</div>"
    +"</div>"
    +'<p class="muted" style="margin:8px 0 0">'+esc(strengthLabel(f.loadKg,f.reps,f.sets))+"（合計"+num((Number(f.reps)||0)*(Number(f.sets)||0))+"回）</p></div>";
  }
@@ -7582,9 +7599,9 @@ function shoppingHTML(){
    return '<div style="border:1.5px solid var(--line);border-radius:14px;padding:10px;margin:8px 0">'
     +'<div class="grid2"><label class="field"><span>品名</span><input type="text" id="shop-draft-name-'+idx+'" value="'+esc(row.name||"")+'" placeholder="例：あんぱん" oninput="shopDraftInput('+idx+',\'name\',this)"></label>'
     +'<label class="field"><span>金額</span><input type="text" inputmode="numeric" id="shop-draft-amount-'+idx+'" value="'+esc(fmtAmt(row.amount))+'" placeholder="例：120" oninput="shopDraftInput('+idx+',\'amount\',this)"></label></div>'
-    +'<div class="field"><span>個数</span><div class="scrollrow" aria-label="個数">'
-    +[1,2,3,4,5].map(q=>'<button type="button" class="chip'+(qty===q?" on":"")+'" style="--c:#3da97c" onclick="pickShopQty('+idx+','+q+')">'+q+'個</button>').join("")
-    +'</div></div>'
+    +'<div class="field"><span>個数</span>'
+    +pulldownHTML("個数",qty,[1,2,3,4,5].map(q=>[q,q+"個"]),"pickShopQty("+idx+",Number(this.value))")
+    +'</div>'
     +'<div style="display:flex;align-items:center;gap:10px"><span class="grow">小計 <b id="shop-draft-sub-'+idx+'">'+yen(shopDraftRowTotal(row))+'</b></span>'
     +'<button type="button" class="btn small danger" aria-label="品名を削除" onclick="deleteShopDraftRow('+idx+')">削除</button></div></div>';
   }).join("");
@@ -7739,13 +7756,13 @@ function quickRecordsHTML(){
    h+='<div class="field"><span>種目</span><div class="chips">'
     +data.exTypes.filter(t=>!t.archived).map(t=>'<button type="button" class="chip'+(d.exTypeId===t.id?" on":"")+'" style="--c:#d96a63" onclick="setQuickDraft(\'exTypeId\',\''+t.id+'\')">'+esc(t.name)+"</button>").join("")+"</div></div>";
    if(qt&&qt.kind==="strength"){
-    h+='<div class="field"><span>重量</span><div class="chips">'+[10,20,30,40,50].map(m=>'<button type="button" class="chip'+(Number(d.loadKg)===m?" on":"")+'" style="--c:#d96a63" onclick="setQuickDraft(\'loadKg\','+m+')">'+m+"kg</button>").join("")+"</div></div>"
-     +'<div class="field"><span>回数</span><div class="chips" style="flex-wrap:nowrap">'+[10,20,30,40,50].map(n=>'<button type="button" class="chip'+(Number(d.reps)===n?" on":"")+'" style="--c:#d96a63;flex:1;padding-left:2px;padding-right:2px" onclick="setQuickDraft(\'reps\','+n+')">'+n+"回</button>").join("")+"</div></div>"
-     +'<div class="field"><span>セット数</span><div class="chips" style="flex-wrap:nowrap">'
-     +[1,2,3,4,5].map(n=>'<button type="button" class="chip'+(Number(d.sets)===n?" on":"")+'" style="--c:#d96a63;flex:1;padding-left:2px;padding-right:2px" onclick="setQuickDraft(\'sets\','+n+')">'+n+"セット</button>").join("")+"</div></div>";
+    h+='<div class="field"><span>重量</span>'+pulldownHTML("重量",d.loadKg||"",[["","選んでください"]].concat(EX_LOAD_OPTIONS.map(m=>[m,m])),"setQuickDraft('loadKg',Number(this.value))")+"</div>"
+     +'<div class="field"><span>回数</span>'+pulldownHTML("回数",d.reps||"",[["","選んでください"]].concat([10,20,30,40,50].map(n=>[n,n+"回"])),"setQuickDraft('reps',Number(this.value))")+"</div>"
+     +'<div class="field"><span>セット数</span>'
+     +pulldownHTML("セット数",d.sets||"",[["","選んでください"]].concat([1,2,3,4,5].map(n=>[n,n+"セット"])),"setQuickDraft('sets',Number(this.value))")+"</div>";
    }else{
-    h+='<div class="field"><span>時間</span><div class="chips">'
-     +[10,15,20,30,45,60].map(m=>'<button type="button" class="chip'+(Number(d.minutes)===m?" on":"")+'" style="--c:#d96a63" onclick="setQuickDraft(\'minutes\','+m+')">'+m+"分</button>").join("")+"</div></div>";
+    h+='<div class="field"><span>時間</span>'
+     +pulldownHTML("時間",d.minutes||"",[["","選んでください"]].concat([10,15,20,30,45,60].map(m=>[m,m+"分"])),"setQuickDraft('minutes',Number(this.value))")+"</div>";
    }
   }
   if(!d.kind)h+='<p class="sub">食事セットか運動を選んでね。</p>';
@@ -11924,6 +11941,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.16.0","入力していくと画面が横にずれる問題を直した。入力欄とプルダウンの文字サイズ、シートの幅、横スクロールの戻しを揃えた。あわせて、決まった選択肢から選ぶ場所をプルダウンに広げた。筋トレの回数・セット数、有酸素と軽作業の時間、買い物カートの個数、設定の文字の大きさ、いつもの記録の重量・回数・セット数・時間。既存の記録はそのまま"],
  ["2026年12月17日","v10.15.4","筋トレのキロ数は、縦に並ぶボタンではなく、右側の箱をタップして開くプルダウンにした。数字だけが10から50まで5刻みで並び、選んだキロ数をそのマシンの前回として記憶する。既存の記録はそのまま"],
  ["2026年12月17日","v10.15.3","筋トレのキロ数リストは数字だけにした。10・15・20のように表示し、kgと重なっていたチェックも外した。既存の記録はそのまま"],
  ["2026年12月17日","v10.15.2","筋トレの重量の手入力欄を削除した。種目の右側のキロ数箱をタップすると、10kgから50kgまで5kg刻みの縦リストが出て、選んだキロ数をそのマシンの前回として記憶する。選ぶとその種目も選択され、重量欄なしでそのまま登録できる。ミカサの重量選択も同じ10〜50kg・5kg刻みに揃えた。既存の記録はそのまま"],
@@ -12134,7 +12152,7 @@ function settingsHTML(){
   +'<details class="acc" style="box-shadow:none;border:3px solid var(--line)"><summary>体重の記録一覧（編集・削除）</summary><div class="inner">'+weightListHTML(30)+"</div></details></div></details>";
  h+='<div class="set-group">表示・操作</div>';
  h+='<details class="acc"><summary>文字の大きさ'+helpBtn("fontSize")+'</summary><div class="inner">'+helpBox("fontSize")
-  +'<div class="chips fontscale-chips">'+FONT_SCALE_OPTIONS.map(([id,name])=>'<button type="button" class="chip'+(normalizeFontScale(data.display&&data.display.fontScale)===id?" on":"")+'" style="--c:#3d9dbd" onclick="setFontScale(\''+id+'\')">'+name+'</button>').join("")+'</div>'
+  +pulldownHTML("文字の大きさ",normalizeFontScale(data.display&&data.display.fontScale),FONT_SCALE_OPTIONS,"setFontScale(this.value)")
   +'<p class="muted">「普通」を真ん中に5段階です。全ページの文字に反映され、次に開いたときもそのままです。</p></div></details>';
  h+='<details class="acc"><summary>夜の表示（自動で暗く）'+helpBtn("nightDark")+'</summary><div class="inner">'+helpBox("nightDark")
   +'<div class="switchrow"><label class="switch"><input type="checkbox" '+((!data.display||data.display.autoNightDark!==false)?"checked":"")+' onchange="setAutoNightDark(this.checked)"><span class="track"></span></label>'
