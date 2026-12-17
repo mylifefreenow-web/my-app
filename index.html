@@ -3397,8 +3397,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.23.1";
-const APP_BUILD="2026/12/17 20:33";
+const APP_VERSION="v10.23.2";
+const APP_BUILD="2026/12/17 20:35";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -9865,7 +9865,7 @@ function wizHTML(){
   +(w.i>0?'<button class="btn" onclick="wizBack()">◀ 戻る</button>':"")
   +(step.optional?'<button class="btn" onclick="wizSkip()">スキップ</button>':"")
   +'<button class="btn danger" onclick="wizCancel()">やめる</button></div>';
- const partial=wizSummary().filter(l=>l&&!/：$/.test(l));
+ const partial=wizSummary().filter(l=>l&&!/：$/.test(l)&&!/0円|0kcal|期限：なし/.test(l));
  if(partial.length&&step.type!=="confirm")
   h+='<div class="card" style="box-shadow:none;border:3px solid var(--line);margin-top:12px"><b>いま入力したもの</b>'
    +partial.map(l=>"<p style='margin:4px 0'>・"+esc(l)+"</p>").join("")+"</div>";
@@ -12324,6 +12324,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.23.2","ミカサの「いま入力したもの」で、まだ入れていない0円・0kcal・期限なしを出さないようにした。全カテゴリで入力済みのものだけが見える。既存の記録はそのまま"],
  ["2026年12月17日","v10.23.1","ミカサの質問中に「いま入力したもの」を下に表示した。ステップごとに何を選んだか確認できる。予定は開始時刻の後に「何時まで？」も聞き、終わり時間を登録できる。既存の記録はそのまま"],
  ["2026年12月17日","v10.23.0","ミカサを専用画面にした。ホームやメニューでミカサを押すと専用画面が開く。質問中は選択肢だけを出し、「話して答える」「書いて答える」は外した。今日・明日・明後日・来週とカレンダー選択はそのまま。ボックスの文字は左寄せにそろえた。既存の記録はそのまま"],
  ["2026年12月17日","v10.22.4","ミカサの質問中は、入力欄・カテゴリの言葉・例文を隠すようにした。質問と選択肢だけが見える。既存の記録はそのまま"],
