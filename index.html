@@ -3392,8 +3392,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.21.0";
-const APP_BUILD="2026/12/17 20:01";
+const APP_VERSION="v10.21.1";
+const APP_BUILD="2026/12/17 20:02";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -4147,6 +4147,7 @@ function render(){
  catch(err){$("app").innerHTML=warn+'<div class="card"><h2 class="h2">⚠️ 表示エラー</h2><p class="muted">'+esc(err&&err.message||err)+'</p><button type="button" class="btn primary full" onclick="go(\'home\')">ホームへ戻る</button></div>'}
  if(typeof window!=="undefined"&&window.scrollX)window.scrollTo(0,window.scrollY||0);
  scrollHourRows();
+ if(ui._focusId){const fid=ui._focusId;ui._focusId="";setTimeout(()=>{const e=$(fid);if(e){e.focus();if(e.select)e.select()}},60)}
  renderDrawer();
  syncSheetScrollLock();
 }
@@ -4474,7 +4475,7 @@ function openSchedFormOn(date){
  ui.schedForm=null;ensureSchedForm();
  ui.schedForm.date=date;ui.schedForm.endDate=date;
  ui.schedCalTarget="start";ui.schedCalOpen=false;ui.calMonth=date.slice(0,7);
- ui.schedFormOpen=true;render();window.scrollTo(0,0);
+ ui.schedFormOpen=true;ui._focusId="sf-title";render();window.scrollTo(0,0);
 }
 function timelineDayTap(date){
  ui.timelineDate=date;ui.timelineMonth=date.slice(0,7);
@@ -5912,7 +5913,7 @@ function schedSheetHTML(){
   +'<button type="button" class="iconbtn" aria-label="閉じる" onclick="closeSchedForm()">×</button></div>'
   +schedFormHTML()+"</div>";
 }
-function openSchedForm(){const dr=getDraft("sched");ui.schedForm=dr?JSON.parse(JSON.stringify(dr.form)):null;ui._draftRestored=dr?"sched":"";ui.schedCalTarget="start";ui.schedCalOpen=false;ensureSchedForm();ui.schedFormOpen=true;ui.schedDetail=null;ui.calMonth=ui.schedForm.date.slice(0,7);render()}
+function openSchedForm(){const dr=getDraft("sched");ui.schedForm=dr?JSON.parse(JSON.stringify(dr.form)):null;ui._draftRestored=dr?"sched":"";ui.schedCalTarget="start";ui.schedCalOpen=false;ensureSchedForm();ui.schedFormOpen=true;ui.schedDetail=null;ui.calMonth=ui.schedForm.date.slice(0,7);ui._focusId="sf-title";render()}
 function closeSchedForm(){if(!ui.schedForm||!ui.schedForm.id)clearDraft("sched");ui.schedForm=null;ui.schedFormOpen=false;ui.schedCalOpen=false;render()}
 function schedFormScreenHTML(){return scheduleHTML()}
 function calendarHTML(selDate){
@@ -6052,7 +6053,7 @@ function saveSched(){
  ui.schedForm=null;ui.schedFormOpen=false;
  save();celebrate("予定を保存しました");render();
 }
-function editSched(id){const s=byId(data.schedules,id);ui.schedForm={skipHolidays:false,allDay:false,color:"",endDate:s.date,...s};ui.schedCalTarget="start";ui.schedCalOpen=false;ui.schedFormOpen=true;ui.schedDetail=null;ui.calMonth=s.date.slice(0,7);tab="schedule";render()}
+function editSched(id){const s=byId(data.schedules,id);ui.schedForm={skipHolidays:false,allDay:false,color:"",endDate:s.date,...s};ui.schedCalTarget="start";ui.schedCalOpen=false;ui.schedFormOpen=true;ui.schedDetail=null;ui.calMonth=s.date.slice(0,7);tab="schedule";ui._focusId="sf-title";render()}
 function deleteSched(){const x=ui.schedForm&&byId(data.schedules,ui.schedForm.id);if(!x)return;if(!confirmDelete("予定「"+x.title+"」"+(isValidDateString(x.date)?"（"+dateLabel(x.date)+(x.time?" "+x.time:"")+"）":""),"予定名と日時が消えます"))return;x.deletedAt=new Date().toISOString();ui.schedForm=null;ui.schedFormOpen=false;ui.schedDetail=null;save();toast("ゴミ箱へ移しました");render()}
 function deleteSchedById(id){const s=byId(data.schedules,id);if(!s||!confirm("「"+s.title+"」をゴミ箱へ移しますか？"))return;s.deletedAt=new Date().toISOString();if(ui.schedForm&&ui.schedForm.id===id){ui.schedForm=null;ui.schedFormOpen=false}if(ui.schedDetail&&ui.schedDetail.id===id)ui.schedDetail=null;save();render();undoDeleteToast([{coll:"schedules",id}])}
 
@@ -12273,6 +12274,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.21.1","予定入力を開いたとき、予定名の入力欄を自動で選ぶようにした。すぐ打てる。既存の記録はそのまま"],
  ["2026年12月17日","v10.21.0","快適化を4つ入れた。金額・kcalなどは数字キーボードが出る。Todo・予定を完了した後、数秒だけ取り消しボタンが出る。登録したとき「保存しました ✓」の印が出る。下書き復元の表示を分かりやすくした。左下に小さな戻るボタン（←）を置き、前のページへ戻れる。既存の記録はそのまま"],
  ["2026年12月17日","v10.20.6","＋ボタンとゴミ箱ボタンの位置を全ページでそろえた。内容が短いページでも上に浮かず、左下の同じ位置に固定される。既存の記録はそのまま"],
  ["2026年12月17日","v10.20.5","予定入力シートの「予定を追加」の下に、本日の日付と曜日を表示した。ヘッダーが隠れていても今日が分かる。既存の記録はそのまま"],
