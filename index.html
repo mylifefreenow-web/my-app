@@ -801,8 +801,8 @@ input[type=text]:focus,input[type=number]:focus,input[type=date]:focus,input[typ
 .empty .mikasa-empty{font-size:26px;line-height:1.2;margin:0 0 4px}
 .empty p{margin:0 0 10px;font-weight:700;font-size:15px}
 /* 20. ダーク表示の色調整（白すぎる部分を落とす） */
-@media(prefers-color-scheme:dark){:root{--bg:#273146;--surface:#32405a;--ink:#f2f6fb;--sub:#c2cfdf;--faint:#7e90ab;--line:#323f58;--tint-blue:#27374d;--tint-warm:#363023}}
-html[data-theme=dark]{--bg:#273146;--surface:#32405a;--ink:#f2f6fb;--sub:#c2cfdf;--faint:#7e90ab;--line:#323f58;--tint-blue:#27374d;--tint-warm:#363023;--panel:color-mix(in srgb,var(--surface) 90%,transparent)}
+@media(prefers-color-scheme:dark){:root{--bg:#273146;--surface:#32405a;--ink:#f2f6fb;--sub:#d3deeb;--faint:#a8b8cc;--line:#323f58;--tint-blue:#27374d;--tint-warm:#363023}}
+html[data-theme=dark]{--bg:#273146;--surface:#32405a;--ink:#f2f6fb;--sub:#d3deeb;--faint:#a8b8cc;--line:#323f58;--tint-blue:#27374d;--tint-warm:#363023;--panel:color-mix(in srgb,var(--surface) 90%,transparent)}
 html[data-theme=dark] .btn.primary{color:#fdf3f2}
 
 /* ---------- v6.0.0: ホームは2列タイル（縦長解消・詳細は行の下に全幅） ---------- */
@@ -3410,8 +3410,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.26.17";
-const APP_BUILD="2026/12/17 22:24";
+const APP_VERSION="v10.26.18";
+const APP_BUILD="2026/12/17 22:28";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -9883,7 +9883,8 @@ function wizHTML(){
  const steps=wizSteps(),step=steps[Math.min(w.i,steps.length-1)];
  let wizNextBtn="";
  let h='<div style="margin-top:12px">'+mikasaBubble([step.q]);
- h+='<p class="muted" style="margin:8px 0 0">ステップ '+(Math.min(w.i,steps.length-1)+1)+" / "+steps.length+"</p>";
+ h+='<p class="muted" style="margin:8px 0 0">ステップ '+(Math.min(w.i,steps.length-1)+1)+" / "+steps.length
+  +((ui.wizQueue&&ui.wizQueue.length)?"　あと"+ui.wizQueue.length+"つ":"")+"</p>";
  if(step.type==="choice"||step.type==="date"){
   const opts=step.options||[];
   h+='<div class="'+(step.scroll?"scrollrow":"chips")+'" style="margin-top:10px">'
@@ -12397,6 +12398,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.26.18","ミカサの順番入力で「あと◯つ」を表示するようにした。夜の画面の薄い文字も明るくした。既存の記録はそのまま"],
  ["2026年12月17日","v10.26.17","更新の表示をVer 10.26.17の形にした。薄い赤のボックス、ゴシック太字。既存の記録はそのまま"],
  ["2026年12月17日","v10.26.16","更新の表示を薄い赤のボックスにして、Ve：10.26.16のようにゴシック太字で出すようにした。既存の記録はそのまま"],
  ["2026年12月17日","v10.26.15","更新のバージョン番号表示は、OKを押さなくても2秒で自動的に閉じるようにした。既存の記録はそのまま"],
