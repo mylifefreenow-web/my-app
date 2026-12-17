@@ -2806,7 +2806,7 @@ function go(t){
  rememberMemoTodoSide(t);
  ui.drawerOpen=false;ui._drawerShown=false;ui.weightForm=null;ui.folderEdit=null;
  if(document.body&&document.body.style)document.body.style.overflow="";
- if(t==="meal"){ui.mealView="";ui.mealForm=null}
+ if(t==="meal"){ui.mealView="";ui.mealForm=null;ui.mealAddOpen=false}
  if(t==="memo"){ui.memoView="";ui.editNoteId="";ui.memoMenu=null;ui.memoListMenu=false;ui.noteFolderId="";ui.memoQuery=""}
  if(t==="todo"){ui.todoFolderId="";ui.todoQuery="";ui.todoFilter="all";ui.todoForm=null;ui.todoFormOpen=false;ui.todoMenuOpen=false;ui.todoView="list";ui.todoListForm=null;ui.todoEditList=false}
  if(t==="contacts"){ui.contactFolderId="";ui.contactQuery="";ui.contactForm=null;ui.contactFormOpen=false}
@@ -2923,13 +2923,13 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.5.4";
-const APP_BUILD="2026/12/17 09:33";
+const APP_VERSION="v10.6.0";
+const APP_BUILD="2026/12/17 09:37";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
  schedule:"予定は行をタップで編集、追加は右上の＋から。期限のTodoもここに出ます",
- meal:"朝・昼・夜・間食のカードをタップすると、その食事の入力が開きます",
+ meal:"食事の記録は下の＋から。朝・昼・夜・間食を選ぶと入力が開きます",
  exercise:"有酸素・筋トレのカードをタップで記録。水の記録もこのページにあります",
  finance:"記録は＋から。買い物リスト・引き落とし・返済もこのページにあります",
  memo:"メモは＋から追加。期限を付けるとTodoにも出ます",
@@ -2995,7 +2995,7 @@ const HELP_TEXT={
  schedDateTime:"開始か終了の日付を押すとカレンダーが開きます。時刻は1時間ごとの横スクロール（今の時間から表示します）で時を選び、時を選ぶと「○時ちょうど（:00）」になり、分は下の「+15分／+30分／+45分」で足せます。選んでいる側（開始／終了）に入ります。時刻が決まっていない予定は「時刻なし」で大丈夫です。",
  schedRepeat:"同じ予定をくり返すときに使います。例：作業所Bなら「平日のみ」。祭日は表示しないをONにすると、祝日の回は予定に出ません。",
  schedKind:"よく使う種類は前に出てきます。種類で色とアイコンが決まります。病院・注射・更新などは、カウントダウンにも出せます。種類は設定で追加・変更できます。",
- mealTop:"朝・昼・夜・間食のカードを押すと、下からその食事だけの入力シートが開きます。記録があるカードには✓と合計カロリーが出ます。記録をタップすると編集シートが開きます。",
+ mealTop:"下の＋を押すと、朝・昼・夜・間食を選ぶシートが開きます。選ぶと、その食事だけの入力シートが開きます。記録がある食事には✓と合計カロリーが出ます。記録をタップすると編集シートが開きます。",
  mealSet:"よく食べる組み合わせを1回で入れられます。例：作業所B弁当を押すと、お弁当・白米150g・味噌汁が入ります。入れた後に数量も変えられます。",
  mealFoods:"よく使う食品は前に出てきます。食品を押すと追加され、もう一度押すと数が増えます。＋／−で量を変えられます。一覧にないものは下の手動欄に食品名とkcalを入れてください。",
  mealStats:"直近7日・30日の平均です。記録のある日だけで平均するので、記録していない日は0kcalとして数えません。",
@@ -5294,7 +5294,7 @@ function mealHeadHTML(title,sub){
 function mealSubHeadHTML(title,sub){
  return appHeadHTML({title:title,sub:sub,back:"closeMealSub()"});
 }
-function closeMealSub(){if(ui.mealView==="form"&&(!ui.mealForm||!ui.mealForm.id))clearDraft("meal");ui.mealView="";ui.mealForm=null;render()}
+function closeMealSub(){if(ui.mealView==="form"&&(!ui.mealForm||!ui.mealForm.id))clearDraft("meal");ui.mealView="";ui.mealForm=null;ui.mealAddOpen=false;render()}
 function mealItemQtyLabel(i){
  if(i.per100)return Math.round(i.qty*100)+"g";
  const food=i.foodId?byId(data.foods,i.foodId):null;
@@ -5318,14 +5318,8 @@ function mealTopHTML(){
  if(!isToday)h+='<button class="btn full" style="margin:-4px 0 12px" onclick="ui.mealDate=today();render()">今日に戻る</button>';
  h+='<p class="muted" style="margin:0 0 10px">食事の記録のしかた'+helpBtn("mealTop")+'</p>'+helpBox("mealTop");
  const meals=alive(data.meals).filter(m=>m.date===ui.mealDate);
- h+='<div class="grid2" style="margin-bottom:12px">'+MEAL_TYPES.map(([id])=>{
-  const meta=MEAL_META[id],ms=meals.filter(m=>m.type===id);
-  const total=ms.reduce((s,m)=>s+mealKcalOf(m),0);
-  return '<button type="button" class="catbtn mealcard" style="--c:'+meta.color+'" onclick="openMealType(\''+id+'\')">'
-   +'<span class="ico">'+meta.icon+'</span><b>'+meta.name+'</b>'
-   +(ms.length?'<small class="done">記録あり ✓　'+num(total)+'kcal</small>':'<small>タップして記録</small>')
-   +"</button>"}).join("")+"</div>";
  h+='<div class="card"><p class="muted" style="margin:0">この日の合計</p><div class="bigtotal">'+kcalHTML(mealKcalOn(ui.mealDate))+'</div></div>';
+ if(!meals.length)h+='<div class="card">'+emptyHTML("この日の食事記録はまだありません。",'<button class="btn primary" onclick="openMealAdd()">＋ 食事を記録</button>')+"</div>";
  for(const [id] of MEAL_TYPES){
   const ms=meals.filter(m=>m.type===id);
   if(!ms.length)continue;
@@ -5337,7 +5331,26 @@ function mealTopHTML(){
   +'<button type="button" class="row" onclick="openMealStats()"><span class="ico">📊</span><span class="grow"><b>食事の統計</b><small>週・月の平均、食事別、食品別</small></span><span class="chev">›</span></button>'
   +'<button type="button" class="row" onclick="openMealFoods()"><span class="ico">🥗</span><span class="grow"><b>食品の登録</b><small>食品とカロリーの一覧</small></span><span class="chev">›</span></button>'
   +"</div>";
+ /* v10.6.0: 予定ページと同じく、下の＋から食事の種類を選んで入力する */
+ h+='<div class="todo-bottombar">'
+  +'<button type="button" class="todo-addbtn" aria-label="食事を記録" onclick="openMealAdd()">＋</button>'
+  +"</div>";
+ if(ui.mealAddOpen)h+=mealAddSheetHTML(meals);
  return h;
+}
+function openMealAdd(){ui.mealAddOpen=true;render()}
+function closeMealAdd(){ui.mealAddOpen=false;render()}
+function pickMealType(type){ui.mealAddOpen=false;openMealType(type)}
+function mealAddSheetHTML(meals){
+ const inner='<p class="muted" style="margin:0 0 12px">どの食事を記録しますか？</p>'
+  +'<div class="grid2">'+MEAL_TYPES.map(([id])=>{
+   const meta=MEAL_META[id],ms=meals.filter(m=>m.type===id);
+   const total=ms.reduce((s,m)=>s+mealKcalOf(m),0);
+   return '<button type="button" class="catbtn mealcard" style="--c:'+meta.color+'" onclick="pickMealType(\''+id+'\')">'
+    +'<span class="ico">'+meta.icon+'</span><b>'+meta.name+'</b>'
+    +(ms.length?'<small class="done">記録あり ✓　'+num(total)+'kcal</small>':'<small>タップして記録</small>')
+    +"</button>"}).join("")+"</div>";
+ return editSheetHTML("🍚 食事を記録","closeMealAdd()",inner);
 }
 function openMealType(type){
  const ms=alive(data.meals).filter(m=>m.date===ui.mealDate&&m.type===type);
@@ -5352,7 +5365,7 @@ function newMealForm(type){
  }else{
   ui.mealForm={id:"",date:ui.mealDate,type,items:[],photo:""};ui._draftRestored="";
  }
- ui.mealView="form";tab="meal";render();
+ ui.mealAddOpen=false;ui.mealView="form";tab="meal";render();
 }
 function mealListHTML(){
  const type=ui.mealListType||"lunch";
@@ -5483,7 +5496,7 @@ function saveMeal(){
  /* 保存失敗時は save() の共通警告が出て、成功表示は抑止される */
  celebrate("食事を登録しました");render();
 }
-function editMeal(id){const m=byId(data.meals,id);if(!m)return;ui.mealDate=m.date;ui.mealForm={id:m.id,date:m.date,type:m.type,items:JSON.parse(JSON.stringify(m.items)),photo:m.photo||""};ui.mealView="form";const jump=tab!=="meal";tab="meal";render();if(jump)window.scrollTo(0,0)}
+function editMeal(id){const m=byId(data.meals,id);if(!m)return;ui.mealDate=m.date;ui.mealForm={id:m.id,date:m.date,type:m.type,items:JSON.parse(JSON.stringify(m.items)),photo:m.photo||""};ui.mealAddOpen=false;ui.mealView="form";const jump=tab!=="meal";tab="meal";render();if(jump)window.scrollTo(0,0)}
 function deleteMeal(){
  const m=ui.mealForm&&byId(data.meals,ui.mealForm.id);if(!m)return;
  let also=false;
@@ -10656,7 +10669,7 @@ const MANUAL_SECTIONS=[
 ["🏠 ホーム","2列タイルの画面です。タイルをタップすると、その下に詳細が大きく開きます。上の方に天気（設定のプロフィールで県・市を入れると出ます）、ミカサへの記録、いつもの記録、今日の進み具合、今日のバランス、次の予定、残高、体重、週の振り返りがあります。朝は「朝の確認リスト」も出ます。保存に失敗すると画面の上に警告が出ます。"],
 ["🐱 ミカサに記録","「段階的入力」はミカサが1つずつ質問する入力方法で、🎤で声でも答えられます。「書く」は気軽な一文で伝える方法です。例：「電気代 口座 5000」「コンビニ タバコ 600」「自販機 コーヒー 現金 120」「明日 10時 予定」「散歩 20分」「チェストプレス 20kg 10回 3セット」「メモ 明日までに提出」「体重 65.5kg」「体重 65kg 昨日」「水 1杯」「天気は？」「引き落とし確認」「返済 4000円」「レシート読み取り」「初期設定」。キーワードを登録しておくと最優先で読み取ります。"],
 ["📅 予定","今日・明日・1週間・今月・来月のタブで予定を見られます。下の＋で追加し、予定タップで編集シートが開きます。繰り返しや「祭日は表示しない」も設定できます。病院・注射・更新などはカウントダウンで1年先まで見られます。完了にするとバッジが消えます。"],
-["🍚 食事","朝・昼・夜・間食のカードをタップすると、下からその食事だけの入力シートが開きます。記録をタップすると編集シートが開きます。セット（作業所B弁当など）や食品タップでカロリーを入れられ、写真も付けられます。品名とカロリーの文章を貼ってまとめて記録もできます。お金の記録は家計簿の買い物リストやレシート読み取りでどうぞ。"],
+["🍚 食事","下の＋をタップして朝・昼・夜・間食を選ぶと、下からその食事だけの入力シートが開きます。記録をタップすると編集シートが開きます。セット（作業所B弁当など）や食品タップでカロリーを入れられ、写真も付けられます。品名とカロリーの文章を貼ってまとめて記録もできます。お金の記録は家計簿の買い物リストやレシート読み取りでどうぞ。"],
 ["🏃 運動","有酸素と筋トレのカードから、下からそれぞれ専用の入力シートが開きます。記録をタップすると編集シートが開きます。時間や重量を入れると消費カロリーがその場で分かります。水（水分）の記録もこのページにあります。"],
 ["👛 家計簿","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で下からシートが開いて収入・支出・振替を記録し、記録をタップすると編集シートが開きます。金額は入力欄と電卓を切り替えられます。PayPay・PASMO・スーパーのチャージ（業務スーパー・エコスは現金のみ）、買い物リスト、レシート読み取り（撮影すると品名・カテゴリ・値段・支払い方法を読み取ります）、引き落とし日、タバコ・自販機の集計、返済ページ、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。PayPayが足りないときは、不足分を銀行口座からチャージして支払う一括記録もできます。"],
 ["📝 メモ・Todo","下のメニューの「メモ・Todo」から開き、上部の切り替えでメモとTodoを行き来できます。最後に開いていた側が次も開きます。メモはフォルダ・メモ・チェックリストを入れるメモ帳です。ピン留め、★の重要度、タグ、ロック、アーカイブ、ゴミ箱があります。入力すると自動で保存されます。メモに期限を付けるとTodoリストにも出て、完了も連動します。★4つ以上の重要なフォルダとメモは、メモページの上の「⭐ 重要」にすぐ見える形で出ます。"],
@@ -10962,6 +10975,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.6.0","食事ページを予定ページと同じ形にした。下の＋を押すと朝・昼・夜・間食を選ぶシートが開き、選ぶと入力シートが開く。食事トップは合計と記録だけですっきりした"],
  ["2026年12月17日","v10.5.4","入力画面の下のボタン（保存する・戻る・削除）の高さをそろえ、幅のバランスを整えた"],
  ["2026年12月17日","v10.5.3","導線を整えた。朝の確認リストへの入口をホームの上とメニューに置き、各ページの上に「次の一手」を短く表示するようにした"],
  ["2026年12月17日","v10.5.2","ミカサのキーワードに「水 1杯」を登録し、水分記録として読み取るようにした"],
