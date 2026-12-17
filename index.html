@@ -1086,6 +1086,8 @@ html[data-font="large"] .memotodo-seg button{font-size:19px;padding:13px 2px}
 .scrollrow .chip{min-height:44px;min-width:54px;padding:8px 14px;font-size:16px;white-space:nowrap;overflow-wrap:normal}
 .minrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 .minrow .chip{min-height:42px;min-width:0;padding:7px 4px;font-size:15px;white-space:nowrap;overflow-wrap:normal}
+/* v10.8.1: 時刻の横スクロールは開いたときに今の時刻（既存の時刻があればその時刻）付近から。シート内でも横に動かせるようにする */
+.hourrow{position:relative;touch-action:pan-x pan-y}
 .scrollrow .chip.on::before,.minrow .chip.on::before{content:""}
 .seg button{padding:8px 2px}
 .memotodo-seg button{font-size:16px;padding:9px 2px}
@@ -2924,8 +2926,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.8.0";
-const APP_BUILD="2026/12/17 12:25";
+const APP_VERSION="v10.8.1";
+const APP_BUILD="2026/12/17 13:05";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -5192,7 +5194,20 @@ function parseTimeParts(t){const m=/^(\d{1,2}):(\d{2})$/.exec(t||"");return m?{h
 function fmtTime(h,m){return String(((h%24)+24)%24).padStart(2,"0")+":"+String(m).padStart(2,"0")}
 function focusHourFor(curTime,nowHour){const p=parseTimeParts(curTime);return p?p.h:((nowHour===undefined?new Date().getHours():nowHour)%24)}
 function hourScrollLeft(rowWidth,btnLeft,btnWidth){return Math.max(0,Math.round(btnLeft-rowWidth/2+btnWidth/2))}
-function scrollHourRows(){try{document.querySelectorAll(".hourrow").forEach(row=>{const btn=row.querySelector('button[data-hour="'+row.dataset.focusHour+'"]');if(btn)row.scrollLeft=hourScrollLeft(row.clientWidth,btn.offsetLeft,btn.offsetWidth)})}catch(e){}}
+function scrollHourRows(){
+ const apply=()=>{try{document.querySelectorAll(".hourrow").forEach(row=>{
+  const btn=row.querySelector('button[data-hour="'+row.dataset.focusHour+'"]');if(!btn)return;
+  /* offsetLeftはシート基準になることがあるため、画面上の位置の差で計算する */
+  if(btn.getBoundingClientRect&&row.getBoundingClientRect){
+   const br=btn.getBoundingClientRect(),rr=row.getBoundingClientRect();
+   row.scrollLeft=Math.max(0,Math.round(row.scrollLeft+(br.left-rr.left)-(row.clientWidth-btn.offsetWidth)/2));
+  }else row.scrollLeft=hourScrollLeft(row.clientWidth,btn.offsetLeft,btn.offsetWidth);
+ })}catch(e){}};
+ apply();
+ /* iPhoneでは描画直後に位置が確定していないことがあるため、次の描画でもう一度合わせる */
+ if(typeof requestAnimationFrame==="function")requestAnimationFrame(()=>requestAnimationFrame(apply));
+ else if(typeof setTimeout==="function")setTimeout(apply,60);
+}
 function timePickerHTML(curTime,hourFn,minFn,noneCall,pendingHour){
  const p=parseTimeParts(curTime);
  const selHour=p?p.h:(pendingHour===undefined||pendingHour===null?null:pendingHour);
@@ -11064,6 +11079,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.8.1","予定・Todo・ミカサの時刻選択（横スクロール）が、開いたときに今の時刻付近から始まるようにした。すでに時刻が入っている場合はその時刻付近から始まる。0時からスクロールしなくてよくなった"],
  ["2026年12月17日","v10.8.0","メモ・Todo・連絡帳も下の＋ボタン方式にそろえた。＋を押すと何を追加するか（メモ／リスト／フォルダ、Todo／リスト、連絡先／フォルダ）を選ぶシートが開き、選ぶと入力が開く。上の大きな追加ボタンは外してすっきりした"],
  ["2026年12月17日","v10.7.3","記録が無いときの案内文の改行を直した。文の途中で切れず、文の切れ目で改行する"],
  ["2026年12月17日","v10.7.2","NOWカードに、今の予定が終わるまでの残り時間（あと◯時間◯分）を表示するようにした"],
