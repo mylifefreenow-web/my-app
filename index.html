@@ -2043,17 +2043,32 @@ function undoDelete(){
  save();render();toast(restored?"元に戻しました":"戻せる記録がありませんでした");
 }
 let rowSwipeStartPos=null;
-function rowSwipeStart(ev){const t=ev.touches&&ev.touches[0];if(t)rowSwipeStartPos={x:t.clientX,y:t.clientY,at:Date.now()}}
+function rowSwipeStart(ev){const t=ev.touches&&ev.touches[0];if(t)rowSwipeStartPos={x:t.clientX,y:t.clientY,at:Date.now(),el:ev.currentTarget}}
+function rowSwipeMove(ev){
+ const st=rowSwipeStartPos,t=ev.touches&&ev.touches[0];if(!st||!t||!st.el)return;
+ const dx=t.clientX-st.x,dy=t.clientY-st.y;
+ if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)){
+  st.el.style.transition="none";
+  st.el.style.transform="translateX("+Math.max(-90,Math.min(90,dx))+"px)";
+ }
+}
 function rowSwipeEnd(ev,kind,id,date){
  const st=rowSwipeStartPos;rowSwipeStartPos=null;
  const t=ev.changedTouches&&ev.changedTouches[0];if(!st||!t)return;
  const dx=t.clientX-st.x,dy=t.clientY-st.y;
- if(Date.now()-st.at>900||Math.abs(dx)<70||Math.abs(dy)>45)return;
+ if(st.el){st.el.style.transition="transform .18s";st.el.style.transform=""}
+ if(Date.now()-st.at>1200||Math.abs(dx)<56||Math.abs(dy)>50)return;
+ ui._rowSwipeAt=Date.now();
  if(ev.preventDefault)ev.preventDefault();
  if(kind==="todo"){
   if(dx>0)toggleTodo(id);else deleteTodo(id);
  }else if(kind==="sched"){
   if(dx>0)toggleDone(id,date);else deleteSchedById(id);
+ }else if(kind==="memo"){
+  if(dx>0){
+   const item=memoItem(date,id);
+   if(item&&!item.locked){item.pinned=!item.pinned;item.updatedAt=Date.now();save();toast(item.pinned?"ピン留めしました":"ピン留めを外しました");render()}
+  }else trashMemoItem(date,id);
  }
 }
 function trashSelData(){if(!ui.trashSel||typeof ui.trashSel!=="object")ui.trashSel={};return ui.trashSel}
@@ -3319,8 +3334,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.19.0";
-const APP_BUILD="2026/12/17 19:23";
+const APP_VERSION="v10.19.1";
+const APP_BUILD="2026/12/17 19:27";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -5455,7 +5470,7 @@ function schedRow(o){
  const s=o.sched;
  const done=(s.doneDates||[]).includes(o.date);
  const cat=byId(data.schedCats,s.catId);
- return '<div class="row todoline2'+(done?" done scheddone":"")+'"'+lpAttrs("sched",s.id)+' ontouchstart="rowSwipeStart(event)" ontouchend="rowSwipeEnd(event,\'sched\',\''+s.id+'\',\''+o.date+'\')">'
+ return '<div class="row todoline2'+(done?" done scheddone":"")+'"'+lpAttrs("sched",s.id)+' ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'sched\',\''+s.id+'\',\''+o.date+'\')">'
   +'<button type="button" class="todocheck'+(done?" done":"")+'" style="--checkc:'+schedColor(s)+'" aria-label="'+(done?"完了を取り消す":"完了にする")+'" '
   +'onclick="toggleDone(\''+s.id+"','"+o.date+"')\">"+(done?"✓":"")+"</button>"
   +'<span class="grow"><button type="button" class="todotap2" aria-label="予定を編集" onclick="editSched(\''+s.id+"')\">"
@@ -9956,6 +9971,7 @@ function memoRowHTML(entry,opts){
   +' onclick="memoRowClick(event,function(){'+click+"})\""
   +' onpointerdown="memoPressStart(event,\''+kind+"','"+item.id+'\')"'
   +' onpointerup="memoPressCancel()" onpointermove="memoPressCancel()" onpointerleave="memoPressCancel()"'
+  +' ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'memo\',\''+item.id+'\',\''+kind+'\')"'
   +' oncontextmenu="event.preventDefault();openMemoMenu(\''+kind+"','"+item.id+'\')">';
  if(isF)h+='<span class="draghandle" title="ドラッグで並び替え" onpointerdown="folderDragStart(event,\''+item.id+'\')" onclick="event.preventDefault();event.stopPropagation()">☰</span>';
  const kindIcon=isF?"📁":(item.kind==="list"?"📋":"📝");
@@ -9979,6 +9995,7 @@ function memoPressStart(ev,kind,id){
 }
 function memoPressCancel(){if(memoPressTimer){clearTimeout(memoPressTimer);memoPressTimer=null}}
 function memoRowClick(ev,fn){
+ if(ui._rowSwipeAt&&Date.now()-ui._rowSwipeAt<700)return;
  if(ui._memoLpAt&&Date.now()-ui._memoLpAt<900){ui._memoLpAt=0;return}
  fn();
 }
@@ -11020,7 +11037,7 @@ function todoDueSmall(t){
 }
 function todoRowHTML(t,showPath){
  const due=todoDueSmall(t);
- let h='<div class="row todoline2'+(t.done?" done":"")+'"'+(t.isMemo?"":lpAttrs("todo",t.id))+(t.isMemo?"":' ontouchstart="rowSwipeStart(event)" ontouchend="rowSwipeEnd(event,\'todo\',\''+t.id+'\')"')+'>'
+ let h='<div class="row todoline2'+(t.done?" done":"")+'"'+(t.isMemo?"":lpAttrs("todo",t.id))+(t.isMemo?"":' ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'todo\',\''+t.id+'\')"')+'>'
   +'<button type="button" class="todocheck'+(t.done?" done":"")+'"'
   +(t.color?' style="--checkc:'+esc(t.color)+'"':"")
   +' aria-label="'+(t.done?"未完了に戻す":"完了にする")+'" '
@@ -12084,6 +12101,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.19.1","スワイプで指に付いて行が動くようにした。予定・Todo・メモ・リスト・フォルダの行が横に動き、離すと戻る。メモ・リスト・フォルダは右スワイプでピン留めの付け外し、左スワイプでゴミ箱へ移す確認が出る。既存の記録はそのまま"],
  ["2026年12月17日","v10.19.0","スワイプ・一括選択・検索の絞り込みを取り入れた。予定とTodoは右スワイプで完了、左スワイプでゴミ箱へ移せる（確認と取り消しは今まで通り）。予定・Todo・メモのゴミ箱では、チェックで複数選んでまとめて戻す／完全に削除できる。横断検索は種類（メモ・予定・家計簿・連絡帳・Todo）と期間（全部・今月・今年）で絞れる。既存の記録はそのまま"],
  ["2026年12月17日","v10.18.2","予定の繰り返しでトグルや種類を押すと、上の時刻スクロールがプルプル動いていたのを直した。画面全体を描き直さず、その場のON・OFFと見出しだけを変えるようにしたので、時刻の位置は動かない。既存の記録はそのまま"],
  ["2026年12月17日","v10.18.1","予定の繰り返しで「祭日は表示しない」のトグルを押すと、繰り返しの開閉が閉じて変更が見えなかったのを直した。トグルや繰り返しの種類を押しても開いたままになり、ON・OFFをその場で確認できる。既存の記録はそのまま"],
