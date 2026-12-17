@@ -3405,8 +3405,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.24.1";
-const APP_BUILD="2026/12/17 21:15";
+const APP_VERSION="v10.24.2";
+const APP_BUILD="2026/12/17 21:16";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -8582,7 +8582,8 @@ function mikasaCardHTML(){
  h+='<label class="field" style="margin-top:12px"><span style="color:var(--ink);font-weight:900">短い言葉で入力してください</span>'
   +'<span style="display:flex;gap:8px"><input type="text" id="nl-text" style="flex:1;min-width:0;border:3px solid var(--ink);background:var(--surface);font-weight:800" placeholder="例：運動／食事／予定" onkeydown="if(event.key===\'Enter\')parseNatural()">'
   +'<button type="button" class="btn primary" style="flex:none;padding:0 20px" onclick="parseNatural()">送る</button></span></label>'
-  +'<div class="chips">'+WIZ_CATS.map(c=>'<button type="button" class="chip" style="--c:'+c[2]+'" onclick="startWizard(\''+c[0]+'\')">'+c[1]+'</button>').join("")+'</div>'
+  +'<div class="chips">'+WIZ_CATS.map(c=>'<button type="button" class="chip" style="--c:'+c[2]+'" onclick="startWizard(\''+c[0]+'\')">'+c[1]+'</button>').join("")
+  +'<button type="button" class="chip" style="--c:#3d9dbd" onclick="mikasaExample(\'水 1杯\');parseNatural()">水 1杯</button></div>' 
   +'<p class="muted" style="margin:2px 0 8px">上の言葉を押すか、短い言葉を書いて「送る」を押してください。例：'+examples[0]+'／'+examples[1]+'</p>'
   +'<div class="chips">'+examples.map(ex=>'<button type="button" class="chip" style="--c:#e09a4e" onclick="mikasaExample(\''+ex+'\')">'+ex+'</button>').join("")+'</div>'
   +'<button class="btn full" style="margin-top:10px" onclick="startWizard()">質問に答えて入力する</button>';
@@ -12346,6 +12347,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.24.2","ミカサのカテゴリの言葉に「水 1杯」を追加した。押すと確認画面が出る。既存の記録はそのまま"],
  ["2026年12月17日","v10.24.1","水は目安の50％を超えたら合格にした。目安11杯なら6杯で赤いバッジが消える。表示にも合格ラインを出した。既存の記録はそのまま"],
  ["2026年12月17日","v10.24.0","ミカサの登録後に次の提案を出すようにした。運動の後は一服、食事の後は予定確認など。提案には必ずスキップボタンを付けた。「いま入力したもの」を押すと1つ前のステップに戻れる。既存の記録はそのまま"],
  ["2026年12月17日","v10.23.10","ミカサ画面のタイトルからネコの絵文字を外した。既存の記録はそのまま"],
