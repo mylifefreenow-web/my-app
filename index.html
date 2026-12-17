@@ -37,6 +37,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .pos{color:var(--ok)}.neg{color:var(--err)}
 .explain{background:var(--tint-warm);border-left:5px solid var(--yellow);border-radius:16px;padding:12px 14px;margin-top:12px}
 .explain p{margin:4px 0;font-weight:700}
+/* v10.11.4: 返済パターン例は、パターンごとにグレーの濃さを変えた枠で見分けやすくする */
+.debt-pattern{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 10px}
+.debt-pattern p{margin:0;font-weight:700;line-height:1.75}
+.debt-pattern .dp-head{font-weight:900;margin-bottom:2px}
 .btn{touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:pointer;border:0;border-radius:16px;min-height:50px;padding:8px 18px;font-weight:800;background:var(--bg);box-shadow:0 4px 0 var(--line);transition:transform .08s}
 .btn:active{transform:translateY(3px);box-shadow:none}
 .btn.primary{background:var(--red);color:#fff;box-shadow:0 4px 0 var(--red-d)}
@@ -2595,6 +2599,26 @@ function debtAdvice(now){
  }
  return{base,paidThisMonth,idealLow,ideal,idealHigh,patterns,lines};
 }
+/* パターンごとにグレーの濃さ（背景と左の線）を変えて、1行ずつ・パターンずつ見分けやすくする */
+function debtAdviceHTML(adv){
+ if(!adv.patterns||!adv.patterns.length)return mikasaBubble(adv.lines);
+ const shades=[[6,30],[12,50],[18,70]];
+ const intro=adv.lines[0],closing=adv.lines[adv.lines.length-1];
+ let inner='<p style="margin:0 0 10px;font-weight:700">'+mikasaLineHTML(intro)+'</p>'
+  +'<p style="margin:0 0 8px;font-weight:900">返済パターン例</p>';
+ adv.patterns.forEach((p,i)=>{
+  const s=shades[Math.min(i,shades.length-1)];
+  inner+='<div class="debt-pattern" style="background:color-mix(in srgb,var(--ink) '+s[0]+'%,var(--surface));border-left:5px solid color-mix(in srgb,var(--ink) '+s[1]+'%,transparent)">'
+   +'<p class="dp-head">パターン'+(i+1)+'（'+esc(p.label)+'）</p>'
+   +'<p>'+mikasaLineHTML("毎月 "+yen(p.amount)+" くらい")+'</p>'
+   +'<p>'+mikasaLineHTML("→ 残る額の約"+p.pct+"％"+p.pctSuffix)+'</p>'
+   +'<p>'+mikasaLineHTML("→ "+p.tail(p.months))+'</p></div>';
+ });
+ inner+='<p style="margin:0;font-weight:700">'+mikasaLineHTML(closing)+'</p>';
+ return '<div style="display:flex;gap:10px;align-items:flex-start;margin-top:12px"><div style="flex:none;text-align:center">'+mikasaAvatar(58)+'<div style="font-size:12px;font-weight:800">ミカサ</div></div>'
+  +'<div style="flex:1;min-width:0;background:var(--tint-warm);border-radius:4px 18px 18px 18px;padding:12px 14px;line-height:1.75;line-break:strict;word-break:normal;overflow-wrap:break-word">'
+  +inner+"</div></div>";
+}
 const DEBT_AMOUNTS=[4000,8000,12000,16000,20000,24000,28000,32000];
 function debtAmountScrollHTML(selected,onPick){
  return '<div class="scrollrow" role="group" aria-label="返済額（4,000円単位）">'
@@ -2704,7 +2728,7 @@ function debtHTML(){
   +'<button type="button" class="btn blue" onclick="saveDebtPrincipal()">元金を保存</button></div>'
   +'<p class="muted" style="margin:4px 0 0">利息はなしで計算しています。</p></div>';
  /* ミカサのアドバイス */
- h+='<div class="card"><h2 class="h2">ミカサのアドバイス（目安）</h2>'+mikasaBubble(adv.lines)+'</div>';
+ h+='<div class="card"><h2 class="h2">ミカサのアドバイス（目安）</h2>'+debtAdviceHTML(adv)+'</div>';
  /* シミュレーション */
  h+='<div class="card"><h2 class="h2">返済シミュレーション</h2>'
   +'<div class="field"><span>毎月いくら返す？</span>'
@@ -11602,7 +11626,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月17日","v10.11.4","返済ページのミカサのアドバイスを、パターン例の形にした。パターン1（控えめ）・パターン2（バランス型）・パターン3（早めに終わらせたい）ごとに、毎月の額・残る額の何％か・完済までの期間を分けて出す"],
+ ["2026年12月17日","v10.11.4","返済ページのミカサのアドバイスを、パターン例の形にした。パターン1（控えめ）・パターン2（バランス型）・パターン3（早めに終わらせたい）ごとに、毎月の額・残る額の何％か・完済までの期間を分けて出す。パターンごとにグレーの濃さを変えた枠にして見分けやすくした"],
  ["2026年12月17日","v10.11.3","ミカサの長い説明文を読みやすくした。文や節の切れ目で改行し、段落の間隔も空ける。金額・割合・日付などの数字のまとまりは途中で切れない"],
  ["2026年12月17日","v10.11.2","家計簿を開いたときの縦の長さを短くした。残高・実質あと使える額・よく使う・新しい記録5件はそのまま出し、レシート・チャージ、月末の見通し・食費予算、記録の残り、引き落とし日、返済は閉じた折りたたみから開く形にした。次の引き落としと食費予算の残りは見出しに出る"],
  ["2026年12月17日","v10.11.1","設定の文字の大きさを5段階にした。「普通」を真ん中に、小さい側2段階（かなり小さい・小さい）と大きい側2段階（大きい・かなり大きい）から選べる。今までの「標準」は普通、「大きめ」は大きいとして引き継ぐ"],
