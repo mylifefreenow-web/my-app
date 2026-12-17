@@ -3469,8 +3469,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.27.25";
-const APP_BUILD="2026/12/17 23:35";
+const APP_VERSION="v10.27.26";
+const APP_BUILD="2026/12/17 23:36";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -4223,7 +4223,7 @@ function render(){
   }
  }catch(e){}
  const warn=saveFailureBannerHTML();
- const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,mikasa:mikasaHTML,apps:appsHTML};
+ const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,mikasa:mikasaHTML,apps:appsHTML,speech:speechHTML};
  const appEl=$("app");
  if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
  const prevExSheet=appEl&&appEl.querySelector?appEl.querySelector(".todo-sheet.ex-sheet"):null;
@@ -8400,7 +8400,7 @@ function homePinsHTML(){
 }
 function speechRowHTML(){
  return '<div class="speechrow">'
-  +'<button type="button" class="btn blue" onclick="speakToday()">今日を読み上げ</button>'
+  +'<button type="button" class="btn blue" onclick="go(\'speech\')">今日を読み上げ</button>'
   +'<button type="button" class="btn" onclick="stopSpeech()">⏹ 止める</button></div>';
 }
 function weatherSpeechLine(){
@@ -8441,6 +8441,29 @@ function mikasaSpeechText(){
  if(nd){const info=debitInfo(nd);
   parts.push("次の引き落としは"+nd.name+"で、"+(info.days===0?"今日":info.days===1?"明日":"あと"+info.days+"日")+"、目安"+num(info.amount)+"円です。"+(info.isCredit?"あと払いです。":info.enough?"引き落とし可です。":"残高不足です。あと"+num(info.short)+"円必要です。"));}
  return parts.join("");
+}
+function speakText(text){
+ const synth=typeof window!=="undefined"?window.speechSynthesis:null;
+ if(!synth||typeof SpeechSynthesisUtterance==="undefined"){toast("この環境では読み上げが使えません");return false}
+ try{synth.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="ja-JP";u.rate=0.95;
+  const voices=synth.getVoices?synth.getVoices():[];const ja=voices.find(v=>String(v.lang||"").toLowerCase().startsWith("ja"));
+  if(ja)u.voice=ja;synth.speak(u);toast("読み上げています");return true}
+ catch(e){toast("読み上げを始められませんでした");return false}
+}
+function speakKind(kind){
+ const todays=occurrencesOn(today()),todos=todosForDay(today());
+ if(kind==="schedule")return speakText(todays.length?"今日の予定は"+todays.length+"件です。"+todays.map(o=>o.sched.title+(o.sched.time?"、"+o.sched.time.replace(":","時")+"分から":"")).join("。")+"。":"今日の予定はありません。");
+ if(kind==="todo")return speakText(todos.length?"期限のTodoは"+todos.length+"件です。"+todos.map(x=>x.text).join("、")+"。":"期限のTodoはありません。");
+ if(kind==="money"){const totalBal=data.accounts.filter(a=>!a.archived).reduce((sum,a)=>sum+balanceOf(a.id),0);return speakText("残高の合計は"+num(totalBal)+"円です。")}
+ if(kind==="water"){const wt=waterTarget(),wc=waterCupsOn(today());return speakText("水は"+wc+"杯飲んでいて、合格ラインは"+(Math.floor(wt.cups/2)+1)+"杯、目安は"+wt.cups+"杯です。")}
+ if(kind==="weather")return speakText(weatherSpeechLine()||"天気はまだ取得できていません。");
+ return speakToday();
+}
+function speechHTML(){
+ const items=[["schedule","📅","予定だけ"],["todo","✅","Todoだけ"],["money","👛","お金だけ"],["water","💧","水だけ"],["weather","☀️","天気だけ"],["all","🔊","全部"]];
+ return appHeadHTML({title:"読み上げ",sub:"聞きたいものだけ選べます"})
+  +'<div class="quick-grid">'+items.map(([id,icon,name])=>'<button type="button" class="quick-tile" onclick="speakKind(\''+id+'\')"><span style="font-size:26px">'+icon+'</span><b>'+name+'</b></button>').join("")+'</div>'
+  +'<button type="button" class="btn full" style="margin-top:14px" onclick="stopSpeech()">⏹ 止める</button>';
 }
 function speakToday(){
  const synth=typeof window!=="undefined"?window.speechSynthesis:null;
@@ -12493,6 +12516,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.27.26","読み上げページを作り、予定・Todo・お金・水・天気・全部から選べるようにした。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.25","ミカサのTodoに期限の時刻入力を追加した。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.24","戻るボタンに薄い枠を付け、昼でも見えるようにした。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.23","丸い戻るボタンを白丸に黒太字にした。既存の記録はそのまま"],
