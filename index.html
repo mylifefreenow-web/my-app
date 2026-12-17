@@ -1609,6 +1609,14 @@ html[data-font-level="large2"] body{zoom:1.08}
 .manual-section:nth-of-type(even){background:color-mix(in srgb,var(--ink) 3%,var(--surface))}
 .manual-head{font-weight:900;color:var(--ink)}
 .manual-line{padding-left:1em;text-indent:-1em}
+/* v10.12.0: メモ画面は検索・件数つき折りたたみ行・間隔を空けたシンプルな行 */
+.mm-hl{margin:0 0 8px;padding:0 14px}
+.mm-hl>summary{padding:12px 0}
+.mm-hl .inner{display:grid;gap:8px;padding-bottom:12px}
+.mm-list{background:transparent;border:0;box-shadow:none;padding:0;display:grid;gap:8px;margin:0 0 12px}
+.mm-row{background:var(--panel);border:1.5px solid var(--line-soft);border-radius:16px;
+ box-shadow:0 2px 6px rgba(43,54,80,.04);padding:12px 14px;min-height:56px}
+.mm-row::after{display:none}
 </style>
 </head>
 <body>
@@ -2961,16 +2969,17 @@ let ui={finMonth:today().slice(0,7),mealDate:today(),exDate:today(),schedRange:"
 const TABS=[["home","🏠","ホーム"],["schedule","📅","予定"],["meal","🍚","食事"],["exercise","🏃","運動"],["finance","👛","家計簿"],["memotodo","📝","メモ・Todo"],["contacts","📇","連絡帳"],["settings","⚙️","設定"]];
 /* v6.3.0: メモとTodoは下部メニュー・ドロワーで1項目。内部の画面は memo / todo のままで、
    最後に開いていた側を data.display.memoTodoSide に覚える */
-function memoTodoSide(){return data.display&&data.display.memoTodoSide==="todo"?"todo":"memo"}
+function memoTodoSide(){const v=data.display&&data.display.memoTodoSide;return (v==="todo"||v==="list")?v:"memo"}
 function rememberMemoTodoSide(side){
- if(side!=="memo"&&side!=="todo")return;
+ if(side!=="memo"&&side!=="list"&&side!=="todo")return;
  if(!data.display||typeof data.display!=="object")data.display={};
  if(data.display.memoTodoSide!==side){data.display.memoTodoSide=side;save()}
 }
 function memoTodoSegHTML(){
  const n=navBadges().todo;
- return '<div class="seg memotodo-seg" role="tablist" aria-label="メモとTodoの切り替え">'
+ return '<div class="seg memotodo-seg" role="tablist" aria-label="メモとリストとTodoの切り替え">'
   +'<button type="button" role="tab" aria-selected="'+(tab==="memo")+'" class="'+(tab==="memo"?"on":"")+'" onclick="go(\'memo\')">メモ</button>'
+  +'<button type="button" role="tab" aria-selected="'+(tab==="list")+'" class="'+(tab==="list"?"on":"")+'" onclick="go(\'list\')">リスト</button>'
   +'<button type="button" role="tab" aria-selected="'+(tab==="todo")+'" class="'+(tab==="todo"?"on":"")+'" onclick="go(\'todo\')">Todo'
   +(n?'<span class="segbadge" aria-label="未完了'+n+'件">'+badgeLabel(n)+"</span>":"")+"</button></div>";
 }
@@ -2982,7 +2991,7 @@ function go(t){
  ui.drawerOpen=false;ui._drawerShown=false;ui.weightForm=null;ui.folderEdit=null;
  if(document.body&&document.body.style)document.body.style.overflow="";
  if(t==="meal"){ui.mealView="";ui.mealForm=null;ui.mealAddOpen=false}
- if(t==="memo"){ui.memoView="";ui.editNoteId="";ui.memoMenu=null;ui.memoListMenu=false;ui.memoAddOpen=false;ui.noteFolderId="";ui.memoQuery=""}
+ if(t==="memo"||t==="list"){ui.memoView="";ui.editNoteId="";ui.memoMenu=null;ui.memoListMenu=false;ui.memoAddOpen=false;ui.noteFolderId="";ui.memoQuery=""}
  if(t==="todo"){ui.todoFolderId="";ui.todoQuery="";ui.todoFilter="all";ui.todoForm=null;ui.todoFormOpen=false;ui.todoAddOpen=false;ui.todoMenuOpen=false;ui.todoView="list";ui.todoListForm=null;ui.todoEditList=false}
  if(t==="contacts"){ui.contactFolderId="";ui.contactQuery="";ui.contactForm=null;ui.contactFormOpen=false;ui.contactAddOpen=false}
  if(t==="finance"){ui.finFormOpen=false;ui.finForm=null;ui.debtOpen=false;ui.debtFormOpen=false;ui.debitFormOpen=false}
@@ -3005,7 +3014,7 @@ function setSwipeNav(v){
  data.display.swipeNav=!!v;save();
  toast(v?"スライド切替をオンにしました":"スライド切替をオフにしました");render();
 }
-function swipeCurrentId(){return (tab==="memo"||tab==="todo")?"memotodo":tab}
+function swipeCurrentId(){return (tab==="memo"||tab==="list"||tab==="todo")?"memotodo":tab}
 function swipeTargetId(dir){
  const order=NAV_TABS.map(t=>t[0]);
  const i=order.indexOf(swipeCurrentId());
@@ -3066,7 +3075,7 @@ function swipeTouchCancel(){swipeStart=null}
 /* ---------- v4.6.0: ページ直行アイコン（URLのハッシュで開く場所を指定） ---------- */
 const DEEP_LINKS=[["schedule","📅","予定"],["finance-input","👛","家計簿の入力"],["finance","👛","家計簿"],
  ["meal","🍚","食事"],["exercise","🏃","運動"],["water","💧","水"],["mikasa","🪜","段階的入力"],
- ["memo","📝","メモ"],["todo","✅","Todo"],["contacts","📇","連絡帳"],["search","🔍","横断検索"],["settings","⚙️","設定"],["home","🏠","ホーム"]];
+ ["memo","📝","メモ"],["list","📋","リスト"],["todo","✅","Todo"],["contacts","📇","連絡帳"],["search","🔍","横断検索"],["settings","⚙️","設定"],["home","🏠","ホーム"]];
 function deepLinkBase(){
  try{return String(location.href||"").split("#")[0]}catch(e){return ""}
 }
@@ -3080,7 +3089,7 @@ function applyDeepLink(hash){
   try{const el=document.getElementById("water-card");if(el&&el.scrollIntoView)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"})}catch(e){}
   return key;
  }
- const tabs=["schedule","finance","meal","exercise","memo","todo","contacts","search","settings"];
+ const tabs=["schedule","finance","meal","exercise","memo","list","todo","contacts","search","settings"];
  if(tabs.includes(key)){go(key);return key}
  go("home");return "home";
 }
@@ -3098,8 +3107,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.11.5";
-const APP_BUILD="2026/12/17 16:24";
+const APP_VERSION="v10.12.0";
+const APP_BUILD="2026/12/17 16:27";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -3107,7 +3116,8 @@ const PAGE_GUIDES={
  meal:"食事の記録は下の＋から。朝・昼・夜・間食を選ぶと入力が開きます",
  exercise:"下の＋から有酸素・筋トレを選んで記録。水の記録もこのページにあります",
  finance:"記録は＋から。買い物カート・引き落とし・返済もこのページにあります",
- memo:"追加は下の＋から。メモ・リスト・フォルダを選べます。期限を付けるとTodoにも出ます",
+ memo:"追加は下の＋から。メモ・フォルダを選べます。期限を付けるとTodoにも出ます",
+ list:"リストだけを集めた画面です。追加は下の＋から、見本・定番も選べます",
  todo:"追加は下の＋から。Todo・リストを選べます。○をタップすると完了になります",
  contacts:"追加は下の＋から。連絡先・フォルダを選べます。電話ボタンでそのまま掛けられます",
  settings:"プロフィール・表示・バックアップはここ。探しものは上の検索も使えます",
@@ -3278,7 +3288,7 @@ function drawerHTML(){
   +'<button type="button" class="drawer-close" aria-label="メニューを閉じる" onclick="closeDrawer()">✕</button></div>'
   +'<div class="drawer-sec">メニュー</div>';
  for(const[id,icon,name]of TABS){
-  const active=id==="memotodo"?(tab==="memo"||tab==="todo"):tab===id;
+  const active=id==="memotodo"?(tab==="memo"||tab==="list"||tab==="todo"):tab===id;
   const badge=id==="memotodo"?bd.todo:bd[id];
   h+=drawerItemHTML(icon,name,subs[id]||"","drawerGo('"+id+"')",active,badge?badgeLabel(badge):"");
  }
@@ -3800,7 +3810,7 @@ function render(){
  applyFontScale();applyNightTheme();applyDisplayPrefs();persistDrafts();
  const bd=navBadges();
  const navBtn=([id,icon,name],cls)=>{
-  const active=id==="memotodo"?(tab==="memo"||tab==="todo"):tab===id;
+  const active=id==="memotodo"?(tab==="memo"||tab==="list"||tab==="todo"):tab===id;
   const badge=id==="memotodo"?bd.todo:bd[id];
   return '<button data-tab="'+id+'" class="'+(cls||"")+(active?"on":"")+'" onclick="go(\''+id+'\')"><span class="ico">'+icon+"</span>"+name+badgeHTML(badge)+"</button>";
  };
@@ -3821,7 +3831,7 @@ function render(){
   }
  }catch(e){}
  const warn=saveFailureBannerHTML();
- const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML};
+ const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML};
  const appEl=$("app");
  if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
  const prevExSheet=appEl&&appEl.querySelector?appEl.querySelector(".todo-sheet.ex-sheet"):null;
@@ -9563,17 +9573,35 @@ function memoChildren(parentId){
  });
  return all;
 }
-function memoSearchResults(q){
+function memoSearchResults(q,page){
  const s=normJP(q);
- const folders=data.folders.filter(f=>folderVisible(f)&&folderScope(f)==="memo"&&normJP(f.name+" "+(f.tags||[]).map(t=>"#"+t).join(" ")).includes(s))
+ const wantList=page==="list";
+ const folders=wantList?[]:data.folders.filter(f=>folderVisible(f)&&folderScope(f)==="memo"&&normJP(f.name+" "+(f.tags||[]).map(t=>"#"+t).join(" ")).includes(s))
   .map(item=>({kind:"folder",item}));
  const notes=data.notes.filter(n=>{
   if(!noteVisible(n))return false;
+  if(wantList!==(n.kind==="list"))return false;
   const cat=(byId(data.memoCats||[],n.catId)||{}).name||"";
   const text=(n.title||"")+" "+notePlainText(n)+" "+(n.url||"")+" "+(n.tags||[]).map(t=>"#"+t).join(" ")+" "+cat;
   return normJP(text).includes(s);
  }).map(item=>({kind:"note",item}));
  return folders.concat(notes);
+}
+/* v10.12.0: リスト画面は、フォルダの中のものも含めてリストだけを集める */
+function listEntries(){
+ const mode=memoSettings().sortMode;
+ const notes=data.notes.filter(n=>noteVisible(n)&&n.kind==="list").map(item=>({kind:"note",item}));
+ notes.sort((a,b)=>{
+  if((a.item.pinned?1:0)!==(b.item.pinned?1:0))return (b.item.pinned?1:0)-(a.item.pinned?1:0);
+  if(mode==="name")return normJP(a.item.title||"無題のリスト").localeCompare(normJP(b.item.title||"無題のリスト"),"ja");
+  if(mode==="upd")return (b.item.updatedAt||0)-(a.item.updatedAt||0);
+  if(mode==="pri"&&noteImportance(b.item)!==noteImportance(a.item))return noteImportance(b.item)-noteImportance(a.item);
+  const oa=typeof a.item.sortOrder==="number"?a.item.sortOrder:1e9;
+  const ob=typeof b.item.sortOrder==="number"?b.item.sortOrder:1e9;
+  if(oa!==ob)return oa-ob;
+  return (b.item.updatedAt||0)-(a.item.updatedAt||0);
+ });
+ return notes;
 }
 function memoRowHTML(entry,opts){
  opts=opts||{};
@@ -9585,7 +9613,7 @@ function memoRowHTML(entry,opts){
  const upd=!isF&&item.updatedAt?(()=>{const d=new Date(item.updatedAt);
   return (d.getMonth()+1)+"月"+d.getDate()+"日 更新"})():"";
  const dueMeta=!isF&&noteDueValid(item)?("期限 "+dateLabel(item.due)+(item.dueTime?" "+item.dueTime:"")+(item.todoDone?"・完了":"")):"";
- const meta=[isF?memoChildren(item.id).length+"件":upd,dueMeta,cat?"["+cat+"]":"",
+ const meta=[isF?memoChildren(item.id).filter(e=>e.kind==="folder"||e.item.kind!=="list").length+"件":upd,dueMeta,cat?"["+cat+"]":"",
   (item.tags&&item.tags.length)?"#"+item.tags.join(" #"):"",
   opts.showPath?folderPath(isF?item.parentId:item.folderId):""].filter(Boolean).join("　");
  const click=isF?"openMemoFolder('"+item.id+"')":"openNote('"+item.id+"')";
@@ -9634,36 +9662,28 @@ function cycleMemoSort(){
 function setMemoSort(mode){memoSettings().sortMode=mode;save();render()}
 function highlightsHTML(){
  const s=memoSettings(),limit=s.limit===0?9999:(s.limit||10);
- const pins=data.notes.filter(n=>noteVisible(n)&&n.pinned);
- const impFolders=data.folders.filter(f=>folderVisible(f)&&folderScope(f)==="memo"&&(f.stars||0)>=4)
+ const wantList=tab==="list";
+ const pins=data.notes.filter(n=>noteVisible(n)&&n.pinned&&(n.kind==="list")===wantList);
+ const impFolders=wantList?[]:data.folders.filter(f=>folderVisible(f)&&folderScope(f)==="memo"&&(f.stars||0)>=4)
   .sort((a,b)=>(b.stars||0)-(a.stars||0)||normJP(a.name).localeCompare(normJP(b.name),"ja"));
- const impNotes=data.notes.filter(n=>noteVisible(n)&&noteImportance(n)>=4)
+ const impNotes=data.notes.filter(n=>noteVisible(n)&&(n.kind==="list")===wantList&&noteImportance(n)>=4)
   .sort((a,b)=>noteImportance(b)-noteImportance(a)||normJP(a.title).localeCompare(normJP(b.title),"ja"));
- let h="";
- /* 重要なフォルダ・メモは表面に（折りたたみに隠さない） */
- if(impFolders.length||impNotes.length){
-  h+='<div class="mm-important"><h3>重要'+helpBtn("memoImportant")+'</h3>'+helpBox("memoImportant");
-  if(impFolders.length){
-   h+='<div class="mm-imp-sec">重要なフォルダ　'+impFolders.length+'件</div>'
-    +impFolders.slice(0,limit).map(f=>memoRowHTML({kind:"folder",item:f},{showPath:true})).join("");
-   if(impFolders.length>limit)h+='<p class="muted">ほか '+(impFolders.length-limit)+'件（設定で表示件数を変えられます）</p>';
-  }
-  if(impNotes.length){
-   h+='<div class="mm-imp-sec">重要なメモ　'+impNotes.length+'件</div>'
-    +impNotes.slice(0,limit).map(n=>memoRowHTML({kind:"note",item:n},{showPath:true})).join("");
-   if(impNotes.length>limit)h+='<p class="muted">ほか '+(impNotes.length-limit)+'件（設定で表示件数を変えられます）</p>';
-  }
-  h+="</div>";
- }
- const section=(title,list,key,entryOf)=>{
-  let x='<details class="mm-hl" '+(s[key]?"open":"")+' ontoggle="memoSettings().'+key+'=this.open;save()"><summary>'
-   +title+"　"+list.length+"件"+helpBtn("memoPin--"+key)+'</summary><div class="inner">'+helpBox("memoPin--"+key);
+ /* v10.12.0: ピン留め・重要なフォルダ・重要なメモ／リストは件数つきの折りたたみ行。
+    開いた状態はこの起動中だけ覚え、開いた直後は閉じていて目が疲れない形にする */
+ const section=(title,list,key,helpKey,entryOf)=>{
+  const stateKey=tab+"-"+key;
+  const open=!!(ui.memoHlOpen&&ui.memoHlOpen[stateKey]);
+  let x='<details class="mm-hl" '+(open?"open":"")
+   +' ontoggle="ui.memoHlOpen=ui.memoHlOpen||{};ui.memoHlOpen[\''+stateKey+'\']=this.open"><summary>'
+   +title+"　"+list.length+"件"+helpBtn(helpKey)+'</summary><div class="inner">'+helpBox(helpKey);
   x+=list.length?list.slice(0,limit).map(y=>memoRowHTML(entryOf(y),{showPath:true})).join("")
    :'<p class="muted">ありません。</p>';
   if(list.length>limit)x+='<p class="muted">ほか '+(list.length-limit)+'件（設定で表示件数を変えられます）</p>';
   return x+"</div></details>";
  };
- h+=section("ピン留め",pins,"pinOpen",n=>({kind:"note",item:n}));
+ let h=section("ピン留め",pins,"pin","memoPin",n=>({kind:"note",item:n}));
+ if(!wantList)h+=section("重要なフォルダ",impFolders,"impFolder","memoImportant",f=>({kind:"folder",item:f}));
+ h+=section("重要な"+(wantList?"リスト":"メモ"),impNotes,"impNote","memoImportant",n=>({kind:"note",item:n}));
  return h;
 }
 function memoHeadHTML(title){
@@ -9683,29 +9703,28 @@ function memoHTML(){
 }
 function memoMainHTML(){
  const s=memoSettings();
- const curId=validFolderId(ui.noteFolderId,"memo")?ui.noteFolderId:"";
+ const isListPage=tab==="list";
+ const curId=!isListPage&&validFolderId(ui.noteFolderId,"memo")?ui.noteFolderId:"";
  if(ui.noteFolderId&&!curId)ui.noteFolderId="";
  const cur=byId(data.folders,curId);
  const q=(ui.memoQuery||"").trim();
  const inFolder=!!curId&&!q;
- let h=memoHeadHTML(q?"🔍 検索":cur?esc(cur.name):"📒 メモ帳");
+ let h=memoHeadHTML(q?"🔍 検索":cur?esc(cur.name):isListPage?"📋 リスト":"📒 メモ帳");
  if(inFolder)h+='<div class="mm-crumb"><button class="btn small" onclick="memoBack()">‹ 戻る</button>'
   +'<span class="path">現在：'+esc(folderPath(curId))+"</span>"
   +'<button class="btn small" style="margin-left:auto" onclick="ui.noteFolderId=\'\';render()">全体へ</button>'
   +'<button class="btn small" onclick="openMemoMenu(\'folder\',\''+curId+'\')">⋯</button></div>';
  if(!inFolder){
  h+=memoTodoSegHTML();
- h+='<div class="mm-search"><input type="search" id="memo-q" placeholder="検索（フォルダ名・タイトル・本文・#タグ）" value="'+esc(ui.memoQuery||"")+'" '
+ h+='<div class="mm-search"><input type="search" id="memo-q" placeholder="'+(isListPage?"リストを検索（名前・中身・#タグ）":"検索（フォルダ名・タイトル・本文・#タグ）")+'" value="'+esc(ui.memoQuery||"")+'" '
   +'oninput="ui.memoQuery=this.value;render();const e=document.getElementById(\'memo-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}"></div>';
  }
- if(!inFolder)h+='<p class="muted" style="margin:0 0 10px">ピン留め・重要度'+helpBtn("memoPin")+'　ロック'+helpBtn("memoLock")+'　アーカイブ'+helpBtn("memoArchive")+'</p>'
-  +helpBox("memoPin")+helpBox("memoLock")+helpBox("memoArchive");
  if(!q&&!curId)h+=highlightsHTML();
  /* crumb is emitted right under the header when inside a folder */
- const entries=q?memoSearchResults(q):memoChildren(curId);
+ const entries=q?memoSearchResults(q,tab):isListPage?listEntries():memoChildren(curId).filter(e=>e.kind==="folder"||e.item.kind!=="list");
  h+='<div class="mm-list">';
- h+=entries.length?entries.map(e=>memoRowHTML(e,{showPath:!!q})).join("")
-  :'<p class="muted" style="padding:10px 4px">'+(q?"見つかりませんでした。":"まだ何もありません。下の＋からメモ・リスト・フォルダを作れます。")+"</p>";
+ h+=entries.length?entries.map(e=>memoRowHTML(e,{showPath:!!q||isListPage})).join("")
+  :'<p class="muted" style="padding:10px 4px">'+(q?"見つかりませんでした。":(isListPage?"まだリストがありません。下の＋から作れます。":"まだ何もありません。下の＋からメモ・フォルダを作れます。"))+"</p>";
  h+="</div>";
  const trashCount=memoTrashItems().length;
  if(!inFolder){
@@ -9718,12 +9737,12 @@ function memoMainHTML(){
  }
  /* v10.8.0: 食事・運動と同じく、下の＋から何を追加するか選ぶ */
  h+='<div class="todo-bottombar">'
-  +'<button type="button" class="todo-addbtn" aria-label="メモ・リスト・フォルダを追加" onclick="openMemoAdd()">＋</button>'
+  +'<button type="button" class="todo-addbtn" aria-label="'+(isListPage?"リストを追加":"メモ・フォルダを追加")+'" onclick="openMemoAdd()">＋</button>'
   +"</div>";
  if(ui.memoAddOpen)h+=memoAddSheetHTML();
  return h;
 }
-function openMemoAdd(){ui.memoAddOpen=true;render()}
+function openMemoAdd(){if(tab==="list"){ui.memoListMenu=true;render();return}ui.memoAddOpen=true;render()}
 function closeMemoAdd(){ui.memoAddOpen=false;render()}
 function pickMemoAdd(kind){
  ui.memoAddOpen=false;
@@ -9736,7 +9755,6 @@ function memoAddSheetHTML(){
  const inner='<p class="muted" style="margin:0 0 12px">何を追加しますか？'+(cur?'（いま「'+esc(cur.name)+'」の中）':"")+"</p>"
   +'<div class="grid2">'
   +'<button type="button" class="catbtn mealcard" style="--c:#5aa7c2" onclick="pickMemoAdd(\'note\')"><b>メモ</b><small>文章を書く</small></button>'
-  +'<button type="button" class="catbtn mealcard" style="--c:#3da97c" onclick="pickMemoAdd(\'list\')"><b>リスト</b><small>見本・定番から</small></button>'
   +'<button type="button" class="catbtn mealcard" style="--c:#e09a4e" onclick="pickMemoAdd(\'folder\')"><b>フォルダ</b><small>まとめる場所</small></button>'
   +"</div>";
  return editSheetHTML("📒 追加する","closeMemoAdd()",inner);
@@ -9804,7 +9822,7 @@ function memoListMenuHTML(){
 function openNote(id){
  const n=byId(data.notes,id);if(!n||n.deletedAt)return;
  ui.editNoteId=id;ui.memoView="edit";ui.memoSaveState=saveFailed?"⚠️ 保存できていません":"保存済み";
- tab="memo";rememberMemoTodoSide("memo");render();window.scrollTo(0,0);
+ tab=n.kind==="list"?"list":"memo";rememberMemoTodoSide(tab);render();window.scrollTo(0,0);
  if(ui._selectMemoTitle){ui._selectMemoTitle=false;const el=$("mm-title");if(el&&!n.locked){el.focus();if(el.select)el.select()}}
 }
 function memoTitleFocus(el){
@@ -10247,8 +10265,9 @@ function memoTrashHTML(){
  return h+"</div>";
 }
 function memoArchiveHTML(){
- const folders=data.folders.filter(f=>folderScope(f)==="memo"&&f.archived&&!f.deletedAt&&!inArchFolder(f.parentId));
- const notes=data.notes.filter(n=>n.archived&&!n.deletedAt&&!inArchFolder(n.folderId));
+ const wantList=tab==="list";
+ const folders=wantList?[]:data.folders.filter(f=>folderScope(f)==="memo"&&f.archived&&!f.deletedAt&&!inArchFolder(f.parentId));
+ const notes=data.notes.filter(n=>n.archived&&!n.deletedAt&&(n.kind==="list")===wantList&&!inArchFolder(n.folderId));
  let h=memoHeadHTML("📦 アーカイブ");
  h+='<div class="mm-bar"><button class="btn" onclick="memoBack()">‹戻る</button></div>'
   +'<p class="muted">見ないけれど残しておくものです。「解除」で一覧に戻ります。</p><div class="mm-list">';
@@ -10265,7 +10284,8 @@ function memoArchiveHTML(){
 }
 /* ---------- メモ帳の設定・カテゴリ・定番リスト・バックアップ ---------- */
 const MEMO_MANUAL=`■ 基本
-・下の「＋」から、メモ・リスト・フォルダを選んで作成します
+・上の切り替えは「メモ／リスト／Todo」の3つです。リストはリスト画面に集まります
+・下の「＋」から、メモ画面ではメモ・フォルダ、リスト画面ではリストを作成します
 ・フォルダやメモを長押し（または右の「⋯」）で、名前変更・移動・ゴミ箱・ロックなどのメニューが開きます
 ・フォルダは左の ☰ をドラッグで並び替えできます
 ・入力すると自動で保存されます
@@ -11417,7 +11437,7 @@ const MANUAL_SECTIONS=[
 ["食事","下の＋をタップして朝・昼・夜・間食を選ぶと、下からその食事だけの入力シートが開きます。記録をタップすると編集シートが開きます。セット（作業所B弁当など）や食品タップでカロリーを入れられ、写真も付けられます。品名とカロリーの文章を貼ってまとめて記録もできます。お金の記録は家計簿の買い物カートやレシート読み取りでどうぞ。"],
 ["運動","下の＋を押すと有酸素・筋トレを選ぶシートが開き、選ぶとそれぞれ専用の入力シートが開きます。記録をタップすると編集シートが開きます。時間や重量を入れると消費カロリーがその場で分かります。水（水分）の記録もこのページにあります。"],
 ["家計簿","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で下からシートが開き、まず種類（収入・支出・振替。最初は何も選ばれていません）を選ぶと金額・カテゴリ・口座の入力が出て記録でき、記録をタップすると編集シートが開きます。金額は入力欄と電卓を切り替えられます。PayPay・PASMO・スーパーのチャージ（業務スーパー・エコスは現金のみ）、買い物カート（買うものを先に入れておいて、買ったら支出として登録する欄。店→品名・個数・金額→カテゴリ→確認の順に進み、決定で計上）、レシート読み取り（撮影すると品名・カテゴリ・値段・支払い方法を読み取ります）、引き落とし日、タバコ・自販機の集計、返済ページ、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。PayPayが足りないときは、不足分を銀行口座からチャージして支払う一括記録もできます。"],
-["メモ・Todo","下のメニューの「メモ・Todo」から開き、上部の切り替えでメモとTodoを行き来できます。最後に開いていた側が次も開きます。メモはフォルダ・メモ・チェックリストを入れるメモ帳です。ピン留め、★の重要度、タグ、ロック、アーカイブ、ゴミ箱があります。入力すると自動で保存されます。メモに期限を付けるとTodoリストにも出て、完了も連動します。★4つ以上の重要なフォルダとメモは、メモページの上の「重要」にすぐ見える形で出ます。"],
+["メモ・Todo","下のメニューの「メモ・Todo」から開き、上部の切り替えでメモ・リスト・Todoを行き来できます。最後に開いていた側が次も開きます。メモ画面はフォルダとメモだけ、リスト（チェックリスト）はリスト画面に集まります。ピン留め、★の重要度、タグ、ロック、アーカイブ、ゴミ箱があります。入力すると自動で保存されます。メモに期限を付けるとTodoリストにも出て、完了も連動します。★4つ以上の重要なフォルダとメモはメモ画面の上、重要なリストはリスト画面の上の「重要」にすぐ見える形で出ます。"],
 ["Todo","「メモ・Todo」の上部の切り替えで開く、やることの一覧です。期限を入れると期限切れ・今日まで・明日までが分かり、★で重要度も付けられます。フォルダで分けることもできます。リストの名前変更や削除は、リストを選んで「リスト編集」か、「その他」の各リストの「編集」からできます。期限を付けたメモも「メモ」の印つきでここに出ます。"],
 ["連絡帳","連絡先をフォルダの中に作ります。名前・電話・メモで検索でき、「電話」ボタンで電話をかけられます。連絡先をタップすると、下から編集シートが開きます。フォルダの名前変更や削除は、フォルダの「編集」からできます。"],
 ["設定","プロフィール（県・市は天気に使います）、初期残高、生活保護費の内訳、カテゴリや食品の管理、文字の大きさ、初期設定ガイド、取説、記録の書き出し、実機確認チェックリスト、ページ直行アイコン、ChatGPT相談、このアプリについて、アップデート記録、エラーの記録、バックアップと復元、ゴミ箱があります。記録はこの端末の中だけにあるので、月に1回くらいのバックアップが安心です。"]
@@ -11720,6 +11740,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.12.0","メモ／Todoの切り替えに「リスト」を入れて、メモ・リスト・Todoの3つにした。リストはフォルダの中のものも含めてリスト画面に集まり、メモ画面からはリストを外してすっきりした。メモの追加はメモ・フォルダ、リストの追加はリスト画面の下の＋から。既存のメモ・リスト・Todoはそのまま。メモ画面は検索欄と、ピン留め・重要なフォルダ・重要なメモの件数つき折りたたみ行、間隔を空けたシンプルなフォルダ行にした"],
  ["2026年12月17日","v10.11.5","返済アドバイスで使った読みやすさの配慮を全体に広げた。ヘルプ・取説・ミカサ・各ページの説明など、長い文は文の切れ目で改行し、段落の間隔を空け、まとまりごとに薄い色分けをする。色は強くしていない"],
  ["2026年12月17日","v10.11.4","返済ページのミカサのアドバイスを、パターン例の形にした。パターン1（控えめ）・パターン2（バランス型）・パターン3（早めに終わらせたい）ごとに、毎月の額・残る額の何％か・完済までの期間を分けて出す。パターンごとにグレーの濃さを変えた枠にして見分けやすくした"],
  ["2026年12月17日","v10.11.3","ミカサの長い説明文を読みやすくした。文や節の切れ目で改行し、段落の間隔も空ける。金額・割合・日付などの数字のまとまりは途中で切れない"],
@@ -12163,7 +12184,7 @@ function validateBackupData(d){
  if(d.display!==undefined&&d.display.autoNightDark!==undefined&&typeof d.display.autoNightDark!=="boolean")return"夜の表示設定のデータが不正です";
  if(d.display!==undefined&&d.display.handMode!==undefined&&!["left","right","normal"].includes(d.display.handMode))return"片手モード設定のデータが不正です";
  if(d.display!==undefined&&d.display.reduceMotion!==undefined&&typeof d.display.reduceMotion!=="boolean")return"動きの設定のデータが不正です";
- if(d.display!==undefined&&d.display.memoTodoSide!==undefined&&!["memo","todo"].includes(d.display.memoTodoSide))return"メモ・Todo表示の設定データが不正です";
+ if(d.display!==undefined&&d.display.memoTodoSide!==undefined&&!["memo","list","todo"].includes(d.display.memoTodoSide))return"メモ・Todo表示の設定データが不正です";
  if(d.display!==undefined&&d.display.swipeNav!==undefined&&typeof d.display.swipeNav!=="boolean")return"スライド切替の設定データが不正です";
  if(d.homePins!==undefined&&(!Array.isArray(d.homePins)||d.homePins.some(x=>typeof x!=="string")))return"お気に入りピンのデータが不正です";
  if(d.usage!==undefined){
@@ -12542,7 +12563,7 @@ setupGuideData();deviceChecksData();morningChecksData();
   data.exTypes.splice(idx+1,0,{id:"light_work",name:"軽作業",kind:"cardio",met:1.5,part:"座っての軽い作業",archived:false});
  }
  /* v6.3.0: メモ・Todo一体化で最後に開いていた側を「無ければ追加」で移行 */
- if(!["memo","todo"].includes(data.display.memoTodoSide))data.display.memoTodoSide="memo";
+ if(!["memo","list","todo"].includes(data.display.memoTodoSide))data.display.memoTodoSide="memo";
  /* v7.1.0: プロフィールの県・市と天気キャッシュを「無ければ追加」で移行 */
  if(!data.profile||typeof data.profile!=="object")data.profile={};
  if(typeof data.profile.prefecture!=="string")data.profile.prefecture="";
