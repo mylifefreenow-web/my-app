@@ -3114,6 +3114,15 @@ function applyDeepLink(hash){
 function copyDeepLink(key){
  copyText(deepLinkBase()+"#"+key);
 }
+/* v10.12.6: 「開く」はリンク（<a href>）だとホーム画面アプリ内で
+   ハッシュだけの移動が効かないことがあるため、ボタンで直接移動する。
+   URLのハッシュもそろえるが、hashchangeの二重実行は避ける。 */
+function openDeepLink(key){
+ try{
+  if(typeof history!=="undefined"&&history.replaceState)history.replaceState(null,"","#"+key);
+ }catch(e){}
+ applyDeepLink("#"+key);
+}
 function deepLinksHTML(){
  const base=deepLinkBase();
  let h='<details class="acc"><summary>ページ直行アイコン'+helpBtn("deepLink")+'</summary><div class="inner">'+helpBox("deepLink");
@@ -3123,15 +3132,15 @@ function deepLinksHTML(){
  h+='<p class="muted">このアプリの中では共有ボタンが出ないので、アイコン作りはSafariで開いてから行ってください。</p>';
  h+=DEEP_LINKS.map(([key,icon,name])=>'<div class="row"><span class="grow"><b>'+esc(name)+'</b><small>#'+key+'</small></span>'
    +'<button type="button" class="btn small" onclick="copyDeepLink(\''+key+'\')">コピー</button>'
-   +'<a class="btn small blue" style="text-decoration:none;text-align:center" href="'+esc(base+"#"+key)+'">開く</a></div>').join("");
+   +'<button type="button" class="btn small blue" onclick="openDeepLink(\''+key+'\')">開く</button></div>').join("");
  h+='<p class="muted">「開く」は、この画面の中でその画面へ移動して試す用です。アイコンを作るときは「コピー」からSafariで開いてください。</p>';
  return h+"</div></details>";
 }
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.12.5";
-const APP_BUILD="2026/12/17 17:13";
+const APP_VERSION="v10.12.6";
+const APP_BUILD="2026/12/17 17:18";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -11791,6 +11800,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.12.6","ページ直行アイコンの「開く」がどのページも開けないのを直した。リンクではなくボタンで直接その画面へ移動するようにしたので、ミカサを含め全行で確実に開く。既存の記録はそのまま"],
  ["2026年12月17日","v10.12.5","ページ直行アイコンの一覧で「段階的入力」を「ミカサ」に改名した。各行にリンクの「コピー」ボタンを足し、Safariに貼って開いてからホーム画面に追加する作り方に案内を合わせた（このアプリの中では共有ボタンが出ないため）。既存の記録はそのまま"],
  ["2026年12月17日","v10.12.4","家賃・光熱費のような固定費と違い、削る努力ができる食費・コンビニ・タバコだけ、家計簿のカテゴリと履歴に絵文字を付けて気づきやすくした（食費🍚・コンビニ🏪・タバコ🚬）。コンビニはメモや店名から、タバコはカテゴリやメモから見分ける。他のカテゴリは文字だけのまま。既存の記録はそのまま"],
  ["2026年12月17日","v10.12.3","追加シートの右に空白が残るのを直した。文字の大きさを小さくした段階でも、シートは画面幅いっぱいに広がる。同じシートを使う場所もそろえた。既存の記録はそのまま"],
