@@ -1710,6 +1710,18 @@ input,select,textarea{font-size:max(16px,1em)!important}
 
 .update-popup.version-only{background:#f6d7d4;color:#5b2b28;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans",sans-serif;font-weight:900}
 .update-popup.version-only b{font-size:24px;margin:0}
+
+.nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border:0;border-radius:999px;padding:6px 10px;box-shadow:0 10px 28px rgba(38,50,77,.22);align-items:center;justify-content:space-between}
+.nav button{flex:1}
+.nav .nav-plus{flex:none;width:58px;height:58px;border-radius:50%;background:var(--blue);color:#fff;font-size:32px;font-weight:900;box-shadow:0 6px 18px rgba(38,50,77,.25);margin:-18px 4px 0}
+.app-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.app-tile{text-align:left;border:0;border-radius:20px;padding:18px;min-height:118px;color:var(--ink);cursor:pointer}
+.app-tile b{display:block;font-size:20px;margin:8px 0 4px}
+.app-tile small{color:var(--sub);font-weight:700;line-height:1.5}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.quick-tile{text-align:left;border:0;border-radius:18px;padding:16px;background:var(--tint-blue);color:var(--ink);cursor:pointer}
+.quick-tile b{display:block;font-size:18px;margin-bottom:4px}
+.quick-tile small{color:var(--sub);font-weight:700}
 </style>
 </head>
 <body>
@@ -3206,6 +3218,21 @@ function memoTodoSegHTML(){
 }
 /* 下部メニュー用（設定は右上の⚙️ボタンと左ドロワーへ。ホームは左端固定） */
 const NAV_TABS=TABS.filter(t=>t[0]!=="settings");
+function appsHTML(){
+ const tiles=[["schedule","📅","予定","今日からの予定"],["meal","🍚","食事","朝・昼・夜・間食"],["exercise","🏃","運動","有酸素・筋トレ・水"],["finance","👛","家計簿","収入・支出・残高"],["memo","📝","メモ","メモ・リスト"],["todo","✅","Todo","やること"],["contacts","📇","連絡帳","病院・お店など"],["mikasa","ミカサ","ミカサ","短い言葉で記録"],["trend","📈","傾向","体重・カロリー"],["settings","⚙️","設定","表示・バックアップ"]];
+ return appHeadHTML({title:"アプリ"})
+  +'<div class="app-tiles">'+tiles.map(([id,icon,name,sub],i)=>'<button type="button" class="app-tile" style="background:'+["#dff3e6","#ffe4cf","#dbeafe","#ffe1e1","#fff0c2","#e6defc"][i%6]+'" onclick="go(\''+id+'\')"><span style="font-size:26px">'+icon+'</span><b>'+name+'</b><small>'+sub+'</small></button>').join("")+'</div>';
+}
+function quickAddHTML(){
+ if(!ui.quickAdd)return "";
+ const items=[["schedule","予定","日時を決める"],["meal","食事","食べたもの"],["exercise","運動","有酸素・筋トレ"],["finance","家計簿","収入か支出"],["memo","メモ","一文・文章"],["todo","Todo","やること"],["contacts","連絡帳","病院・お店など"]];
+ return '<div class="mm-sheet-wrap" onclick="if(event.target===this){ui.quickAdd=false;render()}"><div class="mm-sheet">'
+  +'<div style="display:flex;align-items:center"><h2 class="h2" style="flex:1;text-align:center">何を記録しますか？</h2><button type="button" class="btn small" onclick="ui.quickAdd=false;render()">閉じる</button></div>'
+  +'<div class="quick-grid">'+items.map(([id,name,sub])=>'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;startWizard(\''+id+'\')"><b>'+name+'</b><small>'+sub+'</small></button>').join("")
+  +'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;ui.mikasaInput=\'水 1杯\';tab=\'mikasa\';render();parseNatural()"><b>水 1杯</b><small>水分を記録</small></button></div>'
+  +'<button type="button" class="btn full" style="margin-top:14px" onclick="ui.quickAdd=false;go(\'mikasa\')">ミカサで記録</button>'
+  +'</div></div>';
+}
 function go(t){
  if(t==="memotodo")t=memoTodoSide();
  if(!ui._backNav&&typeof tab!=="undefined"&&tab&&tab!==t){
@@ -3410,8 +3437,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.26.18";
-const APP_BUILD="2026/12/17 22:28";
+const APP_VERSION="v10.27.0";
+const APP_BUILD="2026/12/17 22:45";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -4147,8 +4174,12 @@ function render(){
  const navTabChanged=ui._lastTab!==tab;
  const prevNavScrollEl=$("nav-scroll");
  const prevNavScrollLeft=prevNavScrollEl?prevNavScrollEl.scrollLeft:null;
- $("nav").innerHTML=navBtn(NAV_TABS[0],"nav-home ")
-  +'<div class="nav-scroll" id="nav-scroll">'+NAV_TABS.slice(1).map(t=>navBtn(t)).join("")+"</div>";
+ $("nav").innerHTML=
+  '<button class="'+(tab==="home"?"on":"")+'" onclick="go(\'home\')"><span class="ico">🏠</span>今日</button>'
+  +'<button class="'+(tab==="timeline"?"on":"")+'" onclick="go(\'timeline\')"><span class="ico">🕐</span>タイムライン</button>'
+  +'<button class="nav-plus" aria-label="記録を追加" onclick="ui.quickAdd=true;render()">＋</button>'
+  +'<button class="'+(tab==="search"?"on":"")+'" onclick="go(\'search\')"><span class="ico">🔍</span>検索</button>'
+  +'<button class="'+(tab==="apps"?"on":"")+'" onclick="go(\'apps\')"><span class="ico">▦</span>アプリ</button>';
  try{
   const nav=$("nav"),btn=nav&&nav.querySelector?nav.querySelector(".nav-scroll button.on"):null;
   if(navTabChanged){
@@ -4158,12 +4189,12 @@ function render(){
   }
  }catch(e){}
  const warn=saveFailureBannerHTML();
- const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,mikasa:mikasaHTML};
+ const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,mikasa:mikasaHTML,apps:appsHTML};
  const appEl=$("app");
  if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
  const prevExSheet=appEl&&appEl.querySelector?appEl.querySelector(".todo-sheet.ex-sheet"):null;
  const prevExScroll=prevExSheet?prevExSheet.scrollTop:null;
- try{$("app").innerHTML=warn+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"") +(ui.photoViewId?photoViewerHTML():"")+(ui.folderCreate?folderCreateSheetHTML():"")+backBtnHTML();
+ try{$("app").innerHTML=warn+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"") +(ui.photoViewId?photoViewerHTML():"")+(ui.folderCreate?folderCreateSheetHTML():"")+quickAddHTML()+backBtnHTML();
   if(prevExScroll!==null&&appEl.querySelector){const ns=appEl.querySelector(".todo-sheet.ex-sheet");if(ns){ns.scrollTop=prevExScroll;ns.scrollLeft=0}}}
  catch(err){$("app").innerHTML=warn+'<div class="card"><h2 class="h2">⚠️ 表示エラー</h2><p class="muted">'+esc(err&&err.message||err)+'</p><button type="button" class="btn primary full" onclick="go(\'home\')">ホームへ戻る</button></div>'}
  if(typeof window!=="undefined"&&window.scrollX)window.scrollTo(0,window.scrollY||0);
@@ -12398,6 +12429,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.27.0","下のメニューを今日・タイムライン・＋・検索・アプリにシンプルにした。真ん中の＋で何を記録するか選べ、アプリでは機能がタイルで並ぶ。既存の記録はそのまま"],
  ["2026年12月17日","v10.26.18","ミカサの順番入力で「あと◯つ」を表示するようにした。夜の画面の薄い文字も明るくした。既存の記録はそのまま"],
  ["2026年12月17日","v10.26.17","更新の表示をVer 10.26.17の形にした。薄い赤のボックス、ゴシック太字。既存の記録はそのまま"],
  ["2026年12月17日","v10.26.16","更新の表示を薄い赤のボックスにして、Ve：10.26.16のようにゴシック太字で出すようにした。既存の記録はそのまま"],
