@@ -3012,8 +3012,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.11.2";
-const APP_BUILD="2026/12/17 16:12";
+const APP_VERSION="v10.11.3";
+const APP_BUILD="2026/12/17 16:15";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -7796,10 +7796,63 @@ function mikasaAvatar(size){
  +'<path d="M42 72 Q50 78 58 72" stroke="#1f2a44" stroke-width="3" fill="none" stroke-linecap="round"/>'
  +'<circle cx="26" cy="64" r="6" fill="#e8a3b5" opacity=".7"/><circle cx="74" cy="64" r="6" fill="#e8a3b5" opacity=".7"/></svg>';
 }
+/* v10.11.3: ミカサの長い文は、文や節の切れ目で改行して段落の間隔も空ける。
+   金額・割合・日付などの数字のまとまりは途中で切れないよう nowrap にする。 */
+function mikasaNumberHTML(text){
+ return esc(text).replace(/(約?\d{4}年\d{1,2}月(?:\d{1,2}日)?|約?\d{1,2}月\d{1,2}日|約?\d+年\d+(?:ヶ月|か月)|約?\d+時間\d+分|約?\d{1,2}:\d{2}|約?\d[\d,]*(?:\.\d+)?(?:円|％|%|kcal|kg|g|ml|杯|回|件|分|時間|日|月|年|ヶ月|か月|セット)?(?:[〜～-]\d[\d,]*(?:\.\d+)?(?:円|％|%|kcal|kg|g|ml|杯|回|件|分|時間|日|月|年|ヶ月|か月|セット)?)?)/g,
+  '<span style="white-space:nowrap">$1</span>');
+}
+function mikasaSplitLongClause(part){
+ const paren=part.match(/^（([\s\S]*)）([、。！？]?)$/);
+ if(paren&&paren[1].length>22){
+  const inner=(paren[1].match(/[^、。！？]+[、。！？]?/g)||[paren[1]])
+   .flatMap(x=>mikasaSplitLongClause(x));
+  inner[0]="（"+inner[0];
+  inner[inner.length-1]+="）"+paren[2];
+  return inner;
+ }
+ const out=[];let rest=part;
+ while(rest.length>22&&!rest.startsWith("（")){
+  let cut=-1;
+  for(const w of ["から","まで","より","なら","けど","ので","ため","は","が","を","に","へ","と","で","て"]){
+   let at=rest.indexOf(w);
+   while(at>=0){
+    const end=at+w.length;
+    if(end>=10&&end<=20&&end>cut)cut=end;
+    at=rest.indexOf(w,at+1);
+   }
+  }
+  if(cut<0)break;
+  out.push(rest.slice(0,cut));rest=rest.slice(cut);
+ }
+ if(rest)out.push(rest);
+ return out;
+}
+function mikasaChunks(text){
+ const raw=String(text||"").trim();
+ if(!raw)return[];
+ if(raw.length<=24)return[raw];
+ const tokens=[];
+ for(const part of (raw.match(/（[^）]*）[、。！？]?|[^、。！？＝：（）]+[、。！？＝：]?/g)||[raw])){
+  if(/^[、。！？]$/.test(part)&&tokens.length)tokens[tokens.length-1]+=part;
+  else tokens.push(...mikasaSplitLongClause(part));
+ }
+ const chunks=[];let cur="";
+ for(const part of tokens){
+  if(cur&&!/^(で|に|を|は|が|へ|と|から|まで|より|なら|けど|ので|ため)/.test(part)&&((cur.length>=10&&cur.length+part.length>20)||(cur.length>=8&&part.length>=14&&cur.length+part.length>22))){chunks.push(cur);cur=part}
+  else cur+=part;
+  if(/[。！？]$/.test(cur)&&cur.length>=10){chunks.push(cur);cur=""}
+ }
+ if(cur)chunks.push(cur);
+ return chunks.length?chunks:[raw];
+}
+function mikasaLineHTML(line){
+ return String(line||"").split(/\n+/).map(part=>mikasaChunks(part).map(mikasaNumberHTML).join("<br>")).join("<br>");
+}
 function mikasaBubble(lines){
  return '<div style="display:flex;gap:10px;align-items:flex-start;margin-top:12px"><div style="flex:none;text-align:center">'+mikasaAvatar(58)+'<div style="font-size:12px;font-weight:800">ミカサ</div></div>'
- +'<div style="flex:1;background:var(--tint-warm);border-radius:4px 18px 18px 18px;padding:12px 14px">'
- +lines.map(l=>'<p style="margin:4px 0;font-weight:700">'+esc(l)+"</p>").join("")+"</div></div>";
+ +'<div style="flex:1;min-width:0;background:var(--tint-warm);border-radius:4px 18px 18px 18px;padding:12px 14px;line-height:1.75;line-break:strict;word-break:normal;overflow-wrap:break-word">'
+ +lines.map(l=>'<p style="margin:0 0 10px;font-weight:700">'+mikasaLineHTML(l)+"</p>").join("")+"</div></div>";
 }
 /* ---------- v4.4.0: ミカサ例文チップ（時間帯と今日の記録状況で入れ替え） ---------- */
 function mikasaExamples(now){
@@ -11522,6 +11575,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.11.3","ミカサの長い説明文を読みやすくした。文や節の切れ目で改行し、段落の間隔も空ける。金額・割合・日付などの数字のまとまりは途中で切れない"],
  ["2026年12月17日","v10.11.2","家計簿を開いたときの縦の長さを短くした。残高・実質あと使える額・よく使う・新しい記録5件はそのまま出し、レシート・チャージ、月末の見通し・食費予算、記録の残り、引き落とし日、返済は閉じた折りたたみから開く形にした。次の引き落としと食費予算の残りは見出しに出る"],
  ["2026年12月17日","v10.11.1","設定の文字の大きさを5段階にした。「普通」を真ん中に、小さい側2段階（かなり小さい・小さい）と大きい側2段階（大きい・かなり大きい）から選べる。今までの「標準」は普通、「大きめ」は大きいとして引き継ぐ"],
  ["2026年12月17日","v10.11.0","アプリ全体の絵文字を見直した。タイトルと下のメニューは残し、カテゴリ・口座・履歴・一覧など繰り返し並ぶ場所は文字だけにした。カテゴリ等の文字は左寄せにし、サブタイトルや見出しはタイトルより目立たせすぎない段落のような形に整えた"],
