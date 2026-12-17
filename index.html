@@ -1295,6 +1295,20 @@ html{scroll-padding-top:108px}
 .drawer-head small{font-weight:900}
 .mm-editor-head{top:96px}
 
+/* v10.5.3: 導線（各ページの「次の一手」と朝の確認への入口） */
+.page-guide{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 12px;
+ background:var(--surface);border:2px solid var(--line);border-left:6px solid var(--blue);
+ border-radius:13px;color:var(--sub);font-size:13.5px;font-weight:700;line-height:1.45}
+.page-guide b{color:var(--ink);flex:none}
+.morning-entry{display:flex;align-items:center;gap:10px;width:100%;text-align:left;cursor:pointer;
+ margin:0 0 10px;padding:12px 14px;background:var(--surface);color:var(--ink);
+ border:2px solid var(--blue);border-radius:16px;box-shadow:0 3px 0 var(--line);font:inherit}
+.morning-entry .mico{font-size:26px;flex:none}
+.morning-entry .mmain{flex:1;min-width:0}
+.morning-entry .mmain b{display:block;font-size:17px}
+.morning-entry .mmain small{display:block;color:var(--sub);font-weight:700;margin-top:1px}
+.morning-entry .mchev{flex:none;color:var(--blue-d);font-size:22px;font-weight:900}
+
 /* ---------- v7.1.0: ホームの天気（小さな1行カード） ---------- */
 .weatherline{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:9px 12px;
  background:var(--surface);border:2px solid var(--line);border-radius:15px;box-shadow:0 3px 0 var(--line)}
@@ -2901,8 +2915,41 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.5.2";
-const APP_BUILD="2026/12/17 09:14";
+const APP_VERSION="v10.5.3";
+const APP_BUILD="2026/12/17 09:17";
+/* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
+const PAGE_GUIDES={
+ home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
+ schedule:"予定は行をタップで編集、追加は右上の＋から。期限のTodoもここに出ます",
+ meal:"朝・昼・夜・間食のカードをタップすると、その食事の入力が開きます",
+ exercise:"有酸素・筋トレのカードをタップで記録。水の記録もこのページにあります",
+ finance:"記録は＋から。買い物リスト・引き落とし・返済もこのページにあります",
+ memo:"メモは＋から追加。期限を付けるとTodoにも出ます",
+ todo:"やることは＋から追加。○をタップすると完了になります",
+ contacts:"フォルダを開いて連絡先を追加。電話ボタンでそのまま掛けられます",
+ settings:"プロフィール・表示・バックアップはここ。探しものは上の🔍検索も使えます",
+ trend:"食事・運動・体重の流れを見て、次に直すところを決めるページです",
+ search:"メモ・予定・家計簿・連絡帳・Todoをまとめて探せます"
+};
+function pageGuideHTML(){
+ const g=PAGE_GUIDES[tab];
+ if(!g)return "";
+ return '<p class="page-guide"><b>次の一手</b><span>'+esc(g)+'</span></p>';
+}
+function openMorning(){
+ tab="home";ui.homeOpen="morning";ui.drawerOpen=false;ui._drawerShown=false;
+ render();
+ try{const el=document.getElementById("menu-morning")||document.getElementById("tile-morning");
+  if(el&&el.scrollIntoView)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"})}catch(e){}
+}
+function morningEntryHTML(){
+ if(!morningVisible())return "";
+ const n=morningRemaining();
+ return '<button type="button" class="morning-entry" onclick="openMorning()" aria-label="朝の確認リストを開く">'
+  +'<span class="mico" aria-hidden="true">🌅</span><span class="mmain"><b>朝の確認リスト</b>'
+  +'<small>あと'+n+'件（体重・水・今日の予定・Todo）</small></span>'
+  +'<span class="mchev" aria-hidden="true">›</span></button>';
+}
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -2914,7 +2961,7 @@ function appHeadHTML(o){
   +'<div class="apphead-title"><h2>'+o.title+'</h2></div>'
   +'<div class="apphead-right"><span class="ver">'+APP_VERSION+'</span><div class="apphead-btns">'+refreshBtnHTML()+settingsBtnHTML()+'</div></div></div>'
   +(sub?'<p class="apphead-sub">'+sub+'</p>':"")
-  +'</div>';
+  +'</div>'+(o.back?"":pageGuideHTML());
 }
 function menuBtnHTML(){
  return '<button type="button" class="menubtn" aria-label="メニューを開く" onclick="openDrawer()">☰</button>';
@@ -3050,6 +3097,7 @@ function drawerHTML(){
   h+=drawerItemHTML(icon,name,subs[id]||"","drawerGo('"+id+"')",active,badge?badgeLabel(badge):"");
  }
  h+='<div class="drawer-sec">便利な入口</div>'
+  +(morningVisible()?drawerItemHTML("🌅","朝の確認リスト","あと"+morningRemaining()+"件（体重・水・予定・Todo）","openMorning()",tab==="home"&&ui.homeOpen==="morning",badgeLabel(morningRemaining())):"")
   +drawerItemHTML("📈","傾向と対策","食事・運動・体重の判定","drawerGo('trend')",tab==="trend","")
   +drawerItemHTML("🛒","買い物リスト","店・品名・金額を家計簿へ","drawerAction('shopping')",false,"")
   +drawerItemHTML("🐱","ミカサに記録","一問一答で全カテゴリ登録","drawerAction('mikasa')",false,"")
@@ -4397,6 +4445,7 @@ function homeHTML(){
  let h=headerHTML();
  /* お知らせはあるときだけ、メニューの上に小さく */
  h+='<div class="home-top">';
+ h+=morningEntryHTML();
  h+=weatherHTML();
  h+=backupReminderHTML();
  h+=balanceGuideHTML();
@@ -10905,6 +10954,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.5.3","導線を整えた。朝の確認リストへの入口をホームの上とメニューに置き、各ページの上に「次の一手」を短く表示するようにした"],
  ["2026年12月17日","v10.5.2","ミカサのキーワードに「水 1杯」を登録し、水分記録として読み取るようにした"],
  ["2026年12月17日","v10.5.1","食品にハム1枚（25kcal）を追加し、朝ごはんセットを白米100g・目玉焼き・ハム1枚の3点（合計271kcal）にした"],
  ["2026年12月17日","v10.5.0","優先順位への対応。保存に失敗したら今の変更を取り消して元の状態に戻すようにし、食事写真の圧縮を強くして容量超過を防ぎやすくした。バックアップ保存・コピーでも保存結果を確認し、データ形式の版を通常データにも記録、移行処理を版ごとに分け、壊れた項目を除外した件数を記録するようにした。祝日データは年ごとに整理し、URLは外部URLのみ登録できる仕様を明記した"],
