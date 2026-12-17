@@ -1832,7 +1832,7 @@ function fmtSavedAt(v){
  return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日 "+pad(d.getHours())+":"+pad(d.getMinutes());
 }
 function saveStateLabel(){
- if(saveFailed||!storageOK)return "⚠️ 保存できていません";
+ if(saveFailed||!storageOK)return "保存できていません";
  if(!lastSavedAt)return "まだ保存されていません";
  return "✓ 保存済み（"+fmtSavedAt(lastSavedAt)+"）";
 }
@@ -2967,11 +2967,11 @@ function applyDeepLink(hash){
 }
 function deepLinksHTML(){
  const base=deepLinkBase();
- let h='<details class="acc"><summary>🔗 ページ直行アイコン'+helpBtn("deepLink")+'</summary><div class="inner">'+helpBox("deepLink");
+ let h='<details class="acc"><summary>ページ直行アイコン'+helpBtn("deepLink")+'</summary><div class="inner">'+helpBox("deepLink");
  h+='<p class="muted">ホーム画面に「予定」「家計簿の入力」「水」などのアイコンを置いて、タップでその画面が直接開くようにできます。</p>';
- h+='<p class="muted"><b>⚠️ 先に確認してください。</b>アイコンごとに記録の保存場所が分かれてしまう可能性があります。まず1つだけ作って、そのアイコンで記録した内容が今までのアイコンにも出るか確認してから増やしてください。作る前に、下の「バックアップと復元」でバックアップを取るのもおすすめです。</p>';
+ h+='<p class="muted"><b>先に確認してください。</b>アイコンごとに記録の保存場所が分かれてしまう可能性があります。まず1つだけ作って、そのアイコンで記録した内容が今までのアイコンにも出るか確認してから増やしてください。作る前に、下の「バックアップと復元」でバックアップを取るのもおすすめです。</p>';
  h+='<p class="muted"><b>作り方</b>：①下のリンクを開く ②共有ボタン（□に↑）を押す ③「ホーム画面に追加」を選ぶ ④名前を付けて「追加」。</p>';
- h+=DEEP_LINKS.map(([key,icon,name])=>'<div class="row"><span class="ico">'+icon+'</span><span class="grow"><b>'+esc(name)+'</b><small>#'+key+'</small></span>'
+ h+=DEEP_LINKS.map(([key,icon,name])=>'<div class="row"><span class="grow"><b>'+esc(name)+'</b><small>#'+key+'</small></span>'
    +'<a class="btn small blue" style="text-decoration:none;text-align:center" href="'+esc(base+"#"+key)+'">開く</a></div>').join("");
  h+='<p class="muted">リンクをタップすると、その画面へ移動します（この画面で試せます）。</p>';
  return h+"</div></details>";
@@ -2979,8 +2979,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.10.8";
-const APP_BUILD="2026/12/17 14:08";
+const APP_VERSION="v10.10.9";
+const APP_BUILD="2026/12/17 15:50";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -2991,7 +2991,7 @@ const PAGE_GUIDES={
  memo:"追加は下の＋から。メモ・リスト・フォルダを選べます。期限を付けるとTodoにも出ます",
  todo:"追加は下の＋から。Todo・リストを選べます。○をタップすると完了になります",
  contacts:"追加は下の＋から。連絡先・フォルダを選べます。電話ボタンでそのまま掛けられます",
- settings:"プロフィール・表示・バックアップはここ。探しものは上の🔍検索も使えます",
+ settings:"プロフィール・表示・バックアップはここ。探しものは上の検索も使えます",
  trend:"食事・運動・体重の流れを見て、次に直すところを決めるページです",
  search:"メモ・予定・家計簿・連絡帳・Todoをまとめて探せます"
 };
@@ -10927,17 +10927,17 @@ function deleteContact(id){
 }
 
 /* ---------- 設定 ---------- */
-function manageListHTML(title,items,kind){
+function manageListHTML(title,items,kind,plain){
  return '<details class="acc" id="manage-'+kind+'"'+(ui.openManage===kind?" open":"")+'><summary>'+title+helpBtn("categories--"+kind)+'</summary><div class="inner">'+helpBox("categories--"+kind)
- +items.map(i=>'<div class="row"><span class="grow">'+(i.icon?i.icon+" ":"")+'<b>'+esc(i.name)+'</b>'
+ +items.map(i=>'<div class="row"><span class="grow">'+(plain?"":(i.icon?i.icon+" ":""))+'<b>'+esc(i.name)+'</b>'
    +(i.archived?' <span class="muted">（非表示）</span>':"")
-   +(kind==="schedCats"&&i.countdown?' <span class="muted">🔔カウントダウン</span>':"")
+   +(kind==="schedCats"&&i.countdown?' <span class="muted">'+(plain?"":"🔔")+'カウントダウン</span>':"")
    +(kind==="foods"?' <span class="muted">'+esc(i.group||"食べ物")+"・"+i.kcal+"kcal/"+esc(i.unit)+"</span>":"")
    +(kind==="exTypes"?' <span class="muted">'+(i.kind==="cardio"?"有酸素 "+i.met+"METs":"筋トレ "+esc(i.part))+"</span>":"")
    +'</span><button class="btn small" onclick="editMaster(\''+kind+"','"+i.id+'\')">編集</button>'
    +'<button class="btn small" onclick="toggleArchive(\''+kind+"','"+i.id+'\')">'+(i.archived?"表示":"非表示")+"</button>"
    +'<button class="btn small danger" onclick="deleteMaster(\''+kind+"','"+i.id+'\')">削除</button></div>').join("")
- +'<button class="btn yellow full" onclick="addMaster(\''+kind+'\')">➕ 追加する</button></div></details>';
+ +'<button class="btn yellow full" onclick="addMaster(\''+kind+'\')">'+(plain?"":"➕ ")+'追加する</button></div></details>';
 }
 function masterArray(kind){return{incomeCats:data.incomeCats,expenseCats:data.expenseCats,foods:data.foods,exTypes:data.exTypes,schedCats:data.schedCats,mealSets:data.mealSets}[kind]}
 function masterUsed(kind,id){
@@ -11146,7 +11146,7 @@ return '<div class="banner" style="display:flex;align-items:center;gap:10px;flex
 }
 function setupSettingsHTML(){
 const rest=setupRemainingSteps().length;
-return '<details class="acc"><summary>🐱 初期設定ガイド'+helpBtn("setupGuide")+'</summary><div class="inner">'+helpBox("setupGuide")
+return '<details class="acc"><summary>初期設定ガイド'+helpBtn("setupGuide")+'</summary><div class="inner">'+helpBox("setupGuide")
 +'<p class="muted">'+(rest
 ?"終わっていない項目があと"+rest+"件あります。残高・プロフィール（県・市を含む）・食費予算・生活保護費の内訳・返済の元金を、ミカサと一問一答で入れられます。スキップもできます。"
 :"初期設定は全部終わっています。残高やプロフィールが変わったら、もう一度実行できます。")+'</p>'
@@ -11154,19 +11154,19 @@ return '<details class="acc"><summary>🐱 初期設定ガイド'+helpBtn("setup
 +(rest?"初期設定ガイドを始める":"初期設定ガイドをもう一度やる")+'</button></div></details>';
 }
 const MANUAL_SECTIONS=[
-["🏠 ホーム","2列タイルの画面です。タイルをタップすると、その下に詳細が大きく開きます。上の方に今の天気と気温（設定のプロフィールで県・市を入れると出ます）があり、「1時間ごとの天気を見る」で時刻・天気・降水・気温・風の横スクロール表が開きます。タイルはミカサへの記録、いつもの記録、今日の進み具合（今日のバランスと週の振り返りもこの中）、次の予定、残高、体重です。朝は「朝の確認リスト」も出ます。保存に失敗すると画面の上に警告が出ます。"],
-["🐱 ミカサに記録","「段階的入力」はミカサが1つずつ質問する入力方法で、🎤で声でも答えられます。「書く」は気軽な一文で伝える方法です。例：「電気代 口座 5000」「コンビニ タバコ 600」「自販機 コーヒー 現金 120」「明日 10時 予定」「散歩 20分」「チェストプレス 20kg 10回 3セット」「メモ 明日までに提出」「体重 65.5kg」「体重 65kg 昨日」「水 1杯」「天気は？」「引き落とし確認」「返済 4000円」「レシート読み取り」「初期設定」。キーワードを登録しておくと最優先で読み取ります。"],
-["📅 予定","今日・明日・1週間・今月・来月のタブで予定を見られます。下の＋で追加し、予定タップで編集シートが開きます。繰り返しや「祭日は表示しない」も設定できます。病院・注射・更新などはカウントダウンで1年先まで見られます。完了にするとバッジが消えます。"],
-["🍚 食事","下の＋をタップして朝・昼・夜・間食を選ぶと、下からその食事だけの入力シートが開きます。記録をタップすると編集シートが開きます。セット（作業所B弁当など）や食品タップでカロリーを入れられ、写真も付けられます。品名とカロリーの文章を貼ってまとめて記録もできます。お金の記録は家計簿の買い物カートやレシート読み取りでどうぞ。"],
-["🏃 運動","下の＋を押すと有酸素・筋トレを選ぶシートが開き、選ぶとそれぞれ専用の入力シートが開きます。記録をタップすると編集シートが開きます。時間や重量を入れると消費カロリーがその場で分かります。水（水分）の記録もこのページにあります。"],
-["👛 家計簿","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で下からシートが開き、まず種類（収入・支出・振替。最初は何も選ばれていません）を選ぶと金額・カテゴリ・口座の入力が出て記録でき、記録をタップすると編集シートが開きます。金額は入力欄と電卓を切り替えられます。PayPay・PASMO・スーパーのチャージ（業務スーパー・エコスは現金のみ）、買い物カート（買うものを先に入れておいて、買ったら支出として登録する欄。店→品名・個数・金額→カテゴリ→確認の順に進み、決定で計上）、レシート読み取り（撮影すると品名・カテゴリ・値段・支払い方法を読み取ります）、引き落とし日、タバコ・自販機の集計、返済ページ、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。PayPayが足りないときは、不足分を銀行口座からチャージして支払う一括記録もできます。"],
-["📝 メモ・Todo","下のメニューの「メモ・Todo」から開き、上部の切り替えでメモとTodoを行き来できます。最後に開いていた側が次も開きます。メモはフォルダ・メモ・チェックリストを入れるメモ帳です。ピン留め、★の重要度、タグ、ロック、アーカイブ、ゴミ箱があります。入力すると自動で保存されます。メモに期限を付けるとTodoリストにも出て、完了も連動します。★4つ以上の重要なフォルダとメモは、メモページの上の「⭐ 重要」にすぐ見える形で出ます。"],
-["✅ Todo","「メモ・Todo」の上部の切り替えで開く、やることの一覧です。期限を入れると期限切れ・今日まで・明日までが分かり、★で重要度も付けられます。フォルダで分けることもできます。リストの名前変更や削除は、リストを選んで「✏️ リスト編集」か、「その他」の各リストの✏️からできます。期限を付けたメモも「📝メモ」の印つきでここに出ます。"],
-["📇 連絡帳","連絡先をフォルダの中に作ります。名前・電話・メモで検索でき、📞で電話をかけられます。連絡先をタップすると、下から編集シートが開きます。フォルダの名前変更や削除は、フォルダの✏️からできます。"],
-["⚙️ 設定","プロフィール（県・市は天気に使います）、初期残高、生活保護費の内訳、カテゴリや食品の管理、文字の大きさ、初期設定ガイド、取説、記録の書き出し、実機確認チェックリスト、ページ直行アイコン、ChatGPT相談、このアプリについて、アップデート記録、エラーの記録、バックアップと復元、ゴミ箱があります。記録はこの端末の中だけにあるので、月に1回くらいのバックアップが安心です。"]
+["ホーム","2列タイルの画面です。タイルをタップすると、その下に詳細が大きく開きます。上の方に今の天気と気温（設定のプロフィールで県・市を入れると出ます）があり、「1時間ごとの天気を見る」で時刻・天気・降水・気温・風の横スクロール表が開きます。タイルはミカサへの記録、いつもの記録、今日の進み具合（今日のバランスと週の振り返りもこの中）、次の予定、残高、体重です。朝は「朝の確認リスト」も出ます。保存に失敗すると画面の上に警告が出ます。"],
+["ミカサに記録","「段階的入力」はミカサが1つずつ質問する入力方法で、🎤で声でも答えられます。「書く」は気軽な一文で伝える方法です。例：「電気代 口座 5000」「コンビニ タバコ 600」「自販機 コーヒー 現金 120」「明日 10時 予定」「散歩 20分」「チェストプレス 20kg 10回 3セット」「メモ 明日までに提出」「体重 65.5kg」「体重 65kg 昨日」「水 1杯」「天気は？」「引き落とし確認」「返済 4000円」「レシート読み取り」「初期設定」。キーワードを登録しておくと最優先で読み取ります。"],
+["予定","今日・明日・1週間・今月・来月のタブで予定を見られます。下の＋で追加し、予定タップで編集シートが開きます。繰り返しや「祭日は表示しない」も設定できます。病院・注射・更新などはカウントダウンで1年先まで見られます。完了にするとバッジが消えます。"],
+["食事","下の＋をタップして朝・昼・夜・間食を選ぶと、下からその食事だけの入力シートが開きます。記録をタップすると編集シートが開きます。セット（作業所B弁当など）や食品タップでカロリーを入れられ、写真も付けられます。品名とカロリーの文章を貼ってまとめて記録もできます。お金の記録は家計簿の買い物カートやレシート読み取りでどうぞ。"],
+["運動","下の＋を押すと有酸素・筋トレを選ぶシートが開き、選ぶとそれぞれ専用の入力シートが開きます。記録をタップすると編集シートが開きます。時間や重量を入れると消費カロリーがその場で分かります。水（水分）の記録もこのページにあります。"],
+["家計簿","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で下からシートが開き、まず種類（収入・支出・振替。最初は何も選ばれていません）を選ぶと金額・カテゴリ・口座の入力が出て記録でき、記録をタップすると編集シートが開きます。金額は入力欄と電卓を切り替えられます。PayPay・PASMO・スーパーのチャージ（業務スーパー・エコスは現金のみ）、買い物カート（買うものを先に入れておいて、買ったら支出として登録する欄。店→品名・個数・金額→カテゴリ→確認の順に進み、決定で計上）、レシート読み取り（撮影すると品名・カテゴリ・値段・支払い方法を読み取ります）、引き落とし日、タバコ・自販機の集計、返済ページ、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。PayPayが足りないときは、不足分を銀行口座からチャージして支払う一括記録もできます。"],
+["メモ・Todo","下のメニューの「メモ・Todo」から開き、上部の切り替えでメモとTodoを行き来できます。最後に開いていた側が次も開きます。メモはフォルダ・メモ・チェックリストを入れるメモ帳です。ピン留め、★の重要度、タグ、ロック、アーカイブ、ゴミ箱があります。入力すると自動で保存されます。メモに期限を付けるとTodoリストにも出て、完了も連動します。★4つ以上の重要なフォルダとメモは、メモページの上の「⭐ 重要」にすぐ見える形で出ます。"],
+["Todo","「メモ・Todo」の上部の切り替えで開く、やることの一覧です。期限を入れると期限切れ・今日まで・明日までが分かり、★で重要度も付けられます。フォルダで分けることもできます。リストの名前変更や削除は、リストを選んで「✏️ リスト編集」か、「その他」の各リストの✏️からできます。期限を付けたメモも「📝メモ」の印つきでここに出ます。"],
+["連絡帳","連絡先をフォルダの中に作ります。名前・電話・メモで検索でき、📞で電話をかけられます。連絡先をタップすると、下から編集シートが開きます。フォルダの名前変更や削除は、フォルダの✏️からできます。"],
+["設定","プロフィール（県・市は天気に使います）、初期残高、生活保護費の内訳、カテゴリや食品の管理、文字の大きさ、初期設定ガイド、取説、記録の書き出し、実機確認チェックリスト、ページ直行アイコン、ChatGPT相談、このアプリについて、アップデート記録、エラーの記録、バックアップと復元、ゴミ箱があります。記録はこの端末の中だけにあるので、月に1回くらいのバックアップが安心です。"]
 ];
 function manualHTML(){
-let h='<details class="acc"><summary>📖 取説（使い方）'+helpBtn("manual")+'</summary><div class="inner">'+helpBox("manual");
+let h='<details class="acc"><summary>取説（使い方）'+helpBtn("manual")+'</summary><div class="inner">'+helpBox("manual");
 h+=MANUAL_SECTIONS.map(([title,body])=>
 '<details class="acc" style="box-shadow:none;border:2px solid var(--line)"><summary>'+esc(title)+'</summary>'
 +'<div class="inner"><p style="margin:0">'+esc(body)+'</p></div></details>').join("");
@@ -11292,13 +11292,13 @@ ui.exportMonth=dstr(new Date(y,m-1+n,1)).slice(0,7);render();
 function exportHTML(){
 const ym=ui.exportMonth||today().slice(0,7);
 const[y,m]=ym.split("-").map(Number);
-return '<details class="acc"><summary>📋 記録の書き出し'+helpBtn("exportText")+'</summary><div class="inner">'+helpBox("exportText")
+return '<details class="acc"><summary>記録の書き出し'+helpBtn("exportText")+'</summary><div class="inner">'+helpBox("exportText")
 +'<div class="btns" style="align-items:center;justify-content:space-between">'
 +'<button type="button" class="btn small" onclick="moveExportMonth(-1)">‹ 前の月</button>'
 +'<b>'+y+"年"+m+'月</b>'
 +'<button type="button" class="btn small" onclick="moveExportMonth(1)">次の月 ›</button></div>'
 +'<textarea id="export-text" readonly style="min-height:180px">'+esc(exportMonthText(ym))+'</textarea>'
-+'<button type="button" class="btn blue full" onclick="copyText(document.getElementById(\'export-text\').value)">📋 コピーする</button>'
++'<button type="button" class="btn blue full" onclick="copyText(document.getElementById(\'export-text\').value)">コピーする</button>'
 +'<p class="muted">メモアプリやChatGPTに貼り付けられます。金額や体重が含まれるので、送る前に確認してください。</p>'
 +myosWeeklyHTML()
 +"</div></details>";
@@ -11318,17 +11318,17 @@ function myosWeeklyHTML(){
 return '<div style="margin-top:14px"><p style="margin:0 0 6px"><b>🌐 My OS連携メモ</b>'
 +helpBtn("myos")+'</p>'+helpBox("myos")
 +'<textarea id="myos-text" readonly style="min-height:76px">'+esc(myosWeeklyText())+'</textarea>'
-+'<button type="button" class="btn blue full" onclick="copyMyosWeekly()">📋 My OS用の一文をコピー</button></div>';
++'<button type="button" class="btn blue full" onclick="copyMyosWeekly()">My OS用の一文をコピー</button></div>';
 }
 const DEVICE_CHECKS=[
-["voice","🎤 音声入力","ミカサの段階的入力で「🎤 話して答える」が使える"],
-["drag","☰ フォルダのドラッグ","メモのフォルダをドラッグで並び替えできる"],
-["deeplink","🔗 直行アイコンの共有","ページ直行アイコンで記録がメインのアイコンと共有される"],
-["navscroll","↔️ 下部メニューの横スクロール","下のメニューを横にスクロールして全部のタブに行ける"],
-["drawer","☰ 左ドロワー","左上の☰でメニューが開閉できる"],
-["homescreen","🏠 ホーム画面から保存","ホーム画面のアイコンから開いて、記録が次も残っている"],
-["backup","💾 バックアップ","バックアップを保存して、ファイルを開ける"],
-["dark","🌙 夜の表示","夜やダークモードでも文字が読みやすい"]
+["voice","音声入力","ミカサの段階的入力で「🎤 話して答える」が使える"],
+["drag","フォルダのドラッグ","メモのフォルダをドラッグで並び替えできる"],
+["deeplink","直行アイコンの共有","ページ直行アイコンで記録がメインのアイコンと共有される"],
+["navscroll","下部メニューの横スクロール","下のメニューを横にスクロールして全部のタブに行ける"],
+["drawer","左ドロワー","左上の☰でメニューが開閉できる"],
+["homescreen","ホーム画面から保存","ホーム画面のアイコンから開いて、記録が次も残っている"],
+["backup","バックアップ","バックアップを保存して、ファイルを開ける"],
+["dark","夜の表示","夜やダークモードでも文字が読みやすい"]
 ];
 function deviceChecksData(){
 if(!data.deviceChecks||typeof data.deviceChecks!=="object"||Array.isArray(data.deviceChecks))data.deviceChecks={};
@@ -11341,7 +11341,7 @@ function resetDeviceChecks(){data.deviceChecks={};save();render()}
 function deviceCheckHTML(){
 const d=deviceChecksData();
 const done=DEVICE_CHECKS.filter(([id])=>d[id]).length;
-let h='<details class="acc"><summary>📱 実機確認チェックリスト（'+done+'／'+DEVICE_CHECKS.length+'）'
+let h='<details class="acc"><summary>実機確認チェックリスト（'+done+'／'+DEVICE_CHECKS.length+'）'
 +helpBtn("deviceCheck")+'</summary><div class="inner">'+helpBox("deviceCheck");
 h+=DEVICE_CHECKS.map(([id,name,sub])=>
 '<div class="row"><button type="button" class="btn small '+(d[id]?"primary":"")
@@ -11445,12 +11445,12 @@ function aboutAppHTML(){
  const ok=storageProbe();
  const bytes=dataBytes()+errorLogBytes();
  const pct=Math.min(100,Math.round(bytes/(5*1048576)*100));
- let h='<details class="acc"><summary>ℹ️ このアプリについて'+helpBtn("aboutApp")+'</summary><div class="inner">'+helpBox("aboutApp");
+ let h='<details class="acc"><summary>このアプリについて'+helpBtn("aboutApp")+'</summary><div class="inner">'+helpBox("aboutApp");
  h+='<div class="about-row"><span class="about-k">バージョン</span><span class="about-v">'+APP_VERSION+'</span></div>';
  h+='<div class="about-row"><span class="about-k">ビルド</span><span class="about-v">'+APP_BUILD+'</span></div>';
  h+='<div class="about-row"><span class="about-k">保存状態</span><span class="about-v '+(ok&&!saveFailed?"ok":"ng")+'">'+esc(saveStateLabel())+'</span></div>';
  h+='<div class="about-row"><span class="about-k">データの保護</span><span class="about-v '+(ok?"ok":"ng")+'">'
-  +(ok?"保護されています":"⚠️ 保存できていません")+'</span></div>';
+  +(ok?"保護されています":"保存できていません")+'</span></div>';
  if(normalizeExcludedCount>0)h+='<div class="about-row"><span class="about-k">読み込み時の修復</span><span class="about-v ng">壊れた項目を'+normalizeExcludedCount+'件除外しました</span></div>';
  h+='<div class="about-row"><span class="about-k">保存容量</span><span class="about-v">'
   +fmtBytes(bytes)+' 使用中（目安 約5MBの'+pct+'%）</span></div>';
@@ -11463,6 +11463,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.10.9","設定ページの見出し・項目の絵文字を全部外し、文字だけにした（右上の設定ボタンはそのまま）"],
  ["2026年12月17日","v10.10.8","家計簿の新規の記録は、種類（収入・支出・振替）も何も選ばれていない状態で開くようにした。種類を選ぶと金額・カテゴリ・口座の入力が出る。種類を選ばずに登録すると、ポップアップで知らせる（「タバコを買う」は支出・タバコが選ばれたまま）"],
  ["2026年12月17日","v10.10.7","家計簿などの入力シートで、登録・戻るボタンがカテゴリなどの入力内容に重ならないよう、シートの末尾に置くようにした"],
  ["2026年12月17日","v10.10.6","予定・Todo一覧の左の○を、右側のゴミ箱アイコン自体と同じくらいの小さめの大きさにした。押せる範囲はそのまま"],
@@ -11598,9 +11599,9 @@ function updateHistoryText(){
 }
 function copyUpdateHistory(){copyText(updateHistoryText())}
 function updateHistoryHTML(){
- let h='<details class="acc"><summary>📜 アップデート記録'+helpBtn("updateHistory")+'</summary><div class="inner">'+helpBox("updateHistory");
+ let h='<details class="acc"><summary>アップデート記録'+helpBtn("updateHistory")+'</summary><div class="inner">'+helpBox("updateHistory");
  h+='<p class="muted">過去にこんな作業をしました。新しい順です。<br>作業開始は2026年12月16日未明（0時ごろの依頼から）で、同日19時台までにv8.7.2まで来ています。今日一日でここまで進みました。</p>';
- h+='<div class="btns" style="margin:10px 0"><button type="button" class="btn blue" onclick="copyUpdateHistory()">📋 コピーする</button></div>';
+ h+='<div class="btns" style="margin:10px 0"><button type="button" class="btn blue" onclick="copyUpdateHistory()">コピーする</button></div>';
  let lastDate="";
  for(const [date,ver,text] of UPDATE_HISTORY){
   if(date!==lastDate){h+='<div class="hist-date">'+esc(date)+'</div>';lastDate=date}
@@ -11610,22 +11611,22 @@ function updateHistoryHTML(){
 }
 function errorLogHTML(){
  const list=errorLogRead();
- let h='<details class="acc"><summary>⚠️ エラーの記録（'+list.length+'件）'+helpBtn("errorLog")+'</summary><div class="inner">'+helpBox("errorLog");
+ let h='<details class="acc"><summary>エラーの記録（'+list.length+'件）'+helpBtn("errorLog")+'</summary><div class="inner">'+helpBox("errorLog");
  if(!list.length)h+='<p class="muted">エラーは記録されていません。</p>';
  else{
   h+=list.map(e=>'<div class="err-item"><div class="err-when">'+esc(fmtErrWhen(e.at))
    +'（'+esc(e.kind)+'）'+(e.count>1?" ×"+e.count:"")+'</div>'
    +'<div class="err-msg">'+esc(e.msg)+(e.src?'<br><span class="muted">'+esc(e.src)+'</span>':"")+'</div></div>').join("");
-  h+='<div class="btns" style="margin-top:10px"><button type="button" class="btn blue" onclick="copyErrorLog()">📋 コピーする</button>'
+  h+='<div class="btns" style="margin-top:10px"><button type="button" class="btn blue" onclick="copyErrorLog()">コピーする</button>'
    +'<button type="button" class="btn danger" onclick="clearErrorLog()">記録を消す</button></div>';
  }
  return h+"</div></details>";
 }
 function settingsHTML(){
- let h=headerHTML("⚙️ 設定");
+ let h=headerHTML("設定");
  const p=data.profile;
- h+='<div class="set-group">👤 プロフィール</div>';
- h+='<details class="acc"><summary>👤 プロフィールと体重'+helpBtn("settingsProfile")+'</summary><div class="inner">'+helpBox("settingsProfile")
+ h+='<div class="set-group">プロフィール</div>';
+ h+='<details class="acc"><summary>プロフィールと体重'+helpBtn("settingsProfile")+'</summary><div class="inner">'+helpBox("settingsProfile")
   +'<div class="grid2"><label class="field"><span>生まれ年</span><input type="number" id="pf-birth" value="'+esc(p.birthYear)+'" placeholder="例：1976"></label>'
   +'<label class="field"><span>身長 cm</span><input type="number" id="pf-height" value="'+esc(p.height)+'"></label></div>'
   +'<div class="field"><span>性別</span><div class="chips">'
@@ -11637,70 +11638,70 @@ function settingsHTML(){
   +'<p class="muted">県・市を入れると、ホームに今日の天気が出ます。番地までは入れないでください。</p>'
   +'<label class="field"><span>体重の日付</span><input type="date" id="pf-weight-date" value="'+today()+'" max="'+today()+'"></label>'
   +'<p class="muted">日付を変えると、過去の体重も記録できます。</p>'
-  +'<button class="btn yellow full" onclick="addWeight(\'pf-weight\')">⚖️ 体重を記録</button>'
+  +'<button class="btn yellow full" onclick="addWeight(\'pf-weight\')">体重を記録</button>'
   +'<button class="btn primary full" onclick="saveProfile()">プロフィールを保存</button>'
   +(bmr()?'<p class="muted">基礎代謝 約'+num(bmr())+'kcal'+(intakeTarget()!==null?'／摂取の目安 '+num(intakeTarget())+'kcal':"")+"</p>":"")
   +weightChart()
   +'<details class="acc" style="box-shadow:none;border:3px solid var(--line)"><summary>体重の記録一覧（編集・削除）</summary><div class="inner">'+weightListHTML(30)+"</div></details></div></details>";
- h+='<div class="set-group">🎨 表示・操作</div>';
- h+='<details class="acc"><summary>🔤 文字の大きさ'+helpBtn("fontSize")+'</summary><div class="inner">'+helpBox("fontSize")
+ h+='<div class="set-group">表示・操作</div>';
+ h+='<details class="acc"><summary>文字の大きさ'+helpBtn("fontSize")+'</summary><div class="inner">'+helpBox("fontSize")
   +'<div class="chips"><button type="button" class="chip'+((data.display&&data.display.fontScale)==="large"?"":" on")+'" style="--c:#3d9dbd" onclick="setFontScale(\'normal\')">標準</button>'
   +'<button type="button" class="chip'+((data.display&&data.display.fontScale)==="large"?" on":"")+'" style="--c:#e09a4e" onclick="setFontScale(\'large\')">大きめ</button></div>'
   +'<p class="muted">全ページの文字に反映され、次に開いたときもそのままです。</p></div></details>';
- h+='<details class="acc"><summary>🌙 夜の表示（自動で暗く）'+helpBtn("nightDark")+'</summary><div class="inner">'+helpBox("nightDark")
+ h+='<details class="acc"><summary>夜の表示（自動で暗く）'+helpBtn("nightDark")+'</summary><div class="inner">'+helpBox("nightDark")
   +'<div class="switchrow"><label class="switch"><input type="checkbox" '+((!data.display||data.display.autoNightDark!==false)?"checked":"")+' onchange="setAutoNightDark(this.checked)"><span class="track"></span></label>'
   +'<span>22時〜朝6時は自動で暗くする</span></div>'
   +'<p class="muted">深夜の入力で目が疲れにくくなります。朝6時になると元の表示に戻ります。</p></div></details>';
- h+='<details class="acc"><summary>🤚 片手モード・動き・お気に入り</summary><div class="inner">'
+ h+='<details class="acc"><summary>片手モード・動き・お気に入り</summary><div class="inner">'
   +'<p class="muted" style="margin:0 0 6px">片手モード：＋ボタンと登録ボタンを、親指が届く側に寄せます。</p>'
-  +'<div class="chips">'+[["left","🤚 左利き"],["right","✋ 右利き"],["normal","通常"]].map(([id,name])=>'<button type="button" class="chip'+(handMode()===id?" on":"")+'" style="--c:#3d9dbd" onclick="setHandMode(\''+id+'\')">'+name+"</button>").join("")+"</div>"
+  +'<div class="chips">'+[["left","左利き"],["right","右利き"],["normal","通常"]].map(([id,name])=>'<button type="button" class="chip'+(handMode()===id?" on":"")+'" style="--c:#3d9dbd" onclick="setHandMode(\''+id+'\')">'+name+"</button>").join("")+"</div>"
   +'<div class="switchrow" style="margin-top:12px"><label class="switch"><input type="checkbox" '+(reduceMotionOn()?"checked":"")+' onchange="setReduceMotion(this.checked)"><span class="track"></span></label>'
   +'<span>動きを減らす（アニメーションを止める）</span></div>'
   +'<div class="switchrow" style="margin-top:12px"><label class="switch"><input type="checkbox" '+(swipeNavOn()?"checked":"")+' onchange="setSwipeNav(this.checked)"><span class="track"></span></label>'
   +'<span>横スライドでページ切替（右で次・左で前）</span></div>'
   +'<p class="muted">画面の左右のはしの方から軽く横にスライドすると、下のメニューと同じ順番でページが変わります。入力シートの中でも切り替わります。横にスクロールするチップやカレンダーの上では切り替わりません。</p>'
-  +'<p class="muted" style="margin:12px 0 6px">📌 お気に入りピン：選んだ項目がホームの上に固定されます。</p>'
-  +'<div class="chips">'+PIN_ITEMS.map(([id,icon,name])=>'<button type="button" class="chip'+(homePins().includes(id)?" on":"")+'" style="--c:#e09a4e" onclick="togglePin(\''+id+'\')">'+icon+" "+name+"</button>").join("")+"</div>"
-  +'<div class="btns" style="margin-top:12px"><button type="button" class="btn blue" onclick="speakToday()">🔊 今日を読み上げ</button>'
-  +'<button type="button" class="btn" onclick="stopSpeech()">⏹ 止める</button></div>'
+  +'<p class="muted" style="margin:12px 0 6px">お気に入りピン：選んだ項目がホームの上に固定されます。</p>'
+  +'<div class="chips">'+PIN_ITEMS.map(([id,icon,name])=>'<button type="button" class="chip'+(homePins().includes(id)?" on":"")+'" style="--c:#e09a4e" onclick="togglePin(\''+id+'\')">'+name+"</button>").join("")+"</div>"
+  +'<div class="btns" style="margin-top:12px"><button type="button" class="btn blue" onclick="speakToday()">今日を読み上げ</button>'
+  +'<button type="button" class="btn" onclick="stopSpeech()">止める</button></div>'
   +"</div></details>";
- h+='<div class="set-group">👛 お金</div>';
- h+='<details class="acc" id="initials-section"'+(ui.openInitials?" open":"")+'><summary>👛 口座と初期残高'+helpBtn("initialBalance")+'</summary><div class="inner">'+helpBox("initialBalance")
-  +data.accounts.map(a=>'<div class="row"><span class="ico">'+a.icon+'</span><span class="grow"><b>'+esc(a.name)+'</b><small>現在の残高 '+yen(balanceOf(a.id))+'</small></span>'
+ h+='<div class="set-group">お金</div>';
+ h+='<details class="acc" id="initials-section"'+(ui.openInitials?" open":"")+'><summary>口座と初期残高'+helpBtn("initialBalance")+'</summary><div class="inner">'+helpBox("initialBalance")
+  +data.accounts.map(a=>'<div class="row"><span class="grow"><b>'+esc(a.name)+'</b><small>現在の残高 '+yen(balanceOf(a.id))+'</small></span>'
     +'<input type="text" inputmode="numeric" id="init-'+a.id+'" value="'+esc(fmtAmt(a.initial))+'" style="width:118px;flex:none" aria-label="初期残高" oninput="fmtMoney(this)"></div>').join("")
   +'<button class="btn primary full" onclick="saveInitials()">初期残高を保存</button>'
   +'<label class="field" style="margin-top:12px"><span>食費の月予算（円、0でなし）</span><input type="text" inputmode="numeric" id="budget-food" value="'+esc(fmtAmt(data.budgetFood||""))+'" oninput="fmtMoney(this)"></label>'
   +'<button class="btn blue full" onclick="data.budgetFood=parseAmt(document.getElementById(\'budget-food\').value)||0;save();toast(\'予算を保存しました\');render()">予算を保存</button></div></details>';
  const hg=hogoSettings();
- h+='<details class="acc" id="hogo-section"'+(ui.openHogo?" open":"")+'><summary>🏠 生活保護費の内訳'+helpBtn("hogo")+'</summary><div class="inner">'+helpBox("hogo")
+ h+='<details class="acc" id="hogo-section"'+(ui.openHogo?" open":"")+'><summary>生活保護費の内訳'+helpBtn("hogo")+'</summary><div class="inner">'+helpBox("hogo")
   +'<div class="grid2"><label class="field"><span>家賃扶助（円）</span><input type="text" inputmode="numeric" id="hogo-rent-aid" value="'+esc(fmtAmt(hg.rentAid||""))+'" placeholder="例：40,000" oninput="fmtMoney(this)"></label>'
   +'<label class="field"><span>生活扶助（円）</span><input type="text" inputmode="numeric" id="hogo-living-aid" value="'+esc(fmtAmt(hg.livingAid||""))+'" placeholder="例：70,000" oninput="fmtMoney(this)"></label></div>'
   +'<label class="field"><span>管理費の目安（円）</span><input type="text" inputmode="numeric" id="hogo-kanri" value="'+esc(fmtAmt(hg.kanriEstimate||""))+'" placeholder="例：5,000" oninput="fmtMoney(this)"></label>'
   +(hogoTotal()>0?'<p class="muted">支給額の合計 '+yen(hogoTotal())+'／家賃・管理費の見込み '+yen(hg.rentAid+hg.kanriEstimate)+'／使えるお金の目安 '+yen(hogoTotal()-hg.rentAid-hg.kanriEstimate)+'（工賃などの収入が入ると増えます）</p>':"")
   +'<button class="btn primary full" onclick="saveHogoSettings()">内訳を保存</button></div></details>';
- h+='<div class="set-group">🗂️ カテゴリ管理</div>';
- h+=manageListHTML("💴 収入カテゴリ",data.incomeCats,"incomeCats");
- h+=manageListHTML("🧾 支出カテゴリ",data.expenseCats,"expenseCats");
- h+=manageListHTML("📅 予定の種類",data.schedCats,"schedCats");
- h+=manageListHTML("🍚 食品",data.foods,"foods");
- h+=manageListHTML("⭐ 食事セット",data.mealSets.map(s=>({id:s.id,name:s.name,icon:"⭐"})),"mealSets");
- h+=manageListHTML("🏃 運動の種目",data.exTypes,"exTypes");
- h+='<div class="set-group">🧭 使い方・確認</div>';
+ h+='<div class="set-group">カテゴリ管理</div>';
+ h+=manageListHTML("収入カテゴリ",data.incomeCats,"incomeCats",true);
+ h+=manageListHTML("支出カテゴリ",data.expenseCats,"expenseCats",true);
+ h+=manageListHTML("予定の種類",data.schedCats,"schedCats",true);
+ h+=manageListHTML("食品",data.foods,"foods",true);
+ h+=manageListHTML("食事セット",data.mealSets.map(s=>({id:s.id,name:s.name,icon:"⭐"})),"mealSets",true);
+ h+=manageListHTML("運動の種目",data.exTypes,"exTypes",true);
+ h+='<div class="set-group">使い方・確認</div>';
  h+=setupSettingsHTML();
  h+=manualHTML();
  h+=exportHTML();
  h+=deviceCheckHTML();
  h+=deepLinksHTML();
  /* ChatGPT相談 */
- h+='<details class="acc"><summary>🤖 ChatGPTに相談'+helpBtn("chatgpt")+'</summary><div class="inner">'+helpBox("chatgpt")
+ h+='<details class="acc"><summary>ChatGPTに相談'+helpBtn("chatgpt")+'</summary><div class="inner">'+helpBox("chatgpt")
   +'<p class="muted">貼り付けると外部に送られます。送る前に確認してください。</p>'
   +'<textarea id="chatgpt-text" readonly>'+esc(chatgptSummary())+'</textarea>'
-  +'<div class="btns"><button class="btn blue" onclick="copyText(document.getElementById(\'chatgpt-text\').value)">📋 コピーする</button>'
+  +'<div class="btns"><button class="btn blue" onclick="copyText(document.getElementById(\'chatgpt-text\').value)">コピーする</button>'
   +'<a class="btn yellow" style="text-decoration:none;text-align:center" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPTを開く</a></div></div></details>';
  /* バックアップ */
- h+='<div class="set-group">💾 バックアップ・データ</div>';
+ h+='<div class="set-group">バックアップ・データ</div>';
  const bytes=new Blob([JSON.stringify(data)]).size;
- h+='<details class="acc" id="backup-section"'+(ui.openBackup?" open":"")+'><summary>💾 バックアップと復元'+helpBtn("backup")+'</summary><div class="inner">'+helpBox("backup")
+ h+='<details class="acc" id="backup-section"'+(ui.openBackup?" open":"")+'><summary>バックアップと復元'+helpBtn("backup")+'</summary><div class="inner">'+helpBox("backup")
   +'<p class="muted">保存容量：約 '+(bytes>=1048576?(bytes/1048576).toFixed(2)+"MB":Math.max(1,Math.round(bytes/1024))+"KB")
   +'／最終バックアップ：'+(data.lastBackupAt?String(data.lastBackupAt).slice(0,10):"まだありません")+'</p>'
   +'<button class="btn primary full" onclick="exportBackup()">バックアップを保存</button>'
@@ -11714,19 +11715,19 @@ function settingsHTML(){
  const trash=[];
  for(const[kind,label]of[["transactions","家計簿"],["meals","食事"],["exLogs","運動"],["schedules","予定"],["notes","メモ"],["todos","Todo"],["contacts","連絡帳"],["folders","フォルダ"]])
   for(const x of data[kind]||[])if(x.deletedAt)trash.push({kind,label,x});
- h+='<details class="acc"><summary>🗑️ ゴミ箱（'+trash.length+'件）'+helpBtn("trash")+'</summary><div class="inner">'+helpBox("trash")
-  +(trash.length?'<button class="btn danger full" onclick="purgeAllTrash()">🗑 全部削除（'+trash.length+'件）</button>':"")
+ h+='<details class="acc"><summary>ゴミ箱（'+trash.length+'件）'+helpBtn("trash")+'</summary><div class="inner">'+helpBox("trash")
+  +(trash.length?'<button class="btn danger full" onclick="purgeAllTrash()">全部削除（'+trash.length+'件）</button>':"")
   +(trash.length?trash.map(({kind,label,x})=>'<div class="row"><span class="grow"><b>'+label+'</b><small>'+esc(x.title||x.name||x.text||x.memo||x.date||"")+"／"+String(x.deletedAt).slice(0,10)+'に削除</small></span>'
     +'<button class="btn small blue" onclick="restoreTrash(\''+kind+"','"+x.id+'\')">元に戻す</button>'
     +'<button class="btn small danger" onclick="purgeTrash(\''+kind+"','"+x.id+'\')">完全に削除</button></div>').join("")
    :'<p class="muted">ゴミ箱は空です。</p>')
   +"</div></details>";
  /* v10.3.16: 誤タップ防止のため、初期化の項目の中に格納 */
- h+='<details class="acc"><summary>⚠️ 初期化</summary><div class="inner">'
+ h+='<details class="acc"><summary>初期化</summary><div class="inner">'
   +'<p class="muted">すべての記録を削除して、最初の状態に戻します。ゴミ箱にも残らず、元に戻せません。する前にバックアップをおすすめします。</p>'
   +'<button class="btn danger full" onclick="deleteAll()">すべての記録を削除</button>'
   +"</div></details>";
- h+='<div class="set-group">ℹ️ このアプリについて</div>';
+ h+='<div class="set-group">このアプリについて</div>';
  h+=aboutAppHTML();
  h+=updateHistoryHTML();
  h+=errorLogHTML();
