@@ -1860,7 +1860,7 @@ function isValidDateString(v){
 function addDays(s,n){const d=parseD(s);d.setDate(d.getDate()+n);return dstr(d)}
 function diffDays(a,b){return Math.round((parseD(b)-parseD(a))/864e5)}
 const DOW="日月火水木金土";
-function dateLabel(s){const d=parseD(s);return (d.getMonth()+1)+"月"+d.getDate()+"日（"+DOW[d.getDay()]+"）"}
+function dateLabel(s){if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(String(s)))return "";const d=parseD(s);if(isNaN(d))return "";return (d.getMonth()+1)+"月"+d.getDate()+"日（"+DOW[d.getDay()]+"）"}
 function shortDate(s){return dateLabel(s)}
 function shortTime(t){return t?Number(t.slice(0,2))+t.slice(2):""}
 function schedWhen(o){const s=o.sched;const endD=s.endDate&&s.endDate>s.date?addDays(o.date,diffDays(s.date,s.endDate)):"";
@@ -3454,7 +3454,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.27.9";
+const APP_VERSION="v10.27.10";
 const APP_BUILD="2026/12/17 23:05";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12459,6 +12459,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.27.10","他のページも確認し、日付が無いときにNaNが出ないようにした。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.9","ミカサの「いま入力したもの」にNaNやundefinedが出ていたのを直した。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.8","検索のカテゴリをメモ・Todoにまとめ、食事と運動も探せるようにした。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.7","検索のカテゴリが見えにくかったのを直した。既存の記録はそのまま"],
