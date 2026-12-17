@@ -3397,8 +3397,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.23.2";
-const APP_BUILD="2026/12/17 20:35";
+const APP_VERSION="v10.23.3";
+const APP_BUILD="2026/12/17 20:40";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -9822,13 +9822,13 @@ function wizHTML(){
    +opts.map(o=>'<button type="button" class="chip" style="--c:'+(o.color||"#e2605c")+'" onclick="wizPick(\''+o.id+'\')">'+esc(o.label)+"</button>").join("")+"</div>";
   if(step.type==="date")
    h+='<div class="btns" style="margin-top:8px"><input type="date" id="wiz-date" style="flex:2 1 160px">'
-     +'<button class="btn blue" onclick="const v=document.getElementById(\'wiz-date\').value;if(v)wizPick(v);else alert(\'日付を選んでください\')">カレンダーで決定</button></div>';
+     +'<button class="btn blue" onclick="const v=document.getElementById(\'wiz-date\').value;if(v)wizPick(v);else alert(\'日付を選んでください\')">次へ ›</button></div>';
  }
  if(step.type==="time"){
   const pending=(ui.wizHour===undefined?null:ui.wizHour);
   h+='<p class="muted" style="margin:8px 0 0">'+(pending===null?"まず時を選んでね（今の時間から表示してるよ）":pending+"時だね。そのままでよければ下のボタン、分は+15分などで選んでね")+'</p>';
   h+=timePickerHTML("","wizPickHour(","wizPickMinute(","wizPickNoTime()",pending);
-  if(pending!==null)h+='<button class="btn primary full wiz-main" onclick="wizPickMinute(0)">'+pending+':00で決定 ›</button>';
+  if(pending!==null)h+='<button class="btn primary full wiz-main" onclick="wizPickMinute(0)">'+pending+':00で次へ ›</button>';
  }
  if(step.type==="multiFood"){
   const items=w.a.items||[];
@@ -12324,6 +12324,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.23.3","ミカサの途中のボタンは「次へ」にそろえた。最後の確認だけ「登録する」。既存の記録はそのまま"],
  ["2026年12月17日","v10.23.2","ミカサの「いま入力したもの」で、まだ入れていない0円・0kcal・期限なしを出さないようにした。全カテゴリで入力済みのものだけが見える。既存の記録はそのまま"],
  ["2026年12月17日","v10.23.1","ミカサの質問中に「いま入力したもの」を下に表示した。ステップごとに何を選んだか確認できる。予定は開始時刻の後に「何時まで？」も聞き、終わり時間を登録できる。既存の記録はそのまま"],
  ["2026年12月17日","v10.23.0","ミカサを専用画面にした。ホームやメニューでミカサを押すと専用画面が開く。質問中は選択肢だけを出し、「話して答える」「書いて答える」は外した。今日・明日・明後日・来週とカレンダー選択はそのまま。ボックスの文字は左寄せにそろえた。既存の記録はそのまま"],
