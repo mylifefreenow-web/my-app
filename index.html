@@ -3235,7 +3235,7 @@ function appsHTML(){
  let h=appHeadHTML({title:"アプリ"}),i=0;
  for(const [g,tiles] of groups){
   h+='<p class="muted" style="font-weight:900;margin:18px 2px 8px">'+g+'</p><div class="app-tiles">'
-   +tiles.map(([id,icon,name,sub])=>'<button type="button" class="app-tile" style="background:'+["#dff3e6","#ffe4cf","#dbeafe","#ffe1e1","#fff0c2","#e6defc"][(i++)%6]+'" onclick="go(\''+id+'\')"><span style="font-size:26px">'+icon+'</span><span style="font-size:26px">'+icon+'</span><b>'+name+'</b><small>'+sub+'</small></button>').join("")
+   +tiles.map(([id,icon,name,sub])=>'<button type="button" class="app-tile" style="background:'+["#dff3e6","#ffe4cf","#dbeafe","#ffe1e1","#fff0c2","#e6defc"][(i++)%6]+'" onclick="go(\''+id+'\')"><span style="font-size:26px">'+icon+'</span><b>'+name+'</b><small>'+sub+'</small></button>').join("")
    +'</div>';
  }
  return h;
@@ -3245,7 +3245,7 @@ function quickAddHTML(){
  const items=[["schedule","📅","予定","日時を決める"],["meal","🍚","食事","食べたもの"],["exercise","🏃","運動","有酸素・筋トレ"],["finance","👛","家計簿","収入か支出"],["memo","📝","メモ","一文・文章"],["todo","✅","Todo","やること"],["contacts","📇","連絡帳","病院・お店など"]];
  return '<div class="mm-overlay" onclick="if(event.target===this){ui.quickAdd=false;render()}"><div class="mm-sheet">'
     +'<div style="display:flex;align-items:center;gap:12px"><h2 class="h2" style="flex:1;text-align:center;white-space:nowrap;margin:0">何を記録しますか？</h2><button type="button" class="btn small" style="flex:none;width:auto" onclick="ui.quickAdd=false;render()">閉じる</button></div>' 
-  +'<div class="quick-grid">'+items.map(([id,icon,name,sub])=>'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;startWizard(\''+id+'\')"><b>'+name+'</b><small>'+sub+'</small></button>').join("")
+  +'<div class="quick-grid">'+items.map(([id,icon,name,sub])=>'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;startWizard(\''+id+'\')"><span style="font-size:26px">'+icon+'</span><b>'+name+'</b><small>'+sub+'</small></button>').join("")
   +'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;ui.mikasaInput=\'水 1杯\';tab=\'mikasa\';render();parseNatural()"><span style="font-size:26px">💧</span><b>水 1杯</b><small>水分を記録</small></button></div>'
   +'<button type="button" class="btn full" style="margin-top:14px" onclick="ui.quickAdd=false;go(\'mikasa\')">ミカサで記録</button>'
   +'</div></div>';
@@ -3454,8 +3454,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.27.13";
-const APP_BUILD="2026/12/17 23:08";
+const APP_VERSION="v10.27.14";
+const APP_BUILD="2026/12/17 23:10";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -12461,6 +12461,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.27.14","アプリのタイルのアイコンが2つ出ていたのを直した。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.13","タイムラインのカレンダー表示の不具合を直した。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.12","タイムライン上部にカレンダーボタンを付け、押すと記録カレンダーが表示されるようにした。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.11","＋の記録シートの各項目にアイコンを付けた。既存の記録はそのまま"],
