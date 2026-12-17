@@ -3454,8 +3454,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.27.14";
-const APP_BUILD="2026/12/17 23:10";
+const APP_VERSION="v10.27.15";
+const APP_BUILD="2026/12/17 23:12";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -4567,8 +4567,10 @@ function timelineHTML(){
  const[y,m]=ym.split("-").map(Number);
  const first=new Date(y,m-1,1),lastDay=new Date(y,m,0).getDate(),startDow=first.getDay();
  const items=timelineItems(date);
- let h=appHeadHTML({title:"タイムライン",sub:"予定・食事・運動・家計簿・Todo"});
- h+='<button type="button" class="btn full" style="margin:0 0 12px" onclick="ui.timelineCalOpen=!ui.timelineCalOpen;render()">📅 カレンダー'+(ui.timelineCalOpen?"を閉じる":"")+'</button>';
+ const calMode=!!ui.timelineCalOpen;
+ let h=appHeadHTML({title:calMode?"カレンダー":"履歴",sub:"予定・食事・運動・家計簿・Todo"});
+ h+='<button type="button" class="btn full" style="margin:0 0 12px" onclick="ui.timelineCalOpen=!ui.timelineCalOpen;render()">'+(calMode?"🕐 履歴":"📅 カレンダー")+'</button>';
+ if(!calMode){
  const range=ui.timelineRange||"day";
  h+='<div class="card"><div class="chips">'
   +[["day","1日"],["week","1週間"],["month","1ヶ月"]].map(([id,name])=>'<button type="button" class="chip'+(range===id?" on":"")+'" style="--c:#3d9dbd" onclick="ui.timelineRange=\''+id+'\';render()">'+name+'</button>').join("")
@@ -4595,6 +4597,7 @@ function timelineHTML(){
    +"</div>").join("")+"</div>";
  }
  h+="</div>";
+ }
  if(ui.timelineCalOpen){h+='<div class="card"><div class="timeline-nav">'
   +'<button type="button" class="btn small" onclick="ui.timelineMonth=addDays(\''+ym+'-01\',-1).slice(0,7);render()">‹ 前の月</button>'
   +'<div class="timeline-nav-title">'+y+"年"+m+'月<small>記録カレンダー</small></div>'
@@ -12461,6 +12464,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.27.15","タイムラインを履歴とカレンダーの切り替えにした。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.14","アプリのタイルのアイコンが2つ出ていたのを直した。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.13","タイムラインのカレンダー表示の不具合を直した。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.12","タイムライン上部にカレンダーボタンを付け、押すと記録カレンダーが表示されるようにした。既存の記録はそのまま"],
