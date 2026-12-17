@@ -1645,6 +1645,9 @@ input,select,textarea{font-size:max(16px,1em)!important}
 .pulldown-wrap{position:relative;display:block;min-width:0;max-width:100%}
 .pulldown-select{width:100%;min-height:52px;border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 34px 7px 16px;font-weight:700;color:var(--ink);appearance:none;-webkit-appearance:none}
 .pulldown-chev{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted)}
+
+/* v10.16.1: 消費カロリー等のバーが登録ボタンに重ならないよう固定表示をやめる */
+.livebar{position:static;bottom:auto;margin:10px 0 0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -3240,8 +3243,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.16.0";
-const APP_BUILD="2026/12/17 18:59";
+const APP_VERSION="v10.16.1";
+const APP_BUILD="2026/12/17 19:02";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -6961,11 +6964,12 @@ function exSheetHTML(){
  }
  if(!latestWeight())h+='<p class="muted">体重が未記録のため65kgで計算しています。</p>';
  h+='<p class="muted" style="margin:10px 0 0">消費カロリーの計算'+helpBtn("exCalc")+'</p>'+helpBox("exCalc");
+ h+=exBarHTML();
  h+='<div class="formactions"><button type="button" class="btn primary full" onclick="saveEx()">'+(f.id?"保存する":"登録する")+"</button>"
   +'<button type="button" class="btn full" onclick="closeExForm()">戻る</button>'
   +(f.id?'<button type="button" class="btn danger sub full" onclick="deleteEx()">削除</button>':"")+'</div>';
  h+="</div>";
- return editSheetHTML(title,"closeExForm()",h+exBarHTML(),null,"ex-sheet");
+ return editSheetHTML(title,"closeExForm()",h,null,"ex-sheet");
 }
 function syncExForm(){const f=ui.exForm;if(!f)return;
  /* 軽作業は2時間／4時間の2択で分数入力欄がない。種目切替直後の再描画で
@@ -11941,6 +11945,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.16.1","運動の入力で、消費カロリーのバーが登録ボタンに重なって押しにくかったのを直した。カロリーは登録ボタンの上に置き、食事・家計簿のバーもボタンに重ならないようにした。既存の記録はそのまま"],
  ["2026年12月17日","v10.16.0","入力していくと画面が横にずれる問題を直した。入力欄とプルダウンの文字サイズ、シートの幅、横スクロールの戻しを揃えた。あわせて、決まった選択肢から選ぶ場所をプルダウンに広げた。筋トレの回数・セット数、有酸素と軽作業の時間、買い物カートの個数、設定の文字の大きさ、いつもの記録の重量・回数・セット数・時間。既存の記録はそのまま"],
  ["2026年12月17日","v10.15.4","筋トレのキロ数は、縦に並ぶボタンではなく、右側の箱をタップして開くプルダウンにした。数字だけが10から50まで5刻みで並び、選んだキロ数をそのマシンの前回として記憶する。既存の記録はそのまま"],
  ["2026年12月17日","v10.15.3","筋トレのキロ数リストは数字だけにした。10・15・20のように表示し、kgと重なっていたチェックも外した。既存の記録はそのまま"],
