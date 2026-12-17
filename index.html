@@ -1525,6 +1525,12 @@ html.sheet-open,body.sheet-open{overflow:hidden;overscroll-behavior:none}
 .formactions>.btn.wide{flex:1 1 44%;min-height:44px!important;font-size:14px!important}
 html[data-font="large"] .formactions>.btn{min-height:52px!important;font-size:16px!important}
 html[data-font="large"] .formactions>.btn.wide{min-height:48px!important;font-size:15px!important}
+/* v10.10.3: 補助ボタン（セットに保存等）が同じ行に入り込んで「戻る」が潰れないよう、
+   主な3つ（保存する・戻る・削除）は1行目で幅を確保し、補助ボタンは2行目に回す */
+.formactions>.btn.primary{flex:1.3 1 32%}
+.formactions>.btn:not(.primary):not(.danger):not(.wide){flex:1 1 24%}
+.formactions>.btn.danger{flex:1.1 1 28%}
+.formactions>.btn.wide{flex:1 1 44%}
 </style>
 </head>
 <body>
@@ -2961,7 +2967,7 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.10.2";
+const APP_VERSION="v10.10.3";
 const APP_BUILD="2026/12/17 13:50";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -11431,6 +11437,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.10.3","入力画面の下のボタン（保存する・戻る・削除）の幅のバランスを直し、「戻る」が潰れないようにした。「セットに保存」などの補助ボタンは下の行に回る"],
  ["2026年12月17日","v10.10.2","買い物カートの店を選ぶボタン（コンビニ・業務スーパー・エコス・スーパー・ドラッグストア・100円ショップ・その他）の絵文字を全部外し、文字だけにした"],
  ["2026年12月17日","v10.10.1","買い物カートの「金額（1個あたり・円）」を「金額」に短くした。店の選択肢にない場合は「その他」を押して店名を入力できることが分かる表示にした"],
  ["2026年12月17日","v10.10.0","買い物カートを段階型フォームにした。開くと「どこで買いますか？」でコンビニ・スーパーなどの店を選び、次に品名（最初は空欄）・個数（最初は1個、1〜5個の横スクロール）・金額を入れると小計と合計がその場で加算・減算され、品名ごとに削除ボタンも付けた。最後に雑費・食費などのカテゴリを選ぶと「食費に◯円計上します」の確認画面が出て、「戻る」「決定」で家計簿へ計上する。カートに入っていた品目と支払い口座はそのまま使える"],
