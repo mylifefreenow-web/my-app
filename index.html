@@ -1667,6 +1667,21 @@ input,select,textarea{font-size:max(16px,1em)!important}
 .trash-selbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .trash-check{width:26px;height:26px;flex:none;accent-color:var(--blue)}
 .search-filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+
+/* v10.20.0: タイムライン・記録カレンダー・自動補完 */
+.timeline{position:relative;margin:6px 0 0 8px;padding-left:22px;border-left:3px solid var(--line-soft,var(--line))}
+.timeline-item{position:relative;padding:9px 0;border-bottom:1px solid var(--line-soft,var(--line))}
+.timeline-item:last-child{border-bottom:0}
+.timeline-item::before{content:"";position:absolute;left:-30px;top:15px;width:13px;height:13px;border-radius:50%;background:var(--surface);border:3px solid var(--blue)}
+.timeline-time{font-size:12.5px;color:var(--sub);font-weight:800}
+.timeline-title{font-weight:800;line-height:1.4}
+.timeline-sub{font-size:13px;color:var(--sub);font-weight:700;line-height:1.45}
+.record-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.record-cal .dow{text-align:center;font-size:12px;color:var(--sub);font-weight:800}
+.record-day{min-height:48px;border:1.5px solid var(--line-soft,var(--line));border-radius:12px;background:var(--surface);color:inherit;font-weight:800;cursor:pointer;padding:4px 2px}
+.record-day.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--surface))}
+.record-day .dots{display:flex;justify-content:center;gap:3px;margin-top:3px;min-height:7px}
+.record-day .dot{width:7px;height:7px;border-radius:50%}
 </style>
 </head>
 <body>
@@ -3334,8 +3349,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.19.1";
-const APP_BUILD="2026/12/17 19:27";
+const APP_VERSION="v10.20.0";
+const APP_BUILD="2026/12/17 19:33";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -3524,6 +3539,7 @@ function drawerHTML(){
   +drawerItemHTML("📈","傾向と対策","食事・運動・体重の判定","drawerGo('trend')",tab==="trend","")
   +drawerItemHTML("🛒","買い物カート","買うものを先に入れて、買ったら支出へ","drawerAction('shopping')",false,"")
   +drawerItemHTML("🐱","ミカサに記録","一問一答で全カテゴリ登録","drawerAction('mikasa')",false,"")
+  +drawerItemHTML("🕐","1日のタイムライン","予定・食事・運動・家計簿・Todoと記録カレンダー","drawerGo('timeline')",tab==="timeline","")
   +drawerItemHTML("🔍","横断検索","メモ・予定・家計簿・連絡帳・Todo","drawerGo('search')",tab==="search","")
   +'<p class="drawer-foot">記録はこの端末の中に保存されます。<br>下のメニューはホーム固定で、右側が横にスクロールできます。設定は右上の⚙️からも開けます。</p>'
   +'</aside></div>';
@@ -4078,7 +4094,7 @@ function render(){
   }
  }catch(e){}
  const warn=saveFailureBannerHTML();
- const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML};
+ const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML};
  const appEl=$("app");
  if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
  const prevExSheet=appEl&&appEl.querySelector?appEl.querySelector(".todo-sheet.ex-sheet"):null;
@@ -4356,6 +4372,97 @@ function searchResultsHTML(){
  return h;
 }
 function renderSearchResults(){const el=$("search-results");if(el)el.innerHTML=searchResultsHTML()}
+function datalistHTML(id,values){
+ const uniq=[...new Set((values||[]).map(v=>String(v||"").trim()).filter(Boolean))].slice(0,80);
+ return '<datalist id="'+id+'">'+uniq.map(v=>'<option value="'+esc(v)+'"></option>').join("")+"</datalist>";
+}
+function foodNameSuggestions(){
+ return (data.foods||[]).filter(f=>!f.archived).map(f=>f.name)
+  .concat(alive(data.meals).flatMap(m=>(m.items||[]).map(i=>i.name)));
+}
+function shopNameSuggestions(){
+ return foodNameSuggestions().concat(alive(data.transactions).map(t=>t.memo));
+}
+function storeNameSuggestions(){
+ return ["コンビニ","業務スーパー","エコス","スーパー","ドラッグストア","100円ショップ"]
+  .concat(alive(data.transactions).map(t=>t.memo));
+}
+function memoSuggestions(){
+ return alive(data.transactions).map(t=>t.memo).filter(Boolean);
+}
+function timelineItems(date){
+ const items=[];
+ for(const o of occurrencesOn(date)){
+  items.push({time:o.sched.allDay?"終日":(o.sched.time||"時刻なし"),sort:o.sched.time||"00:00",kind:"予定",title:o.sched.title,sub:schedTimeText(o)+(schedDone(o.sched,date)?"・完了":""),go:"schedule"});
+ }
+ const mealTime={breakfast:"朝",lunch:"昼",dinner:"夜",snack:"間食"};
+ const mealSort={breakfast:"07:00",lunch:"12:00",dinner:"18:00",snack:"15:00"};
+ for(const m of alive(data.meals).filter(x=>x.date===date)){
+  items.push({time:mealTime[m.type]||"",sort:mealSort[m.type]||"12:00",kind:"食事",title:mealTypeName(m.type)+" "+num(mealKcalOf(m))+"kcal",sub:(m.items||[]).map(i=>i.name).join("・"),go:"meal"});
+ }
+ for(const e of alive(data.exLogs).filter(x=>x.date===date)){
+  const t=byId(data.exTypes,e.typeId);
+  items.push({time:"運動",sort:"17:00",kind:"運動",title:(t?t.name:"運動")+" "+num(e.kcal||0)+"kcal",sub:e.kind==="strength"?strengthLabel(e.loadKg,e.reps,e.sets):exMinutesLabel(e.minutes||0),go:"exercise"});
+ }
+ for(const t of alive(data.transactions).filter(x=>x.date===date)){
+  const cat=t.type==="transfer"?null:byId(t.type==="income"?data.incomeCats:data.expenseCats,t.categoryId);
+  items.push({time:"家計簿",sort:"20:00",kind:"家計簿",title:(cat?cat.name:t.type==="transfer"?"振替":"その他")+" "+yen(t.amount),sub:accName(t.accountId)+(t.memo?"・"+t.memo:""),go:"finance"});
+ }
+ for(const t of allTodoItems().filter(x=>x.due===date)){
+  items.push({time:t.dueTime||"期限",sort:t.dueTime||"09:00",kind:"Todo",title:t.text,sub:t.done?"完了":"未完了",go:"todo"});
+ }
+ const cups=waterCupsOn(date);
+ if(cups)items.push({time:"水",sort:"21:00",kind:"水",title:cups+"杯",sub:"目安 "+waterTarget().cups+"杯",go:"exercise"});
+ for(const w of (data.weights||[]).filter(x=>x.date===date)){
+  items.push({time:"体重",sort:"06:00",kind:"体重",title:w.kg+"kg",sub:"",go:"exercise"});
+ }
+ return items.sort((a,b)=>a.sort.localeCompare(b.sort));
+}
+function recordDots(date){
+ const dots=[];
+ if(alive(data.meals).some(m=>m.date===date))dots.push("#e09a4e");
+ if(alive(data.exLogs).some(e=>e.date===date))dots.push("#3da97c");
+ if(alive(data.transactions).some(t=>t.date===date))dots.push("#3d9dbd");
+ if(occurrencesOn(date).length)dots.push("#8a76d6");
+ return dots;
+}
+function timelineHTML(){
+ const date=ui.timelineDate||today();
+ const ym=(ui.timelineMonth||date.slice(0,7));
+ const[y,m]=ym.split("-").map(Number);
+ const first=new Date(y,m-1,1),lastDay=new Date(y,m,0).getDate(),startDow=first.getDay();
+ const items=timelineItems(date);
+ let h=appHeadHTML({title:"🕐 1日のタイムライン",sub:"予定・食事・運動・家計簿・Todo"});
+ h+='<div class="card"><div class="btns" style="align-items:center">'
+  +'<button type="button" class="btn small" onclick="ui.timelineDate=addDays(\''+date+'\',-1);ui.timelineMonth=ui.timelineDate.slice(0,7);render()">‹ 前の日</button>'
+  +'<b style="flex:1;text-align:center">'+esc(dateLabel(date))+(date===today()?"（今日）":"")+"</b>"
+  +'<button type="button" class="btn small" onclick="ui.timelineDate=addDays(\''+date+'\',1);ui.timelineMonth=ui.timelineDate.slice(0,7);render()">次の日 ›</button></div>';
+ if(!items.length)h+='<p class="muted">この日の記録はまだありません。</p>';
+ else{
+  h+='<div class="timeline">'+items.map(it=>'<div class="timeline-item" onclick="go(\''+it.go+'\')">'
+   +'<div class="timeline-time">'+esc(it.time)+"・"+esc(it.kind)+"</div>"
+   +'<div class="timeline-title">'+esc(it.title)+"</div>"
+   +(it.sub?'<div class="timeline-sub">'+esc(it.sub)+"</div>":"")
+   +"</div>").join("")+"</div>";
+ }
+ h+="</div>";
+ h+='<div class="card"><div class="btns" style="align-items:center">'
+  +'<button type="button" class="btn small" onclick="ui.timelineMonth=addDays(\''+ym+'-01\',-1).slice(0,7);render()">‹ 前の月</button>'
+  +'<b style="flex:1;text-align:center">'+y+"年"+m+'月 記録カレンダー</b>'
+  +'<button type="button" class="btn small" onclick="ui.timelineMonth=addDays(\''+ym+'-'+String(lastDay).padStart(2,"0")+'\',1).slice(0,7);render()">次の月 ›</button></div>'
+  +'<p class="muted" style="margin:8px 0 0">色の点は、食事・運動・家計簿・予定の記録です。日を押すと上のタイムラインが変わります。</p>'
+  +'<div class="record-cal">'
+  +["日","月","火","水","木","金","土"].map(d=>'<div class="dow">'+d+"</div>").join("")
+  +Array.from({length:startDow},()=>"<div></div>").join("");
+ for(let d=1;d<=lastDay;d++){
+  const ds=ym+"-"+String(d).padStart(2,"0");
+  const dots=recordDots(ds);
+  h+='<button type="button" class="record-day'+(ds===date?" on":"")+'" onclick="ui.timelineDate=\''+ds+'\';render()">'+d
+   +'<span class="dots">'+dots.map(c=>'<span class="dot" style="background:'+c+'"></span>').join("")+"</span></button>";
+ }
+ h+="</div></div>";
+ return h;
+}
 function searchHTML(){
  return appHeadHTML({title:"🔍 横断検索",sub:"メモ・予定・家計簿・連絡帳・Todo"})
   +'<div class="card"><h2 class="h2">探す言葉'+helpBtn("globalSearch")+"</h2>"+helpBox("globalSearch")
@@ -6006,7 +6113,7 @@ function mealSheetHTML(){
  if(f.items.length)h+=f.items.map((i,idx)=>'<div class="row"><span class="grow"><b>'+esc(i.name)+'</b><small>'+(i.per100?i.kcal+"kcal/100g × "+Math.round(i.qty*100)+"g":i.kcal+"kcal × "+i.qty)+" = "+num(i.kcal*i.qty)+'kcal</small></span>'
   +'<span class="qty"><button onclick="changeQty('+idx+',-1)">−</button><b>'+i.qty+'</b><button onclick="changeQty('+idx+',1)">＋</button></span></div>').join("");
  else h+=emptyHTML("まだ何も入っていません。");
- h+='<div class="btns"><input type="text" id="mf-manual-name" placeholder="手動：食品名" style="flex:2 1 140px"><input type="number" id="mf-manual-kcal" placeholder="kcal" style="flex:1 1 84px"><button class="btn" onclick="addManualItem()">追加</button></div>';
+ h+='<div class="btns"><input type="text" id="mf-manual-name" list="food-name-list" placeholder="手動：食品名" style="flex:2 1 140px">'+datalistHTML("food-name-list",foodNameSuggestions())+'<input type="number" id="mf-manual-kcal" placeholder="kcal" style="flex:1 1 84px"><button class="btn" onclick="addManualItem()">追加</button></div>';
  h+=numPadHTML("mf-manual-kcal",{label:"カロリー"});
  h+=mealPhotoFieldHTML();
  h+='<div class="formactions">'
@@ -7431,7 +7538,8 @@ function finFormHTML(){
  }
  h+='<section class="finsec"><div class="finsec-head"><span class="finno">5</span>日付・メモ</div><div class="fin-datememo">'
   +'<label class="field"><span>日付</span><input type="date" id="ff-date" value="'+esc(f.date)+'"></label>'
-  +'<label class="field"><span>メモ（任意）</span><input type="text" id="ff-memo" value="'+esc(f.memo)+'"></label></div></section>';
+  h+=datalistHTML("fin-memo-list",memoSuggestions());
++'<label class="field"><span>メモ（任意）</span><input type="text" id="ff-memo" list="fin-memo-list" value="'+esc(f.memo)+'"></label></div></section>';
  h+=balanceFixHTML("fin",f.type==="transfer"?chargeSourceId(f.accountId,f.toAccountId):f.accountId,f.type==="income"?0:finAmountOf(f),f.id||"","pickFinAccount",{paypayTopup:f.type==="expense"});
  h+='<div class="formactions"><button type="button" class="btn primary full" onclick="saveFin()">'+(f.id?"保存する":"登録して終わる")+"</button>"
   +(f.id?"":'<button type="button" class="btn full" onclick="saveFin(true)">続けて入力</button>')
@@ -7736,13 +7844,14 @@ function shoppingHTML(){
  const cats=data.expenseCats.filter(c=>!c.archived);
  const draftTotal=shopDraftTotal(),grand=t.total+draftTotal;
  const bal=balanceOf(cart.accountId),after=bal-grand;
- let h='<details class="acc" id="shopping-section" ontoggle="shopToggle(this)" '+(ui.shopOpen||cart.items.length?"open":"")+'><summary>買い物カート'+(cart.items.length?"（"+cart.items.length+"品・"+yen(t.total)+"）":"")+helpBtn("shopping")+'</summary><div class="inner"><p><b>買うものを先に入れておいて、買ったら支出として登録する欄です。</b></p>'+helpBox("shopping");
+ let h='<details class="acc" id="shopping-section" ontoggle="shopToggle(this)" '+(ui.shopOpen||cart.items.length?"open":"")+'><summary>買い物カート'+(cart.items.length?"（"+cart.items.length+"品・"+yen(t.total)+"）":"")+helpBtn("shopping")+'</summary><div class="inner"><p><b>買うものを先に入れておいて、買ったら支出として登録する欄です。</b></p>' +helpBox("shopping");
+ h+=datalistHTML("shop-name-list",shopNameSuggestions())+datalistHTML("store-name-list",storeNameSuggestions());
  if(ui.shopStep===1){
   h+=shopStepHead(1,"どこで買いますか？");
   const shopPreset=SHOP_STORES.slice(0,-1),shopOtherOn=!!ui.shopStoreOther||!!(f.store&&!shopPreset.includes(f.store));
   h+='<div class="chips">'+SHOP_STORES.map(s=>'<button type="button" class="chip'+((s==="その他"?shopOtherOn:f.store===s)?" on":"")+'" style="--c:#3da97c" onclick="pickShopStore(\''+s+'\')">'+(s==="コンビニ"?"🏪 ":"")+s+"</button>").join("")+"</div>";
   h+='<p class="muted"><b>選択肢にない店は「その他」を押して、下に店名を入力してください。</b></p>';
-  h+='<label class="field"><span>店名を入力（選択肢にない場合）</span><input type="text" id="shop-store" value="'+esc(shopPreset.includes(f.store)?"":(f.store==="その他"?"":(f.store||"")))+'" placeholder="例：〇〇商店" oninput="ui.shopStoreOther=true;ui.shopForm.store=this.value;if(data.shoppingCart)data.shoppingCart.store=this.value"></label>';
+  h+='<label class="field"><span>店名を入力（選択肢にない場合）</span><input type="text" id="shop-store" list="store-name-list" value="'+esc(shopPreset.includes(f.store)?"":(f.store==="その他"?"":(f.store||"")))+'" placeholder="例：〇〇商店" oninput="ui.shopStoreOther=true;ui.shopForm.store=this.value;if(data.shoppingCart)data.shoppingCart.store=this.value"></label>';
   if(cart.items.length)h+='<p class="muted">カートには前の品目が'+cart.items.length+'件（'+yen(t.total)+'）入っています。決定のときに一緒に計上します。</p>';
   h+=shopNavHTML("","次へ","shopNext");
  }else if(ui.shopStep===2){
@@ -7751,7 +7860,7 @@ function shoppingHTML(){
   h+=ui.shopDraft.map((row,idx)=>{
    const qty=Math.min(5,Math.max(1,Number(row.qty)||1));
    return '<div style="border:1.5px solid var(--line);border-radius:14px;padding:10px;margin:8px 0">'
-    +'<div class="grid2"><label class="field"><span>品名</span><input type="text" id="shop-draft-name-'+idx+'" value="'+esc(row.name||"")+'" placeholder="例：あんぱん" oninput="shopDraftInput('+idx+',\'name\',this)"></label>'
+    +'<div class="grid2"><label class="field"><span>品名</span><input type="text" id="shop-draft-name-'+idx+'" list="shop-name-list" value="'+esc(row.name||"")+'" placeholder="例：あんぱん" oninput="shopDraftInput('+idx+',\'name\',this)"></label>'
     +'<label class="field"><span>金額</span><input type="text" inputmode="numeric" id="shop-draft-amount-'+idx+'" value="'+esc(fmtAmt(row.amount))+'" placeholder="例：120" oninput="shopDraftInput('+idx+',\'amount\',this)"></label></div>'
     +'<div class="field"><span>個数</span>'
     +pulldownHTML("個数",qty,[1,2,3,4,5].map(q=>[q,q+"個"]),"pickShopQty("+idx+",Number(this.value))")
@@ -12101,6 +12210,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.20.0","1日のタイムライン・記録カレンダー・自動補完を取り入れた。左メニュー「1日のタイムライン」で、予定・食事・運動・家計簿・Todo・水・体重を時間順に見られ、下の記録カレンダーで食事・運動・家計簿・予定のある日に色の点が付く。日を押すとその日のタイムラインに変わる。食品名・買い物カートの品名と店名・家計簿メモは、打つ途中で過去の候補が出る。既存の記録はそのまま"],
  ["2026年12月17日","v10.19.1","スワイプで指に付いて行が動くようにした。予定・Todo・メモ・リスト・フォルダの行が横に動き、離すと戻る。メモ・リスト・フォルダは右スワイプでピン留めの付け外し、左スワイプでゴミ箱へ移す確認が出る。既存の記録はそのまま"],
  ["2026年12月17日","v10.19.0","スワイプ・一括選択・検索の絞り込みを取り入れた。予定とTodoは右スワイプで完了、左スワイプでゴミ箱へ移せる（確認と取り消しは今まで通り）。予定・Todo・メモのゴミ箱では、チェックで複数選んでまとめて戻す／完全に削除できる。横断検索は種類（メモ・予定・家計簿・連絡帳・Todo）と期間（全部・今月・今年）で絞れる。既存の記録はそのまま"],
  ["2026年12月17日","v10.18.2","予定の繰り返しでトグルや種類を押すと、上の時刻スクロールがプルプル動いていたのを直した。画面全体を描き直さず、その場のON・OFFと見出しだけを変えるようにしたので、時刻の位置は動かない。既存の記録はそのまま"],
