@@ -1574,6 +1574,41 @@ html[data-font-level="small"] body{zoom:.93}
 html[data-font-level="large2"] body{zoom:1.08}
 .fontscale-chips{display:flex;flex-wrap:wrap;gap:7px}
 .fontscale-chips .chip{flex:1 1 30%;justify-content:center;text-align:center;padding-left:6px;padding-right:6px;white-space:nowrap}
+
+/* v10.11.5: 長い説明・案内全体の読みやすさ。
+   文の切れ目で改行し、段落の間隔を空け、まとまりごとに薄い色分けをする。色は強くしない。 */
+.readable-groups{display:grid;gap:8px;text-align:left}
+.read-group{border:1px solid color-mix(in srgb,var(--line) 78%,transparent);
+ border-left:4px solid color-mix(in srgb,var(--blue) 38%,transparent);border-radius:12px;
+ padding:9px 11px;background:color-mix(in srgb,var(--surface) 72%,transparent)}
+.read-group.alt{background:color-mix(in srgb,var(--ink) 4%,var(--surface));
+ border-left-color:color-mix(in srgb,var(--ink) 22%,transparent)}
+.read-group p{margin:0 0 5px;line-height:1.75;word-break:auto-phrase;overflow-wrap:anywhere}
+.read-group p:last-child{margin-bottom:0}
+.readable-groups.single .read-group{border:0;border-left:0;border-radius:0;padding:0;background:transparent}
+.helpbox{line-height:1.75;padding:11px 12px}
+.helpbox .read-group{background:color-mix(in srgb,var(--surface) 62%,transparent)}
+.helpbox .read-group.alt{background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
+.mikasa-bubble .read-group{background:color-mix(in srgb,var(--surface) 58%,transparent)}
+.mikasa-bubble .read-group.alt{background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
+.mikasa-bubble>p:last-child{margin-bottom:0!important}
+.hint-readable{color:var(--sub);font-size:14px;margin:8px 0}
+.finding-readable .read-group{background:color-mix(in srgb,var(--surface) 58%,transparent)}
+.finding-readable .read-group.alt{background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
+.page-guide{align-items:flex-start;line-height:1.65}
+.guide-lines{display:grid;gap:2px;min-width:0}
+.guide-line{display:block;word-break:auto-phrase;overflow-wrap:anywhere}
+.muted,.banner,.explain p,.finding p,.empty p,.card p,details.acc .inner p{
+ line-height:1.75;word-break:auto-phrase}
+.banner{line-height:1.7}
+.explain p+p{margin-top:8px}
+.hist-item{padding:8px 9px;margin:4px 0;border:1px solid color-mix(in srgb,var(--line) 72%,transparent);
+ border-radius:11px;background:color-mix(in srgb,var(--surface) 72%,transparent);line-height:1.65}
+.hist-item.alt{background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
+.hist-text{line-height:1.65;word-break:auto-phrase}
+.manual-section:nth-of-type(even){background:color-mix(in srgb,var(--ink) 3%,var(--surface))}
+.manual-head{font-weight:900;color:var(--ink)}
+.manual-line{padding-left:1em;text-indent:-1em}
 </style>
 </head>
 <body>
@@ -3063,8 +3098,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.11.4";
-const APP_BUILD="2026/12/17 16:22";
+const APP_VERSION="v10.11.5";
+const APP_BUILD="2026/12/17 16:24";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -3082,7 +3117,9 @@ const PAGE_GUIDES={
 function pageGuideHTML(){
  const g=PAGE_GUIDES[tab];
  if(!g)return "";
- return '<p class="page-guide"><b>次の一手</b><span>'+esc(g)+'</span></p>';
+ return '<p class="page-guide"><b>次の一手</b><span class="guide-lines">'
+  +g.split("。").filter(Boolean).map(x=>'<span class="guide-line">'+esc(x)+'。</span>').join("")
+  +'</span></p>';
 }
 function openMorning(){
  tab="home";ui.homeOpen="morning";ui.drawerOpen=false;ui._drawerShown=false;
@@ -3209,7 +3246,8 @@ function helpBtn(id){
  return '<button type="button" class="helpbtn" aria-label="説明を開く" aria-expanded="false" onclick="toggleHelp(\''+id+'\',event)">？</button>';
 }
 function helpBox(id){
- return '<div class="helpbox" id="help-'+id+'" role="note"><p>'+esc(HELP_TEXT[id.split("--")[0]]||"")+"</p></div>";
+ return '<div class="helpbox" id="help-'+id+'" role="note">'
+  +readableHTML(HELP_TEXT[id.split("--")[0]]||"","help-readable")+"</div>";
 }
 function toggleHelp(id,ev){
  if(ev){ev.preventDefault();ev.stopPropagation()}
@@ -4956,7 +4994,7 @@ function trendHTML(){
  h+=f.findings.length
   ?f.findings.map(x=>'<div class="finding '+x.tone+'"><b>'
     +(x.tone==="good"?"✅ ":x.tone==="warn"?"⚠️ ":"ℹ️ ")+esc(x.title)
-    +'</b><p style="white-space:pre-wrap">'+esc(x.detail)+"</p></div>").join("")
+    +'</b>'+readableHTML(x.detail,"finding-readable")+"</div>").join("")
   :'<p class="muted">まだ表示できる内容がありません。</p>';
  h+="</div>";
  /* 日ごとの記録 */
@@ -7900,10 +7938,55 @@ function mikasaChunks(text){
 function mikasaLineHTML(line){
  return String(line||"").split(/\n+/).map(part=>mikasaChunks(part).map(mikasaNumberHTML).join("<br>")).join("<br>");
 }
+/* v10.11.5: 長い説明・案内全体で使う読みやすさの共通処理。
+   文ごとに分け、1〜2文ずつのまとまりにして、薄い色分けと段落の間隔を付ける。 */
+function readableSentences(text){
+ const out=[];
+ for(const para of String(text||"").split(/\n+/)){
+  const t=para.trim();if(!t)continue;
+  const parts=t.match(/[^。！？]+[。！？]+[」』）)]*|[^。！？]+$/g)||[t];
+  for(const part of parts){const sentence=part.trim();if(sentence)out.push(sentence)}
+ }
+ return out;
+}
+function readableGroups(text){
+ const groups=[];let cur=[],len=0;
+ const flush=()=>{if(cur.length){groups.push(cur);cur=[];len=0}};
+ for(const sentence of readableSentences(text)){
+  const startsNew=/^(例[：:]|⚠️|ただし|なお、|大事な注意)/.test(sentence);
+  if(cur.length&&(startsNew||len>=58||(cur.length>=2&&len>=34)||len+sentence.length>96))flush();
+  cur.push(sentence);len+=sentence.length;
+  if(len>=72)flush();
+ }
+ flush();
+ return groups;
+}
+function readableGroupInner(group){
+ return group.map(sentence=>'<p>'+mikasaLineHTML(sentence)+'</p>').join("");
+}
+function readableHTML(text,className){
+ const raw=String(text||"").trim();if(!raw)return "";
+ const groups=readableGroups(raw);
+ const grouped=groups.length>1||raw.length>80;
+ return '<div class="readable-groups '+(className||"")+(grouped?"":" single")+'">'
+  +groups.map((group,i)=>'<div class="read-group'+(i%2?" alt":"")+'">'
+   +readableGroupInner(group)+'</div>').join("")+'</div>';
+}
 function mikasaBubble(lines){
+ const clean=(lines||[]).filter(l=>String(l||"").trim());
+ const total=clean.join("").length;
+ let inner;
+ if(total>70||clean.length>2){
+  inner=clean.length>1
+   ?clean.map((line,i)=>'<div class="read-group mikasa-group'+(i%2?" alt":"")+'">'
+     +readableGroupInner(readableSentences(line))+'</div>').join("")
+   :readableHTML(clean[0],"mikasa-readable");
+ }else{
+  inner=clean.map(l=>'<p style="margin:0 0 10px;font-weight:700">'+mikasaLineHTML(l)+"</p>").join("");
+ }
  return '<div style="display:flex;gap:10px;align-items:flex-start;margin-top:12px"><div style="flex:none;text-align:center">'+mikasaAvatar(58)+'<div style="font-size:12px;font-weight:800">ミカサ</div></div>'
- +'<div style="flex:1;min-width:0;background:var(--tint-warm);border-radius:4px 18px 18px 18px;padding:12px 14px;line-height:1.75;line-break:strict;word-break:normal;overflow-wrap:break-word">'
- +lines.map(l=>'<p style="margin:0 0 10px;font-weight:700">'+mikasaLineHTML(l)+"</p>").join("")+"</div></div>";
+ +'<div class="mikasa-bubble" style="flex:1;min-width:0;background:var(--tint-warm);border-radius:4px 18px 18px 18px;padding:12px 14px;line-height:1.75;line-break:strict;word-break:normal;overflow-wrap:break-word">'
+ +inner+"</div></div>";
 }
 /* ---------- v4.4.0: ミカサ例文チップ（時間帯と今日の記録状況で入れ替え） ---------- */
 function mikasaExamples(now){
@@ -10205,6 +10288,17 @@ const MEMO_MANUAL=`■ 基本
 ■ 大切なこと
 ・データはこの端末の中だけに保存されます。ときどきバックアップを保存してください
 ・消したものはゴミ箱から戻せます`;
+function memoManualHTML(){
+ return '<div class="readable-groups memo-manual-groups">'
+  +MEMO_MANUAL.split(/\n{2,}/).map((section,i)=>{
+   const lines=section.split(/\n/).filter(Boolean);
+   const head=lines[0]&&lines[0].startsWith("■")?lines.shift():"";
+   return '<div class="read-group'+(i%2?" alt":"")+'">'
+    +(head?'<p class="manual-head">'+esc(head.replace(/^■\s*/,""))+'</p>':"")
+    +lines.map(line=>'<p class="manual-line">'+mikasaLineHTML(line)+'</p>').join("")
+    +'</div>';
+  }).join("")+'</div>';
+}
 function memoSettingsHTML(){
  const s=memoSettings();
  let h=memoHeadHTML("⚙ メモ帳の設定");
@@ -10252,8 +10346,8 @@ function memoSettingsHTML(){
   +'<textarea id="memo-backup-text" placeholder="バックアップJSONを貼り付けて「貼り付けから復元」"></textarea></label>'
   +'<div class="btns"><button class="btn" onclick="copyMemoBackup()">コピーする</button>'
   +'<button class="btn" onclick="importMemoBackupText(document.getElementById(\'memo-backup-text\').value)">貼り付けから復元</button></div></div>';
- h+='<details class="acc"><summary>取説</summary><div class="inner"><p class="mm-manual">'
-  +esc(MEMO_MANUAL)+"</p></div></details>";
+ h+='<details class="acc"><summary>取説</summary><div class="inner">'
+  +memoManualHTML()+"</div></details>";
  return h;
 }
 function memoTplFormHTML(){
@@ -11296,7 +11390,7 @@ return '<div class="card accent" id="setup-guide"><h2 class="h2">初期設定ガ
 :(step.kind==="prefecture"||step.kind==="city")?'<input type="text" id="setup-input" placeholder="'+esc(step.placeholder)+'" value="'+esc(step.value)+'">'
 :(step.kind==="weight"||step.kind==="goalWeight")?'<input type="text" inputmode="decimal" id="setup-input" placeholder="'+esc(step.placeholder)+'" value="'+esc(step.value)+'" oninput="formatWeightInput(this)">'
 :'<input type="number" inputmode="decimal" step="any" id="setup-input" placeholder="'+esc(step.placeholder)+'" value="'+esc(step.value)+'">')+'</label>')
-+'<p class="muted">'+esc(step.hint)+'</p>'
++readableHTML(step.hint,"hint-readable")
 +'<div class="btns"><button type="button" class="btn primary" style="flex:2" onclick="setupNext()">次へ</button>'
 +'<button type="button" class="btn" onclick="setupSkip()">スキップ</button>'
 +'<button type="button" class="btn" onclick="setupCancel()">やめる</button></div></div>';
@@ -11331,8 +11425,8 @@ const MANUAL_SECTIONS=[
 function manualHTML(){
 let h='<details class="acc"><summary>取説（使い方）'+helpBtn("manual")+'</summary><div class="inner">'+helpBox("manual");
 h+=MANUAL_SECTIONS.map(([title,body])=>
-'<details class="acc" style="box-shadow:none;border:2px solid var(--line)"><summary>'+esc(title)+'</summary>'
-+'<div class="inner"><p style="margin:0">'+esc(body)+'</p></div></details>').join("");
+'<details class="acc manual-section" style="box-shadow:none;border:2px solid var(--line)"><summary>'+esc(title)+'</summary>'
++'<div class="inner">'+readableHTML(body,"manual-readable")+'</div></details>').join("");
 return h+"</div></details>";
 }
 function morningChecksData(){
@@ -11626,6 +11720,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.11.5","返済アドバイスで使った読みやすさの配慮を全体に広げた。ヘルプ・取説・ミカサ・各ページの説明など、長い文は文の切れ目で改行し、段落の間隔を空け、まとまりごとに薄い色分けをする。色は強くしていない"],
  ["2026年12月17日","v10.11.4","返済ページのミカサのアドバイスを、パターン例の形にした。パターン1（控えめ）・パターン2（バランス型）・パターン3（早めに終わらせたい）ごとに、毎月の額・残る額の何％か・完済までの期間を分けて出す。パターンごとにグレーの濃さを変えた枠にして見分けやすくした"],
  ["2026年12月17日","v10.11.3","ミカサの長い説明文を読みやすくした。文や節の切れ目で改行し、段落の間隔も空ける。金額・割合・日付などの数字のまとまりは途中で切れない"],
  ["2026年12月17日","v10.11.2","家計簿を開いたときの縦の長さを短くした。残高・実質あと使える額・よく使う・新しい記録5件はそのまま出し、レシート・チャージ、月末の見通し・食費予算、記録の残り、引き落とし日、返済は閉じた折りたたみから開く形にした。次の引き落としと食費予算の残りは見出しに出る"],
@@ -11770,10 +11865,12 @@ function updateHistoryHTML(){
  let h='<details class="acc"><summary>アップデート記録'+helpBtn("updateHistory")+'</summary><div class="inner">'+helpBox("updateHistory");
  h+='<p class="muted">過去にこんな作業をしました。新しい順です。<br>作業開始は2026年12月16日未明（0時ごろの依頼から）で、同日19時台までにv8.7.2まで来ています。今日一日でここまで進みました。</p>';
  h+='<div class="btns" style="margin:10px 0"><button type="button" class="btn blue" onclick="copyUpdateHistory()">コピーする</button></div>';
- let lastDate="";
+ let lastDate="",histIndex=0;
  for(const [date,ver,text] of UPDATE_HISTORY){
-  if(date!==lastDate){h+='<div class="hist-date">'+esc(date)+'</div>';lastDate=date}
-  h+='<div class="hist-item"><span class="hist-ver">'+esc(ver)+'</span><span class="hist-text">'+esc(text)+'</span></div>';
+  if(date!==lastDate){h+='<div class="hist-date">'+esc(date)+'</div>';lastDate=date;histIndex=0}
+  h+='<div class="hist-item'+(histIndex%2?" alt":"")+'"><span class="hist-ver">'+esc(ver)
+   +'</span><span class="hist-text">'+mikasaLineHTML(text)+'</span></div>';
+  histIndex++;
  }
  return h+"</div></details>";
 }
