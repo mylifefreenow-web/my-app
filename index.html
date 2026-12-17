@@ -3405,8 +3405,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.25.1";
-const APP_BUILD="2026/12/17 21:22";
+const APP_VERSION="v10.25.2";
+const APP_BUILD="2026/12/17 21:24";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -9849,10 +9849,11 @@ function wizHTML(){
   const opts=step.options||[];
   h+='<div class="'+(step.scroll?"scrollrow":"chips")+'" style="margin-top:10px">'
    +opts.map(o=>'<button type="button" class="chip" style="--c:'+(o.color||"#e2605c")+'" onclick="wizPick(\''+o.id+'\')">'+esc(o.label)+"</button>").join("")+"</div>";
-  if(step.type==="date")
+  if(step.type==="date"){
    h+='<div class="btns" style="margin-top:8px"><input type="date" id="wiz-date" style="flex:2 1 160px">'
      +'</div>';
    wizNextBtn='<button class="btn primary" onclick="const v=document.getElementById(\'wiz-date\').value;if(v)wizPick(v);else alert(\'日付を選んでください\')">次へ ›</button>';
+  }
  }
  if(step.type==="time"){
   const pending=(ui.wizHour===undefined?null:ui.wizHour);
@@ -9898,7 +9899,7 @@ function wizHTML(){
   +(w.i>0?'<button class="btn" onclick="wizBack()">◀ 戻る</button>':'<span></span>')
   +'<button class="btn danger" onclick="wizCancel()">やめる</button></div>'
   +(step.optional&&wizNextBtn?'<button class="btn full" style="margin-top:8px" onclick="wizSkip()">スキップ</button>':"");
- const partial=wizSummary().filter(l=>l&&!/：$/.test(l)&&!/0円|0kcal|期限：なし/.test(l));
+ const partial=wizSummary().filter(l=>l&&!/：$/.test(l)&&!/0円|0kcal|0分|期限：なし/.test(l));
  if(partial.length&&step.type!=="confirm")
   h+='<div class="card" role="button" tabindex="0" onclick="wizBack()" style="box-shadow:none;border:3px solid var(--line);margin-top:12px;background:var(--bg);cursor:pointer"><b>いま入力したもの（押すと1つ戻る）</b>'  
    +partial.map(l=>"<p style='margin:4px 0'>・"+esc(l)+"</p>").join("")+"</div>";
@@ -12357,6 +12358,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.25.2","ミカサのカテゴリ選択で、日付用の次へボタンが出てエラーになる問題を直した。「いま入力したもの」の0分も出さない。既存の記録はそのまま"],
  ["2026年12月17日","v10.25.1","ミカサで分からない言葉を予定にしないようにした。日付や時刻、予定の言葉があるときだけ予定として読み取る。既存の記録はそのまま"],
  ["2026年12月17日","v10.25.0","ミカサに「食事 運動」のようにカテゴリを並べて入れると、順番に記録できるようにした。食事が終わったら「次は運動を記録」が出る。既存の記録はそのまま"],
  ["2026年12月17日","v10.24.2","ミカサのカテゴリの言葉に「水 1杯」を追加した。押すと確認画面が出る。既存の記録はそのまま"],
