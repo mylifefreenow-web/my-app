@@ -3469,8 +3469,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.27.24";
-const APP_BUILD="2026/12/17 23:32";
+const APP_VERSION="v10.27.25";
+const APP_BUILD="2026/12/17 23:35";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -9534,6 +9534,7 @@ function wizSteps(){
   steps.push({key:"due",q:"期限は？",type:"date",optional:true,options:[
     {id:today(),label:"今日",color:"#e2605c"},{id:addDays(today(),1),label:"明日",color:"#e09a4e"},
     {id:"",label:"期限なし",color:"#9aa7ba"}]});
+  if(a.due)steps.push({key:"dueTime",q:"期限の時刻は？（なしでもOK）",type:"time",optional:true});
   steps.push({key:"folderId",q:"どのフォルダに入れる？",type:"choice",options:folderOpts});
  }
  if(w.cat==="contact"){
@@ -9753,7 +9754,7 @@ function wizSummary(){
  }
  if(w.cat==="memo")lines.push("メモ","フォルダ："+(a.folderId==="__new"?(a.newFolderName||"メモ"):folderPath(a.folderId)),"タイトル："+(a.title||""),(a.body?"本文："+a.body:""),
   a.due?"期限："+dateLabel(a.due)+"（Todoリストにも出ます）":"期限：なし");
- if(w.cat==="todo")lines.push("Todo","内容："+(a.text||""),"期限："+(a.due?dateLabel(a.due):"なし"),"フォルダ："+(a.folderId?folderPath(a.folderId):"トップ"));
+ if(w.cat==="todo")lines.push("Todo","内容："+(a.text||""),"期限："+(a.due?dateLabel(a.due)+(a.dueTime?" "+a.dueTime:""):"なし"),"フォルダ："+(a.folderId?folderPath(a.folderId):"トップ"));
  if(w.cat==="contact")lines.push("連絡帳","フォルダ："+(a.folderId==="__new"?(a.newFolderName||"連絡帳"):folderPath(a.folderId)),"名前："+(a.name||""),"電話："+(a.phone||""),(a.memo?"メモ："+a.memo:""));
  return lines.filter(x=>x&&!String(x).includes("NaN")&&!String(x).includes("undefined"));
 }
@@ -9867,7 +9868,7 @@ function wizSave(){
    sortOrder:nextMemoSortOrder(fid),updatedAt:Date.now(),deletedAt:null,
    due:a.due||"",dueTime:"",todoDone:false});
  }
- if(w.cat==="todo")data.todos.push({id:uid(),folderId:a.folderId||"",text:a.text||"",due:a.due||"",done:false,stars:0,sortOrder:nextTodoSortOrder(a.folderId||""),deletedAt:null,updatedAt:Date.now()});
+ if(w.cat==="todo")data.todos.push({id:uid(),folderId:a.folderId||"",text:a.text||"",due:a.due||"",dueTime:a.dueTime||"",done:false,stars:0,sortOrder:nextTodoSortOrder(a.folderId||""),deletedAt:null,updatedAt:Date.now()});
  if(w.cat==="contact"){
   let fid=a.folderId;
   if(fid==="__new"||!validFolderId(fid,"contacts")){
@@ -12492,6 +12493,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.27.25","ミカサのTodoに期限の時刻入力を追加した。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.24","戻るボタンに薄い枠を付け、昼でも見えるようにした。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.23","丸い戻るボタンを白丸に黒太字にした。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.22","戻るボタンを白丸に黒太字にして、夜でも見えるようにした。既存の記録はそのまま"],
