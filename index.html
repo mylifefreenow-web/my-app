@@ -1690,6 +1690,9 @@ input,select,textarea{font-size:max(16px,1em)!important}
 
 /* v10.20.6: ＋とゴミ箱は全ページ同じ位置に固定 */
 .todo-bottombar{position:fixed;left:16px;bottom:calc(92px + env(safe-area-inset-bottom));padding:0;z-index:20}
+
+.back-fab{position:fixed;left:16px;bottom:calc(168px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line-soft,var(--line));background:var(--surface);color:var(--sub);font-size:20px;font-weight:900;cursor:pointer;z-index:19;opacity:.94;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.saved-mark{display:inline-block;margin-top:4px;font-size:12.5px;font-weight:900;color:var(--ok,#3da97c)}
 </style>
 </head>
 <body>
@@ -2027,6 +2030,34 @@ function save(){
  }
 }
 let celebrateTimer=null;
+function undoCompleteToast(label,state){
+ if(saveFailed)return;
+ ui._undoComplete=state;
+ if(celebrateTimer)clearTimeout(celebrateTimer);
+ $("toast").innerHTML='<div class="toast undo-toast"><span>'+esc(label)+'</span><button type="button" class="toast-undo" onclick="undoComplete()">取り消す</button></div>';
+ celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";ui._undoComplete=null},8000);
+}
+function undoComplete(){
+ const st=ui._undoComplete;ui._undoComplete=null;
+ if($("toast"))$("toast").innerHTML="";
+ if(!st)return;
+ if(st.kind==="todo"){
+  if(isMemoTodoId(st.id)){const n=byId(data.notes,st.id.slice(5));if(n){n.todoDone=st.done;n.updatedAt=Date.now()}}
+  else{const t=byId(data.todos,st.id);if(t){t.done=st.done;t.due=st.due;t.updatedAt=Date.now()}}
+ }else if(st.kind==="sched"){
+  const sc=byId(data.schedules,st.id);
+  if(sc){sc.doneDates=(sc.doneDates||[]).filter(d=>d!==st.date)}
+ }
+ save();render();toast("元に戻しました");
+}
+function backBtnHTML(){
+ if(tab==="home"||!(ui.navStack&&ui.navStack.length))return "";
+ return '<button type="button" class="back-fab" aria-label="前のページへ戻る" onclick="backNav()">←</button>';
+}
+function backNav(){
+ const prev=(ui.navStack||[]).pop();if(!prev)return;
+ ui._backNav=true;go(prev);ui._backNav=false;
+}
 function toast(msg,opts){
  /* 保存失敗中は成功メッセージを出さず、警告に差し替える */
  if(saveFailed&&!(opts&&opts.force)
@@ -2042,7 +2073,7 @@ function celebrate(msg,opts){
  const lines=["やったね！","いい調子⭐","記録できたね！","おつかれさま⭐"];
  const line=lines[Math.floor(Math.random()*lines.length)];
  $("toast").innerHTML='<div class="celebrate" role="status"><div style="flex:none">'+mikasaAvatar(46)+'</div>'
-  +'<div style="flex:1;min-width:0"><b>'+line+'</b><div style="font-weight:700">'+esc(msg)+'</div></div>'
+  +'<div style="flex:1;min-width:0"><b>'+line+'</b><div style="font-weight:700">'+esc(msg)+'</div><span class="saved-mark">保存しました ✓</span></div>'
   +'<span class="star">⭐</span>'
   +(opts.undo?'<button type="button" class="btn small blue" style="flex:none" onclick="undoQuick()">取り消す</button>':"")
   +"</div>";
@@ -2944,7 +2975,7 @@ function debtHTML(){
 }
 function debtSheetHTML(){
  const f=ensureDebtForm();
- let h='<label class="field"><span>返済金額（円）</span><input type="text" inputmode="numeric" id="debt-amount" value="'+esc(fmtAmt(f.amount))+'" placeholder="例：8,000" oninput="ui.debtForm.amount=fmtMoney(this)"></label>'
+ let h='<label class="field"><span>返済金額（円）</span><input type="text" inputmode="numeric" id="debt-amount" inputmode="numeric" value="'+esc(fmtAmt(f.amount))+'" placeholder="例：8,000" oninput="ui.debtForm.amount=fmtMoney(this)"></label>'
   +debtAmountScrollHTML(Number(f.amount)||0,"syncDebtForm();ui.debtForm.amount={v};render()")
   +'<label class="field"><span>日付</span><input type="date" id="debt-date" value="'+esc(f.date)+'"></label>'
   +'<div class="switchrow"><label class="switch"><input type="checkbox" '+(f.linked?"checked":"")+' onchange="setDebtLinked(this.checked)"><span class="track"></span></label>'
@@ -3159,6 +3190,10 @@ function memoTodoSegHTML(){
 const NAV_TABS=TABS.filter(t=>t[0]!=="settings");
 function go(t){
  if(t==="memotodo")t=memoTodoSide();
+ if(!ui._backNav&&typeof tab!=="undefined"&&tab&&tab!==t){
+  ui.navStack=ui.navStack||[];ui.navStack.push(tab);
+  if(ui.navStack.length>20)ui.navStack.shift();
+ }
  rememberMemoTodoSide(t);
  ui.drawerOpen=false;ui._drawerShown=false;ui.weightForm=null;ui.folderEdit=null;
  if(document.body&&document.body.style)document.body.style.overflow="";
@@ -3357,8 +3392,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.20.6";
-const APP_BUILD="2026/12/17 19:52";
+const APP_VERSION="v10.21.0";
+const APP_BUILD="2026/12/17 20:01";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -3718,7 +3753,7 @@ function discardDraft(kind){
 }
 function draftBannerHTML(kind){
  if(ui._draftRestored!==kind)return"";
- return '<div class="draftbanner"><span class="grow">入力途中の下書きを復元しました</span>'
+ return '<div class="draftbanner"><span class="grow">入力途中の下書きを復元しました。続きから入力できます</span>'
   +'<button type="button" class="btn small danger" onclick="discardDraft(\''+kind+'\')">下書きを消す</button></div>';
 }
 function draftNoticeHTML(){
@@ -4107,7 +4142,7 @@ function render(){
  if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
  const prevExSheet=appEl&&appEl.querySelector?appEl.querySelector(".todo-sheet.ex-sheet"):null;
  const prevExScroll=prevExSheet?prevExSheet.scrollTop:null;
- try{$("app").innerHTML=warn+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"")+(ui.photoViewId?photoViewerHTML():"");
+ try{$("app").innerHTML=warn+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"") +(ui.photoViewId?photoViewerHTML():"")+backBtnHTML();
   if(prevExScroll!==null&&appEl.querySelector){const ns=appEl.querySelector(".todo-sheet.ex-sheet");if(ns){ns.scrollTop=prevExScroll;ns.scrollLeft=0}}}
  catch(err){$("app").innerHTML=warn+'<div class="card"><h2 class="h2">⚠️ 表示エラー</h2><p class="muted">'+esc(err&&err.message||err)+'</p><button type="button" class="btn primary full" onclick="go(\'home\')">ホームへ戻る</button></div>'}
  if(typeof window!=="undefined"&&window.scrollX)window.scrollTo(0,window.scrollY||0);
@@ -4622,8 +4657,8 @@ function debitSheetHTML(){
  const f=Object.assign({},f0,{accountId:debitAccountId(f0.accountId)});
  const inner='<label class="field"><span>項目名</span><input type="text" id="debit-name" value="'+esc(f.name)+'" placeholder="例：家賃・管理費"></label>'
   +'<div class="btns" style="align-items:flex-end">'
-  +'<label class="field" style="flex:1 1 90px;margin:0"><span>毎月◯日</span><input type="number" id="debit-day" min="1" max="31" value="'+esc(f.day)+'"></label>'
-  +'<label class="field" style="flex:2 1 140px;margin:0"><span>金額の目安（円）</span><input type="text" inputmode="numeric" id="debit-amount" value="'+esc(fmtAmt(f.amount))+'" placeholder="例：45,000" oninput="fmtMoney(this)"></label>'
+  +'<label class="field" style="flex:1 1 90px;margin:0"><span>毎月◯日</span><input type="number" inputmode="numeric" id="debit-day" min="1" max="31" value="'+esc(f.day)+'"></label>'
+  +'<label class="field" style="flex:2 1 140px;margin:0"><span>金額の目安（円）</span><input type="text" inputmode="numeric" id="debit-amount" inputmode="numeric" value="'+esc(fmtAmt(f.amount))+'" placeholder="例：45,000" oninput="fmtMoney(this)"></label>'
   +'<label class="field" style="flex:2 1 140px;margin:0"><span>口座</span><select id="debit-account">'
   +data.accounts.filter(a=>DEBIT_ACCOUNT_IDS.includes(a.id)&&(!a.archived||f.accountId===a.id)).map(a=>'<option value="'+a.id+'"'+(f.accountId===a.id?" selected":"")+'>'+esc(a.name)+'</option>').join("")
   +'</select></label></div>'
@@ -5637,10 +5672,11 @@ function schedDetailScreenHTML(){
  return h;
 }
 function toggleDone(id,date){
- const s=byId(data.schedules,id);s.doneDates=s.doneDates||[];
+ const s=byId(data.schedules,id);if(!s)return;s.doneDates=s.doneDates||[];
  const i=s.doneDates.indexOf(date);
  if(i>=0)s.doneDates.splice(i,1);else s.doneDates.push(date);
  save();render();
+ if(i<0)undoCompleteToast("完了にしました",{kind:"sched",id,date});
 }
 /* ---------- v5.5.0: Todoと予定の相互連動 ---------- */
 /* ---------- v6.2.0: メモ・Todo一体化（期限つきメモはTodoにも出る） ---------- */
@@ -6133,7 +6169,7 @@ function mealSheetHTML(){
  if(f.items.length)h+=f.items.map((i,idx)=>'<div class="row"><span class="grow"><b>'+esc(i.name)+'</b><small>'+(i.per100?i.kcal+"kcal/100g × "+Math.round(i.qty*100)+"g":i.kcal+"kcal × "+i.qty)+" = "+num(i.kcal*i.qty)+'kcal</small></span>'
   +'<span class="qty"><button onclick="changeQty('+idx+',-1)">−</button><b>'+i.qty+'</b><button onclick="changeQty('+idx+',1)">＋</button></span></div>').join("");
  else h+=emptyHTML("まだ何も入っていません。");
- h+='<div class="btns"><input type="text" id="mf-manual-name" list="food-name-list" placeholder="手動：食品名" style="flex:2 1 140px">'+datalistHTML("food-name-list",foodNameSuggestions())+'<input type="number" id="mf-manual-kcal" placeholder="kcal" style="flex:1 1 84px"><button class="btn" onclick="addManualItem()">追加</button></div>';
+ h+='<div class="btns"><input type="text" id="mf-manual-name" list="food-name-list" placeholder="手動：食品名" style="flex:2 1 140px">'+datalistHTML("food-name-list",foodNameSuggestions())+'<input type="number" inputmode="numeric" id="mf-manual-kcal" placeholder="kcal" style="flex:1 1 84px"><button class="btn" onclick="addManualItem()">追加</button></div>';
  h+=numPadHTML("mf-manual-kcal",{label:"カロリー"});
  h+=mealPhotoFieldHTML();
  h+='<div class="formactions">'
@@ -6962,7 +6998,7 @@ function receiptPasteHTML(){
     const catOpts=cats.map(c=>'<option value="'+c.id+'"'+(c.id===it.categoryId?" selected":"")+">"+esc(c.name)+"</option>").join("");
     return '<div class="pasteitem"><div class="pastegrid">'
      +'<label class="field"><span>店名</span><input type="text" id="rp-store-'+i+'" value="'+esc(it.store||"")+'" placeholder="店名"></label>'
-     +'<label class="field"><span>金額（円）</span><input type="text" inputmode="numeric" id="rp-amount-'+i+'" value="'+esc(fmtAmt(it.amount||""))+'" oninput="ui.receiptPaste.items['+i+'].amount=fmtMoney(this);updateReceiptTotal()"></label></div>'
+     +'<label class="field"><span>金額（円）</span><input type="text" inputmode="numeric" id="rp-amount-'+i+'" inputmode="numeric" value="'+esc(fmtAmt(it.amount||""))+'" oninput="ui.receiptPaste.items['+i+'].amount=fmtMoney(this);updateReceiptTotal()"></label></div>'
      +'<div class="pastegrid"><label class="field"><span>品名</span><input type="text" id="rp-name-'+i+'" value="'+esc(it.name||"")+'" placeholder="品名"></label>'
      +'<label class="field"><span>カテゴリ</span><select id="rp-cat-'+i+'">'+catOpts+'</select></label></div>'
      +'<button type="button" class="btn small danger" onclick="deleteReceiptItem('+i+')">この行を削除</button></div>';
@@ -7537,7 +7573,7 @@ function finFormHTML(){
  }else if(calcMode){
   h+='<div class="calcdisp"><span id="ff-calc-display">'+yen(Number(f.amount)||0)+'</span></div>';
  }else{
-  h+='<input type="text" inputmode="numeric" id="ff-amount" value="'+esc(fmtAmt(f.amount))+'" placeholder="例：850" oninput="ui.finForm.amount=fmtMoney(this);updateFinBar()">';
+  h+='<input type="text" inputmode="numeric" id="ff-amount" inputmode="numeric" value="'+esc(fmtAmt(f.amount))+'" placeholder="例：850" oninput="ui.finForm.amount=fmtMoney(this);updateFinBar()">';
  }
  if(calcMode)h+=calcKeysHTML("fin");
  h+="</section>";
@@ -7881,7 +7917,7 @@ function shoppingHTML(){
    const qty=Math.min(5,Math.max(1,Number(row.qty)||1));
    return '<div style="border:1.5px solid var(--line);border-radius:14px;padding:10px;margin:8px 0">'
     +'<div class="grid2"><label class="field"><span>品名</span><input type="text" id="shop-draft-name-'+idx+'" list="shop-name-list" value="'+esc(row.name||"")+'" placeholder="例：あんぱん" oninput="shopDraftInput('+idx+',\'name\',this)"></label>'
-    +'<label class="field"><span>金額</span><input type="text" inputmode="numeric" id="shop-draft-amount-'+idx+'" value="'+esc(fmtAmt(row.amount))+'" placeholder="例：120" oninput="shopDraftInput('+idx+',\'amount\',this)"></label></div>'
+    +'<label class="field"><span>金額</span><input type="text" inputmode="numeric" id="shop-draft-amount-'+idx+'" inputmode="numeric" value="'+esc(fmtAmt(row.amount))+'" placeholder="例：120" oninput="shopDraftInput('+idx+',\'amount\',this)"></label></div>'
     +'<div class="field"><span>個数</span>'
     +pulldownHTML("個数",qty,[1,2,3,4,5].map(q=>[q,q+"個"]),"pickShopQty("+idx+",Number(this.value))")
     +'</div>'
@@ -11461,14 +11497,21 @@ function toggleTodo(id){
  if(isMemoTodoId(id)){
   const n=byId(data.notes,id.slice(5));if(!n)return;
   if(n.locked){toast("ロック中のメモです。メモを開いて解除してください");return}
-  n.todoDone=!n.todoDone;n.updatedAt=Date.now();save();render();return;
+  const wasDone=!!n.todoDone;
+  n.todoDone=!n.todoDone;n.updatedAt=Date.now();save();render();
+  if(n.todoDone)undoCompleteToast("完了にしました",{kind:"todo",id,done:wasDone});
+  return;
  }
  const t=byId(data.todos,id);if(!t)return;
  if(!t.done&&t.due&&t.repeat&&t.repeat!=="none"){
-  t.due=nextTodoDue(t.due,t.repeat);t.updatedAt=Date.now();save();
-  toast("完了。次は "+dateLabel(t.due)+" です");render();return;
+  const prevDue=t.due;
+  t.due=nextTodoDue(t.due,t.repeat);t.updatedAt=Date.now();save();render();
+  undoCompleteToast("完了。次は "+dateLabel(t.due)+" です",{kind:"todo",id,done:false,due:prevDue});
+  return;
  }
+ const wasDone=!!t.done,prevDue=t.due;
  t.done=!t.done;t.updatedAt=Date.now();save();render();
+ if(t.done)undoCompleteToast("完了にしました",{kind:"todo",id,done:wasDone,due:prevDue});
 }
 function confirmToggleTodo(id){
  const x=findTodoItem(id);if(!x)return;
@@ -12230,6 +12273,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.21.0","快適化を4つ入れた。金額・kcalなどは数字キーボードが出る。Todo・予定を完了した後、数秒だけ取り消しボタンが出る。登録したとき「保存しました ✓」の印が出る。下書き復元の表示を分かりやすくした。左下に小さな戻るボタン（←）を置き、前のページへ戻れる。既存の記録はそのまま"],
  ["2026年12月17日","v10.20.6","＋ボタンとゴミ箱ボタンの位置を全ページでそろえた。内容が短いページでも上に浮かず、左下の同じ位置に固定される。既存の記録はそのまま"],
  ["2026年12月17日","v10.20.5","予定入力シートの「予定を追加」の下に、本日の日付と曜日を表示した。ヘッダーが隠れていても今日が分かる。既存の記録はそのまま"],
  ["2026年12月17日","v10.20.4","Todoの左の○をタップしたとき、すぐ完了にならず「完了にしますか？」の確認が出るようにした。右スワイプで完了するときも同じ確認が出る。完了済みを未完了に戻すときは確認なし。既存の記録はそのまま"],
@@ -12437,8 +12481,8 @@ function settingsHTML(){
  const p=data.profile;
  h+='<div class="set-group">プロフィール</div>';
  h+='<details class="acc"><summary>プロフィールと体重'+helpBtn("settingsProfile")+'</summary><div class="inner">'+helpBox("settingsProfile")
-  +'<div class="grid2"><label class="field"><span>生まれ年</span><input type="number" id="pf-birth" value="'+esc(p.birthYear)+'" placeholder="例：1976"></label>'
-  +'<label class="field"><span>身長 cm</span><input type="number" id="pf-height" value="'+esc(p.height)+'"></label></div>'
+  +'<div class="grid2"><label class="field"><span>生まれ年</span><input type="number" inputmode="numeric" id="pf-birth" value="'+esc(p.birthYear)+'" placeholder="例：1976"></label>'
+  +'<label class="field"><span>身長 cm</span><input type="number" inputmode="decimal" id="pf-height" value="'+esc(p.height)+'"></label></div>'
   +'<div class="field"><span>性別</span><div class="chips">'
   +[["male","男性"],["female","女性"],["","回答しない"]].map(([id,name])=>'<button type="button" class="chip'+(p.sex===id?" on":"")+'" onclick="data.profile.sex=\''+id+"';save();render()\">"+name+"</button>").join("")+"</div></div>"
   +'<div class="grid2"><label class="field"><span>体重 kg</span><input type="text" inputmode="decimal" id="pf-weight" oninput="formatWeightInput(this)" value="'+esc(latestWeight()||"")+'" placeholder="例：65.5"></label>'
