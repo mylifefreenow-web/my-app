@@ -3405,8 +3405,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.26.1";
-const APP_BUILD="2026/12/17 21:44";
+const APP_VERSION="v10.26.2";
+const APP_BUILD="2026/12/17 21:45";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -6067,6 +6067,20 @@ function schedFormError(msg,focusId){
  const el=focusId?$(focusId):null;
  if(el){el.classList.add("invalid");el.scrollIntoView({block:"center"});setTimeout(()=>el.focus(),60)}
 }
+function schedOverlapConfirm(date,time,endTime,excludeId){
+ if(!date||!time)return true;
+ const end=endTime||time;
+ const hit=occurrencesOn(date).find(o=>{
+  const x=o.sched;
+  if(excludeId&&x.id===excludeId)return false;
+  if(!x.time)return false;
+  const xe=x.endTime||x.time;
+  return time<xe&&x.time<end||time===x.time;
+ });
+ if(!hit)return true;
+ const x=hit.sched;
+ return confirm("時間が重なっています。\n"+x.title+" "+x.time+(x.endTime?"〜"+x.endTime:"")+"\nこのまま登録しますか？");
+}
 function saveSched(){
  ensureSchedForm();const f=ui.schedForm;
  const titleEl=$("sf-title"),memoEl=$("sf-memo");
@@ -6078,6 +6092,7 @@ function saveSched(){
  if(!f.endDate||f.endDate<f.date)f.endDate=f.date;
  if(f.allDay){f.time="";f.endTime=""}
  else if(f.time&&f.endTime&&f.endDate===f.date&&f.endTime<f.time){schedFormError("終了時刻は開始時刻より後にしてください");return}
+ if(!schedOverlapConfirm(f.date,f.time,f.endTime,f.id))return;
  if(f.id){Object.assign(byId(data.schedules,f.id),f)}
  else data.schedules.push({...f,id:uid(),doneDates:[],deletedAt:null});
  bumpUsage("schedCats",f.catId);clearDraft("sched");
@@ -9665,6 +9680,7 @@ function wizBalanceFixHTML(){
 function wizSave(){
  const w=ui.wiz,a=w.a;
  if(w.cat==="schedule"){
+  if(!schedOverlapConfirm(a.date,a.time,a.endTime,""))return;
   data.schedules.push({id:uid(),title:a.title,date:a.date,time:a.time||"",endTime:a.endTime||"",catId:a.catId,repeat:"none",memo:"",doneDates:[],deletedAt:null});
   bumpUsage("schedCats",a.catId);
  }
@@ -12376,6 +12392,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.26.2","予定の時間が重なるときは、登録前に確認を出すようにした。例：10時〜15時 作業所Bと11時〜14時 デート。ミカサからも同じ。既存の記録はそのまま"],
  ["2026年12月17日","v10.26.1","予定ページにタイムラインボタンを付けた。編集とその他の間からタイムラインへ行ける。既存の記録はそのまま"],
  ["2026年12月17日","v10.26.0","Todoのカレンダータブからタイムラインへ行くようにした。タイムラインは1日・1週間・1ヶ月を切り替えられ、週と月は日ごとの記録を一覧で見られる。既存の記録はそのまま"],
  ["2026年12月17日","v10.25.3","各ページの「次の一手」を外した。ホームだけ一言アドバイスとYahoo!ニュースへのリンクを置いた。既存の記録はそのまま"],
