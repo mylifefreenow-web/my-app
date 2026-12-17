@@ -3224,8 +3224,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.15.1";
-const APP_BUILD="2026/12/17 18:46";
+const APP_VERSION="v10.15.2";
+const APP_BUILD="2026/12/17 18:52";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -6859,6 +6859,28 @@ function setExType(id){
  else if(f.kind==="cardio"&&Number(f.minutes)>=120)f.minutes=20;
  render();
 }
+/* v10.15.2: 右側のキロ数箱をタップすると、10kgから50kgまで5kg刻みの縦リストが出る */
+const EX_LOAD_OPTIONS=[10,15,20,25,30,35,40,45,50];
+function toggleExLoadPick(typeId){
+ ensureExForm();syncExForm();
+ ui.exLoadPickTypeId=ui.exLoadPickTypeId===typeId?"":typeId;
+ render();
+}
+function setExLoad(typeId,kg){
+ ensureExForm();syncExForm();const f=ui.exForm;
+ f.typeId=typeId;f.loadKg=kg;
+ rememberStrengthLoad(typeId,kg);
+ ui.exLoadPickTypeId="";
+ save();render();
+}
+function exLoadPickHTML(t){
+ const cur=lastStrengthLoad(t);
+ const opts=EX_LOAD_OPTIONS.slice();
+ if(cur>0&&!opts.includes(cur)){opts.push(cur);opts.sort((a,b)=>a-b)}
+ return '<div style="grid-column:2;display:grid;gap:6px">'
+  +opts.map(kg=>'<button type="button" class="chip'+(cur===kg?" on":"")+'" style="--c:#d96a63;min-width:92px" aria-pressed="'+(cur===kg)+'" onclick="setExLoad(\''+t.id+"',"+kg+')">'
+   +(cur===kg?"✓ ":"")+kg+"kg</button>").join("")+"</div>";
+}
 function setExField(key,val,inputId){
  ensureExForm();syncExForm();ui.exForm[key]=val;
  const el=inputId?$(inputId):null;if(el)el.value=val;
@@ -6898,8 +6920,9 @@ function exSheetHTML(){
      return '<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch">'
       +'<button type="button" class="chip'+(on?" on":"")+'" style="--c:#d96a63;text-align:left" onclick="setExType(\''+t.id+'\')">'
       +esc(t.name)+(t.part?"（"+esc(t.part)+"）":"")+"</button>"
-      +'<button type="button" aria-label="'+esc(t.name)+"の前回は"+(kg>0?kg+"kg":"未記録")+'" style="min-width:92px;border:2px solid '+(on?"#d96a63":"var(--line)")+';background:var(--surface);border-radius:999px;padding:7px 14px;font-weight:700;color:var(--muted);cursor:pointer" onclick="setExType(\''+t.id+'\')">'
-      +(kg>0?kg+"kg":"未記録")+"</button></div>";
+      +'<button type="button" aria-label="'+esc(t.name)+"のキロ数を選ぶ（現在"+(kg>0?kg+"kg":"未記録")+'）" aria-expanded="'+(ui.exLoadPickTypeId===t.id)+'" style="min-width:92px;border:2px solid '+(on?"#d96a63":"var(--line)")+';background:var(--surface);border-radius:999px;padding:7px 14px;font-weight:700;color:var(--muted);cursor:pointer" onclick="toggleExLoadPick(\''+t.id+'\')">'
+      +(kg>0?kg+"kg":"未記録")+"</button>"
+      +(ui.exLoadPickTypeId===t.id?exLoadPickHTML(t):"")+"</div>";
     }).join("")+"</div>";
  }else{
   h+='<div class="chips">'
@@ -6915,9 +6938,7 @@ function exSheetHTML(){
    +exMinutesScrollHTML(f.minutes)
    +'<input type="number" id="ef-minutes" aria-label="時間を直接入力（分）" placeholder="端数は直接入力（例：25）" value="'+esc(f.minutes)+'" style="max-width:220px" oninput="ui.exForm.minutes=this.value;updateExLive()"></div>'+numPadHTML("ef-minutes",{label:"分数"});
  }else{
-  h+='<label class="field"><span>重量 kg'+helpBtn("exStrength")+'</span>'+helpBox("exStrength")
-   +'<input type="number" id="ef-load" placeholder="例：20" value="'+esc(f.loadKg)+'" oninput="ui.exForm.loadKg=this.value;updateExLive()"></label>'+numPadHTML("ef-load",{decimal:true,label:"重量"})
-   +'<div class="field"><span>何回・何セット？</span>'
+  h+='<div class="field"><span>何回・何セット？</span>'
    +'<div style="display:grid;grid-template-columns:1fr;gap:10px">'
    +'<div><small class="muted">回数（1セット）</small><div class="ex-chiprow">'+[10,20,30,40,50].map(n=>'<button type="button" class="chip'+(Number(f.reps)===n?" on":"")+'" style="--c:#d96a63" aria-pressed="'+(Number(f.reps)===n)+'" onclick="setExField(\'reps\','+n+',\'ef-reps\')">'+n+"回</button>").join("")+"</div>"
    +'<input type="number" id="ef-reps" aria-label="回数を直接入力" placeholder="回数" value="'+esc(f.reps)+'" oninput="ui.exForm.reps=this.value;updateExLive()"></div>'
@@ -8900,7 +8921,7 @@ function wizSteps(){
     options:EX_MINUTE_OPTIONS.map(m=>({id:m,label:m+"分",color:"#3da97c"}))});
   if(a.kind==="strength"){
    const prevLoad=lastStrengthLoad(byId(data.exTypes,a.typeId));
-   const loadOpts=[10,20,30,40,50,60,80];
+   const loadOpts=EX_LOAD_OPTIONS.slice();
    if(prevLoad>0&&!loadOpts.includes(prevLoad))loadOpts.unshift(prevLoad);
    steps.push({key:"loadKg",q:"重量は何kg？"+(prevLoad>0?"（前回は"+prevLoad+"kg）":""),type:"number",unit:"kg",
      options:loadOpts.map(m=>({id:m,label:(m===prevLoad?"前回 ":"")+m+"kg",color:"#d96a63"}))});
@@ -11908,6 +11929,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.15.2","筋トレの重量の手入力欄を削除した。種目の右側のキロ数箱をタップすると、10kgから50kgまで5kg刻みの縦リストが出て、選んだキロ数をそのマシンの前回として記憶する。選ぶとその種目も選択され、重量欄なしでそのまま登録できる。ミカサの重量選択も同じ10〜50kg・5kg刻みに揃えた。既存の記録はそのまま"],
  ["2026年12月17日","v10.15.1","筋トレの種目と前回のキロ数を分離した。種目のボタンの中に入れず、横に別の箱で「20kg」のように出す。キロ数の箱を押してもその種目を選べる。既存の記録はそのまま"],
  ["2026年12月17日","v10.15.0","筋トレの種目ごとに前回のキロ数を覚えるようにした。チェストプレス・ラットプルダウン・レッグプレスなど、種目の横に「前回 ◯kg」が出て、種目を選ぶと重量欄にもそのキロ数が入る。キロ数を変えて登録すると次回からその数字を覚える。過去の記録がある種目は最新のキロ数を自動で拾う。ミカサの段階的入力でも種目の横と重量の選択肢に前回が出る。既存の記録はそのまま"],
  ["2026年12月17日","v10.14.1","設定「使い方・確認」に「自分以外のアクセス」を追加した。アカウント登録なしの無料カウンターで、記録のない端末が公開URLを開いた回数を1日1回だけ数える。記録がある端末は持ち主として数えず、予定・家計簿・メモなどの記録は送らない。合計と直近7日分を見られる。botなどで増えることもある目安の数字。既存の記録はそのまま"],
