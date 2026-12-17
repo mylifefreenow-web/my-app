@@ -2926,8 +2926,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.8.2";
-const APP_BUILD="2026/12/17 13:10";
+const APP_VERSION="v10.8.3";
+const APP_BUILD="2026/12/17 13:15";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -6584,12 +6584,10 @@ function tobaccoHistoryHTML(){
  return h+"</div>";
 }
 function tobaccoBuyHTML(){
- const last=lastTobaccoTx();
  const count=memoPurchases(MEMO_STATS[0].re).length;
- return '<div class="card"><div class="row" style="border:0;padding:2px 0"><span class="ico">🚬</span><span class="grow"><b>タバコ</b>'
-  +'<small>'+(last?"前回 "+yen(last.amount)+"・"+accName(last.accountId):"金額と口座を選んで記録")+'</small></span>'
-  +'<button type="button" class="btn small" onclick="ui.tobaccoHistoryOpen=!ui.tobaccoHistoryOpen;render()">履歴'+(count?"（"+count+"）":"")+'</button>'
-  +'<button type="button" class="btn primary" onclick="openTobaccoForm()">タバコを買う</button></div>'
+ return '<div class="card"><div class="row" style="border:0;padding:2px 0">'
+  +'<button type="button" class="btn small" style="flex:none" onclick="ui.tobaccoHistoryOpen=!ui.tobaccoHistoryOpen;render()">履歴'+(count?"（"+count+"）":"")+'</button>'
+  +'<button type="button" class="btn primary" style="flex:1" onclick="openTobaccoForm()">🚬 タバコを買う</button></div>'
   +(ui.tobaccoHistoryOpen?tobaccoHistoryHTML():"")+'</div>';
 }
 function openTobaccoForm(){
@@ -11114,6 +11112,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.8.3","タバコのカード左側の表示（タバコ・前回の金額と口座）を外し、「履歴」と「タバコを買う」ボタンだけのすっきりした形にした"],
  ["2026年12月17日","v10.8.2","「タバコを買う」を押したら、種類は支出・カテゴリはタバコが最初から選ばれた状態で開くようにした（カテゴリが無ければ自動で作る）。タバコのカードに「履歴」ボタンを付け、過去の購入履歴（日付・金額・口座、全件表示も可）を家計簿から見られるようにした。カテゴリがタバコの記録も履歴・集計に入る"],
  ["2026年12月17日","v10.8.1","予定・Todo・ミカサの時刻選択（横スクロール）が、開いたときに今の時刻付近から始まるようにした。すでに時刻が入っている場合はその時刻付近から始まる。0時からスクロールしなくてよくなった"],
  ["2026年12月17日","v10.8.0","メモ・Todo・連絡帳も下の＋ボタン方式にそろえた。＋を押すと何を追加するか（メモ／リスト／フォルダ、Todo／リスト、連絡先／フォルダ）を選ぶシートが開き、選ぶと入力が開く。上の大きな追加ボタンは外してすっきりした"],
