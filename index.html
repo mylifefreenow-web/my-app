@@ -1617,6 +1617,11 @@ html[data-font-level="large2"] body{zoom:1.08}
 .mm-row{background:var(--panel);border:1.5px solid var(--line-soft);border-radius:16px;
  box-shadow:0 2px 6px rgba(43,54,80,.04);padding:12px 14px;min-height:56px}
 .mm-row::after{display:none}
+/* v10.12.1: フォルダ／メモ／リストを絵で見分ける。フォルダは ›＋フォルダの絵、メモはメモの絵、右に … */
+.mm-row{gap:6px}
+.mm-row .mm-chev{flex:none;width:16px;text-align:center;color:var(--sub);font-size:22px;font-weight:700;line-height:1}
+.mm-row .mm-ico{flex:none;width:38px;height:auto;line-height:1.2;text-align:center;font-size:29px;background:none!important;border-radius:0}
+.mm-row .mm-menu-btn{font-size:22px;font-weight:700;letter-spacing:1px;color:var(--sub)}
 </style>
 </head>
 <body>
@@ -3107,8 +3112,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.12.0";
-const APP_BUILD="2026/12/17 16:27";
+const APP_VERSION="v10.12.1";
+const APP_BUILD="2026/12/17 16:32";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -9623,13 +9628,17 @@ function memoRowHTML(entry,opts){
   +' onpointerup="memoPressCancel()" onpointermove="memoPressCancel()" onpointerleave="memoPressCancel()"'
   +' oncontextmenu="event.preventDefault();openMemoMenu(\''+kind+"','"+item.id+'\')">';
  if(isF)h+='<span class="draghandle" title="ドラッグで並び替え" onpointerdown="folderDragStart(event,\''+item.id+'\')" onclick="event.preventDefault();event.stopPropagation()">☰</span>';
+ const kindIcon=isF?"📁":(item.kind==="list"?"📋":"📝");
+ const kindLabel=isF?"フォルダ":(item.kind==="list"?"リスト":"メモ");
+ h+='<span class="mm-chev" aria-hidden="true">'+(isF?"›":"")+'</span>'
+  +'<span class="mm-ico '+(isF?"is-folder":item.kind==="list"?"is-list":"is-note")+'" role="img" aria-label="'+kindLabel+'" title="'+kindLabel+'">'+kindIcon+'</span>';
  if(item.color)h+='<span class="mm-dot" style="background:'+esc(item.color)+'"></span>';
  h+='<span class="mm-main"><span class="mm-name">'+esc(badges+name)+"</span>"
   +(meta?'<span class="mm-meta">'+esc(meta)+"</span>":"")+"</span>";
  const imp=isF?(item.stars||0):noteImportance(item);
  if(imp)h+='<span class="mm-stars">'+"★".repeat(imp)+"</span>";
  if(!isF&&normalizeUrl(item.url))h+='<a class="mm-menu-btn" style="text-decoration:none;display:flex;align-items:center;justify-content:center" aria-label="URLを開く" title="URLを開く" href="'+esc(normalizeUrl(item.url))+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">URL</a>';
- h+='<button type="button" class="mm-menu-btn" aria-label="メニュー" onclick="event.stopPropagation();openMemoMenu(\''+kind+"','"+item.id+'\')">⋯</button></div>';
+ h+='<button type="button" class="mm-menu-btn" aria-label="メニュー" onclick="event.stopPropagation();openMemoMenu(\''+kind+"','"+item.id+'\')">…</button></div>';
  return h;
 }
 let memoPressTimer=null;
@@ -11740,6 +11749,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.12.1","メモ画面の行を、パッと見でフォルダなのかメモなのか分かる形にした。フォルダは › とフォルダの絵、メモはメモの絵、リストはリストの絵で、右に … を置いた。既存のメモ・フォルダ・リストや編集・削除はそのまま"],
  ["2026年12月17日","v10.12.0","メモ／Todoの切り替えに「リスト」を入れて、メモ・リスト・Todoの3つにした。リストはフォルダの中のものも含めてリスト画面に集まり、メモ画面からはリストを外してすっきりした。メモの追加はメモ・フォルダ、リストの追加はリスト画面の下の＋から。既存のメモ・リスト・Todoはそのまま。メモ画面は検索欄と、ピン留め・重要なフォルダ・重要なメモの件数つき折りたたみ行、間隔を空けたシンプルなフォルダ行にした"],
  ["2026年12月17日","v10.11.5","返済アドバイスで使った読みやすさの配慮を全体に広げた。ヘルプ・取説・ミカサ・各ページの説明など、長い文は文の切れ目で改行し、段落の間隔を空け、まとまりごとに薄い色分けをする。色は強くしていない"],
  ["2026年12月17日","v10.11.4","返済ページのミカサのアドバイスを、パターン例の形にした。パターン1（控えめ）・パターン2（バランス型）・パターン3（早めに終わらせたい）ごとに、毎月の額・残る額の何％か・完済までの期間を分けて出す。パターンごとにグレーの濃さを変えた枠にして見分けやすくした"],
