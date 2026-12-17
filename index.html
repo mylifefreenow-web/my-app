@@ -2781,7 +2781,7 @@ function explainBalance(){
 /* ---------- 画面状態 ---------- */
 let tab="home";
 let ui={finMonth:today().slice(0,7),mealDate:today(),exDate:today(),schedRange:"today",
- finForm:null,mealForm:null,exForm:null,schedForm:null,schedFormOpen:false,schedDetail:null,schedMenuOpen:false,schedEditList:false,schedView:"list",finFormOpen:false,exFormOpen:false,exAddOpen:false,mealAddOpen:false,calMonth:today().slice(0,7),draft:null,trendDays:7,noteFolderId:"",contactQuery:"",noteForm:null,contactForm:null,
+ finForm:null,mealForm:null,exForm:null,schedForm:null,schedFormOpen:false,schedDetail:null,schedMenuOpen:false,schedEditList:false,schedView:"list",finFormOpen:false,exFormOpen:false,exAddOpen:false,mealAddOpen:false,memoAddOpen:false,todoAddOpen:false,contactAddOpen:false,calMonth:today().slice(0,7),draft:null,trendDays:7,noteFolderId:"",contactQuery:"",noteForm:null,contactForm:null,
  drawerOpen:false,weightPeriod:"month",weightOpen:false,todoFolderId:"",todoQuery:"",todoFilter:"all",todoSort:"due",todoForm:null,todoDoneOpen:false,todoFormOpen:false,todoMenuOpen:false,todoView:"list",todoListForm:null,todoEditList:false,todoCalMonth:today().slice(0,7),
  contactFolderId:"",contactSort:"pri",folderEdit:null,exportMonth:today().slice(0,7),setupGuide:null,homeOpen:""};
 const TABS=[["home","🏠","ホーム"],["schedule","📅","予定"],["meal","🍚","食事"],["exercise","🏃","運動"],["finance","👛","家計簿"],["memotodo","📝","メモ・Todo"],["contacts","📇","連絡帳"],["settings","⚙️","設定"]];
@@ -2808,9 +2808,9 @@ function go(t){
  ui.drawerOpen=false;ui._drawerShown=false;ui.weightForm=null;ui.folderEdit=null;
  if(document.body&&document.body.style)document.body.style.overflow="";
  if(t==="meal"){ui.mealView="";ui.mealForm=null;ui.mealAddOpen=false}
- if(t==="memo"){ui.memoView="";ui.editNoteId="";ui.memoMenu=null;ui.memoListMenu=false;ui.noteFolderId="";ui.memoQuery=""}
- if(t==="todo"){ui.todoFolderId="";ui.todoQuery="";ui.todoFilter="all";ui.todoForm=null;ui.todoFormOpen=false;ui.todoMenuOpen=false;ui.todoView="list";ui.todoListForm=null;ui.todoEditList=false}
- if(t==="contacts"){ui.contactFolderId="";ui.contactQuery="";ui.contactForm=null;ui.contactFormOpen=false}
+ if(t==="memo"){ui.memoView="";ui.editNoteId="";ui.memoMenu=null;ui.memoListMenu=false;ui.memoAddOpen=false;ui.noteFolderId="";ui.memoQuery=""}
+ if(t==="todo"){ui.todoFolderId="";ui.todoQuery="";ui.todoFilter="all";ui.todoForm=null;ui.todoFormOpen=false;ui.todoAddOpen=false;ui.todoMenuOpen=false;ui.todoView="list";ui.todoListForm=null;ui.todoEditList=false}
+ if(t==="contacts"){ui.contactFolderId="";ui.contactQuery="";ui.contactForm=null;ui.contactFormOpen=false;ui.contactAddOpen=false}
  if(t==="finance"){ui.finFormOpen=false;ui.finForm=null;ui.debtOpen=false;ui.debtFormOpen=false;ui.debitFormOpen=false}
  if(t==="exercise"){ui.exFormOpen=false;ui.exForm=null;ui.exAddOpen=false}
  if(t==="schedule"){ui.schedDetail=null;ui.schedFormOpen=false;ui.schedMenuOpen=false;ui.schedView="list"}
@@ -2924,8 +2924,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.7.3";
-const APP_BUILD="2026/12/17 11:08";
+const APP_VERSION="v10.8.0";
+const APP_BUILD="2026/12/17 12:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -2933,9 +2933,9 @@ const PAGE_GUIDES={
  meal:"食事の記録は下の＋から。朝・昼・夜・間食を選ぶと入力が開きます",
  exercise:"下の＋から有酸素・筋トレを選んで記録。水の記録もこのページにあります",
  finance:"記録は＋から。買い物リスト・引き落とし・返済もこのページにあります",
- memo:"メモは＋から追加。期限を付けるとTodoにも出ます",
- todo:"やることは＋から追加。○をタップすると完了になります",
- contacts:"フォルダを開いて連絡先を追加。電話ボタンでそのまま掛けられます",
+ memo:"追加は下の＋から。メモ・リスト・フォルダを選べます。期限を付けるとTodoにも出ます",
+ todo:"追加は下の＋から。Todo・リストを選べます。○をタップすると完了になります",
+ contacts:"追加は下の＋から。連絡先・フォルダを選べます。電話ボタンでそのまま掛けられます",
  settings:"プロフィール・表示・バックアップはここ。探しものは上の🔍検索も使えます",
  trend:"食事・運動・体重の流れを見て、次に直すところを決めるページです",
  search:"メモ・予定・家計簿・連絡帳・Todoをまとめて探せます"
@@ -9052,9 +9052,6 @@ function memoMainHTML(){
  h+='<div class="mm-search"><input type="search" id="memo-q" placeholder="検索（フォルダ名・タイトル・本文・#タグ）" value="'+esc(ui.memoQuery||"")+'" '
   +'oninput="ui.memoQuery=this.value;render();const e=document.getElementById(\'memo-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}"></div>';
  }
- h+='<div class="mm-bar"><button class="btn yellow" onclick="addFolder()">＋フォルダ</button>'
-  +'<button class="btn primary" onclick="createNote()">＋メモ</button>'
-  +'<button class="btn blue" onclick="ui.memoListMenu=true;render()">＋リスト</button></div>';
  if(!inFolder)h+='<p class="muted" style="margin:0 0 10px">ピン留め・重要度'+helpBtn("memoPin")+'　ロック'+helpBtn("memoLock")+'　アーカイブ'+helpBtn("memoArchive")+'</p>'
   +helpBox("memoPin")+helpBox("memoLock")+helpBox("memoArchive");
  if(!q&&!curId)h+=highlightsHTML();
@@ -9062,7 +9059,7 @@ function memoMainHTML(){
  const entries=q?memoSearchResults(q):memoChildren(curId);
  h+='<div class="mm-list">';
  h+=entries.length?entries.map(e=>memoRowHTML(e,{showPath:!!q})).join("")
-  :'<p class="muted" style="padding:10px 4px">'+(q?"見つかりませんでした。":"まだ何もありません。「＋メモ」や「＋フォルダ」から作れます。")+"</p>";
+  :'<p class="muted" style="padding:10px 4px">'+(q?"見つかりませんでした。":"まだ何もありません。下の＋からメモ・リスト・フォルダを作れます。")+"</p>";
  h+="</div>";
  const trashCount=memoTrashItems().length;
  if(!inFolder){
@@ -9073,7 +9070,30 @@ function memoMainHTML(){
   +'<button class="btn" onclick="cycleMemoSort()">並び: '+MEMO_SORTS[s.sortMode]+"</button>"
   +'<button class="btn" onclick="ui.memoView=\'settings\';render()">⚙ 設定</button></div>';
  }
+ /* v10.8.0: 食事・運動と同じく、下の＋から何を追加するか選ぶ */
+ h+='<div class="todo-bottombar">'
+  +'<button type="button" class="todo-addbtn" aria-label="メモ・リスト・フォルダを追加" onclick="openMemoAdd()">＋</button>'
+  +"</div>";
+ if(ui.memoAddOpen)h+=memoAddSheetHTML();
  return h;
+}
+function openMemoAdd(){ui.memoAddOpen=true;render()}
+function closeMemoAdd(){ui.memoAddOpen=false;render()}
+function pickMemoAdd(kind){
+ ui.memoAddOpen=false;
+ if(kind==="list"){ui.memoListMenu=true;render();return}
+ if(kind==="folder"){render();addFolder();return}
+ createNote();
+}
+function memoAddSheetHTML(){
+ const cur=validFolderId(ui.noteFolderId,"memo")?byId(data.folders,ui.noteFolderId):null;
+ const inner='<p class="muted" style="margin:0 0 12px">何を追加しますか？'+(cur?'（いま「'+esc(cur.name)+'」の中）':"")+"</p>"
+  +'<div class="grid2">'
+  +'<button type="button" class="catbtn mealcard" style="--c:#5aa7c2" onclick="pickMemoAdd(\'note\')"><span class="ico">📝</span><b>メモ</b><small>文章を書く</small></button>'
+  +'<button type="button" class="catbtn mealcard" style="--c:#3da97c" onclick="pickMemoAdd(\'list\')"><span class="ico">☑️</span><b>リスト</b><small>見本・定番から</small></button>'
+  +'<button type="button" class="catbtn mealcard" style="--c:#e09a4e" onclick="pickMemoAdd(\'folder\')"><span class="ico">📁</span><b>フォルダ</b><small>まとめる場所</small></button>'
+  +"</div>";
+ return editSheetHTML("📒 追加する","closeMemoAdd()",inner);
 }
 /* ---------- 作成・編集 ---------- */
 function nextMemoSortOrder(parentId){
@@ -9600,7 +9620,7 @@ function memoArchiveHTML(){
 }
 /* ---------- メモ帳の設定・カテゴリ・定番リスト・バックアップ ---------- */
 const MEMO_MANUAL=`■ 基本
-・「＋フォルダ」「＋メモ」「＋リスト」で作成します
+・下の「＋」から、メモ・リスト・フォルダを選んで作成します
 ・フォルダやメモを長押し（または右の「⋯」）で、名前変更・移動・ゴミ箱・ロックなどのメニューが開きます
 ・フォルダは左の ☰ をドラッグで並び替えできます
 ・入力すると自動で保存されます
@@ -10126,6 +10146,23 @@ function trashDoneTodos(){
  for(const t of done){t.deletedAt=now;t.updatedAt=Date.now()}
  save();toast("ゴミ箱へ移しました");render();
 }
+/* v10.8.0: 食事・運動と同じく、下の＋から何を追加するか選ぶ */
+function openTodoPick(){ui.todoAddOpen=true;render()}
+function closeTodoPick(){ui.todoAddOpen=false;render()}
+function pickTodoAdd(kind){
+ ui.todoAddOpen=false;
+ if(kind==="list"){openTodoListForm();return}
+ openTodoAdd();
+}
+function todoAddSheetHTML(){
+ const cur=validFolderId(ui.todoFolderId,"memo")?byId(data.folders,ui.todoFolderId):null;
+ const inner='<p class="muted" style="margin:0 0 12px">何を追加しますか？'+(cur?'（いま「'+esc(cur.name)+'」の中）':"")+"</p>"
+  +'<div class="grid2">'
+  +'<button type="button" class="catbtn mealcard" style="--c:#3da97c" onclick="pickTodoAdd(\'todo\')"><span class="ico">✅</span><b>Todo</b><small>やることを追加</small></button>'
+  +'<button type="button" class="catbtn mealcard" style="--c:#e09a4e" onclick="pickTodoAdd(\'list\')"><span class="ico">📁</span><b>リスト</b><small>まとめる場所</small></button>'
+  +"</div>";
+ return editSheetHTML("✅ 追加する","closeTodoPick()",inner);
+}
 function openTodoAdd(){
  ui.todoView="list";
  ui.todoForm={id:"",text:"",due:"",dueTime:"",folderId:validFolderId(ui.todoFolderId,"memo")?ui.todoFolderId:"",stars:0,color:"",repeat:"none"};
@@ -10221,9 +10258,10 @@ function todoHTML(){
  }
  /* 下部：ゴミ箱（完了済みを移す）と＋（左利き向けに左寄せ） */
  h+='<div class="todo-bottombar">'
-  +'<button type="button" class="todo-addbtn" aria-label="Todoを追加" onclick="openTodoAdd()">＋</button>'
+  +'<button type="button" class="todo-addbtn" aria-label="Todo・リストを追加" onclick="openTodoPick()">＋</button>'
   +'<button type="button" class="todo-trashbtn" aria-label="完了済みをゴミ箱へ" onclick="trashDoneTodos()">🗑</button>'
   +"</div>";
+ if(ui.todoAddOpen)h+=todoAddSheetHTML();
  return h+folderEditHTML();
 }
 function openTodoFolder(id){
@@ -10343,6 +10381,23 @@ function contactRowHTML(c,showPath){
     +esc(c.phone.replace(/[^0-9+]/g,""))+'">📞 電話</a>':'<span class="chev">›</span>')
   +'</div>';
 }
+/* v10.8.0: 食事・運動と同じく、下の＋から何を追加するか選ぶ */
+function openContactPick(){ui.contactAddOpen=true;render()}
+function closeContactPick(){ui.contactAddOpen=false;render()}
+function pickContactAdd(kind){
+ ui.contactAddOpen=false;
+ if(kind==="folder"){render();addContactFolder();return}
+ openContactAdd();
+}
+function contactAddSheetHTML(){
+ const cur=validFolderId(ui.contactFolderId,"contacts")?byId(data.folders,ui.contactFolderId):null;
+ const inner='<p class="muted" style="margin:0 0 12px">何を追加しますか？'+(cur?'（いま「'+esc(cur.name)+'」の中）':"")+"</p>"
+  +'<div class="grid2">'
+  +'<button type="button" class="catbtn mealcard" style="--c:#d97bb5" onclick="pickContactAdd(\'contact\')"><span class="ico">👤</span><b>連絡先</b><small>名前・電話など</small></button>'
+  +'<button type="button" class="catbtn mealcard" style="--c:#e09a4e" onclick="pickContactAdd(\'folder\')"><span class="ico">📁</span><b>フォルダ</b><small>まとめる場所</small></button>'
+  +"</div>";
+ return editSheetHTML("📇 追加する","closeContactPick()",inner);
+}
 function openContactAdd(){
  ui.contactForm=null;ensureContactForm();
  if(validFolderId(ui.contactFolderId,"contacts"))ui.contactForm.folderId=ui.contactFolderId;
@@ -10404,18 +10459,18 @@ function contactsHTML(){
  if(!q){
   h+=folderCrumbHTML(curId,"contacts");
   h+=folderCardsHTML(curId,"contacts");
-  h+='<button class="btn yellow full" style="margin-bottom:14px" onclick="addContactFolder()">📁 フォルダを作る'
-   +(curId?"（このフォルダの中に）":"")+"</button>";
  }
- /* 追加・編集は下からのシート（フォルダ必須） */
- if(cFolders.length)h+='<button class="btn primary full" style="margin-bottom:12px" onclick="openContactAdd()">＋ 連絡先を追加</button>';
- else h+='<div class="card"><p class="muted" style="margin:0">連絡先はフォルダの中に作ります。まずフォルダを作ってください。</p></div>';
+ if(!cFolders.length)h+='<div class="card"><p class="muted" style="margin:0">連絡先はフォルダの中に作ります。まず下の＋からフォルダを作ってください。</p></div>';
  const scopeLabel=q?"（検索中）":curId?"（"+esc(folderPath(curId))+"）":"（全部のフォルダ）";
  h+='<div class="card"><h2 class="h2">👤 連絡先 '+scoped.length+"件"+scopeLabel+"</h2>";
  h+=scoped.length?scoped.map(c=>contactRowHTML(c,!!q||!curId)).join("")
   :emptyHTML(q?"見つかりませんでした。":"まだ連絡先がありません。");
  h+="</div>";
- return h+(ui.contactFormOpen?contactSheetHTML():"")+folderEditHTML();
+ /* v10.8.0: 食事・運動と同じく、下の＋から何を追加するか選ぶ */
+ h+='<div class="todo-bottombar">'
+  +'<button type="button" class="todo-addbtn" aria-label="連絡先・フォルダを追加" onclick="openContactPick()">＋</button>'
+  +"</div>";
+ return h+(ui.contactAddOpen?contactAddSheetHTML():"")+(ui.contactFormOpen?contactSheetHTML():"")+folderEditHTML();
 }
 function openContactFolder(id){
  if(!validFolderId(id,"contacts"))return;
@@ -11009,6 +11064,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.8.0","メモ・Todo・連絡帳も下の＋ボタン方式にそろえた。＋を押すと何を追加するか（メモ／リスト／フォルダ、Todo／リスト、連絡先／フォルダ）を選ぶシートが開き、選ぶと入力が開く。上の大きな追加ボタンは外してすっきりした"],
  ["2026年12月17日","v10.7.3","記録が無いときの案内文の改行を直した。文の途中で切れず、文の切れ目で改行する"],
  ["2026年12月17日","v10.7.2","NOWカードに、今の予定が終わるまでの残り時間（あと◯時間◯分）を表示するようにした"],
  ["2026年12月17日","v10.7.1","運動ページの真ん中の記録ボタンを外し（下の＋はそのまま）、家計簿の「よく使う」に「タバコを買う」ボタンを付けた。前回の金額と口座が入った状態で開き、金額・口座を選んで記録でき、タバコ集計にも連動する"],
