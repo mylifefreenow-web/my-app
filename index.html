@@ -237,7 +237,7 @@ input.invalid{border-color:var(--err)!important;outline:3px solid color-mix(in s
 .qty{display:inline-flex;align-items:center;gap:8px}
 .qty button{width:38px;height:38px;border-radius:50%;border:0;background:var(--tint-warm);color:#8a6d2f;font-weight:900;font-size:20px;box-shadow:0 3px 0 var(--yellow-d);cursor:pointer}
 table{width:100%;max-width:100%;border-collapse:collapse}td,th{word-break:break-word}th,td{padding:7px 4px;border-bottom:2px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
-.toast{pointer-events:none;position:fixed;left:16px;right:16px;bottom:calc(178px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:16px;padding:13px 16px;font-weight:800;text-align:center;z-index:30;animation:pop .25s}
+.toast{pointer-events:none;position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:16px;padding:13px 16px;font-weight:800;text-align:center;z-index:30;animation:pop .25s}
 .livebar{pointer-events:none;position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:532px;margin:0 auto;z-index:15;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:18px;padding:10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 18px rgba(38,50,77,.16);animation:pop .2s}
 .livebar.kcal{border-left:6px solid var(--red)}
 .livebar.money{border-left:6px solid var(--ok)}
@@ -2049,7 +2049,7 @@ function undoCompleteToast(label,state){
  ui._undoComplete=state;
  if(celebrateTimer)clearTimeout(celebrateTimer);
  $("toast").innerHTML='<div class="toast undo-toast"><span>'+esc(label)+'</span><button type="button" class="toast-undo" onclick="undoComplete()">取り消す</button></div>';
- celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";ui._undoComplete=null},8000);
+ celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";ui._undoComplete=null},4000);
 }
 function undoComplete(){
  const st=ui._undoComplete;ui._undoComplete=null;
@@ -2100,7 +2100,7 @@ function undoDeleteToast(items){
  ui.lastDeleted=items;
  $("toast").innerHTML='<div class="toast undo-toast" role="status"><span>ゴミ箱へ移しました</span><button type="button" onclick="undoDelete()">取り消す</button></div>';
  if(celebrateTimer)clearTimeout(celebrateTimer);
- celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";ui.lastDeleted=null},8000);
+ celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";ui.lastDeleted=null},4000);
 }
 function undoDelete(){
  const items=ui.lastDeleted||[];ui.lastDeleted=null;
@@ -3407,8 +3407,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.26.4";
-const APP_BUILD="2026/12/17 21:52";
+const APP_VERSION="v10.26.5";
+const APP_BUILD="2026/12/17 21:55";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -12395,6 +12395,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.26.5","取り消しポップアップを4秒に短くし、全体で下にずらした。既存の記録はそのまま"],
  ["2026年12月17日","v10.26.4","ゴミ箱ボタンの位置を少し下げて、行の真ん中にそろえた。既存の記録はそのまま"],
  ["2026年12月17日","v10.26.3","カウントダウンの予定にもゴミ箱ボタンを付けた。押すと確認してゴミ箱へ移せる。既存の記録はそのまま"],
  ["2026年12月17日","v10.26.2","予定の時間が重なるときは、登録前に確認を出すようにした。例：10時〜15時 作業所Bと11時〜14時 デート。ミカサからも同じ。既存の記録はそのまま"],
