@@ -1707,6 +1707,9 @@ input,select,textarea{font-size:max(16px,1em)!important}
 .mikasa-full .btn{min-height:60px;font-size:19px}
 
 .rowtrash{align-self:center}
+
+.update-popup.version-only{background:#f6d7d4;color:#5b2b28;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans",sans-serif;font-weight:900}
+.update-popup.version-only b{font-size:24px;margin:0}
 </style>
 </head>
 <body>
@@ -3407,8 +3410,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.26.15";
-const APP_BUILD="2026/12/17 22:19";
+const APP_VERSION="v10.26.16";
+const APP_BUILD="2026/12/17 22:22";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -12318,7 +12321,7 @@ function showUpdatePopup(title,msg,waiting){
   let wrap=document.getElementById("update-popup");
   if(!wrap){wrap=document.createElement("div");wrap.id="update-popup";document.body.appendChild(wrap)}
   wrap.innerHTML='<div class="update-popup-wrap" role="alertdialog" aria-label="'+esc(title)+'">'
-   +'<div class="update-popup">'
+      +'<div class="update-popup'+(!waiting&&!msg?" version-only":"")+'">' 
    +(waiting?'<span class="update-spin" aria-hidden="true">⟳</span>':"")
    +'<b>'+esc(title)+'</b><p>'+esc(msg)+'</p>'
    +(waiting||!msg?"":'<button type="button" class="btn primary" onclick="closeUpdatePopup()">OK</button>')
@@ -12355,7 +12358,7 @@ function checkUpdateResult(){
   return "updated";
  }
  if(pending&&Date.now()-(Number(pending.at)||0)<10*60*1000){
-  showUpdatePopup(APP_VERSION,"",false);
+  showUpdatePopup("Ve："+APP_VERSION.replace(/^v/,""),"",false);
   return "same";
  }
  return "";
@@ -12394,6 +12397,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.26.16","更新の表示を薄い赤のボックスにして、Ve：10.26.16のようにゴシック太字で出すようにした。既存の記録はそのまま"],
  ["2026年12月17日","v10.26.15","更新のバージョン番号表示は、OKを押さなくても2秒で自動的に閉じるようにした。既存の記録はそのまま"],
  ["2026年12月17日","v10.26.14","取り消しポップアップの位置をもう一度下げて、＋ボタンと並ぶ高さにした。既存の記録はそのまま"],
  ["2026年12月17日","v10.26.13","取り消しポップアップを＋ボタンと並ぶ高さに下げた。既存の記録はそのまま"],
