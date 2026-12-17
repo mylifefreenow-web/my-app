@@ -1716,7 +1716,7 @@ input,select,textarea{font-size:max(16px,1em)!important}
 .nav .nav-plus{flex:none;width:58px;height:58px;border-radius:50%;background:var(--blue);color:#fff;font-size:32px;font-weight:900;box-shadow:0 6px 18px rgba(38,50,77,.25);margin:-18px 4px 0}
 .app-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .app-tile{text-align:left;border:0;border-radius:20px;padding:18px;min-height:118px;color:#263146;cursor:pointer}
-.app-tile b{display:block;font-size:20px;margin:8px 0 4px}
+.app-tile b{display:block;font-size:21px;font-weight:900;margin:8px 0 4px}
 .app-tile small{color:#5b6b82;font-weight:700;line-height:1.5}
 .quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .quick-tile{text-align:left;border:0;border-radius:18px;padding:16px;background:var(--tint-blue);color:var(--ink);cursor:pointer}
@@ -3224,9 +3224,18 @@ function memoTodoSegHTML(){
 /* 下部メニュー用（設定は右上の⚙️ボタンと左ドロワーへ。ホームは左端固定） */
 const NAV_TABS=TABS.filter(t=>t[0]!=="settings");
 function appsHTML(){
- const tiles=[["schedule","📅","予定","今日からの予定"],["meal","🍚","食事","朝・昼・夜・間食"],["exercise","🏃","運動","有酸素・筋トレ・水"],["finance","👛","家計簿","収入・支出・残高"],["memo","📝","メモ","メモ・リスト"],["todo","✅","Todo","やること"],["contacts","📇","連絡帳","病院・お店など"],["mikasa","ミカサ","ミカサ","短い言葉で記録"],["trend","📈","傾向","体重・カロリー"],["settings","⚙️","設定","表示・バックアップ"]];
- return appHeadHTML({title:"アプリ"})
-  +'<div class="app-tiles">'+tiles.map(([id,icon,name,sub],i)=>'<button type="button" class="app-tile" style="background:'+["#dff3e6","#ffe4cf","#dbeafe","#ffe1e1","#fff0c2","#e6defc"][i%6]+'" onclick="go(\''+id+'\')"><span style="font-size:26px">'+icon+'</span><b>'+name+'</b><small>'+sub+'</small></button>').join("")+'</div>';
+ const groups=[
+  ["計画",[["schedule","📅","予定","今日からの予定"],["todo","✅","Todo","やること"]]],
+  ["記録",[["meal","🍚","食事","朝・昼・夜・間食"],["exercise","🏃","運動","有酸素・筋トレ・水"],["memo","📝","メモ","メモ・リスト"],["trend","📈","傾向","体重・カロリー"]]],
+  ["暮らし",[["finance","👛","家計簿","収入・支出・残高"],["contacts","📇","連絡帳","病院・お店など"],["mikasa","M","ミカサ","短い言葉で記録"],["settings","⚙️","設定","表示・バックアップ"]]]
+ ];
+ let h=appHeadHTML({title:"アプリ"}),i=0;
+ for(const [g,tiles] of groups){
+  h+='<p class="muted" style="font-weight:900;margin:18px 2px 8px">'+g+'</p><div class="app-tiles">'
+   +tiles.map(([id,icon,name,sub])=>'<button type="button" class="app-tile" style="background:'+["#dff3e6","#ffe4cf","#dbeafe","#ffe1e1","#fff0c2","#e6defc"][(i++)%6]+'" onclick="go(\''+id+'\')"><span style="font-size:26px">'+icon+'</span><b>'+name+'</b><small>'+sub+'</small></button>').join("")
+   +'</div>';
+ }
+ return h;
 }
 function quickAddHTML(){
  if(!ui.quickAdd)return "";
@@ -3442,8 +3451,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.27.4";
-const APP_BUILD="2026/12/17 22:53";
+const APP_VERSION="v10.27.5";
+const APP_BUILD="2026/12/17 22:57";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -12434,6 +12443,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.27.5","アプリのタイルを計画・記録・暮らしにグループ分けし、各カテゴリ名を太字にした。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.4","＋の記録シートの見出しが縦書きになっていたのを直し、バランスを整えた。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.3","ページを移ると＋の記録シートが閉じるようにした。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.2","＋の記録シートが下にそのまま出ていたのを直し、下メニューのタップ感を良くした。既存の記録はそのまま"],
