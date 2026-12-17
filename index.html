@@ -3454,8 +3454,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.27.8";
-const APP_BUILD="2026/12/17 23:00";
+const APP_VERSION="v10.27.9";
+const APP_BUILD="2026/12/17 23:05";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -9687,15 +9687,18 @@ function wizSummary(){
   if(cat)lines.push("種類："+cat.name);
  }
  if(w.cat==="meal"){
-  lines.push("食事",dateLabel(a.date)+"・"+mealTypeName(a.type),
-   "内容："+(a.items||[]).map(i=>i.name+(i.qty!==1?"×"+i.qty:"")).join("、"),
-   "合計："+num(wizMealKcal())+"kcal");
+  lines.push("食事");
+  if(a.date&&a.type)lines.push(dateLabel(a.date)+"・"+mealTypeName(a.type));
+  else if(a.date)lines.push(dateLabel(a.date));
+  if((a.items||[]).length)lines.push("内容："+a.items.map(i=>i.name+(i.qty!==1?"×"+i.qty:"")).join("、"),"合計："+num(wizMealKcal())+"kcal");
  }
  if(w.cat==="exercise"){
   const t=byId(data.exTypes,a.typeId);
-  lines.push("運動","種目："+(t?t.name:""),
-   a.kind==="strength"?strengthLabel(a.loadKg,a.reps,a.sets):exMinutesLabel(a.minutes||0),
-   "消費：約"+num(wizExKcal())+"kcal");
+  lines.push("運動");
+  if(t)lines.push("種目："+t.name);
+  if(a.kind==="strength"&&a.loadKg)lines.push(strengthLabel(a.loadKg,a.reps,a.sets));
+  if(a.kind!=="strength"&&a.minutes)lines.push(exMinutesLabel(a.minutes));
+  if(wizExKcal())lines.push("消費：約"+num(wizExKcal())+"kcal");
  }
  if(w.cat==="finance"){
   if(a.kind==="debit")lines.push("引き落とし日の登録","項目："+(a.debitName||""),"毎月"+(a.debitDay||1)+"日・目安"+yen(a.amount||0)+"・"+accName(a.accountId));
@@ -9719,7 +9722,7 @@ function wizSummary(){
   a.due?"期限："+dateLabel(a.due)+"（Todoリストにも出ます）":"期限：なし");
  if(w.cat==="todo")lines.push("Todo","内容："+(a.text||""),"期限："+(a.due?dateLabel(a.due):"なし"),"フォルダ："+(a.folderId?folderPath(a.folderId):"トップ"));
  if(w.cat==="contact")lines.push("連絡帳","フォルダ："+(a.folderId==="__new"?(a.newFolderName||"連絡帳"):folderPath(a.folderId)),"名前："+(a.name||""),"電話："+(a.phone||""),(a.memo?"メモ："+a.memo:""));
- return lines.filter(Boolean);
+ return lines.filter(x=>x&&!String(x).includes("NaN")&&!String(x).includes("undefined"));
 }
 /* v5.1.1: 段階的入力の確認画面で残高不足を案内する */
 function wizFinanceNeed(){
@@ -12456,6 +12459,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.27.9","ミカサの「いま入力したもの」にNaNやundefinedが出ていたのを直した。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.8","検索のカテゴリをメモ・Todoにまとめ、食事と運動も探せるようにした。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.7","検索のカテゴリが見えにくかったのを直した。既存の記録はそのまま"],
  ["2026年12月17日","v10.27.6","アプリのミカサに黒地に白いMのアイコンを付けた。既存の記録はそのまま"],
