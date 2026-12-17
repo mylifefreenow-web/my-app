@@ -2551,22 +2551,49 @@ function debtAdvice(now){
  const idealLow=ideal>0?Math.min(ideal,Math.max(4000,round4000(base*0.25))):0;
  const idealHigh=ideal>0?Math.max(ideal,Math.min(st.remain,round4000(base*0.5))):0;
  const lines=[];
+ /* v10.11.4: 返済アドバイスはパターン例の形で出す。金額は今までの計算（残る額の25％・40％・50％を4,000円単位に丸めたもの）のまま */
+ const patterns=[];
+ if(st.remain>0&&base>0&&ideal>0){
+  const defs=[
+   {label:"控えめ",amount:idealLow,pctSuffix:"",tail:m=>"完済まで約"+debtDurationLabel(m)+"ほど"},
+   {label:"バランス型",amount:ideal,pctSuffix:"前後",tail:m=>debtDurationLabel(m)+"（"+debtPayoffLabel(m,now)+"）で完済できる計算"},
+   {label:"早めに終わらせたい",amount:idealHigh,pctSuffix:"",tail:m=>debtDurationLabel(m)+"で完済できる見込み"}
+  ];
+  /* 金額が同じパターンは1つにまとめる（残る額や残りが少ないとき）。真ん中を優先して残す */
+  for(const d of defs){
+   if(!(d.amount>0))continue;
+   const dup=patterns.findIndex(p=>p.amount===d.amount);
+   if(dup>=0){if(d.label==="バランス型")patterns[dup]=d;continue}
+   patterns.push(d);
+  }
+  patterns.forEach(p=>{
+   p.pct=Math.round(p.amount/base*100);
+   p.months=debtMonthsFor(p.amount,st.remain);
+  });
+ }
  if(st.remain<=0){
   lines.push("完済おめでとう⭐ よく頑張ったね！");
  }else if(base<=0){
   lines.push("今月は「実質あと使える額」が"+yen(um.remaining)+"で、返済に回す余裕は少なめだよ。");
   lines.push("無理に返さず、まず生活費を優先して大丈夫。残る額がプラスになってから少しずつでいいよ（あくまで目安だよ）。");
  }else{
-  lines.push("今月、返済前で残る見込みは約"+yen(base)+"だよ（あと残る額から、これからの引き落とし予定と食費予算の残りを確保した額）。");
-  if(ideal>0){
-   const months=debtMonthsFor(ideal,st.remain);
-   lines.push("無理のない目安は、残る額の25〜50％＝毎月"+yen(idealLow)+"〜"+yen(idealHigh)+"くらい。真ん中の"+yen(ideal)+"なら、"+debtDurationLabel(months)+"（"+debtPayoffLabel(months,now)+"）で完済できる計算だよ。");
+  lines.push("今月、返済前で残る見込みは約"+yen(base)+"だよ。");
+  if(patterns.length){
+   patterns.forEach((p,i)=>{
+    lines.push((i===0?"返済パターン例\n":"")
+     +"パターン"+(i+1)+"（"+p.label+"）\n"
+     +"毎月 "+yen(p.amount)+" くらい\n"
+     +"→ 残る額の約"+p.pct+"％"+p.pctSuffix+"\n"
+     +"→ "+p.tail(p.months));
+   });
   }else{
    lines.push("残る額が少なめなので、毎月の返済は小さくても大丈夫。まずは生活を優先してね。");
   }
-  lines.push("生活費と、急な出費のための予備は残してね。これは目安だから、体調や予定に合わせて調整して大丈夫だよ。");
+  lines.push("生活費と、急な出費のための予備は必ず残してね。\n"
+   +"これは目安だから、体調や予定に合わせて調整して大丈夫だよ。\n"
+   +"無理せず、自分のペースで少しずつ進めていけば大丈夫だよ。");
  }
- return{base,paidThisMonth,idealLow,ideal,idealHigh,lines};
+ return{base,paidThisMonth,idealLow,ideal,idealHigh,patterns,lines};
 }
 const DEBT_AMOUNTS=[4000,8000,12000,16000,20000,24000,28000,32000];
 function debtAmountScrollHTML(selected,onPick){
@@ -3012,8 +3039,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.11.3";
-const APP_BUILD="2026/12/17 16:15";
+const APP_VERSION="v10.11.4";
+const APP_BUILD="2026/12/17 16:22";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -11575,6 +11602,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.11.4","返済ページのミカサのアドバイスを、パターン例の形にした。パターン1（控えめ）・パターン2（バランス型）・パターン3（早めに終わらせたい）ごとに、毎月の額・残る額の何％か・完済までの期間を分けて出す"],
  ["2026年12月17日","v10.11.3","ミカサの長い説明文を読みやすくした。文や節の切れ目で改行し、段落の間隔も空ける。金額・割合・日付などの数字のまとまりは途中で切れない"],
  ["2026年12月17日","v10.11.2","家計簿を開いたときの縦の長さを短くした。残高・実質あと使える額・よく使う・新しい記録5件はそのまま出し、レシート・チャージ、月末の見通し・食費予算、記録の残り、引き落とし日、返済は閉じた折りたたみから開く形にした。次の引き落としと食費予算の残りは見出しに出る"],
  ["2026年12月17日","v10.11.1","設定の文字の大きさを5段階にした。「普通」を真ん中に、小さい側2段階（かなり小さい・小さい）と大きい側2段階（大きい・かなり大きい）から選べる。今までの「標準」は普通、「大きめ」は大きいとして引き継ぐ"],
