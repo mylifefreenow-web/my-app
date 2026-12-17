@@ -1545,7 +1545,7 @@ html[data-font="large"] .formactions>.btn.wide{min-height:48px!important;font-si
 const KEY="mylife-rebuild-v1";
 /* データ形式の版。アプリの版とは分けて管理し、通常データとバックアップの両方に記録する。
    復元時はこの値が無くても（旧バックアップ）そのまま読み込める。 */
-const DATA_SCHEMA_VERSION=4;
+const DATA_SCHEMA_VERSION=5;
 /* v8.2.4: 更新完了ポップアップ用。起動時点で既存データがあったか */
 let hadStoredDataAtLoad=false;
 try{hadStoredDataAtLoad=!!localStorage.getItem(KEY)}catch(e){}
@@ -2967,8 +2967,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.10.3";
-const APP_BUILD="2026/12/17 13:50";
+const APP_VERSION="v10.10.4";
+const APP_BUILD="2026/12/17 13:54";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -6730,7 +6730,10 @@ function ensureTobaccoCategory(){
   const zi=data.expenseCats.findIndex(c=>c.name==="雑費");
   if(zi>=0)data.expenseCats.splice(zi,0,cat);else data.expenseCats.push(cat);
   changed=true;
- }else if(cat.archived){cat.archived=false;changed=true}
+ }else{
+  if(cat.archived){cat.archived=false;changed=true}
+  if(["","⭐","⭐️","★","☆"].includes(String(cat.icon||"").trim())){cat.icon="🚬";changed=true}
+ }
  const kw=(data.mikasaKeywords||[]).find(k=>k.word==="タバコ"&&k.type==="expense"&&k.catName==="雑費");
  if(kw){kw.categoryId=cat.id;kw.catName="タバコ";changed=true}
  if(changed&&!save())return data.expenseCats.find(c=>!c.archived&&c.name==="タバコ")||null;
@@ -10924,7 +10927,7 @@ function masterUsed(kind,id){
 }
 function addMaster(kind){
  const name=prompt("名前を入力してください");if(!name)return;
- const base={id:uid(),name,icon:"⭐",color:"#3d9dbd",archived:false};
+ const base={id:uid(),name,icon:kind==="expenseCats"&&name.trim()==="タバコ"?"🚬":"⭐",color:"#3d9dbd",archived:false};
  if(kind==="foods"){const kcal=Number(prompt("カロリー（kcal）","100"))||0;const unit=prompt("単位（例：1個）","1個")||"1個";
   const group=prompt("グループ（食べ物／飲み物／その他）","食べ物")||"食べ物";Object.assign(base,{kcal,unit,group})}
  if(kind==="exTypes"){const k=confirm("有酸素ですか？ OK：有酸素／キャンセル：筋トレ")?"cardio":"strength";
@@ -10935,6 +10938,7 @@ function addMaster(kind){
 function editMaster(kind,id){
  const item=byId(masterArray(kind),id);
  const name=prompt("名前",item.name);if(name===null)return;item.name=name;
+ if(kind==="expenseCats"&&name.trim()==="タバコ"&&["","⭐","⭐️","★","☆"].includes(String(item.icon||"").trim()))item.icon="🚬";
  if(kind==="foods"){item.kcal=Number(prompt("カロリー（kcal）",item.kcal))||item.kcal;item.unit=prompt("単位",item.unit)||item.unit;
   item.group=prompt("グループ（食べ物／飲み物／その他）",item.group||"食べ物")||item.group||"食べ物"}
  if(kind==="exTypes"){item.met=Number(prompt("メッツ",item.met))||item.met;if(item.kind==="strength")item.part=prompt("部位",item.part)||item.part}
@@ -11437,6 +11441,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.10.4","タバコカテゴリのアイコンを星から🚬に変えた。既存データで星になっていたタバコカテゴリも一度だけそろえる"],
  ["2026年12月17日","v10.10.3","入力画面の下のボタン（保存する・戻る・削除）の幅のバランスを直し、「戻る」が潰れないようにした。「セットに保存」などの補助ボタンは下の行に回る"],
  ["2026年12月17日","v10.10.2","買い物カートの店を選ぶボタン（コンビニ・業務スーパー・エコス・スーパー・ドラッグストア・100円ショップ・その他）の絵文字を全部外し、文字だけにした"],
  ["2026年12月17日","v10.10.1","買い物カートの「金額（1個あたり・円）」を「金額」に短くした。店の選択肢にない場合は「その他」を押して店名を入力できることが分かる表示にした"],
@@ -12024,8 +12029,20 @@ function migrateData(){
   migrateWaterKeyword();
   data.schemaVersion=4;
  }
- /* 現行版（4以上）のデータでは移行を再実行しない。
+ if(version<5){
+  migrateTobaccoCategoryIcon();
+  data.schemaVersion=5;
+ }
+ /* 現行版（5以上）のデータでは移行を再実行しない。
     新しい初期値や形式変更は、DATA_SCHEMA_VERSIONを上げてここに追加する。 */
+}
+/* v10.10.4: タバコカテゴリのアイコンが星（手作りカテゴリの初期値）なら🚬にそろえる。
+   ユーザーが別のアイコンに変えている場合は触らない。 */
+function migrateTobaccoCategoryIcon(){
+ if(!Array.isArray(data.expenseCats))return;
+ data.expenseCats.forEach(c=>{
+  if(c&&String(c.name||"").trim()==="タバコ"&&["","⭐","⭐️","★","☆"].includes(String(c.icon||"").trim()))c.icon="🚬";
+ });
 }
 /* v10.5.2: 「水 1杯」をミカサの水分キーワードとして一度だけ登録する。
    空白の有無だけ違う既存の言葉があれば重複させず、その言葉を水分用にそろえる。
