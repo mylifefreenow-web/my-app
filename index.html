@@ -3392,8 +3392,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.21.2";
-const APP_BUILD="2026/12/17 20:03";
+const APP_VERSION="v10.21.3";
+const APP_BUILD="2026/12/17 20:07";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -4142,7 +4142,7 @@ function render(){
  if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
  const prevExSheet=appEl&&appEl.querySelector?appEl.querySelector(".todo-sheet.ex-sheet"):null;
  const prevExScroll=prevExSheet?prevExSheet.scrollTop:null;
- try{$("app").innerHTML=warn+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"") +(ui.photoViewId?photoViewerHTML():"")+backBtnHTML();
+ try{$("app").innerHTML=warn+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"") +(ui.photoViewId?photoViewerHTML():"")+(ui.folderCreate?folderCreateSheetHTML():"")+backBtnHTML();
   if(prevExScroll!==null&&appEl.querySelector){const ns=appEl.querySelector(".todo-sheet.ex-sheet");if(ns){ns.scrollTop=prevExScroll;ns.scrollLeft=0}}}
  catch(err){$("app").innerHTML=warn+'<div class="card"><h2 class="h2">⚠️ 表示エラー</h2><p class="muted">'+esc(err&&err.message||err)+'</p><button type="button" class="btn primary full" onclick="go(\'home\')">ホームへ戻る</button></div>'}
  if(typeof window!=="undefined"&&window.scrollX)window.scrollTo(0,window.scrollY||0);
@@ -10287,12 +10287,27 @@ function nextMemoSortOrder(parentId){
  const sibs=memoChildren(parentId||"");
  return sibs.length?Math.max(...sibs.map(x=>typeof x.item.sortOrder==="number"?x.item.sortOrder:0))+1:0;
 }
+function folderCreateSheetHTML(){
+ const f=ui.folderCreate;if(!f)return "";
+ const inner='<label class="field"><span>フォルダ名</span><input type="text" id="folder-name" placeholder="例：仕事" onkeydown="if(event.key===\'Enter\')saveFolderCreate()"></label>'
+  +'<div class="btns"><button type="button" class="btn primary" onclick="saveFolderCreate()">作る</button>'
+  +'<button type="button" class="btn" onclick="ui.folderCreate=null;render()">やめる</button></div>';
+ return editSheetHTML("📁 フォルダを作る","ui.folderCreate=null;render()",inner);
+}
+function openFolderCreate(scope,parentId){
+ ui.folderCreate={scope:scope||"memo",parentId:parentId||""};
+ ui._focusId="folder-name";render();
+}
+function saveFolderCreate(){
+ const f=ui.folderCreate;if(!f)return;
+ const name=($("folder-name")?$("folder-name").value:"").trim();
+ if(!name){alert("フォルダ名を入力してください");ui._focusId="folder-name";render();return}
+ const folder={id:uid(),name,parentId:f.parentId||"",scope:f.scope,deletedAt:null,stars:0,archived:false,locked:false,
+  tags:[],color:"",sortOrder:nextMemoSortOrder(f.parentId||""),updatedAt:Date.now()};
+ data.folders.push(folder);ui.folderCreate=null;save();toast("フォルダを作りました");render();
+}
 function addFolder(){
- const name=prompt("フォルダ名");if(!name||!name.trim())return;
- const parentId=validFolderId(ui.noteFolderId,"memo")?ui.noteFolderId:"";
- const f={id:uid(),name:name.trim(),parentId,scope:"memo",deletedAt:null,stars:0,archived:false,locked:false,
-  tags:[],color:"",sortOrder:nextMemoSortOrder(parentId),updatedAt:Date.now()};
- data.folders.push(f);save();toast("フォルダを作りました");render();
+ openFolderCreate("memo",validFolderId(ui.noteFolderId,"memo")?ui.noteFolderId:"");
 }
 function createNote(kind,opts){
  opts=opts||{};
@@ -10346,7 +10361,7 @@ function openNote(id){
  const n=byId(data.notes,id);if(!n||n.deletedAt)return;
  ui.editNoteId=id;ui.memoView="edit";ui.memoSaveState=saveFailed?"⚠️ 保存できていません":"保存済み";
  tab=n.kind==="list"?"list":"memo";rememberMemoTodoSide(tab);render();window.scrollTo(0,0);
- if(ui._selectMemoTitle){ui._selectMemoTitle=false;const el=$("mm-title");if(el&&!n.locked){el.focus();if(el.select)el.select()}}
+ if(ui._selectMemoTitle){ui._selectMemoTitle=false;if(!n.locked){ui._focusId="mm-title";render()}}
 }
 function memoTitleFocus(el){
  if(el&&(el.value==="無題のメモ"||el.value==="新しいリスト")&&el.select)setTimeout(()=>{try{el.select()}catch(e){}},0);
@@ -11368,8 +11383,7 @@ function todoAddSheetHTML(){
 function openTodoAdd(){
  ui.todoView="list";
  ui.todoForm={id:"",text:"",due:"",dueTime:"",folderId:validFolderId(ui.todoFolderId,"memo")?ui.todoFolderId:"",stars:0,color:"",repeat:"none"};
- ui.todoFormOpen=true;ui.todoCalMonth=today().slice(0,7);render();
- const e=$("td-text");if(e)e.focus();
+ ui.todoFormOpen=true;ui.todoCalMonth=today().slice(0,7);ui._focusId="td-text";render();
 }
 function todoHTML(){
  const curId=validFolderId(ui.todoFolderId,"memo")?ui.todoFolderId:"";
@@ -11694,8 +11708,7 @@ function contactBack(){
 }
 function addContactFolder(){
  syncContactForm();
- const f=createChildFolder(validFolderId(ui.contactFolderId,"contacts")?ui.contactFolderId:"","contacts");
- if(f){if(ui.contactForm)ui.contactForm.folderId=f.id;render()}
+ openFolderCreate("contacts",validFolderId(ui.contactFolderId,"contacts")?ui.contactFolderId:"");
 }
 function addFolderForContact(){addContactFolder()}
 function addFolderForNote(){addFolder()}
@@ -12274,6 +12287,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.21.3","メモ・フォルダ作成・Todoですぐ入力できない場所を直した。新しいメモとリストは題名、Todoは本文を自動で選ぶ。フォルダ作成は入力シートになり、フォルダ名をすぐ打てる。既存の記録はそのまま"],
  ["2026年12月17日","v10.21.2","入力欄の自動選択を広げた。横断検索は検索バー、買い物カートは店を選んだ後の品名、家計簿は種類を選んだ後の金額、連絡帳は名前を自動で選ぶ。メモの題名とミカサの書く欄は今まで通りすぐ打てる。既存の記録はそのまま"],
  ["2026年12月17日","v10.21.1","予定入力を開いたとき、予定名の入力欄を自動で選ぶようにした。すぐ打てる。既存の記録はそのまま"],
  ["2026年12月17日","v10.21.0","快適化を4つ入れた。金額・kcalなどは数字キーボードが出る。Todo・予定を完了した後、数秒だけ取り消しボタンが出る。登録したとき「保存しました ✓」の印が出る。下書き復元の表示を分かりやすくした。左下に小さな戻るボタン（←）を置き、前のページへ戻れる。既存の記録はそのまま"],
