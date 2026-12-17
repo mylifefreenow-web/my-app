@@ -2926,15 +2926,15 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.8.4";
-const APP_BUILD="2026/12/17 13:20";
+const APP_VERSION="v10.8.5";
+const APP_BUILD="2026/12/17 13:28";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
  schedule:"予定は行をタップで編集、追加は右上の＋から。期限のTodoもここに出ます",
  meal:"食事の記録は下の＋から。朝・昼・夜・間食を選ぶと入力が開きます",
  exercise:"下の＋から有酸素・筋トレを選んで記録。水の記録もこのページにあります",
- finance:"記録は＋から。買い物リスト・引き落とし・返済もこのページにあります",
+ finance:"記録は＋から。買い物カート・引き落とし・返済もこのページにあります",
  memo:"追加は下の＋から。メモ・リスト・フォルダを選べます。期限を付けるとTodoにも出ます",
  todo:"追加は下の＋から。Todo・リストを選べます。○をタップすると完了になります",
  contacts:"追加は下の＋から。連絡先・フォルダを選べます。電話ボタンでそのまま掛けられます",
@@ -3015,7 +3015,7 @@ const HELP_TEXT={
  financeCategory:"何のためのお金かを選びます。新規の支出では、間違えて記録しないよう最初は何も選ばれていません。よく使うカテゴリと口座は、使っていくうちに前に出てくるようになります。収入と支出のカテゴリは分かれているので、間違えにくくなっています。家賃・管理費（一括）は、内訳を入れると1件の引き落としとして記録されます。",
  financeAccount:"お金が入る口座、または出ていく口座を選びます。新規の支出では支払い口座も最初は未選択で、品名（カテゴリ）・値段（金額）・支払い方法が足りないまま登録すると、ポップアップで足りないものを知らせます。残高が足りない支出や振替は、間違い防止のため登録できません。クレジットカードは後払いなので対象外です。",
  charge:"チャージは振替として記録します。業務スーパー・エコスとPASMOは現金のみ、PayPayは銀行口座からの手動チャージです。例：現金1,000円を業務スーパーに入れると、現金が1,000円減り、業務スーパーが1,000円増えます。使ったときは支出で記録してください。",
- shopping:"店・品名・金額・カテゴリを入れて品目を追加します。例：「コンビニ・あんぱん・120円・食費」。最後に確定すると、カテゴリごとに家計簿へ記録されます。確定前なら直せます。",
+ shopping:"買い物カートは、買うものを先に入れておいて、買ったら支出として登録する欄です。店・品名・金額・カテゴリを入れて品目を追加します。例：「コンビニ・あんぱん・120円・食費」。最後に確定すると、カテゴリごとに家計簿へ記録されます。確定前なら直せます。",
  memoPin:"ピン留めすると、大切なメモが上の「📌 ピン留め」に集まります。★4つ以上の重要なフォルダとメモは、メモページを開いたらすぐ見える上の「⭐ 重要」に出ます（折りたたみの中には隠れません）。",
  memoDue:"メモに期限を付けると、そのメモがTodoリストにも出ます（📝メモの印つき）。メモ自体は消えません。Todo側で完了にチェックを入れると、メモ側にも「完了」が付きます。期限を外すとTodoからは消えます。予定ページ・ホーム・朝の確認リスト・バッジにも一緒に出ます。",
  memoLock:"ロックすると、間違って編集・移動・削除できなくなります。パスワードではありません。🔒をもう一度押すと、いつでも解除できます。",
@@ -3093,7 +3093,7 @@ function drawerHTML(){
  const bd=navBadges();
  const overdue=allTodoItems().filter(t=>!t.done&&t.due&&t.due<today()).length;
  const subs={home:"今日のバランス・ミカサ",schedule:"予定とカウントダウン",meal:"朝・昼・夜・間食",
-  exercise:bd.water?"有酸素・筋トレ・💧水不足":"有酸素・筋トレ",finance:"残高・買い物リスト",
+  exercise:bd.water?"有酸素・筋トレ・💧水不足":"有酸素・筋トレ",finance:"残高・買い物カート",
   memotodo:overdue?"メモ帳・Todo（期限切れ "+overdue+"件）":"メモ帳・やることと期限",
   contacts:"電話番号とフォルダ",settings:"プロフィール・バックアップ"};
  let h='<div class="drawer-wrap'+(ui._drawerShown?" open":"")+'" id="drawer-wrap">'
@@ -3110,7 +3110,7 @@ function drawerHTML(){
  h+='<div class="drawer-sec">便利な入口</div>'
   +(morningVisible()?drawerItemHTML("🌅","朝の確認リスト","あと"+morningRemaining()+"件（体重・水・予定・Todo）","openMorning()",tab==="home"&&ui.homeOpen==="morning",badgeLabel(morningRemaining())):"")
   +drawerItemHTML("📈","傾向と対策","食事・運動・体重の判定","drawerGo('trend')",tab==="trend","")
-  +drawerItemHTML("🛒","買い物リスト","店・品名・金額を家計簿へ","drawerAction('shopping')",false,"")
+  +drawerItemHTML("🛒","買い物カート","買うものを先に入れて、買ったら支出へ","drawerAction('shopping')",false,"")
   +drawerItemHTML("🐱","ミカサに記録","一問一答で全カテゴリ登録","drawerAction('mikasa')",false,"")
   +drawerItemHTML("🔍","横断検索","メモ・予定・家計簿・連絡帳・Todo","drawerGo('search')",tab==="search","")
   +'<p class="drawer-foot">記録はこの端末の中に保存されます。<br>下のメニューはホーム固定で、右側が横にスクロールできます。設定は右上の⚙️からも開けます。</p>'
@@ -3515,7 +3515,7 @@ function shopPreview(){
  if(typed>0)total+=typed-(f.editIdx>=0?(cart.items[f.editIdx]?.amount||0):0);
  const bal=balanceOf(cart.accountId);
  const catName=((byId(data.expenseCats,f.categoryId)||{}).name||"");
- return{label:"🛒 買い物リスト 合計 "+yen(total),
+ return{label:"🛒 買い物カート 合計 "+yen(total),
   value:yen(bal-total),
   sub:accName(cart.accountId)+"残高："+yen(bal)+" → 確定後"+(typed>0?"（入力中："+(((f.store||"")+" "+(f.name||"")).trim()||catName)+" "+yen(typed)+"）":"")};
 }
@@ -6684,7 +6684,7 @@ function financeHTML(){
   h+='<p style="margin:4px 0">予算 '+yen(data.budgetFood)+'／使用 '+yen(foodUsed)+'／<b class="'+(data.budgetFood-foodUsed<0?"neg":"pos")+'">残り '+yen(data.budgetFood-foodUsed)+'</b></p>'
    +'<div class="progress'+(foodUsed>data.budgetFood?" over":"")+'"><i style="width:'+Math.min(100,foodUsed/data.budgetFood*100)+'%"></i></div>'
    +(foodUsed>data.budgetFood?'<p style="margin:4px 0;font-weight:800;color:var(--err)">⚠️ 食費予算を '+yen(foodUsed-data.budgetFood)+' 超えています</p>':"")
-   +(cartFood?'<p class="muted">買い物リストの食費 '+yen(cartFood)+' を確定すると、残りは '+yen(data.budgetFood-foodUsed-cartFood)+' になります。</p>':"");
+   +(cartFood?'<p class="muted">買い物カートの食費 '+yen(cartFood)+' を確定すると、残りは '+yen(data.budgetFood-foodUsed-cartFood)+' になります。</p>':"");
  }else h+='<p class="muted">今月の食費は '+yen(foodUsed)+' です。月予算を設定すると残りが分かります。</p>';
  h+='<div class="btns"><input type="text" inputmode="numeric" id="fin-budget-food" value="'+esc(fmtAmt(data.budgetFood||""))+'" placeholder="食費の月予算（円）" style="flex:2 1 160px" oninput="fmtMoney(this)">'
   +'<button class="btn blue" onclick="saveFoodBudget()">予算を保存</button></div></div>';
@@ -6947,7 +6947,7 @@ function deleteShopItem(idx){
 }
 function clearShop(){
  ensureShop();if(!data.shoppingCart.items.length)return;
- if(!confirm("買い物リストの品目 "+data.shoppingCart.items.length+"件を空にしますか？家計簿には記録されません。"))return;
+ if(!confirm("買い物カートの品目 "+data.shoppingCart.items.length+"件を空にしますか？家計簿には記録されません。"))return;
  data.shoppingCart.items=[];data.shoppingCart.store="";ui.shopForm=null;save();render();
 }
 function confirmShop(){
@@ -6960,7 +6960,7 @@ function confirmShop(){
   const amount=items.reduce((s,i)=>s+i.amount,0);
   const names=items.map(i=>((i.store||"")+" "+(i.name||"")).trim()).filter(Boolean);
   recs.push({type:"expense",date:today(),amount,categoryId,accountId:cart.accountId,toAccountId:"",
-   memo:names.length?names.join("、"):"買い物リスト",split:null});
+   memo:names.length?names.join("、"):"買い物カート",split:null});
  }
  let topupRec=null;
  if(ui.paypayTopupCtx==="shop"&&cart.accountId==="paypay"){
@@ -6976,7 +6976,7 @@ function shoppingHTML(){
  const cart=ensureShop(),f=ui.shopForm,t=shopTotals();
  const cats=data.expenseCats.filter(c=>!c.archived);
  const bal=balanceOf(cart.accountId),after=bal-t.total;
- let h='<details class="acc" id="shopping-section" ontoggle="shopToggle(this)" '+(ui.shopOpen||cart.items.length?"open":"")+'><summary>🛒 買い物リスト'+(cart.items.length?"（"+cart.items.length+"品・"+yen(t.total)+"）":"（店で入れて家計簿へ）")+helpBtn("shopping")+'</summary><div class="inner">'+helpBox("shopping");
+ let h='<details class="acc" id="shopping-section" ontoggle="shopToggle(this)" '+(ui.shopOpen||cart.items.length?"open":"")+'><summary>🛒 買い物カート'+(cart.items.length?"（"+cart.items.length+"品・"+yen(t.total)+"）":"")+helpBtn("shopping")+'</summary><div class="inner"><p><b>買うものを先に入れておいて、買ったら支出として登録する欄です。</b></p>'+helpBox("shopping");
  h+='<div class="field"><span>支払い口座</span>'+chips(data.accounts.filter(a=>!a.archived&&a.id!=="bank"),cart.accountId,"pickShopAccount")+"</div>";
  h+='<label class="field"><span>店名</span><input type="text" id="shop-store" value="'+esc(f.store||"")+'" placeholder="例：コンビニ" oninput="ui.shopForm.store=this.value;if(data.shoppingCart)data.shoppingCart.store=this.value"></label>';
  h+='<div class="chips" style="margin-bottom:10px">'+SHOP_STORES.map(s=>'<button type="button" class="chip'+(f.store===s?" on":"")+'" style="--c:#3da97c" onclick="pickShopStore(\''+s+'\')">🏪 '+s+"</button>").join("")+"</div>";
@@ -7002,7 +7002,7 @@ function shoppingHTML(){
    h+='<p class="muted">🍚 食費予算の残り：'+yen(data.budgetFood-used)+' → 確定後 '+yen(data.budgetFood-used-t.byCat[foodCat.id])+'</p>';
   }
   h+='<button class="btn primary full" onclick="confirmShop()">この内容で家計簿に記録する</button>'
-   +'<button class="btn full" onclick="clearShop()">リストを空にする</button>';
+   +'<button class="btn full" onclick="clearShop()">買い物カートを空にする</button>';
  }else h+=emptyHTML("まだ品目がありません。");
  return h+"</div></details>";
 }
@@ -8185,7 +8185,7 @@ function wizSteps(){
   steps.push({key:"kind",q:"家計簿のどれを記録する？",type:"choice",options:[
     {id:"income",label:"💴 収入",color:"#3da97c"},{id:"expense",label:"🧾 支出",color:"#e2605c"},
     {id:"transfer",label:"🔁 振替",color:"#3d9dbd"},{id:"paypay",label:"📱 PayPay",color:"#d96a63"},{id:"pasmo",label:"🚃 PASMOチャージ",color:"#3da97c"},
-    {id:"shopping",label:"🛒 買い物リスト",color:"#3da97c"},
+    {id:"shopping",label:"🛒 買い物カート",color:"#3da97c"},
     {id:"receipt",label:"🧾 レシート読み取り",color:"#3d9dbd"},
     {id:"debit",label:"🏦 引き落とし日の登録",color:"#8a76d6"},
     {id:"debt",label:"💸 返済を記録",color:"#8a76d6"}]});
@@ -8228,8 +8228,8 @@ function wizSteps(){
   if(a.kind==="pasmo")
    steps.push({key:"amount",q:"PASMOに現金でいくらチャージした？",type:"number",unit:"円",options:[500,1000,2000,3000,5000].map(m=>({id:m,label:num(m)+"円",color:"#3da97c"}))});
   if(a.kind==="shopping"){
-   steps.push({key:"openShopping",q:"買い物リストを開くね。品目を1つずつ追加してね。",type:"choice",options:[
-    {id:"open",label:"🛒 買い物リストを開く",color:"#3da97c"}]});
+   steps.push({key:"openShopping",q:"買い物カートを開くね。買うものを先に入れておいて、買ったら支出として登録する欄だよ。品目を1つずつ追加してね。",type:"choice",options:[
+    {id:"open",label:"🛒 買い物カートを開く",color:"#3da97c"}]});
   }
   if(a.kind==="receipt"){
    steps.push({key:"openReceipt",q:"レシート読み取りを開くね。撮影すると品名・カテゴリ・値段・支払い方法を読み取るよ。",type:"choice",options:[
@@ -10849,9 +10849,9 @@ const MANUAL_SECTIONS=[
 ["🏠 ホーム","2列タイルの画面です。タイルをタップすると、その下に詳細が大きく開きます。上の方に天気（設定のプロフィールで県・市を入れると出ます）があり、タイルはミカサへの記録、いつもの記録、今日の進み具合（今日のバランスと週の振り返りもこの中）、次の予定、残高、体重です。朝は「朝の確認リスト」も出ます。保存に失敗すると画面の上に警告が出ます。"],
 ["🐱 ミカサに記録","「段階的入力」はミカサが1つずつ質問する入力方法で、🎤で声でも答えられます。「書く」は気軽な一文で伝える方法です。例：「電気代 口座 5000」「コンビニ タバコ 600」「自販機 コーヒー 現金 120」「明日 10時 予定」「散歩 20分」「チェストプレス 20kg 10回 3セット」「メモ 明日までに提出」「体重 65.5kg」「体重 65kg 昨日」「水 1杯」「天気は？」「引き落とし確認」「返済 4000円」「レシート読み取り」「初期設定」。キーワードを登録しておくと最優先で読み取ります。"],
 ["📅 予定","今日・明日・1週間・今月・来月のタブで予定を見られます。下の＋で追加し、予定タップで編集シートが開きます。繰り返しや「祭日は表示しない」も設定できます。病院・注射・更新などはカウントダウンで1年先まで見られます。完了にするとバッジが消えます。"],
-["🍚 食事","下の＋をタップして朝・昼・夜・間食を選ぶと、下からその食事だけの入力シートが開きます。記録をタップすると編集シートが開きます。セット（作業所B弁当など）や食品タップでカロリーを入れられ、写真も付けられます。品名とカロリーの文章を貼ってまとめて記録もできます。お金の記録は家計簿の買い物リストやレシート読み取りでどうぞ。"],
+["🍚 食事","下の＋をタップして朝・昼・夜・間食を選ぶと、下からその食事だけの入力シートが開きます。記録をタップすると編集シートが開きます。セット（作業所B弁当など）や食品タップでカロリーを入れられ、写真も付けられます。品名とカロリーの文章を貼ってまとめて記録もできます。お金の記録は家計簿の買い物カートやレシート読み取りでどうぞ。"],
 ["🏃 運動","下の＋を押すと有酸素・筋トレを選ぶシートが開き、選ぶとそれぞれ専用の入力シートが開きます。記録をタップすると編集シートが開きます。時間や重量を入れると消費カロリーがその場で分かります。水（水分）の記録もこのページにあります。"],
-["👛 家計簿","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で下からシートが開いて収入・支出・振替を記録し、記録をタップすると編集シートが開きます。金額は入力欄と電卓を切り替えられます。PayPay・PASMO・スーパーのチャージ（業務スーパー・エコスは現金のみ）、買い物リスト、レシート読み取り（撮影すると品名・カテゴリ・値段・支払い方法を読み取ります）、引き落とし日、タバコ・自販機の集計、返済ページ、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。PayPayが足りないときは、不足分を銀行口座からチャージして支払う一括記録もできます。"],
+["👛 家計簿","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で下からシートが開いて収入・支出・振替を記録し、記録をタップすると編集シートが開きます。金額は入力欄と電卓を切り替えられます。PayPay・PASMO・スーパーのチャージ（業務スーパー・エコスは現金のみ）、買い物カート（買うものを先に入れておいて、買ったら支出として登録する欄）、レシート読み取り（撮影すると品名・カテゴリ・値段・支払い方法を読み取ります）、引き落とし日、タバコ・自販機の集計、返済ページ、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。PayPayが足りないときは、不足分を銀行口座からチャージして支払う一括記録もできます。"],
 ["📝 メモ・Todo","下のメニューの「メモ・Todo」から開き、上部の切り替えでメモとTodoを行き来できます。最後に開いていた側が次も開きます。メモはフォルダ・メモ・チェックリストを入れるメモ帳です。ピン留め、★の重要度、タグ、ロック、アーカイブ、ゴミ箱があります。入力すると自動で保存されます。メモに期限を付けるとTodoリストにも出て、完了も連動します。★4つ以上の重要なフォルダとメモは、メモページの上の「⭐ 重要」にすぐ見える形で出ます。"],
 ["✅ Todo","「メモ・Todo」の上部の切り替えで開く、やることの一覧です。期限を入れると期限切れ・今日まで・明日までが分かり、★で重要度も付けられます。フォルダで分けることもできます。リストの名前変更や削除は、リストを選んで「✏️ リスト編集」か、「その他」の各リストの✏️からできます。期限を付けたメモも「📝メモ」の印つきでここに出ます。"],
 ["📇 連絡帳","連絡先をフォルダの中に作ります。名前・電話・メモで検索でき、📞で電話をかけられます。連絡先をタップすると、下から編集シートが開きます。フォルダの名前変更や削除は、フォルダの✏️からできます。"],
@@ -11155,6 +11155,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.8.5","家計簿の「買い物リスト（店で入れて家計簿へ）」の名前を「買い物カート」に変え、「買うものを先に入れておいて、買ったら支出として登録する欄です。」という説明を太字で入れた"],
  ["2026年12月17日","v10.8.4","家計簿の新規の支出は、カテゴリ・支払い口座とも何も選ばれていない状態で開くようにした（「タバコを買う」は支出・タバコが選ばれたまま）。品名（カテゴリ）・値段（金額）・支払い方法が足りないまま登録すると、ポップアップで足りないものを知らせる"],
  ["2026年12月17日","v10.8.3","タバコのカード左側の表示（タバコ・前回の金額と口座）を外し、「履歴」と「タバコを買う」ボタンだけのすっきりした形にした"],
  ["2026年12月17日","v10.8.2","「タバコを買う」を押したら、種類は支出・カテゴリはタバコが最初から選ばれた状態で開くようにした（カテゴリが無ければ自動で作る）。タバコのカードに「履歴」ボタンを付け、過去の購入履歴（日付・金額・口座、全件表示も可）を家計簿から見られるようにした。カテゴリがタバコの記録も履歴・集計に入る"],
@@ -11562,7 +11563,7 @@ function validateBackupData(d){
   &&(!isObj(d.sleepPending)||!isValidDateString(d.sleepPending.sleepDate)||typeof d.sleepPending.sleepTime!=="string"))
   return"睡眠データが不正です";
  if(d.shoppingCart!==undefined&&(!isObj(d.shoppingCart)||!Array.isArray(d.shoppingCart.items)))
-  return"買い物リストのデータが不正です";
+  return"買い物カートのデータが不正です";
  if(d.lastBackupAt!==undefined&&typeof d.lastBackupAt!=="string")return"最終バックアップ日時が不正です";
  if(d.quickRecords!==undefined&&!Array.isArray(d.quickRecords))return"いつもの記録のデータが不正です";
  if(d.display!==undefined&&!isObj(d.display))return"表示設定のデータが不正です";
