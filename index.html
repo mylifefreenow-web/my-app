@@ -3243,8 +3243,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.16.1";
-const APP_BUILD="2026/12/17 19:02";
+const APP_VERSION="v10.17.0";
+const APP_BUILD="2026/12/17 19:03";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -5881,7 +5881,8 @@ function mealSheetHTML(){
  h+=numPadHTML("mf-manual-kcal",{label:"カロリー"});
  h+=mealPhotoFieldHTML();
  h+='<div class="formactions">'
-  +'<button type="button" class="btn primary full" onclick="saveMeal()">'+(f.id?"保存する":"登録する")+"</button>"
+  +'<button type="button" class="btn primary full" onclick="saveMeal()">'+(f.id?"保存する":"登録して終わる")+"</button>"
+  +(f.id?"":'<button type="button" class="btn full" onclick="saveMeal(true)">続けて入力</button>')
   +'<button type="button" class="btn full" onclick="closeMealSub()">戻る</button>'
   +(f.id?'<button type="button" class="btn danger sub full" onclick="deleteMeal()">削除</button>':"")
   +(f.items.length>=2?'<button type="button" class="btn yellow wide sub full" onclick="saveMealSet()">セットに保存</button>':"")
@@ -5975,16 +5976,19 @@ function saveMealSet(){
  data.mealSets.push({id:uid(),name,items:JSON.parse(JSON.stringify(ui.mealForm.items))});
  save();toast("セットに保存しました");render();
 }
-function saveMeal(){
+function saveMeal(continueInput){
  ensureMealForm();const f=ui.mealForm;
  if(!f.items.length){alert("食品を1つ以上追加してください");return}
  if(f.id){const meal=byId(data.meals,f.id);Object.assign(meal,{date:f.date,type:f.type,items:f.items,photo:f.photo||""})}
  else data.meals.push({id:uid(),date:f.date,type:f.type,items:f.items,photo:f.photo||"",price:0,accountId:"",txId:"",deletedAt:null});
  for(const i of f.items)if(i.foodId)bumpUsage("foods",i.foodId);
  clearDraft("meal");
- ui.mealForm=null;ui.mealView="";save();
+ const wasEdit=!!f.id;
+ if(continueInput&&!wasEdit){ui.mealForm={id:"",date:f.date,type:f.type,items:[],photo:""};ui.mealView="form"}
+ else{ui.mealForm=null;ui.mealView=""}
+ save();
  /* 保存失敗時は save() の共通警告が出て、成功表示は抑止される */
- celebrate("食事を登録しました");render();
+ celebrate(continueInput&&!wasEdit?"食事を登録しました。続けて入力できます":"食事を登録しました");render();
 }
 function editMeal(id){const m=byId(data.meals,id);if(!m)return;ui.mealDate=m.date;ui.mealForm={id:m.id,date:m.date,type:m.type,items:JSON.parse(JSON.stringify(m.items)),photo:m.photo||""};ui.mealAddOpen=false;ui.mealView="form";const jump=tab!=="meal";tab="meal";render();if(jump)window.scrollTo(0,0)}
 function deleteMeal(){
@@ -6965,7 +6969,8 @@ function exSheetHTML(){
  if(!latestWeight())h+='<p class="muted">体重が未記録のため65kgで計算しています。</p>';
  h+='<p class="muted" style="margin:10px 0 0">消費カロリーの計算'+helpBtn("exCalc")+'</p>'+helpBox("exCalc");
  h+=exBarHTML();
- h+='<div class="formactions"><button type="button" class="btn primary full" onclick="saveEx()">'+(f.id?"保存する":"登録する")+"</button>"
+ h+='<div class="formactions"><button type="button" class="btn primary full" onclick="saveEx()">'+(f.id?"保存する":"登録して終わる")+"</button>"
+  +(f.id?"":'<button type="button" class="btn full" onclick="saveEx(true)">続けて入力</button>')
   +'<button type="button" class="btn full" onclick="closeExForm()">戻る</button>'
   +(f.id?'<button type="button" class="btn danger sub full" onclick="deleteEx()">削除</button>':"")+'</div>';
  h+="</div>";
@@ -6984,7 +6989,7 @@ function updateExLive(){
   (t?t.name:"")+(f.kind==="strength"?"・"+strengthLabel(f.loadKg,f.reps,f.sets):"・"+exMinutesLabel(f.minutes||0)));
 }
 function setExKind(kind){openExForm(kind)}
-function saveEx(){
+function saveEx(continueInput){
  ensureExForm();syncExForm();const f=ui.exForm;
  const kcal=exFormKcal();
  if(f.kind==="cardio"&&!(Number(f.minutes)>0)){alert("時間を入力してください");return}
@@ -6994,7 +6999,17 @@ function saveEx(){
  else data.exLogs.push({id:uid(),...rec,deletedAt:null});
  if(f.kind==="strength")rememberStrengthLoad(f.typeId,f.loadKg);
  bumpUsage("exTypes",f.typeId);clearDraft("ex");
- ui.exForm=null;ui.exFormOpen=false;save();celebrate("運動を登録しました（"+num(kcal)+"kcal消費）");render();
+ const wasEdit=!!f.id;
+ if(continueInput&&!wasEdit){
+  let nextType=byId(data.exTypes,f.typeId);
+  if(f.kind==="strength"){
+   const doneIds=new Set(alive(data.exLogs).filter(e=>e.date===f.date&&e.kind==="strength").map(e=>e.typeId));
+   nextType=data.exTypes.find(t=>!t.archived&&t.kind==="strength"&&!doneIds.has(t.id))||nextType;
+  }
+  ui.exForm={id:"",date:f.date,kind:f.kind,typeId:nextType?nextType.id:f.typeId,minutes:f.minutes,loadKg:f.kind==="strength"&&nextType?(lastStrengthLoad(nextType)||""):"",sets:f.sets,reps:f.reps};
+  ui.exFormOpen=true;
+ }else{ui.exForm=null;ui.exFormOpen=false}
+ save();celebrate(continueInput&&!wasEdit?"運動を登録しました。続けて入力できます":"運動を登録しました（"+num(kcal)+"kcal消費）");render();
 }
 function editEx(id){const e=byId(data.exLogs,id);if(!e)return;ui.exDate=e.date;ui.exForm={id:e.id,date:e.date,kind:e.kind,typeId:e.typeId,minutes:e.minutes,loadKg:e.loadKg||"",sets:e.sets||3,reps:e.reps||10};ui.exAddOpen=false;ui.exFormOpen=true;const jump=tab!=="exercise";tab="exercise";render();if(jump)window.scrollTo(0,0)}
 function deleteEx(){const e=ui.exForm&&byId(data.exLogs,ui.exForm.id);if(!e)return;if(!confirmDelete(exDeleteLabel(e),"種目と消費カロリーの記録が消えます"))return;e.deletedAt=new Date().toISOString();ui.exForm=null;ui.exFormOpen=false;save();toast("ゴミ箱へ移しました");render()}
@@ -7289,7 +7304,8 @@ function finFormHTML(){
   +'<label class="field"><span>日付</span><input type="date" id="ff-date" value="'+esc(f.date)+'"></label>'
   +'<label class="field"><span>メモ（任意）</span><input type="text" id="ff-memo" value="'+esc(f.memo)+'"></label></div></section>';
  h+=balanceFixHTML("fin",f.type==="transfer"?chargeSourceId(f.accountId,f.toAccountId):f.accountId,f.type==="income"?0:finAmountOf(f),f.id||"","pickFinAccount",{paypayTopup:f.type==="expense"});
- h+='<div class="formactions"><button type="button" class="btn primary full" onclick="saveFin()">'+(f.id?"保存する":"登録する")+"</button>"
+ h+='<div class="formactions"><button type="button" class="btn primary full" onclick="saveFin()">'+(f.id?"保存する":"登録して終わる")+"</button>"
+  +(f.id?"":'<button type="button" class="btn full" onclick="saveFin(true)">続けて入力</button>')
   +'<button type="button" class="btn full" onclick="closeFinForm()">戻る</button>'
   +(f.id?'<button type="button" class="btn danger sub full" onclick="deleteFin()">削除</button>':"")+'</div>';
 
@@ -7338,7 +7354,7 @@ function finMissingItems(f){
  if(!isValidDateString(f.date))missing.push("日付を選んでください");
  return missing;
 }
-function saveFin(){
+function saveFin(continueInput){
  ensureFinForm();syncFinForm();const f=ui.finForm;
  const missing=finMissingItems(f);
  if(missing.length){
@@ -7373,7 +7389,12 @@ function saveFin(){
  else if(rec.categoryId)bumpUsage(rec.type==="income"?"incomeCats":"expenseCats",rec.categoryId);
  bumpUsage("accounts",rec.accountId);
  clearDraft("fin");
- ui.finForm=null;ui.finFormOpen=false;save();celebrate("家計簿に記録しました");render();
+ const wasEdit=!!f.id;
+ if(continueInput&&!wasEdit){
+  ui.finForm={id:"",type:f.type,date:f.date,amount:"",categoryId:"",accountId:f.accountId,toAccountId:"",memo:"",rent:"",kanri:""};
+  ui.finFormOpen=true;
+ }else{ui.finForm=null;ui.finFormOpen=false}
+ save();celebrate(continueInput&&!wasEdit?"家計簿に記録しました。続けて入力できます":"家計簿に記録しました");render();
 }
 function editFin(id){
  const t=byId(data.transactions,id);if(!t)return;
@@ -11945,6 +11966,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.17.0","運動・食事・家計簿の新規記録で、終わるか続けるか選べるようにした。「登録して終わる」は今まで通り閉じ、「続けて入力」は登録したあと次の入力画面を開く。筋トレはまだ記録していない次のマシンを選び、回数とセット数は引き継ぐ。食事は同じ食事の空の画面、家計簿は同じ種類と口座で金額・カテゴリ・メモを空にする。既存の記録はそのまま"],
  ["2026年12月17日","v10.16.1","運動の入力で、消費カロリーのバーが登録ボタンに重なって押しにくかったのを直した。カロリーは登録ボタンの上に置き、食事・家計簿のバーもボタンに重ならないようにした。既存の記録はそのまま"],
  ["2026年12月17日","v10.16.0","入力していくと画面が横にずれる問題を直した。入力欄とプルダウンの文字サイズ、シートの幅、横スクロールの戻しを揃えた。あわせて、決まった選択肢から選ぶ場所をプルダウンに広げた。筋トレの回数・セット数、有酸素と軽作業の時間、買い物カートの個数、設定の文字の大きさ、いつもの記録の重量・回数・セット数・時間。既存の記録はそのまま"],
  ["2026年12月17日","v10.15.4","筋トレのキロ数は、縦に並ぶボタンではなく、右側の箱をタップして開くプルダウンにした。数字だけが10から50まで5刻みで並び、選んだキロ数をそのマシンの前回として記憶する。既存の記録はそのまま"],
