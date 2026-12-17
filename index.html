@@ -2979,8 +2979,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.10.7";
-const APP_BUILD="2026/12/17 14:05";
+const APP_VERSION="v10.10.8";
+const APP_BUILD="2026/12/17 14:08";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -3064,9 +3064,9 @@ const HELP_TEXT={
  catAverage:"カテゴリごとの月平均です。表示している月より前の直近6か月のうち、記録のある月だけで平均します。例：電気代を3か月入力すると「月平均 4,200円（直近3か月）」と出て、今月が平均よりいくら多い・少ないかも分かります。記録が1か月分だけのときは「1か月分のみ」と表示します。年間の見通しでは、月平均×12の年間見込みと、月平均を少し切り上げて丸めた「翌年の月予算の目安」が出ます。翌年の予算を組むときの参考にしてください。",
  financeBalance:"口座ごとの今のお金です。収入で増え、支出で減ります。チャージや振替は、お金の置き場所が変わるだけなので、収入・支出には入りません。",
  foodBudget:"1か月の食費の上限を決めると、使った分と残りが見えます。例：予算20,000円で食費5,000円なら、残り15,000円です。残りは、あと食費に使う分として「実質あと使える額」から確保されます。使った食費は支出として既に引いているので二重にはなりません。0にすると予算なしになります。",
- financeRecord:"収入は入ってきたお金、支出は使ったお金、振替は口座から口座へ移したお金です。例：銀行口座からPayPayへのチャージは振替です。",
- financeCategory:"何のためのお金かを選びます。新規の支出では、間違えて記録しないよう最初は何も選ばれていません。よく使うカテゴリと口座は、使っていくうちに前に出てくるようになります。収入と支出のカテゴリは分かれているので、間違えにくくなっています。家賃・管理費（一括）は、内訳を入れると1件の引き落としとして記録されます。",
- financeAccount:"お金が入る口座、または出ていく口座を選びます。新規の支出では支払い口座も最初は未選択で、品名（カテゴリ）・値段（金額）・支払い方法が足りないまま登録すると、ポップアップで足りないものを知らせます。残高が足りない支出や振替は、間違い防止のため登録できません。クレジットカードは後払いなので対象外です。",
+ financeRecord:"新規の記録は、間違えて記録しないよう種類（収入・支出・振替）も最初は何も選ばれていません。種類を選ぶと、金額・カテゴリ・口座の入力が出ます。収入は入ってきたお金、支出は使ったお金、振替は口座から口座へ移したお金です。例：銀行口座からPayPayへのチャージは振替です。",
+ financeCategory:"何のためのお金かを選びます。新規の記録では、間違えて記録しないよう種類もカテゴリも最初は何も選ばれていません。よく使うカテゴリと口座は、使っていくうちに前に出てくるようになります。収入と支出のカテゴリは分かれているので、間違えにくくなっています。家賃・管理費（一括）は、内訳を入れると1件の引き落としとして記録されます。",
+ financeAccount:"お金が入る口座、または出ていく口座を選びます。新規の記録では口座も最初は未選択で、品名（カテゴリ）・値段（金額）・支払い方法が足りないまま登録すると、ポップアップで足りないものを知らせます。残高が足りない支出や振替は、間違い防止のため登録できません。クレジットカードは後払いなので対象外です。",
  charge:"チャージは振替として記録します。業務スーパー・エコスとPASMOは現金のみ、PayPayは銀行口座からの手動チャージです。例：現金1,000円を業務スーパーに入れると、現金が1,000円減り、業務スーパーが1,000円増えます。使ったときは支出で記録してください。",
  shopping:"買い物カートは、買うものを先に入れておいて、買ったら支出として登録する欄です。開くと「どこで買いますか？」から始まり、店→品名・個数・金額→カテゴリ→確認の順に進みます。選択肢にない店は「その他」を押して店名を入力できます。個数は1〜5個から選べ、金額は個数に合わせてその場で合計されます。例：「コンビニ・あんぱん2個・120円・食費」。確認画面で「食費に240円計上します」と出て、「決定」を押すと家計簿へ記録されます。品名の横の🗑で消せます。",
  memoPin:"ピン留めすると、大切なメモが上の「📌 ピン留め」に集まります。★4つ以上の重要なフォルダとメモは、メモページを開いたらすぐ見える上の「⭐ 重要」に出ます（折りたたみの中には隠れません）。",
@@ -3267,7 +3267,7 @@ function clearDraft(kind){
 }
 function draftDirty(kind,f){
  if(!f||f.id)return false;
- if(kind==="fin")return !!(String(f.amount||"").trim()||String(f.rent||"").trim()||String(f.kanri||"").trim()||String(f.memo||"").trim()||f.categoryId||f.accountId||f.type!=="expense");
+ if(kind==="fin")return !!(String(f.amount||"").trim()||String(f.rent||"").trim()||String(f.kanri||"").trim()||String(f.memo||"").trim()||f.categoryId||f.accountId||!!f.type);
  if(kind==="sched")return !!(String(f.title||"").trim()||String(f.memo||"").trim()||f.time||f.endTime||f.allDay||(f.repeat&&f.repeat!=="none")||f.skipHolidays||f.color||f.date!==today());
  if(kind==="meal")return !!(f.items&&f.items.length);
  if(kind==="ex"){
@@ -3539,6 +3539,7 @@ function previewBalance(accountId,rec,oldId){
 }
 function finPreview(){
  ensureFinForm();const f=ui.finForm,amount=finAmountOf(f);
+ if(!f.type)return{label:"👛 家計簿",value:"未選択",sub:"種類（収入・支出・振替）を選んでください"};
  const rec={type:f.type,amount,accountId:f.type==="transfer"?chargeSourceId(f.accountId,f.toAccountId):f.accountId,toAccountId:f.type==="transfer"?f.toAccountId:""};
  if(f.type==="transfer"){
   if(!byId(data.accounts,rec.accountId)||!byId(data.accounts,f.toAccountId))
@@ -6670,9 +6671,10 @@ function editEx(id){const e=byId(data.exLogs,id);if(!e)return;ui.exDate=e.date;u
 function deleteEx(){const e=ui.exForm&&byId(data.exLogs,ui.exForm.id);if(!e)return;if(!confirmDelete(exDeleteLabel(e),"種目と消費カロリーの記録が消えます"))return;e.deletedAt=new Date().toISOString();ui.exForm=null;ui.exFormOpen=false;save();toast("ゴミ箱へ移しました");render()}
 
 /* ---------- 家計簿 ---------- */
-/* v10.8.4: 新規の支出は、間違えて記録しないようカテゴリ・支払い口座とも未選択で開く。
+/* v10.10.8: 新規の記録は、間違えて記録しないよう種類（収入・支出・振替）も
+   カテゴリ・口座も未選択で開く。種類を選んでから金額・カテゴリ等が出る。
    「タバコを買う」だけは支出・タバコを選んだ状態で開く（openTobaccoForm）。 */
-function ensureFinForm(){if(!ui.finForm)ui.finForm={id:"",type:"expense",date:today(),amount:"",categoryId:"",accountId:"",toAccountId:"paypay",memo:"",rent:"",kanri:""}}
+function ensureFinForm(){if(!ui.finForm)ui.finForm={id:"",type:"",date:today(),amount:"",categoryId:"",accountId:"",toAccountId:"",memo:"",rent:"",kanri:""}}
 /* ---------- v6.9.0: タバコ・自販機の集計（メモの言葉で集める支出） ---------- */
 const MEMO_STATS=[
  {key:"tobacco",icon:"🚬",name:"タバコ",re:/タバコ|たばこ|煙草/,example:"コンビニ タバコ 600",help:"tobacco"},
@@ -6892,6 +6894,13 @@ function finFormHTML(){
  h+='<section class="finsec"><div class="finsec-head"><span class="finno">1</span>種類'+helpBtn("financeRecord")+'</div>'+helpBox("financeRecord");
  h+='<div class="chips fin-type">'+[["income","💴 収入","#3da97c"],["expense","🧾 支出","#e2605c"],["transfer","🔁 振替","#3d9dbd"]]
   .map(([id,name,color])=>'<button type="button" class="chip'+(f.type===id?" on":"")+'" style="--c:'+color+'" onclick="setFinType(\''+id+"')\">"+name+"</button>").join("")+"</div></section>";
+ if(!f.type){
+  h+='<section class="finsec"><p class="muted" style="margin:4px 0"><b>種類（収入・支出・振替）を選んでください。</b><br>選ぶと、金額・カテゴリ・口座の入力が出ます。</p></section>'
+   +'<div class="formactions"><button type="button" class="btn primary full" onclick="saveFin()">'+(f.id?"保存する":"登録する")+"</button>"
+   +'<button type="button" class="btn full" onclick="closeFinForm()">戻る</button>'
+   +(f.id?'<button type="button" class="btn danger sub full" onclick="deleteFin()">🗑 削除</button>':"")+"</div>";
+  return h+"</div>";
+ }
  const calcMode=ui.finCalcMode==="calc",isRent=f.type==="expense"&&f.categoryId==="__rent";
  h+='<section class="finsec"><div class="finsec-head fin-amount-head"><span class="finsec-title"><span class="finno">2</span>金額（円）'+helpBtn("calc")+'</span>'
   +'<span class="fin-mode"><button type="button" class="chip'+(!calcMode?" on":"")+'" style="--c:#3d9dbd" onclick="setFinCalcMode(\'input\')">入力欄</button>'
@@ -6943,10 +6952,12 @@ function syncFinForm(){const f=ui.finForm;if(!f)return;
  if($("ff-kanri"))f.kanri=$("ff-kanri").value.replace(/,/g,"");
  if($("ff-date"))f.date=$("ff-date").value;
  if($("ff-memo"))f.memo=$("ff-memo").value;}
-function setFinType(type){ensureFinForm();syncFinForm();ui.finForm.type=type;
- if(type==="income"){ui.finForm.accountId="bank";ui.finForm.categoryId=(data.incomeCats.find(c=>!c.archived)||{}).id||""}
- /* 支出へ切り替えたときもカテゴリは未選択に戻す。新規では支払い口座も未選択にする */
- if(type==="expense"){ui.finForm.categoryId="";if(!ui.finForm.id)ui.finForm.accountId=""}
+function setFinType(type){ensureFinForm();syncFinForm();const was=ui.finForm.type;ui.finForm.type=type;
+ if(was!==type){
+  /* 種類を変えたらカテゴリは未選択に戻す。新規では口座・振替先も未選択にする */
+  ui.finForm.categoryId="";
+  if(!ui.finForm.id){ui.finForm.accountId="";ui.finForm.toAccountId=""}
+ }
  render()}
 function pickFinCat(id){syncFinForm();ui.finForm.categoryId=id;if(id==="__rent")ui.finForm.accountId="bank";render()}
 function pickFinAccount(id){syncFinForm();ui.finForm.accountId=ui.finForm.type==="transfer"?chargeSourceId(id,ui.finForm.toAccountId):id;render()}
@@ -6956,7 +6967,9 @@ function pickFinToAccount(id){syncFinForm();ui.finForm.toAccountId=id;if(isCashO
    メモは任意のまま。編集時はアーカイブ済みのカテゴリ・口座でも既存の選択をそのまま使える。 */
 function finMissingItems(f){
  const missing=[],amount=finAmountOf(f);
- if(f.type==="expense"){
+ if(!f.type){
+  missing.push("種類（収入・支出・振替）を選んでください");
+ }else if(f.type==="expense"){
   const catOk=f.categoryId==="__rent"
    ?(data.expenseCats.some(c=>c.name==="家賃")&&data.expenseCats.some(c=>c.name==="管理費"))
    :!!byId(data.expenseCats,f.categoryId);
@@ -6967,7 +6980,7 @@ function finMissingItems(f){
   if(!byId(data.incomeCats,f.categoryId))missing.push("カテゴリを選んでください");
   if(!(amount>0))missing.push("金額を入力してください");
   if(!byId(data.accounts,f.accountId))missing.push("入金先を選んでください");
- }else{
+ }else if(f.type==="transfer"){
   if(!(amount>0))missing.push("金額を入力してください");
   if(!byId(data.accounts,f.toAccountId))missing.push("振替先を選んでください");
   if(!byId(data.accounts,chargeSourceId(f.accountId,f.toAccountId)))missing.push("振替元を選んでください");
@@ -11146,7 +11159,7 @@ const MANUAL_SECTIONS=[
 ["📅 予定","今日・明日・1週間・今月・来月のタブで予定を見られます。下の＋で追加し、予定タップで編集シートが開きます。繰り返しや「祭日は表示しない」も設定できます。病院・注射・更新などはカウントダウンで1年先まで見られます。完了にするとバッジが消えます。"],
 ["🍚 食事","下の＋をタップして朝・昼・夜・間食を選ぶと、下からその食事だけの入力シートが開きます。記録をタップすると編集シートが開きます。セット（作業所B弁当など）や食品タップでカロリーを入れられ、写真も付けられます。品名とカロリーの文章を貼ってまとめて記録もできます。お金の記録は家計簿の買い物カートやレシート読み取りでどうぞ。"],
 ["🏃 運動","下の＋を押すと有酸素・筋トレを選ぶシートが開き、選ぶとそれぞれ専用の入力シートが開きます。記録をタップすると編集シートが開きます。時間や重量を入れると消費カロリーがその場で分かります。水（水分）の記録もこのページにあります。"],
-["👛 家計簿","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で下からシートが開いて収入・支出・振替を記録し、記録をタップすると編集シートが開きます。金額は入力欄と電卓を切り替えられます。PayPay・PASMO・スーパーのチャージ（業務スーパー・エコスは現金のみ）、買い物カート（買うものを先に入れておいて、買ったら支出として登録する欄。店→品名・個数・金額→カテゴリ→確認の順に進み、決定で計上）、レシート読み取り（撮影すると品名・カテゴリ・値段・支払い方法を読み取ります）、引き落とし日、タバコ・自販機の集計、返済ページ、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。PayPayが足りないときは、不足分を銀行口座からチャージして支払う一括記録もできます。"],
+["👛 家計簿","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で下からシートが開き、まず種類（収入・支出・振替。最初は何も選ばれていません）を選ぶと金額・カテゴリ・口座の入力が出て記録でき、記録をタップすると編集シートが開きます。金額は入力欄と電卓を切り替えられます。PayPay・PASMO・スーパーのチャージ（業務スーパー・エコスは現金のみ）、買い物カート（買うものを先に入れておいて、買ったら支出として登録する欄。店→品名・個数・金額→カテゴリ→確認の順に進み、決定で計上）、レシート読み取り（撮影すると品名・カテゴリ・値段・支払い方法を読み取ります）、引き落とし日、タバコ・自販機の集計、返済ページ、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。PayPayが足りないときは、不足分を銀行口座からチャージして支払う一括記録もできます。"],
 ["📝 メモ・Todo","下のメニューの「メモ・Todo」から開き、上部の切り替えでメモとTodoを行き来できます。最後に開いていた側が次も開きます。メモはフォルダ・メモ・チェックリストを入れるメモ帳です。ピン留め、★の重要度、タグ、ロック、アーカイブ、ゴミ箱があります。入力すると自動で保存されます。メモに期限を付けるとTodoリストにも出て、完了も連動します。★4つ以上の重要なフォルダとメモは、メモページの上の「⭐ 重要」にすぐ見える形で出ます。"],
 ["✅ Todo","「メモ・Todo」の上部の切り替えで開く、やることの一覧です。期限を入れると期限切れ・今日まで・明日までが分かり、★で重要度も付けられます。フォルダで分けることもできます。リストの名前変更や削除は、リストを選んで「✏️ リスト編集」か、「その他」の各リストの✏️からできます。期限を付けたメモも「📝メモ」の印つきでここに出ます。"],
 ["📇 連絡帳","連絡先をフォルダの中に作ります。名前・電話・メモで検索でき、📞で電話をかけられます。連絡先をタップすると、下から編集シートが開きます。フォルダの名前変更や削除は、フォルダの✏️からできます。"],
@@ -11450,6 +11463,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.10.8","家計簿の新規の記録は、種類（収入・支出・振替）も何も選ばれていない状態で開くようにした。種類を選ぶと金額・カテゴリ・口座の入力が出る。種類を選ばずに登録すると、ポップアップで知らせる（「タバコを買う」は支出・タバコが選ばれたまま）"],
  ["2026年12月17日","v10.10.7","家計簿などの入力シートで、登録・戻るボタンがカテゴリなどの入力内容に重ならないよう、シートの末尾に置くようにした"],
  ["2026年12月17日","v10.10.6","予定・Todo一覧の左の○を、右側のゴミ箱アイコン自体と同じくらいの小さめの大きさにした。押せる範囲はそのまま"],
  ["2026年12月17日","v10.10.5","予定・Todo一覧の左の二重丸をひとつだけの○にし、右側のゴミ箱アイコンと同じ大きさ・高さに合わせた"],
