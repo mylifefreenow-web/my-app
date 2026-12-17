@@ -1562,6 +1562,14 @@ details.acc>summary{font-size:15.5px;font-weight:800;text-align:left}
 .menutile .mmain b{font-size:15px}
 html[data-font="large"] .h2{font-size:19px}
 html[data-font="large"] details.acc>summary{font-size:17px}
+
+/* v10.11.1: 文字の大きさ5段階（かなり小さい／小さい／普通／大きい／かなり大きい）。
+   既存の「大きい」は今までの大きめ表示をそのまま使い、小さい側と一番大きい側は全体を少し縮小・拡大する */
+html[data-font-level="small2"] body{zoom:.86}
+html[data-font-level="small"] body{zoom:.93}
+html[data-font-level="large2"] body{zoom:1.08}
+.fontscale-chips{display:flex;flex-wrap:wrap;gap:7px}
+.fontscale-chips .chip{flex:1 1 30%;justify-content:center;text-align:center;padding-left:6px;padding-right:6px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1577,6 +1585,10 @@ const KEY="mylife-rebuild-v1";
 /* データ形式の版。アプリの版とは分けて管理し、通常データとバックアップの両方に記録する。
    復元時はこの値が無くても（旧バックアップ）そのまま読み込める。 */
 const DATA_SCHEMA_VERSION=5;
+/* 文字の大きさ5段階。旧設定の normal=普通、large=大きい として引き継ぐ */
+const FONT_SCALE_OPTIONS=[["small2","かなり小さい"],["small","小さい"],["normal","普通"],["large","大きい"],["large2","かなり大きい"]];
+function normalizeFontScale(v){return FONT_SCALE_OPTIONS.some(o=>o[0]===v)?v:"normal"}
+function fontScaleLabel(v){const o=FONT_SCALE_OPTIONS.find(o=>o[0]===normalizeFontScale(v));return o?o[1]:"普通"}
 /* v8.2.4: 更新完了ポップアップ用。起動時点で既存データがあったか */
 let hadStoredDataAtLoad=false;
 try{hadStoredDataAtLoad=!!localStorage.getItem(KEY)}catch(e){}
@@ -2998,8 +3010,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.11.0";
-const APP_BUILD="2026/12/17 16:05";
+const APP_VERSION="v10.11.1";
+const APP_BUILD="2026/12/17 16:08";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -3107,7 +3119,7 @@ const HELP_TEXT={
  quick:"よく使う記録を1回押すだけで登録できます。例：「作業所B弁当」を押すと、今日の昼ごはんに登録されます。間違えたら、表示される「取り消す」で戻せます。「編集」で追加・削除もできます。",
  progress:"今日の食事・運動・体重・予定が済んだかどうかです。緑の丸が済んだもの、グレーがまだのものです。押すとそのページへ行けます。予定は、今日の予定を全部完了にすると緑になります（予定がない日も緑です）。下のメニューの赤い数字は、まだ済んでいない件数です。記録したり完了にしたりすると消えます。食事は朝10時・昼14時・夜21時を過ぎて未記録の分、運動は17時を過ぎて未記録のときに出ます。水分は17時を過ぎて目標の半分未満のとき、下のメニューの運動バッジに1つ増えます（水の記録は運動ページにあります）。今日の進み具合では、運動が済んでいれば運動に赤い数字は付けず、「水」と「水不足」で理由が分かるようにします。",
  nightDark:"オンにすると、22時から朝6時まで画面が自動で暗くなります。iPhone自体のダークモードとは別に働きます。朝になると元の表示に戻ります。",
- fontSize:"アプリ全体の文字の大きさです。疲れた日や夜は「大きめ」が読みやすくなります。メモ帳の文字サイズは、メモの設定で別に変えられます。",
+ fontSize:"アプリ全体の文字の大きさです。「普通」を真ん中に、小さい側2段階・大きい側2段階の5段階から選べます。疲れた日や夜は大きい側が読みやすくなります。メモ帳の文字サイズは、メモの設定で別に変えられます。",
  water:"1日の水分の目安です。最新の体重×約30ml（65歳以上は約25ml）を、コップ1杯200mlで割って杯数にしています。例：65kgなら約1,950mlで10杯が目安です。体重が未記録のときは一般的な目安として8杯を表示します。食事からも水分は取れるので、無理に飲み切る必要はありません。医師から水分量の指示がある場合は、そちらを優先してください。ミカサに「水 1杯」「水飲んだ」と書いても記録できます。",
  calc:"金額は入力欄に直接打つことも、電卓の大きなボタンで作ることもできます。電卓では数字を押すたびに金額が増え、+100などのボタンで足せます。⌫は最後の1けたを消し、Cは0に戻します。下の残高表示もその場で変わります。",
  deepLink:"ホーム画面に「予定」「家計簿の入力」「水」などのアイコンを複数置いて、タップでその画面が直接開くようにできます。作り方は、下のリンクを開いて、共有ボタン→「ホーム画面に追加」→名前を付けるだけです。⚠️大事な注意：アイコンごとに記録の保存場所が分かれてしまう可能性があります。まず1つだけ作って、そのアイコンで記録した内容が今までのアイコンにも出るか確認してから増やしてください。作る前にバックアップを取るのもおすすめです。",
@@ -7338,12 +7350,16 @@ function openShopping(){ui.finFormOpen=false;ui.shopOpen=true;ui.barMode="shop";
 
 /* ---------- v4.0.0: 今日の進み具合・いつもの記録・文字サイズ・電卓 ---------- */
 function applyFontScale(){
- try{document.documentElement.dataset.font=(data.display&&data.display.fontScale==="large")?"large":"normal"}catch(e){}
+ try{
+  const v=normalizeFontScale(data.display&&data.display.fontScale);
+  document.documentElement.dataset.font=(v==="large"||v==="large2")?"large":"normal";
+  document.documentElement.dataset.fontLevel=v;
+ }catch(e){}
 }
 function setFontScale(v){
  if(!data.display||typeof data.display!=="object")data.display={};
- data.display.fontScale=v==="large"?"large":"normal";
- save();applyFontScale();toast(data.display.fontScale==="large"?"文字を大きめにしました":"文字を標準にしました");render();
+ data.display.fontScale=normalizeFontScale(v);
+ save();applyFontScale();toast("文字を「"+fontScaleLabel(data.display.fontScale)+"」にしました");render();
 }
 function focusWeight(){
  ui.homeOpen="weight";if(tab!=="home")tab="home";render();
@@ -11479,6 +11495,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.11.1","設定の文字の大きさを5段階にした。「普通」を真ん中に、小さい側2段階（かなり小さい・小さい）と大きい側2段階（大きい・かなり大きい）から選べる。今までの「標準」は普通、「大きめ」は大きいとして引き継ぐ"],
  ["2026年12月17日","v10.11.0","アプリ全体の絵文字を見直した。タイトルと下のメニューは残し、カテゴリ・口座・履歴・一覧など繰り返し並ぶ場所は文字だけにした。カテゴリ等の文字は左寄せにし、サブタイトルや見出しはタイトルより目立たせすぎない段落のような形に整えた"],
  ["2026年12月17日","v10.10.9","設定ページの見出し・項目の絵文字を全部外し、文字だけにした（右上の設定ボタンはそのまま）"],
  ["2026年12月17日","v10.10.8","家計簿の新規の記録は、種類（収入・支出・振替）も何も選ばれていない状態で開くようにした。種類を選ぶと金額・カテゴリ・口座の入力が出る。種類を選ばずに登録すると、ポップアップで知らせる（「タバコを買う」は支出・タバコが選ばれたまま）"],
@@ -11662,9 +11679,8 @@ function settingsHTML(){
   +'<details class="acc" style="box-shadow:none;border:3px solid var(--line)"><summary>体重の記録一覧（編集・削除）</summary><div class="inner">'+weightListHTML(30)+"</div></details></div></details>";
  h+='<div class="set-group">表示・操作</div>';
  h+='<details class="acc"><summary>文字の大きさ'+helpBtn("fontSize")+'</summary><div class="inner">'+helpBox("fontSize")
-  +'<div class="chips"><button type="button" class="chip'+((data.display&&data.display.fontScale)==="large"?"":" on")+'" style="--c:#3d9dbd" onclick="setFontScale(\'normal\')">標準</button>'
-  +'<button type="button" class="chip'+((data.display&&data.display.fontScale)==="large"?" on":"")+'" style="--c:#e09a4e" onclick="setFontScale(\'large\')">大きめ</button></div>'
-  +'<p class="muted">全ページの文字に反映され、次に開いたときもそのままです。</p></div></details>';
+  +'<div class="chips fontscale-chips">'+FONT_SCALE_OPTIONS.map(([id,name])=>'<button type="button" class="chip'+(normalizeFontScale(data.display&&data.display.fontScale)===id?" on":"")+'" style="--c:#3d9dbd" onclick="setFontScale(\''+id+'\')">'+name+'</button>').join("")+'</div>'
+  +'<p class="muted">「普通」を真ん中に5段階です。全ページの文字に反映され、次に開いたときもそのままです。</p></div></details>';
  h+='<details class="acc"><summary>夜の表示（自動で暗く）'+helpBtn("nightDark")+'</summary><div class="inner">'+helpBox("nightDark")
   +'<div class="switchrow"><label class="switch"><input type="checkbox" '+((!data.display||data.display.autoNightDark!==false)?"checked":"")+' onchange="setAutoNightDark(this.checked)"><span class="track"></span></label>'
   +'<span>22時〜朝6時は自動で暗くする</span></div>'
@@ -11912,6 +11928,7 @@ function validateBackupData(d){
  if(d.lastBackupAt!==undefined&&typeof d.lastBackupAt!=="string")return"最終バックアップ日時が不正です";
  if(d.quickRecords!==undefined&&!Array.isArray(d.quickRecords))return"いつもの記録のデータが不正です";
  if(d.display!==undefined&&!isObj(d.display))return"表示設定のデータが不正です";
+ if(d.display!==undefined&&d.display.fontScale!==undefined&&!FONT_SCALE_OPTIONS.some(o=>o[0]===d.display.fontScale))return"文字の大きさ設定のデータが不正です";
  if(d.display!==undefined&&d.display.autoNightDark!==undefined&&typeof d.display.autoNightDark!=="boolean")return"夜の表示設定のデータが不正です";
  if(d.display!==undefined&&d.display.handMode!==undefined&&!["left","right","normal"].includes(d.display.handMode))return"片手モード設定のデータが不正です";
  if(d.display!==undefined&&d.display.reduceMotion!==undefined&&typeof d.display.reduceMotion!=="boolean")return"動きの設定のデータが不正です";
@@ -12053,6 +12070,9 @@ function pasteImport(){const v=$("paste-backup").value.trim();if(!v){alert("バ�
 function ensureFields(){
  data=normalizeData(data);
  if(!data.memoSettings||typeof data.memoSettings!=="object")data.memoSettings={};
+ /* 文字の大きさは現行データでも毎回そろえる（旧 normal=普通／large=大きい、不明な値は普通） */
+ if(!data.display||typeof data.display!=="object")data.display={};
+ data.display.fontScale=normalizeFontScale(data.display.fontScale);
  migrateData();
 }
 /* v10.5.0: マイグレーションをデータ形式の版ごとに分ける。
@@ -12278,7 +12298,7 @@ setupGuideData();deviceChecksData();morningChecksData();
  /* v4.0.0: いつもの記録・文字サイズ設定を「無ければ追加」で移行（空配列はユーザーの削除として保持） */
  if(!Array.isArray(data.quickRecords))data.quickRecords=[];
  if(!data.display||typeof data.display!=="object")data.display={fontScale:"normal"};
- if(data.display.fontScale!=="large")data.display.fontScale="normal";
+ data.display.fontScale=normalizeFontScale(data.display.fontScale);
  /* v5.8.0: よく使う順・下書き・夜の自動ダークを「無ければ追加」で移行 */
  if(typeof data.display.autoNightDark!=="boolean")data.display.autoNightDark=true;
  /* v5.8.0: 片手モード（初期値は左利き寄り）・動きを減らす・お気に入りピンを「無ければ追加」で移行 */
