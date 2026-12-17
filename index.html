@@ -1695,6 +1695,8 @@ input,select,textarea{font-size:max(16px,1em)!important}
 .saved-mark{display:inline-block;margin-top:4px;font-size:12.5px;font-weight:900;color:var(--ok,#3da97c)}
 
 .card.yellow .chip{justify-content:flex-start;text-align:left;padding-left:18px}
+
+.card.yellow .btn{text-align:left}
 </style>
 </head>
 <body>
@@ -3395,8 +3397,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.22.4";
-const APP_BUILD="2026/12/17 20:22";
+const APP_VERSION="v10.23.0";
+const APP_BUILD="2026/12/17 20:27";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -3621,7 +3623,7 @@ function drawerAction(kind){
  ui.drawerOpen=false;ui._drawerShown=false;
  if(document.body&&document.body.style)document.body.style.overflow="";
  if(kind==="shopping")openShopping();
- else if(kind==="mikasa")startWizard();
+ else if(kind==="mikasa")go("mikasa");
  else render();
 }
 if(window.addEventListener)window.addEventListener("keydown",e=>{
@@ -4140,7 +4142,7 @@ function render(){
   }
  }catch(e){}
  const warn=saveFailureBannerHTML();
- const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML};
+ const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,mikasa:mikasaHTML};
  const appEl=$("app");
  if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
  const prevExSheet=appEl&&appEl.querySelector?appEl.querySelector(".todo-sheet.ex-sheet"):null;
@@ -5125,7 +5127,7 @@ function headerHTML(title){
 }
 /* ---------- v6.0.0: ホームは2列タイル（タップで、その行の下に全幅で詳細） ---------- */
 function toggleHomeItem(id){
- if(id==="mikasa"&&(ui.wiz||ui.draft))return; /* 入力中は閉じない */
+ if(id==="mikasa"){go("mikasa");return}
  ui.homeOpen=(ui.homeOpen===id)?"":id;
  render();
  try{const el=document.getElementById("tile-"+id);
@@ -8558,6 +8560,9 @@ function mikasaExamples(now){
  push(mealEx.snack);
  return list.slice(0,4);
 }
+function mikasaHTML(){
+ return appHeadHTML({title:"🐱 ミカサ",sub:"短い言葉で記録"})+mikasaCardHTML();
+}
 function mikasaCardHTML(){
  let h='<div class="card yellow"><div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:none;text-align:center">'+mikasaAvatar(72)+'<div style="font-size:12px;font-weight:800">ミカサ</div></div>'
   +'<div style="flex:1;background:var(--bg);border-radius:4px 18px 18px 18px;padding:12px 14px"><p style="margin:0;font-weight:800;font-size:18px">こんにちは！なにを記録する？'+helpBtn("mikasa")+'</p>'
@@ -9238,7 +9243,7 @@ function wizCatFromText(text){
 }
 function startWizard(cat){
  ui.wiz={cat:cat||null,i:cat?1:0,a:{},done:false};ui.wizHour=null;
- ui.draft=null;ui.homeOpen="mikasa";tab="home";render();window.scrollTo(0,0);
+ ui.draft=null;ui.homeOpen="";tab="mikasa";render();window.scrollTo(0,0);
 }
 function wizCancel(){ui.wiz=null;render()}
 function wizBack(){if(!ui.wiz)return;if(ui.wiz.i>0)ui.wiz.i--;else ui.wiz=null;render()}
@@ -9853,13 +9858,9 @@ function wizHTML(){
    +'<button class="btn primary full wiz-main" onclick="wizSave()">✅ 登録する</button></div>';
  }
  h+='<div class="btns" style="margin-top:10px">'
-  +'<button class="btn yellow" onclick="wizVoice()">話して答える</button>'
   +(w.i>0?'<button class="btn" onclick="wizBack()">◀ 戻る</button>':"")
   +(step.optional?'<button class="btn" onclick="wizSkip()">スキップ</button>':"")
   +'<button class="btn danger" onclick="wizCancel()">やめる</button></div>';
- if(step.type==="choice"||step.type==="date"||step.type==="multiFood"||step.type==="time")
-  h+='<div class="btns" style="margin-top:8px"><input type="text" id="wiz-text" placeholder="書いて答える（例：明日）" style="flex:2 1 160px">'
-   +'<button class="btn blue" onclick="const v=document.getElementById(\'wiz-text\').value;if(!wizAnswerText(v))alert(\'読み取れませんでした。選択肢をタップしてください。\')">答える</button></div>';
  return h+wizBarHTML()+"</div>";
 }
 
@@ -12315,6 +12316,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.23.0","ミカサを専用画面にした。ホームやメニューでミカサを押すと専用画面が開く。質問中は選択肢だけを出し、「話して答える」「書いて答える」は外した。今日・明日・明後日・来週とカレンダー選択はそのまま。ボックスの文字は左寄せにそろえた。既存の記録はそのまま"],
  ["2026年12月17日","v10.22.4","ミカサの質問中は、入力欄・カテゴリの言葉・例文を隠すようにした。質問と選択肢だけが見える。既存の記録はそのまま"],
  ["2026年12月17日","v10.22.3","ミカサの選択肢の文字を、アプリ全体に合わせて左寄せにそろえた。既存の記録はそのまま"],
  ["2026年12月17日","v10.22.2","ミカサの入力欄を濃い太い色で囲み、目立つようにした。既存の記録はそのまま"],
