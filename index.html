@@ -1026,6 +1026,13 @@ html[data-theme=dark] .todotap2 .duesmall.due-today{color:#e8c15a}
 /* v10.2.3: 予定行の右側のゴミ箱ボタン */
 .sched-delbtn{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line-soft,var(--line));background:var(--bg);font-size:17px;cursor:pointer;color:inherit;align-self:center}
 .sched-delbtn:active{transform:translateY(1px)}
+/* v10.10.6: 左の○はゴミ箱アイコン自体と同じくらいの24px。押せる範囲は40pxのまま */
+.todocheck{position:relative;isolation:isolate;border:0;background:transparent;box-shadow:none;font-size:15px}
+.todocheck::before{content:"";position:absolute;left:50%;top:50%;z-index:-1;width:24px;height:24px;transform:translate(-50%,-50%);border-radius:50%;border:2.5px solid var(--checkc,color-mix(in srgb,var(--blue) 45%,var(--line)));background:color-mix(in srgb,var(--tint-blue) 60%,transparent);box-sizing:border-box}
+.todocheck.done{background:transparent;color:#fff;font-size:15px;box-shadow:none}
+.todocheck.done::before{background:var(--checkc,var(--ok));border-color:var(--checkc,var(--ok))}
+.row.todoline2.done.scheddone .todocheck{font-size:13px}
+.row.todoline2.done.scheddone .todocheck::before{width:20px;height:20px;border-width:2px}
 .todo-bottombar{position:sticky;bottom:calc(86px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px;padding:8px 2px;z-index:6}
 .todo-trashbtn{width:56px;height:56px;border-radius:50%;border:1.5px solid var(--line-soft,var(--line));background:var(--surface);font-size:24px;cursor:pointer;box-shadow:0 3px 0 var(--line);flex:none}
 .todo-addbtn{width:62px;height:62px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:34px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 4px 0 var(--blue-d),0 8px 18px rgba(0,0,0,.18);flex:none}
@@ -2968,8 +2975,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.10.5";
-const APP_BUILD="2026/12/17 13:54";
+const APP_VERSION="v10.10.6";
+const APP_BUILD="2026/12/17 13:59";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -5054,8 +5061,7 @@ function schedRow(o){
  const done=(s.doneDates||[]).includes(o.date);
  const cat=byId(data.schedCats,s.catId);
  return '<div class="row todoline2'+(done?" done scheddone":"")+'"'+lpAttrs("sched",s.id)+'>'
-  +'<button type="button" class="todocheck'+(done?" done":"")+'" style="border-color:'+schedColor(s)
-  +(done?';background:'+schedColor(s):"")+'" aria-label="'+(done?"完了を取り消す":"完了にする")+'" '
+  +'<button type="button" class="todocheck'+(done?" done":"")+'" style="--checkc:'+schedColor(s)+'" aria-label="'+(done?"完了を取り消す":"完了にする")+'" '
   +'onclick="toggleDone(\''+s.id+"','"+o.date+"')\">"+(done?"✓":"")+"</button>"
   +'<span class="grow"><button type="button" class="todotap2" aria-label="予定を編集" onclick="editSched(\''+s.id+"')\">"
   +"<b>"+esc(s.title)+"</b>"
@@ -5131,7 +5137,7 @@ function todoSchedRowHTML(x){
  const when=(overdue?"期限切れ "+dateLabel(x.due):x.due===today()?"今日まで":"期限："+dateLabel(x.due))
   +(x.dueTime?" "+x.dueTime:"");
  return '<div class="row todoline2"'+(x.isMemo?"":lpAttrs("todo",x.id))+'>'
-  +'<button type="button" class="todocheck" style="border-color:#d9a93a" aria-label="Todoを完了にする" onclick="confirmToggleTodo(\''+x.id+'\')"></button>'
+  +'<button type="button" class="todocheck" style="--checkc:#d9a93a" aria-label="Todoを完了にする" onclick="confirmToggleTodo(\''+x.id+'\')"></button>'
   +'<span class="grow"><button type="button" class="todotap2" onclick="editTodo(\''+x.id+'\')" aria-label="'+(x.isMemo?"メモを開く":"Todoを編集")+'">'
   +(x.isMemo?'<span class="tagchip memo">📝メモ</span> ':'<span class="tagchip todo">Todo</span> ')
   +"<b>"+esc(x.text)+"</b>"
@@ -5287,8 +5293,7 @@ function scheduleHTML(){
   h+='<details class="acc" '+(first?"open":"")+' style="box-shadow:none;border:3px solid var(--line)"><summary>'+y+"年"+Number(m)+"月（"+groups[ym].length+'件）</summary><div class="inner">'
    +groups[ym].map(o=>{const days=diffDays(today(),o.date);
      return '<div class="row todoline2'+(o.done?" done scheddone":"")+'">'
-      +'<button type="button" class="todocheck'+(o.done?" done":"")+'" style="border-color:'+schedColor(o.sched)
-      +(o.done?';background:'+schedColor(o.sched):"")+'" aria-label="完了の切替" onclick="toggleDone(\''+o.sched.id+"','"+o.date+"')\">"+(o.done?"✓":"")+"</button>"
+      +'<button type="button" class="todocheck'+(o.done?" done":"")+'" style="--checkc:'+schedColor(o.sched)+'" aria-label="完了の切替" onclick="toggleDone(\''+o.sched.id+"','"+o.date+"')\">"+(o.done?"✓":"")+"</button>"
       +'<span class="grow"><button type="button" class="todotap2" aria-label="予定を編集" onclick="editSched(\''+o.sched.id+"')\">"
       +"<b>"+esc(o.sched.title)+"</b>"
       +'<span class="duesmall">'+esc(dateLabel(o.date))+"　"+esc(schedTimeText(o))
@@ -10381,8 +10386,7 @@ function todoRowHTML(t,showPath){
  const due=todoDueSmall(t);
  let h='<div class="row todoline2'+(t.done?" done":"")+'"'+(t.isMemo?"":lpAttrs("todo",t.id))+'>'
   +'<button type="button" class="todocheck'+(t.done?" done":"")+'"'
-  +(t.color&&!t.done?' style="border-color:'+esc(t.color)+'"':"")
-  +(t.color&&t.done?' style="background:'+esc(t.color)+';border-color:'+esc(t.color)+'"':"")
+  +(t.color?' style="--checkc:'+esc(t.color)+'"':"")
   +' aria-label="'+(t.done?"未完了に戻す":"完了にする")+'" '
   +'onclick="toggleTodo(\''+t.id+'\')">'+(t.done?"✓":"")+"</button>"
   +'<span class="grow"><button type="button" class="todotap2" onclick="editTodo(\''+t.id+'\')" '
@@ -11215,7 +11219,7 @@ h+=it.list.map(o=>{const done=(o.sched.doneDates||[]).includes(today());
 return '<button type="button" class="schedtap" style="display:block;margin:2px 0 2px 44px" aria-label="予定の詳細を開く" onclick="openSchedDetail(\''+o.sched.id+"','"+today()+"')\">"+'<span class="tagchip sched">予定</span> <small style="display:inline">'+esc(schedTimeText(o))+'</small> <b style="display:inline;font-size:16px;'+(done?"text-decoration:line-through;color:var(--sub)":"")+'">'+(done?"✓ ":"")+esc(o.sched.title)+(done?' <span class="scheddone-label">✓ 完了</span>':"")+'</b></button>' }).join("");
 if(it.id==="todo"&&it.list.length){
 h+=it.list.slice(0,5).map(x=>'<div class="row todorow" style="margin:4px 0 4px 36px;padding:6px 8px">'
-+'<button type="button" class="todocheck" style="width:36px;height:36px;font-size:18px" aria-label="Todoを完了にする" onclick="toggleTodo(\''+x.id+'\')"></button>'
++'<button type="button" class="todocheck" aria-label="Todoを完了にする" onclick="toggleTodo(\''+x.id+'\')"></button>'
 +'<button type="button" class="grow todotap" onclick="editTodo(\''+x.id+'\')">'+(x.isMemo?'<span class="tagchip memo">📝メモ</span>':'<span class="tagchip todo">Todo</span>')+' <b style="font-size:15px">'+esc(x.text||"")+"</b>"
 +'<small class="'+(x.due<today()?"due-over":"due-today")+'">'+(x.due<today()?"⚠️ 期限切れ（期限："+dateLabel(x.due)+(x.dueTime?" "+x.dueTime:"")+"）":"期限：今日まで"+(x.dueTime?" "+x.dueTime:""))+"</small></button></div>").join("");
 if(it.list.length>5)h+='<p class="muted" style="margin:2px 0 2px 44px">ほか'+(it.list.length-5)+"件</p>";
@@ -11442,6 +11446,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.10.6","予定・Todo一覧の左の○を、右側のゴミ箱アイコン自体と同じくらいの小さめの大きさにした。押せる範囲はそのまま"],
  ["2026年12月17日","v10.10.5","予定・Todo一覧の左の二重丸をひとつだけの○にし、右側のゴミ箱アイコンと同じ大きさ・高さに合わせた"],
  ["2026年12月17日","v10.10.4","タバコカテゴリのアイコンを星から🚬に変えた。既存データで星になっていたタバコカテゴリも一度だけそろえる"],
  ["2026年12月17日","v10.10.3","入力画面の下のボタン（保存する・戻る・削除）の幅のバランスを直し、「戻る」が潰れないようにした。「セットに保存」などの補助ボタンは下の行に回る"],
