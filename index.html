@@ -3405,8 +3405,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.24.2";
-const APP_BUILD="2026/12/17 21:16";
+const APP_VERSION="v10.25.0";
+const APP_BUILD="2026/12/17 21:18";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -8622,8 +8622,13 @@ function foodsMentioned(text){
 function parseNatural(){
  const text=($("nl-text")?.value||"").trim();
  if(!text){alert("ことばを入力してください");return}
+ const tokens=text.split(/[\s　、,]+/).filter(Boolean);
+ const cats=tokens.map(t=>wizCatFromText(t));
+ if(tokens.length>=2&&cats.every(Boolean)){
+  ui.wizQueue=cats.slice(1);startWizard(cats[0]);return;
+ }
  const wizCat=wizCatFromText(text);
- if(wizCat){startWizard(wizCat);return}
+ if(wizCat){ui.wizQueue=[];startWizard(wizCat);return}
  ui.draft=interpret(text);
  if(!ui.draft){alert("すみません、うまく読み取れませんでした。例：電気代 口座 5000／コンビニ タバコ 600／明日 10時 予定／散歩 20分／メモ 牛乳を買う");return}
  render();window.scrollTo(0,0);
@@ -9256,6 +9261,10 @@ function startWizard(cat){
  ui.wiz={cat:cat||null,i:cat?1:0,a:{},done:false};ui.wizHour=null;
  ui.draft=null;ui.homeOpen="";ui.wizSuggestSkip=false;tab="mikasa";render();window.scrollTo(0,0);
 }
+function wizNextQueued(){
+ const q=ui.wizQueue||[];const next=q.shift();ui.wizQueue=q;
+ if(next)startWizard(next);
+}
 function wizCancel(){ui.wiz=null;render()}
 function wizBack(){if(!ui.wiz)return;if(ui.wiz.i>0)ui.wiz.i--;else ui.wiz=null;render()}
 function wizSteps(){
@@ -9824,7 +9833,8 @@ function wizHTML(){
    +'<div class="btns" style="margin-top:14px"><button class="btn primary" onclick="startWizard(\''+w.cat+'\')">続けて'+(cur?cur[1]:"記録")+'を記録</button>'
    +(dest?'<button class="btn blue" onclick="ui.wiz=null;go(\''+dest[0]+'\')">'+dest[1]+"</button>":"")
    +'</div>'
-   +'<p class="muted" style="margin:26px 0 8px">他のカテゴリ</p>'
+      +((ui.wizQueue&&ui.wizQueue.length)?'<button class="btn primary full" style="margin-top:18px" onclick="wizNextQueued()">次は'+(WIZ_CATS.find(c=>c[0]===ui.wizQueue[0])||[])[1]+'を記録 ›</button>':"")
+   +'<p class="muted" style="margin:26px 0 8px">他のカテゴリ</p>' 
    +'<div class="chips">'+WIZ_CATS.filter(c=>c[0]!==w.cat).map(c=>'<button type="button" class="chip" style="--c:'+c[2]+'" onclick="startWizard(\''+c[0]+'\')">'+c[1]+'</button>').join("")+'</div>'
    +(ui.wizSuggestSkip?"":'<div class="card" style="box-shadow:none;border:3px solid var(--line);margin-top:22px;background:var(--bg)"><b>次はどうする？</b><p style="margin:6px 0">'
      +(w.cat==="exercise"?"一服する時間かな":w.cat==="meal"?"今日の予定を確認する？":w.cat==="schedule"?"Todoも追加する？":"続けて記録する？")
@@ -12347,6 +12357,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.25.0","ミカサに「食事 運動」のようにカテゴリを並べて入れると、順番に記録できるようにした。食事が終わったら「次は運動を記録」が出る。既存の記録はそのまま"],
  ["2026年12月17日","v10.24.2","ミカサのカテゴリの言葉に「水 1杯」を追加した。押すと確認画面が出る。既存の記録はそのまま"],
  ["2026年12月17日","v10.24.1","水は目安の50％を超えたら合格にした。目安11杯なら6杯で赤いバッジが消える。表示にも合格ラインを出した。既存の記録はそのまま"],
  ["2026年12月17日","v10.24.0","ミカサの登録後に次の提案を出すようにした。運動の後は一服、食事の後は予定確認など。提案には必ずスキップボタンを付けた。「いま入力したもの」を押すと1つ前のステップに戻れる。既存の記録はそのまま"],
