@@ -3405,8 +3405,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.23.10";
-const APP_BUILD="2026/12/17 21:08";
+const APP_VERSION="v10.24.0";
+const APP_BUILD="2026/12/17 21:11";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -9253,7 +9253,7 @@ function wizCatFromText(text){
 }
 function startWizard(cat){
  ui.wiz={cat:cat||null,i:cat?1:0,a:{},done:false};ui.wizHour=null;
- ui.draft=null;ui.homeOpen="";tab="mikasa";render();window.scrollTo(0,0);
+ ui.draft=null;ui.homeOpen="";ui.wizSuggestSkip=false;tab="mikasa";render();window.scrollTo(0,0);
 }
 function wizCancel(){ui.wiz=null;render()}
 function wizBack(){if(!ui.wiz)return;if(ui.wiz.i>0)ui.wiz.i--;else ui.wiz=null;render()}
@@ -9825,6 +9825,9 @@ function wizHTML(){
    +'</div>'
    +'<p class="muted" style="margin:26px 0 8px">他のカテゴリ</p>'
    +'<div class="chips">'+WIZ_CATS.filter(c=>c[0]!==w.cat).map(c=>'<button type="button" class="chip" style="--c:'+c[2]+'" onclick="startWizard(\''+c[0]+'\')">'+c[1]+'</button>').join("")+'</div>'
+   +(ui.wizSuggestSkip?"":'<div class="card" style="box-shadow:none;border:3px solid var(--line);margin-top:22px;background:var(--bg)"><b>次はどうする？</b><p style="margin:6px 0">'
+     +(w.cat==="exercise"?"一服する時間かな":w.cat==="meal"?"今日の予定を確認する？":w.cat==="schedule"?"Todoも追加する？":"続けて記録する？")
+     +'</p><div class="btns"><button class="btn" onclick="ui.wizSuggestSkip=true;render()">スキップ</button></div></div>')
    +'<button class="btn full" style="margin-top:18px" onclick="wizCancel()">終わる</button></div>';
  }
  const steps=wizSteps(),step=steps[Math.min(w.i,steps.length-1)];
@@ -9886,7 +9889,7 @@ function wizHTML(){
   +(step.optional&&wizNextBtn?'<button class="btn full" style="margin-top:8px" onclick="wizSkip()">スキップ</button>':"");
  const partial=wizSummary().filter(l=>l&&!/：$/.test(l)&&!/0円|0kcal|期限：なし/.test(l));
  if(partial.length&&step.type!=="confirm")
-  h+='<div class="card" style="box-shadow:none;border:3px solid var(--line);margin-top:12px;background:var(--bg)"><b>いま入力したもの</b>' 
+  h+='<div class="card" role="button" tabindex="0" onclick="wizBack()" style="box-shadow:none;border:3px solid var(--line);margin-top:12px;background:var(--bg);cursor:pointer"><b>いま入力したもの（押すと1つ戻る）</b>'  
    +partial.map(l=>"<p style='margin:4px 0'>・"+esc(l)+"</p>").join("")+"</div>";
  return h+wizBarHTML()+"</div>";
 }
@@ -12343,6 +12346,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.24.0","ミカサの登録後に次の提案を出すようにした。運動の後は一服、食事の後は予定確認など。提案には必ずスキップボタンを付けた。「いま入力したもの」を押すと1つ前のステップに戻れる。既存の記録はそのまま"],
  ["2026年12月17日","v10.23.10","ミカサ画面のタイトルからネコの絵文字を外した。既存の記録はそのまま"],
  ["2026年12月17日","v10.23.9","ミカサの登録後の画面で、今のカテゴリと他のカテゴリを離して表示した。他のカテゴリは押すとそのまま記録を始められる。既存の記録はそのまま"],
  ["2026年12月17日","v10.23.8","ミカサの「いま入力したもの」の背景に、他と同じ薄い色を付けた。既存の記録はそのまま"],
