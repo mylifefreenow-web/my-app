@@ -3204,7 +3204,7 @@ function go(t){
  if(t==="finance"){ui.finFormOpen=false;ui.finForm=null;ui.debtOpen=false;ui.debtFormOpen=false;ui.debitFormOpen=false}
  if(t==="exercise"){ui.exFormOpen=false;ui.exForm=null;ui.exAddOpen=false}
  if(t==="schedule"){ui.schedDetail=null;ui.schedFormOpen=false;ui.schedMenuOpen=false;ui.schedView="list"}
- tab=t;render();window.scrollTo(0,0);
+ tab=t;if(t==="search")ui._focusId="global-search";render();window.scrollTo(0,0);
 }
 
 /* ---------- v6.7.0: 横スライドでページ切替（下部メニューと同じ順番） ---------- */
@@ -3392,8 +3392,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.21.1";
-const APP_BUILD="2026/12/17 20:02";
+const APP_VERSION="v10.21.2";
+const APP_BUILD="2026/12/17 20:03";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -7618,7 +7618,7 @@ function setFinType(type){ensureFinForm();syncFinForm();const was=ui.finForm.typ
   ui.finForm.categoryId="";
   if(!ui.finForm.id){ui.finForm.accountId="";ui.finForm.toAccountId=""}
  }
- render()}
+ ui._focusId="ff-amount";render()}
 function pickFinCat(id){syncFinForm();ui.finForm.categoryId=id;if(id==="__rent")ui.finForm.accountId="bank";render()}
 function pickFinAccount(id){syncFinForm();ui.finForm.accountId=ui.finForm.type==="transfer"?chargeSourceId(id,ui.finForm.toAccountId):id;render()}
 function pickFinToAccount(id){syncFinForm();ui.finForm.toAccountId=id;if(isCashOnlyChargeAccount(id))ui.finForm.accountId="cash";render()}
@@ -7814,7 +7814,7 @@ function shopNext(){
  ensureShop();syncShopForm();ui.shopOpen=true;
  if(ui.shopStep===1){
   if(!(ui.shopForm.store||"").trim()){alert("どこで買うか選ぶか、店名を入力してください");return}
-  data.shoppingCart.store=ui.shopForm.store.trim();save();ui.shopStep=2;
+  data.shoppingCart.store=ui.shopForm.store.trim();save();ui.shopStep=2;ui._focusId="shop-draft-name-0";
  }else if(ui.shopStep===2){
   if(!validateShopDraft())return;
   ui.shopStep=3;
@@ -11610,7 +11610,7 @@ function contactAddSheetHTML(){
 function openContactAdd(){
  ui.contactForm=null;ensureContactForm();
  if(validFolderId(ui.contactFolderId,"contacts"))ui.contactForm.folderId=ui.contactFolderId;
- ui.contactFormOpen=true;render();
+ ui.contactFormOpen=true;ui._focusId="ct-name";render();
 }
 function closeContactSheet(){ui.contactForm=null;ui.contactFormOpen=false;render()}
 function contactSheetHTML(){
@@ -12274,6 +12274,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.21.2","入力欄の自動選択を広げた。横断検索は検索バー、買い物カートは店を選んだ後の品名、家計簿は種類を選んだ後の金額、連絡帳は名前を自動で選ぶ。メモの題名とミカサの書く欄は今まで通りすぐ打てる。既存の記録はそのまま"],
  ["2026年12月17日","v10.21.1","予定入力を開いたとき、予定名の入力欄を自動で選ぶようにした。すぐ打てる。既存の記録はそのまま"],
  ["2026年12月17日","v10.21.0","快適化を4つ入れた。金額・kcalなどは数字キーボードが出る。Todo・予定を完了した後、数秒だけ取り消しボタンが出る。登録したとき「保存しました ✓」の印が出る。下書き復元の表示を分かりやすくした。左下に小さな戻るボタン（←）を置き、前のページへ戻れる。既存の記録はそのまま"],
  ["2026年12月17日","v10.20.6","＋ボタンとゴミ箱ボタンの位置を全ページでそろえた。内容が短いページでも上に浮かず、左下の同じ位置に固定される。既存の記録はそのまま"],
