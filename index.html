@@ -1661,6 +1661,12 @@ input,select,textarea{font-size:max(16px,1em)!important}
 .toast.undo-toast{pointer-events:auto;display:flex;align-items:center;gap:12px;text-align:left}
 .toast.undo-toast span{flex:1}
 .toast.undo-toast button{flex:none;min-height:42px;padding:6px 16px;border:0;border-radius:12px;background:var(--surface);color:var(--ink);font-weight:900;font-size:15px;cursor:pointer}
+
+/* v10.19.0: スワイプ・一括選択・検索絞り込み */
+.swipe-hint{font-size:12.5px;color:var(--sub);font-weight:700;margin:2px 2px 8px}
+.trash-selbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.trash-check{width:26px;height:26px;flex:none;accent-color:var(--blue)}
+.search-filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -2035,6 +2041,48 @@ function undoDelete(){
   const rec=byId(arr,it.id);if(rec&&rec.deletedAt){rec.deletedAt=null;restored++}
  }
  save();render();toast(restored?"元に戻しました":"戻せる記録がありませんでした");
+}
+let rowSwipeStartPos=null;
+function rowSwipeStart(ev){const t=ev.touches&&ev.touches[0];if(t)rowSwipeStartPos={x:t.clientX,y:t.clientY,at:Date.now()}}
+function rowSwipeEnd(ev,kind,id,date){
+ const st=rowSwipeStartPos;rowSwipeStartPos=null;
+ const t=ev.changedTouches&&ev.changedTouches[0];if(!st||!t)return;
+ const dx=t.clientX-st.x,dy=t.clientY-st.y;
+ if(Date.now()-st.at>900||Math.abs(dx)<70||Math.abs(dy)>45)return;
+ if(ev.preventDefault)ev.preventDefault();
+ if(kind==="todo"){
+  if(dx>0)toggleTodo(id);else deleteTodo(id);
+ }else if(kind==="sched"){
+  if(dx>0)toggleDone(id,date);else deleteSchedById(id);
+ }
+}
+function trashSelData(){if(!ui.trashSel||typeof ui.trashSel!=="object")ui.trashSel={};return ui.trashSel}
+function toggleTrashSel(key,checked){const d=trashSelData();if(checked)d[key]=true;else delete d[key];render()}
+function trashSelKeys(scope){return Object.keys(trashSelData()).filter(k=>k.startsWith(scope+":"))}
+function trashSelBarHTML(scope,total){
+ const n=trashSelKeys(scope).length;
+ return '<div class="trash-selbar"><span class="muted" style="font-weight:800">選んだもの '+n+'件</span>'
+  +'<button type="button" class="btn small" '+(n?"":"disabled")+' onclick="bulkRestoreTrash(\''+scope+'\')">選んだものを戻す</button>'
+  +'<button type="button" class="btn small danger" '+(n?"":"disabled")+' onclick="bulkPurgeTrash(\''+scope+'\')">選んだものを完全に削除</button></div>';
+}
+function trashCollOf(kind){return {folder:"folders",note:"notes",todo:"todos",contact:"contacts",sched:"schedules"}[kind]||""}
+function bulkRestoreTrash(scope){
+ const keys=trashSelKeys(scope);if(!keys.length)return;
+ let n=0;
+ for(const key of keys){
+  const[kind,id]=key.split(":").slice(1);const coll=trashCollOf(kind);if(!coll)continue;
+  const item=byId(data[coll],id);if(item&&item.deletedAt){item.deletedAt=null;n++}
+ }
+ ui.trashSel={};save();toast(n+"件を戻しました");render();
+}
+function bulkPurgeTrash(scope){
+ const keys=trashSelKeys(scope);if(!keys.length)return;
+ if(!confirm("選んだ "+keys.length+"件を完全に削除しますか？\n元に戻せません。"))return;
+ for(const key of keys){
+  const[kind,id]=key.split(":").slice(1);const coll=trashCollOf(kind);if(!coll)continue;
+  data[coll]=data[coll].filter(x=>x.id!==id);
+ }
+ ui.trashSel={};save();toast(keys.length+"件を完全に削除しました");render();
 }
 const alive=a=>a.filter(x=>!x.deletedAt);
 const byId=(a,id)=>a.find(x=>x.id===id);
@@ -3271,8 +3319,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.18.2";
-const APP_BUILD="2026/12/17 19:21";
+const APP_VERSION="v10.19.0";
+const APP_BUILD="2026/12/17 19:23";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -4258,6 +4306,19 @@ function searchResultsHTML(){
  const q=String(ui.searchQuery||"").trim();
  if(!q)return '<p class="muted">探したい言葉を入れてください。例：「タバコ」「病院」「牛乳」</p>';
  const r=globalSearch(q);
+ const kind=ui.searchKind||"all",period=ui.searchPeriod||"all";
+ const ym=today().slice(0,7),yy=today().slice(0,4);
+ const inPeriod=d=>period==="all"||(d&&(period==="month"?String(d).slice(0,7)===ym:String(d).slice(0,4)===yy));
+ if(kind!=="all"&&kind!=="note")r.notes=[];
+ if(kind!=="all"&&kind!=="schedule")r.schedules=[];
+ if(kind!=="all"&&kind!=="transaction")r.transactions=[];
+ if(kind!=="all"&&kind!=="contact")r.contacts=[];
+ if(kind!=="all"&&kind!=="todo")r.todos=[];
+ r.notes=r.notes.filter(n=>inPeriod(n.due||""));
+ r.schedules=r.schedules.filter(x=>inPeriod(x.date));
+ r.transactions=r.transactions.filter(t=>inPeriod(t.date));
+ r.todos=r.todos.filter(t=>inPeriod(t.due||""));
+ if(period!=="all")r.contacts=[];
  const total=r.notes.length+r.schedules.length+r.transactions.length+r.contacts.length+r.todos.length;
  if(!total)return emptyHTML("「"+esc(q)+"」は見つかりませんでした。");
  const row=(icon,title,sub,kind,id)=>'<button type="button" class="row" onclick="goSearchResult(\''+kind+"','"+id+'\')">'
@@ -4283,7 +4344,13 @@ function renderSearchResults(){const el=$("search-results");if(el)el.innerHTML=s
 function searchHTML(){
  return appHeadHTML({title:"🔍 横断検索",sub:"メモ・予定・家計簿・連絡帳・Todo"})
   +'<div class="card"><h2 class="h2">探す言葉'+helpBtn("globalSearch")+"</h2>"+helpBox("globalSearch")
-  +'<input type="text" id="global-search" placeholder="例：タバコ、病院、牛乳" value="'+esc(ui.searchQuery||"")+'" oninput="ui.searchQuery=this.value;renderSearchResults()"></div>'
+  +'<input type="text" id="global-search" placeholder="例：タバコ、病院、牛乳" value="'+esc(ui.searchQuery||"")+'" oninput="ui.searchQuery=this.value;renderSearchResults()">'
+  +'<div class="search-filters">'
+  +[["all","全部"],["note","メモ"],["schedule","予定"],["transaction","家計簿"],["contact","連絡帳"],["todo","Todo"]].map(([id,name])=>'<button type="button" class="chip'+((ui.searchKind||"all")===id?" on":"")+'" style="--c:#3d9dbd" onclick="ui.searchKind=\''+id+'\';render()">'+name+"</button>").join("")
+  +"</div>"
+  +'<div class="search-filters">'
+  +[["all","期間：全部"],["month","今月"],["year","今年"]].map(([id,name])=>'<button type="button" class="chip'+((ui.searchPeriod||"all")===id?" on":"")+'" style="--c:#3da97c" onclick="ui.searchPeriod=\''+id+'\';render()">'+name+"</button>").join("")
+  +"</div></div>"
   +'<div id="search-results">'+searchResultsHTML()+"</div>";
 }
 function goSearchResult(kind,id){
@@ -5388,7 +5455,7 @@ function schedRow(o){
  const s=o.sched;
  const done=(s.doneDates||[]).includes(o.date);
  const cat=byId(data.schedCats,s.catId);
- return '<div class="row todoline2'+(done?" done scheddone":"")+'"'+lpAttrs("sched",s.id)+'>'
+ return '<div class="row todoline2'+(done?" done scheddone":"")+'"'+lpAttrs("sched",s.id)+' ontouchstart="rowSwipeStart(event)" ontouchend="rowSwipeEnd(event,\'sched\',\''+s.id+'\',\''+o.date+'\')">'
   +'<button type="button" class="todocheck'+(done?" done":"")+'" style="--checkc:'+schedColor(s)+'" aria-label="'+(done?"完了を取り消す":"完了にする")+'" '
   +'onclick="toggleDone(\''+s.id+"','"+o.date+"')\">"+(done?"✓":"")+"</button>"
   +'<span class="grow"><button type="button" class="todotap2" aria-label="予定を編集" onclick="editSched(\''+s.id+"')\">"
@@ -5552,10 +5619,12 @@ function schedTrashHTML(){
  let h='<div class="todo-subbar"><button class="btn small" onclick="ui.schedView=\'list\';render()">‹ 戻る</button>'
   +'<b>ゴミ箱 '+items.length+"件</b>"
   +(items.length?'<button class="btn small danger" onclick="purgeAllSchedTrash()">全部削除</button>':"")+"</div>"
-  +'<p class="muted">削除から30日たつと、自動で完全に削除されます。</p><div class="todo-list">';
+  +'<p class="muted">削除から30日たつと、自動で完全に削除されます。</p>'
+  +(items.length?trashSelBarHTML("sched",items.length):"")+'<div class="todo-list">';
  if(!items.length)h+=emptyHTML("ゴミ箱は空です。");
  for(const x of items){
-  h+='<div class="row todoline2"><span class="grow"><b>'+esc(x.title)+"</b>"
+  const selKey="sched:sched:"+x.id;
+  h+='<div class="row todoline2"><input type="checkbox" class="trash-check" aria-label="選ぶ" '+(trashSelData()[selKey]?"checked":"")+' onchange="toggleTrashSel(\''+selKey+'\',this.checked)"><span class="grow"><b>'+esc(x.title)+"</b>"
    +'<span class="duesmall">'+esc(String(x.deletedAt).slice(0,10))+" に削除</span></span>"
    +'<span class="todoacts"><button class="btn small" onclick="restoreSched(\''+x.id+'\')">戻す</button>'
    +'<button class="btn small danger" onclick="purgeSched(\''+x.id+'\')">完全に削除</button></span></div>';
@@ -5588,6 +5657,7 @@ function scheduleHTML(){
    }).join("")
   +'<button type="button" class="todo-tab plus" aria-label="予定を追加" onclick="openSchedForm()">＋</button></div>';
  if(ui.schedView==="trash")return h+schedTrashHTML()+(ui.schedFormOpen?schedSheetHTML():"");
+ h+='<p class="swipe-hint">予定は右スワイプで完了、左スワイプでゴミ箱へ移せます。</p>';
  /* 編集／その他 */
  h+='<div class="todo-subbar">'
   +'<button class="btn small" aria-expanded="'+(!!ui.schedEditList)+'" onclick="ui.schedEditList=!ui.schedEditList;render()">編集</button>'
@@ -10523,12 +10593,14 @@ function memoTrashHTML(){
  h+='<div class="mm-bar"><button class="btn" onclick="memoBack()">‹戻る</button>'
   +(items.length?'<button class="btn danger" onclick="emptyMemoTrash()">ゴミ箱を空にする</button>':"")+"</div>"
   +'<p class="muted">削除から30日たつと、自動で完全に削除されます。</p>';
+ if(items.length)h+=trashSelBarHTML("memo",items.length);
  h+='<div class="mm-list">';
  if(!items.length)h+='<p class="muted" style="padding:10px 4px">ゴミ箱は空です。</p>';
  for(const{kind,item}of items){
   const icon="";
   const name=kind==="folder"?item.name:kind==="note"?(item.title||"無題のメモ"):kind==="todo"?item.text:item.name;
-  h+='<div class="mm-row"><span class="mm-ico">'+icon+'</span><span class="mm-name">'+esc(name)+"</span>"
+  const selKey="memo:"+kind+":"+item.id;
+  h+='<div class="mm-row"><input type="checkbox" class="trash-check" aria-label="選ぶ" '+(trashSelData()[selKey]?"checked":"")+' onchange="toggleTrashSel(\''+selKey+'\',this.checked)"><span class="mm-name">'+esc(name)+"</span>"
    +'<button class="btn small blue" onclick="restoreMemoItem(\''+kind+"','"+item.id+'\')">復元</button>'
    +'<button class="btn small danger" onclick="purgeMemoItem(\''+kind+"','"+item.id+'\')">完全削除</button></div>';
  }
@@ -10948,7 +11020,7 @@ function todoDueSmall(t){
 }
 function todoRowHTML(t,showPath){
  const due=todoDueSmall(t);
- let h='<div class="row todoline2'+(t.done?" done":"")+'"'+(t.isMemo?"":lpAttrs("todo",t.id))+'>'
+ let h='<div class="row todoline2'+(t.done?" done":"")+'"'+(t.isMemo?"":lpAttrs("todo",t.id))+(t.isMemo?"":' ontouchstart="rowSwipeStart(event)" ontouchend="rowSwipeEnd(event,\'todo\',\''+t.id+'\')"')+'>'
   +'<button type="button" class="todocheck'+(t.done?" done":"")+'"'
   +(t.color?' style="--checkc:'+esc(t.color)+'"':"")
   +' aria-label="'+(t.done?"未完了に戻す":"完了にする")+'" '
@@ -11066,10 +11138,12 @@ function todoTrashHTML(){
  let h='<div class="todo-subbar"><button class="btn small" onclick="ui.todoView=\'list\';render()">‹ 戻る</button>'
   +'<b>ゴミ箱 '+items.length+"件</b>"
   +(items.length?'<button class="btn small danger" onclick="purgeAllTodoTrash()">全部削除</button>':"")+"</div>"
-  +'<p class="muted">削除から30日たつと、自動で完全に削除されます。</p><div class="todo-list">';
+  +'<p class="muted">削除から30日たつと、自動で完全に削除されます。</p>'
+  +(items.length?trashSelBarHTML("todo",items.length):"")+'<div class="todo-list">';
  if(!items.length)h+=emptyHTML("ゴミ箱は空です。");
  for(const t of items){
-  h+='<div class="row todoline2"><span class="grow"><b>'+esc(t.text)+"</b>"
+  const selKey="todo:todo:"+t.id;
+  h+='<div class="row todoline2"><input type="checkbox" class="trash-check" aria-label="選ぶ" '+(trashSelData()[selKey]?"checked":"")+' onchange="toggleTrashSel(\''+selKey+'\',this.checked)"><span class="grow"><b>'+esc(t.text)+"</b>"
    +'<span class="duesmall">'+esc(String(t.deletedAt).slice(0,10))+" に削除</span></span>"
    +'<span class="todoacts"><button class="btn small" onclick="restoreMemoItem(\'todo\',\''+t.id+'\')">戻す</button>'
    +'<button class="btn small danger" onclick="purgeMemoItem(\'todo\',\''+t.id+'\')">完全に削除</button></span></div>';
@@ -12010,6 +12084,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.19.0","スワイプ・一括選択・検索の絞り込みを取り入れた。予定とTodoは右スワイプで完了、左スワイプでゴミ箱へ移せる（確認と取り消しは今まで通り）。予定・Todo・メモのゴミ箱では、チェックで複数選んでまとめて戻す／完全に削除できる。横断検索は種類（メモ・予定・家計簿・連絡帳・Todo）と期間（全部・今月・今年）で絞れる。既存の記録はそのまま"],
  ["2026年12月17日","v10.18.2","予定の繰り返しでトグルや種類を押すと、上の時刻スクロールがプルプル動いていたのを直した。画面全体を描き直さず、その場のON・OFFと見出しだけを変えるようにしたので、時刻の位置は動かない。既存の記録はそのまま"],
  ["2026年12月17日","v10.18.1","予定の繰り返しで「祭日は表示しない」のトグルを押すと、繰り返しの開閉が閉じて変更が見えなかったのを直した。トグルや繰り返しの種類を押しても開いたままになり、ON・OFFをその場で確認できる。既存の記録はそのまま"],
  ["2026年12月17日","v10.18.0","ステッパー・トグル・取り消しを取り入れた。水の記録は「− 杯数 ＋」のステッパーにし、食事の個数の＋／−も押しやすくした。返済の家計簿連動はON・OFFスイッチにし、夜の表示・動きを減らす・横スライド切替・終日・祭日は表示しないにもON・OFF表示を付けた。予定・食事・運動・家計簿・メモ・リスト・フォルダ・Todo・連絡帳をゴミ箱へ移した直後は、8秒間「取り消す」で元に戻せる。既存の記録はそのまま"],
