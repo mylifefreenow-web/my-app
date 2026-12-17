@@ -3405,8 +3405,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.24.0";
-const APP_BUILD="2026/12/17 21:11";
+const APP_VERSION="v10.24.1";
+const APP_BUILD="2026/12/17 21:15";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -8034,7 +8034,7 @@ function todayProgressHTML(now){
   [sched,"予定",todays.length?schedDone+"/"+todays.length+"件完了":"予定なし","go('schedule')",bd.schedule,""]];
  const waterNote=bd.water
   ?'<p class="water-note">'+(ex?"運動は済んでいます。残っているのは水です":"水が不足しています")
-   +'（今'+bd.waterCups+'杯／目安'+bd.waterTargetCups+'杯）。水の記録は運動ページにあります。</p>'
+      +'（今'+bd.waterCups+'杯／合格ライン'+(Math.floor(bd.waterTargetCups/2)+1)+'杯・目安'+bd.waterTargetCups+'杯）。水の記録は運動ページにあります。</p>' 
   :"";
  return '<div class="card" style="padding-bottom:6px"><h2 class="h2">今日の進み具合'+helpBtn("progress")+'</h2>'+helpBox("progress")+helpBox("streak")
   +'<div class="progrow">'+items.map(([on,name,sub,fn,n,extra])=>
@@ -12346,6 +12346,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.24.1","水は目安の50％を超えたら合格にした。目安11杯なら6杯で赤いバッジが消える。表示にも合格ラインを出した。既存の記録はそのまま"],
  ["2026年12月17日","v10.24.0","ミカサの登録後に次の提案を出すようにした。運動の後は一服、食事の後は予定確認など。提案には必ずスキップボタンを付けた。「いま入力したもの」を押すと1つ前のステップに戻れる。既存の記録はそのまま"],
  ["2026年12月17日","v10.23.10","ミカサ画面のタイトルからネコの絵文字を外した。既存の記録はそのまま"],
  ["2026年12月17日","v10.23.9","ミカサの登録後の画面で、今のカテゴリと他のカテゴリを離して表示した。他のカテゴリは押すとそのまま記録を始められる。既存の記録はそのまま"],
