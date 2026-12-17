@@ -1645,7 +1645,7 @@ function seed(){return{
   {id:"ecos",name:"エコス",icon:"🛒",color:"#3d9dbd",initial:0,archived:false},
   {id:"pasmo",name:"PASMO",icon:"🚃",color:"#3da97c",initial:0,archived:false}],
  incomeCats:[["生活保護費","🏠","#3da97c"],["作業所B工賃","🛠️","#3d9dbd"],["障害年金","🌷","#d97bb5"],["その他","📦","#9aa7ba"]].map(([name,icon,color],i)=>({id:"inc"+i,name,icon,color,archived:false})),
- expenseCats:[["家賃","🏠","#e2605c"],["管理費","🧹","#e09a4e"],["電気","💡","#d9a93a"],["ガス","🔥","#e09a4e"],["水道","💧","#3d9dbd"],["食費","🍚","#3da97c"],["通信費","📶","#8a76d6"],["サブスク","🎬","#d97bb5"],["交通費","🚃","#3da97c"],["雑費","🧺","#71809a"],["返済","💸","#8a76d6"],["その他","📦","#9aa7ba"]].map(([name,icon,color],i)=>({id:"exp"+i,name,icon,color,archived:false})),
+ expenseCats:[["家賃","🏠","#e2605c"],["管理費","🧹","#e09a4e"],["電気","💡","#d9a93a"],["ガス","🔥","#e09a4e"],["水道","💧","#3d9dbd"],["食費","🍚","#3da97c"],["通信費","📶","#8a76d6"],["サブスク","🎬","#d97bb5"],["交通費","🚃","#3da97c"],["雑費","🧺","#71809a"],["返済","💸","#8a76d6"],["その他","📦","#9aa7ba"],["タバコ","🚬","#71809a"]].map(([name,icon,color],i)=>({id:"exp"+i,name,icon,color,archived:false})),
  transactions:[],budgetFood:0,shoppingCart:{items:[],accountId:"paypay",store:""},
  foods:[["白米100g",156,"100g","食べ物","food0"],["白米150g",234,"150g","食べ物","food1"],["食パン6枚切り1枚",158,"1枚","食べ物","food2"],["食パン8枚切り1枚",119,"1枚","食べ物","food11"],["卵",91,"1個","食べ物","food3"],["目玉焼き",90,"1個","食べ物","food10"],["ハム1枚",25,"1枚","食べ物","food16"],["バナナ",93,"1本","食べ物","food4"],["おにぎり",180,"1個","食べ物","food5"],["味噌汁",40,"1杯","食べ物","food6"],["茹でたラーメン",340,"麺1玉（約230g）","食べ物","food9"],["カップ麺",350,"1食","食べ物","food7"],["むね肉100g",108,"皮なし","食べ物","food12"],["牛乳",134,"コップ1杯","飲み物","food8"],["缶コーヒー",60,"1本","飲み物","food13"],["Bブラックコーヒー",7,"紙コップ1杯（約180ml）","飲み物","food14"],["Bカフェオレ",70,"紙コップ1杯（約180ml）","飲み物","food15"]].map(([name,kcal,unit,group,id])=>({id,name,kcal,unit,group,per100:name==="白米100g",archived:false})),
  mealSets:[
@@ -1679,7 +1679,7 @@ function seed(){return{
   {id:"kw-tsushin",word:"通信費",type:"expense",categoryId:"exp6",catName:"通信費",accountId:""},
   {id:"kw-yachin",word:"家賃",type:"expense",categoryId:"exp0",catName:"家賃",accountId:""},
   {id:"kw-kanri",word:"管理費",type:"expense",categoryId:"exp1",catName:"管理費",accountId:""},
-  {id:"kw-tabako",word:"タバコ",type:"expense",categoryId:"exp9",catName:"雑費",accountId:""},
+  {id:"kw-tabako",word:"タバコ",type:"expense",categoryId:"exp12",catName:"タバコ",accountId:""},
   {id:"kw-subsc",word:"サブスク",type:"expense",categoryId:"exp7",catName:"サブスク",accountId:""},
   {id:"kw-kotsu",word:"交通費",type:"expense",categoryId:"exp8",catName:"交通費",accountId:""},
   {id:"kw-kochin",word:"工賃",type:"income",categoryId:"inc1",catName:"作業所B工賃",accountId:""},
@@ -2926,8 +2926,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.8.1";
-const APP_BUILD="2026/12/17 13:05";
+const APP_VERSION="v10.8.2";
+const APP_BUILD="2026/12/17 13:10";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -6499,8 +6499,9 @@ const MEMO_STATS=[
  {key:"tobacco",icon:"🚬",name:"タバコ",re:/タバコ|たばこ|煙草/,example:"コンビニ タバコ 600",help:"tobacco"},
  {key:"vending",icon:"🥤",name:"自販機",re:/自販機|自動販売機/,example:"自販機 コーヒー 現金 120",help:"vending"}];
 function memoPurchases(re){
+ const tobaccoCatIds=re===MEMO_STATS[0].re?data.expenseCats.filter(c=>c.name==="タバコ").map(c=>c.id):[];
  return alive(data.transactions)
-  .filter(t=>t.type==="expense"&&re.test(String(t.memo||""))
+  .filter(t=>t.type==="expense"&&(re.test(String(t.memo||""))||tobaccoCatIds.includes(t.categoryId))
    &&Number(t.amount)>0&&/^\d{4}-\d{2}-\d{2}$/.test(String(t.date||"")))
   .sort((a,b)=>a.date.localeCompare(b.date));
 }
@@ -6549,17 +6550,51 @@ function memoStatsCardHTML(cfg){
 function tobaccoStatsHTML(){return memoStatsCardHTML(MEMO_STATS[0])}
 function vendingStatsHTML(){return memoStatsCardHTML(MEMO_STATS[1])}
 /* v10.7.1: 家計簿の「よく使う」からタバコ購入をすぐ記録する。
-   メモに「タバコ」を入れるので既存のタバコ集計にそのまま連動する */
+   v10.8.2: 種類=支出・カテゴリ=タバコを最初から選んだ状態で開く。
+   カテゴリが無ければ作り、メモにも「タバコ」を入れるので集計・履歴に連動する */
 function lastTobaccoTx(){const list=memoPurchases(MEMO_STATS[0].re);return list.length?list[list.length-1]:null}
+function ensureTobaccoCategory(){
+ let cat=data.expenseCats.find(c=>c.name==="タバコ");
+ let changed=false;
+ if(!cat){
+  cat={id:data.expenseCats.some(c=>c.id==="exp-tabako")?uid():"exp-tabako",name:"タバコ",icon:"🚬",color:"#71809a",archived:false};
+  const zi=data.expenseCats.findIndex(c=>c.name==="雑費");
+  if(zi>=0)data.expenseCats.splice(zi,0,cat);else data.expenseCats.push(cat);
+  changed=true;
+ }else if(cat.archived){cat.archived=false;changed=true}
+ const kw=(data.mikasaKeywords||[]).find(k=>k.word==="タバコ"&&k.type==="expense"&&k.catName==="雑費");
+ if(kw){kw.categoryId=cat.id;kw.catName="タバコ";changed=true}
+ if(changed&&!save())return data.expenseCats.find(c=>!c.archived&&c.name==="タバコ")||null;
+ return cat;
+}
+function tobaccoHistoryHTML(){
+ const list=memoPurchases(MEMO_STATS[0].re).slice().reverse();
+ if(!list.length)return '<p class="muted" style="margin:8px 0 0">まだタバコの記録がありません。「タバコを買う」から記録すると、ここに履歴が出ます。</p>';
+ const total=list.reduce((sum,t)=>sum+Number(t.amount),0);
+ const shown=ui.tobaccoHistoryAll?list:list.slice(0,20);
+ let h='<div style="border-top:2px solid var(--line);margin-top:10px;padding-top:8px">'
+  +'<div class="row" style="border:0;padding:2px 0"><span class="grow"><b>タバコの履歴</b><small>全'+list.length+'回・合計 '+yen(total)+'（新しい順）</small></span></div>'
+  +shown.map(t=>{
+    const cat=byId(data.expenseCats,t.categoryId);
+    return '<div class="row rowtap" onclick="editFin(\''+t.id+'\')"><span class="grow"><b>'+t.date.slice(0,4)+'年'+dateLabel(t.date)+'</b>'
+     +'<small>'+accName(t.accountId)+(cat?"・"+esc(cat.name):"")+(t.memo&&t.memo!=="タバコ"?"／"+esc(t.memo):"")+'</small></span>'
+     +'<b class="neg">−'+yen(t.amount)+'</b><span class="chev">›</span></div>'}).join("");
+ if(list.length>shown.length)h+='<button type="button" class="btn full" style="margin-top:8px" onclick="ui.tobaccoHistoryAll=true;render()">過去の履歴をすべて見る（あと'+(list.length-shown.length)+'件）</button>';
+ else if(ui.tobaccoHistoryAll&&list.length>20)h+='<button type="button" class="btn full" style="margin-top:8px" onclick="ui.tobaccoHistoryAll=false;render()">新しい20件だけ表示</button>';
+ return h+"</div>";
+}
 function tobaccoBuyHTML(){
  const last=lastTobaccoTx();
+ const count=memoPurchases(MEMO_STATS[0].re).length;
  return '<div class="card"><div class="row" style="border:0;padding:2px 0"><span class="ico">🚬</span><span class="grow"><b>タバコ</b>'
   +'<small>'+(last?"前回 "+yen(last.amount)+"・"+accName(last.accountId):"金額と口座を選んで記録")+'</small></span>'
-  +'<button type="button" class="btn primary" onclick="openTobaccoForm()">タバコを買う</button></div></div>';
+  +'<button type="button" class="btn small" onclick="ui.tobaccoHistoryOpen=!ui.tobaccoHistoryOpen;render()">履歴'+(count?"（"+count+"）":"")+'</button>'
+  +'<button type="button" class="btn primary" onclick="openTobaccoForm()">タバコを買う</button></div>'
+  +(ui.tobaccoHistoryOpen?tobaccoHistoryHTML():"")+'</div>';
 }
 function openTobaccoForm(){
  const last=lastTobaccoTx();
- const cat=data.expenseCats.find(c=>!c.archived&&c.name==="雑費")||data.expenseCats.find(c=>!c.archived);
+ const cat=ensureTobaccoCategory()||data.expenseCats.find(c=>!c.archived&&c.name==="雑費")||data.expenseCats.find(c=>!c.archived);
  const lastAcc=last?data.accounts.find(a=>a.id===last.accountId&&!a.archived):null;
  const cash=data.accounts.find(a=>a.id==="cash"&&!a.archived);
  const acc=lastAcc||cash||data.accounts.find(a=>!a.archived);
@@ -11079,6 +11114,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.8.2","「タバコを買う」を押したら、種類は支出・カテゴリはタバコが最初から選ばれた状態で開くようにした（カテゴリが無ければ自動で作る）。タバコのカードに「履歴」ボタンを付け、過去の購入履歴（日付・金額・口座、全件表示も可）を家計簿から見られるようにした。カテゴリがタバコの記録も履歴・集計に入る"],
  ["2026年12月17日","v10.8.1","予定・Todo・ミカサの時刻選択（横スクロール）が、開いたときに今の時刻付近から始まるようにした。すでに時刻が入っている場合はその時刻付近から始まる。0時からスクロールしなくてよくなった"],
  ["2026年12月17日","v10.8.0","メモ・Todo・連絡帳も下の＋ボタン方式にそろえた。＋を押すと何を追加するか（メモ／リスト／フォルダ、Todo／リスト、連絡先／フォルダ）を選ぶシートが開き、選ぶと入力が開く。上の大きな追加ボタンは外してすっきりした"],
  ["2026年12月17日","v10.7.3","記録が無いときの案内文の改行を直した。文の途中で切れず、文の切れ目で改行する"],
