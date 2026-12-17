@@ -2961,8 +2961,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.10.1";
-const APP_BUILD="2026/12/17 13:49";
+const APP_VERSION="v10.10.2";
+const APP_BUILD="2026/12/17 13:50";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -7208,7 +7208,7 @@ function shoppingHTML(){
  if(ui.shopStep===1){
   h+=shopStepHead(1,"どこで買いますか？");
   const shopPreset=SHOP_STORES.slice(0,-1),shopOtherOn=!!ui.shopStoreOther||!!(f.store&&!shopPreset.includes(f.store));
-  h+='<div class="chips">'+SHOP_STORES.map(s=>'<button type="button" class="chip'+((s==="その他"?shopOtherOn:f.store===s)?" on":"")+'" style="--c:#3da97c" onclick="pickShopStore(\''+s+'\')">🏪 '+s+"</button>").join("")+"</div>";
+  h+='<div class="chips">'+SHOP_STORES.map(s=>'<button type="button" class="chip'+((s==="その他"?shopOtherOn:f.store===s)?" on":"")+'" style="--c:#3da97c" onclick="pickShopStore(\''+s+'\')">'+s+"</button>").join("")+"</div>";
   h+='<p class="muted"><b>選択肢にない店は「その他」を押して、下に店名を入力してください。</b></p>';
   h+='<label class="field"><span>店名を入力（選択肢にない場合）</span><input type="text" id="shop-store" value="'+esc(shopPreset.includes(f.store)?"":(f.store==="その他"?"":(f.store||"")))+'" placeholder="例：〇〇商店" oninput="ui.shopStoreOther=true;ui.shopForm.store=this.value;if(data.shoppingCart)data.shoppingCart.store=this.value"></label>';
   if(cart.items.length)h+='<p class="muted">カートには前の品目が'+cart.items.length+'件（'+yen(t.total)+'）入っています。決定のときに一緒に計上します。</p>';
@@ -11431,6 +11431,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.10.2","買い物カートの店を選ぶボタン（コンビニ・業務スーパー・エコス・スーパー・ドラッグストア・100円ショップ・その他）の絵文字を全部外し、文字だけにした"],
  ["2026年12月17日","v10.10.1","買い物カートの「金額（1個あたり・円）」を「金額」に短くした。店の選択肢にない場合は「その他」を押して店名を入力できることが分かる表示にした"],
  ["2026年12月17日","v10.10.0","買い物カートを段階型フォームにした。開くと「どこで買いますか？」でコンビニ・スーパーなどの店を選び、次に品名（最初は空欄）・個数（最初は1個、1〜5個の横スクロール）・金額を入れると小計と合計がその場で加算・減算され、品名ごとに削除ボタンも付けた。最後に雑費・食費などのカテゴリを選ぶと「食費に◯円計上します」の確認画面が出て、「戻る」「決定」で家計簿へ計上する。カートに入っていた品目と支払い口座はそのまま使える"],
  ["2026年12月17日","v10.9.0","天気を分かりやすくした。今の天気と気温が大きく出て、「1時間ごとの天気を見る」を押すと、時刻・天気・降水量と降水確率・気温・風の表が開き、横にスクロールできる。データはウェザーニュースではなく、今までどおり無料のOpen-Meteoから取得する"],
