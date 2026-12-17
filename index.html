@@ -2961,8 +2961,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.9.0";
-const APP_BUILD="2026/12/17 13:32";
+const APP_VERSION="v10.10.0";
+const APP_BUILD="2026/12/17 13:41";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -3050,7 +3050,7 @@ const HELP_TEXT={
  financeCategory:"何のためのお金かを選びます。新規の支出では、間違えて記録しないよう最初は何も選ばれていません。よく使うカテゴリと口座は、使っていくうちに前に出てくるようになります。収入と支出のカテゴリは分かれているので、間違えにくくなっています。家賃・管理費（一括）は、内訳を入れると1件の引き落としとして記録されます。",
  financeAccount:"お金が入る口座、または出ていく口座を選びます。新規の支出では支払い口座も最初は未選択で、品名（カテゴリ）・値段（金額）・支払い方法が足りないまま登録すると、ポップアップで足りないものを知らせます。残高が足りない支出や振替は、間違い防止のため登録できません。クレジットカードは後払いなので対象外です。",
  charge:"チャージは振替として記録します。業務スーパー・エコスとPASMOは現金のみ、PayPayは銀行口座からの手動チャージです。例：現金1,000円を業務スーパーに入れると、現金が1,000円減り、業務スーパーが1,000円増えます。使ったときは支出で記録してください。",
- shopping:"買い物カートは、買うものを先に入れておいて、買ったら支出として登録する欄です。店・品名・金額・カテゴリを入れて品目を追加します。例：「コンビニ・あんぱん・120円・食費」。最後に確定すると、カテゴリごとに家計簿へ記録されます。確定前なら直せます。",
+ shopping:"買い物カートは、買うものを先に入れておいて、買ったら支出として登録する欄です。開くと「どこで買いますか？」から始まり、店→品名・個数・金額→カテゴリ→確認の順に進みます。個数は1〜5個から選べ、金額は個数に合わせてその場で合計されます。例：「コンビニ・あんぱん2個・120円・食費」。確認画面で「食費に240円計上します」と出て、「決定」を押すと家計簿へ記録されます。品名の横の🗑で消せます。",
  memoPin:"ピン留めすると、大切なメモが上の「📌 ピン留め」に集まります。★4つ以上の重要なフォルダとメモは、メモページを開いたらすぐ見える上の「⭐ 重要」に出ます（折りたたみの中には隠れません）。",
  memoDue:"メモに期限を付けると、そのメモがTodoリストにも出ます（📝メモの印つき）。メモ自体は消えません。Todo側で完了にチェックを入れると、メモ側にも「完了」が付きます。期限を外すとTodoからは消えます。予定ページ・ホーム・朝の確認リスト・バッジにも一緒に出ます。",
  memoLock:"ロックすると、間違って編集・移動・削除できなくなります。パスワードではありません。🔒をもう一度押すと、いつでも解除できます。",
@@ -3545,14 +3545,13 @@ function finBarHTML(){const pv=finPreview();return liveBarHTML("money",pv.label,
 function updateFinBar(){ui.barMode="fin";const pv=finPreview();setLiveBar(pv.label,pv.value,pv.sub)}
 function shopPreview(){
  const cart=ensureShop(),t=shopTotals(),f=ui.shopForm||{};
- const typed=Math.round(Number(f.amount))||0;
- let total=t.total;
- if(typed>0)total+=typed-(f.editIdx>=0?(cart.items[f.editIdx]?.amount||0):0);
+ const draftTotal=(typeof shopDraftTotal==="function")?shopDraftTotal():0;
+ const total=t.total+draftTotal;
  const bal=balanceOf(cart.accountId);
- const catName=((byId(data.expenseCats,f.categoryId)||{}).name||"");
+ const names=(ui.shopDraft||[]).filter(i=>(i.name||"").trim()).map(i=>i.name.trim()).join("、");
  return{label:"🛒 買い物カート 合計 "+yen(total),
   value:yen(bal-total),
-  sub:accName(cart.accountId)+"残高："+yen(bal)+" → 確定後"+(typed>0?"（入力中："+(((f.store||"")+" "+(f.name||"")).trim()||catName)+" "+yen(typed)+"）":"")};
+  sub:accName(cart.accountId)+"残高："+yen(bal)+" → 確定後"+(draftTotal>0?"（入力中："+(((f.store||"")+" "+names).trim()||"品目")+" "+yen(draftTotal)+"）":"")};
 }
 function shopBarHTML(){const pv=shopPreview();return liveBarHTML("money",pv.label,pv.value,pv.sub)}
 function updateShopBar(){ui.barMode="shop";const pv=shopPreview();setLiveBar(pv.label,pv.value,pv.sub)}
@@ -7061,7 +7060,9 @@ function ensureShop(){
  if(!Array.isArray(data.shoppingCart.items))data.shoppingCart.items=[];
  if(typeof data.shoppingCart.store!=="string")data.shoppingCart.store="";
  if(!byId(data.accounts,data.shoppingCart.accountId)||data.shoppingCart.accountId==="bank")data.shoppingCart.accountId="paypay";
- if(!ui.shopForm)ui.shopForm={store:data.shoppingCart.store||"",name:"",amount:"",categoryId:(data.expenseCats.find(c=>c.name==="食費"&&!c.archived)||data.expenseCats[0]||{}).id||"",editIdx:-1};
+ if(!ui.shopForm)ui.shopForm={store:data.shoppingCart.store||((data.shoppingCart.items[0]||{}).store||""),name:"",amount:"",categoryId:"",editIdx:-1};
+ if(!Array.isArray(ui.shopDraft)||!ui.shopDraft.length)ui.shopDraft=[{name:"",qty:1,amount:""}];
+ if(!ui.shopStep||ui.shopStep<1||ui.shopStep>4)ui.shopStep=1;
  return data.shoppingCart;
 }
 function shopTotals(){
@@ -7069,29 +7070,79 @@ function shopTotals(){
  for(const i of cart.items){total+=Number(i.amount)||0;byCat[i.categoryId]=(byCat[i.categoryId]||0)+(Number(i.amount)||0)}
  return{total,byCat};
 }
+function shopDraftRowTotal(i){const a=Math.round(Number(String(i.amount??"").replace(/,/g,"")));return a>0?a*Math.min(5,Math.max(1,Number(i.qty)||1)):0}
+function shopDraftValidRows(){ensureShop();return ui.shopDraft.filter(i=>(i.name||"").trim()&&shopDraftRowTotal(i)>0)}
+function shopDraftTotal(){if(!Array.isArray(ui.shopDraft))return 0;return ui.shopDraft.reduce((sum,i)=>sum+shopDraftRowTotal(i),0)}
 function syncShopForm(){
  if(!ui.shopForm)return;
  if($("shop-store"))ui.shopForm.store=$("shop-store").value;
- if($("shop-name"))ui.shopForm.name=$("shop-name").value;
- if($("shop-amount"))ui.shopForm.amount=$("shop-amount").value.replace(/,/g,"");
+ if(Array.isArray(ui.shopDraft))ui.shopDraft.forEach((row,idx)=>{
+  if($("shop-draft-name-"+idx))row.name=$("shop-draft-name-"+idx).value;
+  if($("shop-draft-amount-"+idx))row.amount=$("shop-draft-amount-"+idx).value.replace(/,/g,"");
+ });
  if(data.shoppingCart)data.shoppingCart.store=ui.shopForm.store||"";
 }
-const SHOP_STORES=["コンビニ","業務スーパー","エコス","スーパー","ドラッグストア","100円ショップ"];
+function resetShopWizard(){ui.shopForm=null;ui.shopDraft=[{name:"",qty:1,amount:""}];ui.shopStep=1}
+const SHOP_STORES=["コンビニ","業務スーパー","エコス","スーパー","ドラッグストア","100円ショップ","その他"];
 function pickShopStore(name){ensureShop();syncShopForm();ui.shopForm.store=name;data.shoppingCart.store=name;save();render()}
-function pickShopCat(id){syncShopForm();ui.shopForm.categoryId=id;render()}
+function pickShopCat(id){syncShopForm();ui.shopForm.categoryId=id;ui.shopStep=4;ui.shopOpen=true;render()}
 function pickShopAccount(id){syncShopForm();ensureShop().accountId=id;save();render()}
+function shopDraftInput(idx,field,el){
+ ensureShop();const row=ui.shopDraft[idx];if(!row)return;
+ if(field==="amount")row.amount=fmtMoney(el);else row.name=el.value;
+ const sub=$("shop-draft-sub-"+idx);if(sub)sub.textContent=yen(shopDraftRowTotal(row));
+ const tot=$("shop-draft-total");if(tot)tot.textContent=yen(shopDraftTotal()+shopTotals().total);
+ updateShopBar();
+}
+function pickShopQty(idx,qty){ensureShop();syncShopForm();if(ui.shopDraft[idx])ui.shopDraft[idx].qty=Math.min(5,Math.max(1,qty));render()}
+function addShopDraftRow(){ensureShop();syncShopForm();ui.shopDraft.push({name:"",qty:1,amount:""});render()}
+function deleteShopDraftRow(idx){
+ ensureShop();syncShopForm();ui.shopDraft.splice(idx,1);
+ if(!ui.shopDraft.length)ui.shopDraft=[{name:"",qty:1,amount:""}];
+ if(ui.shopStep===4&&!shopDraftValidRows().length&&!data.shoppingCart.items.length)ui.shopStep=2;
+ render();
+}
+function validateShopDraft(){
+ ensureShop();syncShopForm();
+ for(const row of ui.shopDraft){
+  const hasName=!!(row.name||"").trim(),hasAmt=String(row.amount??"").trim()!=="";
+  if(!hasName&&!hasAmt)continue;
+  if(!hasName){alert("品名を入力してください");return false}
+  if(!(Math.round(Number(String(row.amount).replace(/,/g,"")))>0)){alert("「"+row.name.trim()+"」の金額を入力してください");return false}
+ }
+ if(!shopDraftValidRows().length&&!data.shoppingCart.items.length){alert("品名と金額を入力してください");return false}
+ return true;
+}
+function shopNext(){
+ ensureShop();syncShopForm();ui.shopOpen=true;
+ if(ui.shopStep===1){
+  if(!(ui.shopForm.store||"").trim()){alert("どこで買うか選んでください");return}
+  data.shoppingCart.store=ui.shopForm.store.trim();save();ui.shopStep=2;
+ }else if(ui.shopStep===2){
+  if(!validateShopDraft())return;
+  ui.shopStep=3;
+ }else if(ui.shopStep===3){
+  if(shopDraftValidRows().length&&!ui.shopForm.categoryId){alert("カテゴリを選んでください");return}
+  ui.shopStep=4;
+ }
+ render();
+}
+function shopBack(){ensureShop();syncShopForm();ui.shopStep=Math.max(1,ui.shopStep-1);ui.shopOpen=true;render()}
+/* 旧フォーム互換（他経路から呼ばれても壊れない） */
 function addShopItem(){
  ensureShop();syncShopForm();ui.shopOpen=true;const f=ui.shopForm;
  const amount=Math.round(Number(f.amount));
  if(!amount||amount<=0){alert("金額を入力してください");return}
- const item={id:f.editIdx>=0?data.shoppingCart.items[f.editIdx].id:uid(),store:(f.store||"").trim(),name:f.name.trim(),categoryId:f.categoryId,amount};
+ const item={id:f.editIdx>=0?data.shoppingCart.items[f.editIdx].id:uid(),store:(f.store||"").trim(),name:(f.name||"").trim(),categoryId:f.categoryId,amount};
  if(f.editIdx>=0)data.shoppingCart.items[f.editIdx]=item;else data.shoppingCart.items.push(item);
  ui.shopForm={store:f.store||"",name:"",amount:"",categoryId:f.categoryId,editIdx:-1};data.shoppingCart.store=f.store||"";
  save();render();
 }
 function editShopItem(idx){
  ensureShop();const i=data.shoppingCart.items[idx];if(!i)return;
- ui.shopForm={store:i.store||"",name:i.name||"",amount:i.amount,categoryId:i.categoryId,editIdx:idx};ui.shopOpen=true;render();
+ ui.shopForm={store:i.store||"",name:"",amount:"",categoryId:i.categoryId,editIdx:-1};
+ ui.shopDraft=[{name:i.name||"",qty:1,amount:String(i.amount||"")}];
+ data.shoppingCart.items.splice(idx,1);ui.shopStep=2;ui.shopOpen=true;save();render();
 }
 function deleteShopItem(idx){
  ensureShop();data.shoppingCart.items.splice(idx,1);
@@ -7101,12 +7152,14 @@ function deleteShopItem(idx){
 function clearShop(){
  ensureShop();if(!data.shoppingCart.items.length)return;
  if(!confirm("買い物カートの品目 "+data.shoppingCart.items.length+"件を空にしますか？家計簿には記録されません。"))return;
- data.shoppingCart.items=[];data.shoppingCart.store="";ui.shopForm=null;save();render();
+ data.shoppingCart.items=[];data.shoppingCart.store="";resetShopWizard();save();render();
 }
-function confirmShop(){
- const cart=ensureShop();if(!cart.items.length){alert("品目を追加してください");return}
+function confirmShop(extraItems){
+ const cart=ensureShop();
+ const allItems=cart.items.concat(extraItems||[]);
+ if(!allItems.length){alert("品目を追加してください");return false}
  const groups={};
- for(const i of cart.items)(groups[i.categoryId]=groups[i.categoryId]||[]).push(i);
+ for(const i of allItems)(groups[i.categoryId]=groups[i.categoryId]||[]).push(i);
  const recs=[];
  for(const categoryId in groups){
   const items=groups[categoryId];
@@ -7118,45 +7171,113 @@ function confirmShop(){
  let topupRec=null;
  if(ui.paypayTopupCtx==="shop"&&cart.accountId==="paypay"){
   const total=recs.reduce((sum,r)=>sum+r.amount,0);
-  const t=preparePaypayTopup("shop",total,"",today());if(!t)return;topupRec=t.rec;
+  const t=preparePaypayTopup("shop",total,"",today());if(!t)return false;topupRec=t.rec;
  }
- if(!topupRec&&!validateTxBalance(recs,"",{ctx:"shop"}))return;
+ if(!topupRec&&!validateTxBalance(recs,"",{ctx:"shop"}))return false;
  if(topupRec)data.transactions.push({id:uid(),...topupRec,deletedAt:null});
  for(const rec of recs)data.transactions.push({id:uid(),...rec,deletedAt:null});
- cart.items=[];cart.store="";ui.shopForm=null;save();celebrate("買い物を家計簿に記録しました");render();
+ cart.items=[];cart.store="";resetShopWizard();
+ if(!save()){render();return false}
+ celebrate("買い物を家計簿に記録しました");render();return true;
+}
+function decideShop(){
+ ensureShop();syncShopForm();
+ if(!(ui.shopForm.store||"").trim()){alert("どこで買うか選んでください");ui.shopStep=1;render();return}
+ if(!validateShopDraft()){ui.shopStep=2;render();return}
+ const rows=shopDraftValidRows();
+ if(rows.length&&!ui.shopForm.categoryId){alert("カテゴリを選んでください");ui.shopStep=3;render();return}
+ const extra=rows.map(row=>({id:uid(),store:ui.shopForm.store.trim(),
+  name:row.name.trim()+(Number(row.qty)>1?"×"+Number(row.qty):""),
+  categoryId:ui.shopForm.categoryId,amount:shopDraftRowTotal(row)}));
+ confirmShop(extra);
+}
+function shopStepHead(step,title){
+ return '<p class="muted" style="margin:4px 0"><b>'+step+' / 4</b>　'+esc(title)+'</p>';
+}
+function shopNavHTML(backLabel,nextLabel,nextFn){
+ return '<div class="btns" style="margin-top:12px">'
+  +(backLabel?'<button type="button" class="btn" onclick="shopBack()">戻る</button>':"")
+  +'<button type="button" class="btn primary" onclick="'+nextFn+'()">'+nextLabel+'</button></div>';
 }
 function shoppingHTML(){
  const cart=ensureShop(),f=ui.shopForm,t=shopTotals();
  const cats=data.expenseCats.filter(c=>!c.archived);
- const bal=balanceOf(cart.accountId),after=bal-t.total;
+ const draftTotal=shopDraftTotal(),grand=t.total+draftTotal;
+ const bal=balanceOf(cart.accountId),after=bal-grand;
  let h='<details class="acc" id="shopping-section" ontoggle="shopToggle(this)" '+(ui.shopOpen||cart.items.length?"open":"")+'><summary>🛒 買い物カート'+(cart.items.length?"（"+cart.items.length+"品・"+yen(t.total)+"）":"")+helpBtn("shopping")+'</summary><div class="inner"><p><b>買うものを先に入れておいて、買ったら支出として登録する欄です。</b></p>'+helpBox("shopping");
- h+='<div class="field"><span>支払い口座</span>'+chips(data.accounts.filter(a=>!a.archived&&a.id!=="bank"),cart.accountId,"pickShopAccount")+"</div>";
- h+='<label class="field"><span>店名</span><input type="text" id="shop-store" value="'+esc(f.store||"")+'" placeholder="例：コンビニ" oninput="ui.shopForm.store=this.value;if(data.shoppingCart)data.shoppingCart.store=this.value"></label>';
- h+='<div class="chips" style="margin-bottom:10px">'+SHOP_STORES.map(s=>'<button type="button" class="chip'+(f.store===s?" on":"")+'" style="--c:#3da97c" onclick="pickShopStore(\''+s+'\')">🏪 '+s+"</button>").join("")+"</div>";
- h+='<div class="grid2"><label class="field"><span>品名</span><input type="text" id="shop-name" value="'+esc(f.name)+'" placeholder="例：あんぱん"></label>'
-  +'<label class="field"><span>金額（円）</span><input type="text" inputmode="numeric" id="shop-amount" value="'+esc(fmtAmt(f.amount))+'" placeholder="例：120" oninput="ui.shopForm.amount=fmtMoney(this);updateShopBar()"></label></div>';
- h+='<div class="chips"><button type="button" class="chip'+(ui.shopCalc?" on":"")+'" style="--c:#e09a4e" onclick="ui.shopCalc=!ui.shopCalc;syncShopForm();render()">🧮 電卓'+(ui.shopCalc?"を閉じる":"で金額を作る")+'</button></div>';
- if(ui.shopCalc)h+='<div class="calcdisp"><span id="shop-calc-display">'+yen(Number(f.amount)||0)+'</span></div>'+calcKeysHTML("shop");
- h+='<div class="field"><span>カテゴリ</span>'+chips(cats,f.categoryId,"pickShopCat")+"</div>";
- h+='<button class="btn primary full" onclick="addShopItem()">'+(f.editIdx>=0?"品目を修正する":"➕ 品目を追加")+"</button>";
- if(f.editIdx>=0)h+='<button class="btn full" onclick="ui.shopForm=null;render()">戻る</button>';
- if(cart.items.length){
-  h+='<div style="margin-top:12px">'+cart.items.map((i,idx)=>{
-    const c=byId(data.expenseCats,i.categoryId);
-    return '<div class="row rowtap" onclick="editShopItem('+idx+')"><span class="grow"><b>'+esc(((i.store||"")+" "+(i.name||"")).trim()||(c?c.name:"品目"))+'</b><small>'+(c?c.icon+" "+esc(c.name):"")+'</small></span><b>'+yen(i.amount)+'</b>'
-     +'<button class="btn small danger" aria-label="品目を削除" onclick="event.stopPropagation();deleteShopItem('+idx+')">🗑</button></div>'}).join("")+"</div>";
-  h+='<div class="explain"><p>🧾 合計 '+yen(t.total)+'</p>'
-   +Object.entries(t.byCat).map(([cid,amt])=>{const c=byId(data.expenseCats,cid);return "<p>"+(c?c.icon+" "+esc(c.name):"その他")+"："+yen(amt)+"</p>"}).join("")
-   +'<p>'+esc(accName(cart.accountId))+'残高：'+yen(bal)+' → <span class="'+(after<0?"neg":"")+'">'+yen(after)+'</span>（確定後）</p></div>';
-  h+=balanceFixHTML("shop",cart.accountId,t.total,"","pickShopAccount",{excludeBank:true,paypayTopup:true});
-  const foodCat=data.expenseCats.find(c=>c.name==="食費");
-  if(data.budgetFood>0&&foodCat&&t.byCat[foodCat.id]){
-   const used=monthSummary(today().slice(0,7)).byCat[foodCat.id]||0;
-   h+='<p class="muted">🍚 食費予算の残り：'+yen(data.budgetFood-used)+' → 確定後 '+yen(data.budgetFood-used-t.byCat[foodCat.id])+'</p>';
+ if(ui.shopStep===1){
+  h+=shopStepHead(1,"どこで買いますか？");
+  h+='<div class="chips">'+SHOP_STORES.map(s=>'<button type="button" class="chip'+(f.store===s?" on":"")+'" style="--c:#3da97c" onclick="pickShopStore(\''+s+'\')">🏪 '+s+"</button>").join("")+"</div>";
+  h+='<label class="field"><span>店名（その他・自由入力）</span><input type="text" id="shop-store" value="'+esc(f.store||"")+'" placeholder="例：コンビニ" oninput="ui.shopForm.store=this.value;if(data.shoppingCart)data.shoppingCart.store=this.value"></label>';
+  if(cart.items.length)h+='<p class="muted">カートには前の品目が'+cart.items.length+'件（'+yen(t.total)+'）入っています。決定のときに一緒に計上します。</p>';
+  h+=shopNavHTML("","次へ","shopNext");
+ }else if(ui.shopStep===2){
+  h+=shopStepHead(2,"品名・個数・金額を入れてください");
+  h+='<p class="muted">'+esc(f.store||"")+'で買うもの</p>';
+  h+=ui.shopDraft.map((row,idx)=>{
+   const qty=Math.min(5,Math.max(1,Number(row.qty)||1));
+   return '<div style="border:1.5px solid var(--line);border-radius:14px;padding:10px;margin:8px 0">'
+    +'<div class="grid2"><label class="field"><span>品名</span><input type="text" id="shop-draft-name-'+idx+'" value="'+esc(row.name||"")+'" placeholder="例：あんぱん" oninput="shopDraftInput('+idx+',\'name\',this)"></label>'
+    +'<label class="field"><span>金額（1個あたり・円）</span><input type="text" inputmode="numeric" id="shop-draft-amount-'+idx+'" value="'+esc(fmtAmt(row.amount))+'" placeholder="例：120" oninput="shopDraftInput('+idx+',\'amount\',this)"></label></div>'
+    +'<div class="field"><span>個数</span><div class="scrollrow" aria-label="個数">'
+    +[1,2,3,4,5].map(q=>'<button type="button" class="chip'+(qty===q?" on":"")+'" style="--c:#3da97c" onclick="pickShopQty('+idx+','+q+')">'+q+'個</button>').join("")
+    +'</div></div>'
+    +'<div style="display:flex;align-items:center;gap:10px"><span class="grow">小計 <b id="shop-draft-sub-'+idx+'">'+yen(shopDraftRowTotal(row))+'</b></span>'
+    +'<button type="button" class="btn small danger" aria-label="品名を削除" onclick="deleteShopDraftRow('+idx+')">🗑 削除</button></div></div>';
+  }).join("");
+  h+='<button type="button" class="btn full" onclick="addShopDraftRow()">➕ 品名を追加</button>';
+  if(cart.items.length){
+   h+='<p style="margin-top:12px"><b>カートに入っている品目</b></p>'
+    +cart.items.map((i,idx)=>{
+      const c=byId(data.expenseCats,i.categoryId);
+      return '<div class="row"><span class="grow"><b>'+esc(((i.store||"")+" "+(i.name||"")).trim()||(c?c.name:"品目"))+'</b><small>'+(c?c.icon+" "+esc(c.name):"")+'</small></span><b>'+yen(i.amount)+'</b>'
+       +'<button type="button" class="btn small danger" aria-label="品目を削除" onclick="deleteShopItem('+idx+')">🗑</button></div>'}).join("");
   }
-  h+='<button class="btn primary full" onclick="confirmShop()">この内容で家計簿に記録する</button>'
-   +'<button class="btn full" onclick="clearShop()">買い物カートを空にする</button>';
- }else h+=emptyHTML("まだ品目がありません。");
+  h+='<div class="explain"><p>🧾 合計 <b id="shop-draft-total">'+yen(grand)+'</b>'+(t.total?'（カート分 '+yen(t.total)+' を含む）':"")+'</p></div>';
+  h+=shopNavHTML("戻る","次へ","shopNext");
+ }else if(ui.shopStep===3){
+  h+=shopStepHead(3,"どのカテゴリにしますか？");
+  if(shopDraftValidRows().length){
+   h+='<p class="muted">'+esc(f.store||"")+'・'+shopDraftValidRows().map(i=>esc(i.name.trim())+(Number(i.qty)>1?"×"+Number(i.qty):"")).join("、")+'　合計 '+yen(draftTotal)+'</p>';
+   h+='<div class="field"><span>カテゴリ</span>'+chips(cats,f.categoryId,"pickShopCat")+"</div>";
+   h+='<p class="muted">カテゴリを選ぶと確認画面に進みます。</p>';
+  }else{
+   h+='<p>カートの品目は、入っているカテゴリごとに計上します。</p>';
+   h+=Object.entries(t.byCat).map(([cid,amt])=>{const c=byId(data.expenseCats,cid);return "<p>"+(c?c.icon+" "+esc(c.name):"その他")+"に <b>"+yen(amt)+"</b> 計上します</p>"}).join("");
+  }
+  h+=shopNavHTML("戻る","次へ","shopNext");
+ }else{
+  h+=shopStepHead(4,"確認してください");
+  const cat=byId(data.expenseCats,f.categoryId);
+  if(shopDraftValidRows().length){
+   h+='<p><b>'+esc(cat?cat.name:"カテゴリ")+'に'+yen(draftTotal)+'計上します</b></p>';
+   h+=ui.shopDraft.map((row,idx)=>{
+     if(!(row.name||"").trim()||!shopDraftRowTotal(row))return "";
+     return '<div class="row"><span class="grow"><b>'+esc(row.name.trim())+'</b><small>'+esc(f.store||"")+'・'+(Number(row.qty)||1)+'個 × '+yen(Math.round(Number(String(row.amount).replace(/,/g,"")))||0)+'</small></span><b>'+yen(shopDraftRowTotal(row))+'</b>'
+      +'<button type="button" class="btn small danger" aria-label="品名を削除" onclick="deleteShopDraftRow('+idx+')">🗑</button></div>';
+   }).join("");
+  }
+  if(cart.items.length){
+   h+='<p style="margin-top:10px"><b>カートに入っている品目も一緒に計上します</b></p>'
+    +cart.items.map((i,idx)=>{
+      const c=byId(data.expenseCats,i.categoryId);
+      return '<div class="row"><span class="grow"><b>'+esc(((i.store||"")+" "+(i.name||"")).trim()||(c?c.name:"品目"))+'</b><small>'+(c?c.icon+" "+esc(c.name):"")+'</small></span><b>'+yen(i.amount)+'</b>'
+       +'<button type="button" class="btn small danger" aria-label="品目を削除" onclick="deleteShopItem('+idx+')">🗑</button></div>'}).join("")
+    +Object.entries(t.byCat).map(([cid,amt])=>{const c=byId(data.expenseCats,cid);return "<p>"+(c?c.icon+" "+esc(c.name):"その他")+"に <b>"+yen(amt)+"</b> 計上します</p>"}).join("");
+  }
+  h+='<div class="field"><span>支払い口座</span>'+chips(data.accounts.filter(a=>!a.archived&&a.id!=="bank"),cart.accountId,"pickShopAccount")+"</div>";
+  h+='<div class="explain"><p>🧾 合計 '+yen(grand)+'</p>'
+   +'<p>'+esc(accName(cart.accountId))+'残高：'+yen(bal)+' → <span class="'+(after<0?"neg":"")+'">'+yen(after)+'</span>（確定後）</p></div>';
+  h+=balanceFixHTML("shop",cart.accountId,grand,"","pickShopAccount",{excludeBank:true,paypayTopup:true});
+  const foodCat=data.expenseCats.find(c=>c.name==="食費");
+  const foodTotal=(t.byCat[foodCat?.id]||0)+((cat&&foodCat&&cat.id===foodCat.id)?draftTotal:0);
+  if(data.budgetFood>0&&foodCat&&foodTotal){
+   const used=monthSummary(today().slice(0,7)).byCat[foodCat.id]||0;
+   h+='<p class="muted">🍚 食費予算の残り：'+yen(data.budgetFood-used)+' → 確定後 '+yen(data.budgetFood-used-foodTotal)+'</p>';
+  }
+  h+=shopNavHTML("戻る","決定","decideShop");
+  if(cart.items.length)h+='<button type="button" class="btn full" style="margin-top:8px" onclick="clearShop()">買い物カートを空にする</button>';
+ }
  return h+"</div></details>";
 }
 function openShopping(){ui.finFormOpen=false;ui.shopOpen=true;ui.barMode="shop";tab="finance";render();try{const el=document.getElementById("shopping-section");if(el)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"})}catch(e){}}
@@ -8381,7 +8502,7 @@ function wizSteps(){
   if(a.kind==="pasmo")
    steps.push({key:"amount",q:"PASMOに現金でいくらチャージした？",type:"number",unit:"円",options:[500,1000,2000,3000,5000].map(m=>({id:m,label:num(m)+"円",color:"#3da97c"}))});
   if(a.kind==="shopping"){
-   steps.push({key:"openShopping",q:"買い物カートを開くね。買うものを先に入れておいて、買ったら支出として登録する欄だよ。品目を1つずつ追加してね。",type:"choice",options:[
+   steps.push({key:"openShopping",q:"買い物カートを開くね。買うものを先に入れておいて、買ったら支出として登録する欄だよ。店→品名・個数・金額→カテゴリ→確認の順に進んでね。",type:"choice",options:[
     {id:"open",label:"🛒 買い物カートを開く",color:"#3da97c"}]});
   }
   if(a.kind==="receipt"){
@@ -11004,7 +11125,7 @@ const MANUAL_SECTIONS=[
 ["📅 予定","今日・明日・1週間・今月・来月のタブで予定を見られます。下の＋で追加し、予定タップで編集シートが開きます。繰り返しや「祭日は表示しない」も設定できます。病院・注射・更新などはカウントダウンで1年先まで見られます。完了にするとバッジが消えます。"],
 ["🍚 食事","下の＋をタップして朝・昼・夜・間食を選ぶと、下からその食事だけの入力シートが開きます。記録をタップすると編集シートが開きます。セット（作業所B弁当など）や食品タップでカロリーを入れられ、写真も付けられます。品名とカロリーの文章を貼ってまとめて記録もできます。お金の記録は家計簿の買い物カートやレシート読み取りでどうぞ。"],
 ["🏃 運動","下の＋を押すと有酸素・筋トレを選ぶシートが開き、選ぶとそれぞれ専用の入力シートが開きます。記録をタップすると編集シートが開きます。時間や重量を入れると消費カロリーがその場で分かります。水（水分）の記録もこのページにあります。"],
-["👛 家計簿","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で下からシートが開いて収入・支出・振替を記録し、記録をタップすると編集シートが開きます。金額は入力欄と電卓を切り替えられます。PayPay・PASMO・スーパーのチャージ（業務スーパー・エコスは現金のみ）、買い物カート（買うものを先に入れておいて、買ったら支出として登録する欄）、レシート読み取り（撮影すると品名・カテゴリ・値段・支払い方法を読み取ります）、引き落とし日、タバコ・自販機の集計、返済ページ、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。PayPayが足りないときは、不足分を銀行口座からチャージして支払う一括記録もできます。"],
+["👛 家計簿","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で下からシートが開いて収入・支出・振替を記録し、記録をタップすると編集シートが開きます。金額は入力欄と電卓を切り替えられます。PayPay・PASMO・スーパーのチャージ（業務スーパー・エコスは現金のみ）、買い物カート（買うものを先に入れておいて、買ったら支出として登録する欄。店→品名・個数・金額→カテゴリ→確認の順に進み、決定で計上）、レシート読み取り（撮影すると品名・カテゴリ・値段・支払い方法を読み取ります）、引き落とし日、タバコ・自販機の集計、返済ページ、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。PayPayが足りないときは、不足分を銀行口座からチャージして支払う一括記録もできます。"],
 ["📝 メモ・Todo","下のメニューの「メモ・Todo」から開き、上部の切り替えでメモとTodoを行き来できます。最後に開いていた側が次も開きます。メモはフォルダ・メモ・チェックリストを入れるメモ帳です。ピン留め、★の重要度、タグ、ロック、アーカイブ、ゴミ箱があります。入力すると自動で保存されます。メモに期限を付けるとTodoリストにも出て、完了も連動します。★4つ以上の重要なフォルダとメモは、メモページの上の「⭐ 重要」にすぐ見える形で出ます。"],
 ["✅ Todo","「メモ・Todo」の上部の切り替えで開く、やることの一覧です。期限を入れると期限切れ・今日まで・明日までが分かり、★で重要度も付けられます。フォルダで分けることもできます。リストの名前変更や削除は、リストを選んで「✏️ リスト編集」か、「その他」の各リストの✏️からできます。期限を付けたメモも「📝メモ」の印つきでここに出ます。"],
 ["📇 連絡帳","連絡先をフォルダの中に作ります。名前・電話・メモで検索でき、📞で電話をかけられます。連絡先をタップすると、下から編集シートが開きます。フォルダの名前変更や削除は、フォルダの✏️からできます。"],
@@ -11308,6 +11429,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.10.0","買い物カートを段階型フォームにした。開くと「どこで買いますか？」でコンビニ・スーパーなどの店を選び、次に品名（最初は空欄）・個数（最初は1個、1〜5個の横スクロール）・金額を入れると小計と合計がその場で加算・減算され、品名ごとに削除ボタンも付けた。最後に雑費・食費などのカテゴリを選ぶと「食費に◯円計上します」の確認画面が出て、「戻る」「決定」で家計簿へ計上する。カートに入っていた品目と支払い口座はそのまま使える"],
  ["2026年12月17日","v10.9.0","天気を分かりやすくした。今の天気と気温が大きく出て、「1時間ごとの天気を見る」を押すと、時刻・天気・降水量と降水確率・気温・風の表が開き、横にスクロールできる。データはウェザーニュースではなく、今までどおり無料のOpen-Meteoから取得する"],
  ["2026年12月17日","v10.8.5","家計簿の「買い物リスト（店で入れて家計簿へ）」の名前を「買い物カート」に変え、「買うものを先に入れておいて、買ったら支出として登録する欄です。」という説明を太字で入れた"],
  ["2026年12月17日","v10.8.4","家計簿の新規の支出は、カテゴリ・支払い口座とも何も選ばれていない状態で開くようにした（「タバコを買う」は支出・タバコが選ばれたまま）。品名（カテゴリ）・値段（金額）・支払い方法が足りないまま登録すると、ポップアップで足りないものを知らせる"],
