@@ -1648,6 +1648,19 @@ input,select,textarea{font-size:max(16px,1em)!important}
 
 /* v10.16.1: 消費カロリー等のバーが登録ボタンに重ならないよう固定表示をやめる */
 .livebar{position:static;bottom:auto;margin:10px 0 0;pointer-events:none}
+
+/* v10.18.0: ステッパー・トグル・取り消し */
+.stepper{display:flex;align-items:center;gap:10px;margin:10px 0}
+.stepper .step-btn{flex:1;min-height:54px;font-size:24px;font-weight:900}
+.stepper .step-val{flex:1.2;text-align:center;font-size:20px;font-weight:900;line-height:1.25}
+.stepper .step-val small{display:block;font-size:12.5px;color:var(--sub);font-weight:700}
+.qtyctl{display:inline-flex;align-items:center;gap:6px}
+.qtyctl button{width:38px;height:38px;border-radius:12px;font-size:20px;font-weight:900}
+.qtyctl b{min-width:28px;text-align:center}
+.switch-state{margin-left:auto;font-size:13px;font-weight:900;color:var(--sub);letter-spacing:.06em}
+.toast.undo-toast{pointer-events:auto;display:flex;align-items:center;gap:12px;text-align:left}
+.toast.undo-toast span{flex:1}
+.toast.undo-toast button{flex:none;min-height:42px;padding:6px 16px;border:0;border-radius:12px;background:var(--surface);color:var(--ink);font-weight:900;font-size:15px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -2006,6 +2019,22 @@ function celebrate(msg,opts){
   +"</div>";
  if(celebrateTimer)clearTimeout(celebrateTimer);
  celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";if(typeof ui!=="undefined")ui.lastQuick=null},opts.undo?6000:3200);
+}
+function undoDeleteToast(items){
+ if(saveFailed||!items||!items.length)return;
+ ui.lastDeleted=items;
+ $("toast").innerHTML='<div class="toast undo-toast" role="status"><span>ゴミ箱へ移しました</span><button type="button" onclick="undoDelete()">取り消す</button></div>';
+ if(celebrateTimer)clearTimeout(celebrateTimer);
+ celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";ui.lastDeleted=null},8000);
+}
+function undoDelete(){
+ const items=ui.lastDeleted||[];ui.lastDeleted=null;
+ let restored=0;
+ for(const it of items){
+  const arr=data[it.coll];if(!Array.isArray(arr))continue;
+  const rec=byId(arr,it.id);if(rec&&rec.deletedAt){rec.deletedAt=null;restored++}
+ }
+ save();render();toast(restored?"元に戻しました":"戻せる記録がありませんでした");
 }
 const alive=a=>a.filter(x=>!x.deletedAt);
 const byId=(a,id)=>a.find(x=>x.id===id);
@@ -2832,9 +2861,8 @@ function debtSheetHTML(){
  let h='<label class="field"><span>返済金額（円）</span><input type="text" inputmode="numeric" id="debt-amount" value="'+esc(fmtAmt(f.amount))+'" placeholder="例：8,000" oninput="ui.debtForm.amount=fmtMoney(this)"></label>'
   +debtAmountScrollHTML(Number(f.amount)||0,"syncDebtForm();ui.debtForm.amount={v};render()")
   +'<label class="field"><span>日付</span><input type="date" id="debt-date" value="'+esc(f.date)+'"></label>'
-  +'<div class="field"><span>家計簿への記録</span><div class="chips">'
-  +'<button type="button" class="chip'+(f.linked?" on":"")+'" style="--c:#3da97c" onclick="setDebtLinked(true)">支出として記録する</button>'
-  +'<button type="button" class="chip'+(!f.linked?" on":"")+'" style="--c:#9aa7ba" onclick="setDebtLinked(false)">連動しない</button></div></div>';
+  +'<div class="switchrow"><label class="switch"><input type="checkbox" '+(f.linked?"checked":"")+' onchange="setDebtLinked(this.checked)"><span class="track"></span></label>'
+   +'<span>家計簿に支出として記録する</span><span class="switch-state">'+(f.linked?"ON":"OFF")+'</span></div>';
  if(f.linked){
   h+='<div class="field"><span>支払い口座</span>'+accChips(f.accountId,"pickDebtAccount")+'</div>';
   const existing=f.id?debtData().payments.find(p=>p.id===f.id):null;
@@ -3243,8 +3271,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.17.0";
-const APP_BUILD="2026/12/17 19:03";
+const APP_VERSION="v10.18.0";
+const APP_BUILD="2026/12/17 19:06";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -3724,7 +3752,7 @@ function deleteTxById(id){
  const t=byId(data.transactions,id);if(!t||!confirmDelete(txDeleteLabel(t),"金額・カテゴリ・口座の記録が消えます"))return;
  t.deletedAt=new Date().toISOString();
  if(ui.finForm&&ui.finForm.id===id){ui.finForm=null;ui.finFormOpen=false}
- save();toast("ゴミ箱へ移しました");render();
+ save();render();undoDeleteToast([{coll:"transactions",id}]);
 }
 function duplicateTodo(id){
  const t=byId(data.todos,id);if(!t)return;
@@ -3746,7 +3774,7 @@ function deleteMealById(id){
  m.deletedAt=new Date().toISOString();
  if(also&&m.txId&&byId(data.transactions,m.txId))byId(data.transactions,m.txId).deletedAt=new Date().toISOString();
  if(ui.mealForm&&ui.mealForm.id===id){ui.mealForm=null;ui.mealView=""}
- save();toast("ゴミ箱へ移しました");render();
+ save();render();undoDeleteToast([{coll:"meals",id}].concat(also&&m.txId?[{coll:"transactions",id:m.txId}]:[]));
 }
 function duplicateEx(id){
  const e=byId(data.exLogs,id);if(!e)return;
@@ -3757,7 +3785,7 @@ function deleteExById(id){
  const e=byId(data.exLogs,id);if(!e||!confirmDelete(exDeleteLabel(e),"種目と消費カロリーの記録が消えます"))return;
  e.deletedAt=new Date().toISOString();
  if(ui.exForm&&ui.exForm.id===id){ui.exForm=null;ui.exFormOpen=false}
- save();toast("ゴミ箱へ移しました");render();
+ save();render();undoDeleteToast([{coll:"exLogs",id}]);
 }
 function duplicateContact(id){
  const c=byId(data.contacts,id);if(!c)return;
@@ -3926,8 +3954,9 @@ function waterCardHTML(now,date){
  h+='<p class="muted" style="margin:2px 0 8px">'+esc(advice)
   +(isToday&&hour>7&&hour<22?'（バーのオレンジ線は今の時間の目安）':"")+'</p>';
  if(!tg.ready)h+='<p class="muted" style="margin:2px 0 8px">体重を記録すると、あなたに合わせた杯数になります。<button type="button" class="btn small" onclick="go(\'settings\')">設定へ</button></p>';
- h+='<div class="btns"><button type="button" class="btn primary" style="flex:2;min-height:54px;font-size:18px" onclick="addWater(1,\''+targetDate+'\')"'+(isFuture?" disabled":"")+'>＋1杯飲んだ</button>'
-  +'<button type="button" class="btn" style="flex:1" onclick="addWater(-1,\''+targetDate+'\')"'+(cur<=0||isFuture?" disabled":"")+'>−1杯</button></div>';
+ h+='<div class="stepper"><button type="button" class="btn step-btn" aria-label="1杯減らす" onclick="addWater(-1,\''+targetDate+'\')"'+(cur<=0||isFuture?" disabled":"")+'>−</button>'
+   +'<div class="step-val">'+cur+'杯<small>目安 '+tg.cups+'杯</small></div>'
+   +'<button type="button" class="btn primary step-btn" aria-label="1杯増やす" onclick="addWater(1,\''+targetDate+'\')"'+(isFuture?" disabled":"")+'>＋</button></div>';
  return h+"</div>";
 }
 /* ---------- v4.4.0: SNS風未読バッジ（済んだら消える） ---------- */
@@ -5702,7 +5731,7 @@ function schedFormHTML(){
  const target=ui.schedCalTarget==="end"?"end":"start";
  let h=draftBannerHTML("sched")+'<div class="schedform">';
  h+='<label class="field"><span>予定名</span><input type="text" class="bigtitle" id="sf-title" value="'+esc(f.title)+'" placeholder="入力してください"></label>';
- h+='<div class="switchrow"><label class="switch"><input type="checkbox" '+(f.allDay?"checked":"")+' onchange="syncSchedInputs();ui.schedForm.allDay=this.checked;render()"><span class="track"></span></label><span>終日</span></div>';
+ h+='<div class="switchrow"><label class="switch"><input type="checkbox" '+(f.allDay?"checked":"")+' onchange="syncSchedInputs();ui.schedForm.allDay=this.checked;render()"><span class="track"></span></label><span>終日</span><span class="switch-state">'+(f.allDay?"ON":"OFF")+'</span></div>';
  const dtBox=(label,dateVal,timeVal,which)=>{
   let s='<div class="dtbox'+(target===which?" on":"")+'"><div class="dtlabel">'+label+(target===which?"（選択中）":"")+'</div>';
   s+='<button type="button" class="dtdate'+(target===which?" on":"")+'" onclick="pickCalTarget(\''+which+"')\">"+dateLabel(dateVal)+"</button>";
@@ -5724,7 +5753,7 @@ function schedFormHTML(){
   +[["none","繰り返さない"],["daily","毎日"],["weekdays","平日のみ"],["weekly","毎週"],["biweekly","2週間ごと"],["fourweekly","4週間ごと"],["monthly","毎月"],["yearly","毎年"]]
    .map(([id,name])=>'<button type="button" class="chip'+(f.repeat===id?" on":"")+'" style="--c:#3da97c" onclick="syncSchedInputs();ui.schedForm.repeat=\''+id+"';render()\">"+name+"</button>").join("")+"</div>"
   +'<div class="switchrow"><label class="switch"><input type="checkbox" '+(f.skipHolidays?"checked":"")+' onchange="syncSchedInputs();ui.schedForm.skipHolidays=this.checked;render()"><span class="track"></span></label>'
-  +'<span>祭日は表示しない</span></div>'
+  +'<span>祭日は表示しない</span><span class="switch-state">'+(f.skipHolidays?"ON":"OFF")+'</span></div>'
   +"</div></details>";
  h+='<div class="field"><span>色</span><div class="colorrow">'
   +'<button type="button" class="colorbtn auto'+(!f.color?" on":"")+'" title="種類の色" onclick="syncSchedInputs();ui.schedForm.color=\'\';render()">色</button>'
@@ -5762,7 +5791,7 @@ function saveSched(){
 }
 function editSched(id){const s=byId(data.schedules,id);ui.schedForm={skipHolidays:false,allDay:false,color:"",endDate:s.date,...s};ui.schedCalTarget="start";ui.schedCalOpen=false;ui.schedFormOpen=true;ui.schedDetail=null;ui.calMonth=s.date.slice(0,7);tab="schedule";render()}
 function deleteSched(){const x=ui.schedForm&&byId(data.schedules,ui.schedForm.id);if(!x)return;if(!confirmDelete("予定「"+x.title+"」"+(isValidDateString(x.date)?"（"+dateLabel(x.date)+(x.time?" "+x.time:"")+"）":""),"予定名と日時が消えます"))return;x.deletedAt=new Date().toISOString();ui.schedForm=null;ui.schedFormOpen=false;ui.schedDetail=null;save();toast("ゴミ箱へ移しました");render()}
-function deleteSchedById(id){const s=byId(data.schedules,id);if(!s||!confirm("「"+s.title+"」をゴミ箱へ移しますか？"))return;s.deletedAt=new Date().toISOString();if(ui.schedForm&&ui.schedForm.id===id){ui.schedForm=null;ui.schedFormOpen=false}if(ui.schedDetail&&ui.schedDetail.id===id)ui.schedDetail=null;save();toast("ゴミ箱へ移しました");render()}
+function deleteSchedById(id){const s=byId(data.schedules,id);if(!s||!confirm("「"+s.title+"」をゴミ箱へ移しますか？"))return;s.deletedAt=new Date().toISOString();if(ui.schedForm&&ui.schedForm.id===id){ui.schedForm=null;ui.schedFormOpen=false}if(ui.schedDetail&&ui.schedDetail.id===id)ui.schedDetail=null;save();render();undoDeleteToast([{coll:"schedules",id}])}
 
 /* ---------- 食事 ---------- */
 const MEAL_TYPES=[["breakfast","朝ご飯"],["lunch","昼ご飯"],["dinner","夜ご飯"],["snack","間食"]];
@@ -5998,7 +6027,7 @@ function deleteMeal(){
  else if(!confirmDelete(mealDeleteLabel(m),"品目とカロリーの記録が消えます"))return;
  m.deletedAt=new Date().toISOString();
  if(also&&m.txId&&byId(data.transactions,m.txId))byId(data.transactions,m.txId).deletedAt=new Date().toISOString();
- ui.mealForm=null;ui.mealView="";save();toast("ゴミ箱へ移しました");render();
+ ui.mealForm=null;ui.mealView="";save();render();undoDeleteToast([{coll:"meals",id:m.id}].concat(also&&m.txId?[{coll:"transactions",id:m.txId}]:[]));
 }
 /* ---------- v7.0.0: 食事の写真・レシート貼り付け・食事貼り付け ----------
    アプリ内だけで写真判定・レシート読み取りはできないため、
@@ -7012,7 +7041,7 @@ function saveEx(continueInput){
  save();celebrate(continueInput&&!wasEdit?"運動を登録しました。続けて入力できます":"運動を登録しました（"+num(kcal)+"kcal消費）");render();
 }
 function editEx(id){const e=byId(data.exLogs,id);if(!e)return;ui.exDate=e.date;ui.exForm={id:e.id,date:e.date,kind:e.kind,typeId:e.typeId,minutes:e.minutes,loadKg:e.loadKg||"",sets:e.sets||3,reps:e.reps||10};ui.exAddOpen=false;ui.exFormOpen=true;const jump=tab!=="exercise";tab="exercise";render();if(jump)window.scrollTo(0,0)}
-function deleteEx(){const e=ui.exForm&&byId(data.exLogs,ui.exForm.id);if(!e)return;if(!confirmDelete(exDeleteLabel(e),"種目と消費カロリーの記録が消えます"))return;e.deletedAt=new Date().toISOString();ui.exForm=null;ui.exFormOpen=false;save();toast("ゴミ箱へ移しました");render()}
+function deleteEx(){const e=ui.exForm&&byId(data.exLogs,ui.exForm.id);if(!e)return;if(!confirmDelete(exDeleteLabel(e),"種目と消費カロリーの記録が消えます"))return;e.deletedAt=new Date().toISOString();ui.exForm=null;ui.exFormOpen=false;save();render();undoDeleteToast([{coll:"exLogs",id:e.id}])}
 
 /* ---------- 家計簿 ---------- */
 /* v10.10.8: 新規の記録は、間違えて記録しないよう種類（収入・支出・振替）も
@@ -7403,7 +7432,7 @@ function editFin(id){
   kanri:t.split?(t.split.find(s=>(byId(data.expenseCats,s.categoryId)||{}).name==="管理費")||{}).amount||"":""};
  ui.finFormOpen=true;const jump=tab!=="finance";tab="finance";render();if(jump)window.scrollTo(0,0);
 }
-function deleteFin(){const t=ui.finForm&&byId(data.transactions,ui.finForm.id);if(!t)return;if(!confirmDelete(txDeleteLabel(t),"金額・カテゴリ・口座の記録が消えます"))return;t.deletedAt=new Date().toISOString();ui.finForm=null;ui.finFormOpen=false;save();toast("ゴミ箱へ移しました");render()}
+function deleteFin(){const t=ui.finForm&&byId(data.transactions,ui.finForm.id);if(!t)return;if(!confirmDelete(txDeleteLabel(t),"金額・カテゴリ・口座の記録が消えます"))return;t.deletedAt=new Date().toISOString();ui.finForm=null;ui.finFormOpen=false;save();render();undoDeleteToast([{coll:"transactions",id:t.id}])}
 function quickCharge(){
  const v=prompt("PayPayにいくらチャージしましたか？（円）\n銀行口座 → PayPay の振替として記録します");
  const amount=Math.round(parseAmt(v));if(!amount||amount<=0)return;
@@ -10433,7 +10462,7 @@ function trashMemoItem(kind,id){
  ui.memoMenu=null;
  if(ui.editNoteId===id){ui.memoView="";ui.editNoteId=""}
  if(kind==="folder"&&folderChain(ui.noteFolderId).some(f=>f.id===id))ui.noteFolderId="";
- save();toast("ゴミ箱へ移しました");render();
+ save();render();undoDeleteToast([{coll:kind==="folder"?"folders":"notes",id}]);
 }
 function deleteFolder(id){trashMemoItem("folder",id)}
 function restoreMemoItem(kind,id){
@@ -11231,7 +11260,7 @@ function deleteTodo(id){
  if(!confirmDelete("Todo「"+t.text+"」"+(isValidDateString(t.due)?"（期限 "+dateLabel(t.due)+"）":""),"内容と期限が消えます"))return;
  t.deletedAt=new Date().toISOString();t.updatedAt=Date.now();
  if(ui.todoForm&&ui.todoForm.id===id){ui.todoForm=null;ui.todoFormOpen=false}
- save();render();
+ save();render();undoDeleteToast([{coll:"todos",id}]);
 }
 function moveTodo(id,dir){
  const t=byId(data.todos,id);if(!t)return;
@@ -11426,7 +11455,7 @@ function deleteContact(id){
  if(!confirmDelete("連絡先「"+c.name+"」","名前・電話・住所・営業時間・担当者・URL・片道の運賃・メモが消えます"))return;
  c.deletedAt=new Date().toISOString();c.updatedAt=Date.now();
  if(ui.contactForm&&ui.contactForm.id===id){ui.contactForm=null;ui.contactFormOpen=false}
- save();render();
+ save();render();undoDeleteToast([{coll:"contacts",id}]);
 }
 
 /* ---------- 設定 ---------- */
@@ -11966,6 +11995,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.18.0","ステッパー・トグル・取り消しを取り入れた。水の記録は「− 杯数 ＋」のステッパーにし、食事の個数の＋／−も押しやすくした。返済の家計簿連動はON・OFFスイッチにし、夜の表示・動きを減らす・横スライド切替・終日・祭日は表示しないにもON・OFF表示を付けた。予定・食事・運動・家計簿・メモ・リスト・フォルダ・Todo・連絡帳をゴミ箱へ移した直後は、8秒間「取り消す」で元に戻せる。既存の記録はそのまま"],
  ["2026年12月17日","v10.17.0","運動・食事・家計簿の新規記録で、終わるか続けるか選べるようにした。「登録して終わる」は今まで通り閉じ、「続けて入力」は登録したあと次の入力画面を開く。筋トレはまだ記録していない次のマシンを選び、回数とセット数は引き継ぐ。食事は同じ食事の空の画面、家計簿は同じ種類と口座で金額・カテゴリ・メモを空にする。既存の記録はそのまま"],
  ["2026年12月17日","v10.16.1","運動の入力で、消費カロリーのバーが登録ボタンに重なって押しにくかったのを直した。カロリーは登録ボタンの上に置き、食事・家計簿のバーもボタンに重ならないようにした。既存の記録はそのまま"],
  ["2026年12月17日","v10.16.0","入力していくと画面が横にずれる問題を直した。入力欄とプルダウンの文字サイズ、シートの幅、横スクロールの戻しを揃えた。あわせて、決まった選択肢から選ぶ場所をプルダウンに広げた。筋トレの回数・セット数、有酸素と軽作業の時間、買い物カートの個数、設定の文字の大きさ、いつもの記録の重量・回数・セット数・時間。既存の記録はそのまま"],
@@ -12183,15 +12213,15 @@ function settingsHTML(){
   +'<p class="muted">「普通」を真ん中に5段階です。全ページの文字に反映され、次に開いたときもそのままです。</p></div></details>';
  h+='<details class="acc"><summary>夜の表示（自動で暗く）'+helpBtn("nightDark")+'</summary><div class="inner">'+helpBox("nightDark")
   +'<div class="switchrow"><label class="switch"><input type="checkbox" '+((!data.display||data.display.autoNightDark!==false)?"checked":"")+' onchange="setAutoNightDark(this.checked)"><span class="track"></span></label>'
-  +'<span>22時〜朝6時は自動で暗くする</span></div>'
+  +'<span>22時〜朝6時は自動で暗くする</span><span class="switch-state">'+((!data.display||data.display.autoNightDark!==false)?"ON":"OFF")+'</span></div>'
   +'<p class="muted">深夜の入力で目が疲れにくくなります。朝6時になると元の表示に戻ります。</p></div></details>';
  h+='<details class="acc"><summary>片手モード・動き・お気に入り</summary><div class="inner">'
   +'<p class="muted" style="margin:0 0 6px">片手モード：＋ボタンと登録ボタンを、親指が届く側に寄せます。</p>'
   +'<div class="chips">'+[["left","左利き"],["right","右利き"],["normal","通常"]].map(([id,name])=>'<button type="button" class="chip'+(handMode()===id?" on":"")+'" style="--c:#3d9dbd" onclick="setHandMode(\''+id+'\')">'+name+"</button>").join("")+"</div>"
   +'<div class="switchrow" style="margin-top:12px"><label class="switch"><input type="checkbox" '+(reduceMotionOn()?"checked":"")+' onchange="setReduceMotion(this.checked)"><span class="track"></span></label>'
-  +'<span>動きを減らす（アニメーションを止める）</span></div>'
+  +'<span>動きを減らす（アニメーションを止める）</span><span class="switch-state">'+(reduceMotionOn()?"ON":"OFF")+'</span></div>'
   +'<div class="switchrow" style="margin-top:12px"><label class="switch"><input type="checkbox" '+(swipeNavOn()?"checked":"")+' onchange="setSwipeNav(this.checked)"><span class="track"></span></label>'
-  +'<span>横スライドでページ切替（右で次・左で前）</span></div>'
+  +'<span>横スライドでページ切替（右で次・左で前）</span><span class="switch-state">'+(swipeNavOn()?"ON":"OFF")+'</span></div>'
   +'<p class="muted">画面の左右のはしの方から軽く横にスライドすると、下のメニューと同じ順番でページが変わります。入力シートの中でも切り替わります。横にスクロールするチップやカレンダーの上では切り替わりません。</p>'
   +'<p class="muted" style="margin:12px 0 6px">お気に入りピン：選んだ項目がホームの上に固定されます。</p>'
   +'<div class="chips">'+PIN_ITEMS.map(([id,icon,name])=>'<button type="button" class="chip'+(homePins().includes(id)?" on":"")+'" style="--c:#e09a4e" onclick="togglePin(\''+id+'\')">'+name+"</button>").join("")+"</div>"
