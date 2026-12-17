@@ -2926,8 +2926,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.8.3";
-const APP_BUILD="2026/12/17 13:15";
+const APP_VERSION="v10.8.4";
+const APP_BUILD="2026/12/17 13:20";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -3012,8 +3012,8 @@ const HELP_TEXT={
  financeBalance:"口座ごとの今のお金です。収入で増え、支出で減ります。チャージや振替は、お金の置き場所が変わるだけなので、収入・支出には入りません。",
  foodBudget:"1か月の食費の上限を決めると、使った分と残りが見えます。例：予算20,000円で食費5,000円なら、残り15,000円です。残りは、あと食費に使う分として「実質あと使える額」から確保されます。使った食費は支出として既に引いているので二重にはなりません。0にすると予算なしになります。",
  financeRecord:"収入は入ってきたお金、支出は使ったお金、振替は口座から口座へ移したお金です。例：銀行口座からPayPayへのチャージは振替です。",
- financeCategory:"何のためのお金かを選びます。よく使うカテゴリと口座は、使っていくうちに前に出てくるようになります。収入と支出のカテゴリは分かれているので、間違えにくくなっています。家賃・管理費（一括）は、内訳を入れると1件の引き落としとして記録されます。",
- financeAccount:"お金が入る口座、または出ていく口座を選びます。残高が足りない支出や振替は、間違い防止のため登録できません。クレジットカードは後払いなので対象外です。",
+ financeCategory:"何のためのお金かを選びます。新規の支出では、間違えて記録しないよう最初は何も選ばれていません。よく使うカテゴリと口座は、使っていくうちに前に出てくるようになります。収入と支出のカテゴリは分かれているので、間違えにくくなっています。家賃・管理費（一括）は、内訳を入れると1件の引き落としとして記録されます。",
+ financeAccount:"お金が入る口座、または出ていく口座を選びます。新規の支出では支払い口座も最初は未選択で、品名（カテゴリ）・値段（金額）・支払い方法が足りないまま登録すると、ポップアップで足りないものを知らせます。残高が足りない支出や振替は、間違い防止のため登録できません。クレジットカードは後払いなので対象外です。",
  charge:"チャージは振替として記録します。業務スーパー・エコスとPASMOは現金のみ、PayPayは銀行口座からの手動チャージです。例：現金1,000円を業務スーパーに入れると、現金が1,000円減り、業務スーパーが1,000円増えます。使ったときは支出で記録してください。",
  shopping:"店・品名・金額・カテゴリを入れて品目を追加します。例：「コンビニ・あんぱん・120円・食費」。最後に確定すると、カテゴリごとに家計簿へ記録されます。確定前なら直せます。",
  memoPin:"ピン留めすると、大切なメモが上の「📌 ピン留め」に集まります。★4つ以上の重要なフォルダとメモは、メモページを開いたらすぐ見える上の「⭐ 重要」に出ます（折りたたみの中には隠れません）。",
@@ -3214,7 +3214,7 @@ function clearDraft(kind){
 }
 function draftDirty(kind,f){
  if(!f||f.id)return false;
- if(kind==="fin")return !!(String(f.amount||"").trim()||String(f.rent||"").trim()||String(f.kanri||"").trim()||String(f.memo||"").trim()||f.type!=="expense");
+ if(kind==="fin")return !!(String(f.amount||"").trim()||String(f.rent||"").trim()||String(f.kanri||"").trim()||String(f.memo||"").trim()||f.categoryId||f.accountId||f.type!=="expense");
  if(kind==="sched")return !!(String(f.title||"").trim()||String(f.memo||"").trim()||f.time||f.endTime||f.allDay||(f.repeat&&f.repeat!=="none")||f.skipHolidays||f.color||f.date!==today());
  if(kind==="meal")return !!(f.items&&f.items.length);
  if(kind==="ex"){
@@ -3488,14 +3488,23 @@ function finPreview(){
  ensureFinForm();const f=ui.finForm,amount=finAmountOf(f);
  const rec={type:f.type,amount,accountId:f.type==="transfer"?chargeSourceId(f.accountId,f.toAccountId):f.accountId,toAccountId:f.type==="transfer"?f.toAccountId:""};
  if(f.type==="transfer"){
+  if(!byId(data.accounts,rec.accountId)||!byId(data.accounts,f.toAccountId))
+   return{label:"🔁 振替 "+yen(amount),value:"未選択",sub:"振替元・振替先を選んでください"};
   return{label:"🔁 振替 "+yen(amount),
    value:yen(previewBalance(rec.accountId,rec,f.id)),
    sub:accName(rec.accountId)+" → "+accName(f.toAccountId)+"（"+yen(previewBalance(f.toAccountId,rec,f.id))+"）"};
  }
  const cat=f.categoryId==="__rent"?"家賃・管理費（一括）":((byId(f.type==="income"?data.incomeCats:data.expenseCats,f.categoryId)||{}).name||"");
- return{label:(f.type==="income"?"💴 収入 ":"🧾 支出 ")+yen(amount)+(cat?"・"+cat:""),
+ const label=(f.type==="income"?"💴 収入 ":"🧾 支出 ")+yen(amount)+(cat?"・"+cat:"");
+ if(!byId(data.accounts,f.accountId)){
+  const guide=f.type==="income"
+   ?((cat?"":"カテゴリと")+"入金先を選んでください")
+   :((cat?"":"品名（カテゴリ）と")+"支払い方法を選んでください");
+  return{label,value:"未選択",sub:guide};
+ }
+ return{label,
   value:yen(previewBalance(f.accountId,rec,f.id)),
-  sub:accName(f.accountId)+" "+yen(balanceOf(f.accountId))+" → 記録後"+(f.type!=="income"&&shortageOf(f.accountId,amount,f.id)?"・残高不足（あと"+yen(shortageOf(f.accountId,amount,f.id).shortage)+"）":"")};
+  sub:accName(f.accountId)+" "+yen(balanceOf(f.accountId))+" → 記録後"+(cat?"":"・カテゴリ未選択")+(f.type!=="income"&&shortageOf(f.accountId,amount,f.id)?"・残高不足（あと"+yen(shortageOf(f.accountId,amount,f.id).shortage)+"）":"")};
 }
 function finBarHTML(){const pv=finPreview();return liveBarHTML("money",pv.label,pv.value,pv.sub)}
 function updateFinBar(){ui.barMode="fin";const pv=finPreview();setLiveBar(pv.label,pv.value,pv.sub)}
@@ -6493,7 +6502,9 @@ function editEx(id){const e=byId(data.exLogs,id);if(!e)return;ui.exDate=e.date;u
 function deleteEx(){const e=ui.exForm&&byId(data.exLogs,ui.exForm.id);if(!e)return;if(!confirmDelete(exDeleteLabel(e),"種目と消費カロリーの記録が消えます"))return;e.deletedAt=new Date().toISOString();ui.exForm=null;ui.exFormOpen=false;save();toast("ゴミ箱へ移しました");render()}
 
 /* ---------- 家計簿 ---------- */
-function ensureFinForm(){if(!ui.finForm)ui.finForm={id:"",type:"expense",date:today(),amount:"",categoryId:(data.expenseCats.find(c=>!c.archived)||{}).id||"",accountId:"paypay",toAccountId:"paypay",memo:"",rent:"",kanri:""}}
+/* v10.8.4: 新規の支出は、間違えて記録しないようカテゴリ・支払い口座とも未選択で開く。
+   「タバコを買う」だけは支出・タバコを選んだ状態で開く（openTobaccoForm）。 */
+function ensureFinForm(){if(!ui.finForm)ui.finForm={id:"",type:"expense",date:today(),amount:"",categoryId:"",accountId:"",toAccountId:"paypay",memo:"",rent:"",kanri:""}}
 /* ---------- v6.9.0: タバコ・自販機の集計（メモの言葉で集める支出） ---------- */
 const MEMO_STATS=[
  {key:"tobacco",icon:"🚬",name:"タバコ",re:/タバコ|たばこ|煙草/,example:"コンビニ タバコ 600",help:"tobacco"},
@@ -6763,13 +6774,45 @@ function syncFinForm(){const f=ui.finForm;if(!f)return;
  if($("ff-memo"))f.memo=$("ff-memo").value;}
 function setFinType(type){ensureFinForm();syncFinForm();ui.finForm.type=type;
  if(type==="income"){ui.finForm.accountId="bank";ui.finForm.categoryId=(data.incomeCats.find(c=>!c.archived)||{}).id||""}
- if(type==="expense")ui.finForm.categoryId=(data.expenseCats.find(c=>!c.archived)||{}).id||"";
+ /* 支出へ切り替えたときもカテゴリは未選択に戻す。新規では支払い口座も未選択にする */
+ if(type==="expense"){ui.finForm.categoryId="";if(!ui.finForm.id)ui.finForm.accountId=""}
  render()}
 function pickFinCat(id){syncFinForm();ui.finForm.categoryId=id;if(id==="__rent")ui.finForm.accountId="bank";render()}
 function pickFinAccount(id){syncFinForm();ui.finForm.accountId=ui.finForm.type==="transfer"?chargeSourceId(id,ui.finForm.toAccountId):id;render()}
 function pickFinToAccount(id){syncFinForm();ui.finForm.toAccountId=id;if(isCashOnlyChargeAccount(id))ui.finForm.accountId="cash";render()}
+/* v10.8.4: 登録時に足りないものを具体的に知らせる。
+   支出は品名（カテゴリ）・値段（金額）・支払い方法（支払い口座）がそろって初めて登録できる。
+   メモは任意のまま。編集時はアーカイブ済みのカテゴリ・口座でも既存の選択をそのまま使える。 */
+function finMissingItems(f){
+ const missing=[],amount=finAmountOf(f);
+ if(f.type==="expense"){
+  const catOk=f.categoryId==="__rent"
+   ?(data.expenseCats.some(c=>c.name==="家賃")&&data.expenseCats.some(c=>c.name==="管理費"))
+   :!!byId(data.expenseCats,f.categoryId);
+  if(!catOk)missing.push("品名（カテゴリ）を選んでください");
+  if(!(amount>0))missing.push(f.categoryId==="__rent"?"値段（家賃・管理費の金額）を入力してください":"値段（金額）を入力してください");
+  if(!byId(data.accounts,f.accountId))missing.push("支払い方法（支払い口座）を選んでください");
+ }else if(f.type==="income"){
+  if(!byId(data.incomeCats,f.categoryId))missing.push("カテゴリを選んでください");
+  if(!(amount>0))missing.push("金額を入力してください");
+  if(!byId(data.accounts,f.accountId))missing.push("入金先を選んでください");
+ }else{
+  if(!(amount>0))missing.push("金額を入力してください");
+  if(!byId(data.accounts,f.toAccountId))missing.push("振替先を選んでください");
+  if(!byId(data.accounts,chargeSourceId(f.accountId,f.toAccountId)))missing.push("振替元を選んでください");
+ }
+ if(!isValidDateString(f.date))missing.push("日付を選んでください");
+ return missing;
+}
 function saveFin(){
  ensureFinForm();syncFinForm();const f=ui.finForm;
+ const missing=finMissingItems(f);
+ if(missing.length){
+  alert((f.id?"保存":"登録")+"できません。足りないものがあります。\n"
+   +missing.map(m=>"・"+m).join("\n")
+   +"\n入力・選択してから、もう一度「"+(f.id?"保存する":"登録する")+"」を押してください。");
+  return;
+ }
  let rec;
  if(f.type==="expense"&&f.categoryId==="__rent"){
   const rent=Number(f.rent)||0,kanri=Number(f.kanri)||0;
@@ -11112,6 +11155,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.8.4","家計簿の新規の支出は、カテゴリ・支払い口座とも何も選ばれていない状態で開くようにした（「タバコを買う」は支出・タバコが選ばれたまま）。品名（カテゴリ）・値段（金額）・支払い方法が足りないまま登録すると、ポップアップで足りないものを知らせる"],
  ["2026年12月17日","v10.8.3","タバコのカード左側の表示（タバコ・前回の金額と口座）を外し、「履歴」と「タバコを買う」ボタンだけのすっきりした形にした"],
  ["2026年12月17日","v10.8.2","「タバコを買う」を押したら、種類は支出・カテゴリはタバコが最初から選ばれた状態で開くようにした（カテゴリが無ければ自動で作る）。タバコのカードに「履歴」ボタンを付け、過去の購入履歴（日付・金額・口座、全件表示も可）を家計簿から見られるようにした。カテゴリがタバコの記録も履歴・集計に入る"],
  ["2026年12月17日","v10.8.1","予定・Todo・ミカサの時刻選択（横スクロール）が、開いたときに今の時刻付近から始まるようにした。すでに時刻が入っている場合はその時刻付近から始まる。0時からスクロールしなくてよくなった"],
