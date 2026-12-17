@@ -2579,11 +2579,13 @@ function debtBarHTML(st){
 }
 function debtSummaryCardHTML(){
  const st=debtStats();
- return '<div class="card"><h2 class="h2">返済'+helpBtn("debt")+'</h2>'+helpBox("debt")
+ /* v10.11.2: 家計簿トップを短くするため、返済は閉じた折りたたみから開く */
+ return '<details class="acc" ontoggle="ui.debtCardOpen=this.open"'+(ui.debtCardOpen?" open":"")
+  +'><summary>返済（返済済み '+Math.round(st.pct)+'%・残り '+yen(st.remain)+'）'+helpBtn("debt")+'</summary><div class="inner">'+helpBox("debt")
   +'<p style="margin:4px 0">返済済み <b style="font-size:22px">'+Math.round(st.pct)+'%</b>'
   +'（'+yen(st.paid)+' ／ 元金 '+yen(st.principal)+'）・残り <b>'+yen(st.remain)+'</b></p>'
   +debtBarHTML(st)
-  +'<button type="button" class="btn blue full" style="margin-top:10px" onclick="openDebt()">返済ページを開く</button></div>';
+  +'<button type="button" class="btn blue full" style="margin-top:10px" onclick="openDebt()">返済ページを開く</button></div></details>';
 }
 function debtHomeLineHTML(){
  const st=debtStats();
@@ -3010,8 +3012,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.11.1";
-const APP_BUILD="2026/12/17 16:08";
+const APP_VERSION="v10.11.2";
+const APP_BUILD="2026/12/17 16:12";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -4099,7 +4101,12 @@ function debitLineHTML(debit){
 function debitsHTML(){
  const list=debitsSorted();
  const visible=list.slice(0,3),rest=list.slice(3);
- let h='<div class="card"><h2 class="h2">引き落とし日'+helpBtn("debit")+'</h2>'+helpBox("debit");
+ /* v10.11.2: 家計簿トップを短くするため、引き落とし日は閉じた折りたたみから開く。
+    次の引き落としだけは見出しに出して、開かなくても分かるようにする */
+ const next=list.length?debitInfo(list[0]):null;
+ const nextTxt=next?"（次は"+esc(list[0].name)+"・"+(next.days===0?"今日":next.days===1?"明日":"あと"+next.days+"日")+"）":"";
+ let h='<details class="acc" ontoggle="ui.debitsOpen=this.open"'+(ui.debitsOpen?" open":"")
+  +'><summary>引き落とし日'+nextTxt+helpBtn("debit")+'</summary><div class="inner">'+helpBox("debit");
  if(list.length){
   h+='<p class="debit-summary">近い順に表示・全'+list.length+'件</p>'
    +visible.map(debitLineHTML).join("");
@@ -4112,10 +4119,10 @@ function debitsHTML(){
   h+='<p class="muted">まだ登録がありません。家賃・管理費や電気代の引き落とし日を入れておくと、あと何日かと引き落としできるかが見えます。</p>';
  }
  h+='<button type="button" class="btn full" style="margin-top:10px" onclick="openDebitAdd()">＋ 引き落としを登録</button>';
- h+="</div>";
+ h+="</div></details>";
  return h+(ui.debitFormOpen?debitSheetHTML():"");
 }
-function openDebitAdd(){ui.debitForm={id:"",name:"",day:27,amount:"",accountId:"bank"};ui.debitFormOpen=true;render()}
+function openDebitAdd(){ui.debitsOpen=true;ui.debitForm={id:"",name:"",day:27,amount:"",accountId:"bank"};ui.debitFormOpen=true;render()}
 function debitSheetHTML(){
  const f0=ui.debitForm||{id:"",name:"",day:27,amount:"",accountId:"bank"};
  const f=Object.assign({},f0,{accountId:debitAccountId(f0.accountId)});
@@ -4150,7 +4157,7 @@ function saveDebit(){
 function editDebit(id){
  const d=byId(debitsData(),id);if(!d)return;
  ui.debitForm={id:d.id,name:d.name,day:d.day,amount:d.amount,accountId:d.accountId};
- ui.debitFormOpen=true;
+ ui.debitsOpen=true;ui.debitFormOpen=true;
  render();
 }
 function cancelDebitEdit(){ui.debitForm=null;ui.debitFormOpen=false;render()}
@@ -6830,7 +6837,13 @@ function financeHTML(){
  h+=usableMoneyHTML(ym);
  h+='<div class="fin-group">よく使う</div>';
  h+=tobaccoBuyHTML();
- h+=shoppingHTML()+receiptPasteHTML()+paypaySectionHTML()+pasmoSectionHTML()+supermarketSectionHTML();
+ h+=shoppingHTML();
+ /* v10.11.2: レシート・チャージ類は1つの折りたたみにまとめて、開いた直後を短くする */
+ h+='<details class="acc" ontoggle="ui.finToolsOpen=this.open;if(!this.open)ui.receiptOpen=false"'
+  +((ui.finToolsOpen||ui.receiptOpen)?" open":"")
+  +'><summary>レシート・チャージ</summary><div class="inner">'
+  +receiptPasteHTML()+paypaySectionHTML()+pasmoSectionHTML()+supermarketSectionHTML()
+  +'</div></details>';
  h+='<div class="fin-group">今月のようす</div>';
  h+='<div class="card"><div class="btns" style="align-items:center"><button class="btn small" onclick="moveFinMonth(-1)">◀</button><b style="flex:1;text-align:center">'+ym.replace("-","年")+'月</b><button class="btn small" onclick="moveFinMonth(1)">▶</button></div>'
   +'<div class="stats"><div><small>収入</small><b class="pos" style="font-size:24px">'+yenHTML(ms.income)+'</b></div>'
@@ -6882,8 +6895,12 @@ function financeHTML(){
  const foodCat=data.expenseCats.find(c=>c.name==="食費");
  const foodUsed=foodCat?(ms.byCat[foodCat.id]||0):0;
  const cartFood=shopTotals().byCat[foodCat?.id]||0;
+ /* v10.11.2: 月末の見通し・食費予算は閉じた折りたたみへ。食費予算の残りだけ見出しに出す */
+ h+='<details class="acc" ontoggle="ui.finOutlookOpen=this.open"'+(ui.finOutlookOpen?" open":"")
+  +'><summary>'+(ym===today().slice(0,7)?"月末の見通し・食費予算":"食費予算")
+  +(data.budgetFood>0?"（残り "+yen(data.budgetFood-foodUsed)+"）":"")+helpBtn("foodBudget")+'</summary><div class="inner">';
  if(ym===today().slice(0,7))h+=forecastHTML();
- h+='<div style="border-top:2px solid var(--line);margin-top:12px;padding-top:10px"><h3 style="margin:0 0 6px">食費予算'+helpBtn("foodBudget")+'</h3>'+helpBox("foodBudget");
+ h+='<div style="border-top:2px solid var(--line);margin-top:12px;padding-top:10px"><h3 style="margin:0 0 6px">食費予算</h3>'+helpBox("foodBudget");
  if(data.budgetFood>0){
   h+='<p style="margin:4px 0">予算 '+yen(data.budgetFood)+'／使用 '+yen(foodUsed)+'／<b class="'+(data.budgetFood-foodUsed<0?"neg":"pos")+'">残り '+yen(data.budgetFood-foodUsed)+'</b></p>'
    +'<div class="progress'+(foodUsed>data.budgetFood?" over":"")+'"><i style="width:'+Math.min(100,foodUsed/data.budgetFood*100)+'%"></i></div>'
@@ -6892,18 +6909,28 @@ function financeHTML(){
  }else h+='<p class="muted">今月の食費は '+yen(foodUsed)+' です。月予算を設定すると残りが分かります。</p>';
  h+='<div class="btns"><input type="text" inputmode="numeric" id="fin-budget-food" value="'+esc(fmtAmt(data.budgetFood||""))+'" placeholder="食費の月予算（円）" style="flex:2 1 160px" oninput="fmtMoney(this)">'
   +'<button class="btn blue" onclick="saveFoodBudget()">予算を保存</button></div></div>';
- h+="</div>";
+ h+="</div></details></div>";
  const txs=alive(data.transactions).filter(t=>t.date.startsWith(ym)).sort((a,b)=>b.date.localeCompare(a.date));
  h+='<div class="fin-group">記録</div>';
  h+='<div class="card"><h2 class="h2">'+ym.replace("-","年")+'月の記録'+helpBtn("financeRecord")+'</h2>'+helpBox("financeRecord");
- h+=txs.length?txs.map(t=>{
+ /* v10.11.2: 記録は新しい5件だけ出し、残りは折りたたみから見る */
+ const txRow=t=>{
    const cat=t.type==="transfer"?null:byId(t.type==="income"?data.incomeCats:data.expenseCats,t.categoryId);
    const title=t.type==="transfer"?"振替 "+accName(t.accountId)+" → "+accName(t.toAccountId)
      :(cat?esc(cat.name):"その他")+(t.split?"（家賃・管理費）":"");
    const sub=dateLabel(t.date)+"・"+(t.type==="transfer"?"":accName(t.accountId))+(t.split?"／内訳："+t.split.map(s=>esc((byId(data.expenseCats,s.categoryId)||{}).name||"")+" "+yen(s.amount)).join("＋"):"")+(t.memo?"／"+esc(t.memo):"");
    return '<div class="row rowtap"'+lpAttrs("tx",t.id)+' onclick="editFin(\''+t.id+'\')"><span class="grow"><b>'+title+'</b><small>'+sub+'</small></span><b class="'+(t.type==="income"?"pos":t.type==="expense"?"neg":"")+'">'
-    +(t.type==="income"?"+":t.type==="expense"?"−":"")+yen(t.amount)+'</b><span class="chev">›</span></div>'}).join("")
-  :emptyHTML("まだ記録がありません。",'<button class="btn primary" onclick="openFinForm()">＋ 記録する</button>');
+    +(t.type==="income"?"+":t.type==="expense"?"−":"")+yen(t.amount)+'</b><span class="chev">›</span></div>'};
+ if(txs.length){
+  h+=txs.slice(0,5).map(txRow).join("");
+  if(txs.length>5){
+   h+='<details class="acc debit-more" ontoggle="ui.finTxMoreOpen=this.open"'+(ui.finTxMoreOpen?" open":"")
+    +'><summary>残り'+(txs.length-5)+'件をもっと見る（全'+txs.length+'件）</summary><div class="inner">'
+    +txs.slice(5).map(txRow).join("")+'</div></details>';
+  }
+ }else{
+  h+=emptyHTML("まだ記録がありません。",'<button class="btn primary" onclick="openFinForm()">＋ 記録する</button>');
+ }
  h+="</div>";
  h+='<div class="fin-group">ふりかえり</div>';
  h+=fixedProposalsHTML();
@@ -6976,7 +7003,7 @@ function finFormHTML(){
 
  return h+"</div>";
 }
-function moveFinMonth(n){const[y,m]=ui.finMonth.split("-").map(Number);ui.finMonth=dstr(new Date(y,m-1+n,1)).slice(0,7);render()}
+function moveFinMonth(n){const[y,m]=ui.finMonth.split("-").map(Number);ui.finMonth=dstr(new Date(y,m-1+n,1)).slice(0,7);ui.finTxMoreOpen=false;render()}
 function syncFinForm(){const f=ui.finForm;if(!f)return;
  if($("ff-amount"))f.amount=$("ff-amount").value.replace(/,/g,"");
  if($("ff-rent"))f.rent=$("ff-rent").value.replace(/,/g,"");
@@ -7602,7 +7629,7 @@ function togglePin(id){
 }
 function openPin(id){
  if(id==="debt"){openDebt();return}
- if(id==="debits"){go("finance");return}
+ if(id==="debits"){ui.debitsOpen=true;go("finance");return}
  if(id==="search"){go("search");return}
  if(id==="fininput"){openFinForm();return}
  if(id==="mikasa"){startWizard();return}
@@ -11495,6 +11522,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.11.2","家計簿を開いたときの縦の長さを短くした。残高・実質あと使える額・よく使う・新しい記録5件はそのまま出し、レシート・チャージ、月末の見通し・食費予算、記録の残り、引き落とし日、返済は閉じた折りたたみから開く形にした。次の引き落としと食費予算の残りは見出しに出る"],
  ["2026年12月17日","v10.11.1","設定の文字の大きさを5段階にした。「普通」を真ん中に、小さい側2段階（かなり小さい・小さい）と大きい側2段階（大きい・かなり大きい）から選べる。今までの「標準」は普通、「大きめ」は大きいとして引き継ぐ"],
  ["2026年12月17日","v10.11.0","アプリ全体の絵文字を見直した。タイトルと下のメニューは残し、カテゴリ・口座・履歴・一覧など繰り返し並ぶ場所は文字だけにした。カテゴリ等の文字は左寄せにし、サブタイトルや見出しはタイトルより目立たせすぎない段落のような形に整えた"],
  ["2026年12月17日","v10.10.9","設定ページの見出し・項目の絵文字を全部外し、文字だけにした（右上の設定ボタンはそのまま）"],
