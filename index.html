@@ -3354,8 +3354,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.20.1";
-const APP_BUILD="2026/12/17 19:39";
+const APP_VERSION="v10.20.2";
+const APP_BUILD="2026/12/17 19:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -4431,6 +4431,11 @@ function recordDots(date){
  if(occurrencesOn(date).length)dots.push("#8a76d6");
  return dots;
 }
+function openSchedFormOn(date){
+ tab="schedule";ui.schedView="list";ui.schedDetail=null;
+ openSchedForm();
+ if(ui.schedForm&&!ui.schedForm.id){ui.schedForm.date=date;ui.schedForm.endDate=date;ui.calMonth=date.slice(0,7);render()}
+}
 function timelineHTML(){
  const date=ui.timelineDate||today();
  const ym=(ui.timelineMonth||date.slice(0,7));
@@ -4442,7 +4447,7 @@ function timelineHTML(){
   +'<button type="button" class="btn small" onclick="ui.timelineDate=addDays(\''+date+'\',-1);ui.timelineMonth=ui.timelineDate.slice(0,7);render()">‹ 前の日</button>'
   +'<div class="timeline-nav-title">'+esc(dateLabel(date))+(date===today()?"<small>今日</small>":"")+"</div>"
   +'<button type="button" class="btn small" onclick="ui.timelineDate=addDays(\''+date+'\',1);ui.timelineMonth=ui.timelineDate.slice(0,7);render()">次の日 ›</button></div>';
- if(!items.length)h+='<p class="muted">この日の記録はまだありません。</p>';
+ if(!items.length)h+='<button type="button" class="btn full" style="margin-top:12px" onclick="openSchedFormOn(\''+date+'\')">この日の記録はまだありません。<br>タップして予定を入力</button>';
  else{
   h+='<div class="timeline">'+items.map(it=>'<div class="timeline-item" onclick="go(\''+it.go+'\')">'
    +'<div class="timeline-time">'+esc(it.time)+"・"+esc(it.kind)+"</div>"
@@ -12215,6 +12220,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.20.2","タイムラインで何も表示されていない日は、空の欄をタップするとその日の予定入力が開くようにした。開始日と終了日はその日になる。既存の記録はそのまま"],
  ["2026年12月17日","v10.20.1","タイムラインと記録カレンダーの前後ボタンと真ん中の文字のバランスを直した。ボタンは小さくそろえ、日付と年月は改行せず、今日・記録カレンダーは小さい文字で下に置いた。既存の記録はそのまま"],
  ["2026年12月17日","v10.20.0","1日のタイムライン・記録カレンダー・自動補完を取り入れた。左メニュー「1日のタイムライン」で、予定・食事・運動・家計簿・Todo・水・体重を時間順に見られ、下の記録カレンダーで食事・運動・家計簿・予定のある日に色の点が付く。日を押すとその日のタイムラインに変わる。食品名・買い物カートの品名と店名・家計簿メモは、打つ途中で過去の候補が出る。既存の記録はそのまま"],
  ["2026年12月17日","v10.19.1","スワイプで指に付いて行が動くようにした。予定・Todo・メモ・リスト・フォルダの行が横に動き、離すと戻る。メモ・リスト・フォルダは右スワイプでピン留めの付け外し、左スワイプでゴミ箱へ移す確認が出る。既存の記録はそのまま"],
