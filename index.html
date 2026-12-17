@@ -1479,7 +1479,7 @@ html.sheet-open,body.sheet-open{overflow:hidden;overscroll-behavior:none}
 const KEY="mylife-rebuild-v1";
 /* データ形式の版。アプリの版とは分けて管理し、通常データとバックアップの両方に記録する。
    復元時はこの値が無くても（旧バックアップ）そのまま読み込める。 */
-const DATA_SCHEMA_VERSION=2;
+const DATA_SCHEMA_VERSION=3;
 /* v8.2.4: 更新完了ポップアップ用。起動時点で既存データがあったか */
 let hadStoredDataAtLoad=false;
 try{hadStoredDataAtLoad=!!localStorage.getItem(KEY)}catch(e){}
@@ -1622,9 +1622,9 @@ function seed(){return{
  incomeCats:[["生活保護費","🏠","#3da97c"],["作業所B工賃","🛠️","#3d9dbd"],["障害年金","🌷","#d97bb5"],["その他","📦","#9aa7ba"]].map(([name,icon,color],i)=>({id:"inc"+i,name,icon,color,archived:false})),
  expenseCats:[["家賃","🏠","#e2605c"],["管理費","🧹","#e09a4e"],["電気","💡","#d9a93a"],["ガス","🔥","#e09a4e"],["水道","💧","#3d9dbd"],["食費","🍚","#3da97c"],["通信費","📶","#8a76d6"],["サブスク","🎬","#d97bb5"],["交通費","🚃","#3da97c"],["雑費","🧺","#71809a"],["返済","💸","#8a76d6"],["その他","📦","#9aa7ba"]].map(([name,icon,color],i)=>({id:"exp"+i,name,icon,color,archived:false})),
  transactions:[],budgetFood:0,shoppingCart:{items:[],accountId:"paypay",store:""},
- foods:[["白米100g",156,"100g","食べ物","food0"],["白米150g",234,"150g","食べ物","food1"],["食パン6枚切り1枚",158,"1枚","食べ物","food2"],["食パン8枚切り1枚",119,"1枚","食べ物","food11"],["卵",91,"1個","食べ物","food3"],["目玉焼き",90,"1個","食べ物","food10"],["バナナ",93,"1本","食べ物","food4"],["おにぎり",180,"1個","食べ物","food5"],["味噌汁",40,"1杯","食べ物","food6"],["茹でたラーメン",340,"麺1玉（約230g）","食べ物","food9"],["カップ麺",350,"1食","食べ物","food7"],["むね肉100g",108,"皮なし","食べ物","food12"],["牛乳",134,"コップ1杯","飲み物","food8"],["缶コーヒー",60,"1本","飲み物","food13"],["Bブラックコーヒー",7,"紙コップ1杯（約180ml）","飲み物","food14"],["Bカフェオレ",70,"紙コップ1杯（約180ml）","飲み物","food15"]].map(([name,kcal,unit,group,id])=>({id,name,kcal,unit,group,per100:name==="白米100g",archived:false})),
+ foods:[["白米100g",156,"100g","食べ物","food0"],["白米150g",234,"150g","食べ物","food1"],["食パン6枚切り1枚",158,"1枚","食べ物","food2"],["食パン8枚切り1枚",119,"1枚","食べ物","food11"],["卵",91,"1個","食べ物","food3"],["目玉焼き",90,"1個","食べ物","food10"],["ハム1枚",25,"1枚","食べ物","food16"],["バナナ",93,"1本","食べ物","food4"],["おにぎり",180,"1個","食べ物","food5"],["味噌汁",40,"1杯","食べ物","food6"],["茹でたラーメン",340,"麺1玉（約230g）","食べ物","food9"],["カップ麺",350,"1食","食べ物","food7"],["むね肉100g",108,"皮なし","食べ物","food12"],["牛乳",134,"コップ1杯","飲み物","food8"],["缶コーヒー",60,"1本","飲み物","food13"],["Bブラックコーヒー",7,"紙コップ1杯（約180ml）","飲み物","food14"],["Bカフェオレ",70,"紙コップ1杯（約180ml）","飲み物","food15"]].map(([name,kcal,unit,group,id])=>({id,name,kcal,unit,group,per100:name==="白米100g",archived:false})),
  mealSets:[
-  {id:"set-asagohan",name:"朝ごはん",items:[{foodId:"",name:"朝ごはん",kcal:300,qty:1}]},
+  {id:"set-asagohan",name:"朝ごはん",items:[{foodId:"food0",name:"白米100g",kcal:156,qty:1},{foodId:"food10",name:"目玉焼き",kcal:90,qty:1},{foodId:"food16",name:"ハム1枚",kcal:25,qty:1}]},
   {id:"set-bangohan",name:"晩ごはん",items:[{foodId:"",name:"晩ごはん",kcal:500,qty:1}]},
   {id:"set-sagyosho-bento",name:"作業所B弁当",items:[{foodId:"",name:"お弁当",kcal:500,qty:1},{foodId:"food1",name:"白米150g",kcal:234,qty:1},{foodId:"food6",name:"味噌汁",kcal:40,qty:1}]}],
  meals:[],
@@ -2900,8 +2900,8 @@ function deepLinksHTML(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.5.0";
-const APP_BUILD="2026/12/17 00:25";
+const APP_VERSION="v10.5.1";
+const APP_BUILD="2026/12/17 09:11";
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -7312,7 +7312,8 @@ function foodsMentioned(text){
   "茹でたラーメン":["ラーメン"],
   "食パン6枚切り1枚":["食パン6枚切り","6枚切り","食パン"],
   "食パン8枚切り1枚":["食パン8枚切り","8枚切り"],
-  "むね肉100g":["鶏むね肉","鶏胸肉","むね肉","胸肉"]
+  "むね肉100g":["鶏むね肉","鶏胸肉","むね肉","胸肉"],
+  "ハム1枚":["ハム"]
  };
  const matched=[];
  for(const food of data.foods.filter(f=>!f.archived)){
@@ -10883,6 +10884,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.5.1","食品にハム1枚（25kcal）を追加し、朝ごはんセットを白米100g・目玉焼き・ハム1枚の3点（合計271kcal）にした"],
  ["2026年12月17日","v10.5.0","優先順位への対応。保存に失敗したら今の変更を取り消して元の状態に戻すようにし、食事写真の圧縮を強くして容量超過を防ぎやすくした。バックアップ保存・コピーでも保存結果を確認し、データ形式の版を通常データにも記録、移行処理を版ごとに分け、壊れた項目を除外した件数を記録するようにした。祝日データは年ごとに整理し、URLは外部URLのみ登録できる仕様を明記した"],
  ["2026年12月17日","v10.4.1","追加の改善提案への対応。「このアプリについて」で最後に保存した時刻が分かるようにし、バックアップのファイル名に時刻まで入れて同じ日に何度保存しても上書きしにくくした。バックアップにはアプリの版とデータ形式の版も記録するようにし（古いバックアップも今までどおり復元できる）、削除の確認では対象の名前・金額・日付が出るようにした"],
  ["2026年12月17日","v10.4.0","コードレビューへの対応。保存データの一部が壊れていても起動できるようにし、起動に失敗したときは復旧の案内を出すようにした。存在しない日付（2月31日など）を弾く確認を追加し、祝日データを2030年まで対応させ、天気取得に時間制限を付けた"],
@@ -11433,8 +11435,45 @@ function migrateData(){
   migrateDefaults();
   data.schemaVersion=2;
  }
- /* 現行版（2以上）のデータでは移行を再実行しない。
+ if(version<3){
+  migrateBreakfastSet();
+  data.schemaVersion=3;
+ }
+ /* 現行版（3以上）のデータでは移行を再実行しない。
     新しい初期値や形式変更は、DATA_SCHEMA_VERSIONを上げてここに追加する。 */
+}
+/* v10.5.1: ハム1枚と朝ごはんセット（白米100g・目玉焼き・ハム1枚）を一度だけ追加する。
+   既存の「朝ごはん」が初期値のまま（300kcalの1点）なら中身を3点に置き換え、
+   ユーザーが編集したセットは壊さず、別名のセットを追加する。 */
+function migrateBreakfastSet(){
+ const ensureFood=(name,kcal,unit,preferredId)=>{
+  let f=data.foods.find(x=>x.name===name&&!x.archived)||data.foods.find(x=>x.name===name);
+  if(!f){
+   const id=preferredId&&!data.foods.some(x=>x.id===preferredId)?preferredId:uid();
+   f={id,name,kcal,unit,group:"食べ物",per100:name==="白米100g",archived:false};
+   data.foods.push(f);
+  }else if(f.archived)f.archived=false;
+  return f;
+ };
+ const rice=ensureFood("白米100g",156,"100g","food0");
+ const egg=ensureFood("目玉焼き",90,"1個","food10");
+ const ham=ensureFood("ハム1枚",25,"1枚","food16");
+ const items=[rice,egg,ham].map(f=>({foodId:f.id,name:f.name,kcal:Number(f.kcal)||0,qty:1}));
+ const isBreakfastItems=set=>Array.isArray(set.items)&&set.items.length===3
+  &&set.items.every((it,i)=>it&&it.name===items[i].name);
+ if(data.mealSets.some(isBreakfastItems))return;
+ const breakfast=data.mealSets.find(s=>s.name==="朝ごはん");
+ const isPlaceholder=breakfast&&Array.isArray(breakfast.items)&&breakfast.items.length===1
+  &&breakfast.items[0]&&!breakfast.items[0].foodId
+  &&breakfast.items[0].name==="朝ごはん"&&Number(breakfast.items[0].kcal)===300;
+ if(breakfast&&isPlaceholder){breakfast.items=items;return}
+ if(!breakfast){
+  const id=!data.mealSets.some(s=>s.id==="set-asagohan")?"set-asagohan":uid();
+  data.mealSets.push({id,name:"朝ごはん",items});
+  return;
+ }
+ if(!data.mealSets.some(s=>s.name==="朝ごはん（白米・目玉焼き・ハム）"))
+  data.mealSets.push({id:uid(),name:"朝ごはん（白米・目玉焼き・ハム）",items});
 }
 function migrateDefaults(){
  /* v3.0.0: PASMO口座と交通費カテゴリを「無ければ追加」で移行 */
