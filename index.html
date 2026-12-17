@@ -3405,8 +3405,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.23.8";
-const APP_BUILD="2026/12/17 20:55";
+const APP_VERSION="v10.23.9";
+const APP_BUILD="2026/12/17 20:58";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -9818,10 +9818,14 @@ function wizHTML(){
    exercise:["exercise","運動ページへ"],finance:["finance","家計簿へ"],
    memo:["memo","メモページへ"],todo:["todo","Todoページへ"],
    contact:["contacts","連絡帳へ"]}[w.cat];
+  const cur=WIZ_CATS.find(c=>c[0]===w.cat);
   return '<div style="margin-top:12px">'+mikasaBubble(saveFailed?[SAVE_FAIL_TEXT,"バックアップを残してね"]:["記録しました⭐","続けて記録する？"])
-   +'<div class="btns" style="margin-top:10px"><button class="btn primary" onclick="startWizard()">続けて記録する</button>'
+   +'<div class="btns" style="margin-top:14px"><button class="btn primary" onclick="startWizard(\''+w.cat+'\')">続けて'+(cur?cur[1]:"記録")+'を記録</button>'
    +(dest?'<button class="btn blue" onclick="ui.wiz=null;go(\''+dest[0]+'\')">'+dest[1]+"</button>":"")
-   +'<button class="btn" onclick="wizCancel()">終わる</button></div></div>';
+   +'</div>'
+   +'<p class="muted" style="margin:26px 0 8px">他のカテゴリ</p>'
+   +'<div class="chips">'+WIZ_CATS.filter(c=>c[0]!==w.cat).map(c=>'<button type="button" class="chip" style="--c:'+c[2]+'" onclick="startWizard(\''+c[0]+'\')">'+c[1]+'</button>').join("")+'</div>'
+   +'<button class="btn full" style="margin-top:18px" onclick="wizCancel()">終わる</button></div>';
  }
  const steps=wizSteps(),step=steps[Math.min(w.i,steps.length-1)];
  let wizNextBtn="";
@@ -12339,6 +12343,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月17日","v10.23.9","ミカサの登録後の画面で、今のカテゴリと他のカテゴリを離して表示した。他のカテゴリは押すとそのまま記録を始められる。既存の記録はそのまま"],
  ["2026年12月17日","v10.23.8","ミカサの「いま入力したもの」の背景に、他と同じ薄い色を付けた。既存の記録はそのまま"],
  ["2026年12月17日","v10.23.7","ミカサの確認画面と質問画面を画面完結にした。上の入力欄や挨拶は出さず、確認内容を大きく表示する。既存の記録はそのまま"],
  ["2026年12月17日","v10.23.6","ミカサの下のボタンは左から「次へ・戻る・やめる」にした。左利きで押しやすい形。既存の記録はそのまま"],
