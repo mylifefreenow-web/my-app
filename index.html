@@ -2052,7 +2052,7 @@ function seed(){return{
   {id:"kw-nenkin",word:"年金",type:"income",categoryId:"inc2",catName:"障害年金",accountId:""},
   {id:"kw-hogo",word:"保護費",type:"income",categoryId:"inc0",catName:"生活保護費",accountId:""},
   {id:"kw-water-1cup",word:"水",type:"water",categoryId:"",catName:"水分",accountId:""}],
- fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:250000,payments:[]},setupGuide:{skipped:{},doneSteps:[]},deviceChecks:{},morningChecks:{},bentoDismissed:{},debits:[],sleepLogs:[],sleepPending:null,usage:{},drafts:{},weatherCache:null,lastBackupAt:"",defaultListsDone:false,defaultContactFoldersDone:false
+ fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:0,payments:[]},setupGuide:{skipped:{},doneSteps:[]},deviceChecks:{},morningChecks:{},bentoDismissed:{},debits:[],sleepLogs:[],sleepPending:null,usage:{},drafts:{},weatherCache:null,lastBackupAt:"",defaultListsDone:false,defaultContactFoldersDone:true
 }}
 let storageOK=true;
 /* v10.4.0: 保存データの一部が壊れていても（null・文字列など）起動できるよう、
@@ -2872,7 +2872,7 @@ function saveHogoSettings(){
    返済の記録は家計簿の支出（返済カテゴリ）と連動でき、残高不足チェックも適用する。
    アドバイスは「実質あと使える額」から見た目安で、断定的な金融助言にはしない。 */
 function debtData(){
- if(!data.debt||typeof data.debt!=="object"||Array.isArray(data.debt))data.debt={principal:250000,payments:[]};
+ if(!data.debt||typeof data.debt!=="object"||Array.isArray(data.debt))data.debt={principal:0,payments:[]};
  const v=Math.round(Number(data.debt.principal));
  data.debt.principal=Number.isFinite(v)&&v>=0?v:250000;
  if(!Array.isArray(data.debt.payments))data.debt.payments=[];
@@ -3598,7 +3598,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.60";
+const APP_VERSION="v10.28.61";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -8985,7 +8985,7 @@ function mikasaExamples(now){
  const other=[hour<15?"今日 15時 予定":"明日 10時 予定","メモ 牛乳を買う","Todo 明日までに提出","メモ 薬の残りを確認"];
  push(other[(seed+band)%other.length]);
  /* v7.5.0: 新しい機能の例文も日替わりで混ぜる（全部ミカサで読み取れる文） */
- const fresh=["チェストプレス 20kg 10回 3セット","軽作業 2時間","レシート読み取り","天気は？","引き落とし確認","返済 4000円","メモ 明日までに提出"];
+ const fresh=["チェストプレス 20kg 10回 3セット","軽作業 2時間","天気は？","引き落とし確認","返済 4000円","メモ 明日までに提出"];
  if(list.length<4)push(fresh[seed%fresh.length]);
  else list.splice(2,0,fresh[seed%fresh.length]);
  /* 全部済んでいる日などは家計簿・メモ系で埋める */
@@ -9768,7 +9768,7 @@ function wizSteps(){
     {id:"income",label:"収入",color:"#3da97c"},{id:"expense",label:"支出",color:"#e2605c"},
     {id:"transfer",label:"振替",color:"#3d9dbd"},{id:"paypay",label:"PayPay",color:"#d96a63"},{id:"pasmo",label:"PASMOチャージ",color:"#3da97c"},
     {id:"shopping",label:"買い物カート",color:"#3da97c"},
-    {id:"receipt",label:"レシート読み取り",color:"#3d9dbd"},
+    {id:"receipt",label:color:"#3d9dbd"},
     {id:"debit",label:"引き落とし日の登録",color:"#8a76d6"},
     {id:"debt",label:"返済を記録",color:"#8a76d6"}]});
   const amtOpts=[]; /* 金額クイックチップは実数と合わないため廃止（v5.8.3） */
@@ -12844,7 +12844,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.28.60","初期化でプロフィールも消えるようにした。既存の記録はそのまま"],
+ ["2026年12月18日","v10.28.61","初期化で連絡帳フォルダと返済元金も空にし、レシート例を外した。既存の記録はそのまま"],
+  ["2026年12月18日","v10.28.60","初期化でプロフィールも消えるようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.59","チュートリアルリセット後のバックアップ復元を直した。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.58","リセット後は自動完了しないようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.57","チュートリアルの完了をリセットできるようにした。既存の記録はそのまま"],
