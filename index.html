@@ -1942,14 +1942,14 @@ if(window.addEventListener){
     logAppError("読み込み","読み込めませんでした："+(t.src||t.href||t.tagName));
     return;
    }
-   logAppError("error",(e&&e.message)||"不明なエラー",e&&e.filename,e&&e.lineno);
+   logAppError("error",((e&&e.message)||"不明なエラー")+" col:"+(e&&e.colno)+" stack:"+((e&&e.error&&e.error.stack)||""),e&&e.filename,e&&e.lineno);
    try{toast("エラーが出ました："+((e&&e.message)||"不明"))}catch(_){}
   }catch(_){}
  },true);
  window.addEventListener("unhandledrejection",e=>{
   try{
    const r=e&&e.reason;
-   logAppError("非同期",(r&&r.message)||String(r||"不明なエラー"));
+   logAppError("非同期",((r&&r.message)||String(r||"不明なエラー"))+" stack:"+((r&&r.stack)||""));
   }catch(_){}
  });
 }
@@ -3598,7 +3598,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.77";
+const APP_VERSION="v10.28.78";
 const APP_BUILD="2026/12/18 19:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12844,7 +12844,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.28.77","初期化のIndexedDB削除失敗を警告するようにした。既存の記録はそのまま"],
+ ["2026年12月18日","v10.28.78","エラーの行番号と内容を記録するようにした。既存の記録はそのまま"],
+  ["2026年12月18日","v10.28.77","初期化のIndexedDB削除失敗を警告するようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.76","初期化と復旧の失敗表示を直した。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.75","IndexedDB復旧ボタンの構文エラーを直した。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.74","IndexedDB復旧ボタンと初期化の競合を直した。既存の記録はそのまま"],
