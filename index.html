@@ -1459,7 +1459,14 @@ html[data-font="large"] .hist-date{font-size:14.5px}
 .field input,.field select,.field textarea{min-width:0;max-width:100%}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;width:100%;min-width:0}
 /* v9.0.0: 家計簿入力画面の整理（セクション分け・チップ格子・残高バーとの重なり解消） */
-.finform{padding-top:6px;padding-bottom:18px}
+.finform{padding-top:6px;padding-bottom:10px}
+.finform .fin-confirm-row{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line-soft);padding:8px 2px;cursor:pointer;color:inherit;font-size:16px;line-height:1.3}
+.finform .fin-confirm-row .fc-label{flex:0 0 92px;color:var(--sub);font-size:14px;font-weight:700}
+.finform .fin-confirm-row .fc-value{flex:1;min-width:0;font-weight:800}
+.finform .fin-datememo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.finform .formactions{position:static;margin-top:10px}
+.fin-balance{padding:8px 12px}
+.fin-balance .fb-row{font-size:15px;padding:2px 0}
 .finsec{padding:12px 0 4px;border-top:1.5px solid var(--line-soft)}
 .finsec:first-child{border-top:none;padding-top:6px}
 .finsec-head{display:flex;align-items:center;gap:6px;margin:0 0 8px;color:var(--sub);font-size:13.5px;font-weight:800;letter-spacing:.03em}
@@ -3627,8 +3634,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.91";
-const APP_BUILD="2026/12/19 04:12";
+const APP_VERSION="v10.28.92";
+const APP_BUILD="2026/12/19 04:16";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -8113,7 +8120,7 @@ function finFormHTML(){
   else{rows.push([1,"カテゴリ",catName]);rows.push([2,f.type==="income"?"入金先":"支払い口座",accName(f.accountId)])}
   rows.push([steps.length-2,"金額",yen(amt)]);
   h+='<section class="finsec"><div class="finsec-head">この内容でいいですか</div>'
-   +rows.map(([n,label,value])=>'<button type="button" class="row" style="width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line-soft);padding:10px 2px;cursor:pointer;color:inherit" onclick="ui.finFromConfirm=true;finGoStep('+n+')"><span class="grow"><small>'+label+'</small><br><b>'+esc(value)+'</b></span><span>›</span></button>').join("")
+   +rows.map(([n,label,value])=>'<button type="button" class="fin-confirm-row" onclick="ui.finFromConfirm=true;finGoStep('+n+')"><span class="fc-label">'+label+'</span><span class="fc-value">'+esc(value)+'</span><span>›</span></button>').join("")
    +"</section>";
   h+='<section class="finsec"><div class="finsec-head">日付・メモ</div><div class="fin-datememo">'
    +'<label class="field"><span>日付</span><input type="date" id="ff-date" value="'+esc(f.date)+'"></label>'
@@ -13066,6 +13073,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.92","家計簿の確認画面を1画面に収まるよう詰めた。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.91","家計簿の口座・振替先の選択に、いまの残高を並べて表示するようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.90","PayPay残高不足の画面を、金額の内訳とチャージ額の選択だけにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.89","家計簿の入力中、残高を「いま → 記録後」で縦に並べて表示するようにした。既存の記録はそのまま"],
