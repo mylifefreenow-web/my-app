@@ -1789,6 +1789,8 @@ html[data-theme=dark] .nav{background:rgba(28,28,30,.85)}
 .line-chat .btn.primary{background:#06c755;color:#fff}
 .mikasa-bubble{background:#fff!important;color:#111;border-radius:4px 18px 18px 18px}
 html[data-theme=dark] .line-chat{background:#5b7290;color:#111}
+/* v10.28.5: 大カテゴリ名 */
+.group-label,.menu-label{font-size:22px;font-weight:700;color:var(--ink);margin:22px 2px 10px;letter-spacing:0}
 </style>
 </head>
 <body>
@@ -3314,7 +3316,7 @@ function appsHTML(){
  ];
  let h=appHeadHTML({title:"アプリ"}),i=0;
  for(const [g,tiles] of groups){
-  h+='<p class="muted" style="font-weight:900;margin:18px 2px 8px">'+g+'</p><div class="app-tiles">'
+  h+='<p class="group-label">'+g+'</p><div class="app-tiles">'
    +tiles.map(([id,icon,name,sub])=>'<button type="button" class="app-tile" style="background:'+["#dff3e6","#ffe4cf","#dbeafe","#ffe1e1","#fff0c2","#e6defc"][(i++)%6]+'" onclick="go(\''+id+'\')"><span style="font-size:26px">'+icon+'</span><b>'+name+'</b><small>'+sub+'</small></button>').join("")
    +'</div>';
  }
@@ -3534,7 +3536,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.4";
+const APP_VERSION="v10.28.5";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12662,7 +12664,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.28.4","ミカサの会話をLINE風にした。青灰色の背景に白い吹き出し、送るボタンは緑。既存の記録はそのまま"],
+ ["2026年12月18日","v10.28.5","アプリとホームの大カテゴリ名を大きく太くした。既存の記録はそのまま"],
+  ["2026年12月18日","v10.28.4","ミカサの会話をLINE風にした。青灰色の背景に白い吹き出し、送るボタンは緑。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.3","iPhone風をさらに寄せた。緑のトグル、灰色の切り替え、すりガラス風の下メニュー。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.2","一覧の行をiPhone設定画面風にした。項目名は黒、補足と値は灰色、区切り線は細く。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.1","ミカサ入力中はホーム下の今日のようすなどを出さないようにした。既存の記録はそのまま"],
