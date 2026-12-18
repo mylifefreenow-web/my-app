@@ -2525,11 +2525,10 @@ function balanceFixHTML(ctx,accountId,amount,excludeId,switchFn,opts){
    &&!(opts.excludeBank&&a.id==="bank")
    &&(a.id==="credit"||balanceOf(a.id,excludeId)>=sh.amount)):[];
  let h='<div class="balancefix" id="bf-'+ctx+'" role="alert">'
-  +'<p class="bf-title">⚠️ このままでは保存できません</p>'
-  +'<p><b>'+esc(accName(accountId))+'</b>の残高が足りません。今の残高 <b>'+yen(sh.balance)+'</b> に対して、記録は <b>'+yen(sh.amount)+'</b> で、あと <b class="neg">'+yen(sh.shortage)+'</b> 足りません。</p>'
-  +(allInitialZero()
-    ?'<p class="muted">まだ口座の残高を入れていないみたいです。今ある金額を入れると、そのまま記録できます。</p>'
-    :'<p class="muted">今ある金額に残高を合わせるか、残高のある口座に切り替えてください。</p>');
+  +'<p class="bf-title">⚠️ '+esc(accName(accountId))+'が足りません</p>'
+  +'<div class="row"><span class="grow">記録</span><b>'+yen(sh.amount)+'</b></div>'
+  +'<div class="row"><span class="grow">'+esc(accName(accountId))+'残高</span><b>'+yen(sh.balance)+'</b></div>'
+  +'<div class="row"><span class="grow">不足分</span><b class="neg">'+yen(sh.shortage)+'</b></div>';
  if(opts.paypayTopup&&accountId==="paypay")h+=paypayTopupHTML(ctx,amount,excludeId);
  if(open){
   h+='<label class="field"><span>'+esc(accName(accountId))+'の今の残高（円）</span>'
@@ -2540,11 +2539,7 @@ function balanceFixHTML(ctx,accountId,amount,excludeId,switchFn,opts){
  }else{
   h+='<button type="button" class="btn primary full" onclick="openBalanceFix(\''+ctx+'\',\''+accountId+'\')">👛 '+esc(accName(accountId))+'の今の残高を入力する</button>';
  }
- if(others.length){
-  h+='<p style="margin-top:10px"><b>残高のある口座で記録する：</b></p><div class="chips">'
-   +others.map(a=>'<button type="button" class="chip" style="--c:'+(a.color||"#3d9dbd")+'" onclick="'+switchFn+'(\''+a.id+'\')">'+esc(a.name)+'（'+(a.id==="credit"?"あと払い":yen(balanceOf(a.id,excludeId)))+'）</button>').join("")
-   +'</div>';
- }
+ /* あり得ない口座への切り替えは出さない */
  return h+'</div>';
 }
 /* 初期残高が全部0のまま使い始めたときの一度だけの案内 */
@@ -3649,8 +3644,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.128";
-const APP_BUILD="2026/12/19 06:04";
+const APP_VERSION="v10.28.129";
+const APP_BUILD="2026/12/19 06:08";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -13250,6 +13245,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.129","残高不足の画面を、記録・残高・不足分だけの形に絞った。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.128","引き落としの「残り」を「1週間より先」に言い換えた。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.127","重複の上書きで2件にならず、既存を置き換えるように直した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.126","引き落とし重複の上書きで入力が消えないように直した。既存の記録はそのまま"],
