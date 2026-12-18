@@ -3598,8 +3598,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.83";
-const APP_BUILD="2026/12/18 23:01";
+const APP_VERSION="v10.28.84";
+const APP_BUILD="2026/12/18 23:14";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -3639,7 +3639,28 @@ function morningEntryHTML(){
   +'<small>あと'+n+'件（体重・水・今日の予定・Todo）</small></span>'
   +'<span class="mchev" aria-hidden="true">›</span></button>';
 }
-function tutorialBannerHTML(){try{autoStages();const d=deviceChecksData();let n=1;while(n<=100&&d["stage"+n])n++;if(n>100)return"";return '<div onclick="go(\'settings\')" style="cursor:pointer;background:#fff7ed;color:#7c2d12;border:1px solid #fed7aa;border-radius:12px;padding:8px 12px;margin:6px 0;font-weight:800">❗️ 次はステージ '+n+'：'+esc(TUTORIAL_STAGES[n-1])+'</div>'}catch(e){return""}}
+/* チュートリアルの行き先。ステージごとに、その作業をするページへ行く */
+function tutorialStageTarget(n){
+ if(n===1||n===2)return "settings";          /* プロフィール・体重は設定 */
+ if(n===14||n===32||n===46||n===94)return "search";
+ if(n===15)return "timeline";
+ if(n>=3&&n<=20)return "schedule";
+ if(n>=21&&n<=35)return "meal";
+ if(n===44||n===45)return "settings";        /* 体重の記録・編集は設定 */
+ if(n===47)return "trend";
+ if(n>=36&&n<=50)return "exercise";
+ if(n===67)return "settings";                /* 初期残高は設定 */
+ if(n>=51&&n<=75)return "finance";
+ if(n>=81&&n<=83)return "todo";
+ if(n===84)return "contacts";
+ if(n>=76&&n<=85)return "memo";
+ if(n>=86&&n<=90)return "mikasa";
+ if(n>=91&&n<=93)return "trend";
+ if(n===95||n===99)return "home";
+ return "settings";                          /* バックアップ・復元・全部確認 */
+}
+function goTutorialStage(n){go(tutorialStageTarget(n))}
+function tutorialBannerHTML(){try{autoStages();const d=deviceChecksData();let n=1;while(n<=100&&d["stage"+n])n++;if(n>100)return"";return '<div onclick="goTutorialStage('+n+')" style="cursor:pointer;background:#fff7ed;color:#7c2d12;border:1px solid #fed7aa;border-radius:12px;padding:8px 12px;margin:6px 0;font-weight:800">❗️ 次はステージ '+n+'：'+esc(TUTORIAL_STAGES[n-1])+'</div>'}catch(e){return""}}
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -12710,7 +12731,7 @@ function tutorialHTML(){autoStages();
   const unlocked=start===1||done>=start-1;
   h+='<h3>'+g+'（'+gd+'／'+c+'）</h3>';
   if(!unlocked)h+='<p class="muted">前のカテゴリをクリアすると開きます。</p>';
-  else for(let i=1;i<=c;i++){const id="stage"+(n+i);h+='<div class="row"><button type="button" class="btn small '+(d[id]?"primary":"")+'" onclick="toggleDeviceCheck(\''+id+'\')">'+(d[id]?"✓":"確認")+'</button><span class="grow"><b>ステージ '+(n+i)+'</b><small>'+esc(TUTORIAL_STAGES[n+i-1])+'</small></span></div>'}
+  else for(let i=1;i<=c;i++){const id="stage"+(n+i);h+='<div class="row"><button type="button" class="btn small '+(d[id]?"primary":"")+'" onclick="toggleDeviceCheck(\''+id+'\')">'+(d[id]?"✓":"確認")+'</button><span class="grow" style="cursor:pointer" onclick="goTutorialStage('+(n+i)+')"><b>ステージ '+(n+i)+'</b><small>'+esc(TUTORIAL_STAGES[n+i-1])+'</small></span></div>'}
   n+=c;done+=gd;
  }
  h+='<p><b>全体 '+done+'／100</b></p><button type="button" class="btn full" onclick="resetTutorial()">チュートリアルをリセット</button></div></details>';
@@ -12846,6 +12867,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月18日","v10.28.84","チュートリアルの次のステージをタップしたら、その作業のページへ行くようにした。既存の記録はそのまま"],
  ["2026年12月18日","v10.28.83","初期化と復旧で失敗したら成功表示を出さず、エラーを記録・表示するようにし、保存完了後にIndexedDBを消すようにした。既存の記録はそのまま"],
  ["2026年12月18日","v10.28.82","暗い画面でチュートリアルの次のステージと水の−ボタンが見えなかったのを直した。既存の記録はそのまま"],
  ["2026年12月18日","v10.28.78","エラーの行番号と内容を記録するようにした。既存の記録はそのまま"],
