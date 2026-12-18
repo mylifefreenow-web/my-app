@@ -1800,6 +1800,8 @@ html[data-theme=dark] .seg button.on{background:#636366}
 .nav{background:rgba(255,255,255,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 8px 28px rgba(0,0,0,.14)}
 html[data-theme=dark] .nav{background:rgba(28,28,30,.85)}
 .edit-sheet{border-radius:28px 28px 0 0}
+/* お金の入力は全画面。後ろの画面を見せない */
+.todo-sheet.fin-full{top:0;height:100dvh;max-height:100dvh;border-radius:0;padding-top:calc(14px + env(safe-area-inset-top))}
 /* v10.28.4: ミカサはLINE風 */
 .line-chat{background:#8cabd8;border-left:0;color:#111}
 .line-chat .muted{color:#33475f}
@@ -3183,7 +3185,7 @@ function debtSheetHTML(){
  }
  h+='<label class="field"><span>メモ（任意）</span><input type="text" id="debt-memo" value="'+esc(f.memo)+'" placeholder="例：今月分"></label>'
   +'<button type="button" class="savebtn" onclick="saveDebtPayment()">'+(f.id?"保存する":"返済を記録する")+'</button>';
- return editSheetHTML(f.id?"返済の記録を編集":"返済を記録する","cancelDebtEdit()",h,f.id?"deleteDebtPayment('"+f.id+"')":"");
+ return editSheetHTML(f.id?"返済の記録を編集":"返済を記録する","cancelDebtEdit()",h,f.id?"deleteDebtPayment('"+f.id+"')":"", "fin-full");
 }
 
 function latestWeight(){const w=[...data.weights].sort((a,b)=>a.date.localeCompare(b.date));return w.length?w[w.length-1].kg:null}
@@ -3637,8 +3639,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.100";
-const APP_BUILD="2026/12/19 04:36";
+const APP_VERSION="v10.28.101";
+const APP_BUILD="2026/12/19 04:39";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -5013,7 +5015,7 @@ function debitSheetHTML(){
   +'</select></label></div>'
   +(f0.id&&f0.accountId!==f.accountId?'<p class="muted">元の口座（'+esc(accName(f0.accountId))+'）は引き落としでは選べないため、銀行口座に寄せています。保存すると銀行口座になります。</p>':"")
   +'<button type="button" class="savebtn" onclick="saveDebit()">'+(f.id?"保存する":"登録する")+'</button>';
- return editSheetHTML(f.id?"引き落としを編集":"引き落としを登録","cancelDebitEdit()",inner,f.id?"deleteDebit('"+f.id+"')":"");
+ return editSheetHTML(f.id?"引き落としを編集":"引き落としを登録","cancelDebitEdit()",inner,f.id?"deleteDebit('"+f.id+"')":"", "fin-full");
 }
 function saveDebit(){
  const name=($("debit-name").value||"").trim();
@@ -8013,7 +8015,7 @@ function closeFinForm(){if(!ui.finForm||!ui.finForm.id)clearDraft("fin");ui.finF
 function finSheetHTML(){
  ensureFinForm();const f=ui.finForm;
  const steps=finSteps(f),step=steps[Math.min(ui.finStep||0,steps.length-1)];
- return editSheetHTML(f.id?"記録を編集":"家計簿に記録","closeFinForm()",finFormHTML()+((step==="amount"||step==="confirm")?finBarHTML():""));
+ return editSheetHTML(f.id?"記録を編集":"家計簿に記録","closeFinForm()",finFormHTML()+((step==="amount"||step==="confirm")?finBarHTML():""),null,"fin-full");
 }
 /* 家計簿は1画面1つずつ進む。選択肢は前の選択で絞る */
 function finAccountIds(f){
@@ -13095,6 +13097,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.101","お金の入力画面を全画面にして、後ろの画面を見せないようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.100","家計簿の赤い＋ボタンを戻した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.99","家計簿トップからタバコと買い物カートを外し、お金画面の余計な情報をさらに減らした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.97","残高合計を折りたたみ、家計簿の＋ボタンの重なりを消した。既存の記録はそのまま"],
