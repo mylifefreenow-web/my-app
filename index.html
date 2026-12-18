@@ -2026,7 +2026,7 @@ function seed(){return{
   {id:"kw-kochin",word:"工賃",type:"income",categoryId:"inc1",catName:"作業所B工賃",accountId:""},
   {id:"kw-nenkin",word:"年金",type:"income",categoryId:"inc2",catName:"障害年金",accountId:""},
   {id:"kw-hogo",word:"保護費",type:"income",categoryId:"inc0",catName:"生活保護費",accountId:""},
-  {id:"kw-water-1cup",word:"水 1杯",type:"water",categoryId:"",catName:"水分",accountId:""}],
+  {id:"kw-water-1cup",word:"水",type:"water",categoryId:"",catName:"水分",accountId:""}],
  fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:250000,payments:[]},setupGuide:{skipped:{},doneSteps:[]},deviceChecks:{},morningChecks:{},bentoDismissed:{},debits:[],sleepLogs:[],sleepPending:null,usage:{},drafts:{},weatherCache:null,lastBackupAt:"",defaultListsDone:false,defaultContactFoldersDone:false
 }}
 let storageOK=true;
@@ -3572,7 +3572,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.21";
+const APP_VERSION="v10.28.22";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -8960,7 +8960,7 @@ function defaultMikasaKeywords(){
   ["水道代","expense","水道"],["通信費","expense","通信費"],["家賃","expense","家賃"],
   ["管理費","expense","管理費"],["タバコ","expense","雑費"],["サブスク","expense","サブスク"],
   ["交通費","expense","交通費"],["工賃","income","作業所B工賃"],["年金","income","障害年金"],
-  ["保護費","income","生活保護費"],["水 1杯","water","水分"],
+  ["保護費","income","生活保護費"],["水","water","水分"],
   ["予定","category","schedule"],["食事","category","meal"],["運動","category","exercise"],
   ["家計簿","category","finance"],["メモ","category","memo"],["Todo","category","todo"],
   ["連絡帳","category","contact"]];
@@ -12701,7 +12701,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.28.21","並びをフォルダ・メモ・Todoにそろえた。既存の記録はそのまま"],
+ ["2026年12月18日","v10.28.22","ミカサのキーワードを水だけにして水1杯として記録するようにした。既存の記録はそのまま"],
+  ["2026年12月18日","v10.28.21","並びをフォルダ・メモ・Todoにそろえた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.20","クイック記録のタブ順をメモ・ミカサ・家計簿にした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.19","クイック記録をタブ式にした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.18","ホームのクイック記録をミカサ・メモ・家計簿にした。既存の記録はそのまま"],
@@ -13599,15 +13600,15 @@ function migrateTobaccoCategoryIcon(){
 function migrateWaterKeyword(){
  if(!Array.isArray(data.mikasaKeywords))data.mikasaKeywords=defaultMikasaKeywords();
  const norm=v=>String(v||"").replace(/[\s　]+/g,"").toLowerCase();
- const existing=data.mikasaKeywords.find(k=>k&&norm(k.word)===norm("水 1杯"));
+ const existing=data.mikasaKeywords.find(k=>k&&norm(k.word)===norm("水"));
  if(existing){
-  existing.word="水 1杯";existing.type="water";
+  existing.word="水";existing.type="water";
   existing.categoryId="";existing.catName="水分";existing.accountId="";
   if(!existing.id)existing.id=data.mikasaKeywords.some(k=>k.id==="kw-water-1cup")?uid():"kw-water-1cup";
   return;
  }
  const id=data.mikasaKeywords.some(k=>k.id==="kw-water-1cup")?uid():"kw-water-1cup";
- data.mikasaKeywords.push({id,word:"水 1杯",type:"water",categoryId:"",catName:"水分",accountId:""});
+ data.mikasaKeywords.push({id,word:"水",type:"water",categoryId:"",catName:"水分",accountId:""});
 }
 /* v10.5.1: ハム1枚と朝ごはんセット（白米100g・目玉焼き・ハム1枚）を一度だけ追加する。
    既存の「朝ごはん」が初期値のまま（300kcalの1点）なら中身を3点に置き換え、
