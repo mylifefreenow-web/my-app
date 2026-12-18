@@ -3598,7 +3598,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.69";
+const APP_VERSION="v10.28.70";
 const APP_BUILD="2026/12/18 19:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12844,7 +12844,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.28.69","初期化でIndexedDBの内部データも消すようにした。既存の記録はそのまま"],
+ ["2026年12月18日","v10.28.70","IndexedDBから復旧できるようにした。既存の記録はそのまま"],
+  ["2026年12月18日","v10.28.69","初期化でIndexedDBの内部データも消すようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.68","初期化の件数に体重・水分・睡眠・返済も含めた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.67","古いバックアップでもデフォルトリストを作らないようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.66","初期化でデフォルトリストも作らないようにした。既存の記録はそのまま"],
@@ -13360,6 +13361,7 @@ function purgeAllTrash(){
  for(const k of kinds)data[k]=(data[k]||[]).filter(x=>!x.deletedAt);
  save();toast("ゴミ箱を全部削除しました");render();
 }
+async function restoreFromIDB(){try{const all=await idbAll();const t=all["__data__"];if(t){data=normalizeData(JSON.parse(t));ensureFields();save();render();toast("IndexedDBから復旧しました")}}catch(e){}}
 function deleteAll(){const n=alive(data.transactions).length+alive(data.meals).length+alive(data.exLogs).length+alive(data.schedules).length+alive(data.notes).length+alive(data.todos).length+alive(data.contacts).length+alive(data.weights).length+Object.keys(data.water||{}).length+alive(data.sleepLogs).length+alive(data.debt.payments).length;if(!confirm("本当にすべての記録を削除しますか？\n消えるもの：家計簿・食事・運動・予定・メモ・Todo・連絡帳など約"+n+"件と、体重・水分・睡眠・返済の記録。\nゴミ箱にも残らず、元に戻せません。先にバックアップをおすすめします。"))return;
  if(!confirm("最終確認です。本当に削除してよいですか？\nこの操作は取り消せません。"))return;
  const keep={display:data.display};data=seed();if(keep.display)data.display=keep.display;ensureFields();save();try{idbOpen().then(db=>{const tx=db.transaction("photos","readwrite");tx.objectStore("photos").clear()})}catch(e){}toast("すべて削除しました");render()}
