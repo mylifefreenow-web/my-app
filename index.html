@@ -3647,8 +3647,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.112";
-const APP_BUILD="2026/12/19 05:19";
+const APP_VERSION="v10.28.113";
+const APP_BUILD="2026/12/19 05:22";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -8280,7 +8280,7 @@ function saveFin(continueInput){
  if(rec.type==="expense"&&rec.accountId==="cash")markStage(53);
  if(rec.type==="expense"&&rec.accountId==="bank")markStage(54);
  if(rec.type==="expense"&&rec.accountId==="paypay")markStage(55);
- if(topupRec){markStage(56);if(/amazon/i.test(rec.memo||""))markStage(57)}
+ if(topupRec){markStage(56);const rc=byId(data.expenseCats,rec.categoryId);if(/amazon/i.test(rec.memo||"")||/amazon/i.test(rc?rc.name:""))markStage(57)}
  if(rec.type==="transfer")markStage(60);
  if(rec.split)markStage(64);
  if(rec.type==="transfer"&&rec.toAccountId==="pasmo")markStage(70);
@@ -12955,7 +12955,7 @@ function autoStages(){
   set(54,tx.some(x=>x.type==="expense"&&x.accountId==="bank"));
   set(55,tx.some(x=>x.type==="expense"&&x.accountId==="paypay"));
   set(56,tx.some(x=>x.type==="transfer"&&x.toAccountId==="paypay"&&/不足/.test(x.memo||"")));
-  set(57,tx.some(x=>/amazon/i.test(x.memo||"")));
+  set(57,tx.some(x=>/amazon/i.test(x.memo||"")||/amazon/i.test(catName(x)||"")));
   set(60,tx.some(x=>x.type==="transfer"));
   set(61,(data.debits||[]).length);
   set(63,tx.some(x=>x.type==="income"&&catName(x)==="生活保護費"));
@@ -12967,6 +12967,11 @@ function autoStages(){
   set(82,aliveA(data.todos).some(x=>x.done));
   set(96,data.lastBackupAt);
  }
+ /* Amazon不足チャージは既存記録でも済みにする */
+ const txAll=(data.transactions||[]).filter(x=>x&&!x.deletedAt);
+ const catNameAll=t=>{const c=byId(t.type==="income"?data.incomeCats:data.expenseCats,t.categoryId);return c?c.name:""};
+ if(txAll.some(x=>x.type==="transfer"&&x.toAccountId==="paypay"&&/不足/.test(x.memo||"")))set(56,true);
+ if(txAll.some(x=>/amazon/i.test(x.memo||"")||/amazon/i.test(catNameAll(x))))set(57,true);
  let all=true;for(let i=1;i<=99;i++)if(!d["stage"+i]){all=false;break}
  if(all)d.stage100=true;
 }
@@ -13116,6 +13121,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.113","チュートリアル57がAmazonカテゴリでも進むように直した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.112","お金の専用ページの「閉じる」を大きく目立たせ、先月・今月・翌月の並びを直した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.111","お金の専用ページの上に「閉じる」を表示した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.109","家計簿入力の右上に残高ボタンを付け、食費・タバコで銀行口座も選べるようにした。既存の記録はそのまま"],
