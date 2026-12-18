@@ -3598,7 +3598,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.49";
+const APP_VERSION="v10.28.50";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12700,13 +12700,14 @@ function autoStages(){const d=deviceChecksData();const set=(n,v)=>{if(v)d["stage
  set(76,(data.notes||[]).length);set(81,(data.todos||[]).length);}
 function tutorialHTML(){autoStages();
  const d=deviceChecksData();let n=0,done=0;
- let h='<details class="acc" open><summary>動作確認チュートリアル</summary><div class="inner"><p class="muted">順番に確認して、できたら押してください。次のカテゴリが開きます。</p>';
+ let next=1;while(next<=100&&d['stage'+next])next++;
+ let h='<details class="acc" open><summary>動作確認チュートリアル</summary><div class="inner"><p><b>❗️ 次はステージ '+next+'：'+esc(TUTORIAL_STAGES[next-1]||'完了')+'</b></p><p class="muted">できたら確認を押してください。</p>';
  for(const [g,c] of TUTORIAL_GROUPS){
   const start=n+1;let gd=0;for(let i=1;i<=c;i++)if(d["stage"+(n+i)])gd++;
   const unlocked=start===1||done>=start-1;
   h+='<h3>'+g+'（'+gd+'／'+c+'）</h3>';
   if(!unlocked)h+='<p class="muted">前のカテゴリをクリアすると開きます。</p>';
-  else for(let i=1;i<=c;i++){const id="stage"+(n+i);h+='<div class="row"><button type="button" class="btn small '+(d[id]?"primary":"")+'" onclick="toggleDeviceCheck(\''+id+'\')">'+(d[id]?"✓":"確認")+'</button><span class="grow"><b>ステージ '+(n+i)+'</b><small>'+g+'の操作を確認する</small></span></div>'}
+  else for(let i=1;i<=c;i++){const id="stage"+(n+i);h+='<div class="row"><button type="button" class="btn small '+(d[id]?"primary":"")+'" onclick="toggleDeviceCheck(\''+id+'\')">'+(d[id]?"✓":"確認")+'</button><span class="grow"><b>ステージ '+(n+i)+'</b><small>'+esc(TUTORIAL_STAGES[n+i-1])+'</small></span></div>'}
   n+=c;done+=gd;
  }
  h+='<p><b>全体 '+done+'／100</b></p></div></details>';
@@ -12841,7 +12842,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.28.49","ポップアップを最前面にし、固定中は幅も動かないようにした。既存の記録はそのまま"],
+ ["2026年12月18日","v10.28.50","次のステージを❗️で分かるようにし、詳細表示を直した。既存の記録はそのまま"],
+  ["2026年12月18日","v10.28.49","ポップアップを最前面にし、固定中は幅も動かないようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.48","ポップアップを一番前にし、左メニュー固定の状態が分かるようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.47","左メニューを固定でき、境界をドラッグして幅を変えられるようにした。ステージの自動完了も入れた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.46","チュートリアルの各ステージに具体的な確認内容を入れた。既存の記録はそのまま"],
