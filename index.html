@@ -1576,6 +1576,10 @@ html[data-font="large"] .formactions>.btn.wide{min-height:48px!important;font-si
 .h2{font-size:17px;font-weight:800;letter-spacing:.01em;margin:0 0 8px;text-align:left}
 details.acc>summary{font-size:15.5px;font-weight:800;text-align:left}
 .fin-group,.set-group,.drawer-sec,.menu-label{text-align:left;font-size:13px;font-weight:800;color:var(--sub);letter-spacing:.05em;margin:18px 2px 7px}
+.fin-group{font-size:21px;font-weight:800;color:var(--ink);letter-spacing:0;margin:24px 2px 6px}
+details.acc.fin-tint-a{background:color-mix(in srgb,var(--surface) 92%,#3d9dbd)}
+details.acc.fin-tint-b{background:color-mix(in srgb,var(--surface) 92%,#3da97c)}
+details.acc.fin-tint-c{background:color-mix(in srgb,var(--surface) 92%,#e09a4e)}
 .daysec{text-align:left;font-size:14.5px;font-weight:800;padding:6px 10px}
 .field>span{text-align:left;font-size:14px;font-weight:700;color:var(--sub)}
 .finsec-head{text-align:left;font-size:13px}
@@ -3639,8 +3643,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.105";
-const APP_BUILD="2026/12/19 04:58";
+const APP_VERSION="v10.28.106";
+const APP_BUILD="2026/12/19 04:59";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -7903,13 +7907,14 @@ function financeHTML(){
   +"</div></details>";
  const ym=ui.finMonth,ms=monthSummary(ym);
  h+=usableMoneyHTML(ym);
- /* v10.11.2: レシート・チャージ類は1つの折りたたみにまとめて、開いた直後を短くする */
- h+='<details class="acc" ontoggle="ui.finToolsOpen=this.open;if(!this.open)ui.receiptOpen=false"'
+ h+='<div class="fin-group">チャージ</div>';
+ h+='<details class="acc fin-tint-a" ontoggle="ui.finToolsOpen=this.open;if(!this.open)ui.receiptOpen=false"'
   +((ui.finToolsOpen||ui.receiptOpen)?" open":"")
   +'><summary>レシート・チャージ</summary><div class="inner">'
   +paypaySectionHTML()+pasmoSectionHTML()+supermarketSectionHTML()
   +'</div></details>';
- h+='<details class="acc" style="margin-top:14px"><summary>今月<span class="muted">　収支 '+yen(ms.balance)+'</span></summary><div class="inner">';
+ h+='<div class="fin-group">今月と記録</div>';
+ h+='<details class="acc fin-tint-b"><summary>今月<span class="muted">　収支 '+yen(ms.balance)+'</span></summary><div class="inner">';
  h+='<div class="card" style="box-shadow:none;border:0;padding:0"><div class="btns" style="align-items:center"><button class="btn small" onclick="moveFinMonth(-1)">◀</button><b style="flex:1;text-align:center">'+ym.replace("-","年")+'月</b><button class="btn small" onclick="moveFinMonth(1)">▶</button></div>'
   +'<div class="stats"><div><small>収入</small><b class="pos" style="font-size:24px">'+yenHTML(ms.income)+'</b></div>'
   +'<div><small>支出</small><b class="neg" style="font-size:24px">'+yenHTML(ms.expense)+'</b></div>'
@@ -7986,7 +7991,7 @@ function financeHTML(){
    return '<div class="row rowtap"'+lpAttrs("tx",t.id)+' onclick="editFin(\''+t.id+'\')"><span class="grow"><b>'+title+'</b><small>'+sub+'</small></span><b class="'+(t.type==="income"?"pos":t.type==="expense"?"neg":"")+'">'
     +(t.type==="income"?"+":t.type==="expense"?"−":"")+yen(t.amount)+'</b><span class="chev">›</span></div>'};
  /* 記録はデフォルトで閉じる。開くと1ヶ月分、新着が上 */
- h+='<details class="acc" style="margin-top:14px" ontoggle="ui.finRecordsOpen=this.open"'+(ui.finRecordsOpen?" open":"")
+ h+='<details class="acc fin-tint-b" style="margin-top:10px" ontoggle="ui.finRecordsOpen=this.open"'+(ui.finRecordsOpen?" open":"")
   +'><summary>記録<span class="muted">　'+ym.replace("-","年")+'月・'+txs.length+'件</span></summary><div class="inner">'+helpBox("financeRecord")
   +'<div class="btns" style="margin:4px 0 8px">'
   +'<button type="button" class="btn small" style="flex:1" onclick="moveFinMonth(-1)">先月</button>'
@@ -7995,6 +8000,7 @@ function financeHTML(){
   +(txs.length?txs.map(txRow).join("")
     :emptyHTML("この月の記録はありません。",'<button class="btn primary" onclick="openFinForm()">＋ 記録する</button>'))
   +'</div></details>';
+ h+='<div class="fin-group">ふりかえり</div>';
  h+=fixedProposalsHTML();
  h+=debitsHTML();
  h+=MEMO_STATS.map(c=>memoStatsCardHTML(c)).join("");
@@ -13095,6 +13101,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.106","家計簿トップをグループ分けし、見出しを大きく、薄く色付けした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.105","「前回と同じ」ボタンが入力欄に反映されない問題を直し、家計簿トップの見出しを短くした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.103","残高をデフォルトで開き、記録はデフォルトで閉じて1ヶ月分を新着順に出すようにした。先月・今月・翌月のバーを付けた。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.102","確認画面の各項目の「直す」を消した。変更は戻るボタンから。既存の記録はそのまま"],
