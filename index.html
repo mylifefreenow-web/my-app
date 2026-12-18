@@ -3598,7 +3598,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.58";
+const APP_VERSION="v10.28.59";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12699,7 +12699,7 @@ function autoStages(){const d=deviceChecksData();if(d.tutorialResetAt)return;con
  set(21,(data.meals||[]).length);set(36,(data.exLogs||[]).length);set(41,(data.water&&data.water[today()]>0));
  set(51,(data.transactions||[]).some(x=>x.type==="income"));set(52,(data.transactions||[]).some(x=>x.type==="expense"));
  set(76,(data.notes||[]).length);set(81,(data.todos||[]).length);}
-function resetTutorial(){const d=deviceChecksData();for(let i=1;i<=100;i++)delete d["stage"+i];d.tutorialResetAt=Date.now();save();render();toast("チュートリアルをリセットしました")}
+function resetTutorial(){const d=deviceChecksData();for(let i=1;i<=100;i++)delete d["stage"+i];d.tutorialResetAt=true;save();render();toast("チュートリアルをリセットしました")}
 function tutorialHTML(){autoStages();
  const d=deviceChecksData();let n=0,done=0;
  let next=1;while(next<=100&&d['stage'+next])next++;
@@ -12844,7 +12844,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.28.58","リセット後は自動完了しないようにした。既存の記録はそのまま"],
+ ["2026年12月18日","v10.28.59","チュートリアルリセット後のバックアップ復元を直した。既存の記録はそのまま"],
+  ["2026年12月18日","v10.28.58","リセット後は自動完了しないようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.57","チュートリアルの完了をリセットできるようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.56","お金の初期残高・編集削除・二重入力をチュートリアルに入れた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.55","PASMO・クレジット・ポイント・残高不足・月替わりをチュートリアルに入れた。既存の記録はそのまま"],
@@ -13535,7 +13536,7 @@ function validateBackupData(d){
 ||(d.setupGuide.doneSteps!==undefined&&!Array.isArray(d.setupGuide.doneSteps))))return"初期設定ガイドのデータが不正です";
 if(d.deviceChecks!==undefined){
 if(!isObj(d.deviceChecks))return"実機確認のデータが不正です";
-for(const k in d.deviceChecks)if(typeof d.deviceChecks[k]!=="boolean")return"実機確認のデータが不正です";
+for(const k in d.deviceChecks)if(typeof d.deviceChecks[k]!=="boolean"&&typeof d.deviceChecks[k]!=="number")return"実機確認のデータが不正です";
 }
 if(d.morningChecks!==undefined){
 if(!isObj(d.morningChecks))return"朝の確認のデータが不正です";
