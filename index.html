@@ -3643,8 +3643,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.106";
-const APP_BUILD="2026/12/19 04:59";
+const APP_VERSION="v10.28.107";
+const APP_BUILD="2026/12/19 05:01";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -3671,11 +3671,10 @@ function pageGuideHTML(){
   +'</p>';
 }
 function openMorning(){
- tab="home";ui.homeOpen="morning";ui.drawerOpen=false;ui._drawerShown=false;
+ tab="home";ui.morningOpen=true;ui.drawerOpen=false;ui._drawerShown=false;
  render();
- try{const el=document.getElementById("menu-morning")||document.getElementById("tile-morning");
-  if(el&&el.scrollIntoView)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"})}catch(e){}
 }
+function closeMorning(){ui.morningOpen=false;render()}
 function morningEntryHTML(){
  if(!morningVisible())return "";
  const n=morningRemaining();
@@ -5624,8 +5623,7 @@ function homeHTML(){
   badge:bd.home+bd.meal+bd.exercise+bd.schedule});
  todayItems.push({id:"schedule",icon:"📅",title:"次の予定",summary:schedSummary,detail:schedDetail,badge:bd.schedule});
  h+='<div class="gamemenu">';
- if(morningVisible())h+=morningListHTML();
- else h+='<div class="card" role="button" tabindex="0" onclick="go(\'trend\')"><h2 class="h2">✅ 今日の進み具合</h2><p class="muted" style="margin:4px 0 0">'
+ if(!morningVisible())h+='<div class="card" role="button" tabindex="0" onclick="go(\'trend\')"><h2 class="h2">✅ 今日の進み具合</h2><p class="muted" style="margin:4px 0 0">'
   +(st.count>0?"連続記録 "+st.count+"日目":"連続記録はまだ0日")
   +"・"+balSummary+'</p></div>';
  h+='<div class="homewater"><span>💧 水 '+waterCupsOn(today())+'／'+waterTarget().cups+'杯</span><div class="homewater-track"><i style="width:'+Math.min(100,waterCupsOn(today())/waterTarget().cups*100)+'%"></i><em style="left:'+(5/waterTarget().cups*100)+'%"></em></div>'
@@ -5649,6 +5647,7 @@ function homeHTML(){
    detail:weightCardHTML(),badge:bd.weight}
  ],openId);
  h+="</div>";
+ if(ui.morningOpen)h+=editSheetHTML("朝の確認リスト","closeMorning()",morningListHTML(),null,"fin-full");
  return h;
 }
 /* v8.8.0: 体重グラフ（点に日付・kg、目標の破線、薄い塗り、軸の目盛り） */
@@ -13101,6 +13100,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.107","ホーム下の開いた朝の確認リストを消し、上の入口から開く形にした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.106","家計簿トップをグループ分けし、見出しを大きく、薄く色付けした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.105","「前回と同じ」ボタンが入力欄に反映されない問題を直し、家計簿トップの見出しを短くした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.103","残高をデフォルトで開き、記録はデフォルトで閉じて1ヶ月分を新着順に出すようにした。先月・今月・翌月のバーを付けた。既存の記録はそのまま"],
