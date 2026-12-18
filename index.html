@@ -3495,7 +3495,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.27.56";
+const APP_VERSION="v10.27.57";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -3577,9 +3577,9 @@ const HELP_TEXT={
  mealSet:"よく食べる組み合わせを1回で入れられます。例：作業所B弁当を押すと、お弁当・白米150g・味噌汁が入ります。入れた後に数量も変えられます。",
  mealFoods:"よく使う食品は前に出てきます。食品を押すと追加され、もう一度押すと数が増えます。＋／−で量を変えられます。一覧にないものは下の手動欄に食品名とkcalを入れてください。",
  mealStats:"直近7日・30日の平均です。記録のある日だけで平均するので、記録していない日は0kcalとして数えません。",
- exerciseKind:"有酸素は散歩やトレッドミルなど、続けて体を動かす運動です。軽作業は座ってお菓子の箱を折ったりチラシを数えたりする軽い作業で、時間は2時間と4時間の2択です。筋トレは重さを使って筋肉に力を入れる運動です。下の＋を押して種類を選ぶと、その種類だけの入力シートが開きます。記録をタップすると編集シートが開きます。",
+ exerciseKind:"有酸素は散歩やトレッドミルなど、続けて体を動かす運動です。軽作業は座ってお菓子の箱を折ったりチラシを数えたりする軽い作業で、時間は2時間・3時間・4時間の3択です。筋トレは重さを使って筋肉に力を入れる運動です。下の＋を押して種類を選ぶと、その種類だけの入力シートが開きます。記録をタップすると編集シートが開きます。",
  exType:"実際に行った種目を選んでください。種目ごとに運動の強さが違うため、消費カロリーの目安も変わります。",
- exTime:"横スクロールで20分・30分・40分・60分から選べます。それ以上や25分のような端数は、下の小さな欄に直接入力してください。長く運動した日は、記録をもう1件追加しても大丈夫です。軽作業だけは、2時間と4時間の2択です。",
+ exTime:"横スクロールで20分・30分・40分・60分から選べます。それ以上や25分のような端数は、下の小さな欄に直接入力してください。長く運動した日は、記録をもう1件追加しても大丈夫です。軽作業だけは、2時間・3時間・4時間の3択です。",
  exStrength:"重量は使った重さ、セット数はひとまとまりの回数、回数は1セットで何回したかです。例：20kgを10回×3セットなら、重量20・回数10・セット数3です。",
  exCalc:"消費カロリーは目安です。有酸素は運動の強さ・時間・体重から計算します。筋トレは、回数×セット数から運動した時間の目安を出し、重量の分も少し足して計算します。回数やセット数を増やすと消費も増えます。体重を記録すると、より合った目安になります。",
  exStats:"直近7日間の運動消費を7で割った、1日あたりの平均です。運動しなかった日も含めて計算します。",
@@ -7349,7 +7349,7 @@ function exerciseHTML(){
  return h+(ui.exFormOpen&&ui.exForm?exSheetHTML():"");
 }
 const EX_MINUTE_OPTIONS=[20,30,40,60];
-const LIGHT_WORK_MINUTES=[120,240];
+const LIGHT_WORK_MINUTES=[120,180,240];
 function setExType(id){
  ensureExForm();syncExForm();const f=ui.exForm;
  f.typeId=id;
@@ -7426,8 +7426,8 @@ function exSheetHTML(){
  h+="</div>";
  if(f.kind==="cardio"&&isLightWorkType(byId(data.exTypes,f.typeId))){
   h+='<div class="field"><span>作業した時間'+helpBtn("exTime")+'</span>'+helpBox("exTime")
-   +'<p class="muted" style="margin:0 0 8px">座っての軽い作業（お菓子の箱折り・チラシ数えなど）です。2時間か4時間から選んでね。</p>'
-   +pulldownHTML("作業した時間",f.minutes,LIGHT_WORK_MINUTES.map(m=>[m,exMinutesLabel(m)]),"setExField('minutes',Number(this.value))")+"</div>";
+   +'<p class="muted" style="margin:0 0 8px">座っての軽い作業（お菓子の箱折り・チラシ数えなど）です。2時間・3時間・4時間から選んでね。</p>'
+   +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+LIGHT_WORK_MINUTES.map(m=>'<button type="button" class="chip'+(Number(f.minutes)===m?" on":"")+'" style="min-height:56px;font-size:17px" onclick="setExField(\'minutes\','+m+')">'+(Number(f.minutes)===m?"✓ ":"")+exMinutesLabel(m)+'</button>').join("")+'</div></div>';
  }else if(f.kind==="cardio"){
   h+='<div class="field"><span>運動した時間'+helpBtn("exTime")+'</span>'+helpBox("exTime")
    +pulldownHTML("運動した時間",f.minutes,Array.from({length:24},(_,i)=>(i+1)*5).concat(Number(f.minutes)>0&&Number(f.minutes)%5? [Number(f.minutes)]:[]).sort((a,b)=>a-b).map(m=>[m,m+"分"]),"setExField('minutes',Number(this.value))")
@@ -9557,7 +9557,7 @@ function wizSteps(){
     options:sortByUsage(data.exTypes.filter(t=>!t.archived&&t.kind===a.kind),"exTypes")
       .map(t=>({id:t.id,label:t.name+(t.part?"（"+t.part+"）":"")+(a.kind==="strength"?"　"+strengthLoadLabel(t):""),color:a.kind==="cardio"?"#3da97c":"#d96a63"}))});
   if(a.kind==="cardio"&&isLightWorkType(byId(data.exTypes,a.typeId)))
-   steps.push({key:"minutes",q:"軽作業は何時間やった？2時間と4時間の2択だよ",type:"choice",
+   steps.push({key:"minutes",q:"軽作業は何時間やった？",type:"choice",
     options:LIGHT_WORK_MINUTES.map(m=>({id:m,label:exMinutesLabel(m),color:"#3da97c"}))});
   else if(a.kind==="cardio")steps.push({key:"minutes",q:"何分やった？横にスクロールして選んでね（端数は下の欄へ）",type:"number",unit:"分",scroll:true,
     options:EX_MINUTE_OPTIONS.map(m=>({id:m,label:m+"分",color:"#3da97c"}))});
@@ -12623,7 +12623,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.27.56","保存・戻る・削除ボタンの高さと文字と角丸をそろえた。既存の記録はそのまま"],
+ ["2026年12月18日","v10.27.57","軽作業の時間を2・3・4時間の3ボタンにした。既存の記録はそのまま"],
+  ["2026年12月18日","v10.27.56","保存・戻る・削除ボタンの高さと文字と角丸をそろえた。既存の記録はそのまま"],
   ["2026年12月18日","v10.27.55","家計簿の編集画面でメモ欄が見えなかった問題を直した。既存の記録はそのまま"],
   ["2026年12月18日","v10.27.54","ミカサの予定・収入・支出に任意メモを追加し、スキップできるようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.27.53","ミカサで「作業所B」と入れると、予定か工賃か選べるようにした。既存の記録はそのまま"],
