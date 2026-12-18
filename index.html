@@ -3648,8 +3648,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.120";
-const APP_BUILD="2026/12/19 05:35";
+const APP_VERSION="v10.28.121";
+const APP_BUILD="2026/12/19 05:38";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -8014,8 +8014,16 @@ function financeHTML(){
 }
 function accountHistoryHTML(id){
  const a=byId(data.accounts,id);if(!a)return "";
- const txs=(data.transactions||[]).filter(t=>t&&!t.deletedAt&&(t.accountId===id||t.toAccountId===id))
+ const ym=ui.finAccountMonth||today().slice(0,7);
+ const all=(data.transactions||[]).filter(t=>t&&!t.deletedAt&&(t.accountId===id||t.toAccountId===id));
+ const txs=all.filter(t=>t.date.slice(0,7)===ym)
   .sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:(String(x.id)<String(y.id)?1:-1));
+ const inSum=txs.filter(t=>t.type==="income"||(t.type==="transfer"&&t.toAccountId===id)).reduce((sum,t)=>sum+t.amount,0);
+ const outSum=txs.filter(t=>t.type==="expense"||(t.type==="transfer"&&t.accountId===id)).reduce((sum,t)=>sum+t.amount,0);
+ const catTotals={};
+ txs.filter(t=>t.type==="expense").forEach(t=>{const c=byId(data.expenseCats,t.categoryId);const n=c?c.name:"その他";catTotals[n]=(catTotals[n]||0)+t.amount});
+ const year=ym.slice(0,4);
+ const yearOut=all.filter(t=>t.date.slice(0,4)===year&&(t.type==="expense"||(t.type==="transfer"&&t.accountId===id))).reduce((sum,t)=>sum+t.amount,0);
  const row=t=>{
   const cat=t.type==="transfer"?null:byId(t.type==="income"?data.incomeCats:data.expenseCats,t.categoryId);
   const title=t.type==="transfer"?"振替 "+accName(t.accountId)+" → "+accName(t.toAccountId):esc(cat?cat.name:"その他")+(t.split?"（家賃・管理費）":"");
@@ -8023,8 +8031,16 @@ function accountHistoryHTML(id){
   const sign=t.type==="income"?"+":t.type==="expense"?"−":(t.toAccountId===id?"+":"−");
   return '<div class="row rowtap" onclick="editFin(\''+t.id+'\')"><span class="grow"><b>'+title+'</b><small>'+sub+'</small></span><b class="'+(sign==="+"?"pos":"neg")+'">'+sign+yen(t.amount)+'</b><span class="chev">›</span></div>'};
  const body='<p style="margin:4px 0"><span class="bignum">'+yenHTML(balanceOf(id))+'</span></p>'
+  +'<div class="btns" style="margin:8px 0">'
+  +'<button type="button" class="btn small" style="flex:1;order:0" onclick="ui.finAccountMonth=shiftMonth(ui.finAccountMonth||today().slice(0,7),-1);render()">先月</button>'
+  +'<button type="button" class="btn small'+(ym===today().slice(0,7)?" primary":"")+'" style="flex:1;order:0" onclick="ui.finAccountMonth=today().slice(0,7);render()">今月</button>'
+  +'<button type="button" class="btn small" style="flex:1;order:0" onclick="ui.finAccountMonth=shiftMonth(ui.finAccountMonth||today().slice(0,7),1);render()">翌月</button></div>'
+  +'<p class="muted" style="margin:4px 0">'+ym.replace("-","年")+'月　入った '+yen(inSum)+'／出た '+yen(outSum)+'</p>'
+  +'<p class="muted" style="margin:4px 0">'+year+'年　出た合計 '+yen(yearOut)+'／月平均 '+yen(Math.round(yearOut/12))+'</p>'
+  +(Object.keys(catTotals).length?'<div class="card" style="box-shadow:none;border:2px solid var(--line)"><b>カテゴリ別（この月）</b>'
+    +Object.entries(catTotals).sort((a,b)=>b[1]-a[1]).map(e=>'<div class="row"><span class="grow">'+esc(e[0])+'</span><b>'+yen(e[1])+'</b></div>').join("")+'</div>':"")
   +'<p class="muted">取引履歴 '+txs.length+'件（新着が上）</p>'
-  +(txs.length?txs.map(row).join(""):'<p class="muted">この口座の記録はまだありません。</p>')
+   +(txs.length?txs.map(row).join(""):'<p class="muted">この月の記録はありません。</p>')
   +'<button type="button" class="btn primary full" style="margin-top:16px" onclick="ui.finAccountId=null;render()">閉じる</button>';
  return editSheetHTML(esc(a.name)+"の履歴","ui.finAccountId=null;render()",body,null,"fin-full");
 }
@@ -8190,6 +8206,7 @@ function finFormHTML(){
   +(ui.finStep>0?'finGoStep('+(ui.finStep-1)+')':'closeFinForm()')+'">戻る</button></div>';
  return h+"</div>";
 }
+function shiftMonth(ym,n){const[y,m]=ym.split("-").map(Number);return dstr(new Date(y,m-1+n,1)).slice(0,7)}
 function moveFinMonth(n){markStageSave(74);const[y,m]=ui.finMonth.split("-").map(Number);ui.finMonth=dstr(new Date(y,m-1+n,1)).slice(0,7);ui.finTxMoreOpen=false;render()}
 function syncFinForm(){const f=ui.finForm;if(!f)return;
  if($("ff-amount"))f.amount=$("ff-amount").value.replace(/,/g,"");
@@ -13149,6 +13166,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.121","口座履歴に先月・今月・翌月と月・年の合計、カテゴリ別を付けた。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.119","閉じるボタンの大きさと場所を全ページで統一した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.118","家計簿チュートリアルが既存記録で進むようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.117","引き落とし登録画面が専用ページの後ろに隠れないように直した。既存の記録はそのまま"],
