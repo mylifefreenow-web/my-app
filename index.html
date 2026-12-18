@@ -1584,6 +1584,7 @@ details.acc.fin-tint-c{background:color-mix(in srgb,var(--surface) 92%,#e09a4e)}
 details.acc.fin-page[open]{position:fixed;inset:0;z-index:42;margin:0;border-radius:0;overflow-y:auto;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom))}
 details.acc.fin-page[open]>summary{position:sticky;top:0;background:var(--bg);z-index:5;padding:18px 150px 18px 4px;border-bottom:2px solid var(--line);font-size:20px}
 details.acc.fin-page[open]>summary::after{content:"✕ 閉じる";position:absolute;right:4px;top:50%;transform:translateY(-50%);width:auto;white-space:nowrap;word-break:keep-all;background:#e2605c;color:#fff;border-radius:999px;padding:10px 22px;font-size:18px;font-weight:900}
+.tutorial-popup{position:fixed;left:16px;right:16px;top:calc(70px + env(safe-area-inset-top));z-index:500;background:#e2605c;color:#fff;border-radius:18px;padding:16px;font-weight:900;font-size:18px;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.3)}
 .sheet-close{flex:none;white-space:nowrap;background:#e2605c;color:#fff;border:0;border-radius:999px;padding:10px 22px;font-size:18px;font-weight:900;cursor:pointer}
 .daysec{text-align:left;font-size:14.5px;font-weight:800;padding:6px 10px}
 .field>span{text-align:left;font-size:14px;font-weight:700;color:var(--sub)}
@@ -3648,8 +3649,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.121";
-const APP_BUILD="2026/12/19 05:38";
+const APP_VERSION="v10.28.122";
+const APP_BUILD="2026/12/19 05:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -3690,7 +3691,10 @@ function morningEntryHTML(){
 }
 /* チュートリアル自動完了。やった作業のステージをその場で済みにする */
 const BOOT_HAD_STAGE98=!!(typeof data!=="undefined"&&data&&data.deviceChecks&&data.deviceChecks.stage98);
-function markStage(){let changed=false;try{const d=deviceChecksData();for(const n of arguments){if(!d["stage"+n]){d["stage"+n]=true;changed=true}}}catch(e){}return changed}
+function markStage(){let changed=false;const done=[];try{const d=deviceChecksData();for(const n of arguments){if(!d["stage"+n]){d["stage"+n]=true;changed=true;done.push(n)}}}catch(e){}
+ if(done.length&&typeof TUTORIAL_STAGES!=="undefined"){ui.tutorialPopup=done.map(n=>"ステージ"+n+"："+(TUTORIAL_STAGES[n-1]||"")).join("／");
+  setTimeout(()=>{if(ui.tutorialPopup){ui.tutorialPopup=null;render()}},3500)}
+ return changed}
 function markStageSave(){if(markStage.apply(null,arguments)){try{save()}catch(e){}}}
 /* チュートリアルの行き先。ステージごとに、その作業をするページへ行く */
 function tutorialStageTarget(n){
@@ -4461,7 +4465,7 @@ function render(){
  if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
  const prevExSheet=appEl&&appEl.querySelector?appEl.querySelector(".todo-sheet.ex-sheet"):null;
  const prevExScroll=prevExSheet?prevExSheet.scrollTop:null;
- try{$("app").innerHTML=warn+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"") +(ui.photoViewId?photoViewerHTML():"")+(ui.folderCreate?folderCreateSheetHTML():"")+quickAddHTML()+backBtnHTML();
+ try{$("app").innerHTML=warn+(ui.tutorialPopup?'<div class="tutorial-popup" onclick="ui.tutorialPopup=null;render()">チュートリアル成功！<br><small>'+esc(ui.tutorialPopup)+'</small></div>':"")+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"") +(ui.photoViewId?photoViewerHTML():"")+(ui.folderCreate?folderCreateSheetHTML():"")+quickAddHTML()+backBtnHTML();
   if(prevExScroll!==null&&appEl.querySelector){const ns=appEl.querySelector(".todo-sheet.ex-sheet");if(ns){ns.scrollTop=prevExScroll;ns.scrollLeft=0}}}
  catch(err){$("app").innerHTML=warn+'<div class="card"><h2 class="h2">⚠️ 表示エラー</h2><p class="muted">'+esc(err&&err.message||err)+'</p><button type="button" class="btn primary full" onclick="go(\'home\')">ホームへ戻る</button></div>'}
  if(typeof window!=="undefined"&&window.scrollX)window.scrollTo(0,window.scrollY||0);
@@ -8016,7 +8020,10 @@ function accountHistoryHTML(id){
  const a=byId(data.accounts,id);if(!a)return "";
  const ym=ui.finAccountMonth||today().slice(0,7);
  const all=(data.transactions||[]).filter(t=>t&&!t.deletedAt&&(t.accountId===id||t.toAccountId===id));
- const txs=all.filter(t=>t.date.slice(0,7)===ym)
+ const period=ui.finAccountPeriod||"month";
+ const fromDate=period==="week"?dstr(new Date(Date.now()-13*86400000)):period==="3m"?shiftMonth(today().slice(0,7),-2)+"-01":null;
+ const toDate=period==="week"?dstr(new Date(Date.now()-7*86400000)):null;
+ const txs=all.filter(t=>period==="month"?t.date.slice(0,7)===ym:(t.date>=fromDate&&(!toDate||t.date<=toDate)))
   .sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:(String(x.id)<String(y.id)?1:-1));
  const inSum=txs.filter(t=>t.type==="income"||(t.type==="transfer"&&t.toAccountId===id)).reduce((sum,t)=>sum+t.amount,0);
  const outSum=txs.filter(t=>t.type==="expense"||(t.type==="transfer"&&t.accountId===id)).reduce((sum,t)=>sum+t.amount,0);
@@ -8032,9 +8039,12 @@ function accountHistoryHTML(id){
   return '<div class="row rowtap" onclick="editFin(\''+t.id+'\')"><span class="grow"><b>'+title+'</b><small>'+sub+'</small></span><b class="'+(sign==="+"?"pos":"neg")+'">'+sign+yen(t.amount)+'</b><span class="chev">›</span></div>'};
  const body='<p style="margin:4px 0"><span class="bignum">'+yenHTML(balanceOf(id))+'</span></p>'
   +'<div class="btns" style="margin:8px 0">'
+  +[["week","先週"],["month","今月"],["3m","3ヶ月"]].map(x=>'<button type="button" class="btn small'+((ui.finAccountPeriod||"month")===x[0]?" primary":"")+'" style="flex:1;order:0" onclick="ui.finAccountPeriod=\''+x[0]+'\';render()">'+x[1]+'</button>').join("")
+  +'</div>'
+  +((ui.finAccountPeriod||"month")==="month"?'<div class="btns" style="margin:8px 0">'
   +'<button type="button" class="btn small" style="flex:1;order:0" onclick="ui.finAccountMonth=shiftMonth(ui.finAccountMonth||today().slice(0,7),-1);render()">先月</button>'
   +'<button type="button" class="btn small'+(ym===today().slice(0,7)?" primary":"")+'" style="flex:1;order:0" onclick="ui.finAccountMonth=today().slice(0,7);render()">今月</button>'
-  +'<button type="button" class="btn small" style="flex:1;order:0" onclick="ui.finAccountMonth=shiftMonth(ui.finAccountMonth||today().slice(0,7),1);render()">翌月</button></div>'
+  +'<button type="button" class="btn small" style="flex:1;order:0" onclick="ui.finAccountMonth=shiftMonth(ui.finAccountMonth||today().slice(0,7),1);render()">翌月</button></div>':"")
   +'<p class="muted" style="margin:4px 0">'+ym.replace("-","年")+'月　入った '+yen(inSum)+'／出た '+yen(outSum)+'</p>'
   +'<p class="muted" style="margin:4px 0">'+year+'年　出た合計 '+yen(yearOut)+'／月平均 '+yen(Math.round(yearOut/12))+'</p>'
   +(Object.keys(catTotals).length?'<div class="card" style="box-shadow:none;border:2px solid var(--line)"><b>カテゴリ別（この月）</b>'
@@ -13166,6 +13176,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.122","口座履歴に先週・今月・3ヶ月を付け、チュートリアル成功の赤いポップアップを出した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.121","口座履歴に先月・今月・翌月と月・年の合計、カテゴリ別を付けた。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.119","閉じるボタンの大きさと場所を全ページで統一した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.118","家計簿チュートリアルが既存記録で進むようにした。既存の記録はそのまま"],
