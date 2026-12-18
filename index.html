@@ -3598,7 +3598,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.59";
+const APP_VERSION="v10.28.60";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12844,7 +12844,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.28.59","チュートリアルリセット後のバックアップ復元を直した。既存の記録はそのまま"],
+ ["2026年12月18日","v10.28.60","初期化でプロフィールも消えるようにした。既存の記録はそのまま"],
+  ["2026年12月18日","v10.28.59","チュートリアルリセット後のバックアップ復元を直した。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.58","リセット後は自動完了しないようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.57","チュートリアルの完了をリセットできるようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.56","お金の初期残高・編集削除・二重入力をチュートリアルに入れた。既存の記録はそのまま"],
@@ -13353,7 +13354,7 @@ function purgeAllTrash(){
 }
 function deleteAll(){const n=alive(data.transactions).length+alive(data.meals).length+alive(data.exLogs).length+alive(data.schedules).length+alive(data.notes).length+alive(data.todos).length+alive(data.contacts).length;if(!confirm("本当にすべての記録を削除しますか？\n消えるもの：家計簿・食事・運動・予定・メモ・Todo・連絡帳など約"+n+"件と、体重・水分・睡眠・返済の記録。\nゴミ箱にも残らず、元に戻せません。先にバックアップをおすすめします。"))return;
  if(!confirm("最終確認です。本当に削除してよいですか？\nこの操作は取り消せません。"))return;
- const keep={profile:data.profile,display:data.display};data=seed();data.profile=keep.profile;if(keep.display)data.display=keep.display;ensureFields();save();toast("すべて削除しました");render()}
+ const keep={display:data.display};data=seed();if(keep.display)data.display=keep.display;ensureFields();save();toast("すべて削除しました");render()}
 function chatgptSummary(){
  const b=balanceToday(),ms=monthSummary(today().slice(0,7));
  const lines=["私の直近の記録です。生活の目安として、短く分かりやすくアドバイスしてください。医療の診断や指示ではなく、生活の提案にしてください。",""];
