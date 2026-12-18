@@ -3637,8 +3637,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.99";
-const APP_BUILD="2026/12/19 04:33";
+const APP_VERSION="v10.28.100";
+const APP_BUILD="2026/12/19 04:36";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -8005,7 +8005,7 @@ function financeHTML(){
  h+=debitsHTML();
  h+=MEMO_STATS.map(c=>memoStatsCardHTML(c)).join("");
  h+=debtSummaryCardHTML();
- h+='<div style="height:76px"></div>';
+ h+='<div style="height:76px"></div><button class="fab" aria-label="家計簿に記録" onclick="openFinForm()">＋</button>';
  return h+(ui.barMode==="shop"&&ui.shopOpen&&!ui.finFormOpen?shopBarHTML():"")+(ui.finFormOpen?finSheetHTML():"");
 }
 function openFinForm(){const dr=getDraft("fin");ui.finForm=dr?JSON.parse(JSON.stringify(dr.form)):null;ui._draftRestored=dr?"fin":"";ensureFinForm();ui.finFromConfirm=false;ui.finStep=finInitialStep(ui.finForm);ui.finFormOpen=true;tab="finance";render()}
@@ -13095,6 +13095,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.100","家計簿の赤い＋ボタンを戻した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.99","家計簿トップからタバコと買い物カートを外し、お金画面の余計な情報をさらに減らした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.97","残高合計を折りたたみ、家計簿の＋ボタンの重なりを消した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.96","今月のようすを折りたたみ、ミカサの家計簿でも口座を絞るようにした。確認事項はチュートリアルに入れた。既存の記録はそのまま"],
