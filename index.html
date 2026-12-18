@@ -1820,6 +1820,9 @@ html[data-theme=dark] .line-chat{background:#5b7290;color:#111}
 .mm-row{background:var(--surface);border:1px solid var(--line);border-radius:14px;min-height:60px;padding:12px 14px;box-shadow:none}
 .mm-row .mm-name{font-size:17px;font-weight:600}
 .mm-row .mm-meta{color:var(--sub);font-size:14px}
+/* v10.28.17: トップをサンプル風に */
+.home-top{background:linear-gradient(180deg,#a8d8f0,#dff3fb);border-radius:26px;padding:14px;margin-bottom:10px}
+html[data-theme=dark] .home-top{background:linear-gradient(180deg,#274b63,#1c3446)}
 </style>
 </head>
 <body>
@@ -3353,7 +3356,7 @@ function appsHTML(){
 }
 function quickAddHTML(){
  if(!ui.quickAdd)return "";
- const items=[["schedule","📅","予定","日時を決める"],["meal","🍚","食事","食べたもの"],["exercise","🏃","運動","有酸素・筋トレ"],["finance","👛","家計簿","収入か支出"],["memo","📝","メモ","一文・文章"],["todo","✅","Todo","やること"],["contact","📇","連絡帳","病院・お店など"]];
+ const items=[["schedule","📅","予定","日時を決める"],["meal","🍚","食事","食べたもの"],["exercise","🏃","運動","有酸素・筋トレ"],["finance","👛","家計簿","収入か支出"],["memo","📝","メモ","一文・文章"],["contact","📇","連絡帳","病院・お店など"]];
  return '<div class="mm-overlay" onclick="if(event.target===this){ui.quickAdd=false;render()}"><div class="mm-sheet">'
     +'<div style="display:flex;align-items:center;gap:12px"><h2 class="h2" style="flex:1;text-align:center;white-space:nowrap;margin:0">何を記録しますか？</h2><button type="button" class="btn small" style="flex:none;width:auto" onclick="ui.quickAdd=false;render()">閉じる</button></div>' 
   +'<div class="quick-grid">'+items.map(([id,icon,name,sub])=>'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;startWizard(\''+id+'\')"><span style="font-size:26px">'+icon+'</span><b>'+name+'</b><small>'+sub+'</small></button>').join("")
@@ -3565,7 +3568,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.16";
+const APP_VERSION="v10.28.17";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12693,7 +12696,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.28.16","メモとTodoをサンプルのような縦並びの行にした。既存の記録はそのまま"],
+ ["2026年12月18日","v10.28.17","アプリページからTodoを外し、ホーム上部をサンプルのような水色にした。既存の記録はそのまま"],
+  ["2026年12月18日","v10.28.16","メモとTodoをサンプルのような縦並びの行にした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.15","タイトルとボックスの間をさらに詰めた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.14","ホームの今日のようすとおかねとからだを非表示にした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.13","大カテゴリ名とボックスの間をさらに詰めた。既存の記録はそのまま"],
