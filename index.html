@@ -2510,6 +2510,11 @@ function saveBalanceFix(ctx,accountId,excludeId){
  render();
 }
 /* 残高不足の案内ボックス。switchFn は残高のある口座へ切り替える関数名（任意） */
+function withdrawCash(amount){
+ if(balanceOf("bank")<amount){alert("銀行口座の残高が足りません");return}
+ data.transactions.push({id:uid(),type:"transfer",date:today(),amount,categoryId:"",accountId:"bank",toAccountId:"cash",memo:"銀行から引き出し",split:null,deletedAt:null});
+ save();toast("銀行から"+yen(amount)+"下ろしました");render();
+}
 function balanceFixHTML(ctx,accountId,amount,excludeId,switchFn,opts){
  opts=opts||{};
  const sh=shortageOf(accountId,amount,excludeId);
@@ -2530,6 +2535,12 @@ function balanceFixHTML(ctx,accountId,amount,excludeId,switchFn,opts){
   +'<div class="row"><span class="grow">'+esc(accName(accountId))+'残高</span><b>'+yen(sh.balance)+'</b></div>'
   +'<div class="row"><span class="grow">不足分</span><b class="neg">'+yen(sh.shortage)+'</b></div>';
  if(opts.paypayTopup&&accountId==="paypay")h+=paypayTopupHTML(ctx,amount,excludeId);
+ if(accountId==="cash"){
+  const base=Math.ceil(sh.shortage/1000)*1000;
+  const opts2=[base,base+1000,base+2000].filter(v=>balanceOf("bank",excludeId)>=v);
+  if(opts2.length)h+='<p style="margin:10px 0 6px"><b>銀行口座から下ろす金額</b></p>'
+   +opts2.map(v=>'<button type="button" class="btn primary full" style="margin:6px 0" onclick="withdrawCash('+v+')">'+yen(v)+'下ろして記録する</button>').join("");
+ }
  if(open){
   h+='<label class="field"><span>'+esc(accName(accountId))+'の今の残高（円）</span>'
    +'<input type="text" inputmode="numeric" id="bf-input-'+ctx+'" placeholder="例：3,000" oninput="fmtMoney(this)"></label>'
@@ -3644,8 +3655,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.129";
-const APP_BUILD="2026/12/19 06:08";
+const APP_VERSION="v10.28.130";
+const APP_BUILD="2026/12/19 06:21";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -13245,6 +13256,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.130","現金不足のとき、銀行口座から下ろして記録できるようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.129","残高不足の画面を、記録・残高・不足分だけの形に絞った。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.128","引き落としの「残り」を「1週間より先」に言い換えた。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.127","重複の上書きで2件にならず、既存を置き換えるように直した。既存の記録はそのまま"],
