@@ -3647,8 +3647,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.113";
-const APP_BUILD="2026/12/19 05:22";
+const APP_VERSION="v10.28.114";
+const APP_BUILD="2026/12/19 05:24";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -7906,7 +7906,7 @@ function financeHTML(){
  const total=data.accounts.filter(a=>!a.archived).reduce((s,a)=>s+balanceOf(a.id),0);
  /* 表面は実質あと使える額だけ。残高合計と口座ごとは折りたたみの中 */
  h+='<details class="acc" open><summary>残高（合計 '+yen(total)+'）'+helpBtn("financeBalance")+'</summary><div class="inner">'+helpBox("financeBalance")
-  +data.accounts.filter(a=>!a.archived).map(a=>'<div class="row"><span class="grow">'+esc(a.name)+'</span><b style="font-size:20px" class="'+(balanceOf(a.id)<0?"neg":"")+'">'+yenHTML(balanceOf(a.id))+"</b></div>").join("")
+  +data.accounts.filter(a=>!a.archived).map(a=>'<div class="row rowtap" role="button" tabindex="0" onclick="ui.finAccountId=\''+a.id+'\';render()"><span class="grow">'+esc(a.name)+'</span><b style="font-size:20px" class="'+(balanceOf(a.id)<0?"neg":"")+'">'+yenHTML(balanceOf(a.id))+'</b><span class="chev">›</span></div>').join("")
   +"</div></details>";
  const ym=ui.finMonth,ms=monthSummary(ym);
  h+=usableMoneyHTML(ym);
@@ -8009,7 +8009,23 @@ function financeHTML(){
  h+=MEMO_STATS.map(c=>memoStatsCardHTML(c)).join("");
  h+=debtSummaryCardHTML();
  h+='<div style="height:76px"></div><button class="fab" aria-label="家計簿に記録" onclick="openFinForm()">＋</button>';
- return h+(ui.barMode==="shop"&&ui.shopOpen&&!ui.finFormOpen?shopBarHTML():"")+(ui.finFormOpen?finSheetHTML():"");
+ return h+(ui.barMode==="shop"&&ui.shopOpen&&!ui.finFormOpen?shopBarHTML():"")+(ui.finFormOpen?finSheetHTML():"")+(ui.finAccountId?accountHistoryHTML(ui.finAccountId):"");
+}
+function accountHistoryHTML(id){
+ const a=byId(data.accounts,id);if(!a)return "";
+ const txs=(data.transactions||[]).filter(t=>t&&!t.deletedAt&&(t.accountId===id||t.toAccountId===id))
+  .sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:(String(x.id)<String(y.id)?1:-1));
+ const row=t=>{
+  const cat=t.type==="transfer"?null:byId(t.type==="income"?data.incomeCats:data.expenseCats,t.categoryId);
+  const title=t.type==="transfer"?"振替 "+accName(t.accountId)+" → "+accName(t.toAccountId):esc(cat?cat.name:"その他")+(t.split?"（家賃・管理費）":"");
+  const sub=dateLabel(t.date)+(t.memo?"／"+esc(t.memo):"");
+  const sign=t.type==="income"?"+":t.type==="expense"?"−":(t.toAccountId===id?"+":"−");
+  return '<div class="row rowtap" onclick="editFin(\''+t.id+'\')"><span class="grow"><b>'+title+'</b><small>'+sub+'</small></span><b class="'+(sign==="+"?"pos":"neg")+'">'+sign+yen(t.amount)+'</b><span class="chev">›</span></div>'};
+ const body='<p style="margin:4px 0"><span class="bignum">'+yenHTML(balanceOf(id))+'</span></p>'
+  +'<p class="muted">取引履歴 '+txs.length+'件（新着が上）</p>'
+  +(txs.length?txs.map(row).join(""):'<p class="muted">この口座の記録はまだありません。</p>')
+  +'<button type="button" class="btn primary full" style="margin-top:16px" onclick="ui.finAccountId=null;render()">閉じる</button>';
+ return editSheetHTML(esc(a.name)+"の履歴","ui.finAccountId=null;render()",body,null,"fin-full");
 }
 function openFinForm(){const dr=getDraft("fin");ui.finForm=dr?JSON.parse(JSON.stringify(dr.form)):null;ui._draftRestored=dr?"fin":"";ensureFinForm();ui.finFromConfirm=false;ui.finStep=finInitialStep(ui.finForm);ui.finFormOpen=true;tab="finance";render()}
 function closeFinForm(){if(!ui.finForm||!ui.finForm.id)clearDraft("fin");ui.finForm=null;ui.finFormOpen=false;render()}
@@ -13121,6 +13137,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.114","残高の口座をタップすると、その口座だけの取引履歴が開くようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.113","チュートリアル57がAmazonカテゴリでも進むように直した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.112","お金の専用ページの「閉じる」を大きく目立たせ、先月・今月・翌月の並びを直した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.111","お金の専用ページの上に「閉じる」を表示した。既存の記録はそのまま"],
