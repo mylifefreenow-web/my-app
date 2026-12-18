@@ -3594,7 +3594,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.38";
+const APP_VERSION="v10.28.39";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6397,8 +6397,8 @@ function mealBandHTML(m){
   +m.items.map(i=>'<span class="mi"><span>'+esc(i.name)+' <small>'+esc(mealItemQtyLabel(i))+'</small></span><span>'+num(i.kcal*i.qty)+'kcal</span></span>').join("")
   +(m.price?'<span class="mi"><small>購入 '+yen(m.price)+'（'+esc(accName(m.accountId))+'）</small><small></small></span>':"")
   +"</button>";
- if(!m.photo)return band;
- return '<div class="mealband-wrap"><button type="button" class="mealband-thumb" aria-label="写真を大きく見る" onclick="viewMealPhoto(\''+m.id+'\')"><img class="mealband-thumb" src="'+m.photo+'" alt="食事の写真" style="border:0"></button>'+band+"</div>";
+ if(!photoSrc(m))return band;
+ return '<div class="mealband-wrap"><button type="button" class="mealband-thumb" aria-label="写真を大きく見る" onclick="viewMealPhoto(\''+m.id+'\')"><img class="mealband-thumb" src="'+photoSrc(m)+'" alt="食事の写真" style="border:0"></button>'+band+"</div>";
 }
 function mealTopHTML(){
  let h=mealHeadHTML("食事","食べたものとカロリー");
@@ -6593,7 +6593,7 @@ function saveMeal(continueInput){
  /* 保存失敗時は save() の共通警告が出て、成功表示は抑止される */
  celebrate(continueInput&&!wasEdit?"食事を登録しました。続けて入力できます":"食事を登録しました");render();
 }
-function editMeal(id){const m=byId(data.meals,id);if(!m)return;ui.mealDate=m.date;ui.mealForm={id:m.id,date:m.date,type:m.type,items:JSON.parse(JSON.stringify(m.items)),photo:m.photo||""};ui.mealAddOpen=false;ui.mealView="form";const jump=tab!=="meal";tab="meal";render();if(jump)window.scrollTo(0,0)}
+function editMeal(id){const m=byId(data.meals,id);if(!m)return;ui.mealDate=m.date;ui.mealForm={id:m.id,date:m.date,type:m.type,items:JSON.parse(JSON.stringify(m.items)),photo:photoSrc(m)||""};ui.mealAddOpen=false;ui.mealView="form";const jump=tab!=="meal";tab="meal";render();if(jump)window.scrollTo(0,0)}
 function deleteMeal(){
  const m=ui.mealForm&&byId(data.meals,ui.mealForm.id);if(!m)return;
  let also=false;
@@ -6607,6 +6607,26 @@ function deleteMeal(){
    アプリ内だけで写真判定・レシート読み取りはできないため、
    モコ（チャット）で読み取った結果を貼り付けて、1つずつ確認・修正・削除してから
    まとめて記録できる形にした。食事写真は縮小して端末内に保存する。 */
+
+/* v10.28.39: 写真をIndexedDBへ */
+const photoCache={};
+function photoSrc(m){if(!m)return"";if(m.photo&&String(m.photo).indexOf("data:image/")===0)return m.photo;return photoCache[m.id]||""}
+function idbOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open("mylife-photos",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function idbPut(id,val){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction("photos","readwrite");tx.objectStore("photos").put(val,id);tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error)})}
+async function idbAll(){const db=await idbOpen();return new Promise((res,rej)=>{const out={};const cur=db.transaction("photos").objectStore("photos").openCursor();cur.onsuccess=()=>{const c=cur.result;if(c){out[c.key]=c.value;c.continue()}else res(out)};cur.onerror=()=>rej(cur.error)})}
+async function migratePhotosToIDB(){
+ try{
+  const all=await idbAll();Object.assign(photoCache,all);
+  let changed=false;
+  for(const m of data.meals||[]){
+   if(m.photo&&String(m.photo).indexOf("data:image/")===0){
+    await idbPut(m.id,m.photo);photoCache[m.id]=m.photo;m.photo="idb:"+m.id;changed=true;
+   }
+  }
+  if(changed)save();
+  render();
+ }catch(e){}
+}
 function mealPhotoStats(){
  let count=0,bytes=0;
  for(const m of alive(data.meals))if(m.photo){count++;bytes+=Math.round(String(m.photo).length*3/4)}
@@ -6666,7 +6686,7 @@ function closePhotoViewer(){ui.photoViewId="";render()}
 function photoViewerHTML(){
  let src="";
  if(ui.photoViewId==="form")src=(ui.mealForm&&ui.mealForm.photo)||"";
- else{const m=byId(data.meals,ui.photoViewId);src=(m&&m.photo)||""}
+ else{const m=byId(data.meals,ui.photoViewId);src=m?photoSrc(m):""}
  if(!src)return"";
  return '<div class="photoviewer" role="dialog" aria-label="食事の写真" onclick="closePhotoViewer()">'
   +'<img src="'+src+'" alt="食事の写真">'
@@ -12756,7 +12776,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.28.38","レシート読み取りを非表示にした。既存の記録はそのまま"],
+ ["2026年12月18日","v10.28.39","食事写真をIndexedDBへ移す仕組みを入れた。既存の記録はそのまま"],
+  ["2026年12月18日","v10.28.38","レシート読み取りを非表示にした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.37","ボタン配置のバランスを直した。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.36","レシートで品目が読めないとき合計金額を拾うようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.35","昨日の振り返りをまとめて見るの上へ移し、閉じた状態にした。既存の記録はそのまま"],
@@ -14099,7 +14120,7 @@ if(typeof document!=="undefined"&&document.addEventListener){
 if(typeof window!=="undefined"&&window.setInterval)setInterval(()=>applyNightTheme(),60000);
 applyDeepLink();
 checkUpdateResult();
-countOtherAccess();
+countOtherAccess();migratePhotosToIDB();
 }catch(e){showBootRecovery(e)}
 </script>
 </body>
