@@ -1120,7 +1120,7 @@ html[data-font="large"] .excard{min-height:100px}
 .nowcard .nowtitle{margin:4px 0 2px}
 .nowcard .nextbox{margin-top:8px}
 /* ---------- v6.5.0: 全ページ共通ヘッダー（タイトル1行・日付は省略なし・バージョンは⚙️の上） ---------- */
-html{scroll-padding-top:88px}
+html{scroll-padding-top:150px}
 .apphead{position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:8px;
  margin:-10px -16px 12px;padding:8px 16px 10px;
  background:color-mix(in srgb,var(--bg) 93%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
@@ -1144,7 +1144,7 @@ html[data-font="large"] .apphead-title h1,html[data-font="large"] .apphead-title
 html[data-font="large"] .apphead-sub{font-size:15px}
 @media(max-width:380px){.apphead-title h1,.apphead-title h2{font-size:19px}.apphead-sub{font-size:12.5px}}
 /* キーボード表示中は固定を外し、入力欄の見える範囲を狭めない（v5.8.5の挙動維持） */
-html.kb-open .apphead{position:static}
+/* キーボード表示中もヘッダーは固定（チュートリアルまで） */
 .mm-editor-head{top:64px}
 
 /* ---------- v6.6.0: 見た目・操作感10項目（Switch風の直感操作、機能・データは不変） ---------- */
@@ -3602,8 +3602,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.85";
-const APP_BUILD="2026/12/18 23:17";
+const APP_VERSION="v10.28.86";
+const APP_BUILD="2026/12/18 23:55";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -3668,7 +3668,7 @@ function tutorialStageTarget(n){
  return "settings";                          /* バックアップ・復元・全部確認 */
 }
 function goTutorialStage(n){go(tutorialStageTarget(n))}
-function tutorialBannerHTML(){try{autoStages();const d=deviceChecksData();let n=1;while(n<=100&&d["stage"+n])n++;if(n>100)return"";return '<div onclick="goTutorialStage('+n+')" style="cursor:pointer;background:#fff7ed;color:#7c2d12;border:1px solid #fed7aa;border-radius:12px;padding:8px 12px;margin:6px 0;font-weight:800">❗️ 次はステージ '+n+'：'+esc(TUTORIAL_STAGES[n-1])+'</div>'}catch(e){return""}}
+function tutorialBannerHTML(){try{autoStages();const d=deviceChecksData();let n=1;while(n<=100&&d["stage"+n])n++;if(n>100)return"";return '<div onclick="goTutorialStage('+n+')" style="cursor:pointer;background:#fff7ed;color:#7c2d12;border:1px solid #fed7aa;border-radius:12px;padding:8px 12px;margin:6px 0 0;font-weight:800">❗️ 次はステージ '+n+'：'+esc(TUTORIAL_STAGES[n-1])+'</div>'}catch(e){return""}}
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -3680,7 +3680,7 @@ function appHeadHTML(o){
   +'<div class="apphead-title"><h2>'+o.title+'</h2></div>'
   +'<div class="apphead-right"><span class="ver">'+APP_VERSION+'</span><div class="apphead-btns">'+refreshBtnHTML()+settingsBtnHTML()+'</div></div></div>'
   +(sub?'<p class="apphead-sub">'+sub+'</p>':"")
-  +'</div>'+tutorialBannerHTML()+(o.back?"":pageGuideHTML());
+  +tutorialBannerHTML()+'</div>'+(o.back?"":pageGuideHTML());
 }
 function menuBtnHTML(){
  return '<button type="button" class="menubtn" aria-label="メニューを開く" onclick="openDrawer()">☰</button>';
@@ -12926,6 +12926,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月18日","v10.28.86","チュートリアルの次のステージも、ヘッダーと一緒に固定表示にした。既存の記録はそのまま"],
  ["2026年12月18日","v10.28.85","チュートリアルは、やった作業や開いたページで自動的に済みになるようにした。既存の記録はそのまま"],
  ["2026年12月18日","v10.28.84","チュートリアルの次のステージをタップしたら、その作業のページへ行くようにした。既存の記録はそのまま"],
  ["2026年12月18日","v10.28.83","初期化と復旧で失敗したら成功表示を出さず、エラーを記録・表示するようにし、保存完了後にIndexedDBを消すようにした。既存の記録はそのまま"],
