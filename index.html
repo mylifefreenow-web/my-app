@@ -3653,8 +3653,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.135";
-const APP_BUILD="2026/12/19 08:52";
+const APP_VERSION="v10.28.136";
+const APP_BUILD="2026/12/19 08:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -9964,14 +9964,14 @@ function draftHTML(){
    +(d.keyword?'<p class="muted" style="margin:6px 0">キーワード「'+esc(d.keyword)+'」で読み取ったよ</p>':"")
    +(d.learned?'<p class="muted" style="margin:6px 0">前に直してくれた組み合わせで読み取ったよ</p>':"")
    +'<div class="btns"><button class="btn primary wiz-main" onclick="saveDraft()">'+(d.askAccount&&!d.accountChosen?"この支払いで保存":"この内容で保存")+'</button>'
-   +'<button class="btn" onclick="ui.draft=null;render()">やめる</button></div></div></div>';
+   +'<button class="btn" onclick="markStageSave(90);ui.draft=null;render()">やめる</button></div></div></div>';
  }
  if(d.kind==="sagyoshoChoice"){
   return '<div style="margin-top:12px">'+mikasaBubble(d.lines)
    +'<div class="btns" style="margin-top:14px;flex-direction:column">'
    +'<button class="btn primary full" style="min-height:64px;font-size:19px" onclick="chooseSagyosho(\'schedule\')">📅 予定を記録</button>'
    +'<button class="btn full" style="min-height:64px;font-size:19px" onclick="chooseSagyosho(\'income\')">👛 工賃を家計簿へ</button>'
-   +'<button class="btn full" onclick="ui.draft=null;render()">やめる</button></div></div>';
+   +'<button class="btn full" onclick="markStageSave(90);ui.draft=null;render()">やめる</button></div></div>';
  }
  if(d.kind==="info"){
   return '<div style="margin-top:12px">'+mikasaBubble(d.lines.filter(Boolean))
@@ -9983,7 +9983,7 @@ function draftHTML(){
   +'<div class="card" style="box-shadow:none;border:3px solid var(--line);margin-top:10px">'
   +d.lines.filter(Boolean).map(l=>"<p style='margin:4px 0'>・"+esc(l)+"</p>").join("")
   +'<div class="btns"><button class="btn primary wiz-main" onclick="saveDraft()">この内容で保存</button>'
-  +'<button class="btn" onclick="ui.draft=null;render()">やめる</button></div></div></div>';
+  +'<button class="btn" onclick="markStageSave(90);ui.draft=null;render()">やめる</button></div></div></div>';
 }
 function saveDraft(){
  const d=ui.draft;if(!d)return;
@@ -12399,7 +12399,7 @@ function toggleTodo(id){
   return;
  }
  const wasDone=!!t.done,prevDue=t.due;
- t.done=!t.done;t.updatedAt=Date.now();save();render();
+ t.done=!t.done;t.updatedAt=Date.now();if(t.done)markStage(82);save();render();
  if(t.done)undoCompleteToast("完了にしました",{kind:"todo",id,done:wasDone,due:prevDue});
 }
 function confirmToggleTodo(id){
@@ -13255,6 +13255,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.136","ステージ82と90がクリアできない場合があったのを直した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.135","ステージ77「メモを編集する」がクリアできない問題を直した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.134","読む文字を全部16px以上に揃えた。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.133","全ページの小さい文字を大きくした。既存の記録はそのまま"],
