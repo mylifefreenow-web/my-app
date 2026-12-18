@@ -3627,8 +3627,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.90";
-const APP_BUILD="2026/12/19 04:10";
+const APP_VERSION="v10.28.91";
+const APP_BUILD="2026/12/19 04:12";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -8074,10 +8074,17 @@ function finFormHTML(){
    +chips(cats,f.categoryId,"pickFinCat","fin-cats",true)+"</section>";
  }else if(step==="dest"){
   h+='<section class="finsec"><div class="finsec-head">振替先を選んでください</div>'
-   +accChips(f.toAccountId,"pickFinToAccount",TRANSFER_DEST_IDS,"fin-accs")+"</section>";
+   +TRANSFER_DEST_IDS.filter(id=>{const a=byId(data.accounts,id);return a&&!a.archived}).map(id=>{
+     const src=TRANSFER_SOURCE[id];
+     return '<button type="button" class="row" style="width:100%;text-align:left;background:var(--surface);border:2px solid '+(f.toAccountId===id?"var(--accent,#3d9dbd)":"var(--line)")+';border-radius:14px;padding:12px;margin:6px 0;cursor:pointer;color:inherit" onclick="pickFinToAccount(\''+id+'\')">'
+      +'<span class="grow"><b>'+esc(accName(id))+'</b><br><small>'+esc(accName(src))+'残高 '+yen(balanceOf(src))+' から</small></span>'
+      +'<b>'+yen(balanceOf(id))+'</b></button>';
+    }).join("")+"</section>";
  }else if(step==="account"){
   h+='<section class="finsec"><div class="finsec-head">'+(f.type==="income"?"入金先":"支払い口座")+'を選んでください</div>'
-   +accChips(f.accountId,"pickFinAccount",finAccountIds(f),"fin-accs")+"</section>";
+   +finAccountIds(f).map(id=>'<button type="button" class="row" style="width:100%;text-align:left;background:var(--surface);border:2px solid '+(f.accountId===id?"var(--accent,#3d9dbd)":"var(--line)")+';border-radius:14px;padding:12px;margin:6px 0;cursor:pointer;color:inherit" onclick="pickFinAccount(\''+id+'\')">'
+     +'<span class="grow"><b>'+esc(accName(id))+'</b></span>'
+     +'<b>'+(id==="credit"?"あと払い":yen(balanceOf(id)))+'</b></button>').join("")+"</section>";
  }else if(step==="amount"){
   const calcMode=ui.finCalcMode==="calc",isRent=f.type==="expense"&&f.categoryId==="__rent";
   h+='<section class="finsec"><div class="finsec-head fin-amount-head"><span class="finsec-title">金額（円）</span>'
@@ -13059,6 +13066,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.91","家計簿の口座・振替先の選択に、いまの残高を並べて表示するようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.90","PayPay残高不足の画面を、金額の内訳とチャージ額の選択だけにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.89","家計簿の入力中、残高を「いま → 記録後」で縦に並べて表示するようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.88","家計簿の入力を1画面1つずつ進む形にした。口座の選択肢はカテゴリで絞る。既存の記録はそのまま"],
