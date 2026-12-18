@@ -3598,8 +3598,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.82";
-const APP_BUILD="2026/12/18 22:49";
+const APP_VERSION="v10.28.83";
+const APP_BUILD="2026/12/18 23:01";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -6619,6 +6619,7 @@ function photoSrc(m){if(!m)return"";if(m.photo&&String(m.photo).indexOf("data:im
 function idbOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open("mylife-photos",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
 async function idbPut(id,val){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction("photos","readwrite");tx.objectStore("photos").put(val,id);tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error)})}
 async function idbAll(){const db=await idbOpen();return new Promise((res,rej)=>{const out={};const cur=db.transaction("photos").objectStore("photos").openCursor();cur.onsuccess=()=>{const c=cur.result;if(c){out[c.key]=c.value;c.continue()}else res(out)};cur.onerror=()=>rej(cur.error)})}
+async function idbClear(){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction("photos","readwrite");tx.objectStore("photos").clear();tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error||new Error("IndexedDBの削除に失敗しました"));tx.onabort=()=>rej(tx.error||new Error("IndexedDBの削除が中断されました"))})}
 async function migratePhotosToIDB(){
  try{
   const all=await idbAll();Object.assign(photoCache,all);
@@ -6643,7 +6644,7 @@ function dualSaveToIDB(text){
    const seq=Math.max(prevSeq+1,Date.now());
    await idbPut("__data__",text);
    await idbPut("__data_meta__",{seq:seq,updatedAt:new Date().toISOString(),version:APP_VERSION});
-  }catch(e){}
+  }catch(e){try{logAppError("二重保存","IndexedDBへの保存に失敗しました："+((e&&e.message)||e))}catch(_){}}
  });
  return dualSaveQueue;
 }
@@ -12845,6 +12846,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月18日","v10.28.83","初期化と復旧で失敗したら成功表示を出さず、エラーを記録・表示するようにし、保存完了後にIndexedDBを消すようにした。既存の記録はそのまま"],
  ["2026年12月18日","v10.28.82","暗い画面でチュートリアルの次のステージと水の−ボタンが見えなかったのを直した。既存の記録はそのまま"],
  ["2026年12月18日","v10.28.78","エラーの行番号と内容を記録するようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.77","初期化のIndexedDB削除失敗を警告するようにした。既存の記録はそのまま"],
@@ -13371,10 +13373,40 @@ function purgeAllTrash(){
  for(const k of kinds)data[k]=(data[k]||[]).filter(x=>!x.deletedAt);
  save();toast("ゴミ箱を全部削除しました");render();
 }
-async function restoreFromIDB(){if(!confirm("IndexedDBから復旧しますか？現在のデータを上書きします"))return;try{const all=await idbAll();const t=all["__data__"];if(t){data=normalizeData(JSON.parse(t));ensureFields();if(save()===false){alert("復旧後の保存に失敗しました");return}render();toast("IndexedDBから復旧しました")}else alert("復旧データがありません")}catch(e){}}
+async function restoreFromIDB(){
+ if(!confirm("IndexedDBから復旧しますか？現在のデータを上書きします"))return;
+ try{
+  const all=await idbAll();
+  const t=all["__data__"];
+  if(typeof t==="string"&&t){
+   data=normalizeData(JSON.parse(t));ensureFields();
+   if(save()===false){alert("復旧後の保存に失敗しました");return}
+   render();toast("IndexedDBから復旧しました");
+  }else alert("復旧データがありません");
+ }catch(e){
+  const msg=((e&&e.message)||e||"不明なエラー");
+  try{logAppError("復旧","IndexedDBからの復旧に失敗しました："+msg)}catch(_){}
+  alert("IndexedDBからの復旧に失敗しました\n"+msg+"\n現在のデータはそのままです。");
+ }
+}
 async function deleteAll(){const n=alive(data.transactions).length+alive(data.meals).length+alive(data.exLogs).length+alive(data.schedules).length+alive(data.notes).length+alive(data.todos).length+alive(data.contacts).length+alive(data.weights).length+Object.keys(data.water||{}).length+alive(data.sleepLogs).length+alive(data.debt.payments).length+alive(data.debits).length;if(!confirm("本当にすべての記録を削除しますか？\n消えるもの：家計簿・食事・運動・予定・メモ・Todo・連絡帳など約"+n+"件と、体重・水分・睡眠・返済の記録。\nゴミ箱にも残らず、元に戻せません。先にバックアップをおすすめします。"))return;
  if(!confirm("最終確認です。本当に削除してよいですか？\nこの操作は取り消せません。"))return;
- const keep={display:data.display};data=seed();if(keep.display)data.display=keep.display;ensureFields();save();try{const db=await idbOpen();await new Promise(r=>{const tx=db.transaction("photos","readwrite");tx.objectStore("photos").clear();tx.oncomplete=r;tx.onerror=()=>{alert("IndexedDBの削除に失敗しました");r()}})}catch(e){alert("IndexedDBの削除に失敗しました")}toast("すべて削除しました");render()}
+ const keep={display:data.display};data=seed();if(keep.display)data.display=keep.display;ensureFields();
+ if(save()===false){render();return}
+ try{
+  /* 保存中の二重保存が終わってから消す。同じ列に並べるので、
+     削除のあとに古い保存が書き戻すこともない。 */
+  const clearTask=dualSaveQueue.then(()=>idbClear());
+  dualSaveQueue=clearTask.catch(()=>{});
+  await clearTask;
+ }catch(e){
+  const msg=((e&&e.message)||e||"不明なエラー");
+  try{logAppError("初期化","IndexedDBの削除に失敗しました："+msg)}catch(_){}
+  render();
+  alert("IndexedDBの削除に失敗しました\n"+msg+"\n本体の記録は削除しましたが、IndexedDBに古いデータが残っている可能性があります。復旧ボタンは押さず、もう一度初期化を試してください。");
+  return;
+ }
+ toast("すべて削除しました");render()}
 function chatgptSummary(){
  const b=balanceToday(),ms=monthSummary(today().slice(0,7));
  const lines=["私の直近の記録です。生活の目安として、短く分かりやすくアドバイスしてください。医療の診断や指示ではなく、生活の提案にしてください。",""];
