@@ -3336,9 +3336,9 @@ function rememberMemoTodoSide(side){
 }
 function memoTodoSegHTML(){
  const n=navBadges().todo;
- return '<div class="seg memotodo-seg" role="tablist" aria-label="メモとリストとTodoの切り替え">'
-  +'<button type="button" role="tab" aria-selected="'+(tab==="memo")+'" class="'+(tab==="memo"?"on":"")+'" onclick="go(\'memo\')">メモ</button>'
-  +'<button type="button" role="tab" aria-selected="'+(tab==="list")+'" class="'+(tab==="list"?"on":"")+'" onclick="go(\'list\')">リスト</button>'
+ return '<div class="seg memotodo-seg" role="tablist" aria-label="フォルダとメモとTodoの切り替え">'
+  +'<button type="button" role="tab" aria-selected="'+(tab==="memo")+'" class="'+(tab==="memo"?"on":"")+'" onclick="go(\'memo\')">フォルダ</button>'
+  +'<button type="button" role="tab" aria-selected="false" class="" onclick="go(\'memo\')">メモ</button>'
   +'<button type="button" role="tab" aria-selected="'+(tab==="todo")+'" class="'+(tab==="todo"?"on":"")+'" onclick="go(\'todo\')">Todo'
   +(n?'<span class="segbadge" aria-label="未完了'+n+'件">'+badgeLabel(n)+"</span>":"")+"</button></div>";
 }
@@ -3346,7 +3346,7 @@ function memoTodoSegHTML(){
 const NAV_TABS=TABS.filter(t=>t[0]!=="settings");
 function appsHTML(){
  const groups=[
-  ["計画",[["schedule","📅","予定","今日からの予定"],["todo","✅","Todo","やること"]]],
+  ["計画",[["schedule","📅","予定","今日からの予定"]]],
   ["記録",[["meal","🍚","食事","朝・昼・夜・間食"],["exercise","🏃","運動","有酸素・筋トレ・水"],["memo","📝","メモ","メモ・リスト"],["trend","✨","インサイト","傾向をまとめて見る"]]],
   ["暮らし",[["finance","👛","家計簿","収入・支出・残高"],["contacts","📇","連絡帳","病院・お店など"],["mikasa","<span style=\"display:inline-grid;place-items:center;width:34px;height:34px;background:#000;color:#fff;border-radius:9px;font-weight:900\">M</span>","ミカサ","短い言葉で記録"],["settings","⚙️","設定","表示・バックアップ"],["feedback","💬","フィードバック","修正をまとめて送る"]]]
  ];
@@ -3572,7 +3572,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.20";
+const APP_VERSION="v10.28.21";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -10690,9 +10690,9 @@ function memoAddSheetHTML(){
  const cur=validFolderId(ui.noteFolderId,"memo")?byId(data.folders,ui.noteFolderId):null;
  const inner='<p class="muted" style="margin:0 0 12px">何を追加しますか？'+(cur?'（いま「'+esc(cur.name)+'」の中）':"")+"</p>"
   +'<div class="memo-add-grid">'
-  +'<button type="button" class="catbtn mealcard" style="--c:#5aa7c2" onclick="pickMemoAdd(\'note\')"><b>メモ</b><small>文章を書く</small></button>'
-  +'<button type="button" class="catbtn mealcard" style="--c:#7fb069" onclick="pickMemoAdd(\'list\')"><b>リスト</b><small>項目を並べる</small></button>'
   +'<button type="button" class="catbtn mealcard" style="--c:#e09a4e" onclick="pickMemoAdd(\'folder\')"><b>フォルダ</b><small>まとめる場所</small></button>'
+  +'<button type="button" class="catbtn mealcard" style="--c:#5aa7c2" onclick="pickMemoAdd(\'note\')"><b>メモ</b><small>文章を書く</small></button>'
+  +'<button type="button" class="catbtn mealcard" style="--c:#7fb069" onclick="ui.memoAddOpen=false;go(\'todo\')"><b>Todo</b><small>やること</small></button>'
   +"</div>";
  return editSheetHTML("📒 追加する","closeMemoAdd()",inner);
 }
@@ -12701,7 +12701,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.28.20","クイック記録のタブ順をメモ・ミカサ・家計簿にした。既存の記録はそのまま"],
+ ["2026年12月18日","v10.28.21","並びをフォルダ・メモ・Todoにそろえた。既存の記録はそのまま"],
+  ["2026年12月18日","v10.28.20","クイック記録のタブ順をメモ・ミカサ・家計簿にした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.19","クイック記録をタブ式にした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.18","ホームのクイック記録をミカサ・メモ・家計簿にした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.17","アプリページからTodoを外し、ホーム上部をサンプルのような水色にした。既存の記録はそのまま"],
