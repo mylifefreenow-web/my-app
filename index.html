@@ -3469,7 +3469,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.27.46";
+const APP_VERSION="v10.27.47";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -8426,7 +8426,7 @@ function weatherSpeechLine(){
 function mikasaSpeechText(){
  const parts=[];
  if(saveFailed)parts.push("注意です。今、保存できていません。この画面を閉じると変更が消える可能性があります。バックアップを残してください。");
- const todays=occurrencesOn(today());
+ const todays=occurrencesOn(today()).filter(o=>!(o.sched.doneDates||[]).includes(today()));
  const todos=todosForDay(today());
  if(todays.length)parts.push("今日の予定は"+todays.length+"件です。"+todays.map(o=>o.sched.title+(o.sched.time?"、"+o.sched.time.replace(":","時")+"分から":"")).join("。")+"。");
  else parts.push("今日の予定はありません。");
@@ -8457,7 +8457,7 @@ function speakText(text){
  catch(e){toast("読み上げを始められませんでした");return false}
 }
 function speakKind(kind){
- const todays=occurrencesOn(today()),todos=todosForDay(today());
+ const todays=occurrencesOn(today()).filter(o=>!(o.sched.doneDates||[]).includes(today())),todos=todosForDay(today());
  if(kind==="schedule")return speakText(todays.length?"今日の予定は"+todays.length+"件です。"+todays.map(o=>o.sched.title+(o.sched.time?"、"+o.sched.time.replace(":","時")+"分から":"")).join("。")+"。":"今日の予定はありません。");
  if(kind==="todo")return speakText(todos.length?"期限のTodoは"+todos.length+"件です。"+todos.map(x=>x.text).join("、")+"。":"期限のTodoはありません。");
  if(kind==="money"){const totalBal=data.accounts.filter(a=>!a.archived).reduce((sum,a)=>sum+balanceOf(a.id),0);return speakText("残高の合計は"+num(totalBal)+"円です。")}
@@ -8499,7 +8499,7 @@ function toggleSpeechSel(id){
  render();
 }
 function speechPart(kind){
- const todays=occurrencesOn(today()),todos=todosForDay(today());
+ const todays=occurrencesOn(today()).filter(o=>!(o.sched.doneDates||[]).includes(today())),todos=todosForDay(today());
  if(kind==="schedule")return todays.length?"今日の予定は"+todays.length+"件です。"+todays.map(o=>o.sched.title+(o.sched.time?"、"+o.sched.time.replace(":","時")+"分から":"")).join("。")+"。":"今日の予定はありません。";
  if(kind==="todo")return todos.length?"期限のTodoは"+todos.length+"件です。"+todos.map(x=>x.text).join("、")+"。":"期限のTodoはありません。";
  if(kind==="money"){const totalBal=data.accounts.filter(a=>!a.archived).reduce((sum,a)=>sum+balanceOf(a.id),0);return "残高の合計は"+num(totalBal)+"円です。"}
@@ -12569,7 +12569,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.27.46","インサイトの各項目を開いた状態を初期表示にした。既存の記録はそのまま"],
+ ["2026年12月18日","v10.27.47","読み上げでは、○で完了した予定を読まないようにした。既存の記録はそのまま"],
+  ["2026年12月18日","v10.27.46","インサイトの各項目を開いた状態を初期表示にした。既存の記録はそのまま"],
   ["2026年12月18日","v10.27.45","タイムラインに現在の時刻を示す赤い太線を付けた。既存の記録はそのまま"],
  ["2026年12月18日","v10.27.44","真ん中の＋から連絡帳と水1杯が正しく開くよう直した。既存の記録はそのまま"],
  ["2026年12月18日","v10.27.43","ミカサで最初まで戻ったとき、空の登録確認にならないよう直した。既存の記録はそのまま"],
