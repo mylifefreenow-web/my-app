@@ -1851,6 +1851,7 @@ html[data-theme=dark] .home-top{background:linear-gradient(180deg,#274b63,#1c344
 main,.page{padding-bottom:150px}
 /* v10.28.44: 復元ボタン */
 .restore-file input{font-size:18px;padding:18px;min-height:64px;width:100%}
+.drawer-drag{position:absolute;right:0;top:0;bottom:0;width:18px;cursor:ew-resize;touch-action:none}.drawer.pinned{transform:none}
 </style>
 </head>
 <body>
@@ -3597,7 +3598,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.46";
+const APP_VERSION="v10.28.47";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -3778,7 +3779,7 @@ function drawerHTML(){
   +'<div class="drawer-bg" onclick="closeDrawer()"></div>'
   +'<aside class="drawer" aria-label="メニュー">'
   +'<div class="drawer-head"><div class="logo">M</div><div><b>MY LIFE</b><small>'+APP_VERSION+'</small></div>'
-  +'<button type="button" class="drawer-close" aria-label="メニューを閉じる" onclick="closeDrawer()">✕</button></div>'
+  +'<button type="button" class="drawer-close" aria-label="固定" onclick="toggleDrawerPin()">📌</button><button type="button" class="drawer-close" aria-label="メニューを閉じる" onclick="closeDrawer()">✕</button></div><div class="drawer-drag" onpointerdown="startDrawerDrag(event)"></div>'
   +'<div class="drawer-sec">メニュー</div>';
  for(const[id,icon,name]of TABS){
   const active=id==="memotodo"?(tab==="memo"||tab==="list"||tab==="todo"):tab===id;
@@ -12689,7 +12690,15 @@ function resetDeviceChecks(){data.deviceChecks={};save();render()}
 
 const TUTORIAL_STAGES=["予定を1件作る", "予定を編集する", "予定を完了にする", "予定を未完了に戻す", "予定をゴミ箱へ移す", "予定をゴミ箱から戻す", "予定を完全に削除する", "繰り返し予定を作る", "終日予定を作る", "予定にメモを付ける", "カレンダーで予定を見る", "NOW表示を確認する", "予定の重なり確認を見る", "予定を検索する", "タイムラインで予定を見る", "予定をキャンセルする", "予定の時刻を変更する", "予定のカテゴリを変える", "明日の予定を作る", "予定を全部確認する", "朝食を記録する", "昼食を記録する", "夕食を記録する", "間食を記録する", "食事を編集する", "食事を削除する", "写真を付ける", "写真を消す", "セットを保存する", "セットを使う", "カロリー残りを見る", "食事を検索する", "昨日の食事を見る", "食事をキャンセルする", "食事を確認する", "運動を記録する", "運動を編集する", "運動を削除する", "散歩を記録する", "筋トレを記録する", "水を1杯飲む", "水を減らす", "水の目標を見る", "体重を記録する", "体重を編集する", "運動を検索する", "インサイトで運動を見る", "運動をキャンセルする", "水をキャンセルする", "運動を確認する", "収入を記録する", "支出を記録する", "現金で払う", "銀行から払う", "PayPayで払う", "PayPay不足をチャージする", "Amazonで買う流れを見る", "家計簿を編集する", "家計簿を削除する", "振替を記録する", "引き落としを登録する", "引き落とし日を確認する", "生活保護費を記録する", "家賃引き落としを見る", "使えるお金を見る", "残高を見る", "カテゴリを変える", "メモを付ける", "家計簿を検索する", "買い物カートを使う", "タバコ支出を見る", "返済を見る", "支出をキャンセルする", "収入をキャンセルする", "家計簿を確認する", "メモを作る", "メモを編集する", "メモを削除する", "メモをゴミ箱から戻す", "フォルダを作る", "Todoを作る", "Todoを完了にする", "Todoを削除する", "連絡帳を見る", "メモを確認する", "ミカサで水と言う", "ミカサで予定を作る", "ミカサで食事を作る", "ミカサで家計簿を作る", "ミカサをキャンセルする", "インサイトを見る", "昨日の振り返りを見る", "振り返りをコピーする", "検索する", "全体を確認する", "バックアップを保存する", "バックアップをコピーする", "復元する", "再起動して記録を見る", "全部確認する"];
 const TUTORIAL_GROUPS=[["予定",20],["食事",15],["運動・水",15],["家計簿",25],["メモ・Todo",10],["ミカサ・インサイト",10],["保存・復元",5]];
-function tutorialHTML(){
+
+function toggleDrawerPin(){ui.drawerPinned=!ui.drawerPinned;const d=document.querySelector(".drawer");if(d)d.classList.toggle("pinned",ui.drawerPinned);toast(ui.drawerPinned?"左メニューを固定しました":"固定を外しました")}
+function startDrawerDrag(e){e.preventDefault();const d=document.querySelector(".drawer");const move=ev=>{d.style.width=Math.max(180,Math.min(window.innerWidth*0.92,ev.clientX))+"px"};const up=()=>{document.removeEventListener("pointermove",move);document.removeEventListener("pointerup",up)};document.addEventListener("pointermove",move);document.addEventListener("pointerup",up)}
+function autoStages(){const d=deviceChecksData();const set=(n,v)=>{if(v)d["stage"+n]=true};
+ set(1,(data.schedules||[]).some(x=>x.date===today()));set(19,(data.schedules||[]).some(x=>x.date>today()));
+ set(21,(data.meals||[]).length);set(36,(data.exLogs||[]).length);set(41,(data.water&&data.water[today()]>0));
+ set(51,(data.transactions||[]).some(x=>x.type==="income"));set(52,(data.transactions||[]).some(x=>x.type==="expense"));
+ set(76,(data.notes||[]).length);set(81,(data.todos||[]).length);}
+function tutorialHTML(){autoStages();
  const d=deviceChecksData();let n=0,done=0;
  let h='<details class="acc" open><summary>動作確認チュートリアル</summary><div class="inner"><p class="muted">順番に確認して、できたら押してください。次のカテゴリが開きます。</p>';
  for(const [g,c] of TUTORIAL_GROUPS){
@@ -12832,7 +12841,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.28.46","チュートリアルの各ステージに具体的な確認内容を入れた。既存の記録はそのまま"],
+ ["2026年12月18日","v10.28.47","左メニューを固定でき、境界をドラッグして幅を変えられるようにした。ステージの自動完了も入れた。既存の記録はそのまま"],
+  ["2026年12月18日","v10.28.46","チュートリアルの各ステージに具体的な確認内容を入れた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.45","MY LIFE（仮）にし、100ステージの動作確認チュートリアルとデータ確認を入れた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.44","復元ボタンを大きくし、写真の件数を正しく数えるようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.43","バックアップ復元のキーワード確認を直した。既存の記録はそのまま"],
