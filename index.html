@@ -3052,6 +3052,17 @@ function bmr(){
 }
 function intakeTarget(){return balanceOn(today()).targetIntake}
 function mealKcalOn(date){return alive(data.meals).filter(m=>m.date===date).reduce((s,m)=>s+m.items.reduce((a,i)=>a+i.kcal*i.qty,0),0)}
+function mealRemainingKcal(date,formKcal,excludeId){
+ const b=balanceOn(date);if(!b||b.targetIntake===null)return null;
+ let intake=mealKcalOn(date);
+ if(excludeId){const old=byId(data.meals,excludeId);if(old&&old.date===date)intake-=old.items.reduce((a,i)=>a+i.kcal*i.qty,0)}
+ return Math.round(b.targetIntake-intake-(Number(formKcal)||0));
+}
+function mealRemainingText(date,formKcal,excludeId){
+ const r=mealRemainingKcal(date,formKcal,excludeId);
+ if(r===null)return "目安は未設定";
+ return r>=0?"あと "+num(r)+" kcal 食べられます":num(-r)+" kcal オーバー";
+}
 function exKcalOn(date){return alive(data.exLogs).filter(e=>e.date===date).reduce((s,e)=>s+e.kcal,0)}
 function exerciseKcal(type,minutes,loadKg,sets,reps){
  const w=latestWeight()||65;
@@ -3469,7 +3480,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.27.49";
+const APP_VERSION="v10.27.50";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4023,12 +4034,12 @@ function setLiveBar(label,value,sub){
 function mealBarHTML(){
  const f=ui.mealForm||{};
  return liveBarHTML("kcal","いまの合計",num(mealFormKcal())+" kcal",
-  mealTypeName(f.type||"lunch")+"・"+(f.items?f.items.length:0)+"品");
+  mealTypeName(f.type||"lunch")+"・"+(f.items?f.items.length:0)+"品・"+mealRemainingText(f.date||ui.mealDate,mealFormKcal(),f.id));
 }
 function updateMealBar(){
  ensureMealForm();
  setLiveBar(null,num(mealFormKcal())+" kcal",
-  mealTypeName(ui.mealForm.type)+"・"+ui.mealForm.items.length+"品");
+  mealTypeName(ui.mealForm.type)+"・"+ui.mealForm.items.length+"品・"+mealRemainingText(ui.mealForm.date||ui.mealDate,mealFormKcal(),ui.mealForm.id));
 }
 function exBarHTML(){
  const f=ui.exForm||{},t=byId(data.exTypes,f.typeId);
@@ -6249,7 +6260,9 @@ function mealTopHTML(){
  if(!isToday)h+='<button class="btn full" style="margin:-4px 0 12px" onclick="ui.mealDate=today();render()">今日に戻る</button>';
  h+='<p class="muted" style="margin:0 0 10px">食事の記録のしかた'+helpBtn("mealTop")+'</p>'+helpBox("mealTop");
  const meals=alive(data.meals).filter(m=>m.date===ui.mealDate);
- h+='<div class="card"><p class="muted" style="margin:0">この日の合計</p><div class="bigtotal">'+kcalHTML(mealKcalOn(ui.mealDate))+'</div></div>';
+ const mealRemain=mealRemainingKcal(ui.mealDate,0,"");
+ h+='<div class="card" style="display:flex;gap:16px;align-items:flex-end"><div style="flex:1;min-width:0"><p class="muted" style="margin:0">この日の合計</p><div class="bigtotal">'+kcalHTML(mealKcalOn(ui.mealDate))+'</div></div>'
+  +'<div style="flex:1;min-width:0;text-align:right"><p class="muted" style="margin:0">'+(mealRemain===null?"あと食べられる量":mealRemain>=0?"あと食べられます":"オーバー")+'</p><div style="font-size:30px;font-weight:900;line-height:1.2">'+(mealRemain===null?"目安未設定":num(Math.abs(mealRemain))+'<small style="font-size:15px;color:var(--sub)">kcal</small>')+'</div></div></div>';
  if(!meals.length)h+='<div class="card">'+emptyHTML("この日の食事記録はまだありません。",'<button class="btn primary" onclick="openMealAdd()">＋ 食事を記録</button>')+"</div>";
  for(const [id] of MEAL_TYPES){
   const ms=meals.filter(m=>m.type===id);
@@ -12569,7 +12582,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.27.49","読み上げの予定に終わりの時刻も入れた。既存の記録はそのまま"],
+ ["2026年12月18日","v10.27.50","食事の合計の横に、あと食べられるカロリーを表示し、入力中もリアルタイムで変わるようにした。既存の記録はそのまま"],
+  ["2026年12月18日","v10.27.49","読み上げの予定に終わりの時刻も入れた。既存の記録はそのまま"],
   ["2026年12月18日","v10.27.48","読み上げの2つのボタンを大きくして押しやすくした。既存の記録はそのまま"],
   ["2026年12月18日","v10.27.47","読み上げでは、○で完了した予定を読まないようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.27.46","インサイトの各項目を開いた状態を初期表示にした。既存の記録はそのまま"],
