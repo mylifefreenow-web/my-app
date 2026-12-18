@@ -1831,6 +1831,12 @@ html[data-theme=dark] .home-top{background:linear-gradient(180deg,#274b63,#1c344
 .waterbar{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px;margin-bottom:10px;font-weight:700;font-size:15px}
 .waterbar-track{flex:1;height:8px;background:#e3e8f0;border-radius:99px;overflow:hidden}
 .waterbar-track i{display:block;height:100%;background:#4aa3c7;border-radius:99px}
+/* v10.28.30: 水バー改良 */
+.homewater{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px;font-weight:700;font-size:16px}
+.homewater-track{flex:0 1 42%;height:12px;background:#e3e8f0;border-radius:99px;overflow:hidden}
+.homewater-track i{display:block;height:100%;background:#4aa3c7;border-radius:99px}
+.homewater-btn{flex:1;min-height:44px;border:0;border-radius:999px;background:#eef1f6;font-size:22px;font-weight:800}
+.homewater-btn.plus{background:#e5736b;color:#fff}
 </style>
 </head>
 <body>
@@ -3576,7 +3582,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.29";
+const APP_VERSION="v10.28.30";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5504,7 +5510,9 @@ function homeHTML(){
  else h+='<div class="card" role="button" tabindex="0" onclick="go(\'trend\')"><h2 class="h2">✅ 今日の進み具合</h2><p class="muted" style="margin:4px 0 0">'
   +(st.count>0?"連続記録 "+st.count+"日目":"連続記録はまだ0日")
   +"・"+balSummary+'</p></div>';
- h+='<div class="waterbar"><span>💧 水 '+waterCupsOn(today())+'／5杯</span><div class="waterbar-track"><i style="width:'+Math.min(100,waterCupsOn(today())/5*100)+'%"></i></div></div>';
+ h+='<div class="homewater"><span>💧 水 '+waterCupsOn(today())+'／5杯</span><div class="homewater-track"><i style="width:'+Math.min(100,waterCupsOn(today())/5*100)+'%"></i></div>'
+  +'<button type="button" class="homewater-btn" aria-label="1杯減らす" onclick="addWater(-1)">−</button>'
+  +'<button type="button" class="homewater-btn plus" aria-label="1杯増やす" onclick="addWater(1)">＋</button></div>';
  h+=nowCardHTML();
  const qtab=(ui.wiz||ui.draft)?"mikasa":(ui.quickTab||"memo");
  h+='<div class="menu-label">クイック記録</div><div class="quicktabs">'
@@ -12711,7 +12719,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.28.29","インサイトのカロリー表示もあと何kcal食べれるにそろえた。既存の記録はそのまま"],
+ ["2026年12月18日","v10.28.30","水バーを太くして横に増減ボタンを付けた。既存の記録はそのまま"],
+  ["2026年12月18日","v10.28.29","インサイトのカロリー表示もあと何kcal食べれるにそろえた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.28","カロリー表示をあと何kcal食べれるに変えた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.27","水の細いバーを足し、朝の確認は1杯に戻した。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.26","朝の確認の水を5杯まで消えないようにした。既存の記録はそのまま"],
