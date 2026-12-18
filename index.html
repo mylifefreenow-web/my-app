@@ -1782,6 +1782,13 @@ html[data-theme=dark] .seg button.on{background:#636366}
 .nav{background:rgba(255,255,255,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 8px 28px rgba(0,0,0,.14)}
 html[data-theme=dark] .nav{background:rgba(28,28,30,.85)}
 .edit-sheet{border-radius:28px 28px 0 0}
+/* v10.28.4: ミカサはLINE風 */
+.line-chat{background:#8cabd8;border-left:0;color:#111}
+.line-chat .muted{color:#33475f}
+.line-chat .chip{background:#fff;border-color:transparent}
+.line-chat .btn.primary{background:#06c755;color:#fff}
+.mikasa-bubble{background:#fff!important;color:#111;border-radius:4px 18px 18px 18px}
+html[data-theme=dark] .line-chat{background:#5b7290;color:#111}
 </style>
 </head>
 <body>
@@ -3527,7 +3534,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.3";
+const APP_VERSION="v10.28.4";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -8840,9 +8847,9 @@ function mikasaHTML(){
  return appHeadHTML({title:"ミカサ",sub:"短い言葉で記録"})+mikasaCardHTML();
 }
 function mikasaCardHTML(){
- if(ui.draft)return '<div class="card yellow mikasa-full">'+draftHTML()+'</div>';
- if(ui.wiz)return '<div class="card yellow mikasa-full">'+wizHTML()+'</div>';
- let h='<div class="card yellow"><div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:none;text-align:center">'+mikasaAvatar(72)+'<div style="font-size:12px;font-weight:800">ミカサ</div></div>'
+ if(ui.draft)return '<div class="card yellow mikasa-full line-chat">'+draftHTML()+'</div>';
+ if(ui.wiz)return '<div class="card yellow mikasa-full line-chat">'+wizHTML()+'</div>';
+ let h='<div class="card yellow line-chat"><div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:none;text-align:center">'+mikasaAvatar(72)+'<div style="font-size:12px;font-weight:800">ミカサ</div></div>'
   +'<div style="flex:1;background:var(--bg);border-radius:4px 18px 18px 18px;padding:12px 14px"><p style="margin:0;font-weight:800;font-size:18px">こんにちは！なにを記録する？'+helpBtn("mikasa")+'</p>'
   +'</div></div>'+helpBox("mikasa");
  if(ui.wiz){h+=wizHTML();if(ui.draft)h+=draftHTML();h+=mikasaKeywordsHTML();return h+"</div>"}
@@ -12655,7 +12662,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.28.3","iPhone風をさらに寄せた。緑のトグル、灰色の切り替え、すりガラス風の下メニュー。既存の記録はそのまま"],
+ ["2026年12月18日","v10.28.4","ミカサの会話をLINE風にした。青灰色の背景に白い吹き出し、送るボタンは緑。既存の記録はそのまま"],
+  ["2026年12月18日","v10.28.3","iPhone風をさらに寄せた。緑のトグル、灰色の切り替え、すりガラス風の下メニュー。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.2","一覧の行をiPhone設定画面風にした。項目名は黒、補足と値は灰色、区切り線は細く。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.1","ミカサ入力中はホーム下の今日のようすなどを出さないようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.0","全体をiPhoneの設定画面のような見た目にした。タイトルと項目名の太さ、説明文の灰色、丸い白いカード。既存の記録はそのまま"],
