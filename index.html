@@ -3598,7 +3598,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.78";
+const APP_VERSION="v10.28.79";
 const APP_BUILD="2026/12/18 19:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -3657,7 +3657,7 @@ function menuBtnHTML(){
  return '<button type="button" class="menubtn" aria-label="メニューを開く" onclick="openDrawer()">☰</button>';
 }
 function refreshBtnHTML(){
- return '<button type="button" class="setbtn refreshbtn" aria-label="最新版に更新" title="最新版に更新（記録は消えません）" onclick="reloadFresh()"><span class="refresh-ico">⟳</span>更新</button>';
+ return '<button type="button" class="setbtn refreshbtn" aria-label="最新版に更新" title="最新版に更新（記録は消えません）" onclick="reloadFresh(this)"><span class="refresh-ico">⟳</span>更新</button>';
 }
 function settingsBtnHTML(){
  return '<button type="button" class="setbtn'+(tab==="settings"?" on":"")+'" aria-label="設定" title="設定" onclick="go(\'settings\')">⚙️</button>';
@@ -12780,7 +12780,8 @@ function closeUpdatePopup(){
  const wrap=document.getElementById("update-popup");
  if(wrap)wrap.innerHTML="";
 }
-function reloadFresh(){
+function reloadFresh(btn){
+ if(btn){btn.disabled=true;btn.textContent="⟳ 更新中…"}
  try{sessionStorage.setItem(UPDATE_PENDING_KEY,JSON.stringify({from:APP_VERSION,at:Date.now()}))}catch(e){}
  try{localStorage.setItem(UPDATE_PENDING_KEY,JSON.stringify({from:APP_VERSION,at:Date.now()}))}catch(e){}
  showUpdatePopup("更新しています","しばらくお待ちください…",true);
@@ -12836,7 +12837,7 @@ function aboutAppHTML(){
  h+='<div class="about-row"><span class="about-k">保存容量</span><span class="about-v">'
   +fmtBytes(bytes)+' 使用中（目安 約5MBの'+pct+'%）</span></div>';
  if(!ok)h+='<p class="muted">この開き方では記録が保存できません。Safariで開いてホーム画面に追加し、アイコンから使ってください。</p>';
- h+='<button type="button" class="btn full" onclick="reloadFresh()">更新を確認して再読み込み</button>';
+ h+='<button type="button" class="btn full" onclick="reloadFresh(this)">更新を確認して再読み込み</button>';
  return h+"</div></details>";
 }
 
