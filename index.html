@@ -3469,7 +3469,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.27.45";
+const APP_VERSION="v10.27.46";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5524,15 +5524,15 @@ function trendHTML(){
  h+='<button class="btn" onclick="go(\'home\')">◀ ホームへ戻る</button>';
  h+='<div class="card accent" style="margin-top:12px"><h2 class="h2" style="font-size:22px">インサイト'+helpBtn("trend")+'</h2>'+helpBox("trend")
   +'<p class="muted">食事・運動・体重から、いまの状態とこれからを見ます</p></div>';
- h+='<div class="card"><h2 class="h2">まとめて見る</h2>'
+ h+='<details class="acc" open><summary>まとめて見る</summary><div class="inner">'
   +'<div class="quick-grid">'
   +'<button type="button" class="quick-tile" onclick="go(\'finance\')"><b>👛 家計簿</b><small>食費・コンビニ・タバコ</small></button>'
   +'<button type="button" class="quick-tile" onclick="go(\'exercise\')"><b>🏃 運動・水</b><small>消費と水分</small></button>'
   +'<button type="button" class="quick-tile" onclick="go(\'meal\')"><b>🍚 食事</b><small>摂取カロリー</small></button>'
   +'<button type="button" class="quick-tile" onclick="go(\'timeline\')"><b>🕐 タイムライン</b><small>日ごとの記録</small></button>'
-  +'</div></div>';
+  +'</div></div></details>';
  /* 今日のバランス */
- h+='<div class="card accent"><h2 class="h2">今日のバランス'+helpBtn("balance")+'</h2>'+helpBox("balance");
+ h+='<details class="acc" open><summary>今日のバランス</summary><div class="inner">'+helpBtn("balance")+helpBox("balance");
  if(o.ready){
   h+='<div class="stats">'
    +'<div><small>摂取</small><b>'+num(o.intake)+'<small style="display:inline;font-size:14px">kcal</small></b></div>'
@@ -5546,9 +5546,9 @@ function trendHTML(){
   h+='<div class="banner">「'+o.missing.join("・")+'」を入れると、消費カロリーと目安が出ます。</div>'
    +'<button class="btn blue full" onclick="go(\'settings\')">プロフィールと体重を入力</button>';
  }
- h+="</div>";
+ h+="</div></details>";
  /* 体重の推移 */
- h+='<div class="card"><h2 class="h2">体重の推移'+helpBtn("weight")+'</h2>'+helpBox("weight");
+ h+='<details class="acc" open><summary>体重の推移</summary><div class="inner">'+helpBtn("weight")+helpBox("weight");
  if(wt.latest===null)h+='<p class="muted">体重の記録がありません。</p>';
  else h+='<p style="font-size:34px;font-weight:900;margin:4px 0">'+wt.latest.toFixed(1)
   +'<small style="font-size:16px;color:var(--sub)">kg（'+wt.latestDate+"）</small></p>";
@@ -5557,27 +5557,27 @@ function trendHTML(){
    +(plan&&plan.mode!=="maintain"?"あと "+Math.abs(plan.diffKg)+"kg":"（ほぼ達成）")
    +(wt.slopePerWeek===null?"":"／いまのペース 週"+(wt.slopePerWeek>0?"+":"")+wt.slopePerWeek+"kg")+"</p>";
  if(goal===null)h+='<button class="btn full" onclick="go(\'settings\')">目標体重を入力する</button>';
- h+=weightTrendChart(wt,goal)+"</div>";
+ h+=weightTrendChart(wt,goal)+"</div></details>";
  /* 直近7日／30日 */
  h+='<div class="seg">'+[7,30].map(d=>'<button class="'+(n===d?"on":"")+'" onclick="ui.trendDays='+d+';render()">直近'+d+"日</button>").join("")+"</div>";
  /* findings */
- h+='<div class="card"><h2 class="h2">傾向と対策'+helpBtn("trend--findings")+'</h2>'+helpBox("trend--findings");
+ h+='<details class="acc" open><summary>傾向と対策</summary><div class="inner">'+helpBtn("trend--findings")+helpBox("trend--findings");
  h+=f.findings.length
   ?f.findings.map(x=>'<div class="finding '+x.tone+'"><b>'
     +(x.tone==="good"?"✅ ":x.tone==="warn"?"⚠️ ":"ℹ️ ")+esc(x.title)
     +'</b>'+readableHTML(x.detail,"finding-readable")+"</div>").join("")
   :'<p class="muted">まだ表示できる内容がありません。</p>';
- h+="</div>";
+ h+="</div></details>";
  /* 日ごとの記録 */
  if(f.ready){
   const rows=[...Array(Math.min(n,14))].map((_,i)=>addDays(today(),-i));
-  h+='<div class="card"><h2 class="h2">日ごとの記録</h2><table>'
+  h+='<details class="acc" open><summary>日ごとの記録</summary><div class="inner"><table>'
    +"<tr><th>日</th><th>体重</th><th>摂取</th><th>運動</th><th>差</th></tr>"
    +rows.map(ds=>{const r=balanceOn(ds);const we=data.weights.filter(x=>x.date===ds).pop();
      return "<tr><td>"+(+ds.slice(5,7))+"/"+(+ds.slice(8))+"</td><td>"+(we?we.kg.toFixed(1):"—")
       +"</td><td>"+(r.intake?num(r.intake):"—")+"</td><td>"+(r.exercise?num(r.exercise):"—")
       +"</td><td>"+(r.intake&&r.net!==null?(r.net>=0?"+":"−")+num(Math.abs(r.net)):"—")+"</td></tr>"}).join("")
-   +"</table></div>";
+   +"</table></div></details>";
  }
  return h;
 }
@@ -12569,7 +12569,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.27.45","タイムラインに現在の時刻を示す赤い太線を付けた。既存の記録はそのまま"],
+ ["2026年12月18日","v10.27.46","インサイトの各項目を開いた状態を初期表示にした。既存の記録はそのまま"],
+  ["2026年12月18日","v10.27.45","タイムラインに現在の時刻を示す赤い太線を付けた。既存の記録はそのまま"],
  ["2026年12月18日","v10.27.44","真ん中の＋から連絡帳と水1杯が正しく開くよう直した。既存の記録はそのまま"],
  ["2026年12月18日","v10.27.43","ミカサで最初まで戻ったとき、空の登録確認にならないよう直した。既存の記録はそのまま"],
  ["2026年12月18日","v10.27.42","入力完成で終わるを押したらトップ画面へ戻るようにした。既存の記録はそのまま"],
