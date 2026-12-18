@@ -3637,8 +3637,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.98";
-const APP_BUILD="2026/12/19 04:28";
+const APP_VERSION="v10.28.99";
+const APP_BUILD="2026/12/19 04:33";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -4301,6 +4301,8 @@ function updateFinBar(){
  ui.barMode="fin";
  const el=document.getElementById("fin-balance");
  if(el)el.innerHTML=finBalanceRowsHTML();
+ const nb=document.getElementById("fin-next-amount");
+ if(nb){ensureFinForm();nb.disabled=!(finAmountOf(ui.finForm)>0)}
 }
 function shopPreview(){
  const cart=ensureShop(),t=shopTotals(),f=ui.shopForm||{};
@@ -7899,8 +7901,6 @@ function financeHTML(){
   +"</div></details>";
  const ym=ui.finMonth,ms=monthSummary(ym);
  h+=usableMoneyHTML(ym);
- h+=tobaccoBuyHTML();
- h+=shoppingHTML();
  /* v10.11.2: レシート・チャージ類は1つの折りたたみにまとめて、開いた直後を短くする */
  h+='<details class="acc" ontoggle="ui.finToolsOpen=this.open;if(!this.open)ui.receiptOpen=false"'
   +((ui.finToolsOpen||ui.receiptOpen)?" open":"")
@@ -7931,7 +7931,7 @@ function financeHTML(){
     const barPct=isHousing?(um2.housingTotal>0?amt/um2.housingTotal*100:0):(pct===null?(ms.expense?amt/ms.expense*100:0):pct);
     return '<div style="margin:8px 0"><div class="row" style="border:0;padding:2px 0"><span class="grow"><b>'+finCatLabel(c)+'</b></span>'
      +'<b>'+yen(amt)+'</b><span class="muted" style="flex:none;min-width:52px;text-align:right">'+pctTxt+'</span></div>'
-     +'<div class="progress" style="height:10px"><i style="width:'+Math.min(100,Math.max(0,barPct))+'%'+(c?";background:"+c.color:"")+'"></i></div>'
+     +'<div class="progress" style="height:10px"><i style="width:'+Math.min(100,Math.max(0,barPct))+'%'+'"></i></div>'
      +catAvgLineHTML(expAvg[cid],amt,ym)+'</div>';
    }).join("")
   +(um2.configured?'<p class="muted" style="margin:6px 0 0">％は使えるお金 '+yen(um2.usable)+(um2.estimate?"（見込み）":"")+' に対する割合です。家賃・管理費は必須のため、使えるお金からは除いています。</p>':"")
@@ -7949,7 +7949,7 @@ function financeHTML(){
     const barPct=ms.income?amt/ms.income*100:0;
     return '<div style="margin:8px 0"><div class="row" style="border:0;padding:2px 0"><span class="grow"><b>'+(c?esc(c.name):"その他")+'</b></span>'
      +'<b>'+yen(amt)+'</b><span class="muted" style="flex:none;min-width:52px;text-align:right">'+pctTxt+'</span></div>'
-     +'<div class="progress" style="height:10px"><i style="width:'+Math.min(100,Math.max(0,barPct))+'%'+(c?";background:"+c.color:"")+'"></i></div>'
+     +'<div class="progress" style="height:10px"><i style="width:'+Math.min(100,Math.max(0,barPct))+'%'+'"></i></div>'
      +catAvgLineHTML(incAvg[cid],amt,ym)+'</div>';
    }).join("")
   +"</div></details>";
@@ -8072,7 +8072,7 @@ function finFormHTML(){
  if(f.type==="transfer"&&f.toAccountId)chosen.push([1,accName(TRANSFER_SOURCE[f.toAccountId]||"")+" → "+accName(f.toAccountId)]);
  if(f.type!=="transfer"&&catName)chosen.push([1,catName]);
  if(f.type!=="transfer"&&f.accountId)chosen.push([2,accName(f.accountId)]);
- if(chosen.length&&step!=="confirm")h+='<div class="chips" style="margin-bottom:10px">'+chosen.map(([n,label])=>'<button type="button" class="chip" onclick="ui.finFromConfirm=true;finGoStep('+n+')">'+esc(label)+'</button>').join("")+"</div>";
+ if(chosen.length&&step!=="confirm"&&step!=="type")h+='<div class="chips" style="margin-bottom:10px">'+chosen.map(([n,label])=>'<button type="button" class="chip" onclick="ui.finFromConfirm=true;finGoStep('+n+')">'+esc(label)+'</button>').join("")+"</div>";
 
  if(step==="type"){
   h+='<section class="finsec"><div class="finsec-head">種類を選んでください</div>'
@@ -8085,9 +8085,9 @@ function finFormHTML(){
   h+='<section class="finsec"><div class="finsec-head">カテゴリを選んでください</div>'
    +(()=>{const head=cats.slice(0,6),rest=cats.slice(6);
      const selInRest=rest.some(c=>c.id===f.categoryId);
-     return chips(head,f.categoryId,"pickFinCat","fin-cats",true)
+     return chips(head,f.categoryId,"pickFinCat","fin-cats")
       +(rest.length?'<details class="acc" style="margin-top:8px"'+(selInRest?" open":"")+'><summary>他のカテゴリ</summary><div class="inner">'
-        +chips(rest,f.categoryId,"pickFinCat","fin-cats",true)+'</div></details>':"")})()+"</section>";
+        +chips(rest,f.categoryId,"pickFinCat","fin-cats")+'</div></details>':"")})()+"</section>";
  }else if(step==="dest"){
   h+='<section class="finsec"><div class="finsec-head">振替先を選んでください</div>'
    +TRANSFER_DEST_IDS.filter(id=>{const a=byId(data.accounts,id);return a&&!a.archived}).map(id=>{
@@ -8125,7 +8125,7 @@ function finFormHTML(){
   }
   if(calcMode)h+=calcKeysHTML("fin");
   h+="</section>";
-  h+='<div class="formactions"><button type="button" class="btn primary full" onclick="finNextFromAmount()">次へ</button></div>';
+  h+='<div class="formactions"><button type="button" class="btn primary full" id="fin-next-amount" onclick="finNextFromAmount()">次へ</button></div>';
  }else if(step==="confirm"){ui.finFromConfirm=true;
   const amt=f.categoryId==="__rent"?(Number(f.rent)||0)+(Number(f.kanri)||0):Number(f.amount)||0;
   const rows=[[0,"種類",typeName]];
@@ -8133,16 +8133,19 @@ function finFormHTML(){
   else{rows.push([1,"カテゴリ",catName]);rows.push([2,f.type==="income"?"入金先":"支払い口座",accName(f.accountId)])}
   rows.push([steps.length-2,"金額",yen(amt)]);
   h+='<section class="finsec"><div class="finsec-head">この内容でいいですか</div>'
-   +rows.map(([n,label,value])=>'<button type="button" class="fin-confirm-row" onclick="ui.finFromConfirm=true;finGoStep('+n+')"><span class="fc-label">'+label+'</span><span class="fc-value">'+esc(value)+'</span><span>›</span></button>').join("")
+   +rows.map(([n,label,value])=>'<button type="button" class="fin-confirm-row" onclick="ui.finFromConfirm=true;finGoStep('+n+')"><span class="fc-label">'+label+'</span><span class="fc-value">'+esc(value)+'</span><span class="muted">直す ›</span></button>').join("")
    +"</section>";
   h+='<details class="acc" style="margin-top:10px"'+((f.memo||f.date!==today())?" open":"")+'><summary>日付・メモを変える</summary><div class="inner"><div class="fin-datememo">'
    +'<label class="field"><span>日付</span><input type="date" id="ff-date" value="'+esc(f.date)+'"></label>'
    +datalistHTML("fin-memo-list",memoSuggestions())
    +'<label class="field"><span>メモ（任意）</span><input type="text" id="ff-memo" list="fin-memo-list" value="'+esc(f.memo)+'"></label></div></div></details>';
+  const dup=!f.id&&alive(data.transactions).some(t=>t.date===f.date&&t.type===f.type&&t.amount===amt&&t.categoryId===f.categoryId);
+  if(dup)h+='<p class="neg" style="font-weight:800;margin:8px 0 0">同じ日・同じ金額の記録があります。二重入力ではないですか？</p>';
   h+=balanceFixHTML("fin",f.type==="transfer"?chargeSourceId(f.accountId,f.toAccountId):f.accountId,f.type==="income"?0:finAmountOf(f),f.id||"","pickFinAccount",{paypayTopup:f.type==="expense"});
-  h+='<div class="formactions"><button type="button" class="btn primary full" onclick="saveFin()">'+(f.id?"保存する":"登録して終わる")+"</button>"
+  const finShort=f.type!=="income"&&shortageOf(f.type==="transfer"?chargeSourceId(f.accountId,f.toAccountId):f.accountId,finAmountOf(f),f.id||"");
+  h+='<div class="formactions"><button type="button" class="btn primary full" '+(finShort?"disabled":"")+' onclick="saveFin()">'+(f.id?"保存する":"登録して終わる")+"</button>"
    +(f.id?"":'<button type="button" class="btn small" onclick="saveFin(true)">続けて入力</button>')
-   +(f.id?'<button type="button" class="btn danger sub full" onclick="deleteFin()">削除</button>':"")+"</div>";
+   +(f.id?'<button type="button" class="btn danger sub full" style="margin-top:18px" onclick="deleteFin()">削除</button>':"")+"</div>";
  }
  /* 戻るは1つだけ。途中なら前の画面へ、最初なら閉じる */
  h+='<div class="formactions"><button type="button" class="btn full" onclick="'
@@ -9816,10 +9819,10 @@ function draftHTML(){
      ?'<div style="border:3px solid #e09a4e;border-radius:14px;padding:10px 12px;margin:10px 0;background:var(--bg)">'
       +'<b style="font-size:17px">💴 '+(d.data.type==="income"?"入金先はどれ？":"支払いはどれ？")+'</b>'
       +'<p class="muted" style="margin:4px 0 8px">口座・引き落とし・PayPayなどから選んでね。前回の口座を選んでいます。</p>'
-      +chips(accs,d.data.accountId,"draftSetAcc")
+      +chips(accs.map(a=>({id:a.id,name:a.name+" "+(a.id==="credit"?"あと払い":yen(balanceOf(a.id))),color:a.color})),d.data.accountId,"draftSetAcc")
       +(d.accountChosen?'<p style="margin:6px 0 0;font-weight:800">✓ '+esc(accName(d.data.accountId))+'で記録します</p>':"")
       +'</div>'
-     :'<div class="field"><span>'+(d.data.type==="income"?"入金先":"支払い口座")+'</span>'+chips(accs,d.data.accountId,"draftSetAcc")+'</div>')
+     :'<div class="field"><span>'+(d.data.type==="income"?"入金先":"支払い口座")+'</span>'+chips(accs.map(a=>({id:a.id,name:a.name+" "+(a.id==="credit"?"あと払い":yen(balanceOf(a.id))),color:a.color})),d.data.accountId,"draftSetAcc")+'</div>')
    +'<label class="field"><span>メモ（店名・品名）</span><input type="text" value="'+esc(d.data.memo||"")+'" onchange="draftSetMemo(this.value)"></label>'
    +'<p class="muted" style="margin:6px 0">'+dateLabel(d.data.date)+'・'+esc(accName(d.data.accountId))+'残高 '+yen(bal)+' → 記録後 <b class="'+(short?"neg":"")+'">'+yen(after)+'</b>'+(short?'（残高が足りません）':'')+'</p>'
    +balanceFixHTML("draft",d.data.accountId,d.data.type==="expense"?d.data.amount:0,"","draftSetAcc",{paypayTopup:d.data.type==="expense"})
@@ -13092,6 +13095,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.99","家計簿トップからタバコと買い物カートを外し、お金画面の余計な情報をさらに減らした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.97","残高合計を折りたたみ、家計簿の＋ボタンの重なりを消した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.96","今月のようすを折りたたみ、ミカサの家計簿でも口座を絞るようにした。確認事項はチュートリアルに入れた。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.95","お金ページの余計な情報を減らした。確認画面の日付・メモは折りたたみ、カテゴリはよく使う分だけ、引き落としは1週間以内、記録は今日の分を先に表示。既存の記録はそのまま"],
@@ -13537,8 +13541,8 @@ function settingsHTML(){
   +"</div></details>";
  h+='<div class="set-group">お金</div>';
  h+='<details class="acc" id="initials-section"'+(ui.openInitials?" open":"")+'><summary>口座と初期残高'+helpBtn("initialBalance")+'</summary><div class="inner">'+helpBox("initialBalance")
-  +data.accounts.map(a=>'<div class="row"><span class="grow"><b>'+esc(a.name)+'</b><small>現在の残高 '+yen(balanceOf(a.id))+'</small></span>'
-    +'<input type="text" inputmode="numeric" id="init-'+a.id+'" value="'+esc(fmtAmt(a.initial))+'" style="width:118px;flex:none" aria-label="初期残高" oninput="fmtMoney(this)"></div>').join("")
+  +data.accounts.map(a=>'<details class="acc" style="margin:6px 0"><summary>'+esc(a.name)+'（現在の残高 '+yen(balanceOf(a.id))+'）</summary><div class="inner"><label class="field"><span>初期残高（円）</span>'
+    +'<input type="text" inputmode="numeric" id="init-'+a.id+'" value="'+esc(fmtAmt(a.initial))+'" aria-label="初期残高" oninput="fmtMoney(this)"></label></div></details>').join("")
   +'<button class="btn primary full" onclick="saveInitials()">初期残高を保存</button>'
   +'<label class="field" style="margin-top:12px"><span>食費の月予算（円、0でなし）</span><input type="text" inputmode="numeric" id="budget-food" value="'+esc(fmtAmt(data.budgetFood||""))+'" oninput="fmtMoney(this)"></label>'
   +'<button class="btn blue full" onclick="data.budgetFood=parseAmt(document.getElementById(\'budget-food\').value)||0;save();toast(\'予算を保存しました\');render()">予算を保存</button></div></details>';
