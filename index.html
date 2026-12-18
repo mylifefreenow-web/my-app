@@ -3598,7 +3598,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.71";
+const APP_VERSION="v10.28.72";
 const APP_BUILD="2026/12/18 19:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12844,7 +12844,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.28.71","初期化後の確認を整えた。既存の記録はそのまま"],
+ ["2026年12月18日","v10.28.72","古いService Workerとキャッシュを解除するようにした。既存の記録はそのまま"],
+  ["2026年12月18日","v10.28.71","初期化後の確認を整えた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.70","IndexedDBから復旧できるようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.69","初期化でIndexedDBの内部データも消すようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.68","初期化の件数に体重・水分・睡眠・返済も含めた。既存の記録はそのまま"],
@@ -14220,5 +14221,5 @@ checkUpdateResult();
 countOtherAccess();migratePhotosToIDB().then(()=>cleanupOrphanPhotos());
 }catch(e){showBootRecovery(e)}
 </script>
-</body>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()));if(window.caches)caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));</script></body>
 </html>
