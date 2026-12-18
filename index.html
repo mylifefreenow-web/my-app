@@ -3595,7 +3595,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.41";
+const APP_VERSION="v10.28.42";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6629,18 +6629,35 @@ async function migratePhotosToIDB(){
  }catch(e){}
 }
 
-/* v10.28.41: 通常記録の二重保存 */
-let dualSaveSeq=0;
-async function dualSaveToIDB(text){
- const seq=++dualSaveSeq;
+/* v10.28.42: 通常記録の二重保存（直列化） */
+let dualSaveQueue=Promise.resolve();
+function dualSaveToIDB(text){
+ dualSaveQueue=dualSaveQueue.then(async()=>{
+  try{
+   const all=await idbAll();
+   const prevSeq=(all["__data_meta__"]&&all["__data_meta__"].seq)||0;
+   const seq=Math.max(prevSeq+1,Date.now());
+   await idbPut("__data__",text);
+   await idbPut("__data_meta__",{seq:seq,updatedAt:new Date().toISOString(),version:APP_VERSION});
+  }catch(e){}
+ });
+ return dualSaveQueue;
+}
+async function ensurePhotosLoaded(){
+ try{Object.assign(photoCache,await idbAll())}catch(e){}
+ const missing=(data.meals||[]).filter(m=>m.photo&&String(m.photo).indexOf("idb:")===0&&!photoCache[m.id]);
+ return missing.length===0;
+}
+async function cleanupOrphanPhotos(){
  try{
+  const keep=new Set((data.meals||[]).map(m=>m.id));
+  const all=await idbAll();
   const db=await idbOpen();
-  const prev=await new Promise(res=>{const r=db.transaction("photos").objectStore("photos").get("__data_meta__");r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)});
-  if(prev&&prev.seq>seq)return;
-  await idbPut("__data__",text);
-  await idbPut("__data_meta__",{seq:seq,updatedAt:new Date().toISOString(),version:APP_VERSION});
-  const chk=await idbAll();
-  if(chk["__data__"]!==text)console.warn("dual save mismatch");
+  for(const k of Object.keys(all)){
+   if(k==="__data__"||k==="__data_meta__"||keep.has(k))continue;
+   await new Promise(res=>{const tx=db.transaction("photos","readwrite");tx.objectStore("photos").delete(k);tx.oncomplete=res;tx.onerror=res});
+   delete photoCache[k];
+  }
  }catch(e){}
 }
 function mealPhotoStats(){
@@ -12792,7 +12809,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.28.41","通常記録もIndexedDBへ二重保存するようにした。既存の記録はそのまま"],
+ ["2026年12月18日","v10.28.42","二重保存とバックアップの安全性を高めた。既存の記録はそのまま"],
+  ["2026年12月18日","v10.28.41","通常記録もIndexedDBへ二重保存するようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.40","写真移行の確認とバックアップへの写真含有を直した。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.39","食事写真をIndexedDBへ移す仕組みを入れた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.38","レシート読み取りを非表示にした。既存の記録はそのまま"],
@@ -13575,7 +13593,8 @@ function showBackupCountsPopup(title,counts,note){
  const msg=backupCountsText(counts)+(note?"\n\n"+note:"");
  if(typeof showUpdatePopup==="function")showUpdatePopup(title,msg,false);else toast(title);
 }
-function exportBackup(){
+async function exportBackup(){
+ if(!(await ensurePhotosLoaded())){alert("写真を読み込めていないため、バックアップを中止しました。開き直してから試してください。");return}
  data.lastBackupAt=new Date().toISOString();
  const saved=save(); /* 失敗時はロールバック済み。バックアップ自体は残すため書き出しは続ける */
  const counts=backupCounts(data);
@@ -13594,7 +13613,8 @@ function exportBackup(){
   done();
  }
 }
-function copyBackup(){
+async function copyBackup(){
+ if(!(await ensurePhotosLoaded())){alert("写真を読み込めていないため、バックアップを中止しました。開き直してから試してください。");return}
  data.lastBackupAt=new Date().toISOString();
  const saved=save(); /* 失敗時はロールバック済み。コピー自体は続ける */
  const counts=backupCounts(data);
@@ -13602,7 +13622,7 @@ function copyBackup(){
  if(!saved)alert("バックアップはコピーしましたが、アプリ内の保存に失敗したため「最終バックアップ日時」は記録されていません。");
  render();
 }
-function applyImport(text){
+async function applyImport(text){
  let obj;try{obj=JSON.parse(text)}catch(e){alert("ファイルを読み込めません（JSONではありません）");return}
  if(!obj||obj.format!=="mylife-rebuild-backup"||!obj.data){alert("MY LIFE のバックアップファイルではありません");return}
  const backupErr=validateBackupData(obj.data);
@@ -13613,7 +13633,7 @@ function applyImport(text){
  if(hashOk===false){alert("バックアップの中身が、保存したときの照合番号と合いません。\nファイルが途中で壊れている可能性があるため、復元を中止しました。\n現在のデータはそのままです。");return}
  const checkNote=hashOk===true?"中身の照合番号も合っています。":"古いバックアップのため、照合番号はありません。件数で比べます。";
  if(!confirm("この内容で復元します。\n\n"+backupCountsText(expected)+"\n\n"+checkNote+"\n現在のデータをすべて置き換えます。復元前の記録は、この端末の中に控えとして残ります。よろしいですか？"))return;
- if(!stashBeforeRestore()&&!confirm("端末の中に控えを残せませんでした（容量不足の可能性があります）。控えなしで復元を続けますか？"))return;
+ if(!(await stashBeforeRestore())&&!confirm("端末の中に控えを残せませんでした（容量不足の可能性があります）。控えなしで復元を続けますか？"))return;
  data=obj.data;ensureFields();
  const saved=save();
  const actual=backupCounts(data);
@@ -13633,9 +13653,7 @@ function applyImport(text){
 }
 /* v8.4.0: 復元前の控えはダウンロード画面を出さず、端末の中（localStorage）に残す */
 const BEFORE_RESTORE_KEY=KEY+"-before-restore";
-function stashBeforeRestore(){
- try{localStorage.setItem(BEFORE_RESTORE_KEY,backupJSON());return true}catch(e){return false}
-}
+async function stashBeforeRestore(){if(!(await ensurePhotosLoaded()))return false;try{localStorage.setItem(BEFORE_RESTORE_KEY,backupJSON());return true}catch(e){return false}}
 function beforeRestoreInfo(){
  try{
   const raw=localStorage.getItem(BEFORE_RESTORE_KEY);
@@ -14138,7 +14156,7 @@ if(typeof document!=="undefined"&&document.addEventListener){
 if(typeof window!=="undefined"&&window.setInterval)setInterval(()=>applyNightTheme(),60000);
 applyDeepLink();
 checkUpdateResult();
-countOtherAccess();migratePhotosToIDB();
+countOtherAccess();migratePhotosToIDB().then(()=>cleanupOrphanPhotos());
 }catch(e){showBootRecovery(e)}
 </script>
 </body>
