@@ -3637,8 +3637,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.95";
-const APP_BUILD="2026/12/19 04:24";
+const APP_VERSION="v10.28.96";
+const APP_BUILD="2026/12/19 04:26";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -7902,7 +7902,6 @@ function financeHTML(){
   +"</div></details></div>";
  const ym=ui.finMonth,ms=monthSummary(ym);
  h+=usableMoneyHTML(ym);
- h+='<div class="fin-group">よく使う</div>';
  h+=tobaccoBuyHTML();
  h+=shoppingHTML();
  /* v10.11.2: レシート・チャージ類は1つの折りたたみにまとめて、開いた直後を短くする */
@@ -7911,8 +7910,8 @@ function financeHTML(){
   +'><summary>レシート・チャージ</summary><div class="inner">'
   +paypaySectionHTML()+pasmoSectionHTML()+supermarketSectionHTML()
   +'</div></details>';
- h+='<div class="fin-group">今月のようす</div>';
- h+='<div class="card"><div class="btns" style="align-items:center"><button class="btn small" onclick="moveFinMonth(-1)">◀</button><b style="flex:1;text-align:center">'+ym.replace("-","年")+'月</b><button class="btn small" onclick="moveFinMonth(1)">▶</button></div>'
+ h+='<details class="acc" style="margin-top:14px"><summary>今月のようす（収支 '+yen(ms.balance)+'）</summary><div class="inner">';
+ h+='<div class="card" style="box-shadow:none;border:0;padding:0"><div class="btns" style="align-items:center"><button class="btn small" onclick="moveFinMonth(-1)">◀</button><b style="flex:1;text-align:center">'+ym.replace("-","年")+'月</b><button class="btn small" onclick="moveFinMonth(1)">▶</button></div>'
   +'<div class="stats"><div><small>収入</small><b class="pos" style="font-size:24px">'+yenHTML(ms.income)+'</b></div>'
   +'<div><small>支出</small><b class="neg" style="font-size:24px">'+yenHTML(ms.expense)+'</b></div>'
   +'<div><small>収支</small><b style="font-size:24px" class="'+(ms.balance<0?"neg":"pos")+'">'+yenHTML(ms.balance)+"</b></div></div>";
@@ -7976,7 +7975,7 @@ function financeHTML(){
  }else h+='<p class="muted">今月の食費は '+yen(foodUsed)+' です。月予算を設定すると残りが分かります。</p>';
  h+='<div class="btns"><input type="text" inputmode="numeric" id="fin-budget-food" value="'+esc(fmtAmt(data.budgetFood||""))+'" placeholder="食費の月予算（円）" style="flex:2 1 160px" oninput="fmtMoney(this)">'
   +'<button class="btn blue" onclick="saveFoodBudget()">予算を保存</button></div></div>';
- h+="</div></details></div>";
+ h+="</div></details></div></div></details>";
  const txs=alive(data.transactions).filter(t=>t.date.startsWith(ym)).sort((a,b)=>b.date.localeCompare(a.date));
  h+='<div class="fin-group">記録</div>';
  h+='<div class="card"><h2 class="h2">'+ym.replace("-","年")+'月の記録'+helpBtn("financeRecord")+'</h2>'+helpBox("financeRecord");
@@ -8145,7 +8144,7 @@ function finFormHTML(){
    +'<label class="field"><span>メモ（任意）</span><input type="text" id="ff-memo" list="fin-memo-list" value="'+esc(f.memo)+'"></label></div></div></details>';
   h+=balanceFixHTML("fin",f.type==="transfer"?chargeSourceId(f.accountId,f.toAccountId):f.accountId,f.type==="income"?0:finAmountOf(f),f.id||"","pickFinAccount",{paypayTopup:f.type==="expense"});
   h+='<div class="formactions"><button type="button" class="btn primary full" onclick="saveFin()">'+(f.id?"保存する":"登録して終わる")+"</button>"
-   +(f.id?"":'<button type="button" class="btn full" onclick="saveFin(true)">続けて入力</button>')
+   +(f.id?"":'<button type="button" class="btn small" onclick="saveFin(true)">続けて入力</button>')
    +(f.id?'<button type="button" class="btn danger sub full" onclick="deleteFin()">削除</button>':"")+"</div>";
  }
  /* 戻るは1つだけ。途中なら前の画面へ、最初なら閉じる */
@@ -9806,7 +9805,7 @@ function draftHTML(){
  const d=ui.draft;
  if(d.kind==="finance"){
   const cats=sortByUsage((d.data.type==="income"?data.incomeCats:data.expenseCats).filter(c=>!c.archived),d.data.type==="income"?"incomeCats":"expenseCats");
-  const accs=data.accounts.filter(a=>!a.archived);
+  const accs=data.accounts.filter(a=>!a.archived&&finAccountIds({type:d.data.type,categoryId:d.data.categoryId,accountId:d.data.accountId,id:"draft"}).includes(a.id));
   const bal=balanceOf(d.data.accountId);
   const after=d.data.type==="income"?bal+d.data.amount:bal-d.data.amount;
   const short=d.data.type==="expense"&&d.data.accountId!=="credit"&&after<0;
@@ -9815,7 +9814,7 @@ function draftHTML(){
    +'<div class="chips"><button type="button" class="chip'+(d.data.type==="expense"?" on":"")+'" style="--c:#e2605c" onclick="draftSetType(\'expense\')">支出</button>'
    +'<button type="button" class="chip'+(d.data.type==="income"?" on":"")+'" style="--c:#3da97c" onclick="draftSetType(\'income\')">収入</button></div>'
    +'<label class="field"><span>金額（円）</span><input type="text" inputmode="numeric" value="'+esc(fmtAmt(d.data.amount))+'" oninput="fmtMoney(this)" onchange="draftSetAmount(this.value)"></label>'
-   +'<div class="field"><span>カテゴリ</span>'+chips(cats,d.data.categoryId,"draftSetCat")+'</div>'
+   +'<div class="field"><span>カテゴリ</span>'+chips(cats.slice(0,6).concat(cats.slice(6).filter(c=>c.id===d.data.categoryId)),d.data.categoryId,"draftSetCat")+'</div>'
    +(d.askAccount
      ?'<div style="border:3px solid #e09a4e;border-radius:14px;padding:10px 12px;margin:10px 0;background:var(--bg)">'
       +'<b style="font-size:17px">💴 '+(d.data.type==="income"?"入金先はどれ？":"支払いはどれ？")+'</b>'
@@ -12902,7 +12901,7 @@ const d=deviceChecksData();d[id]=!d[id];save();render();
 }
 function resetDeviceChecks(){data.deviceChecks={};save();render()}
 
-const TUTORIAL_STAGES=["プロフィールを入れる", "体重を入れる", "予定を1件作る", "予定を編集する", "予定を完了にする", "予定をゴミ箱から戻す", "予定を完全に削除する", "繰り返し予定を作る", "終日予定を作る", "予定にメモを付ける", "カレンダーで予定を見る", "NOW表示を確認する", "予定の重なり確認を見る", "予定を検索する", "タイムラインで予定を見る", "予定をキャンセルする", "予定の時刻を変更する", "予定のカテゴリを変える", "明日の予定を作る", "予定を全部確認する", "朝食を記録する", "昼食を記録する", "夕食を記録する", "間食を記録する", "食事を編集する", "食事を削除する", "写真を付ける", "写真を消す", "セットを保存する", "セットを使う", "カロリー残りを見る", "食事を検索する", "昨日の食事を見る", "食事をキャンセルする", "食事を確認する", "運動を記録する", "運動を編集する", "運動を削除する", "散歩を記録する", "筋トレを記録する", "水を1杯飲む", "水を減らす", "水の目標を見る", "体重を記録する", "体重を編集する", "運動を検索する", "インサイトで運動を見る", "運動をキャンセルする", "水をキャンセルする", "運動を確認する", "収入を記録する", "支出を記録する", "現金で払う", "銀行から払う", "PayPayで払う", "PayPay不足をチャージする", "AmazonをPayPay不足チャージで買う", "家計簿を編集する", "家計簿を削除する", "振替を記録する", "引き落としを登録する", "引き落とし日を確認する", "生活保護費を記録する", "家賃・管理費を一括で口座から引く", "使えるお金を見る", "残高を見る", "初期残高を入れる", "編集・削除で残高が戻るか見る", "二重入力を確認する", "PASMOに現金チャージする", "クレジットとポイントを見る", "返済ページを確認する", "引き落とし日の残高不足を見る", "月が変わったときの集計と持ち越しを見る", "家計簿を確認する", "メモを作る", "メモを編集する", "メモを削除する", "メモをゴミ箱から戻す", "フォルダを作る", "Todoを作る", "Todoを完了にする", "Todoを削除する", "連絡帳を見る", "メモを確認する", "ミカサで水と言う", "ミカサで予定を作る", "ミカサで食事を作る", "ミカサで家計簿を作る", "ミカサをキャンセルする", "インサイトを見る", "昨日の振り返りを見る", "振り返りをコピーする", "検索する", "全体を確認する", "バックアップを保存する", "バックアップをコピーする", "復元する", "再起動して記録を見る", "全部確認する"];
+const TUTORIAL_STAGES=["プロフィールを入れる", "体重を入れる", "予定を1件作る", "予定を編集する", "予定を完了にする", "予定をゴミ箱から戻す", "予定を完全に削除する", "繰り返し予定を作る", "終日予定を作る", "予定にメモを付ける", "カレンダーで予定を見る", "NOW表示を確認する", "予定の重なり確認を見る", "予定を検索する", "タイムラインで予定を見る", "予定をキャンセルする", "予定の時刻を変更する", "予定のカテゴリを変える", "明日の予定を作る", "予定を全部確認する", "朝食を記録する", "昼食を記録する", "夕食を記録する", "間食を記録する", "食事を編集する", "食事を削除する", "写真を付ける", "写真を消す", "セットを保存する", "セットを使う", "カロリー残りを見る", "食事を検索する", "昨日の食事を見る", "食事をキャンセルする", "食事を確認する", "運動を記録する", "運動を編集する", "運動を削除する", "散歩を記録する", "筋トレを記録する", "水を1杯飲む", "水を減らす", "水の目標を見る", "体重を記録する", "体重を編集する", "運動を検索する", "インサイトで運動を見る", "運動をキャンセルする", "水をキャンセルする", "運動を確認する", "収入を記録する", "支出を記録する", "現金で払う", "銀行から払う", "PayPayで払う", "PayPay不足をチャージする", "AmazonをPayPay不足チャージで買う", "家計簿を編集する", "家計簿を削除する", "振替を記録する", "引き落としを登録する", "引き落とし日を確認する", "生活保護費を記録する", "家賃・管理費を一括で口座から引く", "使えるお金を見る", "残高を見る", "初期残高を入れる", "編集・削除で残高が戻るか見る", "二重入力を確認する", "PASMOに現金チャージする", "クレジットとポイントを見る", "返済ページを確認する", "引き落とし日の残高不足を見る", "月が変わったときの集計と持ち越しを見る", "家計簿を確認する（キーボード時も残高が見えるか）", "メモを作る", "メモを編集する", "メモを削除する", "メモをゴミ箱から戻す", "フォルダを作る", "Todoを作る", "Todoを完了にする", "Todoを削除する", "連絡帳を見る", "メモを確認する", "ミカサで水と言う", "ミカサで予定を作る", "ミカサで食事を作る", "ミカサで家計簿を作る（口座が絞られているか）", "ミカサをキャンセルする", "インサイトを見る", "昨日の振り返りを見る", "振り返りをコピーする", "検索する", "全体を確認する（確認画面が1画面に収まるか）", "バックアップを保存する", "バックアップをコピーする", "復元する", "再起動して記録を見る", "全部確認する"];
 const TUTORIAL_GROUPS=[["予定",20],["食事",15],["運動・水",15],["家計簿",25],["メモ・Todo",10],["ミカサ・インサイト",10],["保存・復元",5]];
 
 function toggleDrawerPin(){ui.drawerPinned=!ui.drawerPinned;const d=document.querySelector(".drawer");if(d)d.classList.toggle("pinned",ui.drawerPinned);const b=document.getElementById("drawer-pin");if(b){b.textContent=ui.drawerPinned?"固定中":"固定";b.style.background=ui.drawerPinned?"#dbeafe":""}toast(ui.drawerPinned?"左メニューを固定しました":"固定を外しました")}
@@ -13096,6 +13095,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.96","今月のようすを折りたたみ、ミカサの家計簿でも口座を絞るようにした。確認事項はチュートリアルに入れた。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.95","お金ページの余計な情報を減らした。確認画面の日付・メモは折りたたみ、カテゴリはよく使う分だけ、引き落としは1週間以内、記録は今日の分を先に表示。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.94","家計簿の「前へ」「戻る」を「戻る」1つに統合した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.92","家計簿の確認画面を1画面に収まるよう詰めた。既存の記録はそのまま"],
