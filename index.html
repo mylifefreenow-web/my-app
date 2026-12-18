@@ -3605,8 +3605,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.87";
-const APP_BUILD="2026/12/19 03:32";
+const APP_VERSION="v10.28.88";
+const APP_BUILD="2026/12/19 03:35";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -7825,7 +7825,7 @@ function openTobaccoForm(){
  const cash=data.accounts.find(a=>a.id==="cash"&&!a.archived);
  const acc=lastAcc||cash||data.accounts.find(a=>!a.archived);
  ui.finForm={id:"",type:"expense",date:today(),amount:last?last.amount:"",categoryId:cat?cat.id:"",accountId:acc?acc.id:"",toAccountId:"paypay",memo:"タバコ",rent:"",kanri:""};
- ui._draftRestored="";ui.finFormOpen=true;tab="finance";render();
+ ui._draftRestored="";ui.finFromConfirm=false;ui.finStep=finInitialStep(ui.finForm);ui.finFormOpen=true;tab="finance";render();
 }
 function financeHTML(){
  if(ui.debtOpen)return debtHTML();
@@ -7947,68 +7947,131 @@ function financeHTML(){
  h+='<div style="height:76px"></div><button class="fab" aria-label="家計簿に記録" onclick="openFinForm()">＋</button>';
  return h+(ui.barMode==="shop"&&ui.shopOpen&&!ui.finFormOpen?shopBarHTML():"")+(ui.finFormOpen?finSheetHTML():"");
 }
-function openFinForm(){const dr=getDraft("fin");ui.finForm=dr?JSON.parse(JSON.stringify(dr.form)):null;ui._draftRestored=dr?"fin":"";ensureFinForm();ui.finFormOpen=true;tab="finance";render()}
+function openFinForm(){const dr=getDraft("fin");ui.finForm=dr?JSON.parse(JSON.stringify(dr.form)):null;ui._draftRestored=dr?"fin":"";ensureFinForm();ui.finFromConfirm=false;ui.finStep=finInitialStep(ui.finForm);ui.finFormOpen=true;tab="finance";render()}
 function closeFinForm(){if(!ui.finForm||!ui.finForm.id)clearDraft("fin");ui.finForm=null;ui.finFormOpen=false;render()}
 function finSheetHTML(){
  ensureFinForm();const f=ui.finForm;
- return editSheetHTML(f.id?"記録を編集":"家計簿に記録","closeFinForm()",finFormHTML()+finBarHTML());
+ const steps=finSteps(f),step=steps[Math.min(ui.finStep||0,steps.length-1)];
+ return editSheetHTML(f.id?"記録を編集":"家計簿に記録","closeFinForm()",finFormHTML()+((step==="amount"||step==="confirm")?finBarHTML():""));
+}
+/* 家計簿は1画面1つずつ進む。選択肢は前の選択で絞る */
+function finAccountIds(f){
+ const cat=f.categoryId==="__rent"?"家賃・管理費（一括）":((byId(f.type==="income"?data.incomeCats:data.expenseCats,f.categoryId)||{}).name||"");
+ let ids;
+ if(f.type==="income"){
+  if(cat==="生活保護費"||cat==="障害年金")ids=["bank"];
+  else if(cat==="作業所B工賃")ids=["cash"];
+  else ids=["cash","bank","paypay"];
+ }else if(cat==="家賃・管理費（一括）"||cat==="家賃"||cat==="管理費")ids=["bank"];
+ else if(cat==="電気"||cat==="水道"||cat==="通信費"||cat==="サブスク")ids=["bank","credit"];
+ else if(cat==="ガス")ids=["bank","paypay","credit"];
+ else if(cat==="食費")ids=["cash","paypay","gyomu","ecos"];
+ else if(cat==="タバコ")ids=["cash","paypay"];
+ else if(cat==="交通費")ids=["pasmo","cash"];
+ else if(cat==="返済")ids=["cash","bank"];
+ else ids=["cash","paypay","credit","bank"];
+ /* 編集中の今の口座は、絞り込み外でも消さない */
+ if(f.id&&f.accountId&&!ids.includes(f.accountId))ids=ids.concat(f.accountId);
+ return ids.filter(id=>{const a=byId(data.accounts,id);return a&&!a.archived});
+}
+function finSteps(f){
+ return f.type==="transfer"?["type","dest","amount","confirm"]:["type","cat","account","amount","confirm"];
+}
+function finStepName(step,f){
+ return {type:"種類",cat:"カテゴリ",dest:"振替先",account:f.type==="income"?"入金先":"支払い口座",amount:"金額",confirm:"確認"}[step]||"";
+}
+function finGoStep(n){syncFinForm();ui.finStep=n;render()}
+function finNextFromAmount(){
+ syncFinForm();const f=ui.finForm;
+ const amt=f.categoryId==="__rent"?(Number(f.rent)||0)+(Number(f.kanri)||0):Number(f.amount)||0;
+ if(!(amt>0)){alert("金額を入力してください");return}
+ ui.finStep=finSteps(f).length-1;render();
+}
+function finInitialStep(f){
+ const steps=finSteps(f);
+ if(f.id)return steps.length-1;
+ if(!f.type)return 0;
+ if(f.type==="transfer")return f.toAccountId?steps.length-1:1;
+ if(!f.categoryId)return 1;
+ if(!f.accountId)return 2;
+ return steps.length-1;
 }
 function finFormHTML(){
  ensureFinForm();const f=ui.finForm;
+ const steps=finSteps(f);
+ if(typeof ui.finStep!=="number"||ui.finStep<0||ui.finStep>=steps.length)ui.finStep=finInitialStep(f);
+ const step=steps[ui.finStep];
+ const typeName={income:"収入",expense:"支出",transfer:"振替"}[f.type]||"";
+ const catName=f.categoryId==="__rent"?"家賃・管理費（一括）":((byId(f.type==="income"?data.incomeCats:data.expenseCats,f.categoryId)||{}).name||"");
  let h=draftBannerHTML("fin")+'<div class="card finform">';
- h+='<section class="finsec"><div class="finsec-head"><span class="finno">1</span>種類'+helpBtn("financeRecord")+'</div>'+helpBox("financeRecord");
- h+='<div class="chips fin-type">'+[["income","収入","#3da97c"],["expense","支出","#e2605c"],["transfer","振替","#3d9dbd"]]
-  .map(([id,name,color])=>'<button type="button" class="chip'+(f.type===id?" on":"")+'" style="--c:'+color+'" onclick="setFinType(\''+id+"')\">"+name+"</button>").join("")+"</div></section>";
- if(!f.type){
-  h+='<section class="finsec"><p class="muted" style="margin:4px 0"><b>種類（収入・支出・振替）を選んでください。</b><br>選ぶと、金額・カテゴリ・口座の入力が出ます。</p></section>'
-   +'<div class="formactions"><button type="button" class="btn primary full" onclick="saveFin()">'+(f.id?"保存する":"登録する")+"</button>"
-   +'<button type="button" class="btn full" onclick="closeFinForm()">戻る</button>'
-   +(f.id?'<button type="button" class="btn danger sub full" onclick="deleteFin()">削除</button>':"")+"</div>";
-  return h+"</div>";
- }
- const calcMode=ui.finCalcMode==="calc",isRent=f.type==="expense"&&f.categoryId==="__rent";
- h+='<section class="finsec"><div class="finsec-head fin-amount-head"><span class="finsec-title"><span class="finno">2</span>金額（円）'+helpBtn("calc")+'</span>'
-  +'<span class="fin-mode"><button type="button" class="chip'+(!calcMode?" on":"")+'" style="--c:#3d9dbd" onclick="setFinCalcMode(\'input\')">入力欄</button>'
-  +'<button type="button" class="chip'+(calcMode?" on":"")+'" style="--c:#e09a4e" onclick="setFinCalcMode(\'calc\')">電卓</button></span></div>'+helpBox("calc");
- if(isRent&&calcMode){
-  const tgt=ui.finCalcTarget==="kanri"?"kanri":"rent";
-  h+='<div class="chips"><button type="button" class="chip'+(tgt==="rent"?" on":"")+'" style="--c:#e2605c" onclick="ui.finCalcTarget=\'rent\';render()">家賃 '+yen(Number(f.rent)||0)+'</button>'
-   +'<button type="button" class="chip'+(tgt==="kanri"?" on":"")+'" style="--c:#e09a4e" onclick="ui.finCalcTarget=\'kanri\';render()">管理費 '+yen(Number(f.kanri)||0)+'</button></div>'
-   +'<div class="calcdisp"><small>'+(tgt==="kanri"?"管理費":"家賃")+'</small><span id="ff-calc-display">'+yen(Number(f[tgt])||0)+'</span></div>';
- }else if(isRent){
-  h+='<div class="grid2"><label class="field"><span>家賃（円）</span><input type="text" inputmode="numeric" id="ff-rent" value="'+esc(fmtAmt(f.rent))+'" oninput="ui.finForm.rent=fmtMoney(this);updateFinBar()"></label>'
-   +'<label class="field"><span>管理費（円）</span><input type="text" inputmode="numeric" id="ff-kanri" value="'+esc(fmtAmt(f.kanri))+'" oninput="ui.finForm.kanri=fmtMoney(this);updateFinBar()"></label></div>';
- }else if(calcMode){
-  h+='<div class="calcdisp"><span id="ff-calc-display">'+yen(Number(f.amount)||0)+'</span></div>';
- }else{
-  h+='<input type="text" inputmode="numeric" id="ff-amount" inputmode="numeric" value="'+esc(fmtAmt(f.amount))+'" placeholder="例：850" oninput="ui.finForm.amount=fmtMoney(this);updateFinBar()">';
- }
- if(calcMode)h+=calcKeysHTML("fin");
- h+="</section>";
- if(f.type==="income"||f.type==="expense"){
+ /* 進み具合と、選んだもの（タップで戻って直せる） */
+ h+='<p class="muted" style="margin:0 0 6px;font-weight:800">'+(ui.finStep+1)+'／'+steps.length+'　'+finStepName(step,f)+'</p>';
+ const chosen=[];
+ if(f.type)chosen.push([0,typeName]);
+ if(f.type==="transfer"&&f.toAccountId)chosen.push([1,accName(TRANSFER_SOURCE[f.toAccountId]||"")+" → "+accName(f.toAccountId)]);
+ if(f.type!=="transfer"&&catName)chosen.push([1,catName]);
+ if(f.type!=="transfer"&&f.accountId)chosen.push([2,accName(f.accountId)]);
+ if(chosen.length)h+='<div class="chips" style="margin-bottom:10px">'+chosen.map(([n,label])=>'<button type="button" class="chip" onclick="ui.finFromConfirm=true;finGoStep('+n+')">'+esc(label)+'</button>').join("")+"</div>";
+
+ if(step==="type"){
+  h+='<section class="finsec"><div class="finsec-head">種類を選んでください</div>'
+   +'<div class="chips fin-type">'+[["income","収入","#3da97c"],["expense","支出","#e2605c"],["transfer","振替","#3d9dbd"]]
+    .map(([id,name,color])=>'<button type="button" class="chip'+(f.type===id?" on":"")+'" style="--c:'+color+'" onclick="setFinType(\''+id+"')\">"+name+"</button>").join("")+"</div></section>";
+ }else if(step==="cat"){
   const rentCatsHidden=["家賃","管理費"].every(n=>{const c=data.expenseCats.find(x=>x.name===n);return !c||c.archived});
   const cats=sortByUsage((f.type==="income"?data.incomeCats:data.expenseCats).filter(c=>!c.archived),f.type==="income"?"incomeCats":"expenseCats")
    .concat(f.type==="expense"&&!rentCatsHidden?[{id:"__rent",name:"家賃・管理費（一括）",icon:"🏠",color:"#e09a4e"}]:[]);
-  h+='<section class="finsec"><div class="finsec-head"><span class="finno">3</span>カテゴリ（'+(f.type==="income"?"収入":"支出")+'）'+helpBtn("financeCategory")+'</div>'+helpBox("financeCategory")+chips(cats,f.categoryId,"pickFinCat","fin-cats",true)+"</section>";
+  h+='<section class="finsec"><div class="finsec-head">カテゴリを選んでください</div>'
+   +chips(cats,f.categoryId,"pickFinCat","fin-cats",true)+"</section>";
+ }else if(step==="dest"){
+  h+='<section class="finsec"><div class="finsec-head">振替先を選んでください</div>'
+   +accChips(f.toAccountId,"pickFinToAccount",TRANSFER_DEST_IDS,"fin-accs")+"</section>";
+ }else if(step==="account"){
+  h+='<section class="finsec"><div class="finsec-head">'+(f.type==="income"?"入金先":"支払い口座")+'を選んでください</div>'
+   +accChips(f.accountId,"pickFinAccount",finAccountIds(f),"fin-accs")+"</section>";
+ }else if(step==="amount"){
+  const calcMode=ui.finCalcMode==="calc",isRent=f.type==="expense"&&f.categoryId==="__rent";
+  h+='<section class="finsec"><div class="finsec-head fin-amount-head"><span class="finsec-title">金額（円）</span>'
+   +'<span class="fin-mode"><button type="button" class="chip'+(!calcMode?" on":"")+'" style="--c:#3d9dbd" onclick="setFinCalcMode(\'input\')">入力欄</button>'
+   +'<button type="button" class="chip'+(calcMode?" on":"")+'" style="--c:#e09a4e" onclick="setFinCalcMode(\'calc\')">電卓</button></span></div>';
+  if(isRent&&calcMode){
+   const tgt=ui.finCalcTarget==="kanri"?"kanri":"rent";
+   h+='<div class="chips"><button type="button" class="chip'+(tgt==="rent"?" on":"")+'" style="--c:#e2605c" onclick="ui.finCalcTarget=\'rent\';render()">家賃 '+yen(Number(f.rent)||0)+'</button>'
+    +'<button type="button" class="chip'+(tgt==="kanri"?" on":"")+'" style="--c:#e09a4e" onclick="ui.finCalcTarget=\'kanri\';render()">管理費 '+yen(Number(f.kanri)||0)+'</button></div>'
+    +'<div class="calcdisp"><small>'+(tgt==="kanri"?"管理費":"家賃")+'</small><span id="ff-calc-display">'+yen(Number(f[tgt])||0)+'</span></div>';
+  }else if(isRent){
+   h+='<div class="grid2"><label class="field"><span>家賃（円）</span><input type="text" inputmode="numeric" id="ff-rent" value="'+esc(fmtAmt(f.rent))+'" oninput="ui.finForm.rent=fmtMoney(this);updateFinBar()"></label>'
+    +'<label class="field"><span>管理費（円）</span><input type="text" inputmode="numeric" id="ff-kanri" value="'+esc(fmtAmt(f.kanri))+'" oninput="ui.finForm.kanri=fmtMoney(this);updateFinBar()"></label></div>';
+  }else if(calcMode){
+   h+='<div class="calcdisp"><span id="ff-calc-display">'+yen(Number(f.amount)||0)+'</span></div>';
+  }else{
+   h+='<input type="text" inputmode="numeric" id="ff-amount" value="'+esc(fmtAmt(f.amount))+'" placeholder="例：850" oninput="ui.finForm.amount=fmtMoney(this);updateFinBar()">';
+  }
+  if(calcMode)h+=calcKeysHTML("fin");
+  h+="</section>";
+  h+='<div class="formactions"><button type="button" class="btn primary full" onclick="finNextFromAmount()">次へ</button></div>';
+ }else if(step==="confirm"){ui.finFromConfirm=true;
+  const amt=f.categoryId==="__rent"?(Number(f.rent)||0)+(Number(f.kanri)||0):Number(f.amount)||0;
+  const rows=[[0,"種類",typeName]];
+  if(f.type==="transfer")rows.push([1,"振替",accName(TRANSFER_SOURCE[f.toAccountId]||f.accountId)+" → "+accName(f.toAccountId)]);
+  else{rows.push([1,"カテゴリ",catName]);rows.push([2,f.type==="income"?"入金先":"支払い口座",accName(f.accountId)])}
+  rows.push([steps.length-2,"金額",yen(amt)]);
+  h+='<section class="finsec"><div class="finsec-head">この内容でいいですか</div>'
+   +rows.map(([n,label,value])=>'<button type="button" class="row" style="width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line-soft);padding:10px 2px;cursor:pointer;color:inherit" onclick="ui.finFromConfirm=true;finGoStep('+n+')"><span class="grow"><small>'+label+'</small><br><b>'+esc(value)+'</b></span><span>›</span></button>').join("")
+   +"</section>";
+  h+='<section class="finsec"><div class="finsec-head">日付・メモ</div><div class="fin-datememo">'
+   +'<label class="field"><span>日付</span><input type="date" id="ff-date" value="'+esc(f.date)+'"></label>'
+   +datalistHTML("fin-memo-list",memoSuggestions())
+   +'<label class="field"><span>メモ（任意）</span><input type="text" id="ff-memo" list="fin-memo-list" value="'+esc(f.memo)+'"></label></div></section>';
+  h+=balanceFixHTML("fin",f.type==="transfer"?chargeSourceId(f.accountId,f.toAccountId):f.accountId,f.type==="income"?0:finAmountOf(f),f.id||"","pickFinAccount",{paypayTopup:f.type==="expense"});
+  h+='<div class="formactions"><button type="button" class="btn primary full" onclick="saveFin()">'+(f.id?"保存する":"登録して終わる")+"</button>"
+   +(f.id?"":'<button type="button" class="btn full" onclick="saveFin(true)">続けて入力</button>')
+   +(f.id?'<button type="button" class="btn danger sub full" onclick="deleteFin()">削除</button>':"")+"</div>";
  }
- if(f.type==="transfer"){
-  const srcId=TRANSFER_SOURCE[f.toAccountId]||"";
-  h+='<section class="finsec"><div class="finsec-head"><span class="finno">3</span>振替先</div>'+accChips(f.toAccountId,"pickFinToAccount",TRANSFER_DEST_IDS,"fin-accs")+"</section>";
-  if(srcId)h+='<section class="finsec"><div class="finsec-head"><span class="finno">4</span>振替元</div>'
-   +'<p style="margin:4px 0;font-weight:800">'+esc(accName(srcId))+' → '+esc(accName(f.toAccountId))+'</p></section>';
- }else{
-  h+='<section class="finsec"><div class="finsec-head"><span class="finno">4</span>'+(f.type==="income"?"入金先":f.categoryId==="__rent"?"引き落とし口座":"支払い口座")+helpBtn("financeAccount")+'</div>'+helpBox("financeAccount")+accChips(f.accountId,"pickFinAccount",null,"fin-accs")+"</section>";
- }
- h+='<section class="finsec"><div class="finsec-head"><span class="finno">5</span>日付・メモ</div><div class="fin-datememo">'
-  +'<label class="field"><span>日付</span><input type="date" id="ff-date" value="'+esc(f.date)+'"></label>'
-  h+=datalistHTML("fin-memo-list",memoSuggestions())
- +'<label class="field"><span>メモ（任意）</span><input type="text" id="ff-memo" list="fin-memo-list" value="'+esc(f.memo)+'"></label></div></section>';
- h+=balanceFixHTML("fin",f.type==="transfer"?chargeSourceId(f.accountId,f.toAccountId):f.accountId,f.type==="income"?0:finAmountOf(f),f.id||"","pickFinAccount",{paypayTopup:f.type==="expense"});
- h+='<div class="formactions"><button type="button" class="btn primary full" onclick="saveFin()">'+(f.id?"保存する":"登録して終わる")+"</button>"
-  +(f.id?"":'<button type="button" class="btn full" onclick="saveFin(true)">続けて入力</button>')
-  +'<button type="button" class="btn full" onclick="closeFinForm()">戻る</button>'
-  +(f.id?'<button type="button" class="btn danger sub full" onclick="deleteFin()">削除</button>':"")+'</div>';
-
+ /* 前へ・戻る */
+ h+='<div class="formactions">'
+  +(ui.finStep>0?'<button type="button" class="btn full" onclick="finGoStep('+(ui.finStep-1)+')">前へ</button>':"")
+  +'<button type="button" class="btn full" onclick="closeFinForm()">戻る</button></div>';
  return h+"</div>";
 }
 function moveFinMonth(n){markStageSave(74);const[y,m]=ui.finMonth.split("-").map(Number);ui.finMonth=dstr(new Date(y,m-1+n,1)).slice(0,7);ui.finTxMoreOpen=false;render()}
@@ -8024,10 +8087,28 @@ function setFinType(type){ensureFinForm();syncFinForm();const was=ui.finForm.typ
   ui.finForm.categoryId="";
   if(!ui.finForm.id){ui.finForm.accountId="";ui.finForm.toAccountId=""}
  }
- ui._focusId="ff-amount";render()}
-function pickFinCat(id){syncFinForm();ui.finForm.categoryId=id;if(id==="__rent")ui.finForm.accountId="bank";render()}
-function pickFinAccount(id){syncFinForm();ui.finForm.accountId=ui.finForm.type==="transfer"?chargeSourceId(id,ui.finForm.toAccountId):id;render()}
-function pickFinToAccount(id){syncFinForm();ui.finForm.toAccountId=id;if(TRANSFER_SOURCE[id])ui.finForm.accountId=TRANSFER_SOURCE[id];render()}
+ ui.finStep=1;render()}
+function pickFinCat(id){
+ syncFinForm();const f=ui.finForm;f.categoryId=id;
+ const ids=finAccountIds(f);
+ if(!ids.includes(f.accountId))f.accountId=ids.length===1?ids[0]:"";
+ /* 口座が1つに決まる、または確認から直した場合は次へ進む */
+ if(ids.length===1)ui.finStep=ui.finFromConfirm?finSteps(f).length-1:3;
+ else ui.finStep=2;
+ render();
+}
+function pickFinAccount(id){
+ syncFinForm();const f=ui.finForm;
+ f.accountId=f.type==="transfer"?chargeSourceId(id,f.toAccountId):id;
+ ui.finStep=ui.finFromConfirm?finSteps(f).length-1:3;
+ render();
+}
+function pickFinToAccount(id){
+ syncFinForm();const f=ui.finForm;f.toAccountId=id;
+ if(TRANSFER_SOURCE[id])f.accountId=TRANSFER_SOURCE[id];
+ ui.finStep=ui.finFromConfirm?finSteps(f).length-1:2;
+ render();
+}
 /* v10.8.4: 登録時に足りないものを具体的に知らせる。
    支出は品名（カテゴリ）・値段（金額）・支払い方法（支払い口座）がそろって初めて登録できる。
    メモは任意のまま。編集時はアーカイブ済みのカテゴリ・口座でも既存の選択をそのまま使える。 */
@@ -8092,6 +8173,7 @@ function saveFin(continueInput){
  const wasEdit=!!f.id;
  if(continueInput&&!wasEdit){
   ui.finForm={id:"",type:f.type,date:f.date,amount:"",categoryId:"",accountId:f.accountId,toAccountId:"",memo:"",rent:"",kanri:""};
+  ui.finFromConfirm=false;ui.finStep=1;
   ui.finFormOpen=true;
  }else{ui.finForm=null;ui.finFormOpen=false}
  if(wasEdit)markStage(58,68);
@@ -8111,7 +8193,7 @@ function editFin(id){
  ui.finForm={id:t.id,type:t.type,date:t.date,amount:t.amount,categoryId:t.split?"__rent":t.categoryId,accountId:t.accountId,toAccountId:t.toAccountId||"paypay",memo:t.memo||"",
   rent:t.split?(t.split.find(s=>(byId(data.expenseCats,s.categoryId)||{}).name==="家賃")||{}).amount||"":"",
   kanri:t.split?(t.split.find(s=>(byId(data.expenseCats,s.categoryId)||{}).name==="管理費")||{}).amount||"":""};
- ui.finFormOpen=true;const jump=tab!=="finance";tab="finance";render();if(jump)window.scrollTo(0,0);
+ ui.finFromConfirm=false;ui.finStep=finSteps(ui.finForm).length-1;ui.finFormOpen=true;const jump=tab!=="finance";tab="finance";render();if(jump)window.scrollTo(0,0);
 }
 function deleteFin(){const t=ui.finForm&&byId(data.transactions,ui.finForm.id);if(!t)return;if(!confirmDelete(txDeleteLabel(t),"金額・カテゴリ・口座の記録が消えます"))return;t.deletedAt=new Date().toISOString();ui.finForm=null;ui.finFormOpen=false;markStage(59,68);save();render();undoDeleteToast([{coll:"transactions",id:t.id}])}
 function quickCharge(){
@@ -12928,6 +13010,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.88","家計簿の入力を1画面1つずつ進む形にした。口座の選択肢はカテゴリで絞る。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.87","振替は振替先だけ選ぶ形にした。振替元は決まっているので1行表示にした。既存の記録はそのまま"],
  ["2026年12月18日","v10.28.86","チュートリアルの次のステージも、ヘッダーと一緒に固定表示にした。既存の記録はそのまま"],
  ["2026年12月18日","v10.28.85","チュートリアルは、やった作業や開いたページで自動的に済みになるようにした。既存の記録はそのまま"],
