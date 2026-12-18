@@ -3586,7 +3586,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.31";
+const APP_VERSION="v10.28.32";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5642,6 +5642,19 @@ function weightTrendChart(wt,goal){
  if(!wt.points.length)return '<p class="muted">体重を記録すると、推移のグラフが出ます。</p>';
  return weightGraphSVG(wt.points,goal);
 }
+
+function yesterdayReviewText(){
+ const d=addDays(today(),-1),o=balanceOn(d);
+ const meals=data.meals.filter(x=>x.date===d&&!x.deletedAt);
+ const ex=data.exercises.filter(x=>x.date===d&&!x.deletedAt);
+ const w=data.weights.find(x=>x.date===d);
+ const lines=[dateLabel(d)+"の振り返り"];
+ if(w)lines.push("体重 "+w.kg+"kg");
+ lines.push("食事 "+meals.length+"件・摂取 "+num(o.intake||0)+"kcal");
+ lines.push("運動 "+ex.length+"件・水 "+waterCupsOn(d)+"杯");
+ return lines.join("\n");
+}
+function copyYesterdayReview(){copyText(yesterdayReviewText())}
 function trendHTML(){
  const n=ui.trendDays||7;
  const o=balanceOn(today()),plan=goalPlan(today()),wt=weightTrend(n),f=trendFindings(n);
@@ -5673,6 +5686,10 @@ function trendHTML(){
    +'<button class="btn blue full" onclick="go(\'settings\')">プロフィールと体重を入力</button>';
  }
  h+="</div></details>";
+ h+='<details class="acc" open><summary>昨日の振り返り</summary><div class="inner">'
+  +'<p style="white-space:pre-line;line-height:1.8">'+esc(yesterdayReviewText())+'</p>'
+  +'<button type="button" class="btn primary full" onclick="copyYesterdayReview()">コピーする</button>'
+  +'<p class="muted">My OSにそのまま貼れます。先週の振り返りは週の振り返りにあります。</p></div></details>';
  /* 体重の推移 */
  h+='<details class="acc" open><summary>体重の推移</summary><div class="inner">'+helpBtn("weight")+helpBox("weight");
  if(wt.latest===null)h+='<p class="muted">体重の記録がありません。</p>';
@@ -12723,7 +12740,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.28.31","水バーを体重と年齢の目安に連動させ、5杯の位置に線を付けた。既存の記録はそのまま"],
+ ["2026年12月18日","v10.28.32","インサイトに昨日の振り返りとコピーボタンを付けた。既存の記録はそのまま"],
+  ["2026年12月18日","v10.28.31","水バーを体重と年齢の目安に連動させ、5杯の位置に線を付けた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.30","水バーを太くして横に増減ボタンを付けた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.29","インサイトのカロリー表示もあと何kcal食べれるにそろえた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.28","カロリー表示をあと何kcal食べれるに変えた。既存の記録はそのまま"],
