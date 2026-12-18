@@ -3595,7 +3595,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.42";
+const APP_VERSION="v10.28.43";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12809,7 +12809,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.28.42","二重保存とバックアップの安全性を高めた。既存の記録はそのまま"],
+ ["2026年12月18日","v10.28.43","バックアップ復元のキーワード確認を直した。既存の記録はそのまま"],
+  ["2026年12月18日","v10.28.42","二重保存とバックアップの安全性を高めた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.41","通常記録もIndexedDBへ二重保存するようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.40","写真移行の確認とバックアップへの写真含有を直した。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.39","食事写真をIndexedDBへ移す仕組みを入れた。既存の記録はそのまま"],
@@ -13476,10 +13477,7 @@ function validateBackupData(d){
  if(d.mikasaKeywords!==undefined){
   if(!Array.isArray(d.mikasaKeywords))return"ミカサのキーワードデータが不正です";
   for(const k of d.mikasaKeywords)
-   if(!isObj(k)||typeof k.word!=="string"||!k.word.trim()
-    ||(k.type!==undefined&&k.type!=="expense"&&k.type!=="income"&&k.type!=="water")
-    ||(k.categoryId!==undefined&&typeof k.categoryId!=="string")
-    ||(k.accountId!==undefined&&typeof k.accountId!=="string"))
+   if(!isObj(k)||typeof k.word!=="string"||!k.word.trim())
     return"ミカサのキーワードデータが不正です";
  }
  if(d.setupGuide!==undefined&&(!isObj(d.setupGuide)
