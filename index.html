@@ -3646,8 +3646,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.108";
-const APP_BUILD="2026/12/19 05:03";
+const APP_VERSION="v10.28.109";
+const APP_BUILD="2026/12/19 05:08";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -8028,8 +8028,8 @@ function finAccountIds(f){
  }else if(cat==="家賃・管理費（一括）"||cat==="家賃"||cat==="管理費")ids=["bank"];
  else if(cat==="電気"||cat==="水道"||cat==="通信費"||cat==="サブスク")ids=["bank","credit"];
  else if(cat==="ガス")ids=["bank","paypay","credit"];
- else if(cat==="食費")ids=["cash","paypay","gyomu","ecos"];
- else if(cat==="タバコ")ids=["cash","paypay"];
+ else if(cat==="食費")ids=["cash","paypay","gyomu","ecos","bank"];
+ else if(cat==="タバコ")ids=["cash","paypay","bank"];
  else if(cat==="交通費")ids=["pasmo","cash"];
  else if(cat==="返済")ids=["cash","bank"];
  else ids=["cash","paypay","credit","bank"];
@@ -8065,6 +8065,16 @@ function finInitialStep(f){
  if(!f.accountId)return 2;
  return steps.length-1;
 }
+function finBalancePanelHTML(){
+ const total=data.accounts.filter(a=>!a.archived).reduce((sum,a)=>sum+balanceOf(a.id),0);
+ return '<div id="fin-balance-panel" style="position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))">'
+  +'<div style="display:flex;align-items:center;gap:10px"><h2 class="h2" style="flex:1;margin:0">残高</h2>'
+  +'<button type="button" class="btn" onclick="ui.finBalanceOpen=false;render()">閉じる</button></div>'
+  +'<p class="muted" style="margin:6px 0">合計 '+yen(total)+'</p>'
+  +data.accounts.filter(a=>!a.archived).map(a=>'<div class="row"><span class="grow"><b>'+esc(a.name)+'</b></span><b>'+yen(balanceOf(a.id))+'</b></div>').join("")
+  +(finBalanceRowsHTML()?'<div class="fin-balance" style="margin-top:14px">'+finBalanceRowsHTML()+'</div>':"")
+  +'<button type="button" class="btn primary full" style="margin-top:16px" onclick="ui.finBalanceOpen=false;render()">閉じる</button></div>';
+}
 function finFormHTML(){
  ensureFinForm();const f=ui.finForm;
  const steps=finSteps(f);
@@ -8074,7 +8084,9 @@ function finFormHTML(){
  const catName=f.categoryId==="__rent"?"家賃・管理費（一括）":((byId(f.type==="income"?data.incomeCats:data.expenseCats,f.categoryId)||{}).name||"");
  let h=draftBannerHTML("fin")+'<div class="card finform">';
  /* 進み具合と、選んだもの（タップで戻って直せる） */
- h+='<p class="muted" style="margin:0 0 6px;font-weight:800">'+(ui.finStep+1)+'／'+steps.length+'　'+finStepName(step,f)+'</p>';
+ h+='<div style="display:flex;align-items:center;gap:10px;margin:0 0 6px"><p class="muted" style="margin:0;font-weight:800;flex:1">'+(ui.finStep+1)+'／'+steps.length+'　'+finStepName(step,f)+'</p>'
+  +'<button type="button" class="btn small" onclick="ui.finBalanceOpen=true;render()">残高</button></div>';
+ if(ui.finBalanceOpen)h+=finBalancePanelHTML();
  const chosen=[];
  if(f.type)chosen.push([0,typeName]);
  if(f.type==="transfer"&&f.toAccountId)chosen.push([1,accName(TRANSFER_SOURCE[f.toAccountId]||"")+" → "+accName(f.toAccountId)]);
@@ -13103,6 +13115,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.109","家計簿入力の右上に残高ボタンを付け、食費・タバコで銀行口座も選べるようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.108","お金の履歴・集計を専用ページとして全画面で開くようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.107","ホーム下の開いた朝の確認リストを消し、上の入口から開く形にした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.106","家計簿トップをグループ分けし、見出しを大きく、薄く色付けした。既存の記録はそのまま"],
