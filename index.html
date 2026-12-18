@@ -3649,8 +3649,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.125";
-const APP_BUILD="2026/12/19 05:50";
+const APP_VERSION="v10.28.126";
+const APP_BUILD="2026/12/19 05:55";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -5042,10 +5042,11 @@ function debitSheetHTML(){
  return editSheetHTML(f.id?"引き落としを編集":"引き落としを登録","cancelDebitEdit()",inner,f.id?"deleteDebit('"+f.id+"')":"", "fin-full");
 }
 function saveDebit(){
- const name=($("debit-name").value||"").trim();
- const day=Math.min(31,Math.max(1,Math.round(Number($("debit-day").value))||0));
- const amount=Math.round(parseAmt($("debit-amount").value));
- const accountId=debitAccountId($("debit-account").value);
+ const pend=ui.debitDupOk?ui.debitPending:null;
+ const name=pend?pend.name:($("debit-name").value||"").trim();
+ const day=pend?pend.day:Math.min(31,Math.max(1,Math.round(Number($("debit-day").value))||0));
+ const amount=pend?pend.amount:Math.round(parseAmt($("debit-amount").value));
+ const accountId=pend?pend.accountId:debitAccountId($("debit-account").value);
  if(!name){alert("項目名を入力してください");return}
  if(!day){alert("毎月何日か入力してください");return}
  if(!Number.isFinite(amount)||amount<=0){alert("金額の目安を入力してください");return}
@@ -5055,7 +5056,8 @@ function saveDebit(){
   const dup=list.find(d=>d.name===name&&d.day===day&&d.amount===amount&&d.accountId===accountId);
   if(dup){
    const label=d=>d.name+"\n毎月"+d.day+"日\n"+yen(d.amount)+"\n"+accName(d.accountId);
-   showDupCheck("同じ引き落としが既にあります",label({name,day,amount,accountId}),label(dup),()=>{ui.debitDupOk=true;saveDebit();ui.debitDupOk=false});
+   ui.debitPending={name,day,amount,accountId};
+   showDupCheck("同じ引き落としが既にあります",label({name,day,amount,accountId}),label(dup),()=>{ui.debitDupOk=true;saveDebit();ui.debitDupOk=false;ui.debitPending=null});
    return;
   }
  }
@@ -13248,6 +13250,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.126","引き落とし重複の上書きで入力が消えないように直した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.124","重複入力のとき、今入れたデータと既存データを比較して上書きか戻るか選べるようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.123","カテゴリをタップすると、そのカテゴリだけの履歴が開くようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.122","口座履歴に先週・今月・3ヶ月を付け、チュートリアル成功の赤いポップアップを出した。既存の記録はそのまま"],
