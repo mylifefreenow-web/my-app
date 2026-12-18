@@ -3639,7 +3639,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.103";
+const APP_VERSION="v10.28.104";
 const APP_BUILD="2026/12/19 04:49";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7975,10 +7975,8 @@ function financeHTML(){
  h+='<div class="btns"><input type="text" inputmode="numeric" id="fin-budget-food" value="'+esc(fmtAmt(data.budgetFood||""))+'" placeholder="食費の月予算（円）" style="flex:2 1 160px" oninput="fmtMoney(this)">'
   +'<button class="btn blue" onclick="saveFoodBudget()">予算を保存</button></div></div>';
  h+="</div></details></div></div></details>";
- const txs=alive(data.transactions).filter(t=>t.date.startsWith(ym)).sort((a,b)=>b.date.localeCompare(a.date));
- h+='<div class="fin-group">記録</div>';
- h+='<div class="card"><h2 class="h2">'+ym.replace("-","年")+'月の記録'+helpBtn("financeRecord")+'</h2>'+helpBox("financeRecord");
- /* v10.11.2: 記録は新しい5件だけ出し、残りは折りたたみから見る */
+ const txs=alive(data.transactions).filter(t=>t.date.startsWith(ym))
+  .sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
  const txRow=t=>{
    const cat=t.type==="transfer"?null:byId(t.type==="income"?data.incomeCats:data.expenseCats,t.categoryId);
    const hl=t.type==="expense"?finHighlightEmoji(cat?cat.name:"",t.memo):"";
@@ -7987,21 +7985,16 @@ function financeHTML(){
    const sub=dateLabel(t.date)+"・"+(t.type==="transfer"?"":accName(t.accountId))+(t.split?"／内訳："+t.split.map(s=>esc((byId(data.expenseCats,s.categoryId)||{}).name||"")+" "+yen(s.amount)).join("＋"):"")+(t.memo?"／"+esc(t.memo):"");
    return '<div class="row rowtap"'+lpAttrs("tx",t.id)+' onclick="editFin(\''+t.id+'\')"><span class="grow"><b>'+title+'</b><small>'+sub+'</small></span><b class="'+(t.type==="income"?"pos":t.type==="expense"?"neg":"")+'">'
     +(t.type==="income"?"+":t.type==="expense"?"−":"")+yen(t.amount)+'</b><span class="chev">›</span></div>'};
- if(txs.length){
-  const todayTxs=ym===today().slice(0,7)?txs.filter(t=>t.date===today()):[];
-  const surface=todayTxs.length?todayTxs:txs.slice(0,5);
-  const restTxs=txs.filter(t=>!surface.includes(t));
-  if(todayTxs.length)h+='<p class="muted" style="margin:4px 0">今日の記録</p>';
-  h+=surface.map(txRow).join("");
-  if(restTxs.length){
-   h+='<details class="acc debit-more" ontoggle="ui.finTxMoreOpen=this.open"'+(ui.finTxMoreOpen?" open":"")
-    +'><summary>今月の他の記録'+restTxs.length+'件を見る（全'+txs.length+'件）</summary><div class="inner">'
-    +restTxs.map(txRow).join("")+'</div></details>';
-  }
- }else{
-  h+=emptyHTML("まだ記録がありません。",'<button class="btn primary" onclick="openFinForm()">＋ 記録する</button>');
- }
- h+="</div>";
+ /* 記録はデフォルトで閉じる。開くと1ヶ月分、新着が上 */
+ h+='<details class="acc" style="margin-top:14px" ontoggle="ui.finRecordsOpen=this.open"'+(ui.finRecordsOpen?" open":"")
+  +'><summary>記録（'+ym.replace("-","年")+'月・'+txs.length+'件）'+helpBtn("financeRecord")+'</summary><div class="inner">'+helpBox("financeRecord")
+  +'<div class="btns" style="margin:4px 0 8px">'
+  +'<button type="button" class="btn small" style="flex:1" onclick="moveFinMonth(-1)">先月</button>'
+  +'<button type="button" class="btn small'+(ym===today().slice(0,7)?" primary":"")+'" style="flex:1" onclick="ui.finMonth=today().slice(0,7);render()">今月</button>'
+  +'<button type="button" class="btn small" style="flex:1" onclick="moveFinMonth(1)">翌月</button></div>'
+  +(txs.length?txs.map(txRow).join("")
+    :emptyHTML("この月の記録はありません。",'<button class="btn primary" onclick="openFinForm()">＋ 記録する</button>'))
+  +'</div></details>';
  h+='<div class="fin-group">ふりかえり</div>';
  h+=fixedProposalsHTML();
  h+=debitsHTML();
