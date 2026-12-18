@@ -3589,7 +3589,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.35";
+const APP_VERSION="v10.28.36";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6862,6 +6862,12 @@ function parseReceiptOcrText(text){
   if(idx>=2&&compact.length>=2&&compact.length<=30&&/[ぁ-んァ-ヶ一-龥]/.test(compact)
      &&!/\d{3,}/.test(compact)&&compact!==store)pendingName=line;
  });
+ if(!items.length){
+  const tm=normDigits(text).match(/合\s*計[^0-9¥￥]*[¥￥]?\s*([0-9][0-9,]*)/);
+  if(tm){const amt=Math.round(Number(tm[1].replace(/,/g,"")));
+   if(amt>=10){const cat=receiptCatByName("コンビニ")||receiptCatByName("食費")||data.expenseCats[0];
+    items.push({store:store||"コンビニ",name:"レシート合計",amount:amt,categoryId:cat?cat.id:""});}}
+ }
  const payment=inferReceiptPayment(text,store);
  return{items:items,store:store,accountId:payment.accountId||accountId,
   accountInferred:!!(payment.accountId||accountId),
@@ -12745,7 +12751,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.28.35","昨日の振り返りをまとめて見るの上へ移し、閉じた状態にした。既存の記録はそのまま"],
+ ["2026年12月18日","v10.28.36","レシートで品目が読めないとき合計金額を拾うようにした。既存の記録はそのまま"],
+  ["2026年12月18日","v10.28.35","昨日の振り返りをまとめて見るの上へ移し、閉じた状態にした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.34","インサイトの表示エラーを直した。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.33","昨日の振り返りに予定を入れた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.32","インサイトに昨日の振り返りとコピーボタンを付けた。既存の記録はそのまま"],
