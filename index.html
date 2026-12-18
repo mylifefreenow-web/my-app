@@ -3634,8 +3634,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.93";
-const APP_BUILD="2026/12/19 04:16";
+const APP_VERSION="v10.28.94";
+const APP_BUILD="2026/12/19 04:19";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -8131,10 +8131,9 @@ function finFormHTML(){
    +(f.id?"":'<button type="button" class="btn full" onclick="saveFin(true)">続けて入力</button>')
    +(f.id?'<button type="button" class="btn danger sub full" onclick="deleteFin()">削除</button>':"")+"</div>";
  }
- /* 前へ・戻る */
- h+='<div class="formactions">'
-  +(ui.finStep>0?'<button type="button" class="btn full" onclick="finGoStep('+(ui.finStep-1)+')">前へ</button>':"")
-  +'<button type="button" class="btn full" onclick="closeFinForm()">戻る</button></div>';
+ /* 戻るは1つだけ。途中なら前の画面へ、最初なら閉じる */
+ h+='<div class="formactions"><button type="button" class="btn full" onclick="'
+  +(ui.finStep>0?'finGoStep('+(ui.finStep-1)+')':'closeFinForm()')+'">戻る</button></div>';
  return h+"</div>";
 }
 function moveFinMonth(n){markStageSave(74);const[y,m]=ui.finMonth.split("-").map(Number);ui.finMonth=dstr(new Date(y,m-1+n,1)).slice(0,7);ui.finTxMoreOpen=false;render()}
@@ -13073,6 +13072,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.94","家計簿の「前へ」「戻る」を「戻る」1つに統合した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.92","家計簿の確認画面を1画面に収まるよう詰めた。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.91","家計簿の口座・振替先の選択に、いまの残高を並べて表示するようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.90","PayPay残高不足の画面を、金額の内訳とチャージ額の選択だけにした。既存の記録はそのまま"],
