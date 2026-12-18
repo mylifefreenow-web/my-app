@@ -3594,7 +3594,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.39";
+const APP_VERSION="v10.28.40";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6620,7 +6620,7 @@ async function migratePhotosToIDB(){
   let changed=false;
   for(const m of data.meals||[]){
    if(m.photo&&String(m.photo).indexOf("data:image/")===0){
-    await idbPut(m.id,m.photo);photoCache[m.id]=m.photo;m.photo="idb:"+m.id;changed=true;
+    await idbPut(m.id,m.photo);const chk=await idbAll();if(chk[m.id]!==m.photo)throw new Error("photo verify");photoCache[m.id]=m.photo;m.photo="idb:"+m.id;changed=true;
    }
   }
   if(changed)save();
@@ -12776,7 +12776,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.28.39","食事写真をIndexedDBへ移す仕組みを入れた。既存の記録はそのまま"],
+ ["2026年12月18日","v10.28.40","写真移行の確認とバックアップへの写真含有を直した。既存の記録はそのまま"],
+  ["2026年12月18日","v10.28.39","食事写真をIndexedDBへ移す仕組みを入れた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.38","レシート読み取りを非表示にした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.37","ボタン配置のバランスを直した。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.36","レシートで品目が読めないとき合計金額を拾うようにした。既存の記録はそのまま"],
@@ -13325,7 +13326,7 @@ function validateBackupData(d){
  for(const x of d.weights)if(x.date!==undefined&&!isValidDateString(x.date))return"体重データの日付が不正です";
  for(const m of d.meals){if(m.date!==undefined&&!isValidDateString(m.date))return"食事データの日付が不正です";
   if(!Array.isArray(m.items))return"食事データが不正です";
-  if(m.photo!==undefined&&m.photo!==""&&(typeof m.photo!=="string"||m.photo.indexOf("data:image/")!==0||m.photo.length>2000000))return"食事の写真データが不正です"}
+  if(m.photo!==undefined&&m.photo!==""&&(typeof m.photo!=="string"||!(m.photo.indexOf("data:image/")===0||m.photo.indexOf("idb:")===0)||m.photo.length>2000000))return"食事の写真データが不正です"}
  for(const k of["folders","notes","todos","contacts"])
   for(const x of d[k])if(typeof x.id!=="string"||!x.id)return"「"+k+"」のIDが不正です";
  for(const f of d.folders)if(f.scope!==undefined&&!["memo","contacts"].includes(f.scope))return"フォルダの用途データが不正です";
@@ -13552,7 +13553,7 @@ function backupSummary(d){
  const counts=backupCounts(d);
  return {counts,total:backupCountsTotal(counts),hashVersion:1,hash:backupHash(d)};
 }
-function backupJSON(){return JSON.stringify({format:"mylife-rebuild-backup",version:1,appVersion:APP_VERSION,schemaVersion:DATA_SCHEMA_VERSION,exportedAt:new Date().toISOString(),summary:backupSummary(data),data},null,2)}
+function backupJSON(){const d=JSON.parse(JSON.stringify(data));for(const m of d.meals||[]){if(photoCache[m.id])m.photo=photoCache[m.id]}return JSON.stringify({format:"mylife-rebuild-backup",version:1,appVersion:APP_VERSION,schemaVersion:DATA_SCHEMA_VERSION,exportedAt:new Date().toISOString(),summary:backupSummary(d),data:d},null,2)}
 function showBackupCountsPopup(title,counts,note){
  const msg=backupCountsText(counts)+(note?"\n\n"+note:"");
  if(typeof showUpdatePopup==="function")showUpdatePopup(title,msg,false);else toast(title);
