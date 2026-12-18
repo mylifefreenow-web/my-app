@@ -3572,7 +3572,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.23";
+const APP_VERSION="v10.28.24";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5496,6 +5496,7 @@ function homeHTML(){
   badge:bd.home+bd.meal+bd.exercise+bd.schedule});
  todayItems.push({id:"schedule",icon:"📅",title:"次の予定",summary:schedSummary,detail:schedDetail,badge:bd.schedule});
  h+='<div class="gamemenu">';
+ if(morningVisible())h+='<div class="card"><h2 class="h2">🌅 朝の確認リスト</h2>'+morningListHTML()+'</div>';
  h+=nowCardHTML();
  const qtab=(ui.wiz||ui.draft)?"mikasa":(ui.quickTab||"memo");
  h+='<div class="menu-label">クイック記録</div><div class="quicktabs">'
@@ -12702,7 +12703,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.28.23","トップのクイック記録の上にNOWカードを置き、タップで予定へ行くようにした。既存の記録はそのまま"],
+ ["2026年12月18日","v10.28.24","朝の確認リストをホームに出すようにした。既存の記録はそのまま"],
+  ["2026年12月18日","v10.28.23","トップのクイック記録の上にNOWカードを置き、タップで予定へ行くようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.22","ミカサのキーワードを水だけにして水1杯として記録するようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.21","並びをフォルダ・メモ・Todoにそろえた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.20","クイック記録のタブ順をメモ・ミカサ・家計簿にした。既存の記録はそのまま"],
