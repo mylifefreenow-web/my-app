@@ -3637,8 +3637,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.96";
-const APP_BUILD="2026/12/19 04:26";
+const APP_VERSION="v10.28.97";
+const APP_BUILD="2026/12/19 04:28";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -7899,7 +7899,7 @@ function financeHTML(){
   +'<div class="row"><span class="grow"><b>合計</b></span><b class="bignum" style="font-size:26px">'+yenHTML(total)+"</b></div>"
   +'<details class="acc" style="box-shadow:none;border:2px solid var(--line);margin:10px 0 0"><summary>口座ごとの残高</summary><div class="inner">'
   +data.accounts.filter(a=>!a.archived).map(a=>'<div class="row"><span class="grow">'+esc(a.name)+'</span><b style="font-size:20px" class="'+(balanceOf(a.id)<0?"neg":"")+'">'+yenHTML(balanceOf(a.id))+"</b></div>").join("")
-  +"</div></details></div>";
+  +"</div></details>";
  const ym=ui.finMonth,ms=monthSummary(ym);
  h+=usableMoneyHTML(ym);
  h+=tobaccoBuyHTML();
@@ -8008,7 +8008,7 @@ function financeHTML(){
  h+=debitsHTML();
  h+=MEMO_STATS.map(c=>memoStatsCardHTML(c)).join("");
  h+=debtSummaryCardHTML();
- h+='<div style="height:76px"></div><button class="fab" aria-label="家計簿に記録" onclick="openFinForm()">＋</button>';
+ h+='<div style="height:76px"></div>';
  return h+(ui.barMode==="shop"&&ui.shopOpen&&!ui.finFormOpen?shopBarHTML():"")+(ui.finFormOpen?finSheetHTML():"");
 }
 function openFinForm(){const dr=getDraft("fin");ui.finForm=dr?JSON.parse(JSON.stringify(dr.form)):null;ui._draftRestored=dr?"fin":"";ensureFinForm();ui.finFromConfirm=false;ui.finStep=finInitialStep(ui.finForm);ui.finFormOpen=true;tab="finance";render()}
@@ -8124,7 +8124,7 @@ function finFormHTML(){
   }else if(calcMode){
    h+='<div class="calcdisp"><span id="ff-calc-display">'+yen(Number(f.amount)||0)+'</span></div>';
   }else{
-   h+='<input type="text" inputmode="numeric" id="ff-amount" value="'+esc(fmtAmt(f.amount))+'" placeholder="例：850" oninput="ui.finForm.amount=fmtMoney(this);updateFinBar()">';
+   h+='<input type="text" inputmode="numeric" id="ff-amount" value="'+esc(fmtAmt(f.amount))+'" placeholder="金額" oninput="ui.finForm.amount=fmtMoney(this);updateFinBar()">';
   }
   if(calcMode)h+=calcKeysHTML("fin");
   h+="</section>";
@@ -13095,6 +13095,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.97","残高合計を折りたたみ、家計簿の＋ボタンの重なりを消した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.96","今月のようすを折りたたみ、ミカサの家計簿でも口座を絞るようにした。確認事項はチュートリアルに入れた。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.95","お金ページの余計な情報を減らした。確認画面の日付・メモは折りたたみ、カテゴリはよく使う分だけ、引き落としは1週間以内、記録は今日の分を先に表示。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.94","家計簿の「前へ」「戻る」を「戻る」1つに統合した。既存の記録はそのまま"],
