@@ -3586,7 +3586,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.32";
+const APP_VERSION="v10.28.33";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5652,6 +5652,8 @@ function yesterdayReviewText(){
  if(w)lines.push("体重 "+w.kg+"kg");
  lines.push("食事 "+meals.length+"件・摂取 "+num(o.intake||0)+"kcal");
  lines.push("運動 "+ex.length+"件・水 "+waterCupsOn(d)+"杯");
+ const sc=occurrencesOn(d);
+ if(sc.length)lines.push("予定："+sc.map(x=>x.title||x.sched?.title||"").filter(Boolean).join("、"));
  return lines.join("\n");
 }
 function copyYesterdayReview(){copyText(yesterdayReviewText())}
@@ -12740,7 +12742,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.28.32","インサイトに昨日の振り返りとコピーボタンを付けた。既存の記録はそのまま"],
+ ["2026年12月18日","v10.28.33","昨日の振り返りに予定を入れた。既存の記録はそのまま"],
+  ["2026年12月18日","v10.28.32","インサイトに昨日の振り返りとコピーボタンを付けた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.31","水バーを体重と年齢の目安に連動させ、5杯の位置に線を付けた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.30","水バーを太くして横に増減ボタンを付けた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.29","インサイトのカロリー表示もあと何kcal食べれるにそろえた。既存の記録はそのまま"],
