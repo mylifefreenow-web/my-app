@@ -3568,7 +3568,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.17";
+const APP_VERSION="v10.28.18";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5492,11 +5492,10 @@ function homeHTML(){
   badge:bd.home+bd.meal+bd.exercise+bd.schedule});
  todayItems.push({id:"schedule",icon:"📅",title:"次の予定",summary:schedSummary,detail:schedDetail,badge:bd.schedule});
  h+='<div class="gamemenu">';
- h+=homeGroupHTML("きろくする",[
-  {id:"mikasa",icon:'<span class="tile-m" aria-hidden="true">M</span>',title:"ミカサに記録",summary:"段階的入力・気軽な一文で記録",detail:mikasaCardHTML()},
-  {id:"quick",icon:"⭐",title:"いつもの記録",
-   summary:quickList.length?"今日 "+quickDone+"／"+quickList.length+"件 登録済み":"よく使う記録を1タップで",
-   detail:quickRecordsHTML()}
+ h+=homeGroupHTML("クイック記録",[
+  {id:"mikasa",icon:'<span class="tile-m" aria-hidden="true">M</span>',title:"ミカサ",summary:"短い言葉で記録",detail:mikasaCardHTML()},
+  {id:"memo",icon:"📝",title:"メモ",summary:"メモ・リスト・Todo",detail:'<div class="card"><button type="button" class="btn primary full" onclick="go(\'memo\')">メモを開く</button></div>'},
+  {id:"finance",icon:"👛",title:"家計簿",summary:"収入・支出・残高",detail:'<div class="card"><button type="button" class="btn primary full" onclick="go(\'finance\')">家計簿を開く</button></div>'}
  ],openId);
  if(false)h+=homeGroupHTML("きょうのようす",todayItems,openId);
  if(false)h+=homeGroupHTML("おかねとからだ",[
@@ -12696,7 +12695,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.28.17","アプリページからTodoを外し、ホーム上部をサンプルのような水色にした。既存の記録はそのまま"],
+ ["2026年12月18日","v10.28.18","ホームのクイック記録をミカサ・メモ・家計簿にした。既存の記録はそのまま"],
+  ["2026年12月18日","v10.28.17","アプリページからTodoを外し、ホーム上部をサンプルのような水色にした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.16","メモとTodoをサンプルのような縦並びの行にした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.15","タイトルとボックスの間をさらに詰めた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.14","ホームの今日のようすとおかねとからだを非表示にした。既存の記録はそのまま"],
