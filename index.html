@@ -2318,9 +2318,12 @@ const alive=a=>a.filter(x=>!x.deletedAt);
 const byId=(a,id)=>a.find(x=>x.id===id);
 const accName=id=>byId(data.accounts,id)?.name||"（不明）";
 /* v6.5.2: 業務スーパー・エコスは現金のみのチャージ */
-const CASH_ONLY_CHARGE_IDS=["gyomu","ecos"];
+const CASH_ONLY_CHARGE_IDS=["gyomu","ecos","pasmo"];
 const isCashOnlyChargeAccount=id=>CASH_ONLY_CHARGE_IDS.includes(id);
 const chargeSourceId=(fromId,toId)=>isCashOnlyChargeAccount(toId)?"cash":fromId;
+/* 振替元は振替先で決まる。選ばせない */
+const TRANSFER_SOURCE={paypay:"bank",gyomu:"cash",ecos:"cash",pasmo:"cash",cash:"bank",bank:"cash"};
+const TRANSFER_DEST_IDS=Object.keys(TRANSFER_SOURCE);
 function balanceOf(accountId,excludeId){
  const acc=byId(data.accounts,accountId);let bal=acc?Number(acc.initial)||0:0;
  for(const t of alive(data.transactions)){
@@ -3602,8 +3605,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.86";
-const APP_BUILD="2026/12/18 23:55";
+const APP_VERSION="v10.28.87";
+const APP_BUILD="2026/12/19 03:32";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -7989,11 +7992,10 @@ function finFormHTML(){
   h+='<section class="finsec"><div class="finsec-head"><span class="finno">3</span>カテゴリ（'+(f.type==="income"?"収入":"支出")+'）'+helpBtn("financeCategory")+'</div>'+helpBox("financeCategory")+chips(cats,f.categoryId,"pickFinCat","fin-cats",true)+"</section>";
  }
  if(f.type==="transfer"){
-  const cashOnly=isCashOnlyChargeAccount(f.toAccountId);
-  h+='<section class="finsec"><div class="finsec-head"><span class="finno">3</span>振替先</div>'+accChips(f.toAccountId,"pickFinToAccount",null,"fin-accs")+"</section>"
-   +'<section class="finsec"><div class="finsec-head"><span class="finno">4</span>振替元'+(cashOnly?"（現金のみ）":"")+helpBtn("financeAccount")+'</div>'+helpBox("financeAccount")
-   +(cashOnly?'<p class="muted" style="margin:4px 0 8px">'+esc(accName(f.toAccountId))+'は現金のみのチャージです。</p>':"")
-   +accChips(cashOnly?"cash":f.accountId,"pickFinAccount",cashOnly?["cash"]:null,"fin-accs")+"</section>";
+  const srcId=TRANSFER_SOURCE[f.toAccountId]||"";
+  h+='<section class="finsec"><div class="finsec-head"><span class="finno">3</span>振替先</div>'+accChips(f.toAccountId,"pickFinToAccount",TRANSFER_DEST_IDS,"fin-accs")+"</section>";
+  if(srcId)h+='<section class="finsec"><div class="finsec-head"><span class="finno">4</span>振替元</div>'
+   +'<p style="margin:4px 0;font-weight:800">'+esc(accName(srcId))+' → '+esc(accName(f.toAccountId))+'</p></section>';
  }else{
   h+='<section class="finsec"><div class="finsec-head"><span class="finno">4</span>'+(f.type==="income"?"入金先":f.categoryId==="__rent"?"引き落とし口座":"支払い口座")+helpBtn("financeAccount")+'</div>'+helpBox("financeAccount")+accChips(f.accountId,"pickFinAccount",null,"fin-accs")+"</section>";
  }
@@ -8025,7 +8027,7 @@ function setFinType(type){ensureFinForm();syncFinForm();const was=ui.finForm.typ
  ui._focusId="ff-amount";render()}
 function pickFinCat(id){syncFinForm();ui.finForm.categoryId=id;if(id==="__rent")ui.finForm.accountId="bank";render()}
 function pickFinAccount(id){syncFinForm();ui.finForm.accountId=ui.finForm.type==="transfer"?chargeSourceId(id,ui.finForm.toAccountId):id;render()}
-function pickFinToAccount(id){syncFinForm();ui.finForm.toAccountId=id;if(isCashOnlyChargeAccount(id))ui.finForm.accountId="cash";render()}
+function pickFinToAccount(id){syncFinForm();ui.finForm.toAccountId=id;if(TRANSFER_SOURCE[id])ui.finForm.accountId=TRANSFER_SOURCE[id];render()}
 /* v10.8.4: 登録時に足りないものを具体的に知らせる。
    支出は品名（カテゴリ）・値段（金額）・支払い方法（支払い口座）がそろって初めて登録できる。
    メモは任意のまま。編集時はアーカイブ済みのカテゴリ・口座でも既存の選択をそのまま使える。 */
@@ -12926,6 +12928,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.87","振替は振替先だけ選ぶ形にした。振替元は決まっているので1行表示にした。既存の記録はそのまま"],
  ["2026年12月18日","v10.28.86","チュートリアルの次のステージも、ヘッダーと一緒に固定表示にした。既存の記録はそのまま"],
  ["2026年12月18日","v10.28.85","チュートリアルは、やった作業や開いたページで自動的に済みになるようにした。既存の記録はそのまま"],
  ["2026年12月18日","v10.28.84","チュートリアルの次のステージをタップしたら、その作業のページへ行くようにした。既存の記録はそのまま"],
