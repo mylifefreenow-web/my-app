@@ -3649,8 +3649,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.123";
-const APP_BUILD="2026/12/19 05:45";
+const APP_VERSION="v10.28.124";
+const APP_BUILD="2026/12/19 05:50";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -3691,6 +3691,18 @@ function morningEntryHTML(){
 }
 /* チュートリアル自動完了。やった作業のステージをその場で済みにする */
 const BOOT_HAD_STAGE98=!!(typeof data!=="undefined"&&data&&data.deviceChecks&&data.deviceChecks.stage98);
+function showDupCheck(title,upper,lower,proceed){
+ ui.dupCheck={title,upper,lower};window._dupProceed=proceed;render();
+}
+function dupCheckHTML(){
+ const d=ui.dupCheck;if(!d)return "";
+ return '<div style="position:fixed;inset:0;z-index:520;background:var(--bg);overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 16px 24px">'
+  +'<h2 class="h2">重複しています</h2><p class="muted">'+esc(d.title)+'</p>'
+  +'<div class="card" style="border:3px solid #e2605c"><b>今入れたデータ</b><p style="white-space:pre-line;margin:8px 0 0">'+esc(d.upper)+'</p></div>'
+  +'<div class="card"><b>既に入力済のデータ</b><p style="white-space:pre-line;margin:8px 0 0">'+esc(d.lower)+'</p></div>'
+  +'<div class="btns"><button type="button" class="btn" style="flex:1;order:0" onclick="ui.dupCheck=null;render()">戻る</button>'
+  +'<button type="button" class="btn primary" style="flex:1;order:0" onclick="ui.dupCheck=null;window._dupProceed&&window._dupProceed()">上書きする</button></div></div>';
+}
 function markStage(){let changed=false;const done=[];try{const d=deviceChecksData();for(const n of arguments){if(!d["stage"+n]){d["stage"+n]=true;changed=true;done.push(n)}}}catch(e){}
  if(done.length&&typeof TUTORIAL_STAGES!=="undefined"){ui.tutorialPopup=done.map(n=>"ステージ"+n+"："+(TUTORIAL_STAGES[n-1]||"")).join("／");
   setTimeout(()=>{if(ui.tutorialPopup){ui.tutorialPopup=null;render()}},3500)}
@@ -4465,7 +4477,7 @@ function render(){
  if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
  const prevExSheet=appEl&&appEl.querySelector?appEl.querySelector(".todo-sheet.ex-sheet"):null;
  const prevExScroll=prevExSheet?prevExSheet.scrollTop:null;
- try{$("app").innerHTML=warn+(ui.tutorialPopup?'<div class="tutorial-popup" onclick="ui.tutorialPopup=null;render()">チュートリアル成功！<br><small>'+esc(ui.tutorialPopup)+'</small></div>':"")+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"") +(ui.photoViewId?photoViewerHTML():"")+(ui.folderCreate?folderCreateSheetHTML():"")+quickAddHTML()+backBtnHTML();
+ try{$("app").innerHTML=warn+(ui.dupCheck?dupCheckHTML():"")+(ui.tutorialPopup?'<div class="tutorial-popup" onclick="ui.tutorialPopup=null;render()">チュートリアル成功！<br><small>'+esc(ui.tutorialPopup)+'</small></div>':"")+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"") +(ui.photoViewId?photoViewerHTML():"")+(ui.folderCreate?folderCreateSheetHTML():"")+quickAddHTML()+backBtnHTML();
   if(prevExScroll!==null&&appEl.querySelector){const ns=appEl.querySelector(".todo-sheet.ex-sheet");if(ns){ns.scrollTop=prevExScroll;ns.scrollLeft=0}}}
  catch(err){$("app").innerHTML=warn+'<div class="card"><h2 class="h2">⚠️ 表示エラー</h2><p class="muted">'+esc(err&&err.message||err)+'</p><button type="button" class="btn primary full" onclick="go(\'home\')">ホームへ戻る</button></div>'}
  if(typeof window!=="undefined"&&window.scrollX)window.scrollTo(0,window.scrollY||0);
@@ -5039,6 +5051,14 @@ function saveDebit(){
  if(!Number.isFinite(amount)||amount<=0){alert("金額の目安を入力してください");return}
  const list=debitsData();
  const id=ui.debitForm&&ui.debitForm.id;
+ if(!id&&!ui.debitDupOk){
+  const dup=list.find(d=>d.name===name&&d.day===day&&d.amount===amount&&d.accountId===accountId);
+  if(dup){
+   const label=d=>d.name+"\n毎月"+d.day+"日\n"+yen(d.amount)+"\n"+accName(d.accountId);
+   showDupCheck("同じ引き落としが既にあります",label({name,day,amount,accountId}),label(dup),()=>{ui.debitDupOk=true;saveDebit();ui.debitDupOk=false});
+   return;
+  }
+ }
  if(id){
   const d=byId(list,id);
   if(d)Object.assign(d,{name,day,amount,accountId});
@@ -6468,6 +6488,14 @@ function saveSched(){
  if(!f.endDate||f.endDate<f.date)f.endDate=f.date;
  if(f.allDay){f.time="";f.endTime=""}
  else if(f.time&&f.endTime&&f.endDate===f.date&&f.endTime<f.time){schedFormError("終了時刻は開始時刻より後にしてください");return}
+ if(!f.id&&!ui.schedDupOk){
+  const dup=(data.schedules||[]).find(x=>x&&!x.deletedAt&&x.title===f.title&&x.date===f.date&&(x.time||"")===(f.time||""));
+  if(dup){
+   const label=x=>x.title+"\n"+dateLabel(x.date)+(x.time?" "+x.time:"")+(x.memo?"\n"+x.memo:"");
+   showDupCheck("同じ予定が既にあります",label(f),label(dup),()=>{ui.schedDupOk=true;saveSched();ui.schedDupOk=false});
+   return;
+  }
+ }
  if(!schedOverlapConfirm(f.date,f.time,f.endTime,f.id))return;
  if(f.id){Object.assign(byId(data.schedules,f.id),f)}
  else data.schedules.push({...f,id:uid(),doneDates:[],deletedAt:null});
@@ -12556,6 +12584,14 @@ function saveContact(){
  if(!validFolderId(folderId,"contacts")){alert("連絡先を入れるフォルダを選んでください");return}
  if(!name){alert("名前を入力してください");return}
  const stars=f.stars||0;
+ if(!f.id&&!ui.contactDupOk){
+  const dup=(data.contacts||[]).find(c=>c&&!c.deletedAt&&c.name===name&&(c.phone||"")===phone);
+  if(dup){
+   const label=c=>c.name+(c.phone?"\n"+c.phone:"")+(c.memo?"\n"+c.memo:"");
+   showDupCheck("同じ連絡先が既にあります",label({name,phone,memo}),label(dup),()=>{ui.contactDupOk=true;saveContact();ui.contactDupOk=false});
+   return;
+  }
+ }
  if(f.id){
   const c=byId(data.contacts,f.id);
   if(c)Object.assign(c,{name,phone,address,hours,person,url:url||"",fareOneWay,memo,folderId,stars,updatedAt:Date.now()});
@@ -13203,6 +13239,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.124","重複入力のとき、今入れたデータと既存データを比較して上書きか戻るか選べるようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.123","カテゴリをタップすると、そのカテゴリだけの履歴が開くようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.122","口座履歴に先週・今月・3ヶ月を付け、チュートリアル成功の赤いポップアップを出した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.121","口座履歴に先月・今月・翌月と月・年の合計、カテゴリ別を付けた。既存の記録はそのまま"],
