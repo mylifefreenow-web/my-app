@@ -2541,15 +2541,6 @@ function balanceFixHTML(ctx,accountId,amount,excludeId,switchFn,opts){
   if(opts2.length)h+='<p style="margin:10px 0 6px"><b>銀行口座から下ろす金額</b></p>'
    +opts2.map(v=>'<button type="button" class="btn primary full" style="margin:6px 0" onclick="withdrawCash('+v+')">'+yen(v)+'下ろして記録する</button>').join("");
  }
- if(open){
-  h+='<label class="field"><span>'+esc(accName(accountId))+'の今の残高（円）</span>'
-   +'<input type="text" inputmode="numeric" id="bf-input-'+ctx+'" placeholder="例：3,000" oninput="fmtMoney(this)"></label>'
-   +'<p class="muted">今'+esc(accName(accountId))+'にある金額を入れてね。'+yen(sh.amount)+'以上あれば保存できます。</p>'
-   +'<div class="btns"><button type="button" class="btn primary" onclick="saveBalanceFix(\''+ctx+'\',\''+accountId+'\',\''+(excludeId||"")+'\')">この残高で合わせる</button>'
-   +'<button type="button" class="btn" onclick="closeBalanceFix()">やめる</button></div>';
- }else{
-  h+='<button type="button" class="btn primary full" onclick="openBalanceFix(\''+ctx+'\',\''+accountId+'\')">👛 '+esc(accName(accountId))+'の今の残高を入力する</button>';
- }
  /* あり得ない口座への切り替えは出さない */
  return h+'</div>';
 }
@@ -3655,8 +3646,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.130";
-const APP_BUILD="2026/12/19 06:21";
+const APP_VERSION="v10.28.131";
+const APP_BUILD="2026/12/19 06:22";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -13256,6 +13247,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.131","残高で合わせる入力を全ページから外した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.130","現金不足のとき、銀行口座から下ろして記録できるようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.129","残高不足の画面を、記録・残高・不足分だけの形に絞った。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.128","引き落としの「残り」を「1週間より先」に言い換えた。既存の記録はそのまま"],
