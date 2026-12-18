@@ -3639,8 +3639,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.101";
-const APP_BUILD="2026/12/19 04:39";
+const APP_VERSION="v10.28.102";
+const APP_BUILD="2026/12/19 04:45";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -8135,7 +8135,7 @@ function finFormHTML(){
   else{rows.push([1,"カテゴリ",catName]);rows.push([2,f.type==="income"?"入金先":"支払い口座",accName(f.accountId)])}
   rows.push([steps.length-2,"金額",yen(amt)]);
   h+='<section class="finsec"><div class="finsec-head">この内容でいいですか</div>'
-   +rows.map(([n,label,value])=>'<button type="button" class="fin-confirm-row" onclick="ui.finFromConfirm=true;finGoStep('+n+')"><span class="fc-label">'+label+'</span><span class="fc-value">'+esc(value)+'</span><span class="muted">直す ›</span></button>').join("")
+   +rows.map(([n,label,value])=>'<div class="fin-confirm-row"><span class="fc-label">'+label+'</span><span class="fc-value">'+esc(value)+'</span></div>').join("")
    +"</section>";
   h+='<details class="acc" style="margin-top:10px"'+((f.memo||f.date!==today())?" open":"")+'><summary>日付・メモを変える</summary><div class="inner"><div class="fin-datememo">'
    +'<label class="field"><span>日付</span><input type="date" id="ff-date" value="'+esc(f.date)+'"></label>'
@@ -13097,6 +13097,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.102","確認画面の各項目の「直す」を消した。変更は戻るボタンから。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.101","お金の入力画面を全画面にして、後ろの画面を見せないようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.100","家計簿の赤い＋ボタンを戻した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.99","家計簿トップからタバコと買い物カートを外し、お金画面の余計な情報をさらに減らした。既存の記録はそのまま"],
