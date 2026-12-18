@@ -245,6 +245,15 @@ table{width:100%;max-width:100%;border-collapse:collapse}td,th{word-break:break-
 .livebar .lb-sub{font-size:13px;color:var(--sub);display:block}
 .livebar .lb-value{margin-left:auto;font-size:30px;font-weight:900;white-space:nowrap;line-height:1.15}
 .livebar-spacer{height:84px}
+.fin-balance{position:sticky;bottom:6px;z-index:6;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-left:6px solid var(--ok);border-radius:16px;padding:10px 14px;margin:10px 0 0;box-shadow:0 6px 18px rgba(38,50,77,.16)}
+.fin-balance .fb-head{font-size:13px;font-weight:800;color:var(--sub);margin-bottom:4px}
+.fin-balance .fb-row{display:flex;align-items:baseline;gap:8px;padding:3px 0;font-size:17px}
+.fin-balance .fb-name{font-weight:800;min-width:0}
+.fin-balance .fb-now{margin-left:auto;color:var(--sub);white-space:nowrap}
+.fin-balance .fb-arrow{color:var(--sub)}
+.fin-balance .fb-after{font-weight:900;white-space:nowrap;min-width:96px;text-align:right}
+.fin-balance .fb-after.neg{color:var(--red)}
+.fin-balance .fb-warn{color:var(--red);font-weight:800;font-size:14px;margin-top:4px}
 .draghandle{touch-action:none;cursor:grab;font-size:22px;padding:2px 8px 2px 2px;color:var(--sub);user-select:none;-webkit-user-select:none;vertical-align:middle}
 .folderwrap.dragging{opacity:.45}
 .folderwrap.dragover{outline:3px dashed var(--blue);outline-offset:2px;border-radius:var(--r)}
@@ -3605,8 +3614,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.88";
-const APP_BUILD="2026/12/19 03:35";
+const APP_VERSION="v10.28.89";
+const APP_BUILD="2026/12/19 03:47";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -4241,8 +4250,32 @@ function finPreview(){
   value:yen(previewBalance(f.accountId,rec,f.id)),
   sub:accName(f.accountId)+" "+yen(balanceOf(f.accountId))+" → 記録後"+(cat?"":"・カテゴリ未選択")+(f.type!=="income"&&shortageOf(f.accountId,amount,f.id)?"・残高不足（あと"+yen(shortageOf(f.accountId,amount,f.id).shortage)+"）":"")};
 }
-function finBarHTML(){const pv=finPreview();return liveBarHTML("money",pv.label,pv.value,pv.sub)}
-function updateFinBar(){ui.barMode="fin";const pv=finPreview();setLiveBar(pv.label,pv.value,pv.sub)}
+/* 残高は「いま → 記録後」を縦に並べる。大きい数字1つにはしない */
+function finBalanceRowsHTML(){
+ ensureFinForm();const f=ui.finForm,amount=finAmountOf(f);
+ const rec={type:f.type,amount,accountId:f.type==="transfer"?chargeSourceId(f.accountId,f.toAccountId):f.accountId,toAccountId:f.type==="transfer"?f.toAccountId:""};
+ const ids=f.type==="transfer"?[rec.accountId,f.toAccountId]:[f.accountId];
+ const rows=ids.filter((id,i)=>id&&byId(data.accounts,id)&&ids.indexOf(id)===i).map(id=>{
+  const now=balanceOf(id),after=previewBalance(id,rec,f.id);
+  return '<div class="fb-row"><span class="fb-name">'+esc(accName(id))+'残高</span>'
+   +'<span class="fb-now">'+yen(now)+'</span><span class="fb-arrow">→</span>'
+   +'<span class="fb-after'+(after<0?" neg":"")+'">'+yen(after)+'</span></div>';
+ }).join("");
+ if(!rows)return "";
+ const afterWord=f.id?"変更後":"記録後";
+ const short=f.type!=="income"&&rec.accountId&&rec.accountId!=="credit"?shortageOf(rec.accountId,amount,f.id):null;
+ return '<div class="fb-head">いまの残高 → '+afterWord+'の残高</div>'+rows
+  +(short?'<div class="fb-warn">残高不足（あと'+yen(short.shortage)+'）</div>':"");
+}
+function finBarHTML(){
+ const rows=finBalanceRowsHTML();
+ return rows?'<div class="fin-balance" id="fin-balance" role="status">'+rows+'</div>':"";
+}
+function updateFinBar(){
+ ui.barMode="fin";
+ const el=document.getElementById("fin-balance");
+ if(el)el.innerHTML=finBalanceRowsHTML();
+}
 function shopPreview(){
  const cart=ensureShop(),t=shopTotals(),f=ui.shopForm||{};
  const draftTotal=(typeof shopDraftTotal==="function")?shopDraftTotal():0;
@@ -13010,6 +13043,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.89","家計簿の入力中、残高を「いま → 記録後」で縦に並べて表示するようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.88","家計簿の入力を1画面1つずつ進む形にした。口座の選択肢はカテゴリで絞る。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.87","振替は振替先だけ選ぶ形にした。振替元は決まっているので1行表示にした。既存の記録はそのまま"],
  ["2026年12月18日","v10.28.86","チュートリアルの次のステージも、ヘッダーと一緒に固定表示にした。既存の記録はそのまま"],
