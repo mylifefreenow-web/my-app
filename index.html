@@ -1131,7 +1131,7 @@ html{scroll-padding-top:88px}
 .apphead-sub{margin:1px 0 0;color:var(--sub);font-size:13.5px;font-weight:700;line-height:1.3;white-space:nowrap}
 .apphead-right{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px}
 .apphead-btns{display:flex;gap:6px;align-items:center}
-.apphead .setbtn.refreshbtn{font-weight:900;width:auto;padding:0 12px;font-size:15px;display:inline-flex;align-items:center;gap:4px;color:var(--blue-d)}
+.apphead .setbtn.refreshbtn{min-height:42px;border-radius:999px;padding:0 18px;font-size:16px;font-weight:700}
 .apphead .refresh-ico{font-size:22px;line-height:1}
 .apphead .ver{margin:0;padding:0 6px;background:none;box-shadow:none;color:var(--faint);
  font-size:11px;font-weight:800;line-height:1.4;white-space:nowrap}
@@ -3598,7 +3598,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.79";
+const APP_VERSION="v10.28.80";
 const APP_BUILD="2026/12/18 19:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -3657,7 +3657,7 @@ function menuBtnHTML(){
  return '<button type="button" class="menubtn" aria-label="メニューを開く" onclick="openDrawer()">☰</button>';
 }
 function refreshBtnHTML(){
- return '<button type="button" class="setbtn refreshbtn" aria-label="最新版に更新" title="最新版に更新（記録は消えません）" onclick="reloadFresh(this)"><span class="refresh-ico">⟳</span>更新</button>';
+ return '<button type="button" class="setbtn refreshbtn" aria-label="最新版に更新" title="最新版に更新（記録は消えません）" onclick="reloadFresh(this)">更新</button>';
 }
 function settingsBtnHTML(){
  return '<button type="button" class="setbtn'+(tab==="settings"?" on":"")+'" aria-label="設定" title="設定" onclick="go(\'settings\')">⚙️</button>';
@@ -3725,7 +3725,7 @@ const HELP_TEXT={
  globalSearch:"メモ・予定・家計簿・連絡帳・Todoをまとめて探せます。例：「タバコ」と入れると、メモも家計簿の記録も出ます。結果を押すと、その記録の画面へ移動します。ひらがなとカタカナの違いは気にしなくて大丈夫です。",
  backupReminder:"最後にバックアップしてから30日以上たつと、ホームでお知らせします。記録はこの端末の中だけにあるので、月に1回くらいのバックアップが安心です。バックアップを保存すると、お知らせは消えます。",
  setupGuide:"残高・プロフィール（生まれ年・身長・今の体重・目標体重・県・市）・食費予算・生活保護費の内訳・返済の元金を、ミカサと一問一答で順番に入れる入口です。県・市はトップ画面の天気に、生活保護費の内訳は使えるお金の計算に使います。終わっていない項目だけが出て、全部終わると入口は消えます。スキップもでき、設定からいつでも再実行できます。例：現金の残高に3000と入れると、現金残高が3,000円に合います。",
- aboutApp:"バージョンとビルド（作られた日時）、最後に保存できた時刻、記録がこの端末に保存できているか、保存容量の目安が見られます。「更新を確認して再読み込み」は、古い画面が残っているときに、キャッシュを避けて読み直すボタンです。画面右上のバージョン番号の下にある「⟳ 更新」ボタンでも同じことができます。押すと「更新しています。しばらくお待ちください」と出て、読み直したあとに「更新完了」と今のバージョンが表示されます。バージョンが変わっていないときは、そのことも表示されます。どちらも記録は消えません。",
+ aboutApp:"バージョンとビルド（作られた日時）、最後に保存できた時刻、記録がこの端末に保存できているか、保存容量の目安が見られます。「更新を確認して再読み込み」は、古い画面が残っているときに、キャッシュを避けて読み直すボタンです。画面右上のバージョン番号の下にある「更新」ボタンでも同じことができます。押すと「更新しています。しばらくお待ちください」と出て、読み直したあとに「更新完了」と今のバージョンが表示されます。バージョンが変わっていないときは、そのことも表示されます。どちらも記録は消えません。",
  errorLog:"実機で出たエラーの記録です。日時と内容が新しい順に並びます。個人情報は入れない形で保存され、バックアップにも含まれません。直してほしいときは「コピーする」でコピーして、モコのチャットに貼ってください。",
  updateHistory:"これまでの主な更新を、西暦の日付つきで新しい順にまとめた記録です。過去にこんな作業をしました、という振り返り用です。「コピーする」で記録全体をコピーして、他の場所に貼り付けられます。",
  manual:"各ページの使い方を短くまとめた取説です。項目ごとの細かい説明は、各画面の「？」ボタンでも見られます。",
@@ -12781,7 +12781,7 @@ function closeUpdatePopup(){
  if(wrap)wrap.innerHTML="";
 }
 function reloadFresh(btn){
- if(btn){btn.disabled=true;btn.textContent="⟳ 更新中…"}
+ if(btn){btn.disabled=true;btn.textContent="更新中…"}
  try{sessionStorage.setItem(UPDATE_PENDING_KEY,JSON.stringify({from:APP_VERSION,at:Date.now()}))}catch(e){}
  try{localStorage.setItem(UPDATE_PENDING_KEY,JSON.stringify({from:APP_VERSION,at:Date.now()}))}catch(e){}
  showUpdatePopup("更新しています","しばらくお待ちください…",true);
