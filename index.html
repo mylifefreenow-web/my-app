@@ -3495,7 +3495,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.27.57";
+const APP_VERSION="v10.27.58";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7427,7 +7427,7 @@ function exSheetHTML(){
  if(f.kind==="cardio"&&isLightWorkType(byId(data.exTypes,f.typeId))){
   h+='<div class="field"><span>作業した時間'+helpBtn("exTime")+'</span>'+helpBox("exTime")
    +'<p class="muted" style="margin:0 0 8px">座っての軽い作業（お菓子の箱折り・チラシ数えなど）です。2時間・3時間・4時間から選んでね。</p>'
-   +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+LIGHT_WORK_MINUTES.map(m=>'<button type="button" class="chip'+(Number(f.minutes)===m?" on":"")+'" style="min-height:56px;font-size:17px" onclick="setExField(\'minutes\','+m+')">'+(Number(f.minutes)===m?"✓ ":"")+exMinutesLabel(m)+'</button>').join("")+'</div></div>';
+   +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+LIGHT_WORK_MINUTES.map(m=>'<button type="button" class="chip'+(Number(f.minutes)===m?" on":"")+'" style="min-height:56px;font-size:17px" onclick="setExField(\'minutes\','+m+')">'+exMinutesLabel(m)+'</button>').join("")+'</div></div>';
  }else if(f.kind==="cardio"){
   h+='<div class="field"><span>運動した時間'+helpBtn("exTime")+'</span>'+helpBox("exTime")
    +pulldownHTML("運動した時間",f.minutes,Array.from({length:24},(_,i)=>(i+1)*5).concat(Number(f.minutes)>0&&Number(f.minutes)%5? [Number(f.minutes)]:[]).sort((a,b)=>a-b).map(m=>[m,m+"分"]),"setExField('minutes',Number(this.value))")
@@ -12623,7 +12623,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.27.57","軽作業の時間を2・3・4時間の3ボタンにした。既存の記録はそのまま"],
+ ["2026年12月18日","v10.27.58","軽作業の時間ボタンのチェックマークが2つ並ぶ問題を直した。既存の記録はそのまま"],
+  ["2026年12月18日","v10.27.57","軽作業の時間を2・3・4時間の3ボタンにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.27.56","保存・戻る・削除ボタンの高さと文字と角丸をそろえた。既存の記録はそのまま"],
   ["2026年12月18日","v10.27.55","家計簿の編集画面でメモ欄が見えなかった問題を直した。既存の記録はそのまま"],
   ["2026年12月18日","v10.27.54","ミカサの予定・収入・支出に任意メモを追加し、スキップできるようにした。既存の記録はそのまま"],
