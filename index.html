@@ -237,7 +237,7 @@ input.invalid{border-color:var(--err)!important;outline:3px solid color-mix(in s
 .qty{display:inline-flex;align-items:center;gap:8px}
 .qty button{width:38px;height:38px;border-radius:50%;border:0;background:var(--tint-warm);color:#8a6d2f;font-weight:900;font-size:20px;box-shadow:0 3px 0 var(--yellow-d);cursor:pointer}
 table{width:100%;max-width:100%;border-collapse:collapse}td,th{word-break:break-word}th,td{padding:7px 4px;border-bottom:2px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
-.toast{z-index:500;pointer-events:none;position:fixed;left:160px;right:16px;bottom:calc(57px + env(safe-area-inset-bottom));height:58px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:var(--ink);color:var(--bg);border-radius:16px;padding:0 12px;font-weight:800;text-align:center;z-index:30;animation:pop .25s}
+.toast{z-index:500;pointer-events:none;position:fixed;left:160px;right:16px;bottom:calc(57px + env(safe-area-inset-bottom));height:58px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:var(--ink);color:var(--bg);border-radius:16px;padding:0 12px;font-weight:800;text-align:center;z-index:500;animation:pop .25s}
 .livebar{pointer-events:none;position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:532px;margin:0 auto;z-index:15;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:18px;padding:10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 18px rgba(38,50,77,.16);animation:pop .2s}
 .livebar.kcal{border-left:6px solid var(--red)}
 .livebar.money{border-left:6px solid var(--ok)}
@@ -3598,7 +3598,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.48";
+const APP_VERSION="v10.28.49";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -3779,7 +3779,7 @@ function drawerHTML(){
   +'<div class="drawer-bg" onclick="closeDrawer()"></div>'
   +'<aside class="drawer" aria-label="メニュー">'
   +'<div class="drawer-head"><div class="logo">M</div><div><b>MY LIFE</b><small>'+APP_VERSION+'</small></div>'
-  +'<button type="button" class="drawer-close" aria-label="固定" id="drawer-pin" onclick="toggleDrawerPin()">固定</button><button type="button" class="drawer-close" aria-label="メニューを閉じる" onclick="closeDrawer()">✕</button></div><div class="drawer-drag" onpointerdown="startDrawerDrag(event)"></div>'
+  +'<button type="button" class="drawer-close" aria-label="固定" id="drawer-pin" style="width:auto;border-radius:999px;padding:0 12px;white-space:nowrap" onclick="toggleDrawerPin()">固定</button><button type="button" class="drawer-close" aria-label="メニューを閉じる" onclick="closeDrawer()">✕</button></div><div class="drawer-drag" onpointerdown="startDrawerDrag(event)"></div>'
   +'<div class="drawer-sec">メニュー</div>';
  for(const[id,icon,name]of TABS){
   const active=id==="memotodo"?(tab==="memo"||tab==="list"||tab==="todo"):tab===id;
@@ -12692,7 +12692,7 @@ const TUTORIAL_STAGES=["予定を1件作る", "予定を編集する", "予定�
 const TUTORIAL_GROUPS=[["予定",20],["食事",15],["運動・水",15],["家計簿",25],["メモ・Todo",10],["ミカサ・インサイト",10],["保存・復元",5]];
 
 function toggleDrawerPin(){ui.drawerPinned=!ui.drawerPinned;const d=document.querySelector(".drawer");if(d)d.classList.toggle("pinned",ui.drawerPinned);const b=document.getElementById("drawer-pin");if(b){b.textContent=ui.drawerPinned?"固定中":"固定";b.style.background=ui.drawerPinned?"#dbeafe":""}toast(ui.drawerPinned?"左メニューを固定しました":"固定を外しました")}
-function startDrawerDrag(e){e.preventDefault();const d=document.querySelector(".drawer");const move=ev=>{d.style.width=Math.max(180,Math.min(window.innerWidth*0.92,ev.clientX))+"px"};const up=()=>{document.removeEventListener("pointermove",move);document.removeEventListener("pointerup",up)};document.addEventListener("pointermove",move);document.addEventListener("pointerup",up)}
+function startDrawerDrag(e){if(ui.drawerPinned)return;e.preventDefault();const d=document.querySelector(".drawer");const move=ev=>{d.style.width=Math.max(180,Math.min(window.innerWidth*0.92,ev.clientX))+"px"};const up=()=>{document.removeEventListener("pointermove",move);document.removeEventListener("pointerup",up)};document.addEventListener("pointermove",move);document.addEventListener("pointerup",up)}
 function autoStages(){const d=deviceChecksData();const set=(n,v)=>{if(v)d["stage"+n]=true};
  set(1,(data.schedules||[]).some(x=>x.date===today()));set(19,(data.schedules||[]).some(x=>x.date>today()));
  set(21,(data.meals||[]).length);set(36,(data.exLogs||[]).length);set(41,(data.water&&data.water[today()]>0));
@@ -12841,7 +12841,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.28.48","ポップアップを一番前にし、左メニュー固定の状態が分かるようにした。既存の記録はそのまま"],
+ ["2026年12月18日","v10.28.49","ポップアップを最前面にし、固定中は幅も動かないようにした。既存の記録はそのまま"],
+  ["2026年12月18日","v10.28.48","ポップアップを一番前にし、左メニュー固定の状態が分かるようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.47","左メニューを固定でき、境界をドラッグして幅を変えられるようにした。ステージの自動完了も入れた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.46","チュートリアルの各ステージに具体的な確認内容を入れた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.45","MY LIFE（仮）にし、100ステージの動作確認チュートリアルとデータ確認を入れた。既存の記録はそのまま"],
