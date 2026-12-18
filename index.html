@@ -3058,6 +3058,16 @@ function mealRemainingKcal(date,formKcal,excludeId){
  if(excludeId){const old=byId(data.meals,excludeId);if(old&&old.date===date)intake-=old.items.reduce((a,i)=>a+i.kcal*i.qty,0)}
  return Math.round(b.targetIntake-intake-(Number(formKcal)||0));
 }
+function calorieOverStats(from,to){
+ let total=0,days=0,recordDays=0;
+ for(let d=from;d<=to;d=addDays(d,1)){
+  if(!alive(data.meals).some(m=>m.date===d))continue;
+  recordDays++;
+  const r=mealRemainingKcal(d,0,"");
+  if(r!==null&&r<0){total+=-r;days++}
+ }
+ return{total,days,recordDays};
+}
 function mealRemainingText(date,formKcal,excludeId){
  const r=mealRemainingKcal(date,formKcal,excludeId);
  if(r===null)return "目安は未設定";
@@ -3480,7 +3490,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.27.51";
+const APP_VERSION="v10.27.52";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5579,6 +5589,13 @@ function trendHTML(){
     +'</b>'+readableHTML(x.detail,"finding-readable")+"</div>").join("")
   :'<p class="muted">まだ表示できる内容がありません。</p>';
  h+="</div></details>";
+ /* カロリーオーバー合計 */
+ const dow=(parseD(today()).getDay()+6)%7,weekFrom=addDays(today(),-dow),monthFrom=today().slice(0,8)+"01";
+ const weekOver=calorieOverStats(weekFrom,today()),monthOver=calorieOverStats(monthFrom,today());
+ h+='<details class="acc" open><summary>カロリーオーバー</summary><div class="inner">'
+  +'<div style="display:flex;gap:16px"><div style="flex:1"><p class="muted" style="margin:0">今週</p><div style="font-size:30px;font-weight:900">'+num(weekOver.total)+'<small style="font-size:15px;color:var(--sub)">kcal</small></div><p class="muted" style="margin:2px 0 0">超えた日 '+weekOver.days+'日</p></div>'
+  +'<div style="flex:1;text-align:right"><p class="muted" style="margin:0">今月</p><div style="font-size:30px;font-weight:900">'+num(monthOver.total)+'<small style="font-size:15px;color:var(--sub)">kcal</small></div><p class="muted" style="margin:2px 0 0">超えた日 '+monthOver.days+'日</p></div></div>'
+  +'<p class="muted">目安を超えた分だけを足しています。例えば毎日500kcal超えると、30日で15,000kcalオーバーになります。</p></div></details>';
  /* 日ごとの記録 */
  if(f.ready){
   const rows=[...Array(Math.min(n,14))].map((_,i)=>addDays(today(),-i));
@@ -12582,7 +12599,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.27.51","入力中も何kcalオーバーか見えるようにした。既存の記録はそのまま"],
+ ["2026年12月18日","v10.27.52","インサイトに今週・今月のカロリーオーバー合計を出した。既存の記録はそのまま"],
+  ["2026年12月18日","v10.27.51","入力中も何kcalオーバーか見えるようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.27.50","食事の合計の横に、あと食べられるカロリーを表示し、入力中もリアルタイムで変わるようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.27.49","読み上げの予定に終わりの時刻も入れた。既存の記録はそのまま"],
   ["2026年12月18日","v10.27.48","読み上げの2つのボタンを大きくして押しやすくした。既存の記録はそのまま"],
