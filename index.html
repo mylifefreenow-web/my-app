@@ -1582,8 +1582,8 @@ details.acc.fin-tint-b{background:color-mix(in srgb,var(--surface) 92%,#3da97c)}
 details.acc.fin-tint-c{background:color-mix(in srgb,var(--surface) 92%,#e09a4e)}
 /* お金の履歴・集計は専用ページとして全画面で開く */
 details.acc.fin-page[open]{position:fixed;inset:0;z-index:42;margin:0;border-radius:0;overflow-y:auto;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom))}
-details.acc.fin-page[open]>summary{position:sticky;top:0;background:inherit;z-index:2;padding:12px 4px}
-details.acc.fin-page[open]>summary::after{content:"閉じる";float:right;background:var(--ink);color:var(--surface);border-radius:999px;padding:6px 16px;font-size:15px;font-weight:800}
+details.acc.fin-page[open]>summary{position:sticky;top:0;background:var(--bg);z-index:5;padding:14px 4px;border-bottom:2px solid var(--line);font-size:20px}
+details.acc.fin-page[open]>summary::after{content:"✕ 閉じる";float:right;background:#e2605c;color:#fff;border-radius:999px;padding:10px 22px;font-size:18px;font-weight:900}
 .daysec{text-align:left;font-size:14.5px;font-weight:800;padding:6px 10px}
 .field>span{text-align:left;font-size:14px;font-weight:700;color:var(--sub)}
 .finsec-head{text-align:left;font-size:13px}
@@ -3647,8 +3647,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.111";
-const APP_BUILD="2026/12/19 05:17";
+const APP_VERSION="v10.28.112";
+const APP_BUILD="2026/12/19 05:19";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -7997,9 +7997,9 @@ function financeHTML(){
  h+='<details class="acc fin-tint-b fin-page" style="margin-top:10px" ontoggle="ui.finRecordsOpen=this.open"'+(ui.finRecordsOpen?" open":"")
   +'><summary>記録<span class="muted">　'+ym.replace("-","年")+'月・'+txs.length+'件</span></summary><div class="inner">'+helpBox("financeRecord")
   +'<div class="btns" style="margin:4px 0 8px">'
-  +'<button type="button" class="btn small" style="flex:1" onclick="moveFinMonth(-1)">先月</button>'
-  +'<button type="button" class="btn small'+(ym===today().slice(0,7)?" primary":"")+'" style="flex:1" onclick="ui.finMonth=today().slice(0,7);render()">今月</button>'
-  +'<button type="button" class="btn small" style="flex:1" onclick="moveFinMonth(1)">翌月</button></div>'
+  +'<button type="button" class="btn small" style="flex:1;order:0" onclick="moveFinMonth(-1)">先月</button>'
+  +'<button type="button" class="btn small'+(ym===today().slice(0,7)?" primary":"")+'" style="flex:1;order:0" onclick="ui.finMonth=today().slice(0,7);render()">今月</button>'
+  +'<button type="button" class="btn small" style="flex:1;order:0" onclick="moveFinMonth(1)">翌月</button></div>'
   +(txs.length?txs.map(txRow).join("")
     :emptyHTML("この月の記録はありません。",'<button class="btn primary" onclick="openFinForm()">＋ 記録する</button>'))
   +'</div></details>';
@@ -13116,6 +13116,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.112","お金の専用ページの「閉じる」を大きく目立たせ、先月・今月・翌月の並びを直した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.111","お金の専用ページの上に「閉じる」を表示した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.109","家計簿入力の右上に残高ボタンを付け、食費・タバコで銀行口座も選べるようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.108","お金の履歴・集計を専用ページとして全画面で開くようにした。既存の記録はそのまま"],
