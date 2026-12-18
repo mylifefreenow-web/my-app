@@ -2425,24 +2425,31 @@ function preparePaypayTopup(ctx,amount,excludeId,date){
  return{rec:{type:"transfer",date:date||today(),amount:charge,categoryId:"",accountId:"bank",
   toAccountId:"paypay",memo:"PayPay手動チャージ（不足分）",split:null}};
 }
+function paypayChargeOptions(info){
+ const base=Math.ceil(info.shortage/1000)*1000;
+ let opts=[base,base+1000,base+2000].filter(v=>v<=info.bankBalance);
+ if(!opts.length&&info.bankBalance>=info.shortage)opts=[info.shortage];
+ return opts;
+}
 function paypayTopupHTML(ctx,amount,excludeId){
  const info=paypayTopupInfo(amount,excludeId);
  if(!info)return"";
- const bankShort=info.bankBalance<info.shortage;
- return '<div style="border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;background:var(--bg)">'
-  +'<p style="margin:0 0 4px"><b>不足分を銀行口座からチャージして支払う</b></p>'
-  +'<p class="muted" style="margin:0 0 8px">PayPay残高 '+yen(info.balance)+' に対して記録は '+yen(info.amount)
-  +' で、あと <b class="neg">'+yen(info.shortage)+'</b> 足りません。銀行口座（残高 '+yen(info.bankBalance)+'）からチャージして、そのまま支払いまでまとめて記録できます。</p>'
-  +(bankShort?'<p class="neg" style="margin:0 0 8px;font-weight:800">⚠️ 銀行口座の残高も不足分に足りません。チャージ額を減らすか、銀行口座の今の残高を合わせてください。</p>':"")
-  +'<label class="field"><span>チャージ額（円）</span>'
-  +'<input type="text" inputmode="numeric" id="ppt-input-'+ctx+'" value="'+esc(fmtAmt(info.shortage))+'" oninput="fmtMoney(this)"></label>'
-  +'<div class="chips">'
-  +'<button type="button" class="chip" style="--c:#3d9dbd" onclick="setPaypayTopup(\''+ctx+'\','+info.shortage+')">不足分ぴったり '+yen(info.shortage)+'</button>'
-  +(info.rounded!==info.shortage
-    ?'<button type="button" class="chip" style="--c:#e09a4e" onclick="setPaypayTopup(\''+ctx+'\','+info.rounded+')">500円単位で切り上げ '+yen(info.rounded)+'</button>':"")
-  +'</div>'
-  +'<button type="button" class="btn primary full" style="margin-top:8px" onclick="paypayTopupSave(\''+ctx+'\')">不足分を銀行口座からチャージして支払う</button>'
+ const opts=paypayChargeOptions(info);
+ const line=(label,value)=>'<div style="display:flex;justify-content:space-between;padding:3px 0"><span>'+label+'</span><b>'+value+'</b></div>';
+ let h='<div style="border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;background:var(--bg)">'
+  +line("支払い",yen(info.amount))
+  +line("不足分",'<span class="neg">'+yen(info.shortage)+'</span>')
+  +line("口座残高",yen(info.bankBalance))
+  +line("PayPay残高",yen(info.balance));
+ if(!opts.length){
+  h+='<p class="neg" style="margin:8px 0 0;font-weight:800">銀行口座の残高も足りません。</p></div>';
+  return h;
+ }
+ h+='<p style="margin:10px 0 6px"><b>口座からチャージする金額</b></p>'
+  +'<input type="hidden" id="ppt-input-'+ctx+'" value="'+info.shortage+'">'
+  +opts.map(v=>'<button type="button" class="btn primary full" style="margin-top:6px" onclick="setPaypayTopup(\''+ctx+'\','+v+');paypayTopupSave(\''+ctx+'\')">'+yen(v)+'チャージして支払う</button>').join("")
   +'</div>';
+ return h;
 }
 /* 「今の残高」に合わせて初期残高を調整する（記録の前にある金額として扱う） */
 function setCurrentBalance(accountId,entered,excludeId){
@@ -2487,6 +2494,12 @@ function balanceFixHTML(ctx,accountId,amount,excludeId,switchFn,opts){
  const sh=shortageOf(accountId,amount,excludeId);
  if(!sh)return"";
  const open=ui.balanceFix&&ui.balanceFix.ctx===ctx&&ui.balanceFix.accountId===accountId;
+ /* PayPay不足は「チャージするか、やめるか」の2択だけ見せる */
+ if(opts.paypayTopup&&accountId==="paypay"){
+  const info=paypayTopupInfo(amount,excludeId);
+  if(info&&paypayChargeOptions(info).length)
+   return '<div class="balancefix" id="bf-'+ctx+'" role="alert">'+paypayTopupHTML(ctx,amount,excludeId)+'</div>';
+ }
  const others=switchFn?data.accounts.filter(a=>!a.archived&&a.id!==accountId
    &&!(opts.excludeBank&&a.id==="bank")
    &&(a.id==="credit"||balanceOf(a.id,excludeId)>=sh.amount)):[];
@@ -3614,8 +3627,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.89";
-const APP_BUILD="2026/12/19 03:47";
+const APP_VERSION="v10.28.90";
+const APP_BUILD="2026/12/19 04:10";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -4268,6 +4281,9 @@ function finBalanceRowsHTML(){
   +(short?'<div class="fb-warn">残高不足（あと'+yen(short.shortage)+'）</div>':"");
 }
 function finBarHTML(){
+ ensureFinForm();const f=ui.finForm;
+ const steps=finSteps(f),step=steps[Math.min(ui.finStep||0,steps.length-1)];
+ if(step==="confirm"&&f.type==="expense"&&f.accountId==="paypay"&&paypayTopupInfo(finAmountOf(f),f.id||""))return "";
  const rows=finBalanceRowsHTML();
  return rows?'<div class="fin-balance" id="fin-balance" role="status">'+rows+'</div>':"";
 }
@@ -13043,6 +13059,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.90","PayPay残高不足の画面を、金額の内訳とチャージ額の選択だけにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.89","家計簿の入力中、残高を「いま → 記録後」で縦に並べて表示するようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.88","家計簿の入力を1画面1つずつ進む形にした。口座の選択肢はカテゴリで絞る。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.87","振替は振替先だけ選ぶ形にした。振替元は決まっているので1行表示にした。既存の記録はそのまま"],
