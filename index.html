@@ -3586,7 +3586,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.33";
+const APP_VERSION="v10.28.34";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5645,8 +5645,8 @@ function weightTrendChart(wt,goal){
 
 function yesterdayReviewText(){
  const d=addDays(today(),-1),o=balanceOn(d);
- const meals=data.meals.filter(x=>x.date===d&&!x.deletedAt);
- const ex=data.exercises.filter(x=>x.date===d&&!x.deletedAt);
+ const meals=(data.meals||[]).filter(x=>x.date===d&&!x.deletedAt);
+ const ex=(data.exercise||[]).filter(x=>x.date===d&&!x.deletedAt);
  const w=data.weights.find(x=>x.date===d);
  const lines=[dateLabel(d)+"の振り返り"];
  if(w)lines.push("体重 "+w.kg+"kg");
@@ -12742,7 +12742,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.28.33","昨日の振り返りに予定を入れた。既存の記録はそのまま"],
+ ["2026年12月18日","v10.28.34","インサイトの表示エラーを直した。既存の記録はそのまま"],
+  ["2026年12月18日","v10.28.33","昨日の振り返りに予定を入れた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.32","インサイトに昨日の振り返りとコピーボタンを付けた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.31","水バーを体重と年齢の目安に連動させ、5杯の位置に線を付けた。既存の記録はそのまま"],
   ["2026年12月18日","v10.28.30","水バーを太くして横に増減ボタンを付けた。既存の記録はそのまま"],
