@@ -3647,8 +3647,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.117";
-const APP_BUILD="2026/12/19 05:33";
+const APP_VERSION="v10.28.118";
+const APP_BUILD="2026/12/19 05:34";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -12988,6 +12988,17 @@ function autoStages(){
  const catNameAll=t=>{const c=byId(t.type==="income"?data.incomeCats:data.expenseCats,t.categoryId);return c?c.name:""};
  if(txAll.some(x=>x.type==="transfer"&&x.toAccountId==="paypay"&&/不足/.test(x.memo||"")))set(56,true);
  if(txAll.some(x=>/amazon/i.test(x.memo||"")||/amazon/i.test(catNameAll(x))))set(57,true);
+ /* 家計簿は既存記録で済んだ分を全部反映する */
+ set(51,txAll.some(x=>x.type==="income"));set(52,txAll.some(x=>x.type==="expense"));
+ set(53,txAll.some(x=>x.type==="expense"&&x.accountId==="cash"));
+ set(54,txAll.some(x=>x.type==="expense"&&x.accountId==="bank"));
+ set(55,txAll.some(x=>x.type==="expense"&&x.accountId==="paypay"));
+ set(60,txAll.some(x=>x.type==="transfer"));
+ set(61,(data.debits||[]).length);
+ set(63,txAll.some(x=>x.type==="income"&&catNameAll(x)==="生活保護費"));
+ set(64,txAll.some(x=>x.split&&x.split.length));
+ set(67,(data.accounts||[]).some(a=>Number(a.initial)));
+ set(70,txAll.some(x=>x.type==="transfer"&&x.toAccountId==="pasmo"));
  let all=true;for(let i=1;i<=99;i++)if(!d["stage"+i]){all=false;break}
  if(all)d.stage100=true;
 }
@@ -13137,6 +13148,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.118","家計簿チュートリアルが既存記録で進むようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.117","引き落とし登録画面が専用ページの後ろに隠れないように直した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.116","お金の専用ページの「閉じる」の位置と横書きを直した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.115","お金の専用ページの「閉じる」が縦にならないように直した。既存の記録はそのまま"],
