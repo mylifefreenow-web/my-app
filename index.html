@@ -3649,7 +3649,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.124";
+const APP_VERSION="v10.28.125";
 const APP_BUILD="2026/12/19 05:50";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -8355,6 +8355,15 @@ function saveFin(continueInput){
   const sourceId=f.type==="transfer"?chargeSourceId(f.accountId,f.toAccountId):f.accountId;
   if(f.type==="transfer"&&sourceId===f.toAccountId){alert("振替元と振替先が同じです。別の口座を選んでください。登録を中止しました。");return}
   rec={type:f.type,date:f.date,amount,categoryId:f.type==="transfer"?"":f.categoryId,accountId:sourceId,toAccountId:f.type==="transfer"?f.toAccountId:"",memo:f.memo,split:null};
+ }
+ if(!f.id&&!ui.finDupOk){
+  const dup=(data.transactions||[]).find(t=>t&&!t.deletedAt&&t.date===rec.date&&t.type===rec.type&&t.amount===rec.amount&&t.categoryId===rec.categoryId&&t.accountId===rec.accountId&&(t.memo||"")===(rec.memo||""));
+  if(dup){
+   const label=r=>dateLabel(r.date)+"\n"+yen(r.amount)+"\n"+accName(r.accountId)+(r.memo?"\n"+r.memo:"");
+   markStageSave(69);
+   showDupCheck("同じ家計簿が既にあります",label(rec),label(dup),()=>{ui.finDupOk=true;saveFin(continueInput);ui.finDupOk=false});
+   return;
+  }
  }
  let topupRec=null;
  if(ui.paypayTopupCtx==="fin"&&rec.type==="expense"&&rec.accountId==="paypay"){
