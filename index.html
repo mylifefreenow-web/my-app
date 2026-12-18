@@ -3490,7 +3490,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.27.52";
+const APP_VERSION="v10.27.53";
 const APP_BUILD="2026/12/17 23:42";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -8858,6 +8858,7 @@ function parseNatural(){
  if(tokens.length>=2&&cats.every(Boolean)){
   ui.wizQueue=cats.slice(1);startWizard(cats[0]);return;
  }
+ if(text==="作業所B"){ui.draft={kind:"sagyoshoChoice",lines:["「作業所B」は、どっちを記録する？"],data:{}};render();window.scrollTo(0,0);return}
  const wizCat=wizCatFromText(text);
  if(wizCat){ui.wizQueue=[];startWizard(wizCat);return}
  ui.draft=interpret(text);
@@ -9388,6 +9389,13 @@ function draftSetCat(id){if(ui.draft){ui.draft.data.categoryId=id;render()}}
 function draftSetAcc(id){if(ui.draft){ui.draft.data.accountId=id;ui.draft.accountChosen=true;render()}}
 function draftSetAmount(v){if(ui.draft){ui.draft.data.amount=Math.max(0,Math.round(parseAmt(v)||0));render()}}
 function draftSetMemo(v){if(ui.draft)ui.draft.data.memo=v}
+function chooseSagyosho(kind){
+ ui.draft=null;
+ if(kind==="schedule"){startWizard("schedule");ui.wiz.a.title="作業所B";render();return}
+ startWizard("finance");
+ const cat=data.incomeCats.find(c=>!c.archived&&c.name==="作業所B工賃");
+ ui.wiz.a.kind="income";ui.wiz.a.categoryId=cat?cat.id:"inc1";ui.wiz.i=3;render();
+}
 function draftHTML(){
  const d=ui.draft;
  if(d.kind==="finance"){
@@ -9417,6 +9425,13 @@ function draftHTML(){
    +(d.learned?'<p class="muted" style="margin:6px 0">前に直してくれた組み合わせで読み取ったよ</p>':"")
    +'<div class="btns"><button class="btn primary wiz-main" onclick="saveDraft()">'+(d.askAccount&&!d.accountChosen?"この支払いで保存":"この内容で保存")+'</button>'
    +'<button class="btn" onclick="ui.draft=null;render()">やめる</button></div></div></div>';
+ }
+ if(d.kind==="sagyoshoChoice"){
+  return '<div style="margin-top:12px">'+mikasaBubble(d.lines)
+   +'<div class="btns" style="margin-top:14px;flex-direction:column">'
+   +'<button class="btn primary full" style="min-height:64px;font-size:19px" onclick="chooseSagyosho(\'schedule\')">📅 予定を記録</button>'
+   +'<button class="btn full" style="min-height:64px;font-size:19px" onclick="chooseSagyosho(\'income\')">👛 工賃を家計簿へ</button>'
+   +'<button class="btn full" onclick="ui.draft=null;render()">やめる</button></div></div>';
  }
  if(d.kind==="info"){
   return '<div style="margin-top:12px">'+mikasaBubble(d.lines.filter(Boolean))
@@ -12599,7 +12614,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月18日","v10.27.52","インサイトに今週・今月のカロリーオーバー合計を出した。既存の記録はそのまま"],
+ ["2026年12月18日","v10.27.53","ミカサで「作業所B」と入れると、予定か工賃か選べるようにした。既存の記録はそのまま"],
+  ["2026年12月18日","v10.27.52","インサイトに今週・今月のカロリーオーバー合計を出した。既存の記録はそのまま"],
   ["2026年12月18日","v10.27.51","入力中も何kcalオーバーか見えるようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.27.50","食事の合計の横に、あと食べられるカロリーを表示し、入力中もリアルタイムで変わるようにした。既存の記録はそのまま"],
   ["2026年12月18日","v10.27.49","読み上げの予定に終わりの時刻も入れた。既存の記録はそのまま"],
