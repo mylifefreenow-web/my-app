@@ -1921,6 +1921,13 @@ html.kb-open .fb-fab{display:none}
 .mm-fold-head{width:100%;display:flex;align-items:center;gap:8px;background:none;border:0;padding:2px 0;font:inherit;font-weight:900;color:inherit;cursor:pointer;text-align:left}
 .mm-fold-sum{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sub);font-weight:700;font-size:16px}
 .mm-fold-toggle{flex:none;font-size:16px;font-weight:900;color:var(--blue-d)}
+
+/* v10.28.155: 送信保留マーク */
+.send-pending-badge{flex:none;display:inline-flex;align-items:center;gap:4px;background:#e2605c;color:#fff;border-radius:999px;padding:3px 10px;font-size:16px;font-weight:900}
+.send-pending-banner{width:100%;display:flex;align-items:center;gap:8px;background:#fdecec;color:#8c2b28;border:2px solid #e8a09d;border-radius:16px;padding:12px 14px;margin:10px 0;font:inherit;font-size:16px;font-weight:900;cursor:pointer;text-align:left}
+@media(prefers-color-scheme:dark){.send-pending-banner{background:#3d2626;color:#f3c1bf;border-color:#7a4542}}
+.app-tile{position:relative}
+.app-tile .send-pending-badge{position:absolute;top:10px;right:10px}
 </style>
 </head>
 <body>
@@ -3462,7 +3469,9 @@ function appsHTML(){
  let h=appHeadHTML({title:"アプリ"}),i=0;
  for(const [g,tiles] of groups){
   h+='<p class="group-label">'+g+'</p><div class="app-tiles">'
-   +tiles.map(([id,icon,name,sub])=>'<button type="button" class="app-tile" style="background:'+["#dff3e6","#ffe4cf","#dbeafe","#ffe1e1","#fff0c2","#e6defc"][(i++)%6]+'" onclick="go(\''+id+'\')"><span style="font-size:26px">'+icon+'</span><b>'+name+'</b><small>'+sub+'</small></button>').join("")
+   +tiles.map(([id,icon,name,sub])=>'<button type="button" class="app-tile" style="background:'+["#dff3e6","#ffe4cf","#dbeafe","#ffe1e1","#fff0c2","#e6defc"][(i++)%6]+'" onclick="go(\''+id+'\')"><span style="font-size:26px">'+icon+'</span>'
+    +(id==="memo"&&pendingSendNotes().length?'<span class="send-pending-badge">● 送信保留 '+pendingSendNotes().length+'</span>':"")
+    +'<b>'+name+'</b><small>'+sub+'</small></button>').join("")
    +'</div>';
  }
  return h;
@@ -3685,8 +3694,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.154";
-const APP_BUILD="2026/12/19 12:45";
+const APP_VERSION="v10.28.155";
+const APP_BUILD="2026/12/19 12:47";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -4502,7 +4511,7 @@ function render(){
   +'<button class="'+(tab==="timeline"?"on":"")+'" onclick="go(\'timeline\')"><span class="ico">🕐</span>タイムライン</button>'
   +'<button class="nav-plus" aria-label="記録を追加" onclick="ui.quickAdd=true;render()">＋</button>'
   +'<button class="'+(tab==="search"?"on":"")+'" onclick="go(\'search\')"><span class="ico">🔍</span>検索</button>'
-  +'<button class="'+(tab==="apps"?"on":"")+'" onclick="go(\'apps\')"><span class="ico">▦</span>アプリ</button>';
+  +'<button class="'+(tab==="apps"?"on":"")+'" onclick="go(\'apps\')"><span class="ico">▦</span>アプリ'+badgeHTML(pendingSendNotes().length)+'</button>';
  try{
   const nav=$("nav"),btn=nav&&nav.querySelector?nav.querySelector(".nav-scroll button.on"):null;
   if(navTabChanged){
@@ -11233,6 +11242,8 @@ function memoRowHTML(entry,opts){
   +(meta?'<span class="mm-meta">'+esc(meta)+"</span>":"")+"</span>";
  const imp=isF?(item.stars||0):noteImportance(item);
  if(imp)h+='<span class="mm-stars">'+"★".repeat(imp)+"</span>";
+ const pend=isF?folderPendingCount(item.id):(item.sendPending?1:0);
+ if(pend)h+='<span class="send-pending-badge" aria-label="送信保留'+pend+'件">● 送信保留'+(isF&&pend>1?" "+pend:"")+'</span>';
  if(!isF&&normalizeUrl(item.url))h+='<a class="mm-menu-btn" style="text-decoration:none;display:flex;align-items:center;justify-content:center" aria-label="URLを開く" title="URLを開く" href="'+esc(normalizeUrl(item.url))+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">URL</a>';
  h+='<button type="button" class="mm-menu-btn" aria-label="メニュー" onclick="event.stopPropagation();openMemoMenu(\''+kind+"','"+item.id+'\')">…</button></div>';
  return h;
@@ -11316,6 +11327,10 @@ function memoMainHTML(){
  const q=(ui.memoQuery||"").trim();
  const inFolder=!!curId&&!q;
  let h=memoHeadHTML(q?"🔍 検索":cur?esc(cur.name):isListPage?"📋 リスト":"📒 メモ帳");
+ const pendNotes=isListPage?[]:pendingSendNotes();
+ if(pendNotes.length)h+='<button type="button" class="send-pending-banner" onclick="openNote(\''+pendNotes[0].id+'\')">'
+  +'<span class="send-pending-badge">●</span><span>送信保留が'+pendNotes.length+'件あります</span>'
+  +'<span style="margin-left:auto">開く ›</span></button>';
  if(inFolder)h+='<div class="mm-crumb"><button class="btn small" onclick="memoBack()">‹ 戻る</button>'
   +'<span class="path">現在：'+esc(folderPath(curId))+"</span>"
   +'<button class="btn small" style="margin-left:auto" onclick="ui.noteFolderId=\'\';render()">全体へ</button>'
@@ -11651,6 +11666,7 @@ function noteEditorHTML(){
  }
  h+='<div class="formactions nobar"><div class="mm-savestate" id="mm-savestate" style="border-top:0;padding-top:0;margin-top:0">'+esc(ui.memoSaveState||"保存済み")
   +(n.updatedAt?" ・ 更新 "+new Date(n.updatedAt).toLocaleString("ja-JP"):"")+"</div>"
+  +'<button class="btn full" onclick="toggleSendPending()">'+(n.sendPending?"● 送信保留中（タップで解除）":"送信保留にする")+'</button>'
   +'<button class="btn full" onclick="memoSendToMuse()">museに送る</button>'
   +'<button class="btn primary full" onclick="closeNoteEditor()">‹ 一覧へ戻る'+(saveFailed?"（⚠️ 保存できていません）":"（自動で保存済み）")+'</button></div>';
  return h+"</div>";
@@ -11684,6 +11700,22 @@ function memoDeleteImage(el){
  const rich=$("mm-rich");if(rich)memoBodyInput(rich);
  toast("画像を削除しました");
 }
+function pendingSendNotes(){
+ return (data.notes||[]).filter(n=>n&&!n.deletedAt&&n.sendPending);
+}
+function folderPendingCount(folderId){
+ const ids=new Set([folderId]);let grew=true;
+ while(grew){grew=false;
+  for(const f of data.folders||[]){if(f&&!f.deletedAt&&ids.has(f.parentId)&&!ids.has(f.id)){ids.add(f.id);grew=true}}}
+ return pendingSendNotes().filter(n=>ids.has(n.folderId)).length;
+}
+function toggleSendPending(){
+ const n=byId(data.notes,ui.editNoteId);if(!n)return;
+ n.sendPending=!n.sendPending;
+ n.sendPendingAt=n.sendPending?Date.now():null;
+ touchNote(n);render();
+ toast(n.sendPending?"送信保留にしました":"送信保留を解除しました");
+}
 async function memoSendToMuse(){
  const n=byId(data.notes,ui.editNoteId);if(!n)return;
  syncRichFromDOM();
@@ -11698,6 +11730,7 @@ async function memoSendToMuse(){
   try{
    if(files.length&&navigator.canShare&&navigator.canShare({files}))await navigator.share({title:n.title||"修正依頼",text,files});
    else await navigator.share({title:n.title||"修正依頼",text});
+   if(n.sendPending){n.sendPending=false;n.sendPendingAt=null;touchNote(n);render()}
    return;
   }catch(e){if(e&&e.name==="AbortError")return}
  }
@@ -13533,6 +13566,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.155","メモを送信保留にでき、保留中は赤いマークと件数でいつでも分かるようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.154","初期化しても「muse専用 修正依頼」フォルダが最初からあるようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.153","メモの期限（Todo）とURLを最初は閉じておき、見出しに中身を表示するようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.152","メモの本文の欄と画像の列に枠線を付け、どこが何か分かるようにした。既存の記録はそのまま"],
