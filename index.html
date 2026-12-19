@@ -1938,6 +1938,10 @@ html.kb-open .fb-fab{display:none}
 .pend-ver-changed{color:#b03a36;font-weight:900}
 .pend-text{white-space:pre-wrap;word-break:break-word;font-size:16px;line-height:1.7;margin:10px 0}
 .fb-fab .send-pending-badge{margin-left:6px;padding:1px 8px}
+
+/* v10.28.160: 実質あと使える額だけ大きく */
+details.acc.usable-acc .usable-amount{font-size:32px}
+details.acc.usable-acc .usable-label{font-size:20px;font-weight:900}
 </style>
 </head>
 <body>
@@ -2916,8 +2920,13 @@ function usableMoneyHTML(ym){
     :x.recordedAmount>0
      ?"目安 "+yen(x.amount)+" のうち、記録済み "+yen(x.recordedAmount)+" を除く分"
      :"目安 "+yen(x.amount);
-   return '<div class="row" style="border:0;padding:3px 0 3px 14px"><span class="grow">'
-    +esc(x.name)+'<small>'+dateLabel(x.date)+'・'+esc(accName(x.accountId))+'・'+note+'</small></span>'
+   const extra=(x.housing&&x.coveredAmount>0)||x.recordedAmount>0
+    ?'<small>'+note+'</small>':"";
+   return '<div class="row" style="border:0;padding:6px 0 6px 14px"><span class="grow">'
+    +'<b>'+esc(x.name)+'</b>'
+    +'<small>'+dateLabel(x.date)+'・'+esc(accName(x.accountId))+'</small>'
+    +'<small>目安：'+yen(x.amount)+'</small>'
+    +extra+'</span>'
     +'<b>−'+yen(x.reserveAmount)+'</b></div>';
   }).join("");
  const foodLine=u.foodBudget>0
@@ -3703,8 +3712,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.159";
-const APP_BUILD="2026/12/19 16:57";
+const APP_VERSION="v10.28.160";
+const APP_BUILD="2026/12/19 17:38";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -13751,6 +13760,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.160","家計簿の表は実質あと使える額だけ大きく見せ、使えるお金とあと残る額は内訳の中だけにした。引き落とし予定は日付・口座と目安を改行して表示する。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.159","チャージ額を不足分ちょうど・+5,000円・+10,000円の3択にし、月の矢印で前月・翌月に切り替わるように直し、引き落としの残高を日付順に積み上げて改行表示にした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.158","設定のチュートリアルを最初は閉じておき、見出しに全体の進み具合を表示するようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.157","設定と送信保留ページに週間リセットの日時を表示し、毎週自動で進むようにした。既存の記録はそのまま"],
