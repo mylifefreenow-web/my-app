@@ -3704,8 +3704,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.156";
-const APP_BUILD="2026/12/19 12:52";
+const APP_VERSION="v10.28.157";
+const APP_BUILD="2026/12/19 12:58";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -11771,6 +11771,7 @@ function pendingHTML(){
  const imgCount=items.reduce((a,x)=>a+x.images.length,0);
  let h=appHeadHTML({title:"送信保留",sub:"送れなかった分を、選んで送れます"});
  h+='<div class="card"><p class="muted" style="margin:0">送信保留 <b>'+items.length+'件</b>　画像 '+imgCount+'枚　いまのバージョン '+APP_VERSION+'</p>'
+  +'<p style="margin:8px 0 0;font-size:16px;font-weight:900">● '+esc(weeklyResetLabel())+'</p>'
   +'<div class="btns" style="margin-top:12px">'
   +'<button type="button" class="btn" onclick="pendingSelectAll(true)">全部選ぶ</button>'
   +'<button type="button" class="btn" onclick="pendingSelectAll(false)">全部外す</button></div>'
@@ -13727,6 +13728,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.157","設定と送信保留ページに週間リセットの日時を表示し、毎週自動で進むようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.156","「送る」ボタンも送信保留にでき、保留ページで選んでまとめて送れるようにした。保留時のバージョンも自動で判別する。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.155","メモを送信保留にでき、保留中は赤いマークと件数でいつでも分かるようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.154","初期化しても「muse専用 修正依頼」フォルダが最初からあるようにした。既存の記録はそのまま"],
@@ -14201,9 +14203,31 @@ function errorLogHTML(){
  }
  return h+"</div></details>";
 }
+/* museの週間リセット：2026年12月22日22:50を基準に、毎週同じ曜日・時刻で自動で進む */
+function weeklyResetNext(nowMs){
+ const base=new Date(2026,11,22,22,50,0).getTime();
+ const week=7*24*60*60*1000;
+ let t=base;const now=typeof nowMs==="number"?nowMs:Date.now();
+ if(t<=now)t+=Math.ceil((now-t+1)/week)*week;
+ return new Date(t);
+}
+function weeklyResetLabel(nowMs){
+ const d=weeklyResetNext(nowMs);
+ const youbi="日月火水木金土"[d.getDay()];
+ const diff=d.getTime()-(typeof nowMs==="number"?nowMs:Date.now());
+ const days=Math.floor(diff/(24*60*60*1000));
+ const hours=Math.floor((diff%(24*60*60*1000))/(60*60*1000));
+ const mins=Math.floor((diff%(60*60*1000))/(60*1000));
+ const remain=days>0?"あと"+days+"日"+hours+"時間":hours>0?"あと"+hours+"時間"+mins+"分":"あと"+mins+"分";
+ return "週間リセットは"+(d.getMonth()+1)+"月"+d.getDate()+"日（"+youbi+"）"
+  +String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")
+  +"（"+remain+"）";
+}
 function settingsHTML(){
  let h=headerHTML("設定");
  h+=diaryHTML();
+ h+='<div class="card"><p style="margin:0;font-size:18px;font-weight:900">● '+esc(weeklyResetLabel())+'</p>'
+  +'<p class="muted" style="margin:6px 0 0">museの週間リセットです。毎週、同じ曜日と時刻に自動で進みます。</p></div>';
  const p=data.profile;
  h+='<div class="set-group">プロフィール</div>';
  h+='<details class="acc"><summary>プロフィールと体重'+helpBtn("settingsProfile")+'</summary><div class="inner">'+helpBox("settingsProfile")
