@@ -3654,8 +3654,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.144";
-const APP_BUILD="2026/12/19 12:03";
+const APP_VERSION="v10.28.145";
+const APP_BUILD="2026/12/19 12:06";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -10912,7 +10912,7 @@ function sanitizeHTML(html){
   }
   if(tag==="img"){
    const src2=((m[3].match(/src\s*=\s*"([^"]*)"/i)||m[3].match(/src\s*=\s*'([^']*)'/i)||[])[1]||"").trim();
-   if(/^data:image\/(jpeg|png|webp);base64,/.test(src2))out+='<img src="'+src2+'" style="max-width:100%;border-radius:12px">';
+   if(/^data:image\/(jpeg|png|webp);base64,/.test(src2))out+='<img src="'+src2+'" style="max-width:100%;border-radius:12px" onclick="memoDeleteImage(this)" title="タップで削除">';
    continue;
   }
   if(tag==="span"||tag==="font"){
@@ -11453,6 +11453,13 @@ function memoAddImages(input){
   };
   img.src=url;
  });
+}
+function memoDeleteImage(el){
+ if(!confirm("この画像を削除しますか？"))return;
+ const wrap=el.parentElement;el.remove();
+ if(wrap&&wrap.tagName==="DIV"&&!wrap.textContent.trim())wrap.remove();
+ const rich=$("mm-rich");if(rich)memoBodyInput(rich);
+ toast("画像を削除しました");
 }
 function listAddItem(){
  const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
@@ -13284,6 +13291,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.145","メモの画像をタップで削除できるようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.144","メモに画像を追加できるようにし、「修正依頼」フォルダを用意した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.143","会議室ボタンで毎回新しいページを開くようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.142","ヘッダーに会議室ボタンを付けた。既存の記録はそのまま"],
