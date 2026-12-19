@@ -3654,8 +3654,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.143";
-const APP_BUILD="2026/12/19 10:40";
+const APP_VERSION="v10.28.144";
+const APP_BUILD="2026/12/19 12:03";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -10894,7 +10894,7 @@ function memoEscText(s){
  return String(s).replace(/&(?!(amp|lt|gt|quot|#39|nbsp);)/g,"&amp;").replace(/</g,"&lt;");
 }
 function sanitizeHTML(html){
- const allowed={b:1,strong:1,i:1,em:1,u:1,s:1,strike:1,del:1,h1:1,h2:1,h3:1,p:1,div:1,br:1,ul:1,ol:1,li:1,blockquote:1,a:1,span:1,font:1};
+ const allowed={b:1,strong:1,i:1,em:1,u:1,s:1,strike:1,del:1,h1:1,h2:1,h3:1,p:1,div:1,br:1,ul:1,ol:1,li:1,blockquote:1,a:1,span:1,font:1,img:1};
  const src=String(html||"");
  let out="",last=0,m;
  const re=/<(\/?)([a-zA-Z][a-zA-Z0-9]*)((?:\s+[^<>]*?)?)(\/?)>/g;
@@ -10909,6 +10909,11 @@ function sanitizeHTML(html){
   if(tag==="a"){
    const href=((m[3].match(/href\s*=\s*"([^"]*)"/i)||m[3].match(/href\s*=\s*'([^']*)'/i)||[])[1]||"").trim();
    if(/^(https?:|mailto:)/i.test(href))attrs=' href="'+esc(href)+'" target="_blank" rel="noopener"';
+  }
+  if(tag==="img"){
+   const src2=((m[3].match(/src\s*=\s*"([^"]*)"/i)||m[3].match(/src\s*=\s*'([^']*)'/i)||[])[1]||"").trim();
+   if(/^data:image\/(jpeg|png|webp);base64,/.test(src2))out+='<img src="'+src2+'" style="max-width:100%;border-radius:12px">';
+   continue;
   }
   if(tag==="span"||tag==="font"){
    const col=(m[3].match(/color\s*[:=]\s*"?\s*(#[0-9a-fA-F]{3,8}|[a-zA-Z]+)/)||[])[1];
@@ -11421,7 +11426,9 @@ function noteEditorHTML(){
    +'<button type="button" onclick="memoFormat(\'insertOrderedList\')"'+(locked?" disabled":"")+'>番号</button>'
    +'<button type="button" onclick="memoFormat(\'formatBlock\',\'blockquote\')"'+(locked?" disabled":"")+'>引用</button>'
    +'<button type="button" onclick="memoLink()"'+(locked?" disabled":"")+'>リンク</button>'
-   +'<button type="button" onclick="memoFormat(\'unlink\')"'+(locked?" disabled":"")+'>解除</button></div>';
+   +'<button type="button" onclick="memoFormat(\'unlink\')"'+(locked?" disabled":"")+'>解除</button>'
+   +'<button type="button" onclick="document.getElementById(\'memo-img-file\').click()"'+(locked?" disabled":"")+'>画像</button>'
+   +'<input type="file" id="memo-img-file" accept="image/*" multiple style="display:none" onchange="memoAddImages(this)"></div>';
   h+='<div class="mm-rich" id="mm-rich" contenteditable="'+(!locked)+'" data-placeholder="ここに入力すると自動で保存されます" '
    +'oninput="memoBodyInput(this)" onpaste="memoPaste(event)">'+noteHtml(n)+"</div>";
  }
@@ -11429,6 +11436,23 @@ function noteEditorHTML(){
   +(n.updatedAt?" ・ 更新 "+new Date(n.updatedAt).toLocaleString("ja-JP"):"")+"</div>"
   +'<button class="btn primary full" onclick="closeNoteEditor()">‹ 一覧へ戻る'+(saveFailed?"（⚠️ 保存できていません）":"（自動で保存済み）")+'</button></div>';
  return h+"</div>";
+}
+function memoAddImages(input){
+ const files=[...(input.files||[])];input.value="";
+ files.forEach(file=>{
+  const img=new Image();const url=URL.createObjectURL(file);
+  img.onload=()=>{
+   const scale=Math.min(1,720/img.width);
+   const cv=document.createElement("canvas");
+   cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);
+   cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+   URL.revokeObjectURL(url);
+   const el=$("mm-rich");if(!el)return;
+   el.innerHTML=sanitizeHTML(el.innerHTML+'<div><img src="'+cv.toDataURL("image/jpeg",0.72)+'"></div>');
+   memoBodyInput(el);toast("画像を追加しました");
+  };
+  img.src=url;
+ });
 }
 function listAddItem(){
  const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
@@ -13260,6 +13284,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.144","メモに画像を追加できるようにし、「修正依頼」フォルダを用意した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.143","会議室ボタンで毎回新しいページを開くようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.142","ヘッダーに会議室ボタンを付けた。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.141","わくわく大会議室の入口を設定の一番上に移した。既存の記録はそのまま"],
@@ -14663,6 +14688,13 @@ setupGuideData();deviceChecksData();morningChecksData();
     updatedAt:Date.now(),deletedAt:null,due:"",dueTime:"",todoDone:false});
   }
   data.defaultListsDone=true;
+ }
+ if(data.fixFolderDone!==true){
+  if(!data.folders.some(f=>f.id==="default-folder-fix"||(!f.parentId&&f.name==="修正依頼"))){
+   data.folders.push({id:"default-folder-fix",name:"修正依頼",parentId:"",scope:"memo",deletedAt:null,stars:0,sortOrder:999,
+    archived:false,locked:false,tags:[],color:"",updatedAt:Date.now()});
+  }
+  data.fixFolderDone=true;
  }
 }
 
