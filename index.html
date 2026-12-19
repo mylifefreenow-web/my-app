@@ -2946,19 +2946,13 @@ function usableMoneyHTML(ym){
   +(u.estimate?"（見込み）":"")+'<small>タップで内訳</small></span>'
   +'<span class="usable-amount '+(u.remaining<0?"neg":"pos")+'">'+yenHTML(u.remaining)+'</span></summary>'
   +'<div class="inner">'
-  +'<div class="row"><span class="grow"><b>使えるお金'+(u.estimate?"（見込み）":"")+'</b>'+helpBtn("usableMoney")
-  +'<small>収入 '+yen(u.incomeBase)+(incParts.length?"（"+incParts.join("＋")+"）":"")
-  +' − 家賃・管理費 '+yen(u.housingTotal)+(u.housingEstimated?"（見込み）":"（記録済み）")+'</small></span>'
-  +'<b style="font-size:22px">'+yenHTML(u.usable)+'</b></div>'+helpBox("usableMoney")
-  +'<div class="row"><span class="grow"><b>あと残る額</b><small>家賃・管理費以外の支出 '+yen(u.otherExpense)+' を引いた額</small></span>'
-  +'<b style="font-size:22px" class="'+(u.remainingBeforeDebits<0?"neg":"pos")+'">'+yenHTML(u.remainingBeforeDebits)+'</b></div>'
   +'<div class="row"><span class="grow"><b>− これからの引き落とし予定</b><small>'
   +(u.upcomingDebitTotal>0?"電話・ガス・ネット・サブスクなど、登録済み引き落とし日の今月これから来る分":"今月これから来る引き落とし予定はありません")
   +'</small></span><b style="font-size:20px">−'+yenHTML(u.upcomingDebitTotal)+'</b></div>'
   +debitLines
   +'<div class="row"><span class="grow"><b>− 食費予算の残り</b><small>'+foodLine+'</small></span>'
   +'<b style="font-size:20px">−'+yenHTML(u.foodReserve)+'</b></div>'
-  +'<div class="row" style="border-top:2px solid var(--line)"><span class="grow"><b>実質あと使える額</b><small>引き落とし予定と食費予算の残りを確保したあと、自由に使える目安です</small></span>'
+  +'<div class="row" style="border-top:2px solid var(--line)"><span class="grow"><b>実質あと使える額</b>'+helpBtn("usableMoney")+'<small>引き落とし予定と食費予算の残りを確保したあと、自由に使える目安です</small></span>'
   +'<b style="font-size:24px" class="'+(u.remaining<0?"neg":"pos")+'">'+yenHTML(u.remaining)+'</b></div>'
   +(warnings.length?'<p class="neg" style="margin:6px 0 0;font-weight:800">'+esc(warnings[0])+'</p>'
     +(warnings.length>1?'<p class="muted" style="margin:2px 0 0">ほか'+(warnings.length-1)+'件の注意があります</p>':""):"")
@@ -3468,11 +3462,17 @@ function rememberMemoTodoSide(side){
  if(!data.display||typeof data.display!=="object")data.display={};
  if(data.display.memoTodoSide!==side){data.display.memoTodoSide=side;save()}
 }
+function setMemoSeg(v){
+ ui.memoSeg=v;ui.noteFolderId="";ui.memoQuery="";
+ if(tab!=="memo"){go("memo");ui.memoSeg=v;render();return}
+ render();window.scrollTo(0,0);
+}
 function memoTodoSegHTML(){
  const n=navBadges().todo;
+ const seg=tab==="todo"?"todo":(ui.memoSeg==="memo"?"memo":"folder");
  return '<div class="seg memotodo-seg" role="tablist" aria-label="フォルダとメモとTodoの切り替え">'
-  +'<button type="button" role="tab" aria-selected="'+(tab==="memo")+'" class="'+(tab==="memo"?"on":"")+'" onclick="go(\'memo\')">フォルダ</button>'
-  +'<button type="button" role="tab" aria-selected="false" class="" onclick="go(\'memo\')">メモ</button>'
+  +'<button type="button" role="tab" aria-selected="'+(seg==="folder")+'" class="'+(seg==="folder"?"on":"")+'" onclick="setMemoSeg(\'folder\')">フォルダ</button>'
+  +'<button type="button" role="tab" aria-selected="'+(seg==="memo")+'" class="'+(seg==="memo"?"on":"")+'" onclick="setMemoSeg(\'memo\')">メモ</button>'
   +'<button type="button" role="tab" aria-selected="'+(tab==="todo")+'" class="'+(tab==="todo"?"on":"")+'" onclick="go(\'todo\')">Todo'
   +(n?'<span class="segbadge" aria-label="未完了'+n+'件">'+badgeLabel(n)+"</span>":"")+"</button></div>";
 }
@@ -3712,8 +3712,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.160";
-const APP_BUILD="2026/12/19 17:38";
+const APP_VERSION="v10.28.161";
+const APP_BUILD="2026/12/19 17:48";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -11271,7 +11271,7 @@ function memoRowHTML(entry,opts){
  const dueMeta=!isF&&noteDueValid(item)?("期限 "+dateLabel(item.due)+(item.dueTime?" "+item.dueTime:"")+(item.todoDone?"・完了":"")):"";
  const meta=[isF?memoChildren(item.id).filter(e=>e.kind==="folder"||e.item.kind!=="list").length+"件":upd,dueMeta,cat?"["+cat+"]":"",
   (item.tags&&item.tags.length)?"#"+item.tags.join(" #"):"",
-  opts.showPath?folderPath(isF?item.parentId:item.folderId):""].filter(Boolean).join("　");
+  opts.showPath?(folderPath(isF?item.parentId:item.folderId)?folderPath(isF?item.parentId:item.folderId)+"の中":"フォルダなし"):""].filter(Boolean).join("　");
  const click=isF?"openMemoFolder('"+item.id+"')":"openNote('"+item.id+"')";
  let h='<div class="mm-row folderwrap" '+(isF?'data-folder-row="'+item.id+'" data-parent="'+esc(item.parentId||"")+'"':"")
   +' onclick="memoRowClick(event,function(){'+click+"})\""
@@ -11387,11 +11387,15 @@ function memoMainHTML(){
  h+='<div class="mm-search"><input type="search" id="memo-q" placeholder="'+(isListPage?"リストを検索（名前・中身・#タグ）":"検索（フォルダ名・タイトル・本文・#タグ）")+'" value="'+esc(ui.memoQuery||"")+'" '
   +'oninput="ui.memoQuery=this.value;render();const e=document.getElementById(\'memo-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}"></div>';
  }
- if(!q&&!curId)h+=highlightsHTML();
+ const memoSegAll=!isListPage&&ui.memoSeg==="memo"&&!q;
+ if(!q&&!curId&&!memoSegAll)h+=highlightsHTML();
  /* crumb is emitted right under the header when inside a folder */
- const entries=q?memoSearchResults(q,tab):isListPage?listEntries():memoChildren(curId).filter(e=>e.kind==="folder"||e.item.kind!=="list");
+ const entries=q?memoSearchResults(q,tab)
+  :memoSegAll?data.notes.filter(n=>noteVisible(n)&&n.kind!=="list")
+    .sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).map(n=>({kind:"note",item:n}))
+  :isListPage?listEntries():memoChildren(curId).filter(e=>e.kind==="folder"||e.item.kind!=="list");
  h+='<div class="mm-list">';
- h+=entries.length?entries.map(e=>memoRowHTML(e,{showPath:!!q||isListPage})).join("")
+ h+=entries.length?entries.map(e=>memoRowHTML(e,{showPath:!!q||isListPage||memoSegAll})).join("")
   :'<p class="muted" style="padding:10px 4px">'+(q?"見つかりませんでした。":(isListPage?"まだリストがありません。下の＋から作れます。":"まだ何もありません。下の＋からメモ・リスト・フォルダを作れます。"))+"</p>";
  h+="</div>";
  const trashCount=memoTrashItems().length;
@@ -13760,6 +13764,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.161","内訳から使えるお金とあと残る額の2行を消し、メモタブでフォルダの中も含めた全メモをフォルダ名つきで見られるようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.160","家計簿の表は実質あと使える額だけ大きく見せ、使えるお金とあと残る額は内訳の中だけにした。引き落とし予定は日付・口座と目安を改行して表示する。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.159","チャージ額を不足分ちょうど・+5,000円・+10,000円の3択にし、月の矢印で前月・翌月に切り替わるように直し、引き落としの残高を日付順に積み上げて改行表示にした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.158","設定のチュートリアルを最初は閉じておき、見出しに全体の進み具合を表示するようにした。既存の記録はそのまま"],
