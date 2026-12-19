@@ -1905,6 +1905,10 @@ html.kb-open .fb-fab{display:none}
 .mm-rich div:has(>img.mm-thumb){display:inline-block}
 .fb-fab{touch-action:none;user-select:none;-webkit-user-select:none}
 .imgviewer-btns{display:flex;gap:10px}
+
+/* v10.28.150: メモ画像を揃えた列に集める */
+.mm-rich img{width:84px;height:84px;object-fit:cover;border-radius:12px;margin:0;vertical-align:top;cursor:pointer}
+.mm-thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:flex-start}
 </style>
 </head>
 <body>
@@ -3669,8 +3673,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.149";
-const APP_BUILD="2026/12/19 12:23";
+const APP_VERSION="v10.28.150";
+const APP_BUILD="2026/12/19 12:28";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -11107,7 +11111,13 @@ function bodyToHtml(s){
  });
  return linked.replace(/\r?\n/g,"<br>");
 }
-function noteHtml(n){return sanitizeHTML(n.html!=null?n.html:bodyToHtml(n.body||""))}
+function noteHtml(n){
+ let h=sanitizeHTML(n.html!=null?n.html:bodyToHtml(n.body||""));
+ const imgs=h.match(/<img[^>]*>/g)||[];
+ if(!imgs.length)return h;
+ h=h.replace(/<img[^>]*>/g,"").replace(/<div>\s*<\/div>/g,"");
+ return h+'<div class="mm-thumbs">'+imgs.join("")+'</div><div><br></div>';
+}
 function notePlainText(n){
  if(n.kind==="list")return (n.items||[]).map(i=>i.t).join(" ");
  return n.body||htmlToText(n.html||"");
@@ -11607,6 +11617,9 @@ function noteEditorHTML(){
 }
 function memoAddImages(input){
  const files=[...(input.files||[])];input.value="";
+ if(!files.length)return;
+ let pending=files.length,added=0;
+ const done=()=>{pending--;if(pending<=0&&added){render();toast("画像を"+added+"枚追加しました")}};
  files.forEach(file=>{
   const img=new Image();const url=URL.createObjectURL(file);
   img.onload=()=>{
@@ -11615,10 +11628,11 @@ function memoAddImages(input){
    cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);
    cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
    URL.revokeObjectURL(url);
-   const el=$("mm-rich");if(!el)return;
+   const el=$("mm-rich");if(!el){done();return}
    el.innerHTML=sanitizeHTML(el.innerHTML+'<div><img src="'+cv.toDataURL("image/jpeg",0.72)+'"></div>');
-   memoBodyInput(el);toast("画像を追加しました");
+   memoBodyInput(el);added++;done();
   };
+  img.onerror=()=>{URL.revokeObjectURL(url);done()};
   img.src=url;
  });
 }
@@ -13478,6 +13492,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.150","メモの画像を左端に揃えた列に集め、複数枚でも崩れないようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.149","メモの画像をサムネにしてタップで大きく見られるようにし、右下の「送る」を上下に動かせるようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.148","どのページでも右下の「送る」から、そのページ名とバージョン付きで修正を送れるようにした。画像も付けられる。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.147","フォルダ名を「muse専用 修正依頼」にし、メモに「museに送る」ボタンを付けた。既存の記録はそのまま"],
