@@ -1738,8 +1738,9 @@ input,select,textarea{font-size:max(16px,1em)!important}
 
 .rowtrash{align-self:center}
 
-.update-popup.version-only{background:#f6d7d4;color:#5b2b28;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans",sans-serif;font-weight:900}
-.update-popup.version-only b{font-size:24px;margin:0}
+.update-popup-wrap.version-only-wrap{background:none;place-items:start center;padding:30dvh 24px 24px;pointer-events:none}
+.update-popup.version-only{background:var(--ink);color:var(--surface);border-radius:20px;padding:22px 26px;max-width:440px;width:auto;font-weight:700;line-height:1.45}
+.update-popup.version-only b{font-size:19px;margin:0}
 
 .nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border:0;border-radius:999px;padding:6px 10px;box-shadow:0 10px 28px rgba(38,50,77,.22);align-items:center;justify-content:space-between}
 .nav button{flex:1}
@@ -3653,8 +3654,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.138";
-const APP_BUILD="2026/12/19 09:15";
+const APP_VERSION="v10.28.139";
+const APP_BUILD="2026/12/19 09:17";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -13178,7 +13179,7 @@ function showUpdatePopup(title,msg,waiting){
  try{
   let wrap=document.getElementById("update-popup");
   if(!wrap){wrap=document.createElement("div");wrap.id="update-popup";document.body.appendChild(wrap)}
-  wrap.innerHTML='<div class="update-popup-wrap" role="alertdialog" aria-label="'+esc(title)+'">'
+  wrap.innerHTML='<div class="update-popup-wrap'+(!waiting&&!msg?" version-only-wrap":"")+'" role="alertdialog" aria-label="'+esc(title)+'">'
       +'<div class="update-popup'+(!waiting&&!msg?" version-only":"")+'">' 
    +(waiting?'<span class="update-spin" aria-hidden="true">⟳</span>':"")
    +'<b>'+esc(title)+'</b><p>'+esc(msg)+'</p>'
@@ -13256,6 +13257,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.139","バージョン表示を買い物メモと同じ色と大きさにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.138","アップデート記録を日付ごとにコピーできるようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.137","チュートリアル100ステージ全部クリアでお祝いを出し、（仮）を外してMY LIFEにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.136","ステージ82と90がクリアできない場合があったのを直した。既存の記録はそのまま"],
