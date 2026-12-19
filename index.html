@@ -3653,8 +3653,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.137";
-const APP_BUILD="2026/12/19 09:10";
+const APP_VERSION="v10.28.138";
+const APP_BUILD="2026/12/19 09:15";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -13256,6 +13256,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.138","アップデート記録を日付ごとにコピーできるようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.137","チュートリアル100ステージ全部クリアでお祝いを出し、（仮）を外してMY LIFEにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.136","ステージ82と90がクリアできない場合があったのを直した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.135","ステージ77「メモを編集する」がクリアできない問題を直した。既存の記録はそのまま"],
@@ -13666,13 +13667,23 @@ function updateHistoryText(){
  return lines.join("\n");
 }
 function copyUpdateHistory(){copyText(updateHistoryText())}
+function copyUpdateHistoryDate(date){
+ const rows=UPDATE_HISTORY.filter(r=>r[0]===date);
+ copyText("📜 MY LIFE アップデート記録\n\n"+date+"（"+rows.length+"件）\n"+rows.map(r=>r[1]+"　"+r[2]).join("\n"));
+ toast(date+"の記録をコピーしました");
+}
+function histDateLabel(date){
+ const f=d=>d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日";
+ const now=new Date(),y=new Date(now);y.setDate(y.getDate()-1);
+ return date===f(now)?"今日をコピー":date===f(y)?"昨日をコピー":"この日をコピー";
+}
 function updateHistoryHTML(){
  let h='<details class="acc"><summary>アップデート記録'+helpBtn("updateHistory")+'</summary><div class="inner">'+helpBox("updateHistory");
  h+='<p class="muted">過去にこんな作業をしました。新しい順です。<br>作業開始は2026年12月16日未明（0時ごろの依頼から）で、同日19時台までにv8.7.2まで来ています。今日一日でここまで進みました。</p>';
  h+='<div class="btns" style="margin:10px 0"><button type="button" class="btn blue" onclick="copyUpdateHistory()">コピーする</button></div>';
  let lastDate="",histIndex=0;
  for(const [date,ver,text] of UPDATE_HISTORY){
-  if(date!==lastDate){h+='<div class="hist-date">'+esc(date)+'</div>';lastDate=date;histIndex=0}
+  if(date!==lastDate){h+='<div class="hist-date" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span>'+esc(date)+'</span><button type="button" class="btn small blue" onclick="copyUpdateHistoryDate(\''+esc(date)+'\')">'+histDateLabel(date)+'</button></div>';lastDate=date;histIndex=0}
   h+='<div class="hist-item'+(histIndex%2?" alt":"")+'"><span class="hist-ver">'+esc(ver)
    +'</span><span class="hist-text">'+mikasaLineHTML(text)+'</span></div>';
   histIndex++;
