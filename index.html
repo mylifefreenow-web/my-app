@@ -1909,6 +1909,13 @@ html.kb-open .fb-fab{display:none}
 /* v10.28.150: メモ画像を揃えた列に集める */
 .mm-rich img{width:84px;height:84px;object-fit:cover;border-radius:12px;margin:0;vertical-align:top;cursor:pointer}
 .mm-thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:flex-start}
+
+/* v10.28.152: メモ本文と画像に枠線 */
+.mm-rich{min-height:180px;border:2px solid color-mix(in srgb,var(--blue) 35%,var(--line));border-radius:18px;background:color-mix(in srgb,var(--blue) 4%,var(--surface));padding:14px 16px;margin-top:10px}
+.mm-rich:focus{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 24%,transparent)}
+.mm-imgbox{border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin:12px 0 4px;background:var(--surface)}
+.mm-imgbox-label{font-size:16px;font-weight:900;margin-bottom:8px}
+.mm-imgbox .fb-thumbs{margin-top:0}
 </style>
 </head>
 <body>
@@ -3673,8 +3680,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.151";
-const APP_BUILD="2026/12/19 12:31";
+const APP_VERSION="v10.28.152";
+const APP_BUILD="2026/12/19 12:35";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -11122,9 +11129,10 @@ function noteHtml(n){
 function memoImagesHTML(n){
  const srcs=noteImageSrcs(n);
  if(!srcs.length)return "";
- return '<div class="fb-thumbs" style="margin:12px 0 4px">'
+ return '<div class="mm-imgbox"><div class="mm-imgbox-label">画像（'+srcs.length+'枚）</div>'
+  +'<div class="fb-thumbs">'
   +srcs.map((src,i)=>'<button type="button" class="fb-thumb" aria-label="画像を大きく見る" onclick="memoViewNoteImage('+i+')"><img src="'+src+'" alt=""></button>').join("")
-  +'</div>';
+  +'</div></div>';
 }
 function memoViewNoteImage(i){
  const n=byId(data.notes,ui.editNoteId);if(!n)return;
@@ -13508,6 +13516,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.152","メモの本文の欄と画像の列に枠線を付け、どこが何か分かるようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.151","メモの本文と画像を分離し、画像は欄の下に揃ったサムネ列で出すようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.150","メモの画像を左端に揃えた列に集め、複数枚でも崩れないようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.149","メモの画像をサムネにしてタップで大きく見られるようにし、右下の「送る」を上下に動かせるようにした。既存の記録はそのまま"],
