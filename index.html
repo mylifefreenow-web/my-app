@@ -3654,8 +3654,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.146";
-const APP_BUILD="2026/12/19 12:08";
+const APP_VERSION="v10.28.147";
+const APP_BUILD="2026/12/19 12:10";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -11434,6 +11434,7 @@ function noteEditorHTML(){
  }
  h+='<div class="formactions nobar"><div class="mm-savestate" id="mm-savestate" style="border-top:0;padding-top:0;margin-top:0">'+esc(ui.memoSaveState||"保存済み")
   +(n.updatedAt?" ・ 更新 "+new Date(n.updatedAt).toLocaleString("ja-JP"):"")+"</div>"
+  +'<button class="btn full" onclick="memoSendToMuse()">museに送る</button>'
   +'<button class="btn primary full" onclick="closeNoteEditor()">‹ 一覧へ戻る'+(saveFailed?"（⚠️ 保存できていません）":"（自動で保存済み）")+'</button></div>';
  return h+"</div>";
 }
@@ -11460,6 +11461,25 @@ function memoDeleteImage(el){
  if(wrap&&wrap.tagName==="DIV"&&!wrap.textContent.trim())wrap.remove();
  const rich=$("mm-rich");if(rich)memoBodyInput(rich);
  toast("画像を削除しました");
+}
+async function memoSendToMuse(){
+ const n=byId(data.notes,ui.editNoteId);if(!n)return;
+ syncRichFromDOM();
+ const text=(n.title||"修正依頼")+"\n"+htmlToText(n.html||n.body||"");
+ const files=[];
+ const imgs=[...String(n.html||"").matchAll(/src="(data:image\/(?:jpeg|png|webp);base64,[^"]+)"/g)];
+ for(let i=0;i<imgs.length;i++){
+  try{const blob=await(await fetch(imgs[i][1])).blob();
+  files.push(new File([blob],"fix-"+(i+1)+".jpg",{type:blob.type}));}catch(e){}
+ }
+ if(navigator.share){
+  try{
+   if(files.length&&navigator.canShare&&navigator.canShare({files}))await navigator.share({title:n.title||"修正依頼",text,files});
+   else await navigator.share({title:n.title||"修正依頼",text});
+   return;
+  }catch(e){if(e&&e.name==="AbortError")return}
+ }
+ copyText(text);toast("文をコピーしました。画像は別に貼ってね");
 }
 function listAddItem(){
  const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
@@ -13291,6 +13311,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.147","フォルダ名を「muse専用 修正依頼」にし、メモに「museに送る」ボタンを付けた。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.146","メモの「画像を追加」ボタンを一番前に出した。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.145","メモの画像をタップで削除できるようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.144","メモに画像を追加できるようにし、「修正依頼」フォルダを用意した。既存の記録はそのまま"],
@@ -14699,11 +14720,16 @@ setupGuideData();deviceChecksData();morningChecksData();
   data.defaultListsDone=true;
  }
  if(data.fixFolderDone!==true){
-  if(!data.folders.some(f=>f.id==="default-folder-fix"||(!f.parentId&&f.name==="修正依頼"))){
-   data.folders.push({id:"default-folder-fix",name:"修正依頼",parentId:"",scope:"memo",deletedAt:null,stars:0,sortOrder:999,
+  if(!data.folders.some(f=>f.id==="default-folder-fix"||(!f.parentId&&(f.name==="修正依頼"||f.name==="muse専用 修正依頼")))){
+   data.folders.push({id:"default-folder-fix",name:"muse専用 修正依頼",parentId:"",scope:"memo",deletedAt:null,stars:0,sortOrder:999,
     archived:false,locked:false,tags:[],color:"",updatedAt:Date.now()});
   }
   data.fixFolderDone=true;
+ }
+ if(data.fixFolderRenameDone!==true){
+  const ff=data.folders.find(f=>f.id==="default-folder-fix"||(!f.parentId&&f.name==="修正依頼"));
+  if(ff)ff.name="muse専用 修正依頼";
+  data.fixFolderRenameDone=true;
  }
 }
 
