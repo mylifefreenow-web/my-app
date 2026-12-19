@@ -2503,10 +2503,9 @@ function preparePaypayTopup(ctx,amount,excludeId,date){
   toAccountId:"paypay",memo:"PayPay手動チャージ（不足分）",split:null}};
 }
 function paypayChargeOptions(info){
- const base=Math.ceil(info.shortage/1000)*1000;
- let opts=[base,base+1000,base+2000].filter(v=>v<=info.bankBalance);
- if(!opts.length&&info.bankBalance>=info.shortage)opts=[info.shortage];
- return opts;
+ /* 不足分ちょうど／+5,000円／+10,000円の3択（家計簿・ミカサ共通） */
+ return [info.shortage,info.shortage+5000,info.shortage+10000]
+  .filter(v=>v<=info.bankBalance);
 }
 function paypayTopupHTML(ctx,amount,excludeId){
  const info=paypayTopupInfo(amount,excludeId);
@@ -2524,7 +2523,7 @@ function paypayTopupHTML(ctx,amount,excludeId){
  }
  h+='<p style="margin:10px 0 6px"><b>口座からチャージする金額</b></p>'
   +'<input type="hidden" id="ppt-input-'+ctx+'" value="'+info.shortage+'">'
-  +opts.map(v=>'<button type="button" class="btn primary full" style="margin-top:6px" onclick="setPaypayTopup(\''+ctx+'\','+v+');paypayTopupSave(\''+ctx+'\')">'+yen(v)+'チャージして支払う</button>').join("")
+  +opts.map(v=>'<button type="button" class="btn primary full" style="margin-top:6px" onclick="setPaypayTopup(\''+ctx+'\','+v+');paypayTopupSave(\''+ctx+'\')">'+yen(v)+'チャージして支払う（PayPay残り '+yen(info.balance+v-info.amount)+'）</button>').join("")
   +'</div>';
  return h;
 }
@@ -3704,8 +3703,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.158";
-const APP_BUILD="2026/12/19 13:33";
+const APP_VERSION="v10.28.159";
+const APP_BUILD="2026/12/19 16:57";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -5045,19 +5044,35 @@ function debitInfo(debit,from){
 function debitsSorted(){
  return debitsData().slice().sort((a,b)=>nextDebitDate(a).localeCompare(nextDebitDate(b)));
 }
-function debitLineHTML(debit){
+function debitLineHTML(debit,projBalance){
  const info=debitInfo(debit);
  const when=info.days===0?"今日":info.days===1?"明日":"あと"+info.days+"日";
+ /* 先の引き落としを引いた残高で判定・表示する */
+ const before=typeof projBalance==="number"?projBalance:info.balance;
+ const after=before-info.amount;
+ const enough=info.isCredit||before>=info.amount;
  const judge=info.isCredit
   ?'<span class="okline">あと払いです</span>'
-  :info.enough
+  :enough
    ?'<span class="okline">引き落とし可 ✓</span>'
-   :'<span class="overline">残高不足（あと'+yen(info.short)+'）⚠️</span>';
+   :'<span class="overline">残高不足（あと'+yen(info.amount-before)+'）⚠️</span>';
  return '<div class="row debit-row rowtap" onclick="editDebit(\''+debit.id+'\')"><span class="grow">'
   +'<span class="debit-title"><b>'+esc(debit.name)+'</b><span class="debit-when">'+when+'</span></span>'
-  +'<small>毎月'+(Number(debit.day)||1)+'日（次は'+dateLabel(info.date)+'）・目安 '+yen(info.amount)+'</small>'
-  +'<small>'+esc(accName(debit.accountId))+' 残高 '+yen(info.balance)+'</small>'
+  +'<small>毎月'+(Number(debit.day)||1)+'日</small>'
+  +'<small>次は'+dateLabel(info.date)+'・'+when+'</small>'
+  +'<small>目安 '+yen(info.amount)+'</small>'
+  +(info.isCredit?"":'<small>'+esc(accName(debit.accountId))+' 引き落とし後の残高 '+yen(after)+'</small>')
   +'<small>'+judge+'</small></span><span class="chev">›</span></div>';
+}
+function debitLinesHTML(list){
+ const running={};
+ return list.map(d=>{
+  const acc=d.accountId||"bank";
+  if(!(acc in running))running[acc]=balanceOf(acc);
+  const html=debitLineHTML(d,running[acc]);
+  if(acc!=="credit")running[acc]-=Number(d.amount)||0;
+  return html;
+ }).join("");
 }
 function debitsHTML(){
  const list=debitsSorted();
@@ -5072,11 +5087,17 @@ function debitsHTML(){
   +'><summary>引き落とし<span class="muted">'+nextTxt+'</span></summary><div class="inner">'+helpBox("debit");
  if(list.length){
   h+='<p class="debit-summary">'+(visible.length?'1週間以内・'+visible.length+'件':'1週間以内の引き落としはありません')+'（全'+list.length+'件）</p>'
-   +visible.map(debitLineHTML).join("");
+   +debitLinesHTML(list.filter(d=>visible.includes(d)));
   if(rest.length){
    h+='<details class="acc debit-more" ontoggle="ui.debitMoreOpen=this.open"'+(ui.debitMoreOpen?" open":"")+'>'
     +'<summary>1週間より先（'+rest.length+'件）</summary><div class="inner">'
-    +rest.map(debitLineHTML).join("")+'</div></details>';
+    +(()=>{const running={};let out="";
+      for(const d of list){const acc=d.accountId||"bank";
+       if(!(acc in running))running[acc]=balanceOf(acc);
+       if(rest.includes(d))out+=debitLineHTML(d,running[acc]);
+       if(acc!=="credit")running[acc]-=Number(d.amount)||0;}
+      return out})()
+    +'</div></details>';
   }
  }else{
   h+='<p class="muted">まだ登録がありません。家賃・管理費や電気代の引き落とし日を入れておくと、あと何日かと引き落としできるかが見えます。</p>';
@@ -8011,7 +8032,8 @@ function financeHTML(){
   +paypaySectionHTML()+pasmoSectionHTML()+supermarketSectionHTML()
   +'</div></details>';
  h+='<div class="fin-group">今月と記録</div>';
- h+='<details class="acc fin-tint-b fin-page"><summary>今月<span class="muted">　収支 '+yen(ms.balance)+'</span></summary><div class="inner">';
+ h+='<details class="acc fin-tint-b fin-page" ontoggle="ui.finMonthOpen=this.open"'+(ui.finMonthOpen?" open":"")
+  +'><summary>今月<span class="muted">　収支 '+yen(ms.balance)+'</span></summary><div class="inner">';
  h+='<div class="card" style="box-shadow:none;border:0;padding:0"><div class="btns" style="align-items:center"><button class="btn small" onclick="moveFinMonth(-1)">◀</button><b style="flex:1;text-align:center">'+ym.replace("-","年")+'月</b><button class="btn small" onclick="moveFinMonth(1)">▶</button></div>'
   +'<div class="stats"><div><small>収入</small><b class="pos" style="font-size:24px">'+yenHTML(ms.income)+'</b></div>'
   +'<div><small>支出</small><b class="neg" style="font-size:24px">'+yenHTML(ms.expense)+'</b></div>'
@@ -13729,6 +13751,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.159","チャージ額を不足分ちょうど・+5,000円・+10,000円の3択にし、月の矢印で前月・翌月に切り替わるように直し、引き落としの残高を日付順に積み上げて改行表示にした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.158","設定のチュートリアルを最初は閉じておき、見出しに全体の進み具合を表示するようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.157","設定と送信保留ページに週間リセットの日時を表示し、毎週自動で進むようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.156","「送る」ボタンも送信保留にでき、保留ページで選んでまとめて送れるようにした。保留時のバージョンも自動で判別する。既存の記録はそのまま"],
