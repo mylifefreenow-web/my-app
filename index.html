@@ -3673,8 +3673,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.150";
-const APP_BUILD="2026/12/19 12:28";
+const APP_VERSION="v10.28.151";
+const APP_BUILD="2026/12/19 12:31";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -9166,13 +9166,14 @@ function deleteViewedImage(){
  if(v.kind==="fb"){
   (ui.fbImages||[]).splice(v.index,1);
  }else if(v.kind==="memo"){
-  const rich=$("mm-rich");
-  if(rich&&rich.querySelectorAll){
-   const imgs=[...rich.querySelectorAll("img")];
-   const el=imgs.find(x=>x.src===v.src);
-   if(el){const wrap=el.parentElement;el.remove();
-    if(wrap&&wrap.tagName==="DIV"&&!wrap.textContent.trim())wrap.remove();}
-   memoBodyInput(rich);
+  const n=byId(data.notes,ui.editNoteId);
+  if(n){
+   let removed=false;
+   n.html=String(n.html||"").replace(/<img[^>]*>/g,tag=>{
+    if(!removed&&tag.includes('src="'+v.src+'"')){removed=true;return ""}
+    return tag;
+   }).replace(/<div>\s*<\/div>/g,"");
+   n.body=htmlToText(n.html);touchNote(n);
   }
  }
  ui.imgView=null;render();toast("画像を削除しました");
@@ -11111,12 +11112,24 @@ function bodyToHtml(s){
  });
  return linked.replace(/\r?\n/g,"<br>");
 }
+function noteImageSrcs(n){
+ return [...String(n.html||"").matchAll(/src="(data:image\/(?:jpeg|png|webp);base64,[^"]+)"/g)].map(m=>m[1]);
+}
 function noteHtml(n){
- let h=sanitizeHTML(n.html!=null?n.html:bodyToHtml(n.body||""));
- const imgs=h.match(/<img[^>]*>/g)||[];
- if(!imgs.length)return h;
- h=h.replace(/<img[^>]*>/g,"").replace(/<div>\s*<\/div>/g,"");
- return h+'<div class="mm-thumbs">'+imgs.join("")+'</div><div><br></div>';
+ const h=sanitizeHTML(n.html!=null?n.html:bodyToHtml(n.body||""));
+ return h.replace(/<img[^>]*>/g,"").replace(/<div>\s*<\/div>/g,"");
+}
+function memoImagesHTML(n){
+ const srcs=noteImageSrcs(n);
+ if(!srcs.length)return "";
+ return '<div class="fb-thumbs" style="margin:12px 0 4px">'
+  +srcs.map((src,i)=>'<button type="button" class="fb-thumb" aria-label="画像を大きく見る" onclick="memoViewNoteImage('+i+')"><img src="'+src+'" alt=""></button>').join("")
+  +'</div>';
+}
+function memoViewNoteImage(i){
+ const n=byId(data.notes,ui.editNoteId);if(!n)return;
+ const src=noteImageSrcs(n)[i];if(!src)return;
+ ui.imgView={src:src,kind:"memo"};render();
 }
 function notePlainText(n){
  if(n.kind==="list")return (n.items||[]).map(i=>i.t).join(" ");
@@ -11449,7 +11462,9 @@ function memoUrlChange(el){
 }
 function memoBodyInput(el){
  const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
- n.html=sanitizeHTML(el.innerHTML);
+ const srcs=noteImageSrcs(n);
+ n.html=sanitizeHTML(el.innerHTML).replace(/<img[^>]*>/g,"")
+  +srcs.map(src=>'<div><img src="'+src+'"></div>').join("");
  n.body=htmlToText(n.html);
  touchNote(n);
 }
@@ -11607,7 +11622,7 @@ function noteEditorHTML(){
    +'<button type="button" onclick="memoFormat(\'unlink\')"'+(locked?" disabled":"")+'>解除</button>'
    +'<input type="file" id="memo-img-file" accept="image/*" multiple style="display:none" onchange="memoAddImages(this)"></div>';
   h+='<div class="mm-rich" id="mm-rich" contenteditable="'+(!locked)+'" data-placeholder="ここに入力すると自動で保存されます" '
-   +'oninput="memoBodyInput(this)" onpaste="memoPaste(event)">'+noteHtml(n)+"</div>";
+   +'oninput="memoBodyInput(this)" onpaste="memoPaste(event)">'+noteHtml(n)+"</div>"+memoImagesHTML(n);
  }
  h+='<div class="formactions nobar"><div class="mm-savestate" id="mm-savestate" style="border-top:0;padding-top:0;margin-top:0">'+esc(ui.memoSaveState||"保存済み")
   +(n.updatedAt?" ・ 更新 "+new Date(n.updatedAt).toLocaleString("ja-JP"):"")+"</div>"
@@ -11628,9 +11643,10 @@ function memoAddImages(input){
    cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);
    cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
    URL.revokeObjectURL(url);
-   const el=$("mm-rich");if(!el){done();return}
-   el.innerHTML=sanitizeHTML(el.innerHTML+'<div><img src="'+cv.toDataURL("image/jpeg",0.72)+'"></div>');
-   memoBodyInput(el);added++;done();
+   const n=byId(data.notes,ui.editNoteId);if(!n){done();return}
+   syncRichFromDOM();
+   n.html=String(n.html||"")+'<div><img src="'+cv.toDataURL("image/jpeg",0.72)+'"></div>';
+   n.body=htmlToText(n.html);touchNote(n);added++;done();
   };
   img.onerror=()=>{URL.revokeObjectURL(url);done()};
   img.src=url;
@@ -13492,6 +13508,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.151","メモの本文と画像を分離し、画像は欄の下に揃ったサムネ列で出すようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.150","メモの画像を左端に揃えた列に集め、複数枚でも崩れないようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.149","メモの画像をサムネにしてタップで大きく見られるようにし、右下の「送る」を上下に動かせるようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.148","どのページでも右下の「送る」から、そのページ名とバージョン付きで修正を送れるようにした。画像も付けられる。既存の記録はそのまま"],
