@@ -1916,6 +1916,11 @@ html.kb-open .fb-fab{display:none}
 .mm-imgbox{border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin:12px 0 4px;background:var(--surface)}
 .mm-imgbox-label{font-size:16px;font-weight:900;margin-bottom:8px}
 .mm-imgbox .fb-thumbs{margin-top:0}
+
+/* v10.28.153: 期限とURLは最初閉じる */
+.mm-fold-head{width:100%;display:flex;align-items:center;gap:8px;background:none;border:0;padding:2px 0;font:inherit;font-weight:900;color:inherit;cursor:pointer;text-align:left}
+.mm-fold-sum{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sub);font-weight:700;font-size:16px}
+.mm-fold-toggle{flex:none;font-size:16px;font-weight:900;color:var(--blue-d)}
 </style>
 </head>
 <body>
@@ -3680,8 +3685,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.152";
-const APP_BUILD="2026/12/19 12:35";
+const APP_VERSION="v10.28.153";
+const APP_BUILD="2026/12/19 12:41";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -11438,7 +11443,7 @@ function memoListMenuHTML(){
 }
 function openNote(id){
  const n=byId(data.notes,id);if(!n||n.deletedAt)return;
- ui.editNoteId=id;ui.memoView="edit";ui.memoSaveState=saveFailed?"⚠️ 保存できていません":"保存済み";
+ ui.editNoteId=id;ui.memoView="edit";ui.memoDueOpen=false;ui.memoUrlOpen=false;ui.memoSaveState=saveFailed?"⚠️ 保存できていません":"保存済み";
  tab=n.kind==="list"?"list":"memo";rememberMemoTodoSide(tab);render();window.scrollTo(0,0);
  if(ui._selectMemoTitle){ui._selectMemoTitle=false;if(!n.locked){ui._focusId="mm-title";render()}}
 }
@@ -11533,9 +11538,15 @@ function memoPaste(ev){
 }
 function noteDueBoxHTML(n,locked){
  const has=noteDueValid(n);
- let h='<div class="mm-duebox"><div class="mm-due-head"><span>⏰ 期限（Todo）</span>'+helpBtn("memoDue")
+ const open=!!ui.memoDueOpen;
+ const sum=has?dateLabel(n.due)+(n.dueTime?" "+n.dueTime:"")+(n.todoDone?"・✓ 完了":""):"なし";
+ let h='<div class="mm-duebox"><button type="button" class="mm-fold-head" aria-expanded="'+open+'" onclick="ui.memoDueOpen=!ui.memoDueOpen;render()">'
+  +'<span>⏰ 期限（Todo）</span><span class="mm-fold-sum">'+esc(sum)+'</span>'
+  +'<span class="mm-fold-toggle">'+(open?"閉じる ▲":"開く ▼")+'</span></button>';
+ if(!open)return h+"</div>";
+ h+='<div class="mm-due-head" style="margin-top:8px">'
   +(has?(n.todoDone?'<span class="mm-due-done">✓ 完了</span>':'<span class="tagchip memo">Todoに出ています</span>'):'<span class="muted" style="font-weight:700">付けるとTodoリストにも出ます</span>')
-  +'</div>'+helpBox("memoDue");
+  +helpBtn("memoDue")+'</div>'+helpBox("memoDue");
  h+='<div class="mm-due-fields">'
   +'<input type="date" id="mm-due" aria-label="期限の日付" value="'+esc(has?n.due:"")+'"'+(locked?" disabled":"")
   +' onchange="setNoteDue(true)">'
@@ -11590,10 +11601,16 @@ function noteEditorHTML(){
   +'<button class="btn small" onclick="toggleLockMemo(\'note\',\''+n.id+'\')" title="ロック">'+(locked?"ロック解除":"ロック")+"</button>"+helpBtn("memoTools")+"</div>"+helpBox("memoTools");
  if(locked)h+='<div class="mm-locked">ロック中です。編集するには「ロック解除」をタップしてください。</div>';
  h+=noteDueBoxHTML(n,locked);
- h+='<div class="mm-duebox" style="margin-top:10px"><div class="mm-due-head"><span>URL</span></div>'
-  +'<div class="btns" style="margin-top:9px"><input type="url" inputmode="url" id="mm-url" aria-label="URL" placeholder="例：https://example.com" value="'+esc(n.url||"")+'"'+(locked?" readonly":"")+' onchange="memoUrlChange(this)" style="flex:2 1 200px;min-width:0">'
-  +(normalizeUrl(n.url)?'<a class="btn small blue" id="mm-url-open" style="text-decoration:none" href="'+esc(normalizeUrl(n.url))+'" target="_blank" rel="noopener">URLを開く</a>':'<span id="mm-url-open"></span>')
-  +"</div></div>";
+ h+='<div class="mm-duebox" style="margin-top:10px">'
+  +'<button type="button" class="mm-fold-head" aria-expanded="'+(!!ui.memoUrlOpen)+'" onclick="ui.memoUrlOpen=!ui.memoUrlOpen;render()">'
+  +'<span>URL</span><span class="mm-fold-sum">'+esc(n.url||"なし")+'</span>'
+  +'<span class="mm-fold-toggle">'+(ui.memoUrlOpen?"閉じる ▲":"開く ▼")+'</span></button>'
+  +(ui.memoUrlOpen
+   ?'<div class="btns" style="margin-top:9px"><input type="url" inputmode="url" id="mm-url" aria-label="URL" placeholder="例：https://example.com" value="'+esc(n.url||"")+'"'+(locked?" readonly":"")+' onchange="memoUrlChange(this)" style="flex:2 1 200px;min-width:0">'
+    +(normalizeUrl(n.url)?'<a class="btn small blue" id="mm-url-open" style="text-decoration:none" href="'+esc(normalizeUrl(n.url))+'" target="_blank" rel="noopener">URLを開く</a>':'<span id="mm-url-open"></span>')
+    +"</div>"
+   :"")
+  +"</div>";
  if(n.tags&&n.tags.length)
   h+='<div class="chips">'+n.tags.map(t=>'<button type="button" class="mm-tagchip" onclick="ui.memoView=\'\';ui.memoQuery=\'#'+esc(t)+'\';render()">#'+esc(t)+"</button>").join("")+"</div>";
  if(isList){
@@ -13516,6 +13533,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.153","メモの期限（Todo）とURLを最初は閉じておき、見出しに中身を表示するようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.152","メモの本文の欄と画像の列に枠線を付け、どこが何か分かるようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.151","メモの本文と画像を分離し、画像は欄の下に揃ったサムネ列で出すようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.150","メモの画像を左端に揃えた列に集め、複数枚でも崩れないようにした。既存の記録はそのまま"],
