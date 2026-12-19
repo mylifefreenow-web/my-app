@@ -3704,8 +3704,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.157";
-const APP_BUILD="2026/12/19 12:58";
+const APP_VERSION="v10.28.158";
+const APP_BUILD="2026/12/19 13:33";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -13586,7 +13586,8 @@ function resetTutorial(){const d=deviceChecksData();for(let i=1;i<=100;i++)delet
 function tutorialHTML(){autoStages();
  const d=deviceChecksData();let n=0,done=0;
  let next=1;while(next<=100&&d['stage'+next])next++;
- let h='<details class="acc" open><summary>動作確認チュートリアル</summary><div class="inner"><p><b>❗️ 次はステージ '+next+'：'+esc(TUTORIAL_STAGES[next-1]||'完了')+'</b></p><p class="muted">やったものは自動で済みになります。ステージ名をタップすると、そのページへ行きます。</p>';
+ let totalDone=0;for(let i=1;i<=100;i++)if(d["stage"+i])totalDone++;
+ let h='<details class="acc"><summary>動作確認チュートリアル（全体 '+totalDone+'／100）</summary><div class="inner"><p><b>❗️ 次はステージ '+next+'：'+esc(TUTORIAL_STAGES[next-1]||'完了')+'</b></p><p class="muted">やったものは自動で済みになります。ステージ名をタップすると、そのページへ行きます。</p>';
  for(const [g,c] of TUTORIAL_GROUPS){
   const start=n+1;let gd=0;for(let i=1;i<=c;i++)if(d["stage"+(n+i)])gd++;
   const unlocked=start===1||done>=start-1;
@@ -13728,6 +13729,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月19日","v10.28.158","設定のチュートリアルを最初は閉じておき、見出しに全体の進み具合を表示するようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.157","設定と送信保留ページに週間リセットの日時を表示し、毎週自動で進むようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.156","「送る」ボタンも送信保留にでき、保留ページで選んでまとめて送れるようにした。保留時のバージョンも自動で判別する。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.155","メモを送信保留にでき、保留中は赤いマークと件数でいつでも分かるようにした。既存の記録はそのまま"],
