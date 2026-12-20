@@ -2246,9 +2246,11 @@ let lastPersistedText=null;
 try{lastPersistedText=localStorage.getItem(KEY)}catch(e){}
 function rollbackToPersisted(){
  try{
+  /* 保存不可の環境でensureFields()を呼ぶと、復旧→保存失敗→復旧の再帰になるため、
+     ここでは正規化したデータを戻すだけにする。既存データは削除しない。 */
   data=lastPersistedText?normalizeData(JSON.parse(lastPersistedText)):seed();
-  ensureFields();
- }catch(e){try{data=seed();ensureFields()}catch(_){}}
+ }catch(e){try{data=seed()}catch(_){}
+ }
 }
 /* v10.4.1: 最後に保存できた時刻。データ本体には入れず、別キーで保持する
    （保存のたびに記録データ自体を書き換えないため）。 */
@@ -3741,7 +3743,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.194";
+const APP_VERSION="v10.28.195";
 const APP_BUILD="2026/12/20 15:40";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
