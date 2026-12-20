@@ -1715,7 +1715,7 @@ input,select,textarea{font-size:max(16px,1em)!important}
 .record-day{min-height:48px;border:1.5px solid var(--line-soft,var(--line));border-radius:12px;background:var(--surface);color:inherit;font-weight:800;cursor:pointer;padding:4px 2px}
 .record-day.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--surface))}
 .record-day .dots{display:flex;justify-content:center;gap:3px;margin-top:3px;min-height:7px}
-.record-day .dot{width:7px;height:7px;border-radius:50%}
+.record-day .dot{width:7px;height:7px;border-radius:50%}.record-day.today{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:-3px}.record-day.holiday{color:var(--err);background:color-mix(in srgb,var(--err) 8%,var(--surface))}.record-today-label,.record-holiday-label{display:block;font-size:10px;line-height:1.1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.record-today-label{color:var(--blue-d);font-weight:900}.record-holiday-label{font-size:9px;color:var(--err);font-weight:900}
 
 .timeline-nav{display:grid;grid-template-columns:92px minmax(0,1fr) 92px;align-items:center;gap:8px}
 .timeline-nav .btn{min-height:44px;padding:6px 4px;font-size:14.5px;white-space:nowrap}
@@ -3730,7 +3730,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.192";
+const APP_VERSION="v10.28.193";
 const APP_BUILD="2026/12/20 15:40";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4999,7 +4999,8 @@ function timelineHTML(){
  for(let d=1;d<=lastDay;d++){
   const ds=ym+"-"+String(d).padStart(2,"0");
   const dots=recordDots(ds);
-  h+='<button type="button" class="record-day'+(ds===date?" on":"")+'" onclick="timelineDayTap(\''+ds+'\')">'+d
+  const hol=HOLIDAYS[ds];
+  h+='<button type="button" class="record-day'+(ds===date?" on":"")+(ds===today()?" today":"")+(hol?" holiday":"")+'" title="'+esc(hol||"")+'" onclick="timelineDayTap(\''+ds+'\')">'+d+(ds===today()?'<span class="record-today-label">今日</span>':"")+(hol?'<span class="record-holiday-label">'+esc(hol)+'</span>':"")
    +'<span class="dots">'+dots.map(c=>'<span class="dot" style="background:'+c+'"></span>').join("")+"</span></button>";
  }
  h+="</div></div>";
@@ -6760,13 +6761,14 @@ function mealSheetHTML(){
  h+=draftBannerHTML("meal")+'<div class="card">';
  if(data.mealSets.length)h+='<div class="field"><span>セットから入力（タップで反映）'+helpBtn("mealSet")+'</span>'+helpBox("mealSet")+mealSetCardsHTML("applyMealSet")+"</div>";
  h+='<div class="field"><span>最初に選んでね</span><div class="grid2"><button type="button" class="catbtn mealcard'+(f.inputKind==="food"?" on":"")+'" style="--c:#e09a4e" onclick="pickMealInputKind(\'food\')"><b>🍚 食べ物</b><small>食品・料理を追加</small></button><button type="button" class="catbtn mealcard'+(f.inputKind==="drink"?" on":"")+'" style="--c:#3d9dbd" onclick="pickMealInputKind(\'drink\')"><b>🥤 飲み物</b><small>飲み物を追加</small></button></div></div>'
-h+='<div class="field"><span>'+(f.inputKind==="drink"?"飲み物":"食べ物")+'を追加'+helpBtn("mealFoods")+'</span>'+helpBox("mealFoods")+foodGroupsHTML()+"</div>";
+if(f.inputKind)h+='<div class="field"><span>'+(f.inputKind==="drink"?"飲み物":"食べ物")+'を追加'+helpBtn("mealFoods")+'</span>'+helpBox("mealFoods")+foodGroupsHTML()+"</div>";
+ else h+='<div class="card" style="background:var(--tint-warm);margin:8px 0"><b>食べ物か飲み物を選んでください</b><p class="muted" style="margin:4px 0 0">選んだあとに品名とカロリーを入力できます。</p></div>';
  if(f.items.length)h+=f.items.map((i,idx)=>'<div class="row"><span class="grow"><b>'+esc(i.name)+'</b><small>'+(i.per100?i.kcal+"kcal/100g × "+Math.round(i.qty*100)+"g":i.kcal+"kcal × "+i.qty)+" = "+num(i.kcal*i.qty)+'kcal</small></span>'
   +'<span class="qty"><button onclick="changeQty('+idx+',-1)">−</button><b>'+i.qty+'</b><button onclick="changeQty('+idx+',1)">＋</button></span></div>').join("");
  else h+=emptyHTML("まだ何も入っていません。");
  if(f.inputKind)h+='<div class="btns"><input type="text" id="mf-manual-name" list="food-name-list" placeholder="手動：品名" style="flex:2 1 140px">'+datalistHTML("food-name-list",foodNameSuggestions())+'<input type="number" inputmode="numeric" id="mf-manual-kcal" placeholder="kcal" style="flex:1 1 84px"><button class="btn" onclick="addManualItem()">追加</button></div>';
  if(f.inputKind)h+=numPadHTML("mf-manual-kcal",{label:"カロリー"});
- h+=mealPhotoFieldHTML();
+ if(f.id)h+=mealPhotoFieldHTML();
  h+='<div class="formactions">'
   +'<button type="button" class="btn primary full" onclick="saveMeal()">'+(f.id?"保存する":"登録して終わる")+"</button>"
   +(f.id?"":'<button type="button" class="btn full" onclick="saveMeal(true)">続けて入力</button>')
@@ -6819,7 +6821,8 @@ function mealFoodsHTML(){
  return h;
 }
 function foodGroupsHTML(){
- const foods=data.foods.filter(x=>!x.archived);
+ const chosen=ui.mealForm&&ui.mealForm.inputKind;
+ const foods=data.foods.filter(x=>!x.archived&&(!chosen||(x.group||"食べ物")==(chosen==="drink"?"飲み物":"食べ物")));
  const groups=[];
  for(const f of foods){const g=f.group||"食べ物";if(!groups.includes(g))groups.push(g)}
  groups.sort((a,b)=>{const order=["食べ物","飲み物"];const ia=order.indexOf(a),ib=order.indexOf(b);
@@ -6856,7 +6859,7 @@ function mealSetCardsHTML(handler){
    +s.items.map(i=>'<div class="setitem"><span>・'+esc(i.name)+((i.qty||1)!==1?" ×"+i.qty:"")+'</span><span>'+num(i.kcal*(i.qty||1))+"kcal</span></div>").join("")
    +'<div class="settotal">合計 '+num(total)+"kcal</div></button>"}).join("")+"</div>";
 }
-function applyMealSet(id){markStageSave(30);const s=byId(data.mealSets,id);ensureMealForm();ui.mealForm.items=JSON.parse(JSON.stringify(s.items));bumpUsage("mealSets",id);render()}
+function applyMealSet(id){markStageSave(30);const s=byId(data.mealSets,id);ensureMealForm();ui.mealForm.items=JSON.parse(JSON.stringify(s.items)).map(i=>({...i,sourceSetName:s.name}));bumpUsage("mealSets",id);render()}
 function saveMealSet(){
  ensureMealForm();if(!ui.mealForm.items.length){alert("食品を1つ以上入れてから保存してください");return}
  const name=prompt("セット名（例：作業所Bお弁当）");if(!name)return;
@@ -7819,7 +7822,7 @@ function exerciseHTML(){
  if(ui.exAddOpen)h+=exAddSheetHTML(logs);
  return h+(ui.exFormOpen&&ui.exForm?exSheetHTML():"");
 }
-const EX_MINUTE_OPTIONS=[20,30,40,60];
+const EX_MINUTE_OPTIONS=[5,10,15,20,25,30,40,50,60,70,80,90,100,110,120];
 const LIGHT_WORK_MINUTES=[120,180,240];
 function setExType(id){
  ensureExForm();syncExForm();const f=ui.exForm;
@@ -7901,7 +7904,7 @@ function exSheetHTML(){
    +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+LIGHT_WORK_MINUTES.map(m=>'<button type="button" class="chip'+(Number(f.minutes)===m?" on":"")+'" style="min-height:56px;font-size:17px" onclick="setExField(\'minutes\','+m+')">'+exMinutesLabel(m)+'</button>').join("")+'</div></div>';
  }else if(f.kind==="cardio"){
   h+='<div class="field"><span>運動した時間'+helpBtn("exTime")+'</span>'+helpBox("exTime")
-   +pulldownHTML("運動した時間",f.minutes,Array.from({length:24},(_,i)=>(i+1)*5).concat(Number(f.minutes)>0&&Number(f.minutes)%5? [Number(f.minutes)]:[]).sort((a,b)=>a-b).map(m=>[m,m+"分"]),"setExField('minutes',Number(this.value))")
+   +pulldownHTML("運動した時間",f.minutes,EX_MINUTE_OPTIONS.concat(Number(f.minutes)>0&&!EX_MINUTE_OPTIONS.includes(Number(f.minutes))?[Number(f.minutes)]:[]).sort((a,b)=>a-b).map(m=>[m,m+"分"]),"setExField('minutes',Number(this.value))")
    +"</div>";
  }else{
   h+='<div class="field"><span>何回・何セット？</span>'
