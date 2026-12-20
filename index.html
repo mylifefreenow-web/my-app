@@ -3723,8 +3723,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.183";
-const APP_BUILD="2026/12/20 15:12";
+const APP_VERSION="v10.28.184";
+const APP_BUILD="2026/12/20 15:31";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -13809,6 +13809,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月20日","v10.28.184","iPhone幅で会議室・更新・設定の文字が縦に折れないようヘッダー幅と改行を修正。本文の左右寄り・半端な改行を整理。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.183","下部ナビの表示を「記録」に変更。記録ページの1日のタイムラインとカレンダー切り替えは維持し、予定・食事・運動・お金・体調・Todoの絞り込みタブを追加。初期表示はすべて。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.182","下部ナビの中央＋ボタンがタイムライン文字に重ならないよう配置を修正。Amazon支出カテゴリを既存データにも追加。チュートリアルのON／OFFで開閉状態を保持。予定ページとタイムラインのカレンダー表示を統一。残高不足チェックも画像登録経路へ適用。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.177","初期残高を収入項目を選んで収入記録に変えるボタンを設定に追加。記録に表示され編集・削除できる。既存の記録はそのまま"],
@@ -15475,6 +15476,28 @@ countOtherAccess();migratePhotosToIDB().then(()=>cleanupOrphanPhotos());
 .record-day{min-height:0;aspect-ratio:1;border:0;border-radius:50%;background:transparent;font-size:16px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .record-day.on{border:0;background:var(--tint-blue);box-shadow:inset 0 0 0 3px var(--blue)}
 .record-day .dots{min-height:7px;margin-top:2px}
+</style>
+
+<style id="my-life-text-layout-v184">
+/* v10.28.184: iPhone幅での縦折れ・半端な改行を防ぎ、文字の基準位置を統一 */
+.apphead-row{align-items:center;min-width:0}
+.apphead-title{flex:1 1 auto;min-width:70px;overflow:hidden}
+.apphead-title h1,.apphead-title h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:keep-all}
+.apphead-right{flex:0 0 auto;min-width:0}
+.apphead-btns{flex-wrap:nowrap;min-width:0}
+.apphead-btns .setbtn,.apphead-btns a.setbtn{width:auto;min-width:42px;flex:0 0 auto;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;writing-mode:horizontal-tb;padding-left:10px!important;padding-right:10px!important}
+.apphead-btns .refreshbtn{min-width:52px}
+.apphead-btns a.setbtn{min-width:60px}
+.apphead-btns .setbtn,.apphead-btns a.setbtn{display:inline-flex;align-items:center;justify-content:center;line-height:1.15}
+.apphead-sub{white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.35}
+.card,.inner,.helpbox,.page-guide,p,li{line-break:strict;word-break:normal;overflow-wrap:anywhere}
+.btn,.chip,.seg button,.nav button,.setbtn{writing-mode:horizontal-tb;word-break:keep-all}
+@media(max-width:380px){
+ .apphead{gap:5px;padding-left:10px;padding-right:10px}
+ .apphead-btns{gap:3px}
+ .apphead-btns .setbtn,.apphead-btns a.setbtn{padding-left:7px!important;padding-right:7px!important;font-size:15px}
+ .apphead-btns a.setbtn{min-width:56px}
+}
 </style>
 </body>
 </html>
