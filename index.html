@@ -114,6 +114,7 @@ details.acc .inner{padding-bottom:14px}
 .waterbar i{display:block;height:100%;background:linear-gradient(90deg,#7fc4de,#3d9dbd);border-radius:999px;transition:width .3s;min-width:0}
 .waterbar.done i{background:linear-gradient(90deg,#6fc7a5,#3da97c)}
 .waterbar .pace{position:absolute;top:-7px;bottom:-7px;width:4px;background:#e09a4e;border:1px solid var(--surface);border-radius:3px;z-index:2;transform:translateX(-2px);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.contact-section-label{font-size:13px;font-weight:900;letter-spacing:.06em;color:var(--sub);margin:16px 2px 7px}.contact-folder-list{display:grid;gap:8px;margin:0 0 14px}.contact-folder-row,.contact-row{background:var(--surface);border-radius:16px;box-shadow:0 2px 0 var(--line);padding:12px 10px;min-height:62px;align-items:center}.contact-folder-row .btn{margin-left:auto}.contact-avatar{background:#f4dceb!important}.mm-contact-extra{display:block;color:var(--sub);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}.contact-list-card{padding:12px}.contact-list-card .contact-row{box-shadow:none;border-top:1px solid var(--line);border-radius:0;padding-left:2px;padding-right:2px}.contact-list-card .contact-row:first-of-type{border-top:0}.contact-list-card .mm-name{font-size:17px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;max-width:100%}
 .cal .dow{font-weight:800;padding:4px 0}
 .cal button{border:0;background:none;border-radius:50%;aspect-ratio:1;font-weight:700;cursor:pointer;font-size:16px;color:inherit;min-width:0;width:100%;padding:2px 0;overflow:hidden}
@@ -3729,7 +3730,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.191";
+const APP_VERSION="v10.28.192";
 const APP_BUILD="2026/12/20 15:40";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12480,16 +12481,21 @@ function folderCardsHTML(parentId,kind){
  const kids=folderChildren(parentId||"",kind==="contacts"?"contacts":"memo");
  if(!kids.length)return "";
  const openFn=kind==="todo"?"openTodoFolder":"openContactFolder";
+ if(kind==="contacts"){
+  let h='<div class="mm-list contact-folder-list">';
+  for(const f of kids){
+   const ids=folderDescIds(f.id),count=alive(data.contacts).filter(c=>ids.has(c.folderId)).length;
+   h+='<div class="mm-row contact-folder-row" onclick="'+openFn+"('"+f.id+'\')">'
+    +'<span class="mm-ico" style="background:'+(esc(f.color||"#e09a4e"))+'">📁</span><span class="mm-main"><span class="mm-name">'+esc(f.name)+'</span><span class="mm-meta">連絡先 '+count+'件'+((f.stars||0)?'　★'+f.stars:'')+'</span></span>'
+    +'<button type="button" class="btn small" onclick="event.stopPropagation();openFolderEdit(\''+f.id+'\')">編集</button><span class="chev">›</span></div>';
+  }
+  return h+'</div>';
+ }
  let h='<div class="foldergrid">';
  for(const f of kids){
-  const ids=folderDescIds(f.id);
-  const count=kind==="todo"
-   ?allTodoItems().filter(t=>!t.done&&ids.has(t.folderId)).length
-   :alive(data.contacts).filter(c=>ids.has(c.folderId)).length;
-  const unit=kind==="todo"?"未完了 ":"";
+  const ids=folderDescIds(f.id),count=allTodoItems().filter(t=>!t.done&&ids.has(t.folderId)).length;
   h+='<div class="foldercard-wrap"><button type="button" class="foldercard" style="--c:'+esc(f.color||"#e09a4e")+'" onclick="'+openFn+"('"+f.id+'\')">'
-   +"<b>"+esc(f.name)+"</b><small>"+unit+count+"件"
-   +((f.stars||0)?"　"+"★".repeat(f.stars):"")+"</small></button>"
+   +"<b>"+esc(f.name)+"</b><small>未完了 "+count+"件"+((f.stars||0)?"　"+"★".repeat(f.stars):"")+"</small></button>"
    +'<button type="button" class="foldereditbtn" aria-label="「'+esc(f.name)+'」フォルダを編集" onclick="openFolderEdit(\''+f.id+'\')">編集</button></div>';
  }
  return h+"</div>";
@@ -13057,15 +13063,10 @@ function contactFareOneWay(c){const n=Number(c&&c.fareOneWay);return Number.isFi
 function contactFareHTML(c){const one=contactFareOneWay(c);return one?"<br>片道 "+yen(one)+"・往復 "+yen(one*2):""}
 function updateContactFareRound(){const input=$("ct-fare"),out=$("ct-fare-round");if(!input||!out)return;const one=Number(String(input.value).replace(/[^0-9]/g,""));out.textContent=one>0?"往復 "+yen(one*2)+"（片道×2）":"往復は片道×2で自動計算します"}
 function contactRowHTML(c,showPath){
- return '<div class="row rowtap" style="align-items:flex-start"'+lpAttrs("contact",c.id)+' onclick="editContact(\''+c.id+'\')">'
-  +'<span class="grow"><b>'+esc(c.name)+"</b> "+starHTML("contacts",c.id,c.stars)
-  +"<small>"+esc(c.phone||"電話番号なし")+(c.hours?"<br>時間："+esc(c.hours):"")
-  +(c.person?"<br>担当："+esc(c.person):"")+(c.address?"<br>住所："+esc(c.address):"")
-  +(normalizeUrl(c.url)?"<br>"+urlLinkHTML(c.url,"URLを開く"):"")+contactFareHTML(c)
-  +(c.memo?"<br>"+esc(c.memo):"")
-  +(showPath&&c.folderId?"<br>フォルダ："+esc(folderPath(c.folderId)):"")+"</small></span>"
-  +(c.phone?'<a class="btn small blue" style="text-decoration:none;text-align:center;flex:none" onclick="event.stopPropagation()" href="tel:'
-    +esc(c.phone.replace(/[^0-9+]/g,""))+'">電話</a>':'<span class="chev">›</span>')
+ const meta=[c.phone||"電話番号なし",c.person?"担当："+c.person:"",c.hours?"時間："+c.hours:"",showPath&&c.folderId?"フォルダ："+folderPath(c.folderId):""].filter(Boolean).join("　・　");
+ const extra=(c.address?"住所："+c.address:" ")+(c.memo?"　"+c.memo:"");
+ return '<div class="mm-row contact-row"'+lpAttrs("contact",c.id)+' onclick="editContact(\''+c.id+'\')"><span class="mm-ico contact-avatar">📇</span><span class="mm-main"><span class="mm-name">'+esc(c.name||"名前なし")+' '+starHTML("contacts",c.id,c.stars)+'</span><span class="mm-meta">'+esc(meta)+'</span>'+(extra.trim()?'<span class="mm-contact-extra">'+esc(extra.trim())+'</span>':"")+'</span>'
+  +(c.phone?'<a class="btn small blue" style="text-decoration:none;text-align:center;flex:none" onclick="event.stopPropagation()" href="tel:'+esc(c.phone.replace(/[^0-9+]/g,""))+'">電話</a>':'<span class="chev">›</span>')
   +'</div>';
 }
 /* v10.8.0: 食事・運動と同じく、下の＋から何を追加するか選ぶ */
@@ -13144,12 +13145,13 @@ function contactsHTML(){
   +"</div>";
  }
  if(!q){
+  h+='<div class="contact-section-label">'+(curId?'このフォルダの連絡先':'フォルダ')+'</div>';
   h+=folderCrumbHTML(curId,"contacts");
   h+=folderCardsHTML(curId,"contacts");
  }
  if(!cFolders.length)h+='<div class="card"><p class="muted" style="margin:0">連絡先はフォルダの中に作ります。まず下の＋からフォルダを作ってください。</p></div>';
  const scopeLabel=q?"（検索中）":curId?"（"+esc(folderPath(curId))+"）":"（全部のフォルダ）";
- h+='<div class="card"><h2 class="h2">連絡先 '+scoped.length+"件"+scopeLabel+"</h2>";
+ h+='<div class="card contact-list-card"><h2 class="h2">連絡先 '+scoped.length+"件"+scopeLabel+"</h2>";
  h+=scoped.length?scoped.map(c=>contactRowHTML(c,!!q||!curId)).join("")
   :emptyHTML(q?"見つかりませんでした。":"まだ連絡先がありません。");
  h+="</div>";
