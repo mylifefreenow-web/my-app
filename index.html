@@ -3739,7 +3739,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.187";
+const APP_VERSION="v10.28.188";
 const APP_BUILD="2026/12/20 15:40";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -3795,7 +3795,8 @@ function dupCheckHTML(){
   +'<button type="button" class="btn primary" style="flex:1;order:0" onclick="ui.dupCheck=null;window._dupProceed&&window._dupProceed()">'+esc((d.labels&&d.labels.overwrite)||"上書きする")+'</button></div></div>';
 }
 function markStage(){let changed=false;const done=[];try{const d=deviceChecksData();for(const n of arguments){if(!d["stage"+n]){d["stage"+n]=true;changed=true;done.push(n)}}}catch(e){}
- if(done.length&&typeof TUTORIAL_STAGES!=="undefined"){ui.tutorialPopup=done.map(n=>"ステージ"+n+"："+(TUTORIAL_STAGES[n-1]||"")).join("／");
+ const shown=done.filter(n=>typeof tutorialEnabled!=="function"||tutorialEnabled(n));
+ if(shown.length&&typeof TUTORIAL_STAGES!=="undefined"){ui.tutorialPopup=shown.map(n=>"ステージ"+n+"："+(TUTORIAL_STAGES[n-1]||"")).join("／");
   setTimeout(()=>{if(ui.tutorialPopup){ui.tutorialPopup=null;render()}},3500)}
  return changed}
 function markStageSave(){if(markStage.apply(null,arguments)){try{save()}catch(e){}}}
@@ -13842,7 +13843,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月20日","v10.28.187","メモ帳の自動保存表示を明確化。本文を先に入力できる専用画面へ整理し、期限・URLを本文の下へ移動。重要フォルダの星がメモへ連鎖する表示不具合を修正。PayPay不足分チャージの選択額を保存処理へ直接引き渡し、ループを防止。家計簿を専用画面向けに整理し、開いた項目のタイトルを強調。チュートリアルの初回状態を全カテゴリOFF・確認済み扱いに変更。カテゴリごとに未確認／確認済みを表示し、各ステージも未確認／確認済みの文字で切り替え。アップデートのたびにチュートリアルが再発動する問題を防止。既存の記録はそのまま"],
+ ["2026年12月20日","v10.28.188","チュートリアル全体・カテゴリをOFFにしたとき、作業完了ポップアップも表示しないよう修正。メモ帳の自動保存表示を明確化。本文を先に入力できる専用画面へ整理し、期限・URLを本文の下へ移動。重要フォルダの星がメモへ連鎖する表示不具合を修正。PayPay不足分チャージの選択額を保存処理へ直接引き渡し、ループを防止。家計簿を専用画面向けに整理し、開いた項目のタイトルを強調。チュートリアルの初回状態を全カテゴリOFF・確認済み扱いに変更。カテゴリごとに未確認／確認済みを表示し、各ステージも未確認／確認済みの文字で切り替え。アップデートのたびにチュートリアルが再発動する問題を防止。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.184","iPhone幅で会議室・更新・設定の文字が縦に折れないようヘッダー幅と改行を修正。本文の左右寄り・半端な改行を整理。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.183","下部ナビの表示を「記録」に変更。記録ページの1日のタイムラインとカレンダー切り替えは維持し、予定・食事・運動・お金・体調・Todoの絞り込みタブを追加。初期表示はすべて。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.182","下部ナビの中央＋ボタンがタイムライン文字に重ならないよう配置を修正。Amazon支出カテゴリを既存データにも追加。チュートリアルのON／OFFで開閉状態を保持。予定ページとタイムラインのカレンダー表示を統一。残高不足チェックも画像登録経路へ適用。既存の記録はそのまま"],
