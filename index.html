@@ -1,6 +1,41 @@
 <!doctype html>
 <html lang="ja">
 <head>
+<meta charset="utf-8">
+<script>
+/* v10.28.196: temp mode when localStorage is blocked (file / Google Drive preview etc.).
+   Normal environments: does nothing. Never reads/writes/deletes real stored data. */
+(function(){
+  var blocked=false;
+  try{
+    var ls=window.localStorage;
+    ls.getItem("__mylife_probe__");
+  }catch(e){blocked=true}
+  if(!blocked)return;
+  var mem={};
+  var fake={
+    getItem:function(k){return Object.prototype.hasOwnProperty.call(mem,k)?mem[k]:null},
+    setItem:function(k,v){mem[k]=String(v)},
+    removeItem:function(k){delete mem[k]},
+    clear:function(){mem={}},
+    key:function(i){return Object.keys(mem)[i]||null},
+    get length(){return Object.keys(mem).length}
+  };
+  var done=false;
+  try{Object.defineProperty(window,"localStorage",{get:function(){return fake},configurable:true});done=true}catch(e){}
+  if(!done){try{delete window.localStorage;Object.defineProperty(window,"localStorage",{get:function(){return fake},configurable:true});done=true}catch(e){}}
+  window.__TEMP_MODE=true;
+  document.addEventListener("DOMContentLoaded",function(){
+    try{
+      var b=document.createElement("div");
+      b.setAttribute("role","status");
+      b.style.cssText="position:fixed;left:0;right:0;top:0;z-index:2147483647;padding:calc(env(safe-area-inset-top,0px) + 6px) 12px 6px;background:#fff3cd;color:#664d03;font-size:12px;line-height:1.4;text-align:center;pointer-events:none";
+      b.textContent="\u26a0 \u3053\u306e\u8868\u793a\u74b0\u5883\u3067\u306f\u4fdd\u5b58\u3067\u304d\u307e\u305b\u3093\uff08\u4e00\u6642\u8868\u793a\uff09\u3002\u8a18\u9332\u306e\u5165\u529b\u30fb\u4fdd\u5b58\u306f\u516c\u958bURL\u3067\u884c\u3063\u3066\u304f\u3060\u3055\u3044\u3002";
+      document.body.appendChild(b);
+    }catch(e){}
+  });
+})();
+</script>
 <meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3743,8 +3778,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.195";
-const APP_BUILD="2026/12/20 15:40";
+const APP_VERSION="v10.28.197";
+const APP_BUILD="2026/12/20 20:27";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -12448,6 +12483,7 @@ function memoBackupJSON(){
   memoCats:data.memoCats||[],memoTpls:data.memoTpls||[]},null,2);
 }
 function exportMemoBackup(){
+ if(window.__TEMP_MODE){tempModeBlock();return}
  const name="mylife-memo-backup-"+backupFileStamp()+".json";
  const blob=new Blob([memoBackupJSON()],{type:"application/json"});
  const file=new File([blob],name,{type:"application/json"});
@@ -12459,7 +12495,7 @@ function exportMemoBackup(){
  }
  toast("バックアップを保存しました");
 }
-function copyMemoBackup(){copyText(memoBackupJSON())}
+function copyMemoBackup(){if(window.__TEMP_MODE){tempModeBlock();return};copyText(memoBackupJSON())}
 function importMemoBackupText(text){
  let obj;try{obj=JSON.parse(text)}catch(e){alert("読み込めません（JSONではありません）");return}
  if(!obj||obj.format!=="mylife-memo-backup"){
@@ -13887,6 +13923,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月20日","v10.28.197","保存が使えない表示環境（ファイル／Googleドライブのプレビューなど）では、バックアップの保存・コピーを実行せず、公開URLで行うよう案内を出すようにした。実際には保存されていないのに「保存しました」と出る問題を防ぐ。通常の公開URLの動作と既存の記録はそのまま"],
+ ["2026年12月20日","v10.28.196","ファイル／Googleドライブのプレビューなど、保存が使えない表示環境でも起動エラー画面を出さず、保存されない一時表示で開くよう修正。通常の公開URLの動作と既存の記録・バックアップはそのまま"],
  ["2026年12月20日","v10.28.189","残高不足画面を警告・現在残高・必要額・閉じるだけに簡素化。PayPay専用チャージの閉じる操作を追加。家計簿上部に記録ボタンを配置し、初期画面を整理。チュートリアル全体・カテゴリをOFFにしたとき、作業完了ポップアップも表示しないよう修正。メモ帳の自動保存表示を明確化。本文を先に入力できる専用画面へ整理し、期限・URLを本文の下へ移動。重要フォルダの星がメモへ連鎖する表示不具合を修正。PayPay不足分チャージの選択額を保存処理へ直接引き渡し、ループを防止。家計簿を専用画面向けに整理し、開いた項目のタイトルを強調。チュートリアルの初回状態を全カテゴリOFF・確認済み扱いに変更。カテゴリごとに未確認／確認済みを表示し、各ステージも未確認／確認済みの文字で切り替え。アップデートのたびにチュートリアルが再発動する問題を防止。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.184","iPhone幅で会議室・更新・設定の文字が縦に折れないようヘッダー幅と改行を修正。本文の左右寄り・半端な改行を整理。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.183","下部ナビの表示を「記録」に変更。記録ページの1日のタイムラインとカレンダー切り替えは維持し、予定・食事・運動・お金・体調・Todoの絞り込みタブを追加。初期表示はすべて。既存の記録はそのまま"],
@@ -14937,7 +14975,10 @@ function showBackupCountsPopup(title,counts,note){
  const msg=backupCountsText(counts)+(note?"\n\n"+note:"");
  if(typeof showUpdatePopup==="function")showUpdatePopup(title,msg,false);else toast(title);
 }
+/* v10.28.197: 保存が使えない表示環境（一時モード）では、バックアップの保存・コピーを実行せず案内だけ出す */
+function tempModeBlock(){try{toast("この表示では保存できません。バックアップは公開URLのアプリで行ってください")}catch(e){}}
 async function exportBackup(){
+ if(window.__TEMP_MODE){tempModeBlock();return}
  if(!(await ensurePhotosLoaded())){alert("写真を読み込めていないため、バックアップを中止しました。開き直してから試してください。");return}
  data.lastBackupAt=new Date().toISOString();markStage(96);
  const saved=save(); /* 失敗時はロールバック済み。バックアップ自体は残すため書き出しは続ける */
@@ -14958,6 +14999,7 @@ async function exportBackup(){
  }
 }
 async function copyBackup(){
+ if(window.__TEMP_MODE){tempModeBlock();return}
  if(!(await ensurePhotosLoaded())){alert("写真を読み込めていないため、バックアップを中止しました。開き直してから試してください。");return}
  data.lastBackupAt=new Date().toISOString();markStage(97);
  const saved=save(); /* 失敗時はロールバック済み。コピー自体は続ける */
