@@ -113,7 +113,7 @@ details.acc .inner{padding-bottom:14px}
 .waterbar{position:relative;height:22px;background:var(--tint-blue);border-radius:999px;margin:10px 0 6px}
 .waterbar i{display:block;height:100%;background:linear-gradient(90deg,#7fc4de,#3d9dbd);border-radius:999px;transition:width .3s;min-width:0}
 .waterbar.done i{background:linear-gradient(90deg,#6fc7a5,#3da97c)}
-.waterbar .pace{position:absolute;top:-3px;bottom:-3px;width:3px;background:#e09a4e;border-radius:2px}
+.waterbar .pace{position:absolute;top:-7px;bottom:-7px;width:4px;background:#e09a4e;border:1px solid var(--surface);border-radius:3px;z-index:2;transform:translateX(-2px);box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;max-width:100%}
 .cal .dow{font-weight:800;padding:4px 0}
 .cal button{border:0;background:none;border-radius:50%;aspect-ratio:1;font-weight:700;cursor:pointer;font-size:16px;color:inherit;min-width:0;width:100%;padding:2px 0;overflow:hidden}
@@ -3729,7 +3729,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.190";
+const APP_VERSION="v10.28.191";
 const APP_BUILD="2026/12/20 15:40";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -3944,6 +3944,19 @@ function drawerItemHTML(icon,name,sub,onclick,active,badge){
   +(sub?'<small>'+esc(sub)+'</small>':"")+'</span>'
   +(badge?'<span class="drawer-badge">'+badge+'</span>':"")
   +'<span class="chev">›</span></button>';
+}
+function drawerBadgeGuideHTML(bd){
+ const items=[];
+ if(bd.home)items.push("ホーム：体重など今日の基本確認");
+ if(bd.schedule)items.push("予定：未完了の予定・Todo");
+ if(bd.meal)items.push("食事：時間帯の食事記録");
+ if(bd.exercise)items.push("運動：今日の運動記録");
+ if(bd.water)items.push("水：水分の合格ライン");
+ if(bd.finance)items.push("お金：確認が必要な家計簿");
+ if(bd.contacts)items.push("連絡帳：未完了の連絡先");
+ if(bd.todo)items.push("Todo：未完了または期限切れ");
+ if(!items.length)return "";
+ return '<div class="card" style="margin:10px 0;padding:12px 14px;background:var(--tint-warm)"><b>赤い数字の見方</b><p class="muted" style="margin:4px 0 6px">数字は「今日まだ確認できていない件数」です。タップして記録・完了すると減ります。</p><ul style="margin:0;padding-left:20px">'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
 }
 function drawerHTML(){
  const bd=navBadges();
@@ -4485,7 +4498,7 @@ function waterCardHTML(now,date){
   +'</div>';
  h+='<div class="waterbar'+(cur>=tg.cups?" done":"")+'" role="img" aria-label="水分 '+cur+'杯／目安'+tg.cups+'杯">'
   +'<i style="width:'+pct+'%"></i>'
-  +(isToday&&hour>7&&hour<22?'<span class="pace" style="left:'+pacePct+'%" title="今の時間の目安"></span>':"")
+  +(isToday&&hour>7&&hour<22?'<span class="pace" style="left:'+pacePct+'%" title="今の時間の目安" aria-label="今の時間の目安"></span>':"")
   +'</div>';
  const advice=isToday?waterAdvice(now)
   :(isFuture?dateLabel(targetDate)+"の水分です。未来の日付なので、まだ記録できません。"
@@ -6723,7 +6736,7 @@ function newMealForm(type){
  if(dr&&dr.form.type===type&&dr.form.date===ui.mealDate){
   ui.mealForm=JSON.parse(JSON.stringify(dr.form));ui._draftRestored="meal";
  }else{
-  ui.mealForm={id:"",date:ui.mealDate,type,items:[],photo:""};ui._draftRestored="";
+  ui.mealForm={id:"",date:ui.mealDate,type,items:[],photo:"",inputKind:""};ui._draftRestored="";
  }
  ui.mealAddOpen=false;ui.mealView="form";tab="meal";render();
 }
@@ -6737,18 +6750,21 @@ function mealListHTML(){
  h+='<button class="btn full" onclick="closeMealSub()">戻る</button>';
  return h;
 }
+function pickMealInputKind(kind){ensureMealForm();ui.mealForm.inputKind=kind;render()}
 function mealSheetHTML(){
  ensureMealForm();const f=ui.mealForm;
+ if(f.id&&!f.inputKind)f.inputKind="food";
  const title=mealTypeName(f.type)+(f.id?"を編集":"を記録");
  let h=(f.date===today()?"":'<p class="muted" style="margin:0 0 8px">対象日：'+dateLabel(f.date)+'</p>');
  h+=draftBannerHTML("meal")+'<div class="card">';
  if(data.mealSets.length)h+='<div class="field"><span>セットから入力（タップで反映）'+helpBtn("mealSet")+'</span>'+helpBox("mealSet")+mealSetCardsHTML("applyMealSet")+"</div>";
- h+='<div class="field"><span>食品をタップで追加'+helpBtn("mealFoods")+'</span>'+helpBox("mealFoods")+foodGroupsHTML()+"</div>";
+ h+='<div class="field"><span>最初に選んでね</span><div class="grid2"><button type="button" class="catbtn mealcard'+(f.inputKind==="food"?" on":"")+'" style="--c:#e09a4e" onclick="pickMealInputKind(\'food\')"><b>🍚 食べ物</b><small>食品・料理を追加</small></button><button type="button" class="catbtn mealcard'+(f.inputKind==="drink"?" on":"")+'" style="--c:#3d9dbd" onclick="pickMealInputKind(\'drink\')"><b>🥤 飲み物</b><small>飲み物を追加</small></button></div></div>'
+h+='<div class="field"><span>'+(f.inputKind==="drink"?"飲み物":"食べ物")+'を追加'+helpBtn("mealFoods")+'</span>'+helpBox("mealFoods")+foodGroupsHTML()+"</div>";
  if(f.items.length)h+=f.items.map((i,idx)=>'<div class="row"><span class="grow"><b>'+esc(i.name)+'</b><small>'+(i.per100?i.kcal+"kcal/100g × "+Math.round(i.qty*100)+"g":i.kcal+"kcal × "+i.qty)+" = "+num(i.kcal*i.qty)+'kcal</small></span>'
   +'<span class="qty"><button onclick="changeQty('+idx+',-1)">−</button><b>'+i.qty+'</b><button onclick="changeQty('+idx+',1)">＋</button></span></div>').join("");
  else h+=emptyHTML("まだ何も入っていません。");
- h+='<div class="btns"><input type="text" id="mf-manual-name" list="food-name-list" placeholder="手動：食品名" style="flex:2 1 140px">'+datalistHTML("food-name-list",foodNameSuggestions())+'<input type="number" inputmode="numeric" id="mf-manual-kcal" placeholder="kcal" style="flex:1 1 84px"><button class="btn" onclick="addManualItem()">追加</button></div>';
- h+=numPadHTML("mf-manual-kcal",{label:"カロリー"});
+ if(f.inputKind)h+='<div class="btns"><input type="text" id="mf-manual-name" list="food-name-list" placeholder="手動：品名" style="flex:2 1 140px">'+datalistHTML("food-name-list",foodNameSuggestions())+'<input type="number" inputmode="numeric" id="mf-manual-kcal" placeholder="kcal" style="flex:1 1 84px"><button class="btn" onclick="addManualItem()">追加</button></div>';
+ if(f.inputKind)h+=numPadHTML("mf-manual-kcal",{label:"カロリー"});
  h+=mealPhotoFieldHTML();
  h+='<div class="formactions">'
   +'<button type="button" class="btn primary full" onclick="saveMeal()">'+(f.id?"保存する":"登録して終わる")+"</button>"
@@ -6854,14 +6870,14 @@ function saveMeal(continueInput){
  for(const i of f.items)if(i.foodId)bumpUsage("foods",i.foodId);
  clearDraft("meal");
  const wasEdit=!!f.id;
- if(continueInput&&!wasEdit){ui.mealForm={id:"",date:f.date,type:f.type,items:[],photo:""};ui.mealView="form"}
+ if(continueInput&&!wasEdit){ui.mealForm={id:"",date:f.date,type:f.type,items:[],photo:"",inputKind:f.inputKind||""};ui.mealView="form"}
  else{ui.mealForm=null;ui.mealView=""}
  markStage({breakfast:21,lunch:22,dinner:23,snack:24}[f.type]||21);if(wasEdit)markStage(25);if(f.photo)markStage(27);if(f.date<today())markStage(33);
  save();
  /* 保存失敗時は save() の共通警告が出て、成功表示は抑止される */
  celebrate(continueInput&&!wasEdit?"食事を登録しました。続けて入力できます":"食事を登録しました");render();
 }
-function editMeal(id){const m=byId(data.meals,id);if(!m)return;ui.mealDate=m.date;ui.mealForm={id:m.id,date:m.date,type:m.type,items:JSON.parse(JSON.stringify(m.items)),photo:photoSrc(m)||""};ui.mealAddOpen=false;ui.mealView="form";const jump=tab!=="meal";tab="meal";render();if(jump)window.scrollTo(0,0)}
+function editMeal(id){const m=byId(data.meals,id);if(!m)return;ui.mealDate=m.date;ui.mealForm={id:m.id,date:m.date,type:m.type,items:JSON.parse(JSON.stringify(m.items)),photo:photoSrc(m)||"",inputKind:"food"};ui.mealAddOpen=false;ui.mealView="form";const jump=tab!=="meal";tab="meal";render();if(jump)window.scrollTo(0,0)}
 function deleteMeal(){
  const m=ui.mealForm&&byId(data.meals,ui.mealForm.id);if(!m)return;
  let also=false;
@@ -7932,6 +7948,14 @@ function saveEx(continueInput){
  if(f.kind==="cardio"&&!(Number(f.minutes)>0)){alert("時間を入力してください");return}
  if(f.kind==="strength"&&(!(Number(f.reps)>0)||!(Number(f.sets)>0))){alert("回数とセット数を入力してください");return}
  const rec={date:f.date,kind:f.kind,typeId:f.typeId,minutes:f.kind==="strength"?0:Number(f.minutes)||0,loadKg:Number(f.loadKg)||0,sets:Number(f.sets)||0,reps:Number(f.reps)||0,kcal};
+ if(!f.id&&f.date===today()){
+  const todayLogs=alive(data.exLogs).filter(e=>e.date===f.date);
+  const todayMinutes=todayLogs.reduce((n,e)=>n+(Number(e.minutes)||0),0)+Number(rec.minutes||0);
+  const todayKcal=todayLogs.reduce((n,e)=>n+(Number(e.kcal)||0),0)+Number(rec.kcal||0);
+  if(todayMinutes>120||todayKcal>900||todayLogs.length>=5){
+   if(!confirm("今日はすでに運動を多めに記録しています。\n合計目安："+todayMinutes+"分・"+num(todayKcal)+"kcal\n無理せず休憩してから追加しますか？\nOK：追加する／キャンセル：記録しない"))return;
+  }
+ }
  if(f.id)Object.assign(byId(data.exLogs,f.id),rec);
  else{
   const duplicate=alive(data.exLogs).find(e=>sameExRecord(e,rec));
@@ -14381,13 +14405,15 @@ function csvTestParse(text){
 }
 function csvTestNum(v){const n=Number(String(v??"").replace(/[,\s円]/g,""));return Number.isFinite(n)?Math.round(n):0}
 function csvTestRead(input,type){const f=input&&input.files&&input.files[0];if(!f)return;f.text().then(text=>{const rows=csvTestParse(text);if(!rows.length){alert("CSVを読み込めませんでした");return}csvTestFiles[type]={name:f.name,rows};csvTestFiles.result=null;toast((type==="bank"?"銀行":"PayPay")+"CSVを読み込みました（MY LIFEには登録していません）");render()}).catch(()=>alert("CSVの読み込みに失敗しました"))}
+function clearCsvTest(type){csvTestFiles[type]=null;csvTestFiles.result=null;toast("読み込んだCSVを画面から消しました");render()}
+function clearImageAudit(type){imageAudit[type]=null;imageAudit.candidates=[];imageAudit.busy=false;imageAudit.status="";toast("読み込んだ画像を画面から消しました");render()}
 function csvTestSummary(type){const pack=csvTestFiles[type];if(!pack)return "";const rows=pack.rows;const dateKey=type==="bank"?"日付":"取引日";const dates=rows.map(r=>r[dateKey]).filter(Boolean).sort();const out=rows.reduce((s,r)=>s+csvTestNum(r["出金金額"]),0);const inc=rows.reduce((s,r)=>s+csvTestNum(r["入金金額"]),0);const dup=rows.length-new Set(rows.map(r=>JSON.stringify(r))).size;let extra="";
  if(type==="bank"&&rows.every(r=>r["残高"]!==undefined)){let bad=0;for(let i=0;i<rows.length-1;i++){const cur=csvTestNum(rows[i]["残高"]),older=csvTestNum(rows[i+1]["残高"]);if(cur!==older+csvTestNum(rows[i]["入金金額"])-csvTestNum(rows[i]["出金金額"]))bad++}extra="／残高連続性："+(bad?bad+"件不一致":"一致")}
  if(type==="paypay"){const charge=rows.filter(r=>r["取引内容"]==="チャージ").reduce((s,r)=>s+csvTestNum(r["入金金額"]),0);const send=rows.filter(r=>r["取引内容"]==="送った金額").reduce((s,r)=>s+csvTestNum(r["出金金額"]),0);extra="／チャージ "+yen(charge)+"／送金 "+yen(send)}
  return '<div class="csvtest-result"><b>'+esc(pack.name)+'</b><br>'+rows.length+'件／期間 '+esc(dates[dates.length-1]||"不明")+'〜'+esc(dates[0]||"不明")+'<br>入金 '+yen(inc)+'／出金 '+yen(out)+'／差引 '+yen(inc-out)+'<br>重複候補 '+dup+'件'+extra+'</div>'}
 function csvTestHTML(){let h='<details class="acc"><summary>CSV照合テスト（本番データには登録しない）</summary><div class="inner">';h+='<p class="muted">銀行CSVとPayPay CSVを読み込み、件数・入出金・重複候補・残高の連続性を確認します。読み込んだ内容はMY LIFEの口座・IndexedDB・バックアップには保存しません。</p>';
  h+='<label class="field"><span>銀行CSV</span><input type="file" accept=".csv,text/csv" onchange="csvTestRead(this,\'bank\')"></label><label class="field"><span>PayPay CSV</span><input type="file" accept=".csv,text/csv" onchange="csvTestRead(this,\'paypay\')"></label>';
- if(csvTestFiles.bank)h+=csvTestSummary("bank");if(csvTestFiles.paypay)h+=csvTestSummary("paypay");
+ if(csvTestFiles.bank)h+=csvTestSummary("bank")+'<button type="button" class="btn small danger full" onclick="clearCsvTest(\'bank\')">銀行CSVを消す</button>';if(csvTestFiles.paypay)h+=csvTestSummary("paypay")+'<button type="button" class="btn small danger full" onclick="clearCsvTest(\'paypay\')">PayPay CSVを消す</button>';
  if(csvTestFiles.bank&&csvTestFiles.paypay)h+='<p class="muted">この結果は照合の参考値です。銀行のPayPay振替とPayPayのチャージを、金額・日付だけで自動結合しません。</p>';
  return h+'</div></details>'}
 const imageAudit={bank:null,paypay:null,candidates:[],busy:false,status:""};
@@ -14395,7 +14421,7 @@ function imageAuditLoad(input,type){const f=input&&input.files&&input.files[0];i
 function imageAuditEnsureOCR(){return new Promise((resolve,reject)=>{if(window.Tesseract)return resolve();const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";sc.onload=()=>resolve();sc.onerror=()=>reject(new Error("OCRエンジンを読み込めませんでした"));document.head.appendChild(sc)})}
 function imageAuditRun(type){const pack=imageAudit[type];if(!pack||imageAudit.busy)return;imageAudit.busy=true;imageAudit.status="画像を認識しています。少しお待ちください。";render();imageAuditEnsureOCR().then(()=>Tesseract.recognize(pack.url,"jpn+eng",{logger:m=>{if(m.status)imageAudit.status=m.status+(m.progress?" "+Math.round(m.progress*100)+"%":"")}})).then(({data})=>{const lines=String(data.text||"").split(/\n/).map(x=>x.trim()).filter(Boolean);const out=[];for(const line of lines){const dm=line.match(/(20\d{2}[\/\-.年]\d{1,2}[\/\-.月]\d{1,2}|\d{1,2}[\/\-.月]\d{1,2})/);const am=[...line.matchAll(/[¥￥]?\s*([0-9０-９][0-9０-９,，]*)\s*円?/g)];if(!dm||!am.length)continue;let ds=dm[1].replace(/[年月]/g,"/").replace(/日/g,"").replace(/\./g,"/");if(/^\d{1,2}[\/\-]/.test(ds))ds=new Date().getFullYear()+"/"+ds;ds=ds.replace(/-/g,"/").replace(/\//g,"-");const amount=Number(am[am.length-1][1].replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[，,]/g,""));if(!amount)continue;const lower=line.toLowerCase();const kind=type==="paypay"&&(lower.includes("受け取")||lower.includes("入金"))?"income":type==="bank"&&(lower.includes("paypay")||lower.includes("フリカエ"))?"transfer":"expense";out.push({date:ds,amount,kind,memo:line,source:type})}imageAudit.candidates=out;imageAudit.busy=false;imageAudit.status="画像を確認しました。候補を確認してください。";render()}).catch(e=>{imageAudit.busy=false;imageAudit.status="認識できませんでした。画像を確認するか手入力してください。";render()})}
 function imageAuditAdd(i){const c=imageAudit.candidates[i];if(!c)return;const date=document.getElementById("ia-date-"+i)?.value||c.date;const amount=parseAmt(document.getElementById("ia-amt-"+i)?.value||c.amount);const kind=document.getElementById("ia-kind-"+i)?.value||c.kind;const source=c.source;if(!amount||amount<0){alert("金額を確認してください");return}const sourceId=source==="bank"?"bank":"paypay";let rec;if(kind==="transfer"){rec={type:"transfer",date,amount,categoryId:"",accountId:source==="bank"?"bank":"paypay",toAccountId:source==="bank"?"paypay":"bank",memo:c.memo||"画像確認による振替",split:null,deletedAt:null}}else{rec={type:kind,date,amount,categoryId:kind==="income"?(data.incomeCats[0]?.id||""):(data.expenseCats[0]?.id||""),accountId:source==="bank"?"bank":"paypay",toAccountId:"",memo:c.memo||"画像確認による取引",split:null,deletedAt:null}};if(!validateTxBalance(rec,"",{ctx:"image"}))return;const exists=alive(data.transactions).some(t=>t.date===rec.date&&Number(t.amount)===amount&&t.accountId===rec.accountId&&t.type===rec.type);if(exists){alert("同じ日付・金額・口座・種別の取引が既にあります。二重登録を防止しました。");return}data.transactions.push({id:uid(),...rec});save();imageAudit.candidates.splice(i,1);imageAudit.status="MY LIFEへ反映しました。";toast("画像確認の取引を登録しました");render()}
-function imageAuditHTML(){let h='<details class="acc"><summary>画像で確認（CSV不要・MY LIFE内照合）</summary><div class="inner"><p class="muted">銀行・PayPayのスクリーンショットを選び、MY LIFEにない取引だけ候補表示します。画像は一時利用で保存せず、登録前に必ず確認します。</p>';h+='<label class="field"><span>銀行のスクリーンショット</span><input type="file" accept="image/*" onchange="imageAuditLoad(this,\'bank\')"></label>';h+=imageAudit.bank?'<img class="image-audit-preview" src="'+imageAudit.bank.url+'" alt="銀行画像プレビュー">':'';h+='<label class="field"><span>PayPayのスクリーンショット</span><input type="file" accept="image/*" onchange="imageAuditLoad(this,\'paypay\')"></label>';h+=imageAudit.paypay?'<img class="image-audit-preview" src="'+imageAudit.paypay.url+'" alt="PayPay画像プレビュー">':'';if(imageAudit.bank)h+='<button class="btn blue full" onclick="imageAuditRun(\'bank\')">銀行画像を認識</button>';if(imageAudit.paypay)h+='<button class="btn blue full" onclick="imageAuditRun(\'paypay\')">PayPay画像を認識</button>';if(imageAudit.status)h+='<p class="csvtest-result">'+esc(imageAudit.status)+'</p>';if(imageAudit.candidates.length){h+='<p class="muted">認識候補 '+imageAudit.candidates.length+'件。内容を確認してから登録してください。</p>';h+=imageAudit.candidates.map((c,i)=>'<div class="csvtest-result"><label class="field"><span>日付</span><input type="date" id="ia-date-'+i+'" value="'+esc(c.date)+'"></label><label class="field"><span>金額</span><input type="number" id="ia-amt-'+i+'" value="'+c.amount+'"></label><label class="field"><span>種別</span><select id="ia-kind-'+i+'"><option value="expense"'+(c.kind==="expense"?" selected":"")+'>支出</option><option value="income"'+(c.kind==="income"?" selected":"")+'>収入</option><option value="transfer"'+(c.kind==="transfer"?" selected":"")+'>振替</option></select></label><small>'+esc(c.memo)+'</small><button class="btn primary full" onclick="imageAuditAdd('+i+')">確認してMY LIFEへ反映</button></div>').join("")}return h+'</div></details>'}
+function imageAuditHTML(){let h='<details class="acc"><summary>画像で確認（CSV不要・MY LIFE内照合）</summary><div class="inner"><p class="muted">銀行・PayPayのスクリーンショットを選び、MY LIFEにない取引だけ候補表示します。画像は一時利用で保存せず、登録前に必ず確認します。</p>';h+='<label class="field"><span>銀行のスクリーンショット</span><input type="file" accept="image/*" onchange="imageAuditLoad(this,\'bank\')"></label>';h+=imageAudit.bank?'<img class="image-audit-preview" src="'+imageAudit.bank.url+'" alt="銀行画像プレビュー"><button type="button" class="btn small danger full" onclick="clearImageAudit(\'bank\')">銀行画像を消す</button>':'';h+='<label class="field"><span>PayPayのスクリーンショット</span><input type="file" accept="image/*" onchange="imageAuditLoad(this,\'paypay\')"></label>';h+=imageAudit.paypay?'<img class="image-audit-preview" src="'+imageAudit.paypay.url+'" alt="PayPay画像プレビュー"><button type="button" class="btn small danger full" onclick="clearImageAudit(\'paypay\')">PayPay画像を消す</button>':'';if(imageAudit.bank)h+='<button class="btn blue full" onclick="imageAuditRun(\'bank\')">銀行画像を認識</button>';if(imageAudit.paypay)h+='<button class="btn blue full" onclick="imageAuditRun(\'paypay\')">PayPay画像を認識</button>';if(imageAudit.status)h+='<p class="csvtest-result">'+esc(imageAudit.status)+'</p>';if(imageAudit.candidates.length){h+='<p class="muted">認識候補 '+imageAudit.candidates.length+'件。内容を確認してから登録してください。</p>';h+=imageAudit.candidates.map((c,i)=>'<div class="csvtest-result"><label class="field"><span>日付</span><input type="date" id="ia-date-'+i+'" value="'+esc(c.date)+'"></label><label class="field"><span>金額</span><input type="number" id="ia-amt-'+i+'" value="'+c.amount+'"></label><label class="field"><span>種別</span><select id="ia-kind-'+i+'"><option value="expense"'+(c.kind==="expense"?" selected":"")+'>支出</option><option value="income"'+(c.kind==="income"?" selected":"")+'>収入</option><option value="transfer"'+(c.kind==="transfer"?" selected":"")+'>振替</option></select></label><small>'+esc(c.memo)+'</small><button class="btn primary full" onclick="imageAuditAdd('+i+')">確認してMY LIFEへ反映</button></div>').join("")}return h+'</div></details>'}
 function settingsHTML(){
  let h=headerHTML("設定");
  h+=diaryHTML();
@@ -14448,7 +14474,8 @@ function settingsHTML(){
     +'</div></details>').join("")
   +'<button class="btn primary full" onclick="saveInitials()">初期残高を保存</button>'
   +'<label class="field" style="margin-top:12px"><span>食費の月予算（円、0でなし）</span><input type="text" inputmode="numeric" id="budget-food" value="'+esc(fmtAmt(data.budgetFood||""))+'" oninput="fmtMoney(this)"></label>'
-  +'<button class="btn blue full" onclick="data.budgetFood=parseAmt(document.getElementById(\'budget-food\').value)||0;save();toast(\'予算を保存しました\');render()">予算を保存</button></div></details>';
+  +'<button class="btn blue full" onclick="data.budgetFood=parseAmt(document.getElementById(\'budget-food\').value)||0;save();toast(\'予算を保存しました\');render()">予算を保存</button>'
+  +'<div class="card" style="margin:12px 0 0;background:var(--tint-blue)"><b>口座・PayPayの連動</b><p class="muted" style="margin:5px 0 0">初期残高は「使い始める前の残高」です。家計簿で銀行からPayPayへ振替すると、銀行が減りPayPayが増えます。PayPayで支出するとPayPayだけが減り、残高不足の場合は不足分チャージを選べます。</p><p class="muted" style="margin:5px 0 0">今ある残高を合わせたいときは、各口座を開いて初期残高を変更してください。過去の収入・振替記録を自動で作ることはありません。</p></div></div></details>';
  h+=csvTestHTML();
  h+=imageAuditHTML();
  const hg=hogoSettings();
@@ -14496,7 +14523,7 @@ function settingsHTML(){
  const trash=[];
  for(const[kind,label]of[["transactions","家計簿"],["meals","食事"],["exLogs","運動"],["schedules","予定"],["notes","メモ"],["todos","Todo"],["contacts","連絡帳"],["folders","フォルダ"]])
   for(const x of data[kind]||[])if(x.deletedAt)trash.push({kind,label,x});
- h+='<details class="acc"><summary>ゴミ箱（'+trash.length+'件）'+helpBtn("trash")+'</summary><div class="inner">'+helpBox("trash")
+ h+='<details class="acc"><summary>ゴミ箱（'+trash.length+'件）'+helpBtn("trash")+'</summary><div class="inner">'+helpBox("trash")+'<p class="muted">削除した記録はゴミ箱へ移動します。30日後に自動削除されます。今すぐ完全削除すると元に戻せません。</p>'
   +(trash.length?'<button class="btn danger full" onclick="purgeAllTrash()">全部削除（'+trash.length+'件）</button>':"")
   +(trash.length?trash.map(({kind,label,x})=>'<div class="row"><span class="grow"><b>'+label+'</b><small>'+esc(x.title||x.name||x.text||x.memo||x.date||"")+"／"+String(x.deletedAt).slice(0,10)+'に削除</small></span>'
     +'<button class="btn small blue" onclick="restoreTrash(\''+kind+"','"+x.id+'\')">元に戻す</button>'
