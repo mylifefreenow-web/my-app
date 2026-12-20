@@ -2414,6 +2414,7 @@ const chargeSourceId=(fromId,toId)=>isCashOnlyChargeAccount(toId)?"cash":fromId;
 /* 振替元は振替先で決まる。選ばせない */
 const TRANSFER_SOURCE={paypay:"bank",gyomu:"cash",ecos:"cash",pasmo:"cash",cash:"bank",bank:"cash"};
 const TRANSFER_DEST_IDS=Object.keys(TRANSFER_SOURCE);
+const transferSourceId=(fromId,toId)=>TRANSFER_SOURCE[toId]||chargeSourceId(fromId,toId);
 function balanceOf(accountId,excludeId){
  const acc=byId(data.accounts,accountId);let bal=acc?Number(acc.initial)||0:0;
  for(const t of alive(data.transactions)){
@@ -3710,8 +3711,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.162";
-const APP_BUILD="2026/12/20 11:03";
+const APP_VERSION="v10.28.163";
+const APP_BUILD="2026/12/20 11:12";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -4344,7 +4345,7 @@ function previewBalance(accountId,rec,oldId){
 function finPreview(){
  ensureFinForm();const f=ui.finForm,amount=finAmountOf(f);
  if(!f.type)return{label:"家計簿",value:"未選択",sub:"種類（収入・支出・振替）を選んでください"};
- const rec={type:f.type,amount,accountId:f.type==="transfer"?chargeSourceId(f.accountId,f.toAccountId):f.accountId,toAccountId:f.type==="transfer"?f.toAccountId:""};
+ const rec={type:f.type,amount,accountId:f.type==="transfer"?transferSourceId(f.accountId,f.toAccountId):f.accountId,toAccountId:f.type==="transfer"?f.toAccountId:""};
  if(f.type==="transfer"){
   if(!byId(data.accounts,rec.accountId)||!byId(data.accounts,f.toAccountId))
    return{label:"振替 "+yen(amount),value:"未選択",sub:"振替元・振替先を選んでください"};
@@ -4367,7 +4368,7 @@ function finPreview(){
 /* 残高は「いま → 記録後」を縦に並べる。大きい数字1つにはしない */
 function finBalanceRowsHTML(){
  ensureFinForm();const f=ui.finForm,amount=finAmountOf(f);
- const rec={type:f.type,amount,accountId:f.type==="transfer"?chargeSourceId(f.accountId,f.toAccountId):f.accountId,toAccountId:f.type==="transfer"?f.toAccountId:""};
+ const rec={type:f.type,amount,accountId:f.type==="transfer"?transferSourceId(f.accountId,f.toAccountId):f.accountId,toAccountId:f.type==="transfer"?f.toAccountId:""};
  const ids=f.type==="transfer"?[rec.accountId,f.toAccountId]:[f.accountId];
  const rows=ids.filter((id,i)=>id&&byId(data.accounts,id)&&ids.indexOf(id)===i).map(id=>{
   const now=balanceOf(id),after=previewBalance(id,rec,f.id);
@@ -8352,8 +8353,8 @@ function finFormHTML(){
    +'<label class="field"><span>メモ（任意）</span><input type="text" id="ff-memo" list="fin-memo-list" value="'+esc(f.memo)+'"></label></div></div></details>';
   const dup=!f.id&&alive(data.transactions).some(t=>t.date===f.date&&t.type===f.type&&t.amount===amt&&t.categoryId===f.categoryId);
   if(dup)h+='<p class="neg" style="font-weight:800;margin:8px 0 0">同じ日・同じ金額の記録があります。二重入力ではないですか？</p>';
-  h+=balanceFixHTML("fin",f.type==="transfer"?chargeSourceId(f.accountId,f.toAccountId):f.accountId,f.type==="income"?0:finAmountOf(f),f.id||"","pickFinAccount",{paypayTopup:f.type==="expense"});
-  const finShort=f.type!=="income"&&shortageOf(f.type==="transfer"?chargeSourceId(f.accountId,f.toAccountId):f.accountId,finAmountOf(f),f.id||"");
+  h+=balanceFixHTML("fin",f.type==="transfer"?transferSourceId(f.accountId,f.toAccountId):f.accountId,f.type==="income"?0:finAmountOf(f),f.id||"","pickFinAccount",{paypayTopup:f.type==="expense"});
+  const finShort=f.type!=="income"&&shortageOf(f.type==="transfer"?transferSourceId(f.accountId,f.toAccountId):f.accountId,finAmountOf(f),f.id||"");
   h+='<div class="formactions"><button type="button" class="btn primary full" '+(finShort?"disabled":"")+' onclick="saveFin()">'+(f.id?"保存する":"登録して終わる")+"</button>"
    +(f.id?"":'<button type="button" class="btn small" onclick="saveFin(true)">続けて入力</button>')
    +(f.id?'<button type="button" class="btn danger sub full" style="margin-top:18px" onclick="deleteFin()">削除</button>':"")+"</div>";
@@ -8389,7 +8390,7 @@ function pickFinCat(id){
 }
 function pickFinAccount(id){
  syncFinForm();const f=ui.finForm;
- f.accountId=f.type==="transfer"?chargeSourceId(id,f.toAccountId):id;
+ f.accountId=f.type==="transfer"?transferSourceId(id,f.toAccountId):id;
  ui.finStep=ui.finFromConfirm?finSteps(f).length-1:3;
  render();
 }
@@ -8420,7 +8421,7 @@ function finMissingItems(f){
  }else if(f.type==="transfer"){
   if(!(amount>0))missing.push("金額を入力してください");
   if(!byId(data.accounts,f.toAccountId))missing.push("振替先を選んでください");
-  if(!byId(data.accounts,chargeSourceId(f.accountId,f.toAccountId)))missing.push("振替元を選んでください");
+  if(!byId(data.accounts,transferSourceId(f.accountId,f.toAccountId)))missing.push("振替元を選んでください");
  }
  if(!isValidDateString(f.date))missing.push("日付を選んでください");
  return missing;
@@ -8444,7 +8445,7 @@ function saveFin(continueInput){
  }else{
   const amount=Math.round(Number(f.amount));
   if(!amount||amount<=0){alert("金額は1円以上の整数で入力してください");return}
-  const sourceId=f.type==="transfer"?chargeSourceId(f.accountId,f.toAccountId):f.accountId;
+  const sourceId=f.type==="transfer"?transferSourceId(f.accountId,f.toAccountId):f.accountId;
   if(f.type==="transfer"&&sourceId===f.toAccountId){alert("振替元と振替先が同じです。別の口座を選んでください。登録を中止しました。");return}
   rec={type:f.type,date:f.date,amount,categoryId:f.type==="transfer"?"":f.categoryId,accountId:sourceId,toAccountId:f.type==="transfer"?f.toAccountId:"",memo:f.memo,split:null};
  }
@@ -13764,6 +13765,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月20日","v10.28.163","振替元が振替先で決まる形を保存時にも強制。PayPay・現金へは銀行口座から、銀行・PASMO・スーパーへは現金からに固定し、古い選択が残ってもずれないようにした。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.162","お金ページを削減。タバコ・自販機の集計は閉じた中へ、返済の説明を短く、今月の重なる集計を整理、残高合計は内訳の中だけ、レシート・チャージは＋の中へ。振替の入力はそのまま。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.161","内訳から使えるお金とあと残る額の2行を消し、メモタブでフォルダの中も含めた全メモをフォルダ名つきで見られるようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.160","家計簿の表は実質あと使える額だけ大きく見せ、使えるお金とあと残る額は内訳の中だけにした。引き落とし予定は日付・口座と目安を改行して表示する。既存の記録はそのまま"],
