@@ -2575,6 +2575,12 @@ function withdrawCash(amount){
  data.transactions.push({id:uid(),type:"transfer",date:today(),amount,categoryId:"",accountId:"bank",toAccountId:"cash",memo:"銀行から引き出し",split:null,deletedAt:null});
  save();toast("銀行から"+yen(amount)+"下ろしました");render();
 }
+function promptIncomeForAccount(accountId,amount,excludeId){
+ const v=prompt(accName(accountId)+"の今の残高（円）を入力してください。\n記録金額 "+yen(amount)+" 以上あれば保存できます。");
+ const entered=Math.round(parseAmt(v));
+ if(v===null||v===""||!Number.isFinite(entered)||entered<0)return;
+ if(addIncomeForShortage(accountId,entered,excludeId||"",amount)){toast("収入を記録しました。もう一度保存してね");render()}
+}
 function balanceFixHTML(ctx,accountId,amount,excludeId,switchFn,opts){
  opts=opts||{};
  const sh=shortageOf(accountId,amount,excludeId);
@@ -2601,7 +2607,7 @@ function balanceFixHTML(ctx,accountId,amount,excludeId,switchFn,opts){
   if(opts2.length)h+='<p style="margin:10px 0 6px"><b>銀行口座から下ろす金額</b></p>'
    +opts2.map(v=>'<button type="button" class="btn primary full" style="margin:6px 0" onclick="withdrawCash('+v+')">'+yen(v)+'下ろして記録する</button>').join("");
  }
- /* あり得ない口座への切り替えは出さない */
+ h+='<button type="button" class="btn primary full" style="margin-top:8px" onclick="promptIncomeForAccount(\''+accountId+'\','+sh.amount+',\''+(excludeId||"")+'\')">収入項目を選んで記録する</button>';
  return h+'</div>';
 }
 /* 初期残高が全部0のまま使い始めたときの一度だけの案内 */
@@ -2618,15 +2624,18 @@ function goInitials(){
  const el=document.getElementById("initials-section");
  if(el)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"});
 }
-function addIncomeForShortage(accountId,entered,excludeId){
+function addIncomeForShortage(accountId,entered,excludeId,required){
  const cur=balanceOf(accountId,excludeId);
  const diff=Math.round(entered-cur);
  if(diff<=0)return false;
+ if(required&&entered<required){alert("まだ残高が足りません。収入も記録せず中止しました。");return false}
  const cats=data.incomeCats||[];
  const list=cats.map((c,i)=>(i+1)+". "+c.name).join("\n");
  const pick=prompt(accName(accountId)+"に入ったお金は、どの収入ですか？\n番号を選んでください。\n"+list);
  if(pick===null)return false;
- const cat=cats[Math.max(0,Math.min(cats.length-1,(parseInt(pick,10)||1)-1))]||cats[0];
+ const idx=parseInt(String(pick).trim(),10);
+ if(!Number.isInteger(idx)||idx<1||idx>cats.length){alert("番号が正しくありません。収入は記録しませんでした。");return false}
+ const cat=cats[idx-1];
  if(!cat)return false;
  data.transactions.push({id:uid(),type:"income",date:today(),amount:diff,categoryId:cat.id,accountId,toAccountId:"",memo:cat.name,split:null,deletedAt:null});
  save();return true;
@@ -2655,7 +2664,7 @@ function validateTxBalance(recs,excludeId,opts){
    const v=prompt(accName(err.accountId)+"の今の残高（円）を入力してください。\n記録金額 "+yen(err.amount)+" 以上あれば保存できます。");
    const entered=Math.round(parseAmt(v));
    if(v!==null&&v!==""&&Number.isFinite(entered)&&entered>=0){
-    if(!addIncomeForShortage(err.accountId,entered,excludeId))return false;
+    if(!addIncomeForShortage(err.accountId,entered,excludeId,err.amount))return false;
     if(!txBalanceError(list,excludeId))return true;
     alert("まだ残高が足りません。登録を中止しました。");
     return false;
@@ -3724,8 +3733,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.174";
-const APP_BUILD="2026/12/20 13:15";
+const APP_VERSION="v10.28.175";
+const APP_BUILD="2026/12/20 13:29";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -8051,7 +8060,7 @@ function financeHTML(){
  if(ui.finToolsOpen){
   h+='<details class="acc fin-tint-a fin-page" ontoggle="ui.finToolsOpen=this.open;if(!this.open)ui.receiptOpen=false" open'
    +'><summary>レシート・チャージ</summary><div class="inner">'
-   +paypaySectionHTML()+pasmoSectionHTML()+supermarketSectionHTML()
+   +paypaySectionHTML()
    +'</div></details>';
  }
  h+='<div class="fin-group">今月と記録</div>';
@@ -8538,9 +8547,8 @@ function paypaySectionHTML(){
  return '<details class="acc"><summary>PayPayチャージ・送金'+helpBtn("charge--paypay")+'</summary><div class="inner">'+helpBox("charge--paypay")
   +'<p class="muted">現在の残高：<b>'+yen(balanceOf("paypay"))+'</b></p>'
   +'<div class="btns"><button class="btn" onclick="quickFriend(-1)">友達に送る</button>'
-  +'<button class="btn" onclick="quickFriend(-1)">友達に送った</button></div>'
-  +'<button class="btn primary full" style="margin-top:8px" onclick="quickCharge()">チャージする</button>'
-  +'<button class="btn small full" style="margin-top:8px" onclick="quickFriend(1)">友達から受け取った</button></div></details>';
+  +'<button class="btn" onclick="quickFriend(1)">友達から受け取った</button></div>'
+  +'<button class="btn primary full" style="margin-top:8px" onclick="quickCharge()">チャージする</button></div></details>';
 }
 function pasmoSectionHTML(){
  const a=data.accounts.find(x=>x.id==="pasmo"&&!x.archived);if(!a)return"";
@@ -13790,6 +13798,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月20日","v10.28.175","PayPayボタンを友達に送る／友達から受け取った／チャージするにし、PASMO・スーパーのチャージ欄を隠した。残高不足の全画面で収入項目を選んで記録でき、番号違いと不足時は記録せず止める。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.174","プロフィールの体重と保存ボタンを統合し、性別ボタンを押してもプロフィールが閉じないようにした。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.173","PayPayボタンを「友達に送る／友達に送った／チャージする」の配置にし、受け取りは下に残した。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.172","チャージ等で残高不足のとき、初期残高を直接書き換えず、収入項目を選んで履歴に記録するようにした。既存の記録はそのまま"],
