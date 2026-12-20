@@ -2003,6 +2003,13 @@ details.acc.usable-acc .usable-label{font-size:20px;font-weight:900}
 .formactions>.btn{min-width:0;white-space:normal}
 .meal-source{display:block;color:var(--blue-d);font-weight:800;margin-top:2px}
 .card>p.muted:last-child{margin-bottom:0}
+
+/* v10.28.198: 家計簿の選択ボタンと長いカテゴリ名を統一 */
+.finform .fin-type .chip,.fin-type .chip{ text-align:center!important; justify-content:center!important; padding-left:8px!important; padding-right:8px!important; white-space:normal; overflow-wrap:anywhere; line-height:1.25; min-height:48px; }
+.finform .fin-cats .chip,.finform .fin-accs .chip{ text-align:center!important; justify-content:center!important; white-space:normal; overflow-wrap:anywhere; line-height:1.25; min-height:48px; }
+/* 専用画面の上下操作を同じ見た目にそろえる */
+.fin-full .sheet-close{min-width:112px;min-height:48px;display:inline-flex;align-items:center;justify-content:center}
+.fin-full>.card>.formactions{margin-top:14px}
 </style>
 </head>
 <body>
@@ -3778,8 +3785,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.197";
-const APP_BUILD="2026/12/20 20:27";
+const APP_VERSION="v10.28.198";
+const APP_BUILD="2026/12/20 21:40";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -8482,7 +8489,8 @@ function finFormHTML(){
   if(dup)h+='<p class="neg" style="font-weight:800;margin:8px 0 0">同じ内容の記録があります。今回の取引を追加しますか？</p>';
   h+=balanceFixHTML("fin",f.type==="transfer"?transferSourceId(f.accountId,f.toAccountId):f.accountId,f.type==="income"?0:finAmountOf(f),f.id||"","pickFinAccount",{paypayTopup:f.type==="expense"});
   const finShort=f.type!=="income"&&shortageOf(f.type==="transfer"?transferSourceId(f.accountId,f.toAccountId):f.accountId,finAmountOf(f),f.id||"");
-  h+='<div class="formactions"><button type="button" class="btn primary full" '+(finShort?"disabled":"")+' onclick="saveFin()">'+(f.id?"保存する":"登録して終わる")+"</button>"
+  /* 残高不足中は警告パネルだけを表示し、背後の登録操作を押せないようにする */
+  if(!finShort)h+='<div class="formactions"><button type="button" class="btn primary full" onclick="saveFin()">'+(f.id?"保存する":"登録して終わる")+"</button>"
    +(f.id?"":'<button type="button" class="btn small" onclick="saveFin(true)">続けて入力</button>')
    +(f.id?'<button type="button" class="btn danger sub full" style="margin-top:18px" onclick="deleteFin()">削除</button>':"")+"</div>";
  }
@@ -13868,7 +13876,9 @@ function reloadFresh(btn){
    const u=new URL(location.href);
    u.searchParams.set("r",String(Date.now()));
    location.replace(u.toString());
-  }catch(e){location.reload()}
+  }catch(e){
+   try{location.href=location.pathname+'?r='+Date.now()}catch(e2){location.reload(true)}
+  }
  },450);
 }
 function checkUpdateResult(){
