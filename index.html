@@ -3724,8 +3724,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.173";
-const APP_BUILD="2026/12/20 13:14";
+const APP_VERSION="v10.28.174";
+const APP_BUILD="2026/12/20 13:15";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -13790,6 +13790,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月20日","v10.28.174","プロフィールの体重と保存ボタンを統合し、性別ボタンを押してもプロフィールが閉じないようにした。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.173","PayPayボタンを「友達に送る／友達に送った／チャージする」の配置にし、受け取りは下に残した。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.172","チャージ等で残高不足のとき、初期残高を直接書き換えず、収入項目を選んで履歴に記録するようにした。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.171","確認画面の同じ内容の案内文も「今回の取引を追加しますか？」にそろえた。既存の記録はそのまま"],
@@ -14308,7 +14309,7 @@ function settingsHTML(){
   +'<p class="muted" style="margin:6px 0 0">museの週間リセットです。毎週、同じ曜日と時刻に自動で進みます。</p></div>';
  const p=data.profile;
  h+='<div class="set-group">プロフィール</div>';
- h+='<details class="acc"><summary>プロフィールと体重'+helpBtn("settingsProfile")+'</summary><div class="inner">'+helpBox("settingsProfile")
+ h+='<details class="acc"'+(ui.profileOpen?" open":"")+' ontoggle="ui.profileOpen=this.open"><summary>プロフィールと体重'+helpBtn("settingsProfile")+'</summary><div class="inner">'+helpBox("settingsProfile")
   +'<div class="grid2"><label class="field"><span>生まれ年</span><input type="number" inputmode="numeric" id="pf-birth" value="'+esc(p.birthYear)+'" placeholder="例：1976"></label>'
   +'<label class="field"><span>身長 cm</span><input type="number" inputmode="decimal" id="pf-height" value="'+esc(p.height)+'"></label></div>'
   +'<div class="field"><span>性別</span><div class="chips">'
@@ -14320,8 +14321,7 @@ function settingsHTML(){
   +'<p class="muted">県・市を入れると、ホームに今日の天気が出ます。番地までは入れないでください。</p>'
   +'<label class="field"><span>体重の日付</span><input type="date" id="pf-weight-date" value="'+today()+'" max="'+today()+'"></label>'
   +'<p class="muted">日付を変えると、過去の体重も記録できます。</p>'
-  +'<button class="btn yellow full" onclick="addWeight(\'pf-weight\')">体重を記録</button>'
-  +'<button class="btn primary full" onclick="saveProfile()">プロフィールを保存</button>'
+  +'<button class="btn primary full" onclick="saveProfileAndWeight()">体重とプロフィールを保存</button>'
   +(bmr()?'<p class="muted">基礎代謝 約'+num(bmr())+'kcal'+(intakeTarget()!==null?'／摂取の目安 '+num(intakeTarget())+'kcal':"")+"</p>":"")
   +weightChart()
   +'<details class="acc" style="box-shadow:none;border:3px solid var(--line)"><summary>体重の記録一覧（編集・削除）</summary><div class="inner">'+weightListHTML(30)+"</div></details></div></details>";
@@ -14415,6 +14415,20 @@ function settingsHTML(){
  h+=updateHistoryHTML();
  h+=errorLogHTML();
  return h;
+}
+function saveProfileAndWeight(){
+ const wEl=$("pf-weight");
+ if(wEl&&String(wEl.value).trim()!==""){
+  const v=parseWeightValue(wEl.value);
+  if(!v||v<20||v>300){alert("体重を正しく入力してください");return}
+  const dateEl=$("pf-weight-date");const date=dateEl?dateEl.value:today();
+  if(!validWeightDate(date)){alert("日付を正しく選んでください。未来の日付は記録できません。");return}
+  const ex=data.weights.find(x=>x.date===date);
+  if(ex)ex.kg=v;else data.weights.push({id:uid(),date,kg:v});
+  data.weights.sort((a,b)=>a.date.localeCompare(b.date));
+  markStage(2,44);
+ }
+ saveProfile();
 }
 function saveProfile(){
  data.profile.birthYear=$("pf-birth").value;data.profile.height=$("pf-height").value;data.profile.goalWeight=$("pf-goal").value?String(parseWeightValue($("pf-goal").value)):"";
