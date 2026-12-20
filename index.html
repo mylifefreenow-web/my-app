@@ -1582,8 +1582,8 @@ details.acc.fin-tint-b{background:color-mix(in srgb,var(--surface) 92%,#3da97c)}
 details.acc.fin-tint-c{background:color-mix(in srgb,var(--surface) 92%,#e09a4e)}
 /* お金の履歴・集計は専用ページとして全画面で開く */
 details.acc.fin-page[open]{position:fixed;inset:0;z-index:42;margin:0;border-radius:0;overflow-y:auto;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom))}
-details.acc.fin-page[open]>summary{position:sticky;top:0;background:var(--bg);z-index:5;padding:18px 150px 18px 4px;border-bottom:2px solid var(--line);font-size:20px}
-details.acc.fin-page[open]>summary::after{content:"✕ 閉じる";position:absolute;right:4px;top:50%;transform:translateY(-50%);width:auto;white-space:nowrap;word-break:keep-all;background:#e2605c;color:#fff;border-radius:999px;padding:10px 22px;font-size:18px;font-weight:900}
+details.acc.fin-page[open]>summary{position:sticky;top:0;background:var(--bg);z-index:5;padding:18px 4px 18px 150px;border-bottom:2px solid var(--line);font-size:20px}
+details.acc.fin-page[open]>summary::after{content:"✕ 閉じる";position:absolute;left:4px;top:50%;transform:translateY(-50%);width:auto;white-space:nowrap;word-break:keep-all;background:#e2605c;color:#fff;border-radius:999px;padding:10px 22px;font-size:18px;font-weight:900}
 .tutorial-popup{position:fixed;left:16px;right:16px;top:calc(70px + env(safe-area-inset-top));z-index:500;background:#e2605c;color:#fff;border-radius:18px;padding:16px;font-weight:900;font-size:18px;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.3)}
 details.acc>summary .muted{font-size:17px}
 .row small{font-size:15px}
@@ -3711,8 +3711,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.163";
-const APP_BUILD="2026/12/20 11:12";
+const APP_VERSION="v10.28.164";
+const APP_BUILD="2026/12/20 11:18";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -4504,9 +4504,9 @@ function editSheetHTML(title,closeFn,inner,deleteFn,extraClass){
  return '<div class="todo-sheet-back" onclick="'+closeFn+'"></div>'
   +'<div class="todo-sheet edit-sheet'+(extraClass?" "+extraClass:"")+'" role="dialog" aria-label="'+esc(title)+'">'
   +'<div class="todo-sheet-head">'
-  +(deleteFn?'<button type="button" class="iconbtn" aria-label="削除" onclick="'+deleteFn+'">🗑</button>':"")
+  +'<button type="button" class="sheet-close" aria-label="閉じる" onclick="'+closeFn+'">✕ 閉じる</button>'
   +'<b>'+esc(title)+'</b><span class="sp"></span>'
-  +'<button type="button" class="sheet-close" aria-label="閉じる" onclick="'+closeFn+'">✕ 閉じる</button></div>'
+  +(deleteFn?'<button type="button" class="iconbtn" aria-label="削除" onclick="'+deleteFn+'">🗑</button>':"")+'</div>'
   +inner+'</div>';
 }
 function render(){
@@ -8259,8 +8259,7 @@ function finInitialStep(f){
 function finBalancePanelHTML(){
  const total=data.accounts.filter(a=>!a.archived).reduce((sum,a)=>sum+balanceOf(a.id),0);
  return '<div id="fin-balance-panel" style="position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))">'
-  +'<div style="display:flex;align-items:center;gap:10px"><h2 class="h2" style="flex:1;margin:0">残高</h2>'
-  +'<button type="button" class="sheet-close" onclick="ui.finBalanceOpen=false;render()">✕ 閉じる</button></div>'
+  +'<div style="display:flex;align-items:center;gap:10px"><button type="button" class="sheet-close" onclick="ui.finBalanceOpen=false;render()">✕ 閉じる</button><h2 class="h2" style="flex:1;margin:0">残高</h2></div>'
   +'<p class="muted" style="margin:6px 0">合計 '+yen(total)+'</p>'
   +data.accounts.filter(a=>!a.archived).map(a=>'<div class="row"><span class="grow"><b>'+esc(a.name)+'</b></span><b>'+yen(balanceOf(a.id))+'</b></div>').join("")
   +(finBalanceRowsHTML()?'<div class="fin-balance" style="margin-top:14px">'+finBalanceRowsHTML()+'</div>':"")
@@ -8275,7 +8274,9 @@ function finFormHTML(){
  const catName=f.categoryId==="__rent"?"家賃・管理費（一括）":((byId(f.type==="income"?data.incomeCats:data.expenseCats,f.categoryId)||{}).name||"");
  let h=draftBannerHTML("fin")+'<div class="card finform">';
  /* 進み具合と、選んだもの（タップで戻って直せる） */
- h+='<div style="display:flex;align-items:center;gap:10px;margin:0 0 6px"><p class="muted" style="margin:0;font-weight:800;flex:1">'+(ui.finStep+1)+'／'+steps.length+'　'+finStepName(step,f)+'</p>'
+ h+='<div style="display:flex;align-items:center;gap:10px;margin:0 0 6px">'
+  +'<button type="button" class="btn small" onclick="'+(ui.finStep>0?'finGoStep('+(ui.finStep-1)+')':'closeFinForm()')+'">← 戻る</button>'
+  +'<p class="muted" style="margin:0;font-weight:800;flex:1">'+(ui.finStep+1)+'／'+steps.length+'　'+finStepName(step,f)+'</p>'
   +'<button type="button" class="btn small" onclick="ui.finBalanceOpen=true;render()">残高</button></div>';
  if(ui.finBalanceOpen)h+=finBalancePanelHTML();
  const chosen=[];
@@ -8359,9 +8360,7 @@ function finFormHTML(){
    +(f.id?"":'<button type="button" class="btn small" onclick="saveFin(true)">続けて入力</button>')
    +(f.id?'<button type="button" class="btn danger sub full" style="margin-top:18px" onclick="deleteFin()">削除</button>':"")+"</div>";
  }
- /* 戻るは1つだけ。途中なら前の画面へ、最初なら閉じる */
- h+='<div class="formactions"><button type="button" class="btn full" onclick="'
-  +(ui.finStep>0?'finGoStep('+(ui.finStep-1)+')':'closeFinForm()')+'">戻る</button></div>';
+ /* 戻るは左上に1つだけ */
  return h+"</div>";
 }
 function shiftMonth(ym,n){const[y,m]=ym.split("-").map(Number);return dstr(new Date(y,m-1+n,1)).slice(0,7)}
@@ -13765,6 +13764,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月20日","v10.28.164","お金ページ約14画面の戻る・閉じるを左上にそろえた。家計簿入力の戻るも左上へ。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.163","振替元が振替先で決まる形を保存時にも強制。PayPay・現金へは銀行口座から、銀行・PASMO・スーパーへは現金からに固定し、古い選択が残ってもずれないようにした。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.162","お金ページを削減。タバコ・自販機の集計は閉じた中へ、返済の説明を短く、今月の重なる集計を整理、残高合計は内訳の中だけ、レシート・チャージは＋の中へ。振替の入力はそのまま。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.161","内訳から使えるお金とあと残る額の2行を消し、メモタブでフォルダの中も含めた全メモをフォルダ名つきで見られるようにした。既存の記録はそのまま"],
