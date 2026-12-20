@@ -3061,10 +3061,10 @@ function debtAdvice(now){
  if(st.remain<=0){
   lines.push("完済おめでとう⭐ よく頑張ったね！");
  }else if(base<=0){
-  lines.push("今月は「実質あと使える額」が"+yen(um.remaining)+"で、返済に回す余裕は少なめだよ。");
-  lines.push("無理に返さず、まず生活費を優先して大丈夫。残る額がプラスになってから少しずつでいいよ（あくまで目安だよ）。");
+  lines.push("実質あと使える額 "+yen(um.remaining)+"。返済は少なめで大丈夫。");
+  lines.push("生活費を優先してね。");
  }else{
-  lines.push("今月、返済前で残る見込みは約"+yen(base)+"だよ。");
+  lines.push("返済前で残る見込み 約"+yen(base));
   if(patterns.length){
    patterns.forEach((p,i)=>{
     lines.push((i===0?"返済パターン例\n":"")
@@ -3074,11 +3074,9 @@ function debtAdvice(now){
      +"→ "+p.tail(p.months));
    });
   }else{
-   lines.push("残る額が少なめなので、毎月の返済は小さくても大丈夫。まずは生活を優先してね。");
+   lines.push("返済は小さくて大丈夫。生活を優先してね。");
   }
-  lines.push("生活費と、急な出費のための予備は必ず残してね。\n"
-   +"これは目安だから、体調や予定に合わせて調整して大丈夫だよ。\n"
-   +"無理せず、自分のペースで少しずつ進めていけば大丈夫だよ。");
+  lines.push("予備は残して、無理のないペースで。");
  }
  return{base,paidThisMonth,idealLow,ideal,idealHigh,patterns,lines};
 }
@@ -3712,8 +3710,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.161";
-const APP_BUILD="2026/12/19 17:48";
+const APP_VERSION="v10.28.162";
+const APP_BUILD="2026/12/20 11:03";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -8029,17 +8027,18 @@ function financeHTML(){
  h+=balanceGuideHTML();
  const total=data.accounts.filter(a=>!a.archived).reduce((s,a)=>s+balanceOf(a.id),0);
  /* 表面は実質あと使える額だけ。残高合計と口座ごとは折りたたみの中 */
- h+='<details class="acc" open><summary>残高（合計 '+yen(total)+'）'+helpBtn("financeBalance")+'</summary><div class="inner">'+helpBox("financeBalance")
+ h+='<details class="acc" open><summary>残高'+helpBtn("financeBalance")+'</summary><div class="inner">'+helpBox("financeBalance")
   +data.accounts.filter(a=>!a.archived).map(a=>'<div class="row rowtap" role="button" tabindex="0" onclick="ui.finAccountId=\''+a.id+'\';render()"><span class="grow">'+esc(a.name)+'</span><b style="font-size:20px" class="'+(balanceOf(a.id)<0?"neg":"")+'">'+yenHTML(balanceOf(a.id))+'</b><span class="chev">›</span></div>').join("")
+  +'<div class="row" style="border-top:2px solid var(--line)"><span class="grow"><b>合計</b></span><b style="font-size:20px">'+yenHTML(total)+'</b></div>'
   +"</div></details>";
  const ym=ui.finMonth,ms=monthSummary(ym);
  h+=usableMoneyHTML(ym);
- h+='<div class="fin-group">チャージ</div>';
- h+='<details class="acc fin-tint-a fin-page" ontoggle="ui.finToolsOpen=this.open;if(!this.open)ui.receiptOpen=false"'
-  +((ui.finToolsOpen||ui.receiptOpen)?" open":"")
-  +'><summary>レシート・チャージ</summary><div class="inner">'
-  +paypaySectionHTML()+pasmoSectionHTML()+supermarketSectionHTML()
-  +'</div></details>';
+ if(ui.finToolsOpen){
+  h+='<details class="acc fin-tint-a fin-page" ontoggle="ui.finToolsOpen=this.open;if(!this.open)ui.receiptOpen=false" open'
+   +'><summary>レシート・チャージ</summary><div class="inner">'
+   +paypaySectionHTML()+pasmoSectionHTML()+supermarketSectionHTML()
+   +'</div></details>';
+ }
  h+='<div class="fin-group">今月と記録</div>';
  h+='<details class="acc fin-tint-b fin-page" ontoggle="ui.finMonthOpen=this.open"'+(ui.finMonthOpen?" open":"")
   +'><summary>今月<span class="muted">　収支 '+yen(ms.balance)+'</span></summary><div class="inner">';
@@ -8067,7 +8066,7 @@ function financeHTML(){
     return '<div style="margin:8px 0" role="button" tabindex="0" onclick="ui.finCatId=\''+cid+'\';ui.finCatType=\'expense\';render()"><div class="row" style="border:0;padding:2px 0"><span class="grow"><b>'+finCatLabel(c)+'</b></span>'
      +'<b>'+yen(amt)+'</b><span class="muted" style="flex:none;min-width:52px;text-align:right">'+pctTxt+'</span></div>'
      +'<div class="progress" style="height:10px"><i style="width:'+Math.min(100,Math.max(0,barPct))+'%'+'"></i></div>'
-     +catAvgLineHTML(expAvg[cid],amt,ym)+'</div>';
+     +'</div>';
    }).join("")
   +(um2.configured?'<p class="muted" style="margin:6px 0 0">％は使えるお金 '+yen(um2.usable)+(um2.estimate?"（見込み）":"")+' に対する割合です。家賃・管理費は必須のため、使えるお金からは除いています。</p>':"")
   +"</div></details>";
@@ -8076,7 +8075,7 @@ function financeHTML(){
  Object.keys(incAvg).forEach(cid=>{if(!(cid in incRowMap)){const c=byId(data.incomeCats,cid);if(c&&!c.archived)incRowMap[cid]=0}});
  const incRows=Object.entries(incRowMap).sort((a,b)=>b[1]-a[1]||((incAvg[b[0]]||{}).avg||0)-((incAvg[a[0]]||{}).avg||0));
  if(incRows.length){
-  h+='<details class="acc"><summary>収入のカテゴリ別（月平均つき）'+helpBtn("catAverage--income")+'</summary><div class="inner">'
+  h+='<details class="acc"><summary>収入のカテゴリ別'+helpBtn("catAverage--income")+'</summary><div class="inner">'
   +helpBox("catAverage--income")
   +incRows.map(([cid,amt])=>{
     const c=byId(data.incomeCats,cid);
@@ -8085,11 +8084,10 @@ function financeHTML(){
     return '<div style="margin:8px 0" role="button" tabindex="0" onclick="ui.finCatId=\''+cid+'\';ui.finCatType=\'income\';render()"><div class="row" style="border:0;padding:2px 0"><span class="grow"><b>'+(c?esc(c.name):"その他")+'</b></span>'
      +'<b>'+yen(amt)+'</b><span class="muted" style="flex:none;min-width:52px;text-align:right">'+pctTxt+'</span></div>'
      +'<div class="progress" style="height:10px"><i style="width:'+Math.min(100,Math.max(0,barPct))+'%'+'"></i></div>'
-     +catAvgLineHTML(incAvg[cid],amt,ym)+'</div>';
+     +'</div>';
    }).join("")
   +"</div></details>";
  }
- h+=annualOutlookHTML(ym,expAvg,incAvg);
  const foodCat=data.expenseCats.find(c=>c.name==="食費");
  const foodUsed=foodCat?(ms.byCat[foodCat.id]||0):0;
  const cartFood=shopTotals().byCat[foodCat?.id]||0;
@@ -8131,7 +8129,8 @@ function financeHTML(){
  h+='<div class="fin-group">ふりかえり</div>';
  h+=fixedProposalsHTML();
  h+=debitsHTML();
- h+=MEMO_STATS.map(c=>memoStatsCardHTML(c)).join("");
+ h+='<details class="acc fin-page"><summary>タバコ・自販機の集計</summary><div class="inner">'
+  +MEMO_STATS.map(c=>memoStatsCardHTML(c)).join("")+'</div></details>';
  h+=debtSummaryCardHTML();
  h+='<div style="height:76px"></div><button class="fab" aria-label="家計簿に記録" onclick="openFinForm()">＋</button>';
  return h+(ui.barMode==="shop"&&ui.shopOpen&&!ui.finFormOpen?shopBarHTML():"")+(ui.finFormOpen?finSheetHTML():"") +(ui.finAccountId?accountHistoryHTML(ui.finAccountId):"")+(ui.finCatId?categoryHistoryHTML(ui.finCatId,ui.finCatType||"expense"):"");
@@ -8288,7 +8287,8 @@ function finFormHTML(){
  if(step==="type"){
   h+='<section class="finsec"><div class="finsec-head">種類を選んでください</div>'
    +'<div class="chips fin-type">'+[["income","収入","#3da97c"],["expense","支出","#e2605c"],["transfer","振替","#3d9dbd"]]
-    .map(([id,name,color])=>'<button type="button" class="chip'+(f.type===id?" on":"")+'" style="--c:'+color+'" onclick="setFinType(\''+id+"')\">"+name+"</button>").join("")+"</div></section>";
+    .map(([id,name,color])=>'<button type="button" class="chip'+(f.type===id?" on":"")+'" style="--c:'+color+'" onclick="setFinType(\''+id+"')\">"+name+"</button>").join("")+"</div>"
+   +'<button type="button" class="btn full" style="margin-top:14px" onclick="ui.finFormOpen=false;ui.finToolsOpen=true;render();window.scrollTo(0,0)">レシート・チャージ</button></section>';
  }else if(step==="cat"){
   const rentCatsHidden=["家賃","管理費"].every(n=>{const c=data.expenseCats.find(x=>x.name===n);return !c||c.archived});
   const cats=sortByUsage((f.type==="income"?data.incomeCats:data.expenseCats).filter(c=>!c.archived),f.type==="income"?"incomeCats":"expenseCats")
@@ -13764,6 +13764,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月20日","v10.28.162","お金ページを削減。タバコ・自販機の集計は閉じた中へ、返済の説明を短く、今月の重なる集計を整理、残高合計は内訳の中だけ、レシート・チャージは＋の中へ。振替の入力はそのまま。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.161","内訳から使えるお金とあと残る額の2行を消し、メモタブでフォルダの中も含めた全メモをフォルダ名つきで見られるようにした。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.160","家計簿の表は実質あと使える額だけ大きく見せ、使えるお金とあと残る額は内訳の中だけにした。引き落とし予定は日付・口座と目安を改行して表示する。既存の記録はそのまま"],
  ["2026年12月19日","v10.28.159","チャージ額を不足分ちょうど・+5,000円・+10,000円の3択にし、月の矢印で前月・翌月に切り替わるように直し、引き落としの残高を日付順に積み上げて改行表示にした。既存の記録はそのまま"],
