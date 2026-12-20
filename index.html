@@ -1920,6 +1920,17 @@ html.kb-open .fb-fab{display:none}
 .mm-imgbox-label{font-size:16px;font-weight:900;margin-bottom:8px}
 .mm-imgbox .fb-thumbs{margin-top:0}
 
+/* v10.28.187: メモ入力を本文中心の専用画面に整理。本文→画像→期限・URLの順にする */
+.mm-editor{display:flex;flex-direction:column}
+.mm-editor>.mm-editor-head{order:1}
+.mm-editor>.mm-tools,.mm-editor>.mm-locked{order:2}
+.mm-editor>.mm-rtbar{order:3}
+.mm-editor>.mm-rich,.mm-editor>.mm-item,.mm-editor>.mm-imgbox{order:4}
+.mm-editor>.chips{order:5}
+.mm-editor>.mm-duebox{order:6}
+.mm-editor>.mm-urlbox{order:7}
+.mm-editor>.formactions{order:10}
+.memo-autosave-note{order:2;margin:4px 0 8px;padding:8px 12px;border-radius:12px;background:var(--tint-blue);color:var(--blue-d);font-weight:800;font-size:14px}
 /* v10.28.153: 期限とURLは最初閉じる */
 .mm-fold-head{width:100%;display:flex;align-items:center;gap:8px;background:none;border:0;padding:2px 0;font:inherit;font-weight:900;color:inherit;cursor:pointer;text-align:left}
 .mm-fold-sum{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sub);font-weight:700;font-size:16px}
@@ -3728,7 +3739,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.186";
+const APP_VERSION="v10.28.187";
 const APP_BUILD="2026/12/20 15:40";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -11076,13 +11087,11 @@ function setStars(kind,id,n){
  save();render();
 }
 function noteImportance(n){
- let v=n.stars||0;
- for(const f of folderChain(n.folderId))v=Math.max(v,f.stars||0);
- return v;
+ /* フォルダの重要度はフォルダ自身だけに表示し、メモへ連鎖させない */
+ return n&&Number(n.stars)||0;
 }
 function importantReason(n){
  const parts=[];
- for(const f of folderChain(n.folderId))if((f.stars||0)>=4)parts.push(f.name+"（重要度"+f.stars+"）");
  if((n.stars||0)>=4)parts.push("メモ重要度"+n.stars);
  return parts.join("・");
 }
@@ -11710,10 +11719,10 @@ function noteEditorHTML(){
   +'<button class="btn small" onclick="memoInsertTime()"'+(locked?" disabled":"")+'>時刻</button>'
   +'<button class="btn small" onclick="openMemoMenu(\'note\',\''+n.id+'\')">⋯</button>'
   +'<button class="btn small" onclick="toggleArchiveMemo(\'note\',\''+n.id+'\')" title="アーカイブ">アーカイブ</button>'
-  +'<button class="btn small" onclick="toggleLockMemo(\'note\',\''+n.id+'\')" title="ロック">'+(locked?"ロック解除":"ロック")+"</button>"+helpBtn("memoTools")+"</div>"+helpBox("memoTools");
+  +'<button class="btn small" onclick="toggleLockMemo(\'note\',\''+n.id+'\')" title="ロック">'+(locked?"ロック解除":"ロック")+"</button>"+helpBtn("memoTools")+"</div>"+helpBox("memoTools")+'<div class="memo-autosave-note">自動保存：入力後すぐに保存　・　下に「保存済み」と表示します</div>';
  if(locked)h+='<div class="mm-locked">ロック中です。編集するには「ロック解除」をタップしてください。</div>';
  h+=noteDueBoxHTML(n,locked);
- h+='<div class="mm-duebox" style="margin-top:10px">'
+ h+='<div class="mm-duebox mm-urlbox" style="margin-top:10px">'
   +'<button type="button" class="mm-fold-head" aria-expanded="'+(!!ui.memoUrlOpen)+'" onclick="ui.memoUrlOpen=!ui.memoUrlOpen;render()">'
   +'<span>URL</span><span class="mm-fold-sum">'+esc(n.url||"なし")+'</span>'
   +'<span class="mm-fold-toggle">'+(ui.memoUrlOpen?"閉じる ▲":"開く ▼")+'</span></button>'
@@ -13833,7 +13842,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月20日","v10.28.186","PayPay不足分チャージの選択額を保存処理へ直接引き渡し、ループを防止。家計簿を専用画面向けに整理し、開いた項目のタイトルを強調。チュートリアルの初回状態を全カテゴリOFF・確認済み扱いに変更。カテゴリごとに未確認／確認済みを表示し、各ステージも未確認／確認済みの文字で切り替え。アップデートのたびにチュートリアルが再発動する問題を防止。既存の記録はそのまま"],
+ ["2026年12月20日","v10.28.187","メモ帳の自動保存表示を明確化。本文を先に入力できる専用画面へ整理し、期限・URLを本文の下へ移動。重要フォルダの星がメモへ連鎖する表示不具合を修正。PayPay不足分チャージの選択額を保存処理へ直接引き渡し、ループを防止。家計簿を専用画面向けに整理し、開いた項目のタイトルを強調。チュートリアルの初回状態を全カテゴリOFF・確認済み扱いに変更。カテゴリごとに未確認／確認済みを表示し、各ステージも未確認／確認済みの文字で切り替え。アップデートのたびにチュートリアルが再発動する問題を防止。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.184","iPhone幅で会議室・更新・設定の文字が縦に折れないようヘッダー幅と改行を修正。本文の左右寄り・半端な改行を整理。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.183","下部ナビの表示を「記録」に変更。記録ページの1日のタイムラインとカレンダー切り替えは維持し、予定・食事・運動・お金・体調・Todoの絞り込みタブを追加。初期表示はすべて。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.182","下部ナビの中央＋ボタンがタイムライン文字に重ならないよう配置を修正。Amazon支出カテゴリを既存データにも追加。チュートリアルのON／OFFで開閉状態を保持。予定ページとタイムラインのカレンダー表示を統一。残高不足チェックも画像登録経路へ適用。既存の記録はそのまま"],
