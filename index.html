@@ -2657,19 +2657,8 @@ function validateTxBalance(recs,excludeId,opts){
   if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.focus()}
   return false;
  }
- if(err.accountId&&typeof confirm==="function"&&typeof prompt==="function"){
-  /* 案内ボックスのない場面（チャージ等）：その場で残高入力を提案し、続けられるようにする */
-  const ok=confirm(err.message+"\n\n"+accName(err.accountId)+"に入った収入を記録しますか？\n生活保護費・障害年金など、項目を選んで履歴に残します。");
-  if(ok){
-   const v=prompt(accName(err.accountId)+"の今の残高（円）を入力してください。\n記録金額 "+yen(err.amount)+" 以上あれば保存できます。");
-   const entered=Math.round(parseAmt(v));
-   if(v!==null&&v!==""&&Number.isFinite(entered)&&entered>=0){
-    if(!addIncomeForShortage(err.accountId,entered,excludeId,err.amount))return false;
-    if(!txBalanceError(list,excludeId))return true;
-    alert("まだ残高が足りません。登録を中止しました。");
-    return false;
-   }
-  }
+ if(err.accountId){
+  alert(err.message+"\n\n先に収入やチャージを記録してから、もう一度やってください。不足解消のために収入は自動で作りません。");
   return false;
  }
  alert(err.message);
@@ -3733,8 +3722,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.175";
-const APP_BUILD="2026/12/20 13:29";
+const APP_VERSION="v10.28.176";
+const APP_BUILD="2026/12/20 13:41";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -8535,6 +8524,12 @@ function quickFriend(dir){
  const v=prompt("いくらですか？（円）");const amount=Math.round(parseAmt(v));if(!amount||amount<=0)return;
  const cat=dir>0?(data.incomeCats.find(c=>c.name==="その他")||data.incomeCats[0]):(data.expenseCats.find(c=>c.name==="その他")||data.expenseCats[0]);
  const rec={type:dir>0?"income":"expense",date:today(),amount,categoryId:cat.id,accountId:"paypay",toAccountId:"",memo:(dir>0?"友達からPayPay送金":"友達へPayPay送金")+(name?"（"+name+"）":""),split:null};
+ if(dir<0&&balanceOf("paypay")<amount){
+  const shortage=amount-balanceOf("paypay");
+  if(balanceOf("bank")<shortage){alert("PayPay残高が足りません。先にチャージしてください。");return}
+  if(!confirm("PayPay残高が"+yen(shortage)+"足りません。\n銀行口座から"+yen(shortage)+"チャージして送りますか？"))return;
+  data.transactions.push({id:uid(),type:"transfer",date:today(),amount:shortage,categoryId:"",accountId:"bank",toAccountId:"paypay",memo:"PayPay不足分チャージ",split:null,deletedAt:null});
+ }
  if(!validateTxBalance(rec))return;
  data.transactions.push({id:uid(),...rec,deletedAt:null});
  save();toast("記録しました");render();
@@ -13798,6 +13793,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月20日","v10.28.176","残高不足時に収入を自動追加しないようにし、友達送金は銀行からの不足分チャージを明示して選ぶ形にした。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.175","PayPayボタンを友達に送る／友達から受け取った／チャージするにし、PASMO・スーパーのチャージ欄を隠した。残高不足の全画面で収入項目を選んで記録でき、番号違いと不足時は記録せず止める。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.174","プロフィールの体重と保存ボタンを統合し、性別ボタンを押してもプロフィールが閉じないようにした。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.173","PayPayボタンを「友達に送る／友達に送った／チャージする」の配置にし、受け取りは下に残した。既存の記録はそのまま"],
