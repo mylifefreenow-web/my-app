@@ -3729,7 +3729,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.189";
+const APP_VERSION="v10.28.190";
 const APP_BUILD="2026/12/20 15:40";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7919,6 +7919,13 @@ function updateExLive(){
   (t?t.name:"")+(f.kind==="strength"?"・"+strengthLabel(f.loadKg,f.reps,f.sets):"・"+exMinutesLabel(f.minutes||0)));
 }
 function setExKind(kind){openExForm(kind)}
+/* v10.28.190: 同じ運動の保存ボタン連打・続けて入力の誤操作を防ぐ。
+   同一日・同一種目・同一内容だけを重複候補とし、編集保存は対象外にする。 */
+function sameExRecord(a,b){
+ return a&&b&&a.date===b.date&&a.kind===b.kind&&a.typeId===b.typeId
+  &&Number(a.minutes||0)===Number(b.minutes||0)&&Number(a.loadKg||0)===Number(b.loadKg||0)
+  &&Number(a.sets||0)===Number(b.sets||0)&&Number(a.reps||0)===Number(b.reps||0);
+}
 function saveEx(continueInput){
  ensureExForm();syncExForm();const f=ui.exForm;
  const kcal=exFormKcal();
@@ -7926,7 +7933,11 @@ function saveEx(continueInput){
  if(f.kind==="strength"&&(!(Number(f.reps)>0)||!(Number(f.sets)>0))){alert("回数とセット数を入力してください");return}
  const rec={date:f.date,kind:f.kind,typeId:f.typeId,minutes:f.kind==="strength"?0:Number(f.minutes)||0,loadKg:Number(f.loadKg)||0,sets:Number(f.sets)||0,reps:Number(f.reps)||0,kcal};
  if(f.id)Object.assign(byId(data.exLogs,f.id),rec);
- else data.exLogs.push({id:uid(),...rec,deletedAt:null});
+ else{
+  const duplicate=alive(data.exLogs).find(e=>sameExRecord(e,rec));
+  if(duplicate&&!confirm("同じ内容の運動がすでに記録されています。\nもう1件追加しますか？"))return;
+  data.exLogs.push({id:uid(),...rec,deletedAt:null});
+ }
  if(f.kind==="strength")rememberStrengthLoad(f.typeId,f.loadKg);
  bumpUsage("exTypes",f.typeId);clearDraft("ex");
  const wasEdit=!!f.id;markStage(36);if(wasEdit)markStage(37);if(f.typeId==="walk")markStage(39);if(f.kind==="strength")markStage(40);
