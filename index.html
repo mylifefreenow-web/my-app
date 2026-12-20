@@ -2419,9 +2419,10 @@ function balanceOf(accountId,excludeId){
  const acc=byId(data.accounts,accountId);let bal=acc?Number(acc.initial)||0:0;
  for(const t of alive(data.transactions)){
   if(excludeId&&t.id===excludeId)continue;
-  if(t.type==="income"&&t.accountId===accountId)bal+=t.amount;
-  else if(t.type==="expense"&&t.accountId===accountId)bal-=t.amount;
-  else if(t.type==="transfer"){if(t.accountId===accountId)bal-=t.amount;if(t.toAccountId===accountId)bal+=t.amount}
+  const amount=Number.isFinite(Number(t.amount))?Math.round(Math.abs(Number(t.amount))):0;
+  if(t.type==="income"&&t.accountId===accountId)bal+=amount;
+  else if(t.type==="expense"&&t.accountId===accountId)bal-=amount;
+  else if(t.type==="transfer"){if(t.accountId===accountId)bal-=amount;if(t.toAccountId===accountId)bal+=amount}
  }
  return bal;
 }
@@ -3722,8 +3723,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.177";
-const APP_BUILD="2026/12/20 13:43";
+const APP_VERSION="v10.28.180";
+const APP_BUILD="2026/12/20 14:15";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -3856,7 +3857,7 @@ const HELP_TEXT={
  exCalc:"消費カロリーは目安です。有酸素は運動の強さ・時間・体重から計算します。筋トレは、回数×セット数から運動した時間の目安を出し、重量の分も少し足して計算します。回数やセット数を増やすと消費も増えます。体重を記録すると、より合った目安になります。",
  exStats:"直近7日間の運動消費を7で割った、1日あたりの平均です。運動しなかった日も含めて計算します。",
  catAverage:"カテゴリごとの月平均です。表示している月より前の直近6か月のうち、記録のある月だけで平均します。例：電気代を3か月入力すると「月平均 4,200円（直近3か月）」と出て、今月が平均よりいくら多い・少ないかも分かります。記録が1か月分だけのときは「1か月分のみ」と表示します。年間の見通しでは、月平均×12の年間見込みと、月平均を少し切り上げて丸めた「翌年の月予算の目安」が出ます。翌年の予算を組むときの参考にしてください。",
- financeBalance:"口座ごとの今のお金です。収入で増え、支出で減ります。チャージや振替は、お金の置き場所が変わるだけなので、収入・支出には入りません。",
+ financeBalance:"アプリ内記録上の口座ごとの今のお金です。銀行やPayPayなど外部サービスの実残高を自動取得しているものではありません。収入で増え、支出で減ります。チャージや振替は、お金の置き場所が変わるだけなので、収入・支出には入りません。",
  foodBudget:"1か月の食費の上限を決めると、使った分と残りが見えます。例：予算20,000円で食費5,000円なら、残り15,000円です。残りは、あと食費に使う分として「実質あと使える額」から確保されます。使った食費は支出として既に引いているので二重にはなりません。0にすると予算なしになります。",
  financeRecord:"新規の記録は、間違えて記録しないよう種類（収入・支出・振替）も最初は何も選ばれていません。種類を選ぶと、金額・カテゴリ・口座の入力が出ます。収入は入ってきたお金、支出は使ったお金、振替は口座から口座へ移したお金です。例：銀行口座からPayPayへのチャージは振替です。",
  financeCategory:"何のためのお金かを選びます。新規の記録では、間違えて記録しないよう種類もカテゴリも最初は何も選ばれていません。よく使うカテゴリと口座は、使っていくうちに前に出てくるようになります。収入と支出のカテゴリは分かれているので、間違えにくくなっています。家賃・管理費（一括）は、内訳を入れると1件の引き落としとして記録されます。",
@@ -14308,6 +14309,38 @@ function weeklyResetLabel(nowMs){
   +String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")
   +"（"+remain+"）";
 }
+const csvTestFiles={bank:null,paypay:null};
+function csvTestParse(text){
+ const rows=[];let row=[],cell="",quoted=false;
+ for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];
+  if(c==='"'&&quoted&&n==='"'){cell+='"';i++;continue}
+  if(c==='"'){quoted=!quoted;continue}
+  if(c===','&&!quoted){row.push(cell);cell="";continue}
+  if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&n==='\n')i++;row.push(cell);if(row.some(v=>v!=='')){rows.push(row)}row=[];cell="";continue}
+  cell+=c;
+ }
+ if(cell!==''||row.length){row.push(cell);if(row.some(v=>v!==''))rows.push(row)}
+ if(!rows.length)return [];
+ const heads=rows.shift().map(x=>String(x).replace(/^\uFEFF/,"").trim());
+ return rows.map(a=>Object.fromEntries(heads.map((h,i)=>[h,String(a[i]??"").trim()])));
+}
+function csvTestNum(v){const n=Number(String(v??"").replace(/[,\s円]/g,""));return Number.isFinite(n)?Math.round(n):0}
+function csvTestRead(input,type){const f=input&&input.files&&input.files[0];if(!f)return;f.text().then(text=>{const rows=csvTestParse(text);if(!rows.length){alert("CSVを読み込めませんでした");return}csvTestFiles[type]={name:f.name,rows};csvTestFiles.result=null;toast((type==="bank"?"銀行":"PayPay")+"CSVを読み込みました（MY LIFEには登録していません）");render()}).catch(()=>alert("CSVの読み込みに失敗しました"))}
+function csvTestSummary(type){const pack=csvTestFiles[type];if(!pack)return "";const rows=pack.rows;const dateKey=type==="bank"?"日付":"取引日";const dates=rows.map(r=>r[dateKey]).filter(Boolean).sort();const out=rows.reduce((s,r)=>s+csvTestNum(r["出金金額"]),0);const inc=rows.reduce((s,r)=>s+csvTestNum(r["入金金額"]),0);const dup=rows.length-new Set(rows.map(r=>JSON.stringify(r))).size;let extra="";
+ if(type==="bank"&&rows.every(r=>r["残高"]!==undefined)){let bad=0;for(let i=0;i<rows.length-1;i++){const cur=csvTestNum(rows[i]["残高"]),older=csvTestNum(rows[i+1]["残高"]);if(cur!==older+csvTestNum(rows[i]["入金金額"])-csvTestNum(rows[i]["出金金額"]))bad++}extra="／残高連続性："+(bad?bad+"件不一致":"一致")}
+ if(type==="paypay"){const charge=rows.filter(r=>r["取引内容"]==="チャージ").reduce((s,r)=>s+csvTestNum(r["入金金額"]),0);const send=rows.filter(r=>r["取引内容"]==="送った金額").reduce((s,r)=>s+csvTestNum(r["出金金額"]),0);extra="／チャージ "+yen(charge)+"／送金 "+yen(send)}
+ return '<div class="csvtest-result"><b>'+esc(pack.name)+'</b><br>'+rows.length+'件／期間 '+esc(dates[dates.length-1]||"不明")+'〜'+esc(dates[0]||"不明")+'<br>入金 '+yen(inc)+'／出金 '+yen(out)+'／差引 '+yen(inc-out)+'<br>重複候補 '+dup+'件'+extra+'</div>'}
+function csvTestHTML(){let h='<details class="acc"><summary>CSV照合テスト（本番データには登録しない）</summary><div class="inner">';h+='<p class="muted">銀行CSVとPayPay CSVを読み込み、件数・入出金・重複候補・残高の連続性を確認します。読み込んだ内容はMY LIFEの口座・IndexedDB・バックアップには保存しません。</p>';
+ h+='<label class="field"><span>銀行CSV</span><input type="file" accept=".csv,text/csv" onchange="csvTestRead(this,\'bank\')"></label><label class="field"><span>PayPay CSV</span><input type="file" accept=".csv,text/csv" onchange="csvTestRead(this,\'paypay\')"></label>';
+ if(csvTestFiles.bank)h+=csvTestSummary("bank");if(csvTestFiles.paypay)h+=csvTestSummary("paypay");
+ if(csvTestFiles.bank&&csvTestFiles.paypay)h+='<p class="muted">この結果は照合の参考値です。銀行のPayPay振替とPayPayのチャージを、金額・日付だけで自動結合しません。</p>';
+ return h+'</div></details>'}
+const imageAudit={bank:null,paypay:null,candidates:[],busy:false,status:""};
+function imageAuditLoad(input,type){const f=input&&input.files&&input.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{imageAudit[type]={name:f.name,url:reader.result};imageAudit.candidates=[];imageAudit.status="画像を受け取りました。認識準備中です。";render()};reader.readAsDataURL(f)}
+function imageAuditEnsureOCR(){return new Promise((resolve,reject)=>{if(window.Tesseract)return resolve();const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";sc.onload=()=>resolve();sc.onerror=()=>reject(new Error("OCRエンジンを読み込めませんでした"));document.head.appendChild(sc)})}
+function imageAuditRun(type){const pack=imageAudit[type];if(!pack||imageAudit.busy)return;imageAudit.busy=true;imageAudit.status="画像を認識しています。少しお待ちください。";render();imageAuditEnsureOCR().then(()=>Tesseract.recognize(pack.url,"jpn+eng",{logger:m=>{if(m.status)imageAudit.status=m.status+(m.progress?" "+Math.round(m.progress*100)+"%":"")}})).then(({data})=>{const lines=String(data.text||"").split(/\n/).map(x=>x.trim()).filter(Boolean);const out=[];for(const line of lines){const dm=line.match(/(20\d{2}[\/\-.年]\d{1,2}[\/\-.月]\d{1,2}|\d{1,2}[\/\-.月]\d{1,2})/);const am=[...line.matchAll(/[¥￥]?\s*([0-9０-９][0-9０-９,，]*)\s*円?/g)];if(!dm||!am.length)continue;let ds=dm[1].replace(/[年月]/g,"/").replace(/日/g,"").replace(/\./g,"/");if(/^\d{1,2}[\/\-]/.test(ds))ds=new Date().getFullYear()+"/"+ds;ds=ds.replace(/-/g,"/").replace(/\//g,"-");const amount=Number(am[am.length-1][1].replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[，,]/g,""));if(!amount)continue;const lower=line.toLowerCase();const kind=type==="paypay"&&(lower.includes("受け取")||lower.includes("入金"))?"income":type==="bank"&&(lower.includes("paypay")||lower.includes("フリカエ"))?"transfer":"expense";out.push({date:ds,amount,kind,memo:line,source:type})}imageAudit.candidates=out;imageAudit.busy=false;imageAudit.status="画像を確認しました。候補を確認してください。";render()}).catch(e=>{imageAudit.busy=false;imageAudit.status="認識できませんでした。画像を確認するか手入力してください。";render()})}
+function imageAuditAdd(i){const c=imageAudit.candidates[i];if(!c)return;const date=document.getElementById("ia-date-"+i)?.value||c.date;const amount=parseAmt(document.getElementById("ia-amt-"+i)?.value||c.amount);const kind=document.getElementById("ia-kind-"+i)?.value||c.kind;const source=c.source;let rec;if(kind==="transfer"){rec={type:"transfer",date,amount,categoryId:"",accountId:source==="bank"?"bank":"paypay",toAccountId:source==="bank"?"paypay":"bank",memo:c.memo||"画像確認による振替",split:null,deletedAt:null}}else{rec={type:kind,date,amount,categoryId:kind==="income"?(data.incomeCats[0]?.id||""):(data.expenseCats[0]?.id||""),accountId:source==="bank"?"bank":"paypay",toAccountId:"",memo:c.memo||"画像確認による取引",split:null,deletedAt:null}};const exists=alive(data.transactions).some(t=>t.date===rec.date&&Number(t.amount)===amount&&t.accountId===rec.accountId&&t.type===rec.type);if(exists){alert("同じ日付・金額・口座・種別の取引が既にあります。二重登録を防止しました。");return}data.transactions.push({id:uid(),...rec});save();imageAudit.candidates.splice(i,1);imageAudit.status="MY LIFEへ反映しました。";toast("画像確認の取引を登録しました");render()}
+function imageAuditHTML(){let h='<details class="acc"><summary>画像で確認（CSV不要・MY LIFE内照合）</summary><div class="inner"><p class="muted">銀行・PayPayのスクリーンショットを選び、MY LIFEにない取引だけ候補表示します。画像は一時利用で保存せず、登録前に必ず確認します。</p>';h+='<label class="field"><span>銀行のスクリーンショット</span><input type="file" accept="image/*" onchange="imageAuditLoad(this,\'bank\')"></label>';h+=imageAudit.bank?'<img class="image-audit-preview" src="'+imageAudit.bank.url+'" alt="銀行画像プレビュー">':'';h+='<label class="field"><span>PayPayのスクリーンショット</span><input type="file" accept="image/*" onchange="imageAuditLoad(this,\'paypay\')"></label>';h+=imageAudit.paypay?'<img class="image-audit-preview" src="'+imageAudit.paypay.url+'" alt="PayPay画像プレビュー">':'';if(imageAudit.bank)h+='<button class="btn blue full" onclick="imageAuditRun(\'bank\')">銀行画像を認識</button>';if(imageAudit.paypay)h+='<button class="btn blue full" onclick="imageAuditRun(\'paypay\')">PayPay画像を認識</button>';if(imageAudit.status)h+='<p class="csvtest-result">'+esc(imageAudit.status)+'</p>';if(imageAudit.candidates.length){h+='<p class="muted">認識候補 '+imageAudit.candidates.length+'件。内容を確認してから登録してください。</p>';h+=imageAudit.candidates.map((c,i)=>'<div class="csvtest-result"><label class="field"><span>日付</span><input type="date" id="ia-date-'+i+'" value="'+esc(c.date)+'"></label><label class="field"><span>金額</span><input type="number" id="ia-amt-'+i+'" value="'+c.amount+'"></label><label class="field"><span>種別</span><select id="ia-kind-'+i+'"><option value="expense"'+(c.kind==="expense"?" selected":"")+'>支出</option><option value="income"'+(c.kind==="income"?" selected":"")+'>収入</option><option value="transfer"'+(c.kind==="transfer"?" selected":"")+'>振替</option></select></label><small>'+esc(c.memo)+'</small><button class="btn primary full" onclick="imageAuditAdd('+i+')">確認してMY LIFEへ反映</button></div>').join("")}return h+'</div></details>'}
 function settingsHTML(){
  let h=headerHTML("設定");
  h+=diaryHTML();
@@ -14361,6 +14394,8 @@ function settingsHTML(){
   +'<button class="btn primary full" onclick="saveInitials()">初期残高を保存</button>'
   +'<label class="field" style="margin-top:12px"><span>食費の月予算（円、0でなし）</span><input type="text" inputmode="numeric" id="budget-food" value="'+esc(fmtAmt(data.budgetFood||""))+'" oninput="fmtMoney(this)"></label>'
   +'<button class="btn blue full" onclick="data.budgetFood=parseAmt(document.getElementById(\'budget-food\').value)||0;save();toast(\'予算を保存しました\');render()">予算を保存</button></div></details>';
+ h+=csvTestHTML();
+ h+=imageAuditHTML();
  const hg=hogoSettings();
  h+='<details class="acc" id="hogo-section"'+(ui.openHogo?" open":"")+'><summary>生活保護費の内訳'+helpBtn("hogo")+'</summary><div class="inner">'+helpBox("hogo")
   +'<div class="grid2"><label class="field"><span>家賃扶助（円）</span><input type="text" inputmode="numeric" id="hogo-rent-aid" value="'+esc(fmtAmt(hg.rentAid||""))+'" placeholder="例：40,000" oninput="fmtMoney(this)"></label>'
@@ -14904,6 +14939,7 @@ function ensureFields(){
    既存の移行（〜v10.4.1の初期値補完等）は schemaVersion 2 への移行として一度だけ実行する。
    ただし初期値の補完は冪等なものが多いため、復元直後など版が古いデータでは必ず実行される。 */
 function migrateData(){data.defaultListsDone=true;data.defaultContactFoldersDone=true;
+ normalizeTransactionAmounts();
  const version=Number(data.schemaVersion)||0;
  if(version<2){
   migrateDefaults();
@@ -14924,6 +14960,11 @@ function migrateData(){data.defaultListsDone=true;data.defaultContactFoldersDone
  /* 現行版（5以上）のデータでは移行を再実行しない。
     新しい初期値や形式変更は、DATA_SCHEMA_VERSIONを上げてここに追加する。 */
 }
+function normalizeTransactionAmounts(){
+ if(!Array.isArray(data.transactions))return;
+ data.transactions.forEach(t=>{if(!t)return;const n=Number(t.amount);t.amount=Number.isFinite(n)?Math.round(Math.abs(n)):0;});
+}
+
 /* v10.10.4: タバコカテゴリのアイコンが星（手作りカテゴリの初期値）なら🚬にそろえる。
    ユーザーが別のアイコンに変えている場合は触らない。 */
 function migrateTobaccoCategoryIcon(){
@@ -15382,5 +15423,23 @@ checkUpdateResult();
 countOtherAccess();migratePhotosToIDB().then(()=>cleanupOrphanPhotos());
 }catch(e){showBootRecovery(e)}
 </script>
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()));if(window.caches)caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));</script></body>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()));if(window.caches)caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));</script>
+<style id="my-life-unified-buttons-v178">
+:root{--ml-red:#d94b4b;--ml-red-dark:#b93838;--ml-blue:#3478c9;--ml-blue-dark:#245fa5;--ml-border:#d9dee7;--ml-text:#273142}
+.btn{min-height:44px;padding:10px 16px;border-radius:14px;border:1px solid var(--ml-border);font-size:15px;font-weight:700;line-height:1.2;box-shadow:none;transition:filter .15s,transform .05s}
+.btn:active{transform:translateY(1px)}
+.btn.primary,.btn.red,.btn.save,.btn.submit{background:var(--ml-red);border-color:var(--ml-red);color:#fff}
+.btn.primary:hover,.btn.red:hover,.btn.save:hover,.btn.submit:hover{background:var(--ml-red-dark)}
+.btn.secondary,.btn.blue,.btn.sub,.btn.back{background:#eef5ff;border-color:#b9d2f2;color:var(--ml-blue-dark)}
+.btn.small{min-height:40px;padding:8px 13px;border-radius:12px;font-size:14px}
+.btn.full{width:100%}
+.btn.danger,.btn.delete{background:#fff;border-color:var(--ml-red);color:var(--ml-red-dark)}
+.btn.chip,.chip.btn{min-height:42px;border-radius:999px;padding:9px 15px}
+.formactions>.btn{min-height:44px}
+</style>
+
+<style id="my-life-image-audit-v180">
+.image-audit-preview{display:block;width:100%;max-height:260px;object-fit:contain;background:#f4f6f9;border:2px solid var(--line);border-radius:12px;margin:8px 0}
+</style>
+</body>
 </html>
