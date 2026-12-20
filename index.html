@@ -3711,8 +3711,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.169";
-const APP_BUILD="2026/12/20 12:12";
+const APP_VERSION="v10.28.170";
+const APP_BUILD="2026/12/20 12:23";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -3793,7 +3793,7 @@ function tutorialStageTarget(n){
 }
 function goTutorialStage(n){go(tutorialStageTarget(n))}
 function tutorialClearHTML(){try{autoStages();const d=deviceChecksData();if(d.tutorialCelebrated)return"";for(let i=1;i<=100;i++)if(!d["stage"+i])return"";return '<div class="mm-overlay"><div class="mm-sheet" style="text-align:center;padding:28px 20px"><div style="font-size:44px">🎉</div><h3 style="font-size:26px;margin:8px 0">おめでとう！</h3><p style="font-size:18px;line-height:1.7">チュートリアル<br>100ステージ全部クリアだよ。<br>MY LIFE、完成だね。</p><button class="btn primary full" onclick="deviceChecksData().tutorialCelebrated=true;save();render()">ありがとう</button></div></div>'}catch(e){return""}}
-function tutorialBannerHTML(){try{autoStages();const d=deviceChecksData();let n=1;while(n<=100&&d["stage"+n])n++;if(n>100)return"";return '<div onclick="goTutorialStage('+n+')" style="cursor:pointer;background:#fff7ed;color:#7c2d12;border:1px solid #fed7aa;border-radius:12px;padding:8px 12px;margin:6px 0 0;font-weight:800">❗️ 次はステージ '+n+'：'+esc(TUTORIAL_STAGES[n-1])+'</div>'}catch(e){return""}}
+function tutorialBannerHTML(){try{autoStages();const d=deviceChecksData();let n=1;while(n<=100&&(d["stage"+n]||!tutorialEnabled(n)))n++;if(n>100)return"";return '<div onclick="goTutorialStage('+n+')" style="cursor:pointer;background:#fff7ed;color:#7c2d12;border:1px solid #fed7aa;border-radius:12px;padding:8px 12px;margin:6px 0 0;font-weight:800">❗️ 次はステージ '+n+'：'+esc(TUTORIAL_STAGES[n-1])+'</div>'}catch(e){return""}}
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -13558,8 +13558,12 @@ const d=deviceChecksData();d[id]=!d[id];save();render();
 }
 function resetDeviceChecks(){data.deviceChecks={};save();render()}
 
-const TUTORIAL_STAGES=["プロフィールを入れる", "体重を入れる", "予定を1件作る", "予定を編集する", "予定を完了にする", "予定をゴミ箱から戻す", "予定を完全に削除する", "繰り返し予定を作る", "終日予定を作る", "予定にメモを付ける", "カレンダーで予定を見る", "NOW表示を確認する", "予定の重なり確認を見る", "予定を検索する", "タイムラインで予定を見る", "予定をキャンセルする", "予定の時刻を変更する", "予定のカテゴリを変える", "明日の予定を作る", "予定を全部確認する", "朝食を記録する", "昼食を記録する", "夕食を記録する", "間食を記録する", "食事を編集する", "食事を削除する", "写真を付ける", "写真を消す", "セットを保存する", "セットを使う", "カロリー残りを見る", "食事を検索する", "昨日の食事を見る", "食事をキャンセルする", "食事を確認する", "運動を記録する", "運動を編集する", "運動を削除する", "散歩を記録する", "筋トレを記録する", "水を1杯飲む", "水を減らす", "水の目標を見る", "体重を記録する", "体重を編集する", "運動を検索する", "インサイトで運動を見る", "運動をキャンセルする", "水をキャンセルする", "運動を確認する", "収入を記録する", "支出を記録する", "現金で払う", "銀行から払う", "PayPayで払う", "PayPay不足をチャージする", "AmazonをPayPay不足チャージで買う", "家計簿を編集する", "家計簿を削除する", "振替を記録する", "引き落としを登録する", "引き落とし日を確認する", "生活保護費を記録する", "家賃・管理費を一括で口座から引く", "使えるお金を見る", "残高を見る", "初期残高を入れる", "編集・削除で残高が戻るか見る", "二重入力を確認する", "PASMOに現金チャージする", "クレジットとポイントを見る", "返済ページを確認する", "引き落とし日の残高不足を見る", "月が変わったときの集計と持ち越しを見る", "家計簿を確認する（キーボード時も残高が見えるか）", "メモを作る", "メモを編集する", "メモを削除する", "メモをゴミ箱から戻す", "フォルダを作る", "Todoを作る", "Todoを完了にする", "Todoを削除する", "連絡帳を見る", "メモを確認する", "ミカサで水と言う", "ミカサで予定を作る", "ミカサで食事を作る", "ミカサで家計簿を作る（口座が絞られているか）", "ミカサをキャンセルする", "インサイトを見る", "昨日の振り返りを見る", "振り返りをコピーする", "検索する", "全体を確認する（確認画面が1画面に収まるか）", "バックアップを保存する", "バックアップをコピーする", "復元する", "再起動して記録を見る", "全部確認する"];
+const TUTORIAL_STAGES=["プロフィールを入れる", "体重を入れる", "予定を1件作る", "予定を編集する", "予定を完了にする", "予定をゴミ箱から戻す", "予定を完全に削除する", "繰り返し予定を作る", "終日予定を作る", "予定にメモを付ける", "カレンダーで予定を見る", "NOW表示を確認する", "予定の重なり確認を見る", "予定を検索する", "タイムラインで予定を見る", "予定をキャンセルする", "予定の時刻を変更する", "予定のカテゴリを変える", "明日の予定を作る", "予定を全部確認する", "朝食を記録する", "昼食を記録する", "夕食を記録する", "間食を記録する", "食事を編集する", "食事を削除する", "写真を付ける", "写真を消す", "セットを保存する", "セットを使う", "カロリー残りを見る", "食事を検索する", "昨日の食事を見る", "食事をキャンセルする", "食事を確認する", "運動を記録する", "運動を編集する", "運動を削除する", "散歩を記録する", "筋トレを記録する", "水を1杯飲む", "水を減らす", "水の目標を見る", "体重を記録する", "体重を編集する", "運動を検索する", "インサイトで運動を見る", "運動をキャンセルする", "水をキャンセルする", "運動を確認する", "生活保護費を銀行に入れる", "工賃を現金に入れる", "現金で支出する", "銀行から支出する", "PayPayで支出する", "PayPay不足分ちょうどチャージ", "PayPay不足+5,000円チャージ", "家計簿を編集して残高差額を見る", "家計簿を削除して残高が戻る", "銀行→PayPay振替", "銀行→現金振替", "現金→銀行振替", "現金→PASMO振替", "現金→業務スーパー振替", "現金→エコス振替", "同額・振替先違いを2件記録", "同じ振替を今回も追加", "同じ振替を既存記録を修正", "家賃・管理費を一括で引く", "引き落とし3件の累積残高を見る", "実質あと使える額を見る", "残高の内訳を見る", "初期残高を入れる", "月を切り替えて集計を見る", "家計簿を確認する（戻るは左上）", "メモを作る", "メモを編集する", "メモを削除する", "メモをゴミ箱から戻す", "フォルダを作る", "Todoを作る", "Todoを完了にする", "Todoを削除する", "連絡帳を見る", "メモを確認する", "ミカサで水と言う", "ミカサで予定を作る", "ミカサで食事を作る", "ミカサで家計簿を作る（口座が絞られているか）", "ミカサをキャンセルする", "インサイトを見る", "昨日の振り返りを見る", "振り返りをコピーする", "検索する", "全体を確認する（確認画面が1画面に収まるか）", "バックアップを保存する", "バックアップをコピーする", "復元する", "再起動して記録を見る", "全部確認する"];
 const TUTORIAL_GROUPS=[["予定",20],["食事",15],["運動・水",15],["家計簿",25],["メモ・Todo",10],["ミカサ・インサイト",10],["保存・復元",5]];
+function tutorialGroupOf(n){let s=0;for(const [g,c] of TUTORIAL_GROUPS){if(n>s&&n<=s+c)return g;s+=c}return ""}
+function tutorialOff(){if(!data.tutorialOff||typeof data.tutorialOff!=="object")data.tutorialOff={};return data.tutorialOff}
+function tutorialEnabled(n){const o=tutorialOff();return !o.all&&!o[tutorialGroupOf(n)]}
+function toggleTutorial(key){const o=tutorialOff();o[key]=!o[key];save();render()}
 
 function toggleDrawerPin(){ui.drawerPinned=!ui.drawerPinned;const d=document.querySelector(".drawer");if(d)d.classList.toggle("pinned",ui.drawerPinned);const b=document.getElementById("drawer-pin");if(b){b.textContent=ui.drawerPinned?"固定中":"固定";b.style.background=ui.drawerPinned?"#dbeafe":""}toast(ui.drawerPinned?"左メニューを固定しました":"固定を外しました")}
 function startDrawerDrag(e){if(ui.drawerPinned)return;e.preventDefault();const d=document.querySelector(".drawer");const move=ev=>{d.style.width=Math.max(180,Math.min(window.innerWidth*0.92,ev.clientX))+"px"};const up=()=>{document.removeEventListener("pointermove",move);document.removeEventListener("pointerup",up)};document.addEventListener("pointermove",move);document.addEventListener("pointerup",up)}
@@ -13627,11 +13631,14 @@ function tutorialHTML(){autoStages();
  const d=deviceChecksData();let n=0,done=0;
  let next=1;while(next<=100&&d['stage'+next])next++;
  let totalDone=0;for(let i=1;i<=100;i++)if(d["stage"+i])totalDone++;
- let h='<details class="acc"><summary>動作確認チュートリアル（全体 '+totalDone+'／100）</summary><div class="inner"><p><b>❗️ 次はステージ '+next+'：'+esc(TUTORIAL_STAGES[next-1]||'完了')+'</b></p><p class="muted">やったものは自動で済みになります。ステージ名をタップすると、そのページへ行きます。</p>';
+ const off=tutorialOff();
+ let h='<details class="acc"><summary>動作確認チュートリアル（全体 '+totalDone+'／100）</summary><div class="inner">'
+ +'<div class="row"><span class="grow"><b>チュートリアル全体</b></span><button type="button" class="btn small '+(off.all?"":"primary")+'" onclick="toggleTutorial(\'all\')">'+(off.all?"OFF":"ON")+'</button></div>'
+ +'<p><b>❗️ 次はステージ '+next+'：'+esc(TUTORIAL_STAGES[next-1]||'完了')+'</b></p><p class="muted">やったものは自動で済みになります。ステージ名をタップすると、そのページへ行きます。カテゴリごとにON／OFFできます。OFFのカテゴリは次に進む順番から外れます。</p>';
  for(const [g,c] of TUTORIAL_GROUPS){
   const start=n+1;let gd=0;for(let i=1;i<=c;i++)if(d["stage"+(n+i)])gd++;
   const unlocked=start===1||done>=start-1;
-  h+='<h3>'+g+'（'+gd+'／'+c+'）</h3>';
+  h+='<div class="row"><h3 class="grow">'+g+'（'+gd+'／'+c+'）</h3><button type="button" class="btn small '+(off[g]?"":"primary")+'" onclick="toggleTutorial(\''+g+'\')">'+(off[g]?"OFF":"ON")+'</button></div>';
   if(!unlocked)h+='<p class="muted">前のカテゴリをクリアすると開きます。</p>';
   else for(let i=1;i<=c;i++){const id="stage"+(n+i);h+='<div class="row"><button type="button" class="btn small '+(d[id]?"primary":"")+'" onclick="toggleDeviceCheck(\''+id+'\')">'+(d[id]?"✓":"確認")+'</button><span class="grow" style="cursor:pointer" onclick="goTutorialStage('+(n+i)+')"><b>ステージ '+(n+i)+'</b><small>'+esc(TUTORIAL_STAGES[n+i-1])+'</small></span></div>'}
   n+=c;done+=gd;
@@ -13769,6 +13776,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月20日","v10.28.170","家計簿チュートリアルを振替・チャージ・重複確認まで細かく作り直し、全体とカテゴリごとのON／OFFを追加。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.169","同じ内容の振替確認を「今回も追加」「既存記録を修正」に変更。複数回のチャージ・振替を正当な追加として記録できる。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.168","重複検索で自分自身を除外し、保存前に振替元・振替先・金額をログに出すようにした。残高は記録から毎回計算する方式のまま。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.167","重複確認に「別に記録する」を追加。同じ振替をもう一度記録できるようにし、確認画面に振替先も表示。既存の記録はそのまま"],
