@@ -3711,8 +3711,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.167";
-const APP_BUILD="2026/12/20 11:43";
+const APP_VERSION="v10.28.168";
+const APP_BUILD="2026/12/20 11:55";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -8450,7 +8450,8 @@ function saveFin(continueInput){
   rec={type:f.type,date:f.date,amount,categoryId:f.type==="transfer"?"":f.categoryId,accountId:sourceId,toAccountId:f.type==="transfer"?f.toAccountId:"",memo:f.memo,split:null};
  }
  if(!f.id&&!ui.finDupOk){
-  const dup=(data.transactions||[]).find(t=>t&&!t.deletedAt&&t.date===rec.date&&t.type===rec.type&&t.amount===rec.amount&&t.categoryId===rec.categoryId&&t.accountId===rec.accountId&&(t.toAccountId||"")===(rec.toAccountId||"")&&(t.memo||"")===(rec.memo||""));
+  console.log("[TRANSFER CHECK]",{id:rec.id||"",fromId:rec.accountId,toId:rec.toAccountId||"",amount:rec.amount,memo:rec.memo||""});
+  const dup=(data.transactions||[]).find(t=>t&&!t.deletedAt&&t.id!==(rec.id||"")&&t.date===rec.date&&t.type===rec.type&&t.amount===rec.amount&&t.categoryId===rec.categoryId&&t.accountId===rec.accountId&&(t.toAccountId||"")===(rec.toAccountId||"")&&(t.memo||"")===(rec.memo||""));
   if(dup){
    const label=r=>dateLabel(r.date)+"\n"+yen(r.amount)+"\n"+accName(r.accountId)+(r.toAccountId?" → "+accName(r.toAccountId):"")+(r.memo?"\n"+r.memo:"");
    markStageSave(69);
@@ -13767,6 +13768,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月20日","v10.28.168","重複検索で自分自身を除外し、保存前に振替元・振替先・金額をログに出すようにした。残高は記録から毎回計算する方式のまま。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.167","重複確認に「別に記録する」を追加。同じ振替をもう一度記録できるようにし、確認画面に振替先も表示。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.166","振替元を振替先で固定する処理を、ミカサ・チャージ・複製など残りの入口にも全部通した。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.165","二重入力チェックで振替先も比べるようにした。銀行→PayPayと銀行→現金のように振替先が違う記録は、上書き確認を出さず別々に記録できる。既存の記録はそのまま"],
