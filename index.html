@@ -3722,8 +3722,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.176";
-const APP_BUILD="2026/12/20 13:41";
+const APP_VERSION="v10.28.177";
+const APP_BUILD="2026/12/20 13:43";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -13793,6 +13793,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月20日","v10.28.177","初期残高を収入項目を選んで収入記録に変えるボタンを設定に追加。記録に表示され編集・削除できる。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.176","残高不足時に収入を自動追加しないようにし、友達送金は銀行からの不足分チャージを明示して選ぶ形にした。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.175","PayPayボタンを友達に送る／友達から受け取った／チャージするにし、PASMO・スーパーのチャージ欄を隠した。残高不足の全画面で収入項目を選んで記録でき、番号違いと不足時は記録せず止める。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.174","プロフィールの体重と保存ボタンを統合し、性別ボタンを押してもプロフィールが閉じないようにした。既存の記録はそのまま"],
@@ -14354,7 +14355,9 @@ function settingsHTML(){
  h+='<div class="set-group">お金</div>';
  h+='<details class="acc" id="initials-section"'+(ui.openInitials?" open":"")+'><summary>口座と初期残高'+helpBtn("initialBalance")+'</summary><div class="inner">'+helpBox("initialBalance")
   +data.accounts.map(a=>'<details class="acc" style="margin:6px 0"><summary>'+esc(a.name)+'（現在の残高 '+yen(balanceOf(a.id))+'）</summary><div class="inner"><label class="field"><span>初期残高（円）</span>'
-    +'<input type="text" inputmode="numeric" id="init-'+a.id+'" value="'+esc(fmtAmt(a.initial))+'" aria-label="初期残高" oninput="fmtMoney(this)"></label></div></details>').join("")
+    +'<input type="text" inputmode="numeric" id="init-'+a.id+'" value="'+esc(fmtAmt(a.initial))+'" aria-label="初期残高" oninput="fmtMoney(this)"></label>'
+    +(Number(a.initial)?'<button class="btn full" style="margin-top:8px" onclick="convertInitialToIncome(\''+a.id+'\')">初期残高を収入記録に変える</button>':"")
+    +'</div></details>').join("")
   +'<button class="btn primary full" onclick="saveInitials()">初期残高を保存</button>'
   +'<label class="field" style="margin-top:12px"><span>食費の月予算（円、0でなし）</span><input type="text" inputmode="numeric" id="budget-food" value="'+esc(fmtAmt(data.budgetFood||""))+'" oninput="fmtMoney(this)"></label>'
   +'<button class="btn blue full" onclick="data.budgetFood=parseAmt(document.getElementById(\'budget-food\').value)||0;save();toast(\'予算を保存しました\');render()">予算を保存</button></div></details>';
@@ -14444,6 +14447,21 @@ function saveProfile(){
   data.weatherCache=null;weatherState={status:"idle",key:"",failedAt:0};
  }
  markStage(1);save();toast("プロフィールを保存しました");render();
+}
+function convertInitialToIncome(accountId){
+ const acc=byId(data.accounts,accountId);if(!acc)return;
+ const amount=Math.round(Number(acc.initial)||0);
+ if(amount<=0){alert("初期残高がありません");return}
+ const cats=data.incomeCats||[];
+ const list=cats.map((c,i)=>(i+1)+". "+c.name).join("\n");
+ const pick=prompt(accName(accountId)+"の初期残高 "+yen(amount)+" を、どの収入として記録しますか？\n番号を選んでください。\n"+list);
+ if(pick===null)return;
+ const idx=parseInt(String(pick).trim(),10);
+ if(!Number.isInteger(idx)||idx<1||idx>cats.length){alert("番号が正しくありません。変更しませんでした。");return}
+ const cat=cats[idx-1];
+ acc.initial=0;
+ data.transactions.push({id:uid(),type:"income",date:today(),amount,categoryId:cat.id,accountId,toAccountId:"",memo:cat.name,split:null,deletedAt:null});
+ save();toast("収入記録に変えました。家計簿の記録に出ます");render();
 }
 function saveInitials(){for(const a of data.accounts)a.initial=parseAmt($("init-"+a.id).value)||0;if(!allInitialZero())data.balanceGuideDone=true;markStage(67);save();toast("初期残高を保存しました");render()}
 function restoreTrash(kind,id){
