@@ -3711,8 +3711,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.165";
-const APP_BUILD="2026/12/20 11:23";
+const APP_VERSION="v10.28.166";
+const APP_BUILD="2026/12/20 11:36";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -4230,7 +4230,7 @@ function duplicateSched(id){
 function duplicateTx(id){
  const t=byId(data.transactions,id);if(!t)return;
  const rec={type:t.type,date:today(),amount:t.amount,categoryId:t.categoryId,
-  accountId:t.type==="transfer"?chargeSourceId(t.accountId,t.toAccountId):t.accountId,
+  accountId:t.type==="transfer"?transferSourceId(t.accountId,t.toAccountId):t.accountId,
   toAccountId:t.toAccountId||"",memo:t.memo||"",split:t.split?JSON.parse(JSON.stringify(t.split)):null};
  if(!validateTxBalance(rec,"")){render();return}
  data.transactions.push({id:uid(),...rec,deletedAt:null});
@@ -8540,7 +8540,7 @@ function supermarketSectionHTML(){
   +"</div></details>";
 }
 function quickStoreCharge(fromId,toId){
- fromId=chargeSourceId(fromId,toId);
+ fromId=transferSourceId(fromId,toId);
  const v=prompt(accName(toId)+"にいくらチャージしましたか？（円）\n"+accName(fromId)+" → "+accName(toId)+" の振替として記録します");
  const amount=Math.round(parseAmt(v));if(!amount||amount<=0)return;
  const rec={type:"transfer",date:today(),amount,categoryId:"",accountId:fromId,toAccountId:toId,memo:accName(toId)+"へチャージ",split:null};
@@ -10257,7 +10257,7 @@ function saveDraft(){
  else if(d.kind==="transfer"||d.kind==="finance"){markStage(89);
   const cat=d.data.categoryId||(d.data.type==="income"?data.incomeCats.at(-1).id:data.expenseCats.at(-1).id);
   if(!(Number(d.data.amount)>0)){alert("金額を入力してください。登録を中止しました。");return}
-  const rec={type:d.data.type,date:d.data.date,amount:Math.round(Number(d.data.amount)),categoryId:d.data.type==="transfer"?"":cat,accountId:d.data.type==="transfer"?chargeSourceId(d.data.accountId,d.data.toAccountId):d.data.accountId,toAccountId:d.data.toAccountId||"",memo:d.data.memo||"",split:null};
+  const rec={type:d.data.type,date:d.data.date,amount:Math.round(Number(d.data.amount)),categoryId:d.data.type==="transfer"?"":cat,accountId:d.data.type==="transfer"?transferSourceId(d.data.accountId,d.data.toAccountId):d.data.accountId,toAccountId:d.data.toAccountId||"",memo:d.data.memo||"",split:null};
   let topupRec=null;
   if(ui.paypayTopupCtx==="draft"&&rec.type==="expense"&&rec.accountId==="paypay"){
    const t=preparePaypayTopup("draft",rec.amount,"",rec.date);if(!t)return;topupRec=t.rec;
@@ -10468,7 +10468,7 @@ function wizPick(value){
  if(step.key==="openReceipt"){ui.wiz=null;mikasaInfoAction("receipt");return}
  w.a[step.key]=value;
  if(w.cat==="finance"&&w.a.kind==="transfer"){
-  if(step.key==="accountId")w.a.accountId=chargeSourceId(value,w.a.toAccountId);
+  if(step.key==="accountId")w.a.accountId=transferSourceId(value,w.a.toAccountId);
   if(step.key==="toAccountId"&&isCashOnlyChargeAccount(value))w.a.accountId="cash";
  }
  w.i++;render();
@@ -10652,7 +10652,7 @@ function wizSummary(){
   else if(a.categoryId==="__rent")lines.push("家賃・管理費（一括）","家賃："+yen(a.rent||0)+"＋管理費："+yen(a.kanri||0)+"＝"+yen((a.rent||0)+(a.kanri||0)),"引き落とし："+accName(a.accountId),(a.memo?"メモ："+a.memo:""));
   else if(a.kind==="paypay"&&a.paypayKind==="charge")lines.push("PayPayチャージ","銀行口座 → PayPay","金額："+yen(a.amount||0));
   else if(a.kind==="pasmo")lines.push("PASMOチャージ","現金 → PASMO","金額："+yen(a.amount||0));
-  else if(a.kind==="transfer")lines.push("振替",accName(chargeSourceId(a.accountId,a.toAccountId))+" → "+accName(a.toAccountId),"金額："+yen(a.amount||0));
+  else if(a.kind==="transfer")lines.push("振替",accName(transferSourceId(a.accountId,a.toAccountId))+" → "+accName(a.toAccountId),"金額："+yen(a.amount||0));
   else if(a.kind==="paypay"&&(a.paypayKind==="friendOut"||a.paypayKind==="friendIn"))
    lines.push(a.paypayKind==="friendOut"?"友達にPayPay送金":"友達からPayPay受け取り",
      (a.friendName?"相手："+a.friendName:""),"金額："+yen(a.amount||0));
@@ -10675,13 +10675,13 @@ function wizFinanceNeed(){
  if(a.categoryId==="__rent")return{accountId:a.accountId||"bank",amount:(Number(a.rent)||0)+(Number(a.kanri)||0),switchable:true};
  if(a.kind==="paypay"&&a.paypayKind==="charge")return{accountId:"bank",amount:Number(a.amount)||0,switchable:false};
  if(a.kind==="pasmo")return{accountId:"cash",amount:Number(a.amount)||0,switchable:false};
- if(a.kind==="transfer")return{accountId:chargeSourceId(a.accountId,a.toAccountId),amount:Number(a.amount)||0,switchable:!isCashOnlyChargeAccount(a.toAccountId)};
+ if(a.kind==="transfer")return{accountId:transferSourceId(a.accountId,a.toAccountId),amount:Number(a.amount)||0,switchable:!isCashOnlyChargeAccount(a.toAccountId)};
  if(a.kind==="paypay"&&a.paypayKind==="friendOut")return{accountId:"paypay",amount:Number(a.amount)||0,switchable:false,topup:true};
  if(a.kind==="expense")return{accountId:a.accountId,amount:Number(a.amount)||0,switchable:true,topup:a.accountId==="paypay"};
  if(a.kind==="debt"&&a.linked!=="no")return{accountId:a.accountId,amount:Number(a.amount)||0,switchable:true,topup:a.accountId==="paypay"};
  return null;
 }
-function wizFixAccount(id){if(ui.wiz){ui.wiz.a.accountId=ui.wiz.a.kind==="transfer"?chargeSourceId(id,ui.wiz.a.toAccountId):id;render()}}
+function wizFixAccount(id){if(ui.wiz){ui.wiz.a.accountId=ui.wiz.a.kind==="transfer"?transferSourceId(id,ui.wiz.a.toAccountId):id;render()}}
 function wizBalanceFixHTML(){
  const need=wizFinanceNeed();
  if(!need)return"";
@@ -10745,7 +10745,7 @@ function wizSave(){
   else if(a.kind==="pasmo")
    rec={type:"transfer",date:today(),amount:a.amount,categoryId:"",accountId:"cash",toAccountId:"pasmo",memo:"PASMOチャージ（現金）",split:null};
   else if(a.kind==="transfer")
-   rec={type:"transfer",date:today(),amount:a.amount,categoryId:"",accountId:chargeSourceId(a.accountId,a.toAccountId),toAccountId:a.toAccountId,memo:"",split:null};
+   rec={type:"transfer",date:today(),amount:a.amount,categoryId:"",accountId:transferSourceId(a.accountId,a.toAccountId),toAccountId:a.toAccountId,memo:"",split:null};
   else if(a.kind==="paypay"&&(a.paypayKind==="friendOut"||a.paypayKind==="friendIn")){
    const income=a.paypayKind==="friendIn";
    const cat=income?(data.incomeCats.find(c=>c.name==="その他")||data.incomeCats[0])
@@ -10813,7 +10813,7 @@ function wizFinPreview(){
   return{label,value:yen(previewBalance("pasmo",rec,"")),sub};
  }
  if(a.kind==="transfer"){
-  rec={type:"transfer",amount,accountId:chargeSourceId(a.accountId||"bank",a.toAccountId||"paypay"),toAccountId:a.toAccountId||"paypay"};
+  rec={type:"transfer",amount,accountId:transferSourceId(a.accountId||"bank",a.toAccountId||"paypay"),toAccountId:a.toAccountId||"paypay"};
   label="振替 "+yen(amount);
   sub=accName(rec.accountId)+" → "+accName(rec.toAccountId);
   return{label,value:yen(previewBalance(rec.accountId,rec,"")),sub};
@@ -13764,6 +13764,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月20日","v10.28.166","振替元を振替先で固定する処理を、ミカサ・チャージ・複製など残りの入口にも全部通した。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.165","二重入力チェックで振替先も比べるようにした。銀行→PayPayと銀行→現金のように振替先が違う記録は、上書き確認を出さず別々に記録できる。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.164","お金ページ約14画面の戻る・閉じるを左上にそろえた。家計簿入力の戻るも左上へ。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.163","振替元が振替先で決まる形を保存時にも強制。PayPay・現金へは銀行口座から、銀行・PASMO・スーパーへは現金からに固定し、古い選択が残ってもずれないようにした。既存の記録はそのまま"],
