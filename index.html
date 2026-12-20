@@ -3723,8 +3723,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.184";
-const APP_BUILD="2026/12/20 15:31";
+const APP_VERSION="v10.28.185";
+const APP_BUILD="2026/12/20 15:40";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -13594,9 +13594,23 @@ function resetDeviceChecks(){data.deviceChecks={};save();render()}
 const TUTORIAL_STAGES=["プロフィールを入れる", "体重を入れる", "予定を1件作る", "予定を編集する", "予定を完了にする", "予定をゴミ箱から戻す", "予定を完全に削除する", "繰り返し予定を作る", "終日予定を作る", "予定にメモを付ける", "カレンダーで予定を見る", "NOW表示を確認する", "予定の重なり確認を見る", "予定を検索する", "タイムラインで予定を見る", "予定をキャンセルする", "予定の時刻を変更する", "予定のカテゴリを変える", "明日の予定を作る", "予定を全部確認する", "朝食を記録する", "昼食を記録する", "夕食を記録する", "間食を記録する", "食事を編集する", "食事を削除する", "写真を付ける", "写真を消す", "セットを保存する", "セットを使う", "カロリー残りを見る", "食事を検索する", "昨日の食事を見る", "食事をキャンセルする", "食事を確認する", "運動を記録する", "運動を編集する", "運動を削除する", "散歩を記録する", "筋トレを記録する", "水を1杯飲む", "水を減らす", "水の目標を見る", "体重を記録する", "体重を編集する", "運動を検索する", "インサイトで運動を見る", "運動をキャンセルする", "水をキャンセルする", "運動を確認する", "生活保護費を銀行に入れる", "工賃を現金に入れる", "現金で支出する", "銀行から支出する", "PayPayで支出する", "PayPay不足分ちょうどチャージ", "PayPay不足+5,000円チャージ", "家計簿を編集して残高差額を見る", "家計簿を削除して残高が戻る", "銀行→PayPay振替", "銀行→現金振替", "現金→銀行振替", "現金→PASMO振替", "現金→業務スーパー振替", "現金→エコス振替", "同額・振替先違いを2件記録", "同じ振替を今回も追加", "同じ振替を既存記録を修正", "家賃・管理費を一括で引く", "引き落とし3件の累積残高を見る", "実質あと使える額を見る", "残高の内訳を見る", "初期残高を入れる", "月を切り替えて集計を見る", "家計簿を確認する（戻るは左上）", "メモを作る", "メモを編集する", "メモを削除する", "メモをゴミ箱から戻す", "フォルダを作る", "Todoを作る", "Todoを完了にする", "Todoを削除する", "連絡帳を見る", "メモを確認する", "ミカサで水と言う", "ミカサで予定を作る", "ミカサで食事を作る", "ミカサで家計簿を作る（口座が絞られているか）", "ミカサをキャンセルする", "インサイトを見る", "昨日の振り返りを見る", "振り返りをコピーする", "検索する", "全体を確認する（確認画面が1画面に収まるか）", "バックアップを保存する", "バックアップをコピーする", "復元する", "再起動して記録を見る", "全部確認する"];
 const TUTORIAL_GROUPS=[["予定",20],["食事",15],["運動・水",15],["家計簿",25],["メモ・Todo",10],["ミカサ・インサイト",10],["保存・復元",5]];
 function tutorialGroupOf(n){let s=0;for(const [g,c] of TUTORIAL_GROUPS){if(n>s&&n<=s+c)return g;s+=c}return ""}
-function tutorialOff(){if(!data.tutorialOff||typeof data.tutorialOff!=="object")data.tutorialOff={};return data.tutorialOff}
+function tutorialOff(){
+ if(!data.tutorialOff||typeof data.tutorialOff!=="object"||Array.isArray(data.tutorialOff))data.tutorialOff={};
+ /* v10.28.185: 初回移行時は、アップデートのたびに案内が出ないよう全カテゴリをOFFにする。
+    ユーザーが一度でも設定した後は、そのON/OFFを保持する。 */
+ if(!data.tutorialPrefsInitialized){
+  data.tutorialOff.all=true;
+  for(const [g] of TUTORIAL_GROUPS)data.tutorialOff[g]=true;
+  data.tutorialPrefsInitialized=true;
+  try{save()}catch(e){}
+ }
+ return data.tutorialOff;
+}
 function tutorialEnabled(n){const o=tutorialOff();return !o.all&&!o[tutorialGroupOf(n)]}
-function toggleTutorial(key){const o=tutorialOff();o[key]=!o[key];save();render()}
+function toggleTutorial(key){const o=tutorialOff();o[key]=!o[key];if(key!=="all"&&o[key]===false)o.all=false;save();render()}
+function tutorialSwitchHTML(key,checked){
+ return '<label class="switch tutorial-switch" aria-label="'+esc(key)+'を'+(checked?"OFF":"ON")+'にする"><input type="checkbox" '+(checked?"checked":"")+' onchange="toggleTutorial(\''+key+'\')"><span class="track"></span></label><span class="switch-state tutorial-switch-state">'+(checked?"ON":"OFF")+'</span>';
+}
 
 function toggleDrawerPin(){ui.drawerPinned=!ui.drawerPinned;const d=document.querySelector(".drawer");if(d)d.classList.toggle("pinned",ui.drawerPinned);const b=document.getElementById("drawer-pin");if(b){b.textContent=ui.drawerPinned?"固定中":"固定";b.style.background=ui.drawerPinned?"#dbeafe":""}toast(ui.drawerPinned?"左メニューを固定しました":"固定を外しました")}
 function startDrawerDrag(e){if(ui.drawerPinned)return;e.preventDefault();const d=document.querySelector(".drawer");const move=ev=>{d.style.width=Math.max(180,Math.min(window.innerWidth*0.92,ev.clientX))+"px"};const up=()=>{document.removeEventListener("pointermove",move);document.removeEventListener("pointerup",up)};document.addEventListener("pointermove",move);document.addEventListener("pointerup",up)}
@@ -13662,18 +13676,20 @@ function autoStages(){
 function resetTutorial(){const d=deviceChecksData();for(let i=1;i<=100;i++)delete d["stage"+i];d.tutorialResetAt=true;save();render();toast("チュートリアルをリセットしました")}
 function tutorialHTML(){autoStages();
  const d=deviceChecksData();let n=0,done=0;
- let next=1;while(next<=100&&d['stage'+next])next++;
+ let next=1;while(next<=100&&(d['stage'+next]||!tutorialEnabled(next)))next++;
  let totalDone=0;for(let i=1;i<=100;i++)if(d["stage"+i])totalDone++;
  const off=tutorialOff();
  let h='<details class="acc"'+(ui.tutorialOpen?" open":"")+' ontoggle="ui.tutorialOpen=this.open"><summary>動作確認チュートリアル（全体 '+totalDone+'／100）</summary><div class="inner">'
- +'<div class="row"><span class="grow"><b>チュートリアル全体</b></span><button type="button" class="btn small '+(off.all?"":"primary")+'" onclick="toggleTutorial(\'all\')">'+(off.all?"OFF":"ON")+'</button></div>'
- +'<p><b>❗️ 次はステージ '+next+'：'+esc(TUTORIAL_STAGES[next-1]||'完了')+'</b></p><p class="muted">やったものは自動で済みになります。ステージ名をタップすると、そのページへ行きます。カテゴリごとにON／OFFできます。OFFのカテゴリは次に進む順番から外れます。</p>';
+ +'<div class="row tutorial-control-row"><span class="grow"><b>チュートリアル全体</b><small>案内の表示</small></span><span class="tutorial-switch-wrap">'+tutorialSwitchHTML('all',!off.all)+'</span></div>'
+ +'<p><b>'+(next<=100?'❗️ 次はステージ '+next+'：'+esc(TUTORIAL_STAGES[next-1]):'現在ONのチュートリアルはありません')+'</b></p><p class="muted">やったものは自動で済みになります。ステージ名をタップすると、そのページへ行きます。カテゴリごとにON／OFFできます。OFFのカテゴリは次に進む順番から外れます。</p>';
  for(const [g,c] of TUTORIAL_GROUPS){
   const start=n+1;let gd=0;for(let i=1;i<=c;i++)if(d["stage"+(n+i)])gd++;
   const unlocked=start===1||done>=start-1;
-  h+='<div class="row"><h3 class="grow">'+g+'（'+gd+'／'+c+'）</h3><button type="button" class="btn small '+(off[g]?"":"primary")+'" onclick="toggleTutorial(\''+g+'\')">'+(off[g]?"OFF":"ON")+'</button></div>';
-  if(!unlocked)h+='<p class="muted">前のカテゴリをクリアすると開きます。</p>';
-  else for(let i=1;i<=c;i++){const id="stage"+(n+i);h+='<div class="row"><button type="button" class="btn small '+(d[id]?"primary":"")+'" onclick="toggleDeviceCheck(\''+id+'\')">'+(d[id]?"✓":"確認")+'</button><span class="grow" style="cursor:pointer" onclick="goTutorialStage('+(n+i)+')"><b>ステージ '+(n+i)+'</b><small>'+esc(TUTORIAL_STAGES[n+i-1])+'</small></span></div>'}
+  const catState=off[g]?"確認済み":(gd===c?"確認済み":"未確認");
+  h+='<div class="row tutorial-control-row"><h3 class="grow">'+g+'（'+gd+'／'+c+'） <small class="tutorial-status '+(catState==="確認済み"?"done":"pending")+'">'+catState+'</small></h3><span class="tutorial-switch-wrap">'+tutorialSwitchHTML(g,!off[g])+'</span></div>';
+  if(off[g])h+='<p class="muted">このカテゴリはOFF（確認済み扱い）です。必要なときにONにできます。</p>';
+  else if(!unlocked)h+='<p class="muted">前のカテゴリをクリアすると開きます。</p>';
+  else for(let i=1;i<=c;i++){const id="stage"+(n+i);h+='<div class="row"><button type="button" class="btn small '+(d[id]?"primary":"")+'" onclick="toggleDeviceCheck(\''+id+'\')">'+(d[id]?"確認済み":"未確認")+'</button><span class="grow" style="cursor:pointer" onclick="goTutorialStage('+(n+i)+')"><b>ステージ '+(n+i)+'</b><small>'+esc(TUTORIAL_STAGES[n+i-1])+'</small></span></div>'}
   n+=c;done+=gd;
  }
  h+='<p><b>全体 '+done+'／100</b></p><button type="button" class="btn full" onclick="resetTutorial()">チュートリアルをリセット</button></div></details>';
@@ -13809,6 +13825,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月20日","v10.28.185","チュートリアルの初回状態を全カテゴリOFF・確認済み扱いに変更。カテゴリごとに未確認／確認済みを表示し、各ステージも未確認／確認済みの文字で切り替え。アップデートのたびにチュートリアルが再発動する問題を防止。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.184","iPhone幅で会議室・更新・設定の文字が縦に折れないようヘッダー幅と改行を修正。本文の左右寄り・半端な改行を整理。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.183","下部ナビの表示を「記録」に変更。記録ページの1日のタイムラインとカレンダー切り替えは維持し、予定・食事・運動・お金・体調・Todoの絞り込みタブを追加。初期表示はすべて。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.182","下部ナビの中央＋ボタンがタイムライン文字に重ならないよう配置を修正。Amazon支出カテゴリを既存データにも追加。チュートリアルのON／OFFで開閉状態を保持。予定ページとタイムラインのカレンダー表示を統一。残高不足チェックも画像登録経路へ適用。既存の記録はそのまま"],
@@ -15498,6 +15515,20 @@ countOtherAccess();migratePhotosToIDB().then(()=>cleanupOrphanPhotos());
  .apphead-btns .setbtn,.apphead-btns a.setbtn{padding-left:7px!important;padding-right:7px!important;font-size:15px}
  .apphead-btns a.setbtn{min-width:56px}
 }
+</style>
+
+<style id="my-life-tutorial-status-v185">
+.tutorial-status{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:12px!important;font-weight:900;vertical-align:middle}
+.tutorial-status.done{background:#e8f5ed;color:#237342}
+.tutorial-status.pending{background:#fff1d8;color:#946200}
+</style>
+
+<style id="my-life-tutorial-switch-v185">
+.tutorial-control-row{min-height:58px}
+.tutorial-switch-wrap{display:flex;align-items:center;gap:8px;flex:none}
+.tutorial-switch{width:58px;height:34px}
+.tutorial-switch-state{min-width:32px;font-size:15px!important;font-weight:900}
+.tutorial-switch input:checked+.track{background:#34c759}
 </style>
 </body>
 </html>
