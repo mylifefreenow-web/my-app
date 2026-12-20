@@ -3711,8 +3711,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.166";
-const APP_BUILD="2026/12/20 11:36";
+const APP_VERSION="v10.28.167";
+const APP_BUILD="2026/12/20 11:43";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -3753,8 +3753,8 @@ function morningEntryHTML(){
 }
 /* チュートリアル自動完了。やった作業のステージをその場で済みにする */
 const BOOT_HAD_STAGE98=!!(typeof data!=="undefined"&&data&&data.deviceChecks&&data.deviceChecks.stage98);
-function showDupCheck(title,upper,lower,proceed){
- ui.dupCheck={title,upper,lower};window._dupProceed=proceed;render();
+function showDupCheck(title,upper,lower,proceed,addNew){
+ ui.dupCheck={title,upper,lower,canAdd:!!addNew};window._dupProceed=proceed;window._dupAddNew=addNew||null;render();
 }
 function dupCheckHTML(){
  const d=ui.dupCheck;if(!d)return "";
@@ -3762,6 +3762,7 @@ function dupCheckHTML(){
   +'<h2 class="h2">重複しています</h2><p class="muted">'+esc(d.title)+'</p>'
   +'<div class="card" style="border:3px solid #e2605c"><b>今入れたデータ</b><p style="white-space:pre-line;margin:8px 0 0">'+esc(d.upper)+'</p></div>'
   +'<div class="card"><b>既に入力済のデータ</b><p style="white-space:pre-line;margin:8px 0 0">'+esc(d.lower)+'</p></div>'
+  +(d.canAdd?'<button type="button" class="btn primary full" style="margin-bottom:10px" onclick="ui.dupCheck=null;window._dupAddNew&&window._dupAddNew()">別に記録する</button>':"")
   +'<div class="btns"><button type="button" class="btn" style="flex:1;order:0" onclick="ui.dupCheck=null;render()">戻る</button>'
   +'<button type="button" class="btn primary" style="flex:1;order:0" onclick="ui.dupCheck=null;window._dupProceed&&window._dupProceed()">上書きする</button></div></div>';
 }
@@ -8451,9 +8452,11 @@ function saveFin(continueInput){
  if(!f.id&&!ui.finDupOk){
   const dup=(data.transactions||[]).find(t=>t&&!t.deletedAt&&t.date===rec.date&&t.type===rec.type&&t.amount===rec.amount&&t.categoryId===rec.categoryId&&t.accountId===rec.accountId&&(t.toAccountId||"")===(rec.toAccountId||"")&&(t.memo||"")===(rec.memo||""));
   if(dup){
-   const label=r=>dateLabel(r.date)+"\n"+yen(r.amount)+"\n"+accName(r.accountId)+(r.memo?"\n"+r.memo:"");
+   const label=r=>dateLabel(r.date)+"\n"+yen(r.amount)+"\n"+accName(r.accountId)+(r.toAccountId?" → "+accName(r.toAccountId):"")+(r.memo?"\n"+r.memo:"");
    markStageSave(69);
-   showDupCheck("同じ家計簿が既にあります",label(rec),label(dup),()=>{ui.finForm.id=dup.id;ui.finDupOk=true;saveFin(continueInput);ui.finDupOk=false});
+   showDupCheck("同じ家計簿が既にあります",label(rec),label(dup),
+    ()=>{ui.finForm.id=dup.id;ui.finDupOk=true;saveFin(continueInput);ui.finDupOk=false},
+    ()=>{ui.finForm.id="";ui.finDupOk=true;saveFin(continueInput);ui.finDupOk=false});
    return;
   }
  }
@@ -13764,6 +13767,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月20日","v10.28.167","重複確認に「別に記録する」を追加。同じ振替をもう一度記録できるようにし、確認画面に振替先も表示。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.166","振替元を振替先で固定する処理を、ミカサ・チャージ・複製など残りの入口にも全部通した。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.165","二重入力チェックで振替先も比べるようにした。銀行→PayPayと銀行→現金のように振替先が違う記録は、上書き確認を出さず別々に記録できる。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.164","お金ページ約14画面の戻る・閉じるを左上にそろえた。家計簿入力の戻るも左上へ。既存の記録はそのまま"],
