@@ -3724,8 +3724,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.172";
-const APP_BUILD="2026/12/20 13:13";
+const APP_VERSION="v10.28.173";
+const APP_BUILD="2026/12/20 13:14";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -8537,9 +8537,10 @@ function saveFoodBudget(){
 function paypaySectionHTML(){
  return '<details class="acc"><summary>PayPayチャージ・送金'+helpBtn("charge--paypay")+'</summary><div class="inner">'+helpBox("charge--paypay")
   +'<p class="muted">現在の残高：<b>'+yen(balanceOf("paypay"))+'</b></p>'
-  +'<div class="btns"><button class="btn" onclick="quickCharge()">チャージを記録</button>'
-  +'<button class="btn" onclick="quickFriend(-1)">友達に送った</button>'
-  +'<button class="btn" onclick="quickFriend(1)">友達から受け取った</button></div></div></details>';
+  +'<div class="btns"><button class="btn" onclick="quickFriend(-1)">友達に送る</button>'
+  +'<button class="btn" onclick="quickFriend(-1)">友達に送った</button></div>'
+  +'<button class="btn primary full" style="margin-top:8px" onclick="quickCharge()">チャージする</button>'
+  +'<button class="btn small full" style="margin-top:8px" onclick="quickFriend(1)">友達から受け取った</button></div></details>';
 }
 function pasmoSectionHTML(){
  const a=data.accounts.find(x=>x.id==="pasmo"&&!x.archived);if(!a)return"";
@@ -13789,6 +13790,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月20日","v10.28.173","PayPayボタンを「友達に送る／友達に送った／チャージする」の配置にし、受け取りは下に残した。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.172","チャージ等で残高不足のとき、初期残高を直接書き換えず、収入項目を選んで履歴に記録するようにした。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.171","確認画面の同じ内容の案内文も「今回の取引を追加しますか？」にそろえた。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.170","家計簿チュートリアルを振替・チャージ・重複確認まで細かく作り直し、全体とカテゴリごとのON／OFFを追加。既存の記録はそのまま"],
