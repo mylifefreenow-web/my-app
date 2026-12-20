@@ -75,7 +75,10 @@ textarea{min-height:90px}
 .ico{font-size:26px;flex:none}
 .chev{color:var(--sub);font-size:22px}
 details.acc{background:var(--surface);border-radius:var(--r);box-shadow:0 3px 0 var(--line);margin:0 0 var(--gap);padding:4px var(--pad)}
-details.acc>summary{cursor:pointer;font-weight:800;font-size:17px;padding:13px 0;list-style:none;line-height:1.4}
+details.acc>summary{cursor:pointer;font-weight:800;font-size:17px;padding:13px 0;list-style:none;line-height:1.4;transition:color .15s,background .15s}
+details.acc[open]{box-shadow:0 4px 0 var(--line),inset 5px 0 0 var(--blue)}
+details.acc[open]>summary{color:var(--blue-d);font-weight:900;background:linear-gradient(90deg,color-mix(in srgb,var(--blue) 10%,transparent),transparent);padding-left:10px;border-radius:12px}
+details.acc[open]>summary::before{content:"開いています　";font-size:12px;color:var(--sub);font-weight:800;vertical-align:middle}
 details.acc>summary::-webkit-details-marker{display:none}
 details.acc>summary::after{content:"▸";float:right;color:var(--sub);transition:transform .15s}
 details.acc[open]>summary::after{transform:rotate(90deg)}
@@ -2478,8 +2481,9 @@ function setPaypayTopup(ctx,val){
  const el=document.getElementById("ppt-input-"+ctx);
  if(el){el.value=fmtAmt(val);el.focus()}
 }
-function paypayTopupSave(ctx){
+function paypayTopupSave(ctx,selectedAmount){
  ui.paypayTopupCtx=ctx;
+ ui.paypayTopupAmount=selectedAmount?Math.round(Number(selectedAmount)):null;
  try{
   if(ctx==="fin")saveFin();
   else if(ctx==="shop")confirmShop();
@@ -2493,7 +2497,8 @@ function preparePaypayTopup(ctx,amount,excludeId,date){
  const info=paypayTopupInfo(amount,excludeId);
  if(!info)return{rec:null};
  const el=document.getElementById("ppt-input-"+ctx);
- const charge=el?Math.round(parseAmt(el.value)):info.shortage;
+ const direct=ui.paypayTopupCtx===ctx&&Number(ui.paypayTopupAmount)>0?Math.round(Number(ui.paypayTopupAmount)):0;
+ const charge=direct||(el?Math.round(parseAmt(el.value)):info.shortage);
  if(!charge||charge<info.shortage){
   alert("チャージ額は不足分の"+yen(info.shortage)+"以上にしてください。登録を中止しました。");
   if(el)el.focus();
@@ -2529,7 +2534,7 @@ function paypayTopupHTML(ctx,amount,excludeId){
  }
  h+='<p style="margin:10px 0 6px"><b>口座からチャージする金額</b></p>'
   +'<input type="hidden" id="ppt-input-'+ctx+'" value="'+info.shortage+'">'
-  +opts.map(v=>'<button type="button" class="btn primary full" style="margin-top:6px" onclick="setPaypayTopup(\''+ctx+'\','+v+');paypayTopupSave(\''+ctx+'\')">'+yen(v)+'チャージして支払う（PayPay残り '+yen(info.balance+v-info.amount)+'）</button>').join("")
+  +opts.map(v=>'<button type="button" class="btn primary full" style="margin-top:6px" onclick="setPaypayTopup(\''+ctx+'\','+v+');paypayTopupSave(\''+ctx+'\','+v+')">'+yen(v)+'チャージして支払う（PayPay残り '+yen(info.balance+v-info.amount)+'）</button>').join("")
   +'</div>';
  return h;
 }
@@ -3723,7 +3728,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.185";
+const APP_VERSION="v10.28.186";
 const APP_BUILD="2026/12/20 15:40";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -8055,6 +8060,7 @@ function financeHTML(){
  let h=headerHTML("👛 家計簿");
  h+=balanceGuideHTML();
  const total=data.accounts.filter(a=>!a.archived).reduce((s,a)=>s+balanceOf(a.id),0);
+ h+='<div class="card accent" style="padding:12px 14px"><b style="font-size:18px">家計簿のホーム</b><p class="muted" style="margin:3px 0 0">残高を確認して、必要な記録だけを追加できます。</p></div>';
  /* 表面は実質あと使える額だけ。残高合計と口座ごとは折りたたみの中 */
  h+='<details class="acc" open><summary>残高'+helpBtn("financeBalance")+'</summary><div class="inner">'+helpBox("financeBalance")
   +data.accounts.filter(a=>!a.archived).map(a=>'<div class="row rowtap" role="button" tabindex="0" onclick="ui.finAccountId=\''+a.id+'\';render()"><span class="grow">'+esc(a.name)+'</span><b style="font-size:20px" class="'+(balanceOf(a.id)<0?"neg":"")+'">'+yenHTML(balanceOf(a.id))+'</b><span class="chev">›</span></div>').join("")
@@ -8155,12 +8161,14 @@ function financeHTML(){
   +(txs.length?txs.map(txRow).join("")
     :emptyHTML("この月の記録はありません。",'<button class="btn primary" onclick="openFinForm()">＋ 記録する</button>'))
   +'</div></details>';
- h+='<div class="fin-group">ふりかえり</div>';
+ h+='<div class="fin-group">管理・集計・その他</div>';
+ h+='<details class="acc fin-page" ontoggle="ui.finMoreOpen=this.open"'+(ui.finMoreOpen?" open":"")+'><summary>固定費・引き落とし・集計</summary><div class="inner">';
  h+=fixedProposalsHTML();
  h+=debitsHTML();
  h+='<details class="acc fin-page"><summary>タバコ・自販機の集計</summary><div class="inner">'
   +MEMO_STATS.map(c=>memoStatsCardHTML(c)).join("")+'</div></details>';
  h+=debtSummaryCardHTML();
+ h+='</div></details>';
  h+='<div style="height:76px"></div><button class="fab" aria-label="家計簿に記録" onclick="openFinForm()">＋</button>';
  return h+(ui.barMode==="shop"&&ui.shopOpen&&!ui.finFormOpen?shopBarHTML():"")+(ui.finFormOpen?finSheetHTML():"") +(ui.finAccountId?accountHistoryHTML(ui.finAccountId):"")+(ui.finCatId?categoryHistoryHTML(ui.finCatId,ui.finCatType||"expense"):"");
 }
@@ -13825,7 +13833,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月20日","v10.28.185","チュートリアルの初回状態を全カテゴリOFF・確認済み扱いに変更。カテゴリごとに未確認／確認済みを表示し、各ステージも未確認／確認済みの文字で切り替え。アップデートのたびにチュートリアルが再発動する問題を防止。既存の記録はそのまま"],
+ ["2026年12月20日","v10.28.186","PayPay不足分チャージの選択額を保存処理へ直接引き渡し、ループを防止。家計簿を専用画面向けに整理し、開いた項目のタイトルを強調。チュートリアルの初回状態を全カテゴリOFF・確認済み扱いに変更。カテゴリごとに未確認／確認済みを表示し、各ステージも未確認／確認済みの文字で切り替え。アップデートのたびにチュートリアルが再発動する問題を防止。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.184","iPhone幅で会議室・更新・設定の文字が縦に折れないようヘッダー幅と改行を修正。本文の左右寄り・半端な改行を整理。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.183","下部ナビの表示を「記録」に変更。記録ページの1日のタイムラインとカレンダー切り替えは維持し、予定・食事・運動・お金・体調・Todoの絞り込みタブを追加。初期表示はすべて。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.182","下部ナビの中央＋ボタンがタイムライン文字に重ならないよう配置を修正。Amazon支出カテゴリを既存データにも追加。チュートリアルのON／OFFで開閉状態を保持。予定ページとタイムラインのカレンダー表示を統一。残高不足チェックも画像登録経路へ適用。既存の記録はそのまま"],
