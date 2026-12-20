@@ -2010,6 +2010,16 @@ details.acc.usable-acc .usable-label{font-size:20px;font-weight:900}
 /* 専用画面の上下操作を同じ見た目にそろえる */
 .fin-full .sheet-close{min-width:112px;min-height:48px;display:inline-flex;align-items:center;justify-content:center}
 .fin-full>.card>.formactions{margin-top:14px}
+/* v10.28.199: 残高不足の警告を残高カードより前面に出し、閉じるボタンが必ず押せるようにする */
+.balancefix{position:relative;z-index:8}
+.todo-sheet.fin-full:has(.balancefix) .fin-balance{position:static}
+/* v10.28.199: アプリページのタイルを小さくし、アイコンの横にタイトルを置いて1行減らす */
+.app-tiles{gap:8px}
+.app-tiles .app-tile{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;row-gap:1px;align-items:center;padding:9px 12px;min-height:0;border-radius:16px}
+.app-tiles .app-tile .app-ico{grid-column:1;grid-row:1;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;font-size:22px;line-height:1}
+.app-tiles .app-tile b{grid-column:2;grid-row:1;margin:0;font-size:17px;font-weight:800;line-height:1.25;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-tiles .app-tile small{grid-column:1/-1;grid-row:2;margin:0;font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-tiles .app-tile .send-pending-badge{top:4px;right:8px}
 </style>
 </head>
 <body>
@@ -2869,12 +2879,12 @@ function upcomingDebits(ym,housingTotal){
   const parts=t.split&&t.split.length?t.split:[{categoryId:t.categoryId,amount:t.amount}];
   for(const p of parts){
    const cat=byId(data.expenseCats,p.categoryId);
-   if(cat&&(cat.name==="家賃"||cat.name==="管理費"))continue;
+   if(cat&&isHousingCatName(cat.name))continue;
    pool.push({date:t.date,accountId:t.accountId,categoryName:cat?cat.name:"",
     memo:String(t.memo||""),remaining:Math.round(Number(p.amount))||0});
   }
  }
- const housingDebits=debits.filter(x=>x.categoryName==="家賃"||x.categoryName==="管理費"
+ const housingDebits=debits.filter(x=>isHousingCatName(x.categoryName)
   ||/家賃|管理費/.test(String(x.debit.name||"")));
  const housingEstimate=housingDebits.reduce((s,x)=>s+x.amount,0);
  let housingCoverLeft=Math.max(0,Math.round(Number(housingTotal)||0));
@@ -2945,13 +2955,16 @@ function usableMoney(ym){
  const otherIncome=ms.income-hogoIncome;
  const incomeEstimated=hogoIncome===0&&hogoTotal()>0;
  const incomeBase=(incomeEstimated?hogoTotal():hogoIncome)+otherIncome;
+ const ykCat=data.expenseCats.find(c=>c.name==="家賃管理費");
+ const ykRecorded=ykCat?(ms.byCat[ykCat.id]||0):0;
  const rentRecorded=rentCat?(ms.byCat[rentCat.id]||0):0;
  const kanriRecorded=kanriCat?(ms.byCat[kanriCat.id]||0):0;
- const rentDed=rentRecorded>0?rentRecorded:h.rentAid;
- const kanriDed=kanriRecorded>0?kanriRecorded:h.kanriEstimate;
- const housingEstimated=(rentRecorded===0&&h.rentAid>0)||(kanriRecorded===0&&h.kanriEstimate>0);
+ let rentDed=rentRecorded>0?rentRecorded:h.rentAid;
+ let kanriDed=kanriRecorded>0?kanriRecorded:h.kanriEstimate;
+ if(ykRecorded>0){rentDed=rentRecorded+ykRecorded;kanriDed=kanriRecorded}
+ const housingEstimated=ykRecorded>0?false:((rentRecorded===0&&h.rentAid>0)||(kanriRecorded===0&&h.kanriEstimate>0));
  const usable=incomeBase-rentDed-kanriDed;
- const otherExpense=ms.expense-rentRecorded-kanriRecorded;
+ const otherExpense=ms.expense-rentRecorded-kanriRecorded-ykRecorded;
  const remainingBeforeDebits=usable-otherExpense;
  const upcoming=upcomingDebits(ym,rentDed+kanriDed);
  /* 食費予算の残りは、あと食費に使う分として確保する。
@@ -3359,6 +3372,8 @@ function mealRemainingText(date,formKcal,excludeId){
 function exKcalOn(date){return alive(data.exLogs).filter(e=>e.date===date).reduce((s,e)=>s+e.kcal,0)}
 function exerciseKcal(type,minutes,loadKg,sets,reps){
  const w=latestWeight()||65;
+ /* v10.28.199: 軽作業は体重によらず1時間75kcal（2時間150・3時間225・4時間300） */
+ if(isLightWorkType(type))return Math.round((Number(minutes)||0)/60*75);
  if(type.kind==="cardio")return Math.round(1.05*type.met*(minutes/60)*w);
  const estMins=Math.max(5,(sets||0)*(reps||0)*0.05);
  return Math.round(1.05*(type.met||6)*(estMins/60)*w+(loadKg||0)*(sets||0)*(reps||0)*0.0012);
@@ -3555,12 +3570,12 @@ function appsHTML(){
  const groups=[
   ["計画",[["schedule","📅","予定","今日からの予定"]]],
   ["記録",[["meal","🍚","食事","朝・昼・夜・間食"],["exercise","🏃","運動","有酸素・筋トレ・水"],["memo","📝","メモ","メモ・リスト"],["trend","✨","インサイト","傾向をまとめて見る"]]],
-  ["暮らし",[["finance","👛","家計簿","収入・支出・残高"],["contacts","📇","連絡帳","病院・お店など"],["mikasa","<span style=\"display:inline-grid;place-items:center;width:34px;height:34px;background:#000;color:#fff;border-radius:9px;font-weight:900\">M</span>","ミカサ","短い言葉で記録"],["settings","⚙️","設定","表示・バックアップ"],["feedback","💬","フィードバック","修正をまとめて送る"],["pending","●","送信保留","選んでまとめて送る"]]]
+  ["暮らし",[["finance","👛","家計簿","収入・支出・残高"],["contacts","📇","連絡帳","病院・お店など"],["mikasa","<span style=\"display:inline-grid;place-items:center;width:26px;height:26px;background:#000;color:#fff;border-radius:8px;font-weight:900;font-size:15px\">M</span>","ミカサ","短い言葉で記録"],["settings","⚙️","設定","表示・バックアップ"],["feedback","💬","フィードバック","修正をまとめて送る"],["pending","●","送信保留","選んでまとめて送る"]]]
  ];
  let h=appHeadHTML({title:"アプリ"}),i=0;
  for(const [g,tiles] of groups){
   h+='<p class="group-label">'+g+'</p><div class="app-tiles">'
-   +tiles.map(([id,icon,name,sub])=>'<button type="button" class="app-tile" style="background:'+["#dff3e6","#ffe4cf","#dbeafe","#ffe1e1","#fff0c2","#e6defc"][(i++)%6]+'" onclick="go(\''+id+'\')"><span style="font-size:26px">'+icon+'</span>'
+   +tiles.map(([id,icon,name,sub])=>'<button type="button" class="app-tile" style="background:'+["#dff3e6","#ffe4cf","#dbeafe","#ffe1e1","#fff0c2","#e6defc"][(i++)%6]+'" onclick="go(\''+id+'\')"><span class="app-ico">'+icon+'</span>'
     +((id==="memo"||id==="pending")&&pendingTotal()?'<span class="send-pending-badge">● 送信保留 '+pendingTotal()+'</span>':"")
     +'<b>'+name+'</b><small>'+sub+'</small></button>').join("")
    +'</div>';
@@ -3785,8 +3800,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.198";
-const APP_BUILD="2026/12/20 21:40";
+const APP_VERSION="v10.28.199";
+const APP_BUILD="2026/12/21 06:19";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -3913,7 +3928,7 @@ const HELP_TEXT={
  mealSet:"よく食べる組み合わせを1回で入れられます。例：作業所B弁当を押すと、お弁当・白米150g・味噌汁が入ります。入れた後に数量も変えられます。",
  mealFoods:"よく使う食品は前に出てきます。食品を押すと追加され、もう一度押すと数が増えます。＋／−で量を変えられます。一覧にないものは下の手動欄に食品名とkcalを入れてください。",
  mealStats:"直近7日・30日の平均です。記録のある日だけで平均するので、記録していない日は0kcalとして数えません。",
- exerciseKind:"有酸素は散歩やトレッドミルなど、続けて体を動かす運動です。軽作業は座ってお菓子の箱を折ったりチラシを数えたりする軽い作業で、時間は2時間・3時間・4時間の3択です。筋トレは重さを使って筋肉に力を入れる運動です。下の＋を押して種類を選ぶと、その種類だけの入力シートが開きます。記録をタップすると編集シートが開きます。",
+ exerciseKind:"有酸素は散歩やトレッドミルなど、続けて体を動かす運動です。軽作業は座ってお菓子の箱を折ったりチラシを数えたりする軽い作業で、時間は2時間・3時間・4時間の3択です。消費カロリーは1時間75kcalで計算します。筋トレは重さを使って筋肉に力を入れる運動です。下の＋を押して種類を選ぶと、その種類だけの入力シートが開きます。記録をタップすると編集シートが開きます。",
  exType:"実際に行った種目を選んでください。種目ごとに運動の強さが違うため、消費カロリーの目安も変わります。",
  exTime:"横スクロールで20分・30分・40分・60分から選べます。それ以上や25分のような端数は、下の小さな欄に直接入力してください。長く運動した日は、記録をもう1件追加しても大丈夫です。軽作業だけは、2時間・3時間・4時間の3択です。",
  exStrength:"重量は使った重さ、セット数はひとまとまりの回数、回数は1セットで何回したかです。例：20kgを10回×3セットなら、重量20・回数10・セット数3です。",
@@ -4724,7 +4739,9 @@ function weeklyHTML(now){
   return '<div class="card accent"><h2 class="h2">'+wr.label+'の振り返り'+helpBtn("weekly")+"</h2>"+helpBox("weekly")+weeklyInnerHTML(wr)+"</div>";
  return '<details class="acc"><summary>週の振り返り（'+wr.label+'）'+helpBtn("weekly")+'</summary><div class="inner">'+helpBox("weekly")+weeklyInnerHTML(wr)+"</div></details>";
 }
-const FIXED_CAT_NAMES=["家賃","管理費","サブスク"];
+/* v10.28.199: 家賃と管理費を1つの「家賃管理費」カテゴリにまとめた（旧カテゴリは非表示にするだけで、記録は残る） */
+function isHousingCatName(n){return n==="家賃"||n==="管理費"||n==="家賃管理費"}
+const FIXED_CAT_NAMES=["家賃","管理費","家賃管理費","サブスク"];
 function fixedGroupOf(t){
  if(!t||t.type!=="expense")return null;
  if(t.split&&t.split.length){
@@ -8007,11 +8024,12 @@ function saveEx(continueInput){
  if(f.kind==="cardio"&&!(Number(f.minutes)>0)){alert("時間を入力してください");return}
  if(f.kind==="strength"&&(!(Number(f.reps)>0)||!(Number(f.sets)>0))){alert("回数とセット数を入力してください");return}
  const rec={date:f.date,kind:f.kind,typeId:f.typeId,minutes:f.kind==="strength"?0:Number(f.minutes)||0,loadKg:Number(f.loadKg)||0,sets:Number(f.sets)||0,reps:Number(f.reps)||0,kcal};
- if(!f.id&&f.date===today()){
-  const todayLogs=alive(data.exLogs).filter(e=>e.date===f.date);
+ /* v10.28.199: 軽作業（平日の仕事）は警告の対象外。有酸素・筋トレの警告の目安もゆるめた */
+ if(!f.id&&f.date===today()&&!isLightWorkType(byId(data.exTypes,f.typeId))){
+  const todayLogs=alive(data.exLogs).filter(e=>e.date===f.date&&!isLightWorkType(byId(data.exTypes,e.typeId)));
   const todayMinutes=todayLogs.reduce((n,e)=>n+(Number(e.minutes)||0),0)+Number(rec.minutes||0);
   const todayKcal=todayLogs.reduce((n,e)=>n+(Number(e.kcal)||0),0)+Number(rec.kcal||0);
-  if(todayMinutes>120||todayKcal>900||todayLogs.length>=5){
+  if(todayMinutes>240||todayKcal>1500||todayLogs.length>=10){
    if(!confirm("今日はすでに運動を多めに記録しています。\n合計目安："+todayMinutes+"分・"+num(todayKcal)+"kcal\n無理せず休憩してから追加しますか？\nOK：追加する／キャンセル：記録しない"))return;
   }
  }
@@ -8191,7 +8209,7 @@ function financeHTML(){
   +helpBox("catAverage")
   +catRows.map(([cid,amt])=>{
     const c=byId(data.expenseCats,cid);
-    const isHousing=c&&(c.name==="家賃"||c.name==="管理費");
+    const isHousing=c&&isHousingCatName(c.name);
     const pct=um2.configured&&um2.usable>0?amt/um2.usable*100:null;
     const pctTxt=isHousing?"必須":(pct===null?(ms.expense?Math.round(amt/ms.expense*100)+"%":""):"約"+Math.round(pct)+"%");
     const barPct=isHousing?(um2.housingTotal>0?amt/um2.housingTotal*100:0):(pct===null?(ms.expense?amt/ms.expense*100:0):pct);
@@ -8349,7 +8367,7 @@ function finAccountIds(f){
   if(cat==="生活保護費"||cat==="障害年金")ids=["bank"];
   else if(cat==="作業所B工賃")ids=["cash"];
   else ids=["cash","bank","paypay"];
- }else if(cat==="家賃・管理費（一括）"||cat==="家賃"||cat==="管理費")ids=["bank"];
+ }else if(cat==="家賃・管理費（一括）"||cat==="家賃"||cat==="管理費"||cat==="家賃管理費")ids=["bank"];
  else if(cat==="電気"||cat==="水道"||cat==="通信費"||cat==="サブスク")ids=["bank","credit"];
  else if(cat==="ガス")ids=["bank","paypay","credit"];
  else if(cat==="食費")ids=["cash","paypay","gyomu","ecos","bank"];
@@ -13933,6 +13951,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月21日","v10.28.199","支出カテゴリの「家賃」「管理費」を「家賃管理費」1つにまとめた（旧カテゴリは非表示になるだけで、記録は残る）。軽作業の消費カロリーを1時間75kcalにし、運動の警告は軽作業を対象外にして、有酸素・筋トレの目安もゆるめた。残高不足の画面で閉じるボタンが押せない問題を直した。アプリページのタイルを小さくして、アイコンの横にタイトルを置いた。保存が使えない表示環境（ファイル／Googleドライブのプレビュー）で出る起動時のエラーも防いだ。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.197","保存が使えない表示環境（ファイル／Googleドライブのプレビューなど）では、バックアップの保存・コピーを実行せず、公開URLで行うよう案内を出すようにした。実際には保存されていないのに「保存しました」と出る問題を防ぐ。通常の公開URLの動作と既存の記録はそのまま"],
  ["2026年12月20日","v10.28.196","ファイル／Googleドライブのプレビューなど、保存が使えない表示環境でも起動エラー画面を出さず、保存されない一時表示で開くよう修正。通常の公開URLの動作と既存の記録・バックアップはそのまま"],
  ["2026年12月20日","v10.28.189","残高不足画面を警告・現在残高・必要額・閉じるだけに簡素化。PayPay専用チャージの閉じる操作を追加。家計簿上部に記録ボタンを配置し、初期画面を整理。チュートリアル全体・カテゴリをOFFにしたとき、作業完了ポップアップも表示しないよう修正。メモ帳の自動保存表示を明確化。本文を先に入力できる専用画面へ整理し、期限・URLを本文の下へ移動。重要フォルダの星がメモへ連鎖する表示不具合を修正。PayPay不足分チャージの選択額を保存処理へ直接引き渡し、ループを防止。家計簿を専用画面向けに整理し、開いた項目のタイトルを強調。チュートリアルの初回状態を全カテゴリOFF・確認済み扱いに変更。カテゴリごとに未確認／確認済みを表示し、各ステージも未確認／確認済みの文字で切り替え。アップデートのたびにチュートリアルが再発動する問題を防止。既存の記録はそのまま"],
@@ -15095,9 +15114,29 @@ function ensureAmazonExpenseCategory(){
  if(data.expenseCats.some(c=>c&&String(c.name||"").trim().toLowerCase()==="amazon"))return;
  data.expenseCats.push({id:data.expenseCats.some(c=>c&&c.id==="exp-amazon")?uid():"exp-amazon",name:"Amazon",icon:"🛒",color:"#5b9bd5",archived:false});
 }
+/* v10.28.199: 「家賃管理費」を追加し、旧「家賃」「管理費」は非表示にする（記録・カテゴリは消さない）。
+   「家賃管理費」が無いときだけ一度行うので、後から旧カテゴリを表示に戻しても元に戻らない。 */
+function ensureYachinKanriCategory(){
+ if(!Array.isArray(data.expenseCats))data.expenseCats=[];
+ if(data.expenseCats.some(c=>c&&c.name==="家賃管理費"))return;
+ const rent=data.expenseCats.find(c=>c&&c.name==="家賃"),kanri=data.expenseCats.find(c=>c&&c.name==="管理費");
+ const id=data.expenseCats.some(c=>c&&c.id==="exp-yachin-kanri")?uid():"exp-yachin-kanri";
+ const at=rent?data.expenseCats.indexOf(rent):0;
+ data.expenseCats.splice(at>=0?at:0,0,{id,name:"家賃管理費",icon:"🏠",color:"#e2605c",archived:false});
+ const oldIds=[rent,kanri].filter(Boolean).map(c=>c.id);
+ for(const c of [rent,kanri])if(c)c.archived=true;
+ /* 「家賃」「管理費」の言葉で記録する設定・学習は、新しいカテゴリに向ける（記録済みの取引は変更しない） */
+ if(Array.isArray(data.mikasaKeywords))for(const k of data.mikasaKeywords){
+  if(k&&k.type==="expense"&&(oldIds.includes(k.categoryId)||k.catName==="家賃"||k.catName==="管理費")){k.categoryId=id;k.catName="家賃管理費"}
+ }
+ if(data.mikasaLearn&&Array.isArray(data.mikasaLearn.rules))for(const r of data.mikasaLearn.rules){
+  if(r&&r.type==="expense"&&oldIds.includes(r.categoryId))r.categoryId=id;
+ }
+}
 function migrateData(){data.defaultListsDone=true;data.defaultContactFoldersDone=true;
  normalizeTransactionAmounts();
  ensureAmazonExpenseCategory();
+ ensureYachinKanriCategory();
  const version=Number(data.schemaVersion)||0;
  if(version<2){
   migrateDefaults();
@@ -15581,7 +15620,7 @@ checkUpdateResult();
 countOtherAccess();migratePhotosToIDB().then(()=>cleanupOrphanPhotos());
 }catch(e){showBootRecovery(e)}
 </script>
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()));if(window.caches)caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));</script>
+<script>try{if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{})}catch(e){}try{if(window.caches)caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{})}catch(e){}</script>
 <style id="my-life-unified-buttons-v178">
 :root{--ml-red:#d94b4b;--ml-red-dark:#b93838;--ml-blue:#3478c9;--ml-blue-dark:#245fa5;--ml-border:#d9dee7;--ml-text:#273142}
 .btn{min-height:44px;padding:10px 16px;border-radius:14px;border:1px solid var(--ml-border);font-size:15px;font-weight:700;line-height:1.2;box-shadow:none;transition:filter .15s,transform .05s}
