@@ -2618,6 +2618,19 @@ function goInitials(){
  const el=document.getElementById("initials-section");
  if(el)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"});
 }
+function addIncomeForShortage(accountId,entered,excludeId){
+ const cur=balanceOf(accountId,excludeId);
+ const diff=Math.round(entered-cur);
+ if(diff<=0)return false;
+ const cats=data.incomeCats||[];
+ const list=cats.map((c,i)=>(i+1)+". "+c.name).join("\n");
+ const pick=prompt(accName(accountId)+"に入ったお金は、どの収入ですか？\n番号を選んでください。\n"+list);
+ if(pick===null)return false;
+ const cat=cats[Math.max(0,Math.min(cats.length-1,(parseInt(pick,10)||1)-1))]||cats[0];
+ if(!cat)return false;
+ data.transactions.push({id:uid(),type:"income",date:today(),amount:diff,categoryId:cat.id,accountId,toAccountId:"",memo:cat.name,split:null,deletedAt:null});
+ save();return true;
+}
 function validateTxBalance(recs,excludeId,opts){
  opts=opts||{};
  const list=Array.isArray(recs)?recs:[recs];
@@ -2637,12 +2650,12 @@ function validateTxBalance(recs,excludeId,opts){
  }
  if(err.accountId&&typeof confirm==="function"&&typeof prompt==="function"){
   /* 案内ボックスのない場面（チャージ等）：その場で残高入力を提案し、続けられるようにする */
-  const ok=confirm(err.message+"\n\n"+accName(err.accountId)+"の今の残高を入力しますか？\n入力すると、そのまま保存を続けられます。");
+  const ok=confirm(err.message+"\n\n"+accName(err.accountId)+"に入った収入を記録しますか？\n生活保護費・障害年金など、項目を選んで履歴に残します。");
   if(ok){
    const v=prompt(accName(err.accountId)+"の今の残高（円）を入力してください。\n記録金額 "+yen(err.amount)+" 以上あれば保存できます。");
    const entered=Math.round(parseAmt(v));
    if(v!==null&&v!==""&&Number.isFinite(entered)&&entered>=0){
-    setCurrentBalance(err.accountId,entered,excludeId);
+    if(!addIncomeForShortage(err.accountId,entered,excludeId))return false;
     if(!txBalanceError(list,excludeId))return true;
     alert("まだ残高が足りません。登録を中止しました。");
     return false;
@@ -3711,8 +3724,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.171";
-const APP_BUILD="2026/12/20 12:29";
+const APP_VERSION="v10.28.172";
+const APP_BUILD="2026/12/20 13:13";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -13776,6 +13789,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月20日","v10.28.172","チャージ等で残高不足のとき、初期残高を直接書き換えず、収入項目を選んで履歴に記録するようにした。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.171","確認画面の同じ内容の案内文も「今回の取引を追加しますか？」にそろえた。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.170","家計簿チュートリアルを振替・チャージ・重複確認まで細かく作り直し、全体とカテゴリごとのON／OFFを追加。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.169","同じ内容の振替確認を「今回も追加」「既存記録を修正」に変更。複数回のチャージ・振替を正当な追加として記録できる。既存の記録はそのまま"],
