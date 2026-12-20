@@ -2101,7 +2101,7 @@ function seed(){return{
   {id:"ecos",name:"エコス",icon:"🛒",color:"#3d9dbd",initial:0,archived:false},
   {id:"pasmo",name:"PASMO",icon:"🚃",color:"#3da97c",initial:0,archived:false}],
  incomeCats:[["生活保護費","🏠","#3da97c"],["作業所B工賃","🛠️","#3d9dbd"],["障害年金","🌷","#d97bb5"],["その他","📦","#9aa7ba"]].map(([name,icon,color],i)=>({id:"inc"+i,name,icon,color,archived:false})),
- expenseCats:[["家賃","🏠","#e2605c"],["管理費","🧹","#e09a4e"],["電気","💡","#d9a93a"],["ガス","🔥","#e09a4e"],["水道","💧","#3d9dbd"],["食費","🍚","#3da97c"],["通信費","📶","#8a76d6"],["サブスク","🎬","#d97bb5"],["交通費","🚃","#3da97c"],["雑費","🧺","#71809a"],["返済","💸","#8a76d6"],["その他","📦","#9aa7ba"],["タバコ","🚬","#71809a"]].map(([name,icon,color],i)=>({id:"exp"+i,name,icon,color,archived:false})),
+ expenseCats:[["家賃","🏠","#e2605c"],["管理費","🧹","#e09a4e"],["電気","💡","#d9a93a"],["ガス","🔥","#e09a4e"],["水道","💧","#3d9dbd"],["食費","🍚","#3da97c"],["通信費","📶","#8a76d6"],["サブスク","🎬","#d97bb5"],["交通費","🚃","#3da97c"],["雑費","🧺","#71809a"],["返済","💸","#8a76d6"],["その他","📦","#9aa7ba"],["タバコ","🚬","#71809a"],["Amazon","🛒","#5b9bd5"]].map(([name,icon,color],i)=>({id:"exp"+i,name,icon,color,archived:false})),
  transactions:[],budgetFood:0,shoppingCart:{items:[],accountId:"paypay",store:""},
  foods:[["白米100g",156,"100g","食べ物","food0"],["白米150g",234,"150g","食べ物","food1"],["食パン6枚切り1枚",158,"1枚","食べ物","food2"],["食パン8枚切り1枚",119,"1枚","食べ物","food11"],["卵",91,"1個","食べ物","food3"],["目玉焼き",90,"1個","食べ物","food10"],["ハム1枚",25,"1枚","食べ物","food16"],["バナナ",93,"1本","食べ物","food4"],["おにぎり",180,"1個","食べ物","food5"],["味噌汁",40,"1杯","食べ物","food6"],["茹でたラーメン",340,"麺1玉（約230g）","食べ物","food9"],["カップ麺",350,"1食","食べ物","food7"],["むね肉100g",108,"皮なし","食べ物","food12"],["牛乳",134,"コップ1杯","飲み物","food8"],["缶コーヒー",60,"1本","飲み物","food13"],["Bブラックコーヒー",7,"紙コップ1杯（約180ml）","飲み物","food14"],["Bカフェオレ",70,"紙コップ1杯（約180ml）","飲み物","food15"]].map(([name,kcal,unit,group,id])=>({id,name,kcal,unit,group,per100:name==="白米100g",archived:false})),
  mealSets:[
@@ -3723,8 +3723,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.180";
-const APP_BUILD="2026/12/20 14:15";
+const APP_VERSION="v10.28.182";
+const APP_BUILD="2026/12/20 15:00";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -13650,7 +13650,7 @@ function tutorialHTML(){autoStages();
  let next=1;while(next<=100&&d['stage'+next])next++;
  let totalDone=0;for(let i=1;i<=100;i++)if(d["stage"+i])totalDone++;
  const off=tutorialOff();
- let h='<details class="acc"><summary>動作確認チュートリアル（全体 '+totalDone+'／100）</summary><div class="inner">'
+ let h='<details class="acc"'+(ui.tutorialOpen?" open":"")+' ontoggle="ui.tutorialOpen=this.open"><summary>動作確認チュートリアル（全体 '+totalDone+'／100）</summary><div class="inner">'
  +'<div class="row"><span class="grow"><b>チュートリアル全体</b></span><button type="button" class="btn small '+(off.all?"":"primary")+'" onclick="toggleTutorial(\'all\')">'+(off.all?"OFF":"ON")+'</button></div>'
  +'<p><b>❗️ 次はステージ '+next+'：'+esc(TUTORIAL_STAGES[next-1]||'完了')+'</b></p><p class="muted">やったものは自動で済みになります。ステージ名をタップすると、そのページへ行きます。カテゴリごとにON／OFFできます。OFFのカテゴリは次に進む順番から外れます。</p>';
  for(const [g,c] of TUTORIAL_GROUPS){
@@ -13794,6 +13794,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月20日","v10.28.182","下部ナビの中央＋ボタンがタイムライン文字に重ならないよう配置を修正。Amazon支出カテゴリを既存データにも追加。チュートリアルのON／OFFで開閉状態を保持。予定ページとタイムラインのカレンダー表示を統一。残高不足チェックも画像登録経路へ適用。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.177","初期残高を収入項目を選んで収入記録に変えるボタンを設定に追加。記録に表示され編集・削除できる。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.176","残高不足時に収入を自動追加しないようにし、友達送金は銀行からの不足分チャージを明示して選ぶ形にした。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.175","PayPayボタンを友達に送る／友達から受け取った／チャージするにし、PASMO・スーパーのチャージ欄を隠した。残高不足の全画面で収入項目を選んで記録でき、番号違いと不足時は記録せず止める。既存の記録はそのまま"],
@@ -14339,7 +14340,7 @@ const imageAudit={bank:null,paypay:null,candidates:[],busy:false,status:""};
 function imageAuditLoad(input,type){const f=input&&input.files&&input.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{imageAudit[type]={name:f.name,url:reader.result};imageAudit.candidates=[];imageAudit.status="画像を受け取りました。認識準備中です。";render()};reader.readAsDataURL(f)}
 function imageAuditEnsureOCR(){return new Promise((resolve,reject)=>{if(window.Tesseract)return resolve();const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";sc.onload=()=>resolve();sc.onerror=()=>reject(new Error("OCRエンジンを読み込めませんでした"));document.head.appendChild(sc)})}
 function imageAuditRun(type){const pack=imageAudit[type];if(!pack||imageAudit.busy)return;imageAudit.busy=true;imageAudit.status="画像を認識しています。少しお待ちください。";render();imageAuditEnsureOCR().then(()=>Tesseract.recognize(pack.url,"jpn+eng",{logger:m=>{if(m.status)imageAudit.status=m.status+(m.progress?" "+Math.round(m.progress*100)+"%":"")}})).then(({data})=>{const lines=String(data.text||"").split(/\n/).map(x=>x.trim()).filter(Boolean);const out=[];for(const line of lines){const dm=line.match(/(20\d{2}[\/\-.年]\d{1,2}[\/\-.月]\d{1,2}|\d{1,2}[\/\-.月]\d{1,2})/);const am=[...line.matchAll(/[¥￥]?\s*([0-9０-９][0-9０-９,，]*)\s*円?/g)];if(!dm||!am.length)continue;let ds=dm[1].replace(/[年月]/g,"/").replace(/日/g,"").replace(/\./g,"/");if(/^\d{1,2}[\/\-]/.test(ds))ds=new Date().getFullYear()+"/"+ds;ds=ds.replace(/-/g,"/").replace(/\//g,"-");const amount=Number(am[am.length-1][1].replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[，,]/g,""));if(!amount)continue;const lower=line.toLowerCase();const kind=type==="paypay"&&(lower.includes("受け取")||lower.includes("入金"))?"income":type==="bank"&&(lower.includes("paypay")||lower.includes("フリカエ"))?"transfer":"expense";out.push({date:ds,amount,kind,memo:line,source:type})}imageAudit.candidates=out;imageAudit.busy=false;imageAudit.status="画像を確認しました。候補を確認してください。";render()}).catch(e=>{imageAudit.busy=false;imageAudit.status="認識できませんでした。画像を確認するか手入力してください。";render()})}
-function imageAuditAdd(i){const c=imageAudit.candidates[i];if(!c)return;const date=document.getElementById("ia-date-"+i)?.value||c.date;const amount=parseAmt(document.getElementById("ia-amt-"+i)?.value||c.amount);const kind=document.getElementById("ia-kind-"+i)?.value||c.kind;const source=c.source;let rec;if(kind==="transfer"){rec={type:"transfer",date,amount,categoryId:"",accountId:source==="bank"?"bank":"paypay",toAccountId:source==="bank"?"paypay":"bank",memo:c.memo||"画像確認による振替",split:null,deletedAt:null}}else{rec={type:kind,date,amount,categoryId:kind==="income"?(data.incomeCats[0]?.id||""):(data.expenseCats[0]?.id||""),accountId:source==="bank"?"bank":"paypay",toAccountId:"",memo:c.memo||"画像確認による取引",split:null,deletedAt:null}};const exists=alive(data.transactions).some(t=>t.date===rec.date&&Number(t.amount)===amount&&t.accountId===rec.accountId&&t.type===rec.type);if(exists){alert("同じ日付・金額・口座・種別の取引が既にあります。二重登録を防止しました。");return}data.transactions.push({id:uid(),...rec});save();imageAudit.candidates.splice(i,1);imageAudit.status="MY LIFEへ反映しました。";toast("画像確認の取引を登録しました");render()}
+function imageAuditAdd(i){const c=imageAudit.candidates[i];if(!c)return;const date=document.getElementById("ia-date-"+i)?.value||c.date;const amount=parseAmt(document.getElementById("ia-amt-"+i)?.value||c.amount);const kind=document.getElementById("ia-kind-"+i)?.value||c.kind;const source=c.source;if(!amount||amount<0){alert("金額を確認してください");return}const sourceId=source==="bank"?"bank":"paypay";let rec;if(kind==="transfer"){rec={type:"transfer",date,amount,categoryId:"",accountId:source==="bank"?"bank":"paypay",toAccountId:source==="bank"?"paypay":"bank",memo:c.memo||"画像確認による振替",split:null,deletedAt:null}}else{rec={type:kind,date,amount,categoryId:kind==="income"?(data.incomeCats[0]?.id||""):(data.expenseCats[0]?.id||""),accountId:source==="bank"?"bank":"paypay",toAccountId:"",memo:c.memo||"画像確認による取引",split:null,deletedAt:null}};if(!validateTxBalance(rec,"",{ctx:"image"}))return;const exists=alive(data.transactions).some(t=>t.date===rec.date&&Number(t.amount)===amount&&t.accountId===rec.accountId&&t.type===rec.type);if(exists){alert("同じ日付・金額・口座・種別の取引が既にあります。二重登録を防止しました。");return}data.transactions.push({id:uid(),...rec});save();imageAudit.candidates.splice(i,1);imageAudit.status="MY LIFEへ反映しました。";toast("画像確認の取引を登録しました");render()}
 function imageAuditHTML(){let h='<details class="acc"><summary>画像で確認（CSV不要・MY LIFE内照合）</summary><div class="inner"><p class="muted">銀行・PayPayのスクリーンショットを選び、MY LIFEにない取引だけ候補表示します。画像は一時利用で保存せず、登録前に必ず確認します。</p>';h+='<label class="field"><span>銀行のスクリーンショット</span><input type="file" accept="image/*" onchange="imageAuditLoad(this,\'bank\')"></label>';h+=imageAudit.bank?'<img class="image-audit-preview" src="'+imageAudit.bank.url+'" alt="銀行画像プレビュー">':'';h+='<label class="field"><span>PayPayのスクリーンショット</span><input type="file" accept="image/*" onchange="imageAuditLoad(this,\'paypay\')"></label>';h+=imageAudit.paypay?'<img class="image-audit-preview" src="'+imageAudit.paypay.url+'" alt="PayPay画像プレビュー">':'';if(imageAudit.bank)h+='<button class="btn blue full" onclick="imageAuditRun(\'bank\')">銀行画像を認識</button>';if(imageAudit.paypay)h+='<button class="btn blue full" onclick="imageAuditRun(\'paypay\')">PayPay画像を認識</button>';if(imageAudit.status)h+='<p class="csvtest-result">'+esc(imageAudit.status)+'</p>';if(imageAudit.candidates.length){h+='<p class="muted">認識候補 '+imageAudit.candidates.length+'件。内容を確認してから登録してください。</p>';h+=imageAudit.candidates.map((c,i)=>'<div class="csvtest-result"><label class="field"><span>日付</span><input type="date" id="ia-date-'+i+'" value="'+esc(c.date)+'"></label><label class="field"><span>金額</span><input type="number" id="ia-amt-'+i+'" value="'+c.amount+'"></label><label class="field"><span>種別</span><select id="ia-kind-'+i+'"><option value="expense"'+(c.kind==="expense"?" selected":"")+'>支出</option><option value="income"'+(c.kind==="income"?" selected":"")+'>収入</option><option value="transfer"'+(c.kind==="transfer"?" selected":"")+'>振替</option></select></label><small>'+esc(c.memo)+'</small><button class="btn primary full" onclick="imageAuditAdd('+i+')">確認してMY LIFEへ反映</button></div>').join("")}return h+'</div></details>'}
 function settingsHTML(){
  let h=headerHTML("設定");
@@ -14938,8 +14939,14 @@ function ensureFields(){
    版が上がるたびに、ここへ「if(version<N){...}」を追加していく。
    既存の移行（〜v10.4.1の初期値補完等）は schemaVersion 2 への移行として一度だけ実行する。
    ただし初期値の補完は冪等なものが多いため、復元直後など版が古いデータでは必ず実行される。 */
+function ensureAmazonExpenseCategory(){
+ if(!Array.isArray(data.expenseCats))data.expenseCats=[];
+ if(data.expenseCats.some(c=>c&&String(c.name||"").trim().toLowerCase()==="amazon"))return;
+ data.expenseCats.push({id:data.expenseCats.some(c=>c&&c.id==="exp-amazon")?uid():"exp-amazon",name:"Amazon",icon:"🛒",color:"#5b9bd5",archived:false});
+}
 function migrateData(){data.defaultListsDone=true;data.defaultContactFoldersDone=true;
  normalizeTransactionAmounts();
+ ensureAmazonExpenseCategory();
  const version=Number(data.schemaVersion)||0;
  if(version<2){
   migrateDefaults();
@@ -15440,6 +15447,18 @@ countOtherAccess();migratePhotosToIDB().then(()=>cleanupOrphanPhotos());
 
 <style id="my-life-image-audit-v180">
 .image-audit-preview{display:block;width:100%;max-height:260px;object-fit:contain;background:#f4f6f9;border:2px solid var(--line);border-radius:12px;margin:8px 0}
+</style>
+
+<style id="my-life-ui-fixes-v182">
+/* 下部ナビ：中央＋が隣の文字に重ならないよう、通常の配置枠を確保 */
+.nav{align-items:center}
+.nav .nav-plus{flex:0 0 58px;width:58px;height:58px;margin:0 6px;align-self:center;position:relative;z-index:2}
+/* 予定ページとタイムラインのカレンダーを同じ見た目へ */
+.record-cal{gap:4px}
+.record-cal .dow{font-weight:800;padding:4px 0;color:inherit}
+.record-day{min-height:0;aspect-ratio:1;border:0;border-radius:50%;background:transparent;font-size:16px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.record-day.on{border:0;background:var(--tint-blue);box-shadow:inset 0 0 0 3px var(--blue)}
+.record-day .dots{min-height:7px;margin-top:2px}
 </style>
 </body>
 </html>
