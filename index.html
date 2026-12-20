@@ -3723,8 +3723,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.182";
-const APP_BUILD="2026/12/20 15:00";
+const APP_VERSION="v10.28.183";
+const APP_BUILD="2026/12/20 15:12";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -4538,7 +4538,7 @@ function render(){
  const prevNavScrollLeft=prevNavScrollEl?prevNavScrollEl.scrollLeft:null;
  $("nav").innerHTML=
   '<button class="'+(tab==="home"?"on":"")+'" onclick="go(\'home\')"><span class="ico">🏠</span>今日</button>'
-  +'<button class="'+(tab==="timeline"?"on":"")+'" onclick="go(\'timeline\')"><span class="ico">🕐</span>タイムライン</button>'
+  +'<button class="'+(tab==="timeline"?"on":"")+'" onclick="go(\'timeline\')"><span class="ico">🕐</span>記録</button>'
   +'<button class="nav-plus" aria-label="記録を追加" onclick="ui.quickAdd=true;render()">＋</button>'
   +'<button class="'+(tab==="search"?"on":"")+'" onclick="go(\'search\')"><span class="ico">🔍</span>検索</button>'
   +'<button class="'+(tab==="apps"?"on":"")+'" onclick="go(\'apps\')"><span class="ico">▦</span>アプリ'+badgeHTML(pendingTotal())+'</button>';
@@ -4888,6 +4888,17 @@ function timelineItems(date){
  }
  return items.sort((a,b)=>a.sort.localeCompare(b.sort));
 }
+const TIMELINE_FILTERS=[
+ ["all","すべて"],["schedule","予定"],["meal","食事"],["exercise","運動"],["finance","お金"],["health","体調"],["todo","Todo"]
+];
+function timelineItemsFiltered(date,filter){
+ const items=timelineItems(date);
+ if(!filter||filter==="all")return items;
+ const kinds={schedule:["予定"],meal:["食事"],exercise:["運動"],finance:["家計簿"],health:["水","体重"],todo:["Todo"]};
+ const allowed=kinds[filter]||[];
+ return items.filter(it=>allowed.includes(it.kind));
+}
+
 function recordDots(date){
  const dots=[];
  if(alive(data.meals).some(m=>m.date===date))dots.push("#e09a4e");
@@ -4913,13 +4924,17 @@ function timelineHTML(){
  const ym=(ui.timelineMonth||date.slice(0,7));
  const[y,m]=ym.split("-").map(Number);
  const first=new Date(y,m-1,1),lastDay=new Date(y,m,0).getDate(),startDow=first.getDay();
- const items=timelineItems(date);
+ const filter=ui.timelineFilter||"all";
+ const items=timelineItemsFiltered(date,filter);
  const calMode=!!ui.timelineCalOpen;
- let h=appHeadHTML({title:"タイムライン",sub:"予定・食事・運動・家計簿・Todo"});
+ let h=appHeadHTML({title:"記録",sub:"1日のタイムラインと記録カレンダー"});
  h+='<div class="chips" style="margin:0 0 12px">'
   +'<button type="button" class="chip'+(!calMode?" on":"")+'" onclick="ui.timelineCalOpen=false;render()">🕐 タイムライン</button>'
   +'<button type="button" class="chip'+(calMode?" on":"")+'" onclick="ui.timelineCalOpen=true;render()">📅 カレンダー</button></div>';
  if(!calMode){
+ h+='<div class="chips" style="margin:0 0 10px;overflow-x:auto;flex-wrap:nowrap">'
+  +TIMELINE_FILTERS.map(([id,name])=>'<button type="button" class="chip'+(filter===id?" on":"")+'" style="--c:#3d9dbd;white-space:nowrap" onclick="ui.timelineFilter=\''+id+'\';render()">'+name+'</button>').join("")
+  +'</div>';
  const range=ui.timelineRange||"day";
  h+='<div class="card"><div class="chips">'
   +[["day","1日"],["week","1週間"],["month","1ヶ月"]].map(([id,name])=>'<button type="button" class="chip'+(range===id?" on":"")+'" style="--c:#3d9dbd" onclick="ui.timelineRange=\''+id+'\';render()">'+name+'</button>').join("")
@@ -13794,6 +13809,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月20日","v10.28.183","下部ナビの表示を「記録」に変更。記録ページの1日のタイムラインとカレンダー切り替えは維持し、予定・食事・運動・お金・体調・Todoの絞り込みタブを追加。初期表示はすべて。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.182","下部ナビの中央＋ボタンがタイムライン文字に重ならないよう配置を修正。Amazon支出カテゴリを既存データにも追加。チュートリアルのON／OFFで開閉状態を保持。予定ページとタイムラインのカレンダー表示を統一。残高不足チェックも画像登録経路へ適用。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.177","初期残高を収入項目を選んで収入記録に変えるボタンを設定に追加。記録に表示され編集・削除できる。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.176","残高不足時に収入を自動追加しないようにし、友達送金は銀行からの不足分チャージを明示して選ぶ形にした。既存の記録はそのまま"],
