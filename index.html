@@ -3711,8 +3711,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.164";
-const APP_BUILD="2026/12/20 11:18";
+const APP_VERSION="v10.28.165";
+const APP_BUILD="2026/12/20 11:23";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -8352,7 +8352,7 @@ function finFormHTML(){
    +'<label class="field"><span>日付</span><input type="date" id="ff-date" value="'+esc(f.date)+'"></label>'
    +datalistHTML("fin-memo-list",memoSuggestions())
    +'<label class="field"><span>メモ（任意）</span><input type="text" id="ff-memo" list="fin-memo-list" value="'+esc(f.memo)+'"></label></div></div></details>';
-  const dup=!f.id&&alive(data.transactions).some(t=>t.date===f.date&&t.type===f.type&&t.amount===amt&&t.categoryId===f.categoryId);
+  const dup=!f.id&&alive(data.transactions).some(t=>t.date===f.date&&t.type===f.type&&t.amount===amt&&t.categoryId===f.categoryId&&t.accountId===transferSourceId(f.accountId,f.toAccountId)&&(t.toAccountId||"")===(f.type==="transfer"?f.toAccountId:""));
   if(dup)h+='<p class="neg" style="font-weight:800;margin:8px 0 0">同じ日・同じ金額の記録があります。二重入力ではないですか？</p>';
   h+=balanceFixHTML("fin",f.type==="transfer"?transferSourceId(f.accountId,f.toAccountId):f.accountId,f.type==="income"?0:finAmountOf(f),f.id||"","pickFinAccount",{paypayTopup:f.type==="expense"});
   const finShort=f.type!=="income"&&shortageOf(f.type==="transfer"?transferSourceId(f.accountId,f.toAccountId):f.accountId,finAmountOf(f),f.id||"");
@@ -8449,7 +8449,7 @@ function saveFin(continueInput){
   rec={type:f.type,date:f.date,amount,categoryId:f.type==="transfer"?"":f.categoryId,accountId:sourceId,toAccountId:f.type==="transfer"?f.toAccountId:"",memo:f.memo,split:null};
  }
  if(!f.id&&!ui.finDupOk){
-  const dup=(data.transactions||[]).find(t=>t&&!t.deletedAt&&t.date===rec.date&&t.type===rec.type&&t.amount===rec.amount&&t.categoryId===rec.categoryId&&t.accountId===rec.accountId&&(t.memo||"")===(rec.memo||""));
+  const dup=(data.transactions||[]).find(t=>t&&!t.deletedAt&&t.date===rec.date&&t.type===rec.type&&t.amount===rec.amount&&t.categoryId===rec.categoryId&&t.accountId===rec.accountId&&(t.toAccountId||"")===(rec.toAccountId||"")&&(t.memo||"")===(rec.memo||""));
   if(dup){
    const label=r=>dateLabel(r.date)+"\n"+yen(r.amount)+"\n"+accName(r.accountId)+(r.memo?"\n"+r.memo:"");
    markStageSave(69);
@@ -13764,6 +13764,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月20日","v10.28.165","二重入力チェックで振替先も比べるようにした。銀行→PayPayと銀行→現金のように振替先が違う記録は、上書き確認を出さず別々に記録できる。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.164","お金ページ約14画面の戻る・閉じるを左上にそろえた。家計簿入力の戻るも左上へ。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.163","振替元が振替先で決まる形を保存時にも強制。PayPay・現金へは銀行口座から、銀行・PASMO・スーパーへは現金からに固定し、古い選択が残ってもずれないようにした。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.162","お金ページを削減。タバコ・自販機の集計は閉じた中へ、返済の説明を短く、今月の重なる集計を整理、残高合計は内訳の中だけ、レシート・チャージは＋の中へ。振替の入力はそのまま。既存の記録はそのまま"],
