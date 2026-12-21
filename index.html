@@ -55,8 +55,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-left) 0 env(safe-area-
 button,input,select,textarea{font:inherit;color:inherit}
 .page{max-width:560px;width:100%;margin:0 auto;padding:12px 16px calc(116px + env(safe-area-inset-bottom));overflow-x:clip}
 .top{display:flex;align-items:center;gap:10px;padding:8px 0 14px}
-.logo{width:52px;height:52px;border-radius:16px;background:#000;color:#fff;font-weight:700;display:grid;place-items:center;font-size:26px;box-shadow:0 3px 0 var(--line);animation:bob 2.4s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.logo{width:52px;height:52px;border-radius:16px;background:#000;color:#fff;font-weight:700;display:grid;place-items:center;font-size:26px;box-shadow:0 3px 0 var(--line)}
 .top h1{margin:0;font-size:28px;letter-spacing:.04em;line-height:1.15}
 .sub{color:var(--sub);margin:2px 0 0;font-size:15px}
 .ver{margin-left:auto;background:var(--surface);border-radius:999px;padding:4px 14px;box-shadow:0 3px 0 var(--line);font-weight:700}
@@ -258,8 +257,6 @@ input.invalid{border-color:var(--err)!important;outline:3px solid color-mix(in s
 .sun{color:var(--err)}.sat{color:var(--blue)}
 .nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:3px solid var(--line);display:flex;overflow:hidden;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:10}
 .nav .nav-home{flex:none;border-right:2px solid var(--line);border-radius:14px 0 0 14px;margin-right:4px;box-shadow:8px 0 10px -8px rgba(38,50,77,.35)}
-.nav-scroll{display:flex;flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
-.nav-scroll::-webkit-scrollbar{display:none}
 .nav button{flex:0 0 auto;min-width:74px;min-height:58px;border:0;background:none;font-size:12px;font-weight:800;color:var(--sub);padding:5px 8px;border-radius:14px;cursor:pointer;scroll-snap-align:center}
 .nav button .ico{display:block;font-size:24px}
 .nav button.on{color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
@@ -415,36 +412,6 @@ table{width:100%;max-width:100%;border-collapse:collapse}td,th{word-break:break-
 .mm-item.done input[type=text]{text-decoration:line-through;color:var(--sub)}
 .mm-locked{background:var(--tint-warm);border-left:8px solid var(--yellow);border-radius:14px;padding:10px 14px;font-weight:800;margin:10px 0}
 .mm-manual{white-space:pre-wrap;line-height:1.8}
-
-/* ---------- 任天堂・Switchっぽさ（v3.8.1：形と動き、色は増やさない） ---------- */
-:root{--joy-red:var(--red);--joy-blue:var(--blue)}
-body{font-weight:600}
-h1,h2,.h2,.bigdate,.datelabel{font-weight:900}
-.ico{font-size:28px}
-.nav button{font-size:13px}
-.nav button .ico{font-size:27px;margin-bottom:1px}
-.nav .nav-home.on{color:var(--blue-d);background:var(--tint-blue)}
-/* 押すと沈む感触を統一 */
-.btn,.chip,.catbtn,.homelink,.setcard,.sumcard,.mealband,.drawer-item,.menubtn,.setbtn,.backbtn,.navbtn,.fab,.qty button,.seg button,.nav button,.mm-tagchip{transition:transform .08s,box-shadow .08s}
-.chip:active,.sumcard:active,.seg button:active,.nav button:active,.qty button:active,.mm-tagchip:active{transform:translateY(2px)}
-.qty button:active{box-shadow:0 1px 0 var(--yellow-d)}
-.drawer-item:active{transform:translateY(2px) scale(.99)}
-/* 選択リング（Switchのカーソル風） */
-@keyframes ringpop{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--joy-blue) 55%,transparent),0 3px 0 var(--line)}100%{box-shadow:0 0 0 12px transparent,0 1px 0 var(--line)}}
-.btn:active,.chip:active,.catbtn:active,.homelink:active,.setcard:active,.sumcard:active,.mealband:active,.nav button:active,.drawer-item:active,.menubtn:active,.setbtn:active{animation:ringpop .35s ease-out}
-button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--joy-blue);outline-offset:2px}
-/* Joy-Conカラーは意味のある場所だけ（ドロワーの縁・メニューボタン・選択状態） */
-.drawer{border-right:6px solid;border-image:linear-gradient(var(--joy-red) 50%,var(--joy-blue) 50%) 1}
-.menubtn{color:var(--blue-d)}
-.seg button.on{box-shadow:0 3px 0 rgba(0,0,0,.12),inset 0 -3px 0 var(--joy-blue)}
-/* 画面切替の小さな動き */
-@keyframes pagein{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.page-in{animation:pagein .28s ease-out}
-@media(prefers-reduced-motion:reduce){
- .logo,.page-in{animation:none}
- .btn:active,.chip:active,.catbtn:active,.homelink:active,.setcard:active,.sumcard:active,.mealband:active,.nav button:active,.drawer-item:active,.menubtn:active,.setbtn:active{animation:none}
- *{transition:none!important}
-}
 
 /* ---------- 「？」ヘルプ（v3.8.1） ---------- */
 .helpbtn{touch-action:manipulation;-webkit-user-select:none;user-select:none;display:inline-grid;place-items:center;width:28px;height:28px;min-width:28px;margin-left:7px;border:2px solid var(--line);border-radius:50%;background:var(--tint-blue);color:var(--blue-d);font-size:16px;font-weight:900;line-height:1;cursor:pointer;vertical-align:middle;padding:0}
@@ -844,9 +811,8 @@ input[type=text]:focus,input[type=number]:focus,input[type=date]:focus,input[typ
 /* 18. スクロールバーを隠す */
 *{scrollbar-width:none}
 *::-webkit-scrollbar{display:none;width:0;height:0}
-/* 8. 空の表示（ミカサの一言つき・短く統一） */
+/* 8. 空の表示（かんたん入力の一言つき・短く統一） */
 .empty{padding:14px 8px}
-.empty .mikasa-empty{font-size:26px;line-height:1.2;margin:0 0 4px}
 .empty p{margin:0 0 10px;font-weight:700;font-size:15px}
 /* 20. ダーク表示の色調整（白すぎる部分を落とす） */
 @media(prefers-color-scheme:dark){:root{--bg:#273146;--surface:#32405a;--ink:#f2f6fb;--sub:#d3deeb;--faint:#a8b8cc;--line:#323f58;--tint-blue:#27374d;--tint-warm:#363023}}
@@ -902,7 +868,7 @@ html[data-motion=reduce] .update-spin{animation:none}
 @media(prefers-reduced-motion:reduce){.update-spin{animation:none}}
 .progbadge.water{background:#3d9dbd;font-size:12px}
 .water-note{margin:8px 2px 2px;color:var(--sub);font-weight:700;line-height:1.55}
-/* v8.2.3: 開いた詳細の閉じるボタン／ミカサタイルのMマーク */
+/* v8.2.3: 開いた詳細の閉じるボタン／かんたん入力タイルのMマーク */
 .menudetail-close{display:flex;justify-content:flex-end;margin:0 0 6px}
 .menudetail-close .btn{min-height:36px;padding:2px 14px;border-radius:999px;font-size:14px;
  background:var(--panel);border:1.5px solid var(--line-soft);
@@ -1281,9 +1247,8 @@ html[data-font="large"] .bignum,html[data-font="large"] .bigtotal{font-size:42px
 .nav button.on{font-weight:900}
 .nav button.on .ico{transform:translateY(-1px) scale(1.14)}
 .nav button.on::after{width:7px;height:7px;bottom:3px;background:var(--cursor)}
-/* 10. 空の画面: ミカサの一言で短く、大きな空白を作らない */
+/* 10. 空の画面: かんたん入力の一言で短く、大きな空白を作らない */
 .empty{padding:10px 8px}
-.empty .mikasa-empty{font-size:24px;margin:0 0 2px}
 .empty p{margin:0 0 8px;font-size:15px}
 .empty .btn{min-width:160px;min-height:44px}
 /* 動きを減らす設定・OS低減時は動きを止める（上の統一より優先） */
@@ -1659,9 +1624,9 @@ html[data-font-level="large2"] body{zoom:1.08}
 .helpbox{line-height:1.75;padding:11px 12px}
 .helpbox .read-group{background:color-mix(in srgb,var(--surface) 62%,transparent)}
 .helpbox .read-group.alt{background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
-.mikasa-bubble .read-group{background:color-mix(in srgb,var(--surface) 58%,transparent)}
-.mikasa-bubble .read-group.alt{background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
-.mikasa-bubble>p:last-child{margin-bottom:0!important}
+.notice-bubble .read-group{background:color-mix(in srgb,var(--surface) 58%,transparent)}
+.notice-bubble .read-group.alt{background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
+.notice-bubble>p:last-child{margin-bottom:0!important}
 .hint-readable{color:var(--sub);font-size:14px;margin:8px 0}
 .finding-readable .read-group{background:color-mix(in srgb,var(--surface) 58%,transparent)}
 .finding-readable .read-group.alt{background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
@@ -1772,8 +1737,8 @@ input,select,textarea{font-size:max(16px,1em)!important}
 .wiz-nav{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;margin-top:12px}
 .wiz-nav .btn{min-height:56px;font-size:18px;padding:12px 8px;text-align:left}
 
-.mikasa-full{font-size:20px;line-height:1.7}
-.mikasa-full .btn{min-height:60px;font-size:19px}
+.quickinput-full{font-size:20px;line-height:1.7}
+.quickinput-full .btn{min-height:60px;font-size:19px}
 
 .rowtrash{align-self:center}
 
@@ -1854,17 +1819,11 @@ html[data-theme=dark] .nav{background:rgba(28,28,30,.85)}
 .edit-sheet{border-radius:28px 28px 0 0}
 /* お金の入力は全画面。後ろの画面を見せない */
 .todo-sheet.fin-full{top:0;height:100dvh;max-height:100dvh;border-radius:0;padding-top:calc(14px + env(safe-area-inset-top))}
-/* v10.28.4: ミカサはLINE風 */
-.line-chat{background:#8cabd8;border-left:0;color:#111}
-.line-chat .muted{color:#33475f}
-.line-chat .chip{background:#fff;border-color:transparent}
-.line-chat .btn.primary{background:#06c755;color:#fff}
-.mikasa-bubble{background:#fff!important;color:#111;border-radius:4px 18px 18px 18px}
-html[data-theme=dark] .line-chat{background:#5b7290;color:#111}
+/* v10.28.4: かんたん入力はLINE風 */
+.notice-bubble{border-radius:16px}
 /* v10.28.5: 大カテゴリ名 */
 .group-label,.menu-label{font-size:22px;font-weight:700;color:var(--ink);margin:22px 2px 10px;letter-spacing:0}
-/* v10.28.6: ミカサのトークを下まで */
-.line-chat{min-height:calc(100dvh - 95px);border-radius:26px}
+/* v10.28.6: かんたん入力のトークを下まで */
 /* v10.28.9: ページタイトルを大きく太く */
 .apphead-title h1,.apphead-title h2{font-size:30px;font-weight:800;letter-spacing:0}
 @media(max-width:380px){.apphead-title h1,.apphead-title h2{font-size:27px}}
@@ -2031,6 +1990,85 @@ details.acc.usable-acc .usable-label{font-size:20px;font-weight:900}
 .budrow .bud-del{flex:none;min-width:44px;min-height:44px}
 .bud-total{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:18px;margin:12px 0}
 </style>
+
+<style id="my-life-ios-v10-29">
+/* v10.29.0: iPhone標準アプリ風デザイン統一（最終レイヤー）
+   トークン集約。!important は追加しない。影はFAB・モーダル・トーストのみ。 */
+:root{
+ --radius-small:9px;
+ --radius-button:11px;
+ --radius-card:16px;
+ --radius-pill:999px;
+ --border-width:1px;
+ --shadow-float:0 6px 18px rgba(0,0,0,.18);
+ --header-home-btn-size:44px;
+ --header-home-ring:rgba(120,120,128,.45);
+ --header-home-fill:rgba(120,120,128,.08);
+ --font:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans",sans-serif;
+}
+html[data-theme="dark"]{
+ --header-home-ring:rgba(174,174,178,.5);
+ --header-home-fill:rgba(174,174,178,.12);
+}
+@media(prefers-color-scheme:dark){
+ :root{--header-home-ring:rgba(174,174,178,.5);--header-home-fill:rgba(174,174,178,.12)}
+}
+body{font-family:var(--font)}
+/* カード・シート類の角丸を16pxへ、影を外し境界線で区切る */
+.card,details.acc,.mm-list,.mm-editor,.homelink,.catbtn,.sumcard,.foldercard,.app-tile,.quick-tile,.setcard{
+ border-radius:var(--radius-card);box-shadow:none;
+}
+.card.accent,.card.red,.card.yellow{border-left:var(--border-width) solid var(--line)}
+/* ボタン・入力欄 */
+.btn{border-radius:var(--radius-button);box-shadow:none}
+.btn:active{transform:scale(.98);filter:brightness(.96)}
+.chip{border-radius:var(--radius-pill);box-shadow:none}
+.chip:active{transform:scale(.97)}
+input[type=text],input[type=number],input[type=date],textarea,select{border-radius:var(--radius-button)}
+/* 見出し: 色付き縦線を外し、階層で見せる */
+.h2{border-left:0;padding-left:0}
+.group-label,.menu-label{color:var(--sub)}
+/* 影は浮遊要素だけ */
+.fab,.nav-plus{box-shadow:var(--shadow-float)}
+.mm-sheet,.todo-sheet{box-shadow:0 -8px 28px rgba(0,0,0,.18)}
+.toast,.celebrate{box-shadow:var(--shadow-float)}
+/* ヘッダー「ホーム戻る ◯」: 44pxタップ領域、薄いリング */
+.home-circle-btn{
+ flex:none;width:var(--header-home-btn-size);height:var(--header-home-btn-size);
+ min-width:var(--header-home-btn-size);min-height:var(--header-home-btn-size);
+ border:0;background:transparent;padding:0;cursor:pointer;
+ display:inline-grid;place-items:center;border-radius:var(--radius-pill);
+ -webkit-tap-highlight-color:transparent;
+}
+.home-circle-ring{
+ display:block;width:26px;height:26px;border-radius:var(--radius-pill);
+ border:1.5px solid var(--header-home-ring);
+ background:var(--header-home-fill);
+ box-shadow:inset 0 1px 2px rgba(0,0,0,.08);
+}
+.home-circle-btn:active .home-circle-ring{filter:brightness(.92);transform:scale(.94)}
+.apphead .menubtn,.apphead .setbtn,.apphead .backbtn{min-width:44px;min-height:44px}
+/* ◯追加で狭くなるヘッダーは、タイトル側を詰めて3ボタンの押しやすさを優先する */
+.apphead-row{gap:4px}
+.apphead-title{min-width:40px}
+.apphead-btns{gap:2px}
+/* タップ領域の底上げ（見た目は変えず、操作領域だけ広げる） */
+.helpbtn{position:relative}
+.helpbtn::after{content:"";position:absolute;inset:-8px;border-radius:var(--radius-pill)}
+.mm-menu-btn{min-width:44px;min-height:44px}
+.todoacts .btn.small,.schedacts .btn.small{min-height:44px}
+.btn.small{min-height:44px}
+.starbtn{padding:8px 3px}
+.qty button,.qtyctl button{width:44px;height:44px}
+.todocheck,.sched-delbtn{width:44px;height:44px}
+.foldereditbtn{min-width:44px;min-height:44px}
+.listeditbtn{min-width:44px;min-height:44px}
+.quickdel{width:44px;height:44px}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){
+ .btn:active,.chip:active,.home-circle-btn:active .home-circle-ring{transform:none}
+}
+</style>
 </head>
 <body>
 <div class="page" id="app"></div>
@@ -2134,7 +2172,7 @@ if(window.addEventListener){
 const yen=n=>Math.round(n).toLocaleString("ja-JP")+"円";
 const yenHTML=n=>num(n)+'<span class="unit">円</span>';
 const kcalHTML=n=>num(n)+'<span class="unit">kcal</span>';
-const emptyHTML=(msg,btn)=>'<div class="empty"><p class="mikasa-empty" aria-hidden="true">🐱</p><p>'+String(msg).replace(/。(?=.)/g,"。<br>")+"</p>"+(btn||"")+"</div>";
+const emptyHTML=(msg,btn)=>'<div class="empty"><p>'+String(msg).replace(/。(?=.)/g,"。<br>")+"</p>"+(btn||"")+"</div>";
 const num=n=>Math.round(n).toLocaleString("ja-JP");
 /* 金額入力の桁区切り（v5.2.2）: 表示はカンマ付き、値はカンマなしで扱う */
 const parseAmt=v=>{const t=String(v??"").replace(/[,，、\s　]/g,"");return t===""||t==="-"?NaN:Number(t)};
@@ -2214,22 +2252,7 @@ function seed(){return{
   {id:"quick-asagohan",kind:"mealSet",setId:"set-asagohan",setName:"朝ごはん",mealType:"breakfast",label:"朝ごはん",icon:"🌅"},
   {id:"quick-bangohan",kind:"mealSet",setId:"set-bangohan",setName:"晩ごはん",mealType:"dinner",label:"晩ごはん",icon:"🌙"},
   {id:"quick-walk30",kind:"exercise",exTypeId:"walk",minutes:30,label:"散歩30分",icon:"🏃"}],
- water:{},display:{fontScale:"normal",autoNightDark:true,handMode:"left",reduceMotion:false,memoTodoSide:"memo",swipeNav:true},homePins:[],mikasaLearn:{rules:[],lastExpenseAccountId:"",lastIncomeAccountId:""},
- mikasaKeywords:[
-  {id:"kw-shokuhi",word:"食費",type:"expense",categoryId:"exp5",catName:"食費",accountId:""},
-  {id:"kw-denki",word:"電気代",type:"expense",categoryId:"exp2",catName:"電気",accountId:""},
-  {id:"kw-gas",word:"ガス代",type:"expense",categoryId:"exp3",catName:"ガス",accountId:""},
-  {id:"kw-suidou",word:"水道代",type:"expense",categoryId:"exp4",catName:"水道",accountId:""},
-  {id:"kw-tsushin",word:"通信費",type:"expense",categoryId:"exp6",catName:"通信費",accountId:""},
-  {id:"kw-yachin",word:"家賃",type:"expense",categoryId:"exp0",catName:"家賃",accountId:""},
-  {id:"kw-kanri",word:"管理費",type:"expense",categoryId:"exp1",catName:"管理費",accountId:""},
-  {id:"kw-tabako",word:"タバコ",type:"expense",categoryId:"exp12",catName:"タバコ",accountId:""},
-  {id:"kw-subsc",word:"サブスク",type:"expense",categoryId:"exp7",catName:"サブスク",accountId:""},
-  {id:"kw-kotsu",word:"交通費",type:"expense",categoryId:"exp8",catName:"交通費",accountId:""},
-  {id:"kw-kochin",word:"工賃",type:"income",categoryId:"inc1",catName:"作業所B工賃",accountId:""},
-  {id:"kw-nenkin",word:"年金",type:"income",categoryId:"inc2",catName:"障害年金",accountId:""},
-  {id:"kw-hogo",word:"保護費",type:"income",categoryId:"inc0",catName:"生活保護費",accountId:""},
-  {id:"kw-water-1cup",word:"水",type:"water",categoryId:"",catName:"水分",accountId:""}],
+ water:{},display:{fontScale:"normal",autoNightDark:true,handMode:"left",reduceMotion:false,memoTodoSide:"memo",swipeNav:true},homePins:[],
  fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:0,payments:[]},setupGuide:{skipped:{},doneSteps:[]},deviceChecks:{},morningChecks:{},bentoDismissed:{},debits:[],sleepLogs:[],sleepPending:null,usage:{},drafts:{},weatherCache:null,lastBackupAt:"",backupSkipUntil:"",simpleBudget:{items:[]},lightWorkKcalDone:false,defaultListsDone:true,defaultContactFoldersDone:true,fixFolderDone:true,fixFolderRenameDone:true,folders:[{id:"default-folder-fix",name:"muse専用 修正依頼",parentId:"",scope:"memo",deletedAt:null,stars:0,sortOrder:999,archived:false,locked:false,tags:[],color:"",updatedAt:0}],notes:[],todos:[],contacts:[],memoCats:[],memoTpls:[],pendingSends:[]
 }}
 let storageOK=true;
@@ -2252,12 +2275,13 @@ function normalizeData(d){
   if(!Array.isArray(d[k])){drop(k,1);d[k]=[]}
  /* 配列の中にnull等が混ざっていると移行処理で落ちるため、オブジェクト以外を取り除く */
  for(const k of["accounts","incomeCats","expenseCats","transactions","foods","mealSets","meals",
-  "exTypes","exLogs","schedCats","schedules","weights","quickRecords","mikasaKeywords",
+  "exTypes","exLogs","schedCats","schedules","weights","quickRecords",
   "debits","sleepLogs","folders","notes","todos","contacts","memoCats","memoTpls"])
   if(Array.isArray(d[k])){const before=d[k].length;d[k]=d[k].filter(isObj);drop(k,before-d[k].length)}
  for(const k of["mealSets","meals"])for(const x of d[k])if(!Array.isArray(x.items)){drop(k+".items",1);x.items=[]}
  if(!isObj(d.shoppingCart)||!Array.isArray(d.shoppingCart.items)){drop("shoppingCart",1);d.shoppingCart=s.shoppingCart}
- if(!Array.isArray(d.mikasaLearn.rules)){drop("mikasaLearn.rules",1);d.mikasaLearn.rules=[]}
+ /* v10.29.0: かんたん入力削除。旧データのキーワード・学習データは読み込み時に取り除く（旧バックアップ復元でも壊れない） */
+ delete d.mikasaKeywords;delete d.mikasaLearn;delete d._catKwSeeded;
  if(!Array.isArray(d.debt.payments)){drop("debt.payments",1);d.debt.payments=[]}
  if(!isObj(d.setupGuide.skipped)){drop("setupGuide.skipped",1);d.setupGuide.skipped={}}
  if(!Array.isArray(d.setupGuide.doneSteps)){drop("setupGuide.doneSteps",1);d.setupGuide.doneSteps=[]}
@@ -2297,7 +2321,7 @@ function purgeOldTrash(){
 }
 purgeOldTrash();
 /* v7.5.1: 保存失敗を全経路で共通に扱う。
-   家計簿・予定・運動・食事・メモ・Todo・連絡帳・設定・ミカサ等は
+   家計簿・予定・運動・食事・メモ・Todo・連絡帳・設定・かんたん入力等は
    すべてこの save() を通る。失敗時は成否を返し、警告バナーを出し続け、
    成功トースト／お祝い表示を出さない（toast/celebrate 側で抑止）。
    保存方式は localStorage のまま変更しない。 */
@@ -2406,14 +2430,14 @@ function toast(msg,opts){
   showSaveFailureToast();return;
  }
  if(celebrateTimer)clearTimeout(celebrateTimer);$("toast").innerHTML='<div class="toast">'+esc(msg)+"</div>";celebrateTimer=setTimeout(()=>$("toast").innerHTML="",2600)}
-/* v4.0.0: 登録完了の小さなご褒美表示（ミカサの一言＋星。取り消しボタン付きも可） */
+/* v4.0.0: 登録完了の小さなご褒美表示（かんたん入力の一言＋星。取り消しボタン付きも可） */
 function celebrate(msg,opts){
  opts=opts||{};
  /* 保存失敗中はお祝い（成功表示）を出さず、警告に差し替える */
  if(saveFailed){showSaveFailureToast();return}
  const lines=["やったね！","いい調子⭐","記録できたね！","おつかれさま⭐"];
  const line=lines[Math.floor(Math.random()*lines.length)];
- $("toast").innerHTML='<div class="celebrate" role="status"><div style="flex:none">'+mikasaAvatar(46)+'</div>'
+ $("toast").innerHTML='<div class="celebrate" role="status">'
   +'<div style="flex:1;min-width:0"><b>'+line+'</b><div style="font-weight:700">'+esc(msg)+'</div><span class="saved-mark">保存しました ✓</span></div>'
   +'<span class="star">⭐</span>'
   +(opts.undo?'<button type="button" class="btn small blue" style="flex:none" onclick="undoQuick()">取り消す</button>':"")
@@ -2426,7 +2450,7 @@ function undoDeleteToast(items){
  ui.lastDeleted=items;
  $("toast").innerHTML='<div class="toast undo-toast" role="status"><span>ゴミ箱へ移しました</span><button type="button" onclick="undoDelete()">取り消す</button></div>';
  if(celebrateTimer)clearTimeout(celebrateTimer);
- celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";ui.lastDeleted=null},4000);
+ celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";ui.lastDeleted=null},5000);
 }
 function undoDelete(){
  const items=ui.lastDeleted||[];ui.lastDeleted=null;
@@ -2601,7 +2625,7 @@ function preparePaypayTopup(ctx,amount,excludeId,date){
   toAccountId:"paypay",memo:"PayPay手動チャージ（不足分）",split:null}};
 }
 function paypayChargeOptions(info){
- /* 不足分ちょうど／+5,000円／+10,000円の3択（家計簿・ミカサ共通） */
+ /* 不足分ちょうど／+5,000円／+10,000円の3択（家計簿・かんたん入力共通） */
  return [info.shortage,info.shortage+5000,info.shortage+10000]
   .filter(v=>v<=info.bankBalance);
 }
@@ -3180,22 +3204,22 @@ function debtAdvice(now){
 }
 /* パターンごとにグレーの濃さ（背景と左の線）を変えて、1行ずつ・パターンずつ見分けやすくする */
 function debtAdviceHTML(adv){
- if(!adv.patterns||!adv.patterns.length)return mikasaBubble(adv.lines);
+ if(!adv.patterns||!adv.patterns.length)return noticeBubbleHTML(adv.lines);
  const shades=[[6,30],[12,50],[18,70]];
  const intro=adv.lines[0],closing=adv.lines[adv.lines.length-1];
- let inner='<p style="margin:0 0 10px;font-weight:700">'+mikasaLineHTML(intro)+'</p>'
+ let inner='<p style="margin:0 0 10px;font-weight:700">'+readableLineHTML(intro)+'</p>'
   +'<p style="margin:0 0 8px;font-weight:900">返済パターン例</p>';
  adv.patterns.forEach((p,i)=>{
   const s=shades[Math.min(i,shades.length-1)];
   inner+='<div class="debt-pattern" style="background:color-mix(in srgb,var(--ink) '+s[0]+'%,var(--surface));border-left:5px solid color-mix(in srgb,var(--ink) '+s[1]+'%,transparent)">'
    +'<p class="dp-head">パターン'+(i+1)+'（'+esc(p.label)+'）</p>'
-   +'<p>'+mikasaLineHTML("毎月 "+yen(p.amount)+" くらい")+'</p>'
-   +'<p>'+mikasaLineHTML("→ 残る額の約"+p.pct+"％"+p.pctSuffix)+'</p>'
-   +'<p>'+mikasaLineHTML("→ "+p.tail(p.months))+'</p></div>';
+   +'<p>'+readableLineHTML("毎月 "+yen(p.amount)+" くらい")+'</p>'
+   +'<p>'+readableLineHTML("→ 残る額の約"+p.pct+"％"+p.pctSuffix)+'</p>'
+   +'<p>'+readableLineHTML("→ "+p.tail(p.months))+'</p></div>';
  });
- inner+='<p style="margin:0;font-weight:700">'+mikasaLineHTML(closing)+'</p>';
- return '<div style="display:flex;gap:10px;align-items:flex-start;margin-top:12px"><div style="flex:none;text-align:center">'+mikasaAvatar(58)+'<div style="font-size:16px;font-weight:800">ミカサ</div></div>'
-  +'<div style="flex:1;min-width:0;background:var(--tint-warm);border-radius:4px 18px 18px 18px;padding:12px 14px;line-height:1.75;line-break:strict;word-break:normal;overflow-wrap:break-word">'
+ inner+='<p style="margin:0;font-weight:700">'+readableLineHTML(closing)+'</p>';
+ return '<div style="margin-top:12px">'
+  +'<div style="flex:1;min-width:0;background:var(--tint-warm);border-radius:16px;padding:12px 14px;line-height:1.75;line-break:strict;word-break:normal;overflow-wrap:break-word">'
   +inner+"</div></div>";
 }
 const DEBT_AMOUNTS=[4000,8000,12000,16000,20000,24000,28000,32000];
@@ -3306,8 +3330,8 @@ function debtHTML(){
   +'<div class="btns"><input type="text" inputmode="numeric" id="debt-principal" value="'+esc(fmtAmt(st.principal))+'" placeholder="元金（円）" style="flex:2 1 160px" oninput="fmtMoney(this)">'
   +'<button type="button" class="btn blue" onclick="saveDebtPrincipal()">元金を保存</button></div>'
   +'<p class="muted" style="margin:4px 0 0">利息はなしで計算しています。</p></div>';
- /* ミカサのアドバイス */
- h+='<div class="card"><h2 class="h2">ミカサのアドバイス（目安）</h2>'+debtAdviceHTML(adv)+'</div>';
+ /* かんたん入力のアドバイス */
+ h+='<div class="card"><h2 class="h2">返済アドバイス（目安）</h2>'+debtAdviceHTML(adv)+'</div>';
  /* シミュレーション */
  h+='<div class="card"><h2 class="h2">返済シミュレーション</h2>'
   +'<div class="field"><span>毎月いくら返す？</span>'
@@ -3631,7 +3655,7 @@ function appsHTML(){
  const groups=[
   ["計画",[["schedule","📅","予定","今日からの予定"]]],
   ["記録",[["meal","🍚","食事","朝・昼・夜・間食"],["exercise","🏃","運動","有酸素・筋トレ・水"],["memo","📝","メモ","メモ・リスト"],["trend","✨","インサイト","傾向をまとめて見る"]]],
-  ["暮らし",[["finance","👛","家計簿","収入・支出・残高"],["budget","📒","簡易家計簿","目安の計算・コピー"],["contacts","📇","連絡帳","病院・お店など"],["mikasa","<span style=\"display:inline-grid;place-items:center;width:26px;height:26px;background:#000;color:#fff;border-radius:8px;font-weight:900;font-size:15px\">M</span>","ミカサ","短い言葉で記録"],["settings","⚙️","設定","表示・バックアップ"],["feedback","💬","フィードバック","修正をまとめて送る"],["pending","●","送信保留","選んでまとめて送る"]]]
+  ["暮らし",[["finance","👛","家計簿","収入・支出・残高"],["budget","📒","簡易家計簿","目安の計算・コピー"],["contacts","📇","連絡帳","病院・お店など"],["quickinput","✏️","かんたん入力","短い言葉で記録"],["settings","⚙️","設定","表示・バックアップ"],["feedback","💬","フィードバック","修正をまとめて送る"],["pending","●","送信保留","選んでまとめて送る"]]]
  ];
  let h=appHeadHTML({title:"アプリ"}),i=0;
  for(const [g,tiles] of groups){
@@ -3649,8 +3673,8 @@ function quickAddHTML(){
  return '<div class="mm-overlay" onclick="if(event.target===this){ui.quickAdd=false;render()}"><div class="mm-sheet">'
     +'<div style="display:flex;align-items:center;gap:12px"><h2 class="h2" style="flex:1;text-align:center;white-space:nowrap;margin:0">何を記録しますか？</h2><button type="button" class="btn small" style="flex:none;width:auto" onclick="ui.quickAdd=false;render()">閉じる</button></div>' 
   +'<div class="quick-grid">'+items.map(([id,icon,name,sub])=>'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;startWizard(\''+id+'\')"><span style="font-size:26px">'+icon+'</span><b>'+name+'</b><small>'+sub+'</small></button>').join("")
-  +'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;tab=\'mikasa\';ui.draft={kind:\'water\',keyword:\'水 1杯\',lines:[\'水分を記録します\',\'水 1杯\'],data:{date:today(),cups:1}};render()"><span style="font-size:26px">💧</span><b>水 1杯</b><small>水分を記録</small></button></div>'
-  +'<button type="button" class="btn full" style="margin-top:14px" onclick="ui.quickAdd=false;go(\'mikasa\')">ミカサで記録</button>'
+  +'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;tab=\'quickinput\';ui.draft={kind:\'water\',keyword:\'水 1杯\',lines:[\'水分を記録します\',\'水 1杯\'],data:{date:today(),cups:1}};render()"><span style="font-size:26px">💧</span><b>水 1杯</b><small>水分を記録</small></button></div>'
+  +'<button type="button" class="btn full" style="margin-top:14px" onclick="ui.quickAdd=false;go(\'quickinput\')">かんたん入力で記録</button>'
   +'</div></div>';
 }
 function go(t){
@@ -3706,7 +3730,7 @@ function swipeNavBlocked(){
  if(!NAV_TABS.some(t=>t[0]===swipeCurrentId()))return true;
  if(ui.drawerOpen||ui.lpMenu||ui.memoMenu||ui.memoListMenu||ui.photoViewId)return true;
  if(typeof receiptCameraState!=="undefined"&&receiptCameraState.open)return true; /* レシート撮影中 */
- if(ui.wiz||ui.draft||ui.setupGuide)return true; /* 段階的入力・ミカサ確認・初期設定ガイド */
+ if(ui.wiz||ui.draft||ui.setupGuide)return true; /* 段階的入力・かんたん入力確認・初期設定ガイド */
  if(ui.memoView)return true; /* メモエディタ（本文の横操作と競合するため） */
  if(typeof folderDrag!=="undefined"&&folderDrag)return true; /* フォルダのドラッグ並び替え中 */
  if(typeof noteDrag!=="undefined"&&noteDrag)return true; /* メモのドラッグ並び替え中 */
@@ -3754,7 +3778,7 @@ function applyDeepLink(hash){
  const raw=hash==null?(typeof location!=="undefined"?location.hash:""):hash;
  const key=String(raw||"").replace(/^#/,"").trim().toLowerCase();
  if(key==="finance-input"){openFinForm();return key}
- if(key==="mikasa"){startWizard();return key}
+ if(key==="quickinput"){startWizard();return key}
  if(key==="water"){
   ui.exDate=today();go("exercise");
   try{const el=document.getElementById("water-card");if(el&&el.scrollIntoView)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"})}catch(e){}
@@ -3767,13 +3791,13 @@ function applyDeepLink(hash){
 /* v10.13.0: 実機確認で、アイコンごとに保存場所が分かれることが確定した。
    ページ直行アイコンを作る案内（コピー／開くの一覧）はやめ、
    アイコンはMY LIFE本体の1つだけにするよう案内する。
-   ミカサは本体の中で使う入力補助で、記録・保存は本体側に集約する。
+   かんたん入力は本体の中で使う入力補助で、記録・保存は本体側に集約する。
    既存データには触れず、自動で消す処理も入れない。 */
 function deepLinksHTML(){
  let h='<details class="acc"><summary>アイコンは1つだけ'+helpBtn("deepLink")+'</summary><div class="inner">'+helpBox("deepLink");
  h+='<p class="muted"><b>ホーム画面のアイコンは「MY LIFE」本体の1つだけにしてください。</b></p>';
- h+='<p class="muted">「ミカサ」など別のアイコンを増やすと、記録の保存場所がアイコンごとに分かれてしまいます。別アイコンで記録しても、本体には出ませんし、本体へ送ることもできません。</p>';
- h+='<p class="muted">ミカサは入力補助です。MY LIFE本体の中で使ってください。記録・保存は本体側にまとまります。</p>';
+ h+='<p class="muted">「かんたん入力」など別のアイコンを増やすと、記録の保存場所がアイコンごとに分かれてしまいます。別アイコンで記録しても、本体には出ませんし、本体へ送ることもできません。</p>';
+ h+='<p class="muted">かんたん入力は入力補助です。MY LIFE本体の中で使ってください。記録・保存は本体側にまとまります。</p>';
  h+='<p class="muted">もし別アイコンを作ってしまったら、そのアイコンでは記録せず、アイコンを削除してください。本体の記録には影響しません。</p>';
  h+='<p class="muted"><b>アイコンの絵を新しくするとき</b></p>';
  h+='<p class="muted">ホーム画面の絵は、追加し直すまで変わりません。記録を守るため、必ずこの順番でやってください。</p>';
@@ -3862,11 +3886,11 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.203";
+const APP_VERSION="v10.29.1";
 const APP_BUILD="2026/12/21 21:34";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
- home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
+ home:"記録は「かんたん入力」か「いつもの記録」から。今日のようすは下のタイルで見られます",
  schedule:"予定は行をタップで編集、追加は右上の＋から。期限のTodoもここに出ます",
  meal:"食事の記録は下の＋から。朝・昼・夜・間食を選ぶと入力が開きます",
  exercise:"下の＋から有酸素・筋トレを選んで記録。水の記録もこのページにあります",
@@ -3938,7 +3962,7 @@ function tutorialStageTarget(n){
  if(n>=81&&n<=83)return "todo";
  if(n===84)return "contacts";
  if(n>=76&&n<=85)return "memo";
- if(n>=86&&n<=90)return "mikasa";
+ if(n>=86&&n<=90)return "quickinput";
  if(n>=91&&n<=93)return "trend";
  if(n===95||n===99)return "home";
  return "settings";                          /* バックアップ・復元・全部確認 */
@@ -3952,10 +3976,13 @@ function appHeadHTML(o){
  const sub=t.slice(0,4)+"年"+dateLabel(t)+"・"+eraLabel(t)+(HOLIDAYS[t]?"・🎌 "+HOLIDAYS[t]:"");
  const left=o.back?'<button type="button" class="backbtn" aria-label="戻る" onclick="'+o.back+'">←</button>'
   :menuBtnHTML()+(o.search?searchBtnHTML():"");
+ const formOpen=!!(ui.wiz||ui.draft||ui.finFormOpen||ui.schedFormOpen||ui.mealForm||ui.exFormOpen||ui.contactFormOpen||ui.todoFormOpen||ui.folderCreate);
+ const homeBtn=(typeof tab!=="undefined"&&tab!=="home"&&!formOpen)
+  ?'<button type="button" class="home-circle-btn" aria-label="ホームへ戻る" title="ホームへ戻る" onclick="go(\'home\')"><span class="home-circle-ring" aria-hidden="true"></span></button>':"";
  return '<div class="apphead"><div class="apphead-row">'+left
   +(o.logo?'<div class="logo">'+o.logo+'</div>':"")
   +'<div class="apphead-title"><h2>'+o.title+'</h2></div>'
-  +'<div class="apphead-right"><span class="ver">'+APP_VERSION+'</span><div class="apphead-btns">'+diaryBtnHTML()+refreshBtnHTML()+settingsBtnHTML()+'</div></div></div>'
+  +'<div class="apphead-right"><div class="apphead-btns">'+diaryBtnHTML()+refreshBtnHTML()+settingsBtnHTML()+homeBtn+'</div></div></div>'
   +(sub?'<p class="apphead-sub">'+sub+'</p>':"")
   +tutorialBannerHTML()+'</div>'+(o.back?"":pageGuideHTML());
 }
@@ -3979,9 +4006,8 @@ const HELP_TEXT={
  balance:"摂取は食事で入ったカロリー、消費は体を動かすために使った目安です。差し引きがマイナスなら、消費の方が多い日です。例：「あと300kcal」は、目安まであと300kcal食べられるという意味です。",
  weight:"733のように連続で打つと、73.3と自動で小数点が入ります。今日の分は、朝と夕方で変わっても確認なしで上書き更新できます。日付を選ぶと、過去の体重も記録できます（初期値は今日）。体重は毎日だいたい同じ時間に測ると比べやすくなります。1日で少し増減しても、水分などで変わるので、数日の流れを見てください。",
  trend:"直近の食事・運動・体重から、目標に近づいているかを見ます。✅は良い流れ、⚠️は見直すとよい点、ℹ️は知っておくとよいことです。数字は目安です。基礎代謝や運動消費も推定値なので、体調が気になるときは医師などに相談してください。",
- mikasa:"「書く」は気軽な一文で伝える方法です。例：「電気代 口座 5000」「自販機 缶コーヒー」（130円で読み取ります）「コンビニ タバコ 600」のように、品名・支払い方法・金額を書くと、カテゴリと口座を読み取って家計簿に入れます。違ったら確認画面でタップして直せます。直した組み合わせは次回から覚えます。下の「キーワード」で、食費・電気代などの言葉とカテゴリ・支払い口座を登録しておくと最優先で読み取ります。口座が書かれていないときは、確認画面で「支払いはどれ？」と聞きます。「明日 10時 予定」「散歩 20分」「軽作業 2時間」「チェストプレス 20kg 10回 3セット」「メモ 牛乳を買う」「メモ 明日までに提出（期限つきメモはTodoにも出ます）」「体重 65.5kg」「体重 65kg 昨日」「水 1杯」も使えます。「天気は？」「引き落とし確認」「返済 4000円」「レシート読み取り」「初期設定」「保存できてる？」と書くと、天気や引き落としを答えたり、レシート撮影・返済記録・初期設定ガイドへ案内したりします。例文チップは時間帯と今日の記録状況（体重・食事・運動が済んだかどうか）に合わせて入れ替わります。段階フォームはミカサが1つずつ質問し、「話して答える」で声でも答えられます。",
- mikasaKeywords:"ミカサが最優先で読み取る言葉の一覧です。例：「電気代」を電気カテゴリに登録しておくと、「5000円 電気代」で家計簿に入ります。支払い口座も登録でき、登録していない場合は確認画面で「支払いはどれ？」と聞きます。「水 1杯」のような水分の言葉も登録でき、水分記録として読み取ります。追加・編集・削除ができます。",
- countdown:"イベント・病院・注射・更新など、種類で対象にした予定を1年先まで見られます。予定の種類で、カウントダウンに入れるかどうかを変えられます。",
+ quickinput:"「書く」は気軽な一文で伝える方法です。例：「電気代 口座 5000」「自販機 缶コーヒー」「コンビニ タバコ 600」のように、品名・支払い方法・金額を書くと、カテゴリと口座を読み取って家計簿に入れます。違ったら確認画面でタップして直せます。口座が書かれていないときは、確認画面で「支払いはどれ？」と聞きます。「明日 10時 予定」「散歩 20分」のような予定・運動も読み取れます。",
+  countdown:"イベント・病院・注射・更新など、種類で対象にした予定を1年先まで見られます。予定の種類で、カウントダウンに入れるかどうかを変えられます。",
  schedRange:"今日・明日・1週間・今月・来月で絞って見られます。「予定」と「Todo（期限）」に分かれて出ます。Todoの○をタップすると完了になり、Todoページにも反映されます。期限切れのTodoは今日のところに出ます。下の＋で予定を追加し、予定をタップすると下から編集シートが開きます。",
  schedDateTime:"開始か終了の日付を押すとカレンダーが開きます。時刻は1時間ごとの横スクロール（今の時間から表示します）で時を選び、時を選ぶと「○時ちょうど（:00）」になり、分は下の「+15分／+30分／+45分」で足せます。選んでいる側（開始／終了）に入ります。時刻が決まっていない予定は「時刻なし」で大丈夫です。",
  schedRepeat:"同じ予定をくり返すときに使います。例：作業所Bなら「平日のみ」。祭日は表示しないをONにすると、祝日の回は予定に出ません。",
@@ -4024,16 +4050,16 @@ const HELP_TEXT={
  progress:"今日の食事・運動・体重・予定が済んだかどうかです。緑の丸が済んだもの、グレーがまだのものです。押すとそのページへ行けます。予定は、今日の予定を全部完了にすると緑になります（予定がない日も緑です）。下のメニューの赤い数字は、まだ済んでいない件数です。記録したり完了にしたりすると消えます。食事は朝10時・昼14時・夜21時を過ぎて未記録の分、運動は17時を過ぎて未記録のときに出ます。水分は17時を過ぎて目標の半分未満のとき、下のメニューの運動バッジに1つ増えます（水の記録は運動ページにあります）。今日の進み具合では、運動が済んでいれば運動に赤い数字は付けず、「水」と「水不足」で理由が分かるようにします。",
  nightDark:"オンにすると、22時から朝6時まで画面が自動で暗くなります。iPhone自体のダークモードとは別に働きます。朝になると元の表示に戻ります。",
  fontSize:"アプリ全体の文字の大きさです。「普通」を真ん中に、小さい側2段階・大きい側2段階の5段階から選べます。疲れた日や夜は大きい側が読みやすくなります。メモ帳の文字サイズは、メモの設定で別に変えられます。",
- water:"1日の水分の目安です。最新の体重×約30ml（65歳以上は約25ml）を、コップ1杯200mlで割って杯数にしています。例：65kgなら約1,950mlで10杯が目安です。体重が未記録のときは一般的な目安として8杯を表示します。食事からも水分は取れるので、無理に飲み切る必要はありません。医師から水分量の指示がある場合は、そちらを優先してください。ミカサに「水 1杯」「水飲んだ」と書いても記録できます。",
+ water:"1日の水分の目安です。最新の体重×約30ml（65歳以上は約25ml）を、コップ1杯200mlで割って杯数にしています。例：65kgなら約1,950mlで10杯が目安です。体重が未記録のときは一般的な目安として8杯を表示します。食事からも水分は取れるので、無理に飲み切る必要はありません。医師から水分量の指示がある場合は、そちらを優先してください。かんたん入力に「水 1杯」「水飲んだ」と書いても記録できます。",
  calc:"金額は入力欄に直接打つことも、電卓の大きなボタンで作ることもできます。電卓では数字を押すたびに金額が増え、+100などのボタンで足せます。⌫は最後の1けたを消し、Cは0に戻します。下の残高表示もその場で変わります。",
- deepLink:"ホーム画面のアイコンは「MY LIFE」本体の1つだけにしてください。実機で確認したところ、「ミカサ」など別のアイコンを増やすと記録の保存場所がアイコンごとに分かれ、別アイコンで記録しても本体には出ませんでした。本体へ送ることもできません。ミカサは入力補助なので、MY LIFE本体の中で使ってください。記録・保存は本体側にまとまります。別アイコンを作ってしまったら、そのアイコンでは記録せず削除してください。本体の記録には影響しません。",
+ deepLink:"ホーム画面のアイコンは「MY LIFE」本体の1つだけにしてください。実機で確認したところ、「かんたん入力」など別のアイコンを増やすと記録の保存場所がアイコンごとに分かれ、別アイコンで記録しても本体には出ませんでした。本体へ送ることもできません。かんたん入力は入力補助なので、MY LIFE本体の中で使ってください。記録・保存は本体側にまとまります。別アイコンを作ってしまったら、そのアイコンでは記録せず削除してください。本体の記録には影響しません。",
  streak:"食事・運動・体重・水のどれかを記録した日が、何日続いているかです。どれか1つで大丈夫です。例：水を1杯記録するだけでも、その日は記録した日になります。夕方になっても今日の記録がないときは、途切れそうなことをお知らせします。",
  weekly:"先週（月曜〜日曜）の体重の変化・運動した回数・食費・収支をまとめたものです。日曜の夜から月曜の朝にかけては、ホームに大きく出ます。それ以外の日は、開閉式の中でいつでも見られます。",
  fixedCost:"家賃・管理費・サブスクなど、毎月同じ金額の支払いを見つけたら提案します。直近の月と、その前2か月のうちどちらかで同額だったものだけです。電気代のように金額が変わるものは提案しません。勝手に記録はせず、「記録する」を押したときだけ家計簿に入ります。「今月はしない」を押すと、その月はもう出ません。",
  forecast:"月末の合計残高の見通しです。今の合計残高から、残りの日数分の支出ペース（家賃・サブスクなどの固定費を除いた、今月の1日あたりの支出）と、まだ記録していない固定費の提案分を引いて計算します。これから入る収入は入れていないので、少し厳しめの目安です。例：あと10日で1日1,000円ペースなら、約10,000円減る見込みです。",
  globalSearch:"メモ・予定・家計簿・連絡帳・Todoをまとめて探せます。例：「タバコ」と入れると、メモも家計簿の記録も出ます。結果を押すと、その記録の画面へ移動します。ひらがなとカタカナの違いは気にしなくて大丈夫です。",
  backupReminder:"最後にバックアップしてから30日以上たつと、ホームでお知らせします。記録はこの端末の中だけにあるので、月に1回くらいのバックアップが安心です。バックアップを保存すると、お知らせは消えます。",
- setupGuide:"残高・プロフィール（生まれ年・身長・今の体重・目標体重・県・市）・食費予算・生活保護費の内訳・返済の元金を、ミカサと一問一答で順番に入れる入口です。県・市はトップ画面の天気に、生活保護費の内訳は使えるお金の計算に使います。終わっていない項目だけが出て、全部終わると入口は消えます。スキップもでき、設定からいつでも再実行できます。例：現金の残高に3000と入れると、現金残高が3,000円に合います。",
+ setupGuide:"残高・プロフィール（生まれ年・身長・今の体重・目標体重・県・市）・食費予算・生活保護費の内訳・返済の元金を、かんたん入力で一問一答で順番に入れる入口です。県・市はトップ画面の天気に、生活保護費の内訳は使えるお金の計算に使います。終わっていない項目だけが出て、全部終わると入口は消えます。スキップもでき、設定からいつでも再実行できます。例：現金の残高に3000と入れると、現金残高が3,000円に合います。",
  aboutApp:"バージョンとビルド（作られた日時）、最後に保存できた時刻、記録がこの端末に保存できているか、保存容量の目安が見られます。「更新を確認して再読み込み」は、古い画面が残っているときに、キャッシュを避けて読み直すボタンです。画面右上のバージョン番号の下にある「更新」ボタンでも同じことができます。押すと「更新しています。しばらくお待ちください」と出て、読み直したあとに「更新完了」と今のバージョンが表示されます。バージョンが変わっていないときは、そのことも表示されます。どちらも記録は消えません。",
  errorLog:"実機で出たエラーの記録です。日時と内容が新しい順に並びます。個人情報は入れない形で保存され、バックアップにも含まれません。直してほしいときは「コピーする」でコピーして、モコのチャットに貼ってください。",
  updateHistory:"これまでの主な更新を、西暦の日付つきで新しい順にまとめた記録です。過去にこんな作業をしました、という振り返り用です。「コピーする」で記録全体をコピーして、他の場所に貼り付けられます。",
@@ -4043,11 +4069,11 @@ exportText:"月の家計簿（収入・支出・カテゴリ別・口座残高�
 myos:"週の振り返りを、My OS（自分だけのWikipedia）の記録に貼れる一文に変換します。コピーしてMy OSの記録欄に貼ると、年表にも反映されやすい形になっています。",
 deviceCheck:"音声入力やドラッグなど、実機でしか分からない動作の確認リストです。試せたら「確認する」を押してチェックしてください。チェックは保存されます。",
 hogo:"生活保護費の内訳です。家賃扶助と生活扶助を入れると、合計が支給額になります。例：家賃扶助40,000円＋生活扶助70,000円＝110,000円。管理費の目安は、家賃と一緒に引き落とされる管理費のいつもの金額です。収入の記録は今まで通り「生活保護費」1件で大丈夫です。",
-debt:"返済ページです。元金（最初は250,000円、編集できます）に対して、返済した分が何％か、残りいくらかが見られます。利息はなしで計算します。「返済を記録する」で金額と日付を入れると、家計簿の支出（返済カテゴリ）にも記録できます（連動なしも選べます）。シミュレーションでは、毎月いくら返したら何年何ヶ月で終わるか、逆に何ヶ月で返したい場合の毎月額が分かります。ミカサのアドバイスは、今月の「実質あと使える額」から見た無理のない目安です。生活費や予備のお金は残して、無理のない範囲でどうぞ。",
+debt:"返済ページです。元金（最初は250,000円、編集できます）に対して、返済した分が何％か、残りいくらかが見られます。利息はなしで計算します。「返済を記録する」で金額と日付を入れると、家計簿の支出（返済カテゴリ）にも記録できます（連動なしも選べます）。シミュレーションでは、毎月いくら返したら何年何ヶ月で終わるか、逆に何ヶ月で返したい場合の毎月額が分かります。かんたん入力のアドバイスは、今月の「実質あと使える額」から見た無理のない目安です。生活費や予備のお金は残して、無理のない範囲でどうぞ。",
 usableMoney:"使えるお金は、今月の収入（生活保護費＋作業所B工賃など）から、必須の家賃と管理費を引いた金額です。例：110,000円−家賃・管理費45,000円＝65,000円。工賃が入るとその分増えます。家賃・管理費や生活保護費がまだ記録されていない月は、設定の内訳を使った見込みとして表示します。「あと残る額」は、使えるお金から家賃・管理費以外の支出を引いた額です。そこから、電話・ガス・ネット・サブスクなど登録済み引き落とし日の今月これから来る分と、食費予算の残り（予算−今月の食費）を確保したものが「実質あと使える額」です。家賃・管理費は使えるお金で既に引いているので二重には引きません。既に支出として記録済みの分も二重に引きません。カテゴリ別の％は、この使えるお金に対する割合です。画面では「実質あと使える額」と金額だけを表示し、タップすると内訳（使えるお金・あと残る額・引き落とし予定・食費予算の残り）が開きます。もう一度タップすると閉じます。",
 bento:"予定に作業所Bがある日は、昼ごろホームで「作業所B弁当を記録する？」と提案します。押すと今日の昼ごはんに登録されます。昼を記録済みの日や、「今日はしない」を押した日は出ません。",
-tobacco:"メモに「タバコ」と入っている支出を集めた集計です。カテゴリが雑費以外でも集計に入ります。ミカサに「コンビニ タバコ 600」と入れると、そのまま記録されてここに出ます。今月の回数・金額、買った日の一覧、月ごとの推移、平均で何日に1回買っているか、月平均の回数・金額、前回買ってからの日数が見られます。月平均は、最初の記録の月から今月までの月数で割った目安です。",
-vending:"メモに「自販機」と入っている支出を集めた集計です。カテゴリが食費以外でも集計に入ります。ミカサに「自販機 コーヒー 現金 120」と入れると、そのまま記録されてここに出ます。今月の回数・金額、買った日の一覧、月ごとの推移、平均で何日に1回買っているか、月平均の回数・金額、前回買ってからの日数が見られます。月平均は、最初の記録の月から今月までの月数で割った目安です。",
+tobacco:"メモに「タバコ」と入っている支出を集めた集計です。カテゴリが雑費以外でも集計に入ります。かんたん入力に「コンビニ タバコ 600」と入れると、そのまま記録されてここに出ます。今月の回数・金額、買った日の一覧、月ごとの推移、平均で何日に1回買っているか、月平均の回数・金額、前回買ってからの日数が見られます。月平均は、最初の記録の月から今月までの月数で割った目安です。",
+vending:"メモに「自販機」と入っている支出を集めた集計です。カテゴリが食費以外でも集計に入ります。かんたん入力に「自販機 コーヒー 現金 120」と入れると、そのまま記録されてここに出ます。今月の回数・金額、買った日の一覧、月ごとの推移、平均で何日に1回買っているか、月平均の回数・金額、前回買ってからの日数が見られます。月平均は、最初の記録の月から今月までの月数で割った目安です。",
 debit:"毎月の引き落とし日を登録しておくと、あと何日かと、引き落としできるかが見えます。例：「家賃・管理費・毎月27日・45,000円・銀行口座」。電話・ガス・ネット・サブスクなども登録しておくと、今月これから来る分が「実質あと使える額」から確保されます。金額は目安で大丈夫です。実際の支払いは、引き落とされたら家計簿に支出として記録してください。記録済みの分は二重に引かれません。",
 eve:"明日、種類が注射・病院の予定があると、前日にホームと朝の確認リストでお知らせします。例：「明日は注射の日」。準備や持ち物の確認に使ってください。",
 sleep:"寝た時刻と起きた時刻から睡眠時間を計算します。「今寝る」を押しておくと、起きたときに「今起きた」で1回で記録できます。時刻を直接入れて保存することもでき、記録は編集・削除できます。週の振り返りに平均睡眠時間が出ます。",
@@ -4094,7 +4120,7 @@ function drawerBadgeGuideHTML(bd){
 function drawerHTML(){
  const bd=navBadges();
  const overdue=allTodoItems().filter(t=>!t.done&&t.due&&t.due<today()).length;
- const subs={home:"今日のバランス・ミカサ",schedule:"予定とカウントダウン",meal:"朝・昼・夜・間食",
+ const subs={home:"今日のバランス",schedule:"予定とカウントダウン",meal:"朝・昼・夜・間食",
   exercise:bd.water?"有酸素・筋トレ・水不足":"有酸素・筋トレ",finance:"残高・買い物カート",
   memotodo:overdue?"メモ帳・Todo（期限切れ "+overdue+"件）":"メモ帳・やることと期限",
   contacts:"電話番号とフォルダ",settings:"プロフィール・バックアップ"};
@@ -4113,10 +4139,9 @@ function drawerHTML(){
   +(morningVisible()?drawerItemHTML("🌅","朝の確認リスト","あと"+morningRemaining()+"件（体重・水・予定・Todo）","openMorning()",tab==="home"&&ui.homeOpen==="morning",badgeLabel(morningRemaining())):"")
   +drawerItemHTML("📈","傾向と対策","食事・運動・体重の判定","drawerGo('trend')",tab==="trend","")
   +drawerItemHTML("🛒","買い物カート","買うものを先に入れて、買ったら支出へ","drawerAction('shopping')",false,"")
-  +drawerItemHTML("🐱","ミカサに記録","一問一答で全カテゴリ登録","drawerAction('mikasa')",false,"")
   +drawerItemHTML("🕐","1日のタイムライン","予定・食事・運動・家計簿・Todoと記録カレンダー","drawerGo('timeline')",tab==="timeline","")
   +drawerItemHTML("🔍","横断検索","メモ・予定・家計簿・連絡帳・Todo","drawerGo('search')",tab==="search","")
-  +'<p class="drawer-foot">記録はこの端末の中に保存されます。<br>下のメニューはホーム固定で、右側が横にスクロールできます。設定は右上の設定からも開けます。</p>'
+  +'<p class="drawer-foot">記録はこの端末の中に保存されます。<br>設定は右上の設定からも開けます。</p>'
   +'</aside></div>';
  return h;
 }
@@ -4150,7 +4175,7 @@ function drawerAction(kind){
  ui.drawerOpen=false;ui._drawerShown=false;
  if(document.body&&document.body.style)document.body.style.overflow="";
  if(kind==="shopping")openShopping();
- else if(kind==="mikasa")go("mikasa");
+ 
  else render();
 }
 if(window.addEventListener)window.addEventListener("keydown",e=>{
@@ -4692,28 +4717,14 @@ function render(){
   const badge=id==="memotodo"?bd.todo:bd[id];
   return '<button data-tab="'+id+'" class="'+(cls||"")+(active?"on":"")+'" onclick="go(\''+id+'\')"><span class="ico">'+icon+"</span>"+name+badgeHTML(badge)+"</button>";
  };
- /* v6.8.1: 下部メニューの自動スクロールはページ切替時だけ。
-    同じページ内の再描画（並び替え・チップ選択等）では横スクロール位置を保持し、
-    メニューが勝手に動かないようにする */
- const navTabChanged=ui._lastTab!==tab;
- const prevNavScrollEl=$("nav-scroll");
- const prevNavScrollLeft=prevNavScrollEl?prevNavScrollEl.scrollLeft:null;
  $("nav").innerHTML=
   '<button class="'+(tab==="home"?"on":"")+'" onclick="go(\'home\')"><span class="ico">🏠</span>今日</button>'
   +'<button class="'+(tab==="timeline"?"on":"")+'" onclick="go(\'timeline\')"><span class="ico">🕐</span>記録</button>'
   +'<button class="nav-plus" aria-label="記録を追加" onclick="ui.quickAdd=true;render()">＋</button>'
   +'<button class="'+(tab==="search"?"on":"")+'" onclick="go(\'search\')"><span class="ico">🔍</span>検索</button>'
   +'<button class="'+(tab==="apps"?"on":"")+'" onclick="go(\'apps\')"><span class="ico">▦</span>アプリ'+badgeHTML(pendingTotal())+'</button>';
- try{
-  const nav=$("nav"),btn=nav&&nav.querySelector?nav.querySelector(".nav-scroll button.on"):null;
-  if(navTabChanged){
-   if(btn&&btn.scrollIntoView)btn.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",inline:"center",block:"nearest"});
-  }else if(prevNavScrollLeft!==null){
-   const sc=$("nav-scroll");if(sc)sc.scrollLeft=prevNavScrollLeft;
-  }
- }catch(e){}
  const warn=saveFailureBannerHTML();
- const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,mikasa:mikasaHTML,apps:appsHTML,budget:budgetHTML,speech:speechHTML,feedback:feedbackHTML,pending:pendingHTML};
+ const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,quickinput:quickInputHTML,apps:appsHTML,budget:budgetHTML,speech:speechHTML,feedback:feedbackHTML,pending:pendingHTML};
  const appEl=$("app");
  if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
  const prevExSheet=appEl&&appEl.querySelector?appEl.querySelector(".todo-sheet.ex-sheet"):null;
@@ -4799,7 +4810,7 @@ function weeklyInnerHTML(wr){
   +'<div><small>食費</small><b style="font-size:22px">'+yenHTML(wr.food)+"</b></div>"
   +'<div><small>収支</small><b style="font-size:22px" class="'+(wr.balance<0?"neg":"pos")+'">'+yenHTML(wr.balance)+"</b></div>"
   +'<div><small>平均睡眠</small><b style="font-size:22px">'+(wr.sleepAvg===null?"—":sleepDurLabel(wr.sleepAvg))+"</b></div></div>"
-  +mikasaBubble([wr.comment]);
+  +noticeBubbleHTML([wr.comment]);
 }
 function weeklyHTML(now){
  now=now||new Date();
@@ -5441,7 +5452,7 @@ function sleepCardHTML(){
   +'<label class="field" style="flex:2 1 140px;margin:0"><span>起きた日</span><input type="date" id="wake-date" value="'+esc(d.wakeDate)+'"></label>'
   +'<label class="field" style="flex:1 1 110px;margin:0"><span>起きた時刻</span><input type="time" id="wake-time" value="'+esc(d.wakeTime)+'"></label></div>'
   +'<div class="btns"><button type="button" class="btn primary" onclick="saveSleepLog()">'+(d.id?"保存する":"記録する")+'</button>'
-  +(d.id?'<button type="button" class="btn" onclick="cancelSleepEdit()">やめる</button>':"")
+  +(d.id?'<button type="button" class="btn" onclick="cancelSleepEdit()">キャンセル</button>':"")
   +'</div></div>';
  const list=sleepLogsData().slice().sort((a,b)=>(b.wakeDate+b.wakeTime).localeCompare(a.wakeDate+a.wakeTime)).slice(0,7);
  if(list.length){
@@ -5794,14 +5805,14 @@ function headerHTML(title){
 }
 /* ---------- v6.0.0: ホームは2列タイル（タップで、その行の下に全幅で詳細） ---------- */
 function toggleHomeItem(id){
- if(id==="mikasa"){go("mikasa");return}
+ if(id==="quickinput"){go("quickinput");return}
  ui.homeOpen=(ui.homeOpen===id)?"":id;
  render();
  try{const el=document.getElementById("tile-"+id);
   if(el&&el.scrollIntoView)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"nearest"})}catch(e){}
 }
 function closeHomeItem(id){
- if(id==="mikasa"&&(ui.wiz||ui.draft))return; /* 入力中は閉じない */
+ if(id==="quickinput"&&(ui.wiz||ui.draft))return; /* 入力中は閉じない */
  ui.homeOpen="";
  render();
  try{const el=document.getElementById("tile-"+id);
@@ -5823,7 +5834,7 @@ function homeGroupHTML(label,items,openId){
   h+='<div class="tilerow'+(pair.length===1?" solo":"")+'">'+pair.map(it=>homeTileHTML(it,openId)).join("")+'</div>';
   const opened=pair.find(it=>it.id===openId);
   if(opened){
-   const canClose=!(opened.id==="mikasa"&&(ui.wiz||ui.draft)); /* 入力中は閉じるボタンを出さない */
+   const canClose=!(opened.id==="quickinput"&&(ui.wiz||ui.draft)); /* 入力中は閉じるボタンを出さない */
    h+='<div class="menudetail" id="menu-'+opened.id+'">'
     +(canClose?'<div class="menudetail-close"><button type="button" class="btn small" aria-label="'+esc(opened.title)+'を閉じる" onclick="closeHomeItem(\''+opened.id+'\')">× 閉じる</button></div>':"")
     +opened.detail+'</div>';
@@ -5839,7 +5850,7 @@ function balanceCardHTML(b){
    +'<div><small>消費</small><b>'+kcalHTML(b.consumption)+'</b></div>'
    +'<div><small>差し引き</small><b class="'+(b.diff>0?"neg":"pos")+'">'+(b.diff>=0?"+":"−")+num(Math.abs(b.diff))+'</b></div></div>';
   if(b.target!==null)h+='<p class="'+(b.remain>=0?"okline":"overline")+'">摂取の目安 '+num(b.target)+'kcal → '+(b.remain>=0?"あと "+num(b.remain)+"kcal 食べれる":num(-b.remain)+"kcal オーバー")+"</p>";
-  h+=mikasaBubble(explainBalance());
+  h+=noticeBubbleHTML(explainBalance());
   h+='<p class="muted">タップで「傾向と対策」を見る ›</p>';
  }else{
   h+='<p class="muted">プロフィールの「'+b.missing.join("・")+'」を入れると、摂取と消費のバランスが分かります ›</p>';
@@ -5929,8 +5940,8 @@ function homeHTML(){
  h+=homePinsHTML();
  h+=speechRowHTML();
  h+="</div>";
- /* 入力中（段階的入力・確認待ち）はミカサの詳細を開いたままにする */
- const openId=(ui.wiz||ui.draft)?"mikasa":(ui.homeOpen||"");
+ /* 入力中（段階的入力・確認待ち）はかんたん入力の詳細を開いたままにする */
+ const openId=(ui.wiz||ui.draft)?"quickinput":(ui.homeOpen||"");
  const todayItems=[];
  if(morningVisible())todayItems.push({id:"morning",icon:"🌅",title:"朝の確認リスト",
   summary:"あと"+morningRemaining()+"件（体重・水・予定・Todo）",detail:morningListHTML(),badge:morningRemaining()});
@@ -5948,11 +5959,11 @@ function homeHTML(){
   +"・"+balSummary+'</p></div>';
  h+=homeWaterHTML();
  h+=nowCardHTML();
- const qtab=(ui.wiz||ui.draft)?"mikasa":(ui.quickTab||"memo");
+ const qtab=(ui.wiz||ui.draft)?"quickinput":(ui.quickTab||"memo");
  h+='<div class="menu-label">クイック記録</div><div class="quicktabs">'
-  +[["memo","メモ"],["mikasa","ミカサ"],["finance","家計簿"]].map(x=>'<button type="button" class="quicktab'+(qtab===x[0]?" on":"")+'" onclick="'+(x[0]==="finance"?"go(\'finance\')":"ui.quickTab=\''+x[0]+'\';render()")+'">'+x[1]+'</button>').join("")
+  +[["memo","メモ"],["quickinput","かんたん入力"],["finance","家計簿"]].map(x=>'<button type="button" class="quicktab'+(qtab===x[0]?" on":"")+'" onclick="'+(x[0]==="finance"?"go(\'finance\')":"ui.quickTab=\''+x[0]+'\';render()")+'">'+x[1]+'</button>').join("")
   +'</div>';
- if(qtab==="mikasa")h+=mikasaCardHTML();
+ if(qtab==="quickinput")h+=quickInputCardHTML();
  else if(qtab==="memo")h+='<div class="card"><button type="button" class="btn primary full" onclick="go(\'memo\')">メモを開く</button></div>';
  else h+='<div class="card"><button type="button" class="btn primary full" onclick="go(\'finance\')">家計簿を開く</button></div>';
  if(false)h+=homeGroupHTML("きょうのようす",todayItems,openId);
@@ -6058,7 +6069,7 @@ function weightSummaryHTML(){
   h+=stat("目標まで",Math.abs(remain)<=0.05?"達成 🎉":"あと"+Math.abs(remain).toFixed(1)+"kg");
  }else h+=stat("目標","未設定");
  h+="</div>";
- /* ミカサの一言（増えた日も責めない） */
+ /* かんたん入力の一言（増えた日も責めない） */
  let line;
  if(all.length===1)line="最初の記録だね！ここから一緒に見ていこう。";
  else if(goal&&Math.abs(latest.kg-goal)<=0.05)line="目標体重に到達したよ！すごい、よく頑張ったね🎉";
@@ -6066,7 +6077,7 @@ function weightSummaryHTML(){
  else if(week!==null&&week<=-0.1)line="今週は"+Math.abs(week).toFixed(1)+"kg減ってるね。いい流れだよ。";
  else if(Math.abs(total)<0.1)line="大きく変わらず安定してるね。記録を続けてるのがえらいよ。";
  else line="体重は日によって上下するもの。記録を続けてるのが一番えらいよ。";
- h+=mikasaBubble([line]);
+ h+=noticeBubbleHTML([line]);
  return h;
 }
 function weightTrendChart(wt,goal){
@@ -6117,7 +6128,7 @@ function trendHTML(){
   h+='<p class="muted">消費 ＝ 基本 '+num(o.base)+'（基礎代謝＋日常の活動）＋ 運動 '+num(o.exercise)+"kcal</p>";
   if(o.targetIntake!==null)h+='<p class="'+(o.remaining>=0?"okline":"overline")+'">摂取の目安 '+num(o.targetIntake)+'kcal → '
    +(o.remaining>=0?"あと "+num(o.remaining)+"kcal 食べれる":num(-o.remaining)+"kcal オーバー")+"</p>";
-  h+=mikasaBubble(explainBalance());
+  h+=noticeBubbleHTML(explainBalance());
  }else{
   h+='<div class="banner">「'+o.missing.join("・")+'」を入れると、消費カロリーと目安が出ます。</div>'
    +'<button class="btn blue full" onclick="go(\'settings\')">プロフィールと体重を入力</button>';
@@ -6248,7 +6259,7 @@ function weightSheetHTML(){
  const inner='<label class="field"><span>日付</span><input type="date" id="wt-date" value="'+esc(f.date)+'"></label>'
   +'<label class="field"><span>体重（kg）</span><input type="text" inputmode="decimal" id="wt-kg" value="'+esc(f.kg)+'" oninput="formatWeightInput(this)"></label>'
   +'<p class="muted" style="margin:0 0 4px">733のように連続で打つと、73.3と自動で小数点が入ります。</p>'
-  +'<button type="button" class="savebtn" onclick="saveWeightEdit()">保存する</button>';
+  +'<button type="button" class="savebtn" onclick="saveWeightEdit()">保存</button>';
  return editSheetHTML("体重の記録を編集","closeWeightSheet()",inner,"deleteWeight('"+f.id+"')");
 }
 function saveWeightEdit(){
@@ -6750,7 +6761,9 @@ function schedFormError(msg,focusId){
  const e=$("sf-error");if(e){e.textContent="⚠️ "+msg;e.classList.add("show")}
  toast(msg);
  const el=focusId?$(focusId):null;
- if(el){el.classList.add("invalid");el.scrollIntoView({block:"center"});setTimeout(()=>el.focus(),60)}
+ if(el){el.classList.add("invalid");el.setAttribute("aria-invalid","true");
+  el.setAttribute("aria-describedby","sf-error");
+  el.scrollIntoView({block:"center"});setTimeout(()=>el.focus(),60)}
 }
 function schedOverlapConfirm(date,time,endTime,excludeId,retry){
  if(!date||!time)return true;
@@ -7203,16 +7216,11 @@ function receiptCatByName(name){
 }
 function inferReceiptCat(text){
  const t=String(text||"");
- /* ユーザーのキーワード辞書（支出）を最優先 */
- try{
-  const kw=matchMikasaKeyword(t);
-  if(kw&&kw.type==="expense"){const c=kwCatOf(kw);if(c)return c}
- }catch(e){}
  for(const alias in RECEIPT_CAT_ALIAS)
   if(t.indexOf(alias)>=0)return receiptCatByName(RECEIPT_CAT_ALIAS[alias]);
- /* ミカサのカテゴリ推定ルールも活用 */
+ /* カテゴリ推定ルールも活用 */
  try{
-  for(const rule of MIKASA_EXPENSE_RULES){
+  for(const rule of QUICK_EXPENSE_RULES){
    if(rule[0].test(t)){
     const c=receiptCatByName(rule[1])||(rule[2]?receiptCatByName(rule[2]):null);
     if(c)return c;
@@ -8167,7 +8175,7 @@ function memoStatsCardHTML(cfg){
   +(list.length?'<span class="muted">　今月 '+curList.length+'回・'+yen(curAmt)+'</span>':"")
   +'</summary><div class="inner">'+helpBox(cfg.help);
  if(!list.length){
-  h+='<p class="muted" style="margin:4px 0">まだ'+cfg.name+'の記録がありません。ミカサに「'+cfg.example+'」と入れるか、家計簿の支出メモに「'+cfg.name+'」と書くと、ここに集計が出ます。</p>';
+  h+='<p class="muted" style="margin:4px 0">まだ'+cfg.name+'の記録がありません。かんたん入力に「'+cfg.example+'」と入れるか、家計簿の支出メモに「'+cfg.name+'」と書くと、ここに集計が出ます。</p>';
   return h+"</div></details>";
  }
  const last=list[list.length-1],daysSince=diffDays(last.date,today());
@@ -8219,8 +8227,6 @@ function ensureTobaccoCategory(){
   if(cat.archived){cat.archived=false;changed=true}
   if(["","⭐","⭐️","★","☆"].includes(String(cat.icon||"").trim())){cat.icon="🚬";changed=true}
  }
- const kw=(data.mikasaKeywords||[]).find(k=>k.word==="タバコ"&&k.type==="expense"&&k.catName==="雑費");
- if(kw){kw.categoryId=cat.id;kw.catName="タバコ";changed=true}
  if(changed&&!save())return data.expenseCats.find(c=>!c.archived&&c.name==="タバコ")||null;
  return cat;
 }
@@ -9158,9 +9164,6 @@ function setQuickDraft(k,v){
 function addQuickRecord(){
  const d=ui.quickDraft;if(!d||!d.kind){alert("食事セットか運動を選んでください");return}
  if(!Array.isArray(data.quickRecords))data.quickRecords=[];
- /* v4.0.0: ミカサ気軽入力の学習データを「無ければ追加」で移行 */
- if(!data.mikasaLearn||typeof data.mikasaLearn!=="object")data.mikasaLearn={rules:[],lastExpenseAccountId:"",lastIncomeAccountId:""};
- if(!Array.isArray(data.mikasaLearn.rules))data.mikasaLearn.rules=[];
  if(d.kind==="mealSet"){
   const set=byId(data.mealSets,d.setId);
   if(!set){alert("セットを選んでください");return}
@@ -9279,10 +9282,11 @@ function setReduceMotion(v){
  toast(v?"動きを減らしました":"動きを元に戻しました");render();
 }
 const PIN_ITEMS=[["debt","💸","返済"],["debits","🏦","引き落とし日"],["search","🔍","横断検索"],
- ["fininput","👛","家計簿の入力"],["mikasa","🪜","ミカサ"],
+ ["fininput","👛","家計簿の入力"],["quickinput","✏️","かんたん入力"],
  ["trend","📊","傾向と対策"],["backup","💾","バックアップ"]];
 function homePins(){
  if(!Array.isArray(data.homePins))data.homePins=[];
+ data.homePins=data.homePins.map(id=>id==="mikasa"?"quickinput":id);
  return data.homePins.filter(id=>PIN_ITEMS.some(x=>x[0]===id));
 }
 function togglePin(id){
@@ -9298,7 +9302,7 @@ function openPin(id){
  if(id==="debits"){ui.debitsOpen=true;go("finance");return}
  if(id==="search"){go("search");return}
  if(id==="fininput"){openFinForm();return}
- if(id==="mikasa"){startWizard();return}
+ if(id==="quickinput"){startWizard();return}
  if(id==="trend"){go("trend");return}
  if(id==="backup"){ui.openBackup=true;go("settings");return}
  go("home");
@@ -9330,7 +9334,7 @@ function weatherSpeechLine(){
  if(r1(c.precipProb)!==null)line+="降水確率は"+r1(c.precipProb)+"パーセントです。";
  return line;
 }
-function mikasaSpeechText(){
+function speechSummaryText(){
  const parts=[];
  if(saveFailed)parts.push("注意です。今、保存できていません。この画面を閉じると変更が消える可能性があります。バックアップを残してください。");
  const todays=occurrencesOn(today()).filter(o=>!(o.sched.doneDates||[]).includes(today()));
@@ -9376,7 +9380,7 @@ function feedbackHTML(){
  const text=ui.feedbackText||"";
  return appHeadHTML({title:"フィードバック",sub:"直してほしいことをまとめて書けます"})
   +'<div class="card"><p class="muted">気づいたことを、1行に1つずつ書いてください。あとでまとめてコピーして、モコに送れます。</p>'
-  +'<div class="chips" style="margin-bottom:12px">'+["ホーム","予定","食事","運動","家計簿","メモ","Todo","連絡帳","ミカサ","検索","タイムライン","インサイト","読み上げ","設定","その他"].map(name=>'<button type="button" class="chip'+((ui.feedbackPage||"その他")===name?" on":"")+'" onclick="ui.feedbackPage=\''+name+'\';render()">'+name+'</button>').join("")+'</div>'
+  +'<div class="chips" style="margin-bottom:12px">'+["ホーム","予定","食事","運動","家計簿","メモ","Todo","連絡帳","かんたん入力","検索","タイムライン","インサイト","読み上げ","設定","その他"].map(name=>'<button type="button" class="chip'+((ui.feedbackPage||"その他")===name?" on":"")+'" onclick="ui.feedbackPage=\''+name+'\';render()">'+name+'</button>').join("")+'</div>'
   +'<textarea id="feedbackText" rows="10" style="width:100%;box-sizing:border-box" placeholder="例：\n予定の文字が小さい\n家計簿のボタンが押しにくい" oninput="ui.feedbackText=this.value">'+esc(text)+'</textarea>'
   +'<button type="button" class="btn blue full" style="margin-top:12px" onclick="sendFeedbackPage()">museに送る</button>'
   +'<button type="button" class="btn full" style="margin-top:10px" onclick="copyFeedback()">まとめてコピー</button>'
@@ -9390,7 +9394,7 @@ async function copyFeedback(){
  catch(e){toast("コピーできませんでした")}
 }
 function feedbackPageName(){
- const names={home:"ホーム",schedule:"予定",meal:"食事",exercise:"運動",finance:"家計簿",memo:"メモ",list:"メモ",todo:"Todo",contacts:"連絡帳",settings:"設定",trend:"インサイト",search:"検索",timeline:"タイムライン",mikasa:"ミカサ",apps:"アプリ",budget:"簡易家計簿",speech:"読み上げ",feedback:"フィードバック"};
+ const names={home:"ホーム",schedule:"予定",meal:"食事",exercise:"運動",finance:"家計簿",memo:"メモ",list:"メモ",todo:"Todo",contacts:"連絡帳",settings:"設定",trend:"インサイト",search:"検索",timeline:"タイムライン",quickinput:"かんたん入力",apps:"アプリ",budget:"簡易家計簿",speech:"読み上げ",feedback:"フィードバック"};
  return names[tab]||"その他";
 }
 function feedbackFabHTML(){
@@ -9455,7 +9459,7 @@ function feedbackSheetHTML(){
   +'<input type="file" id="fb-img-file" accept="image/*" multiple style="display:none" onchange="feedbackAddImages(this)">'
   +'<button type="button" class="btn blue full" style="margin-top:10px" onclick="sendFeedbackSheet()">museに送る</button>'
   +'<button type="button" class="btn full" style="margin-top:10px" onclick="savePendingFeedback()">送信保留にする</button>'
-  +'<button type="button" class="btn full" style="margin-top:10px" onclick="closeFeedbackSheet()">やめる</button>'
+  +'<button type="button" class="btn full" style="margin-top:10px" onclick="closeFeedbackSheet()">キャンセル</button>'
   +'</div>';
 }
 function feedbackViewImage(i){
@@ -9587,7 +9591,7 @@ function speakToday(){
  }
  try{
   synth.cancel();
-  const u=new SpeechSynthesisUtterance(mikasaSpeechText());
+  const u=new SpeechSynthesisUtterance(speechSummaryText());
   u.lang="ja-JP";u.rate=0.95;
   const voices=synth.getVoices?synth.getVoices():[];
   const ja=voices.find(v=>String(v.lang||"").toLowerCase().startsWith("ja"));
@@ -9744,27 +9748,19 @@ function confirmDelete(label,detail,recoverable,retry){
  return cfm(lines.join("\n"),retry);
 }
 
-/* ---------- ミカサ ---------- */
-function mikasaAvatar(size){
- return '<svg width="'+(size||64)+'" height="'+(size||64)+'" viewBox="0 0 100 100" aria-label="ミカサ">'
- +'<circle cx="50" cy="54" r="38" fill="#eec27f"/><polygon points="22,34 30,8 46,26" fill="#eec27f"/><polygon points="78,34 70,8 54,26" fill="#eec27f"/>'
- +'<polygon points="27,30 32,16 42,26" fill="#e8a3b5"/><polygon points="73,30 68,16 58,26" fill="#e8a3b5"/>'
- +'<circle cx="37" cy="52" r="5" fill="#1f2a44"/><circle cx="63" cy="52" r="5" fill="#1f2a44"/>'
- +'<ellipse cx="50" cy="66" rx="14" ry="10" fill="#fff3e0"/><circle cx="50" cy="62" r="3.5" fill="#e2605c"/>'
- +'<path d="M42 72 Q50 78 58 72" stroke="#1f2a44" stroke-width="3" fill="none" stroke-linecap="round"/>'
- +'<circle cx="26" cy="64" r="6" fill="#e8a3b5" opacity=".7"/><circle cx="74" cy="64" r="6" fill="#e8a3b5" opacity=".7"/></svg>';
-}
-/* v10.11.3: ミカサの長い文は、文や節の切れ目で改行して段落の間隔も空ける。
+/* ---------- かんたん入力 ---------- */
+
+/* v10.11.3: かんたん入力の長い文は、文や節の切れ目で改行して段落の間隔も空ける。
    金額・割合・日付などの数字のまとまりは途中で切れないよう nowrap にする。 */
-function mikasaNumberHTML(text){
+function readableNumberHTML(text){
  return esc(text).replace(/(約?\d{4}年\d{1,2}月(?:\d{1,2}日)?|約?\d{1,2}月\d{1,2}日|約?\d+年\d+(?:ヶ月|か月)|約?\d+時間\d+分|約?\d{1,2}:\d{2}|約?\d[\d,]*(?:\.\d+)?(?:円|％|%|kcal|kg|g|ml|杯|回|件|分|時間|日|月|年|ヶ月|か月|セット)?(?:[〜～-]\d[\d,]*(?:\.\d+)?(?:円|％|%|kcal|kg|g|ml|杯|回|件|分|時間|日|月|年|ヶ月|か月|セット)?)?)/g,
   '<span style="white-space:nowrap">$1</span>');
 }
-function mikasaSplitLongClause(part){
+function splitLongClause(part){
  const paren=part.match(/^（([\s\S]*)）([、。！？]?)$/);
  if(paren&&paren[1].length>22){
   const inner=(paren[1].match(/[^、。！？]+[、。！？]?/g)||[paren[1]])
-   .flatMap(x=>mikasaSplitLongClause(x));
+   .flatMap(x=>splitLongClause(x));
   inner[0]="（"+inner[0];
   inner[inner.length-1]+="）"+paren[2];
   return inner;
@@ -9786,14 +9782,14 @@ function mikasaSplitLongClause(part){
  if(rest)out.push(rest);
  return out;
 }
-function mikasaChunks(text){
+function readableChunks(text){
  const raw=String(text||"").trim();
  if(!raw)return[];
  if(raw.length<=24)return[raw];
  const tokens=[];
  for(const part of (raw.match(/（[^）]*）[、。！？]?|[^、。！？＝：（）]+[、。！？＝：]?/g)||[raw])){
   if(/^[、。！？]$/.test(part)&&tokens.length)tokens[tokens.length-1]+=part;
-  else tokens.push(...mikasaSplitLongClause(part));
+  else tokens.push(...splitLongClause(part));
  }
  const chunks=[];let cur="";
  for(const part of tokens){
@@ -9804,8 +9800,8 @@ function mikasaChunks(text){
  if(cur)chunks.push(cur);
  return chunks.length?chunks:[raw];
 }
-function mikasaLineHTML(line){
- return String(line||"").split(/\n+/).map(part=>mikasaChunks(part).map(mikasaNumberHTML).join("<br>")).join("<br>");
+function readableLineHTML(line){
+ return String(line||"").split(/\n+/).map(part=>readableChunks(part).map(readableNumberHTML).join("<br>")).join("<br>");
 }
 /* v10.11.5: 長い説明・案内全体で使う読みやすさの共通処理。
    文ごとに分け、1〜2文ずつのまとまりにして、薄い色分けと段落の間隔を付ける。 */
@@ -9831,7 +9827,7 @@ function readableGroups(text){
  return groups;
 }
 function readableGroupInner(group){
- return group.map(sentence=>'<p>'+mikasaLineHTML(sentence)+'</p>').join("");
+ return group.map(sentence=>'<p>'+readableLineHTML(sentence)+'</p>').join("");
 }
 function readableHTML(text,className){
  const raw=String(text||"").trim();if(!raw)return "";
@@ -9841,101 +9837,46 @@ function readableHTML(text,className){
   +groups.map((group,i)=>'<div class="read-group'+(i%2?" alt":"")+'">'
    +readableGroupInner(group)+'</div>').join("")+'</div>';
 }
-function mikasaBubble(lines){
+function noticeBubbleHTML(lines){
  const clean=(lines||[]).filter(l=>String(l||"").trim());
  const total=clean.join("").length;
  let inner;
  if(total>70||clean.length>2){
   inner=clean.length>1
-   ?clean.map((line,i)=>'<div class="read-group mikasa-group'+(i%2?" alt":"")+'">'
+   ?clean.map((line,i)=>'<div class="read-group quickinput-group'+(i%2?" alt":"")+'">'
      +readableGroupInner(readableSentences(line))+'</div>').join("")
-   :readableHTML(clean[0],"mikasa-readable");
+   :readableHTML(clean[0],"quickinput-readable");
  }else{
-  inner=clean.map(l=>'<p style="margin:0 0 10px;font-weight:700">'+mikasaLineHTML(l)+"</p>").join("");
+  inner=clean.map(l=>'<p style="margin:0 0 10px;font-weight:700">'+readableLineHTML(l)+"</p>").join("");
  }
- return '<div style="display:flex;gap:10px;align-items:flex-start;margin-top:12px"><div style="flex:none;text-align:center">'+mikasaAvatar(58)+'<div style="font-size:16px;font-weight:800">ミカサ</div></div>'
- +'<div class="mikasa-bubble" style="flex:1;min-width:0;background:var(--tint-warm);border-radius:4px 18px 18px 18px;padding:12px 14px;line-height:1.75;line-break:strict;word-break:normal;overflow-wrap:break-word">'
+ return '<div style="margin-top:12px">'
+ +'<div class="notice-bubble" style="flex:1;min-width:0;background:var(--tint-warm);border-radius:16px;padding:12px 14px;line-height:1.75;line-break:strict;word-break:normal;overflow-wrap:break-word">'
  +inner+"</div></div>";
 }
-/* ---------- v4.4.0: ミカサ例文チップ（時間帯と今日の記録状況で入れ替え） ---------- */
-function mikasaExamples(now){
- now=now||new Date();
- const t=dstr(now),hour=now.getHours()+now.getMinutes()/60,dow=now.getDay();
- const seed=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5); /* 年内の日数：日替わり用 */
- const weightDone=data.weights.some(w=>w.date===t);
- const mealDone=type=>alive(data.meals).some(m=>m.date===t&&m.type===type);
- const exDone=alive(data.exLogs).some(e=>e.date===t);
- const latestW=[...data.weights].sort((a,b)=>b.date.localeCompare(a.date))[0];
- const list=[];
- const push=ex=>{if(ex&&!list.includes(ex))list.push(ex)};
- /* 体重は朝のもの：昼過ぎまで未入力なら優先（数字は直近の体重を入れて直しやすく） */
- if(!weightDone&&hour>=4&&hour<14)push("体重 "+(latestW?latestW.kg:"65.0")+"kg");
- /* 食事：過ぎて未記録（バッジと同じ基準、少し過ぎるまで）→ いまの時間帯の食事 */
- const mealEx={breakfast:"朝ごはん 300",
-  lunch:(dow>=1&&dow<=5)?"作業所B弁当 774":"昼ごはん 600",
-  dinner:"晩ごはん 500",snack:"間食 150"};
- const overdue=[["breakfast",10,13],["lunch",14,17],["dinner",21,24]]
-  .find(([type,at,until])=>hour>=at&&hour<until&&!mealDone(type));
- const inWindow=[["breakfast",7,11],["lunch",11,15],["snack",15,17],["dinner",17,24]]
-  .find(([type,from,to])=>hour>=from&&hour<to&&!mealDone(type));
- if(overdue)push(mealEx[overdue[0]]);
- else if(inWindow)push(mealEx[inWindow[0]]);
- /* 運動は夕方以降、未記録のとき */
- if(!exDone&&hour>=15&&hour<22)push("散歩 "+(seed%2?"30":"20")+"分");
- /* 水分が少なめの午後は例に出す */
- if(hour>=12&&hour<22&&waterCupsOn(t)<waterTarget().cups/2)push("水 1杯");
- /* 家計簿は日替わりで入れ替え */
- const fin=["電気代 口座 5000","自販機 コーヒー 現金 120","コンビニ タバコ 600",
-  "ガス代 口座 3000","コンビニ お茶 PayPay 150","スーパー 食費 現金 1500"];
- push(fin[seed%fin.length]);
- /* 予定・メモ・Todoも混ぜる（時間帯で少しずれる） */
- const band=hour<10?0:hour<15?1:hour<18?2:3;
- const other=[hour<15?"今日 15時 予定":"明日 10時 予定","メモ 牛乳を買う","Todo 明日までに提出","メモ 薬の残りを確認"];
- push(other[(seed+band)%other.length]);
- /* v7.5.0: 新しい機能の例文も日替わりで混ぜる（全部ミカサで読み取れる文） */
- const fresh=["チェストプレス 20kg 10回 3セット","軽作業 2時間","天気は？","引き落とし確認","返済 4000円","メモ 明日までに提出"];
- if(list.length<4)push(fresh[seed%fresh.length]);
- else list.splice(2,0,fresh[seed%fresh.length]);
- /* 全部済んでいる日などは家計簿・メモ系で埋める */
- push(other[(seed+band+1)%other.length]);
- push(fin[(seed+1)%fin.length]);
- push(mealEx.snack);
- return list.slice(0,4);
+/* ---------- v4.4.0: かんたん入力例文チップ（時間帯と今日の記録状況で入れ替え） ---------- */
+
+function quickInputHTML(){
+ return appHeadHTML({title:"かんたん入力",sub:"短い言葉で記録"})+quickInputCardHTML();
 }
-function mikasaHTML(){
- return appHeadHTML({title:"ミカサ",sub:"短い言葉で記録"})+mikasaCardHTML();
-}
-function mikasaCardHTML(){
- if(ui.draft)return '<div class="card yellow mikasa-full line-chat">'+draftHTML()+'</div>';
- if(ui.wiz)return '<div class="card yellow mikasa-full line-chat">'+wizHTML()+'</div>';
- let h='<div class="card yellow line-chat"><div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:none;text-align:center">'+mikasaAvatar(72)+'<div style="font-size:16px;font-weight:800">ミカサ</div></div>'
-  +'<div style="flex:1;background:var(--bg);border-radius:4px 18px 18px 18px;padding:12px 14px"><p style="margin:0;font-weight:800;font-size:18px">こんにちは！なにを記録する？'+helpBtn("mikasa")+'</p>'
-  +'</div></div>'+helpBox("mikasa");
- if(ui.wiz){h+=wizHTML();if(ui.draft)h+=draftHTML();h+=mikasaKeywordsHTML();return h+"</div>"}
- const examples=mikasaExamples();
- h+='<label class="field" style="margin-top:12px"><span style="color:var(--ink);font-weight:900">短い言葉で入力してください</span>'
-  +'<span style="display:flex;gap:8px"><input type="text" id="nl-text" style="flex:1;min-width:0;border:3px solid var(--ink);background:var(--surface);font-weight:800" placeholder="例：運動／食事／予定" onkeydown="if(event.key===\'Enter\')parseNatural()">'
+function quickInputCardHTML(){
+ if(ui.draft)return '<div class="card quickinput-full">'+draftHTML()+'</div>';
+ if(ui.wiz)return '<div class="card quickinput-full">'+wizHTML()+'</div>';
+ let h='<div class="card"><p style="margin:0 0 4px;font-weight:800;font-size:18px">なにを記録しますか？'+helpBtn("quickinput")+'</p>'
+  +helpBox("quickinput");
+ h+='<label class="field" style="margin-top:8px"><span>短い言葉で入力してください</span>'
+  +'<span style="display:flex;gap:8px"><input type="text" id="nl-text" style="flex:1;min-width:0;font-weight:700" placeholder="例：電気代 口座 5000" onkeydown="if(event.key===\'Enter\')parseNatural()">'
   +'<button type="button" class="btn primary" style="flex:none;padding:0 20px" onclick="parseNatural()">送る</button></span></label>'
   +'<div class="chips">'+WIZ_CATS.map(c=>'<button type="button" class="chip" style="--c:'+c[2]+'" onclick="startWizard(\''+c[0]+'\')">'+c[1]+'</button>').join("")
-  +'<button type="button" class="chip" style="--c:#3d9dbd" onclick="mikasaExample(\'水 1杯\');parseNatural()">水 1杯</button></div>' 
-  +'<p class="muted" style="margin:2px 0 8px">上の言葉を押すか、短い言葉を書いて「送る」を押してください。例：'+examples[0]+'／'+examples[1]+'</p>'
-  +'<div class="chips">'+examples.map(ex=>'<button type="button" class="chip" style="--c:#e09a4e" onclick="mikasaExample(\''+ex+'\')">'+ex+'</button>').join("")+'</div>'
-  +'<button class="btn full" style="margin-top:10px" onclick="startWizard()">質問に答えて入力する</button>';
+  +'<button type="button" class="chip" style="--c:#3d9dbd" onclick="quickInputExample(\'水 1杯\');parseNatural()">水 1杯</button></div>'
+  +'<p class="muted" style="margin:2px 0 8px">上の言葉を押すか、短い言葉を書いて「送る」を押してください。例：コンビニ タバコ 600／明日 10時 予定／散歩 20分</p>'
+  +'<button class="btn full" style="margin-top:6px" onclick="startWizard()">質問に答えて入力する</button>';
  if(ui.draft)h+=draftHTML();
- h+=mikasaKeywordsHTML();
  return h+"</div>";
 }
-function mikasaExample(text){const el=$("nl-text");if(el){el.value=text;el.focus()}}
-function mikasaVoice(){
- if(ui.wiz){wizVoice();return}
- speakTo(text=>{
-  const cat=wizCatFromText(text);
-  if(cat){startWizard(cat);return}
-  if($("nl-text"))$("nl-text").value=text;
-  parseNatural();
- });
-}
-/* ---------- ことばで入力（ミカサ） ---------- */
+function quickInputExample(text){const el=$("nl-text");if(el){el.value=text;el.focus()}}
+
+
+/* ---------- ことばで入力（かんたん入力） ---------- */
 function foodsMentioned(text){
  const aliases={
   "茹でたラーメン":["ラーメン"],
@@ -9968,171 +9909,27 @@ function parseNatural(){
  if(!ui.draft){alert("すみません、うまく読み取れませんでした。例：電気代 口座 5000／コンビニ タバコ 600／明日 10時 予定／散歩 20分／メモ 牛乳を買う");return}
  render();window.scrollTo(0,0);
 }
-/* ---------- v4.0.0: ミカサ気軽入力（家計簿の読み取り・確認・学習） ---------- */
-function mikasaLearnData(){
- if(!data.mikasaLearn||typeof data.mikasaLearn!=="object")data.mikasaLearn={rules:[],lastExpenseAccountId:"",lastIncomeAccountId:""};
- if(!Array.isArray(data.mikasaLearn.rules))data.mikasaLearn.rules=[];
- return data.mikasaLearn;
-}
-/* ---------- v5.1.0: ミカサのキーワード辞書（追加・編集・削除） ---------- */
-function defaultMikasaKeywords(){
- const defs=[["食費","expense","食費"],["電気代","expense","電気"],["ガス代","expense","ガス"],
-  ["水道代","expense","水道"],["通信費","expense","通信費"],["家賃","expense","家賃"],
-  ["管理費","expense","管理費"],["タバコ","expense","雑費"],["サブスク","expense","サブスク"],
-  ["交通費","expense","交通費"],["工賃","income","作業所B工賃"],["年金","income","障害年金"],
-  ["保護費","income","生活保護費"],["水","water","水分"],
-  ["予定","category","schedule"],["食事","category","meal"],["運動","category","exercise"],
-  ["家計簿","category","finance"],["メモ","category","memo"],["Todo","category","todo"],
-  ["連絡帳","category","contact"]];
- return defs.map(([word,type,catName])=>{
-  if(type==="water")return{id:"kw-water-1cup",word,type,categoryId:"",catName,accountId:""};
-  if(type==="category")return{id:"kw-cat-"+catName,word,type,categoryId:"",catName,accountId:""};
-  const cat=(type==="income"?data.incomeCats:data.expenseCats).find(c=>c.name===catName);
-  return{id:uid(),word,type,categoryId:cat?cat.id:"",catName,accountId:""};
- });
-}
-function kwData(){
- if(!Array.isArray(data.mikasaKeywords))data.mikasaKeywords=defaultMikasaKeywords();
- if(!data._catKwSeeded){
-  data._catKwSeeded=true;
-  for(const k of defaultMikasaKeywords().filter(x=>x.type==="category")){
-   if(!data.mikasaKeywords.some(x=>x&&String(x.word).trim().toLowerCase()===k.word.toLowerCase()))
-    data.mikasaKeywords.push(k);
-  }
- }
- return data.mikasaKeywords;
-}
-function kwCatLabel(catId){
- const found=(typeof WIZ_CATS!=="undefined"?WIZ_CATS:[]).find(c=>c[0]===catId);
- return found?found[1]:catId;
-}
+/* ---------- v4.0.0: かんたん入力気軽入力（家計簿の読み取り・確認・学習） ---------- */
+
+/* ---------- v5.1.0: かんたん入力のキーワード辞書（追加・編集・削除） ---------- */
+
+
+
 /* ユーザーのキーワードを最優先で照合（長い言葉から） */
-function matchMikasaKeyword(t,financeOnly){
- const low=String(t||"").toLowerCase();
- return kwData().filter(k=>k&&typeof k.word==="string"&&k.word.trim()
-   &&(!financeOnly||k.type==="expense"||k.type==="income")
-   &&low.includes(k.word.trim().toLowerCase()))
-  .sort((a,b)=>b.word.length-a.word.length)[0]||null;
-}
-function matchWaterKeyword(t){
- const norm=v=>String(v||"").replace(/[\s　]+/g,"").toLowerCase();
- const low=norm(t);
- return kwData().filter(k=>k&&k.type==="water"&&typeof k.word==="string"&&k.word.trim()
-   &&low.includes(norm(k.word)))
-  .sort((a,b)=>b.word.length-a.word.length)[0]||null;
-}
-function kwCatOf(k){
- const cats=k.type==="income"?data.incomeCats:data.expenseCats;
- return byId(cats,k.categoryId)||cats.find(c=>c.name===k.catName)||null;
-}
-function captureKwWord(){
- const el=typeof document!=="undefined"?document.getElementById("kw-word"):null;
- if(el&&ui.kwForm)ui.kwForm.word=el.value;
-}
-function kwScrollToForm(){try{const el=document.getElementById("kw-form");if(el&&el.scrollIntoView)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"})}catch(e){}}
-function kwNew(){
- const cats=data.expenseCats.filter(c=>!c.archived);
- ui.kwForm={id:"",word:"",type:"expense",categoryId:(cats.find(c=>c.name==="食費")||cats[0]||{}).id||"",accountId:""};
- ui.kwOpen=true;render();kwScrollToForm();
-}
-function kwEdit(id){
- const k=kwData().find(x=>x.id===id);if(!k)return;
- ui.kwForm={id:k.id,word:k.word,type:["income","water"].includes(k.type)?k.type:"expense",
-  categoryId:(kwCatOf(k)||{}).id||k.categoryId||"",accountId:k.accountId||""};
- ui.kwOpen=true;render();kwScrollToForm();
-}
-function kwCancel(){ui.kwForm=null;render()}
-function kwSetType(type){
- captureKwWord();if(!ui.kwForm)return;
- ui.kwForm.type=type;
- if(type==="water"){render();return}
- const cats=sortByUsage((type==="income"?data.incomeCats:data.expenseCats).filter(c=>!c.archived),type==="income"?"incomeCats":"expenseCats");
- if(!byId(cats,ui.kwForm.categoryId))ui.kwForm.categoryId=(cats[0]||{}).id||"";
- render();
-}
-function kwSetCat(id){captureKwWord();if(ui.kwForm){ui.kwForm.categoryId=id;render()}}
-function kwSetAcc(id){captureKwWord();if(ui.kwForm){ui.kwForm.accountId=id;render()}}
-function kwSave(){
- captureKwWord();
- const f=ui.kwForm;if(!f)return;
- const word=String(f.word||"").trim();
- if(!word){alert("キーワードを入力してください");return}
- const dup=kwData().find(k=>k.id!==f.id&&String(k.word).trim().toLowerCase()===word.toLowerCase());
- if(dup){alert("「"+word+"」はもう登録されています。そちらを編集してください。");return}
- let rec;
- if(f.type==="water"){
-  rec={id:f.id||uid(),word,type:"water",categoryId:"",catName:"水分",accountId:""};
- }else if(f.type==="category"){
-  if(!f.catName){alert("カテゴリを選んでください");return}
-  rec={id:f.id||uid(),word,type:"category",categoryId:"",catName:f.catName,accountId:""};
- }else{
-  const cats=sortByUsage((f.type==="income"?data.incomeCats:data.expenseCats).filter(c=>!c.archived),f.type==="income"?"incomeCats":"expenseCats");
-  const cat=byId(cats,f.categoryId);
-  if(!cat){alert("カテゴリを選んでください");return}
-  const acc=f.accountId?byId(data.accounts,f.accountId):null;
-  rec={id:f.id||uid(),word,type:f.type,categoryId:cat.id,catName:cat.name,
-   accountId:acc&&!acc.archived?acc.id:""};
- }
- if(f.id){
-  const i=kwData().findIndex(k=>k.id===f.id);
-  if(i>=0)data.mikasaKeywords[i]=rec;else data.mikasaKeywords.push(rec);
- }else data.mikasaKeywords.push(rec);
- ui.kwForm=null;save();toast("キーワード「"+word+"」を保存しました");render();
-}
-function kwDelete(id){
- const k=kwData().find(x=>x.id===id);if(!k)return;
- if(!cfm("キーワード「"+k.word+"」を削除しますか？",()=>kwDelete(id)))return;
- data.mikasaKeywords=kwData().filter(x=>x.id!==id);
- if(ui.kwForm&&ui.kwForm.id===id)ui.kwForm=null;
- save();toast("削除しました");render();
-}
-function mikasaKeywordsHTML(){
- const list=kwData();
- let h='<details class="acc" style="box-shadow:none;border:2px solid var(--line);margin:12px 0 0"'
-  +(ui.kwOpen||ui.kwForm?" open":"")+' ontoggle="ui.kwOpen=this.open">'
-  +'<summary>キーワード（'+list.length+'件）'+helpBtn("mikasaKeywords")+'</summary><div class="inner">'
-  +helpBox("mikasaKeywords")
-  +'<p class="muted" style="margin:4px 0 8px">言葉を登録しておくと、「あんぱん 200円 食費」「5000円 電気代」のように書くだけで家計簿に入ります。支払い口座も登録でき、登録していない言葉は確認画面で聞きます。「水 1杯」は水分記録になります。</p>';
- if(list.length){
-  h+=list.map(k=>{
-   const cat=kwCatOf(k);
-   const acc=k.accountId?byId(data.accounts,k.accountId):null;
-   const dest=k.type==="water"?"水分記録":k.type==="category"?esc(kwCatLabel(k.catName))+"の記録":(cat?esc(cat.name):"カテゴリなし")
-    +"・"+(acc?esc(acc.name):"口座は毎回聞く");
-   return '<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)">'
-    +'<div style="flex:1;min-width:0"><b>'+esc(k.word)+'</b> <span class="muted">→ '+dest+"</span></div>"
-    +'<button type="button" class="btn small" onclick="kwEdit(\''+k.id+'\')">編集</button>'
-    +'<button type="button" class="btn small" onclick="kwDelete(\''+k.id+'\')">削除</button></div>';
-  }).join("");
- }else h+=emptyHTML("まだキーワードがありません。下のボタンから追加できます。");
- if(ui.kwForm){
-  const f=ui.kwForm;
-  const cats=sortByUsage((f.type==="income"?data.incomeCats:data.expenseCats).filter(c=>!c.archived),f.type==="income"?"incomeCats":"expenseCats");
-  const accs=[{id:"",name:"指定なし（毎回聞く）",icon:"",color:"#9aa7ba"}]
-   .concat(data.accounts.filter(a=>!a.archived));
-  h+='<div id="kw-form" style="border-top:2px solid var(--line);margin-top:10px;padding-top:10px"><b>'
-   +(f.id?"キーワードを編集":"キーワードを追加")+'</b>'
-   +'<label class="field"><span>キーワード（例：電気代）</span>'
-   +'<input type="text" id="kw-word" value="'+esc(f.word||"")+'" placeholder="入力してください"></label>'
-   +'<div class="field"><span>種類</span><div class="chips">'
-   +'<button type="button" class="chip'+(f.type==="expense"?" on":"")+'" style="--c:#e2605c" onclick="kwSetType(\'expense\')">支出</button>'
-   +'<button type="button" class="chip'+(f.type==="income"?" on":"")+'" style="--c:#3da97c" onclick="kwSetType(\'income\')">収入</button>'
-   +'<button type="button" class="chip'+(f.type==="water"?" on":"")+'" style="--c:#3d9dbd" onclick="kwSetType(\'water\')">水分</button>'
-   +'<button type="button" class="chip'+(f.type==="category"?" on":"")+'" style="--c:#8a76d6" onclick="kwSetType(\'category\')">カテゴリ</button></div></div>'
-   +(f.type==="water"
-     ?'<p class="muted" style="margin:4px 0 8px">この言葉を書くと、水分を1杯記録します。</p>'
-     :f.type==="category"
-     ?'<div class="field"><span>カテゴリ</span><div class="chips">'+WIZ_CATS.map(c=>'<button type="button" class="chip'+(f.catName===c[0]?" on":"")+'" style="--c:'+c[2]+'" onclick="ui.kwForm.catName=\''+c[0]+'\';captureKwWord();render()">'+c[1]+"</button>").join("")+"</div></div>"
-      +'<p class="muted" style="margin:4px 0 8px">この言葉を書くと、そのカテゴリの記録が始まります。例：「運動」→有酸素か筋トレか聞きます。</p>'
-     :'<div class="field"><span>カテゴリ</span>'+chips(cats,f.categoryId,"kwSetCat")+'</div>'
-      +'<div class="field"><span>支払い口座（任意）</span>'+chips(accs,f.accountId||"","kwSetAcc")+'</div>')
-   +'<div class="btns"><button class="btn primary" onclick="kwSave()">保存する</button>'
-   +'<button class="btn" onclick="kwCancel()">やめる</button></div></div>';
- }else{
-  h+='<button class="btn full" style="margin-top:10px" onclick="kwNew()">キーワードを追加</button>';
- }
- return h+"</div></details>";
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* 金額の読み取り：「5000」「5,000円」「5千円」「8万」「八百五十」「はっぴゃくごじゅう円」。
    時刻・日付・分・kg・kcalなどの数字は金額にしない。 */
@@ -10157,7 +9954,7 @@ function amountFromText(t){
  return null;
 }
 /* カテゴリ推測の辞書（上から順に判定。タバコはコンビニより先、PASMO単独は食費の後） */
-const MIKASA_EXPENSE_RULES=[
+const QUICK_EXPENSE_RULES=[
  [/タバコ|たばこ|煙草|アイコス|iqos/i,"タバコ代","雑費"],
  [/電気代|電気料金|電気/,"電気"],
  [/ガス代|ガス料金|ガス/,"ガス"],
@@ -10171,7 +9968,7 @@ const MIKASA_EXPENSE_RULES=[
  [/コーヒー|お茶|紅茶|ジュース|牛乳|パン|おにぎり|弁当|ランチ|ごはん|ご飯|お菓子|スイーツ|カップ麺|食費|自販機|自動販売機|コンビニ|スーパー/,"食費"],
  [/pasmo|パスモ/i,"交通費"]
 ];
-const MIKASA_INCOME_RULES=[
+const QUICK_INCOME_RULES=[
  [/生活保護|保護費/,"生活保護費"],
  [/工賃/,"作業所B工賃"],
  [/障害年金|年金/,"障害年金"]
@@ -10189,22 +9986,16 @@ function financeMemo(t,amt,cat){
 }
 /* 気軽な一文を家計簿の下書きに分解する（金額・カテゴリ・口座・メモ） */
 function guessFinance(t,amt,date){
- const learn=mikasaLearnData();
- /* v5.1.0: ユーザーのキーワード辞書を最優先で照合 */
- const kw=matchMikasaKeyword(t,true);
- const income=kw?kw.type==="income":/給料|給与|収入|入金|もらった|受け取|振り込まれ|工賃|年金|保護費/.test(t);
+ const income=/給料|給与|収入|入金|もらった|受け取|振り込まれ|工賃|年金|保護費/.test(t);
  const type=income?"income":"expense";
  const cats=sortByUsage((income?data.incomeCats:data.expenseCats).filter(c=>!c.archived),income?"incomeCats":"expenseCats");
- let cat=null,learnKey="",kwAccountId="";
- if(kw){cat=kwCatOf(kw);learnKey=kw.word;kwAccountId=kw.accountId||""}
- const explicit=kw?null:cats.filter(c=>c.name!=="その他"&&t.includes(c.name))
-  .sort((a,b)=>b.name.length-a.name.length)[0];
- if(explicit){cat=explicit;learnKey=explicit.name}
+ let cat=cats.filter(c=>c.name!=="その他"&&t.includes(c.name))
+  .sort((a,b)=>b.name.length-a.name.length)[0]||null;
  if(!cat){
-  for(const rule of(income?MIKASA_INCOME_RULES:MIKASA_EXPENSE_RULES)){
-   const m=t.match(rule[0]);if(!m)continue;
+  for(const rule of(income?QUICK_INCOME_RULES:QUICK_EXPENSE_RULES)){
+   if(!rule[0].test(t))continue;
    cat=cats.find(c=>c.name===rule[1])||(rule[2]?cats.find(c=>c.name===rule[2]):null);
-   if(cat){learnKey=m[0];break}
+   if(cat)break;
   }
  }
  if(!cat)cat=cats.find(c=>c.name==="その他")||cats[0];
@@ -10216,67 +10007,32 @@ function guessFinance(t,amt,date){
   const acc=byId(data.accounts,id);
   if(re.test(t)&&acc&&!acc.archived){accountId=id;explicitAcc=true;break}
  }
- /* 学習：前に直してくれた組み合わせを優先（明示されたカテゴリ・口座はそちら優先）。
-    キーワードに当たった場合は学習よりキーワードを優先する。 */
- const rule=kw?null:learn.rules.find(r=>r.key&&r.type===type&&t.includes(r.key));
- let learned=false,learnedAcc=false;
- if(rule){
-  if(!explicit&&byId(cats,rule.categoryId)){cat=byId(cats,rule.categoryId);learned=true}
-  if(!explicitAcc){const acc=byId(data.accounts,rule.accountId);
-   if(acc&&!acc.archived){accountId=rule.accountId;learned=true;learnedAcc=true}}
-  if(!learnKey)learnKey=rule.key;
- }
- /* 口座の決め方：文中の指定 ＞ キーワード登録 ＞ 学習 ＞ 前回口座（初期選択）。
-    文中指定もキーワード登録も学習もなければ、確認画面で「支払いはどれ？」と聞く。 */
- const kwAcc=kwAccountId?byId(data.accounts,kwAccountId):null;
- const askAccount=!explicitAcc&&!(kwAcc&&!kwAcc.archived)&&!learnedAcc;
- if(!accountId&&kwAcc&&!kwAcc.archived)accountId=kwAccountId;
- if(!accountId){
-  const last=income?learn.lastIncomeAccountId:learn.lastExpenseAccountId;
-  const lastAcc=last?byId(data.accounts,last):null;
-  accountId=(lastAcc&&!lastAcc.archived)?last:(income?"bank":"cash");
- }
- if(!learnKey)learnKey=t.replace(amt.matched,"").split(/[\s　]+/).filter(Boolean)[0]||cat.name;
- let memo=financeMemo(t,amt,cat);
- /* カテゴリ名そのもののキーワード（例：食費）はメモから外す。品名の言葉（例：タバコ）は残す */
- if(kw&&kw.word===cat.name&&memo!==kw.word&&memo.includes(kw.word)){
-  const rest=memo.replace(kw.word," ").replace(/\s+/g," ").trim();
-  if(rest)memo=rest;
- }
- return{kind:"finance",learnKey,learned,keyword:kw?kw.word:"",askAccount,accountChosen:!askAccount,
-  guess:{categoryId:cat.id,accountId},
+ /* 口座が文中に無ければ確認画面で聞く（初期選択は収入=銀行／支出=現金） */
+ const askAccount=!explicitAcc;
+ if(!accountId)accountId=income?"bank":"cash";
+ const memo=financeMemo(t,amt,cat);
+ return{kind:"finance",askAccount,accountChosen:!askAccount,
   lines:[],data:{type,date,amount:amt.amount,categoryId:cat.id,accountId,memo}};
 }
 /* 保存時に学習：前回口座を覚え、直された組み合わせは次回優先する */
-function learnFromDraft(d){
- if(!d||d.kind!=="finance")return;
- const learn=mikasaLearnData();
- if(d.data.type==="income")learn.lastIncomeAccountId=d.data.accountId;
- else learn.lastExpenseAccountId=d.data.accountId;
- const changed=!d.keyword&&d.guess&&(d.guess.categoryId!==d.data.categoryId||d.guess.accountId!==d.data.accountId);
- if(changed&&d.learnKey){
-  const ex=learn.rules.find(r=>r.key===d.learnKey&&r.type===d.data.type);
-  if(ex){ex.categoryId=d.data.categoryId;ex.accountId=d.data.accountId}
-  else learn.rules.push({key:d.learnKey,type:d.data.type,categoryId:d.data.categoryId,accountId:d.data.accountId});
- }
-}
-/* v7.5.0: ミカサの案内・確認系（記録ではなく答える/開く） */
-function mikasaInfoDraft(lines,action,label){
+
+/* v7.5.0: かんたん入力の案内・確認系（記録ではなく答える/開く） */
+function infoDraft(lines,action,label){
  return{kind:"info",lines,data:{action:action||"",label:label||""}};
 }
-function mikasaWeatherDraft(){
+function weatherInfoDraft(){
  const place=weatherPlace();
  if(!place.pref||!place.city)
-  return mikasaInfoDraft(["天気を出すには、設定のプロフィールで県・市を入れてね。"],"settings","設定を開く");
+  return infoDraft(["天気を出すには、設定のプロフィールで県・市を入れてね。"],"settings","設定を開く");
  const line=weatherSpeechLine();
- if(line)return mikasaInfoDraft([place.pref+place.city+"の"+line.replace(/です。/g,"です。")],"","");
+ if(line)return infoDraft([place.pref+place.city+"の"+line.replace(/です。/g,"です。")],"","");
  maybeFetchWeather();
- return mikasaInfoDraft([place.pref+place.city+"の天気をまだ取得していないよ。ホームの天気で更新してね。"],"home","ホームへ");
+ return infoDraft([place.pref+place.city+"の天気をまだ取得していないよ。ホームの天気で更新してね。"],"home","ホームへ");
 }
-function mikasaDebitCheckDraft(){
+function debitCheckDraft(){
  const list=debitsSorted();
  if(!list.length)
-  return mikasaInfoDraft(["引き落とし日の登録はまだないよ。","「引き落とし 電気代 27日 5000円」のように書くと登録できるよ。"],"","");
+  return infoDraft(["引き落とし日の登録はまだないよ。","「引き落とし 電気代 27日 5000円」のように書くと登録できるよ。"],"","");
  const lines=["登録している引き落としは"+list.length+"件だよ。"];
  for(const d of list.slice(0,5)){
   const info=debitInfo(d);
@@ -10288,12 +10044,12 @@ function mikasaDebitCheckDraft(){
  if(um.configured)lines.push("あと残る額"+yen(um.remainingBeforeDebits)+"から引き落とし予定と食費予算の残りを引くと、実質あと使える額は"+yen(um.remaining)+"だよ。"+(um.remaining<0?"マイナスだから注意してね⚠️":""));
  for(const w of um.debitAccountWarnings)
   lines.push("⚠️ "+accName(w.accountId)+"は今の残高"+yen(w.balance)+"に対して、これからの引き落とし予定が合計"+yen(w.amount)+"あるよ。あと"+yen(w.short)+"足りないよ。");
- return mikasaInfoDraft(lines,"finance","家計簿で見る");
+ return infoDraft(lines,"finance","家計簿で見る");
 }
-function mikasaMoneyCheckDraft(){
+function moneyCheckDraft(){
  const um=usableMoney(today().slice(0,7));
  if(!um.configured)
-  return mikasaInfoDraft(["使えるお金は、設定で生活保護費の内訳を入れると計算できるよ。",
+  return infoDraft(["使えるお金は、設定で生活保護費の内訳を入れると計算できるよ。",
    "今月これからの引き落とし予定は合計"+yen(um.upcomingDebitTotal)+"、食費予算の残りは"+yen(um.foodReserve)+"だよ。"],"settings","設定を開く");
  const lines=[
   "使えるお金は"+yen(um.usable)+(um.estimate?"（見込み）":"")+"、あと残る額は"+yen(um.remainingBeforeDebits)+"だよ。",
@@ -10301,14 +10057,14 @@ function mikasaMoneyCheckDraft(){
  ];
  for(const w of um.debitAccountWarnings)
   lines.push("⚠️ "+accName(w.accountId)+"は今の残高"+yen(w.balance)+"に対して、これからの引き落とし予定が合計"+yen(w.amount)+"あるよ。あと"+yen(w.short)+"足りないよ。");
- return mikasaInfoDraft(lines,"finance","家計簿で見る");
+ return infoDraft(lines,"finance","家計簿で見る");
 }
-function mikasaDebtCheckDraft(){
+function debtCheckDraft(){
  const st=debtStats();
- return mikasaInfoDraft(["返済済みは"+Math.round(st.pct)+"%（"+yen(st.paid)+"／元金"+yen(st.principal)+"）、残りは"+yen(st.remain)+"だよ。",
+ return infoDraft(["返済済みは"+Math.round(st.pct)+"%（"+yen(st.paid)+"／元金"+yen(st.principal)+"）、残りは"+yen(st.remain)+"だよ。",
   "記録するときは「返済 4000円」のように書いてね。"],"debt","返済ページを開く");
 }
-function mikasaInfoAction(action){
+function infoDraftAction(action){
  ui.draft=null;
  if(action==="receipt"){ui.receiptOpen=true;tab="finance";render();
   try{const el=document.getElementById("receipt-section");if(el)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"})}catch(e){}
@@ -10338,29 +10094,29 @@ function interpret(text){
  /* v8.1.0: 初期設定ガイド・保存確認・バックアップへの案内 */
  if(/初期設定/.test(t)&&amount===null){
   const rest=setupRemainingSteps().length;
-  return mikasaInfoDraft([rest?"初期設定ガイドはあと"+rest+"項目だよ。残高・プロフィール・県と市・生活保護費の内訳などを順番に入れられるよ。":"初期設定は全部終わっているよ。設定からもう一度やることもできるよ。"],"setup","初期設定ガイドを開く");
+  return infoDraft([rest?"初期設定ガイドはあと"+rest+"項目だよ。残高・プロフィール・県と市・生活保護費の内訳などを順番に入れられるよ。":"初期設定は全部終わっているよ。設定からもう一度やることもできるよ。"],"setup","初期設定ガイドを開く");
  }
  if(/保存でき|保存され|保存の確認/.test(t)&&amount===null)
-  return mikasaInfoDraft([saveFailed?"今は保存できていません。画面の上の警告を見て、バックアップを残してね。":"保存できているよ。記録はこの端末の中にあるよ。"],saveFailed?"settings":"",saveFailed?"設定を開く":"");
+  return infoDraft([saveFailed?"今は保存できていません。画面の上の警告を見て、バックアップを残してね。":"保存できているよ。記録はこの端末の中にあるよ。"],saveFailed?"settings":"",saveFailed?"設定を開く":"");
  if(/バックアップ/.test(t)&&amount===null)
-  return mikasaInfoDraft(["バックアップは設定の下の方で保存・コピーできるよ。月に1回くらいが安心だよ。"],"settings","設定を開く");
+  return infoDraft(["バックアップは設定の下の方で保存・コピーできるよ。月に1回くらいが安心だよ。"],"settings","設定を開く");
  /* v7.5.0: 案内・確認系（天気・レシート・エラー・睡眠・写真） */
- if(/天気/.test(t)&&amount===null)return mikasaWeatherDraft();
+ if(/天気/.test(t)&&amount===null)return weatherInfoDraft();
  if(/レシート/.test(t)&&amount===null)
-  return mikasaInfoDraft(["レシートは家計簿ページの「レシート読み取り」で撮影すると、品名・カテゴリ・値段・支払い方法を読み取って確認一覧に出すよ。"],"receipt","レシート読み取りを開く");
+  return infoDraft(["レシートは家計簿ページの「レシート読み取り」で撮影すると、品名・カテゴリ・値段・支払い方法を読み取って確認一覧に出すよ。"],"receipt","レシート読み取りを開く");
  if(/エラー/.test(t)&&amount===null){
   const n=errorLogRead().length;
-  return mikasaInfoDraft(["エラーの記録は"+n+"件だよ。設定の下の方で見られて、コピーしてモコに送れるよ。"],"settings","設定を開く");
+  return infoDraft(["エラーの記録は"+n+"件だよ。設定の下の方で見られて、コピーしてモコに送れるよ。"],"settings","設定を開く");
  }
  if(/^(睡眠|寝る|今寝る|起きた|今起きた)$/.test(t.trim()))
-  return mikasaInfoDraft(["睡眠は予定で追加する形だよ。予定に「就寝」などを入れてね。"],"","");
+  return infoDraft(["睡眠は予定で追加する形だよ。予定に「就寝」などを入れてね。"],"","");
  if(/写真/.test(t)&&amount===null)
-  return mikasaInfoDraft(["食事の写真は、食事入力の「写真」で付けられるよ。外食の写真をモコのチャットに送ると、品名とカロリーの目安を貼れる形で返すので、食事ページの貼り付け入口で確認して記録できるよ。"],"mealpaste","食事ページを開く");
- if(/実質あと使える|あと使える額|使えるお金|あと残る額/.test(t)&&amount===null)return mikasaMoneyCheckDraft();
+  return infoDraft(["食事の写真は、食事入力の「写真」で付けられるよ。外食の写真をモコのチャットに送ると、品名とカロリーの目安を貼れる形で返すので、食事ページの貼り付け入口で確認して記録できるよ。"],"mealpaste","食事ページを開く");
+ if(/実質あと使える|あと使える額|使えるお金|あと残る額/.test(t)&&amount===null)return moneyCheckDraft();
  /* 引き落とし：確認と登録（例：引き落とし 電気代 27日 5000円） */
  if(/引き落とし|引落/.test(t)){
   const dayM=t.match(/(\d{1,2})\s*日/);
-  if(/確認|いつ|一覧|教えて/.test(t)||!amount||!dayM)return mikasaDebitCheckDraft();
+  if(/確認|いつ|一覧|教えて/.test(t)||!amount||!dayM)return debitCheckDraft();
   const name=t.replace(/引き落とし|引落|登録|毎月/g," ").replace(dayM[0]," ")
    .replace(amt?amt.matched:""," ").replace(/paypay|ペイペイ|クレジットカード|クレジット|カード|銀行口座|口座|銀行/gi," ")
    .replace(/\s+/g," ").trim()||"引き落とし";
@@ -10371,7 +10127,7 @@ function interpret(text){
  }
  /* 返済：確認と記録（例：返済 4000円） */
  if(/返済/.test(t)){
-  if(!amount||/残り|いくら|確認|教えて/.test(t)&&!/\d/.test(t))return mikasaDebtCheckDraft();
+  if(!amount||/残り|いくら|確認|教えて/.test(t)&&!/\d/.test(t))return debtCheckDraft();
   const accountId=/paypay|ペイペイ/i.test(t)?"paypay":/口座|銀行/.test(t)?"bank":"cash";
   const st=debtStats();
   return{kind:"debtpay",lines:["返済を記録します","金額："+yen(amount)+"・"+accName(accountId)+"（家計簿の返済カテゴリにも記録）",
@@ -10415,7 +10171,7 @@ function interpret(text){
     ex&&ex.kg!==kg?"この日には "+ex.kg+"kg の記録があるので、上書きします。":"",
     future?"未来の日付は記録できないので、今日の分として記録します。":""],data:{date:wdate,kg}};}}
  /* 水分（例：水 1杯／水飲んだ）。登録キーワードを優先し、水道代は家計簿なので除く */
- const waterKw=! /水道/.test(t)?matchWaterKeyword(t):null;
+ const waterKw=! /水道/.test(t)?(/水|みず/.test(t)?{word:"水"}:null):null;
  if(waterKw||(/水/.test(t)&&!/水道/.test(t)&&(/杯/.test(t)||/飲んだ|飲む|飲み/.test(t)))){
   const cupM=t.match(/(\d+)\s*杯/)||t.match(/([一二三四五])\s*杯/);
   let cups=1;
@@ -10460,7 +10216,7 @@ function interpret(text){
     食事名＋数字だけ（例：朝ごはん 300）は食事のカロリーとして扱う。 */
  const mealWord=/ランチ|朝ご飯|朝ごはん|昼ご飯|昼ごはん|夜ご飯|夜ごはん|晩ご飯|晩ごはん|間食|おやつ|弁当|食べ/.test(t);
  const kcalWord=/kcal|カロリー/.test(t);
- const finSignal=amt&&(matchMikasaKeyword(t,true)||amt.hasYen||/paypay|ペイペイ|現金|口座|銀行|引き落とし|カード|pasmo|パスモ|業務スーパー|エコス|コンビニ|自販機|自動販売機|スーパー|電気|ガス|水道|家賃|管理費|通信|スマホ|携帯|サブスク|タバコ|たばこ|電車|バス|食費|雑費|交通費|給料|給与|収入|入金|工賃|年金|保護費|もらった|受け取/i.test(t)||!mealWord);
+ const finSignal=amt&&(amt.hasYen||/paypay|ペイペイ|現金|口座|銀行|引き落とし|カード|pasmo|パスモ|業務スーパー|エコス|コンビニ|自販機|自動販売機|スーパー|電気|ガス|水道|家賃|管理費|通信|スマホ|携帯|サブスク|タバコ|たばこ|電車|バス|食費|雑費|交通費|給料|給与|収入|入金|工賃|年金|保護費|もらった|受け取/i.test(t)||!mealWord);
  if(amt&&!kcalWord&&finSignal)return guessFinance(t,amt,date);
  /* 食事 */
  if(mealWord||kcalWord){
@@ -10507,7 +10263,7 @@ function draftHTML(){
   const bal=balanceOf(d.data.accountId);
   const after=d.data.type==="income"?bal+d.data.amount:bal-d.data.amount;
   const short=d.data.type==="expense"&&d.data.accountId!=="credit"&&after<0;
-  return '<div style="margin-top:12px">'+mikasaBubble(["こう記録するね！違ったらタップで直してね"])
+  return '<div style="margin-top:12px">'+noticeBubbleHTML(["こう記録するね！違ったらタップで直してね"])
    +'<div class="card" style="box-shadow:none;border:3px solid var(--line);margin-top:10px">'
    +'<div class="chips"><button type="button" class="chip'+(d.data.type==="expense"?" on":"")+'" style="--c:#e2605c" onclick="draftSetType(\'expense\')">支出</button>'
    +'<button type="button" class="chip'+(d.data.type==="income"?" on":"")+'" style="--c:#3da97c" onclick="draftSetType(\'income\')">収入</button></div>'
@@ -10527,26 +10283,26 @@ function draftHTML(){
    +(d.keyword?'<p class="muted" style="margin:6px 0">キーワード「'+esc(d.keyword)+'」で読み取ったよ</p>':"")
    +(d.learned?'<p class="muted" style="margin:6px 0">前に直してくれた組み合わせで読み取ったよ</p>':"")
    +'<div class="btns"><button class="btn primary wiz-main" onclick="saveDraft()">'+(d.askAccount&&!d.accountChosen?"この支払いで保存":"この内容で保存")+'</button>'
-   +'<button class="btn" onclick="markStageSave(90);ui.draft=null;render()">やめる</button></div></div></div>';
+   +'<button class="btn" onclick="markStageSave(90);ui.draft=null;render()">キャンセル</button></div></div></div>';
  }
  if(d.kind==="sagyoshoChoice"){
-  return '<div style="margin-top:12px">'+mikasaBubble(d.lines)
+  return '<div style="margin-top:12px">'+noticeBubbleHTML(d.lines)
    +'<div class="btns" style="margin-top:14px;flex-direction:column">'
    +'<button class="btn primary full" style="min-height:64px;font-size:19px" onclick="chooseSagyosho(\'schedule\')">📅 予定を記録</button>'
    +'<button class="btn full" style="min-height:64px;font-size:19px" onclick="chooseSagyosho(\'income\')">👛 工賃を家計簿へ</button>'
-   +'<button class="btn full" onclick="markStageSave(90);ui.draft=null;render()">やめる</button></div></div>';
+   +'<button class="btn full" onclick="markStageSave(90);ui.draft=null;render()">キャンセル</button></div></div>';
  }
  if(d.kind==="info"){
-  return '<div style="margin-top:12px">'+mikasaBubble(d.lines.filter(Boolean))
+  return '<div style="margin-top:12px">'+noticeBubbleHTML(d.lines.filter(Boolean))
    +'<div class="btns" style="margin-top:10px">'
-   +(d.data.action?'<button class="btn primary" onclick="mikasaInfoAction(\''+d.data.action+'\')">'+esc(d.data.label||"開く")+'</button>':"")
+   +(d.data.action?'<button class="btn primary" onclick="infoDraftAction(\''+d.data.action+'\')">'+esc(d.data.label||"開く")+'</button>':"")
    +'<button class="btn" onclick="ui.draft=null;render()">閉じる</button></div></div>';
  }
- return '<div style="margin-top:12px">'+mikasaBubble(["こう読み取りました！"])
+ return '<div style="margin-top:12px">'+noticeBubbleHTML(["こう読み取りました！"])
   +'<div class="card" style="box-shadow:none;border:3px solid var(--line);margin-top:10px">'
   +d.lines.filter(Boolean).map(l=>"<p style='margin:4px 0'>・"+esc(l)+"</p>").join("")
   +'<div class="btns"><button class="btn primary wiz-main" onclick="saveDraft()">この内容で保存</button>'
-  +'<button class="btn" onclick="markStageSave(90);ui.draft=null;render()">やめる</button></div></div></div>';
+  +'<button class="btn" onclick="markStageSave(90);ui.draft=null;render()">キャンセル</button></div></div></div>';
 }
 function saveDraft(){
  const d=ui.draft;if(!d)return;
@@ -10585,7 +10341,7 @@ function saveDraft(){
   data.transactions.push({id:uid(),...rec,deletedAt:null});
   if(rec.categoryId)bumpUsage(rec.type==="income"?"incomeCats":"expenseCats",rec.categoryId);
   bumpUsage("accounts",rec.accountId);
-  learnFromDraft(d);
+  
  }
  else if(d.kind==="water"){markStage(86,41);const w=waterData();w[d.data.date]=Math.min(30,waterCupsOn(d.data.date)+(Number(d.data.cups)||1));}
  else if(d.kind==="weight"){const ex=data.weights.find(x=>x.date===d.data.date);if(ex)ex.kg=d.data.kg;else data.weights.push({id:uid(),...d.data});}
@@ -10593,22 +10349,20 @@ function saveDraft(){
  else if(d.kind==="meal"){markStage(88);data.meals.push({id:uid(),...d.data,price:0,accountId:"",txId:"",deletedAt:null});
   for(const i of d.data.items||[])if(i.foodId)bumpUsage("foods",i.foodId)}
  else if(d.kind==="schedule"){markStage(87);data.schedules.push({id:uid(),...d.data,endTime:"",endDate:"",allDay:false,color:"",repeat:"none",skipHolidays:false,memo:"",doneDates:[],deletedAt:null});bumpUsage("schedCats",d.data.catId)}
- ui.draft=null;save();celebrate("ミカサが記録しました");render();
+ ui.draft=null;save();celebrate("記録しました");render();
 }
 
-/* ---------- ミカサ段階フォーム ---------- */
+/* ---------- かんたん入力段階フォーム ---------- */
 const WIZ_CATS=[["schedule","予定","#8a76d6"],["meal","食事","#3da97c"],["exercise","運動","#d96a63"],["finance","家計簿","#e09a4e"],["memo","メモ","#3d9dbd"],["todo","Todo","#d9a93a"],["contact","連絡帳","#d97bb5"]];
 function wizCatFromText(text){
  const t=String(text||"").replace(/[\s　、。！!？?]/g,"");
- const kw=kwData().find(k=>k&&k.type==="category"&&String(k.word).trim().toLowerCase()===t.toLowerCase());
- if(kw)return kw.catName;
  const map={schedule:["予定","スケジュール"],meal:["食事","ご飯","ごはん","ランチ"],exercise:["運動","筋トレ","有酸素","軽作業"],finance:["家計簿","銀行","お金","収入","支出","レシート","引き落とし","返済"],memo:["メモ"],todo:["todo","Todo","TODO","やること"],contact:["連絡帳","連絡先"]};
  for(const cat in map)if(map[cat].some(w=>t===w))return cat;
  return null;
 }
 function startWizard(cat){
  ui.wiz={cat:cat||null,i:cat?1:0,a:{},done:false};ui.wizHour=null;
- ui.draft=null;ui.homeOpen="";ui.wizSuggestSkip=false;tab="mikasa";render();window.scrollTo(0,0);
+ ui.draft=null;ui.homeOpen="";ui.wizSuggestSkip=false;tab="quickinput";render();window.scrollTo(0,0);
 }
 function wizNextQueued(){
  const q=ui.wizQueue||[];const next=q.shift();ui.wizQueue=q;
@@ -10783,7 +10537,7 @@ function wizPick(value){
  const step=wizStep();
  if(step.key==="cat"){w.cat=value;w.a={};w.i=1;render();return}
  if(step.key==="openShopping"){ui.wiz=null;openShopping();return}
- if(step.key==="openReceipt"){ui.wiz=null;mikasaInfoAction("receipt");return}
+ if(step.key==="openReceipt"){ui.wiz=null;infoDraftAction("receipt");return}
  w.a[step.key]=value;
  if(w.cat==="finance"&&w.a.kind==="transfer"){
   if(step.key==="accountId")w.a.accountId=transferSourceId(value,w.a.toAccountId);
@@ -11191,7 +10945,7 @@ function wizHTML(){
    memo:["memo","メモページへ"],todo:["todo","Todoページへ"],
    contact:["contacts","連絡帳へ"]}[w.cat];
   const cur=WIZ_CATS.find(c=>c[0]===w.cat);
-  return '<div style="margin-top:12px">'+mikasaBubble(saveFailed?[SAVE_FAIL_TEXT,"バックアップを残してね"]:["記録しました⭐","続けて記録する？"])
+  return '<div style="margin-top:12px">'+noticeBubbleHTML(saveFailed?[SAVE_FAIL_TEXT,"バックアップを残してね"]:["記録しました⭐","続けて記録する？"])
    +'<div class="btns" style="margin-top:14px"><button class="btn primary" onclick="startWizard(\''+w.cat+'\')">続けて'+(cur?cur[1]:"記録")+'を記録</button>'
    +(dest?'<button class="btn blue" onclick="ui.wiz=null;go(\''+dest[0]+'\')">'+dest[1]+"</button>":"")
    +'</div>'
@@ -11205,7 +10959,7 @@ function wizHTML(){
  }
  const steps=wizSteps(),step=steps[Math.min(w.i,steps.length-1)];
  let wizNextBtn="";
- let h='<div style="margin-top:12px">'+mikasaBubble([step.q]);
+ let h='<div style="margin-top:12px">'+noticeBubbleHTML([step.q]);
  h+='<p class="muted" style="margin:8px 0 0">ステップ '+(Math.min(w.i,steps.length-1)+1)+" / "+steps.length
   +((ui.wizQueue&&ui.wizQueue.length)?"　あと"+ui.wizQueue.length+"つ":"")+"</p>";
  if(step.type==="choice"||step.type==="date"){
@@ -11260,7 +11014,7 @@ function wizHTML(){
  h+='<div class="wiz-nav">'
   +(wizNextBtn||(step.optional?'<button class="btn" onclick="wizSkip()">スキップ</button>':'<span></span>'))
   +(w.i>0?'<button class="btn" onclick="wizBack()">◀ 戻る</button>':'<span></span>')
-  +'<button class="btn danger" onclick="wizCancel()">やめる</button></div>'
+  +'<button class="btn danger" onclick="wizCancel()">キャンセル</button></div>'
   +(step.optional&&wizNextBtn?'<button class="btn full" style="margin-top:8px" onclick="wizSkip()">スキップ</button>':"");
  const partial=wizSummary().filter(l=>l&&!/：$/.test(l)&&!/0円|0kcal|0分|期限：なし/.test(l));
  if(partial.length&&step.type!=="confirm")
@@ -11803,7 +11557,7 @@ function folderCreateSheetHTML(){
  const f=ui.folderCreate;if(!f)return "";
  const inner='<label class="field"><span>フォルダ名</span><input type="text" id="folder-name" placeholder="例：仕事" onkeydown="if(event.key===\'Enter\')saveFolderCreate()"></label>'
   +'<div class="btns"><button type="button" class="btn primary" onclick="saveFolderCreate()">作る</button>'
-  +'<button type="button" class="btn" onclick="ui.folderCreate=null;render()">やめる</button></div>';
+  +'<button type="button" class="btn" onclick="ui.folderCreate=null;render()">キャンセル</button></div>';
  return editSheetHTML("📁 フォルダを作る","ui.folderCreate=null;render()",inner);
 }
 function openFolderCreate(scope,parentId){
@@ -12603,7 +12357,7 @@ function memoManualHTML(){
    const head=lines[0]&&lines[0].startsWith("■")?lines.shift():"";
    return '<div class="read-group'+(i%2?" alt":"")+'">'
     +(head?'<p class="manual-head">'+esc(head.replace(/^■\s*/,""))+'</p>':"")
-    +lines.map(line=>'<p class="manual-line">'+mikasaLineHTML(line)+'</p>').join("")
+    +lines.map(line=>'<p class="manual-line">'+readableLineHTML(line)+'</p>').join("")
     +'</div>';
   }).join("")+'</div>';
 }
@@ -12665,7 +12419,7 @@ function memoTplFormHTML(){
   +'<label class="field"><span>項目（1行に1項目）</span>'
   +'<textarea id="tpl-items" placeholder="家賃&#10;電気代&#10;ガス代">'+esc(f.itemsText)+"</textarea></label>"
   +'<div class="btns"><button class="btn primary" onclick="saveMemoTpl()">保存</button>'
-  +'<button class="btn" onclick="ui.tplForm=null;render()">やめる</button></div>';
+  +'<button class="btn" onclick="ui.tplForm=null;render()">キャンセル</button></div>';
 }
 function addMemoCat(){
  const name=prompt("カテゴリ名（例：買い物）");
@@ -12872,7 +12626,7 @@ function folderEditHTML(){
    +aliveFolders(folderScope(f)).filter(x=>!desc.has(x.id))
      .map(x=>'<option value="'+x.id+'"'+(x.id===e.parentId?" selected":"")+">"+esc(folderPath(x.id))+"</option>").join("")
    +"</select></label>"
-   +'<button type="button" class="btn primary" onclick="saveFolderEdit()">保存する</button>'
+   +'<button type="button" class="btn primary" onclick="saveFolderEdit()">保存</button>'
    +'<button type="button" class="btn danger" style="margin-top:14px" onclick="deleteFolderEdit()">このフォルダを削除（ゴミ箱へ）</button>'
    +'<p class="muted">削除しても中身は消えず、フォルダごとゴミ箱へ移ります。ゴミ箱から戻せます。</p>';
  }
@@ -13080,7 +12834,7 @@ function todoListFormHTML(){
   +[["due","期限順"],["pri","重要度順"],["manual","手動"]]
    .map(([v,l])=>'<option value="'+v+'"'+(f.sort===v?" selected":"")+">"+l+"</option>").join("")
   +"</select></label>"
-  +'<div class="formactions"><button class="btn primary" onclick="saveTodoList()">保存する</button>'
+  +'<div class="formactions"><button class="btn primary" onclick="saveTodoList()">保存</button>'
   +'<button class="btn" onclick="ui.todoListForm=null;render()">戻る</button></div></div>';
  return h;
 }
@@ -13609,7 +13363,7 @@ steps.push({id:"debtPrincipal",kind:"debtPrincipal",icon:"💸",q:"返済の元�
 hint:"返済ページの計算に使います。利息はなしで計算します。返済がなければスキップして大丈夫。",unit:"円",placeholder:"例：250,000",
 done:debtData().payments.length>0||Number(debtData().principal)!==250000,value:debtData().principal||""});
 steps.push({id:"debitGuide",kind:"info",icon:"🏦",q:"引き落とし日は登録した？",
-hint:"家賃・電気代などの毎月の引き落としは、家計簿ページの「引き落とし日」や、ミカサに「引き落とし 電気代 27日 5000円」と書いて登録できます。あと何日かと引き落としできるかが見られます。",
+hint:"家賃・電気代などの毎月の引き落としは、家計簿ページの「引き落とし日」や、かんたん入力に「引き落とし 電気代 27日 5000円」と書いて登録できます。あと何日かと引き落としできるかが見られます。",
 unit:"",placeholder:"",done:debitsData().length>0,value:""});
 return steps;
 }
@@ -13709,7 +13463,7 @@ if(ui.setupGuide&&step){
 const total=ui.setupGuide.queue.length,cur=ui.setupGuide.i+1;
 return '<div class="card accent" id="setup-guide"><h2 class="h2">初期設定ガイド'+helpBtn("setupGuide")+'</h2>'+helpBox("setupGuide")
 +'<p class="muted" style="margin:0">ステップ '+cur+'／'+total+'</p>'
-+mikasaBubble([step.q])
++noticeBubbleHTML([step.q])
 +(step.kind==="info"?"":'<label class="field" style="margin-top:12px"><span>'+esc(step.q)+(step.unit?'（'+esc(step.unit)+'）':"")+'</span>'
 +((step.kind==="account"||step.kind==="foodBudget"||step.kind==="hogoRentAid"||step.kind==="hogoLivingAid"||step.kind==="hogoKanri"||step.kind==="debtPrincipal")?'<input type="text" inputmode="numeric" id="setup-input" placeholder="'+esc(step.placeholder)+'" value="'+esc(fmtAmt(step.value))+'" oninput="fmtMoney(this)">'
 :(step.kind==="prefecture"||step.kind==="city")?'<input type="text" id="setup-input" placeholder="'+esc(step.placeholder)+'" value="'+esc(step.value)+'">'
@@ -13718,26 +13472,26 @@ return '<div class="card accent" id="setup-guide"><h2 class="h2">初期設定ガ
 +readableHTML(step.hint,"hint-readable")
 +'<div class="btns"><button type="button" class="btn primary" style="flex:2" onclick="setupNext()">次へ</button>'
 +'<button type="button" class="btn" onclick="setupSkip()">スキップ</button>'
-+'<button type="button" class="btn" onclick="setupCancel()">やめる</button></div></div>';
++'<button type="button" class="btn" onclick="setupCancel()">キャンセル</button></div></div>';
 }
 const rest=setupRemainingSteps();
 if(!rest.length)return"";
 return '<div class="banner" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'
-+'<span style="flex:1;min-width:200px">初期設定ガイド：あと'+rest.length+'項目（残高・プロフィールなど）をミカサと順番に入れられます。</span>'
++'<span style="flex:1;min-width:200px">初期設定ガイド：あと'+rest.length+'項目（残高・プロフィールなど）をかんたん入力で順番に入れられます。</span>'
 +'<button type="button" class="btn small blue" style="flex:none" onclick="startSetupGuide()">始める</button></div>';
 }
 function setupSettingsHTML(){
 const rest=setupRemainingSteps().length;
 return '<details class="acc"><summary>初期設定ガイド'+helpBtn("setupGuide")+'</summary><div class="inner">'+helpBox("setupGuide")
 +'<p class="muted">'+(rest
-?"終わっていない項目があと"+rest+"件あります。残高・プロフィール（県・市を含む）・食費予算・生活保護費の内訳・返済の元金を、ミカサと一問一答で入れられます。スキップもできます。"
+?"終わっていない項目があと"+rest+"件あります。残高・プロフィール（県・市を含む）・食費予算・生活保護費の内訳・返済の元金を、かんたん入力で一問一答で入れられます。スキップもできます。"
 :"初期設定は全部終わっています。残高やプロフィールが変わったら、もう一度実行できます。")+'</p>'
 +'<button type="button" class="btn primary full" onclick="startSetupGuide('+(rest?"":"true")+')">'
 +(rest?"初期設定ガイドを始める":"初期設定ガイドをもう一度やる")+'</button></div></details>';
 }
 const MANUAL_SECTIONS=[
-["ホーム","2列タイルの画面です。タイルをタップすると、その下に詳細が大きく開きます。上の方に今の天気と気温（設定のプロフィールで県・市を入れると出ます）があり、「1時間ごとの天気を見る」で時刻・天気・降水・気温・風の横スクロール表が開きます。タイルはミカサへの記録、いつもの記録、今日の進み具合（今日のバランスと週の振り返りもこの中）、次の予定、残高、体重です。朝は「朝の確認リスト」も出ます。保存に失敗すると画面の上に警告が出ます。"],
-["ミカサに記録","「段階的入力」はミカサが1つずつ質問する入力方法で、「話して答える」で声でも答えられます。「書く」は気軽な一文で伝える方法です。例：「電気代 口座 5000」「コンビニ タバコ 600」「自販機 コーヒー 現金 120」「明日 10時 予定」「散歩 20分」「チェストプレス 20kg 10回 3セット」「メモ 明日までに提出」「体重 65.5kg」「体重 65kg 昨日」「水 1杯」「天気は？」「引き落とし確認」「返済 4000円」「レシート読み取り」「初期設定」。キーワードを登録しておくと最優先で読み取ります。ミカサは入力補助なので、MY LIFE本体の中で使ってください。別アイコンを増やすと保存場所が分かれて本体に記録が出ないため、アイコンは本体の1つだけにしてください。"],
+["ホーム","2列タイルの画面です。タイルをタップすると、その下に詳細が大きく開きます。上の方に今の天気と気温（設定のプロフィールで県・市を入れると出ます）があり、「1時間ごとの天気を見る」で時刻・天気・降水・気温・風の横スクロール表が開きます。タイルはかんたん入力への記録、いつもの記録、今日の進み具合（今日のバランスと週の振り返りもこの中）、次の予定、残高、体重です。朝は「朝の確認リスト」も出ます。保存に失敗すると画面の上に警告が出ます。"],
+["かんたん入力","「段階的入力」はかんたん入力が1つずつ質問する入力方法で、「話して答える」で声でも答えられます。「書く」は気軽な一文で伝える方法です。例：「電気代 口座 5000」「コンビニ タバコ 600」「自販機 コーヒー 現金 120」「明日 10時 予定」「散歩 20分」「チェストプレス 20kg 10回 3セット」「メモ 明日までに提出」「体重 65.5kg」「体重 65kg 昨日」「水 1杯」「天気は？」「引き落とし確認」「返済 4000円」「レシート読み取り」「初期設定」。キーワードを登録しておくと最優先で読み取ります。かんたん入力は入力補助なので、MY LIFE本体の中で使ってください。別アイコンを増やすと保存場所が分かれて本体に記録が出ないため、アイコンは本体の1つだけにしてください。"],
 ["予定","今日・明日・1週間・今月・来月のタブで予定を見られます。下の＋で追加し、予定タップで編集シートが開きます。繰り返しや「祭日は表示しない」も設定できます。病院・注射・更新などはカウントダウンで1年先まで見られます。完了にするとバッジが消えます。"],
 ["食事","下の＋をタップして朝・昼・夜・間食を選ぶと、下からその食事だけの入力シートが開きます。記録をタップすると編集シートが開きます。セット（作業所B弁当など）や食品タップでカロリーを入れられ、写真も付けられます。品名とカロリーの文章を貼ってまとめて記録もできます。お金の記録は家計簿の買い物カートやレシート読み取りでどうぞ。"],
 ["運動","下の＋を押すと有酸素・筋トレを選ぶシートが開き、選ぶとそれぞれ専用の入力シートが開きます。記録をタップすると編集シートが開きます。時間や重量を入れると消費カロリーがその場で分かります。水（水分）の記録もこのページにあります。"],
@@ -13903,7 +13657,7 @@ return '<div style="margin-top:14px"><p style="margin:0 0 6px"><b>My OS連携メ
 +'<button type="button" class="btn blue full" onclick="copyMyosWeekly()">My OS用の一文をコピー</button></div>';
 }
 const DEVICE_CHECKS=[
-["voice","音声入力","ミカサの段階的入力で「話して答える」が使える"],
+["voice","音声入力","かんたん入力の段階的入力で「話して答える」が使える"],
 ["drag","フォルダのドラッグ","メモのフォルダをドラッグで並び替えできる"],
 ["deeplink","アイコンは1つだけ","ホーム画面のアイコンがMY LIFE本体の1つだけになっている（別アイコンでは記録しない）"],
 ["navscroll","下部メニューの横スクロール","下のメニューを横にスクロールして全部のタブに行ける"],
@@ -13921,8 +13675,8 @@ const d=deviceChecksData();d[id]=!d[id];save();render();
 }
 function resetDeviceChecks(){data.deviceChecks={};save();render()}
 
-const TUTORIAL_STAGES=["プロフィールを入れる", "体重を入れる", "予定を1件作る", "予定を編集する", "予定を完了にする", "予定をゴミ箱から戻す", "予定を完全に削除する", "繰り返し予定を作る", "終日予定を作る", "予定にメモを付ける", "カレンダーで予定を見る", "NOW表示を確認する", "予定の重なり確認を見る", "予定を検索する", "タイムラインで予定を見る", "予定をキャンセルする", "予定の時刻を変更する", "予定のカテゴリを変える", "明日の予定を作る", "予定を全部確認する", "朝食を記録する", "昼食を記録する", "夕食を記録する", "間食を記録する", "食事を編集する", "食事を削除する", "写真を付ける", "写真を消す", "セットを保存する", "セットを使う", "カロリー残りを見る", "食事を検索する", "昨日の食事を見る", "食事をキャンセルする", "食事を確認する", "運動を記録する", "運動を編集する", "運動を削除する", "散歩を記録する", "筋トレを記録する", "水を1杯飲む", "水を減らす", "水の目標を見る", "体重を記録する", "体重を編集する", "運動を検索する", "インサイトで運動を見る", "運動をキャンセルする", "水をキャンセルする", "運動を確認する", "生活保護費を銀行に入れる", "工賃を現金に入れる", "現金で支出する", "銀行から支出する", "PayPayで支出する", "PayPay不足分ちょうどチャージ", "PayPay不足+5,000円チャージ", "家計簿を編集して残高差額を見る", "家計簿を削除して残高が戻る", "銀行→PayPay振替", "銀行→現金振替", "現金→銀行振替", "現金→PASMO振替", "現金→業務スーパー振替", "現金→エコス振替", "同額・振替先違いを2件記録", "同じ振替を今回も追加", "同じ振替を既存記録を修正", "家賃・管理費を一括で引く", "引き落とし3件の累積残高を見る", "実質あと使える額を見る", "残高の内訳を見る", "初期残高を入れる", "月を切り替えて集計を見る", "家計簿を確認する（戻るは左上）", "メモを作る", "メモを編集する", "メモを削除する", "メモをゴミ箱から戻す", "フォルダを作る", "Todoを作る", "Todoを完了にする", "Todoを削除する", "連絡帳を見る", "メモを確認する", "ミカサで水と言う", "ミカサで予定を作る", "ミカサで食事を作る", "ミカサで家計簿を作る（口座が絞られているか）", "ミカサをキャンセルする", "インサイトを見る", "昨日の振り返りを見る", "振り返りをコピーする", "検索する", "全体を確認する（確認画面が1画面に収まるか）", "バックアップを保存する", "バックアップをコピーする", "復元する", "再起動して記録を見る", "全部確認する"];
-const TUTORIAL_GROUPS=[["予定",20],["食事",15],["運動・水",15],["家計簿",25],["メモ・Todo",10],["ミカサ・インサイト",10],["保存・復元",5]];
+const TUTORIAL_STAGES=["プロフィールを入れる", "体重を入れる", "予定を1件作る", "予定を編集する", "予定を完了にする", "予定をゴミ箱から戻す", "予定を完全に削除する", "繰り返し予定を作る", "終日予定を作る", "予定にメモを付ける", "カレンダーで予定を見る", "NOW表示を確認する", "予定の重なり確認を見る", "予定を検索する", "タイムラインで予定を見る", "予定をキャンセルする", "予定の時刻を変更する", "予定のカテゴリを変える", "明日の予定を作る", "予定を全部確認する", "朝食を記録する", "昼食を記録する", "夕食を記録する", "間食を記録する", "食事を編集する", "食事を削除する", "写真を付ける", "写真を消す", "セットを保存する", "セットを使う", "カロリー残りを見る", "食事を検索する", "昨日の食事を見る", "食事をキャンセルする", "食事を確認する", "運動を記録する", "運動を編集する", "運動を削除する", "散歩を記録する", "筋トレを記録する", "水を1杯飲む", "水を減らす", "水の目標を見る", "体重を記録する", "体重を編集する", "運動を検索する", "インサイトで運動を見る", "運動をキャンセルする", "水をキャンセルする", "運動を確認する", "生活保護費を銀行に入れる", "工賃を現金に入れる", "現金で支出する", "銀行から支出する", "PayPayで支出する", "PayPay不足分ちょうどチャージ", "PayPay不足+5,000円チャージ", "家計簿を編集して残高差額を見る", "家計簿を削除して残高が戻る", "銀行→PayPay振替", "銀行→現金振替", "現金→銀行振替", "現金→PASMO振替", "現金→業務スーパー振替", "現金→エコス振替", "同額・振替先違いを2件記録", "同じ振替を今回も追加", "同じ振替を既存記録を修正", "家賃・管理費を一括で引く", "引き落とし3件の累積残高を見る", "実質あと使える額を見る", "残高の内訳を見る", "初期残高を入れる", "月を切り替えて集計を見る", "家計簿を確認する（戻るは左上）", "メモを作る", "メモを編集する", "メモを削除する", "メモをゴミ箱から戻す", "フォルダを作る", "Todoを作る", "Todoを完了にする", "Todoを削除する", "連絡帳を見る", "メモを確認する", "かんたん入力で水と言う", "かんたん入力で予定を作る", "かんたん入力で食事を作る", "かんたん入力で家計簿を作る（口座が絞られているか）", "かんたん入力をキャンセルする", "インサイトを見る", "昨日の振り返りを見る", "振り返りをコピーする", "検索する", "全体を確認する（確認画面が1画面に収まるか）", "バックアップを保存する", "バックアップをコピーする", "復元する", "再起動して記録を見る", "全部確認する"];
+const TUTORIAL_GROUPS=[["予定",20],["食事",15],["運動・水",15],["家計簿",25],["メモ・Todo",10],["かんたん入力・インサイト",10],["保存・復元",5]];
 function tutorialGroupOf(n){let s=0;for(const [g,c] of TUTORIAL_GROUPS){if(n>s&&n<=s+c)return g;s+=c}return ""}
 function tutorialOff(){
  if(!data.tutorialOff||typeof data.tutorialOff!=="object"||Array.isArray(data.tutorialOff))data.tutorialOff={};
@@ -14081,7 +13835,7 @@ function showUpdatePopup(title,msg,waiting){
       +'<div class="update-popup'+(!waiting&&!msg?" version-only":"")+'">' 
    +(waiting?'<span class="update-spin" aria-hidden="true">⟳</span>':"")
    +'<b>'+esc(title)+'</b><p>'+esc(msg)+'</p>'
-   +(waiting||!msg?"":'<button type="button" class="btn primary" onclick="closeUpdatePopup()">OK</button>')
+   +(waiting||!msg?"":'<button type="button" class="btn primary" onclick="closeUpdatePopup()">閉じる</button>')
    +'</div></div>';
   if(!waiting&&!msg)setTimeout(closeUpdatePopup,2000);
  }catch(e){}
@@ -14157,6 +13911,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月21日","v10.29.1","操作まわりの微調整。削除の取り消し表示を5秒に延長、ボタン文言を「保存」「キャンセル」に統一、予定フォームのエラーと入力欄を関連付け（読み上げ対応）、使われていない下部ナビ横スクロールの残骸を削除。既存の記録はそのまま"],
+ ["2026年12月21日","v10.29.0","iPhone標準アプリ風のデザインに統一（カードの角丸16px、影と装飾を整理、ヘッダー右端に◯ホームボタンを追加）。ミカサ関連の表示・キーワード・学習データを削除し、入力は「かんたん入力」に整理（質問に答える入力と短い言葉の読み取りはそのまま使えます）。既存の記録はそのまま"],
  ["2026年12月21日","v10.28.203","過去の軽作業の記録のカロリーを、1時間75kcalの計算に直した（軽作業の記録だけ。元のカロリーは記録の中に残してあり、1回だけ実行）。ほかの記録はそのまま"],
  ["2026年12月21日","v10.28.202","削除などの確認ダイアログが出ない環境（Googleドライブ／「ファイル」アプリのプレビュー）でも、アプリ内の確認ボックスで操作できるようにした（通常の環境では今までと同じ標準のダイアログ）。リスト画面でも☰ドラッグで並び替えできるようにした。既存の記録はそのまま"],
  ["2026年12月21日","v10.28.201","メモの修正依頼に対応。簡易家計簿ページを追加（項目の追加・編集・削除、合計、コピー。ほかの画面には反映しない）。食事のセットを複数入れられるように。メモに☰ドラッグ並び替え、フォルダのピン留めを追加。運動ページの水をホームと同じ形にして連動。ホームのバックアップのお知らせにスキップ（7日間）を追加。クイック記録の家計簿から家計簿へ移動。Todoの完了確認ダイアログを廃止。インサイトの4つのボックスの文字を見やすく。設定の初期設定ガイドを削除。残高不足の画面で下の残高カードを非表示。既存の記録はそのまま"],
@@ -14645,7 +14401,7 @@ function updateHistoryHTML(){
  for(const [date,ver,text] of UPDATE_HISTORY){
   if(date!==lastDate){h+='<div class="hist-date" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span>'+esc(date)+'</span><button type="button" class="btn small blue" onclick="copyUpdateHistoryDate(\''+esc(date)+'\')">'+histDateLabel(date)+'</button></div>';lastDate=date;histIndex=0}
   h+='<div class="hist-item'+(histIndex%2?" alt":"")+'"><span class="hist-ver">'+esc(ver)
-   +'</span><span class="hist-text">'+mikasaLineHTML(text)+'</span></div>';
+   +'</span><span class="hist-text">'+readableLineHTML(text)+'</span></div>';
   histIndex++;
  }
  return h+"</div></details>";
@@ -15097,13 +14853,6 @@ function validateBackupData(d){
   if(!isObj(d.fixedDismissed))return"固定費の見送りデータが不正です";
   for(const k in d.fixedDismissed)if(typeof d.fixedDismissed[k]!=="string")return"固定費の見送りデータが不正です";
  }
- if(d.mikasaLearn!==undefined&&(!isObj(d.mikasaLearn)||(d.mikasaLearn.rules!==undefined&&!Array.isArray(d.mikasaLearn.rules))))return"ミカサ学習データが不正です";
- if(d.mikasaKeywords!==undefined){
-  if(!Array.isArray(d.mikasaKeywords))return"ミカサのキーワードデータが不正です";
-  for(const k of d.mikasaKeywords)
-   if(!isObj(k)||typeof k.word!=="string"||!k.word.trim())
-    return"ミカサのキーワードデータが不正です";
- }
  if(d.setupGuide!==undefined&&(!isObj(d.setupGuide)
 ||(d.setupGuide.skipped!==undefined&&!isObj(d.setupGuide.skipped))
 ||(d.setupGuide.doneSteps!==undefined&&!Array.isArray(d.setupGuide.doneSteps))))return"初期設定ガイドのデータが不正です";
@@ -15336,13 +15085,6 @@ function ensureYachinKanriCategory(){
  data.expenseCats.splice(at>=0?at:0,0,{id,name:"家賃管理費",icon:"🏠",color:"#e2605c",archived:false});
  const oldIds=[rent,kanri].filter(Boolean).map(c=>c.id);
  for(const c of [rent,kanri])if(c)c.archived=true;
- /* 「家賃」「管理費」の言葉で記録する設定・学習は、新しいカテゴリに向ける（記録済みの取引は変更しない） */
- if(Array.isArray(data.mikasaKeywords))for(const k of data.mikasaKeywords){
-  if(k&&k.type==="expense"&&(oldIds.includes(k.categoryId)||k.catName==="家賃"||k.catName==="管理費")){k.categoryId=id;k.catName="家賃管理費"}
- }
- if(data.mikasaLearn&&Array.isArray(data.mikasaLearn.rules))for(const r of data.mikasaLearn.rules){
-  if(r&&r.type==="expense"&&oldIds.includes(r.categoryId))r.categoryId=id;
- }
 }
 /* v10.28.203: 過去の軽作業の記録を、1時間75kcalの計算に直す。軽作業の記録だけが対象で、元のカロリーは kcalOld に残す。
    一度行ったら二度と行わない（印は data.lightWorkKcalDone）。古いバックアップを復元したときは、もう一度だけ行う。 */
@@ -15374,7 +15116,7 @@ function migrateData(){data.defaultListsDone=true;data.defaultContactFoldersDone
   data.schemaVersion=3;
  }
  if(version<4){
-  migrateWaterKeyword();
+  
   data.schemaVersion=4;
  }
  if(version<5){
@@ -15397,22 +15139,10 @@ function migrateTobaccoCategoryIcon(){
   if(c&&String(c.name||"").trim()==="タバコ"&&["","⭐","⭐️","★","☆"].includes(String(c.icon||"").trim()))c.icon="🚬";
  });
 }
-/* v10.5.2: 「水 1杯」をミカサの水分キーワードとして一度だけ登録する。
+/* v10.5.2: 「水 1杯」をかんたん入力の水分キーワードとして一度だけ登録する。
    空白の有無だけ違う既存の言葉があれば重複させず、その言葉を水分用にそろえる。
    登録後にユーザーが削除した場合は、版が進んでいるため復活しない。 */
-function migrateWaterKeyword(){
- if(!Array.isArray(data.mikasaKeywords))data.mikasaKeywords=defaultMikasaKeywords();
- const norm=v=>String(v||"").replace(/[\s　]+/g,"").toLowerCase();
- const existing=data.mikasaKeywords.find(k=>k&&norm(k.word)===norm("水"));
- if(existing){
-  existing.word="水";existing.type="water";
-  existing.categoryId="";existing.catName="水分";existing.accountId="";
-  if(!existing.id)existing.id=data.mikasaKeywords.some(k=>k.id==="kw-water-1cup")?uid():"kw-water-1cup";
-  return;
- }
- const id=data.mikasaKeywords.some(k=>k.id==="kw-water-1cup")?uid():"kw-water-1cup";
- data.mikasaKeywords.push({id,word:"水",type:"water",categoryId:"",catName:"水分",accountId:""});
-}
+
 /* v10.5.1: ハム1枚と朝ごはんセット（白米100g・目玉焼き・ハム1枚）を一度だけ追加する。
    既存の「朝ごはん」が初期値のまま（300kcalの1点）なら中身を3点に置き換え、
    ユーザーが編集したセットは壊さず、別名のセットを追加する。 */
@@ -15534,22 +15264,6 @@ function migrateDefaults(){
  for(const meal of data.meals)fixFoodIdMismatch(meal.items);
  if(data.drafts&&typeof data.drafts==="object"&&data.drafts.meal&&data.drafts.meal.form)
   fixFoodIdMismatch(data.drafts.meal.form.items);
- /* v5.1.0: ミカサのキーワード辞書を「無ければ追加」で移行（空配列は保持） */
- if(!Array.isArray(data.mikasaKeywords))data.mikasaKeywords=defaultMikasaKeywords();
- data.mikasaKeywords=data.mikasaKeywords.filter(k=>k&&typeof k==="object"&&typeof k.word==="string"&&k.word.trim());
- for(const k of data.mikasaKeywords){
-  if(k.type==="water"){k.categoryId="";k.catName="水分";k.accountId="";if(!k.id)k.id=uid();continue}
-  if(k.type!=="income")k.type="expense";
-  if(typeof k.accountId!=="string")k.accountId="";
-  const cats=k.type==="income"?data.incomeCats:data.expenseCats;
-  if(!byId(cats,k.categoryId)){
-   const byName=cats.find(c=>c.name===k.catName);
-   if(byName)k.categoryId=byName.id;
-  }
-  const cat=byId(cats,k.categoryId);
-  if(cat)k.catName=cat.name;
-  if(!k.id)k.id=uid();
- }
  /* v5.2.2: 初期設定ガイド・実機確認・朝の確認を「無ければ追加」で移行 */
 setupGuideData();deviceChecksData();morningChecksData();
  /* v5.3.0: 生活保護費の内訳を「無ければ追加」で移行 */
