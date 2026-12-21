@@ -53,6 +53,13 @@ export default {
       const r = await addEntry(env, url.searchParams.get("name"), url.searchParams.get("body"));
       return json(r, r.error ? 400 : 200);
     }
+    if (url.pathname === "/delete") {
+      if (url.searchParams.get("key") !== passcode) return json({ error: "合言葉が違います" }, 403);
+      const id = url.searchParams.get("id");
+      const list = (await loadEntries(env)).filter((e) => e.id !== id);
+      await env.ENTRIES.put("entries", JSON.stringify(list));
+      return json({ ok: true, count: list.length });
+    }
     return json({ ok: true, service: "kaigishitsu" });
   },
 };
