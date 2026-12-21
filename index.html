@@ -2144,6 +2144,9 @@ function urlLinkHTML(v,label){
  return '<a href="'+esc(u)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(label||("🔗 "+u))+"</a>";
 }
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+/* v10.31.0: ID等をインラインハンドラへ埋め込むときは必ず文字列リテラル化する
+   （引用符を含むIDでハンドラが壊れてReferenceErrorになるのを防ぐ） */
+const jsArg=v=>esc(JSON.stringify(String(v==null?"":v)));
 /* ---------- v7.4.0: エラーの記録（実機のエラーを設定で見られるように） ----------
    本体データとは別のキーに保存するので、バックアップには含まれません。
    個人情報が入らないよう、URLはファイル名だけにし、長い数字列は伏せます。 */
@@ -3919,8 +3922,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.30.0";
-const APP_BUILD="2026/12/21 23:38";
+const APP_VERSION="v10.31.0";
+const APP_BUILD="2026/12/22 00:19";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「かんたん入力」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -4130,12 +4133,19 @@ function toggleHelp(id,ev){
  const btn=ev&&ev.currentTarget?ev.currentTarget:null;
  if(btn&&btn.setAttribute)btn.setAttribute("aria-expanded",open?"true":"false");
 }
-function drawerItemHTML(icon,name,sub,onclick,active,badge){
- return '<button type="button" class="drawer-item'+(active?" on":"")+'" onclick="'+onclick+'">'
+function drawerItemHTML(icon,name,sub,onclick,active,badge,homeId){
+ let sw="";
+ if(homeId){
+  const layout=homeLayout();
+  const it=layout.apps.find(x=>x.id===homeId);
+  if(it)sw=homeSwitchHTML("apps",homeId,it.visible,name);
+ }
+ return '<div class="drawer-item'+(active?" on":"")+'">'
+  +'<button type="button" class="drawer-main" onclick="'+onclick+'">'
   +'<span class="ico">'+icon+'</span><span class="grow">'+esc(name)
   +(sub?'<small>'+esc(sub)+'</small>':"")+'</span>'
   +(badge?'<span class="drawer-badge">'+badge+'</span>':"")
-  +'<span class="chev">›</span></button>';
+  +'<span class="chev">›</span></button>'+sw+'</div>';
 }
 function drawerBadgeGuideHTML(bd){
  const items=[];
@@ -4166,19 +4176,19 @@ function drawerHTML(){
  for(const[id,icon,name]of TABS){
   const active=id==="memotodo"?(tab==="memo"||tab==="list"||tab==="todo"):tab===id;
   const badge=id==="memotodo"?bd.todo:bd[id];
-  h+=drawerItemHTML(icon,name,subs[id]||"","drawerGo('"+id+"')",active,badge?badgeLabel(badge):"");
+  h+=drawerItemHTML(icon,name,subs[id]||"","drawerGo('"+id+"')",active,badge?badgeLabel(badge):"",id==="memotodo"?"memo":id);
  }
  h+='<div class="drawer-sec">便利な入口</div>'
   +(morningVisible()?drawerItemHTML("🌅","朝の確認リスト","あと"+morningRemaining()+"件（体重・水・予定・Todo）","openMorning()",tab==="home"&&ui.homeOpen==="morning",badgeLabel(morningRemaining())):"")
-  +drawerItemHTML("📈","傾向と対策","食事・運動・体重の判定","drawerGo('trend')",tab==="trend","")
+  +drawerItemHTML("📈","傾向と対策","食事・運動・体重の判定","drawerGo('trend')",tab==="trend","","trend")
   +drawerItemHTML("🛒","買い物カート","買うものを先に入れて、買ったら支出へ","drawerAction('shopping')",false,"")
   +drawerItemHTML("🕐","1日のタイムライン","予定・食事・運動・家計簿・Todoと記録カレンダー","drawerGo('timeline')",tab==="timeline","")
   +drawerItemHTML("🔍","横断検索","メモ・予定・家計簿・連絡帳・Todo","drawerGo('search')",tab==="search","")
-  +drawerItemHTML("✏️","かんたん入力","短い言葉で記録","drawerGo('quickinput')",tab==="quickinput","")
-  +drawerItemHTML("📒","簡易家計簿","目安の計算・コピー","drawerGo('budget')",tab==="budget","")
-  +drawerItemHTML("💬","フィードバック","修正をまとめて送る","drawerGo('feedback')",tab==="feedback","")
-  +drawerItemHTML("●","送信保留","選んでまとめて送る","drawerGo('pending')",tab==="pending",pendingTotal()?badgeLabel(pendingTotal()):"")
-  +'<p class="drawer-foot">記録はこの端末の中に保存されます。<br>設定は右上の設定からも開けます。</p>'
+  +drawerItemHTML("✏️","かんたん入力","短い言葉で記録","drawerGo('quickinput')",tab==="quickinput","","quickinput")
+  +drawerItemHTML("📒","簡易家計簿","目安の計算・コピー","drawerGo('budget')",tab==="budget","","budget")
+  +drawerItemHTML("💬","フィードバック","修正をまとめて送る","drawerGo('feedback')",tab==="feedback","","feedback")
+  +drawerItemHTML("●","送信保留","選んでまとめて送る","drawerGo('pending')",tab==="pending",pendingTotal()?badgeLabel(pendingTotal()):"","pending")
+  +'<p class="drawer-foot">記録はこの端末の中に保存されます。<br>右のスイッチでホームへの表示を切り替えられます。</p>'
   +'</aside></div>';
  return h;
 }
@@ -5199,7 +5209,7 @@ function timelineHTML(){
   const dots=recordDots(ds);
   const hol=HOLIDAYS[ds];
   h+='<button type="button" class="record-day'+(ds===date?" on":"")+(ds===today()?" today":"")+(hol?" holiday":"")+'" title="'+esc(hol||"")+'" onclick="timelineDayTap(\''+ds+'\')">'+d+(ds===today()?'<span class="record-today-label">今日</span>':"")+(hol?'<span class="record-holiday-label">'+esc(hol)+'</span>':"")
-   +'<span class="dots">'+dots.map(c=>'<span class="dot" style="background:'+c+'"></span>').join("")+"</span></button>";
+   +'<span class="dots">'+dots.map(c=>'<span class="dot" style="background:'+(ds===today()?"#fff":c)+'"></span>').join("")+"</span></button>";
  }
  h+="</div></div>";
  }
@@ -5933,12 +5943,26 @@ function toggleHomeLayoutItem(kind,id){
  const it=list.find(x=>x.id===id);if(!it)return;
  it.visible=!it.visible;data.homeLayout=layout;save();render();
 }
+const HOME_APP_GROUPS=[["計画・記録",["schedule","meal","exercise","memo","trend"]],
+ ["暮らし",["finance","budget","contacts","quickinput"]],
+ ["管理・その他",["settings","feedback","pending"]]];
 function moveHomeLayoutItem(kind,id,dir){
  const layout=homeLayout(),list=layout[kind];
- const i=list.findIndex(x=>x.id===id),j=i+dir;
- if(i<0||j<0||j>=list.length)return;
+ const i=list.findIndex(x=>x.id===id);if(i<0)return;
+ let j=i+dir;
+ if(kind==="apps"){
+  const group=(HOME_APP_GROUPS.find(g=>g[1].includes(id))||[])[1]||[];
+  j=-1;
+  for(let k=i+dir;k>=0&&k<list.length;k+=dir)if(group.includes(list[k].id)){j=k;break}
+ }
+ if(j<0||j>=list.length)return;
  const tmp=list[i];list[i]=list[j];list[j]=tmp;
  data.homeLayout=layout;save();render();
+}
+function homeSwitchHTML(kind,id,visible,label){
+ return '<label class="switch home-switch" onclick="event.stopPropagation()">'
+  +'<input type="checkbox" '+(visible?"checked ":"")+'aria-label="'+esc(label)+'をホームに表示"'
+  +' onchange="toggleHomeLayoutItem('+jsArg(kind)+','+jsArg(id)+')"><span class="track"></span></label>';
 }
 function homeQuickMemoFocus(el){
  /* キーボード表示時に保存ボタンまで見える位置へ寄せる（下部ナビとの干渉回避） */
@@ -5988,7 +6012,7 @@ function homeAppGridHTML(layout){
     const app=HOME_APPS.find(a=>a[0]===x.id);
     const badge=(x.id==="pending"||x.id==="memo")&&pendingTotal()
      ?'<span class="home-app-badge" aria-label="送信保留'+pendingTotal()+'件">'+badgeLabel(pendingTotal())+'</span>':"";
-    return '<button type="button" class="home-app" onclick="go(\''+x.id+'\')" aria-label="'+esc(app[2])+'">'
+    return '<button type="button" class="home-app" onclick="go('+jsArg(x.id)+')" aria-label="'+esc(app[2])+'">'
      +'<span class="home-app-ico" style="background:'+app[3]+'">'+app[1]+badge+'</span>'
      +'<span class="home-app-label">'+esc(app[2])+'</span></button>';
    }).join("")
@@ -6002,15 +6026,17 @@ function homeEditPanelHTML(layout){
    +'onclick="moveHomeLayoutItem(\''+kind+'\',\''+id+'\',-1)">'+arrows[0]+'</button>'
    +'<button type="button" class="home-edit-btn" aria-label="'+esc(name)+'を後へ" '+(i>=list.length-1?"disabled ":"")
    +'onclick="moveHomeLayoutItem(\''+kind+'\',\''+id+'\',1)">'+arrows[1]+'</button>'
-   +'<button type="button" class="home-edit-toggle'+(it.visible?" on":"")+'" aria-pressed="'+it.visible+'"'
-   +' onclick="toggleHomeLayoutItem(\''+kind+'\',\''+id+'\')">'+(it.visible?"表示中":"非表示")+'</button></div>';
+   +homeSwitchHTML(kind,id,it.visible,name)+'</div>';
  };
  let h='<div class="card home-edit-panel"><h2 class="h2">ホームの編集</h2>'
   +'<p class="muted" style="margin:4px 0 8px">表示するものと順番を選べます。非表示にしたカテゴリも左メニューと検索から開けます。</p>'
   +'<p class="group-label">ウィジェット</p>';
  for(const x of layout.widgets)h+=row("widgets",x.id,(HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id,["↑","↓"]);
- h+='<p class="group-label">アプリアイコン</p>';
- for(const x of layout.apps)h+=row("apps",x.id,(HOME_APPS.find(a=>a[0]===x.id)||[])[2]||x.id,["←","→"]);
+ for(const [gname,gids] of HOME_APP_GROUPS){
+  h+='<p class="group-label">'+gname+'</p>';
+  for(const x of layout.apps)if(gids.includes(x.id))
+   h+=row("apps",x.id,(HOME_APPS.find(a=>a[0]===x.id)||[])[2]||x.id,["←","→"]);
+ }
  return h+'</div>';
 }
 function homeLayoutHTML(){
@@ -6045,7 +6071,6 @@ function homeHTML(){
  h+=backupReminderHTML();
  h+=balanceGuideHTML();
  h+=fixedHomeLinkHTML();
- h+=setupGuideHTML();
  h+=draftNoticeHTML();
  h+=eveNoticeHTML();
  h+=bentoProposalHTML();
@@ -7074,7 +7099,7 @@ function mealSheetHTML(){
  if(data.mealSets.length)h+='<div class="field"><span>セットから入力（タップで反映）'+helpBtn("mealSet")+'</span>'+helpBox("mealSet")+mealSetCardsHTML("applyMealSet")+"</div>";
  h+='<div class="field"><span>最初に選んでね</span><div class="grid2"><button type="button" class="catbtn mealcard'+(f.inputKind==="food"?" on":"")+'" style="--c:#e09a4e" onclick="pickMealInputKind(\'food\')"><b>🍚 食べ物</b><small>食品・料理を追加</small></button><button type="button" class="catbtn mealcard'+(f.inputKind==="drink"?" on":"")+'" style="--c:#3d9dbd" onclick="pickMealInputKind(\'drink\')"><b>🥤 飲み物</b><small>飲み物を追加</small></button></div></div>'
 if(f.inputKind)h+='<div class="field"><span>'+(f.inputKind==="drink"?"飲み物":"食べ物")+'を追加'+helpBtn("mealFoods")+'</span>'+helpBox("mealFoods")+foodGroupsHTML()+"</div>";
- else h+='<div class="card" style="background:var(--tint-warm);margin:8px 0"><b>食べ物か飲み物を選んでください</b><p class="muted" style="margin:4px 0 0">選んだあとに品名とカロリーを入力できます。</p></div>';
+ else h+='<div class="meal-guide"><b>食べ物か飲み物を選んでください</b><p class="muted" style="margin:4px 0 0">選んだあとに品名とカロリーを入力できます。</p></div>';
  if(f.items.length)h+=f.items.map((i,idx)=>'<div class="row"><span class="grow"><b>'+esc(i.name)+'</b><small>'+(i.per100?i.kcal+"kcal/100g × "+Math.round(i.qty*100)+"g":i.kcal+"kcal × "+i.qty)+" = "+num(i.kcal*i.qty)+'kcal</small>'+(i.sourceSetName?'<small class="meal-source">セット：'+esc(i.sourceSetName)+'</small>':"")+'</span>'
   +'<span class="qty"><button onclick="changeQty('+idx+',-1)">−</button><b>'+i.qty+'</b><button onclick="changeQty('+idx+',1)">＋</button></span></div>').join("");
  else h+=emptyHTML("まだ何も入っていません。");
@@ -9412,10 +9437,19 @@ function setFinCalcMode(mode){syncFinForm();ui.finCalcMode=mode==="calc"?"calc":
 /* ---------- v5.8.0: 片手モード・動きを減らす・読み上げ・お気に入りピン・数字ボタン・削除確認 ---------- */
 function handMode(){const m=data.display&&data.display.handMode;return["left","right","normal"].includes(m)?m:"left"}
 function reduceMotionOn(){return !!(data.display&&data.display.reduceMotion)}
+const BG_THEMES=[["standard","標準ライト"],["dark","ダーク"],["warm","ウォームホワイト"],["mint","ミント"],["blue","クラシックブルー"]];
+function bgTheme(){const v=data.display&&data.display.bgTheme;return BG_THEMES.some(t=>t[0]===v)?v:"standard"}
+function setBgTheme(v){
+ if(!data.display||typeof data.display!=="object")data.display={};
+ data.display.bgTheme=BG_THEMES.some(t=>t[0]===v)?v:"standard";
+ save();applyDisplayPrefs();
+ toast("背景を「"+(BG_THEMES.find(t=>t[0]===data.display.bgTheme)||[])[1]+"」にしました");render();
+}
 function applyDisplayPrefs(){
  try{
   const root=document.documentElement;
   if(root&&root.dataset){root.dataset.hand=handMode();
+   root.dataset.bgTheme=bgTheme();
    if(reduceMotionOn())root.dataset.motion="reduce";else delete root.dataset.motion}
  }catch(e){}
 }
@@ -9548,6 +9582,7 @@ function feedbackPageName(){
  return names[tab]||"その他";
 }
 function feedbackFabHTML(){
+ if(tab==="home")return ""; /* v10.31.0: HOMEでは💬送るを出さない */
  if(tab==="feedback"||tab==="pending"||ui.fbOpen||ui.quickAdd||ui.drawerOpen||ui.weightForm||ui.lpMenu||ui.photoViewId||ui.folderCreate||ui.editNoteId||ui.draft)return "";
  if(ui.todoListForm||ui.todoFormOpen||ui.schedFormOpen||ui.finFormOpen||ui.mealForm||ui.exFormOpen||ui.contactFormOpen)return "";
  const bottom=fbFabBottom();
@@ -11535,15 +11570,15 @@ function memoRowHTML(entry,opts){
  const meta=[isF?memoChildren(item.id).filter(e=>e.kind==="folder"||e.item.kind!=="list").length+"件":upd,dueMeta,cat?"["+cat+"]":"",
   (item.tags&&item.tags.length)?"#"+item.tags.join(" #"):"",
   opts.showPath?(folderPath(isF?item.parentId:item.folderId)?folderPath(isF?item.parentId:item.folderId)+"の中":"フォルダなし"):""].filter(Boolean).join("　");
- const click=isF?"openMemoFolder('"+item.id+"')":"openNote('"+item.id+"')";
+ const click=isF?"openMemoFolder("+jsArg(item.id)+")":"openNote("+jsArg(item.id)+")";
  let h='<div class="mm-row folderwrap" '+(isF?'data-folder-row="'+item.id+'" data-parent="'+esc(item.parentId||"")+'"':'data-note-row="'+item.id+'" data-parent="'+esc(opts.dragGroup!==undefined?opts.dragGroup:(item.folderId||""))+'"')
   +' onclick="memoRowClick(event,function(){'+click+"})\""
-  +' onpointerdown="memoPressStart(event,\''+kind+"','"+item.id+'\')"'
+  +' onpointerdown="memoPressStart(event,'+jsArg(kind)+','+jsArg(item.id)+')"'
   +' onpointerup="memoPressCancel()" onpointermove="memoPressCancel()" onpointerleave="memoPressCancel()"'
-  +' ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'memo\',\''+item.id+'\',\''+kind+'\')"'
-  +' oncontextmenu="event.preventDefault();openMemoMenu(\''+kind+"','"+item.id+'\')">';
- if(isF)h+='<span class="draghandle" title="ドラッグで並び替え" onpointerdown="folderDragStart(event,\''+item.id+'\')" onclick="event.preventDefault();event.stopPropagation()">☰</span>';
- else if(opts.drag)h+='<span class="draghandle" title="ドラッグで並び替え" onpointerdown="noteDragStart(event,\''+item.id+'\')" onclick="event.preventDefault();event.stopPropagation()">☰</span>';
+  +' ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,'+jsArg("memo")+','+jsArg(item.id)+','+jsArg(kind)+')"'
+  +' oncontextmenu="event.preventDefault();openMemoMenu('+jsArg(kind)+','+jsArg(item.id)+')">';
+ if(isF)h+='<span class="draghandle" title="ドラッグで並び替え" onpointerdown="folderDragStart(event,'+jsArg(item.id)+')" onclick="event.preventDefault();event.stopPropagation()">☰</span>';
+ else if(opts.drag)h+='<span class="draghandle" title="ドラッグで並び替え" onpointerdown="noteDragStart(event,'+jsArg(item.id)+')" onclick="event.preventDefault();event.stopPropagation()">☰</span>';
  const kindIcon=isF?"📁":(item.kind==="list"?"📋":"📝");
  const kindLabel=isF?"フォルダ":(item.kind==="list"?"リスト":"メモ");
  h+='<span class="mm-chev" aria-hidden="true">'+(isF?"›":"")+'</span>'
@@ -11556,7 +11591,7 @@ function memoRowHTML(entry,opts){
  const pend=isF?folderPendingCount(item.id):(item.sendPending?1:0);
  if(pend)h+='<span class="send-pending-badge" aria-label="送信保留'+pend+'件">● 送信保留'+(isF&&pend>1?" "+pend:"")+'</span>';
  if(!isF&&normalizeUrl(item.url))h+='<a class="mm-menu-btn" style="text-decoration:none;display:flex;align-items:center;justify-content:center" aria-label="URLを開く" title="URLを開く" href="'+esc(normalizeUrl(item.url))+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">URL</a>';
- h+='<button type="button" class="mm-menu-btn" aria-label="メニュー" onclick="event.stopPropagation();openMemoMenu(\''+kind+"','"+item.id+'\')">…</button></div>';
+ h+='<button type="button" class="mm-menu-btn" aria-label="メニュー" onclick="event.stopPropagation();openMemoMenu('+jsArg(kind)+','+jsArg(item.id)+')">…</button></div>';
  return h;
 }
 let memoPressTimer=null;
@@ -14061,6 +14096,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.31.0","メモ・かんたん入力を開くときのエラー対策として、IDを画面のボタンへ埋め込む箇所を安全化。ホーム編集と左メニューにiOS風スイッチを追加し、編集画面をグループ分け。初期設定ガイドの案内とホームの💬送るボタンを削除。アプリアイコンを大きくし、青系背景をやめて設定で背景テーマ（標準ライト／ダーク／ウォーム／ミント／クラシックブルー）を選べるようにした。ヘッダータイトルの見切れと記録カレンダーの本日マーク、食事入力のセットカードとボタン・案内帯・いまの合計まわりも改善。既存の記録はそのまま"],
  ["2026年12月21日","v10.30.0","ホームをウィジェット＋4列アプリアイコン構成に変更。天気・一言／今日の進み具合／クイックメモのウィジェットと各カテゴリのアイコンを、ホームの「編集」から表示・非表示と並べ替えができるようにした。下部ナビの「アプリ」タブを廃止してホームに集約（非表示にしたカテゴリも左メニューと検索から開けます）。クイックメモはホームで書いて保存するだけでメモに保存されます。既存の記録はそのまま"],
  ["2026年12月21日","v10.29.1","操作まわりの微調整。削除の取り消し表示を5秒に延長、ボタン文言を「保存」「キャンセル」に統一、予定フォームのエラーと入力欄を関連付け（読み上げ対応）、使われていない下部ナビ横スクロールの残骸を削除。既存の記録はそのまま"],
  ["2026年12月21日","v10.29.0","iPhone標準アプリ風のデザインに統一（カードの角丸16px、影と装飾を整理、ヘッダー右端に◯ホームボタンを追加）。ミカサ関連の表示・キーワード・学習データを削除し、入力は「かんたん入力」に整理（質問に答える入力と短い言葉の読み取りはそのまま使えます）。既存の記録はそのまま"],
@@ -14651,6 +14687,9 @@ function settingsHTML(){
  h+='<details class="acc"><summary>文字の大きさ'+helpBtn("fontSize")+'</summary><div class="inner">'+helpBox("fontSize")
   +pulldownHTML("文字の大きさ",normalizeFontScale(data.display&&data.display.fontScale),FONT_SCALE_OPTIONS,"setFontScale(this.value)")
   +'<p class="muted">「普通」を真ん中に5段階です。全ページの文字に反映され、次に開いたときもそのままです。</p></div></details>';
+ h+='<details class="acc"><summary>背景色（外観テーマ）</summary><div class="inner">'
+  +'<div class="chips">'+BG_THEMES.map(([id,name])=>'<button type="button" class="chip'+(bgTheme()===id?" on":"")+'" onclick="setBgTheme(\''+id+'\')">'+name+'</button>').join("")+'</div>'
+  +'<p class="muted">標準ライトはiOS標準のグレー背景＋白カードです。選んだ背景は保存され、次に開いたときもそのままです。</p></div></details>';
  h+='<details class="acc"><summary>夜の表示（自動で暗く）'+helpBtn("nightDark")+'</summary><div class="inner">'+helpBox("nightDark")
   +'<div class="switchrow"><label class="switch"><input type="checkbox" '+((!data.display||data.display.autoNightDark!==false)?"checked":"")+' onchange="setAutoNightDark(this.checked)"><span class="track"></span></label>'
   +'<span>22時〜朝6時は自動で暗くする</span><span class="switch-state">'+((!data.display||data.display.autoNightDark!==false)?"ON":"OFF")+'</span></div>'
@@ -14976,6 +15015,7 @@ function validateBackupData(d){
  if(d.quickRecords!==undefined&&!Array.isArray(d.quickRecords))return"いつもの記録のデータが不正です";
  if(d.display!==undefined&&!isObj(d.display))return"表示設定のデータが不正です";
  if(d.display!==undefined&&d.display.fontScale!==undefined&&!FONT_SCALE_OPTIONS.some(o=>o[0]===d.display.fontScale))return"文字の大きさ設定のデータが不正です";
+ if(d.display!==undefined&&d.display.bgTheme!==undefined&&!["standard","dark","warm","mint","blue"].includes(d.display.bgTheme))return"背景テーマ設定のデータが不正です";
  if(d.display!==undefined&&d.display.autoNightDark!==undefined&&typeof d.display.autoNightDark!=="boolean")return"夜の表示設定のデータが不正です";
  if(d.display!==undefined&&d.display.handMode!==undefined&&!["left","right","normal"].includes(d.display.handMode))return"片手モード設定のデータが不正です";
  if(d.display!==undefined&&d.display.reduceMotion!==undefined&&typeof d.display.reduceMotion!=="boolean")return"動きの設定のデータが不正です";
@@ -15780,6 +15820,70 @@ countOtherAccess();migratePhotosToIDB().then(()=>cleanupOrphanPhotos());
 .tutorial-switch{width:58px;height:34px}
 .tutorial-switch-state{min-width:32px;font-size:15px!important;font-weight:900}
 .tutorial-switch input:checked+.track{background:#34c759}
+</style>
+
+<style id="my-life-v10-31">
+/* v10.31.0: スイッチ・背景テーマ・アイコン拡大・見切れ/カレンダー改善。!important は増やさない。 */
+/* 青系背景の廃止：システムグレー＋白カード */
+body{background:var(--bg)}
+.home-top{background:transparent;border-radius:0;padding:0;margin-bottom:10px}
+html[data-theme=dark] .home-top{background:transparent}
+/* 背景テーマ */
+html[data-bg-theme="dark"]{--bg:#000;--surface:#1c1c1e;--ink:#fff;--sub:#98989f;--line:#38383a;--tint-blue:#2c2c2e;--tint-warm:#2c2c2e;color-scheme:dark}
+html[data-bg-theme="warm"]{--bg:#f7f2ea;--surface:#fffdf8;--ink:#2b2620;--sub:#8a7f70;--line:#e8ded0;--tint-blue:#f3ead9;--tint-warm:#f6ecdc}
+html[data-bg-theme="mint"]{--bg:#eef6f1;--surface:#ffffff;--ink:#1d2b24;--sub:#6f8578;--line:#d9e8de;--tint-blue:#e2f0e7;--tint-warm:#eef3e4}
+html[data-bg-theme="blue"]{--bg:#e8eff7;--surface:#ffffff;--ink:#1c2a3a;--sub:#6b7f95;--line:#d3e0ee;--tint-blue:#dbe8f5;--tint-warm:#e9eef2}
+/* iOSスイッチ（既存.switchを流用、緑はiOS標準） */
+.home-switch{flex:none}
+.home-switch input:checked+.track{background:#34c759}
+/* ドロワー行：本体ボタン＋スイッチ */
+.drawer-item{display:flex;align-items:center;gap:8px}
+.drawer-main{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit;text-align:left;min-height:44px}
+.drawer-main .grow{flex:1;min-width:0}
+.drawer-main .grow small{display:block;color:var(--sub)}
+/* 4列アイコン拡大＋文字サイズ連動（zoomでも崩れないようminmaxと省略） */
+.home-app-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 6px}
+.home-app-ico{width:62px;height:62px;border-radius:16px;font-size:31px}
+.home-app-label{font-size:11.5px}
+html[data-font-level="large"] .home-app-label,html[data-font-level="large2"] .home-app-label{font-size:10.5px}
+html[data-font-level="small"] .home-app-label,html[data-font-level="small2"] .home-app-label{font-size:12px}
+/* ヘッダータイトル見切れ解消 */
+.apphead-title{min-width:88px}
+.apphead-title h1,.apphead-title h2{font-size:24px}
+.apphead-btns .setbtn,.apphead-btns a.setbtn{padding-left:9px;padding-right:9px}
+@media(max-width:380px){
+ .apphead-title h1,.apphead-title h2{font-size:21px}
+ .apphead-btns .setbtn,.apphead-btns a.setbtn{padding-left:7px;padding-right:7px}
+}
+/* 記録カレンダー本日マーク：iOS風レッド円＋ドット分離 */
+.record-day.today{background:#ff3b30;color:#fff;outline:none;box-shadow:none;font-weight:900}
+.record-day.today .record-today-label{color:#fff}
+.record-day.today .dots{margin-top:3px}
+.record-day.today .dot{background:#fff}
+.record-day.today.on{box-shadow:inset 0 0 0 3px #007aff}
+/* 食事入力：セットカードの圧迫感軽減（1列で品名・量・カロリーを読みやすく） */
+.setgrid{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.setcard{padding:14px 16px;border-radius:16px}
+.setcard .setname{font-size:17px;margin-bottom:8px;line-height:1.4}
+.setcard .setitem{font-size:15px;line-height:1.65;padding:2px 0}
+.setcard .setitem span:first-child{flex:1;min-width:0}
+.setcard .setitem span:last-child{flex:none;white-space:nowrap;margin-left:12px}
+.setcard .settotal{margin-top:8px;padding-top:8px}
+/* ボタン文言の改行崩れ防止（文字ではなくボタンごと折り返す） */
+.formactions .btn{white-space:nowrap;min-width:96px;font-size:15px}
+.formactions .btn.primary.full{min-width:140px;flex:1.6 1 140px}
+.formactions .btn.full{flex:1 1 96px}
+/* 案内帯・ヒントの視認性：背景と文字色のコントラスト統一 */
+.banner,.helpbox,.notice-bubble,.empty,.explain,.meal-guide{color:var(--ink)}
+.banner .muted,.helpbox .muted,.notice-bubble .muted,.meal-guide .muted{color:inherit;opacity:.82}
+.meal-guide{background:var(--tint-warm);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 0}
+html[data-theme=dark] .meal-guide,html[data-bg-theme="dark"] .meal-guide{background:#3a3428;color:#f5eedd}
+html[data-theme=dark] .banner,html[data-bg-theme="dark"] .banner{background:#3a3428;color:#f0d9a0}
+/* いまの合計（livebar）と操作ボタンの重なり整理 */
+.edit-sheet .formactions{bottom:calc(84px + env(safe-area-inset-bottom))}
+.edit-sheet .livebar{bottom:6px;margin-top:12px;padding:10px 14px}
+.livebar .lb-label{white-space:nowrap}
+.livebar .lb-value{white-space:nowrap}
 </style>
 </body>
 </html>
