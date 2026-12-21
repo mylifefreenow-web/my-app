@@ -3637,54 +3637,94 @@ function memoTodoSegHTML(){
 const NAV_TABS=TABS.filter(t=>t[0]!=="settings");
 /* ---------- v10.28.201: 簡易家計簿（目安のメモ。ほかの画面・計算には一切反映しない） ---------- */
 function budgetData(){
- if(!data.simpleBudget||typeof data.simpleBudget!=="object"||Array.isArray(data.simpleBudget))data.simpleBudget={items:[]};
- if(!Array.isArray(data.simpleBudget.items))data.simpleBudget.items=[];
- data.simpleBudget.items=data.simpleBudget.items.filter(x=>x&&typeof x==="object"&&x.id);
- return data.simpleBudget;
+if(!data.simpleBudget||typeof data.simpleBudget!=="object"||Array.isArray(data.simpleBudget))data.simpleBudget={items:[]};
+if(!Array.isArray(data.simpleBudget.items))data.simpleBudget.items=[];
+data.simpleBudget.items=data.simpleBudget.items.filter(x=>x&&typeof x==="object"&&x.id);
+for(const x of data.simpleBudget.items)if(x.kind!=="income")x.kind="expense";
+return data.simpleBudget;
 }
-function budgetTotal(){return budgetData().items.reduce((a,x)=>a+(Number(x.amount)||0),0)}
+function budgetSum(kind){return budgetData().items.filter(x=>x.kind===kind).reduce((a,x)=>a+(Number(x.amount)||0),0)}
+function budgetTotal(){return budgetSum("income")-budgetSum("expense")}
+function budgetSyncFromDOM(){
+/* v10.32.0: 再描画前にDOM上の入力値を確定保存（追加時に数字が消えるバグ対策） */
+if(typeof document==="undefined"||!document.querySelectorAll)return;
+document.querySelectorAll("[data-bud-id]").forEach(el=>{
+const it=budgetData().items.find(x=>x.id===el.getAttribute("data-bud-id"));
+if(!it)return;
+if(el.classList.contains("bud-name"))it.name=String(el.value||"").slice(0,40);
+else if(el.classList.contains("bud-amt"))it.amount=Math.max(0,Math.round(parseAmt(el.value))||0);
+});
+}
+function budgetTotalsHTML(){
+const inc=budgetSum("income"),exp=budgetSum("expense"),diff=inc-exp;
+return '<div class="bud-total"><span>収入合計</span><span id="bud-inc">'+yen(inc)+'</span></div>'
++'<div class="bud-total"><span>支出合計</span><span id="bud-exp">'+yen(exp)+'</span></div>'
++'<div class="bud-total bud-diff"><span>差し引き合計</span><span id="bud-total">'+(diff<0?"−":"")+yen(Math.abs(diff))+'</span></div>';
+}
+function budgetRefreshTotals(){
+const inc=document.getElementById("bud-inc"),exp=document.getElementById("bud-exp"),t=document.getElementById("bud-total");
+if(inc)inc.textContent=yen(budgetSum("income"));
+if(exp)exp.textContent=yen(budgetSum("expense"));
+if(t){const d=budgetTotal();t.textContent=(d<0?"−":"")+yen(Math.abs(d))}
+}
 function budgetHTML(){
- const items=budgetData().items;
- let h=appHeadHTML({title:"📒 簡易家計簿"});
- h+='<div class="card"><p class="muted" style="margin:0">目安をメモするページです。ここに入れた金額は、家計簿・残高・使えるお金など、ほかの画面には反映されません。</p></div>';
- h+='<div class="card">';
- h+=items.length?items.map(x=>'<div class="budrow"><input type="text" class="bud-name" id="bud-n-'+x.id+'" value="'+esc(x.name||"")+'" placeholder="項目（例：食費）" aria-label="項目名" onchange="budgetSet(\''+x.id+'\',\'name\',this.value)">'
-   +'<input type="text" inputmode="numeric" class="bud-amt" value="'+esc(x.amount?fmtAmt(x.amount):"")+'" placeholder="0" aria-label="金額" oninput="fmtMoney(this)" onchange="budgetSet(\''+x.id+'\',\'amount\',this.value)"><span>円</span>'
-   +'<button type="button" class="btn small bud-del" aria-label="この項目を削除" onclick="budgetDel(\''+x.id+'\')">🗑</button></div>').join("")
-  :'<p class="muted">まだ項目がありません。下のボタンから追加できます。</p>';
- h+='<button type="button" class="btn blue full" onclick="budgetAdd()">＋ 項目を追加</button>';
- h+='<div class="bud-total"><span>合計</span><span id="bud-total">'+yen(budgetTotal())+'</span></div>';
- h+='<button type="button" class="btn primary full" onclick="budgetCopy()">📋 コピーする</button></div>';
- return h;
+const items=budgetData().items;
+let h=appHeadHTML({title:"📒 簡易家計簿"});
+h+='<div class="card"><p class="muted" style="margin:0">目安をメモするページです。ここに入れた金額は、家計簿・残高・使えるお金など、ほかの画面には反映されません。</p></div>';
+const section=(kind,label)=>{
+const list=items.filter(x=>x.kind===kind);
+let x='<div class="card"><p class="group-label" style="margin-top:0">'+label+'</p>';
+x+=list.length?list.map(it=>'<div class="budrow"><input type="text" class="bud-name" data-bud-id="'+esc(it.id)+'" id="bud-n-'+esc(it.id)+'" value="'+esc(it.name||"")+'" placeholder="項目（例：'+(kind==="income"?"給料":"食費")+'）" aria-label="項目名" oninput="budgetInput(this)" onchange="budgetSet('+jsArg(it.id)+',\'name\',this.value)">'
++'<input type="text" inputmode="numeric" class="bud-amt" data-bud-id="'+esc(it.id)+'" value="'+esc(it.amount?fmtAmt(it.amount):"")+'" placeholder="0" aria-label="金額" oninput="fmtMoney(this);budgetInput(this)" onchange="budgetSet('+jsArg(it.id)+',\'amount\',this.value)"><span>円</span>'
++'<button type="button" class="btn small bud-del" aria-label="この項目を削除" onclick="budgetDel('+jsArg(it.id)+')">🗑</button></div>').join("")
+:'<p class="muted">まだ項目がありません。下のボタンから追加できます。</p>';
+x+='<button type="button" class="btn blue full" onclick="budgetAdd(\''+kind+'\')">＋ '+label+'の項目を追加</button></div>';
+return x;
+};
+h+=section("income","収入")+section("expense","支出");
+h+='<div class="card">'+budgetTotalsHTML()
++'<button type="button" class="btn primary full" onclick="budgetCopy()">📋 コピーする</button></div>';
+return h;
 }
-function budgetAdd(){
- const it={id:uid(),name:"",amount:0};
- budgetData().items.push(it);save();ui._focusId="bud-n-"+it.id;render();
+function budgetInput(el){
+budgetSyncFromDOM();save();budgetRefreshTotals();
+}
+function budgetAdd(kind){
+budgetSyncFromDOM();
+const it={id:uid(),name:"",amount:0,kind:kind==="income"?"income":"expense"};
+budgetData().items.push(it);save();ui._focusId="bud-n-"+it.id;render();
 }
 function budgetSet(id,field,val){
- const it=budgetData().items.find(x=>x.id===id);if(!it)return;
- if(field==="name")it.name=String(val||"").slice(0,40);
- else it.amount=Math.max(0,Math.round(parseAmt(val))||0);
- save();
- const t=document.getElementById("bud-total");if(t)t.textContent=yen(budgetTotal());
+const it=budgetData().items.find(x=>x.id===id);if(!it)return;
+if(field==="name")it.name=String(val||"").slice(0,40);
+else it.amount=Math.max(0,Math.round(parseAmt(val))||0);
+save();budgetRefreshTotals();
 }
 function budgetDel(id){
- const list=budgetData().items,i=list.findIndex(x=>x.id===id);if(i<0)return;
- const it=list.splice(i,1)[0];save();ui._budgetUndo={it,i};render();
- if(celebrateTimer)clearTimeout(celebrateTimer);
- $("toast").innerHTML='<div class="toast undo-toast"><span>項目を削除しました</span><button type="button" class="toast-undo" onclick="budgetUndo()">取り消す</button></div>';
- celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";ui._budgetUndo=null},4000);
+budgetSyncFromDOM();
+const list=budgetData().items,i=list.findIndex(x=>x.id===id);if(i<0)return;
+const it=list.splice(i,1)[0];save();ui._budgetUndo={it,i};render();
+if(celebrateTimer)clearTimeout(celebrateTimer);
+$("toast").innerHTML='<div class="toast undo-toast"><span>項目を削除しました</span><button type="button" class="toast-undo" onclick="budgetUndo()">取り消す</button></div>';
+celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";ui._budgetUndo=null},4000);
 }
 function budgetUndo(){
- const u=ui._budgetUndo;ui._budgetUndo=null;if($("toast"))$("toast").innerHTML="";if(!u)return;
- const list=budgetData().items;list.splice(Math.min(u.i,list.length),0,u.it);save();render();toast("元に戻しました");
+const u=ui._budgetUndo;ui._budgetUndo=null;if($("toast"))$("toast").innerHTML="";if(!u)return;
+const list=budgetData().items;list.splice(Math.min(u.i,list.length),0,u.it);save();render();toast("元に戻しました");
 }
 function budgetCopy(){
- const items=budgetData().items;
- if(!items.length){toast("コピーする項目がありません");return}
- const lines=["簡易家計簿（目安）"].concat(items.map(x=>(x.name||"（名前なし）")+"　"+num(x.amount||0)+"円"));
- lines.push("合計　"+num(budgetTotal())+"円");
- copyText(lines.join("\n"));
+budgetSyncFromDOM();save();
+const items=budgetData().items;
+if(!items.length){toast("コピーする項目がありません");return}
+const lines=["簡易家計簿（目安）"];
+for(const [kind,label] of [["income","収入"],["expense","支出"]]){
+lines.push("");
+for(const x of items.filter(i=>i.kind===kind))lines.push((x.name||"（名前なし）")+"　"+num(x.amount||0)+"円");
+lines.push(label+"合計　"+num(budgetSum(kind))+"円");
+}
+const d=budgetTotal();
+lines.push("差し引き合計　"+(d<0?"−":"")+num(Math.abs(d))+"円");
+copyText(lines.join("\n"));
 }
 function appsHTML(){
  const groups=[
@@ -3922,8 +3962,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.31.0";
-const APP_BUILD="2026/12/22 00:19";
+const APP_VERSION="v10.32.0";
+const APP_BUILD="2026/12/22 00:51";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「かんたん入力」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -4164,7 +4204,7 @@ function drawerHTML(){
  const bd=navBadges();
  const overdue=allTodoItems().filter(t=>!t.done&&t.due&&t.due<today()).length;
  const subs={home:"今日のバランス",schedule:"予定とカウントダウン",meal:"朝・昼・夜・間食",
-  exercise:bd.water?"有酸素・筋トレ・水不足":"有酸素・筋トレ",finance:"残高・買い物カート",
+  exercise:bd.water?"有酸素・筋トレ・水不足":"有酸素・筋トレ",finance:"残高・引き落とし",
   memotodo:overdue?"メモ帳・Todo（期限切れ "+overdue+"件）":"メモ帳・やることと期限",
   contacts:"電話番号とフォルダ",settings:"プロフィール・バックアップ"};
  let h='<div class="drawer-wrap'+(ui._drawerShown?" open":"")+'" id="drawer-wrap">'
@@ -4181,7 +4221,6 @@ function drawerHTML(){
  h+='<div class="drawer-sec">便利な入口</div>'
   +(morningVisible()?drawerItemHTML("🌅","朝の確認リスト","あと"+morningRemaining()+"件（体重・水・予定・Todo）","openMorning()",tab==="home"&&ui.homeOpen==="morning",badgeLabel(morningRemaining())):"")
   +drawerItemHTML("📈","傾向と対策","食事・運動・体重の判定","drawerGo('trend')",tab==="trend","","trend")
-  +drawerItemHTML("🛒","買い物カート","買うものを先に入れて、買ったら支出へ","drawerAction('shopping')",false,"")
   +drawerItemHTML("🕐","1日のタイムライン","予定・食事・運動・家計簿・Todoと記録カレンダー","drawerGo('timeline')",tab==="timeline","")
   +drawerItemHTML("🔍","横断検索","メモ・予定・家計簿・連絡帳・Todo","drawerGo('search')",tab==="search","")
   +drawerItemHTML("✏️","かんたん入力","短い言葉で記録","drawerGo('quickinput')",tab==="quickinput","","quickinput")
@@ -4278,7 +4317,8 @@ function isNightHour(h){return h>=22||h<6}
 function autoNightDarkOn(){return !data.display||data.display.autoNightDark!==false}
 function applyNightTheme(now){
  try{
-  const dark=autoNightDarkOn()&&isNightHour((now||new Date()).getHours());
+  const theme=(typeof bgTheme==="function")?bgTheme():"standard";
+  const dark=theme==="dark";
   const root=document.documentElement;
   if(dark)root.dataset.theme="dark";
   else if(root.dataset)delete root.dataset.theme;
@@ -5970,14 +6010,17 @@ function homeQuickMemoFocus(el){
 }
 function saveHomeQuickMemo(){
  const el=document.getElementById("home-quick-memo");
- const text=String((el&&el.value)||ui.homeQuickMemoDraft||"").trim();
- if(!text){toast("メモの内容を入力してください");if(el)el.focus();return}
- const firstLine=text.split(/\n/)[0].trim();
+const titleEl=document.getElementById("home-quick-memo-title");
+const text=String((el&&el.value)||ui.homeQuickMemoDraft||"").trim();
+const titleInput=String((titleEl&&titleEl.value)||ui.homeQuickMemoTitle||"").trim();
+if(!text&&!titleInput){toast("メモの内容を入力してください");if(titleEl)titleEl.focus();return}
+const firstLine=text.split(/\n/)[0].trim();
+const memoTitle=titleInput||firstLine.slice(0,40)||("クイックメモ "+dateLabel(today()));
  const fid=defaultNoteFolderId();
- data.notes.push({id:uid(),folderId:fid,title:firstLine.slice(0,40)||"クイックメモ",body:text,html:"",kind:"note",items:[],
+ data.notes.push({id:uid(),folderId:fid,title:memoTitle.slice(0,80),body:text,html:"",kind:"note",items:[],
   stars:0,pinned:false,archived:false,locked:false,tags:[],color:"",catId:"",
   sortOrder:nextMemoSortOrder(fid),updatedAt:Date.now(),deletedAt:null,due:"",dueTime:"",todoDone:false});
- ui.homeQuickMemoDraft="";markStage(76);save();toast("メモに保存しました");render();
+ ui.homeQuickMemoDraft="";ui.homeQuickMemoTitle="";markStage(76);save();toast("メモに保存しました");render();
 }
 function homeWidgetHTML(id){
  if(id==="weather"){
@@ -5998,7 +6041,9 @@ function homeWidgetHTML(id){
  if(id==="quickmemo"){
   return '<section class="home-widget card home-quickmemo" aria-label="クイックメモ">'
    +'<h2 class="h2">📝 クイックメモ</h2>'
-   +'<textarea id="home-quick-memo" rows="3" placeholder="ここに書いて保存すると、メモに入ります" aria-label="クイックメモの内容"'
+   +'<input type="text" id="home-quick-memo-title" placeholder="タイトル（空でもOK）" aria-label="クイックメモのタイトル" value="'+esc(ui.homeQuickMemoTitle||"")+'"'
+   +' oninput="ui.homeQuickMemoTitle=this.value" onfocus="homeQuickMemoFocus(this)" style="width:100%;box-sizing:border-box;margin-bottom:8px">'
+   +'<textarea id="home-quick-memo" rows="3" placeholder="本文を書いて保存すると、メモに入ります" aria-label="クイックメモの本文"'
    +' oninput="ui.homeQuickMemoDraft=this.value" onfocus="homeQuickMemoFocus(this)">'+esc(ui.homeQuickMemoDraft||"")+'</textarea>'
    +'<button type="button" class="btn primary full" style="margin-top:8px" onclick="saveHomeQuickMemo()">保存</button></section>';
  }
@@ -6013,31 +6058,67 @@ function homeAppGridHTML(layout){
     const badge=(x.id==="pending"||x.id==="memo")&&pendingTotal()
      ?'<span class="home-app-badge" aria-label="送信保留'+pendingTotal()+'件">'+badgeLabel(pendingTotal())+'</span>':"";
     return '<button type="button" class="home-app" onclick="go('+jsArg(x.id)+')" aria-label="'+esc(app[2])+'">'
-     +'<span class="home-app-ico" style="background:'+app[3]+'">'+app[1]+badge+'</span>'
+     +'<span class="home-app-ico">'+app[1]+badge+'</span>'
      +'<span class="home-app-label">'+esc(app[2])+'</span></button>';
    }).join("")
   +'</div>';
 }
+function selectHomeEditItem(kind,id){ui.homeEditSel={kind,id};render()}
+function moveSelectedHomeItem(dir){
+const sel=ui.homeEditSel;if(!sel)return;
+moveHomeLayoutItem(sel.kind,sel.id,dir);
+}
+function homePreviewHTML(layout){
+const sel=ui.homeEditSel||{};
+let h='<div class="home-preview" aria-label="ホームのプレビュー"><p class="group-label" style="margin-top:0">プレビュー（タップで選択）</p>';
+for(const x of layout.widgets){
+if(!x.visible)continue;
+const name=(HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id;
+h+='<button type="button" class="home-preview-widget'+(sel.kind==="widgets"&&sel.id===x.id?" sel":"")+'"'
++' onclick="selectHomeEditItem(\'widgets\',\''+x.id+'\')" aria-pressed="'+(sel.kind==="widgets"&&sel.id===x.id)+'">'+esc(name)+'</button>';
+}
+h+='<div class="home-preview-grid">';
+for(const x of layout.apps){
+if(!x.visible)continue;
+const app=HOME_APPS.find(a=>a[0]===x.id);
+h+='<button type="button" class="home-preview-app'+(sel.kind==="apps"&&sel.id===x.id?" sel":"")+'"'
++' onclick="selectHomeEditItem(\'apps\',\''+x.id+'\')" aria-pressed="'+(sel.kind==="apps"&&sel.id===x.id)+'" aria-label="'+esc(app[2])+'">'
++'<span class="home-preview-ico">'+app[1]+'</span><span class="home-app-label">'+esc(app[2])+'</span></button>';
+}
+h+='</div>';
+const selName=sel.id?((sel.kind==="widgets"
+?(HOME_WIDGETS.find(w=>w[0]===sel.id)||[])[1]
+:(HOME_APPS.find(a=>a[0]===sel.id)||[])[2])||sel.id):"";
+h+='<div class="home-preview-move"><span class="grow">'+(selName?"選択中："+esc(selName):"項目を選んでください")+'</span>'
++'<button type="button" class="btn small" '+(sel.id?"":"disabled ")+'onclick="moveSelectedHomeItem(-1)">← 前へ</button>'
++'<button type="button" class="btn small" '+(sel.id?"":"disabled ")+'onclick="moveSelectedHomeItem(1)">次へ →</button></div>';
+return h+'</div>';
+}
 function homeEditPanelHTML(layout){
- const row=(kind,id,name,arrows)=>{
-  const list=layout[kind],i=list.findIndex(x=>x.id===id),it=list[i];
-  return '<div class="home-edit-row"><span class="grow">'+esc(name)+'</span>'
-   +'<button type="button" class="home-edit-btn" aria-label="'+esc(name)+'を前へ" '+(i<=0?"disabled ":"")
-   +'onclick="moveHomeLayoutItem(\''+kind+'\',\''+id+'\',-1)">'+arrows[0]+'</button>'
-   +'<button type="button" class="home-edit-btn" aria-label="'+esc(name)+'を後へ" '+(i>=list.length-1?"disabled ":"")
-   +'onclick="moveHomeLayoutItem(\''+kind+'\',\''+id+'\',1)">'+arrows[1]+'</button>'
-   +homeSwitchHTML(kind,id,it.visible,name)+'</div>';
- };
- let h='<div class="card home-edit-panel"><h2 class="h2">ホームの編集</h2>'
-  +'<p class="muted" style="margin:4px 0 8px">表示するものと順番を選べます。非表示にしたカテゴリも左メニューと検索から開けます。</p>'
-  +'<p class="group-label">ウィジェット</p>';
- for(const x of layout.widgets)h+=row("widgets",x.id,(HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id,["↑","↓"]);
- for(const [gname,gids] of HOME_APP_GROUPS){
-  h+='<p class="group-label">'+gname+'</p>';
-  for(const x of layout.apps)if(gids.includes(x.id))
-   h+=row("apps",x.id,(HOME_APPS.find(a=>a[0]===x.id)||[])[2]||x.id,["←","→"]);
- }
- return h+'</div>';
+const sel=ui.homeEditSel||{};
+const row=(kind,id,name,arrows)=>{
+const list=layout[kind],i=list.findIndex(x=>x.id===id),it=list[i];
+const selected=sel.kind===kind&&sel.id===id;
+return '<div class="home-edit-row'+(selected?" sel":"")+'">'
++'<button type="button" class="grow home-edit-name" aria-pressed="'+selected+'"'
++' onclick="selectHomeEditItem(\''+kind+'\',\''+id+'\')">'+esc(name)+(it.visible?"":"（非表示）")+'</button>'
++'<button type="button" class="home-edit-btn" aria-label="'+esc(name)+'を前へ" '+(i<=0?"disabled ":"")
++'onclick="moveHomeLayoutItem(\''+kind+'\',\''+id+'\',-1)">'+arrows[0]+'</button>'
++'<button type="button" class="home-edit-btn" aria-label="'+esc(name)+'を後へ" '+(i>=list.length-1?"disabled ":"")
++'onclick="moveHomeLayoutItem(\''+kind+'\',\''+id+'\',1)">'+arrows[1]+'</button>'
++homeSwitchHTML(kind,id,it.visible,name)+'</div>';
+};
+let h='<div class="card home-edit-panel"><h2 class="h2">ホームの編集</h2>'
++'<p class="muted" style="margin:4px 0 8px">プレビューで見た目を確認しながら、項目を選んで「前へ／次へ」で並べ替えられます。非表示にしたカテゴリも左メニューと検索から開けます。</p>'
++homePreviewHTML(layout)
++'<p class="group-label">ウィジェット</p>';
+for(const x of layout.widgets)h+=row("widgets",x.id,(HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id,["↑","↓"]);
+for(const [gname,gids] of HOME_APP_GROUPS){
+h+='<p class="group-label">'+gname+'</p>';
+for(const x of layout.apps)if(gids.includes(x.id))
+h+=row("apps",x.id,(HOME_APPS.find(a=>a[0]===x.id)||[])[2]||x.id,["←","→"]);
+}
+return h+'</div>';
 }
 function homeLayoutHTML(){
  const layout=homeLayout();
@@ -14096,6 +14177,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.32.0","ライトテーマで一部のカード・案内帯・ボタンが黒くなって読めない問題を修正（選択した背景テーマを優先）。簡易家計簿で項目追加時に入力中の数字が消える問題を修正し、収入欄と収入合計・支出合計・差し引き表示を追加。ホーム編集にミニプレビュー（イメージページ）を追加し、見た目を確認しながら選択して前へ／次へで並べ替え可能に。クイックメモをタイトル＋本文の2欄化。アプリアイコンはパステル背景をやめて枠線のみ＋大きめ表示に。左メニューの買い物カートを削除。既存の記録はそのまま"],
  ["2026年12月22日","v10.31.0","メモ・かんたん入力を開くときのエラー対策として、IDを画面のボタンへ埋め込む箇所を安全化。ホーム編集と左メニューにiOS風スイッチを追加し、編集画面をグループ分け。初期設定ガイドの案内とホームの💬送るボタンを削除。アプリアイコンを大きくし、青系背景をやめて設定で背景テーマ（標準ライト／ダーク／ウォーム／ミント／クラシックブルー）を選べるようにした。ヘッダータイトルの見切れと記録カレンダーの本日マーク、食事入力のセットカードとボタン・案内帯・いまの合計まわりも改善。既存の記録はそのまま"],
  ["2026年12月21日","v10.30.0","ホームをウィジェット＋4列アプリアイコン構成に変更。天気・一言／今日の進み具合／クイックメモのウィジェットと各カテゴリのアイコンを、ホームの「編集」から表示・非表示と並べ替えができるようにした。下部ナビの「アプリ」タブを廃止してホームに集約（非表示にしたカテゴリも左メニューと検索から開けます）。クイックメモはホームで書いて保存するだけでメモに保存されます。既存の記録はそのまま"],
  ["2026年12月21日","v10.29.1","操作まわりの微調整。削除の取り消し表示を5秒に延長、ボタン文言を「保存」「キャンセル」に統一、予定フォームのエラーと入力欄を関連付け（読み上げ対応）、使われていない下部ナビ横スクロールの残骸を削除。既存の記録はそのまま"],
@@ -15884,6 +15966,40 @@ html[data-theme=dark] .banner,html[data-bg-theme="dark"] .banner{background:#3a3
 .edit-sheet .livebar{bottom:6px;margin-top:12px;padding:10px 14px}
 .livebar .lb-label{white-space:nowrap}
 .livebar .lb-value{white-space:nowrap}
+</style>
+
+<style id="my-life-v10-32">
+/* v10.32.0: テーマ優先の黒ボックス一掃・枠線アイコン・プレビュー編集。!important は増やさない。 */
+/* ライト系テーマ：OSダーク/夜間自動でも明るいカード＋濃色文字を保証 */
+html[data-bg-theme="standard"]{--bg:#f2f2f7;--surface:#ffffff;--ink:#111827;--sub:#6b7280;--line:#e5e5ea;--tint-blue:#eef4fb;--tint-warm:#faf3e3;color-scheme:light}
+html[data-bg-theme="warm"],html[data-bg-theme="mint"],html[data-bg-theme="blue"]{color-scheme:light}
+html[data-bg-theme="standard"] .banner,html[data-bg-theme="warm"] .banner,html[data-bg-theme="mint"] .banner,html[data-bg-theme="blue"] .banner{background:#fff3cd;color:#664d03}
+html[data-bg-theme="standard"] .qty button,html[data-bg-theme="warm"] .qty button,html[data-bg-theme="mint"] .qty button,html[data-bg-theme="blue"] .qty button{background:var(--tint-warm);color:#8a6d2f}
+html[data-bg-theme="standard"] .meal-guide,html[data-bg-theme="warm"] .meal-guide,html[data-bg-theme="mint"] .meal-guide,html[data-bg-theme="blue"] .meal-guide{background:var(--tint-warm);color:var(--ink)}
+html[data-bg-theme="standard"] .quick-tile,html[data-bg-theme="warm"] .quick-tile,html[data-bg-theme="mint"] .quick-tile,html[data-bg-theme="blue"] .quick-tile{background:var(--tint-blue);color:var(--ink)}
+html[data-bg-theme="standard"] .mm-sheet,html[data-bg-theme="warm"] .mm-sheet,html[data-bg-theme="mint"] .mm-sheet,html[data-bg-theme="blue"] .mm-sheet,
+html[data-bg-theme="standard"] .todo-sheet,html[data-bg-theme="warm"] .todo-sheet,html[data-bg-theme="mint"] .todo-sheet,html[data-bg-theme="blue"] .todo-sheet,
+html[data-bg-theme="standard"] .card,html[data-bg-theme="warm"] .card,html[data-bg-theme="mint"] .card,html[data-bg-theme="blue"] .card{background:var(--surface);color:var(--ink)}
+html[data-bg-theme="standard"] .send-pending-banner,html[data-bg-theme="warm"] .send-pending-banner,html[data-bg-theme="mint"] .send-pending-banner,html[data-bg-theme="blue"] .send-pending-banner{background:#fdecec;color:#7a2626}
+/* ダークテーマ：暗背景＋明色文字を保証 */
+html[data-bg-theme="dark"] .banner{background:#3a3428;color:#f0d9a0}
+html[data-bg-theme="dark"] .qty button{background:#4a3f28;color:#f0d9a0}
+html[data-bg-theme="dark"] .quick-tile{background:#2c2c2e;color:#fff}
+html[data-bg-theme="dark"] .mm-sheet,html[data-bg-theme="dark"] .todo-sheet,html[data-bg-theme="dark"] .card{background:var(--surface);color:var(--ink)}
+/* HOMEアイコン：パステル廃止・枠線のみ・大きめ */
+.home-app-ico{background:transparent;border:1.5px solid var(--line);font-size:36px;width:62px;height:62px;border-radius:16px}
+/* ライブプレビュー編集 */
+.home-preview{border:1px solid var(--line);border-radius:16px;padding:12px;margin:8px 0 14px;background:var(--bg)}
+.home-preview-widget{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 12px;margin:0 0 8px;font-weight:800;cursor:pointer;min-height:44px}
+.home-preview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px;margin:4px 0 10px}
+.home-preview-app{border:0;background:none;padding:4px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);border-radius:14px;min-height:44px}
+.home-preview-ico{width:46px;height:46px;border:1.5px solid var(--line);border-radius:13px;display:grid;place-items:center;font-size:26px;background:transparent}
+.home-preview-widget.sel,.home-preview-app.sel{outline:3px solid #007aff;outline-offset:2px}
+.home-preview-move{display:flex;align-items:center;gap:8px}
+.home-preview-move.grow{flex:1;min-width:0;font-weight:800}
+.home-edit-row.sel{background:color-mix(in srgb,#007aff 10%,transparent);border-radius:12px}
+.home-edit-name{border:0;background:none;font:inherit;font-weight:700;color:var(--ink);text-align:left;cursor:pointer;min-height:44px;padding:6px 4px}
+.bud-diff{font-weight:900;border-top:2px solid var(--line);padding-top:8px}
 </style>
 </body>
 </html>
