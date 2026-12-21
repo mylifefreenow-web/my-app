@@ -2020,6 +2020,16 @@ details.acc.usable-acc .usable-label{font-size:20px;font-weight:900}
 .app-tiles .app-tile b{grid-column:2;grid-row:1;margin:0;font-size:17px;font-weight:800;line-height:1.25;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .app-tiles .app-tile small{grid-column:1/-1;grid-row:2;margin:0;font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .app-tiles .app-tile .send-pending-badge{top:4px;right:8px}
+/* v10.28.201: インサイトの4つのボックスの文字を見やすく */
+.quick-tile{padding:12px 12px}
+.quick-tile b{font-size:16px;line-height:1.35}
+.quick-tile small{color:var(--ink);opacity:.85;font-size:12.5px;line-height:1.4}
+/* v10.28.201: 簡易家計簿 */
+.budrow{display:flex;align-items:center;gap:8px;margin:8px 0}
+.budrow .bud-name{flex:1;min-width:0}
+.budrow .bud-amt{width:7.5em;flex:none;text-align:right}
+.budrow .bud-del{flex:none;min-width:44px;min-height:44px}
+.bud-total{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:18px;margin:12px 0}
 </style>
 </head>
 <body>
@@ -2220,7 +2230,7 @@ function seed(){return{
   {id:"kw-nenkin",word:"年金",type:"income",categoryId:"inc2",catName:"障害年金",accountId:""},
   {id:"kw-hogo",word:"保護費",type:"income",categoryId:"inc0",catName:"生活保護費",accountId:""},
   {id:"kw-water-1cup",word:"水",type:"water",categoryId:"",catName:"水分",accountId:""}],
- fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:0,payments:[]},setupGuide:{skipped:{},doneSteps:[]},deviceChecks:{},morningChecks:{},bentoDismissed:{},debits:[],sleepLogs:[],sleepPending:null,usage:{},drafts:{},weatherCache:null,lastBackupAt:"",defaultListsDone:true,defaultContactFoldersDone:true,fixFolderDone:true,fixFolderRenameDone:true,folders:[{id:"default-folder-fix",name:"muse専用 修正依頼",parentId:"",scope:"memo",deletedAt:null,stars:0,sortOrder:999,archived:false,locked:false,tags:[],color:"",updatedAt:0}],notes:[],todos:[],contacts:[],memoCats:[],memoTpls:[],pendingSends:[]
+ fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:0,payments:[]},setupGuide:{skipped:{},doneSteps:[]},deviceChecks:{},morningChecks:{},bentoDismissed:{},debits:[],sleepLogs:[],sleepPending:null,usage:{},drafts:{},weatherCache:null,lastBackupAt:"",backupSkipUntil:"",simpleBudget:{items:[]},defaultListsDone:true,defaultContactFoldersDone:true,fixFolderDone:true,fixFolderRenameDone:true,folders:[{id:"default-folder-fix",name:"muse専用 修正依頼",parentId:"",scope:"memo",deletedAt:null,stars:0,sortOrder:999,archived:false,locked:false,tags:[],color:"",updatedAt:0}],notes:[],todos:[],contacts:[],memoCats:[],memoTpls:[],pendingSends:[]
 }}
 let storageOK=true;
 /* v10.4.0: 保存データの一部が壊れていても（null・文字列など）起動できるよう、
@@ -3566,11 +3576,62 @@ function memoTodoSegHTML(){
 }
 /* 下部メニュー用（設定は右上の⚙️ボタンと左ドロワーへ。ホームは左端固定） */
 const NAV_TABS=TABS.filter(t=>t[0]!=="settings");
+/* ---------- v10.28.201: 簡易家計簿（目安のメモ。ほかの画面・計算には一切反映しない） ---------- */
+function budgetData(){
+ if(!data.simpleBudget||typeof data.simpleBudget!=="object"||Array.isArray(data.simpleBudget))data.simpleBudget={items:[]};
+ if(!Array.isArray(data.simpleBudget.items))data.simpleBudget.items=[];
+ data.simpleBudget.items=data.simpleBudget.items.filter(x=>x&&typeof x==="object"&&x.id);
+ return data.simpleBudget;
+}
+function budgetTotal(){return budgetData().items.reduce((a,x)=>a+(Number(x.amount)||0),0)}
+function budgetHTML(){
+ const items=budgetData().items;
+ let h=appHeadHTML({title:"📒 簡易家計簿"});
+ h+='<div class="card"><p class="muted" style="margin:0">目安をメモするページです。ここに入れた金額は、家計簿・残高・使えるお金など、ほかの画面には反映されません。</p></div>';
+ h+='<div class="card">';
+ h+=items.length?items.map(x=>'<div class="budrow"><input type="text" class="bud-name" id="bud-n-'+x.id+'" value="'+esc(x.name||"")+'" placeholder="項目（例：食費）" aria-label="項目名" onchange="budgetSet(\''+x.id+'\',\'name\',this.value)">'
+   +'<input type="text" inputmode="numeric" class="bud-amt" value="'+esc(x.amount?fmtAmt(x.amount):"")+'" placeholder="0" aria-label="金額" oninput="fmtMoney(this)" onchange="budgetSet(\''+x.id+'\',\'amount\',this.value)"><span>円</span>'
+   +'<button type="button" class="btn small bud-del" aria-label="この項目を削除" onclick="budgetDel(\''+x.id+'\')">🗑</button></div>').join("")
+  :'<p class="muted">まだ項目がありません。下のボタンから追加できます。</p>';
+ h+='<button type="button" class="btn blue full" onclick="budgetAdd()">＋ 項目を追加</button>';
+ h+='<div class="bud-total"><span>合計</span><span id="bud-total">'+yen(budgetTotal())+'</span></div>';
+ h+='<button type="button" class="btn primary full" onclick="budgetCopy()">📋 コピーする</button></div>';
+ return h;
+}
+function budgetAdd(){
+ const it={id:uid(),name:"",amount:0};
+ budgetData().items.push(it);save();ui._focusId="bud-n-"+it.id;render();
+}
+function budgetSet(id,field,val){
+ const it=budgetData().items.find(x=>x.id===id);if(!it)return;
+ if(field==="name")it.name=String(val||"").slice(0,40);
+ else it.amount=Math.max(0,Math.round(parseAmt(val))||0);
+ save();
+ const t=document.getElementById("bud-total");if(t)t.textContent=yen(budgetTotal());
+}
+function budgetDel(id){
+ const list=budgetData().items,i=list.findIndex(x=>x.id===id);if(i<0)return;
+ const it=list.splice(i,1)[0];save();ui._budgetUndo={it,i};render();
+ if(celebrateTimer)clearTimeout(celebrateTimer);
+ $("toast").innerHTML='<div class="toast undo-toast"><span>項目を削除しました</span><button type="button" class="toast-undo" onclick="budgetUndo()">取り消す</button></div>';
+ celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";ui._budgetUndo=null},4000);
+}
+function budgetUndo(){
+ const u=ui._budgetUndo;ui._budgetUndo=null;if($("toast"))$("toast").innerHTML="";if(!u)return;
+ const list=budgetData().items;list.splice(Math.min(u.i,list.length),0,u.it);save();render();toast("元に戻しました");
+}
+function budgetCopy(){
+ const items=budgetData().items;
+ if(!items.length){toast("コピーする項目がありません");return}
+ const lines=["簡易家計簿（目安）"].concat(items.map(x=>(x.name||"（名前なし）")+"　"+num(x.amount||0)+"円"));
+ lines.push("合計　"+num(budgetTotal())+"円");
+ copyText(lines.join("\n"));
+}
 function appsHTML(){
  const groups=[
   ["計画",[["schedule","📅","予定","今日からの予定"]]],
   ["記録",[["meal","🍚","食事","朝・昼・夜・間食"],["exercise","🏃","運動","有酸素・筋トレ・水"],["memo","📝","メモ","メモ・リスト"],["trend","✨","インサイト","傾向をまとめて見る"]]],
-  ["暮らし",[["finance","👛","家計簿","収入・支出・残高"],["contacts","📇","連絡帳","病院・お店など"],["mikasa","<span style=\"display:inline-grid;place-items:center;width:26px;height:26px;background:#000;color:#fff;border-radius:8px;font-weight:900;font-size:15px\">M</span>","ミカサ","短い言葉で記録"],["settings","⚙️","設定","表示・バックアップ"],["feedback","💬","フィードバック","修正をまとめて送る"],["pending","●","送信保留","選んでまとめて送る"]]]
+  ["暮らし",[["finance","👛","家計簿","収入・支出・残高"],["budget","📒","簡易家計簿","目安の計算・コピー"],["contacts","📇","連絡帳","病院・お店など"],["mikasa","<span style=\"display:inline-grid;place-items:center;width:26px;height:26px;background:#000;color:#fff;border-radius:8px;font-weight:900;font-size:15px\">M</span>","ミカサ","短い言葉で記録"],["settings","⚙️","設定","表示・バックアップ"],["feedback","💬","フィードバック","修正をまとめて送る"],["pending","●","送信保留","選んでまとめて送る"]]]
  ];
  let h=appHeadHTML({title:"アプリ"}),i=0;
  for(const [g,tiles] of groups){
@@ -3648,6 +3709,7 @@ function swipeNavBlocked(){
  if(ui.wiz||ui.draft||ui.setupGuide)return true; /* 段階的入力・ミカサ確認・初期設定ガイド */
  if(ui.memoView)return true; /* メモエディタ（本文の横操作と競合するため） */
  if(typeof folderDrag!=="undefined"&&folderDrag)return true; /* フォルダのドラッグ並び替え中 */
+ if(typeof noteDrag!=="undefined"&&noteDrag)return true; /* メモのドラッグ並び替え中 */
  return false;
 }
 /* 判定だけの純粋関数。s/e は {x,y,t}、width は画面幅。戻り値 1=次 -1=前 0=なし */
@@ -3800,8 +3862,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.28.200";
-const APP_BUILD="2026/12/21 11:10";
+const APP_VERSION="v10.28.201";
+const APP_BUILD="2026/12/21 16:40";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「ミカサに記録」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -4490,6 +4552,8 @@ function finBarHTML(){
  ensureFinForm();const f=ui.finForm;
  const steps=finSteps(f),step=steps[Math.min(ui.finStep||0,steps.length-1)];
  if(step==="confirm"&&f.type==="expense"&&f.accountId==="paypay"&&paypayTopupInfo(finAmountOf(f),f.id||""))return "";
+ /* v10.28.201: 残高不足の警告が出ているときは、下の「いまの残高→記録後の残高」を出さない */
+ if(step==="confirm"&&f.type!=="income"&&shortageOf(f.type==="transfer"?transferSourceId(f.accountId,f.toAccountId):f.accountId,finAmountOf(f),f.id||""))return "";
  const rows=finBalanceRowsHTML();
  return rows?'<div class="fin-balance" id="fin-balance" role="status">'+rows+'</div>':"";
 }
@@ -4553,6 +4617,13 @@ function addWater(n,date){
  if(n>0&&before<target&&after>=target)celebrate("水分の目標達成！"+when+"は"+after+"杯だよ💧");
  else if(n>0)toast("水を記録しました（"+when+after+"杯／目安"+target+"杯）");
  else if(n<0&&after<before)toast("1杯取り消しました（"+when+after+"杯）");
+}
+/* v10.28.201: ホームと運動ページで共通の水ウィジェット。どちらで押しても同じ記録（data.water）を増減する */
+function homeWaterHTML(date,withId){
+ const d=date||today(),cur=waterCupsOn(d),tg=waterTarget().cups,arg=d===today()?"":",'"+d+"'";
+ return '<div class="homewater"'+(withId?' id="water-card"':"")+'><span>💧 水 '+(d===today()?"":dateLabel(d)+" ")+cur+'／'+tg+'杯</span><div class="homewater-track"><i style="width:'+Math.min(100,cur/tg*100)+'%"></i><em style="left:'+(5/tg*100)+'%"></em></div>'
+  +'<button type="button" class="homewater-btn" aria-label="1杯減らす" onclick="addWater(-1'+arg+')">−</button>'
+  +'<button type="button" class="homewater-btn plus" aria-label="1杯増やす" onclick="addWater(1'+arg+')">＋</button></div>';
 }
 function waterCardHTML(now,date){
  now=now||new Date();
@@ -4642,7 +4713,7 @@ function render(){
   }
  }catch(e){}
  const warn=saveFailureBannerHTML();
- const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,mikasa:mikasaHTML,apps:appsHTML,speech:speechHTML,feedback:feedbackHTML,pending:pendingHTML};
+ const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,mikasa:mikasaHTML,apps:appsHTML,budget:budgetHTML,speech:speechHTML,feedback:feedbackHTML,pending:pendingHTML};
  const appEl=$("app");
  if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
  const prevExSheet=appEl&&appEl.querySelector?appEl.querySelector(".todo-sheet.ex-sheet"):null;
@@ -4849,6 +4920,9 @@ function forecastHTML(now){
 }
 function backupReminder(now){
  now=now||new Date();
+ /* v10.28.201: スキップを押した日から7日間は、お知らせを出さない */
+ const skip=String(data.backupSkipUntil||"");
+ if(/^\d{4}-\d{2}-\d{2}$/.test(skip)&&dstr(now)<skip)return null;
  const hasRecords=["transactions","meals","exLogs","schedules","notes","todos","contacts"]
   .some(k=>Array.isArray(data[k])&&data[k].length)||data.weights.length>0;
  if(!data.lastBackupAt)return hasRecords?{days:null,never:true}:null;
@@ -4863,8 +4937,13 @@ function backupReminderHTML(now){
  const msg=r.never?"まだバックアップがありません。記録はこの端末の中だけにあるので、一度保存しておくと安心です。"
   :"最後のバックアップから"+r.days+"日たっています。そろそろ保存しておくと安心です。";
  return '<div class="banner" style="display:flex;align-items:center;gap:10px"><span style="flex:1">'+esc(msg)+helpBtn("backupReminder")+"</span>"
-  +'<button type="button" class="btn small blue" style="flex:none" onclick="goBackup()">バックアップへ</button></div>'
+  +'<button type="button" class="btn small blue" style="flex:none" onclick="goBackup()">バックアップへ</button>'
+  +'<button type="button" class="btn small" style="flex:none" onclick="skipBackupReminder()">スキップ</button></div>'
   +helpBox("backupReminder");
+}
+function skipBackupReminder(){
+ const d=new Date();d.setDate(d.getDate()+7);
+ data.backupSkipUntil=dstr(d);save();toast("7日間、バックアップのお知らせを出しません");render();
 }
 function goBackup(){
  ui.openBackup=true;tab="settings";render();
@@ -5867,13 +5946,11 @@ function homeHTML(){
  if(!morningVisible())h+='<div class="card" role="button" tabindex="0" onclick="go(\'trend\')"><h2 class="h2">✅ 今日の進み具合</h2><p class="muted" style="margin:4px 0 0">'
   +(st.count>0?"連続記録 "+st.count+"日目":"連続記録はまだ0日")
   +"・"+balSummary+'</p></div>';
- h+='<div class="homewater"><span>💧 水 '+waterCupsOn(today())+'／'+waterTarget().cups+'杯</span><div class="homewater-track"><i style="width:'+Math.min(100,waterCupsOn(today())/waterTarget().cups*100)+'%"></i><em style="left:'+(5/waterTarget().cups*100)+'%"></em></div>'
-  +'<button type="button" class="homewater-btn" aria-label="1杯減らす" onclick="addWater(-1)">−</button>'
-  +'<button type="button" class="homewater-btn plus" aria-label="1杯増やす" onclick="addWater(1)">＋</button></div>';
+ h+=homeWaterHTML();
  h+=nowCardHTML();
  const qtab=(ui.wiz||ui.draft)?"mikasa":(ui.quickTab||"memo");
  h+='<div class="menu-label">クイック記録</div><div class="quicktabs">'
-  +[["memo","メモ"],["mikasa","ミカサ"],["finance","家計簿"]].map(x=>'<button type="button" class="quicktab'+(qtab===x[0]?" on":"")+'" onclick="ui.quickTab=\''+x[0]+'\';render()">'+x[1]+'</button>').join("")
+  +[["memo","メモ"],["mikasa","ミカサ"],["finance","家計簿"]].map(x=>'<button type="button" class="quicktab'+(qtab===x[0]?" on":"")+'" onclick="'+(x[0]==="finance"?"go(\'finance\')":"ui.quickTab=\''+x[0]+'\';render()")+'">'+x[1]+'</button>').join("")
   +'</div>';
  if(qtab==="mikasa")h+=mikasaCardHTML();
  else if(qtab==="memo")h+='<div class="card"><button type="button" class="btn primary full" onclick="go(\'memo\')">メモを開く</button></div>';
@@ -6931,7 +7008,17 @@ function mealSetCardsHTML(handler){
    +s.items.map(i=>'<div class="setitem"><span>・'+esc(i.name)+((i.qty||1)!==1?" ×"+i.qty:"")+'</span><span>'+num(i.kcal*(i.qty||1))+"kcal</span></div>").join("")
    +'<div class="settotal">合計 '+num(total)+"kcal</div></button>"}).join("")+"</div>";
 }
-function applyMealSet(id){markStageSave(30);const s=byId(data.mealSets,id);ensureMealForm();ui.mealForm.items=JSON.parse(JSON.stringify(s.items)).map(i=>({...i,sourceSetName:s.name}));bumpUsage("mealSets",id);render()}
+/* v10.28.201: セットは上書きではなく追加。ビッグマックセットとダブルチーズバーガーセットを続けて入れられる。同じセットをもう一度押すと数量が増える */
+function addSetItems(base,s,labelSet){
+ const key=i=>(i.foodId||i.name)+"|"+i.kcal;
+ for(const src of JSON.parse(JSON.stringify(s.items))){
+  const it=labelSet?{...src,sourceSetName:s.name}:src;
+  const ex=base.find(b=>key(b)===key(it)&&(b.sourceSetName||"")===(it.sourceSetName||""));
+  if(ex)ex.qty=(ex.qty||1)+(it.qty||1);else base.push(it);
+ }
+ return base;
+}
+function applyMealSet(id){markStageSave(30);const s=byId(data.mealSets,id);ensureMealForm();ui.mealForm.items=addSetItems(ui.mealForm.items||[],s,true);bumpUsage("mealSets",id);render()}
 function saveMealSet(){
  ensureMealForm();if(!ui.mealForm.items.length){alert("食品を1つ以上入れてから保存してください");return}
  const name=prompt("セット名（例：作業所Bお弁当）");if(!name)return;
@@ -7881,7 +7968,7 @@ function exerciseHTML(){
     +'</small></span><b>'+num(e.kcal)+'kcal</b><span class="chev">›</span></div>'}).join("")
   :emptyHTML("まだ運動の記録がありません。下の＋から記録できます。");
  h+="</div>";
- h+=waterCardHTML(new Date(),ui.exDate);
+ h+=homeWaterHTML(ui.exDate,true); /* v10.28.201: ホームと同じ水ウィジェット（同じ記録なので連動） */
  const avg7=Math.round([...Array(7)].map((_,i)=>exKcalOn(addDays(today(),-i))).reduce((a,b)=>a+b,0)/7);
  const st7=alive(data.exLogs).filter(e=>e.kind==="strength"&&e.date>addDays(today(),-7)&&e.date<=today());
  const stReps=st7.reduce((sum,e)=>sum+(Number(e.reps)||0)*(Number(e.sets)||0),0);
@@ -9303,7 +9390,7 @@ async function copyFeedback(){
  catch(e){toast("コピーできませんでした")}
 }
 function feedbackPageName(){
- const names={home:"ホーム",schedule:"予定",meal:"食事",exercise:"運動",finance:"家計簿",memo:"メモ",list:"メモ",todo:"Todo",contacts:"連絡帳",settings:"設定",trend:"インサイト",search:"検索",timeline:"タイムライン",mikasa:"ミカサ",apps:"アプリ",speech:"読み上げ",feedback:"フィードバック"};
+ const names={home:"ホーム",schedule:"予定",meal:"食事",exercise:"運動",finance:"家計簿",memo:"メモ",list:"メモ",todo:"Todo",contacts:"連絡帳",settings:"設定",trend:"インサイト",search:"検索",timeline:"タイムライン",mikasa:"ミカサ",apps:"アプリ",budget:"簡易家計簿",speech:"読み上げ",feedback:"フィードバック"};
  return names[tab]||"その他";
 }
 function feedbackFabHTML(){
@@ -10665,7 +10752,7 @@ function wizToggleFood(foodId){
 }
 function wizApplySet(setId){
  const s=byId(data.mealSets,setId);if(!s)return;
- ui.wiz.a.items=JSON.parse(JSON.stringify(s.items));bumpUsage("mealSets",setId);render();
+ ui.wiz.a.items=addSetItems(ui.wiz.a.items||[],s,false);bumpUsage("mealSets",setId);render();
 }
 function wizFoodNext(){
  const a=ui.wiz.a;
@@ -11227,6 +11314,46 @@ function moveFolder(id,dir){
  reorderFolder(id,sibs[next].id,dir<0);
  memoSettings().sortMode="manual";save();render();
 }
+/* v10.28.201: メモのドラッグ並び替え（フォルダと同じ操作）。同じフォルダの中で上下に動かす */
+let noteDrag=null;
+function reorderNote(id,targetId,before){
+ const n=byId(data.notes,id),t=byId(data.notes,targetId);
+ if(!n||!t||id===targetId||(n.folderId||"")!==(t.folderId||""))return false;
+ const rest=memoChildren(n.folderId||"").map(e=>e.item).filter(x=>x.id!==id);
+ const idx=rest.findIndex(x=>x.id===targetId);if(idx<0)return false;
+ rest.splice(before?idx:idx+1,0,n);
+ rest.forEach((x,i)=>{x.sortOrder=i});
+ save();return true;
+}
+function noteDragStart(ev,id){
+ ev.preventDefault();ev.stopPropagation();
+ const n=byId(data.notes,id);if(!n)return;
+ memoSettings().sortMode="manual";save();
+ noteDrag={id,parentId:n.folderId||"",targetId:"",before:true};
+ const row=document.querySelector('[data-note-row="'+id+'"]');if(row)row.classList.add("dragging");
+ document.addEventListener("pointermove",noteDragMove);
+ document.addEventListener("pointerup",noteDragEnd,{once:true});
+ document.addEventListener("pointercancel",noteDragEnd,{once:true});
+}
+function noteDragMove(ev){
+ if(!noteDrag)return;
+ ev.preventDefault();
+ document.querySelectorAll(".folderwrap.dragover").forEach(el=>el.classList.remove("dragover"));
+ noteDrag.targetId="";
+ const el=document.elementFromPoint(ev.clientX,ev.clientY);
+ const wrap=el&&el.closest?el.closest("[data-note-row]"):null;
+ if(wrap&&(wrap.dataset.parent||"")===noteDrag.parentId&&wrap.dataset.noteRow!==noteDrag.id){
+  const r=wrap.getBoundingClientRect();
+  noteDrag.targetId=wrap.dataset.noteRow;noteDrag.before=ev.clientY<r.top+r.height/2;wrap.classList.add("dragover");
+ }
+}
+function noteDragEnd(){
+ document.removeEventListener("pointermove",noteDragMove);
+ if(!noteDrag)return;
+ const{id,targetId,before}=noteDrag;noteDrag=null;
+ if(targetId)reorderNote(id,targetId,before);
+ render();
+}
 let folderDrag=null;
 function folderDragStart(ev,id){
  ev.preventDefault();ev.stopPropagation();
@@ -11435,13 +11562,14 @@ function memoRowHTML(entry,opts){
   (item.tags&&item.tags.length)?"#"+item.tags.join(" #"):"",
   opts.showPath?(folderPath(isF?item.parentId:item.folderId)?folderPath(isF?item.parentId:item.folderId)+"の中":"フォルダなし"):""].filter(Boolean).join("　");
  const click=isF?"openMemoFolder('"+item.id+"')":"openNote('"+item.id+"')";
- let h='<div class="mm-row folderwrap" '+(isF?'data-folder-row="'+item.id+'" data-parent="'+esc(item.parentId||"")+'"':"")
+ let h='<div class="mm-row folderwrap" '+(isF?'data-folder-row="'+item.id+'" data-parent="'+esc(item.parentId||"")+'"':'data-note-row="'+item.id+'" data-parent="'+esc(item.folderId||"")+'"')
   +' onclick="memoRowClick(event,function(){'+click+"})\""
   +' onpointerdown="memoPressStart(event,\''+kind+"','"+item.id+'\')"'
   +' onpointerup="memoPressCancel()" onpointermove="memoPressCancel()" onpointerleave="memoPressCancel()"'
   +' ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'memo\',\''+item.id+'\',\''+kind+'\')"'
   +' oncontextmenu="event.preventDefault();openMemoMenu(\''+kind+"','"+item.id+'\')">';
  if(isF)h+='<span class="draghandle" title="ドラッグで並び替え" onpointerdown="folderDragStart(event,\''+item.id+'\')" onclick="event.preventDefault();event.stopPropagation()">☰</span>';
+ else if(opts.drag)h+='<span class="draghandle" title="ドラッグで並び替え" onpointerdown="noteDragStart(event,\''+item.id+'\')" onclick="event.preventDefault();event.stopPropagation()">☰</span>';
  const kindIcon=isF?"📁":(item.kind==="list"?"📋":"📝");
  const kindLabel=isF?"フォルダ":(item.kind==="list"?"リスト":"メモ");
  h+='<span class="mm-chev" aria-hidden="true">'+(isF?"›":"")+'</span>'
@@ -11507,7 +11635,9 @@ function highlightsHTML(){
   if(list.length>limit)x+='<p class="muted">ほか '+(list.length-limit)+'件（設定で表示件数を変えられます）</p>';
   return x+"</div></details>";
  };
- let h=section("ピン留め",pins,"pin","memoPin",n=>({kind:"note",item:n}));
+ const pinFolders=wantList?[]:data.folders.filter(f=>folderVisible(f)&&folderScope(f)==="memo"&&f.pinned);
+ const pinEntries=pinFolders.map(item=>({kind:"folder",item})).concat(pins.map(item=>({kind:"note",item})));
+ let h=section("ピン留め",pinEntries,"pin","memoPin",e=>e);
  if(!wantList)h+=section("重要なフォルダ",impFolders,"impFolder","memoImportant",f=>({kind:"folder",item:f}));
  h+=section("重要な"+(wantList?"リスト":"メモ"),impNotes,"impNote","memoImportant",n=>({kind:"note",item:n}));
  return h;
@@ -11557,7 +11687,7 @@ function memoMainHTML(){
     .sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).map(n=>({kind:"note",item:n}))
   :isListPage?listEntries():memoChildren(curId).filter(e=>e.kind==="folder"||e.item.kind!=="list");
  h+='<div class="mm-list">';
- h+=entries.length?entries.map(e=>memoRowHTML(e,{showPath:!!q||isListPage||memoSegAll})).join("")
+ h+=entries.length?entries.map(e=>memoRowHTML(e,{showPath:!!q||isListPage||memoSegAll,drag:!q&&!isListPage&&!memoSegAll})).join("")
   :'<p class="muted" style="padding:10px 4px">'+(q?"見つかりませんでした。":(isListPage?"まだリストがありません。下の＋から作れます。":"まだ何もありません。下の＋からメモ・リスト・フォルダを作れます。"))+"</p>";
  h+="</div>";
  const trashCount=memoTrashItems().length;
@@ -12169,7 +12299,7 @@ function memoMenuHTML(){
   h+='<button class="btn" onclick="editMemoTags(\''+kind+"','"+id+'\')">タグ: '
    +esc((item.tags||[]).map(t=>"#"+t).join(" ")||"なし")+"</button>";
   if(!locked){
-   if(!isF)h+='<button class="btn" onclick="togglePinNote(\''+id+'\')">'
+   h+='<button class="btn" onclick="togglePinMemo(\''+kind+"','"+id+'\')">'
     +(item.pinned?"ピン留めを解除":"ピン留め")+"</button>";
    if(!isF&&item.kind==="list"){
     const cat=(byId(data.memoCats||[],item.catId)||{}).name||"なし";
@@ -12213,6 +12343,10 @@ function editMemoTags(kind,id){
  if(v===null)return;
  item.tags=v.split(/[\s,、　#]+/).filter(Boolean);
  item.updatedAt=Date.now();ui.memoMenu=null;save();render();
+}
+function togglePinMemo(kind,id){
+ const item=kind==="folder"?byId(data.folders,id):byId(data.notes,id);if(!item||item.locked)return;
+ item.pinned=!item.pinned;item.updatedAt=Date.now();ui.memoMenu=null;save();render();
 }
 function togglePinNote(id){
  const n=byId(data.notes,id);if(!n||n.locked)return;
@@ -12371,7 +12505,7 @@ const MEMO_MANUAL=`■ 基本
 ・上の切り替えは「メモ／リスト／Todo」の3つです。リストはリスト画面に集まります
 ・下の「＋」から、メモ画面ではメモ・リスト・フォルダ、リスト画面ではリストを作成します
 ・フォルダやメモを長押し（または右の「⋯」）で、名前変更・移動・ゴミ箱・ロックなどのメニューが開きます
-・フォルダは左の ☰ をドラッグで並び替えできます
+・フォルダとメモは左の ☰ をドラッグで並び替えできます
 ・入力すると自動で保存されます
 
 ■ 便利な機能
@@ -13079,8 +13213,8 @@ function toggleTodo(id){
  if(t.done)undoCompleteToast("完了にしました",{kind:"todo",id,done:wasDone,due:prevDue});
 }
 function confirmToggleTodo(id){
+ /* v10.28.201: 確認のOKが押せない環境があるため、確認ダイアログをやめた。完了にすると「取り消す」付きの通知が出る */
  const x=findTodoItem(id);if(!x)return;
- if(!x.done&&!confirm("「"+x.text+"」を完了にしますか？"))return;
  toggleTodo(id);
 }
 function deleteTodoFromSched(id){
@@ -13541,7 +13675,7 @@ const MANUAL_SECTIONS=[
 ["メモ・Todo","下のメニューの「メモ・Todo」から開き、上部の切り替えでメモ・リスト・Todoを行き来できます。最後に開いていた側が次も開きます。メモ画面はフォルダとメモだけ、リスト（チェックリスト）はリスト画面に集まります。ピン留め、★の重要度、タグ、ロック、アーカイブ、ゴミ箱があります。入力すると自動で保存されます。メモに期限を付けるとTodoリストにも出て、完了も連動します。★4つ以上の重要なフォルダとメモはメモ画面の上、重要なリストはリスト画面の上の「重要」にすぐ見える形で出ます。"],
 ["Todo","「メモ・Todo」の上部の切り替えで開く、やることの一覧です。期限を入れると期限切れ・今日まで・明日までが分かり、★で重要度も付けられます。フォルダで分けることもできます。リストの名前変更や削除は、リストを選んで「リスト編集」か、「その他」の各リストの「編集」からできます。期限を付けたメモも「メモ」の印つきでここに出ます。"],
 ["連絡帳","連絡先をフォルダの中に作ります。名前・電話・メモで検索でき、「電話」ボタンで電話をかけられます。連絡先をタップすると、下から編集シートが開きます。フォルダの名前変更や削除は、フォルダの「編集」からできます。"],
-["設定","プロフィール（県・市は天気に使います）、初期残高、生活保護費の内訳、カテゴリや食品の管理、文字の大きさ、初期設定ガイド、取説、記録の書き出し、実機確認チェックリスト、アイコンは1つだけ（別アイコンを作らない案内）、ChatGPT相談、このアプリについて、アップデート記録、エラーの記録、バックアップと復元、ゴミ箱があります。記録はこの端末の中だけにあるので、月に1回くらいのバックアップが安心です。"]
+["設定","プロフィール（県・市は天気に使います）、初期残高、生活保護費の内訳、カテゴリや食品の管理、文字の大きさ、取説、記録の書き出し、実機確認チェックリスト、アイコンは1つだけ（別アイコンを作らない案内）、ChatGPT相談、このアプリについて、アップデート記録、エラーの記録、バックアップと復元、ゴミ箱があります。記録はこの端末の中だけにあるので、月に1回くらいのバックアップが安心です。"]
 ];
 function manualHTML(){
 let h='<details class="acc"><summary>取説（使い方）'+helpBtn("manual")+'</summary><div class="inner">'+helpBox("manual");
@@ -13953,6 +14087,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月21日","v10.28.201","メモの修正依頼に対応。簡易家計簿ページを追加（項目の追加・編集・削除、合計、コピー。ほかの画面には反映しない）。食事のセットを複数入れられるように。メモに☰ドラッグ並び替え、フォルダのピン留めを追加。運動ページの水をホームと同じ形にして連動。ホームのバックアップのお知らせにスキップ（7日間）を追加。クイック記録の家計簿から家計簿へ移動。Todoの完了確認ダイアログを廃止。インサイトの4つのボックスの文字を見やすく。設定の初期設定ガイドを削除。残高不足の画面で下の残高カードを非表示。既存の記録はそのまま"],
  ["2026年12月21日","v10.28.200","家計簿で、残高不足になっている振替・支出の記録を編集画面から削除できない問題を直した。残高不足の警告が出ていても「この記録を削除」が押せる。保存は従来どおり残高不足では押せない。既存の記録はそのまま"],
  ["2026年12月21日","v10.28.199","支出カテゴリの「家賃」「管理費」を「家賃管理費」1つにまとめた（旧カテゴリは非表示になるだけで、記録は残る）。軽作業の消費カロリーを1時間75kcalにし、運動の警告は軽作業を対象外にして、有酸素・筋トレの目安もゆるめた。残高不足の画面で閉じるボタンが押せない問題を直した。アプリページのタイルを小さくして、アイコンの横にタイトルを置いた。保存が使えない表示環境（ファイル／Googleドライブのプレビュー）で出る起動時のエラーも防いだ。既存の記録はそのまま"],
  ["2026年12月20日","v10.28.197","保存が使えない表示環境（ファイル／Googleドライブのプレビューなど）では、バックアップの保存・コピーを実行せず、公開URLで行うよう案内を出すようにした。実際には保存されていないのに「保存しました」と出る問題を防ぐ。通常の公開URLの動作と既存の記録はそのまま"],
@@ -14566,8 +14701,9 @@ function settingsHTML(){
   +'<div class="card" style="margin:12px 0 0;background:var(--tint-blue)"><b>口座・PayPayの連動</b><p class="muted" style="margin:5px 0 0">初期残高は「使い始める前の残高」です。家計簿で銀行からPayPayへ振替すると、銀行が減りPayPayが増えます。PayPayで支出するとPayPayだけが減り、残高不足の場合は不足分チャージを選べます。</p><p class="muted" style="margin:5px 0 0">今ある残高を合わせたいときは、各口座を開いて初期残高を変更してください。過去の収入・振替記録を自動で作ることはありません。</p></div></div></details>';
  h+=csvTestHTML();
  h+=imageAuditHTML();
+ h+='<details class="acc"><summary>📒 簡易家計簿</summary><div class="inner"><p class="muted">目安をメモして、コピーできるページです。項目は自分で追加・編集・削除できます。ここに入れた金額は、家計簿・残高・使えるお金など、ほかの画面には反映されません。</p><button type="button" class="btn primary full" onclick="go(\'budget\')">簡易家計簿を開く</button></div></details>';
  const hg=hogoSettings();
- h+='<details class="acc" id="hogo-section"'+(ui.openHogo?" open":"")+'><summary>生活保護費の内訳'+helpBtn("hogo")+'</summary><div class="inner">'+helpBox("hogo")
+ h+='<details class="acc" id="hogo-section"'+(ui.openHogo?" open":"")+'><summary>使えるお金の計算用（支給額の内訳）'+helpBtn("hogo")+'</summary><div class="inner">'+helpBox("hogo")
   +'<div class="grid2"><label class="field"><span>家賃扶助（円）</span><input type="text" inputmode="numeric" id="hogo-rent-aid" value="'+esc(fmtAmt(hg.rentAid||""))+'" placeholder="例：40,000" oninput="fmtMoney(this)"></label>'
   +'<label class="field"><span>生活扶助（円）</span><input type="text" inputmode="numeric" id="hogo-living-aid" value="'+esc(fmtAmt(hg.livingAid||""))+'" placeholder="例：70,000" oninput="fmtMoney(this)"></label></div>'
   +'<label class="field"><span>管理費の目安（円）</span><input type="text" inputmode="numeric" id="hogo-kanri" value="'+esc(fmtAmt(hg.kanriEstimate||""))+'" placeholder="例：5,000" oninput="fmtMoney(this)"></label>'
@@ -14581,7 +14717,7 @@ function settingsHTML(){
  h+=manageListHTML("食事セット",data.mealSets.map(s=>({id:s.id,name:s.name,icon:"⭐"})),"mealSets",true);
  h+=manageListHTML("運動の種目",data.exTypes,"exTypes",true);
  h+='<div class="set-group">使い方・確認</div>';
- h+=setupSettingsHTML();
+ /* v10.28.201: 設定の中の初期設定ガイドを削除 */
  h+=manualHTML();
  h+=exportHTML();
  /* 実機確認チェックリストは通常利用から外しました。保存データは互換性のため保持します。 */
