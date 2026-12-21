@@ -2193,8 +2193,16 @@ if(window.addEventListener){
     logAppError("読み込み","読み込めませんでした："+(t.src||t.href||t.tagName));
     return;
    }
-   logAppError("error",((e&&e.message)||"不明なエラー")+" col:"+(e&&e.colno)+" stack:"+((e&&e.error&&e.error.stack)||""),e&&e.filename,e&&e.lineno);
-   try{toast("エラーが出ました："+((e&&e.message)||"不明"))}catch(_){}
+   const msg=(e&&e.message)||"不明なエラー";
+   const masked=/^Script error\.?$/.test(String(msg).trim())&&!(e&&e.filename)&&!(e&&e.lineno)&&!(e&&e.error&&e.error.stack);
+   if(masked){
+    /* v10.33.2: Safari共有シート等で発生する詳細マスク済み外部エラー。
+       アプリ側で対処できないため、トーストは出さず記録だけ残す */
+    logAppError("外部","Script error.（詳細マスク・発生元不明）");
+    return;
+   }
+   logAppError("error",msg+" col:"+(e&&e.colno)+" stack:"+((e&&e.error&&e.error.stack)||""),e&&e.filename,e&&e.lineno);
+   try{toast("エラーが出ました："+msg)}catch(_){}
   }catch(_){}
  },true);
  window.addEventListener("unhandledrejection",e=>{
@@ -2450,7 +2458,7 @@ function undoComplete(){
  save();render();toast("元に戻しました");
 }
 function backBtnHTML(){
- if(tab==="home"||tab==="quickinput"||ui.wiz||ui.draft||!(ui.navStack&&ui.navStack.length))return "";
+ if(tab==="home"||tab==="quickinput"||tab==="search"||ui.wiz||ui.draft||!(ui.navStack&&ui.navStack.length))return "";
  if(ui.todoListForm||ui.todoFormOpen||ui.schedFormOpen||ui.finFormOpen||ui.mealForm||ui.exFormOpen||ui.contactFormOpen||ui.folderCreate)return "";
  return '<button type="button" class="back-fab" aria-label="前のページへ戻る" onclick="backNav()">←</button>';
 }
@@ -3984,8 +3992,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.33.1";
-const APP_BUILD="2026/12/22 01:58";
+const APP_VERSION="v10.33.2";
+const APP_BUILD="2026/12/22 02:05";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「かんたん入力」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -9696,7 +9704,7 @@ function feedbackPageName(){
 }
 function feedbackFabHTML(){
  if(tab==="home")return ""; /* v10.31.0: HOMEでは💬送るを出さない */
- if(tab==="feedback"||tab==="pending"||tab==="quickinput"||ui.wiz||ui.fbOpen||ui.quickAdd||ui.drawerOpen||ui.weightForm||ui.lpMenu||ui.photoViewId||ui.folderCreate||ui.editNoteId||ui.draft)return "";
+ if(tab==="feedback"||tab==="pending"||tab==="quickinput"||tab==="search"||ui.wiz||ui.fbOpen||ui.quickAdd||ui.drawerOpen||ui.weightForm||ui.lpMenu||ui.photoViewId||ui.folderCreate||ui.editNoteId||ui.draft)return "";
  if(ui.todoListForm||ui.todoFormOpen||ui.schedFormOpen||ui.finFormOpen||ui.mealForm||ui.exFormOpen||ui.contactFormOpen)return "";
  const bottom=fbFabBottom();
  return '<button type="button" class="fb-fab" style="bottom:calc('+bottom+'px + env(safe-area-inset-bottom))" aria-label="このページの修正を送る。上下に動かせます" onclick="openFeedbackSheet()" onpointerdown="fbDragStart(event)">💬 送る'+(pendingTotal()?'<span class="send-pending-badge">● '+pendingTotal()+'</span>':"")+'</button>';
@@ -14236,6 +14244,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.33.2","Safari共有ボタン等で出る「Script error.」対策。詳細がマスクされた外部由来エラーはトーストを出さず記録だけに残すよう変更。visibilitychange／pagehide／blur／freeze 時の下書き保存に再入防止と例外ガードを追加。横断検索画面では浮遊←／💬送るを出さない。既存の記録はそのまま"],
  ["2026年12月22日","v10.33.1","食事・運動の記録入力画面も入口と同じ完全全画面（背景不透明）に統一。「更新」ボタンはキャッシュ全削除＋Service Worker解除＋最新HTML到達確認をしてから再読み込みするよう強化（file://等の環境では案内へフォールバック）。バージョン切替前のバックアップ退避と、別URLでは保存領域が分かれる注意を明記。既存の記録はそのまま"],
  ["2026年12月22日","v10.33.0","仕上げ改善。簡易家計簿に引き落としトグル（支出合計への反映切替付き）を追加。クイック記録のメモを開くバーを削除しタブ切替を安全化。ヘッダーの丸ボタンと浮遊ボタンの残留を解消。設定の口座と初期残高・タバコ集計を整理し閉じるボタンを中立色に。かんたん入力の見出しと戻る／キャンセル配置を整理。食事・運動の最初の選択をフルスクリーン化。食事セットは専用ページ化し反映後はセット名＋合計kcalのまとめ表示に。ホーム編集はグループをまたいで自由移動。バックアップ警告バナーを削除。既存の記録はそのまま"],
  ["2026年12月22日","v10.32.0","ライトテーマで一部のカード・案内帯・ボタンが黒くなって読めない問題を修正（選択した背景テーマを優先）。簡易家計簿で項目追加時に入力中の数字が消える問題を修正し、収入欄と収入合計・支出合計・差し引き表示を追加。ホーム編集にミニプレビュー（イメージページ）を追加し、見た目を確認しながら選択して前へ／次へで並べ替え可能に。クイックメモをタイトル＋本文の2欄化。アプリアイコンはパステル背景をやめて枠線のみ＋大きめ表示に。左メニューの買い物カートを削除。既存の記録はそのまま"],
@@ -15872,9 +15881,13 @@ applyNightTheme();
 if(typeof window!=="undefined"&&window.addEventListener)window.addEventListener("hashchange",()=>applyDeepLink());
 if(typeof window!=="undefined"&&window.visualViewport&&window.visualViewport.addEventListener)window.visualViewport.addEventListener("resize",keyboardViewportChanged);
 if(typeof document!=="undefined"&&document.addEventListener){
- let draftTimer=null;
- document.addEventListener("input",()=>{clearTimeout(draftTimer);draftTimer=setTimeout(persistDrafts,400)});
- document.addEventListener("visibilitychange",()=>{if(document.hidden)persistDrafts();applyNightTheme()});
+ let draftTimer=null,persistBusy=false;
+ const safePersistDrafts=()=>{if(persistBusy)return;persistBusy=true;try{persistDrafts()}catch(_){}persistBusy=false};
+ document.addEventListener("input",()=>{try{clearTimeout(draftTimer);draftTimer=setTimeout(safePersistDrafts,400)}catch(_){}});
+ document.addEventListener("visibilitychange",()=>{try{if(document.hidden)safePersistDrafts();applyNightTheme()}catch(_){}});
+ window.addEventListener("pagehide",safePersistDrafts);
+ window.addEventListener("blur",safePersistDrafts);
+ document.addEventListener("freeze",safePersistDrafts);
  document.addEventListener("focusin",keyboardFocusIn);
  /* v6.7.0: 端からの横スライドでページ切替（スクロールを止めないよう passive） */
  document.addEventListener("touchstart",swipeTouchStart,{passive:true});
