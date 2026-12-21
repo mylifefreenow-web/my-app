@@ -2069,6 +2069,38 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue);outl
  .btn:active,.chip:active,.home-circle-btn:active .home-circle-ring{transform:none}
 }
 </style>
+
+<style id="my-life-home-v10-30">
+/* v10.30.0: HOMEウィジェット＋4列グリッド。!important は追加しない。 */
+.home-editrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 2px 8px}
+.home-widget{border-radius:var(--radius-card)}
+.home-widget-oneline{font-weight:800;margin:2px 2px 8px;color:var(--sub)}
+.home-quickmemo textarea{width:100%;box-sizing:border-box;scroll-margin-bottom:180px}
+.home-quickmemo .btn{scroll-margin-bottom:120px}
+.home-app-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;margin:4px 0 14px}
+.home-app{border:0;background:none;padding:4px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:44px;-webkit-tap-highlight-color:transparent}
+.home-app:active{transform:scale(.95);filter:brightness(.96)}
+.home-app-ico{position:relative;width:58px;height:58px;border-radius:14px;display:grid;place-items:center;font-size:28px;border:1px solid var(--line)}
+.home-app-label{font-size:11px;font-weight:700;color:var(--ink);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.4px}
+.home-app-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:999px;background:var(--red,#e5484d);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+.home-edit-panel .group-label{margin:12px 0 4px}
+.home-edit-row{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
+.home-edit-row:last-child{border-bottom:0}
+.home-edit-row .grow{flex:1;min-width:0;font-weight:700}
+.home-edit-btn{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:var(--radius-button);background:var(--surface);color:var(--ink);font-size:16px;cursor:pointer}
+.home-edit-btn:disabled{opacity:.35}
+.home-edit-toggle{min-width:76px;min-height:44px;border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--surface);color:var(--sub);font-weight:800;cursor:pointer}
+.home-edit-toggle.on{background:var(--blue);border-color:var(--blue);color:#fff}
+/* 下部ナビ4項目のバランス */
+.nav{justify-content:space-around}
+.nav>button{flex:1}
+.nav>.nav-plus{flex:0 0 58px}
+/* ドロワーをiPhone風の行スタイルに統一 */
+.drawer-item{border-bottom:1px solid var(--line);border-radius:0;padding-top:10px;padding-bottom:10px;min-height:52px}
+.drawer-item .ico{width:34px;height:34px;border-radius:9px;background:var(--tint-blue,rgba(120,120,128,.12));display:grid;place-items:center;flex:none}
+.drawer-sec{color:var(--sub);font-size:12px;font-weight:700}
+@media(prefers-reduced-motion:reduce){.home-app:active{transform:none}}
+</style>
 </head>
 <body>
 <div class="page" id="app"></div>
@@ -2252,7 +2284,7 @@ function seed(){return{
   {id:"quick-asagohan",kind:"mealSet",setId:"set-asagohan",setName:"朝ごはん",mealType:"breakfast",label:"朝ごはん",icon:"🌅"},
   {id:"quick-bangohan",kind:"mealSet",setId:"set-bangohan",setName:"晩ごはん",mealType:"dinner",label:"晩ごはん",icon:"🌙"},
   {id:"quick-walk30",kind:"exercise",exTypeId:"walk",minutes:30,label:"散歩30分",icon:"🏃"}],
- water:{},display:{fontScale:"normal",autoNightDark:true,handMode:"left",reduceMotion:false,memoTodoSide:"memo",swipeNav:true},homePins:[],
+ water:{},display:{fontScale:"normal",autoNightDark:true,handMode:"left",reduceMotion:false,memoTodoSide:"memo",swipeNav:true},homePins:[],homeLayout:{widgets:[{id:"weather",visible:true},{id:"progress",visible:true},{id:"quickmemo",visible:true}],apps:[{id:"schedule",visible:true},{id:"meal",visible:true},{id:"exercise",visible:true},{id:"memo",visible:true},{id:"trend",visible:true},{id:"finance",visible:true},{id:"budget",visible:true},{id:"contacts",visible:true},{id:"quickinput",visible:true},{id:"settings",visible:true},{id:"feedback",visible:true},{id:"pending",visible:true}]},
  fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:0,payments:[]},setupGuide:{skipped:{},doneSteps:[]},deviceChecks:{},morningChecks:{},bentoDismissed:{},debits:[],sleepLogs:[],sleepPending:null,usage:{},drafts:{},weatherCache:null,lastBackupAt:"",backupSkipUntil:"",simpleBudget:{items:[]},lightWorkKcalDone:false,defaultListsDone:true,defaultContactFoldersDone:true,fixFolderDone:true,fixFolderRenameDone:true,folders:[{id:"default-folder-fix",name:"muse専用 修正依頼",parentId:"",scope:"memo",deletedAt:null,stars:0,sortOrder:999,archived:false,locked:false,tags:[],color:"",updatedAt:0}],notes:[],todos:[],contacts:[],memoCats:[],memoTpls:[],pendingSends:[]
 }}
 let storageOK=true;
@@ -3678,6 +3710,7 @@ function quickAddHTML(){
   +'</div></div>';
 }
 function go(t){
+ if(t==="apps")t="home"; /* v10.30.0: 旧「アプリ」タブはホームへ集約 */
  if(t==="memotodo")t=memoTodoSide();
  if(!ui._backNav&&typeof tab!=="undefined"&&tab&&tab!==t){
   ui.navStack=ui.navStack||[];ui.navStack.push(tab);
@@ -3886,8 +3919,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.29.1";
-const APP_BUILD="2026/12/21 21:34";
+const APP_VERSION="v10.30.0";
+const APP_BUILD="2026/12/21 23:38";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「かんたん入力」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -4141,6 +4174,10 @@ function drawerHTML(){
   +drawerItemHTML("🛒","買い物カート","買うものを先に入れて、買ったら支出へ","drawerAction('shopping')",false,"")
   +drawerItemHTML("🕐","1日のタイムライン","予定・食事・運動・家計簿・Todoと記録カレンダー","drawerGo('timeline')",tab==="timeline","")
   +drawerItemHTML("🔍","横断検索","メモ・予定・家計簿・連絡帳・Todo","drawerGo('search')",tab==="search","")
+  +drawerItemHTML("✏️","かんたん入力","短い言葉で記録","drawerGo('quickinput')",tab==="quickinput","")
+  +drawerItemHTML("📒","簡易家計簿","目安の計算・コピー","drawerGo('budget')",tab==="budget","")
+  +drawerItemHTML("💬","フィードバック","修正をまとめて送る","drawerGo('feedback')",tab==="feedback","")
+  +drawerItemHTML("●","送信保留","選んでまとめて送る","drawerGo('pending')",tab==="pending",pendingTotal()?badgeLabel(pendingTotal()):"")
   +'<p class="drawer-foot">記録はこの端末の中に保存されます。<br>設定は右上の設定からも開けます。</p>'
   +'</aside></div>';
  return h;
@@ -4721,8 +4758,7 @@ function render(){
   '<button class="'+(tab==="home"?"on":"")+'" onclick="go(\'home\')"><span class="ico">🏠</span>今日</button>'
   +'<button class="'+(tab==="timeline"?"on":"")+'" onclick="go(\'timeline\')"><span class="ico">🕐</span>記録</button>'
   +'<button class="nav-plus" aria-label="記録を追加" onclick="ui.quickAdd=true;render()">＋</button>'
-  +'<button class="'+(tab==="search"?"on":"")+'" onclick="go(\'search\')"><span class="ico">🔍</span>検索</button>'
-  +'<button class="'+(tab==="apps"?"on":"")+'" onclick="go(\'apps\')"><span class="ico">▦</span>アプリ'+badgeHTML(pendingTotal())+'</button>';
+  +'<button class="'+(tab==="search"?"on":"")+'" onclick="go(\'search\')"><span class="ico">🔍</span>検索</button>';
  const warn=saveFailureBannerHTML();
  const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,quickinput:quickInputHTML,apps:appsHTML,budget:budgetHTML,speech:speechHTML,feedback:feedbackHTML,pending:pendingHTML};
  const appEl=$("app");
@@ -5870,6 +5906,124 @@ function weightCardHTML(){
   +'<details class="acc" style="box-shadow:none;border:2px solid var(--line);margin:12px 0 0"'+(ui.weightOpen?" open":"")+'><summary onclick="ui.weightOpen=!ui.weightOpen">体重グラフと記録一覧</summary><div class="inner">'
   +weightChart()+weightListHTML(14)+"</div></details></div>";
 }
+/* ---------- v10.30.0: HOMEウィジェット＋4列アプリアイコン ---------- */
+const HOME_WIDGETS=[["weather","天気・一言"],["progress","今日の進み具合"],["quickmemo","クイックメモ"]];
+const HOME_APPS=[["schedule","📅","予定","#ffe1e1"],["meal","🍚","食事","#ffe4cf"],["exercise","🏃","運動","#dff3e6"],
+ ["memo","📝","メモ","#fff0c2"],["trend","✨","インサイト","#e6defc"],["finance","👛","家計簿","#dbeafe"],
+ ["budget","📒","簡易家計簿","#dff3e6"],["contacts","📇","連絡帳","#ffe1e1"],["quickinput","✏️","かんたん入力","#fff0c2"],
+ ["settings","⚙️","設定","#e6defc"],["feedback","💬","フィードバック","#dbeafe"],["pending","●","送信保留","#ffe4cf"]];
+function homeLayout(){
+ const norm=(list,defs)=>{
+  const out=[],seen=new Set();
+  if(Array.isArray(list))for(const x of list){
+   if(!x||typeof x!=="object"||seen.has(x.id))continue;
+   if(!defs.some(d=>d[0]===x.id))continue;
+   seen.add(x.id);out.push({id:x.id,visible:x.visible!==false});
+  }
+  for(const d of defs)if(!seen.has(d[0]))out.push({id:d[0],visible:true});
+  return out;
+ };
+ const cur=(data.homeLayout&&typeof data.homeLayout==="object"&&!Array.isArray(data.homeLayout))?data.homeLayout:{};
+ const layout={widgets:norm(cur.widgets,HOME_WIDGETS),apps:norm(cur.apps,HOME_APPS)};
+ data.homeLayout=layout;
+ return layout;
+}
+function toggleHomeLayoutItem(kind,id){
+ const layout=homeLayout(),list=layout[kind];
+ const it=list.find(x=>x.id===id);if(!it)return;
+ it.visible=!it.visible;data.homeLayout=layout;save();render();
+}
+function moveHomeLayoutItem(kind,id,dir){
+ const layout=homeLayout(),list=layout[kind];
+ const i=list.findIndex(x=>x.id===id),j=i+dir;
+ if(i<0||j<0||j>=list.length)return;
+ const tmp=list[i];list[i]=list[j];list[j]=tmp;
+ data.homeLayout=layout;save();render();
+}
+function homeQuickMemoFocus(el){
+ /* キーボード表示時に保存ボタンまで見える位置へ寄せる（下部ナビとの干渉回避） */
+ setTimeout(()=>{try{el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"center"})}catch(e){}},250);
+}
+function saveHomeQuickMemo(){
+ const el=document.getElementById("home-quick-memo");
+ const text=String((el&&el.value)||ui.homeQuickMemoDraft||"").trim();
+ if(!text){toast("メモの内容を入力してください");if(el)el.focus();return}
+ const firstLine=text.split(/\n/)[0].trim();
+ const fid=defaultNoteFolderId();
+ data.notes.push({id:uid(),folderId:fid,title:firstLine.slice(0,40)||"クイックメモ",body:text,html:"",kind:"note",items:[],
+  stars:0,pinned:false,archived:false,locked:false,tags:[],color:"",catId:"",
+  sortOrder:nextMemoSortOrder(fid),updatedAt:Date.now(),deletedAt:null,due:"",dueTime:"",todoDone:false});
+ ui.homeQuickMemoDraft="";markStage(76);save();toast("メモに保存しました");render();
+}
+function homeWidgetHTML(id){
+ if(id==="weather"){
+  return '<section class="home-widget" aria-label="天気・一言">'
+   +'<p class="home-widget-oneline">今日を記録して、明日を楽に</p>'+weatherHTML()+'</section>';
+ }
+ if(id==="progress"){
+  const st=streakInfo(),b=balanceToday(),bd=navBadges();
+  const bal=b.ready?"摂取 "+num(b.intake)+"kcal・消費 "+num(b.consumption)+"kcal"
+   +(b.target!==null?(b.remain>=0?"・あと "+num(b.remain)+"kcal":"・"+num(-b.remain)+"kcal オーバー"):"")
+   :"プロフィールを入れると分かります";
+  const remain=bd.home+bd.meal+bd.exercise+bd.schedule;
+  return '<section class="home-widget card" role="button" tabindex="0" aria-label="今日の進み具合" onclick="go(\'trend\')">'
+   +'<h2 class="h2">✅ 今日の進み具合</h2><p class="muted" style="margin:4px 0 0">'
+   +(st.count>0?"連続記録 "+st.count+"日目":"連続記録はまだ0日")
+   +(remain>0?"・未完了 "+remain+"件":"・全部済んでいます")+"・"+bal+'</p></section>';
+ }
+ if(id==="quickmemo"){
+  return '<section class="home-widget card home-quickmemo" aria-label="クイックメモ">'
+   +'<h2 class="h2">📝 クイックメモ</h2>'
+   +'<textarea id="home-quick-memo" rows="3" placeholder="ここに書いて保存すると、メモに入ります" aria-label="クイックメモの内容"'
+   +' oninput="ui.homeQuickMemoDraft=this.value" onfocus="homeQuickMemoFocus(this)">'+esc(ui.homeQuickMemoDraft||"")+'</textarea>'
+   +'<button type="button" class="btn primary full" style="margin-top:8px" onclick="saveHomeQuickMemo()">保存</button></section>';
+ }
+ return "";
+}
+function homeAppGridHTML(layout){
+ const visible=layout.apps.filter(x=>x.visible);
+ if(!visible.length)return '<p class="muted">表示中のアイコンがありません。「編集」から追加できます。カテゴリは左メニューからも開けます。</p>';
+ return '<div class="home-app-grid" aria-label="アプリ">'
+  +visible.map(x=>{
+    const app=HOME_APPS.find(a=>a[0]===x.id);
+    const badge=(x.id==="pending"||x.id==="memo")&&pendingTotal()
+     ?'<span class="home-app-badge" aria-label="送信保留'+pendingTotal()+'件">'+badgeLabel(pendingTotal())+'</span>':"";
+    return '<button type="button" class="home-app" onclick="go(\''+x.id+'\')" aria-label="'+esc(app[2])+'">'
+     +'<span class="home-app-ico" style="background:'+app[3]+'">'+app[1]+badge+'</span>'
+     +'<span class="home-app-label">'+esc(app[2])+'</span></button>';
+   }).join("")
+  +'</div>';
+}
+function homeEditPanelHTML(layout){
+ const row=(kind,id,name,arrows)=>{
+  const list=layout[kind],i=list.findIndex(x=>x.id===id),it=list[i];
+  return '<div class="home-edit-row"><span class="grow">'+esc(name)+'</span>'
+   +'<button type="button" class="home-edit-btn" aria-label="'+esc(name)+'を前へ" '+(i<=0?"disabled ":"")
+   +'onclick="moveHomeLayoutItem(\''+kind+'\',\''+id+'\',-1)">'+arrows[0]+'</button>'
+   +'<button type="button" class="home-edit-btn" aria-label="'+esc(name)+'を後へ" '+(i>=list.length-1?"disabled ":"")
+   +'onclick="moveHomeLayoutItem(\''+kind+'\',\''+id+'\',1)">'+arrows[1]+'</button>'
+   +'<button type="button" class="home-edit-toggle'+(it.visible?" on":"")+'" aria-pressed="'+it.visible+'"'
+   +' onclick="toggleHomeLayoutItem(\''+kind+'\',\''+id+'\')">'+(it.visible?"表示中":"非表示")+'</button></div>';
+ };
+ let h='<div class="card home-edit-panel"><h2 class="h2">ホームの編集</h2>'
+  +'<p class="muted" style="margin:4px 0 8px">表示するものと順番を選べます。非表示にしたカテゴリも左メニューと検索から開けます。</p>'
+  +'<p class="group-label">ウィジェット</p>';
+ for(const x of layout.widgets)h+=row("widgets",x.id,(HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id,["↑","↓"]);
+ h+='<p class="group-label">アプリアイコン</p>';
+ for(const x of layout.apps)h+=row("apps",x.id,(HOME_APPS.find(a=>a[0]===x.id)||[])[2]||x.id,["←","→"]);
+ return h+'</div>';
+}
+function homeLayoutHTML(){
+ const layout=homeLayout();
+ let h='<div class="home-editrow"><span class="group-label" style="margin:0">ウィジェット</span>'
+  +'<button type="button" class="btn small" aria-pressed="'+(!!ui.homeEdit)+'"'
+  +' onclick="ui.homeEdit=!ui.homeEdit;render()">'+(ui.homeEdit?"完了":"編集")+'</button></div>';
+ if(ui.homeEdit)h+=homeEditPanelHTML(layout);
+ for(const x of layout.widgets)if(x.visible)h+=homeWidgetHTML(x.id);
+ h+='<p class="group-label">アプリ</p>'+homeAppGridHTML(layout);
+ return h;
+}
+
 function homeHTML(){
  const b=balanceToday(),ms=monthSummary(today().slice(0,7));
  /* ホームの「次の予定」では、終了時刻を過ぎた今日の予定は出さない（進行中は残す） */
@@ -5887,9 +6041,7 @@ function homeHTML(){
  let h=headerHTML();
  /* お知らせはあるときだけ、メニューの上に小さく */
  h+='<div class="home-top">';
- h+='<p class="muted" style="font-weight:900;margin:2px 2px 10px">今日を記録して、明日を楽に</p>';
  h+=morningEntryHTML();
- h+=weatherHTML();
  h+=backupReminderHTML();
  h+=balanceGuideHTML();
  h+=fixedHomeLinkHTML();
@@ -5897,6 +6049,7 @@ function homeHTML(){
  h+=draftNoticeHTML();
  h+=eveNoticeHTML();
  h+=bentoProposalHTML();
+ h+=homeLayoutHTML();
  /* 次の予定の要約と詳細 */
  let schedSummary,schedDetail='<div class="card">';
  if(ongoing){
@@ -5954,9 +6107,6 @@ function homeHTML(){
   badge:bd.home+bd.meal+bd.exercise+bd.schedule});
  todayItems.push({id:"schedule",icon:"📅",title:"次の予定",summary:schedSummary,detail:schedDetail,badge:bd.schedule});
  h+='<div class="gamemenu">';
- if(!morningVisible())h+='<div class="card" role="button" tabindex="0" onclick="go(\'trend\')"><h2 class="h2">✅ 今日の進み具合</h2><p class="muted" style="margin:4px 0 0">'
-  +(st.count>0?"連続記録 "+st.count+"日目":"連続記録はまだ0日")
-  +"・"+balSummary+'</p></div>';
  h+=homeWaterHTML();
  h+=nowCardHTML();
  const qtab=(ui.wiz||ui.draft)?"quickinput":(ui.quickTab||"memo");
@@ -13911,6 +14061,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月21日","v10.30.0","ホームをウィジェット＋4列アプリアイコン構成に変更。天気・一言／今日の進み具合／クイックメモのウィジェットと各カテゴリのアイコンを、ホームの「編集」から表示・非表示と並べ替えができるようにした。下部ナビの「アプリ」タブを廃止してホームに集約（非表示にしたカテゴリも左メニューと検索から開けます）。クイックメモはホームで書いて保存するだけでメモに保存されます。既存の記録はそのまま"],
  ["2026年12月21日","v10.29.1","操作まわりの微調整。削除の取り消し表示を5秒に延長、ボタン文言を「保存」「キャンセル」に統一、予定フォームのエラーと入力欄を関連付け（読み上げ対応）、使われていない下部ナビ横スクロールの残骸を削除。既存の記録はそのまま"],
  ["2026年12月21日","v10.29.0","iPhone標準アプリ風のデザインに統一（カードの角丸16px、影と装飾を整理、ヘッダー右端に◯ホームボタンを追加）。ミカサ関連の表示・キーワード・学習データを削除し、入力は「かんたん入力」に整理（質問に答える入力と短い言葉の読み取りはそのまま使えます）。既存の記録はそのまま"],
  ["2026年12月21日","v10.28.203","過去の軽作業の記録のカロリーを、1時間75kcalの計算に直した（軽作業の記録だけ。元のカロリーは記録の中に残してあり、1回だけ実行）。ほかの記録はそのまま"],
@@ -14831,6 +14982,7 @@ function validateBackupData(d){
  if(d.display!==undefined&&d.display.memoTodoSide!==undefined&&!["memo","list","todo"].includes(d.display.memoTodoSide))return"メモ・Todo表示の設定データが不正です";
  if(d.display!==undefined&&d.display.swipeNav!==undefined&&typeof d.display.swipeNav!=="boolean")return"スライド切替の設定データが不正です";
  if(d.homePins!==undefined&&(!Array.isArray(d.homePins)||d.homePins.some(x=>typeof x!=="string")))return"お気に入りピンのデータが不正です";
+ if(d.homeLayout!==undefined&&(!d.homeLayout||typeof d.homeLayout!=="object"||Array.isArray(d.homeLayout)))return"ホーム表示設定のデータが不正です";
  if(d.usage!==undefined){
   if(!isObj(d.usage))return"よく使う順のデータが不正です";
   for(const k in d.usage){
@@ -15325,6 +15477,8 @@ setupGuideData();deviceChecksData();morningChecksData();
  if(typeof data.display.swipeNav!=="boolean")data.display.swipeNav=true;
  if(!Array.isArray(data.homePins))data.homePins=[];
  data.homePins=data.homePins.filter(id=>PIN_ITEMS.some(x=>x[0]===id));
+ /* v10.30.0: ホーム表示設定（無ければ追加・壊れていれば既定に戻す。旧バックアップでも壊れない） */
+ if(typeof homeLayout==="function")data.homeLayout=homeLayout();
  if(!data.usage||typeof data.usage!=="object"||Array.isArray(data.usage))data.usage={};
  for(const k in data.usage)if(!data.usage[k]||typeof data.usage[k]!=="object"||Array.isArray(data.usage[k]))data.usage[k]={};
  if(!data.drafts||typeof data.drafts!=="object"||Array.isArray(data.drafts))data.drafts={};
