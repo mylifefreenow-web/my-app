@@ -71,8 +71,15 @@ function when(iso){try{return new Date(iso).toLocaleString("ja-JP",{timeZone:"As
 function load(){
  fetch(API+"/entries").then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(d){
   var es=(d.entries||[]).slice().reverse();
-  list.innerHTML=es.length?es.map(function(e,ix){var nw=new Date(e.at).getTime()>lastSeen;return '<div class="entry'+cls(e.name)+'"><p class="who">'+esc(e.name)+'：'+esc(when(e.at))+'</p><p>'+esc(e.body).replace(/\n/g,"<br>")+'</p></div>';}).join(""):'<div class="card"><p class="small">まだ新着の書き込みはありません。</p></div>';
- try{localStorage.setItem("kaigishitsu-seen",Date.now());}catch(e){}
+  function card(e,ix){var nw=new Date(e.at).getTime()>lastSeen;return '<div class="entry'+cls(e.name)+'"><p class="who">'+esc(e.name)+'：'+esc(when(e.at))+(nw?' <span style="background:#ff3b30;color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800">新着</span>':'')+(ix===0?' <span style="background:#ff9500;color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800">最新</span>':'')+'</p><p>'+esc(e.body).replace(/\n/g,"<br>")+'</p></div>';}
+  var todayStr=new Date().toLocaleDateString("ja-JP",{timeZone:"Asia/Tokyo"});
+  var todays=es.filter(function(e){return new Date(e.at).toLocaleDateString("ja-JP",{timeZone:"Asia/Tokyo"})===todayStr;});
+  var olds=es.filter(function(e){return todays.indexOf(e)<0;});
+  var html="";
+  html+=todays.length?'<h3>今日</h3>'+todays.map(function(e){return card(e,es.indexOf(e));}).join(""):'<div class="card"><p class="small">今日の書き込みはまだありません。</p></div>';
+  if(olds.length)html+='<details><summary style="font-size:17px;font-weight:800;padding:12px;cursor:pointer">今日以前（'+olds.length+'件、タップで開く）</summary>'+olds.map(function(e){return card(e,es.indexOf(e));}).join("")+'</details>';
+  list.innerHTML=html;
+try{localStorage.setItem("kaigishitsu-seen",Date.now());}catch(e){}
  }).catch(function(){list.innerHTML='<div class="card"><p class="small">受け付けの準備中です。少し待ってから「更新」を押してください。</p></div>';});
 }
 document.getElementById("kf-send").addEventListener("click",function(){
