@@ -3984,8 +3984,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.33.0";
-const APP_BUILD="2026/12/22 01:38";
+const APP_VERSION="v10.33.1";
+const APP_BUILD="2026/12/22 01:58";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「かんたん入力」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -7213,7 +7213,7 @@ if(f.inputKind)h+='<div class="field"><span>'+(f.inputKind==="drink"?"飲み物"
  h+="</div>";
  if(ui.mealSetOpen)h+=editSheetHTML("⭐ セットから選ぶ","ui.mealSetOpen=false;render()",
    '<p class="muted" style="margin:0 0 10px">タップすると食事入力に反映されます。</p>'+mealSetCardsHTML("applyMealSet"),null,"full-select");
- return editSheetHTML(title,"closeMealSub()",h+mealBarHTML());
+ return editSheetHTML(title,"closeMealSub()",h+mealBarHTML(),null,"full-select meal-input-sheet");
 }
 function openMealStats(){ui.mealView="stats";render();window.scrollTo(0,0)}
 function mealStatsHTML(){
@@ -8381,7 +8381,7 @@ function exSheetHTML(){
   +'<button type="button" class="btn full" onclick="closeExForm()">戻る</button>'
   +(f.id?'<button type="button" class="btn danger sub full" onclick="deleteEx()">削除</button>':"")+'</div>';
  h+="</div>";
- return editSheetHTML(title,"closeExForm()",h,null,"ex-sheet");
+ return editSheetHTML(title,"closeExForm()",h,null,"ex-sheet full-select");
 }
 function syncExForm(){const f=ui.exForm;if(!f)return;
  /* 軽作業は2時間／4時間の2択で分数入力欄がない。種目切替直後の再描画で
@@ -14143,22 +14143,45 @@ function closeUpdatePopup(){
  const wrap=document.getElementById("update-popup");
  if(wrap)wrap.innerHTML="";
 }
-function reloadFresh(btn){
+async function reloadFresh(btn){
  if(btn){btn.disabled=true;btn.textContent="更新中…"}
  try{sessionStorage.setItem(UPDATE_PENDING_KEY,JSON.stringify({from:APP_VERSION,at:Date.now()}))}catch(e){}
  try{localStorage.setItem(UPDATE_PENDING_KEY,JSON.stringify({from:APP_VERSION,at:Date.now()}))}catch(e){}
- showUpdatePopup("更新しています","しばらくお待ちください…",true);
- setTimeout(()=>{
-  try{
-   const u=new URL(location.href);
-   u.searchParams.set("r",String(Date.now()));
-   location.replace(u.toString());
-  }catch(e){
-   try{location.href=location.pathname+'?r='+Date.now()}catch(e2){location.reload(true)}
+ if(location.protocol==="file:"){
+  showUpdatePopup("更新について","この開き方（ファイル直接）では最新版の取得ができません。GitHub PagesのURLをSafariで開いてから「更新」を押してください。記録は消えていません。",false);
+  if(btn){btn.disabled=false;btn.textContent="更新"}
+  render();return;
+ }
+ showUpdatePopup("更新しています","キャッシュを消して最新版を確認しています…",true);
+ try{
+  if(window.caches&&caches.keys){
+   const keys=await caches.keys();
+   await Promise.all(keys.map(k=>caches.delete(k).catch(()=>false)));
   }
- },450);
+ }catch(e){}
+ try{
+  if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){
+   const regs=await navigator.serviceWorker.getRegistrations();
+   await Promise.all(regs.map(r=>r.unregister().catch(()=>false)));
+  }
+ }catch(e){}
+ try{
+  const u=new URL(location.href);
+  u.searchParams.set("_t",String(Date.now()));
+  try{await fetch(u.toString(),{cache:"reload",credentials:"same-origin"})}catch(e){}
+  location.replace(u.toString());
+ }catch(e){
+  try{location.href=location.pathname+"?_t="+Date.now()}catch(e2){location.reload()}
+ }
 }
 function checkUpdateResult(){
+ try{
+  const u=new URL(location.href);
+  if(u.searchParams.has("_t")||u.searchParams.has("r")){
+   u.searchParams.delete("_t");u.searchParams.delete("r");
+   history.replaceState(null,"",u.toString());
+  }
+ }catch(e){}
  let pending=null,last=null;
  try{pending=JSON.parse(sessionStorage.getItem(UPDATE_PENDING_KEY)||"null")}catch(e){}
  if(!pending){try{pending=JSON.parse(localStorage.getItem(UPDATE_PENDING_KEY)||"null")}catch(e){}}
@@ -14203,6 +14226,9 @@ function aboutAppHTML(){
   +fmtBytes(bytes)+' 使用中（目安 約5MBの'+pct+'%）</span></div>';
  if(!ok)h+='<p class="muted">この開き方では記録が保存できません。Safariで開いてホーム画面に追加し、アイコンから使ってください。</p>';
  h+='<button type="button" class="btn full" onclick="reloadFresh(this)">更新を確認して再読み込み</button>';
+ h+='<p class="muted">バージョン切替・HTML差し替え・復元テストの前には、この設定画面からJSONバックアップを保存して退避してください。'
+  +'「更新」はキャッシュを消して最新HTMLを読み直しますが、記録（localStorage）は消しません。'
+  +'ただし別のURL・別ファイル名で開くと保存領域が分かれて「記録が消えたように見える」ことがあります。その場合は元のURLで開き直してください。</p>';
  return h+"</div></details>";
 }
 
@@ -14210,6 +14236,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.33.1","食事・運動の記録入力画面も入口と同じ完全全画面（背景不透明）に統一。「更新」ボタンはキャッシュ全削除＋Service Worker解除＋最新HTML到達確認をしてから再読み込みするよう強化（file://等の環境では案内へフォールバック）。バージョン切替前のバックアップ退避と、別URLでは保存領域が分かれる注意を明記。既存の記録はそのまま"],
  ["2026年12月22日","v10.33.0","仕上げ改善。簡易家計簿に引き落としトグル（支出合計への反映切替付き）を追加。クイック記録のメモを開くバーを削除しタブ切替を安全化。ヘッダーの丸ボタンと浮遊ボタンの残留を解消。設定の口座と初期残高・タバコ集計を整理し閉じるボタンを中立色に。かんたん入力の見出しと戻る／キャンセル配置を整理。食事・運動の最初の選択をフルスクリーン化。食事セットは専用ページ化し反映後はセット名＋合計kcalのまとめ表示に。ホーム編集はグループをまたいで自由移動。バックアップ警告バナーを削除。既存の記録はそのまま"],
  ["2026年12月22日","v10.32.0","ライトテーマで一部のカード・案内帯・ボタンが黒くなって読めない問題を修正（選択した背景テーマを優先）。簡易家計簿で項目追加時に入力中の数字が消える問題を修正し、収入欄と収入合計・支出合計・差し引き表示を追加。ホーム編集にミニプレビュー（イメージページ）を追加し、見た目を確認しながら選択して前へ／次へで並べ替え可能に。クイックメモをタイトル＋本文の2欄化。アプリアイコンはパステル背景をやめて枠線のみ＋大きめ表示に。左メニューの買い物カートを削除。既存の記録はそのまま"],
  ["2026年12月22日","v10.31.0","メモ・かんたん入力を開くときのエラー対策として、IDを画面のボタンへ埋め込む箇所を安全化。ホーム編集と左メニューにiOS風スイッチを追加し、編集画面をグループ分け。初期設定ガイドの案内とホームの💬送るボタンを削除。アプリアイコンを大きくし、青系背景をやめて設定で背景テーマ（標準ライト／ダーク／ウォーム／ミント／クラシックブルー）を選べるようにした。ヘッダータイトルの見切れと記録カレンダーの本日マーク、食事入力のセットカードとボタン・案内帯・いまの合計まわりも改善。既存の記録はそのまま"],
@@ -16043,6 +16070,14 @@ html[data-bg-theme="dark"] .mm-sheet,html[data-bg-theme="dark"] .todo-sheet,html
 .meal-set-group{border:1px solid var(--line);border-radius:14px;padding:4px 12px;margin:8px 0;background:var(--surface)}
 .back-fab,.fb-fab{z-index:20}
 .bud-total{padding-right:4px}
+</style>
+
+<style id="my-life-v10-33-1">
+/* v10.33.1: 食事・運動入力の完全全画面化。!important は増やさない。 */
+.todo-sheet.full-select .edit-sheet,.todo-sheet.full-select .card{max-width:560px;margin-left:auto;margin-right:auto}
+.todo-sheet.full-select .todo-sheet-head{position:sticky;top:0;background:var(--bg);z-index:3;padding:8px 0;max-width:560px;margin:0 auto}
+.todo-sheet.full-select .formactions{bottom:calc(84px + env(safe-area-inset-bottom))}
+.todo-sheet.full-select .livebar{bottom:6px}
 </style>
 </body>
 </html>
