@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.75";
+const APP_VERSION="v10.35.76";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4105,9 +4105,11 @@ function appHeadHTML(o){
 function menuBtnHTML(){
  return '<button type="button" class="menubtn" aria-label="メニューを開く" onclick="openDrawer()">☰</button>';
 }
+function checkNewVersion(){try{fetch(location.pathname+"?vcheck="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/APP_VERSION="(v[0-9.]+)"/);if(m&&m[1]!==APP_VERSION&&!ui._newVer){ui._newVer=m[1];render()}}).catch(()=>{})}catch(e){}}
+setTimeout(checkNewVersion,3000);setInterval(checkNewVersion,60000);
 function headMenuHTML(){
  const bs="border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer";
- return '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px"><button type="button" style="'+bs+'" aria-label="バージョンと更新" onclick="go(&#39;version&#39;)">'+APP_VERSION+'</button>'
+ return '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px"><button type="button" style="'+bs+'" aria-label="バージョンと更新" onclick="go(&#39;version&#39;)">'+(ui._newVer?"更新してください":APP_VERSION)+'</button>'
   +'<button type="button" style="'+bs+'" onclick="go(&#39;widgetroom&#39;)">ウィジェット</button></div>';
 }
 function healthPageHTML(){
@@ -14528,6 +14530,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.76","新版があると右上が「更新してください」になる。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.75","≡を左端へ移動し項目名の縦折れを修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.74","ウィジェット部屋リストの左余白を広げ戻るボタンとの重なりを解消。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.73","≡ドラッグの当たり判定を大きくし感度を上げた。既存の記録はそのまま"],
