@@ -2044,17 +2044,20 @@ input[type=text],input[type=number],input[type=date],textarea,select{border-radi
  box-shadow:inset 0 1px 2px rgba(0,0,0,.08),inset 0 0 0 3px rgba(255,255,255,.35),0 0 0 3px var(--header-home-fill),0 0 0 4px color-mix(in srgb,var(--header-home-ring) 35%,transparent);
  transition:transform .12s ease-out,border-width .12s ease-out,box-shadow .12s ease-out,filter .12s ease-out;
 }
-.home-circle-ring.small{width:22px;height:22px;margin:0 auto}
+.home-circle-ring.small{width:31px;height:31px;margin:0 auto}
 .home-circle-btn:active .home-circle-ring{
  filter:brightness(.92);transform:scale(.93);border-width:2.5px;
  box-shadow:inset 0 1px 3px rgba(0,0,0,.14),inset 0 0 0 3px rgba(255,255,255,.35),0 0 0 3px var(--header-home-fill),0 0 0 5px color-mix(in srgb,var(--header-home-ring) 55%,transparent);
 }
-.nav .home-circle-btn{flex:1;width:auto;height:56px;min-height:56px}
-.nav .home-circle-ring{width:40px;height:40px;border-width:2px}
+.nav .home-circle-btn{flex:1;width:auto;height:64px;min-height:64px;align-self:flex-end;margin-bottom:-6px}
+.nav .home-circle-btn:only-child{margin-bottom:0}
+.nav .home-circle-ring{width:56px;height:56px;border-width:3px;box-shadow:inset 0 1px 2px rgba(0,0,0,.08),inset 0 0 0 4px rgba(255,255,255,.35),0 0 0 4px var(--header-home-fill),0 0 0 6px color-mix(in srgb,var(--header-home-ring) 35%,transparent)}
 .nav .home-circle-btn:active{transform:none}
-.nav .home-circle-btn:active .home-circle-ring{border-width:3px}
+.nav .home-circle-btn:active .home-circle-ring{border-width:4px;box-shadow:inset 0 1px 3px rgba(0,0,0,.14),inset 0 0 0 4px rgba(255,255,255,.35),0 0 0 4px var(--header-home-fill),0 0 0 7px color-mix(in srgb,var(--header-home-ring) 55%,transparent)}
+/* 全画面シート表示中は◯を隠し、最下部ボタンに被らないようにする */
+html.full-sheet-open .nav .home-circle-btn{visibility:hidden;pointer-events:none}
 /* ◯タップ時の波紋: 指で隠れても分かるよう外側へ広がって消える（約0.35秒） */
-.home-ripple{position:fixed;z-index:600;pointer-events:none;border-radius:var(--radius-pill);border:2px solid var(--header-home-ring);box-sizing:border-box;transform:translate(-50%,-50%) scale(.55);opacity:.75;animation:home-ripple .35s ease-out forwards}
+.home-ripple{position:fixed;z-index:600;pointer-events:none;border-radius:var(--radius-pill);border:3px solid var(--header-home-ring);box-sizing:border-box;transform:translate(-50%,-50%) scale(.55);opacity:.75;animation:home-ripple .35s ease-out forwards}
 @keyframes home-ripple{to{transform:translate(-50%,-50%) scale(1.9);opacity:0}}
 .apphead .menubtn,.apphead .setbtn,.apphead .backbtn{min-width:44px;min-height:44px}
 /* ◯追加で狭くなるヘッダーは、タイトル側を詰めて3ボタンの押しやすさを優先する */
@@ -4064,7 +4067,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.48";
+const APP_VERSION="v10.36.49";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4504,6 +4507,8 @@ function renderDrawer(){
 function syncSheetScrollLock(){
  const app=$("app");
  const open=!!(ui.drawerOpen||(app&&app.querySelector&&app.querySelector(".todo-sheet,.mm-overlay,.photoviewer")));
+ const fullSheet=!!(ui.quickAdd||ui.finBalanceOpen||ui.folderOpen||ui.dupCheck||(app&&app.querySelector&&app.querySelector(".todo-sheet.fin-full,.todo-sheet.sched-full,.todo-sheet.full-select,.quickadd-full,#fin-balance-panel,details.acc.fin-page[open]")));
+ if(document.documentElement&&document.documentElement.classList)document.documentElement.classList.toggle("full-sheet-open",fullSheet);
  if(document.documentElement&&document.documentElement.classList)document.documentElement.classList.toggle("sheet-open",open);
  if(document.body&&document.body.classList)document.body.classList.toggle("sheet-open",open);
  if(document.body&&document.body.style)document.body.style.overflow=open?"hidden":"";
@@ -5087,7 +5092,7 @@ function render(){
   const act=id==="quickadd"?"ui.quickAdd=true;render()":"go('"+(id==="homebtn"?"home":id)+"')";
   if(id==="homebtn")return '<button class="home-circle-btn" onclick="homeRipple(event);'+act+'" aria-label="ホーム"><span class="home-circle-ring"></span></button>';
   return '<button class="'+(active?"on":"")+'" onclick="'+act+'"><span class="ico">'+iosSVG(id,22,"currentColor")+'</span>'+esc(o[2])+'</button>'}).join("");
- $("nav").style.cssText=dockTabs().length===1&&dockTabs()[0]==="homebtn"?"background:transparent;border:0;box-shadow:none":"";
+ $("nav").style.cssText=dockTabs().length===1&&dockTabs()[0]==="homebtn"?"background:transparent;border:0;box-shadow:none;bottom:calc(2px + env(safe-area-inset-bottom));padding-top:0;padding-bottom:0":"";
  const warn=saveFailureBannerHTML();
  const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,quickinput:quickInputHTML,apps:appsHTML,budget:budgetHTML,speech:speechHTML,feedback:feedbackHTML,pending:pendingHTML,kaigishitsu:kaigishitsuHTML,version:versionHTML,health:healthPageHTML,widgetroom:widgetRoomHTML,backup:backupPageHTML,sleep:healthPageHTML,condition:healthPageHTML};
  const appEl=$("app");
@@ -14590,6 +14595,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.36.49","下の◯ホームボタンを大きく下端寄せにし、全画面シート表示中は非表示に。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.48","下の◯ホームボタンにタップ時の波紋を追加。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.47","下の◯ホームボタンに二重リングと押下時の手応えを追加。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.46","家計簿確認画面のサマリーを2×2表示に。既存の記録はそのまま"],
