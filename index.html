@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.47";
+const APP_VERSION="v10.35.48";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4131,6 +4131,11 @@ function saveCondition(score){
  const el=document.getElementById("cond-memo");if(el)rec.memo=el.value;
  save();toast("体調を保存しました");render();
 }
+function setAllHomeVisible(on){
+ const layout=homeLayout();
+ layout.widgets.forEach(x=>x.visible=on);layout.apps.forEach(x=>x.visible=on);
+ data.homeLayout=layout;save();render();toast(on?"全てONにしました":"全てOFFにしました");
+}
 function widgetRoomHTML(){
  const layout=homeLayout();
  const row=(kind,id,name)=>{
@@ -4173,6 +4178,7 @@ function widgetRoomHTML(){
    +'</div></div>';
  }
  let h=appHeadHTML({title:"ウィジェット"});
+ h+='<div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="btn" style="flex:1" onclick="setAllHomeVisible(true)">全ON</button><button type="button" class="btn" style="flex:1" onclick="setAllHomeVisible(false)">全OFF</button></div>';
  const visW=layout.widgets.filter(x=>x.visible);
  const wSpan={morning:4,weather:2,now:2,water:2,progress:4,quickmemo:4};
  const wRow='<div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;padding-bottom:2px">'
@@ -14455,6 +14461,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.48","ウィジェット部屋に全ON／全OFFボタンを追加。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.47","フォルダ全画面で文字が切れないようボタン文字を調整。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.46","フォルダ画面を背景なしの全画面固定表示にした（スクロールなし）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.45","ウィジェット部屋の位置番号をフォルダ表示に合わせ、フォルダ長押し時のiPhone表示を安定化。既存の記録はそのまま"],
