@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.18";
+const APP_VERSION="v10.35.19";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4144,7 +4144,7 @@ function widgetRoomHTML(){
  const prevW=layout.widgets.filter(x=>x.visible).map(x=>'<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px 0;font-weight:700">'+esc((HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)+'</div>').join("");
  const prevA=layout.apps.filter(x=>x.visible).map(x=>{const a=HOME_APPS.find(v=>v[0]===x.id)||[];return '<div style="text-align:center;font-size:12px;font-weight:700"><div style="font-size:24px">'+(a[1]||"")+'</div>'+esc(a[2]||x.id)+'</div>'}).join("");
  let h=appHeadHTML({title:"ウィジェット"});
- h+='<div class="card"><h3>プレビュー</h3>'+(prevW||'<p class="muted">ウィジェットなし</p>')
+ h+='<div class="card" style="position:sticky;top:8px;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.15)"><h3>プレビュー</h3>'+(prevW||'<p class="muted">ウィジェットなし</p>')
   +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px">'+prevA+'</div></div>';
  h+=sec("今日の情報",layout.widgets.map(x=>row("widgets",x.id,(HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)).join(""));
  for(const[g,ids]of HOME_APP_GROUPS){
@@ -14307,6 +14307,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.19","ウィジェット部屋のプレビューを上部に固定し、見ながら並べ替え・ON/OFFできるようにした。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.18","ウィジェット部屋にリアルタイムプレビューと上下左右の並べ替えボタンを追加。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.17","ウィジェット特別部屋を追加。ヘッダーのバージョン番号の下から開き、ジャンル分け＋iPhone設定風トグルで表示ON/OFFできる。既存の編集・左メニューはそのまま"],
  ["2026年12月22日","v10.35.16","左メニューに「体調・睡眠」追加、体調・睡眠画面の下部余白確保、全OFF時に新アイコンが自動ON復帰しないよう修正。既存の記録はそのまま"],
