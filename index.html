@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.25";
+const APP_VERSION="v10.35.26";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4161,7 +4161,9 @@ function widgetRoomHTML(){
    +'</div></div>';
  }
  let h=appHeadHTML({title:"ウィジェット"});
- h+='<div style="position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.08);padding:10px 4px">'+dock+'</div>';
+ const dockRows=Math.max(1,Math.ceil(visApps.length/4));
+ h+='<div style="height:'+(dockRows*68+24)+'px"></div>'
+  +'<div style="position:fixed;top:0;left:0;right:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.12);padding:calc(8px + env(safe-area-inset-top)) 16px 10px">'+dock+'</div>';
  h+=sec("今日の情報",layout.widgets.map(x=>row("widgets",x.id,(HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)).join(""));
  for(const[g,ids]of HOME_APP_GROUPS){
   h+=sec(g,layout.apps.filter(x=>ids.includes(x.id)).map(x=>row("apps",x.id,(HOME_APPS.find(a=>a[0]===x.id)||[])[2]||x.id)).join(""));
@@ -14343,6 +14345,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.26","ウィジェット部屋のアイコンドックを画面上部に固定（fixed）し、スクロールしても常に見えるようにした。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.25","ウィジェット部屋のテキストプレビューを削除し、アイコンドックだけにした。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.24","v10.35.23の構文エラーを修正し真っ白画面を解消。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.23","並び替えを「水」パターンの左／右ステッパーへ刷新。展開チップ廃止、端ではボタン無効化。既存の記録はそのまま"],
