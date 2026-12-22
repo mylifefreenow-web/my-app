@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.54";
+const APP_VERSION="v10.35.55";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6302,19 +6302,33 @@ function startIconLongPress(id){
 function cancelIconLongPress(){if(ui._lpTimer){clearTimeout(ui._lpTimer);ui._lpTimer=null}}
 function autoFolderName(items){
  const has=id=>items.includes(id);
- if(has("meal")&&has("exercise"))return "健康";
- if(has("meal")&&has("health"))return "健康";
- if(has("exercise")&&has("health"))return "健康";
- if(has("finance")||has("budget"))return items.every(id=>["finance","budget","contacts","quickinput"].includes(id))?"お金と暮らし":"お金";
- if(has("schedule")&&has("memo"))return "予定とメモ";
- if(has("schedule"))return "予定";
- if(has("memo")&&has("insight"))return "記録";
- if(has("settings")||has("feedback")||has("pending"))return "管理";
- if(has("contacts")||has("quickinput"))return "暮らし";
- const cats={meal:"記録",exercise:"記録",memo:"記録",insight:"記録",health:"記録"};
- const cs=[...new Set(items.map(id=>cats[id]).filter(Boolean))];
- if(cs.length===1)return cs[0];
- return "毎日";
+ const n=items.length;
+ let name;
+ if(has("meal")&&has("exercise")&&has("health"))name="健康管理";
+ else if((has("meal")||has("exercise"))&&has("health"))name="健康";
+ else if(has("meal")&&has("exercise"))name="食事と運動";
+ else if(has("finance")&&has("budget"))name="家計";
+ else if((has("finance")||has("budget"))&&has("contacts"))name="お金と連絡";
+ else if(has("finance")||has("budget"))name="お金";
+ else if(has("schedule")&&has("memo")&&has("insight"))name="毎日";
+ else if(has("schedule")&&has("memo"))name="予定とメモ";
+ else if(has("schedule"))name="予定";
+ else if(has("memo")&&has("insight"))name="記録";
+ else if(has("settings")&&has("feedback"))name="設定とサポート";
+ else if(has("settings")||has("feedback")||has("pending"))name="管理";
+ else if(has("contacts")&&has("quickinput"))name="便利ツール";
+ else if(has("contacts"))name="連絡";
+ else if(has("quickinput"))name="便利ツール";
+ else if(has("meal"))name="食事";
+ else if(has("exercise"))name="運動";
+ else if(has("health"))name="体調";
+ else name=n>=3?"毎日":"便利ツール";
+ const others=homeFolders().filter(f=>f.items!==items&&f.name);
+ if(others.some(f=>f.name===name)){
+  let i=2;while(others.some(f=>f.name===name+i))i++;
+  name=name+i;
+ }
+ return name;
 }
 function makeFolder(a,b){
  const folders=homeFolders();
@@ -14471,6 +14485,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.55","フォルダ自動名をiPhone風に改善（健康・家計・毎日・便利ツールなど、重複回避）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.54","フォルダ自動名を内容に合わせた名前（健康・お金・毎日など）に改善。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.53","名前のないフォルダにも自動名を付けるようにした。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.52","ホーム編集の説明文を削除。既存の記録はそのまま"],
