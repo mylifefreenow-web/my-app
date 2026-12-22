@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.40";
+const APP_VERSION="v10.35.41";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6243,7 +6243,7 @@ function homeAppGridHTML(layout){
  let sheet="";
  if(ui.folderPick){
   const src=HOME_APPS.find(a=>a[0]===ui.folderPick)||[];
-  const cands=visible.filter(x=>x.id!==ui.folderPick&&!folderOf(x.id));
+  const cands=visible.filter(x=>x.id!==ui.folderPick&&!(folderOf(x.id)&&folderOf(x.id).items.length>=4));
   sheet='<div class="card"><h3>'+esc(src[2]||"")+'とフォルダにする相手</h3>'
    +(cands.length?cands.map(x=>{const a=HOME_APPS.find(v=>v[0]===x.id)||[];
      return '<button type="button" class="btn full" style="margin:4px 0" onclick="makeFolder(&#39;'+ui.folderPick+'&#39;,&#39;'+x.id+'&#39;)">'+(a[1]||"")+' '+esc(a[2]||x.id)+'</button>'}).join("")
@@ -6286,16 +6286,16 @@ function makeFolder(a,b){
  else if(!fa&&!fb)folders.push({id:"f"+Date.now(),items:[a,b]});
  else{toast("このフォルダには入れられません");return}
  const nf=folderOf(a);if(nf&&!nf.name)nf.name=autoFolderName(nf.items);
- data.homeFolders=folders;save();ui.folderPick=null;render();
+ data.homeFolders=folders;save();ui.folderPick=null;render();toast("フォルダにしました");
 }
 function saveFolderName(id,del){
  const f=homeFolders().find(v=>v.id===id);if(!f)return;
  const el=document.getElementById("folder-name");
  f.name=del?"":(el?el.value.trim():"");
- save();render();
+ save();render();toast(del?"フォルダ名を削除しました":"フォルダ名を保存しました");
 }
 function dissolveFolder(id){
- data.homeFolders=homeFolders().filter(f=>f.id!==id);save();ui.folderOpen=null;render();
+ data.homeFolders=homeFolders().filter(f=>f.id!==id);save();ui.folderOpen=null;render();toast("フォルダを解除しました");
 }
 function selectHomeEditItem(kind,id){ui.homeEditSel={kind,id};render()}
 function moveSelectedHomeItem(dir){
@@ -14428,6 +14428,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.41","フォルダへの追加を相手リストに表示し、保存・削除時にポップアップで知らせるようにした。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.40","アイコン長押しでフォルダ相手リストが出るよう修正（iPhoneの長押しメニュー抑止）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.39","フォルダ名を自動生成し、あとから編集・削除できるようにした。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.38","フォルダ名の追加・編集・削除に対応。既存の記録はそのまま"],
