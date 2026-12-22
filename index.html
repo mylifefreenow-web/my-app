@@ -4051,7 +4051,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.34";
+const APP_VERSION="v10.36.35";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -10377,14 +10377,9 @@ function cfmAsk(msg,onOk){
  if(n===false)return;
  cfmOverlay(msg,[{label:"キャンセル",cb:()=>{}},{label:"OK",primary:true,cb:onOk}]);
 }
-/* 削除確認：何が消えるかと、ゴミ箱から戻せるかを具体的に出す */
+/* 削除確認：対象名だけを短く出す */
 function confirmDelete(label,detail,recoverable,retry){
- const lines=["「"+label+"」を削除しますか？"];
- if(detail)lines.push("消えるもの："+detail);
- lines.push(recoverable===false
-  ?"ゴミ箱には入らないので、元に戻せません。"
-  :"ゴミ箱へ移します。設定の「ゴミ箱」から元に戻せます（30日たつと自動で完全に消えます）。");
- return cfm(lines.join("\n"),retry);
+ return cfm("「"+label+"」を削除しますか？",retry);
 }
 
 /* ---------- かんたん入力 ---------- */
@@ -12880,7 +12875,7 @@ function trashMemoItem(kind,id){
  if(item.locked||(kind==="folder"&&hasLockedDescendant(id))){
   alert("ロック中のものが含まれています。ロックを解除してください。");return;
  }
- if(!cfm(memoTrashLabel(kind,item)+"をゴミ箱へ移しますか？"+(kind==="folder"?"\n中身も一緒に隠れます。":"")+"\nゴミ箱から戻せます。",()=>trashMemoItem(kind,id)))return;
+ if(!cfm(memoTrashLabel(kind,item)+"を削除しますか？",()=>trashMemoItem(kind,id)))return;
  item.deletedAt=new Date().toISOString();item.updatedAt=Date.now();
  if(kind==="note")markStage(78);
  ui.memoMenu=null;
@@ -13238,9 +13233,7 @@ function deleteFolderEdit(){
  if(nNote)parts.push("メモ "+nNote+"件");
  if(nContact)parts.push("連絡先 "+nContact+"件");
  if(nSub)parts.push("子フォルダ "+nSub+"件");
- if(!cfm("「"+f.name+"」をゴミ箱へ移しますか？"
-  +(parts.length?"\n中身（"+parts.join("・")+"）も一緒に隠れます。":"")
-  +"\nゴミ箱から戻せます。",()=>deleteFolderEdit()))return;
+ if(!cfm("「"+f.name+"」を削除しますか？",()=>deleteFolderEdit()))return;
  f.deletedAt=new Date().toISOString();f.updatedAt=Date.now();
  ui.folderEdit=null;ui.todoMenuOpen=false;
  if(ids.has(ui.todoFolderId))ui.todoFolderId="";
@@ -13506,7 +13499,7 @@ function purgeAllTodoTrash(){
 function trashDoneTodos(){
  const done=alive(data.todos).filter(t=>t.done);
  if(!done.length){toast("完了済みのTodoはありません");return}
- if(!cfm("完了済みのTodo "+done.length+"件をゴミ箱へ移しますか？（ゴミ箱から戻せます）",()=>trashDoneTodos()))return;
+ if(!cfm("完了済みのTodo "+done.length+"件を削除しますか？",()=>trashDoneTodos()))return;
  const now=new Date().toISOString();
  for(const t of done){t.deletedAt=now;t.updatedAt=Date.now()}
  save();toast("ゴミ箱へ移しました");render();
@@ -14542,7 +14535,7 @@ function errorLogText(){
 }
 function copyErrorLog(){copyText(errorLogText())}
 function clearErrorLog(){
- if(!cfm("エラーの記録を消しますか？\n消えるもの：記録されたエラー "+errorLogRead().length+"件\nアプリの記録（家計簿・食事など）は消えません。",()=>clearErrorLog()))return;
+ if(!cfm("エラーの記録 "+errorLogRead().length+"件を消しますか？",()=>clearErrorLog()))return;
  errorLogWrite([]);toast("エラーの記録を消しました");render();
 }
 function aboutAppHTML(){
@@ -14570,6 +14563,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.36.35","削除確認の文言を短く。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.34","食べ物を選ぶ画面で数量を減らせるよう修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.33","食事確認のボタンと合計表示を整理。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.32","食事の追加時に前回選択が残らないよう修正。既存の記録はそのまま"],
@@ -15446,7 +15440,7 @@ function restoreTrash(kind,id){
  if(kind==="contacts"&&!validFolderId(x.folderId,"contacts"))x.folderId=ensureContactFolder();
  save();toast("元に戻しました");render();
 }
-function purgeTrash(kind,id){const x=byId(data[kind],id);if(!cfm("ゴミ箱から完全に削除しますか？\n消えるもの：「"+((x&&(x.title||x.name||x.text||x.memo||x.date))||"記録")+"」\n完全に削除すると、元に戻せません。",()=>purgeTrash(kind,id)))return;data[kind]=data[kind].filter(x=>x.id!==id);save();render()}
+function purgeTrash(kind,id){const x=byId(data[kind],id);if(!cfm("「"+((x&&(x.title||x.name||x.text||x.memo||x.date))||"記録")+"」を完全に削除しますか？元に戻せません。",()=>purgeTrash(kind,id)))return;data[kind]=data[kind].filter(x=>x.id!==id);save();render()}
 /* v10.3.10: ゴミ箱の一括削除（確認してから全件完全に削除） */
 function purgeAllTrash(){
  const kinds=["transactions","meals","exLogs","schedules","notes","todos","contacts","folders"];
@@ -15472,7 +15466,7 @@ async function restoreFromIDB(){
   alert("IndexedDBからの復旧に失敗しました\n"+msg+"\n現在のデータはそのままです。");
  }
 }
-async function deleteAll(){const n=alive(data.transactions).length+alive(data.meals).length+alive(data.exLogs).length+alive(data.schedules).length+alive(data.notes).length+alive(data.todos).length+alive(data.contacts).length+alive(data.weights).length+Object.keys(data.water||{}).length+alive(data.sleepLogs).length+alive(data.debt.payments).length+alive(data.debits).length;if(!cfm("本当にすべての記録を削除しますか？\n消えるもの：家計簿・食事・運動・予定・メモ・Todo・連絡帳など約"+n+"件と、体重・水分・睡眠・返済の記録。\nゴミ箱にも残らず、元に戻せません。先にバックアップをおすすめします。",()=>deleteAll()))return;
+async function deleteAll(){const n=alive(data.transactions).length+alive(data.meals).length+alive(data.exLogs).length+alive(data.schedules).length+alive(data.notes).length+alive(data.todos).length+alive(data.contacts).length+alive(data.weights).length+Object.keys(data.water||{}).length+alive(data.sleepLogs).length+alive(data.debt.payments).length+alive(data.debits).length;if(!cfm("すべての記録（約"+n+"件）を完全に削除しますか？元に戻せません。",()=>deleteAll()))return;
  if(!cfm("最終確認です。本当に削除してよいですか？\nこの操作は取り消せません。",()=>deleteAll()))return;
  const keep={display:data.display};data=seed();if(keep.display)data.display=keep.display;ensureFields();
  if(save()===false){render();return}
