@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.72";
+const APP_VERSION="v10.35.73";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4174,7 +4174,7 @@ function widgetRoomHTML(){
   }
   const menu="";
   return '<div style="display:flex;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px solid var(--line)"><span style="flex:1;font-weight:700">'+esc(name)+'</span>'+badge+homeSwitchHTML(kind,id,it.visible,name)
-   +'<span aria-label="ドラッグで並べ替え" style="cursor:grab;padding:8px 4px;color:var(--sub);touch-action:none" onpointerdown="startRowDrag(event,&#39;'+kind+'&#39;,&#39;'+id+'&#39;)">≡</span></div>'+menu;
+   +'<span aria-label="ドラッグで並べ替え" style="cursor:grab;padding:14px 10px;color:var(--sub);touch-action:none;font-size:20px" onpointerdown="startRowDrag(event,&#39;'+kind+'&#39;,&#39;'+id+'&#39;)">≡</span></div>'+menu;
  };
  const sec=(title,rows)=>'<div class="card"><h3>'+title+'</h3>'+rows+'</div>';
  const prevW=layout.widgets.filter(x=>x.visible).map(x=>'<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px 0;font-weight:700">'+esc((HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)+'</div>').join("");
@@ -4240,12 +4240,12 @@ function moveAppTo(id,pos){
 function startRowDrag(ev,kind,id){
  ev.preventDefault();
  let lastY=ev.clientY;
- const move=e=>{
-  const dy=e.clientY-lastY;
-  if(Math.abs(dy)>44){moveHomeLayoutItem(kind,id,dy>0?1:-1);lastY=e.clientY}
+ const move=e=>{const cy=e.touches?e.touches[0].clientY:e.clientY;if(e.cancelable)e.preventDefault();
+  const dy=cy-lastY;
+  if(Math.abs(dy)>30){moveHomeLayoutItem(kind,id,dy>0?1:-1);lastY=cy}
  };
- const up=()=>{window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",up)};
- window.addEventListener("pointermove",move);window.addEventListener("pointerup",up);
+ const up=()=>{window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",up);window.removeEventListener("touchmove",move);window.removeEventListener("touchend",up)};
+ window.addEventListener("pointermove",move);window.addEventListener("pointerup",up);window.addEventListener("touchmove",move,{passive:false});window.addEventListener("touchend",up);
 }
 function versionHTML(){
  return appHeadHTML({title:"バージョン"})
@@ -14527,6 +14527,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.73","≡ドラッグの当たり判定を大きくし感度を上げた。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.72","ドック設定を復活（位置は固定のまま、中身は選べる）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.71","ウィジェット部屋のタブ表示を削除（ドック固定のため）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.70","全コード監査で見つかった不具合を修正（ドックタブ整理・フォルダ名・自動名・並べ替え・重複id）。既存の記録はそのまま"],
