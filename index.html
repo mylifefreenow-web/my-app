@@ -432,7 +432,7 @@ table{width:100%;max-width:100%;border-collapse:collapse}td,th{word-break:break-
 .mealcard small,.excard small{display:block;white-space:nowrap}
 .sumcard small,.sumcard b{white-space:nowrap}
 
-/* ---------- v4.0.0: 進み具合・いつもの記録・計算機・ご褒美・文字サイズ・見出し固定 ---------- */
+/* ---------- v4.0.0: 進み具合・いつもの記録・ご褒美・文字サイズ・見出し固定 ---------- */
 html,body{overflow-x:clip}
 .formhead{position:sticky;top:0;z-index:12;background:var(--bg);margin:0 -16px;padding:10px 16px 12px;box-shadow:0 2px 0 var(--line)}
 .mm-editor-head{position:sticky;top:0;z-index:12;background:var(--surface);padding:8px 0 10px;box-shadow:0 2px 0 var(--line)}
@@ -453,13 +453,10 @@ html,body{overflow-x:clip}
 .quickbtn.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--surface))}
 .quickbtn .qcheck{flex:none;color:var(--ok);font-weight:900;font-size:17px;line-height:1}
 .quickdel{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;border:0;background:color-mix(in srgb,var(--err) 14%,var(--surface));color:var(--err);font-weight:900;cursor:pointer}
-.calcdisp{font-size:38px;font-weight:900;text-align:right;background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:8px 16px;margin:8px 0;line-height:1.3;white-space:nowrap;overflow:hidden}
-.calcdisp small{display:block;font-size:14px;color:var(--sub);font-weight:800}
-.calckeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 4px}
-.calckey{touch-action:manipulation;-webkit-user-select:none;user-select:none;min-height:60px;font-size:24px;font-weight:900;border:0;border-radius:16px;background:var(--surface);box-shadow:0 4px 0 var(--line);cursor:pointer;color:inherit;padding:4px 2px}
-.calckey:active{transform:translateY(3px);box-shadow:none}
-.calckey.fn{background:var(--tint-blue);color:var(--blue-d);font-size:19px}
-.calckey.plus{background:var(--tint-warm);color:#8a6d2f;font-size:18px}
+.numpadkeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 4px}
+.numpadkey{touch-action:manipulation;-webkit-user-select:none;user-select:none;min-height:60px;font-size:24px;font-weight:900;border:0;border-radius:16px;background:var(--surface);box-shadow:0 4px 0 var(--line);cursor:pointer;color:inherit;padding:4px 2px}
+.numpadkey:active{transform:translateY(3px);box-shadow:none}
+.numpadkey.fn{background:var(--tint-blue);color:var(--blue-d);font-size:19px}
 .celebrate{z-index:500;pointer-events:auto;position:fixed;left:16px;right:16px;bottom:calc(178px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;background:var(--surface);color:var(--ink);border:2px solid var(--yellow);border-radius:20px;padding:12px 16px;z-index:31;display:flex;gap:12px;align-items:center;box-shadow:0 10px 26px rgba(38,50,77,.22);animation:celepop .35s ease-out}
 @keyframes celepop{0%{transform:translateY(16px) scale(.94);opacity:0}60%{transform:translateY(-3px) scale(1.02);opacity:1}100%{transform:none;opacity:1}}
 .celebrate .star{font-size:30px;flex:none;animation:starpop .6s ease-out}
@@ -572,9 +569,8 @@ textarea{min-height:76px}
 .progrow{gap:7px}
 .prog{padding:8px 4px 6px;border-radius:16px}
 .progdot{width:26px;height:26px;font-size:15px}
-.calcdisp{font-size:34px;padding:6px 14px}
-.calckeys{gap:7px}
-.calckey{min-height:54px;font-size:22px;border-radius:14px}
+.numpadkeys{gap:7px}
+.numpadkey{min-height:54px;font-size:22px;border-radius:14px}
 .finding{padding:9px 12px;margin:8px 0}
 .okline,.overline{font-size:17px}
 th,td{padding:6px 4px}
@@ -696,7 +692,7 @@ html[data-motion=reduce] *,html[data-motion=reduce] *::before,html[data-motion=r
 .pinbtn{flex:1 1 30%;min-height:54px;font-size:16px;font-weight:900;border:2px solid var(--yellow-d);border-radius:16px;background:var(--tint-warm);color:inherit;cursor:pointer;box-shadow:0 3px 0 var(--line)}
 .pinbtn:active{transform:translateY(2px);box-shadow:none}
 .numpad{margin:8px 0}
-.numpad .calckeys{grid-template-columns:repeat(3,minmax(0,1fr))}
+.numpad .numpadkeys{grid-template-columns:repeat(3,minmax(0,1fr))}
 .speechrow{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .speechrow .btn{flex:1 1 40%}
 
@@ -1117,7 +1113,7 @@ html[data-font="large"] .memotodo-seg button{font-size:19px;padding:13px 2px}
 .scrollrow .chip.on::before,.minrow .chip.on::before{content:""}
 .seg button{padding:8px 2px}
 .memotodo-seg button{font-size:16px;padding:9px 2px}
-.calckey{min-height:50px;font-size:21px}
+.numpadkey{min-height:50px;font-size:21px}
 .pinbtn{min-height:48px;font-size:15px}
 html[data-font="large"] .chip{min-height:44px;padding:7px 14px;font-size:16px}
 html[data-font="large"] .scrollrow .chip{min-height:46px;padding:8px 15px;font-size:17px}
@@ -1204,12 +1200,12 @@ button:focus-visible,[tabindex]:focus-visible,summary:focus-visible,a:focus-visi
 .chip.on,.seg button.on{outline:2.5px solid color-mix(in srgb,var(--cursor) 65%,transparent);outline-offset:-2.5px}
 /* 4. 押した感触の統一: 全部同じ沈み込み（2px） */
 .btn,.chip,.catbtn,.setcard,.mealband,.pinbtn,.prog,.quickbtn,.foldercard,.sumcard,
-.menutile,.drawer-item,.nav button,.seg button,.calckey,.datenav .navbtn,.menubtn,.setbtn,
+.menutile,.drawer-item,.nav button,.seg button,.numpadkey,.datenav .navbtn,.menubtn,.setbtn,
 .backbtn,.fab,.qty button,.todocheck,.mm-tagchip,.mm-menu-btn,.drawer-close{
  transition:transform .07s ease-out,box-shadow .07s ease-out,background-color .12s ease-out}
 .btn:active,.chip:active,.catbtn:active,.setcard:active,.mealband:active,.pinbtn:active,
 .prog:active,.quickbtn:active,.foldercard:active,.sumcard:active,.menutile:active,
-.drawer-item:active,.nav button:active,.seg button:active,.calckey:active,
+.drawer-item:active,.nav button:active,.seg button:active,.numpadkey:active,
 .datenav .navbtn:active,.menubtn:active,.setbtn:active,.backbtn:active,.fab:active,
 .qty button:active,.todocheck:active,.mm-tagchip:active,.mm-menu-btn:active,.drawer-close:active{
  transform:translateY(2px)}
@@ -1885,9 +1881,9 @@ main,.page{padding-bottom:150px}
 .drawer-drag{position:absolute;right:0;top:0;bottom:0;width:18px;cursor:ew-resize;touch-action:none}.drawer.pinned{transform:none}
 
 /* v10.28.134: 読む文字は全部16px以上（バッジ数字とカレンダーの祝日名だけ除く） */
-.sub,.btn.small,.setcard .setitem,.dtbox .dtlabel,.schedrow small,.schedacts .btn.small,.schedtap small,.daysec,.daysec .cnt,.tagchip,.nav button,.livebar .lb-label,.livebar .lb-sub,.fin-balance .fb-head,.fin-balance .fb-warn,.fin-balance .fb-row,.drawer-sec,.drawer-foot,.helpbox,.mealcard .cardsub,.excard .cardsub,.prog b,.prog small,.quickbtn b,.quickbtn small,.calcdisp small,.ver,.apphead .ver,.sched-head .era,.nowcard .nowlabel,.menu-label,details.menuitem>summary .mmain small,.menutile .mmain b,.menutile .mmain small,.mm-bar .btn,.mm-toolbar .btn,.mm-tools .btn.small,.duepill,.todopath,.todoacts .btn.small,.todo-tab,.todo-menu h3,.todo-menu .mrow,.listeditbtn,.foldereditbtn,.todotap2 b,.todotap2 .duesmall,.row.todoline2.done.scheddone .todotap2 b,.row.todoline2.done.scheddone .todotap2 .duesmall,.row.todoline2.done.scheddone .sched-delbtn,.chip,.minrow .chip,.pinbtn,.home-top .pinbtn,.apphead-sub,.stats small,.sumcard small,.live small,.lb-label,.lb-sub,.empty p,input[type=file],.page-guide,.weatherline .wmain,.weatherline .wmain small,.wnowlabel,.weather-detail-note,.weather-hourly,.weather-hourly small,.debit-summary,.debit-row small,details.acc.debit-more>summary,details.acc.debit-form>summary,details.acc.usable-acc .usable-label small,.err-item .err-when,.hist-date,.hist-item,.finform .fin-confirm-row .fc-label,.finsec-head,.finform .helpbtn,.finform .chip,.fin-type .chip,.fin-mode .chip,.fin-datememo .field>span,.formactions .btn,.btn.wiz-main,.btn.full,.formactions .btn.sub,.formactions .btn.danger.sub.full,.ex-sheet .ex-chiprow .chip,.formactions>.btn,.formactions>.btn.wide,details.acc>summary,.row small,.field>span,.hint-readable,.stepper .step-val small,.switch-state,.toast.undo-toast button,.swipe-hint,.timeline-time,.timeline-sub,.record-cal .dow,.timeline-nav .btn,.timeline-nav-title small,.saved-mark,.app-tile small,.mm-row .mm-meta,.waterbar,.menudetail-close .btn,.edit-sheet,.set-group,.drawer-badge{font-size:16px!important}
+.sub,.btn.small,.setcard .setitem,.dtbox .dtlabel,.schedrow small,.schedacts .btn.small,.schedtap small,.daysec,.daysec .cnt,.tagchip,.nav button,.livebar .lb-label,.livebar .lb-sub,.fin-balance .fb-head,.fin-balance .fb-warn,.fin-balance .fb-row,.drawer-sec,.drawer-foot,.helpbox,.mealcard .cardsub,.excard .cardsub,.prog b,.prog small,.quickbtn b,.quickbtn small,.ver,.apphead .ver,.sched-head .era,.nowcard .nowlabel,.menu-label,details.menuitem>summary .mmain small,.menutile .mmain b,.menutile .mmain small,.mm-bar .btn,.mm-toolbar .btn,.mm-tools .btn.small,.duepill,.todopath,.todoacts .btn.small,.todo-tab,.todo-menu h3,.todo-menu .mrow,.listeditbtn,.foldereditbtn,.todotap2 b,.todotap2 .duesmall,.row.todoline2.done.scheddone .todotap2 b,.row.todoline2.done.scheddone .todotap2 .duesmall,.row.todoline2.done.scheddone .sched-delbtn,.chip,.minrow .chip,.pinbtn,.home-top .pinbtn,.apphead-sub,.stats small,.sumcard small,.live small,.lb-label,.lb-sub,.empty p,input[type=file],.page-guide,.weatherline .wmain,.weatherline .wmain small,.wnowlabel,.weather-detail-note,.weather-hourly,.weather-hourly small,.debit-summary,.debit-row small,details.acc.debit-more>summary,details.acc.debit-form>summary,details.acc.usable-acc .usable-label small,.err-item .err-when,.hist-date,.hist-item,.finform .fin-confirm-row .fc-label,.finsec-head,.finform .helpbtn,.finform .chip,.fin-type .chip,.fin-mode .chip,.fin-datememo .field>span,.formactions .btn,.btn.wiz-main,.btn.full,.formactions .btn.sub,.formactions .btn.danger.sub.full,.ex-sheet .ex-chiprow .chip,.formactions>.btn,.formactions>.btn.wide,details.acc>summary,.row small,.field>span,.hint-readable,.stepper .step-val small,.switch-state,.toast.undo-toast button,.swipe-hint,.timeline-time,.timeline-sub,.record-cal .dow,.timeline-nav .btn,.timeline-nav-title small,.saved-mark,.app-tile small,.mm-row .mm-meta,.waterbar,.menudetail-close .btn,.edit-sheet,.set-group,.drawer-badge{font-size:16px!important}
 .fin-group{font-size:21px!important}
-html[data-font="large"] .sub,html[data-font="large"] .btn.small,html[data-font="large"] .setcard .setitem,html[data-font="large"] .dtbox .dtlabel,html[data-font="large"] .schedrow small,html[data-font="large"] .schedacts .btn.small,html[data-font="large"] .schedtap small,html[data-font="large"] .daysec,html[data-font="large"] .daysec .cnt,html[data-font="large"] .tagchip,html[data-font="large"] .nav button,html[data-font="large"] .livebar .lb-label,html[data-font="large"] .livebar .lb-sub,html[data-font="large"] .fin-balance .fb-head,html[data-font="large"] .fin-balance .fb-warn,html[data-font="large"] .fin-balance .fb-row,html[data-font="large"] .drawer-sec,html[data-font="large"] .drawer-foot,html[data-font="large"] .helpbox,html[data-font="large"] .mealcard .cardsub,html[data-font="large"] .excard .cardsub,html[data-font="large"] .prog b,html[data-font="large"] .prog small,html[data-font="large"] .quickbtn b,html[data-font="large"] .quickbtn small,html[data-font="large"] .calcdisp small,html[data-font="large"] .ver,html[data-font="large"] .apphead .ver,html[data-font="large"] .sched-head .era,html[data-font="large"] .nowcard .nowlabel,html[data-font="large"] .menu-label,html[data-font="large"] details.menuitem>summary .mmain small,html[data-font="large"] .menutile .mmain b,html[data-font="large"] .menutile .mmain small,html[data-font="large"] .mm-bar .btn,html[data-font="large"] .mm-toolbar .btn,html[data-font="large"] .mm-tools .btn.small,html[data-font="large"] .duepill,html[data-font="large"] .todopath,html[data-font="large"] .todoacts .btn.small,html[data-font="large"] .todo-tab,html[data-font="large"] .todo-menu h3,html[data-font="large"] .todo-menu .mrow,html[data-font="large"] .listeditbtn,html[data-font="large"] .foldereditbtn,html[data-font="large"] .todotap2 b,html[data-font="large"] .todotap2 .duesmall,html[data-font="large"] .row.todoline2.done.scheddone .todotap2 b,html[data-font="large"] .row.todoline2.done.scheddone .todotap2 .duesmall,html[data-font="large"] .row.todoline2.done.scheddone .sched-delbtn,html[data-font="large"] .chip,html[data-font="large"] .minrow .chip,html[data-font="large"] .pinbtn,html[data-font="large"] .home-top .pinbtn,html[data-font="large"] .apphead-sub,html[data-font="large"] .stats small,html[data-font="large"] .sumcard small,html[data-font="large"] .live small,html[data-font="large"] .lb-label,html[data-font="large"] .lb-sub,html[data-font="large"] .empty p,html[data-font="large"] input[type=file],html[data-font="large"] .page-guide,html[data-font="large"] .weatherline .wmain,html[data-font="large"] .weatherline .wmain small,html[data-font="large"] .wnowlabel,html[data-font="large"] .weather-detail-note,html[data-font="large"] .weather-hourly,html[data-font="large"] .weather-hourly small,html[data-font="large"] .debit-summary,html[data-font="large"] .debit-row small,html[data-font="large"] details.acc.debit-more>summary,html[data-font="large"] details.acc.debit-form>summary,html[data-font="large"] details.acc.usable-acc .usable-label small,html[data-font="large"] .err-item .err-when,html[data-font="large"] .hist-date,html[data-font="large"] .hist-item,html[data-font="large"] .finform .fin-confirm-row .fc-label,html[data-font="large"] .finsec-head,html[data-font="large"] .finform .helpbtn,html[data-font="large"] .finform .chip,html[data-font="large"] .fin-type .chip,html[data-font="large"] .fin-mode .chip,html[data-font="large"] .fin-datememo .field>span,html[data-font="large"] .formactions .btn,html[data-font="large"] .btn.wiz-main,html[data-font="large"] .btn.full,html[data-font="large"] .formactions .btn.sub,html[data-font="large"] .formactions .btn.danger.sub.full,html[data-font="large"] .ex-sheet .ex-chiprow .chip,html[data-font="large"] .formactions>.btn,html[data-font="large"] .formactions>.btn.wide,html[data-font="large"] details.acc>summary,html[data-font="large"] .row small,html[data-font="large"] .field>span,html[data-font="large"] .hint-readable,html[data-font="large"] .stepper .step-val small,html[data-font="large"] .switch-state,html[data-font="large"] .toast.undo-toast button,html[data-font="large"] .swipe-hint,html[data-font="large"] .timeline-time,html[data-font="large"] .timeline-sub,html[data-font="large"] .record-cal .dow,html[data-font="large"] .timeline-nav .btn,html[data-font="large"] .timeline-nav-title small,html[data-font="large"] .saved-mark,html[data-font="large"] .app-tile small,html[data-font="large"] .mm-row .mm-meta,html[data-font="large"] .waterbar,html[data-font="large"] .menudetail-close .btn,html[data-font="large"] .edit-sheet,html[data-font="large"] .set-group,html[data-font="large"] .drawer-badge{font-size:18px!important}
+html[data-font="large"] .sub,html[data-font="large"] .btn.small,html[data-font="large"] .setcard .setitem,html[data-font="large"] .dtbox .dtlabel,html[data-font="large"] .schedrow small,html[data-font="large"] .schedacts .btn.small,html[data-font="large"] .schedtap small,html[data-font="large"] .daysec,html[data-font="large"] .daysec .cnt,html[data-font="large"] .tagchip,html[data-font="large"] .nav button,html[data-font="large"] .livebar .lb-label,html[data-font="large"] .livebar .lb-sub,html[data-font="large"] .fin-balance .fb-head,html[data-font="large"] .fin-balance .fb-warn,html[data-font="large"] .fin-balance .fb-row,html[data-font="large"] .drawer-sec,html[data-font="large"] .drawer-foot,html[data-font="large"] .helpbox,html[data-font="large"] .mealcard .cardsub,html[data-font="large"] .excard .cardsub,html[data-font="large"] .prog b,html[data-font="large"] .prog small,html[data-font="large"] .quickbtn b,html[data-font="large"] .quickbtn small,html[data-font="large"] html[data-font="large"] .ver,html[data-font="large"] .apphead .ver,html[data-font="large"] .sched-head .era,html[data-font="large"] .nowcard .nowlabel,html[data-font="large"] .menu-label,html[data-font="large"] details.menuitem>summary .mmain small,html[data-font="large"] .menutile .mmain b,html[data-font="large"] .menutile .mmain small,html[data-font="large"] .mm-bar .btn,html[data-font="large"] .mm-toolbar .btn,html[data-font="large"] .mm-tools .btn.small,html[data-font="large"] .duepill,html[data-font="large"] .todopath,html[data-font="large"] .todoacts .btn.small,html[data-font="large"] .todo-tab,html[data-font="large"] .todo-menu h3,html[data-font="large"] .todo-menu .mrow,html[data-font="large"] .listeditbtn,html[data-font="large"] .foldereditbtn,html[data-font="large"] .todotap2 b,html[data-font="large"] .todotap2 .duesmall,html[data-font="large"] .row.todoline2.done.scheddone .todotap2 b,html[data-font="large"] .row.todoline2.done.scheddone .todotap2 .duesmall,html[data-font="large"] .row.todoline2.done.scheddone .sched-delbtn,html[data-font="large"] .chip,html[data-font="large"] .minrow .chip,html[data-font="large"] .pinbtn,html[data-font="large"] .home-top .pinbtn,html[data-font="large"] .apphead-sub,html[data-font="large"] .stats small,html[data-font="large"] .sumcard small,html[data-font="large"] .live small,html[data-font="large"] .lb-label,html[data-font="large"] .lb-sub,html[data-font="large"] .empty p,html[data-font="large"] input[type=file],html[data-font="large"] .page-guide,html[data-font="large"] .weatherline .wmain,html[data-font="large"] .weatherline .wmain small,html[data-font="large"] .wnowlabel,html[data-font="large"] .weather-detail-note,html[data-font="large"] .weather-hourly,html[data-font="large"] .weather-hourly small,html[data-font="large"] .debit-summary,html[data-font="large"] .debit-row small,html[data-font="large"] details.acc.debit-more>summary,html[data-font="large"] details.acc.debit-form>summary,html[data-font="large"] details.acc.usable-acc .usable-label small,html[data-font="large"] .err-item .err-when,html[data-font="large"] .hist-date,html[data-font="large"] .hist-item,html[data-font="large"] .finform .fin-confirm-row .fc-label,html[data-font="large"] .finsec-head,html[data-font="large"] .finform .helpbtn,html[data-font="large"] .finform .chip,html[data-font="large"] .fin-type .chip,html[data-font="large"] .fin-mode .chip,html[data-font="large"] .fin-datememo .field>span,html[data-font="large"] .formactions .btn,html[data-font="large"] .btn.wiz-main,html[data-font="large"] .btn.full,html[data-font="large"] .formactions .btn.sub,html[data-font="large"] .formactions .btn.danger.sub.full,html[data-font="large"] .ex-sheet .ex-chiprow .chip,html[data-font="large"] .formactions>.btn,html[data-font="large"] .formactions>.btn.wide,html[data-font="large"] details.acc>summary,html[data-font="large"] .row small,html[data-font="large"] .field>span,html[data-font="large"] .hint-readable,html[data-font="large"] .stepper .step-val small,html[data-font="large"] .switch-state,html[data-font="large"] .toast.undo-toast button,html[data-font="large"] .swipe-hint,html[data-font="large"] .timeline-time,html[data-font="large"] .timeline-sub,html[data-font="large"] .record-cal .dow,html[data-font="large"] .timeline-nav .btn,html[data-font="large"] .timeline-nav-title small,html[data-font="large"] .saved-mark,html[data-font="large"] .app-tile small,html[data-font="large"] .mm-row .mm-meta,html[data-font="large"] .waterbar,html[data-font="large"] .menudetail-close .btn,html[data-font="large"] .edit-sheet,html[data-font="large"] .set-group,html[data-font="large"] .drawer-badge{font-size:18px!important}
 
 /* v10.28.148: どのページからでも送れるフィードバック */
 .fb-fab{position:fixed;right:14px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:19;min-height:48px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18);opacity:.96}
@@ -4055,7 +4051,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.24";
+const APP_VERSION="v10.36.25";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4376,7 +4372,6 @@ const HELP_TEXT={
  nightDark:"オンにすると、22時から朝6時まで画面が自動で暗くなります。iPhone自体のダークモードとは別に働きます。朝になると元の表示に戻ります。",
  fontSize:"アプリ全体の文字の大きさです。「普通」を真ん中に、小さい側2段階・大きい側2段階の5段階から選べます。疲れた日や夜は大きい側が読みやすくなります。メモ帳の文字サイズは、メモの設定で別に変えられます。",
  water:"1日の水分の目安です。最新の体重×約30ml（65歳以上は約25ml）を、コップ1杯200mlで割って杯数にしています。例：65kgなら約1,950mlで10杯が目安です。体重が未記録のときは一般的な目安として8杯を表示します。食事からも水分は取れるので、無理に飲み切る必要はありません。医師から水分量の指示がある場合は、そちらを優先してください。かんたん入力に「水 1杯」「水飲んだ」と書いても記録できます。",
- calc:"金額は入力欄に直接打つことも、iPhone計算機と同じ配置の計算機で計算することもできます。÷×−＋を押して次の数字を入れ、＝で答えが出ます。⌫は最後の1けたを消し、ACは0に戻します。下の残高表示もその場で変わります。",
  deepLink:"ホーム画面のアイコンは「MY LIFE」本体の1つだけにしてください。実機で確認したところ、「かんたん入力」など別のアイコンを増やすと記録の保存場所がアイコンごとに分かれ、別アイコンで記録しても本体には出ませんでした。本体へ送ることもできません。かんたん入力は入力補助なので、MY LIFE本体の中で使ってください。記録・保存は本体側にまとまります。別アイコンを作ってしまったら、そのアイコンでは記録せず削除してください。本体の記録には影響しません。",
  streak:"食事・運動・体重・水のどれかを記録した日が、何日続いているかです。どれか1つで大丈夫です。例：水を1杯記録するだけでも、その日は記録した日になります。夕方になっても今日の記録がないときは、途切れそうなことをお知らせします。",
  weekly:"先週（月曜〜日曜）の体重の変化・運動した回数・食費・収支をまとめたものです。日曜の夜から月曜の朝にかけては、ホームに大きく出ます。それ以外の日は、開閉式の中でいつでも見られます。",
@@ -9153,13 +9148,12 @@ function finStepName(step,f){
 }
 function finGoStep(n){syncFinForm();ui.finStep=n;render()}
 function setFinPrevAmount(amount){
- ensureFinForm();ui._calc={};ui.finForm.amount=String(amount);
+ ensureFinForm();ui.finForm.amount=String(amount);
  const el=document.getElementById("ff-amount");
  if(el)el.value=fmtAmt(amount);
  updateFinBar();
 }
 function finNextFromAmount(){
- if(ui.finCalcMode==="calc")calcFinalize("fin");
  syncFinForm();const f=ui.finForm;
  const amt=f.categoryId==="__rent"?(Number(f.rent)||0)+(Number(f.kanri)||0):Number(f.amount)||0;
  if(!(amt>0)){alert("金額を入力してください");return}
@@ -9233,23 +9227,16 @@ function finFormHTML(){
      +'<span class="grow"><b>'+esc(accName(id))+'</b></span>'
      +'<b>'+(id==="credit"?"あと払い":yen(balanceOf(id)))+'</b></button>').join("")+"</section>";
  }else if(step==="amount"){
-  const calcMode=false,isRent=f.type==="expense"&&f.categoryId==="__rent";
+  const isRent=f.type==="expense"&&f.categoryId==="__rent";
   h+='<section class="finsec"><div class="finsec-head fin-amount-head"><span class="finsec-title">金額（円）</span>'+'</div>';
   if(!isRent&&!f.id){
    const prev=alive(data.transactions).filter(t=>t.type===f.type&&t.categoryId===f.categoryId&&t.amount>0)
     .sort((a,b)=>b.date.localeCompare(a.date))[0];
    if(prev)h+='<button type="button" class="chip" style="margin-bottom:8px" onclick="setFinPrevAmount('+prev.amount+')">前回と同じ '+yen(prev.amount)+'</button>';
   }
-  if(isRent&&calcMode){
-   const tgt=ui.finCalcTarget==="kanri"?"kanri":"rent";
-   h+='<div class="chips"><button type="button" class="chip'+(tgt==="rent"?" on":"")+'" style="--c:#e2605c" onclick="setFinCalcTarget(\'rent\')">家賃 '+yen(Number(f.rent)||0)+'</button>'
-    +'<button type="button" class="chip'+(tgt==="kanri"?" on":"")+'" style="--c:#e09a4e" onclick="setFinCalcTarget(\'kanri\')">管理費 '+yen(Number(f.kanri)||0)+'</button></div>'
-    +'<div class="calcdisp"><small>'+(tgt==="kanri"?"管理費":"家賃")+'</small><span id="ff-calc-display">'+yen(Number(f[tgt])||0)+'</span></div>';
-  }else if(isRent){
+  if(isRent){
    h+='<div class="grid2"><label class="field"><span>家賃（円）</span><input type="text" inputmode="numeric" id="ff-rent" value="'+esc(fmtAmt(f.rent))+'" oninput="ui.finForm.rent=fmtMoney(this);updateFinBar()"></label>'
     +'<label class="field"><span>管理費（円）</span><input type="text" inputmode="numeric" id="ff-kanri" value="'+esc(fmtAmt(f.kanri))+'" oninput="ui.finForm.kanri=fmtMoney(this);updateFinBar()"></label></div>';
-  }else if(calcMode){
-   h+='<div class="calcdisp"><span id="ff-calc-display">'+yen(Number(f.amount)||0)+'</span></div>';
   }else{
    h+='<input type="text" inputmode="numeric" id="ff-amount" value="'+esc(fmtAmt(f.amount))+'" placeholder="金額" oninput="ui.finForm.amount=fmtMoney(this);updateFinBar()">';
   }
@@ -9719,7 +9706,7 @@ function shoppingHTML(){
 function openShopping(){ui.finFormOpen=false;ui.shopOpen=true;ui.barMode="shop";tab="finance";render();try{const el=document.getElementById("shopping-section");if(el)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"})}catch(e){}}
 
 
-/* ---------- v4.0.0: 今日の進み具合・いつもの記録・文字サイズ・計算機 ---------- */
+/* ---------- v4.0.0: 今日の進み具合・いつもの記録・文字サイズ ---------- */
 function applyFontScale(){
  try{
   const v=normalizeFontScale(data.display&&data.display.fontScale);
@@ -9898,123 +9885,6 @@ function undoQuick(){
  if(celebrateTimer)clearTimeout(celebrateTimer);
  save();toast("取り消しました");render();
 }
-/* 計算機（家計簿フォーム・買い物リスト共通）。iPhone計算機と同じ配置で、÷×−＋＝も実際に計算する。
-   表示と固定バーだけ更新し、再描画しない。金額欄には四捨五入した円の値を入れる。 */
-function calcState(ctx,field,cur){
- if(!ui._calc)ui._calc={};
- const id=ctx+":"+field;
- if(!ui._calc[id])ui._calc[id]={acc:null,op:null,lastOp:null,lastOperand:null,entry:String(Math.round(Number(cur)||0)),entering:false,error:false};
- return ui._calc[id];
-}
-function calcTrim(v){
- if(!isFinite(v))return null;
- v=Math.max(-999999999,Math.min(999999999,v));
- return String(parseFloat(v.toPrecision(10)));
-}
-function calcCompute(a,op,b){
- if(op==="+")return a+b;
- if(op==="-")return a-b;
- if(op==="*")return a*b;
- if(op==="/")return b===0?NaN:a/b;
- return b;
-}
-function calcSetEntry(st,v){
- const t=calcTrim(v);
- if(t===null){st.error=true;st.entry="0";st.acc=null;st.op=null;st.entering=false;return false}
- st.entry=t;return true;
-}
-function calcApplyKey(st,key){
- if(key==="C"){st.acc=null;st.op=null;st.lastOp=null;st.lastOperand=null;st.entry="0";st.entering=false;st.error=false;return}
- if(st.error){if(/^[0-9.]$/.test(key)){st.error=false;st.entry="0";st.entering=false}else return}
- const cur=Number(st.entry)||0;
- if(/^[0-9]$/.test(key)){
-  if(!st.entering){st.entry=key;st.entering=true}
-  else if(st.entry==="0")st.entry=key;
-  else if(st.entry==="-0")st.entry="-"+key;
-  else if(st.entry.replace(/[^0-9]/g,"").length<9)st.entry+=key;
-  return;
- }
- if(key==="."){
-  if(!st.entering){st.entry="0.";st.entering=true}
-  else if(!st.entry.includes("."))st.entry+=".";
-  return;
- }
- if(key==="back"){
-  if(st.entering){st.entry=st.entry.slice(0,-1);if(st.entry===""||st.entry==="-")st.entry="0"}
-  return;
- }
- if(key==="neg"){st.entry=st.entry.startsWith("-")?st.entry.slice(1):"-"+st.entry;return}
- if(key==="%"){
-  const v=(st.op==="+"||st.op==="-")&&st.acc!==null?st.acc*cur/100:cur/100;
-  if(calcSetEntry(st,v))st.entering=true;
-  return;
- }
- if(["/","*","-","+"].includes(key)){
-  if(st.op&&st.entering){
-   if(!calcSetEntry(st,calcCompute(st.acc,st.op,cur)))return;
-  }
-  st.acc=Number(st.entry)||0;st.op=key;st.entering=false;return;
- }
- if(key==="="){
-  if(st.op){
-   const operand=st.entering?cur:st.acc;
-   st.lastOp=st.op;st.lastOperand=operand;
-   if(!calcSetEntry(st,calcCompute(st.acc,st.op,operand)))return;
-   st.acc=null;st.op=null;st.entering=false;
-  }else if(st.lastOp){
-   if(!calcSetEntry(st,calcCompute(cur,st.lastOp,st.lastOperand)))return;
-   st.entering=false;
-  }
- }
-}
-function calcDisplayText(st){
- if(st.error)return "エラー";
- const neg=st.entry.startsWith("-");
- const parts=(neg?st.entry.slice(1):st.entry).split(".");
- let t=(neg?"-":"")+Number(parts[0]||"0").toLocaleString("ja-JP");
- if(parts.length>1)t+="."+parts[1];
- return t+"円";
-}
-function calcFieldOf(ctx,f){
- return ctx==="fin"&&f.type==="expense"&&f.categoryId==="__rent"?(ui.finCalcTarget==="kanri"?"kanri":"rent"):"amount";
-}
-function calcSync(ctx){
- const f=ctx==="fin"?ui.finForm:ui.shopForm;
- const field=calcFieldOf(ctx,f);
- const st=calcState(ctx,field,f[field]);
- f[field]=st.error?0:Math.round(Number(st.entry)||0);
- const d=$(ctx==="fin"?"ff-calc-display":"shop-calc-display");
- if(d)d.textContent=calcDisplayText(st);
- const inp=$(ctx==="fin"?"ff-amount":"shop-amount");
- if(inp)inp.value=fmtAmt(f.amount);
- document.querySelectorAll(".calckey[data-calckey]").forEach(b=>b.classList.toggle("calc-on",b.dataset.calckey===st.op));
- if(ctx==="fin")updateFinBar();else updateShopBar();
- return st;
-}
-function calcFinalize(ctx){
- const f=ctx==="fin"?ui.finForm:ui.shopForm;
- if(!f)return;
- const field=calcFieldOf(ctx,f);
- const st=ui._calc&&ui._calc[ctx+":"+field];
- if(st&&st.op)calcApplyKey(st,"=");
- if(st)calcSync(ctx);
-}
-function calcKeysHTML(ctx){
- const keys=[["back","⌫","fn"],["C","AC","fn"],["%","%","fn"],["/","÷","plus"],["7",""],["8",""],["9",""],["*","×","plus"],["4",""],["5",""],["6",""],["-","−","plus"],["1",""],["2",""],["3",""],["+","+","plus"],["neg","⁺⁄₋"],["0",""],[".","."],["=","=","plus"]];
- return '<div class="calckeys">'+keys.map(([k,label,cls])=>
-  '<button type="button" class="calckey '+(cls||"")+'" data-calckey="'+k+'" aria-label="計算機 '+esc(label||k)+'" onclick="calcKey(\''+ctx+"','"+k+'\')">'+esc(label||k)+"</button>").join("")+"</div>";
-}
-function calcKey(ctx,key){
- if(ctx==="fin")ensureFinForm();else ensureShop();
- const f=ctx==="fin"?ui.finForm:ui.shopForm;
- const field=calcFieldOf(ctx,f);
- calcApplyKey(calcState(ctx,field,f[field]),key);
- calcSync(ctx);
-}
-function setFinCalcTarget(tgt){calcFinalize("fin");ui._calc={};ui.finCalcTarget=tgt==="kanri"?"kanri":"rent";render()}
-function setFinCalcMode(mode){if(mode!=="calc")calcFinalize("fin");syncFinForm();ui._calc={};ui.finCalcMode=mode==="calc"?"calc":"input";render()}
-
-
 /* ---------- v5.8.0: 片手モード・動きを減らす・読み上げ・お気に入りピン・数字ボタン・削除確認 ---------- */
 function handMode(){const m=data.display&&data.display.handMode;return["left","right","normal"].includes(m)?m:"left"}
 function reduceMotionOn(){return !!(data.display&&data.display.reduceMotion)}
@@ -10382,8 +10252,8 @@ function numPadHTML(id,opts){
   if(opts.decimal)keys.push(".");
   if(opts.money)keys.push("00");
   keys.push("back","C");
-  h+='<div class="calckeys">'+keys.map(k=>
-   '<button type="button" class="calckey'+(k==="back"||k==="C"?" fn":"")+'" aria-label="数字ボタン '+k+'" onclick="numPadKey(\''+id+"','"+k+"',"+(opts.decimal?"true":"false")+","+(opts.money?"true":"false")+')">'
+  h+='<div class="numpadkeys">'+keys.map(k=>
+   '<button type="button" class="numpadkey'+(k==="back"||k==="C"?" fn":"")+'" aria-label="数字ボタン '+k+'" onclick="numPadKey(\''+id+"','"+k+"',"+(opts.decimal?"true":"false")+","+(opts.money?"true":"false")+')">'
    +(k==="back"?"⌫":k)+"</button>").join("")+"</div>";
  }
  return h+"</div>";
@@ -14264,7 +14134,7 @@ const MANUAL_SECTIONS=[
 ["予定","今日・明日・1週間・今月・来月のタブで予定を見られます。下の＋で追加し、予定タップで編集シートが開きます。繰り返しや「祭日は表示しない」も設定できます。病院・注射・更新などはカウントダウンで1年先まで見られます。完了にするとバッジが消えます。"],
 ["食事","下の＋をタップして朝・昼・夜・間食を選ぶと、下からその食事だけの入力シートが開きます。記録をタップすると編集シートが開きます。セット（作業所B弁当など）や食品タップでカロリーを入れられ、写真も付けられます。品名とカロリーの文章を貼ってまとめて記録もできます。お金の記録は家計簿の買い物カートやレシート読み取りでどうぞ。"],
 ["運動","下の＋を押すと有酸素・筋トレを選ぶシートが開き、選ぶとそれぞれ専用の入力シートが開きます。記録をタップすると編集シートが開きます。時間や重量を入れると消費カロリーがその場で分かります。水（水分）の記録もこのページにあります。"],
-["家計簿","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で下からシートが開き、まず種類（収入・支出・振替。最初は何も選ばれていません）を選ぶと金額・カテゴリ・口座の入力が出て記録でき、記録をタップすると編集シートが開きます。金額は入力欄と計算機を切り替えられます。PayPay・PASMO・スーパーのチャージ（業務スーパー・エコスは現金のみ）、買い物カート（買うものを先に入れておいて、買ったら支出として登録する欄。店→品名・個数・金額→カテゴリ→確認の順に進み、決定で計上）、レシート読み取り（撮影すると品名・カテゴリ・値段・支払い方法を読み取ります）、引き落とし日、タバコ・自販機の集計、返済ページ、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。PayPayが足りないときは、不足分を銀行口座からチャージして支払う一括記録もできます。"],
+["家計簿","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で下からシートが開き、まず種類（収入・支出・振替。最初は何も選ばれていません）を選ぶと金額・カテゴリ・口座の入力が出て記録でき、記録をタップすると編集シートが開きます。金額は入力欄に入れます。PayPay・PASMO・スーパーのチャージ（業務スーパー・エコスは現金のみ）、買い物カート（買うものを先に入れておいて、買ったら支出として登録する欄。店→品名・個数・金額→カテゴリ→確認の順に進み、決定で計上）、レシート読み取り（撮影すると品名・カテゴリ・値段・支払い方法を読み取ります）、引き落とし日、タバコ・自販機の集計、返済ページ、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。PayPayが足りないときは、不足分を銀行口座からチャージして支払う一括記録もできます。"],
 ["メモ・Todo","下のメニューの「メモ・Todo」から開き、上部の切り替えでメモ・リスト・Todoを行き来できます。最後に開いていた側が次も開きます。メモ画面はフォルダとメモだけ、リスト（チェックリスト）はリスト画面に集まります。ピン留め、★の重要度、タグ、ロック、アーカイブ、ゴミ箱があります。入力すると自動で保存されます。メモに期限を付けるとTodoリストにも出て、完了も連動します。★4つ以上の重要なフォルダとメモはメモ画面の上、重要なリストはリスト画面の上の「重要」にすぐ見える形で出ます。"],
 ["Todo","「メモ・Todo」の上部の切り替えで開く、やることの一覧です。期限を入れると期限切れ・今日まで・明日までが分かり、★で重要度も付けられます。フォルダで分けることもできます。リストの名前変更や削除は、リストを選んで「リスト編集」か、「その他」の各リストの「編集」からできます。期限を付けたメモも「メモ」の印つきでここに出ます。"],
 ["連絡帳","連絡先をフォルダの中に作ります。名前・電話・メモで検索でき、「電話」ボタンで電話をかけられます。連絡先をタップすると、下から編集シートが開きます。フォルダの名前変更や削除は、フォルダの「編集」からできます。"],
@@ -14697,22 +14567,23 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.36.25","金額入力まわりを整理。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.24","全画面から削除。既存の記録はそのまま"],
- ["2026年12月22日","v10.36.23","計算機表示と関連コードを削除。既存の記録はそのまま"],
- ["2026年12月22日","v10.36.22","計算機を削除。既存の記録はそのまま"],
- ["2026年12月22日","v10.36.21","計算機の÷×−＋＝が実際に計算できるよう修正。既存の記録はそのまま"],
- ["2026年12月22日","v10.36.20","計算機をiPhone計算機に変更。既存の記録はそのまま"],
- ["2026年12月22日","v10.36.19","計算機をiPhone寄りに。既存の記録はそのまま"],
+ ["2026年12月22日","v10.36.23","金額入力の表示と関連コードを削除。既存の記録はそのまま"],
+ ["2026年12月22日","v10.36.22","金額入力の補助を削除。既存の記録はそのまま"],
+ ["2026年12月22日","v10.36.21","金額入力の計算を修正。既存の記録はそのまま"],
+ ["2026年12月22日","v10.36.20","金額入力を変更。既存の記録はそのまま"],
+ ["2026年12月22日","v10.36.19","金額入力の見た目を変更。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.18","食べ物選択の閉じるを修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.17","選択ボタンの黒表示を修正。既存の記録はそのまま"],
- ["2026年12月22日","v10.36.16","計算機をiPhone純正に近づけた。既存の記録はそのまま"],
+ ["2026年12月22日","v10.36.16","金額入力の見た目を変更。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.15","ボタンの文字を上下中央に修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.14","ボタンの文字を上下中央に修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.13","全ボタンの文字を中央揃えに再確認。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.12","ボタンの文字を上下中央に。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.11","細かい表示の自己点検修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.10","ボタンの文字を中央揃えに。既存の記録はそのまま"],
- ["2026年12月22日","v10.36.9","計算機をiPhone純正風に。既存の記録はそのまま"],
+ ["2026年12月22日","v10.36.9","金額入力の見た目を変更。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.8","設定の会議室欄を削除。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.7","保存ボタンの赤表示を修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.6","プロフィール入力が消える不具合を修正。既存の記録はそのまま"],
@@ -16821,12 +16692,10 @@ html[data-bg-theme="dark"] .muted,html[data-bg-theme="dark"] .sub,html[data-bg-t
 .drawer-main .ios-badge{margin-right:2px}
 </style>
 <style id="btn-fix">.btn.primary{background:#F2F2F7!important;color:#007AFF!important;border:0!important;box-shadow:none!important}</style>
-<style id="calc-ios">
-.calckeys{gap:12px}
-.calckey{border-radius:50%;aspect-ratio:1;min-height:0;background:#333;color:#fff;box-shadow:none;font-weight:500}
-.calckey.fn{background:#A5A5A5;color:#000}
-.calckey.plus{background:#FF9F0A;color:#fff}
-.calcdisp{background:transparent;border:0;font-weight:300;font-size:56px}
+<style id="numpad-ios">
+.numpadkeys{gap:12px}
+.numpadkey{border-radius:50%;aspect-ratio:1;min-height:0;background:#333;color:#fff;box-shadow:none;font-weight:500}
+.numpadkey.fn{background:#A5A5A5;color:#000}
 </style>
 <style id="btn-center">button,.btn,.chip,.catbtn{text-align:center;justify-content:center;align-items:center}</style>
 <style id="self-audit">.catbtn,.mealcard{text-align:center!important}.btn{border-radius:14px}</style>
@@ -16840,9 +16709,9 @@ button>*{margin-top:0!important;margin-bottom:0!important}
 button,.btn,.chip,.catbtn{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;text-align:center!important;line-height:1.2!important}
 .chip::before{content:none!important}
 </style>
-<style id="calc-final">.calckeys{max-width:360px;margin:8px auto}.calckey{font-size:28px}</style>
+<style id="numpad-final">.numpadkeys{max-width:360px;margin:8px auto}.numpadkey{font-size:28px}</style>
 <style id="chip-on-fix">.chip.on{background:#007AFF!important;color:#fff!important;outline:none!important;box-shadow:none!important}</style>
 <style id="food-close-fix">.quickadd-full .sheet-close{position:relative;z-index:999;pointer-events:auto}</style>
-<style id="calc-iphone">.calckey.calc-on{background:#FFFFFF!important;color:#FF9F0A!important}.calckeys{max-width:340px;gap:10px}.calckey{background:#333!important;color:#fff!important;font-weight:400}.calckey.fn{background:#A5A5A5!important;color:#000!important}.calckey.plus{background:#FF9F0A!important;color:#fff!important}</style>
+<style id="numpad-iphone">.numpadkeys{max-width:340px;gap:10px}.numpadkey{background:#333!important;color:#fff!important;font-weight:400}.numpadkey.fn{background:#A5A5A5!important;color:#000!important}</style>
 </body>
 </html>
