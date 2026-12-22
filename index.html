@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.50";
+const APP_VERSION="v10.35.51";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6136,6 +6136,7 @@ function homeLayout(){
  };
  const cur=(data.homeLayout&&typeof data.homeLayout==="object"&&!Array.isArray(data.homeLayout))?data.homeLayout:{};
  const layout={widgets:norm(cur.widgets,HOME_WIDGETS),apps:norm(cur.apps,HOME_APPS)};
+ if(!data._homeResetV51){layout.widgets.forEach(x=>x.visible=false);layout.apps.forEach(x=>x.visible=false);data._homeResetV51=true}
  data.homeLayout=layout;
  return layout;
 }
@@ -14461,6 +14462,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.51","更新時にHOMEを全OFFの初期状態に戻す（テスト用、1回だけ）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.50","HOMEフォルダの個数バッジを削除（ウィジェット部屋の表示はそのまま）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.49","初期状態では全アイコンOFFで表示（テスト用）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.48","ウィジェット部屋に全ON／全OFFボタンを追加。既存の記録はそのまま"],
