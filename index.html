@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.8";
+const APP_VERSION="v10.35.9";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4105,15 +4105,19 @@ function menuBtnHTML(){
  return '<button type="button" class="menubtn" aria-label="メニューを開く" onclick="openDrawer()">☰</button>';
 }
 function headMenuHTML(){
- const open=!!ui.headMenu;
- const upd=ui.latestVersion&&ui.latestVersion!==APP_VERSION;
- return '<div class="headmenu-wrap"><button type="button" class="headmenu-ver'+(upd?" has-update":"")+'" aria-haspopup="menu" aria-expanded="'+open+'" aria-label="メニュー（会議室・更新・設定）" onclick="ui.headMenu=!ui.headMenu;render()">'+(upd?ui.latestVersion+" 更新あり":APP_VERSION)+'</button>'
-  +(open?'<div class="headmenu" role="menu">'
-   +(upd?'<button type="button" class="setbtn headmenu-update" onclick="reloadFresh(this)">今すぐ更新（'+ui.latestVersion+'へ）</button>':"")
-   +diaryBtnHTML()+refreshBtnHTML()+settingsBtnHTML()+'<button type="button" class="setbtn" style="min-height:42px;border-radius:999px;padding:0 14px;font-size:16px;font-weight:700" onclick="copySpecSheet()">仕様書をコピー</button><button type="button" class="setbtn" style="min-height:42px;border-radius:999px;padding:0 14px;font-size:16px;font-weight:700" onclick="go(&#39;kaigishitsu&#39;)">会議室コマンド</button></div>':"")+'</div>';
+ return '<button type="button" class="headmenu-ver" aria-label="バージョンと更新" onclick="go(&#39;version&#39;)">'+APP_VERSION+'</button>';
+}
+function versionHTML(){
+ return appHeadHTML({title:"バージョン"})
+  +'<div class="card" style="overflow-wrap:anywhere"><p>現在のバージョン: <b>'+APP_VERSION+'</b></p>'
+  +'<button type="button" class="btn primary full" onclick="reloadFresh(this)">今すぐ更新</button>'
+  +'<button type="button" class="btn full" style="margin-top:8px" onclick="go(&#39;kaigishitsu&#39;)">会議室コマンドを開く</button>'
+  +'<a class="btn full" style="display:block;text-align:center;margin-top:8px" href="'+esc(diaryURL())+'" target="_blank" rel="noopener">会議室を開く</a>'
+  +'<button type="button" class="btn full" style="margin-top:8px" onclick="copySpecSheet()">仕様書をコピー</button>'
+  +'<button type="button" class="btn full" style="margin-top:8px" onclick="go(&#39;home&#39;)">閉じる</button></div>';
 }
 function refreshBtnHTML(){
- return '<button type="button" class="setbtn refreshbtn" aria-label="最新版に更新" title="最新版に更新（記録は消えません）" onclick="manualUpdateCheck(this)">更新</button>';
+ return '<button type="button" class="setbtn refreshbtn" aria-label="最新版に更新" title="最新版に更新（記録は消えません）" onclick="reloadFresh(this)">更新</button>';
 }
 function diaryBtnHTML(){
  return '<a class="setbtn" aria-label="わくわく大会議室を開く" title="わくわく大会議室" style="min-height:42px;border-radius:999px;padding:0 14px;font-size:16px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center" href="'+esc(diaryURL())+'?r='+Date.now()+'" target="_blank" rel="noopener">会議室</a>';
@@ -4865,7 +4869,7 @@ function render(){
   +'<button class="'+(ui.quickAdd?"on":"")+'" aria-label="記録を追加" onclick="ui.quickAdd=true;render()"><span class="ico">＋</span>追加</button>'
   +'<button class="'+(tab==="search"?"on":"")+'" onclick="go(\'search\')"><span class="ico">🔍</span>検索</button>';
  const warn=saveFailureBannerHTML();
- const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,quickinput:quickInputHTML,apps:appsHTML,budget:budgetHTML,speech:speechHTML,feedback:feedbackHTML,pending:pendingHTML,kaigishitsu:kaigishitsuHTML};
+ const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,quickinput:quickInputHTML,apps:appsHTML,budget:budgetHTML,speech:speechHTML,feedback:feedbackHTML,pending:pendingHTML,kaigishitsu:kaigishitsuHTML,version:versionHTML};
  const appEl=$("app");
  if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
  const prevExSheet=appEl&&appEl.querySelector?appEl.querySelector(".todo-sheet.ex-sheet"):null;
@@ -14174,55 +14178,6 @@ function closeUpdatePopup(){
  const wrap=document.getElementById("update-popup");
  if(wrap)wrap.innerHTML="";
 }
-function versionNewer(a,b){
- const pa=String(a).replace(/^v/,"").split(".").map(Number),pb=String(b).replace(/^v/,"").split(".").map(Number);
- for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return true;if((pa[i]||0)<(pb[i]||0))return false}
- return false;
-}
-async function fetchLatestVersion(){
- const base=location.pathname.endsWith("/")?location.pathname+"index.html":location.pathname;
- const url=base+"?vcheck="+Date.now();
- const diag={at:new Date().toISOString(),url:url,status:null,extractedVersion:null,error:null};
- try{
-  if(location.protocol!=="http:"&&location.protocol!=="https:"){diag.error="not http(s)";ui._updateDiag=diag;return null}
-  const r=await fetch(url,{cache:"no-store"});
-  diag.status=r.status;
-  if(!r.ok){diag.error="http "+r.status;ui._updateDiag=diag;return null}
-  const t=await r.text();
-  const m=t.match(/APP_VERSION\s*=\s*"(v[0-9]+\.[0-9]+\.[0-9]+)"/)
-   ||t.match(/<title>[^<]*?(v[0-9]+\.[0-9]+\.[0-9]+)/);
-  diag.extractedVersion=m?m[1]:null;
-  if(!m)diag.error="version not found";
-  ui._updateDiag=diag;
-  return diag.extractedVersion;
- }catch(e){diag.error=String(e&&e.message||e);ui._updateDiag=diag;return null}
-}
-function autoUpdateNow(v){
- try{
-  const prev=JSON.parse(sessionStorage.getItem("mylife-auto-update-attempt")||"null");
-  if(prev&&prev.v===v&&Date.now()-(prev.at||0)<60000)return;
-  sessionStorage.setItem("mylife-auto-update-attempt",JSON.stringify({v:v,at:Date.now()}));
-  sessionStorage.setItem("mylife-auto-update-toast",v);
- }catch(e){}
- reloadFresh(null);
-}
-function isTypingNow(){
- const ae=document.activeElement;
- return !!(ae&&(/INPUT|TEXTAREA|SELECT/.test(ae.tagName||"")||ae.isContentEditable));
-}
-async function checkForUpdate(){
- if(ui._checkingUpdate)return null;
- ui._checkingUpdate=true;
- try{
-  const v=await fetchLatestVersion();
-  if(v&&versionNewer(v,APP_VERSION)){
-   ui.latestVersion=v;
-   if(isTypingNow()){ui._pendingAutoUpdate=v;render()}
-   else autoUpdateNow(v);
-  }
-  return v;
- }finally{ui._checkingUpdate=false}
-}
 function kaigishitsuHTML(){
  const tags=["アイコン追加","レイアウト調整","不具合報告","使い勝手改善"];
  const notes=UPDATE_HISTORY.slice(0,3).map(u=>'<div class="card"><b>'+esc(u[1])+'</b> <small>'+esc(u[0])+'</small><p>'+esc(u[2])+'</p></div>').join("");
@@ -14240,7 +14195,6 @@ function copyGeminiRequest(){
  const on=[...layout.widgets,...layout.apps].filter(x=>x.visible).map(x=>x.id).join(",");
  const txt=["MY LIFE 修正依頼","タグ: "+(ui.kTag||"未選択"),"要望: "+(ui.kMemo||""),
   "現在のバージョン: "+APP_VERSION,
-  "更新診断(lastCheck): "+JSON.stringify(ui._updateDiag||null),
   "homeLayout有効項目: "+on].join("\n");
  copyText(txt,()=>toast("コピーしました。Geminiに貼り付けてください"));
 }
@@ -14249,75 +14203,15 @@ function copySpecSheet(){
  const txt=["MY LIFE 修正依頼仕様書","現在のバージョン: "+APP_VERSION,
   "直近のエラーログ: "+(errs.length?JSON.stringify(errs):"なし"),
   "data.homeLayout: "+JSON.stringify(data.homeLayout||{}),
-  "更新診断(lastCheck): "+JSON.stringify(ui._updateDiag||null),
   "依頼内容: （ここに書く）"].join("\n");
  copyText(txt,()=>toast("仕様書をコピーしました"));
 }
-async function manualUpdateCheck(btn){
- if(ui.latestVersion&&versionNewer(ui.latestVersion,APP_VERSION)){reloadFresh(btn);return}
- const now=Date.now(),second=ui._manualUpdateAt&&now-ui._manualUpdateAt<15000;
- ui._manualUpdateAt=now;
- if(second){reloadFresh(btn);return}
- const v=await fetchLatestVersion();
- if(!v){reloadFresh(btn);return}
- if(versionNewer(v,APP_VERSION)){ui.latestVersion=v;reloadFresh(btn);return}
- toast("現在は最新です（もう一度押すと強制更新します）");
-}
 async function reloadFresh(btn){
  if(btn){btn.disabled=true;btn.textContent="更新中…"}
- try{sessionStorage.setItem(UPDATE_PENDING_KEY,JSON.stringify({from:APP_VERSION,at:Date.now()}))}catch(e){}
- try{localStorage.setItem(UPDATE_PENDING_KEY,JSON.stringify({from:APP_VERSION,at:Date.now()}))}catch(e){}
- if(location.protocol==="file:"){
-  showUpdatePopup("更新について","この開き方（ファイル直接）では最新版の取得ができません。GitHub PagesのURLをSafariで開いてから「更新」を押してください。記録は消えていません。",false);
-  if(btn){btn.disabled=false;btn.textContent="更新"}
-  render();return;
- }
- showUpdatePopup("更新しています","キャッシュを消して最新版を確認しています…",true);
- try{
-  if(window.caches&&caches.keys){
-   const keys=await caches.keys();
-   await Promise.all(keys.map(k=>caches.delete(k).catch(()=>false)));
-  }
- }catch(e){}
- try{
-  if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){
-   const regs=await navigator.serviceWorker.getRegistrations();
-   await Promise.all(regs.map(r=>r.unregister().catch(()=>false)));
-  }
- }catch(e){}
- try{
-  const u=new URL(location.href);
-  u.searchParams.set("_t",String(Date.now()));
-  try{await fetch(u.toString(),{cache:"reload",credentials:"same-origin"})}catch(e){}
-  location.replace(u.toString());
- }catch(e){
-  try{location.href=location.pathname+"?_t="+Date.now()}catch(e2){location.reload()}
- }
-}
-function checkUpdateResult(){
- try{
-  const u=new URL(location.href);
-  if(u.searchParams.has("_t")||u.searchParams.has("r")){
-   u.searchParams.delete("_t");u.searchParams.delete("r");
-   history.replaceState(null,"",u.toString());
-  }
- }catch(e){}
- let pending=null,last=null;
- try{pending=JSON.parse(sessionStorage.getItem(UPDATE_PENDING_KEY)||"null")}catch(e){}
- if(!pending){try{pending=JSON.parse(localStorage.getItem(UPDATE_PENDING_KEY)||"null")}catch(e){}}
- try{sessionStorage.removeItem(UPDATE_PENDING_KEY)}catch(e){}
- try{localStorage.removeItem(UPDATE_PENDING_KEY)}catch(e){}
- try{last=localStorage.getItem(LAST_VERSION_KEY)}catch(e){}
- try{localStorage.setItem(LAST_VERSION_KEY,APP_VERSION)}catch(e){}
- if((last&&last!==APP_VERSION)||(!last&&hadStoredDataAtLoad)){
-  showUpdatePopup("更新完了","最新版 "+APP_VERSION+" になりました。記録はそのまま残っています。",false);
-  return "updated";
- }
- if(pending&&Date.now()-(Number(pending.at)||0)<10*60*1000){
-  showUpdatePopup("Ver "+APP_VERSION.replace(/^v/,""),"",false);
-  return "same";
- }
- return "";
+ try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k).catch(()=>false)))}}catch(e){}
+ try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister().catch(()=>false)))}}catch(e){}
+ const u=new URL(location.href);u.searchParams.set("_t",String(Date.now()));
+ location.replace(u.toString());
 }
 function errorLogText(){
  const list=errorLogRead();
@@ -14356,6 +14250,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.9","更新処理を原点回帰。自動チェック・タイマー・ガード類を全廃し、「今すぐ更新」でキャッシュ削除＋即リロードする単純な仕組みに。右上バージョンは専用ページを開く。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.8","会議室コマンドセンター化。要望メモ＋タグからGemini向け依頼文をコピーでき、Muse会議室で最新アプデ報告を見られる。自動更新テスト対象。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.7","自動更新が発火しない問題を修正。更新ガードは到達確認後に確定し、未到達なら60秒後に再試行。更新確認の診断情報（時刻・URL・status・抽出バージョン・エラー）を仕様書コピーに含める。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.6","自動更新の入力中待機を修正。入力欄から次の入力欄へ移動しただけでは自動リロードせず、入力が終わるまで待つようにした。更新確認の同時実行も防止し、「仕様書をコピー」はiPhoneでもコピーできる方式に変更。既存の記録はそのまま"],
@@ -16007,7 +15902,7 @@ if(typeof document!=="undefined"&&document.addEventListener){
  let draftTimer=null,persistBusy=false;
  const safePersistDrafts=()=>{if(persistBusy)return;persistBusy=true;try{persistDrafts()}catch(_){}persistBusy=false};
  document.addEventListener("input",()=>{try{clearTimeout(draftTimer);draftTimer=setTimeout(safePersistDrafts,400)}catch(_){}});
- document.addEventListener("visibilitychange",()=>{try{if(document.hidden)safePersistDrafts();else checkForUpdate();applyNightTheme()}catch(_){}});
+ document.addEventListener("visibilitychange",()=>{try{if(document.hidden)safePersistDrafts();applyNightTheme()}catch(_){}});
  window.addEventListener("pagehide",safePersistDrafts);
  window.addEventListener("blur",safePersistDrafts);
  document.addEventListener("freeze",safePersistDrafts);
@@ -16025,16 +15920,7 @@ if(typeof document!=="undefined"&&document.addEventListener){
 }
 if(typeof window!=="undefined"&&window.setInterval)setInterval(()=>applyNightTheme(),60000);
 applyDeepLink();
-checkUpdateResult();checkForUpdate();
-try{const _at=sessionStorage.getItem("mylife-auto-update-toast");
- if(_at){sessionStorage.removeItem("mylife-auto-update-toast");
-  if(_at===APP_VERSION){try{sessionStorage.removeItem("mylife-auto-update-attempt")}catch(e){}setTimeout(()=>toast("最新バージョン（"+APP_VERSION+"）に自動更新しました"),600);}}}catch(e){}
-if(typeof window!=="undefined"&&window.setInterval)setInterval(()=>checkForUpdate(),60000);
-if(typeof window!=="undefined"&&window.addEventListener){
- window.addEventListener("pageshow",()=>checkForUpdate());
- window.addEventListener("focus",()=>checkForUpdate());
- window.addEventListener("focusout",()=>{setTimeout(()=>{if(ui._pendingAutoUpdate&&!isTypingNow()){const v=ui._pendingAutoUpdate;ui._pendingAutoUpdate=null;autoUpdateNow(v)}},300)});
-}
+
 countOtherAccess();migratePhotosToIDB().then(()=>cleanupOrphanPhotos());
 }catch(e){showBootRecovery(e)}
 </script>
