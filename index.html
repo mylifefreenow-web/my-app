@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.62";
+const APP_VERSION="v10.35.63";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4201,7 +4201,8 @@ function widgetRoomHTML(){
  const wrTab=ui.widgetRoomTab==="dock"?"dock":"widget";
  const tabBar='<div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="btn'+(wrTab==="widget"?" primary":"")+'" style="flex:1" onclick="ui.widgetRoomTab=&#39;widget&#39;;render()">ウィジェット</button><button type="button" class="btn'+(wrTab==="dock"?" primary":"")+'" style="flex:1" onclick="ui.widgetRoomTab=&#39;dock&#39;;render()">ドック</button></div>';
  if(wrTab==="dock")h+=tabBar;
- if(wrTab==="widget")h+='<div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="btn" style="flex:1" onclick="setAllHomeVisible(true)">全ON</button><button type="button" class="btn" style="flex:1" onclick="setAllHomeVisible(false)">全OFF</button></div>';
+ if(wrTab==="widget"){const allOn=[...layout.widgets,...layout.apps].every(x=>x.visible);
+  h+='<div style="display:flex;align-items:center;gap:8px;padding:6px 4px;margin-bottom:8px"><span style="flex:1;font-weight:800">すべて表示</span>'+homeSwitchHTML("all","all",allOn,"すべて表示")+'</div>';}
  const visW=layout.widgets.filter(x=>x.visible);
  const wSpan={morning:4,weather:2,now:2,water:2,progress:4,quickmemo:4};
  const wRow='<div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;padding-bottom:2px">'
@@ -6173,6 +6174,7 @@ function homeLayout(){
  return layout;
 }
 function toggleHomeLayoutItem(kind,id,el){
+ if(kind==="all"){const l=homeLayout();setAllHomeVisible(![...l.widgets,...l.apps].every(x=>x.visible));return}
  const layout=homeLayout(),list=layout[kind];
  const it=list.find(x=>x.id===id);if(!it)return;
  if(!it.visible&&kind==="widgets"&&HOME_WIDGET_LAYOUT[id]==="wide"){
@@ -14522,6 +14524,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.63","全ON／全OFFを1つのトグルにまとめた。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.62","タブがプレビューに隠れないよう表示位置を修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.61","ウィジェット部屋をウィジェット／ドックのタブ切替にした。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.60","ウィジェット部屋をウィジェット／ドックに分け、下ドック4つを選べるようにした（プレビュー付き）。既存の記録はそのまま"],
