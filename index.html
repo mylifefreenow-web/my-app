@@ -4008,7 +4008,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.94";
+const APP_VERSION="v10.35.95";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -14413,7 +14413,7 @@ function tutorialHTML(){autoStages();
 }
 function dataCheckHTML(){
  const c=backupCounts(data);
- return '<details class="acc"><summary>データ確認</summary><div class="inner"><p>記録の合計 '+c.total+'件</p><p>写真 '+c.photos+'枚</p><p>ゴミ箱 '+c.trash+'件</p><p class="muted">通常記録はlocalStorage、写真と二重保存はIndexedDBです。</p></div></details>';
+ return '<details class="acc"><summary>データ確認</summary><div class="inner"><p>記録の合計 '+c.total+'件</p><p>写真 '+c.photos+'枚</p><p>ゴミ箱 '+c.trash+'件</p><p class="muted">通常記録と写真はIndexedDBです（localStorageは控え）。</p></div></details>';
 }
 function deviceCheckHTML(){
 const d=deviceChecksData();
@@ -14551,7 +14551,7 @@ function aboutAppHTML(){
  if(!ok)h+='<p class="muted">この開き方では記録が保存できません。Safariで開いてホーム画面に追加し、アイコンから使ってください。</p>';
  h+='<button type="button" class="btn full" onclick="reloadFresh(this)">更新を確認して再読み込み</button>';
  h+='<p class="muted">バージョン切替・HTML差し替え・復元テストの前には、この設定画面からJSONバックアップを保存して退避してください。'
-  +'「更新」はキャッシュを消して最新HTMLを読み直しますが、記録（localStorage）は消しません。'
+  +'「更新」はキャッシュを消して最新HTMLを読み直しますが、記録（IndexedDB）は消しません。'
   +'ただし別のURL・別ファイル名で開くと保存領域が分かれて「記録が消えたように見える」ことがあります。その場合は元のURLで開き直してください。</p>';
  return h+"</div></details>";
 }
@@ -14560,6 +14560,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.95","IndexedDB移行の最終確認と表示文言の修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.94","通常データをIndexedDBへ完全移行（localStorageは控え）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.93","バックアップと復元の専用ページを追加。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.92","バックアップ専用ページ（端末保存の取説）を追加。既存の記録はそのまま"],
