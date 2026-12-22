@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.55";
+const APP_VERSION="v10.35.56";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6323,7 +6323,7 @@ function autoFolderName(items){
  else if(has("exercise"))name="運動";
  else if(has("health"))name="体調";
  else name=n>=3?"毎日":"便利ツール";
- const others=homeFolders().filter(f=>f.items!==items&&f.name);
+ const others=(Array.isArray(data.homeFolders)?data.homeFolders:[]).filter(f=>f&&f.items!==items&&f.name);
  if(others.some(f=>f.name===name)){
   let i=2;while(others.some(f=>f.name===name+i))i++;
   name=name+i;
@@ -14485,6 +14485,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.56","フォルダ化時のエラーを修正（自動名の再帰呼び出し）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.55","フォルダ自動名をiPhone風に改善（健康・家計・毎日・便利ツールなど、重複回避）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.54","フォルダ自動名を内容に合わせた名前（健康・お金・毎日など）に改善。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.53","名前のないフォルダにも自動名を付けるようにした。既存の記録はそのまま"],
