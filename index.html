@@ -4055,7 +4055,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.5";
+const APP_VERSION="v10.36.6";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -14614,6 +14614,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.36.6","プロフィール入力が消える不具合を修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.5","食べ物選択専用画面と新旧データ判定。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.4","確認資料の全項目対応。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.3","残高不足画面を閉じるだけに統一、家賃管理費整理。既存の記録はそのまま"],
@@ -15300,7 +15301,7 @@ function settingsHTML(){
   +'<div class="grid2"><label class="field"><span>生まれ年</span><input type="number" inputmode="numeric" id="pf-birth" value="'+esc(p.birthYear)+'" placeholder="例：1976"></label>'
   +'<label class="field"><span>身長 cm</span><input type="number" inputmode="decimal" id="pf-height" value="'+esc(p.height)+'"></label></div>'
   +'<div class="field"><span>性別</span><div class="chips">'
-  +[["male","男性"],["female","女性"],["","回答しない"]].map(([id,name])=>'<button type="button" class="chip'+(p.sex===id?" on":"")+'" onclick="data.profile.sex=\''+id+"';save();render()\">"+name+"</button>").join("")+"</div></div>"
+  +[["male","男性"],["female","女性"],["","回答しない"]].map(([id,name])=>'<button type="button" class="chip'+(p.sex===id?" on":"")+'" onclick="syncProfileInputs();data.profile.sex=\''+id+"';save();render()\">"+name+"</button>").join("")+"</div></div>"
   +'<div class="grid2"><label class="field"><span>体重 kg</span><input type="text" inputmode="decimal" id="pf-weight" oninput="formatWeightInput(this)" value="'+esc(latestWeight()||"")+'" placeholder="例：65.5"></label>'
   +'<label class="field"><span>目標体重 kg</span><input type="text" inputmode="decimal" id="pf-goal" oninput="formatWeightInput(this)" value="'+esc(p.goalWeight)+'"></label></div>'
   +'<div class="grid2"><label class="field"><span>都道府県</span><input type="text" id="pf-pref" value="'+esc(p.prefecture||"")+'" placeholder="例：○○県"></label>'
@@ -15409,6 +15410,12 @@ function settingsHTML(){
  h+=errorLogHTML();
  return h;
 }
+function syncProfileInputs(){const g=id=>document.getElementById(id);
+ if(g("pf-birth"))data.profile.birthYear=g("pf-birth").value;
+ if(g("pf-height"))data.profile.height=g("pf-height").value;
+ if(g("pf-goal"))data.profile.goalWeight=g("pf-goal").value;
+ if(g("pf-pref"))data.profile.prefecture=g("pf-pref").value;
+ if(g("pf-city"))data.profile.city=g("pf-city").value}
 function saveProfileAndWeight(){
  const wEl=$("pf-weight");
  if(wEl&&String(wEl.value).trim()!==""){
