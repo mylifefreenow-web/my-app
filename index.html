@@ -2152,11 +2152,6 @@ function normalizeUrl(v){
   return u.href;
  }catch(e){return null}
 }
-function urlLinkHTML(v,label){
- const u=normalizeUrl(v);
- if(!u)return "";
- return '<a href="'+esc(u)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(label||("🔗 "+u))+"</a>";
-}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 /* v10.31.0: ID等をインラインハンドラへ埋め込むときは必ず文字列リテラル化する
    （引用符を含むIDでハンドラが壊れてReferenceErrorになるのを防ぐ） */
@@ -2257,13 +2252,6 @@ function addDays(s,n){const d=parseD(s);d.setDate(d.getDate()+n);return dstr(d)}
 function diffDays(a,b){return Math.round((parseD(b)-parseD(a))/864e5)}
 const DOW="日月火水木金土";
 function dateLabel(s){if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(String(s)))return "";const d=parseD(s);if(isNaN(d))return "";return (d.getMonth()+1)+"月"+d.getDate()+"日（"+DOW[d.getDay()]+"）"}
-function shortDate(s){return dateLabel(s)}
-function shortTime(t){return t?Number(t.slice(0,2))+t.slice(2):""}
-function schedWhen(o){const s=o.sched;const endD=s.endDate&&s.endDate>s.date?addDays(o.date,diffDays(s.date,s.endDate)):"";
- if(s.allDay)return shortDate(o.date)+(endD?"〜"+shortDate(endD):"")+" 終日";
- if(!s.time)return shortDate(o.date)+(endD?"〜"+shortDate(endD):"");
- if(s.endTime)return endD?shortDate(o.date)+shortTime(s.time)+" 〜 "+shortDate(endD)+shortTime(s.endTime):shortDate(o.date)+shortTime(s.time)+"〜"+shortTime(s.endTime);
- return shortDate(o.date)+shortTime(s.time)}
 /* 祝日データ（2030年まで）。2031年以降は年ごとのブロックを追加するだけでよい。 */
 const HOLIDAYS_BY_YEAR={
  "2026":{"2026-01-01":"元日","2026-01-12":"成人の日","2026-02-11":"建国記念の日","2026-02-23":"天皇誕生日","2026-03-20":"春分の日","2026-04-29":"昭和の日","2026-05-03":"憲法記念日","2026-05-04":"みどりの日","2026-05-05":"こどもの日","2026-05-06":"振替休日","2026-07-20":"海の日","2026-08-11":"山の日","2026-09-21":"敬老の日","2026-09-22":"国民の休日","2026-09-23":"秋分の日","2026-10-12":"スポーツの日","2026-11-03":"文化の日","2026-11-23":"勤労感謝の日"},
@@ -2728,54 +2716,13 @@ function paypayTopupHTML(ctx,amount,excludeId){
  return h;
 }
 /* 「今の残高」に合わせて初期残高を調整する（記録の前にある金額として扱う） */
-function setCurrentBalance(accountId,entered,excludeId){
- const acc=byId(data.accounts,accountId);
- if(!acc||!Number.isFinite(entered))return false;
- const cur=balanceOf(accountId,excludeId);
- acc.initial=(Number(acc.initial)||0)+(entered-cur);(data.balanceLogs=data.balanceLogs||[]).push({at:new Date().toISOString(),accountId,from:cur,to:entered});
- if(entered!==0)data.balanceGuideDone=true;
- save();
- return true;
-}
 function syncBeforeBalanceFix(){
  try{if(typeof syncFinForm==="function")syncFinForm()}catch(e){}
  try{if(typeof syncShopForm==="function")syncShopForm()}catch(e){}
  try{if(typeof syncReceiptPaste==="function")syncReceiptPaste()}catch(e){}
 }
-function openBalanceFix(ctx,accountId){
- syncBeforeBalanceFix();
- ui.balanceFix={ctx,accountId};
- render();
- const el=document.getElementById("bf-input-"+ctx);
- if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.focus()}
-}
 function closeBalanceFix(){ui.balanceFix=null;render()}
-function saveBalanceFix(ctx,accountId,excludeId){
- syncBeforeBalanceFix();
- const el=document.getElementById("bf-input-"+ctx);
- const entered=Math.round(parseAmt(el?el.value:""));
- if(!el||el.value===""||!Number.isFinite(entered)||entered<0){
-  alert("今の残高を0円以上の金額で入力してください。");
-  if(el)el.focus();
-  return;
- }
- setCurrentBalance(accountId,entered,excludeId||"");
- ui.balanceFix=null;
- toast(accName(accountId)+"の残高を"+yen(entered)+"に合わせました。もう一度保存してね");
- render();
-}
 /* 残高不足の案内ボックス。switchFn は残高のある口座へ切り替える関数名（任意） */
-function withdrawCash(amount){
- if(balanceOf("bank")<amount){alert("銀行口座の残高が足りません");return}
- data.transactions.push({id:uid(),type:"transfer",date:today(),amount,categoryId:"",accountId:"bank",toAccountId:"cash",memo:"銀行から引き出し",split:null,deletedAt:null});
- save();toast("銀行から"+yen(amount)+"下ろしました");render();
-}
-function promptIncomeForAccount(accountId,amount,excludeId){
- const v=prompt(accName(accountId)+"の今の残高（円）を入力してください。\n記録金額 "+yen(amount)+" 以上あれば保存できます。");
- const entered=Math.round(parseAmt(v));
- if(v===null||v===""||!Number.isFinite(entered)||entered<0)return;
- if(addIncomeForShortage(accountId,entered,excludeId||"",amount)){toast("収入を記録しました。もう一度保存してね");render()}
-}
 function balanceFixHTML(ctx,accountId,amount,excludeId,switchFn,opts){
  opts=opts||{};
  const sh=shortageOf(accountId,amount,excludeId);
@@ -2808,22 +2755,6 @@ function goInitials(){
  ui.openInitials=true;ui.drawerOpen=false;tab="settings";render();
  const el=document.getElementById("initials-section");
  if(el)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"});
-}
-function addIncomeForShortage(accountId,entered,excludeId,required){
- const cur=balanceOf(accountId,excludeId);
- const diff=Math.round(entered-cur);
- if(diff<=0)return false;
- if(required&&entered<required){alert("まだ残高が足りません。収入も記録せず中止しました。");return false}
- const cats=data.incomeCats||[];
- const list=cats.map((c,i)=>(i+1)+". "+c.name).join("\n");
- const pick=prompt(accName(accountId)+"に入ったお金は、どの収入ですか？\n番号を選んでください。\n"+list);
- if(pick===null)return false;
- const idx=parseInt(String(pick).trim(),10);
- if(!Number.isInteger(idx)||idx<1||idx>cats.length){alert("番号が正しくありません。収入は記録しませんでした。");return false}
- const cat=cats[idx-1];
- if(!cat)return false;
- data.transactions.push({id:uid(),type:"income",date:today(),amount:diff,categoryId:cat.id,accountId,toAccountId:"",memo:cat.name,split:null,deletedAt:null});
- save();return true;
 }
 function validateTxBalance(recs,excludeId,opts){
  opts=opts||{};
@@ -2881,46 +2812,6 @@ function catAverage(totals,cid,ym){
   if(amt>0){sum+=amt;months++}}
  if(!months)return null;
  return{avg:sum/months,months,annual:sum/months*12};
-}
-function budgetRound(avg){
- const unit=avg>=10000?1000:avg>=1000?500:100;
- return Math.ceil(avg/unit)*unit;
-}
-function catAvgLineHTML(avgInfo,amt,ym){
- if(!avgInfo)return '<p class="muted" style="margin:2px 0 0;font-size:16px">月平均は、記録がたまると出ます</p>';
- const diff=Math.round(amt-avgInfo.avg);
- const diffTxt=diff===0?"平均と同じ":("平均より "+(diff>0?"+":"−")+yen(Math.abs(diff)));
- return '<p class="muted" style="margin:2px 0 0;font-size:16px">月平均 <b>'+yen(avgInfo.avg)+'</b>（'
-  +(avgInfo.months===1?"1か月分のみ":"直近"+avgInfo.months+"か月")+'）・'
-  +(ym===today().slice(0,7)?"今月は":"この月は")+diffTxt+'</p>';
-}
-function annualOutlookHTML(ym,expAvg,incAvg){
- const rows=(cats,avgMap)=>cats.filter(c=>!c.archived&&avgMap[c.id])
-  .sort((a,b)=>avgMap[b.id].avg-avgMap[a.id].avg)
-  .map(c=>{const a=avgMap[c.id];
-   return '<div class="row" style="border:0;padding:4px 0"><span class="grow" style="text-align:left!important"><b>'+esc(c.name)+'</b>'
-    +'<small>月平均 '+yen(a.avg)+'（'+(a.months===1?"1か月分のみ":"直近"+a.months+"か月")+'）</small></span>'
-    +'<span style="text-align:right;flex:none"><b>年間 約'+yen(a.annual)+'</b>'
-    +'<small style="display:block" class="muted">翌年の月予算の目安 '+yen(budgetRound(a.avg))+'</small></span></div>'}).join("");
- const sum=(cats,avgMap)=>cats.filter(c=>!c.archived&&avgMap[c.id])
-  .reduce((t,c)=>({annual:t.annual+avgMap[c.id].annual,budget:t.budget+budgetRound(avgMap[c.id].avg)}),{annual:0,budget:0});
- const expRows=rows(data.expenseCats,expAvg),incRows=rows(data.incomeCats,incAvg);
- if(!expRows&&!incRows)return "";
- const es=sum(data.expenseCats,expAvg),is=sum(data.incomeCats,incAvg);
- let h='<details class="acc"><summary>年間の見通し（翌年の予算目安）'+helpBtn("catAverage--annual")+'</summary><div class="inner">'
-  +helpBox("catAverage--annual");
- if(expRows)h+='<h3 style="margin:4px 0">支出</h3>'+expRows
-  +'<div class="row" style="border-top:2px solid var(--line);padding:6px 0 2px"><span class="grow" style="text-align:left!important"><b>支出の合計</b></span>'
-  +'<span style="text-align:right;flex:none"><b>年間 約'+yen(es.annual)+'</b>'
-  +'<small style="display:block" class="muted">翌年の月予算の目安 合計 '+yen(es.budget)+'</small></span></div>';
- if(incRows)h+='<h3 style="margin:10px 0 4px">収入</h3>'+incRows
-  +'<div class="row" style="border-top:2px solid var(--line);padding:6px 0 2px"><span class="grow" style="text-align:left!important"><b>収入の合計</b></span>'
-  +'<span style="text-align:right;flex:none"><b>年間 約'+yen(is.annual)+'</b>'
-  +'<small style="display:block" class="muted">翌年の月平均の目安 合計 '+yen(is.budget)+'</small></span></div>';
- if(expRows&&incRows)h+='<p style="margin:8px 0 0">年間の見込みでは、収入−支出は <b class="'+(is.annual-es.annual<0?"neg":"pos")+'">'
-  +(is.annual-es.annual>=0?"+":"−")+yen(Math.abs(is.annual-es.annual))+'</b> です。</p>';
- h+='<p class="muted" style="margin:6px 0 0">年間は、記録のある月の平均×12の見込みです（表示月より前の直近6か月から計算）。翌年の月予算の目安は、月平均を少し切り上げて丸めた額です。</p>';
- return h+"</div></details>";
 }
 /* ---------- v5.3.0: 生活保護費の内訳と「使えるお金」 ----------
    生活保護費は家賃扶助＋生活扶助が合わせて口座振込され、家賃（家賃扶助から）と
@@ -4068,7 +3959,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.52";
+const APP_VERSION="v10.36.53";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4183,9 +4074,6 @@ function headMenuHTML(){
 function healthPageHTML(){
  return appHeadHTML({title:"体調・睡眠"})+'<div style="padding-bottom:calc(140px + env(safe-area-inset-bottom))">'+conditionCardHTML()+sleepCardHTML()+'</div>';
 }
-function sleepPageHTML(){
- return appHeadHTML({title:"睡眠"})+sleepCardHTML();
-}
 function conditionCardHTML(){
  const todayRec=(data.conditionLogs||[]).find(x=>x.date===today());
  const score=todayRec?todayRec.score:0;
@@ -4298,16 +4186,6 @@ function widgetRoomHTML(){
  if(wrTab==="dock")h+=sec("下ドック（プレビュー）",preview+selectors+'<button type="button" class="btn full" style="margin-top:10px" onclick="resetDockTabs()">初期設定に戻す</button><button type="button" class="btn full" style="margin-top:10px" onclick="dockHomeOnly()">◯ボタンだけにする</button>');
  return h+'<div style="padding-bottom:calc(160px + env(safe-area-inset-bottom))"><button type="button" class="btn full" onclick="go(&#39;home&#39;)">閉じる</button></div>';
 }
-function moveAppTo(id,pos){
- const layout=homeLayout();const list=layout.apps;
- const i=list.findIndex(x=>x.id===id);if(i<0)return;
- const vis=list.filter(x=>x.visible);
- const target=pos>=999?vis[vis.length-1]:vis[Math.min(pos,vis.length-1)];
- const j=target?list.findIndex(x=>x.id===target.id):list.length-1;
- const it=list.splice(i,1)[0];list.splice(j,0,it);
- data.homeLayout=layout;save();ui._moveId=null;ui._hlId=id;render();
- setTimeout(()=>{ui._hlId=null;render()},1000);
-}
 function startRowDrag(ev,kind,id){
  ev.preventDefault();
  let lastY=ev.clientY;
@@ -4326,15 +4204,6 @@ function versionHTML(){
   +'<button type="button" class="btn full" style="margin-top:8px" onclick="copySpecSheet()">仕様書をコピー</button>'
   +'<button type="button" class="btn full" style="margin-top:8px" onclick="go(&#39;home&#39;)">閉じる</button></div>'
   +'<div class="card"><h3>今回の更新内容（'+APP_VERSION+'）</h3><p>'+esc((UPDATE_HISTORY[0]||[])[2]||"")+'</p></div>';
-}
-function refreshBtnHTML(){
- return '<button type="button" class="setbtn refreshbtn" aria-label="最新版に更新" title="最新版に更新（記録は消えません）" onclick="reloadFresh(this)">更新</button>';
-}
-function diaryBtnHTML(){
- return '<a class="setbtn" aria-label="わくわく大会議室を開く" title="わくわく大会議室" style="min-height:42px;border-radius:999px;padding:0 14px;font-size:16px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center" href="'+esc(diaryURL())+'?r='+Date.now()+'" target="_blank" rel="noopener">会議室</a>';
-}
-function settingsBtnHTML(){
- return '<button type="button" class="setbtn'+(tab==="settings"?" on":"")+'" aria-label="設定" title="設定" style="min-height:42px;border-radius:999px;padding:0 18px;font-size:16px;font-weight:700" onclick="go(\'settings\')">設定</button>';
 }
 function searchBtnHTML(){
  return '<button type="button" class="setbtn searchbtn'+(tab==="search"?" on":"")+'" aria-label="横断検索" title="横断検索" onclick="go(\'search\')">🔍</button>';
@@ -4449,19 +4318,6 @@ function drawerItemHTML(icon,name,sub,onclick,active,badge,homeId,homeKind){
   +(badge?'<span class="drawer-badge">'+badge+'</span>':"")
   +'<span class="chev">›</span></button>'+sw+'</div>';
 }
-function drawerBadgeGuideHTML(bd){
- const items=[];
- if(bd.home)items.push("ホーム：体重など今日の基本確認");
- if(bd.schedule)items.push("予定：未完了の予定・Todo");
- if(bd.meal)items.push("食事：時間帯の食事記録");
- if(bd.exercise)items.push("運動：今日の運動記録");
- if(bd.water)items.push("水：水分の合格ライン");
- if(bd.finance)items.push("お金：確認が必要な家計簿");
- if(bd.contacts)items.push("連絡帳：未完了の連絡先");
- if(bd.todo)items.push("Todo：未完了または期限切れ");
- if(!items.length)return "";
- return '<div class="card" style="margin:10px 0;padding:12px 14px;background:var(--tint-warm)"><b>赤い数字の見方</b><p class="muted" style="margin:4px 0 6px">数字は「今日まだ確認できていない件数」です。タップして記録・完了すると減ります。</p><ul style="margin:0;padding-left:20px">'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
-}
 function drawerHTML(){
  const bd=navBadges();
  const overdue=allTodoItems().filter(t=>!t.done&&t.due&&t.due<today()).length;
@@ -4529,13 +4385,6 @@ function closeDrawer(){if(ui.drawerPinned)return;
 }
 function drawerGo(t){go(t)}
 function drawerWeather(){ui.weatherOpen=true;go('home')}
-function drawerAction(kind){
- ui.drawerOpen=false;ui._drawerShown=false;
- if(document.body&&document.body.style)document.body.style.overflow="";
- if(kind==="shopping")openShopping();
- 
- else render();
-}
 if(window.addEventListener)window.addEventListener("keydown",e=>{
  if(e.key==="Escape"&&ui.drawerOpen)closeDrawer();
 });
@@ -4585,8 +4434,6 @@ function sortByUsage(items,kind){
   .sort((a,b)=>usageScore(kind,b[0].id)-usageScore(kind,a[0].id)||a[1]-b[1])
   .map(p=>p[0]);
 }
-function isNightHour(h){return h>=22||h<6}
-function autoNightDarkOn(){return !data.display||data.display.autoNightDark!==false}
 function applyNightTheme(now){
  try{
   const theme=(typeof bgTheme==="function")?bgTheme():"standard";
@@ -4861,11 +4708,6 @@ function mealBarHTML(){
  return liveBarHTML("kcal","いまの合計",num(mealFormKcal())+" kcal",
   mealTypeName(f.type||"lunch")+"・"+(f.items?f.items.length:0)+"品・"+mealRemainingText(f.date||ui.mealDate,mealFormKcal(),f.id));
 }
-function updateMealBar(){
- ensureMealForm();
- setLiveBar(null,num(mealFormKcal())+" kcal",
-  mealTypeName(ui.mealForm.type)+"・"+ui.mealForm.items.length+"品・"+mealRemainingText(ui.mealForm.date||ui.mealDate,mealFormKcal(),ui.mealForm.id));
-}
 function exBarHTML(){
  const f=ui.exForm||{},t=byId(data.exTypes,f.typeId);
  return liveBarHTML("kcal","消費カロリー（推定）",num(exFormKcal())+" kcal",
@@ -4891,29 +4733,6 @@ function previewBalance(accountId,rec,oldId){
  if(oldId)apply(byId(data.transactions,oldId),-1);
  apply(rec,1);
  return bal;
-}
-function finPreview(){
- ensureFinForm();const f=ui.finForm,amount=finAmountOf(f);
- if(!f.type)return{label:"家計簿",value:"未選択",sub:"種類（収入・支出・振替）を選んでください"};
- const rec={type:f.type,amount,accountId:f.type==="transfer"?transferSourceId(f.accountId,f.toAccountId):f.accountId,toAccountId:f.type==="transfer"?f.toAccountId:""};
- if(f.type==="transfer"){
-  if(!byId(data.accounts,rec.accountId)||!byId(data.accounts,f.toAccountId))
-   return{label:"振替 "+yen(amount),value:"未選択",sub:"振替元・振替先を選んでください"};
-  return{label:"振替 "+yen(amount),
-   value:yen(previewBalance(rec.accountId,rec,f.id)),
-   sub:accName(rec.accountId)+" → "+accName(f.toAccountId)+"（"+yen(previewBalance(f.toAccountId,rec,f.id))+"）"};
- }
- const cat=f.categoryId==="__rent"?"家賃・管理費（一括）":((byId(f.type==="income"?data.incomeCats:data.expenseCats,f.categoryId)||{}).name||"");
- const label=(f.type==="income"?"収入 ":"支出 ")+yen(amount)+(cat?"・"+cat:"");
- if(!byId(data.accounts,f.accountId)){
-  const guide=f.type==="income"
-   ?((cat?"":"カテゴリと")+"入金先を選んでください")
-   :((cat?"":"品名（カテゴリ）と")+"支払い方法を選んでください");
-  return{label,value:"未選択",sub:guide};
- }
- return{label,
-  value:yen(previewBalance(f.accountId,rec,f.id)),
-  sub:accName(f.accountId)+" "+yen(balanceOf(f.accountId))+" → 記録後"+(cat?"":"・カテゴリ未選択")+(f.type!=="income"&&shortageOf(f.accountId,amount,f.id)?"・残高不足（あと"+yen(shortageOf(f.accountId,amount,f.id).shortage)+"）":"")};
 }
 /* 残高は「いま → 記録後」を縦に並べる。大きい数字1つにはしない */
 function finBalanceRowsHTML(){
@@ -4959,8 +4778,6 @@ function shopPreview(){
   sub:accName(cart.accountId)+"残高："+yen(bal)+" → 確定後"+(draftTotal>0?"（入力中："+(((f.store||"")+" "+names).trim()||"品目")+" "+yen(draftTotal)+"）":"")};
 }
 function shopBarHTML(){const pv=shopPreview();return liveBarHTML("money",pv.label,pv.value,pv.sub)}
-function updateShopBar(){ui.barMode="shop";const pv=shopPreview();setLiveBar(pv.label,pv.value,pv.sub)}
-function shopToggle(el){ui.shopOpen=el.open;if(el.open)updateShopBar();else ui.barMode=""}
 /* ---------- v4.4.0: 水分（コップ何杯） ---------- */
 function waterData(){
  if(!data.water||typeof data.water!=="object"||Array.isArray(data.water))data.water={};
@@ -4978,17 +4795,6 @@ function waterTarget(){
  const ml=Math.round(w*coeff);
  const cups=Math.min(15,Math.max(4,Math.round(ml/200)));
  return{cups,ml,weight:w,age,coeff,ready:true};
-}
-function waterAdvice(now){
- now=now||new Date();
- const target=waterTarget().cups,cur=waterCupsOn(dstr(now)),remain=target-cur;
- const hour=now.getHours()+now.getMinutes()/60;
- if(remain<=0)return"今日は十分だよ。よく飲んだね💧";
- if(hour>=22)return"もう寝る時間だね。喉が渇いていたら少しだけ飲んで、あとは明日にしよう。";
- const hoursLeft=22-hour;
- if(hoursLeft<=1)return"寝るまでにあと"+remain+"杯。無理せず、コップ半分くらいからどうぞ。";
- if(remain/hoursLeft<=1)return"寝る（22時）までにあと"+remain+"杯。1時間に1杯くらいでちょうどいいよ。";
- return"寝る（22時）までにあと"+remain+"杯。少しペースを上げて、こまめに飲もう。";
 }
 function addWater(n,date){
  const w=waterData(),t=date||today();
@@ -5008,34 +4814,6 @@ function homeWaterHTML(date,withId){
  return '<div class="homewater"'+(withId?' id="water-card"':"")+'><span>💧 水 '+(d===today()?"":dateLabel(d)+" ")+cur+'／'+tg+'杯</span><div class="homewater-track"><i style="width:'+Math.min(100,cur/tg*100)+'%"></i><em style="left:'+(5/tg*100)+'%"></em></div>'
   +'<button type="button" class="homewater-btn" aria-label="1杯減らす" onclick="addWater(-1'+arg+')">−</button>'
   +'<button type="button" class="homewater-btn plus" aria-label="1杯増やす" onclick="addWater(1'+arg+')">＋</button></div>';
-}
-function waterCardHTML(now,date){
- now=now||new Date();
- const targetDate=date||dstr(now),isToday=targetDate===today(),isFuture=targetDate>today();
- const tg=waterTarget(),cur=waterCupsOn(targetDate);
- const pct=Math.min(100,Math.round(cur/tg.cups*100));
- const hour=now.getHours()+now.getMinutes()/60;
- const pacePct=Math.min(100,Math.max(0,Math.round((hour-7)/(22-7)*100)));
- let h='<div class="card" id="water-card"><h2 class="h2">水を飲んでね'+helpBtn("water")+'</h2>'+helpBox("water");
- h+='<div class="btns" style="align-items:center;justify-content:space-between">'
-  +'<span><span class="bignum">'+cur+'<span class="unit">杯</span></span>'
-  +'<span class="muted"> ／ 目安 '+tg.cups+'杯（約'+num(tg.cups*200)+'ml）</span></span>'
-  +(cur>=tg.cups?'<b style="color:var(--ok)">達成 ✓</b>':'<span class="muted">あと'+(tg.cups-cur)+'杯</span>')
-  +'</div>';
- h+='<div class="waterbar'+(cur>=tg.cups?" done":"")+'" role="img" aria-label="水分 '+cur+'杯／目安'+tg.cups+'杯">'
-  +'<i style="width:'+pct+'%"></i>'
-  +(isToday&&hour>7&&hour<22?'<span class="pace" style="left:'+pacePct+'%" title="今の時間の目安" aria-label="今の時間の目安"></span>':"")
-  +'</div>';
- const advice=isToday?waterAdvice(now)
-  :(isFuture?dateLabel(targetDate)+"の水分です。未来の日付なので、まだ記録できません。"
-            :dateLabel(targetDate)+"の水分です。＋1杯／−1杯でこの日の記録を直せます。");
- h+='<p class="muted" style="margin:2px 0 8px">'+esc(advice)
-  +(isToday&&hour>7&&hour<22?'（バーのオレンジ線は今の時間の目安）':"")+'</p>';
- if(!tg.ready)h+='<p class="muted" style="margin:2px 0 8px">体重を記録すると、あなたに合わせた杯数になります。<button type="button" class="btn small" onclick="go(\'settings\')">設定へ</button></p>';
- h+='<div class="stepper"><button type="button" class="btn step-btn" aria-label="1杯減らす" onclick="addWater(-1,\''+targetDate+'\')"'+(cur<=0||isFuture?" disabled":"")+'>−</button>'
-   +'<div class="step-val">'+cur+'杯<small>目安 '+tg.cups+'杯</small></div>'
-   +'<button type="button" class="btn primary step-btn" aria-label="1杯増やす" onclick="addWater(1,\''+targetDate+'\')"'+(isFuture?" disabled":"")+'>＋</button></div>';
- return h+"</div>";
 }
 /* ---------- v4.4.0: SNS風未読バッジ（済んだら消える） ---------- */
 function navBadges(now){
@@ -5184,15 +4962,6 @@ function weeklyInnerHTML(wr){
   +'<div><small>収支</small><b style="font-size:22px" class="'+(wr.balance<0?"neg":"pos")+'">'+yenHTML(wr.balance)+"</b></div>"
   +'<div><small>平均睡眠</small><b style="font-size:22px">'+(wr.sleepAvg===null?"—":sleepDurLabel(wr.sleepAvg))+"</b></div></div>"
   +noticeBubbleHTML([wr.comment]);
-}
-function weeklyHTML(now){
- now=now||new Date();
- const dow=now.getDay(),hour=now.getHours()+now.getMinutes()/60;
- const wr=weekReview(now);
- const prominent=(dow===0&&hour>=18)||(dow===1&&hour<12);
- if(prominent)
-  return '<div class="card accent"><h2 class="h2">'+wr.label+'の振り返り'+helpBtn("weekly")+"</h2>"+helpBox("weekly")+weeklyInnerHTML(wr)+"</div>";
- return '<details class="acc"><summary>週の振り返り（'+wr.label+'）'+helpBtn("weekly")+'</summary><div class="inner">'+helpBox("weekly")+weeklyInnerHTML(wr)+"</div></details>";
 }
 /* v10.28.199: 家賃と管理費を1つの「家賃管理費」カテゴリにまとめた（旧カテゴリは非表示にするだけで、記録は残る） */
 function isHousingCatName(n){return n==="家賃"||n==="管理費"||n==="家賃管理費"}
@@ -5408,13 +5177,6 @@ function datalistHTML(id,values){
 function foodNameSuggestions(){
  return (data.foods||[]).filter(f=>!f.archived).map(f=>f.name)
   .concat(alive(data.meals).flatMap(m=>(m.items||[]).map(i=>i.name)));
-}
-function shopNameSuggestions(){
- return foodNameSuggestions().concat(alive(data.transactions).map(t=>t.memo));
-}
-function storeNameSuggestions(){
- return ["コンビニ","業務スーパー","エコス","スーパー","ドラッグストア","100円ショップ"]
-  .concat(alive(data.transactions).map(t=>t.memo));
 }
 function memoSuggestions(){
  return alive(data.transactions).map(t=>t.memo).filter(Boolean);
@@ -5802,16 +5564,6 @@ function sleepMinutesCalc(sleepDate,sleepTime,wakeDate,wakeTime){
  const diff=Math.round((b-a)/60000);
  return diff>0&&diff<=1440?diff:null;
 }
-function latestSleep(){
- const list=sleepLogsData().slice().sort((a,b)=>(a.wakeDate+a.wakeTime).localeCompare(b.wakeDate+b.wakeTime));
- return list.length?list[list.length-1]:null;
-}
-function sleepSummary(){
- const last=latestSleep();
- if(data.sleepPending)return "寝る記録あり・起きたら押してね";
- if(!last)return "まだ記録がありません";
- return "前回 "+sleepDurLabel(last.minutes)+"（"+dateLabel(last.wakeDate)+"起床）";
-}
 function sleepCardHTML(){
  const pending=data.sleepPending;
  const d=ui.sleepDraft||{id:"",sleepDate:addDays(today(),-1),sleepTime:"23:00",wakeDate:today(),wakeTime:"07:00"};
@@ -6049,17 +5801,6 @@ function weatherShortLabel(code){
  if(c===85||c===86)return"雪";
  if(c>=95)return"雷雨";
  return"天気";
-}
-function weatherTempFeel(v){
- if(v===null||v===undefined||!Number.isFinite(Number(v)))return"";
- const t=Number(v);
- if(t<5)return"とても寒い";
- if(t<10)return"寒い";
- if(t<15)return"肌寒い";
- if(t<20)return"過ごしやすい";
- if(t<25)return"暖かい";
- if(t<30)return"暑い";
- return"とても暑い";
 }
 function toggleWeatherDetail(){ui.weatherOpen=!ui.weatherOpen;render()}
 /* v10.9.0: 保存済みの1時間ごと予報を、今の時刻から24時間分だけ安全に取り出す */
@@ -6486,62 +6227,6 @@ function removeFromFolder(fid,id){
 }
 function dissolveFolder(id){
  data.homeFolders=homeFolders().filter(f=>f.id!==id);save();ui.folderOpen=null;render();toast("フォルダを解除しました");
-}
-function selectHomeEditItem(kind,id){ui.homeEditSel={kind,id};render()}
-function moveSelectedHomeItem(dir){
-const sel=ui.homeEditSel;if(!sel)return;
-moveHomeLayoutItem(sel.kind,sel.id,dir);
-}
-function homePreviewHTML(layout){
-const sel=ui.homeEditSel||{};
-let h='<div class="home-preview" aria-label="ホームのプレビュー"><p class="group-label" style="margin-top:0">プレビュー（タップで選択）</p>';
-for(const x of layout.widgets){
-if(!x.visible)continue;
-const name=(HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id;
-h+='<button type="button" class="home-preview-widget'+(sel.kind==="widgets"&&sel.id===x.id?" sel":"")+'"'
-+' onclick="selectHomeEditItem(\'widgets\',\''+x.id+'\')" aria-pressed="'+(sel.kind==="widgets"&&sel.id===x.id)+'">'+esc(name)+'</button>';
-}
-h+='<div class="home-preview-grid">';
-for(const x of layout.apps){
-if(!x.visible)continue;
-const app=HOME_APPS.find(a=>a[0]===x.id);
-h+='<button type="button" class="home-preview-app'+(sel.kind==="apps"&&sel.id===x.id?" sel":"")+'"'
-+' onclick="selectHomeEditItem(\'apps\',\''+x.id+'\')" aria-pressed="'+(sel.kind==="apps"&&sel.id===x.id)+'" aria-label="'+esc(app[2])+'">'
-+'<span class="home-preview-ico">'+app[1]+'</span><span class="home-app-label">'+esc(app[2])+'</span></button>';
-}
-h+='</div>';
-const selName=sel.id?((sel.kind==="widgets"
-?(HOME_WIDGETS.find(w=>w[0]===sel.id)||[])[1]
-:(HOME_APPS.find(a=>a[0]===sel.id)||[])[2])||sel.id):"";
-h+='<div class="home-preview-move"><span class="grow">'+(selName?"選択中："+esc(selName):"項目を選んでください")+'</span>'
-+'<button type="button" class="btn small" '+(sel.id?"":"disabled ")+'onclick="moveSelectedHomeItem(-1)">← 前へ</button>'
-+'<button type="button" class="btn small" '+(sel.id?"":"disabled ")+'onclick="moveSelectedHomeItem(1)">次へ →</button></div>';
-return h+'</div>';
-}
-function homeEditPanelHTML(layout){
-const sel=ui.homeEditSel||{};
-const row=(kind,id,name,arrows)=>{
-const list=layout[kind],i=list.findIndex(x=>x.id===id),it=list[i];
-const selected=sel.kind===kind&&sel.id===id;
-return '<div class="home-edit-row'+(selected?" sel":"")+'">'
-+'<button type="button" class="grow home-edit-name" aria-pressed="'+selected+'"'
-+' onclick="selectHomeEditItem(\''+kind+'\',\''+id+'\')">'+esc(name)+(it.visible?"":"（非表示）")+'</button>'
-+'<button type="button" class="home-edit-btn" aria-label="'+esc(name)+'を前へ" '+(i<=0?"disabled ":"")
-+'onclick="moveHomeLayoutItem(\''+kind+'\',\''+id+'\',-1)">'+arrows[0]+'</button>'
-+'<button type="button" class="home-edit-btn" aria-label="'+esc(name)+'を後へ" '+(i>=list.length-1?"disabled ":"")
-+'onclick="moveHomeLayoutItem(\''+kind+'\',\''+id+'\',1)">'+arrows[1]+'</button>'
-+homeSwitchHTML(kind,id,it.visible,name)+'</div>';
-};
-let h='<div class="card home-edit-panel"><h2 class="h2">ホームの編集</h2>'
-+homePreviewHTML(layout)
-+'<p class="group-label">ウィジェット</p>';
-for(const x of layout.widgets)h+=row("widgets",x.id,(HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id,["↑","↓"]);
-for(const [gname,gids] of HOME_APP_GROUPS){
-h+='<p class="group-label">'+gname+'</p>';
-for(const x of layout.apps)if(gids.includes(x.id))
-h+=row("apps",x.id,(HOME_APPS.find(a=>a[0]===x.id)||[])[2]||x.id,["←","→"]);
-}
-return h+'</div>';
 }
 function homeLayoutHTML(){
  const layout=homeLayout();
@@ -7304,7 +6989,6 @@ function schedSheetHTML(){
 }
 function openSchedForm(){const dr=getDraft("sched");ui.schedForm=dr?JSON.parse(JSON.stringify(dr.form)):null;ui._draftRestored=dr?"sched":"";ui.schedCalTarget="start";ui.schedCalOpen=false;ensureSchedForm();ui.schedFormOpen=true;ui.schedDetail=null;ui.calMonth=ui.schedForm.date.slice(0,7);ui._focusId="sf-title";render()}
 function closeSchedForm(){markStageSave(16);if(!ui.schedForm||!ui.schedForm.id)clearDraft("sched");ui.schedForm=null;ui.schedFormOpen=false;ui.schedCalOpen=false;render()}
-function schedFormScreenHTML(){return scheduleHTML()}
 function calendarHTML(selDate){
  const[y,m]=ui.calMonth.split("-").map(Number);
  const first=new Date(y,m-1,1),last=new Date(y,m,0).getDate();
@@ -7346,7 +7030,6 @@ function pickCalTarget(which){syncSchedInputs();ensureSchedForm();if(ui.schedCal
 function selectSchedSide(which){syncSchedInputs();ensureSchedForm();ui.schedCalTarget=which;render()}
 function parseTimeParts(t){const m=/^(\d{1,2}):(\d{2})$/.exec(t||"");return m?{h:Number(m[1])%24,m:Number(m[2])%60}:null}
 function fmtTime(h,m){return String(((h%24)+24)%24).padStart(2,"0")+":"+String(m).padStart(2,"0")}
-function focusHourFor(curTime,nowHour){const p=parseTimeParts(curTime);return p?p.h:((nowHour===undefined?new Date().getHours():nowHour)%24)}
 function hourScrollLeft(rowWidth,btnLeft,btnWidth){return Math.max(0,Math.round(btnLeft-rowWidth/2+btnWidth/2))}
 function scrollHourRows(){
  const apply=()=>{try{document.querySelectorAll(".hourrow").forEach(row=>{
@@ -7919,462 +7602,14 @@ function pasteLines(text){
 }
 const RECEIPT_STORE_WORDS=["自販機","コンビニ","業務スーパー","エコス","スーパー","ドラッグストア","100円ショップ","イオン","マックスバリュ","西友","ライフ","サミット","OKストア","業務用スーパー"];
 const RECEIPT_CAT_ALIAS={"食材":"食費","食品":"食費","飲み物":"食費","お菓子":"食費","洗剤":"雑費","日用品":"雑費","タバコ":"雑費","たばこ":"雑費","電気代":"電気","ガス代":"ガス","水道代":"水道","電話代":"通信費","携帯代":"通信費","電車代":"交通費","バス代":"交通費"};
-function receiptCatByName(name){
- return data.expenseCats.find(c=>!c.archived&&c.name===name)
-  ||data.expenseCats.find(c=>c.name===name)||null;
-}
-function inferReceiptCat(text){
- const t=String(text||"");
- for(const alias in RECEIPT_CAT_ALIAS)
-  if(t.indexOf(alias)>=0)return receiptCatByName(RECEIPT_CAT_ALIAS[alias]);
- /* カテゴリ推定ルールも活用 */
- try{
-  for(const rule of QUICK_EXPENSE_RULES){
-   if(rule[0].test(t)){
-    const c=receiptCatByName(rule[1])||(rule[2]?receiptCatByName(rule[2]):null);
-    if(c)return c;
-   }
-  }
- }catch(e){}
- for(const c of data.expenseCats)if(c.name&&c.name!=="その他"&&t.indexOf(c.name)>=0)return c;
- if(/タバコ|たばこ|煙草|洗剤|柔軟剤|漂白|シャンプー|リンス|石けん|石鹸|歯磨|歯ブラシ|ティッシュ|トイレット|ゴミ袋|ごみ袋|ラップ|アルミホイル|キッチンペーパー|電池|マスク|除菌|掃除|スポンジ|日用品|文具|ノート|ボールペン/.test(t))
-  return receiptCatByName("雑費");
- if(/自販機|コーヒー|お茶|紅茶|ジュース|あんぱん|パン|おにぎり|弁当|牛乳|卵|米|ごはん|ご飯|麺|ラーメン|うどん|そば|パスタ|肉|豚|牛|鶏|魚|野菜|果物|りんご|バナナ|みかん|惣菜|サラダ|スープ|カレー|冷凍|ヨーグルト|チーズ|バター|ジャム|ハム|ソーセージ|豆腐|納豆|味噌|醤油|しょうゆ|砂糖|塩|食用油|お菓子|チョコ|クッキー|アイス|プリン|ケーキ/.test(t))
-  return receiptCatByName("食費");
- return null;
-}
 /* v7.2.1: レシート文字・店名から支払い方法を推定する。
    明示された支払い方法を店名より優先し、推定理由も確認画面へ返す。 */
-function inferReceiptPayment(text,store){
- const t=normDigits(text||"").replace(/[\s　]/g,"");
- const st=String(store||"").replace(/[\s　]/g,"");
- const rules=[
-  [/PayPay|ペイペイ/i,"paypay","PayPay"],
-  [/クレジットカード|クレジット|カード支払|カード払|カード利用|VISA|Mastercard|JCB|AMEX/i,"credit","クレジットカード"],
-  [/お預かり|お預り|お釣り|おつり|釣銭|現金/i,"cash","現金"],
-  [/口座引き落とし|口座振替|銀行口座/i,"bank","銀行口座"],
-  [/PASMO/i,"pasmo","PASMO"]
- ];
- for(const rule of rules){
-  if(rule[0].test(t))return{accountId:rule[1],accountInferred:true,
-   accountSource:"レシートの「"+rule[2]+"」から推定しました。違ったら下のチップで直してね"};
- }
- if(st==="業務スーパー"||t.indexOf("業務スーパー")>=0)
-  return{accountId:"gyomu",accountInferred:true,accountSource:"店名「業務スーパー」から推定しました。違ったら下のチップで直してね"};
- if(st==="エコス"||t.indexOf("エコス")>=0)
-  return{accountId:"ecos",accountInferred:true,accountSource:"店名「エコス」から推定しました。違ったら下のチップで直してね"};
- return{accountId:"",accountInferred:false,accountSource:""};
-}
-function parseReceiptText(text){
- const items=[];let accountId="";
- for(const raw of pasteLines(text)){
-  const line=normDigits(raw);
-  if(/^(合計|小計|総計|お会計|税込合計)/.test(line))continue;
-  const tokens=line.split(/[\s　]+/).filter(Boolean);
-  /* 支払い口座の言葉があれば拾う */
-  const accWords={"現金":"cash","PayPay":"paypay","ペイペイ":"paypay","銀行口座":"bank","口座":"bank","クレジットカード":"credit","クレジット":"credit","カード":"credit","業務スーパー":"gyomu","エコス":"ecos","PASMO":"pasmo"};
-  let amount=null,amountIdx=-1;
-  tokens.forEach((t,i)=>{
-   const m=t.match(/^[¥￥]?([0-9][0-9,]*)(円)?$/);
-   if(m&&(m[2]||amount===null)){amount=Math.round(Number(m[1].replace(/,/g,"")));amountIdx=i}
-  });
-  if(amount===null){
-   const m=line.match(/([0-9][0-9,]*)\s*円/);
-   if(m)amount=Math.round(Number(m[1].replace(/,/g,"")));
-  }
-  if(!amount||amount<=0)continue;
-  let cat=null;
-  const rest=[];
-  tokens.forEach((t,i)=>{
-   if(i===amountIdx)return;
-   const bare=t.replace(/^[¥￥]/,"").replace(/円$/,"");
-   if(/^[0-9][0-9,]*$/.test(bare)&&amountIdx>=0)return;
-   const c=i===tokens.length-1?(receiptCatByName(t)||(RECEIPT_CAT_ALIAS[t]?receiptCatByName(RECEIPT_CAT_ALIAS[t]):null)):null;
-   if(c&&!cat){cat=c;return}
-   if(accWords[t]&&t!=="業務スーパー"&&t!=="エコス"){if(!accountId)accountId=accWords[t];return}
-   rest.push(t);
-  });
-  let store="",nameTokens=rest;
-  if(rest.length>=2&&(RECEIPT_STORE_WORDS.includes(rest[0])
-     ||/(スーパー|コンビニ|ドラッグストア|ショップ|マート|ストア|百貨店|薬局|店)$/.test(rest[0])
-     ||(rest.length>=3&&cat))){
-   store=rest[0];nameTokens=rest.slice(1);
-  }
-  const name=nameTokens.join(" ").trim();
-  if(!cat)cat=inferReceiptCat(name)||receiptCatByName("その他")||data.expenseCats[0];
-  items.push({store:store,name:name||(cat?cat.name:"品目"),amount:amount,categoryId:cat?cat.id:""});
-  if(!accountId&&store==="業務スーパー")accountId="gyomu";
-  if(!accountId&&store==="エコス")accountId="ecos";
- }
- const payment=inferReceiptPayment(text,(items.find(it=>it.store)||{}).store||"");
- if(payment.accountId)accountId=payment.accountId;
- return{items:items,accountId:accountId,
-  accountInferred:!!accountId,
-  accountSource:payment.accountSource||(accountId?"文章の支払い方法から推定しました。違ったら下のチップで直してね":"")};
-}
 
 /* ----- v7.2.0: レシート写真OCR（ブラウザ内・Tesseract.js） ----- */
-function cleanReceiptItemName(name){
- let n=String(name||"").trim();
- n=n.replace(/^[\s※＊*・\-–—:：|｜]+/,"").replace(/[\s※＊*・\-–—:：|｜]+$/,"");
- n=n.replace(/^\d{4,}[\s\-]+/,""); /* 商品コードらしき先頭の数字を外す */
- n=n.replace(/[\s　]+(?=[ぁ-んァ-ヶ一-龥])/g,"").replace(/([ぁ-んァ-ヶ一-龥])[\s　]+/g,"$1");
- n=n.replace(/\s+/g," ").trim();
- n=n.replace(/[\s　]*\d+\s*(個|点|本|袋|パック|枚)$/,"").trim();
- return n;
-}
-function parseReceiptOcrText(text){
- const items=[];let store="",accountId="",date="";
- const storeWords=["業務スーパー","エコス","セブンイレブン","ファミリーマート","ローソン","ミニストップ","デイリーヤマザキ","イオン","マックスバリュ","西友","ライフ","サミット","OKストア","ドラッグストア","コンビニ","スーパー"];
- const skipRe=/合計|小計|総計|税込|税抜|消費税|内税|外税|対象額|お預|お釣|釣銭|ポイント|残高|電話|TEL|住所|領収|レシート|ありがとう|ご来店|登録番号|インボイス|割引|値引|クーポン|還元|電子マネー|交通系|レジ|担当|責任者|お会計|支払|クレジット|現金|PayPay|ペイペイ/i;
- let pendingName="";
- const lines=pasteLines(text);
- lines.forEach((raw,idx)=>{
-  let line=normDigits(raw).replace(/[|｜]/g," ").replace(/\s+/g," ").trim();
-  const compact=line.replace(/[\s　]/g,"");
-  if(!date){
-   const dm=compact.match(/(20\d{2})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})日?/);
-   if(dm&&+dm[2]>=1&&+dm[2]<=12&&+dm[3]>=1&&+dm[3]<=31)
-    date=dm[1]+"-"+String(dm[2]).padStart(2,"0")+"-"+String(dm[3]).padStart(2,"0");
-  }
-  if(!store&&idx<8){
-   for(const w of storeWords){
-    if(compact.indexOf(w)>=0){store=w;break}
-   }
-   if(!store&&idx<4&&/(スーパー|コンビニ|ドラッグ|マート|ストア|薬局|百貨店|商店|食品館)$/.test(compact)
-      &&compact.length>=3&&compact.length<=20&&!/\d/.test(compact))store=compact;
-   if(store==="業務スーパー")accountId="gyomu";
-   if(store==="エコス")accountId="ecos";
-  }
-  if(skipRe.test(compact))return;
-  if(/^\d{4}[\/\-.年]/.test(compact)||/^\d{1,2}:\d{2}/.test(compact)||/^〒/.test(compact))return;
-  if(/^(店名|住所|電話|日付|時刻|No\.?|番号)/i.test(compact))return;
-  /* 金額だけの行は、直前の品名行と組み合わせる */
-  const onlyAmt=compact.match(/^[¥￥]?([0-9][0-9,]*)円?[※*軽]?$/);
-  if(onlyAmt&&pendingName){
-   const amount=Math.round(Number(onlyAmt[1].replace(/,/g,"")));
-   if(amount>=10&&amount<=200000){
-    const name=cleanReceiptItemName(pendingName);
-    if(name){
-     const cat=inferReceiptCat(name)||receiptCatByName(/スーパー|コンビニ|エコス|イオン|西友|ライフ|サミット|マックスバリュ/.test(store)?"食費":"その他")||data.expenseCats[0];
-     items.push({store:store,name:name,amount:amount,categoryId:cat?cat.id:""});
-    }
-   }
-   pendingName="";return;
-  }
-  let name="",amount=null;
-  /* 例: 牛乳 @198×2 396 / 牛乳 198*2 396 */
-  let m=line.match(/^(.*?)[\s　]*[@＠]?\s*([0-9][0-9,]*)\s*[x×*]\s*(\d+)\s*[¥￥]?\s*([0-9][0-9,]*)\s*円?\s*[※*軽]?\s*$/);
-  if(m&&m[1].trim()){name=m[1];amount=Math.round(Number(m[4].replace(/,/g,"")))}
-  if(amount===null){
-   /* 例: 洗剤 500 / 洗剤 ¥500 / 洗剤 500円 */
-   m=line.match(/^(.*?)[\s　:：]*[¥￥]?\s*([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)\s*円?\s*[※*軽]?\s*$/);
-   if(m&&m[1].trim()){name=m[1];amount=Math.round(Number(m[2].replace(/,/g,"")))}
-  }
-  if(amount!==null&&amount>=10&&amount<=200000){
-   name=cleanReceiptItemName(name);
-   /* 品名が数字・記号だけ、または店名そのものは品目にしない */
-   if(name&&/[ぁ-んァ-ヶ一-龥a-zA-Z]/.test(name)&&name!==store&&!/^\d+$/.test(name)){
-    const cat=inferReceiptCat(name)||receiptCatByName(/スーパー|コンビニ|エコス|イオン|西友|ライフ|サミット|マックスバリュ/.test(store)?"食費":"その他")||data.expenseCats[0];
-    items.push({store:store,name:name,amount:amount,categoryId:cat?cat.id:""});
-    pendingName="";return;
-   }
-  }
-  /* 金額のない行は、次の行が金額だけの場合に備えて品名候補にする */
-  if(idx>=2&&compact.length>=2&&compact.length<=30&&/[ぁ-んァ-ヶ一-龥]/.test(compact)
-     &&!/\d{3,}/.test(compact)&&compact!==store)pendingName=line;
- });
- if(!items.length){
-  const tm=normDigits(text).match(/合\s*計[^0-9¥￥]*[¥￥]?\s*([0-9][0-9,]*)/);
-  if(tm){const amt=Math.round(Number(tm[1].replace(/,/g,"")));
-   if(amt>=10){const cat=receiptCatByName("コンビニ")||receiptCatByName("食費")||data.expenseCats[0];
-    items.push({store:store||"コンビニ",name:"レシート合計",amount:amt,categoryId:cat?cat.id:""});}}
- }
- const payment=inferReceiptPayment(text,store);
- return{items:items,store:store,accountId:payment.accountId||accountId,
-  accountInferred:!!(payment.accountId||accountId),
-  accountSource:payment.accountSource||(accountId?"店名から推定しました。違ったら下のチップで直してね":""),date:date};
-}
 let receiptOcrLibPromise=null;
-function loadReceiptOcrLib(){
- if(typeof window!=="undefined"&&window.Tesseract)return Promise.resolve(window.Tesseract);
- if(receiptOcrLibPromise)return receiptOcrLibPromise;
- receiptOcrLibPromise=new Promise((resolve,reject)=>{
-  const sc=document.createElement("script");
-  sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-  sc.onload=()=>{if(window.Tesseract)resolve(window.Tesseract);else{receiptOcrLibPromise=null;reject(new Error("ocr lib missing"))}};
-  sc.onerror=()=>{receiptOcrLibPromise=null;reject(new Error("ocr lib load failed"))};
-  document.head.appendChild(sc);
- });
- return receiptOcrLibPromise;
-}
-function setReceiptOcr(state,progress,message){
- const rp=ensureReceiptPaste();
- rp.ocr={state:state,progress:Math.max(0,Math.min(100,Math.round(progress||0))),message:message||""};
- const box=$("rp-ocr-status"),msg=$("rp-ocr-msg"),bar=$("rp-ocr-bar-fill");
- if(box&&msg&&bar){
-  box.className="receipt-ocr-status"+(state==="error"?" error":"");
-  msg.textContent=rp.ocr.message+(state==="loading"||state==="recognizing"?"（"+rp.ocr.progress+"%）":"");
-  bar.style.width=rp.ocr.progress+"%";
- }else{ui.receiptOpen=true;render()}
-}
-function prepareReceiptImage(file){
- return new Promise(resolve=>{
-  try{
-   const url=URL.createObjectURL(file);
-   const img=new Image();
-   img.onload=function(){
-    try{
-     let w=img.width,h=img.height;
-     const maxSide=2200,minSide=1400;
-     if(Math.max(w,h)>maxSide){const k=maxSide/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}
-     else if(Math.max(w,h)<minSide){const k=minSide/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}
-     const cv=document.createElement("canvas");cv.width=w;cv.height=h;
-     const ctx=cv.getContext("2d");
-     try{ctx.filter="grayscale(1) contrast(1.25)"}catch(e){}
-     ctx.drawImage(img,0,0,w,h);
-     URL.revokeObjectURL(url);
-     if(cv.toBlob)cv.toBlob(b=>resolve(b||file),"image/jpeg",0.92);
-     else resolve(file);
-    }catch(e){URL.revokeObjectURL(url);resolve(file)}
-   };
-   img.onerror=function(){URL.revokeObjectURL(url);resolve(file)};
-   img.src=url;
-  }catch(e){resolve(file)}
- });
-}
 
 /* ----- v7.3.0: レシート撮影画面（緑枠ガイド） ----- */
 let receiptCameraState={open:false,stream:null,timer:null,ready:false,candidate:null,streak:0,busy:false,overlay:null};
-function receiptPixelStats(data,w,h,rect,inside){
- let n=0,bright=0,dark=0,sum=0;
- const step=Math.max(2,Math.floor(Math.min(w,h)/90)||2);
- for(let y=Math.floor(step/2);y<h;y+=step){
-  for(let x=Math.floor(step/2);x<w;x+=step){
-   const inRect=x>=rect.x&&x<rect.x+rect.w&&y>=rect.y&&y<rect.y+rect.h;
-   if(inRect!==inside)continue;
-   const i=(y*w+x)*4,r=data[i]||0,g=data[i+1]||0,b=data[i+2]||0;
-   const lum=.2126*r+.7152*g+.0722*b;
-   const mx=Math.max(r,g,b),mn=Math.min(r,g,b);
-   const sat=mx?((mx-mn)/mx):0;
-   n++;sum+=lum;
-   if(lum>=165&&sat<=.38)bright++;
-   if(lum<=115)dark++;
-  }
- }
- if(!n)return{count:0,bright:0,dark:0,mean:0};
- return{count:n,bright:bright/n,dark:dark/n,mean:sum/n};
-}
-function analyzeReceiptFramePixels(data,w,h,rect){
- if(!data||!(w>0)||!(h>0)||!rect||!(rect.w>0)||!(rect.h>0))
-  return{ready:false,reason:"no-frame",inside:null,outside:null,contrast:0};
- const r={x:Math.max(0,Math.min(w-1,rect.x)),y:Math.max(0,Math.min(h-1,rect.y))};
- r.w=Math.max(1,Math.min(w-r.x,rect.w));r.h=Math.max(1,Math.min(h-r.y,rect.h));
- const inside=receiptPixelStats(data,w,h,r,true);
- const outside=receiptPixelStats(data,w,h,r,false);
- const contrast=inside.bright-(outside.count?outside.bright:0);
- /* 白い紙が枠の半分以上＋文字らしい暗い部分が少しある＋周りより明るい、で緑枠。
-    レシートが画面いっぱいのときは、枠内が十分に明るければ周りとの差がなくてもよい。 */
- const ready=inside.bright>=.55&&inside.mean>=145&&inside.dark>=.015&&inside.dark<=.42
-  &&(contrast>=.16||inside.bright>=.78);
- let reason="ready";
- if(!ready){
-  if(inside.mean<105)reason="dark";
-  else if(inside.bright<.55)reason="paper";
-  else if(inside.dark<.015)reason="text";
-  else if(inside.dark>.42)reason="shadow";
-  else reason="contrast";
- }
- return{ready:ready,reason:reason,inside:inside,outside:outside,contrast:contrast};
-}
-function receiptGuideSourceRect(videoW,videoH,stageRect,guideRect){
- if(!(videoW>0)||!(videoH>0)||!stageRect||!guideRect)return null;
- const scale=Math.max(stageRect.width/videoW,stageRect.height/videoH);
- const offsetX=(stageRect.width-videoW*scale)/2;
- const offsetY=(stageRect.height-videoH*scale)/2;
- const x=(guideRect.left-stageRect.left-offsetX)/scale;
- const y=(guideRect.top-stageRect.top-offsetY)/scale;
- const w=guideRect.width/scale,h=guideRect.height/scale;
- const cx=Math.max(0,Math.min(videoW-1,x)),cy=Math.max(0,Math.min(videoH-1,y));
- return{x:cx,y:cy,w:Math.max(1,Math.min(videoW-cx,w)),h:Math.max(1,Math.min(videoH-cy,h))};
-}
-function setReceiptCameraReady(ready){
- const st=receiptCameraState;
- if(st.ready===ready)return;
- st.ready=ready;
- if(!st.overlay)return;
- st.overlay.classList.toggle("ready",ready);
- const status=st.overlay.querySelector(".receipt-camera-status");
- if(status)status.textContent=ready?"撮影可能です":"レシート全体を枠に入れてね";
-}
-function updateReceiptCameraGuide(){
- const st=receiptCameraState;
- if(!st.open||!st.overlay)return;
- const video=st.overlay.querySelector("video");
- const stage=st.overlay.querySelector(".receipt-camera-stage");
- const guide=st.overlay.querySelector(".receipt-camera-guide");
- if(!video||!stage||!guide||!video.videoWidth||!video.videoHeight)return;
- try{
-  const src=receiptGuideSourceRect(video.videoWidth,video.videoHeight,
-   stage.getBoundingClientRect(),guide.getBoundingClientRect());
-  if(!src)return;
-  const cw=180,ch=Math.max(80,Math.min(320,Math.round(cw*video.videoHeight/video.videoWidth)));
-  const cv=document.createElement("canvas");cv.width=cw;cv.height=ch;
-  const ctx=cv.getContext("2d",{willReadFrequently:true});
-  ctx.drawImage(video,0,0,cw,ch);
-  const img=ctx.getImageData(0,0,cw,ch);
-  const kx=cw/video.videoWidth,ky=ch/video.videoHeight;
-  const result=analyzeReceiptFramePixels(img.data,cw,ch,
-   {x:src.x*kx,y:src.y*ky,w:src.w*kx,h:src.h*ky});
-  /* 一瞬の明暗で枠が点滅しないよう、2回続けて同じ判定で切り替える */
-  if(st.candidate===result.ready)st.streak++;
-  else{st.candidate=result.ready;st.streak=1}
-  if(st.streak>=2)setReceiptCameraReady(result.ready);
- }catch(e){/* 解析できない端末では白枠のまま撮影できる */}
-}
-function showReceiptCameraError(message){
- const st=receiptCameraState;
- if(!st.overlay)return;
- const box=st.overlay.querySelector(".receipt-camera-error");
- const status=st.overlay.querySelector(".receipt-camera-status");
- const shutter=st.overlay.querySelector(".receipt-camera-shutter");
- if(box){box.hidden=false;box.querySelector("p").textContent=message}
- if(status)status.textContent="カメラを使えませんでした";
- if(shutter)shutter.disabled=true;
- setReceiptCameraReady(false);
-}
-async function openReceiptCamera(){
- const rp=ensureReceiptPaste();
- if(rp.ocrBusy){toast("今、レシートを読み取っています");return}
- if(receiptCameraState.open)return;
- syncReceiptPaste();
- const overlay=document.createElement("div");
- overlay.className="receipt-camera";
- overlay.setAttribute("role","dialog");
- overlay.setAttribute("aria-label","レシート撮影");
- overlay.innerHTML='<div class="receipt-camera-top"><button type="button" class="receipt-camera-close" aria-label="閉じる" onclick="closeReceiptCamera()">×</button><b>レシートを撮影</b></div>'
-  +'<div class="receipt-camera-stage"><video autoplay muted playsinline></video>'
-  +'<div class="receipt-camera-guide" aria-hidden="true"></div>'
-  +'<div class="receipt-camera-status" role="status" aria-live="polite">レシート全体を枠に入れてね</div>'
-  +'<div class="receipt-camera-error" hidden><p></p><button type="button" class="btn blue" onclick="receiptCameraFallback()">写真を選ぶ</button></div></div>'
-  +'<div class="receipt-camera-controls"><span></span>'
-  +'<button type="button" class="receipt-camera-shutter" aria-label="撮影する" onclick="captureReceiptCamera()"></button>'
-  +'<button type="button" class="receipt-camera-fallback" onclick="receiptCameraFallback()">写真を選ぶ</button></div>';
- document.body.appendChild(overlay);
- receiptCameraState={open:true,stream:null,timer:null,ready:false,candidate:null,streak:0,busy:false,overlay:overlay};
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-  showReceiptCameraError("この端末・ブラウザではアプリ内カメラを使えません。下の「写真を選ぶ」から、従来どおり撮影または写真選択で読み取ってください。");
-  return;
- }
- try{
-  const stream=await navigator.mediaDevices.getUserMedia({
-   video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:2560}},audio:false});
-  if(!receiptCameraState.open||receiptCameraState.overlay!==overlay){
-   stream.getTracks().forEach(t=>t.stop());return;
-  }
-  receiptCameraState.stream=stream;
-  const video=overlay.querySelector("video");
-  video.srcObject=stream;
-  try{await video.play()}catch(e){}
-  updateReceiptCameraGuide();
-  receiptCameraState.timer=setInterval(updateReceiptCameraGuide,300);
- }catch(e){
-  showReceiptCameraError("カメラの許可が得られないか、カメラを使えませんでした。下の「写真を選ぶ」から、従来どおり撮影または写真選択で読み取ってください。");
- }
-}
-function closeReceiptCamera(){
- const st=receiptCameraState;
- if(st.timer)clearInterval(st.timer);
- if(st.stream)st.stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});
- if(st.overlay&&st.overlay.parentNode)st.overlay.parentNode.removeChild(st.overlay);
- receiptCameraState={open:false,stream:null,timer:null,ready:false,candidate:null,streak:0,busy:false,overlay:null};
-}
-function receiptCameraFallback(){
- closeReceiptCamera();
- const input=document.getElementById("receipt-camera-file")||document.getElementById("receipt-photo-file");
- if(input)input.click();
- else toast("写真選択を開けませんでした。家計簿ページの「写真を選ぶ」を押してください");
-}
-function captureReceiptCamera(){
- const st=receiptCameraState;
- if(!st.open||st.busy||!st.overlay)return;
- const video=st.overlay.querySelector("video");
- if(!video||!video.videoWidth||!video.videoHeight){
-  showReceiptCameraError("カメラ映像をまだ取得できていません。少し待つか、下の「写真を選ぶ」を使ってください。");
-  return;
- }
- st.busy=true;
- const shutter=st.overlay.querySelector(".receipt-camera-shutter");
- if(shutter)shutter.disabled=true;
- try{
-  let w=video.videoWidth,h=video.videoHeight;
-  const maxSide=2200;
-  if(Math.max(w,h)>maxSide){const k=maxSide/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}
-  const cv=document.createElement("canvas");cv.width=w;cv.height=h;
-  cv.getContext("2d").drawImage(video,0,0,w,h);
-  const done=blob=>{
-   if(!blob){st.busy=false;if(shutter)shutter.disabled=false;
-    showReceiptCameraError("写真を作れませんでした。下の「写真を選ぶ」を使ってください。");return}
-   closeReceiptCamera();
-   handleReceiptPhotoBlob(blob);
-  };
-  if(cv.toBlob)cv.toBlob(done,"image/jpeg",.92);
-  else done(null);
- }catch(e){
-  st.busy=false;if(shutter)shutter.disabled=false;
-  showReceiptCameraError("撮影に失敗しました。下の「写真を選ぶ」を使ってください。");
- }
-}
-async function handleReceiptPhotoBlob(file){
- if(!file)return;
- if(file.type&&file.type.indexOf("image/")!==0){alert("画像ファイルを選んでください");return}
- const rp=ensureReceiptPaste();
- if(rp.ocrBusy){toast("今、レシートを読み取っています");return}
- syncReceiptPaste();
- rp.ocrBusy=true;
- try{if(rp.ocrPreview&&URL.revokeObjectURL)URL.revokeObjectURL(rp.ocrPreview)}catch(e){}
- try{rp.ocrPreview=URL.createObjectURL(file)}catch(e){rp.ocrPreview=""}
- ui.receiptOpen=true;
- setReceiptOcr("loading",3,"読み取り部品を読み込んでいます（最初だけ通信します）");
- try{
-  const Tesseract=await loadReceiptOcrLib();
-  setReceiptOcr("recognizing",8,"写真を準備しています");
-  const image=await prepareReceiptImage(file);
-  const result=await Tesseract.recognize(image,"jpn",{logger:function(m){
-   if(!m)return;
-   const pct=Math.round((m.progress||0)*100);
-   if(m.status==="recognizing text")setReceiptOcr("recognizing",15+Math.round(pct*0.83),"レシートの文字を読み取っています");
-   else if(/language|traineddata/i.test(m.status||""))setReceiptOcr("loading",5+Math.round(pct*0.08),"日本語の読み取りデータを読み込んでいます（最初だけ通信します）");
-   else if(m.status)setReceiptOcr("loading",5,"読み取りの準備をしています");
-  }});
-  const text=(result&&result.data&&result.data.text)||"";
-  const parsed=parseReceiptOcrText(text);
-  rp.text=text;
-  if(!parsed.items.length){
-   setReceiptOcr("error",0,"品目を読み取れませんでした。明るい場所で、レシート全体をまっすぐ大きく撮り直してみてください。下の「文章で貼る」に読み取った文字を入れたので、直して使うこともできます。");
-   ui.receiptOpen=true;render();
-   return;
-  }
-  rp.items=parsed.items;
-  rp.accountId=parsed.accountId||"";
-  rp.accountInferred=!!parsed.accountInferred;
-  rp.accountSource=parsed.accountSource||"";
-  if(parsed.date)rp.date=parsed.date;
-  setReceiptOcr("done",100,"読み取りました。1つずつ確認してね（精度は完璧ではありません）");
-  ui.receiptOpen=true;render();
-  toast(parsed.items.length+"件を読み取りました。1つずつ確認してね");
- }catch(e){
-  setReceiptOcr("error",0,"読み取りに失敗しました。通信できる場所で、明るくまっすぐ撮った写真で試してください。");
-  ui.receiptOpen=true;render();
- }finally{
-  rp.ocrBusy=false;
- }
-}
-function handleReceiptPhoto(input){
- const file=input&&input.files&&input.files[0];
- if(input)input.value="";
- if(file)handleReceiptPhotoBlob(file);
-}
 function parseMealPasteText(text){
  const items=[];
  for(const raw of pasteLines(text)){
@@ -8420,47 +7655,6 @@ function syncReceiptPaste(){
  });
  return rp;
 }
-function updateReceiptTotal(){
- syncReceiptPaste();
- const el=$("rp-total");if(el)el.textContent=yen(receiptPasteTotal());
-}
-function fillReceiptExample(){
- const rp=ensureReceiptPaste();
- rp.text="業務スーパー 食材 1800円 食費\n業務スーパー 洗剤 500円 雑費";
- ui.receiptOpen=true;render();
- toast("例を入れました。「読み取る」を押してみてね");
-}
-function parseReceiptPaste(){
- const rp=syncReceiptPaste();
- if(!rp.text||!rp.text.trim()){alert("レシートの文章を貼ってね。\n薄い文字は例です。試すときは「例を入れる」を押してください");return}
- const parsed=parseReceiptText(rp.text);
- if(!parsed.items.length){alert("読み取れる行がありませんでした。\n例：「業務スーパー 食材 1800円 食費」のように、店名・品名・金額・カテゴリの行を貼ってください");return}
- rp.items=parsed.items;
- rp.accountId=parsed.accountId||"";
- rp.accountInferred=!!parsed.accountInferred;
- rp.accountSource=parsed.accountSource||"";
- ui.receiptOpen=true;render();
- toast(parsed.items.length+"件を読み取りました。1つずつ確認してね");
-}
-function pickReceiptAccount(id){
- syncReceiptPaste();const rp=ensureReceiptPaste();
- rp.accountId=id;rp.accountInferred=false;rp.accountSource="手動で選択しました";
- ui.receiptOpen=true;render();
-}
-function deleteReceiptItem(idx){syncReceiptPaste();ensureReceiptPaste().items.splice(idx,1);ui.receiptOpen=true;render()}
-function addReceiptItem(){
- syncReceiptPaste();const rp=ensureReceiptPaste();
- if(!rp.items)rp.items=[];
- const cat=receiptCatByName("その他")||data.expenseCats[0];
- rp.items.push({store:"",name:"",amount:0,categoryId:cat?cat.id:""});
- ui.receiptOpen=true;render();
-}
-function clearReceiptPaste(){
- const old=ensureReceiptPaste();
- try{if(old.ocrPreview&&URL.revokeObjectURL)URL.revokeObjectURL(old.ocrPreview)}catch(e){}
- ui.receiptPaste={text:"",items:null,accountId:"",accountInferred:false,accountSource:"",date:today(),ocr:null,ocrPreview:"",ocrBusy:false};
- ui.receiptOpen=true;render();
-}
 function confirmReceiptPaste(){
  const rp=syncReceiptPaste();
  if(!rp.items||!rp.items.length){alert("先にレシートの写真を選んで読み取るか、文章を貼って「読み取る」を押してください");return}
@@ -8486,72 +7680,6 @@ function confirmReceiptPaste(){
  try{if(rp.ocrPreview&&URL.revokeObjectURL)URL.revokeObjectURL(rp.ocrPreview)}catch(e){}
  ui.receiptPaste={text:"",items:null,accountId:"",accountInferred:false,accountSource:"",date:rp.date,ocr:null,ocrPreview:"",ocrBusy:false};
  save();celebrate("レシート"+n+"件・"+yen(total)+"を家計簿に記録しました");render();
-}
-function receiptPaymentHTML(rp){
- const acc=byId(data.accounts,rp.accountId);
- const selected=acc&&!acc.archived?acc:null;
- const note=selected
-  ?(rp.accountInferred?(rp.accountSource||"レシートから推定しました。違ったら下のチップで直してね")
-                     :(rp.accountSource||"この支払い方法で家計簿に記録します"))
-  :"支払い方法が分かりませんでした。記録する前に、下から選んでください";
- return '<div class="receipt-paymethod'+(selected?"":" unknown")+'" role="group" aria-label="支払い方法の確認">'
-  +'<p class="receipt-paymethod-title">支払い方法：'+(selected?esc(selected.name):"未選択")+'</p>'
-  +'<p class="receipt-paymethod-note">'+esc(note)+'</p>'
-  +chips(data.accounts.filter(a=>!a.archived),selected?selected.id:"","pickReceiptAccount")
-  +'</div>';
-}
-function receiptPasteHTML(){
- const rp=ensureReceiptPaste();
- const cats=data.expenseCats.filter(c=>!c.archived);
- let h='<details class="acc" id="receipt-section" ontoggle="ui.receiptOpen=this.open" '+(ui.receiptOpen?"open":"")
-  +'><summary>レシート読み取り'+(rp.items&&rp.items.length?"（"+rp.items.length+"件・"+yen(receiptPasteTotal())+"）":"")
-  +helpBtn("receiptPaste")+'</summary><div class="inner">'+helpBox("receiptPaste");
- h+='<p class="muted" style="margin:0 0 8px">レシートの写真を選ぶと、品名・カテゴリ・金額を自動で作ります。精度は完璧ではないので、1つずつ確認してね。最初だけ読み取り部品を通信で読み込みます。</p>';
- h+='<div class="receipt-photo-btns">'
-  +'<button type="button" class="btn primary" onclick="openReceiptCamera()">撮影して読み取る</button>'
-  +'<label class="btn blue">写真を選ぶ<input id="receipt-photo-file" type="file" accept="image/*" onchange="handleReceiptPhoto(this)"></label>'
-  +'<input id="receipt-camera-file" type="file" accept="image/*" capture="environment" onchange="handleReceiptPhoto(this)" style="display:none"></div>';
- if(rp.ocrPreview)h+='<img class="receipt-preview" src="'+esc(rp.ocrPreview)+'" alt="選んだレシートの写真">';
- if(rp.ocr){
-  const busy=rp.ocr.state==="loading"||rp.ocr.state==="recognizing";
-  h+='<div id="rp-ocr-status" class="receipt-ocr-status'+(rp.ocr.state==="error"?" error":"")+'" role="status">'
-   +'<div id="rp-ocr-msg">'+esc(rp.ocr.message)+(busy?"（"+rp.ocr.progress+"%）":"")+'</div>'
-   +(busy?'<div class="receipt-ocr-bar"><i id="rp-ocr-bar-fill" style="width:'+rp.ocr.progress+'%"></i></div>'
-          :'<div class="receipt-ocr-bar" style="display:none"><i id="rp-ocr-bar-fill" style="width:'+rp.ocr.progress+'%"></i></div>')
-   +'</div>';
- }
- h+='<details class="receipt-paste-sub"><summary>文章で貼る（予備）</summary>'
-  +'<label class="field"><span>レシートの文章（1行に1品目・薄い文字は例です）</span>'
-  +'<textarea id="rp-text" rows="4" placeholder="例）業務スーパー 食材 1800円 食費&#10;例）業務スーパー 洗剤 500円 雑費">'+esc(rp.text)+'</textarea></label>'
-  +'<div class="btns"><button type="button" class="btn blue" style="flex:2" onclick="parseReceiptPaste()">読み取る</button>'
-  +'<button type="button" class="btn" onclick="fillReceiptExample()">例を入れる</button></div></details>';
- if(rp.items){
-  h+='<label class="field" style="margin-top:10px"><span>日付</span><input type="date" id="rp-date" value="'+esc(rp.date||today())+'" onchange="syncReceiptPaste()"></label>';
-  if(rp.items.length){
-   h+=rp.items.map((it,i)=>{
-    const catOpts=cats.map(c=>'<option value="'+c.id+'"'+(c.id===it.categoryId?" selected":"")+">"+esc(c.name)+"</option>").join("");
-    return '<div class="pasteitem"><div class="pastegrid">'
-     +'<label class="field"><span>店名</span><input type="text" id="rp-store-'+i+'" value="'+esc(it.store||"")+'" placeholder="店名"></label>'
-     +'<label class="field"><span>金額（円）</span><input type="text" inputmode="numeric" id="rp-amount-'+i+'" inputmode="numeric" value="'+esc(fmtAmt(it.amount||""))+'" oninput="ui.receiptPaste.items['+i+'].amount=fmtMoney(this);updateReceiptTotal()"></label></div>'
-     +'<div class="pastegrid"><label class="field"><span>品名</span><input type="text" id="rp-name-'+i+'" value="'+esc(it.name||"")+'" placeholder="品名"></label>'
-     +'<label class="field"><span>カテゴリ</span><select id="rp-cat-'+i+'">'+catOpts+'</select></label></div>'
-     +'<button type="button" class="btn small danger" onclick="deleteReceiptItem('+i+')">この行を削除</button></div>';
-   }).join("");
-   const total=receiptPasteTotal();
-   const payAcc=byId(data.accounts,rp.accountId);
-   const hasPayAcc=payAcc&&!payAcc.archived;
-   const bal=hasPayAcc?balanceOf(rp.accountId):0;
-   h+='<div class="explain"><p>合計 <b id="rp-total">'+yen(total)+'</b>（'+rp.items.length+'件）</p>'
-    +(hasPayAcc?'<p>'+esc(accName(rp.accountId))+'残高：'+yen(bal)+' → <span class="'+(bal-total<0?"neg":"")+'">'+yen(bal-total)+'</span>（記録後）</p>'
-               :'<p>支払い方法を選ぶと、記録後の残高も表示します。</p>')+'</div>';
-   h+=receiptPaymentHTML(rp);
-   if(hasPayAcc)h+=balanceFixHTML("receipt",rp.accountId,total,"","pickReceiptAccount",{paypayTopup:true});
-   h+='<button type="button" class="btn primary full" onclick="confirmReceiptPaste()">確認した内容で家計簿に記録する</button>';
-  }else h+=emptyHTML("行がありません。文章を貼り直すか、行を追加してください。");
-  h+='<div class="btns"><button type="button" class="btn" onclick="addReceiptItem()">行を追加</button>'
-   +'<button type="button" class="btn" onclick="clearReceiptPaste()">読み取りを消す</button></div>';
- }
- return h+"</div></details>";
 }
 /* ----- 食事の貼り付け ----- */
 function ensureMealPaste(){
@@ -8733,24 +7861,6 @@ function setExField(key,val,inputId){
  const el=inputId?$(inputId):null;if(el)el.value=val;
  render();
 }
-function lightWorkMinutesHTML(cur){
- const c=Number(cur)||0;
- const opts=LIGHT_WORK_MINUTES.slice();
- if(c>0&&!opts.includes(c))opts.push(c);
- opts.sort((a,b)=>a-b);
- return '<div class="chips" role="group" aria-label="軽作業の時間">'
-  +opts.map(m=>'<button type="button" class="chip'+(c===m?" on":"")+'" style="--c:#3da97c" aria-pressed="'+(c===m)+'" onclick="setExField(\'minutes\','+m+',\'ef-minutes\')">'+exMinutesLabel(m)+"</button>").join("")
-  +"</div>";
-}
-function exMinutesScrollHTML(cur){
- const c=Number(cur)||0;
- const opts=EX_MINUTE_OPTIONS.slice();
- if(c>0&&!opts.includes(c))opts.push(c);
- opts.sort((a,b)=>a-b);
- return '<div class="scrollrow" role="group" aria-label="運動した時間">'
-  +opts.map(m=>'<button type="button" class="chip'+(c===m?" on":"")+'" style="--c:#3da97c" aria-pressed="'+(c===m)+'" onclick="setExField(\'minutes\','+m+',\'ef-minutes\')">'+m+"分</button>").join("")
-  +"</div>";
-}
 function exSheetHTML(){
  ensureExForm();const f=ui.exForm;
  const isStrength=f.kind==="strength";
@@ -8808,12 +7918,6 @@ function syncExForm(){const f=ui.exForm;if(!f)return;
  if($("ef-load"))f.loadKg=$("ef-load").value;
  if($("ef-reps"))f.reps=$("ef-reps").value;
  if($("ef-sets"))f.sets=$("ef-sets").value;}
-function updateExLive(){
- const f=ui.exForm||{},t=byId(data.exTypes,f.typeId);
- setLiveBar(null,num(exFormKcal())+" kcal",
-  (t?t.name:"")+(f.kind==="strength"?"・"+strengthLabel(f.loadKg,f.reps,f.sets):"・"+exMinutesLabel(f.minutes||0)));
-}
-function setExKind(kind){openExForm(kind)}
 /* v10.28.190: 同じ運動の保存ボタン連打・続けて入力の誤操作を防ぐ。
    同一日・同一種目・同一内容だけを重複候補とし、編集保存は対象外にする。 */
 function sameExRecord(a,b){
@@ -8875,50 +7979,6 @@ function memoPurchases(re){
    &&Number(t.amount)>0&&/^\d{4}-\d{2}-\d{2}$/.test(String(t.date||"")))
   .sort((a,b)=>a.date.localeCompare(b.date));
 }
-function memoStatsCardHTML(cfg){
- const list=memoPurchases(cfg.re),cur=today().slice(0,7);
- const curList=list.filter(t=>t.date.startsWith(cur));
- const curAmt=curList.reduce((s,t)=>s+Number(t.amount),0);
- let h='<details class="acc fin-page"><summary>'+cfg.name
-  +(list.length?'<span class="muted">　今月 '+curList.length+'回・'+yen(curAmt)+'</span>':"")
-  +'</summary><div class="inner">'+helpBox(cfg.help);
- if(!list.length){
-  h+='<p class="muted" style="margin:4px 0">まだ'+cfg.name+'の記録がありません。かんたん入力に「'+cfg.example+'」と入れるか、家計簿の支出メモに「'+cfg.name+'」と書くと、ここに集計が出ます。</p>';
-  return h+"</div></details>";
- }
- const last=list[list.length-1],daysSince=diffDays(last.date,today());
- const totalAmt=list.reduce((s,t)=>s+Number(t.amount),0);
- h+='<div class="stats"><div><small>今月の回数</small><b style="font-size:24px">'+curList.length+'<span class="unit">回</span></b></div>'
-  +'<div><small>今月の金額</small><b style="font-size:24px">'+yenHTML(curAmt)+'</b></div>'
-  +'<div><small>前回購入から</small><b style="font-size:24px">'+(daysSince<=0?"今日":daysSince+'<span class="unit">日</span>')+'</b></div></div>';
- if(list.length>=2){
-  const span=diffDays(list[0].date,last.date),avgGap=span/(list.length-1);
-  h+='<p style="margin:6px 0 0">平均で約<b>'+(Math.round(avgGap*10)/10)+'日に1回</b>買っています。</p>';
- }
- const fy=+list[0].date.slice(0,4),fm=+list[0].date.slice(5,7);
- const cy=+cur.slice(0,4),cm=+cur.slice(5,7);
- const months=Math.max(1,(cy-fy)*12+(cm-fm)+1);
- h+='<p style="margin:4px 0 0">月平均は約<b>'+(Math.round(list.length/months*10)/10)+'回・'+yen(totalAmt/months)+'</b>です（'+list[0].date.slice(0,4)+'年'+fm+'月から今月までの'+months+'か月で割った目安）。</p>';
- /* 月ごとの推移（直近6か月） */
- h+='<h3 style="margin:12px 0 4px">月ごとの回数・金額</h3>';
- for(let i=5;i>=0;i--){
-  const d=new Date(cy,cm-1-i,1),ym=dstr(d).slice(0,7);
-  const ml=list.filter(t=>t.date.startsWith(ym));
-  const ma=ml.reduce((s,t)=>s+Number(t.amount),0);
-  h+='<div class="row" style="padding:4px 0"><span class="grow">'+d.getFullYear()+'年'+(d.getMonth()+1)+'月'+(ym===cur?"（今月）":"")+'</span>'
-   +'<span class="muted" style="flex:none;min-width:56px;text-align:right">'+ml.length+'回</span>'
-   +'<b style="flex:none;min-width:84px;text-align:right">'+yen(ma)+'</b></div>';
- }
- /* 購入日一覧（新しい順・直近20件） */
- const shown=list.slice(-20).reverse();
- h+='<h3 style="margin:12px 0 4px">買った日（新しい順'+(list.length>shown.length?"・直近"+shown.length+"件":"")+'）</h3>'
-  +shown.map(t=>'<div class="row" style="padding:4px 0"><span class="grow" style="text-align:left!important"><b>'
-   +(t.date.slice(0,4)===today().slice(0,4)?"":t.date.slice(0,4)+"年")+dateLabel(t.date)+'</b>'
-   +(t.memo?'<small>'+esc(t.memo)+'</small>':"")+'</span><b>'+yen(t.amount)+'</b></div>').join("");
- return h+"</div></details>";
-}
-function tobaccoStatsHTML(){return memoStatsCardHTML(MEMO_STATS[0])}
-function vendingStatsHTML(){return memoStatsCardHTML(MEMO_STATS[1])}
 /* v10.7.1: 家計簿の「よく使う」からタバコ購入をすぐ記録する。
    v10.8.2: 種類=支出・カテゴリ=タバコを最初から選んだ状態で開く。
    カテゴリが無ければ作り、メモにも「タバコ」を入れるので集計・履歴に連動する */
@@ -8937,29 +7997,6 @@ function ensureTobaccoCategory(){
  }
  if(changed&&!save())return data.expenseCats.find(c=>!c.archived&&c.name==="タバコ")||null;
  return cat;
-}
-function tobaccoHistoryHTML(){
- const list=memoPurchases(MEMO_STATS[0].re).slice().reverse();
- if(!list.length)return '<p class="muted" style="margin:8px 0 0">まだタバコの記録がありません。「タバコを買う」から記録すると、ここに履歴が出ます。</p>';
- const total=list.reduce((sum,t)=>sum+Number(t.amount),0);
- const shown=ui.tobaccoHistoryAll?list:list.slice(0,20);
- let h='<div style="border-top:2px solid var(--line);margin-top:10px;padding-top:8px">'
-  +'<div class="row" style="border:0;padding:2px 0"><span class="grow" style="text-align:left!important"><b>🚬 タバコの履歴</b><small>全'+list.length+'回・合計 '+yen(total)+'（新しい順）</small></span></div>'
-  +shown.map(t=>{
-    const cat=byId(data.expenseCats,t.categoryId);
-    return '<div class="row rowtap" onclick="editFin(\''+t.id+'\')"><span class="grow" style="text-align:left!important"><b>'+t.date.slice(0,4)+'年'+dateLabel(t.date)+'</b>'
-     +'<small>'+accName(t.accountId)+(cat?"・"+finCatLabel(cat,t.memo):"")+(t.memo&&t.memo!=="タバコ"?"／"+esc(t.memo):"")+'</small></span>'
-     +'<b class="neg">−'+yen(t.amount)+'</b><span class="chev">›</span></div>'}).join("");
- if(list.length>shown.length)h+='<button type="button" class="btn full" style="margin-top:8px" onclick="ui.tobaccoHistoryAll=true;render()">過去の履歴をすべて見る（あと'+(list.length-shown.length)+'件）</button>';
- else if(ui.tobaccoHistoryAll&&list.length>20)h+='<button type="button" class="btn full" style="margin-top:8px" onclick="ui.tobaccoHistoryAll=false;render()">新しい20件だけ表示</button>';
- return h+"</div>";
-}
-function tobaccoBuyHTML(){
- const count=memoPurchases(MEMO_STATS[0].re).length;
- return '<div class="card"><div class="row" style="border:0;padding:2px 0">'
-  +'<button type="button" class="btn small" style="flex:none" onclick="ui.tobaccoHistoryOpen=!ui.tobaccoHistoryOpen;render()">履歴'+(count?"（"+count+"）":"")+'</button>'
-  +'<button type="button" class="btn primary" style="flex:1" onclick="openTobaccoForm()">🚬 タバコを買う</button></div>'
-  +(ui.tobaccoHistoryOpen?tobaccoHistoryHTML():"")+'</div>';
 }
 function openTobaccoForm(){
  const last=lastTobaccoTx();
@@ -9479,31 +8516,6 @@ function paypaySectionHTML(){
   +'<button class="btn" onclick="quickFriend(1)">友達から受け取った</button></div>'
   +'<button class="btn primary full" style="margin-top:8px" onclick="quickCharge()">チャージする</button></div></details>';
 }
-function pasmoSectionHTML(){
- const a=data.accounts.find(x=>x.id==="pasmo"&&!x.archived);if(!a)return"";
- return '<details class="acc"><summary>PASMOチャージ'+helpBtn("charge--pasmo")+'</summary><div class="inner">'+helpBox("charge--pasmo")
-  +'<p class="muted">現在の残高：<b>'+yen(balanceOf("pasmo"))+'</b></p>'
-  +'<div class="btns"><button class="btn" onclick="quickStoreCharge(\'cash\',\'pasmo\')">現金からチャージ</button></div>'
-  +'</div></details>';
-}
-function supermarketSectionHTML(){
- const stores=data.accounts.filter(a=>!a.archived&&(a.id==="gyomu"||a.id==="ecos"));
- if(!stores.length)return"";
- return '<details class="acc"><summary>スーパーへチャージ'+helpBtn("charge--super")+'</summary><div class="inner">'+helpBox("charge--super")
-  +'<p class="muted">業務スーパー・エコスは現金のみのチャージです。</p>' 
-  +stores.map(a=>'<div class="row"><span class="grow" style="text-align:left!important"><b>'+esc(a.name)+'</b><small>残高 '+yen(balanceOf(a.id))+'</small></span></div>'
-   +'<div class="btns"><button class="btn" onclick="quickStoreCharge(\'cash\',\''+a.id+'\')">現金からチャージ</button></div>').join("")
-  +"</div></details>";
-}
-function quickStoreCharge(fromId,toId){
- fromId=transferSourceId(fromId,toId);
- const v=prompt(accName(toId)+"にいくらチャージしましたか？（円）\n"+accName(fromId)+" → "+accName(toId)+" の振替として記録します");
- const amount=Math.round(parseAmt(v));if(!amount||amount<=0)return;
- const rec={type:"transfer",date:today(),amount,categoryId:"",accountId:fromId,toAccountId:toId,memo:accName(toId)+"へチャージ",split:null};
- if(!validateTxBalance(rec))return;
- data.transactions.push({id:uid(),...rec,deletedAt:null});
- markStage(60);if(toId==="pasmo")markStage(70);save();celebrate("チャージを記録しました");render();
-}
 /* ---------- 買い物リスト ---------- */
 function ensureShop(){
  if(!data.shoppingCart||typeof data.shoppingCart!=="object")data.shoppingCart={items:[],accountId:"paypay",store:""};
@@ -9521,7 +8533,6 @@ function shopTotals(){
  return{total,byCat};
 }
 function shopDraftRowTotal(i){const a=Math.round(Number(String(i.amount??"").replace(/,/g,"")));return a>0?a*Math.min(5,Math.max(1,Number(i.qty)||1)):0}
-function shopDraftValidRows(){ensureShop();return ui.shopDraft.filter(i=>(i.name||"").trim()&&shopDraftRowTotal(i)>0)}
 function shopDraftTotal(){if(!Array.isArray(ui.shopDraft))return 0;return ui.shopDraft.reduce((sum,i)=>sum+shopDraftRowTotal(i),0)}
 function syncShopForm(){
  if(!ui.shopForm)return;
@@ -9534,78 +8545,7 @@ function syncShopForm(){
 }
 function resetShopWizard(){ui.shopForm=null;ui.shopDraft=[{name:"",qty:1,amount:""}];ui.shopStep=1;ui.shopStoreOther=false}
 const SHOP_STORES=["コンビニ","業務スーパー","エコス","スーパー","ドラッグストア","100円ショップ","その他"];
-function pickShopStore(name){ensureShop();syncShopForm();if(name==="その他"){ui.shopStoreOther=true;if(SHOP_STORES.includes(ui.shopForm.store))ui.shopForm.store="";data.shoppingCart.store=ui.shopForm.store;save();render();const el=$("shop-store");if(el)el.focus();return}ui.shopStoreOther=false;ui.shopForm.store=name;data.shoppingCart.store=name;save();render()}
-function pickShopCat(id){syncShopForm();ui.shopForm.categoryId=id;ui.shopStep=4;ui.shopOpen=true;render()}
-function shopAccountIds(cart){
- const store=(cart&&cart.store)||"";
- if(store.includes("業務スーパー"))return["cash","gyomu"];
- if(store.includes("エコス"))return["cash","ecos"];
- if(/コンビニ|セブン|ローソン|ファミリーマート|ファミマ|ミニストップ/.test(store))return["cash","paypay"];
- return["cash","paypay","credit"];
-}
-function pickShopAccount(id){syncShopForm();ensureShop().accountId=id;save();render()}
-function shopDraftInput(idx,field,el){
- ensureShop();const row=ui.shopDraft[idx];if(!row)return;
- if(field==="amount")row.amount=fmtMoney(el);else row.name=el.value;
- const sub=$("shop-draft-sub-"+idx);if(sub)sub.textContent=yen(shopDraftRowTotal(row));
- const tot=$("shop-draft-total");if(tot)tot.textContent=yen(shopDraftTotal()+shopTotals().total);
- updateShopBar();
-}
-function pickShopQty(idx,qty){ensureShop();syncShopForm();if(ui.shopDraft[idx])ui.shopDraft[idx].qty=Math.min(5,Math.max(1,qty));render()}
-function addShopDraftRow(){ensureShop();syncShopForm();ui.shopDraft.push({name:"",qty:1,amount:""});render()}
-function deleteShopDraftRow(idx){
- ensureShop();syncShopForm();ui.shopDraft.splice(idx,1);
- if(!ui.shopDraft.length)ui.shopDraft=[{name:"",qty:1,amount:""}];
- if(ui.shopStep===4&&!shopDraftValidRows().length&&!data.shoppingCart.items.length)ui.shopStep=2;
- render();
-}
-function validateShopDraft(){
- ensureShop();syncShopForm();
- for(const row of ui.shopDraft){
-  const hasName=!!(row.name||"").trim(),hasAmt=String(row.amount??"").trim()!=="";
-  if(!hasName&&!hasAmt)continue;
-  if(!hasName){alert("品名を入力してください");return false}
-  if(!(Math.round(Number(String(row.amount).replace(/,/g,"")))>0)){alert("「"+row.name.trim()+"」の金額を入力してください");return false}
- }
- if(!shopDraftValidRows().length&&!data.shoppingCart.items.length){alert("品名と金額を入力してください");return false}
- return true;
-}
-function shopNext(){
- ensureShop();syncShopForm();ui.shopOpen=true;
- if(ui.shopStep===1){
-  if(!(ui.shopForm.store||"").trim()){alert("どこで買うか選ぶか、店名を入力してください");return}
-  data.shoppingCart.store=ui.shopForm.store.trim();save();ui.shopStep=2;ui._focusId="shop-draft-name-0";
- }else if(ui.shopStep===2){
-  if(!validateShopDraft())return;
-  ui.shopStep=3;
- }else if(ui.shopStep===3){
-  if(shopDraftValidRows().length&&!ui.shopForm.categoryId){alert("カテゴリを選んでください");return}
-  ui.shopStep=4;
- }
- render();
-}
-function shopBack(){ensureShop();syncShopForm();ui.shopStep=Math.max(1,ui.shopStep-1);ui.shopOpen=true;render()}
 /* 旧フォーム互換（他経路から呼ばれても壊れない） */
-function addShopItem(){
- ensureShop();syncShopForm();ui.shopOpen=true;const f=ui.shopForm;
- const amount=Math.round(Number(f.amount));
- if(!validAmount(amount)){alert("金額を入力してください");return}
- const item={id:f.editIdx>=0?data.shoppingCart.items[f.editIdx].id:uid(),store:(f.store||"").trim(),name:(f.name||"").trim(),categoryId:f.categoryId,amount};
- if(f.editIdx>=0)data.shoppingCart.items[f.editIdx]=item;else data.shoppingCart.items.push(item);
- ui.shopForm={store:f.store||"",name:"",amount:"",categoryId:f.categoryId,editIdx:-1};data.shoppingCart.store=f.store||"";
- save();render();
-}
-function editShopItem(idx){
- ensureShop();const i=data.shoppingCart.items[idx];if(!i)return;
- ui.shopForm={store:i.store||"",name:"",amount:"",categoryId:i.categoryId,editIdx:-1};
- ui.shopDraft=[{name:i.name||"",qty:1,amount:String(i.amount||"")}];
- data.shoppingCart.items.splice(idx,1);ui.shopStep=2;ui.shopOpen=true;save();render();
-}
-function deleteShopItem(idx){
- ensureShop();data.shoppingCart.items.splice(idx,1);
- if(ui.shopForm)ui.shopForm.editIdx=-1;
- save();render();
-}
 function clearShop(){
  ensureShop();if(!data.shoppingCart.items.length)return;
  if(!cfm("買い物カートの品目 "+data.shoppingCart.items.length+"件を空にしますか？家計簿には記録されません。",()=>clearShop()))return;
@@ -9636,111 +8576,6 @@ function confirmShop(extraItems){
  cart.items=[];cart.store="";resetShopWizard();
  if(!save()){render();return false}
  celebrate("買い物を家計簿に記録しました");render();return true;
-}
-function decideShop(){
- ensureShop();syncShopForm();
- if(!(ui.shopForm.store||"").trim()){alert("どこで買うか選ぶか、店名を入力してください");ui.shopStep=1;render();return}
- if(!validateShopDraft()){ui.shopStep=2;render();return}
- const rows=shopDraftValidRows();
- if(rows.length&&!ui.shopForm.categoryId){alert("カテゴリを選んでください");ui.shopStep=3;render();return}
- const extra=rows.map(row=>({id:uid(),store:ui.shopForm.store.trim(),
-  name:row.name.trim()+(Number(row.qty)>1?"×"+Number(row.qty):""),
-  categoryId:ui.shopForm.categoryId,amount:shopDraftRowTotal(row)}));
- confirmShop(extra);
-}
-function shopStepHead(step,title){
- return '<p class="muted" style="margin:4px 0"><b>'+step+' / 4</b>　'+esc(title)+'</p>';
-}
-function shopNavHTML(backLabel,nextLabel,nextFn){
- return '<div class="btns" style="margin-top:12px">'
-  +(backLabel?'<button type="button" class="btn" onclick="shopBack()">戻る</button>':"")
-  +'<button type="button" class="btn primary" onclick="'+nextFn+'()">'+nextLabel+'</button></div>';
-}
-function shoppingHTML(){
- const cart=ensureShop(),f=ui.shopForm,t=shopTotals();
- const cats=data.expenseCats.filter(c=>!c.archived);
- const draftTotal=shopDraftTotal(),grand=t.total+draftTotal;
- const bal=balanceOf(cart.accountId),after=bal-grand;
- let h='<details class="acc" id="shopping-section" ontoggle="shopToggle(this)" '+(ui.shopOpen||cart.items.length?"open":"")+'><summary>買い物カート'+(cart.items.length?"（"+cart.items.length+"品・"+yen(t.total)+"）":"")+helpBtn("shopping")+'</summary><div class="inner"><p><b>買うものを先に入れておいて、買ったら支出として登録する欄です。</b></p>' +helpBox("shopping");
- h+=datalistHTML("shop-name-list",shopNameSuggestions())+datalistHTML("store-name-list",storeNameSuggestions());
- if(ui.shopStep===1){
-  h+=shopStepHead(1,"どこで買いますか？");
-  const shopPreset=SHOP_STORES.slice(0,-1),shopOtherOn=!!ui.shopStoreOther||!!(f.store&&!shopPreset.includes(f.store));
-  h+='<div class="chips">'+SHOP_STORES.map(s=>'<button type="button" class="chip'+((s==="その他"?shopOtherOn:f.store===s)?" on":"")+'" style="--c:#3da97c" onclick="pickShopStore(\''+s+'\')">'+(s==="コンビニ"?"🏪 ":"")+s+"</button>").join("")+"</div>";
-  h+='<p class="muted"><b>選択肢にない店は「その他」を押して、下に店名を入力してください。</b></p>';
-  h+='<label class="field"><span>店名を入力（選択肢にない場合）</span><input type="text" id="shop-store" list="store-name-list" value="'+esc(shopPreset.includes(f.store)?"":(f.store==="その他"?"":(f.store||"")))+'" placeholder="例：〇〇商店" oninput="ui.shopStoreOther=true;ui.shopForm.store=this.value;if(data.shoppingCart)data.shoppingCart.store=this.value"></label>';
-  if(cart.items.length)h+='<p class="muted">カートには前の品目が'+cart.items.length+'件（'+yen(t.total)+'）入っています。決定のときに一緒に計上します。</p>';
-  h+=shopNavHTML("","次へ","shopNext");
- }else if(ui.shopStep===2){
-  h+=shopStepHead(2,"品名・個数・金額を入れてください");
-  h+='<p class="muted">'+esc(f.store||"")+'で買うもの</p>';
-  h+=ui.shopDraft.map((row,idx)=>{
-   const qty=Math.min(5,Math.max(1,Number(row.qty)||1));
-   return '<div style="border:1.5px solid var(--line);border-radius:14px;padding:10px;margin:8px 0">'
-    +'<div class="grid2"><label class="field"><span>品名</span><input type="text" id="shop-draft-name-'+idx+'" list="shop-name-list" value="'+esc(row.name||"")+'" placeholder="例：あんぱん" oninput="shopDraftInput('+idx+',\'name\',this)"></label>'
-    +'<label class="field"><span>金額</span><input type="text" inputmode="numeric" id="shop-draft-amount-'+idx+'" inputmode="numeric" value="'+esc(fmtAmt(row.amount))+'" placeholder="例：120" oninput="shopDraftInput('+idx+',\'amount\',this)"></label></div>'
-    +'<div class="field"><span>個数</span>'
-    +pulldownHTML("個数",qty,[1,2,3,4,5].map(q=>[q,q+"個"]),"pickShopQty("+idx+",Number(this.value))")
-    +'</div>'
-    +'<div style="display:flex;align-items:center;gap:10px"><span class="grow">小計 <b id="shop-draft-sub-'+idx+'">'+yen(shopDraftRowTotal(row))+'</b></span>'
-    +'<button type="button" class="btn small danger" aria-label="品名を削除" onclick="deleteShopDraftRow('+idx+')">削除</button></div></div>';
-  }).join("");
-  h+='<button type="button" class="btn full" onclick="addShopDraftRow()">品名を追加</button>';
-  if(cart.items.length){
-   h+='<p style="margin-top:12px"><b>カートに入っている品目</b></p>'
-    +cart.items.map((i,idx)=>{
-      const c=byId(data.expenseCats,i.categoryId);
-      const hl=finHighlightEmoji(c?c.name:"",(i.store||"")+" "+(i.name||""));
-      return '<div class="row"><span class="grow" style="text-align:left!important"><b>'+(hl?hl+" ":"")+esc(((i.store||"")+" "+(i.name||"")).trim()||(c?c.name:"品目"))+'</b><small>'+(c?finCatLabel(c):"")+'</small></span><b>'+yen(i.amount)+'</b>'
-       +'<button type="button" class="btn small danger" aria-label="品目を削除" onclick="deleteShopItem('+idx+')">🗑</button></div>'}).join("");
-  }
-  h+='<div class="explain"><p>合計 <b id="shop-draft-total">'+yen(grand)+'</b>'+(t.total?'（カート分 '+yen(t.total)+' を含む）':"")+'</p></div>';
-  h+=shopNavHTML("戻る","次へ","shopNext");
- }else if(ui.shopStep===3){
-  h+=shopStepHead(3,"どのカテゴリにしますか？");
-  if(shopDraftValidRows().length){
-   h+='<p class="muted">'+esc(f.store||"")+'・'+shopDraftValidRows().map(i=>esc(i.name.trim())+(Number(i.qty)>1?"×"+Number(i.qty):"")).join("、")+'　合計 '+yen(draftTotal)+'</p>';
-   h+='<div class="field"><span>カテゴリ</span>'+chips(cats,f.categoryId,"pickShopCat","",true)+"</div>";
-   h+='<p class="muted">カテゴリを選ぶと確認画面に進みます。</p>';
-  }else{
-   h+='<p>カートの品目は、入っているカテゴリごとに計上します。</p>';
-   h+=Object.entries(t.byCat).map(([cid,amt])=>{const c=byId(data.expenseCats,cid);return "<p>"+finCatLabel(c)+"に <b>"+yen(amt)+"</b> 計上します</p>"}).join("");
-  }
-  h+=shopNavHTML("戻る","次へ","shopNext");
- }else{
-  h+=shopStepHead(4,"確認してください");
-  const cat=byId(data.expenseCats,f.categoryId);
-  if(shopDraftValidRows().length){
-   h+='<p><b>'+(cat?finCatLabel(cat,f.store):"カテゴリ")+'に'+yen(draftTotal)+'計上します</b></p>';
-   h+=ui.shopDraft.map((row,idx)=>{
-     if(!(row.name||"").trim()||!shopDraftRowTotal(row))return "";
-     return '<div class="row"><span class="grow" style="text-align:left!important"><b>'+esc(row.name.trim())+'</b><small>'+esc(f.store||"")+'・'+(Number(row.qty)||1)+'個 × '+yen(Math.round(Number(String(row.amount).replace(/,/g,"")))||0)+'</small></span><b>'+yen(shopDraftRowTotal(row))+'</b>'
-      +'<button type="button" class="btn small danger" aria-label="品名を削除" onclick="deleteShopDraftRow('+idx+')">🗑</button></div>';
-   }).join("");
-  }
-  if(cart.items.length){
-   h+='<p style="margin-top:10px"><b>カートに入っている品目も一緒に計上します</b></p>'
-    +cart.items.map((i,idx)=>{
-      const c=byId(data.expenseCats,i.categoryId);
-      const hl=finHighlightEmoji(c?c.name:"",(i.store||"")+" "+(i.name||""));
-      return '<div class="row"><span class="grow" style="text-align:left!important"><b>'+(hl?hl+" ":"")+esc(((i.store||"")+" "+(i.name||"")).trim()||(c?c.name:"品目"))+'</b><small>'+(c?finCatLabel(c):"")+'</small></span><b>'+yen(i.amount)+'</b>'
-       +'<button type="button" class="btn small danger" aria-label="品目を削除" onclick="deleteShopItem('+idx+')">🗑</button></div>'}).join("")
-    +Object.entries(t.byCat).map(([cid,amt])=>{const c=byId(data.expenseCats,cid);return "<p>"+finCatLabel(c)+"に <b>"+yen(amt)+"</b> 計上します</p>"}).join("");
-  }
-  h+='<div class="field"><span>支払い口座</span>'+chips(data.accounts.filter(a=>!a.archived&&shopAccountIds(cart).includes(a.id)),cart.accountId,"pickShopAccount")+"</div>";
-  h+='<div class="explain"><p>合計 '+yen(grand)+'</p>'
-   +'<p>'+esc(accName(cart.accountId))+'残高：'+yen(bal)+' → <span class="'+(after<0?"neg":"")+'">'+yen(after)+'</span>（確定後）</p></div>';
-  h+=balanceFixHTML("shop",cart.accountId,grand,"","pickShopAccount",{excludeBank:true,paypayTopup:true});
-  const foodCat=data.expenseCats.find(c=>c.name==="食費");
-  const foodTotal=(t.byCat[foodCat?.id]||0)+((cat&&foodCat&&cat.id===foodCat.id)?draftTotal:0);
-  if(data.budgetFood>0&&foodCat&&foodTotal){
-   const used=monthSummary(today().slice(0,7)).byCat[foodCat.id]||0;
-   h+='<p class="muted">食費予算の残り：'+yen(data.budgetFood-used)+' → 確定後 '+yen(data.budgetFood-used-foodTotal)+'</p>';
-  }
-  h+=shopNavHTML("戻る","決定","decideShop");
-  if(cart.items.length)h+='<button type="button" class="btn full" style="margin-top:8px" onclick="clearShop()">買い物カートを空にする</button>';
- }
- return h+"</div></details>";
 }
 function openShopping(){ui.finFormOpen=false;ui.shopOpen=true;ui.barMode="shop";tab="finance";render();try{const el=document.getElementById("shopping-section");if(el)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"})}catch(e){}}
 
@@ -9788,7 +8623,6 @@ function todayProgressHTML(now){
    '<button type="button" class="prog'+(on?" on":"")+'" onclick="'+fn+'">'+(n?'<span class="progbadge" aria-label="未完了'+n+'件">'+badgeLabel(n)+"</span>":extra)+'<span class="progdot">'+(on?"✓":"○")+'</span><b>'+name+'</b><small>'+sub+"</small></button>").join("")
   +"</div>"+waterNote+streakLineHTML()+"</div>";
 }
-function quickSetOf(q){return data.mealSets.find(s=>s.id===q.setId)||data.mealSets.find(s=>s.name===q.setName)}
 function quickDoneToday(q){
  const t=today();
  if(q.kind==="mealSet")return alive(data.meals).some(m=>m.date===t&&m.type===q.mealType);
@@ -9797,123 +8631,11 @@ function quickDoneToday(q){
   return alive(data.exLogs).some(e=>e.date===t&&e.typeId===q.exTypeId&&Number(e.minutes)===Number(q.minutes));}
  return false;
 }
-function quickSubLabel(q){
- if(q.kind==="mealSet"){
-  const set=quickSetOf(q);
-  const kcal=set?Math.round(set.items.reduce((s,i)=>s+i.kcal*i.qty,0)):0;
-  const short={breakfast:"朝",lunch:"昼",dinner:"夜",snack:"間食"}[q.mealType]||mealTypeName(q.mealType).replace(/^\S+\s/,"");
-  return short+(set?"・"+num(kcal)+"kcal":"・セットなし");
- }
- const t=byId(data.exTypes,q.exTypeId);
- if(t&&t.kind==="strength")return t.name+"・"+strengthLabel(q.loadKg,q.reps||10,q.sets||3);
- return (t?t.name:"")+"・"+exMinutesLabel(q.minutes);
-}
-function quickRecordsHTML(){
- const list=Array.isArray(data.quickRecords)?data.quickRecords:[];
- let h='<div class="card yellow"><h2 class="h2">いつもの記録'+helpBtn("quick")+'</h2>'+helpBox("quick");
- if(list.length){
-  h+='<div class="quickgrid">'+list.map(q=>{
-   const done=quickDoneToday(q);
-   return '<button type="button" class="quickbtn'+(done?" done":"")+'" onclick="'+(ui.quickEdit?"void(0)":"registerQuick('"+q.id+"')")+'">'
-    +'<span class="qmain"><b>'+esc(q.label)+'</b><small>'+(done?"登録済み":esc(quickSubLabel(q)))+"</small></span>"
-    +(done&&!ui.quickEdit?'<span class="qcheck">✓</span>':"")
-    +(ui.quickEdit?'<span class="quickdel" role="button" aria-label="削除" onclick="event.stopPropagation();deleteQuickRecord(\''+q.id+'\')">✕</span>':"")
-    +"</button>"}).join("")+"</div>";
- }else h+=emptyHTML("まだありません。「編集」から追加できます。");
- h+='<button class="btn full" style="margin-top:8px" onclick="toggleQuickEdit()">'+(ui.quickEdit?"編集を終わる":"いつもの記録を編集（追加・削除）")+"</button>";
- if(ui.quickEdit){
-  const d=ui.quickDraft||{kind:"",setId:"",mealType:"",exTypeId:"",minutes:0,loadKg:0,reps:0,sets:0};
-  h+='<div style="border-top:2px solid var(--line);margin-top:12px;padding-top:12px"><b>新しく追加</b>'
-   +'<div class="chips"><button type="button" class="chip'+(d.kind==="mealSet"?" on":"")+'" style="--c:#3da97c" onclick="setQuickDraft(\'kind\',\'mealSet\')">食事セット</button>'
-   +'<button type="button" class="chip'+(d.kind==="exercise"?" on":"")+'" style="--c:#d96a63" onclick="setQuickDraft(\'kind\',\'exercise\')">運動</button></div>';
-  if(d.kind==="mealSet"){
-   h+='<div class="field"><span>セット</span><div class="chips">'
-    +data.mealSets.map(s=>'<button type="button" class="chip'+(d.setId===s.id?" on":"")+'" style="--c:#e09a4e" onclick="setQuickDraft(\'setId\',\''+s.id+'\')">⭐ '+esc(s.name)+"</button>").join("")+"</div></div>"
-    +'<div class="field"><span>どの食事に登録するか</span><div class="chips">'
-    +MEAL_TYPES.map(([id,name])=>'<button type="button" class="chip'+(d.mealType===id?" on":"")+'" style="--c:#3da97c" onclick="setQuickDraft(\'mealType\',\''+id+'\')">'+name+"</button>").join("")+"</div></div>";
-  }else if(d.kind==="exercise"){
-   const qt=byId(data.exTypes,d.exTypeId);
-   h+='<div class="field"><span>種目</span><div class="chips">'
-    +data.exTypes.filter(t=>!t.archived).map(t=>'<button type="button" class="chip'+(d.exTypeId===t.id?" on":"")+'" style="--c:#d96a63" onclick="setQuickDraft(\'exTypeId\',\''+t.id+'\')">'+esc(t.name)+"</button>").join("")+"</div></div>";
-   if(qt&&qt.kind==="strength"){
-    h+='<div class="field"><span>重量</span>'+pulldownHTML("重量",d.loadKg||"",[["","選んでください"]].concat(EX_LOAD_OPTIONS.map(m=>[m,m])),"setQuickDraft('loadKg',Number(this.value))")+"</div>"
-     +'<div class="field"><span>回数</span>'+pulldownHTML("回数",d.reps||"",[["","選んでください"]].concat([10,20,30,40,50].map(n=>[n,n+"回"])),"setQuickDraft('reps',Number(this.value))")+"</div>"
-     +'<div class="field"><span>セット数</span>'
-     +pulldownHTML("セット数",d.sets||"",[["","選んでください"]].concat([1,2,3,4,5].map(n=>[n,n+"セット"])),"setQuickDraft('sets',Number(this.value))")+"</div>";
-   }else{
-    h+='<div class="field"><span>時間</span>'
-     +pulldownHTML("時間",d.minutes||"",[["","選んでください"]].concat([10,15,20,30,45,60].map(m=>[m,m+"分"])),"setQuickDraft('minutes',Number(this.value))")+"</div>";
-   }
-  }
-  if(!d.kind)h+='<p class="sub">食事セットか運動を選んでね。</p>';
-  h+='<button class="btn primary full" onclick="addQuickRecord()">いつもの記録に追加</button></div>';
- }
- return h+"</div>";
-}
-function toggleQuickEdit(){
- ui.quickEdit=!ui.quickEdit;
- if(ui.quickEdit&&!ui.quickDraft)
-  ui.quickDraft={kind:"",setId:"",mealType:"",exTypeId:"",minutes:0,loadKg:0,reps:0,sets:0};
- render();
-}
-function setQuickDraft(k,v){
- if(!ui.quickDraft)ui.quickDraft={kind:"",setId:"",mealType:"",exTypeId:"",minutes:0,loadKg:0,reps:0,sets:0};
- ui.quickDraft[k]=v;render();
-}
-function addQuickRecord(){
- const d=ui.quickDraft;if(!d||!d.kind){alert("食事セットか運動を選んでください");return}
- if(!Array.isArray(data.quickRecords))data.quickRecords=[];
- if(d.kind==="mealSet"){
-  const set=byId(data.mealSets,d.setId);
-  if(!set){alert("セットを選んでください");return}
-  if(!d.mealType){alert("どの食事か選んでください");return}
-  data.quickRecords.push({id:uid(),kind:"mealSet",setId:set.id,setName:set.name,mealType:d.mealType,
-   label:set.name,icon:(MEAL_META[d.mealType]||{}).icon||"🍚"});
- }else{
-  const t=byId(data.exTypes,d.exTypeId);
-  if(!t){alert("種目を選んでください");return}
-  if(t.kind==="strength"){
-   if(!d.loadKg||!d.reps||!d.sets){alert("重量・回数・セット数を選んでください");return}
-   const loadKg=Number(d.loadKg),reps=Number(d.reps),sets=Number(d.sets);
-   data.quickRecords.push({id:uid(),kind:"exercise",exTypeId:t.id,minutes:0,loadKg,reps,sets,
-    label:t.name+" "+strengthLabel(loadKg,reps,sets),icon:"🏋️"});
-  }else if(!d.minutes){alert("時間を選んでください");return}
-  data.quickRecords.push({id:uid(),kind:"exercise",exTypeId:t.id,minutes:Number(d.minutes),
-   label:t.name+exMinutesLabel(Number(d.minutes)),icon:"🏃"});
- }
- save();toast("いつもの記録に追加しました");render();
-}
 function deleteQuickRecord(id){
  const q=(data.quickRecords||[]).find(x=>x.id===id);
  if(!cfm("いつもの記録「"+((q&&(q.label||q.setName))||"記録")+"」を削除しますか？\n食事・運動の記録自体は消えません。",()=>deleteQuickRecord(id)))return;
  data.quickRecords=(data.quickRecords||[]).filter(q=>q.id!==id);
  save();toast("削除しました");render();
-}
-function registerQuick(id){
- const q=(data.quickRecords||[]).find(x=>x.id===id);if(!q)return;
- if(q.kind==="mealSet"){
-  const set=quickSetOf(q);
-  if(!set){alert("セット「"+(q.setName||q.label)+"」が見つかりません。編集から削除してください。");return}
-  const rec={id:uid(),date:today(),type:q.mealType,items:JSON.parse(JSON.stringify(set.items)).map(i=>({...i,sourceSetName:set.name})),
-   price:0,accountId:"",txId:"",deletedAt:null};
-  data.meals.push(rec);
-  ui.lastQuick={kind:"meal",id:rec.id};
-  save();render();
-  celebrate("「"+q.label+"」を"+mealTypeName(q.mealType)+"に登録しました",{undo:true});
- }else if(q.kind==="exercise"){
-  const t=byId(data.exTypes,q.exTypeId);
-  if(!t){alert("種目が見つかりません。編集から削除してください。");return}
-  const isSt=t.kind==="strength";
-  const minutes=isSt?0:(Number(q.minutes)||30);
-  const loadKg=isSt?(Number(q.loadKg)||0):0,reps=isSt?(Number(q.reps)||10):0,sets=isSt?(Number(q.sets)||3):0;
-  const kcal=exerciseKcal(t,minutes,loadKg,sets,reps);
-  const rec={id:uid(),date:today(),kind:t.kind,typeId:t.id,minutes,loadKg,sets,reps,kcal,deletedAt:null};
-  data.exLogs.push(rec);
-  if(isSt)rememberStrengthLoad(t.id,loadKg);
-   ui.lastQuick={kind:"exercise",id:rec.id};
-  save();render();
-  celebrate("「"+q.label+"」を登録しました（"+num(kcal)+"kcal消費）",{undo:true});
- }
 }
 function undoQuick(){
  const u=ui.lastQuick;if(!u)return;
@@ -10087,38 +8809,6 @@ function fbFabBottom(){
 function fbClampBottom(v){
  const max=(typeof window!=="undefined"&&window.innerHeight)?Math.max(88,window.innerHeight-190):600;
  return Math.max(88,Math.min(max,Math.round(v)));
-}
-function fbDragStart(e){
- if(!e||(e.pointerType==="mouse"&&e.button!==0))return;
- const el=e.currentTarget||e.target;if(!el)return;
- const startY=e.clientY,startBottom=fbFabBottom();let moved=false;
- const move=ev=>{
-  const dy=startY-ev.clientY;
-  if(Math.abs(dy)>6)moved=true;
-  if(!moved)return;
-  ui.fbBottom=fbClampBottom(startBottom+dy);
-  el.style.bottom="calc("+ui.fbBottom+"px + env(safe-area-inset-bottom))";
- };
- const up=()=>{
-  document.removeEventListener("pointermove",move);
-  document.removeEventListener("pointerup",up);
-  document.removeEventListener("pointercancel",up);
-  if(moved){
-   ui._fbDraggedAt=Date.now();
-   try{localStorage.setItem(KEY+"-fb-bottom",String(ui.fbBottom))}catch(err){}
-  }
- };
- document.addEventListener("pointermove",move);
- document.addEventListener("pointerup",up);
- document.addEventListener("pointercancel",up);
-}
-function openFeedbackSheet(){
- if(Date.now()-(ui._fbDraggedAt||0)<400)return;
- ui.fbOpen=true;ui.fbPage=feedbackPageName();
- if(!ui.fbText){try{ui.fbText=localStorage.getItem(KEY+"-fb-draft")||""}catch(e){ui.fbText=""}}
- ui.fbImages=ui.fbImages||[];
- render();ui._focusId="fb-text";
- const e=$("fb-text");if(e)e.focus();
 }
 function closeFeedbackSheet(){ui.fbOpen=false;render()}
 function feedbackSheetHTML(){
@@ -11284,84 +9974,6 @@ function parseNumberJP(text){
  }
  return total+section+current;
 }
-function wizAnswerText(text){
- const w=ui.wiz;if(!w)return false;
- const t=String(text||"").trim();if(!t)return false;
- const step=wizStep();
- if(step.key==="cat"){const cat=wizCatFromText(t);if(cat){wizPick(cat);return true}return false}
- if(step.type==="text"){wizAnswerValue(step,t);return true}
- if(step.type==="number"){const n=parseNumberJP(t);if(n!==null){wizAnswerValue(step,String(n));return true}return false}
- if(step.type==="multiFood"){
-  let hit=false;
-  for(const s of data.mealSets)if(t.includes(s.name)){wizApplySet(s.id);hit=true}
-  for(const f of foodsMentioned(t)){wizToggleFood(f.id);hit=true}
-  if(/次|決定|これで|おわり|終わり/.test(t)){wizFoodNext();return true}
-  return hit;
- }
- if(step.type==="confirm"){
-  if(/登録|保存|はい|うん|OK|おっけー/.test(t)){wizSave();return true}
-  if(/戻る/.test(t)){wizBack();return true}
-  if(/やめる|キャンセル/.test(t)){wizCancel();return true}
-  return false;
- }
- /* choice / date */
- if(step.key==="date"||step.key==="due"){
-  if(/今日/.test(t))return wizPick(today()),true;
-  if(/明日|あした/.test(t))return wizPick(addDays(today(),1)),true;
-  if(/明後日|あさって/.test(t))return wizPick(addDays(today(),2)),true;
-  if(/昨日/.test(t))return wizPick(addDays(today(),-1)),true;
-  if(/来週/.test(t))return wizPick(addDays(today(),7)),true;
-  if(/なし/.test(t)&&step.optional)return wizPick(""),true;
-  const md=t.match(/(\d{1,2})月(\d{1,2})日/);
-  if(md)return wizPick(new Date().getFullYear()+"-"+String(md[1]).padStart(2,"0")+"-"+String(md[2]).padStart(2,"0")),true;
- }
- if(step.key==="time"){
-  if(/なし/.test(t))return wizPick(""),true;
-  const m=t.match(/(午前|午後)?\s*(\d{1,2})時(?:(\d{1,2})分|半)?/);
-  if(m){let hh=Number(m[2]);if(m[1]==="午後"&&hh<12)hh+=12;
-   const raw=m[3]!==undefined?Number(m[3]):(/半/.test(t)?30:0);
-   const mm=Math.min(45,Math.round(raw/15)*15);
-   return wizPick(fmtTime(hh,mm)),true}
- }
- const opts=step.options||[];
- const plain=s=>String(s).replace(/^[^\wぁ-んァ-ヶ一-龠]+/,"").trim();
- let hit=opts.find(o=>plain(o.label)===t||t.includes(plain(o.label))&&plain(o.label).length>=2);
- if(!hit&&step.key==="kind"&&w.cat==="finance"){
-  if(/レシート/.test(t))hit=opts.find(o=>o.id==="receipt");
-  else if(/引き落とし|引落/.test(t))hit=opts.find(o=>o.id==="debit");
-  else if(/返済/.test(t))hit=opts.find(o=>o.id==="debt");
-  else if(/買い物/.test(t))hit=opts.find(o=>o.id==="shopping");
-  else if(/paypay|ペイペイ|チャージ|友達/.test(t))hit=opts.find(o=>o.id==="paypay");
-  else if(/家賃|管理費/.test(t))hit=opts.find(o=>o.id==="expense");
-  else if(/振替/.test(t))hit=opts.find(o=>o.id==="transfer");
-  else if(/収入/.test(t))hit=opts.find(o=>o.id==="income");
-  else if(/支出/.test(t))hit=opts.find(o=>o.id==="expense");
- }
- if(!hit&&(step.key==="accountId"||step.key==="toAccountId")){
-  if(/paypay|ペイペイ/i.test(t))hit=opts.find(o=>o.id==="paypay");
-  else if(/現金/.test(t))hit=opts.find(o=>o.id==="cash");
-  else if(/銀行|口座/.test(t))hit=opts.find(o=>o.id==="bank");
-  else if(/クレジット|カード/.test(t))hit=opts.find(o=>o.id==="credit");
- }
- if(!hit&&step.key==="type"&&w.cat==="meal"){
-  if(/朝/.test(t))hit=opts.find(o=>o.id==="breakfast");
-  else if(/昼/.test(t))hit=opts.find(o=>o.id==="lunch");
-  else if(/夜|晩|夕/.test(t))hit=opts.find(o=>o.id==="dinner");
-  else if(/間食|おやつ/.test(t))hit=opts.find(o=>o.id==="snack");
- }
- if(hit){wizPick(hit.id);return true}
- return false;
-}
-function speakTo(onText){
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){alert("この環境では音声入力が使えません。タップか「書く」方式で進めてください。");return}
- const rec=new SR();rec.lang="ja-JP";rec.interimResults=false;
- toast("聞いています…話してください");
- rec.onresult=e=>onText(e.results[0][0].transcript);
- rec.onerror=()=>alert("音声を読み取れませんでした。タップか「書く」方式で進めてください。");
- rec.start();
-}
-function wizVoice(){speakTo(text=>{if(!wizAnswerText(text))alert("「"+text+"」を読み取れませんでした。選択肢をタップするか、書いて答えてください。")})}
 function wizSummary(){
  const w=ui.wiz,a=w.a,lines=[];
  if(w.cat==="schedule"){
@@ -11776,11 +10388,6 @@ function noteImportance(n){
  /* フォルダの重要度はフォルダ自身だけに表示し、メモへ連鎖させない */
  return n&&Number(n.stars)||0;
 }
-function importantReason(n){
- const parts=[];
- if((n.stars||0)>=4)parts.push("メモ重要度"+n.stars);
- return parts.join("・");
-}
 /* フォルダ並び替え（同じ階層内・ドラッグ維持） */
 function siblingManual(parentId){
  return data.folders.filter(f=>!f.deletedAt&&(f.parentId||"")===(parentId||""))
@@ -11797,14 +10404,6 @@ function reorderFolder(id,targetId,before){
  sibs.forEach((f,i)=>{f.sortOrder=i});
  save();
  return true;
-}
-function moveFolder(id,dir){
- const folder=byId(data.folders,id);if(!folder)return;
- const sibs=siblingManual(folder.parentId||"");
- const idx=sibs.findIndex(f=>f.id===id),next=idx+dir;
- if(idx<0||next<0||next>=sibs.length)return;
- reorderFolder(id,sibs[next].id,dir<0);
- memoSettings().sortMode="manual";save();render();
 }
 /* v10.28.201: メモのドラッグ並び替え（フォルダと同じ操作）。同じフォルダの中で上下に動かす */
 let noteDrag=null;
@@ -12303,7 +10902,6 @@ function openNote(id){
 function memoTitleFocus(el){
  if(el&&(el.value==="無題のメモ"||el.value==="新しいリスト")&&el.select)setTimeout(()=>{try{el.select()}catch(e){}},0);
 }
-function editNote(id){openNote(id)}
 function closeNoteEditor(){
  ui.memoView="";ui.editNoteId="";render();window.scrollTo(0,0);
 }
@@ -12748,8 +11346,6 @@ function listDeleteChecked(){
  const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
  n.items=(n.items||[]).filter(it=>!it.c);touchNote(n);render();
 }
-function saveNote(){syncRichFromDOM();markStage(77);save();toast("メモを保存しました");closeNoteEditor()}
-function deleteNote(id){trashMemoItem("note",id)}
 /* ---------- ⋯メニューと項目操作 ---------- */
 function memoItem(kind,id){return byId(kind==="folder"?data.folders:data.notes,id)}
 function openMemoMenu(kind,id){ui.memoMenu={kind,id,mode:""};render()}
@@ -12827,7 +11423,6 @@ function renameMemoItem(kind,id){
  else item.title=name;
  item.updatedAt=Date.now();ui.memoMenu=null;save();render();
 }
-function renameFolder(id){renameMemoItem("folder",id)}
 function setMemoColor(kind,id,color){
  const item=memoItem(kind,id);if(!item)return;
  item.color=item.color===color?"":color;item.updatedAt=Date.now();save();render();
@@ -12842,10 +11437,6 @@ function editMemoTags(kind,id){
 function togglePinMemo(kind,id){
  const item=kind==="folder"?byId(data.folders,id):byId(data.notes,id);if(!item||item.locked)return;
  item.pinned=!item.pinned;item.updatedAt=Date.now();ui.memoMenu=null;save();render();
-}
-function togglePinNote(id){
- const n=byId(data.notes,id);if(!n||n.locked)return;
- n.pinned=!n.pinned;n.updatedAt=Date.now();ui.memoMenu=null;save();render();
 }
 function setNoteCategory(id,catId){
  const n=byId(data.notes,id);if(!n)return;
@@ -12919,7 +11510,6 @@ function trashMemoItem(kind,id){
  if(kind==="folder"&&folderChain(ui.noteFolderId).some(f=>f.id===id))ui.noteFolderId="";
  save();render();undoDeleteToast([{coll:kind==="folder"?"folders":"notes",id}]);
 }
-function deleteFolder(id){trashMemoItem("folder",id)}
 function restoreMemoItem(kind,id){
  const arr={folder:data.folders,note:data.notes,todo:data.todos,contact:data.contacts}[kind];
  const item=byId(arr,id);if(!item)return;
@@ -13218,14 +11808,6 @@ function folderCrumbHTML(currentId,kind){
   +(kind==="contacts"?'<button class="btn small" onclick="openFolderEdit(\''+currentId+'\')">編集</button>':"")
   +'<button class="btn small" style="margin-left:auto" onclick="'+topFn+'">全体へ</button></div>';
 }
-function createChildFolder(parentId,scope){
- const name=prompt("フォルダ名");
- if(!name||!name.trim())return null;
- const f={id:uid(),name:name.trim(),parentId:parentId||"",scope:scope==="contacts"?"contacts":"memo",deletedAt:null,stars:0,archived:false,
-  locked:false,tags:[],color:"",sortOrder:nextMemoSortOrder(parentId||""),updatedAt:Date.now()};
- data.folders.push(f);save();toast("フォルダを作りました");
- return f;
-}
 /* v10.2.6: リスト（フォルダ）の名前変更・移動・削除。中のものは既存のゴミ箱の仕組みで一緒に隠れ、戻せる */
 function openFolderEdit(id){
  const f=byId(data.folders,id);
@@ -13347,14 +11929,6 @@ function nextTodoDue(due,repeat){
   return dstr(new Date(y,m,Math.min(d,last)));
  }
  return due;
-}
-function todoDueInfo(t){
- if(!t.due)return{label:"期限なし",cls:""};
- const d=diffDays(today(),t.due),tm=t.dueTime?" "+t.dueTime:"";
- if(!t.done&&d<0)return{label:"期限："+dateLabel(t.due)+tm+"（期限切れ）",cls:"due-over"};
- if(d===0)return{label:"期限：今日まで"+tm,cls:t.done?"":"due-today"};
- if(d===1)return{label:"期限：明日まで"+tm,cls:""};
- return{label:"期限："+dateLabel(t.due)+tm,cls:""};
 }
 function sortTodos(arr){
  const mode=ui.todoSort||"due";
@@ -13669,7 +12243,6 @@ function todoBack(){
  ui.todoFolderId=cur?(cur.parentId||""):"";
  render();window.scrollTo(0,0);
 }
-function addTodoFolder(){openTodoListForm()}
 function saveTodo(){
  ensureTodoForm();syncTodoForm();
  const f=ui.todoForm,text=(f.text||"").trim();
@@ -13684,7 +12257,6 @@ function saveTodo(){
  }
  ui.todoForm=null;ui.todoFormOpen=false;if(!f.id)markStage(81);save();celebrate("Todoを保存しました");render();
 }
-function addTodo(){saveTodo()}
 function toggleTodo(id){
  if(isMemoTodoId(id)){
   const n=byId(data.notes,id.slice(5));if(!n)return;
@@ -13767,7 +12339,6 @@ function syncContactForm(){
 }
 /* v10.3.14: 片道の運賃だけ保存し、往復は×2で自動計算する */
 function contactFareOneWay(c){const n=Number(c&&c.fareOneWay);return Number.isFinite(n)&&n>0?Math.round(n):0}
-function contactFareHTML(c){const one=contactFareOneWay(c);return one?"<br>片道 "+yen(one)+"・往復 "+yen(one*2):""}
 function updateContactFareRound(){const input=$("ct-fare"),out=$("ct-fare-round");if(!input||!out)return;const one=Number(String(input.value).replace(/[^0-9]/g,""));out.textContent=one>0?"往復 "+yen(one*2)+"（片道×2）":"往復は片道×2で自動計算します"}
 function contactRowHTML(c,showPath){
  const meta=[c.phone||"電話番号なし",c.person?"担当："+c.person:"",c.hours?"時間："+c.hours:"",showPath&&c.folderId?"フォルダ："+folderPath(c.folderId):""].filter(Boolean).join("　・　");
@@ -13882,8 +12453,6 @@ function addContactFolder(){
  syncContactForm();
  openFolderCreate("contacts",validFolderId(ui.contactFolderId,"contacts")?ui.contactFolderId:"");
 }
-function addFolderForContact(){addContactFolder()}
-function addFolderForNote(){addFolder()}
 function saveContact(){
  ensureContactForm();syncContactForm();
  const f=ui.contactForm;
@@ -14055,109 +12624,6 @@ if(!queue.length){toast("初期設定は全部終わっています⭐");return}
 ui.setupGuide={queue,i:0};
 tab="home";ui.drawerOpen=false;render();window.scrollTo(0,0);
 const el=document.getElementById("setup-input");if(el)el.focus();
-}
-function setupCurrentStep(){
-if(!ui.setupGuide)return null;
-const id=ui.setupGuide.queue[ui.setupGuide.i];
-return setupSteps().find(s=>s.id===id)||null;
-}
-function setupAdvance(){
-ui.setupGuide.i++;
-if(ui.setupGuide.i>=ui.setupGuide.queue.length){
-ui.setupGuide=null;
-if(!allInitialZero())data.balanceGuideDone=true;
-save();celebrate("初期設定が終わったよ⭐ これで記録しやすくなったね");render();return;
-}
-render();
-const el=document.getElementById("setup-input");if(el)el.focus();
-}
-function setupNext(){
-const step=setupCurrentStep();if(!step)return;
-const el=document.getElementById("setup-input");
-const raw=el?String(el.value).trim():"";
-if(step.kind==="info"||step.kind==="prefecture"||step.kind==="city"){
-if(step.kind!=="info"){
-if(!raw){alert("入力するか、スキップしてください。");if(el)el.focus();return}
-if(data.profile[step.kind]!==raw){data.profile[step.kind]=raw;data.weatherCache=null}
-}
-const g0=setupGuideData();
-if(!g0.doneSteps.includes(step.id))g0.doneSteps.push(step.id);
-delete g0.skipped[step.id];
-save();setupAdvance();return;
-}
-const v=parseAmt(raw);
-const bad=msg=>{alert(msg);if(el)el.focus()};
-if(raw===""||!Number.isFinite(v)){bad("数字を入力するか、スキップしてください。");return}
-if(step.kind==="account"){
-if(v<0){bad("残高は0円以上で入力してください。");return}
-setCurrentBalance(step.accountId,Math.round(v));
-}else if(step.kind==="birthYear"){
-const y=Math.round(v);
-if(y<1900||y>new Date().getFullYear()){bad("生まれ年を正しく入力してください（例：1976）。");return}
-data.profile.birthYear=String(y);
-}else if(step.kind==="height"){
-if(v<100||v>250){bad("身長をcmで入力してください（例：165）。");return}
-data.profile.height=String(Math.round(v*10)/10);
-}else if(step.kind==="weight"||step.kind==="goalWeight"){
-const wv=parseWeightValue(raw);
-if(wv<20||wv>300){bad("体重をkgで入力してください（例：65.5）。");return}
-const kg=Math.round(wv*10)/10;
-if(step.kind==="weight"){
-const ex=data.weights.find(x=>x.date===today());
-if(ex)ex.kg=kg;else data.weights.push({id:uid(),date:today(),kg});
-}else data.profile.goalWeight=String(kg);
-}else if(step.kind==="foodBudget"){
-if(v<0){bad("予算は0円以上で入力してください。");return}
-data.budgetFood=Math.round(v);
-}else if(step.kind==="hogoRentAid"||step.kind==="hogoLivingAid"||step.kind==="hogoKanri"){
-if(v<0){bad("金額は0円以上で入力してください。");return}
-const key=step.kind==="hogoRentAid"?"rentAid":step.kind==="hogoLivingAid"?"livingAid":"kanriEstimate";
-hogoSettings()[key]=Math.round(v);
-}else if(step.kind==="debtPrincipal"){
-if(v<=0){bad("元金は1円以上で入力するか、スキップしてください。");return}
-debtData().principal=Math.round(v);
-}
-const g=setupGuideData();
-if(!g.doneSteps.includes(step.id))g.doneSteps.push(step.id);
-delete g.skipped[step.id];
-save();setupAdvance();
-}
-function setupSkip(){
-const step=setupCurrentStep();if(!step)return;
-setupGuideData().skipped[step.id]=true;save();setupAdvance();
-}
-function setupCancel(){ui.setupGuide=null;render()}
-function setupGuideHTML(){
-const step=setupCurrentStep();
-if(ui.setupGuide&&step){
-const total=ui.setupGuide.queue.length,cur=ui.setupGuide.i+1;
-return '<div class="card accent" id="setup-guide"><h2 class="h2">初期設定ガイド'+helpBtn("setupGuide")+'</h2>'+helpBox("setupGuide")
-+'<p class="muted" style="margin:0">ステップ '+cur+'／'+total+'</p>'
-+noticeBubbleHTML([step.q])
-+(step.kind==="info"?"":'<label class="field" style="margin-top:12px"><span>'+esc(step.q)+(step.unit?'（'+esc(step.unit)+'）':"")+'</span>'
-+((step.kind==="account"||step.kind==="foodBudget"||step.kind==="hogoRentAid"||step.kind==="hogoLivingAid"||step.kind==="hogoKanri"||step.kind==="debtPrincipal")?'<input type="text" inputmode="numeric" id="setup-input" placeholder="'+esc(step.placeholder)+'" value="'+esc(fmtAmt(step.value))+'" oninput="fmtMoney(this)">'
-:(step.kind==="prefecture"||step.kind==="city")?'<input type="text" id="setup-input" placeholder="'+esc(step.placeholder)+'" value="'+esc(step.value)+'">'
-:(step.kind==="weight"||step.kind==="goalWeight")?'<input type="text" inputmode="decimal" id="setup-input" placeholder="'+esc(step.placeholder)+'" value="'+esc(step.value)+'" oninput="formatWeightInput(this)">'
-:'<input type="number" inputmode="decimal" step="any" id="setup-input" placeholder="'+esc(step.placeholder)+'" value="'+esc(step.value)+'">')+'</label>')
-+readableHTML(step.hint,"hint-readable")
-+'<div class="btns"><button type="button" class="btn primary" style="flex:2" onclick="setupNext()">次へ</button>'
-+'<button type="button" class="btn" onclick="setupSkip()">スキップ</button>'
-+'<button type="button" class="btn" onclick="setupCancel()">キャンセル</button></div></div>';
-}
-const rest=setupRemainingSteps();
-if(!rest.length)return"";
-return '<div class="banner" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'
-+'<span style="flex:1;min-width:200px">初期設定ガイド：あと'+rest.length+'項目（残高・プロフィールなど）をかんたん入力で順番に入れられます。</span>'
-+'<button type="button" class="btn small blue" style="flex:none" onclick="startSetupGuide()">始める</button></div>';
-}
-function setupSettingsHTML(){
-const rest=setupRemainingSteps().length;
-return '<details class="acc"><summary>初期設定ガイド'+helpBtn("setupGuide")+'</summary><div class="inner">'+helpBox("setupGuide")
-+'<p class="muted">'+(rest
-?"終わっていない項目があと"+rest+"件あります。残高・プロフィール（県・市を含む）・食費予算・生活保護費の内訳・返済の元金を、かんたん入力で一問一答で入れられます。スキップもできます。"
-:"初期設定は全部終わっています。残高やプロフィールが変わったら、もう一度実行できます。")+'</p>'
-+'<button type="button" class="btn primary full" onclick="startSetupGuide('+(rest?"":"true")+')">'
-+(rest?"初期設定ガイドを始める":"初期設定ガイドをもう一度やる")+'</button></div></details>';
 }
 const MANUAL_SECTIONS=[
 ["ホーム","2列タイルの画面です。タイルをタップすると、その下に詳細が大きく開きます。上の方に今の天気と気温（設定のプロフィールで県・市を入れると出ます）があり、「1時間ごとの天気を見る」で時刻・天気・降水・気温・風の横スクロール表が開きます。タイルはかんたん入力への記録、いつもの記録、今日の進み具合（今日のバランスと週の振り返りもこの中）、次の予定、残高、体重です。朝は「朝の確認リスト」も出ます。保存に失敗すると画面の上に警告が出ます。"],
@@ -14340,10 +12806,6 @@ function deviceChecksData(){
 if(!data.deviceChecks||typeof data.deviceChecks!=="object"||Array.isArray(data.deviceChecks))data.deviceChecks={};
 return data.deviceChecks;
 }
-function toggleDeviceCheck(id){
-const d=deviceChecksData();d[id]=!d[id];save();render();
-}
-function resetDeviceChecks(){data.deviceChecks={};save();render()}
 
 const TUTORIAL_STAGES=["プロフィールを入れる", "体重を入れる", "予定を1件作る", "予定を編集する", "予定を完了にする", "予定をゴミ箱から戻す", "予定を完全に削除する", "繰り返し予定を作る", "終日予定を作る", "予定にメモを付ける", "カレンダーで予定を見る", "NOW表示を確認する", "予定の重なり確認を見る", "予定を検索する", "タイムラインで予定を見る", "予定をキャンセルする", "予定の時刻を変更する", "予定のカテゴリを変える", "明日の予定を作る", "予定を全部確認する", "朝食を記録する", "昼食を記録する", "夕食を記録する", "間食を記録する", "食事を編集する", "食事を削除する", "写真を付ける", "写真を消す", "セットを保存する", "セットを使う", "カロリー残りを見る", "食事を検索する", "昨日の食事を見る", "食事をキャンセルする", "食事を確認する", "運動を記録する", "運動を編集する", "運動を削除する", "散歩を記録する", "筋トレを記録する", "水を1杯飲む", "水を減らす", "水の目標を見る", "体重を記録する", "体重を編集する", "運動を検索する", "インサイトで運動を見る", "運動をキャンセルする", "水をキャンセルする", "運動を確認する", "生活保護費を銀行に入れる", "工賃を現金に入れる", "現金で支出する", "銀行から支出する", "PayPayで支出する", "PayPay不足分ちょうどチャージ", "PayPay不足+5,000円チャージ", "家計簿を編集して残高差額を見る", "家計簿を削除して残高が戻る", "銀行→PayPay振替", "銀行→現金振替", "現金→銀行振替", "現金→PASMO振替", "現金→業務スーパー振替", "現金→エコス振替", "同額・振替先違いを2件記録", "同じ振替を今回も追加", "同じ振替を既存記録を修正", "家賃・管理費を一括で引く", "引き落とし3件の累積残高を見る", "実質あと使える額を見る", "残高の内訳を見る", "初期残高を入れる", "月を切り替えて集計を見る", "家計簿を確認する（戻るは左上）", "メモを作る", "メモを編集する", "メモを削除する", "メモをゴミ箱から戻す", "フォルダを作る", "Todoを作る", "Todoを完了にする", "Todoを削除する", "連絡帳を見る", "メモを確認する", "かんたん入力で水と言う", "かんたん入力で予定を作る", "かんたん入力で食事を作る", "かんたん入力で家計簿を作る（口座が絞られているか）", "かんたん入力をキャンセルする", "インサイトを見る", "昨日の振り返りを見る", "振り返りをコピーする", "検索する", "全体を確認する（確認画面が1画面に収まるか）", "バックアップを保存する", "バックアップをコピーする", "復元する", "再起動して記録を見る", "全部確認する"];
 const TUTORIAL_GROUPS=[["予定",20],["食事",15],["運動・水",15],["家計簿",25],["メモ・Todo",10],["かんたん入力・インサイト",10],["保存・復元",5]];
@@ -14361,10 +12823,6 @@ function tutorialOff(){
  return data.tutorialOff;
 }
 function tutorialEnabled(n){const o=tutorialOff();return !o.all&&!o[tutorialGroupOf(n)]}
-function toggleTutorial(key){const o=tutorialOff();o[key]=!o[key];if(key!=="all"&&o[key]===false)o.all=false;save();render()}
-function tutorialSwitchHTML(key,checked){
- return '<label class="switch tutorial-switch" aria-label="'+esc(key)+'を'+(checked?"OFF":"ON")+'にする"><input type="checkbox" '+(checked?"checked":"")+' onchange="toggleTutorial(\''+key+'\')"><span class="track"></span></label><span class="switch-state tutorial-switch-state">'+(checked?"ON":"OFF")+'</span>';
-}
 
 function toggleDrawerPin(){ui.drawerPinned=!ui.drawerPinned;const d=document.querySelector(".drawer");if(d)d.classList.toggle("pinned",ui.drawerPinned);const b=document.getElementById("drawer-pin");if(b){b.textContent=ui.drawerPinned?"固定中":"固定";b.style.background=ui.drawerPinned?"#dbeafe":""}toast(ui.drawerPinned?"左メニューを固定しました":"固定を外しました")}
 function startDrawerDrag(e){if(ui.drawerPinned)return;e.preventDefault();const d=document.querySelector(".drawer");const move=ev=>{d.style.width=Math.max(180,Math.min(window.innerWidth*0.92,ev.clientX))+"px"};const up=()=>{document.removeEventListener("pointermove",move);document.removeEventListener("pointerup",up)};document.addEventListener("pointermove",move);document.addEventListener("pointerup",up)}
@@ -14426,45 +12884,6 @@ function autoStages(){
  set(70,txAll.some(x=>x.type==="transfer"&&x.toAccountId==="pasmo"));
  let all=true;for(let i=1;i<=99;i++)if(!d["stage"+i]){all=false;break}
  if(all)d.stage100=true;
-}
-function resetTutorial(){const d=deviceChecksData();for(let i=1;i<=100;i++)delete d["stage"+i];d.tutorialResetAt=true;save();render();toast("チュートリアルをリセットしました")}
-function tutorialHTML(){autoStages();
- const d=deviceChecksData();let n=0,done=0;
- let next=1;while(next<=100&&(d['stage'+next]||!tutorialEnabled(next)))next++;
- let totalDone=0;for(let i=1;i<=100;i++)if(d["stage"+i])totalDone++;
- const off=tutorialOff();
- let h='<details class="acc"'+(ui.tutorialOpen?" open":"")+' ontoggle="ui.tutorialOpen=this.open"><summary>動作確認チュートリアル（全体 '+totalDone+'／100）</summary><div class="inner">'
- +'<div class="row tutorial-control-row"><span class="grow" style="text-align:left!important"><b>チュートリアル全体</b><small>案内の表示</small></span><span class="tutorial-switch-wrap">'+tutorialSwitchHTML('all',!off.all)+'</span></div>'
- +'<p><b>'+(next<=100?'❗️ 次はステージ '+next+'：'+esc(TUTORIAL_STAGES[next-1]):'現在ONのチュートリアルはありません')+'</b></p><p class="muted">やったものは自動で済みになります。ステージ名をタップすると、そのページへ行きます。カテゴリごとにON／OFFできます。OFFのカテゴリは次に進む順番から外れます。</p>';
- for(const [g,c] of TUTORIAL_GROUPS){
-  const start=n+1;let gd=0;for(let i=1;i<=c;i++)if(d["stage"+(n+i)])gd++;
-  const unlocked=start===1||done>=start-1;
-  const catState=off[g]?"確認済み":(gd===c?"確認済み":"未確認");
-  h+='<div class="row tutorial-control-row"><h3 class="grow">'+g+'（'+gd+'／'+c+'） <small class="tutorial-status '+(catState==="確認済み"?"done":"pending")+'">'+catState+'</small></h3><span class="tutorial-switch-wrap">'+tutorialSwitchHTML(g,!off[g])+'</span></div>';
-  if(off[g])h+='<p class="muted">このカテゴリはOFF（確認済み扱い）です。必要なときにONにできます。</p>';
-  else if(!unlocked)h+='<p class="muted">前のカテゴリをクリアすると開きます。</p>';
-  else for(let i=1;i<=c;i++){const id="stage"+(n+i);h+='<div class="row"><button type="button" class="btn small '+(d[id]?"primary":"")+'" onclick="toggleDeviceCheck(\''+id+'\')">'+(d[id]?"確認済み":"未確認")+'</button><span class="grow" style="cursor:pointer" onclick="goTutorialStage('+(n+i)+')"><b>ステージ '+(n+i)+'</b><small>'+esc(TUTORIAL_STAGES[n+i-1])+'</small></span></div>'}
-  n+=c;done+=gd;
- }
- h+='<p><b>全体 '+done+'／100</b></p><button type="button" class="btn full" onclick="resetTutorial()">チュートリアルをリセット</button></div></details>';
- return h;
-}
-function dataCheckHTML(){
- const c=backupCounts(data);
- return '<details class="acc"><summary>データ確認</summary><div class="inner"><p>記録の合計 '+c.total+'件</p><p>写真 '+c.photos+'枚</p><p>ゴミ箱 '+c.trash+'件</p><p class="muted">通常記録と写真はIndexedDBです（localStorageは控え）。</p></div></details>';
-}
-function deviceCheckHTML(){
-const d=deviceChecksData();
-const done=DEVICE_CHECKS.filter(([id])=>d[id]).length;
-let h=tutorialHTML()+dataCheckHTML()+'<details class="acc"><summary>実機確認チェックリスト（'+done+'／'+DEVICE_CHECKS.length+'）'
-+helpBtn("deviceCheck")+'</summary><div class="inner">'+helpBox("deviceCheck");
-h+=DEVICE_CHECKS.map(([id,name,sub])=>
-'<div class="row"><button type="button" class="btn small '+(d[id]?"primary":"")
-+'" aria-pressed="'+(!!d[id])+'" onclick="toggleDeviceCheck(\''+id+'\')">'
-+(d[id]?"✓ 確認済み":"確認する")+'</button>'
-+'<span class="grow" style="text-align:left!important"><b>'+esc(name)+'</b><small>'+esc(sub)+'</small></span></div>').join("");
-h+='<button type="button" class="btn full" onclick="resetDeviceChecks()">チェックを全部外す</button>';
-return h+"</div></details>";
 }
 
 /* ---------- v7.4.0: このアプリについて・エラーの記録 ---------- */
@@ -14598,6 +13017,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.36.53","コード整理（未使用コードの削除とCSS統合）。見た目・動作・既存の記録はそのまま"],
  ["2026年12月23日","v10.36.52","完了表示の文字色を修正し、どの背景テーマでも読めるように。既存の記録はそのまま"],
  ["2026年12月23日","v10.36.51","朝の確認リストのタイトル二重表示と？ボタンの位置を修正。既存の記録はそのまま"],
  ["2026年12月23日","v10.36.50","食事一覧にセット名を表示。既存の記録はそのまま"],
@@ -15232,14 +13652,6 @@ function histDateLabel(date){
  return date===f(now)?"今日をコピー":date===f(y)?"昨日をコピー":"この日をコピー";
 }
 function diaryURL(){try{return location.origin+location.pathname.replace(/[^/]*$/,"diary.html")}catch(e){return ""}}
-function copyDiaryURL(){copyText(diaryURL())}
-function diaryHTML(){
- return '<details class="acc" open><summary>MY LIFE わくわく大会議室🥰</summary><div class="inner">'
-  +'<p class="muted">他のAIに見せる交換日記のページだよ。リンクをコピーして貼るだけ。返事をもらったら、モコに貼ってね。交換日記に足していくよ。</p>'
-  +'<div class="btns" style="margin:10px 0"><button type="button" class="btn blue" onclick="copyDiaryURL()">リンクをコピー</button>'
-  +'<a class="btn" style="text-decoration:none" href="'+esc(diaryURL())+'" target="_blank" rel="noopener">ページを開く</a></div>'
-  +'</div></details>';
-}
 function updateHistoryHTML(){
  let h='<details class="acc"><summary>アップデート記録'+helpBtn("updateHistory")+'</summary><div class="inner">'+helpBox("updateHistory");
  h+='<p class="muted">過去にこんな作業をしました。新しい順です。<br>作業開始は2026年12月16日未明（0時ごろの依頼から）で、同日19時台までにv8.7.2まで来ています。今日一日でここまで進みました。</p>';
@@ -15470,22 +13882,6 @@ function saveProfile(){
  }
  markStage(1);save();toast("プロフィールを保存しました");render();
 }
-function convertInitialToIncome(accountId){
- const acc=byId(data.accounts,accountId);if(!acc)return;
- const amount=Math.round(Number(acc.initial)||0);
- if(amount<=0){alert("初期残高がありません");return}
- const cats=data.incomeCats||[];
- const list=cats.map((c,i)=>(i+1)+". "+c.name).join("\n");
- const pick=prompt(accName(accountId)+"の初期残高 "+yen(amount)+" を、どの収入として記録しますか？\n番号を選んでください。\n"+list);
- if(pick===null)return;
- const idx=parseInt(String(pick).trim(),10);
- if(!Number.isInteger(idx)||idx<1||idx>cats.length){alert("番号が正しくありません。変更しませんでした。");return}
- const cat=cats[idx-1];
- acc.initial=0;
- data.transactions.push({id:uid(),type:"income",date:today(),amount,categoryId:cat.id,accountId,toAccountId:"",memo:cat.name,split:null,deletedAt:null});
- save();toast("収入記録に変えました。家計簿の記録に出ます");render();
-}
-function saveInitials(){for(const a of data.accounts)a.initial=parseAmt($("init-"+a.id).value)||0;if(!allInitialZero())data.balanceGuideDone=true;markStage(67);save();toast("初期残高を保存しました");render()}
 function restoreTrash(kind,id){
  const x=byId(data[kind],id);x.deletedAt=null;
  if(kind==="notes"&&!validFolderId(x.folderId,"memo"))x.folderId=ensureMemoFolder();
@@ -16468,7 +14864,8 @@ countOtherAccess();initFromIDB().then(()=>migratePhotosToIDB()).then(()=>cleanup
 }catch(e){showBootRecovery(e)}
 </script>
 <script>try{if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{})}catch(e){}try{if(window.caches)caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{})}catch(e){}</script>
-<style id="my-life-unified-buttons-v178">
+<style id="my-life-tail-consolidated">
+/* 旧末尾CSSブロック群を順序そのままで統合（v10.36.53） */
 :root{--ml-red:#d94b4b;--ml-red-dark:#b93838;--ml-blue:#3478c9;--ml-blue-dark:#245fa5;--ml-border:#d9dee7;--ml-text:#273142}
 .btn{min-height:44px;padding:10px 16px;border-radius:14px;border:1px solid var(--ml-border);font-size:15px;font-weight:700;line-height:1.2;box-shadow:none;transition:filter .15s,transform .05s}
 .btn:active{transform:translateY(1px)}
@@ -16480,13 +14877,11 @@ countOtherAccess();initFromIDB().then(()=>migratePhotosToIDB()).then(()=>cleanup
 .btn.danger,.btn.delete{background:#fff;border-color:var(--ml-red);color:var(--ml-red-dark)}
 .btn.chip,.chip.btn{min-height:42px;border-radius:999px;padding:9px 15px}
 .formactions>.btn{min-height:44px}
-</style>
 
-<style id="my-life-image-audit-v180">
+/* --- my-life-image-audit-v180 --- */
 .image-audit-preview{display:block;width:100%;max-height:260px;object-fit:contain;background:#f4f6f9;border:2px solid var(--line);border-radius:12px;margin:8px 0}
-</style>
 
-<style id="my-life-ui-fixes-v182">
+/* --- my-life-ui-fixes-v182 --- */
 /* 下部ナビ：中央＋が隣の文字に重ならないよう、通常の配置枠を確保 */
 .nav{align-items:center}
 .nav .nav-plus{flex:0 0 58px;width:58px;height:58px;margin:0 6px;align-self:center;position:relative;z-index:2}
@@ -16496,9 +14891,8 @@ countOtherAccess();initFromIDB().then(()=>migratePhotosToIDB()).then(()=>cleanup
 .record-day{min-height:0;aspect-ratio:1;border:0;border-radius:50%;background:transparent;font-size:16px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .record-day.on{border:0;background:var(--tint-blue);box-shadow:inset 0 0 0 3px var(--blue)}
 .record-day .dots{min-height:7px;margin-top:2px}
-</style>
 
-<style id="my-life-text-layout-v184">
+/* --- my-life-text-layout-v184 --- */
 /* v10.28.184: iPhone幅での縦折れ・半端な改行を防ぎ、文字の基準位置を統一 */
 .apphead-row{align-items:center;min-width:0}
 .apphead-title{flex:1 1 auto;min-width:70px;overflow:hidden}
@@ -16518,23 +14912,20 @@ countOtherAccess();initFromIDB().then(()=>migratePhotosToIDB()).then(()=>cleanup
  .apphead-btns .setbtn,.apphead-btns a.setbtn{padding-left:7px!important;padding-right:7px!important;font-size:15px}
  .apphead-btns a.setbtn{min-width:56px}
 }
-</style>
 
-<style id="my-life-tutorial-status-v185">
+/* --- my-life-tutorial-status-v185 --- */
 .tutorial-status{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:12px!important;font-weight:900;vertical-align:middle}
 .tutorial-status.done{background:#e8f5ed;color:#237342}
 .tutorial-status.pending{background:#fff1d8;color:#946200}
-</style>
 
-<style id="my-life-tutorial-switch-v185">
+/* --- my-life-tutorial-switch-v185 --- */
 .tutorial-control-row{min-height:58px}
 .tutorial-switch-wrap{display:flex;align-items:center;gap:8px;flex:none}
 .tutorial-switch{width:58px;height:34px}
 .tutorial-switch-state{min-width:32px;font-size:15px!important;font-weight:900}
 .tutorial-switch input:checked+.track{background:#34c759}
-</style>
 
-<style id="my-life-v10-31">
+/* --- my-life-v10-31 --- */
 /* v10.31.0: スイッチ・背景テーマ・アイコン拡大・見切れ/カレンダー改善。!important は増やさない。 */
 /* 青系背景の廃止：システムグレー＋白カード */
 body{background:var(--bg)}
@@ -16596,9 +14987,8 @@ html[data-theme=dark] .banner,html[data-bg-theme="dark"] .banner{background:#3a3
 .edit-sheet .livebar{bottom:6px;margin-top:12px;padding:10px 14px}
 .livebar .lb-label{white-space:nowrap}
 .livebar .lb-value{white-space:nowrap}
-</style>
 
-<style id="my-life-v10-32">
+/* --- my-life-v10-32 --- */
 /* v10.32.0: テーマ優先の黒ボックス一掃・枠線アイコン・プレビュー編集。!important は増やさない。 */
 /* ライト系テーマ：OSダーク/夜間自動でも明るいカード＋濃色文字を保証 */
 html[data-bg-theme="standard"]{--bg:#f2f2f7;--surface:#ffffff;--ink:#111827;--sub:#6b7280;--line:#e5e5ea;--tint-blue:#eef4fb;--tint-warm:#faf3e3;color-scheme:light}
@@ -16630,9 +15020,8 @@ html[data-bg-theme="dark"] .mm-sheet,html[data-bg-theme="dark"] .todo-sheet,html
 .home-edit-row.sel{background:color-mix(in srgb,#007aff 10%,transparent);border-radius:12px}
 .home-edit-name{border:0;background:none;font:inherit;font-weight:700;color:var(--ink);text-align:left;cursor:pointer;min-height:44px;padding:6px 4px}
 .bud-diff{font-weight:900;border-top:2px solid var(--line);padding-top:8px}
-</style>
 
-<style id="my-life-v10-33">
+/* --- my-life-v10-33 --- */
 /* v10.33.0: 仕上げ改善。!important は増やさない。 */
 .sheet-close{background:var(--surface);color:var(--ink);border:1.5px solid var(--line);font-size:16px;padding:8px 18px}
 .fin-full .todo-sheet-head{position:sticky;top:0;background:var(--surface);z-index:2;padding:8px 0}
@@ -16644,16 +15033,15 @@ html[data-bg-theme="dark"] .mm-sheet,html[data-bg-theme="dark"] .todo-sheet,html
 .meal-set-group{border:1px solid var(--line);border-radius:14px;padding:4px 12px;margin:8px 0;background:var(--surface)}
 .back-fab,.fb-fab{z-index:20}
 .bud-total{padding-right:4px}
-</style>
 
-<style id="my-life-v10-33-1">
+/* --- my-life-v10-33-1 --- */
 /* v10.33.1: 食事・運動入力の完全全画面化。!important は増やさない。 */
 .todo-sheet.full-select .edit-sheet,.todo-sheet.full-select .card{max-width:560px;margin-left:auto;margin-right:auto}
 .todo-sheet.full-select .todo-sheet-head{position:sticky;top:0;background:var(--bg);z-index:3;padding:8px 0;max-width:560px;margin:0 auto}
 .todo-sheet.full-select .formactions{bottom:calc(84px + env(safe-area-inset-bottom))}
 .todo-sheet.full-select .livebar{bottom:6px}
-</style>
-<style id="my-life-v10-34">
+
+/* --- my-life-v10-34 --- */
 .weather-slim{align-items:center;gap:10px}
 .weather-slim .wico{font-size:30px;line-height:1;flex:none}
 .weather-slim .wmain{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -16671,37 +15059,37 @@ html[data-bg-theme="dark"] .mm-sheet,html[data-bg-theme="dark"] .todo-sheet,html
 .quick-grid.quick-list .quick-tile{flex-direction:row;align-items:center;text-align:left;gap:12px;min-height:56px}
 .quick-grid.quick-list .quick-tile b{flex:none}
 .quick-grid.quick-list .quick-tile small{margin-left:auto}
-</style>
-<style id="my-life-v10-341">
+
+/* --- my-life-v10-341 --- */
 .headmenu-wrap{position:relative}
 .headmenu-ver{min-height:44px;padding:0 10px;border:0;background:transparent;color:var(--sub);font-size:14px;font-weight:700;cursor:pointer}
 .headmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:560;display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--card,#fff);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .headmenu .setbtn{justify-content:center;text-align:center;white-space:nowrap}
-</style>
-<style id="my-life-v10-35">
+
+/* --- my-life-v10-35 --- */
 .headmenu-ver.has-update{background:#34c759;color:#fff;border-radius:999px;padding:0 14px}
 .headmenu-update{background:#34c759;color:#fff;border-color:#34c759;min-height:44px;border-radius:999px;padding:0 16px;font-size:16px;font-weight:800;white-space:nowrap}
-</style>
-<style id="my-life-v10-354">
+
+/* --- my-life-v10-354 --- */
 .home-switch{cursor:pointer}
 .home-switch.on .track{background:#34c759}
 .home-switch.on .track::after{left:27px}
-</style>
-<style id="my-life-v10-3512">
+
+/* --- my-life-v10-3512 --- */
 .timeline-nav{display:flex;align-items:center;gap:8px}
 .timeline-nav .btn{flex:none;white-space:nowrap}
 .timeline-nav-title{flex:1;min-width:0;text-align:center;font-weight:900;white-space:nowrap}
 .timeline-nav-title small{display:block;color:var(--sub);font-weight:700}
-</style>
-<style id="my-life-v10-3513">
+
+/* --- my-life-v10-3513 --- */
 .quickadd-full .quick-tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px;text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:18px;color:var(--text)}
 .quickadd-full .quick-tile b{font-size:21px;line-height:1.2}
 .quickadd-full .quick-tile small{font-size:15px;color:var(--sub);font-weight:700}
 .quickadd-full .quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .quickadd-full .quick-list{grid-template-columns:1fr}
 .quickadd-head b{font-size:20px}
-</style>
-<style id="my-life-v10-3514">
+
+/* --- my-life-v10-3514 --- */
 .record-cal{margin-bottom:76px}
 .record-day{min-height:52px;aspect-ratio:auto;border-radius:12px;overflow:visible;padding:4px 1px;line-height:1.15}
 .record-today-label,.record-holiday-label{overflow:visible;text-overflow:clip;line-height:1.15}
@@ -16710,8 +15098,8 @@ html[data-bg-theme="dark"] .mm-sheet,html[data-bg-theme="dark"] .todo-sheet,html
 .record-day.today{background:#1d4ed8;color:#fff;outline:none;box-shadow:none}
 .record-day.today .record-today-label{color:#fff}
 .record-day.on{box-shadow:inset 0 0 0 3px var(--blue)}
-</style>
-<style id="qa-ios">
+
+/* --- qa-ios --- */
 .quickadd-full{background:#F2F2F7}
 .quickadd-full .quick-tile{background:#FFFFFF;border:0;box-shadow:none}
 .quickadd-full .quick-tile b{color:#000;font-weight:600}
@@ -16720,8 +15108,8 @@ html[data-bg-theme="dark"] .mm-sheet,html[data-bg-theme="dark"] .todo-sheet,html
 .quickadd-toggle{background:#E5E5EA;border-radius:10px;padding:2px}
 .quickadd-toggle .chip{border:0;background:transparent;box-shadow:none}
 .quickadd-toggle .chip.on{background:#FFFFFF;box-shadow:0 1px 4px rgba(0,0,0,.12);border:0}
-</style>
-<style id="ios-global">
+
+/* --- ios-global --- */
 :root{--bg:#F2F2F7;--card:#FFFFFF;--surface:#FFFFFF;--ink:#000000;--sub:#8E8E93;--line:#E5E5EA;--blue:#007AFF;--red:#FF3B30}
 body{background:#F2F2F7;color:#000}
 .card,details.acc,.setcard,.sumcard,.foldercard,.app-tile,.quick-tile,.catbtn,.homelink{background:#FFFFFF;border:0;box-shadow:none;border-radius:14px}
@@ -16732,14 +15120,14 @@ h1,h2,h3,b{font-weight:600}
 .chip{border:0;background:#E5E5EA}
 .chip.on{background:#FFFFFF;box-shadow:0 1px 4px rgba(0,0,0,.12);border:0;color:#000}
 input,textarea,select{background:#FFFFFF;border:1px solid #E5E5EA;color:#000}
-</style>
-<style id="ios-quiet">
+
+/* --- ios-quiet --- */
 .btn.primary,.btn.blue{background:#F2F2F7;color:#007AFF;border:0;box-shadow:none;font-weight:600}
 .btn.danger{background:#F2F2F7;color:#FF3B30;border:0;box-shadow:none}
 .nav button{border:0;box-shadow:none;background:transparent}
 .nav button.on{color:#007AFF;background:transparent;outline:0}
-</style>
-<style id="ios-icons-fix">
+
+/* --- ios-icons-fix --- */
 html[data-bg-theme] body{background:var(--bg);color:var(--ink)}
 html[data-bg-theme="dark"] .card,html[data-bg-theme="dark"] details.acc,html[data-bg-theme="dark"] .setcard,html[data-bg-theme="dark"] .sumcard,html[data-bg-theme="dark"] .foldercard,html[data-bg-theme="dark"] .app-tile,html[data-bg-theme="dark"] .quick-tile,html[data-bg-theme="dark"] .catbtn,html[data-bg-theme="dark"] .homelink{background:#1c1c1e;color:#fff}
 html[data-bg-theme="dark"] input,html[data-bg-theme="dark"] textarea,html[data-bg-theme="dark"] select{background:#1c1c1e;border-color:#38383a;color:#fff}
@@ -16748,24 +15136,24 @@ html[data-bg-theme="dark"] .chip.on{background:#636366;color:#fff}
 html[data-bg-theme="dark"] .muted,html[data-bg-theme="dark"] .sub,html[data-bg-theme="dark"] small{color:#98989f}
 .qa-badge svg{display:block}
 .drawer-main .ios-badge{margin-right:2px}
-</style>
-<style id="btn-fix">.btn.primary{background:#F2F2F7!important;color:#007AFF!important;border:0!important;box-shadow:none!important}</style>
-<style id="numpad-consolidated">
+
+/* --- btn-fix --- */.btn.primary{background:#F2F2F7!important;color:#007AFF!important;border:0!important;box-shadow:none!important}
+/* --- numpad-consolidated --- */
 .numpadkeys{max-width:340px;margin:8px auto;gap:10px}
 .numpadkey{border-radius:50%;aspect-ratio:1;min-height:0;background:#333!important;color:#fff!important;box-shadow:none;font-weight:400;font-size:28px}
 .numpadkey.fn{background:#A5A5A5!important;color:#000!important}
-</style>
-<style id="btn-center-consolidated">
+
+/* --- btn-center-consolidated --- */
 /* ボタン文字の上下左右中央（旧btn-center/self-audit/btn-vcenter/all-center/btn-true-center/btn-center-finalを統合。カード型・行型は後段btn-layout-fix/setcard-fixで復元） */
 button,.btn,.chip,.catbtn{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;text-align:center!important;line-height:1.2!important;padding-top:10px!important;padding-bottom:10px!important}
 button>*{margin-top:0!important;margin-bottom:0!important}
 .chip::before{content:none!important}
 .catbtn,.mealcard{text-align:center!important}
 .btn{border-radius:14px}
-</style>
-<style id="chip-on-fix">.chip.on{background:#007AFF!important;color:#fff!important;outline:none!important;box-shadow:none!important}</style>
-<style id="food-close-fix">.quickadd-full .sheet-close{position:relative;z-index:999;pointer-events:auto}</style>
-<style id="setcard-fix">
+
+/* --- chip-on-fix --- */.chip.on{background:#007AFF!important;color:#fff!important;outline:none!important;box-shadow:none!important}
+/* --- food-close-fix --- */.quickadd-full .sheet-close{position:relative;z-index:999;pointer-events:auto}
+/* --- setcard-fix --- */
 .setgrid{display:grid!important;grid-template-columns:1fr!important;gap:10px}
 button.setcard{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;text-align:left!important;width:100%;box-sizing:border-box;padding:14px!important;background:var(--surface);border:2px solid var(--line);border-radius:16px}
 .setcard .sethead{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%}
@@ -16773,8 +15161,8 @@ button.setcard{display:flex!important;flex-direction:column!important;align-item
 .setcard .settotal{font-weight:900;white-space:nowrap;flex:none;border:0;margin:0;padding:0}
 .setcard .setitems{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;width:100%}
 .setcard .setchip{background:var(--bg,#F2F2F7);border-radius:999px;padding:4px 10px;font-size:14px;font-weight:700;color:var(--sub);white-space:nowrap}
-</style>
-<style id="btn-layout-fix">
+
+/* --- btn-layout-fix --- */
 /* 全ボタン中央CSS(btn-center-final)がカード型・行型ボタンの本来の並びを上書きするため、該当クラスだけ本来のレイアウトに戻す */
 button.home-app,button.home-preview-app,button.prog,button.record-day,.nav>button{flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important}
 button.catbtn,button.foldercard,button.quick-tile{flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;text-align:left!important}
@@ -16786,8 +15174,8 @@ button.mealband .mi{width:100%}
 button.todotap2,button.todotap,button.schedtap{display:block!important;text-align:left!important}
 button.row,button.drawer-main,button.homelink,button.menutile,button.morning-entry,button.page-guide,button.quickbtn,button.mrow,button.mm-fold-head,button.home-preview-widget{justify-content:flex-start!important;text-align:left!important}
 button.btn:has(>br){flex-direction:column!important}
-</style>
-<style id="meal-actions-fix">
+
+/* --- meal-actions-fix --- */
 .meal-input-sheet .formactions{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
 .meal-input-sheet .formactions .btn{width:auto!important;min-width:0;min-height:52px;margin:0!important;box-sizing:border-box}
 .meal-input-sheet .formactions .btn.primary{order:1;background:#007AFF!important;color:#fff!important}
@@ -16799,10 +15187,10 @@ button.btn:has(>br){flex-direction:column!important}
 .meal-input-sheet .livebar>div:first-child{min-width:0;flex:1}
 .meal-input-sheet .lb-sub{display:block;line-height:1.5;overflow-wrap:break-word}
 .meal-input-sheet .lb-value{flex:none;min-width:0;font-size:26px;padding-right:2px}
-</style>
-<style id="toast-opaque">.mm-overlay,.drawer-bg{background:#F2F2F7!important;opacity:1!important}.apphead,.nav{background:#F2F2F7!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.toast,.celebrate{background:#FFFFFF!important;color:#111827!important;opacity:1!important;z-index:500!important}html[data-bg-theme="dark"] .toast,html[data-bg-theme="dark"] .celebrate{background:#1c1c1e!important;color:#FFFFFF!important}html[data-bg-theme] .toast.toast-error{background:#B42318!important;color:#FFFFFF!important}</style>
-<style id="sheet-title-center">.todo-sheet-head{position:relative;justify-content:center}.todo-sheet-head b{font-size:20px!important;font-weight:800!important;text-align:center}.todo-sheet-head .sheet-close{position:absolute;right:0}</style>
-<style id="sched-full">
+
+/* --- toast-opaque --- */.mm-overlay,.drawer-bg{background:#F2F2F7!important;opacity:1!important}.apphead,.nav{background:#F2F2F7!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.toast,.celebrate{background:#FFFFFF!important;color:#111827!important;opacity:1!important;z-index:500!important}html[data-bg-theme="dark"] .toast,html[data-bg-theme="dark"] .celebrate{background:#1c1c1e!important;color:#FFFFFF!important}html[data-bg-theme] .toast.toast-error{background:#B42318!important;color:#FFFFFF!important}
+/* --- sheet-title-center --- */.todo-sheet-head{position:relative;justify-content:center}.todo-sheet-head b{font-size:20px!important;font-weight:800!important;text-align:center}.todo-sheet-head .sheet-close{position:absolute;right:0}
+/* --- sched-full --- */
 /* v10.36.42: 予定の追加・編集を全画面化（背景映り込みなし）＋余白を詰める */
 .todo-sheet.sched-full{top:0;bottom:0;height:100dvh;max-height:100dvh;border-radius:0;background:var(--surface);z-index:60;padding:calc(8px + env(safe-area-inset-top)) 16px calc(10px + env(safe-area-inset-bottom));overflow-y:auto;box-sizing:border-box}
 .sched-full .todo-sheet-head{position:relative;min-height:46px;margin:0 auto 2px;max-width:560px}
