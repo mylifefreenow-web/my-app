@@ -4051,7 +4051,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.30";
+const APP_VERSION="v10.36.31";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -14565,6 +14565,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.36.31","全ボタン中央CSSで崩れたカード・行型ボタンのレイアウトを修復。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.30","セットから選ぶ画面のレイアウト修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.29","食べ物選択の選択表示・確定・閉じるを修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.28","戻る時に後続タグを非表示。既存の記録はそのまま"],
@@ -16724,6 +16725,19 @@ button.setcard{display:flex!important;flex-direction:column!important;align-item
 .setcard .settotal{font-weight:900;white-space:nowrap;flex:none;border:0;margin:0;padding:0}
 .setcard .setitems{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;width:100%}
 .setcard .setchip{background:var(--bg,#F2F2F7);border-radius:999px;padding:4px 10px;font-size:14px;font-weight:700;color:var(--sub);white-space:nowrap}
+</style>
+<style id="btn-layout-fix">
+/* 全ボタン中央CSS(btn-center-final)がカード型・行型ボタンの本来の並びを上書きするため、該当クラスだけ本来のレイアウトに戻す */
+button.home-app,button.home-preview-app,button.prog,button.record-day,.nav>button{flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important}
+button.catbtn,button.foldercard,button.quick-tile{flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;text-align:left!important}
+button.mealcard,button.excard{flex-direction:row!important;flex-wrap:wrap;align-items:center!important;justify-content:flex-start!important;text-align:left!important}
+.quick-grid.quick-list button.quick-tile{flex-direction:row!important;align-items:center!important}
+button.app-tile{display:grid!important;grid-template-columns:auto minmax(0,1fr);align-items:center!important;justify-content:initial!important;text-align:left!important}
+button.mealband{flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;text-align:left!important}
+button.mealband .mi{width:100%}
+button.todotap2,button.todotap,button.schedtap{display:block!important;text-align:left!important}
+button.row,button.drawer-main,button.homelink,button.menutile,button.morning-entry,button.page-guide,button.quickbtn,button.mrow,button.mm-fold-head,button.home-preview-widget{justify-content:flex-start!important;text-align:left!important}
+button.btn:has(>br){flex-direction:column!important}
 </style>
 </body>
 </html>
