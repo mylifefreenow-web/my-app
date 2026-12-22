@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.36";
+const APP_VERSION="v10.35.37";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6209,19 +6209,72 @@ function homeWidgetHTML(id){
  }
  return "";
 }
+function homeFolders(){
+ if(!Array.isArray(data.homeFolders))data.homeFolders=[];
+ data.homeFolders=data.homeFolders.filter(f=>f&&Array.isArray(f.items)&&f.items.length>=2);
+ return data.homeFolders;
+}
+function folderOf(id){return homeFolders().find(f=>f.items.includes(id))}
 function homeAppGridHTML(layout){
  const visible=layout.apps.filter(x=>x.visible);
  if(!visible.length)return ui.homeEdit?'<p class="muted">表示中のアイコンがありません。</p>':"";
- return '<div class="home-app-grid" aria-label="アプリ">'
-  +visible.map(x=>{
-    const app=HOME_APPS.find(a=>a[0]===x.id);
-    const badge=(x.id==="pending"||x.id==="memo")&&pendingTotal()
-     ?'<span class="home-app-badge" aria-label="送信保留'+pendingTotal()+'件">'+badgeLabel(pendingTotal())+'</span>':"";
-    return '<button type="button" class="home-app" onclick="go('+jsArg(x.id)+')" aria-label="'+esc(app[2])+'">'
-     +'<span class="home-app-ico">'+app[1]+badge+'</span>'
-     +'<span class="home-app-label">'+esc(app[2])+'</span></button>';
-   }).join("")
-  +'</div>';
+ const seenFolder=new Set();
+ const cells=visible.map(x=>{
+  const f=folderOf(x.id);
+  if(f){
+   if(seenFolder.has(f.id))return "";
+   seenFolder.add(f.id);
+   const minis=f.items.slice(0,4).map(id=>{const a=HOME_APPS.find(v=>v[0]===id)||[];return '<span style="font-size:20px;line-height:1.3">'+(a[1]||"")+'</span>'}).join("");
+   return '<button type="button" class="home-app" onclick="ui.folderOpen=&#39;'+f.id+'&#39;;render()" aria-label="フォルダ">'
+    +'<span class="home-app-ico" style="display:grid;grid-template-columns:1fr 1fr;place-items:center;padding:6px;box-sizing:border-box">'+minis+'</span>'
+    +'<span class="home-app-label">フォルダ</span></button>';
+  }
+  const app=HOME_APPS.find(a=>a[0]===x.id);
+  const badge=(x.id==="pending"||x.id==="memo")&&pendingTotal()
+   ?'<span class="home-app-badge">'+badgeLabel(pendingTotal())+'</span>':"";
+  return '<button type="button" class="home-app" onclick="if(ui._lpFired){ui._lpFired=false;return}go('+jsArg(x.id)+')"'
+   +' onpointerdown="startIconLongPress(&#39;'+x.id+'&#39;)" onpointerup="cancelIconLongPress()" onpointerleave="cancelIconLongPress()" aria-label="'+esc(app[2])+'">'
+   +'<span class="home-app-ico">'+app[1]+badge+'</span>'
+   +'<span class="home-app-label">'+esc(app[2])+'</span></button>';
+ }).join("");
+ let sheet="";
+ if(ui.folderPick){
+  const src=HOME_APPS.find(a=>a[0]===ui.folderPick)||[];
+  const cands=visible.filter(x=>x.id!==ui.folderPick&&!folderOf(x.id));
+  sheet='<div class="card"><h3>'+esc(src[2]||"")+'とフォルダにする相手</h3>'
+   +(cands.length?cands.map(x=>{const a=HOME_APPS.find(v=>v[0]===x.id)||[];
+     return '<button type="button" class="btn full" style="margin:4px 0" onclick="makeFolder(&#39;'+ui.folderPick+'&#39;,&#39;'+x.id+'&#39;)">'+(a[1]||"")+' '+esc(a[2]||x.id)+'</button>'}).join("")
+    :'<p class="muted">選べるアイコンがありません。</p>')
+   +'<button type="button" class="btn full" onclick="ui.folderPick=null;render()">キャンセル</button></div>';
+ }
+ if(ui.folderOpen){
+  const f=homeFolders().find(v=>v.id===ui.folderOpen);
+  if(f)sheet='<div class="card"><h3>フォルダ</h3><div class="home-app-grid">'
+   +f.items.map(id=>{const a=HOME_APPS.find(v=>v[0]===id)||[];
+     return '<button type="button" class="home-app" onclick="ui.folderOpen=null;go(&#39;'+id+'&#39;)"><span class="home-app-ico">'+(a[1]||"")+'</span><span class="home-app-label">'+esc(a[2]||id)+'</span></button>'}).join("")
+   +'</div>'
+   +(f.items.length<4?'<p class="muted">追加は、入れたいアイコンを長押しして選んでください。</p>':'<p class="muted">最大4つまでです。</p>')
+   +'<button type="button" class="btn full" onclick="dissolveFolder(&#39;'+f.id+'&#39;)">フォルダを解除</button>'
+   +'<button type="button" class="btn full" style="margin-top:6px" onclick="ui.folderOpen=null;render()">閉じる</button></div>';
+ }
+ return '<div class="home-app-grid" aria-label="アプリ">'+cells+'</div>'+sheet;
+}
+function startIconLongPress(id){
+ cancelIconLongPress();
+ ui._lpTimer=setTimeout(()=>{ui._lpFired=true;ui.folderPick=id;render()},550);
+}
+function cancelIconLongPress(){if(ui._lpTimer){clearTimeout(ui._lpTimer);ui._lpTimer=null}}
+function makeFolder(a,b){
+ const folders=homeFolders();
+ const fa=folderOf(a),fb=folderOf(b);
+ if(fa&&fa.items.length<4&&!fb)fa.items.push(b);
+ else if(fb&&fb.items.length<4&&!fa)fb.items.push(a);
+ else if(!fa&&!fb)folders.push({id:"f"+Date.now(),items:[a,b]});
+ else{toast("このフォルダには入れられません");return}
+ data.homeFolders=folders;save();ui.folderPick=null;render();
+}
+function dissolveFolder(id){
+ data.homeFolders=homeFolders().filter(f=>f.id!==id);save();ui.folderOpen=null;render();
 }
 function selectHomeEditItem(kind,id){ui.homeEditSel={kind,id};render()}
 function moveSelectedHomeItem(dir){
@@ -14354,6 +14407,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.37","HOMEアイコンのフォルダ化を追加。長押しで相手を選ぶと最大4つまで2×2フォルダに収納、タップで開く。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.36","ドックを画面の約4割までに抑え、今日の情報は横スクロール1行、アイコンは小さく表示。下のリストを常に見えるようにした。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.35","ドックをコンパクト化し、下のリストが見えるようにした。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.34","ドックの簡易表示にサイズを付け、水・NOW・天気は横2つ分で表示。既存の記録はそのまま"],
