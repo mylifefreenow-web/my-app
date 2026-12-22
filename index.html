@@ -2259,6 +2259,21 @@ const HOLIDAYS_BY_YEAR={
  "2030":{"2030-01-01":"元日","2030-01-14":"成人の日","2030-02-11":"建国記念の日","2030-02-23":"天皇誕生日","2030-03-20":"春分の日","2030-04-29":"昭和の日","2030-05-03":"憲法記念日","2030-05-04":"みどりの日","2030-05-05":"こどもの日","2030-05-06":"振替休日","2030-07-15":"海の日","2030-08-11":"山の日","2030-08-12":"振替休日","2030-09-16":"敬老の日","2030-09-23":"秋分の日","2030-10-14":"スポーツの日","2030-11-03":"文化の日","2030-11-04":"振替休日","2030-11-23":"勤労感謝の日"},
 };
 const HOLIDAYS=Object.assign({},...Object.values(HOLIDAYS_BY_YEAR));
+/* 祝日ルール計算（2099年まで） */
+(function(){const pad=n=>String(n).padStart(2,"0");const ds=(y,m,d)=>y+"-"+pad(m)+"-"+pad(d);
+const nthMon=(y,m,n)=>{const d=new Date(y,m-1,1);let off=(8-d.getDay())%7;return 1+off+(n-1)*7};
+const equinox=(y,spring)=>Math.floor((spring?20.8431:23.2488)+0.242194*(y-1980)-Math.floor((y-1980)/4));
+for(let y=2031;y<=2099;y++){const h={};
+h[ds(y,1,1)]="元日";h[ds(y,1,nthMon(y,1,2))]="成人の日";h[ds(y,2,11)]="建国記念の日";h[ds(y,2,23)]="天皇誕生日";
+h[ds(y,3,equinox(y,true))]="春分の日";h[ds(y,4,29)]="昭和の日";h[ds(y,5,3)]="憲法記念日";h[ds(y,5,4)]="みどりの日";h[ds(y,5,5)]="こどもの日";
+h[ds(y,7,nthMon(y,7,3))]="海の日";h[ds(y,8,11)]="山の日";h[ds(y,9,nthMon(y,9,3))]="敬老の日";h[ds(y,9,equinox(y,false))]="秋分の日";
+h[ds(y,10,nthMon(y,10,2))]="スポーツの日";h[ds(y,11,3)]="文化の日";h[ds(y,11,23)]="勤労感謝の日";
+Object.keys(h).sort().forEach(k=>{const d=new Date(k+"T00:00:00");if(d.getDay()===0){let n=new Date(d);do{n.setDate(n.getDate()+1)}while(h[ds(n.getFullYear(),n.getMonth()+1,n.getDate())]);h[ds(n.getFullYear(),n.getMonth()+1,n.getDate())]="振替休日"}});
+Object.keys(h).forEach(k=>{const d=new Date(k+"T00:00:00");const prev=new Date(d);prev.setDate(prev.getDate()-1);const next=new Date(d);next.setDate(next.getDate()+1);
+const pk=ds(prev.getFullYear(),prev.getMonth()+1,prev.getDate()),nk=ds(next.getFullYear(),next.getMonth()+1,next.getDate());
+if(h[pk]&&h[nk]&&!h[k]&&d.getDay()!==0)h[k]="国民の休日"});
+Object.assign(HOLIDAYS,h)}})();
+
 function seed(){return{
  schemaVersion:0,
  profile:{birthYear:"",sex:"",height:"",goalWeight:"",prefecture:"",city:""},
@@ -4008,7 +4023,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.95";
+const APP_VERSION="v10.35.96";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -14560,6 +14575,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.96","祝日を2099年まで自動計算、健康状態表示、バックアップ名に日付と版。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.95","IndexedDB移行の最終確認と表示文言の修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.94","通常データをIndexedDBへ完全移行（localStorageは控え）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.93","バックアップと復元の専用ページを追加。既存の記録はそのまま"],
@@ -15709,7 +15725,8 @@ function backupHash(d){
  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
  return (h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0");
 }
-function backupPageHTML(){return '<h2>バックアップと復元</h2>'+backupManualHTML()
+function backupPageHTML(){const bytes=new Blob([JSON.stringify(data)]).size;const c=backupCounts(data);
+return '<h2>バックアップと復元</h2><div class="card"><h3>健康状態</h3><p>IndexedDB：'+(window.__LOAD_FAILED?"エラー":"正常")+'<br>データ容量：約 '+(bytes/1048576).toFixed(2)+'MB<br>記録合計：'+backupCountsTotal(c)+'件</p></div>'+backupManualHTML()
 +'<p class="muted">最終バックアップ：'+(data.lastBackupAt?String(data.lastBackupAt).slice(0,10):"まだありません")
 +'／自動バックアップ：'+(data.lastAutoBackupAt?String(data.lastAutoBackupAt).slice(0,16).replace("T"," "):"まだありません")
 +'／復元確認：'+(data.lastRestoreAt?String(data.lastRestoreAt).slice(0,16).replace("T"," "):"まだありません")+'</p>'
@@ -15743,7 +15760,7 @@ async function exportBackup(){
  const saved=true;
  const counts=backupCounts(data);
  const blob=new Blob([backupJSON()],{type:"application/json"});
- const name="mylife-backup-"+backupFileStamp()+".json";
+ const name="MYLIFE_"+backupFileStamp().slice(0,8)+"_"+APP_VERSION+".json";
  const file=new File([blob],name,{type:"application/json"});
  const done=()=>{data.lastBackupAt=new Date().toISOString();markStage(96);save();
   render();
