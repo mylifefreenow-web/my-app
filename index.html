@@ -3959,7 +3959,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.63";
+const APP_VERSION="v10.36.64";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -13023,6 +13023,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.36.64","最終CSSの色指定をiPhone変数へ寄せ、画面区切りとお金入口を再確認。見た目・動作・既存の記録はそのまま"],
  ["2026年12月23日","v10.36.63","インラインstyleと!importantとCSS重複の整理を安全な範囲で進行。見た目・動作・既存の記録はそのまま"],
  ["2026年12月23日","v10.36.62","安全な範囲でインラインstyleをクラス化し、構文チェック後に公開。見た目・動作・既存の記録はそのまま"],
  ["2026年12月23日","v10.36.61","クラス化で壊れた条件式を全て修正し、構文チェックを通してから公開。既存の記録はそのまま"],
@@ -15127,21 +15128,21 @@ html[data-bg-theme="dark"] .mm-sheet,html[data-bg-theme="dark"] .todo-sheet,html
 
 /* --- ios-global --- */
 :root{--ios-bg:#F2F2F7;--ios-card:#FFFFFF;--ios-ink:#000000;--ios-sub:#8E8E93;--ios-line:#E5E5EA;--ios-blue:#007AFF;--ios-red:#FF3B30;--ios-fill:#E5E5EA;--ios-radius-card:14px;--ios-radius-btn:14px;--ios-radius-input:10px;--ios-pad:16px;--ios-gap:12px;--bg:var(--ios-bg);--card:var(--ios-card);--surface:var(--ios-card);--ink:var(--ios-ink);--sub:var(--ios-sub);--line:var(--ios-line);--blue:var(--ios-blue);--red:var(--ios-red)}
-body{background:#F2F2F7;color:#000}
+body{background:var(--ios-bg);color:#000}
 .card,details.acc,.setcard,.sumcard,.foldercard,.app-tile,.quick-tile,.catbtn,.homelink{background:#FFFFFF;border:0;box-shadow:none;border-radius:14px}
 .muted,.sub,small{color:#8E8E93;font-weight:400}
 h1,h2,h3,b{font-weight:600}
-.btn.primary{background:#007AFF;color:#fff;border:0}
-.btn.danger{background:#FF3B30;color:#fff;border:0}
+.btn.primary{background:var(--ios-blue);color:#fff;border:0}
+.btn.danger{background:var(--ios-red);color:#fff;border:0}
 .chip{border:0;background:#E5E5EA}
 .chip.on{background:#FFFFFF;box-shadow:0 1px 4px rgba(0,0,0,.12);border:0;color:#000}
 input,textarea,select{background:#FFFFFF;border:1px solid #E5E5EA;color:#000}
 
 /* --- ios-quiet --- */
-.btn.primary,.btn.blue{background:#F2F2F7;color:#007AFF;border:0;box-shadow:none;font-weight:600}
-.btn.danger{background:#F2F2F7;color:#FF3B30;border:0;box-shadow:none}
+.btn.primary,.btn.blue{background:var(--ios-bg);color:var(--ios-blue);border:0;box-shadow:none;font-weight:600}
+.btn.danger{background:var(--ios-bg);color:var(--ios-red);border:0;box-shadow:none}
 .nav button{border:0;box-shadow:none;background:transparent}
-.nav button.on{color:#007AFF;background:transparent;outline:0}
+.nav button.on{color:var(--ios-blue);background:transparent;outline:0}
 
 /* --- ios-icons-fix --- */
 html[data-bg-theme] body{background:var(--bg);color:var(--ink)}
@@ -15175,7 +15176,7 @@ button.setcard{display:flex!important;flex-direction:column!important;align-item
 .setcard .setname{font-weight:900;font-size:17px;white-space:normal;overflow-wrap:break-word;min-width:0}
 .setcard .settotal{font-weight:900;white-space:nowrap;flex:none;border:0;margin:0;padding:0}
 .setcard .setitems{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;width:100%}
-.setcard .setchip{background:var(--bg,#F2F2F7);border-radius:999px;padding:4px 10px;font-size:14px;font-weight:700;color:var(--sub);white-space:nowrap}
+.setcard .setchip{background:var(--bg,var(--ios-bg));border-radius:999px;padding:4px 10px;font-size:14px;font-weight:700;color:var(--sub);white-space:nowrap}
 
 /* --- btn-layout-fix --- */
 /* 全ボタン中央CSS(btn-center-final)がカード型・行型ボタンの本来の並びを上書きするため、該当クラスだけ本来のレイアウトに戻す */
@@ -15193,17 +15194,17 @@ button.btn:has(>br){flex-direction:column!important}
 /* --- meal-actions-fix --- */
 .meal-input-sheet .formactions{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
 .meal-input-sheet .formactions .btn{width:auto!important;min-width:0;min-height:52px;margin:0!important;box-sizing:border-box}
-.meal-input-sheet .formactions .btn.primary{order:1;background:#007AFF!important;color:#fff!important}
+.meal-input-sheet .formactions .btn.primary{order:1;background:var(--ios-blue)!important;color:#fff!important}
 .meal-input-sheet .formactions .btn.wide:not(.yellow){order:2}
 .meal-input-sheet .formactions .btn:not(.primary):not(.danger):not(.wide){order:3}
-.meal-input-sheet .formactions .btn.danger{order:4;background:#fff!important;color:#FF3B30!important;border:2px solid #FF3B30!important}
+.meal-input-sheet .formactions .btn.danger{order:4;background:#fff!important;color:var(--ios-red)!important;border:2px solid var(--ios-red)!important}
 .meal-input-sheet .formactions .btn.yellow{order:5;grid-column:1/-1}
 .meal-input-sheet .livebar{box-sizing:border-box;max-width:100%;overflow:hidden}
 .meal-input-sheet .livebar>div:first-child{min-width:0;flex:1}
 .meal-input-sheet .lb-sub{display:block;line-height:1.5;overflow-wrap:break-word}
 .meal-input-sheet .lb-value{flex:none;min-width:0;font-size:26px;padding-right:2px}
 
-/* --- toast-opaque --- */.mm-overlay,.drawer-bg{background:#F2F2F7!important;opacity:1!important}.apphead,.nav{background:#F2F2F7!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.toast,.celebrate{background:#FFFFFF!important;color:#111827!important;opacity:1!important;z-index:500!important}html[data-bg-theme="dark"] .toast,html[data-bg-theme="dark"] .celebrate{background:#1c1c1e!important;color:#FFFFFF!important}html[data-bg-theme] .toast.toast-error{background:#B42318!important;color:#FFFFFF!important}
+/* --- toast-opaque --- */.mm-overlay,.drawer-bg{background:var(--ios-bg)!important;opacity:1!important}.apphead,.nav{background:var(--ios-bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.toast,.celebrate{background:#FFFFFF!important;color:#111827!important;opacity:1!important;z-index:500!important}html[data-bg-theme="dark"] .toast,html[data-bg-theme="dark"] .celebrate{background:#1c1c1e!important;color:#FFFFFF!important}html[data-bg-theme] .toast.toast-error{background:#B42318!important;color:#FFFFFF!important}
 /* --- sheet-title-center --- */.todo-sheet-head{position:relative;justify-content:center}.todo-sheet-head b{font-size:20px!important;font-weight:800!important;text-align:center}.todo-sheet-head .sheet-close{position:absolute;right:0}
 /* --- sched-full --- */
 /* v10.36.42: 予定の追加・編集を全画面化（背景映り込みなし）＋余白を詰める */
