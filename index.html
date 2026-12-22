@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.27";
+const APP_VERSION="v10.35.28";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4163,7 +4163,7 @@ function widgetRoomHTML(){
  let h=appHeadHTML({title:"ウィジェット"});
  const dockRows=Math.max(1,Math.ceil(visApps.length/4));
  h+='<div style="height:'+(dockRows*68+24)+'px"></div>'
-  +'<div style="position:fixed;top:0;left:0;right:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.12);padding:calc(8px + env(safe-area-inset-top)) 16px 10px">'+dock+'</div>';
+  +'<div id="widgetDock" style="position:fixed;top:0;left:0;right:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.12);padding:calc(8px + env(safe-area-inset-top)) 16px 10px">'+dock+'</div>';
  h+=sec("今日の情報",layout.widgets.map(x=>row("widgets",x.id,(HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)).join(""));
  for(const[g,ids]of HOME_APP_GROUPS){
   h+=sec(g,layout.apps.filter(x=>ids.includes(x.id)).map(x=>row("apps",x.id,(HOME_APPS.find(a=>a[0]===x.id)||[])[2]||x.id)).join(""));
@@ -4966,6 +4966,8 @@ function render(){
  if(ui._focusId){const fid=ui._focusId;ui._focusId="";setTimeout(()=>{const e=$(fid);if(e){e.focus();if(e.select)e.select()}},60)}
  renderDrawer();
  syncSheetScrollLock();
+ const oldDock=document.getElementById("widgetDockPortal");if(oldDock)oldDock.remove();
+ if(tab==="widgetroom"){const d=document.getElementById("widgetDock");if(d){d.id="widgetDockPortal";document.body.appendChild(d)}}
 }
 
 /* ---------- v4.6.0: 連続記録・週の振り返り・固定費提案・月末見通し・横断検索・バックアップ催促 ---------- */
@@ -14346,6 +14348,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.28","アイコンドックを画面直下に配置し、どの場所でも固定されるよう修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.27","ウィジェット部屋で操作中のアイコンに色付き太枠を付け、次に操作するまで残すようにした。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.26","ウィジェット部屋のアイコンドックを画面上部に固定（fixed）し、スクロールしても常に見えるようにした。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.25","ウィジェット部屋のテキストプレビューを削除し、アイコンドックだけにした。既存の記録はそのまま"],
