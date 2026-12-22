@@ -2881,7 +2881,7 @@ function annualOutlookHTML(ym,expAvg,incAvg){
  const rows=(cats,avgMap)=>cats.filter(c=>!c.archived&&avgMap[c.id])
   .sort((a,b)=>avgMap[b.id].avg-avgMap[a.id].avg)
   .map(c=>{const a=avgMap[c.id];
-   return '<div class="row" style="border:0;padding:4px 0"><span class="grow"><b>'+esc(c.name)+'</b>'
+   return '<div class="row" style="border:0;padding:4px 0"><span class="grow" style="text-align:left!important"><b>'+esc(c.name)+'</b>'
     +'<small>月平均 '+yen(a.avg)+'（'+(a.months===1?"1か月分のみ":"直近"+a.months+"か月")+'）</small></span>'
     +'<span style="text-align:right;flex:none"><b>年間 約'+yen(a.annual)+'</b>'
     +'<small style="display:block" class="muted">翌年の月予算の目安 '+yen(budgetRound(a.avg))+'</small></span></div>'}).join("");
@@ -2893,11 +2893,11 @@ function annualOutlookHTML(ym,expAvg,incAvg){
  let h='<details class="acc"><summary>年間の見通し（翌年の予算目安）'+helpBtn("catAverage--annual")+'</summary><div class="inner">'
   +helpBox("catAverage--annual");
  if(expRows)h+='<h3 style="margin:4px 0">支出</h3>'+expRows
-  +'<div class="row" style="border-top:2px solid var(--line);padding:6px 0 2px"><span class="grow"><b>支出の合計</b></span>'
+  +'<div class="row" style="border-top:2px solid var(--line);padding:6px 0 2px"><span class="grow" style="text-align:left!important"><b>支出の合計</b></span>'
   +'<span style="text-align:right;flex:none"><b>年間 約'+yen(es.annual)+'</b>'
   +'<small style="display:block" class="muted">翌年の月予算の目安 合計 '+yen(es.budget)+'</small></span></div>';
  if(incRows)h+='<h3 style="margin:10px 0 4px">収入</h3>'+incRows
-  +'<div class="row" style="border-top:2px solid var(--line);padding:6px 0 2px"><span class="grow"><b>収入の合計</b></span>'
+  +'<div class="row" style="border-top:2px solid var(--line);padding:6px 0 2px"><span class="grow" style="text-align:left!important"><b>収入の合計</b></span>'
   +'<span style="text-align:right;flex:none"><b>年間 約'+yen(is.annual)+'</b>'
   +'<small style="display:block" class="muted">翌年の月平均の目安 合計 '+yen(is.budget)+'</small></span></div>';
  if(expRows&&incRows)h+='<p style="margin:8px 0 0">年間の見込みでは、収入−支出は <b class="'+(is.annual-es.annual<0?"neg":"pos")+'">'
@@ -3129,13 +3129,13 @@ function usableMoneyHTML(ym){
   +(u.estimate?"（見込み）":"")+'<small>タップで内訳</small></span>'
   +'<span class="usable-amount '+(u.remaining<0?"neg":"pos")+'">'+yenHTML(u.remaining)+'</span></summary>'
   +'<div class="inner">'
-  +'<div class="row"><span class="grow"><b>− これからの引き落とし予定</b><small>'
+  +'<div class="row"><span class="grow" style="text-align:left!important"><b>− これからの引き落とし予定</b><small>'
   +(u.upcomingDebitTotal>0?"電話・ガス・ネット・サブスクなど、登録済み引き落とし日の今月これから来る分":"今月これから来る引き落とし予定はありません")
   +'</small></span><b style="font-size:20px">−'+yenHTML(u.upcomingDebitTotal)+'</b></div>'
   +debitLines
-  +'<div class="row"><span class="grow"><b>− 食費予算の残り</b><small>'+foodLine+'</small></span>'
+  +'<div class="row"><span class="grow" style="text-align:left!important"><b>− 食費予算の残り</b><small>'+foodLine+'</small></span>'
   +'<b style="font-size:20px">−'+yenHTML(u.foodReserve)+'</b></div>'
-  +'<div class="row" style="border-top:2px solid var(--line)"><span class="grow"><b>実質あと使える額</b>'+helpBtn("usableMoney")+'<small>引き落とし予定と食費予算の残りを確保したあと、自由に使える目安です</small></span>'
+  +'<div class="row" style="border-top:2px solid var(--line)"><span class="grow" style="text-align:left!important"><b>実質あと使える額</b>'+helpBtn("usableMoney")+'<small>引き落とし予定と食費予算の残りを確保したあと、自由に使える目安です</small></span>'
   +'<b style="font-size:24px" class="'+(u.remaining<0?"neg":"pos")+'">'+yenHTML(u.remaining)+'</b></div>'
   +(warnings.length?'<p class="neg" style="margin:6px 0 0;font-weight:800">'+esc(warnings[0])+'</p>'
     +(warnings.length>1?'<p class="muted" style="margin:2px 0 0">ほか'+(warnings.length-1)+'件の注意があります</p>':""):"")
@@ -3304,7 +3304,7 @@ function debtSummaryCardHTML(){
 }
 function debtHomeLineHTML(){
  const st=debtStats();
- return '<div class="row"><span class="grow"><b>返済</b><small>返済済み '+Math.round(st.pct)+'%・残り '+yen(st.remain)+'</small></span>'
+ return '<div class="row"><span class="grow" style="text-align:left!important"><b>返済</b><small>返済済み '+Math.round(st.pct)+'%・残り '+yen(st.remain)+'</small></span>'
   +'<button type="button" class="btn small blue" onclick="openDebt()">開く</button></div>';
 }
 function openDebt(){markStageSave(72);ui.debtOpen=true;ui.finFormOpen=false;ui.debtFormOpen=false;tab="finance";render();window.scrollTo(0,0)}
@@ -3410,7 +3410,7 @@ function debtHTML(){
  /* 履歴 */
  const pays=debtPayments();
  h+='<div class="card"><h2 class="h2">返済の履歴（'+pays.length+'件）</h2>';
- h+=pays.length?pays.map(p=>'<div class="row rowtap" onclick="editDebtPayment(\''+p.id+'\')"><span class="grow"><b>'+yen(p.amount)+'</b><small>'
+ h+=pays.length?pays.map(p=>'<div class="row rowtap" onclick="editDebtPayment(\''+p.id+'\')"><span class="grow" style="text-align:left!important"><b>'+yen(p.amount)+'</b><small>'
    +dateLabel(p.date)+(p.linked?"・"+accName(p.accountId)+"から支出":"・家計簿連動なし")+(p.memo?"／"+esc(p.memo):"")
    +'</small></span><span class="chev">›</span></div>').join("")
   :emptyHTML("まだ返済の記録がありません。");
@@ -3684,9 +3684,9 @@ function budgetDebitsHTML(){
  const list=(Array.isArray(data.debits)?data.debits:[]).slice().sort((a,b)=>(a.day||0)-(b.day||0));
  let h='<div class="card"><details class="acc" ontoggle="ui.budgetDebitsOpen=this.open"'+(ui.budgetDebitsOpen?" open":"")+'>'
   +'<summary>引き落とし（'+list.length+'件・合計 '+yen(budgetDebitsTotal())+'）</summary><div class="inner">';
- h+=list.length?list.map(d=>'<div class="row"><span class="grow"><b>'+esc(d.name||"")+'</b><small>毎月'+esc(d.day||"")+'日</small></span><b>'+yen(Number(d.amount)||0)+'</b></div>').join("")
+ h+=list.length?list.map(d=>'<div class="row"><span class="grow" style="text-align:left!important"><b>'+esc(d.name||"")+'</b><small>毎月'+esc(d.day||"")+'日</small></span><b>'+yen(Number(d.amount)||0)+'</b></div>').join("")
   :'<p class="muted">登録済みの引き落としはありません。家計簿の「固定費・引き落とし・集計」から登録できます。</p>';
- h+='<div class="row"><span class="grow"><b>引き落としを支出合計に含める</b></span>'
+ h+='<div class="row"><span class="grow" style="text-align:left!important"><b>引き落としを支出合計に含める</b></span>'
   +'<label class="switch home-switch"><input type="checkbox" '+(budgetData().includeDebits?"checked ":"")
   +'aria-label="引き落としを支出合計に含める" onchange="budgetToggleDebits(this.checked)"><span class="track"></span></label></div>';
  return h+'</div></details></div>';
@@ -4051,7 +4051,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.26";
+const APP_VERSION="v10.36.27";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5214,7 +5214,7 @@ function fixedProposalsHTML(now){
  if(!list.length)return"";
  let h='<div class="card yellow"><h2 class="h2">固定費の提案'+helpBtn("fixedCost")+"</h2>"+helpBox("fixedCost")
   +'<p class="muted" style="margin:0 0 6px">毎月同じ金額の支払いです。今月も同じ金額で記録しますか？</p>';
- h+=list.map((p,i)=>'<div class="row"><span class="grow"><b>'+esc(p.label)+"</b><small>"
+ h+=list.map((p,i)=>'<div class="row"><span class="grow" style="text-align:left!important"><b>'+esc(p.label)+"</b><small>"
    +esc(accName(p.accountId))+"・先月は"+dateLabel(p.lastDate)+"</small></span>"
    +'<b style="font-size:19px">'+yenHTML(p.amount)+"</b>"
    +'<span style="display:flex;flex-direction:column;gap:4px;flex:none">'
@@ -5225,7 +5225,7 @@ function fixedProposalsHTML(now){
 function fixedHomeLinkHTML(now){
  const list=fixedProposals(now);
  if(!list.length)return"";
- return '<button type="button" class="homelink" onclick="go(\'finance\')"><span class="grow"><b>固定費の提案 '+list.length+'件</b><small>'
+ return '<button type="button" class="homelink" onclick="go(\'finance\')"><span class="grow" style="text-align:left!important"><b>固定費の提案 '+list.length+'件</b><small>'
   +esc(list.map(p=>p.label+" "+yen(p.amount)).join("・"))+'</small></span><span class="chev">›</span></button>';
 }
 function recordFixed(i){
@@ -5347,7 +5347,7 @@ function searchResultsHTML(){
  const total=r.notes.length+r.schedules.length+r.transactions.length+r.contacts.length+r.todos.length+r.meals.length+r.exercises.length;
  if(!total)return emptyHTML("「"+esc(q)+"」は見つかりませんでした。");
  const row=(icon,title,sub,kind,id)=>'<button type="button" class="row" onclick="goSearchResult(\''+kind+"','"+id+'\')">'
-  +'<span class="grow"><b>'+esc(title)+"</b><small>"+esc(sub)+'</small></span><span class="chev">›</span></button>';
+  +'<span class="grow" style="text-align:left!important"><b>'+esc(title)+"</b><small>"+esc(sub)+'</small></span><span class="chev">›</span></button>';
  let h="";
  if(r.notes.length)h+='<div class="card"><h2 class="h2">メモ（'+r.notes.length+'件）</h2>'
   +r.notes.map(n=>row(n.kind==="list"?"☑️":"📝",n.title||"無題のメモ",(n.due?("期限 "+dateLabel(n.due)+(n.dueTime?" "+n.dueTime:"")+(n.todoDone?"・完了":"")+"／"):"")+notePlainText(n).slice(0,60),"note",n.id)).join("")+"</div>";
@@ -5802,7 +5802,7 @@ function sleepCardHTML(){
  const list=sleepLogsData().slice().sort((a,b)=>(b.wakeDate+b.wakeTime).localeCompare(a.wakeDate+a.wakeTime)).slice(0,7);
  if(list.length){
   h+='<div style="border-top:2px solid var(--line);margin-top:10px;padding-top:6px"><b>最近の睡眠</b>'
-   +list.map(x=>'<div class="row"><span class="grow"><b>'+sleepDurLabel(x.minutes)+'</b>'
+   +list.map(x=>'<div class="row"><span class="grow" style="text-align:left!important"><b>'+sleepDurLabel(x.minutes)+'</b>'
     +'<small>'+dateLabel(x.sleepDate)+" "+esc(x.sleepTime)+" → "+dateLabel(x.wakeDate)+" "+esc(x.wakeTime)+'</small></span>'
     +'<button type="button" class="btn small" onclick="editSleepLog(\''+x.id+'\')">編集</button>'
     +'<button type="button" class="btn small danger" aria-label="削除" onclick="deleteSleepLog(\''+x.id+'\')">🗑️</button></div>').join("")
@@ -6575,7 +6575,7 @@ function homeHTML(){
  const um=usableMoney(today().slice(0,7));
  const finDetail=usableMoneyHTML(today().slice(0,7))+'<div class="card"><h2 class="h2">残高</h2>'
   +'<p style="margin:4px 0"><span class="bignum">'+yenHTML(totalBal)+'</span></p>'
-  +mainAccs.map(a=>'<div class="row"><span class="grow"><b>'+esc(a.name)+'</b></span><b>'+yen(balanceOf(a.id))+'</b></div>').join("")
+  +mainAccs.map(a=>'<div class="row"><span class="grow" style="text-align:left!important"><b>'+esc(a.name)+'</b></span><b>'+yen(balanceOf(a.id))+'</b></div>').join("")
   +'<p class="muted">今月の収支 '+(ms.balance>=0?"+":"−")+yen(Math.abs(ms.balance))+'</p>'
   +debitHomeLineHTML()
   +debtHomeLineHTML()
@@ -6878,7 +6878,7 @@ function addWeight(inputId){
 function weightListHTML(limit){
  const w=[...data.weights].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,limit||14);
  if(!w.length)return '<p class="muted">体重の記録はまだありません。毎日入力するとグラフになります。</p>';
- return w.map(x=>'<div class="row rowtap" onclick="editWeight(\''+x.id+'\')"><span class="grow"><b>'+x.kg+'kg</b><small>'+dateLabel(x.date)+'</small></span><span class="chev">›</span></div>').join("");
+ return w.map(x=>'<div class="row rowtap" onclick="editWeight(\''+x.id+'\')"><span class="grow" style="text-align:left!important"><b>'+x.kg+'kg</b><small>'+dateLabel(x.date)+'</small></span><span class="chev">›</span></div>').join("");
 }
 function editWeight(id){
  const x=byId(data.weights,id);if(!x)return;
@@ -7159,7 +7159,7 @@ function schedTrashHTML(){
  if(!items.length)h+=emptyHTML("ゴミ箱は空です。");
  for(const x of items){
   const selKey="sched:sched:"+x.id;
-  h+='<div class="row todoline2"><input type="checkbox" class="trash-check" aria-label="選ぶ" '+(trashSelData()[selKey]?"checked":"")+' onchange="toggleTrashSel(\''+selKey+'\',this.checked)"><span class="grow"><b>'+esc(x.title)+"</b>"
+  h+='<div class="row todoline2"><input type="checkbox" class="trash-check" aria-label="選ぶ" '+(trashSelData()[selKey]?"checked":"")+' onchange="toggleTrashSel(\''+selKey+'\',this.checked)"><span class="grow" style="text-align:left!important"><b>'+esc(x.title)+"</b>"
    +'<span class="duesmall">'+esc(String(x.deletedAt).slice(0,10))+" に削除</span></span>"
    +'<span class="todoacts"><button class="btn small" onclick="restoreSched(\''+x.id+'\')">戻す</button>'
    +'<button class="btn small danger" onclick="purgeSched(\''+x.id+'\')">完全に削除</button></span></div>';
@@ -7210,7 +7210,7 @@ function scheduleHTML(){
    +'<span class="cnt">'+data.schedules.filter(x=>x.deletedAt).length+"</span></button></div>";
  }
  if(ui.schedEditList){
-  h+='<button class="row card" style="cursor:pointer" onclick="goManage(\'schedCats\')"><span class="grow"><b>予定の種類</b><small>追加・名前の変更・カウントダウンの対象</small></span><span class="chev">›</span></button>';
+  h+='<button class="row card" style="cursor:pointer" onclick="goManage(\'schedCats\')"><span class="grow" style="text-align:left!important"><b>予定の種類</b><small>追加・名前の変更・カウントダウンの対象</small></span><span class="chev">›</span></button>';
  }
  /* カウントダウンカード（要約＋開閉で1年先まで） */
  const cd=countdownList();
@@ -7497,8 +7497,8 @@ function mealTopHTML(){
  }
  h+=mealPasteHTML();
  h+='<div class="card">'
-  +'<button type="button" class="row" onclick="openMealStats()"><span class="grow"><b>食事の統計</b><small>週・月の平均、食事別、食品別</small></span><span class="chev">›</span></button>'
-  +'<button type="button" class="row" onclick="openMealFoods()"><span class="grow"><b>食品の登録</b><small>食品とカロリーの一覧</small></span><span class="chev">›</span></button>'
+  +'<button type="button" class="row" onclick="openMealStats()"><span class="grow" style="text-align:left!important"><b>食事の統計</b><small>週・月の平均、食事別、食品別</small></span><span class="chev">›</span></button>'
+  +'<button type="button" class="row" onclick="openMealFoods()"><span class="grow" style="text-align:left!important"><b>食品の登録</b><small>食品とカロリーの一覧</small></span><span class="chev">›</span></button>'
   +"</div>";
  /* v10.6.0: 予定ページと同じく、下の＋から食事の種類を選んで入力する */
  h+='<div class="todo-bottombar">'
@@ -7592,7 +7592,7 @@ function mealStatsHTML(){
  h+='<div class="card"><h2 class="h2">食事別</h2>'
   +MEAL_TYPES.map(([id])=>{
    const t=ms.filter(m=>m.type===id).reduce((s,m)=>s+mealKcalOf(m),0);
-   return '<div class="row"><span class="grow"><b>'+mealTypeName(id)+'</b><small>合計 '+num(t)+'kcal</small></span><b>'+num(days?Math.round(t/days):0)+'kcal/日</b></div>'}).join("")
+   return '<div class="row"><span class="grow" style="text-align:left!important"><b>'+mealTypeName(id)+'</b><small>合計 '+num(t)+'kcal</small></span><b>'+num(days?Math.round(t/days):0)+'kcal/日</b></div>'}).join("")
   +"</div>";
  const byFood={};
  for(const m of ms)for(const i of m.items){
@@ -7601,7 +7601,7 @@ function mealStatsHTML(){
  }
  const ranking=Object.entries(byFood).sort((a,b)=>b[1].kcal-a[1].kcal).slice(0,10);
  h+='<div class="card"><h2 class="h2">食品別（カロリー順）</h2>'
-  +(ranking.length?ranking.map(([name,v],idx)=>'<div class="row"><span class="grow"><b>'+(idx+1)+'. '+esc(name)+'</b><small>'+(Math.round(v.qty*10)/10)+'回分</small></span><b>'+num(v.kcal)+'kcal</b></div>').join("")
+  +(ranking.length?ranking.map(([name,v],idx)=>'<div class="row"><span class="grow" style="text-align:left!important"><b>'+(idx+1)+'. '+esc(name)+'</b><small>'+(Math.round(v.qty*10)/10)+'回分</small></span><b>'+num(v.kcal)+'kcal</b></div>').join("")
    :'<p class="muted">この期間の食事記録はありません。</p>')
   +"</div>";
  h+='<button class="btn full" onclick="closeMealSub()">食事トップに戻る</button>';
@@ -7667,7 +7667,7 @@ function addSetItems(base,s,labelSet){
 function applyMealSet(id){markStageSave(30);const s=byId(data.mealSets,id);ensureMealForm();ui.mealForm.items=addSetItems(ui.mealForm.items||[],s,true);bumpUsage("mealSets",id);ui.mealSetOpen=false;render()}
 function toggleMealSetGroup(name){ui.mealSetGroupOpen=ui.mealSetGroupOpen||{};ui.mealSetGroupOpen[name]=!ui.mealSetGroupOpen[name];render()}
 function mealItemsGroupedHTML(f){
- const row=(i,idx)=>'<div class="row"><span class="grow"><b>'+esc(i.name)+'</b><small>'+(i.per100?i.kcal+"kcal/100g × "+Math.round(i.qty*100)+"g":i.kcal+"kcal × "+i.qty)+" = "+num(i.kcal*i.qty)+'kcal</small></span>'
+ const row=(i,idx)=>'<div class="row"><span class="grow" style="text-align:left!important"><b>'+esc(i.name)+'</b><small>'+(i.per100?i.kcal+"kcal/100g × "+Math.round(i.qty*100)+"g":i.kcal+"kcal × "+i.qty)+" = "+num(i.kcal*i.qty)+'kcal</small></span>'
   +'<span class="qty"><button onclick="changeQty('+idx+',-1)">−</button><b>'+i.qty+'</b><button onclick="changeQty('+idx+',1)">＋</button></span></div>';
  let h="";const seen={};
  f.items.forEach((i,idx)=>{
@@ -7676,7 +7676,7 @@ function mealItemsGroupedHTML(f){
   const group=f.items.map((g,gi)=>[g,gi]).filter(([g])=>g.sourceSetName===i.sourceSetName);
   const total=group.reduce((a,[g])=>a+g.kcal*g.qty,0);
   const open=ui.mealSetGroupOpen&&ui.mealSetGroupOpen[i.sourceSetName];
-  h+='<div class="meal-set-group"><div class="row"><span class="grow"><b>⭐ '+esc(i.sourceSetName)+'</b><small>合計 '+num(total)+'kcal</small></span>'
+  h+='<div class="meal-set-group"><div class="row"><span class="grow" style="text-align:left!important"><b>⭐ '+esc(i.sourceSetName)+'</b><small>合計 '+num(total)+'kcal</small></span>'
    +'<button type="button" class="btn small" onclick="toggleMealSetGroup('+jsArg(i.sourceSetName)+')">'+(open?"閉じる":"中身を見る")+'</button></div>'
    +(open?group.map(([g,gi])=>row(g,gi)).join(""):"")+'</div>';
  });
@@ -8641,7 +8641,7 @@ function exerciseHTML(){
   +'<div class="bigtotal">'+kcalHTML(exKcalOn(ui.exDate))+'</div></div>';
  h+='<div class="card"><h2 class="h2">この日の記録</h2>';
  h+=logs.length?logs.map(e=>{const t=byId(data.exTypes,e.typeId);
-   return '<div class="row rowtap"'+lpAttrs("ex",e.id)+' onclick="editEx(\''+e.id+'\')"><span class="grow"><b>'+esc(t?t.name:"（不明）")+'</b><small>'
+   return '<div class="row rowtap"'+lpAttrs("ex",e.id)+' onclick="editEx(\''+e.id+'\')"><span class="grow" style="text-align:left!important"><b>'+esc(t?t.name:"（不明）")+'</b><small>'
     +(e.kind==="strength"?strengthLabel(e.loadKg,e.reps,e.sets):exMinutesLabel(e.minutes))
     +'</small></span><b>'+num(e.kcal)+'kcal</b><span class="chev">›</span></div>'}).join("")
   :emptyHTML("まだ運動の記録がありません。下の＋から記録できます。");
@@ -8874,7 +8874,7 @@ function memoStatsCardHTML(cfg){
  /* 購入日一覧（新しい順・直近20件） */
  const shown=list.slice(-20).reverse();
  h+='<h3 style="margin:12px 0 4px">買った日（新しい順'+(list.length>shown.length?"・直近"+shown.length+"件":"")+'）</h3>'
-  +shown.map(t=>'<div class="row" style="padding:4px 0"><span class="grow"><b>'
+  +shown.map(t=>'<div class="row" style="padding:4px 0"><span class="grow" style="text-align:left!important"><b>'
    +(t.date.slice(0,4)===today().slice(0,4)?"":t.date.slice(0,4)+"年")+dateLabel(t.date)+'</b>'
    +(t.memo?'<small>'+esc(t.memo)+'</small>':"")+'</span><b>'+yen(t.amount)+'</b></div>').join("");
  return h+"</div></details>";
@@ -8906,10 +8906,10 @@ function tobaccoHistoryHTML(){
  const total=list.reduce((sum,t)=>sum+Number(t.amount),0);
  const shown=ui.tobaccoHistoryAll?list:list.slice(0,20);
  let h='<div style="border-top:2px solid var(--line);margin-top:10px;padding-top:8px">'
-  +'<div class="row" style="border:0;padding:2px 0"><span class="grow"><b>🚬 タバコの履歴</b><small>全'+list.length+'回・合計 '+yen(total)+'（新しい順）</small></span></div>'
+  +'<div class="row" style="border:0;padding:2px 0"><span class="grow" style="text-align:left!important"><b>🚬 タバコの履歴</b><small>全'+list.length+'回・合計 '+yen(total)+'（新しい順）</small></span></div>'
   +shown.map(t=>{
     const cat=byId(data.expenseCats,t.categoryId);
-    return '<div class="row rowtap" onclick="editFin(\''+t.id+'\')"><span class="grow"><b>'+t.date.slice(0,4)+'年'+dateLabel(t.date)+'</b>'
+    return '<div class="row rowtap" onclick="editFin(\''+t.id+'\')"><span class="grow" style="text-align:left!important"><b>'+t.date.slice(0,4)+'年'+dateLabel(t.date)+'</b>'
      +'<small>'+accName(t.accountId)+(cat?"・"+finCatLabel(cat,t.memo):"")+(t.memo&&t.memo!=="タバコ"?"／"+esc(t.memo):"")+'</small></span>'
      +'<b class="neg">−'+yen(t.amount)+'</b><span class="chev">›</span></div>'}).join("");
  if(list.length>shown.length)h+='<button type="button" class="btn full" style="margin-top:8px" onclick="ui.tobaccoHistoryAll=true;render()">過去の履歴をすべて見る（あと'+(list.length-shown.length)+'件）</button>';
@@ -8941,7 +8941,7 @@ function financeHTML(){
  /* 表面は実質あと使える額だけ。残高合計と口座ごとは折りたたみの中 */
  h+='<details class="acc" open><summary>残高'+helpBtn("financeBalance")+'</summary><div class="inner">'+helpBox("financeBalance")
   +data.accounts.filter(a=>!a.archived).map(a=>'<div class="row rowtap" role="button" tabindex="0" onclick="ui.finAccountId=\''+a.id+'\';render()"><span class="grow">'+esc(a.name)+'</span><b style="font-size:20px" class="'+(balanceOf(a.id)<0?"neg":"")+'">'+yenHTML(balanceOf(a.id))+'</b><span class="chev">›</span></div>').join("")
-  +'<div class="row" style="border-top:2px solid var(--line)"><span class="grow"><b>合計</b></span><b style="font-size:20px">'+yenHTML(total)+'</b></div>'
+  +'<div class="row" style="border-top:2px solid var(--line)"><span class="grow" style="text-align:left!important"><b>合計</b></span><b style="font-size:20px">'+yenHTML(total)+'</b></div>'
   +"</div></details>";
  const ym=ui.finMonth,ms=monthSummary(ym);
  h+=usableMoneyHTML(ym);
@@ -8976,7 +8976,7 @@ function financeHTML(){
     const pct=um2.configured&&um2.usable>0?amt/um2.usable*100:null;
     const pctTxt=isHousing?"必須":(pct===null?(ms.expense?Math.round(amt/ms.expense*100)+"%":""):"約"+Math.round(pct)+"%");
     const barPct=isHousing?(um2.housingTotal>0?amt/um2.housingTotal*100:0):(pct===null?(ms.expense?amt/ms.expense*100:0):pct);
-    return '<div style="margin:8px 0" role="button" tabindex="0" onclick="ui.finCatId=\''+cid+'\';ui.finCatType=\'expense\';render()"><div class="row" style="border:0;padding:2px 0"><span class="grow"><b>'+finCatLabel(c)+'</b></span>'
+    return '<div style="margin:8px 0" role="button" tabindex="0" onclick="ui.finCatId=\''+cid+'\';ui.finCatType=\'expense\';render()"><div class="row" style="border:0;padding:2px 0"><span class="grow" style="text-align:left!important"><b>'+finCatLabel(c)+'</b></span>'
      +'<b>'+yen(amt)+'</b><span class="muted" style="flex:none;min-width:52px;text-align:right">'+pctTxt+'</span></div>'
      +'<div class="progress" style="height:10px"><i style="width:'+Math.min(100,Math.max(0,barPct))+'%'+'"></i></div>'
      +'</div>';
@@ -8994,7 +8994,7 @@ function financeHTML(){
     const c=byId(data.incomeCats,cid);
     const pctTxt=ms.income?Math.round(amt/ms.income*100)+"%":"";
     const barPct=ms.income?amt/ms.income*100:0;
-    return '<div style="margin:8px 0" role="button" tabindex="0" onclick="ui.finCatId=\''+cid+'\';ui.finCatType=\'income\';render()"><div class="row" style="border:0;padding:2px 0"><span class="grow"><b>'+(c?esc(c.name):"その他")+'</b></span>'
+    return '<div style="margin:8px 0" role="button" tabindex="0" onclick="ui.finCatId=\''+cid+'\';ui.finCatType=\'income\';render()"><div class="row" style="border:0;padding:2px 0"><span class="grow" style="text-align:left!important"><b>'+(c?esc(c.name):"その他")+'</b></span>'
      +'<b>'+yen(amt)+'</b><span class="muted" style="flex:none;min-width:52px;text-align:right">'+pctTxt+'</span></div>'
      +'<div class="progress" style="height:10px"><i style="width:'+Math.min(100,Math.max(0,barPct))+'%'+'"></i></div>'
      +'</div>';
@@ -9027,7 +9027,7 @@ function financeHTML(){
    const title=t.type==="transfer"?"振替 "+accName(t.accountId)+" → "+accName(t.toAccountId)
      :(hl?hl+" ":"")+(cat?esc(cat.name):"その他")+(t.split?"（家賃・管理費）":"");
    const sub=dateLabel(t.date)+"・"+(t.type==="transfer"?"":accName(t.accountId))+(t.split?"／内訳："+t.split.map(s=>esc((byId(data.expenseCats,s.categoryId)||{}).name||"")+" "+yen(s.amount)).join("＋"):"")+(t.memo?"／"+esc(t.memo):"");
-   return '<div class="row rowtap"'+lpAttrs("tx",t.id)+' onclick="editFin(\''+t.id+'\')"><span class="grow"><b>'+title+'</b><small>'+sub+'</small></span><b class="'+(t.type==="income"?"pos":t.type==="expense"?"neg":"")+'">'
+   return '<div class="row rowtap"'+lpAttrs("tx",t.id)+' onclick="editFin(\''+t.id+'\')"><span class="grow" style="text-align:left!important"><b>'+title+'</b><small>'+sub+'</small></span><b class="'+(t.type==="income"?"pos":t.type==="expense"?"neg":"")+'">'
     +(t.type==="income"?"+":t.type==="expense"?"−":"")+yen(t.amount)+'</b><span class="chev">›</span></div>'};
  /* 記録はデフォルトで閉じる。開くと1ヶ月分、新着が上 */
  h+='<details class="acc fin-tint-b fin-page" style="margin-top:10px" ontoggle="ui.finRecordsOpen=this.open"'+(ui.finRecordsOpen?" open":"")
@@ -9068,7 +9068,7 @@ function accountHistoryHTML(id){
   const title=t.type==="transfer"?"振替 "+accName(t.accountId)+" → "+accName(t.toAccountId):esc(cat?cat.name:"その他")+(t.split?"（家賃・管理費）":"");
   const sub=dateLabel(t.date)+(t.memo?"／"+esc(t.memo):"");
   const sign=t.type==="income"?"+":t.type==="expense"?"−":(t.toAccountId===id?"+":"−");
-  return '<div class="row rowtap" onclick="editFin(\''+t.id+'\')"><span class="grow"><b>'+title+'</b><small>'+sub+'</small></span><b class="'+(sign==="+"?"pos":"neg")+'">'+sign+yen(t.amount)+'</b><span class="chev">›</span></div>'};
+  return '<div class="row rowtap" onclick="editFin(\''+t.id+'\')"><span class="grow" style="text-align:left!important"><b>'+title+'</b><small>'+sub+'</small></span><b class="'+(sign==="+"?"pos":"neg")+'">'+sign+yen(t.amount)+'</b><span class="chev">›</span></div>'};
  const body='<p style="margin:4px 0"><span class="bignum">'+yenHTML(balanceOf(id))+'</span></p>'
   +'<div class="btns" style="margin:8px 0">'
   +[["week","先週"],["month","今月"],["3m","3ヶ月"]].map(x=>'<button type="button" class="btn small'+((ui.finAccountPeriod||"month")===x[0]?" primary":"")+'" style="flex:1;order:0" onclick="ui.finAccountPeriod=\''+x[0]+'\';render()">'+x[1]+'</button>').join("")
@@ -9098,7 +9098,7 @@ function categoryHistoryHTML(cid,type){
  const sum=txs.reduce((a,t)=>a+t.amount,0);
  const year=ym.slice(0,4);
  const yearSum=all.filter(t=>t.date.slice(0,4)===year).reduce((a,t)=>a+t.amount,0);
- const row=t=>'<div class="row rowtap" onclick="editFin(\''+t.id+'\')"><span class="grow"><b>'+esc(c.name)+'</b><small>'+dateLabel(t.date)+'・'+accName(t.accountId)+(t.memo?"／"+esc(t.memo):"")+'</small></span><b class="'+(type==="income"?"pos":"neg")+'">'+(type==="income"?"+":"−")+yen(t.amount)+'</b><span class="chev">›</span></div>';
+ const row=t=>'<div class="row rowtap" onclick="editFin(\''+t.id+'\')"><span class="grow" style="text-align:left!important"><b>'+esc(c.name)+'</b><small>'+dateLabel(t.date)+'・'+accName(t.accountId)+(t.memo?"／"+esc(t.memo):"")+'</small></span><b class="'+(type==="income"?"pos":"neg")+'">'+(type==="income"?"+":"−")+yen(t.amount)+'</b><span class="chev">›</span></div>';
  const body='<p style="margin:4px 0"><span class="bignum">'+yenHTML(sum)+'</span></p>'
   +'<div class="btns" style="margin:8px 0">'
   +[["week","先週"],["month","今月"],["3m","3ヶ月"]].map(x=>'<button type="button" class="btn small'+(period===x[0]?" primary":"")+'" style="flex:1;order:0" onclick="ui.finCatPeriod=\''+x[0]+'\';render()">'+x[1]+'</button>').join("")
@@ -9173,7 +9173,7 @@ function finBalancePanelHTML(){
  return '<div id="fin-balance-panel" style="position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))">'
   +'<div style="display:flex;align-items:center;gap:10px"><button type="button" class="sheet-close" onclick="ui.finBalanceOpen=false;render()">✕ 閉じる</button><h2 class="h2" style="flex:1;margin:0">残高</h2></div>'
   +'<p class="muted" style="margin:6px 0">合計 '+yen(total)+'</p>'
-  +data.accounts.filter(a=>!a.archived).map(a=>'<div class="row"><span class="grow"><b>'+esc(a.name)+'</b></span><b>'+yen(balanceOf(a.id))+'</b></div>').join("")
+  +data.accounts.filter(a=>!a.archived).map(a=>'<div class="row"><span class="grow" style="text-align:left!important"><b>'+esc(a.name)+'</b></span><b>'+yen(balanceOf(a.id))+'</b></div>').join("")
   +(finBalanceRowsHTML()?'<div class="fin-balance" style="margin-top:14px">'+finBalanceRowsHTML()+'</div>':"")
   +'<button type="button" class="btn primary full" style="margin-top:16px" onclick="ui.finBalanceOpen=false;render()">閉じる</button></div>';
 }
@@ -9217,14 +9217,14 @@ function finFormHTML(){
   h+='<section class="finsec"><div class="finsec-head">振替先を選んでください</div>'
    +TRANSFER_DEST_IDS.filter(id=>{const a=byId(data.accounts,id);return a&&!a.archived}).map(id=>{
      const src=TRANSFER_SOURCE[id];
-     return '<button type="button" class="row" style="width:100%;justify-content:space-between;text-align:left;background:var(--surface);border:2px solid '+(f.toAccountId===id?"var(--accent,#3d9dbd)":"var(--line)")+';border-radius:14px;padding:12px;margin:6px 0;cursor:pointer;color:inherit" onclick="pickFinToAccount(\''+id+'\')">'
-      +'<span class="grow"><b>'+esc(accName(id))+'</b><br><small>'+esc(accName(src))+'残高 '+yen(balanceOf(src))+' から</small></span>'
+     return '<button type="button" class="row" style="width:100%;justify-content:space-between!important;text-align:left!important;background:var(--surface);border:2px solid '+(f.toAccountId===id?"var(--accent,#3d9dbd)":"var(--line)")+';border-radius:14px;padding:12px;margin:6px 0;cursor:pointer;color:inherit" onclick="pickFinToAccount(\''+id+'\')">'
+      +'<span class="grow" style="text-align:left!important"><b>'+esc(accName(id))+'</b><br><small>'+esc(accName(src))+'残高 '+yen(balanceOf(src))+' から</small></span>'
       +'<b>'+yen(balanceOf(id))+'</b></button>';
     }).join("")+"</section>";
  }else if(step==="account"){
   h+='<section class="finsec"><div class="finsec-head">'+(f.type==="income"?"入金先":"支払い口座")+'を選んでください</div>'
-   +finAccountIds(f).map(id=>'<button type="button" class="row" style="width:100%;justify-content:space-between;text-align:left;background:var(--surface);border:2px solid '+(f.accountId===id?"var(--accent,#3d9dbd)":"var(--line)")+';border-radius:14px;padding:12px;margin:6px 0;cursor:pointer;color:inherit" onclick="pickFinAccount(\''+id+'\')">'
-     +'<span class="grow"><b>'+esc(accName(id))+'</b></span>'
+   +finAccountIds(f).map(id=>'<button type="button" class="row" style="width:100%;justify-content:space-between!important;text-align:left!important;background:var(--surface);border:2px solid '+(f.accountId===id?"var(--accent,#3d9dbd)":"var(--line)")+';border-radius:14px;padding:12px;margin:6px 0;cursor:pointer;color:inherit" onclick="pickFinAccount(\''+id+'\')">'
+     +'<span class="grow" style="text-align:left!important"><b>'+esc(accName(id))+'</b></span>'
      +'<b>'+(id==="credit"?"あと払い":yen(balanceOf(id)))+'</b></button>').join("")+"</section>";
  }else if(step==="amount"){
   const isRent=f.type==="expense"&&f.categoryId==="__rent";
@@ -9452,7 +9452,7 @@ function supermarketSectionHTML(){
  if(!stores.length)return"";
  return '<details class="acc"><summary>スーパーへチャージ'+helpBtn("charge--super")+'</summary><div class="inner">'+helpBox("charge--super")
   +'<p class="muted">業務スーパー・エコスは現金のみのチャージです。</p>' 
-  +stores.map(a=>'<div class="row"><span class="grow"><b>'+esc(a.name)+'</b><small>残高 '+yen(balanceOf(a.id))+'</small></span></div>'
+  +stores.map(a=>'<div class="row"><span class="grow" style="text-align:left!important"><b>'+esc(a.name)+'</b><small>残高 '+yen(balanceOf(a.id))+'</small></span></div>'
    +'<div class="btns"><button class="btn" onclick="quickStoreCharge(\'cash\',\''+a.id+'\')">現金からチャージ</button></div>').join("")
   +"</div></details>";
 }
@@ -9652,7 +9652,7 @@ function shoppingHTML(){
     +cart.items.map((i,idx)=>{
       const c=byId(data.expenseCats,i.categoryId);
       const hl=finHighlightEmoji(c?c.name:"",(i.store||"")+" "+(i.name||""));
-      return '<div class="row"><span class="grow"><b>'+(hl?hl+" ":"")+esc(((i.store||"")+" "+(i.name||"")).trim()||(c?c.name:"品目"))+'</b><small>'+(c?finCatLabel(c):"")+'</small></span><b>'+yen(i.amount)+'</b>'
+      return '<div class="row"><span class="grow" style="text-align:left!important"><b>'+(hl?hl+" ":"")+esc(((i.store||"")+" "+(i.name||"")).trim()||(c?c.name:"品目"))+'</b><small>'+(c?finCatLabel(c):"")+'</small></span><b>'+yen(i.amount)+'</b>'
        +'<button type="button" class="btn small danger" aria-label="品目を削除" onclick="deleteShopItem('+idx+')">🗑</button></div>'}).join("");
   }
   h+='<div class="explain"><p>合計 <b id="shop-draft-total">'+yen(grand)+'</b>'+(t.total?'（カート分 '+yen(t.total)+' を含む）':"")+'</p></div>';
@@ -9675,7 +9675,7 @@ function shoppingHTML(){
    h+='<p><b>'+(cat?finCatLabel(cat,f.store):"カテゴリ")+'に'+yen(draftTotal)+'計上します</b></p>';
    h+=ui.shopDraft.map((row,idx)=>{
      if(!(row.name||"").trim()||!shopDraftRowTotal(row))return "";
-     return '<div class="row"><span class="grow"><b>'+esc(row.name.trim())+'</b><small>'+esc(f.store||"")+'・'+(Number(row.qty)||1)+'個 × '+yen(Math.round(Number(String(row.amount).replace(/,/g,"")))||0)+'</small></span><b>'+yen(shopDraftRowTotal(row))+'</b>'
+     return '<div class="row"><span class="grow" style="text-align:left!important"><b>'+esc(row.name.trim())+'</b><small>'+esc(f.store||"")+'・'+(Number(row.qty)||1)+'個 × '+yen(Math.round(Number(String(row.amount).replace(/,/g,"")))||0)+'</small></span><b>'+yen(shopDraftRowTotal(row))+'</b>'
       +'<button type="button" class="btn small danger" aria-label="品名を削除" onclick="deleteShopDraftRow('+idx+')">🗑</button></div>';
    }).join("");
   }
@@ -9684,7 +9684,7 @@ function shoppingHTML(){
     +cart.items.map((i,idx)=>{
       const c=byId(data.expenseCats,i.categoryId);
       const hl=finHighlightEmoji(c?c.name:"",(i.store||"")+" "+(i.name||""));
-      return '<div class="row"><span class="grow"><b>'+(hl?hl+" ":"")+esc(((i.store||"")+" "+(i.name||"")).trim()||(c?c.name:"品目"))+'</b><small>'+(c?finCatLabel(c):"")+'</small></span><b>'+yen(i.amount)+'</b>'
+      return '<div class="row"><span class="grow" style="text-align:left!important"><b>'+(hl?hl+" ":"")+esc(((i.store||"")+" "+(i.name||"")).trim()||(c?c.name:"品目"))+'</b><small>'+(c?finCatLabel(c):"")+'</small></span><b>'+yen(i.amount)+'</b>'
        +'<button type="button" class="btn small danger" aria-label="品目を削除" onclick="deleteShopItem('+idx+')">🗑</button></div>'}).join("")
     +Object.entries(t.byCat).map(([cid,amt])=>{const c=byId(data.expenseCats,cid);return "<p>"+finCatLabel(c)+"に <b>"+yen(amt)+"</b> 計上します</p>"}).join("");
   }
@@ -13023,7 +13023,7 @@ function memoSettingsHTML(){
   h+='<details class="acc" style="box-shadow:none;border:3px solid var(--line)"><summary>'
    +(c.color?'<span class="mm-dot" style="background:'+esc(c.color)+';display:inline-block"></span> ':"")
    +esc(c.name)+' <span class="muted">定番'+tpls.length+"件</span></summary><div class=\"inner\">";
-  h+=tpls.length?tpls.map(t=>'<div class="row"><span class="grow"><b>📌 '+esc(t.name)+"</b><small>"
+  h+=tpls.length?tpls.map(t=>'<div class="row"><span class="grow" style="text-align:left!important"><b>📌 '+esc(t.name)+"</b><small>"
     +esc((t.items||[]).map(i=>i.t).join("、"))+'</small></span>'
     +'<button class="btn small" onclick="editMemoTpl(\''+t.id+'\')">編集</button>'
     +'<button class="btn small danger" onclick="deleteMemoTpl(\''+t.id+'\')">削除</button></div>').join("")
@@ -13486,7 +13486,7 @@ function todoTrashHTML(){
  if(!items.length)h+=emptyHTML("ゴミ箱は空です。");
  for(const t of items){
   const selKey="todo:todo:"+t.id;
-  h+='<div class="row todoline2"><input type="checkbox" class="trash-check" aria-label="選ぶ" '+(trashSelData()[selKey]?"checked":"")+' onchange="toggleTrashSel(\''+selKey+'\',this.checked)"><span class="grow"><b>'+esc(t.text)+"</b>"
+  h+='<div class="row todoline2"><input type="checkbox" class="trash-check" aria-label="選ぶ" '+(trashSelData()[selKey]?"checked":"")+' onchange="toggleTrashSel(\''+selKey+'\',this.checked)"><span class="grow" style="text-align:left!important"><b>'+esc(t.text)+"</b>"
    +'<span class="duesmall">'+esc(String(t.deletedAt).slice(0,10))+" に削除</span></span>"
    +'<span class="todoacts"><button class="btn small" onclick="restoreMemoItem(\'todo\',\''+t.id+'\')">戻す</button>'
    +'<button class="btn small danger" onclick="purgeMemoItem(\'todo\',\''+t.id+'\')">完全に削除</button></span></div>';
@@ -14189,7 +14189,7 @@ function morningListHTML(now){
 const items=morningItems(now);
 let h='<div class="card"><h2 class="h2">朝の確認リスト'+helpBtn("morning")+'</h2>'+helpBox("morning");
 for(const it of items){
-h+='<div class="row" style="flex-wrap:wrap"><span class="grow"><b>'
+h+='<div class="row" style="flex-wrap:wrap"><span class="grow" style="text-align:left!important"><b>'
 +(it.done?"✓ ":"")+esc(it.name)+'</b><small>'+esc(it.detail)+'</small></span>';
 if(it.id==="weight"&&!it.done)
 h+='<input type="text" inputmode="decimal" id="morning-weight" placeholder="kg" oninput="formatWeightInput(this)" style="width:96px;flex:none" aria-label="今日の体重">'
@@ -14403,7 +14403,7 @@ function tutorialHTML(){autoStages();
  let totalDone=0;for(let i=1;i<=100;i++)if(d["stage"+i])totalDone++;
  const off=tutorialOff();
  let h='<details class="acc"'+(ui.tutorialOpen?" open":"")+' ontoggle="ui.tutorialOpen=this.open"><summary>動作確認チュートリアル（全体 '+totalDone+'／100）</summary><div class="inner">'
- +'<div class="row tutorial-control-row"><span class="grow"><b>チュートリアル全体</b><small>案内の表示</small></span><span class="tutorial-switch-wrap">'+tutorialSwitchHTML('all',!off.all)+'</span></div>'
+ +'<div class="row tutorial-control-row"><span class="grow" style="text-align:left!important"><b>チュートリアル全体</b><small>案内の表示</small></span><span class="tutorial-switch-wrap">'+tutorialSwitchHTML('all',!off.all)+'</span></div>'
  +'<p><b>'+(next<=100?'❗️ 次はステージ '+next+'：'+esc(TUTORIAL_STAGES[next-1]):'現在ONのチュートリアルはありません')+'</b></p><p class="muted">やったものは自動で済みになります。ステージ名をタップすると、そのページへ行きます。カテゴリごとにON／OFFできます。OFFのカテゴリは次に進む順番から外れます。</p>';
  for(const [g,c] of TUTORIAL_GROUPS){
   const start=n+1;let gd=0;for(let i=1;i<=c;i++)if(d["stage"+(n+i)])gd++;
@@ -14431,7 +14431,7 @@ h+=DEVICE_CHECKS.map(([id,name,sub])=>
 '<div class="row"><button type="button" class="btn small '+(d[id]?"primary":"")
 +'" aria-pressed="'+(!!d[id])+'" onclick="toggleDeviceCheck(\''+id+'\')">'
 +(d[id]?"✓ 確認済み":"確認する")+'</button>'
-+'<span class="grow"><b>'+esc(name)+'</b><small>'+esc(sub)+'</small></span></div>').join("");
++'<span class="grow" style="text-align:left!important"><b>'+esc(name)+'</b><small>'+esc(sub)+'</small></span></div>').join("");
 h+='<button type="button" class="btn full" onclick="resetDeviceChecks()">チェックを全部外す</button>';
 return h+"</div></details>";
 }
@@ -14567,6 +14567,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.36.27","口座名と金額の分離を修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.26","口座名と金額を左右に分離。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.25","金額入力まわりを整理。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.24","全画面から削除。既存の記録はそのまま"],
@@ -15367,7 +15368,7 @@ function settingsHTML(){
   for(const x of data[kind]||[])if(x.deletedAt)trash.push({kind,label,x});
  h+='<details class="acc"><summary>ゴミ箱（'+trash.length+'件）'+helpBtn("trash")+'</summary><div class="inner">'+helpBox("trash")+'<p class="muted">削除した記録はゴミ箱へ移動します。30日後に自動削除されます。今すぐ完全削除すると元に戻せません。</p>'
   +(trash.length?'<button class="btn danger full" onclick="purgeAllTrash()">全部削除（'+trash.length+'件）</button>':"")
-  +(trash.length?trash.map(({kind,label,x})=>'<div class="row"><span class="grow"><b>'+label+'</b><small>'+esc(x.title||x.name||x.text||x.memo||x.date||"")+"／"+String(x.deletedAt).slice(0,10)+'に削除</small></span>'
+  +(trash.length?trash.map(({kind,label,x})=>'<div class="row"><span class="grow" style="text-align:left!important"><b>'+label+'</b><small>'+esc(x.title||x.name||x.text||x.memo||x.date||"")+"／"+String(x.deletedAt).slice(0,10)+'に削除</small></span>'
     +'<button class="btn small blue" onclick="restoreTrash(\''+kind+"','"+x.id+'\')">元に戻す</button>'
     +'<button class="btn small danger" onclick="purgeTrash(\''+kind+"','"+x.id+'\')">完全に削除</button></div>').join("")
    :'<p class="muted">ゴミ箱は空です。</p>')
