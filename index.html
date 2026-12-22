@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.38";
+const APP_VERSION="v10.35.39";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6268,6 +6268,13 @@ function startIconLongPress(id){
  ui._lpTimer=setTimeout(()=>{ui._lpFired=true;ui.folderPick=id;render()},550);
 }
 function cancelIconLongPress(){if(ui._lpTimer){clearTimeout(ui._lpTimer);ui._lpTimer=null}}
+function autoFolderName(items){
+ const cats={schedule:"計画",meal:"記録",exercise:"記録",memo:"記録",insight:"記録",health:"記録",finance:"お金",budget:"お金",contacts:"暮らし",quickinput:"暮らし",settings:"管理",feedback:"管理",pending:"管理"};
+ const cs=[...new Set(items.map(id=>cats[id]).filter(Boolean))];
+ if(cs.length===1)return cs[0]+"フォルダ";
+ const names=items.map(id=>(HOME_APPS.find(v=>v[0]===id)||[])[2]).filter(Boolean);
+ return names.slice(0,2).join("・");
+}
 function makeFolder(a,b){
  const folders=homeFolders();
  const fa=folderOf(a),fb=folderOf(b);
@@ -6275,6 +6282,7 @@ function makeFolder(a,b){
  else if(fb&&fb.items.length<4&&!fa)fb.items.push(a);
  else if(!fa&&!fb)folders.push({id:"f"+Date.now(),items:[a,b]});
  else{toast("このフォルダには入れられません");return}
+ const nf=folderOf(a);if(nf&&!nf.name)nf.name=autoFolderName(nf.items);
  data.homeFolders=folders;save();ui.folderPick=null;render();
 }
 function saveFolderName(id,del){
@@ -14417,6 +14425,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.39","フォルダ名を自動生成し、あとから編集・削除できるようにした。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.38","フォルダ名の追加・編集・削除に対応。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.37","HOMEアイコンのフォルダ化を追加。長押しで相手を選ぶと最大4つまで2×2フォルダに収納、タップで開く。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.36","ドックを画面の約4割までに抑え、今日の情報は横スクロール1行、アイコンは小さく表示。下のリストを常に見えるようにした。既存の記録はそのまま"],
