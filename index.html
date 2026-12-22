@@ -4051,7 +4051,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.27";
+const APP_VERSION="v10.36.28";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -9196,7 +9196,7 @@ function finFormHTML(){
  if(f.type==="transfer"&&f.toAccountId)chosen.push([1,accName(TRANSFER_SOURCE[f.toAccountId]||"")+" → "+accName(f.toAccountId)]);
  if(f.type!=="transfer"&&catName)chosen.push([1,catName]);
  if(f.type!=="transfer"&&f.accountId)chosen.push([2,accName(f.accountId)]);
- if(chosen.length&&step!=="confirm"&&step!=="type")h+='<div class="chips" style="margin-bottom:10px">'+chosen.map(([n,label])=>'<button type="button" class="chip" onclick="ui.finFromConfirm=true;finGoStep('+n+')">'+esc(label)+'</button>').join("")+"</div>";
+ if(chosen.length&&step!=="confirm"&&step!=="type")h+='<div class="chips" style="margin-bottom:10px">'+chosen.filter(([n])=>n<ui.finStep).map(([n,label])=>'<button type="button" class="chip" onclick="ui.finFromConfirm=true;finGoStep('+n+')">'+esc(label)+'</button>').join("")+"</div>";
 
  if(step==="type"){
   h+='<section class="finsec"><div class="finsec-head">種類を選んでください</div>'
@@ -14567,6 +14567,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.36.28","戻る時に後続タグを非表示。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.27","口座名と金額の分離を修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.26","口座名と金額を左右に分離。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.25","金額入力まわりを整理。既存の記録はそのまま"],
