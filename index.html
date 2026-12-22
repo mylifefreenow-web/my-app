@@ -4051,7 +4051,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.29";
+const APP_VERSION="v10.36.30";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7649,9 +7649,8 @@ function mealSetCardsHTML(handler){
  return '<div class="setgrid">'+sortByUsage(data.mealSets,"mealSets").map(s=>{
   const total=s.items.reduce((a,i)=>a+i.kcal*(i.qty||1),0);
   return '<button type="button" class="setcard" onclick="'+handler+"('"+s.id+"')\">"
-   +'<div class="setname">⭐ '+esc(s.name)+"</div>"
-   +s.items.map(i=>'<div class="setitem"><span>・'+esc(i.name)+((i.qty||1)!==1?" ×"+i.qty:"")+'</span><span>'+num(i.kcal*(i.qty||1))+"kcal</span></div>").join("")
-   +'<div class="settotal">合計 '+num(total)+"kcal</div></button>"}).join("")+"</div>";
+   +'<div class="sethead"><span class="setname">⭐ '+esc(s.name)+'</span><span class="settotal">合計 '+num(total)+"kcal</span></div>"
+   +'<div class="setitems">'+s.items.map(i=>'<span class="setchip">'+esc(i.name)+((i.qty||1)!==1?" ×"+i.qty:"")+" "+num(i.kcal*(i.qty||1))+"kcal</span>").join("")+"</div></button>"}).join("")+"</div>";
 }
 /* v10.28.201: セットは上書きではなく追加。ビッグマックセットとダブルチーズバーガーセットを続けて入れられる。同じセットをもう一度押すと数量が増える */
 function addSetItems(base,s,labelSet){
@@ -14566,6 +14565,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.36.30","セットから選ぶ画面のレイアウト修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.29","食べ物選択の選択表示・確定・閉じるを修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.28","戻る時に後続タグを非表示。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.27","口座名と金額の分離を修正。既存の記録はそのまま"],
@@ -16716,5 +16716,14 @@ button,.btn,.chip,.catbtn{display:flex!important;flex-direction:row!important;al
 <style id="chip-on-fix">.chip.on{background:#007AFF!important;color:#fff!important;outline:none!important;box-shadow:none!important}</style>
 <style id="food-close-fix">.quickadd-full .sheet-close{position:relative;z-index:999;pointer-events:auto}</style>
 <style id="numpad-iphone">.numpadkeys{max-width:340px;gap:10px}.numpadkey{background:#333!important;color:#fff!important;font-weight:400}.numpadkey.fn{background:#A5A5A5!important;color:#000!important}</style>
+<style id="setcard-fix">
+.setgrid{display:grid!important;grid-template-columns:1fr!important;gap:10px}
+button.setcard{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;text-align:left!important;width:100%;box-sizing:border-box;padding:14px!important;background:var(--surface);border:2px solid var(--line);border-radius:16px}
+.setcard .sethead{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%}
+.setcard .setname{font-weight:900;font-size:17px;white-space:normal;overflow-wrap:break-word;min-width:0}
+.setcard .settotal{font-weight:900;white-space:nowrap;flex:none;border:0;margin:0;padding:0}
+.setcard .setitems{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;width:100%}
+.setcard .setchip{background:var(--bg,#F2F2F7);border-radius:999px;padding:4px 10px;font-size:14px;font-weight:700;color:var(--sub);white-space:nowrap}
+</style>
 </body>
 </html>
