@@ -3953,7 +3953,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.89";
+const APP_VERSION="v10.36.90";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12824,6 +12824,18 @@ function tutorialOff(){
  return data.tutorialOff;
 }
 function tutorialEnabled(n){const o=tutorialOff();return !o.all&&!o[tutorialGroupOf(n)]}
+function setTutorialOff(key,on){const o=tutorialOff();o[key]=!on;data.tutorialPrefsInitialized=true;save();render()}
+function tutorialSettingsHTML(){
+ const o=tutorialOff();let start=1;let h='<details class="acc"><summary>チュートリアル（100ステージ）</summary><div class="inner">';
+ h+='<div class="switchrow"><label class="switch"><input type="checkbox" '+(!o.all?"checked":"")+' onchange="setTutorialOff(\'all\',this.checked)"><span class="track"></span></label><span>全体</span><span class="switch-state">'+(!o.all?"ON":"OFF")+'</span></div>';
+ for(const [g,c] of TUTORIAL_GROUPS){
+  const stages=TUTORIAL_STAGES.slice(start-1,start-1+c);
+  h+='<div class="switchrow u-mt12"><label class="switch"><input type="checkbox" '+(!o[g]?"checked":"")+' onchange="setTutorialOff(\''+g+'\',this.checked)"><span class="track"></span></label><span>'+esc(g)+'（'+start+'〜'+(start+c-1)+'）</span><span class="switch-state">'+(!o[g]?"ON":"OFF")+'</span></div>';
+  h+='<ol class="ug249" start="'+start+'">'+stages.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol>';
+  start+=c;
+ }
+ return h+'</div></details>';
+}
 
 function toggleDrawerPin(){ui.drawerPinned=!ui.drawerPinned;const d=document.querySelector(".drawer");if(d)d.classList.toggle("pinned",ui.drawerPinned);const b=document.getElementById("drawer-pin");if(b){b.textContent=ui.drawerPinned?"固定中":"固定";b.style.background=ui.drawerPinned?"#dbeafe":""}toast(ui.drawerPinned?"左メニューを固定しました":"固定を外しました")}
 function startDrawerDrag(e){if(ui.drawerPinned)return;e.preventDefault();const d=document.querySelector(".drawer");const move=ev=>{d.style.width=Math.max(180,Math.min(window.innerWidth*0.92,ev.clientX))+"px"};const up=()=>{document.removeEventListener("pointermove",move);document.removeEventListener("pointerup",up)};document.addEventListener("pointermove",move);document.addEventListener("pointerup",up)}
@@ -13018,6 +13030,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.36.90","チュートリアルをカテゴリに仕分けし、全体とカテゴリごとのON/OFFトグルを追加。既存の記録はそのまま"],
  ["2026年12月23日","v10.36.89","裏で点検し、チュートリアル一覧の読みやすさを調整。見た目・動作・既存の記録はそのまま"],
  ["2026年12月23日","v10.36.88","設定の使い方・確認にチュートリアル100ステージを表示。見た目・動作・既存の記録はそのまま"],
  ["2026年12月23日","v10.36.87","生成クラスの説明を追加し、内部整理を続行。見た目・動作・既存の記録はそのまま"],
@@ -13839,7 +13852,7 @@ function settingsHTML(){
  h+=manageListHTML("食事セット",data.mealSets.map(s=>({id:s.id,name:s.name,icon:"⭐"})),"mealSets",true);
  h+=manageListHTML("運動の種目",data.exTypes,"exTypes",true);
  h+='<div class="set-group">使い方・確認</div>';
- h+='<details class="acc"><summary>チュートリアル（100ステージ）</summary><div class="inner"><p class="muted">動作確認用の100ステージです。初期状態はOFFです。</p><ol class="ug249">'+TUTORIAL_STAGES.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol></div></details>';
+ h+=tutorialSettingsHTML();
  /* v10.28.201: 設定の中の初期設定ガイドを削除 */
  h+=manualHTML();
  h+=exportHTML();
