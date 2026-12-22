@@ -2761,7 +2761,8 @@ function balanceFixHTML(ctx,accountId,amount,excludeId,switchFn,opts){
   +'<p class="bf-title">⚠️ '+esc(accName(accountId))+'が足りません</p>'
   +'<div class="row"><span class="grow">現在残高</span><b>'+yen(sh.balance)+'</b></div>'
   +'<div class="row"><span class="grow">必要額</span><b>'+yen(sh.amount)+'</b></div>'
-  +'<button type="button" class="btn full" style="margin-top:10px" onclick="closeBalanceFix()">閉じる</button>';
+  +'<button type="button" class="btn full" style="margin-top:10px" onclick="closeBalanceFix();goInitials()">残高を直す</button>'
+  +'<button type="button" class="btn full" style="margin-top:8px" onclick="closeBalanceFix()">あとで</button>';
  return h+'</div>';
 }
 /* 初期残高が全部0のまま使い始めたときの一度だけの案内 */
@@ -4005,7 +4006,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.86";
+const APP_VERSION="v10.35.87";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -13914,7 +13915,9 @@ function editMaster(kind,id){
  if(kind==="schedCats")item.countdown=confirm("カウントダウンに表示しますか？");
  save();render();
 }
-function toggleArchive(kind,id){const i=byId(masterArray(kind),id);i.archived=!i.archived;save();render()}
+function toggleArchive(kind,id){const i=byId(masterArray(kind),id);
+ if(kind==="accounts"&&!i.archived&&alive(data.transactions).some(t=>t.accountId===id||t.toAccountId===id)){alert("記録が残っている口座はアーカイブできません");return}
+ i.archived=!i.archived;save();render()}
 function deleteMaster(kind,id){
  if(masterUsed(kind,id)){byId(masterArray(kind),id).archived=true;save();toast("使われているため、非表示にしました");render();return}
  const item=byId(masterArray(kind),id);
@@ -14535,6 +14538,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.87","バックアップ日は成功後だけ記録、記録のある口座はアーカイブ不可、残高警告を2択に。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.86","全口座の検算（消えた口座への記録を検出）を追加。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.85","金額チェックを共通化（1円以上の整数のみ）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.84","ホームに最終バックアップ日と7日通知を表示。既存の記録はそのまま"],
@@ -15687,13 +15691,12 @@ function tempModeBlock(){try{toast("この表示では保存できません。�
 async function exportBackup(){
  if(window.__TEMP_MODE){tempModeBlock();return}
  if(!(await ensurePhotosLoaded())){alert("写真を読み込めていないため、バックアップを中止しました。開き直してから試してください。");return}
- data.lastBackupAt=new Date().toISOString();markStage(96);
- const saved=save(); /* 失敗時はロールバック済み。バックアップ自体は残すため書き出しは続ける */
+ const saved=true;
  const counts=backupCounts(data);
  const blob=new Blob([backupJSON()],{type:"application/json"});
  const name="mylife-backup-"+backupFileStamp()+".json";
  const file=new File([blob],name,{type:"application/json"});
- const done=()=>{
+ const done=()=>{data.lastBackupAt=new Date().toISOString();markStage(96);save();
   render();
   if(!saved)alert("バックアップファイルは作りましたが、アプリ内の保存に失敗したため「最終バックアップ日時」は記録されていません。");
   showBackupCountsPopup("バックアップを保存しました",counts,"復元したときに、この件数と比べます。");
@@ -15708,10 +15711,9 @@ async function exportBackup(){
 async function copyBackup(){
  if(window.__TEMP_MODE){tempModeBlock();return}
  if(!(await ensurePhotosLoaded())){alert("写真を読み込めていないため、バックアップを中止しました。開き直してから試してください。");return}
- data.lastBackupAt=new Date().toISOString();markStage(97);
- const saved=save(); /* 失敗時はロールバック済み。コピー自体は続ける */
+ const saved=true;
  const counts=backupCounts(data);
- copyText(backupJSON(),()=>showBackupCountsPopup("バックアップをコピーしました",counts,"復元したときに、この件数と比べます。"));
+ copyText(backupJSON(),()=>{data.lastBackupAt=new Date().toISOString();markStage(97);save();render();showBackupCountsPopup("バックアップをコピーしました",counts,"復元したときに、この件数と比べます。")});
  if(!saved)alert("バックアップはコピーしましたが、アプリ内の保存に失敗したため「最終バックアップ日時」は記録されていません。");
  render();
 }
