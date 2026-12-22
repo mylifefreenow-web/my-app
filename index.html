@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.59";
+const APP_VERSION="v10.35.60";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4137,6 +4137,25 @@ function setAllHomeVisible(on){
  layout.widgets.forEach(x=>x.visible=on);layout.apps.forEach(x=>x.visible=on);
  data.homeLayout=layout;save();render();toast(on?"全てONにしました":"全てOFFにしました");
 }
+const DOCK_OPTIONS=[["home","🏠","今日"],["timeline","🕐","履歴"],["quickadd","＋","追加"],["search","🔍","検索"]];
+function dockTabs(){
+ const valid=new Set([...DOCK_OPTIONS.map(x=>x[0]),...HOME_APPS.map(x=>x[0])]);
+ let t=Array.isArray(data.dockTabs)?data.dockTabs.filter(id=>valid.has(id)):[];
+ t=[...new Set(t)];
+ const def=["home","timeline","quickadd","search"];
+ for(const d of def)if(t.length<4&&!t.includes(d))t.push(d);
+ return t.slice(0,4);
+}
+function dockItem(id){
+ const o=DOCK_OPTIONS.find(x=>x[0]===id);if(o)return o;
+ const a=HOME_APPS.find(x=>x[0]===id);return a?[a[0],a[1],a[2]]:["home","🏠","今日"];
+}
+function setDockTab(i,id){
+ const t=dockTabs();
+ const j=t.indexOf(id);
+ if(j>=0&&j!==i)t[j]=t[i];
+ t[i]=id;data.dockTabs=t;save();render();toast("ドックを変更しました");
+}
 function widgetRoomHTML(){
  const layout=homeLayout();
  const row=(kind,id,name)=>{
@@ -4188,10 +4207,18 @@ function widgetRoomHTML(){
  const dockRows=Math.max(1,Math.ceil(visApps.length/4));
  h+='<div style="height:46vh"></div>'
   +'<div id="widgetDock" style="position:fixed;top:0;left:0;right:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.12);max-height:44vh;overflow-y:auto;padding:calc(6px + env(safe-area-inset-top)) 16px 8px">'+wRow+dock+'</div>';
+ h+='<h3 style="margin:14px 4px 6px">ウィジェット</h3>';
  h+=sec("今日の情報",layout.widgets.map(x=>row("widgets",x.id,(HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)).join(""));
  for(const[g,ids]of HOME_APP_GROUPS){
   h+=sec(g,layout.apps.filter(x=>ids.includes(x.id)).map(x=>row("apps",x.id,(HOME_APPS.find(a=>a[0]===x.id)||[])[2]||x.id)).join(""));
  }
+ const dt=dockTabs();
+ const allOpts=[...DOCK_OPTIONS,...HOME_APPS.map(a=>[a[0],a[1],a[2]])];
+ const preview='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 10px;text-align:center">'
+  +dt.map(id=>{const o=dockItem(id);return '<div><div style="font-size:22px">'+o[1]+'</div><div style="font-size:12px;font-weight:800">'+esc(o[2])+'</div></div>'}).join("")+'</div>';
+ const selectors=dt.map((id,i)=>'<div style="display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)"><span style="font-weight:800;flex:none">'+(i+1)+'番目</span><select style="flex:1" onchange="setDockTab('+i+',this.value)">'
+  +allOpts.map(o=>'<option value="'+o[0]+'"'+(o[0]===id?" selected":"")+'>'+o[1]+' '+esc(o[2])+'</option>').join("")+'</select></div>').join("");
+ h+='<h3 style="margin:14px 4px 6px">ドック</h3>'+sec("下ドック（プレビュー）",preview+selectors);
  return h+'<div style="padding-bottom:calc(160px + env(safe-area-inset-bottom))"><button type="button" class="btn full" onclick="go(&#39;home&#39;)">閉じる</button></div>';
 }
 function moveAppTo(id,pos){
@@ -4971,11 +4998,10 @@ function render(){
   const badge=id==="memotodo"?bd.todo:bd[id];
   return '<button data-tab="'+id+'" class="'+(cls||"")+(active?"on":"")+'" onclick="go(\''+id+'\')"><span class="ico">'+icon+"</span>"+name+badgeHTML(badge)+"</button>";
  };
- $("nav").innerHTML=
-  '<button class="'+(tab==="home"?"on":"")+'" onclick="go(\'home\')"><span class="ico">🏠</span>今日</button>'
-  +'<button class="'+(tab==="timeline"?"on":"")+'" onclick="go(\'timeline\')"><span class="ico">🕐</span>履歴</button>'
-  +'<button class="'+(ui.quickAdd?"on":"")+'" aria-label="記録を追加" onclick="ui.quickAdd=true;render()"><span class="ico">＋</span>追加</button>'
-  +'<button class="'+(tab==="search"?"on":"")+'" onclick="go(\'search\')"><span class="ico">🔍</span>検索</button>';
+ $("nav").innerHTML=dockTabs().map(id=>{const o=dockItem(id);
+  const active=id==="quickadd"?ui.quickAdd:tab===id;
+  const act=id==="quickadd"?"ui.quickAdd=true;render()":"go('"+id+"')";
+  return '<button class="'+(active?"on":"")+'" onclick="'+act+'"><span class="ico">'+o[1]+'</span>'+esc(o[2])+'</button>'}).join("");
  const warn=saveFailureBannerHTML();
  const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,quickinput:quickInputHTML,apps:appsHTML,budget:budgetHTML,speech:speechHTML,feedback:feedbackHTML,pending:pendingHTML,kaigishitsu:kaigishitsuHTML,version:versionHTML,health:healthPageHTML,widgetroom:widgetRoomHTML,sleep:healthPageHTML,condition:healthPageHTML};
  const appEl=$("app");
@@ -14491,6 +14517,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.60","ウィジェット部屋をウィジェット／ドックに分け、下ドック4つを選べるようにした（プレビュー付き）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.59","HOMEの編集ボタンを削除（ウィジェット部屋に統一）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.58","フォルダ相手リストを整理（既存フォルダは1件に集約し中身を表示）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.57","右上のバージョンとウィジェットをボタン風にし間隔を空けた。既存の記録はそのまま"],
