@@ -3953,7 +3953,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.93";
+const APP_VERSION="v10.36.94";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4193,7 +4193,7 @@ function startRowDrag(ev,kind,id){
 function versionHTML(){
  return appHeadHTML({title:"バージョン"})
   +'<div class="card ug77"><p>現在のバージョン: <b>'+APP_VERSION+'</b></p>'
-  +'<button type="button" class="btn primary full" onclick="reloadFresh(this)">今すぐ更新</button>'
+  +'<button type="button" class="btn blue full ug250" onclick="reloadFresh(this)">今すぐ更新</button>'
   +'<button type="button" class="btn full u-mt8"  onclick="go(&#39;kaigishitsu&#39;)">会議室を開く</button>'
   +'<button type="button" class="btn full u-mt8"  onclick="copySpecSheet()">仕様書をコピー</button>'
   +'<button type="button" class="btn full u-mt8"  onclick="go(&#39;home&#39;)">閉じる</button></div>'
@@ -12985,7 +12985,7 @@ function reloadFresh(btn){
   if(!o.data||backupHash(o.data)!==o.summary.hash)throw new Error("check");
   localStorage.setItem(KEY+"-before-update",bj);data.lastAutoBackupAt=new Date().toISOString();save();
  }catch(e){alert("更新前の自動バックアップ確認に失敗しました。更新を中止します。");if(btn){btn.disabled=false;btn.textContent="今すぐ更新"}return}
- showUpdatePopup("更新しています","しばらくお待ちください…",true);
+ showUpdatePopup("更新しています","新しい版を読み込んでいます。少しだけ待ってね…",true);
  setTimeout(()=>{
   try{
    const u=new URL(location.href);
@@ -12994,7 +12994,7 @@ function reloadFresh(btn){
   }catch(e){
    try{location.href=location.pathname+'?r='+Date.now()}catch(e2){location.reload(true)}
   }
- },450);
+ },1800);
 }
 function errorLogText(){
  const list=errorLogRead();
@@ -13033,6 +13033,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.36.94","今すぐ更新ボタンの文字を見えるようにし、更新中表示に余韻を持たせた。既存の記録はそのまま"],
  ["2026年12月23日","v10.36.93","ダーク時のヘッダーと下ドックを黒背景・白文字に修正。既存の記録はそのまま"],
  ["2026年12月23日","v10.36.92","夜の表示が22時〜朝6時に自動で暗くなるよう修正。既存の記録はそのまま"],
  ["2026年12月23日","v10.36.91","チュートリアルの全体トグルを「100まとめて」に変更。既存の記録はそのまま"],
@@ -15289,7 +15290,7 @@ body .sched-full .savebtn{min-height:48px;margin-top:6px}
 input,textarea,select{border-radius:var(--ios-radius-input)}
 .qa-badge{width:var(--ios-badge);height:var(--ios-badge);border-radius:var(--ios-badge-radius)}
 
-.ug249{line-height:1.9;padding-left:28px}
+.ug249{line-height:1.9;padding-left:28px}.ug250{background:var(--ios-blue);color:#fff;font-weight:700}
 /* --- ios-utils-generated: ug番号は静的styleのクラス化。意味は各ルールの宣言そのもの --- */
 .ug1{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:2px solid var(--err)}
 .ug2{flex:1;min-width:220px}
