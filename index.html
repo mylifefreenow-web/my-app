@@ -4051,7 +4051,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.35";
+const APP_VERSION="v10.36.36";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7546,10 +7546,15 @@ function mealListHTML(){
  return h;
 }
 function pickMealInputKind(kind){ensureMealForm();ui.mealForm.inputKind=kind;render()}
+function mealPickerItems(f){
+ const want=f.inputKind==="drink"?"飲み物":"食べ物";
+ return f.items.map((i,idx)=>({i,idx})).filter(({i})=>{const fd=i.foodId?byId(data.foods,i.foodId):null;return fd&&(fd.group||"食べ物")===want});
+}
 function mealSelectedSummaryHTML(f){
- const total=Math.round(f.items.reduce((a,i)=>a+i.kcal*i.qty,0));
- let h='<div style="max-width:560px;margin:10px auto"><p class="muted" style="margin:0 0 6px">選択中：'+f.items.length+'件　合計 '+num(total)+'kcal（食材タップで追加、−で減らす）</p>';
- h+=f.items.map((i,idx)=>'<div class="row" style="align-items:center;gap:8px;padding:4px 0"><span class="grow" style="text-align:left!important;min-width:0"><b>'+esc(i.name)+'</b> <small>'+num(Math.round(i.kcal*i.qty))+'kcal</small></span><span class="qty"><button type="button" aria-label="'+esc(i.name)+'を減らす" onclick="changeQty('+idx+',-1)">−</button><b>'+i.qty+'</b><button type="button" aria-label="'+esc(i.name)+'を増やす" onclick="changeQty('+idx+',1)">＋</button></span></div>').join("");
+ const sel=mealPickerItems(f);
+ const total=Math.round(sel.reduce((a,{i})=>a+i.kcal*i.qty,0));
+ let h='<div style="max-width:560px;margin:10px auto"><p class="muted" style="margin:0 0 6px">選択中：'+sel.length+'件　合計 '+num(total)+'kcal（食材タップで追加、−で減らす）</p>';
+ h+=sel.map(({i,idx})=>'<div class="row" style="align-items:center;gap:8px;padding:4px 0"><span class="grow" style="text-align:left!important;min-width:0"><b>'+esc(i.name)+'</b> <small>'+num(Math.round(i.kcal*i.qty))+'kcal</small></span><span class="qty"><button type="button" aria-label="'+esc(i.name)+'を減らす" onclick="changeQty('+idx+',-1)">−</button><b>'+i.qty+'</b><button type="button" aria-label="'+esc(i.name)+'を増やす" onclick="changeQty('+idx+',1)">＋</button></span></div>').join("");
  return h+"</div>";
 }
 function mealSheetHTML(){
@@ -7559,7 +7564,7 @@ function mealSheetHTML(){
  h+=draftBannerHTML("meal")+'<div class="card">';
  if(data.mealSets.length)h+='<div class="field"><button type="button" class="btn blue full" onclick="ui.mealSetOpen=true;render()">⭐ セットから選ぶ</button></div>';
  h+='<div class="field"><span>最初に選んでね</span><div class="grid2"><button type="button" class="catbtn mealcard'+(f.inputKind==="food"?" on":"")+'" style="--c:#e09a4e" onclick="pickMealInputKind(\'food\')"><b>🍚 食べ物</b><small>食品・料理を追加</small></button><button type="button" class="catbtn mealcard'+(f.inputKind==="drink"?" on":"")+'" style="--c:#3d9dbd" onclick="pickMealInputKind(\'drink\')"><b>🥤 飲み物</b><small>飲み物を追加</small></button></div></div>'
-if(f.inputKind)h+='<div class="quickadd-full" role="dialog"><div class="quickadd-head"><button type="button" class="sheet-close" onclick="pickMealInputKind(\'\')">✕ 閉じる</button><b>'+(f.inputKind==="drink"?"飲み物を選ぶ":"食べ物を選ぶ")+'</b><span class="sp"></span></div>'+mealSelectedSummaryHTML(f)+foodGroupsHTML()+'<button type="button" class="btn primary full" style="position:sticky;bottom:12px" onclick="pickMealInputKind(\'\')">確定して次へ（'+f.items.length+'件）</button></div>';
+if(f.inputKind)h+='<div class="quickadd-full" role="dialog"><div class="quickadd-head"><button type="button" class="sheet-close" onclick="pickMealInputKind(\'\')">✕ 閉じる</button><b>'+(f.inputKind==="drink"?"飲み物を選ぶ":"食べ物を選ぶ")+'</b><span class="sp"></span></div>'+mealSelectedSummaryHTML(f)+foodGroupsHTML()+'<button type="button" class="btn primary full" style="position:sticky;bottom:12px" onclick="pickMealInputKind(\'\')">確定して次へ（'+mealPickerItems(f).length+'件）</button></div>';
  else h+='<div class="meal-guide"><b>食べ物か飲み物を選んでください</b><p class="muted" style="margin:4px 0 0">選んだあとに品名とカロリーを入力できます。</p></div>';
  if(f.items.length)h+=mealItemsGroupedHTML(f);
  else h+=emptyHTML("まだ何も入っていません。");
@@ -14563,6 +14568,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.36.36","飲み物を選ぶ画面に食べ物の選択が混ざらないよう修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.35","削除確認の文言を短く。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.34","食べ物を選ぶ画面で数量を減らせるよう修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.33","食事確認のボタンと合計表示を整理。既存の記録はそのまま"],
