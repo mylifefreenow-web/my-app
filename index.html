@@ -2269,9 +2269,10 @@ h[ds(y,3,equinox(y,true))]="春分の日";h[ds(y,4,29)]="昭和の日";h[ds(y,5,
 h[ds(y,7,nthMon(y,7,3))]="海の日";h[ds(y,8,11)]="山の日";h[ds(y,9,nthMon(y,9,3))]="敬老の日";h[ds(y,9,equinox(y,false))]="秋分の日";
 h[ds(y,10,nthMon(y,10,2))]="スポーツの日";h[ds(y,11,3)]="文化の日";h[ds(y,11,23)]="勤労感謝の日";
 Object.keys(h).sort().forEach(k=>{const d=new Date(k+"T00:00:00");if(d.getDay()===0){let n=new Date(d);do{n.setDate(n.getDate()+1)}while(h[ds(n.getFullYear(),n.getMonth()+1,n.getDate())]);h[ds(n.getFullYear(),n.getMonth()+1,n.getDate())]="振替休日"}});
-Object.keys(h).forEach(k=>{const d=new Date(k+"T00:00:00");const prev=new Date(d);prev.setDate(prev.getDate()-1);const next=new Date(d);next.setDate(next.getDate()+1);
+for(let m=1;m<=12;m++)for(let dd=1;dd<=31;dd++){const d=new Date(y,m-1,dd);if(d.getMonth()!==m-1)continue;const k=ds(y,m,dd);
+if(h[k]||d.getDay()===0)continue;const prev=new Date(d);prev.setDate(prev.getDate()-1);const next=new Date(d);next.setDate(next.getDate()+1);
 const pk=ds(prev.getFullYear(),prev.getMonth()+1,prev.getDate()),nk=ds(next.getFullYear(),next.getMonth()+1,next.getDate());
-if(h[pk]&&h[nk]&&!h[k]&&d.getDay()!==0)h[k]="国民の休日"});
+if(h[pk]&&h[nk])h[k]="国民の休日"}
 Object.assign(HOLIDAYS,h)}})();
 
 function seed(){return{
@@ -3796,18 +3797,19 @@ function appsHTML(){
 }
 function quickAddLayout(){return data.display&&data.display.quickAddLayout==="list"?"list":"grid"}
 function setQuickAddLayout(v){if(!data.display||typeof data.display!=="object")data.display={};data.display.quickAddLayout=v;save();render()}
+const QA_COLORS={schedule:"#FF3B30",meal:"#FF9500",exercise:"#34C759",finance:"#FF2D55",memo:"#FFCC00",contact:"#8E8E93",water:"#007AFF"};
 function quickAddHTML(){
  if(!ui.quickAdd)return "";
  const items=[["schedule","📅","予定","日時を決める"],["meal","🍚","食事","食べたもの"],["exercise","🏃","運動","有酸素・筋トレ"],["finance","👛","家計簿","収入か支出"],["memo","📝","メモ","一文・文章"],["contact","📇","連絡帳","病院・お店など"]];
  const layout=quickAddLayout();
- const tile=([id,icon,name,sub])=>'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;startWizard(\''+id+'\')"><span style="font-size:26px">'+icon+'</span><b>'+name+'</b><small>'+sub+'</small></button>';
+ const tile=([id,icon,name,sub])=>'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;startWizard(\''+id+'\')"><span class="qa-badge" style="background:'+(QA_COLORS[id]||"#8E8E93")+'">'+icon+'</span><b>'+name+'</b><small>'+sub+'</small></button>';
  return '<div class="quickadd-full" role="dialog" aria-label="何を記録しますか？">'
   +'<div class="quickadd-head"><button type="button" class="sheet-close" onclick="ui.quickAdd=false;render()">✕ 閉じる</button><b>何を記録しますか？</b><span class="sp"></span></div>'
   +'<div class="quickadd-toggle" role="group" aria-label="表示の切り替え">'
   +'<button type="button" class="chip'+(layout==="grid"?" on":"")+'" aria-pressed="'+(layout==="grid")+'" onclick="setQuickAddLayout(\'grid\')">2列</button>'
   +'<button type="button" class="chip'+(layout==="list"?" on":"")+'" aria-pressed="'+(layout==="list")+'" onclick="setQuickAddLayout(\'list\')">縦1列</button></div>'
   +'<div class="quick-grid'+(layout==="list"?" quick-list":"")+'">'+items.map(tile).join("")
-  +'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;tab=\'quickinput\';ui.draft={kind:\'water\',keyword:\'水 1杯\',lines:[\'水分を記録します\',\'水 1杯\'],data:{date:today(),cups:1}};render()"><span style="font-size:26px">💧</span><b>水 1杯</b><small>水分を記録</small></button></div>'
+  +'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;tab=\'quickinput\';ui.draft={kind:\'water\',keyword:\'水 1杯\',lines:[\'水分を記録します\',\'水 1杯\'],data:{date:today(),cups:1}};render()"><span class="qa-badge" style="background:#007AFF">💧</span><b>水 1杯</b><small>水分を記録</small></button></div>'
   +'<button type="button" class="btn full" style="margin-top:14px" onclick="ui.quickAdd=false;go(\'quickinput\')">かんたん入力で記録</button>'
   +'</div>';
 }
@@ -4023,7 +4025,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.97";
+const APP_VERSION="v10.35.99";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5257,6 +5259,9 @@ function backupReminder(now){
  const days=diffDays(last,dstr(now));
  return days>=7?{days,never:false,last}:null;
 }
+function holidayExpiryNoticeHTML(){
+ return today()>="2099-07-01"?'<div class="banner">祝日データの更新時期です（2099年まで対応）。</div>':"";
+}
 function backupReminderHTML(now){
  const r=backupReminder(now);
  if(!r)return"";
@@ -6484,7 +6489,7 @@ return h+'</div>';
 }
 function homeLayoutHTML(){
  const layout=homeLayout();
- let h=(auditAccounts()?'<div class="banner">口座が見つからない記録が'+auditAccounts()+'件あります。家計簿で確認してください。</div>':'')+backupReminderHTML()+'<p class="muted" style="margin:6px 2px;font-size:12px">最終バックアップ：'+(data.lastBackupAt?String(data.lastBackupAt).slice(0,10):"まだありません")+'</p>';
+ let h=(auditAccounts()?'<div class="banner">口座が見つからない記録が'+auditAccounts()+'件あります。家計簿で確認してください。</div>':'')+holidayExpiryNoticeHTML()+backupReminderHTML()+'<p class="muted" style="margin:6px 2px;font-size:12px">最終バックアップ：'+(data.lastBackupAt?String(data.lastBackupAt).slice(0,10):"まだありません")+'</p>';
  for(const x of layout.widgets)if(x.visible)h+=homeWidgetHTML(x.id);
  h+=homeAppGridHTML(layout);
  return h;
@@ -14575,6 +14580,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.99","記録メニューをiPhone純正風に。既存の記録はそのまま"],
+ ["2026年12月22日","v10.35.98","国民の休日の自動判定を修正、祝日期限案内とストレージ使用率・80%警告・件数内訳を追加。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.97","カスタム祝日と年1回の祝日確認案内を追加。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.96","祝日を2099年まで自動計算、健康状態表示、バックアップ名に日付と版。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.95","IndexedDB移行の最終確認と表示文言の修正。既存の記録はそのまま"],
@@ -15742,8 +15749,21 @@ function customHolidayHTML(){const dec=new Date().getMonth()===11;
  +'<button class="btn primary full" onclick="addCustomHoliday()">追加</button>'
  +(data.customHolidays||[]).map((c,i)=>'<div class="row"><span class="grow">'+esc(c.date)+' '+esc(c.name)+(c.repeat?"（毎年）":"")+'</span><button class="btn small" onclick="delCustomHoliday('+i+')">削除</button></div>').join("")
  +'</div>'}
+function fillStorageEstimate(){
+ const el=document.getElementById("storage-estimate");if(!el)return;
+ if(!(navigator.storage&&navigator.storage.estimate)){el.textContent="この環境では取得できません";return}
+ navigator.storage.estimate().then(est=>{
+  const e2=document.getElementById("storage-estimate");if(!e2)return;
+  const usage=Number(est&&est.usage)||0,quota=Number(est&&est.quota)||0;
+  if(!quota){e2.textContent="取得できませんでした";return}
+  const pct=Math.round(usage/quota*1000)/10;
+  e2.innerHTML="使用 約 "+(usage/1048576).toFixed(2)+"MB ／ 上限 約 "+(quota/1048576).toFixed(0)+"MB（"+pct+"%）"
+   +(pct>=80?' <b style="color:var(--err)">⚠ 80%を超えています。バックアップを保存してください</b>':"");
+ }).catch(()=>{const e2=document.getElementById("storage-estimate");if(e2)e2.textContent="取得できませんでした"});
+}
 function backupPageHTML(){const bytes=new Blob([JSON.stringify(data)]).size;const c=backupCounts(data);
-return '<h2>バックアップと復元</h2>'+customHolidayHTML()+'<div class="card"><h3>健康状態</h3><p>IndexedDB：'+(window.__LOAD_FAILED?"エラー":"正常")+'<br>データ容量：約 '+(bytes/1048576).toFixed(2)+'MB<br>記録合計：'+backupCountsTotal(c)+'件</p></div>'+backupManualHTML()
+setTimeout(fillStorageEstimate,0);
+return '<h2>バックアップと復元</h2>'+customHolidayHTML()+'<div class="card"><h3>健康状態</h3><p>IndexedDB：'+(window.__LOAD_FAILED?"エラー":"正常")+'<br>データ容量：約 '+(bytes/1048576).toFixed(2)+'MB<br>ストレージ：<span id="storage-estimate">確認中…</span><br>記録合計：'+backupCountsTotal(c)+'件</p><p class="muted" style="white-space:pre-line">'+esc(backupCountsText(c))+'</p></div>'+backupManualHTML()
 +'<p class="muted">最終バックアップ：'+(data.lastBackupAt?String(data.lastBackupAt).slice(0,10):"まだありません")
 +'／自動バックアップ：'+(data.lastAutoBackupAt?String(data.lastAutoBackupAt).slice(0,16).replace("T"," "):"まだありません")
 +'／復元確認：'+(data.lastRestoreAt?String(data.lastRestoreAt).slice(0,16).replace("T"," "):"まだありません")+'</p>'
@@ -16613,6 +16633,16 @@ html[data-bg-theme="dark"] .mm-sheet,html[data-bg-theme="dark"] .todo-sheet,html
 .record-day.today{background:#1d4ed8;color:#fff;outline:none;box-shadow:none}
 .record-day.today .record-today-label{color:#fff}
 .record-day.on{box-shadow:inset 0 0 0 3px var(--blue)}
+</style>
+<style id="qa-ios">
+.quickadd-full{background:#F2F2F7}
+.quickadd-full .quick-tile{background:#FFFFFF;border:0;box-shadow:none}
+.quickadd-full .quick-tile b{color:#000;font-weight:600}
+.quickadd-full .quick-tile small{color:#8E8E93;font-weight:400}
+.qa-badge{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;font-size:17px}
+.quickadd-toggle{background:#E5E5EA;border-radius:10px;padding:2px}
+.quickadd-toggle .chip{border:0;background:transparent;box-shadow:none}
+.quickadd-toggle .chip.on{background:#FFFFFF;box-shadow:0 1px 4px rgba(0,0,0,.12);border:0}
 </style>
 </body>
 </html>
