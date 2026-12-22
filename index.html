@@ -2422,7 +2422,7 @@ function saveFailureBannerHTML(){
   +'<span style="flex:1;min-width:220px">'+SAVE_FAIL_TEXT
   +'容量不足（写真が多い等）や、この開き方で保存できないことが原因かもしれません。'
   +'まずバックアップをコピーして残し、古い食事写真の削除なども試してください。</span>'
-  +'<button type="button" class="btn small blue" style="flex:none" onclick="goBackup()">バックアップへ</button></div>';
+  +'<button type="button" class="btn small blue u-flexnone"  onclick="goBackup()">バックアップへ</button></div>';
 }
 function showSaveFailureToast(){
  const el=$("toast");if(!el)return;
@@ -2504,7 +2504,7 @@ function celebrate(msg,opts){
  $("toast").innerHTML='<div class="celebrate" role="status">'
   +'<div style="flex:1;min-width:0"><b>'+line+'</b><div style="font-weight:700">'+esc(msg)+'</div><span class="saved-mark">保存しました ✓</span></div>'
   +'<span class="star">⭐</span>'
-  +(opts.undo?'<button type="button" class="btn small blue" style="flex:none" onclick="undoQuick()">取り消す</button>':"")
+  +(opts.undo?'<button type="button" class="btn small blue u-flexnone"  onclick="undoQuick()">取り消す</button>':"")
   +"</div>";
  if(celebrateTimer)clearTimeout(celebrateTimer);
  celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";if(typeof ui!=="undefined")ui.lastQuick=null},opts.undo?3000:1000);
@@ -2559,7 +2559,7 @@ function toggleTrashSel(key,checked){const d=trashSelData();if(checked)d[key]=tr
 function trashSelKeys(scope){return Object.keys(trashSelData()).filter(k=>k.startsWith(scope+":"))}
 function trashSelBarHTML(scope,total){
  const n=trashSelKeys(scope).length;
- return '<div class="trash-selbar"><span class="muted" style="font-weight:800">選んだもの '+n+'件</span>'
+ return '<div class="trash-selbar"><span class="muted u-fw800" >選んだもの '+n+'件</span>'
   +'<button type="button" class="btn small" '+(n?"":"disabled")+' onclick="bulkRestoreTrash(\''+scope+'\')">選んだものを戻す</button>'
   +'<button type="button" class="btn small danger" '+(n?"":"disabled")+' onclick="bulkPurgeTrash(\''+scope+'\')">選んだものを完全に削除</button></div>';
 }
@@ -2747,8 +2747,8 @@ function balanceGuideHTML(){
  if(data.balanceGuideDone||!allInitialZero()||setupRemainingSteps().length)return"";
  return '<div class="banner" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'
   +'<span style="flex:1;min-width:200px">まず今の残高を入れてね。現金・銀行・PayPayなど、今ある金額を入れると支出を記録できるよ。</span>'
-  +'<button type="button" class="btn small blue" style="flex:none" onclick="goInitials()">残高を入れる</button>'
-  +'<button type="button" class="btn small" style="flex:none" onclick="dismissBalanceGuide()">あとで</button></div>';
+  +'<button type="button" class="btn small blue u-flexnone"  onclick="goInitials()">残高を入れる</button>'
+  +'<button type="button" class="btn small u-flexnone"  onclick="dismissBalanceGuide()">あとで</button></div>';
 }
 function dismissBalanceGuide(){data.balanceGuideDone=true;save();render()}
 function goInitials(){
@@ -2997,7 +2997,7 @@ function usableMoneyHTML(ym){
  const u=usableMoney(ym);
  if(!u.configured)
   return '<div class="card yellow"><h2 class="h2">使えるお金'+helpBtn("usableMoney")+'</h2>'+helpBox("usableMoney")
-   +'<p class="muted" style="margin:4px 0">設定で生活保護費の内訳（家賃扶助・生活扶助）を入れると、家賃と管理費を引いた「使えるお金」や、カテゴリごとの％、月末に残る額が見られます。</p>'
+   +'<p class="muted u-m4" >設定で生活保護費の内訳（家賃扶助・生活扶助）を入れると、家賃と管理費を引いた「使えるお金」や、カテゴリごとの％、月末に残る額が見られます。</p>'
    +'<button class="btn blue full" onclick="goHogoSettings()">生活保護費の内訳を入れる</button></div>';
  const incParts=[];
  if(u.hogoIncome>0)incParts.push("生活保護費 "+yen(u.hogoIncome));
@@ -3044,7 +3044,7 @@ function usableMoneyHTML(ym){
   +'<div class="row"><span class="grow u-tal" ><b>− 食費予算の残り</b><small>'+foodLine+'</small></span>'
   +'<b style="font-size:20px">−'+yenHTML(u.foodReserve)+'</b></div>'
   +'<div class="row" style="border-top:2px solid var(--line)"><span class="grow u-tal" ><b>実質あと使える額</b>'+helpBtn("usableMoney")+'<small>引き落とし予定と食費予算の残りを確保したあと、自由に使える目安です</small></span>'
-  +'<b style="font-size:24px" class="'+(u.remaining<0?"neg":"pos")+'">'+yenHTML(u.remaining)+'</b></div>'
+  +'<b class="'+(u.remaining<0? u-fs24" neg":"pos")+'">'+yenHTML(u.remaining)+'</b></div>'
   +(warnings.length?'<p class="neg" style="margin:6px 0 0;font-weight:800">'+esc(warnings[0])+'</p>'
     +(warnings.length>1?'<p class="muted" style="margin:2px 0 0">ほか'+(warnings.length-1)+'件の注意があります</p>':""):"")
   +(u.estimate?'<p class="muted" style="margin:2px 0">まだ記録されていない分は、設定の内訳で見込んでいます。記録すると実際の金額に変わります。</p>':"")
@@ -3293,8 +3293,8 @@ function debtHTML(){
   +debtBarHTML(st)
   +'<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">'
   +'<div><small>元金</small><b style="font-size:20px">'+yenHTML(st.principal)+'</b></div>'
-  +'<div><small>返済済み</small><b style="font-size:20px" class="pos">'+yenHTML(st.paid)+'</b></div>'
-  +'<div><small>残り</small><b style="font-size:20px" class="'+(st.remain>0?"neg":"pos")+'">'+yenHTML(st.remain)+'</b></div></div>'
+  +'<div><small>返済済み</small><b class="pos u-fs20" >'+yenHTML(st.paid)+'</b></div>'
+  +'<div><small>残り</small><b class="'+(st.remain>0? u-fs20" neg":"pos")+'">'+yenHTML(st.remain)+'</b></div></div>'
   +(st.remain<=0&&st.principal>0?'<p style="font-weight:800">完済しています</p>':"")
   +'<div class="btns"><input type="text" inputmode="numeric" id="debt-principal" value="'+esc(fmtAmt(st.principal))+'" placeholder="元金（円）" style="flex:2 1 160px" oninput="fmtMoney(this)">'
   +'<button type="button" class="btn blue" onclick="saveDebtPrincipal()">元金を保存</button></div>'
@@ -3959,7 +3959,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.58";
+const APP_VERSION="v10.36.59";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4012,8 +4012,8 @@ function dupCheckHTML(){
   +'<div class="card" style="border:3px solid #e2605c"><b>今入れたデータ</b><p style="white-space:pre-line;margin:8px 0 0">'+esc(d.upper)+'</p></div>'
   +'<div class="card"><b>既に入力済のデータ</b><p style="white-space:pre-line;margin:8px 0 0">'+esc(d.lower)+'</p></div>'
   +(d.canAdd?'<button type="button" class="btn primary full" style="margin-bottom:10px" onclick="ui.dupCheck=null;window._dupAddNew&&window._dupAddNew()">'+esc((d.labels&&d.labels.add)||"別に記録する")+'</button>':"")
-  +'<div class="btns"><button type="button" class="btn" style="flex:1;order:0" onclick="ui.dupCheck=null;render()">戻る</button>'
-  +'<button type="button" class="btn primary" style="flex:1;order:0" onclick="ui.dupCheck=null;window._dupProceed&&window._dupProceed()">'+esc((d.labels&&d.labels.overwrite)||"上書きする")+'</button></div></div>';
+  +'<div class="btns"><button type="button" class="btn u-flex1o"  onclick="ui.dupCheck=null;render()">戻る</button>'
+  +'<button type="button" class="btn primary u-flex1o"  onclick="ui.dupCheck=null;window._dupProceed&&window._dupProceed()">'+esc((d.labels&&d.labels.overwrite)||"上書きする")+'</button></div></div>';
 }
 function markStage(){let changed=false;const done=[];try{const d=deviceChecksData();for(const n of arguments){if(!d["stage"+n]){d["stage"+n]=true;changed=true;done.push(n)}}}catch(e){}
  const shown=done.filter(n=>typeof tutorialEnabled!=="function"||tutorialEnabled(n));
@@ -4954,12 +4954,12 @@ function weekReview(now){
 }
 function weeklyInnerHTML(wr){
  const wc=wr.weightChange===null?"—":(wr.weightChange>0?"+":"")+wr.weightChange+"kg";
- return '<p class="muted" style="margin:0 0 6px">'+dateLabel(wr.from)+"〜"+dateLabel(wr.to)+"・記録した日 "+wr.recordedDays+"日</p>"
+ return '<p class="muted u-mb6" >'+dateLabel(wr.from)+"〜"+dateLabel(wr.to)+"・記録した日 "+wr.recordedDays+"日</p>"
   +'<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">'
   +'<div><small>体重の変化</small><b style="font-size:22px">'+wc+"</b></div>"
   +'<div><small>運動</small><b style="font-size:22px">'+wr.exCount+'<span class="unit">回</span></b></div>'
   +'<div><small>食費</small><b style="font-size:22px">'+yenHTML(wr.food)+"</b></div>"
-  +'<div><small>収支</small><b style="font-size:22px" class="'+(wr.balance<0?"neg":"pos")+'">'+yenHTML(wr.balance)+"</b></div>"
+  +'<div><small>収支</small><b class="'+(wr.balance<0? u-fs22" neg":"pos")+'">'+yenHTML(wr.balance)+"</b></div>"
   +'<div><small>平均睡眠</small><b style="font-size:22px">'+(wr.sleepAvg===null?"—":sleepDurLabel(wr.sleepAvg))+"</b></div></div>"
   +noticeBubbleHTML([wr.comment]);
 }
@@ -5013,7 +5013,7 @@ function fixedProposalsHTML(now){
  const list=fixedProposals(now);
  if(!list.length)return"";
  let h='<div class="card yellow"><h2 class="h2">固定費の提案'+helpBtn("fixedCost")+"</h2>"+helpBox("fixedCost")
-  +'<p class="muted" style="margin:0 0 6px">毎月同じ金額の支払いです。今月も同じ金額で記録しますか？</p>';
+  +'<p class="muted u-mb6" >毎月同じ金額の支払いです。今月も同じ金額で記録しますか？</p>';
  h+=list.map((p,i)=>'<div class="row"><span class="grow u-tal" ><b>'+esc(p.label)+"</b><small>"
    +esc(accName(p.accountId))+"・先月は"+dateLabel(p.lastDate)+"</small></span>"
    +'<b style="font-size:19px">'+yenHTML(p.amount)+"</b>"
@@ -5065,7 +5065,7 @@ function forecastHTML(now){
  const f=monthForecast(now);
  return '<div style="border-top:2px solid var(--line);margin-top:12px;padding-top:10px">'
   +'<h3 style="margin:0 0 6px">月末の見通し'+helpBtn("forecast")+"</h3>"+helpBox("forecast")
-  +'<p style="margin:4px 0">月末の合計残高は <b style="font-size:22px" class="'+(f.forecast<0?"neg":"")+'">約'+yenHTML(f.forecast)+"</b> の見込みです（あと"+f.remainingDays+"日）</p>"
+  +'<p style="margin:4px 0">月末の合計残高は <b class="'+(f.forecast<0? u-fs22" neg":"")+'">約'+yenHTML(f.forecast)+"</b> の見込みです（あと"+f.remainingDays+"日）</p>"
   +'<p class="muted" style="margin:2px 0">今の合計 '+yen(f.totalBal)+" − 支出ペース 約"+yen(f.projectedVariable)
   +"（1日約"+yen(f.dailyPace)+"）"
   +(f.fixedRemaining?" − 未記録の固定費 "+yen(f.fixedRemaining):"")
@@ -5093,8 +5093,8 @@ function backupReminderHTML(now){
  const msg=r.never?"まだバックアップがありません。記録はこの端末の中だけにあるので、一度保存しておくと安心です。"
   :"最後のバックアップから"+r.days+"日たっています。そろそろ保存しておくと安心です。";
  return '<div class="banner" style="display:flex;align-items:center;gap:10px"><span style="flex:1">'+esc(msg)+helpBtn("backupReminder")+"</span>"
-  +'<button type="button" class="btn small blue" style="flex:none" onclick="goBackup()">バックアップへ</button>'
-  +'<button type="button" class="btn small" style="flex:none" onclick="skipBackupReminder()">スキップ</button></div>'
+  +'<button type="button" class="btn small blue u-flexnone"  onclick="goBackup()">バックアップへ</button>'
+  +'<button type="button" class="btn small u-flexnone"  onclick="skipBackupReminder()">スキップ</button></div>'
   +helpBox("backupReminder");
 }
 function skipBackupReminder(){
@@ -5249,7 +5249,7 @@ function timelineHTML(){
  const items=timelineItemsFiltered(date,filter);
  const calMode=!!ui.timelineCalOpen;
  let h=appHeadHTML({title:"記録",sub:"1日のタイムラインと記録カレンダー"});
- h+='<div class="chips" style="margin:0 0 12px">'
+ h+='<div class="chips u-mb12" >'
   +'<button type="button" class="chip'+(!calMode?" on":"")+'" onclick="ui.timelineCalOpen=false;render()">🕐 タイムライン</button>'
   +'<button type="button" class="chip'+(calMode?" on":"")+'" onclick="ui.timelineCalOpen=true;render()">📅 カレンダー</button></div>';
  if(!calMode){
@@ -5525,7 +5525,7 @@ function debitHomeLineHTML(){
  if(!list.length)return "";
  const d=list[0],info=debitInfo(d);
  const when=info.days===0?"今日":info.days===1?"明日":"あと"+info.days+"日";
- return '<p class="muted" style="margin:6px 0">次の引き落とし：'+esc(d.name)+' '+when+'・目安 '+yen(info.amount)
+ return '<p class="muted u-m6" >次の引き落とし：'+esc(d.name)+' '+when+'・目安 '+yen(info.amount)
   +(info.isCredit?"・あと払いです":info.enough?"・引き落とし可 ✓":"・残高不足（あと"+yen(info.short)+"）⚠️")+'</p>';
 }
 /* 注射・通院の前日お知らせ */
@@ -5543,7 +5543,7 @@ function eveNotices(from){
 function eveNoticeHTML(){
  const list=eveNotices();
  if(!list.length)return "";
- return list.map(n=>'<div class="banner" style="font-weight:800">'
+ return list.map(n=>'<div class="banner u-fw800" >'
   +""+' 明日は'+n.kind+'の日：'+esc(n.occ.sched.title)
   +(n.occ.sched.time?"（"+esc(n.occ.sched.time)+"〜）":"")
   +helpBtn("eve")+helpBox("eve")+'</div>').join("");
@@ -6142,7 +6142,7 @@ function homeAppGridHTML(layout){
    +(cands.length?cands.map(x=>{const a=HOME_APPS.find(v=>v[0]===x.id)||[];const f=folderOf(x.id);
      const label=f?esc(f.name||"フォルダ")+'に追加（中身：'+f.items.map(id=>esc((HOME_APPS.find(v=>v[0]===id)||[])[2]||id)).join("・")+'）'
                   :(a[1]||"")+' '+esc(a[2]||x.id);
-     return '<button type="button" class="btn full" style="margin:4px 0" onclick="makeFolder(&#39;'+ui.folderPick+'&#39;,&#39;'+x.id+'&#39;)">'+label+'</button>'}).join("")
+     return '<button type="button" class="btn full u-m4"  onclick="makeFolder(&#39;'+ui.folderPick+'&#39;,&#39;'+x.id+'&#39;)">'+label+'</button>'}).join("")
     :'<p class="muted">選べるアイコンがありません。</p>')
    +'<button type="button" class="btn full" onclick="ui.folderPick=null;render()">キャンセル</button></div>';
  }
@@ -6150,8 +6150,8 @@ function homeAppGridHTML(layout){
   const f=homeFolders().find(v=>v.id===ui.folderOpen);
   if(f)sheet='<div style="position:fixed;inset:0;z-index:80;background:var(--bg);padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));overflow:hidden;box-sizing:border-box"><h3>'+esc(f.name||"フォルダ")+'</h3>'
    +'<input id="folder-name" value="'+esc(f.name||"")+'" placeholder="フォルダ名" style="width:100%;box-sizing:border-box;margin-bottom:8px">'
-   +'<div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="btn" style="flex:1" onclick="saveFolderName(&#39;'+f.id+'&#39;)">名前を保存</button>'
-   +'<button type="button" class="btn" style="flex:1" onclick="saveFolderName(&#39;'+f.id+'&#39;,true)">名前を削除</button></div>'
+   +'<div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="btn u-flex1"  onclick="saveFolderName(&#39;'+f.id+'&#39;)">名前を保存</button>'
+   +'<button type="button" class="btn u-flex1"  onclick="saveFolderName(&#39;'+f.id+'&#39;,true)">名前を削除</button></div>'
    +'<div class="home-app-grid">'
    +f.items.map(id=>{const a=HOME_APPS.find(v=>v[0]===id)||[];
      return '<button type="button" class="home-app" onclick="ui.folderOpen=null;go(&#39;'+id+'&#39;)"><span class="home-app-ico" style="background:'+(IOS_ICON_COLORS[id]||"#8E8E93")+';border:0">'+iosSVG(id,34)+'</span><span class="home-app-label">'+esc(a[2]||id)+'</span></button>'}).join("")
@@ -6454,7 +6454,7 @@ function trendHTML(){
  const goal=Number(data.profile.goalWeight)||null;
  let h=headerHTML("✨ インサイト");
  h+='<button class="btn" onclick="go(\'home\')">◀ ホームへ戻る</button>';
- h+='<div class="card accent u-mt12" ><h2 class="h2" style="font-size:22px">インサイト'+helpBtn("trend")+'</h2>'+helpBox("trend")
+ h+='<div class="card accent u-mt12" ><h2 class="h2 u-fs22" >インサイト'+helpBtn("trend")+'</h2>'+helpBox("trend")
   +'<p class="muted">食事・運動・体重から、いまの状態とこれからを見ます</p></div>';
  h+='<details class="acc review-acc"><summary>昨日の振り返り</summary><div class="inner">'
   +'<p style="white-space:pre-line;line-height:1.8">'+esc(yesterdayReviewText())+'</p>'
@@ -6842,7 +6842,7 @@ function nowCardHTML(){
   const cat=byId(data.schedCats,ongoing.sched.catId);
   const remainMins=Math.max(0,Math.ceil((ongoing.end-now)/60000));
   const remain=remainMins>=1440?Math.floor(remainMins/1440)+"日"+Math.floor(remainMins%1440/60)+"時間":remainMins>=60?Math.floor(remainMins/60)+"時間"+(remainMins%60)+"分":remainMins+"分";
-    h+='<div style="display:flex;align-items:center;gap:12px"><button type="button" class="todocheck" style="--checkc:'+schedColor(ongoing.sched)+'" aria-label="完了にする" onclick="toggleDone(\''+ongoing.sched.id+"','"+ongoing.date+'\')"></button><div class="nowtitle" style="flex:1">'+esc(ongoing.sched.title)+'</div><button type="button" class="rowtrash" aria-label="ゴミ箱へ" onclick="deleteSchedById(\''+ongoing.sched.id+'\')">🗑</button></div>' 
+    h+='<div style="display:flex;align-items:center;gap:12px"><button type="button" class="todocheck" style="--checkc:'+schedColor(ongoing.sched)+'" aria-label="完了にする" onclick="toggleDone(\''+ongoing.sched.id+"','"+ongoing.date+'\')"></button><div class="nowtitle u-flex1" >'+esc(ongoing.sched.title)+'</div><button type="button" class="rowtrash" aria-label="ゴミ箱へ" onclick="deleteSchedById(\''+ongoing.sched.id+'\')">🗑</button></div>' 
    +'<div class="nextbox">いまの予定です（あと'+remain+'）<br><b>'+""+esc(ongoing.sched.title)+'</b><br>'
    +(ongoing.sched.time||"")+(ongoing.sched.endTime?"〜"+ongoing.sched.endTime:"")+'</div>';
  }else{
@@ -6933,9 +6933,9 @@ function scheduleHTML(){
  const cd=countdownList();
  const cdNames=data.schedCats.filter(c=>!c.archived&&c.countdown).map(c=>c.name).join("・");
  h+='<details class="acc"><summary>'+esc(cdNames||"カウントダウン")+helpBtn("countdown")
-  +((()=>{const nx=cd.find(o=>!o.done);return nx?'<br><span class="muted" style="font-weight:700">次：'+esc(nx.sched.title)+"　"+relDayLabel(nx.date)+"</span>"
-             :cd.length?'<br><span class="muted" style="font-weight:700">次：ありません（✓ 完了済み）</span>'
-             :'<br><span class="muted" style="font-weight:700">対象の予定はありません</span>'})())
+  +((()=>{const nx=cd.find(o=>!o.done);return nx?'<br><span class="muted u-fw700" >次：'+esc(nx.sched.title)+"　"+relDayLabel(nx.date)+"</span>"
+             :cd.length?'<br><span class="muted u-fw700" >次：ありません（✓ 完了済み）</span>'
+             :'<br><span class="muted u-fw700" >対象の予定はありません</span>'})())
   +'</summary><div class="inner">'+helpBox("countdown");
  const groups={};
  for(const o of cd){const ym=o.date.slice(0,7);(groups[ym]=groups[ym]||[]).push(o)}
@@ -7228,7 +7228,7 @@ function openMealAdd(){ui.mealAddOpen=true;render()}
 function closeMealAdd(){markStageSave(34);ui.mealAddOpen=false;render()}
 function pickMealType(type){ui.mealAddOpen=false;openMealType(type)}
 function mealAddSheetHTML(meals){
- const inner='<p class="muted" style="margin:0 0 12px">どの食事を記録しますか？</p>'
+ const inner='<p class="muted u-mb12" >どの食事を記録しますか？</p>'
   +'<div class="grid2">'+MEAL_TYPES.map(([id])=>{
    const meta=MEAL_META[id],ms=meals.filter(m=>m.type===id);
    const total=ms.reduce((s,m)=>s+mealKcalOf(m),0);
@@ -7270,7 +7270,7 @@ function mealPickerItems(f){
 function mealSelectedSummaryHTML(f){
  const sel=mealPickerItems(f);
  const total=Math.round(sel.reduce((a,{i})=>a+i.kcal*i.qty,0));
- let h='<div style="max-width:560px;margin:10px auto"><p class="muted" style="margin:0 0 6px">選択中：'+sel.length+'件　合計 '+num(total)+'kcal（食材タップで追加、−で減らす）</p>';
+ let h='<div style="max-width:560px;margin:10px auto"><p class="muted u-mb6" >選択中：'+sel.length+'件　合計 '+num(total)+'kcal（食材タップで追加、−で減らす）</p>';
  h+=sel.map(({i,idx})=>'<div class="row" style="align-items:center;gap:8px;padding:4px 0"><span class="grow" style="text-align:left!important;min-width:0"><b>'+esc(i.name)+'</b> <small>'+num(Math.round(i.kcal*i.qty))+'kcal</small></span><span class="qty"><button type="button" aria-label="'+esc(i.name)+'を減らす" onclick="changeQty('+idx+',-1)">−</button><b>'+i.qty+'</b><button type="button" aria-label="'+esc(i.name)+'を増やす" onclick="changeQty('+idx+',1)">＋</button></span></div>').join("");
  return h+"</div>";
 }
@@ -7585,7 +7585,7 @@ function mealPhotoFieldHTML(){
  let h='<div class="field"><span>写真（任意）'+helpBtn("mealPhoto")+'</span>'+helpBox("mealPhoto");
  if(f.photo){
   h+='<div class="mealphoto-row"><img class="mealphoto-thumb" src="'+f.photo+'" alt="食事の写真">'
-   +'<div class="btns" style="flex:1"><button type="button" class="btn" onclick="viewMealPhoto(\'form\')">拡大する</button>'
+   +'<div class="btns u-flex1" ><button type="button" class="btn" onclick="viewMealPhoto(\'form\')">拡大する</button>'
    +'<button type="button" class="btn danger" onclick="removeMealPhoto()">写真を削除</button></div></div>'
    +'<label class="field u-mt8" ><span>別の写真に変える</span>'
    +'<input type="file" accept="image/*" onchange="handleMealPhoto(this)"></label>';
@@ -7786,7 +7786,7 @@ function openExAdd(){ui.exAddOpen=true;render()}
 function closeExAdd(){ui.exAddOpen=false;render()}
 function pickExKind(kind){ui.exAddOpen=false;openExForm(kind)}
 function exAddSheetHTML(logs){
- const inner='<p class="muted" style="margin:0 0 12px">どの運動を記録しますか？'+helpBtn("exerciseKind")+"</p>"+helpBox("exerciseKind")
+ const inner='<p class="muted u-mb12" >どの運動を記録しますか？'+helpBtn("exerciseKind")+"</p>"+helpBox("exerciseKind")
   +'<div class="grid2">'+[["cardio","🏃","有酸素","#3da97c"],["strength","🏋️","筋トレ","#d96a63"]]
    .map(([kind,icon,name,color])=>{
     const ks=logs.filter(e=>e.kind===kind);
@@ -8019,7 +8019,7 @@ function financeHTML(){
  const total=data.accounts.filter(a=>!a.archived).reduce((s,a)=>s+balanceOf(a.id),0);
  /* 表面は実質あと使える額だけ。残高合計と口座ごとは折りたたみの中 */
  h+='<details class="acc" open><summary>残高'+helpBtn("financeBalance")+'</summary><div class="inner">'+helpBox("financeBalance")
-  +data.accounts.filter(a=>!a.archived).map(a=>'<div class="row rowtap" role="button" tabindex="0" onclick="ui.finAccountId=\''+a.id+'\';render()"><span class="grow">'+esc(a.name)+'</span><b style="font-size:20px" class="'+(balanceOf(a.id)<0?"neg":"")+'">'+yenHTML(balanceOf(a.id))+'</b><span class="chev">›</span></div>').join("")
+  +data.accounts.filter(a=>!a.archived).map(a=>'<div class="row rowtap" role="button" tabindex="0" onclick="ui.finAccountId=\''+a.id+'\';render()"><span class="grow">'+esc(a.name)+'</span><b class="'+(balanceOf(a.id)<0? u-fs20" neg":"")+'">'+yenHTML(balanceOf(a.id))+'</b><span class="chev">›</span></div>').join("")
   +'<div class="row" style="border-top:2px solid var(--line)"><span class="grow u-tal" ><b>合計</b></span><b style="font-size:20px">'+yenHTML(total)+'</b></div>'
   +"</div></details>";
  const ym=ui.finMonth,ms=monthSummary(ym);
@@ -8035,9 +8035,9 @@ function financeHTML(){
  h+='<details class="acc fin-tint-b fin-page" ontoggle="ui.finMonthOpen=this.open"'+(ui.finMonthOpen?" open":"")
   +'><summary>今月<span class="muted">　収支 '+yen(ms.balance)+'</span></summary><div class="inner">';
  h+='<div class="card" style="box-shadow:none;border:0;padding:0"><div class="btns" style="align-items:center"><button class="btn small" onclick="moveFinMonth(-1)">◀</button><b style="flex:1;text-align:center">'+ym.replace("-","年")+'月</b><button class="btn small" onclick="moveFinMonth(1)">▶</button></div>'
-  +'<div class="stats"><div><small>収入</small><b class="pos" style="font-size:24px">'+yenHTML(ms.income)+'</b></div>'
-  +'<div><small>支出</small><b class="neg" style="font-size:24px">'+yenHTML(ms.expense)+'</b></div>'
-  +'<div><small>収支</small><b style="font-size:24px" class="'+(ms.balance<0?"neg":"pos")+'">'+yenHTML(ms.balance)+"</b></div></div>";
+  +'<div class="stats"><div><small>収入</small><b class="pos u-fs24" >'+yenHTML(ms.income)+'</b></div>'
+  +'<div><small>支出</small><b class="neg u-fs24" >'+yenHTML(ms.expense)+'</b></div>'
+  +'<div><small>収支</small><b class="'+(ms.balance<0? u-fs24" neg":"pos")+'">'+yenHTML(ms.balance)+"</b></div></div>";
  const totals=catMonthTotals();
  const expAvg={},incAvg={};
  data.expenseCats.forEach(c=>{const a=catAverage(totals.exp,c.id,ym);if(a)expAvg[c.id]=a});
@@ -8112,9 +8112,9 @@ function financeHTML(){
  h+='<details class="acc fin-tint-b fin-page u-mt10"  ontoggle="ui.finRecordsOpen=this.open"'+(ui.finRecordsOpen?" open":"")
   +'><summary>記録<span class="muted">　'+ym.replace("-","年")+'月・'+txs.length+'件</span></summary><div class="inner">'+helpBox("financeRecord")
   +'<div class="btns" style="margin:4px 0 8px">'
-  +'<button type="button" class="btn small" style="flex:1;order:0" onclick="moveFinMonth(-1)">先月</button>'
+  +'<button type="button" class="btn small u-flex1o"  onclick="moveFinMonth(-1)">先月</button>'
   +'<button type="button" class="btn small'+(ym===today().slice(0,7)?" primary":"")+'" style="flex:1;order:0" onclick="ui.finMonth=today().slice(0,7);render()">今月</button>'
-  +'<button type="button" class="btn small" style="flex:1;order:0" onclick="moveFinMonth(1)">翌月</button></div>'
+  +'<button type="button" class="btn small u-flex1o"  onclick="moveFinMonth(1)">翌月</button></div>'
   +(txs.length?txs.map(txRow).join("")
     :emptyHTML("この月の記録はありません。",'<button class="btn primary" onclick="openFinForm()">＋ 記録する</button>'))
   +'</div></details>';
@@ -8149,15 +8149,15 @@ function accountHistoryHTML(id){
   const sign=t.type==="income"?"+":t.type==="expense"?"−":(t.toAccountId===id?"+":"−");
   return '<div class="row rowtap" onclick="editFin(\''+t.id+'\')"><span class="grow u-tal" ><b>'+title+'</b><small>'+sub+'</small></span><b class="'+(sign==="+"?"pos":"neg")+'">'+sign+yen(t.amount)+'</b><span class="chev">›</span></div>'};
  const body='<p style="margin:4px 0"><span class="bignum">'+yenHTML(balanceOf(id))+'</span></p>'
-  +'<div class="btns" style="margin:8px 0">'
+  +'<div class="btns u-m8" >'
   +[["week","先週"],["month","今月"],["3m","3ヶ月"]].map(x=>'<button type="button" class="btn small'+((ui.finAccountPeriod||"month")===x[0]?" primary":"")+'" style="flex:1;order:0" onclick="ui.finAccountPeriod=\''+x[0]+'\';render()">'+x[1]+'</button>').join("")
   +'</div>'
-  +((ui.finAccountPeriod||"month")==="month"?'<div class="btns" style="margin:8px 0">'
-  +'<button type="button" class="btn small" style="flex:1;order:0" onclick="ui.finAccountMonth=shiftMonth(ui.finAccountMonth||today().slice(0,7),-1);render()">先月</button>'
+  +((ui.finAccountPeriod||"month")==="month"?'<div class="btns u-m8" >'
+  +'<button type="button" class="btn small u-flex1o"  onclick="ui.finAccountMonth=shiftMonth(ui.finAccountMonth||today().slice(0,7),-1);render()">先月</button>'
   +'<button type="button" class="btn small'+(ym===today().slice(0,7)?" primary":"")+'" style="flex:1;order:0" onclick="ui.finAccountMonth=today().slice(0,7);render()">今月</button>'
-  +'<button type="button" class="btn small" style="flex:1;order:0" onclick="ui.finAccountMonth=shiftMonth(ui.finAccountMonth||today().slice(0,7),1);render()">翌月</button></div>':"")
-  +'<p class="muted" style="margin:4px 0">'+ym.replace("-","年")+'月　入った '+yen(inSum)+'／出た '+yen(outSum)+'</p>'
-  +'<p class="muted" style="margin:4px 0">'+year+'年　出た合計 '+yen(yearOut)+'／月平均 '+yen(Math.round(yearOut/12))+'</p>'
+  +'<button type="button" class="btn small u-flex1o"  onclick="ui.finAccountMonth=shiftMonth(ui.finAccountMonth||today().slice(0,7),1);render()">翌月</button></div>':"")
+  +'<p class="muted u-m4" >'+ym.replace("-","年")+'月　入った '+yen(inSum)+'／出た '+yen(outSum)+'</p>'
+  +'<p class="muted u-m4" >'+year+'年　出た合計 '+yen(yearOut)+'／月平均 '+yen(Math.round(yearOut/12))+'</p>'
   +(Object.keys(catTotals).length?'<div class="card" style="box-shadow:none;border:2px solid var(--line)"><b>カテゴリ別（この月）</b>'
     +Object.entries(catTotals).sort((a,b)=>b[1]-a[1]).map(e=>'<div class="row"><span class="grow">'+esc(e[0])+'</span><b>'+yen(e[1])+'</b></div>').join("")+'</div>':"")
   +'<p class="muted">取引履歴 '+txs.length+'件（新着が上）</p>'
@@ -8179,14 +8179,14 @@ function categoryHistoryHTML(cid,type){
  const yearSum=all.filter(t=>t.date.slice(0,4)===year).reduce((a,t)=>a+t.amount,0);
  const row=t=>'<div class="row rowtap" onclick="editFin(\''+t.id+'\')"><span class="grow u-tal" ><b>'+esc(c.name)+'</b><small>'+dateLabel(t.date)+'・'+accName(t.accountId)+(t.memo?"／"+esc(t.memo):"")+'</small></span><b class="'+(type==="income"?"pos":"neg")+'">'+(type==="income"?"+":"−")+yen(t.amount)+'</b><span class="chev">›</span></div>';
  const body='<p style="margin:4px 0"><span class="bignum">'+yenHTML(sum)+'</span></p>'
-  +'<div class="btns" style="margin:8px 0">'
+  +'<div class="btns u-m8" >'
   +[["week","先週"],["month","今月"],["3m","3ヶ月"]].map(x=>'<button type="button" class="btn small'+(period===x[0]?" primary":"")+'" style="flex:1;order:0" onclick="ui.finCatPeriod=\''+x[0]+'\';render()">'+x[1]+'</button>').join("")
   +'</div>'
-  +(period==="month"?'<div class="btns" style="margin:8px 0">'
-   +'<button type="button" class="btn small" style="flex:1;order:0" onclick="ui.finCatMonth=shiftMonth(ui.finCatMonth||today().slice(0,7),-1);render()">先月</button>'
+  +(period==="month"?'<div class="btns u-m8" >'
+   +'<button type="button" class="btn small u-flex1o"  onclick="ui.finCatMonth=shiftMonth(ui.finCatMonth||today().slice(0,7),-1);render()">先月</button>'
    +'<button type="button" class="btn small'+(ym===today().slice(0,7)?" primary":"")+'" style="flex:1;order:0" onclick="ui.finCatMonth=today().slice(0,7);render()">今月</button>'
-   +'<button type="button" class="btn small" style="flex:1;order:0" onclick="ui.finCatMonth=shiftMonth(ui.finCatMonth||today().slice(0,7),1);render()">翌月</button></div>':"")
-  +'<p class="muted" style="margin:4px 0">'+year+'年　合計 '+yen(yearSum)+'／月平均 '+yen(Math.round(yearSum/12))+'</p>'
+   +'<button type="button" class="btn small u-flex1o"  onclick="ui.finCatMonth=shiftMonth(ui.finCatMonth||today().slice(0,7),1);render()">翌月</button></div>':"")
+  +'<p class="muted u-m4" >'+year+'年　合計 '+yen(yearSum)+'／月平均 '+yen(Math.round(yearSum/12))+'</p>'
   +'<p class="muted">履歴 '+txs.length+'件（新着が上）</p>'
   +(txs.length?txs.map(row).join(""):'<p class="muted">この期間の記録はありません。</p>')
   +'<button type="button" class="btn primary full u-mt16"  onclick="ui.finCatId=null;render()">閉じる</button>';
@@ -8251,7 +8251,7 @@ function finBalancePanelHTML(){
  const total=data.accounts.filter(a=>!a.archived).reduce((sum,a)=>sum+balanceOf(a.id),0);
  return '<div id="fin-balance-panel" style="position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))">'
   +'<div style="display:flex;align-items:center;gap:10px"><button type="button" class="sheet-close" onclick="ui.finBalanceOpen=false;render()">✕ 閉じる</button><h2 class="h2" style="flex:1;margin:0">残高</h2></div>'
-  +'<p class="muted" style="margin:6px 0">合計 '+yen(total)+'</p>'
+  +'<p class="muted u-m6" >合計 '+yen(total)+'</p>'
   +data.accounts.filter(a=>!a.archived).map(a=>'<div class="row"><span class="grow u-tal" ><b>'+esc(a.name)+'</b></span><b>'+yen(balanceOf(a.id))+'</b></div>').join("")
   +(finBalanceRowsHTML()?'<div class="fin-balance u-mt14" >'+finBalanceRowsHTML()+'</div>':"")
   +'<button type="button" class="btn primary full u-mt16"  onclick="ui.finBalanceOpen=false;render()">閉じる</button></div>';
@@ -9643,10 +9643,10 @@ function draftHTML(){
       +'</div>'
      :'<div class="field"><span>'+(d.data.type==="income"?"入金先":"支払い口座")+'</span>'+chips(accs.map(a=>({id:a.id,name:a.name+" "+(a.id==="credit"?"あと払い":yen(balanceOf(a.id))),color:a.color})),d.data.accountId,"draftSetAcc")+'</div>')
    +'<label class="field"><span>メモ（店名・品名）</span><input type="text" value="'+esc(d.data.memo||"")+'" onchange="draftSetMemo(this.value)"></label>'
-   +'<p class="muted" style="margin:6px 0">'+dateLabel(d.data.date)+'・'+esc(accName(d.data.accountId))+'残高 '+yen(bal)+' → 記録後 <b class="'+(short?"neg":"")+'">'+yen(after)+'</b>'+(short?'（残高が足りません）':'')+'</p>'
+   +'<p class="muted u-m6" >'+dateLabel(d.data.date)+'・'+esc(accName(d.data.accountId))+'残高 '+yen(bal)+' → 記録後 <b class="'+(short?"neg":"")+'">'+yen(after)+'</b>'+(short?'（残高が足りません）':'')+'</p>'
    +balanceFixHTML("draft",d.data.accountId,d.data.type==="expense"?d.data.amount:0,"","draftSetAcc",{paypayTopup:d.data.type==="expense"})
-   +(d.keyword?'<p class="muted" style="margin:6px 0">キーワード「'+esc(d.keyword)+'」で読み取ったよ</p>':"")
-   +(d.learned?'<p class="muted" style="margin:6px 0">前に直してくれた組み合わせで読み取ったよ</p>':"")
+   +(d.keyword?'<p class="muted u-m6" >キーワード「'+esc(d.keyword)+'」で読み取ったよ</p>':"")
+   +(d.learned?'<p class="muted u-m6" >前に直してくれた組み合わせで読み取ったよ</p>':"")
    +'<div class="btns"><button class="btn primary wiz-main" onclick="saveDraft()">'+(d.askAccount&&!d.accountChosen?"この支払いで保存":"この内容で保存")+'</button>'
    +'<button class="btn" onclick="markStageSave(90);ui.draft=null;render()">キャンセル</button></div></div></div>';
  }
@@ -10816,7 +10816,7 @@ function pickMemoAdd(kind){
 }
 function memoAddSheetHTML(){
  const cur=validFolderId(ui.noteFolderId,"memo")?byId(data.folders,ui.noteFolderId):null;
- const inner='<p class="muted" style="margin:0 0 12px">何を追加しますか？'+(cur?'（いま「'+esc(cur.name)+'」の中）':"")+"</p>"
+ const inner='<p class="muted u-mb12" >何を追加しますか？'+(cur?'（いま「'+esc(cur.name)+'」の中）':"")+"</p>"
   +'<div class="memo-add-grid">'
   +'<button type="button" class="catbtn mealcard" style="--c:#e09a4e" onclick="pickMemoAdd(\'folder\')"><b>フォルダ</b><small>まとめる場所</small></button>'
   +'<button type="button" class="catbtn mealcard" style="--c:#5aa7c2" onclick="pickMemoAdd(\'note\')"><b>メモ</b><small>文章を書く</small></button>'
@@ -11002,7 +11002,7 @@ function noteDueBoxHTML(n,locked){
   +'<span class="mm-fold-toggle">'+(open?"閉じる ▲":"開く ▼")+'</span></button>';
  if(!open)return h+"</div>";
  h+='<div class="mm-due-head u-mt8" >'
-  +(has?(n.todoDone?'<span class="mm-due-done">✓ 完了</span>':'<span class="tagchip memo">Todoに出ています</span>'):'<span class="muted" style="font-weight:700">付けるとTodoリストにも出ます</span>')
+  +(has?(n.todoDone?'<span class="mm-due-done">✓ 完了</span>':'<span class="tagchip memo">Todoに出ています</span>'):'<span class="muted u-fw700" >付けるとTodoリストにも出ます</span>')
   +helpBtn("memoDue")+'</div>'+helpBox("memoDue");
  h+='<div class="mm-due-fields">'
   +'<input type="date" id="mm-due" aria-label="期限の日付" value="'+esc(has?n.due:"")+'"'+(locked?" disabled":"")
@@ -11049,7 +11049,7 @@ function noteEditorHTML(){
  h+='<div class="btns mm-editor-head">'
   +'<input type="text" class="mm-title" id="mm-title" placeholder="タイトル" value="'+esc(n.title||"")+'" '
   +(locked?"readonly":"")+' oninput="memoTitleInput(this)" onfocus="memoTitleFocus(this)" style="flex:2;min-width:0">'
-  +'<button class="btn danger" style="flex:none" onclick="trashMemoItem(\'note\',\''+n.id+'\')">🗑</button></div>';
+  +'<button class="btn danger u-flexnone"  onclick="trashMemoItem(\'note\',\''+n.id+'\')">🗑</button></div>';
  h+='<div class="mm-tools">'+starHTML("notes",n.id,n.stars)
   +'<button class="btn small" onclick="memoInsertDate()"'+(locked?" disabled":"")+'>日付</button>'
   +'<button class="btn small" onclick="memoInsertTime()"'+(locked?" disabled":"")+'>時刻</button>'
@@ -12130,7 +12130,7 @@ function pickTodoAdd(kind){
 }
 function todoAddSheetHTML(){
  const cur=validFolderId(ui.todoFolderId,"memo")?byId(data.folders,ui.todoFolderId):null;
- const inner='<p class="muted" style="margin:0 0 12px">何を追加しますか？'+(cur?'（いま「'+esc(cur.name)+'」の中）':"")+"</p>"
+ const inner='<p class="muted u-mb12" >何を追加しますか？'+(cur?'（いま「'+esc(cur.name)+'」の中）':"")+"</p>"
   +'<div class="grid2">'
   +'<button type="button" class="catbtn mealcard" style="--c:#3da97c" onclick="pickTodoAdd(\'todo\')"><b>Todo</b><small>やることを追加</small></button>'
   +'<button type="button" class="catbtn mealcard" style="--c:#e09a4e" onclick="pickTodoAdd(\'list\')"><b>リスト</b><small>まとめる場所</small></button>'
@@ -12363,7 +12363,7 @@ function pickContactAdd(kind){
 }
 function contactAddSheetHTML(){
  const cur=validFolderId(ui.contactFolderId,"contacts")?byId(data.folders,ui.contactFolderId):null;
- const inner='<p class="muted" style="margin:0 0 12px">何を追加しますか？'+(cur?'（いま「'+esc(cur.name)+'」の中）':"")+"</p>"
+ const inner='<p class="muted u-mb12" >何を追加しますか？'+(cur?'（いま「'+esc(cur.name)+'」の中）':"")+"</p>"
   +'<div class="grid2">'
   +'<button type="button" class="catbtn mealcard" style="--c:#d97bb5" onclick="pickContactAdd(\'contact\')"><b>連絡先</b><small>名前・電話など</small></button>'
   +'<button type="button" class="catbtn mealcard" style="--c:#e09a4e" onclick="pickContactAdd(\'folder\')"><b>フォルダ</b><small>まとめる場所</small></button>'
@@ -13023,6 +13023,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.36.59","繰り返すインラインstyleをさらにクラス化。見た目・動作・既存の記録はそのまま"],
  ["2026年12月23日","v10.36.58","画面ごとの関数に区切りコメントを追加し、探しやすく整理。見た目・動作・既存の記録はそのまま"],
  ["2026年12月23日","v10.36.57","最終CSSの!importantを減らし、詳細度で統一。見た目・動作・既存の記録はそのまま"],
  ["2026年12月23日","v10.36.56","繰り返すインラインstyleをユーティリティクラスへ移行開始。見た目・動作・既存の記録はそのまま"],
@@ -13778,7 +13779,7 @@ function settingsHTML(){
   +'<span>22時〜朝6時は自動で暗くする</span><span class="switch-state">'+((!data.display||data.display.autoNightDark!==false)?"ON":"OFF")+'</span></div>'
   +'<p class="muted">深夜の入力で目が疲れにくくなります。朝6時になると元の表示に戻ります。</p></div></details>';
  h+='<details class="acc"><summary>片手モード・動き・お気に入り</summary><div class="inner">'
-  +'<p class="muted" style="margin:0 0 6px">片手モード：＋ボタンと登録ボタンを、親指が届く側に寄せます。</p>'
+  +'<p class="muted u-mb6" >片手モード：＋ボタンと登録ボタンを、親指が届く側に寄せます。</p>'
   +'<div class="chips">'+[["left","左利き"],["right","右利き"],["normal","通常"]].map(([id,name])=>'<button type="button" class="chip'+(handMode()===id?" on":"")+'" style="--c:#3d9dbd" onclick="setHandMode(\''+id+'\')">'+name+"</button>").join("")+"</div>"
   +'<div class="switchrow u-mt12" ><label class="switch"><input type="checkbox" '+(reduceMotionOn()?"checked":"")+' onchange="setReduceMotion(this.checked)"><span class="track"></span></label>'
   +'<span>動きを減らす（アニメーションを止める）</span><span class="switch-state">'+(reduceMotionOn()?"ON":"OFF")+'</span></div>'
@@ -15235,7 +15236,7 @@ button.btn:has(>br){flex-direction:column!important}
 .sched-full .savebtn{min-height:48px!important;margin-top:6px}
 
 /* --- ios-utils-v1 --- */
-.u-mt8{margin-top:8px}.u-mt10{margin-top:10px}.u-mt12{margin-top:12px}.u-mt14{margin-top:14px}.u-mt16{margin-top:16px}.u-m0{margin:0}.u-tal{text-align:left}
+.u-mt8{margin-top:8px}.u-mt10{margin-top:10px}.u-mt12{margin-top:12px}.u-mt14{margin-top:14px}.u-mt16{margin-top:16px}.u-m0{margin:0}.u-tal{text-align:left}.u-flex1{flex:1}.u-flex1o{flex:1;order:0}.u-flexnone{flex:none}.u-m4{margin:4px 0}.u-m6{margin:6px 0}.u-m8{margin:8px 0}.u-mb6{margin:0 0 6px}.u-mb12{margin:0 0 12px}.u-fw700{font-weight:700}.u-fw800{font-weight:800}.u-fs20{font-size:20px}.u-fs22{font-size:22px}.u-fs24{font-size:24px}
 /* --- ios-tokens-v2 --- */
 :root{--ios-space-1:4px;--ios-space-2:8px;--ios-space-3:12px;--ios-space-4:16px;--ios-space-5:20px;--ios-icon:60px;--ios-icon-radius:13.5px;--ios-badge:30px;--ios-badge-radius:8px;--ios-font-body:17px;--ios-font-sub:15px;--ios-font-caption:13px;--ios-font-title:20px;--ios-btn-min-h:44px;--ios-chip-min-h:36px;--ios-card-pad:16px}
 .card,details.acc,.setcard,.sumcard,.foldercard,.app-tile,.quick-tile,.catbtn,.homelink{border-radius:var(--ios-radius-card)}
