@@ -3772,17 +3772,26 @@ function appsHTML(){
  }
  return h;
 }
+function quickAddLayout(){return data.display&&data.display.quickAddLayout==="list"?"list":"grid"}
+function setQuickAddLayout(v){if(!data.display||typeof data.display!=="object")data.display={};data.display.quickAddLayout=v;save();render()}
 function quickAddHTML(){
  if(!ui.quickAdd)return "";
  const items=[["schedule","📅","予定","日時を決める"],["meal","🍚","食事","食べたもの"],["exercise","🏃","運動","有酸素・筋トレ"],["finance","👛","家計簿","収入か支出"],["memo","📝","メモ","一文・文章"],["contact","📇","連絡帳","病院・お店など"]];
- return '<div class="mm-overlay" onclick="if(event.target===this){ui.quickAdd=false;render()}"><div class="mm-sheet">'
-    +'<div style="display:flex;align-items:center;gap:12px"><h2 class="h2" style="flex:1;text-align:center;white-space:nowrap;margin:0">何を記録しますか？</h2><button type="button" class="btn small" style="flex:none;width:auto" onclick="ui.quickAdd=false;render()">閉じる</button></div>' 
-  +'<div class="quick-grid">'+items.map(([id,icon,name,sub])=>'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;startWizard(\''+id+'\')"><span style="font-size:26px">'+icon+'</span><b>'+name+'</b><small>'+sub+'</small></button>').join("")
+ const layout=quickAddLayout();
+ const tile=([id,icon,name,sub])=>'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;startWizard(\''+id+'\')"><span style="font-size:26px">'+icon+'</span><b>'+name+'</b><small>'+sub+'</small></button>';
+ return '<div class="quickadd-full" role="dialog" aria-label="何を記録しますか？">'
+  +'<div class="quickadd-head"><button type="button" class="sheet-close" onclick="ui.quickAdd=false;render()">✕ 閉じる</button><b>何を記録しますか？</b><span class="sp"></span></div>'
+  +'<div class="quickadd-toggle" role="group" aria-label="表示の切り替え">'
+  +'<button type="button" class="chip'+(layout==="grid"?" on":"")+'" aria-pressed="'+(layout==="grid")+'" onclick="setQuickAddLayout(\'grid\')">2列</button>'
+  +'<button type="button" class="chip'+(layout==="list"?" on":"")+'" aria-pressed="'+(layout==="list")+'" onclick="setQuickAddLayout(\'list\')">縦1列</button></div>'
+  +'<div class="quick-grid'+(layout==="list"?" quick-list":"")+'">'+items.map(tile).join("")
   +'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;tab=\'quickinput\';ui.draft={kind:\'water\',keyword:\'水 1杯\',lines:[\'水分を記録します\',\'水 1杯\'],data:{date:today(),cups:1}};render()"><span style="font-size:26px">💧</span><b>水 1杯</b><small>水分を記録</small></button></div>'
   +'<button type="button" class="btn full" style="margin-top:14px" onclick="ui.quickAdd=false;go(\'quickinput\')">かんたん入力で記録</button>'
-  +'</div></div>';
+  +'</div>';
 }
+
 function go(t){
+ ui.headMenu=false;
  if(t==="apps")t="home"; /* v10.30.0: 旧「アプリ」タブはホームへ集約 */
  if(t==="memotodo")t=memoTodoSide();
  if(!ui._backNav&&typeof tab!=="undefined"&&tab&&tab!==t){
@@ -3992,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.33.2";
+const APP_VERSION="v10.34.1";
 const APP_BUILD="2026/12/22 02:05";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4088,12 +4097,17 @@ function appHeadHTML(o){
  return '<div class="apphead"><div class="apphead-row">'+left
   +(o.logo?'<div class="logo">'+o.logo+'</div>':"")
   +'<div class="apphead-title"><h2>'+o.title+'</h2></div>'
-  +'<div class="apphead-right"><div class="apphead-btns">'+diaryBtnHTML()+refreshBtnHTML()+settingsBtnHTML()+homeBtn+'</div></div></div>'
+  +'<div class="apphead-right">'+headMenuHTML()+'</div></div>'
   +(sub?'<p class="apphead-sub">'+sub+'</p>':"")
   +tutorialBannerHTML()+'</div>'+(o.back?"":pageGuideHTML());
 }
 function menuBtnHTML(){
  return '<button type="button" class="menubtn" aria-label="メニューを開く" onclick="openDrawer()">☰</button>';
+}
+function headMenuHTML(){
+ const open=!!ui.headMenu;
+ return '<div class="headmenu-wrap"><button type="button" class="headmenu-ver" aria-haspopup="menu" aria-expanded="'+open+'" aria-label="メニュー（会議室・更新・設定）" onclick="ui.headMenu=!ui.headMenu;render()">'+APP_VERSION+'</button>'
+  +(open?'<div class="headmenu" role="menu">'+diaryBtnHTML()+refreshBtnHTML()+settingsBtnHTML()+'</div>':"")+'</div>';
 }
 function refreshBtnHTML(){
  return '<button type="button" class="setbtn refreshbtn" aria-label="最新版に更新" title="最新版に更新（記録は消えません）" onclick="reloadFresh(this)">更新</button>';
@@ -4203,12 +4217,13 @@ function toggleHelp(id,ev){
  const btn=ev&&ev.currentTarget?ev.currentTarget:null;
  if(btn&&btn.setAttribute)btn.setAttribute("aria-expanded",open?"true":"false");
 }
-function drawerItemHTML(icon,name,sub,onclick,active,badge,homeId){
+function drawerItemHTML(icon,name,sub,onclick,active,badge,homeId,homeKind){
  let sw="";
  if(homeId){
   const layout=homeLayout();
-  const it=layout.apps.find(x=>x.id===homeId);
-  if(it)sw=homeSwitchHTML("apps",homeId,it.visible,name);
+  const kind=homeKind||"apps";
+  const it=layout[kind].find(x=>x.id===homeId);
+  if(it)sw=homeSwitchHTML(kind,homeId,it.visible,name);
  }
  return '<div class="drawer-item'+(active?" on":"")+'">'
   +'<button type="button" class="drawer-main" onclick="'+onclick+'">'
@@ -4249,7 +4264,10 @@ function drawerHTML(){
   h+=drawerItemHTML(icon,name,subs[id]||"","drawerGo('"+id+"')",active,badge?badgeLabel(badge):"",id==="memotodo"?"memo":id);
  }
  h+='<div class="drawer-sec">便利な入口</div>'
-  +(morningVisible()?drawerItemHTML("🌅","朝の確認リスト","あと"+morningRemaining()+"件（体重・水・予定・Todo）","openMorning()",tab==="home"&&ui.homeOpen==="morning",badgeLabel(morningRemaining())):"")
+  +drawerItemHTML("🌅","朝の確認リスト","あと"+morningRemaining()+"件（体重・水・予定・Todo）","openMorning()",tab==="home"&&ui.homeOpen==="morning",badgeLabel(morningRemaining()),"morning","widgets")
+  +drawerItemHTML("🌤️","天気","1時間ごとの天気","drawerWeather()",false,"","weather","widgets")
+  +drawerItemHTML("🕐","NOW","次の予定","drawerGo('schedule')",tab==="schedule","","now","widgets")
+  +drawerItemHTML("💧","水","今日の水分","drawerGo('exercise')",tab==="exercise","","water","widgets")
   +drawerItemHTML("📈","傾向と対策","食事・運動・体重の判定","drawerGo('trend')",tab==="trend","","trend")
   +drawerItemHTML("🕐","1日のタイムライン","予定・食事・運動・家計簿・Todoと記録カレンダー","drawerGo('timeline')",tab==="timeline","")
   +drawerItemHTML("🔍","横断検索","メモ・予定・家計簿・連絡帳・Todo","drawerGo('search')",tab==="search","")
@@ -4287,6 +4305,7 @@ function closeDrawer(){if(ui.drawerPinned)return;
  setTimeout(()=>{if(!ui._drawerShown){ui.drawerOpen=false;renderDrawer();syncSheetScrollLock()}},280);
 }
 function drawerGo(t){go(t)}
+function drawerWeather(){ui.weatherOpen=true;go('home')}
 function drawerAction(kind){
  ui.drawerOpen=false;ui._drawerShown=false;
  if(document.body&&document.body.style)document.body.style.overflow="";
@@ -4836,8 +4855,8 @@ function render(){
  };
  $("nav").innerHTML=
   '<button class="'+(tab==="home"?"on":"")+'" onclick="go(\'home\')"><span class="ico">🏠</span>今日</button>'
-  +'<button class="'+(tab==="timeline"?"on":"")+'" onclick="go(\'timeline\')"><span class="ico">🕐</span>記録</button>'
-  +'<button class="nav-plus" aria-label="記録を追加" onclick="ui.quickAdd=true;render()">＋</button>'
+  +'<button class="'+(tab==="timeline"?"on":"")+'" onclick="go(\'timeline\')"><span class="ico">🕐</span>履歴</button>'
+  +'<button class="'+(ui.quickAdd?"on":"")+'" aria-label="記録を追加" onclick="ui.quickAdd=true;render()"><span class="ico">＋</span>追加</button>'
   +'<button class="'+(tab==="search"?"on":"")+'" onclick="go(\'search\')"><span class="ico">🔍</span>検索</button>';
  const warn=saveFailureBannerHTML();
  const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,quickinput:quickInputHTML,apps:appsHTML,budget:budgetHTML,speech:speechHTML,feedback:feedbackHTML,pending:pendingHTML};
@@ -5868,8 +5887,8 @@ function weatherHTML(){
  const w=weatherPlace();
  maybeFetchWeather();
  if(!w.pref||!w.city){
-  return '<div class="weatherline"><span class="wico">🌤️</span>'
-   +'<span class="wmain">今日の天気<small>設定のプロフィールで県・市を入れると、ここに出ます</small></span>'
+  return '<div class="weatherline weather-slim"><span class="wico">🌤️</span>'
+   +'<span class="wmain">天気<small>設定で県・市を入れると出ます</small></span>'
    +'<button type="button" class="btn small blue" onclick="go(\'settings\')">入れる</button></div>';
  }
  const c=weatherCacheData();
@@ -5877,41 +5896,30 @@ function weatherHTML(){
  const loading=weatherState.status==="loading"&&weatherState.key===weatherKey();
  const failed=weatherState.status==="error"&&weatherState.key===weatherKey();
  if(!usable){
-  return '<div class="weatherline"><span class="wico">🌤️</span>'
-   +'<span class="wmain">'+esc(w.pref+w.city)+'の天気<small>'
-   +(loading?"取得しています…":failed?"取得できませんでした。通信を確認してください":"まだ取得していません")
+  return '<div class="weatherline weather-slim"><span class="wico">🌤️</span>'
+   +'<span class="wmain">'+esc(w.city)+'<small>'
+   +(loading?"取得しています…":failed?"取得できませんでした":"まだ取得していません")
    +'</small></span>'
-   +helpBtn("weather")
-   +'<button type="button" class="btn small blue weather-refresh" onclick="refreshWeather()">'+(loading?"…":"更新")+'</button></div>';
+   +'<button type="button" class="btn small weather-refresh" aria-label="天気を更新" onclick="event.stopPropagation();refreshWeather()">'+(loading?"…":"↻")+'</button></div>';
  }
- const dailyInfo=weatherCodeInfo(usable.code);
  const currentInfo=weatherCodeInfo(usable.currentCode===null||usable.currentCode===undefined
   ?usable.code:usable.currentCode);
  const r1=v=>v===null||v===undefined?"—":String(Math.round(Number(v)));
  const temp1=v=>v===null||v===undefined?"":(Math.round(Number(v)*10)/10).toFixed(1);
  const parts=[];
- if(usable.tempMax!==null&&usable.tempMax!==undefined)parts.push("最高"+r1(usable.tempMax)+"°");
- if(usable.tempMin!==null&&usable.tempMin!==undefined)parts.push("最低"+r1(usable.tempMin)+"°");
- if(usable.precipProb!==null&&usable.precipProb!==undefined)parts.push("降水確率"+r1(usable.precipProb)+"%");
+ if(usable.precipProb!==null&&usable.precipProb!==undefined)parts.push("降水"+r1(usable.precipProb)+"%");
  if(usable.currentWind!==null&&usable.currentWind!==undefined)parts.push("風"+r1(usable.currentWind)+"m/s");
- const sub=esc(w.pref+w.city)
-  +(parts.length?"・"+parts.join("／"):"")
+ const sub=esc(w.city)+(parts.length?"・"+parts.join("・"):"")
   +(failed?"・更新できませんでした":loading?"・更新中…":"");
- const feel=weatherTempFeel(usable.currentTemp);
- return '<div class="weather-card"><div class="weatherline"><span class="wico">'+currentInfo[0]+'</span>'
-  +'<span class="wmain"><span class="wnowlabel">今の天気</span>' 
+ return '<div class="weather-card weather-slim-card"><div class="weatherline weather-slim" role="button" tabindex="0" aria-expanded="'+(!!ui.weatherOpen)+'" aria-label="天気の詳細" onclick="toggleWeatherDetail()">'
+  +'<span class="wico">'+currentInfo[0]+'</span>'
+  +'<span class="wmain">'
   +(usable.currentTemp!==null&&usable.currentTemp!==undefined
-   ?'　<span class="wnowtemp">'+temp1(usable.currentTemp)+'℃</span>'
-    +(feel?'　<span class="wfeel">'+esc(feel)+'</span>':""):"")
+   ?'<span class="wnowtemp">'+temp1(usable.currentTemp)+'℃</span>':"")
   +'<small>'+sub+'</small></span>'
-  +helpBtn("weather")
-  +'<button type="button" class="btn small weather-refresh" aria-label="天気を更新" onclick="refreshWeather()">⟳</button></div>'
-  +'<button type="button" class="weather-toggle" aria-expanded="'+(!!ui.weatherOpen)
-  +'" onclick="toggleWeatherDetail()">1時間ごとの天気を'
-  +(ui.weatherOpen?"閉じる ▲":"見る ›")+'</button>'
+  +'<button type="button" class="btn small weather-refresh" aria-label="天気を更新" onclick="event.stopPropagation();refreshWeather()">↻</button></div>'
   +(ui.weatherOpen?weatherHourlyHTML(usable):"")
-  +'</div>'
-  +helpBox("weather");
+  +'</div>';
 }
 
 /* ---------- ホーム ---------- */
@@ -5987,7 +5995,7 @@ function weightCardHTML(){
   +weightChart()+weightListHTML(14)+"</div></details></div>";
 }
 /* ---------- v10.30.0: HOMEウィジェット＋4列アプリアイコン ---------- */
-const HOME_WIDGETS=[["weather","天気・一言"],["progress","今日の進み具合"],["quickmemo","クイックメモ"]];
+const HOME_WIDGETS=[["morning","朝の確認"],["weather","天気"],["now","NOW"],["water","水"],["progress","今日の進み具合"],["quickmemo","クイックメモ"]];
 const HOME_APPS=[["schedule","📅","予定","#ffe1e1"],["meal","🍚","食事","#ffe4cf"],["exercise","🏃","運動","#dff3e6"],
  ["memo","📝","メモ","#fff0c2"],["trend","✨","インサイト","#e6defc"],["finance","👛","家計簿","#dbeafe"],
  ["budget","📒","簡易家計簿","#dff3e6"],["contacts","📇","連絡帳","#ffe1e1"],["quickinput","✏️","かんたん入力","#fff0c2"],
@@ -6048,9 +6056,17 @@ const memoTitle=titleInput||firstLine.slice(0,40)||("クイックメモ "+dateLa
  ui.homeQuickMemoDraft="";ui.homeQuickMemoTitle="";markStage(76);save();toast("メモに保存しました");render();
 }
 function homeWidgetHTML(id){
+ if(id==="morning"){
+  return '<section class="home-widget" aria-label="朝の確認">'+morningEntryHTML()+speechRowHTML()+'</section>';
+ }
  if(id==="weather"){
-  return '<section class="home-widget" aria-label="天気・一言">'
-   +'<p class="home-widget-oneline">今日を記録して、明日を楽に</p>'+weatherHTML()+'</section>';
+  return '<section class="home-widget" aria-label="天気">'+weatherHTML()+'</section>';
+ }
+ if(id==="now"){
+  return '<section class="home-widget" aria-label="NOW">'+nowCardHTML()+'</section>';
+ }
+ if(id==="water"){
+  return '<section class="home-widget" aria-label="水">'+homeWaterHTML()+'</section>';
  }
  if(id==="progress"){
   const st=streakInfo(),b=balanceToday(),bd=navBadges();
@@ -6076,7 +6092,7 @@ function homeWidgetHTML(id){
 }
 function homeAppGridHTML(layout){
  const visible=layout.apps.filter(x=>x.visible);
- if(!visible.length)return '<p class="muted">表示中のアイコンがありません。「編集」から追加できます。カテゴリは左メニューからも開けます。</p>';
+ if(!visible.length)return ui.homeEdit?'<p class="muted">表示中のアイコンがありません。</p>':"";
  return '<div class="home-app-grid" aria-label="アプリ">'
   +visible.map(x=>{
     const app=HOME_APPS.find(a=>a[0]===x.id);
@@ -6147,12 +6163,12 @@ return h+'</div>';
 }
 function homeLayoutHTML(){
  const layout=homeLayout();
- let h='<div class="home-editrow"><span class="group-label" style="margin:0">ウィジェット</span>'
+ let h='<div class="home-editrow" style="justify-content:flex-end">'
   +'<button type="button" class="btn small" aria-pressed="'+(!!ui.homeEdit)+'"'
   +' onclick="ui.homeEdit=!ui.homeEdit;render()">'+(ui.homeEdit?"完了":"編集")+'</button></div>';
  if(ui.homeEdit)h+=homeEditPanelHTML(layout);
  for(const x of layout.widgets)if(x.visible)h+=homeWidgetHTML(x.id);
- h+='<p class="group-label">アプリ</p>'+homeAppGridHTML(layout);
+ h+=homeAppGridHTML(layout);
  return h;
 }
 
@@ -6173,7 +6189,6 @@ function homeHTML(){
  let h=headerHTML();
  /* お知らせはあるときだけ、メニューの上に小さく */
  h+='<div class="home-top">';
- h+=morningEntryHTML();
  h+=balanceGuideHTML();
  h+=fixedHomeLinkHTML();
  h+=draftNoticeHTML();
@@ -6221,7 +6236,6 @@ function homeHTML(){
   ?"摂取 "+num(b.intake)+"kcal・消費 "+num(b.consumption)+"kcal"+(b.target!==null?(b.remain>=0?"・あと "+num(b.remain)+"kcal":"・"+num(-b.remain)+"kcal オーバー"):"")
   :"プロフィールを入れると分かります";
  h+=homePinsHTML();
- h+=speechRowHTML();
  h+="</div>";
  /* 入力中（段階的入力・確認待ち）はかんたん入力の詳細を開いたままにする */
  const openId=(ui.wiz||ui.draft)?"quickinput":(ui.homeOpen||"");
@@ -6236,16 +6250,6 @@ function homeHTML(){
    +'<div class="card"><h2 class="h2">'+wr.label+'の振り返り'+helpBtn("weekly")+'</h2>'+helpBox("weekly")+weeklyInnerHTML(wr)+myosWeeklyHTML()+'</div>',
   badge:bd.home+bd.meal+bd.exercise+bd.schedule});
  todayItems.push({id:"schedule",icon:"📅",title:"次の予定",summary:schedSummary,detail:schedDetail,badge:bd.schedule});
- h+='<div class="gamemenu">';
- h+=homeWaterHTML();
- h+=nowCardHTML();
- const qtab=(ui.wiz||ui.draft)?"quickinput":(ui.quickTab||"memo");
- h+='<div class="menu-label">クイック記録</div><div class="quicktabs">'
-  +[["memo","メモ"],["quickinput","かんたん入力"],["finance","家計簿"]].map(([qid,qname])=>'<button type="button" class="quicktab'+(qtab===qid?" on":"")+'" onclick="'+(qid==="finance"?"go(\'finance\')":"ui.quickTab="+jsArg(qid)+";render()")+'">'+qname+'</button>').join("")
-  +'</div>';
- if(qtab==="quickinput")h+=quickInputCardHTML();
- else if(qtab==="memo")h+='<div class="card"><p class="muted" style="margin:0">メモは上のクイックメモか、4列アイコンの「メモ」からどうぞ。</p></div>';
- else h+='<div class="card"><button type="button" class="btn primary full" onclick="go(\'finance\')">家計簿を開く</button></div>';
  if(false)h+=homeGroupHTML("きょうのようす",todayItems,openId);
  if(false)h+=homeGroupHTML("おかねとからだ",[
   {id:"finance",icon:"👛",title:"残高",
@@ -14244,6 +14248,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.34.1","ヘッダー右上を整理。普段はバージョン番号だけ表示し、タップすると会議室・更新・設定のメニューが開く。更新処理と既存の記録はそのまま"],
+ ["2026年12月22日","v10.34.0","HOME完全整理。朝の確認・天気・NOW・水をHOME表示ON/OFF・並べ替え対象に統合し左メニューからも開けるようにした。天気カードをスリム化（お天気マーク＋現在気温、最高／最低なし、タップで詳細）。クイック記録ブロックと「ウィジェット」「アプリ」見出し・サブタイトルを削除。フッターを「今日・履歴・追加・検索」の均一4タブに統一。「何を記録しますか？」を全画面化し2列／縦1列の切替（保存あり）を追加。既存の記録はそのまま"],
  ["2026年12月22日","v10.33.2","Safari共有ボタン等で出る「Script error.」対策。詳細がマスクされた外部由来エラーはトーストを出さず記録だけに残すよう変更。visibilitychange／pagehide／blur／freeze 時の下書き保存に再入防止と例外ガードを追加。横断検索画面では浮遊←／💬送るを出さない。既存の記録はそのまま"],
  ["2026年12月22日","v10.33.1","食事・運動の記録入力画面も入口と同じ完全全画面（背景不透明）に統一。「更新」ボタンはキャッシュ全削除＋Service Worker解除＋最新HTML到達確認をしてから再読み込みするよう強化（file://等の環境では案内へフォールバック）。バージョン切替前のバックアップ退避と、別URLでは保存領域が分かれる注意を明記。既存の記録はそのまま"],
  ["2026年12月22日","v10.33.0","仕上げ改善。簡易家計簿に引き落としトグル（支出合計への反映切替付き）を追加。クイック記録のメモを開くバーを削除しタブ切替を安全化。ヘッダーの丸ボタンと浮遊ボタンの残留を解消。設定の口座と初期残高・タバコ集計を整理し閉じるボタンを中立色に。かんたん入力の見出しと戻る／キャンセル配置を整理。食事・運動の最初の選択をフルスクリーン化。食事セットは専用ページ化し反映後はセット名＋合計kcalのまとめ表示に。ホーム編集はグループをまたいで自由移動。バックアップ警告バナーを削除。既存の記録はそのまま"],
@@ -16091,6 +16097,31 @@ html[data-bg-theme="dark"] .mm-sheet,html[data-bg-theme="dark"] .todo-sheet,html
 .todo-sheet.full-select .todo-sheet-head{position:sticky;top:0;background:var(--bg);z-index:3;padding:8px 0;max-width:560px;margin:0 auto}
 .todo-sheet.full-select .formactions{bottom:calc(84px + env(safe-area-inset-bottom))}
 .todo-sheet.full-select .livebar{bottom:6px}
+</style>
+<style id="my-life-v10-34">
+.weather-slim{align-items:center;gap:10px}
+.weather-slim .wico{font-size:30px;line-height:1;flex:none}
+.weather-slim .wmain{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.weather-slim .wmain small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.weather-slim .wnowtemp{font-size:22px;font-weight:800}
+.weather-slim .weather-refresh{flex:none;width:44px;height:44px;border-radius:999px;font-size:20px}
+.quickadd-full{position:fixed;inset:0;z-index:540;background:var(--bg);overflow-y:auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+.quickadd-head{display:flex;align-items:center;gap:12px;max-width:560px;margin:0 auto}
+.quickadd-head b{flex:1;text-align:center;font-size:18px}
+.quickadd-head .sp{width:76px;flex:none}
+.quickadd-toggle{display:flex;gap:8px;justify-content:center;margin:14px auto;max-width:560px}
+.quickadd-full .quick-grid{max-width:560px;margin:0 auto}
+.quickadd-full .btn.full{max-width:560px;margin-left:auto;margin-right:auto;display:block}
+.quick-grid.quick-list{grid-template-columns:1fr}
+.quick-grid.quick-list .quick-tile{flex-direction:row;align-items:center;text-align:left;gap:12px;min-height:56px}
+.quick-grid.quick-list .quick-tile b{flex:none}
+.quick-grid.quick-list .quick-tile small{margin-left:auto}
+</style>
+<style id="my-life-v10-341">
+.headmenu-wrap{position:relative}
+.headmenu-ver{min-height:44px;padding:0 10px;border:0;background:transparent;color:var(--sub);font-size:14px;font-weight:700;cursor:pointer}
+.headmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:560;display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--card,#fff);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.headmenu .setbtn{justify-content:center;text-align:center;white-space:nowrap}
 </style>
 </body>
 </html>
