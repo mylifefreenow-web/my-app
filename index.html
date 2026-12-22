@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.63";
+const APP_VERSION="v10.35.64";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4216,15 +4216,14 @@ function widgetRoomHTML(){
  for(const[g,ids]of HOME_APP_GROUPS){
   h+=sec(g,layout.apps.filter(x=>ids.includes(x.id)).map(x=>row("apps",x.id,(HOME_APPS.find(a=>a[0]===x.id)||[])[2]||x.id)).join(""));
  }
+ }
  const dt=dockTabs();
  const allOpts=[...DOCK_OPTIONS,...HOME_APPS.map(a=>[a[0],a[1],a[2]])];
  const preview='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 10px;text-align:center">'
   +dt.map(id=>{const o=dockItem(id);return '<div><div style="font-size:22px">'+o[1]+'</div><div style="font-size:12px;font-weight:800">'+esc(o[2])+'</div></div>'}).join("")+'</div>';
  const selectors=dt.map((id,i)=>'<div style="display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)"><span style="font-weight:800;flex:none">'+(i+1)+'番目</span><select style="flex:1" onchange="setDockTab('+i+',this.value)">'
   +allOpts.map(o=>'<option value="'+o[0]+'"'+(o[0]===id?" selected":"")+'>'+o[1]+' '+esc(o[2])+'</option>').join("")+'</select></div>').join("");
- }else{
- h+=sec("下ドック（プレビュー）",preview+selectors);
- }
+ if(wrTab==="dock")h+=sec("下ドック（プレビュー）",preview+selectors);
  return h+'<div style="padding-bottom:calc(160px + env(safe-area-inset-bottom))"><button type="button" class="btn full" onclick="go(&#39;home&#39;)">閉じる</button></div>';
 }
 function moveAppTo(id,pos){
@@ -14524,6 +14523,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.64","ウィジェット部屋の表示エラーを修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.63","全ON／全OFFを1つのトグルにまとめた。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.62","タブがプレビューに隠れないよう表示位置を修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.61","ウィジェット部屋をウィジェット／ドックのタブ切替にした。既存の記録はそのまま"],
