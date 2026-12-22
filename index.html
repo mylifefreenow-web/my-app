@@ -2218,6 +2218,7 @@ const kcalHTML=n=>num(n)+'<span class="unit">kcal</span>';
 const emptyHTML=(msg,btn)=>'<div class="empty"><p>'+String(msg).replace(/。(?=.)/g,"。<br>")+"</p>"+(btn||"")+"</div>";
 const num=n=>Math.round(n).toLocaleString("ja-JP");
 /* 金額入力の桁区切り（v5.2.2）: 表示はカンマ付き、値はカンマなしで扱う */
+function validAmount(v){const n=Number(v);return Number.isFinite(n)&&Number.isInteger(n)&&n>=1}
 const parseAmt=v=>{const t=String(v??"").replace(/[,，、\s　]/g,"");return t===""||t==="-"?NaN:Number(t)};
 const fmtAmt=v=>{const t=String(v??"").replace(/[^0-9-]/g,"");if(t===""||t==="-")return t;const neg=t.startsWith("-");const d=t.replace(/-/g,"").replace(/^0+(?=\d)/,"");return(neg?"-":"")+Number(d||"0").toLocaleString("ja-JP")};
 function fmtMoney(el){const caret=el.selectionStart==null?el.value.length:el.selectionStart;
