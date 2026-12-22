@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.45";
+const APP_VERSION="v10.35.46";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4137,7 +4137,9 @@ function widgetRoomHTML(){
   const it=layout[kind].find(x=>x.id===id);if(!it)return "";
   let badge="";
   if(kind==="apps"){
-   const vis=layout.apps.filter(x=>x.visible);const idx=vis.findIndex(x=>x.id===id);
+   const _sf=new Set();const vis=layout.apps.filter(x=>x.visible).filter(x=>{const f=typeof folderOf==="function"?folderOf(x.id):null;if(!f)return true;if(_sf.has(f.id))return false;_sf.add(f.id);return true});
+   const _f=typeof folderOf==="function"?folderOf(id):null;
+   const idx=_f?vis.findIndex(x=>{const ff=folderOf(x.id);return ff&&ff.id===_f.id}):vis.findIndex(x=>x.id===id);
    badge=idx>=0
     ?'<span style="display:inline-flex;align-items:center;gap:4px"><button type="button" class="chip" '+(idx===0?"disabled style=\"opacity:.35\"":"")+' onclick="moveHomeLayoutItem(&#39;apps&#39;,&#39;'+id+'&#39;,-1)">左</button>'
      +'<b style="min-width:34px;text-align:center">'+(Math.floor(idx/4)+1)+"-"+((idx%4)+1)+'</b>'
@@ -4164,7 +4166,7 @@ function widgetRoomHTML(){
    +visApps.slice(r*4,r*4+4).map(x=>{
      const f=typeof folderOf==="function"?folderOf(x.id):null;
      if(f){const minis=f.items.slice(0,4).map(id=>{const aa=HOME_APPS.find(v=>v[0]===id)||[];return '<span style="font-size:14px">'+(aa[1]||"")+'</span>'}).join("");
-      return '<div style="text-align:center;font-size:11px;font-weight:700;padding:3px 2px;border-right:1px solid rgba(120,130,150,.18);border-bottom:1px solid rgba(120,130,150,.18)"><div style="display:grid;grid-template-columns:1fr 1fr;place-items:center">'+minis+'</div>'+esc(f.name||"フォルダ")+' ('+f.items.length+')</div>'}
+      return '<div style="text-align:center;font-size:11px;font-weight:700;padding:3px 2px;border-right:1px solid rgba(120,130,150,.18);border-bottom:1px solid rgba(120,130,150,.18);min-width:0"><div style="display:grid;grid-template-columns:1fr 1fr;place-items:center;height:40px">'+minis+'</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(f.name||"フォルダ")+' ('+f.items.length+')</div></div>'}
      const a=HOME_APPS.find(v=>v[0]===x.id)||[];
      const hl=ui._hlId===x.id?'outline:4px solid #ff9500;outline-offset:2px;border-radius:14px;background:rgba(255,149,0,.15);':'';
      return '<div style="text-align:center;font-size:11px;font-weight:700;padding:3px 2px;border-right:1px solid rgba(120,130,150,.18);border-bottom:1px solid rgba(120,130,150,.18);'+hl+'"><div style="font-size:24px">'+(a[1]||"")+'</div>'+esc(a[2]||x.id)+'</div>'}).join("")
@@ -6236,7 +6238,8 @@ function homeAppGridHTML(layout){
    seenFolder.add(f.id);
    const minis=f.items.slice(0,4).map(id=>{const a=HOME_APPS.find(v=>v[0]===id)||[];return '<span style="font-size:20px;line-height:1.3">'+(a[1]||"")+'</span>'}).join("");
    return '<button type="button" class="home-app" onclick="if(ui._lpFired){ui._lpFired=false;return}ui.folderOpen=&#39;'+f.id+'&#39;;render()"'
-    +' onpointerdown="startFolderLongPress(&#39;'+f.id+'&#39;)" onpointerup="cancelIconLongPress()" onpointerleave="cancelIconLongPress()" ontouchstart="startFolderLongPress(&#39;'+f.id+'&#39;)" ontouchend="cancelIconLongPress()" oncontextmenu="event.preventDefault();return false" aria-label="フォルダ">'
+    +' style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation"'
+   +' onpointerdown="startFolderLongPress(&#39;'+f.id+'&#39;)" onpointerup="cancelIconLongPress()" onpointerleave="cancelIconLongPress()" onpointercancel="cancelIconLongPress()" ontouchstart="startFolderLongPress(&#39;'+f.id+'&#39;)" ontouchend="cancelIconLongPress()" ontouchcancel="cancelIconLongPress()" oncontextmenu="event.preventDefault();return false" aria-label="フォルダ">'
     +'<span class="home-app-ico" style="display:grid;grid-template-columns:1fr 1fr;place-items:center;padding:6px;box-sizing:border-box">'+minis
     +'<span class="home-app-badge">'+f.items.length+'</span></span>'
     +'<span class="home-app-label">'+esc(f.name||"フォルダ")+'</span></button>';
@@ -6258,16 +6261,13 @@ function homeAppGridHTML(layout){
   const cands=visible.filter(x=>x.id!==ui.folderPick&&!(folderOf(x.id)&&folderOf(x.id).items.length>=4));
   sheet='<div class="card"><h3>'+esc(src[2]||"")+'とフォルダにする相手</h3>'
    +(cands.length?cands.map(x=>{const a=HOME_APPS.find(v=>v[0]===x.id)||[];
-     const f=folderOf(x.id);
-     const label=f?esc(f.name||"フォルダ")+'（中身：'+f.items.map(id=>esc((HOME_APPS.find(v=>v[0]===id)||[])[2]||id)).join("・")+'）'
-                  :(a[1]||"")+' '+esc(a[2]||x.id);
-     return '<button type="button" class="btn full" style="margin:4px 0" onclick="makeFolder(&#39;'+ui.folderPick+'&#39;,&#39;'+x.id+'&#39;)">'+label+'</button>'}).join("")
+     return '<button type="button" class="btn full" style="margin:4px 0" onclick="makeFolder(&#39;'+ui.folderPick+'&#39;,&#39;'+x.id+'&#39;)">'+(a[1]||"")+' '+esc(a[2]||x.id)+'</button>'}).join("")
     :'<p class="muted">選べるアイコンがありません。</p>')
    +'<button type="button" class="btn full" onclick="ui.folderPick=null;render()">キャンセル</button></div>';
  }
  if(ui.folderOpen){
   const f=homeFolders().find(v=>v.id===ui.folderOpen);
-  if(f)sheet='<div class="card"><h3>'+esc(f.name||"フォルダ")+'</h3>'
+  if(f)sheet='<div style="position:fixed;inset:0;z-index:80;background:var(--bg);padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));overflow:hidden;box-sizing:border-box"><h3>'+esc(f.name||"フォルダ")+'</h3>'
    +'<input id="folder-name" value="'+esc(f.name||"")+'" placeholder="フォルダ名" style="width:100%;box-sizing:border-box;margin-bottom:8px">'
    +'<div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="btn" style="flex:1" onclick="saveFolderName(&#39;'+f.id+'&#39;)">名前を保存</button>'
    +'<button type="button" class="btn" style="flex:1" onclick="saveFolderName(&#39;'+f.id+'&#39;,true)">名前を削除</button></div>'
@@ -14455,7 +14455,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月22日","v10.35.45","フォルダ相手リストにフォルダ名と中身を表示。既存の記録はそのまま"],
+ ["2026年12月22日","v10.35.46","フォルダ画面を背景なしの全画面固定表示にした（スクロールなし）。既存の記録はそのまま"],
+ ["2026年12月22日","v10.35.45","ウィジェット部屋の位置番号をフォルダ表示に合わせ、フォルダ長押し時のiPhone表示を安定化。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.44","ドックにもフォルダ表示、フォルダに個数バッジ、フォルダ長押しで編集画面。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.43","アイコンの追加・削除に合わせてフォルダ名を常時自動更新。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.42","フォルダからアイコンを1つずつ外せるようにした（残り1つで自動解除）。既存の記録はそのまま"],
