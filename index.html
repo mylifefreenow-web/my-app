@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.32";
+const APP_VERSION="v10.35.33";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4162,8 +4162,8 @@ function widgetRoomHTML(){
  }
  let h=appHeadHTML({title:"ウィジェット"});
  const visW=layout.widgets.filter(x=>x.visible);
- const wRow='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">'
-  +(visW.length?visW.map(x=>'<span style="background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;'+(ui._hlId===x.id?'outline:3px solid #ff9500;':'')+'">'+esc((HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)+'</span>').join(""):'<span style="font-size:12px;color:var(--sub);font-weight:700">今日の情報なし</span>')
+ const wRow='<div style="display:grid;gap:6px;margin-bottom:8px">'
+  +(visW.length?visW.map(x=>'<div style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:7px 12px;font-weight:800;display:flex;justify-content:space-between;'+(ui._hlId===x.id?'outline:3px solid #ff9500;':'')+'"><span>'+esc((HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)+'</span><small style="color:var(--sub)">簡易表示</small></div>').join(""):'<span style="font-size:12px;color:var(--sub);font-weight:700">今日の情報なし</span>')
   +'</div>';
  const dockRows=Math.max(1,Math.ceil(visApps.length/4));
  h+='<div style="height:336px"></div>'
@@ -14353,6 +14353,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.33","ドックの「今日の情報」を簡易表示カードで出すようにした。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.32","ドックにExcel風の薄い縦横罫線を追加。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.31","ドックにExcel風の列番号（1〜4）と行番号を表示し、1-4のような位置が分かるようにした。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.30","ON/OFF切り替え時の画面のブレを対策（スクロール位置維持・ドック高さ固定）。既存の記録はそのまま"],
