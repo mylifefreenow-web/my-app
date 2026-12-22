@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.69";
+const APP_VERSION="v10.35.70";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4134,7 +4134,7 @@ function saveCondition(score){
 }
 function setAllHomeVisible(on){
  const layout=homeLayout();
- layout.widgets.forEach(x=>x.visible=on);layout.apps.forEach(x=>x.visible=on);
+ layout.widgets.forEach(x=>x.visible=on);layout.apps.forEach(x=>x.visible=on);if(on){const w=layout.widgets.find(x=>x.id==="water");if(w)w.visible=false}
  data.homeLayout=layout;save();render();toast(on?"全てONにしました":"全てOFFにしました");
 }
 const DOCK_OPTIONS=[["homebtn","◯","ホーム"],["home","🏠","今日"],["timeline","🕐","履歴"],["quickadd","＋","追加"],["search","🔍","検索"]];
@@ -4199,7 +4199,7 @@ function widgetRoomHTML(){
    +'</div></div>';
  }
  let h=appHeadHTML({title:"ウィジェット"});
- const wrTab=ui.widgetRoomTab==="dock"?"dock":"widget";
+ const wrTab="widget";
  const tabBar='<div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="btn'+(wrTab==="widget"?" primary":"")+'" style="flex:1" onclick="ui.widgetRoomTab=&#39;widget&#39;;render()">ウィジェット</button><button type="button" class="btn'+(wrTab==="dock"?" primary":"")+'" style="flex:1" onclick="ui.widgetRoomTab=&#39;dock&#39;;render()">ドック</button></div>';
  if(wrTab==="dock")h+=tabBar;
  if(wrTab==="widget"){const allOn=[...layout.widgets,...layout.apps].every(x=>x.visible);
@@ -6203,7 +6203,8 @@ function moveHomeLayoutItem(kind,id,dir){
  ui._hlId=id;
  const layout=homeLayout(),list=layout[kind];
  const i=list.findIndex(x=>x.id===id);if(i<0)return;
- const j=i+dir; /* v10.33.0: グループ制限なしで自由移動 */
+ let j=i+dir;
+ if(kind==="apps"&&list[i].visible){while(j>=0&&j<list.length&&!list[j].visible)j+=dir}
  if(j<0||j>=list.length)return;
  const tmp=list[i];list[i]=list[j];list[j]=tmp;
  data.homeLayout=layout;save();render();
@@ -6267,7 +6268,7 @@ function homeWidgetHTML(id){
 function homeFolders(){
  if(!Array.isArray(data.homeFolders))data.homeFolders=[];
  data.homeFolders=data.homeFolders.filter(f=>f&&Array.isArray(f.items)&&f.items.length>=2);
- data.homeFolders.forEach(f=>{if(typeof autoFolderName==="function"&&!f._named)f.name=autoFolderName(f.items)});
+ data.homeFolders.forEach(f=>{if(typeof autoFolderName==="function"&&!f._named)if(!f._named&&!f._noname)f.name=autoFolderName(f.items)});
  return data.homeFolders;
 }
 function folderOf(id){return homeFolders().find(f=>f.items.includes(id))}
@@ -6354,10 +6355,10 @@ function autoFolderName(items){
  else if(has("finance")&&has("budget"))name="家計";
  else if((has("finance")||has("budget"))&&has("contacts"))name="お金と連絡";
  else if(has("finance")||has("budget"))name="お金";
- else if(has("schedule")&&has("memo")&&has("insight"))name="毎日";
+ else if(has("schedule")&&has("memo")&&has("trend"))name="毎日";
  else if(has("schedule")&&has("memo"))name="予定とメモ";
  else if(has("schedule"))name="予定";
- else if(has("memo")&&has("insight"))name="記録";
+ else if(has("memo")&&has("trend"))name="記録";
  else if(has("settings")&&has("feedback"))name="設定とサポート";
  else if(has("settings")||has("feedback")||has("pending"))name="管理";
  else if(has("contacts")&&has("quickinput"))name="便利ツール";
@@ -6387,12 +6388,12 @@ function makeFolder(a,b){
 function saveFolderName(id,del){
  const f=homeFolders().find(v=>v.id===id);if(!f)return;
  const el=document.getElementById("folder-name");
- f.name=del?"":(el?el.value.trim():"");f._named=!del&&!!f.name;
+ f.name=del?"":(el?el.value.trim():"");f._named=!del&&!!f.name;f._noname=!!del;
  save();render();toast(del?"フォルダ名を削除しました":"フォルダ名を保存しました");
 }
 function removeFromFolder(fid,id){
  const f=homeFolders().find(v=>v.id===fid);if(!f)return;
- f.items=f.items.filter(v=>v!==id);if(f.items.length>=2)f.name=autoFolderName(f.items);
+ f.items=f.items.filter(v=>v!==id);if(f.items.length>=2)if(!f._named&&!f._noname)f.name=autoFolderName(f.items);
  if(f.items.length<2){data.homeFolders=homeFolders().filter(v=>v.id!==fid);ui.folderOpen=null}
  save();render();toast("フォルダから外しました");
 }
@@ -12065,7 +12066,7 @@ function highlightsHTML(){
  const pinEntries=pinFolders.map(item=>({kind:"folder",item})).concat(pins.map(item=>({kind:"note",item})));
  let h=section("ピン留め",pinEntries,"pin","memoPin",e=>e);
  if(!wantList)h+=section("重要なフォルダ",impFolders,"impFolder","memoImportant",f=>({kind:"folder",item:f}));
- h+=section("重要な"+(wantList?"リスト":"メモ"),impNotes,"impNote","memoImportant",n=>({kind:"note",item:n}));
+ h+=section("重要な"+(wantList?"リスト":"メモ"),impNotes,"impNote","memoImportant2",n=>({kind:"note",item:n}));
  return h;
 }
 function memoHeadHTML(title){
@@ -14526,6 +14527,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.70","全コード監査で見つかった不具合を修正（ドックタブ整理・フォルダ名・自動名・並べ替え・重複id）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.69","ドックを◯ホームボタン固定にした。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.68","◯ホームボタンを大きく太くし文字と枠を削除。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.67","ドックを◯ボタンだけにするボタンを追加。既存の記録はそのまま"],
