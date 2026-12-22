@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.21";
+const APP_VERSION="v10.35.23";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4138,9 +4138,13 @@ function widgetRoomHTML(){
   let badge="";
   if(kind==="apps"){
    const vis=layout.apps.filter(x=>x.visible);const idx=vis.findIndex(x=>x.id===id);
-   badge='<button type="button" class="chip" onclick="ui._moveId=ui._moveId===&#39;'+id+'&#39;?null:&#39;'+id+'&#39;;render()">'+(idx>=0?(Math.floor(idx/4)+1)+"-"+((idx%4)+1):"非表示")+'</button>';
+   badge=idx>=0
+    ?'<span style="display:inline-flex;align-items:center;gap:4px"><button type="button" class="chip" '+(idx===0?"disabled style=\"opacity:.35\"":"")+' onclick="moveHomeLayoutItem(&#39;apps&#39;,&#39;'+id+'&#39;,-1)">左</button>'
+     +'<b style="min-width:34px;text-align:center">'+(Math.floor(idx/4)+1)+"-"+((idx%4)+1)+'</b>'
+     +'<button type="button" class="chip" '+(idx===vis.length-1?"disabled style=\"opacity:.35\"":"")+' onclick="moveHomeLayoutItem(&#39;apps&#39;,&#39;'+id+'&#39;,1)">右</button></span>'
+    :'<span class="chip">非表示</span>';
   }
-  const menu=(kind==="apps"&&ui._moveId===id)
+  const menu="";
    ?'<div style="display:flex;gap:6px;padding:6px 4px;flex-wrap:wrap">'
     +[["先頭へ",0],["1段目",0],["2段目",4],["3段目",8],["末尾へ",999]].map(([t,pos])=>'<button type="button" class="chip" onclick="moveAppTo(&#39;'+id+'&#39;,'+pos+')">'+t+'</button>').join("")+'</div>':"";
   return '<div style="display:flex;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px solid var(--line)"><span style="flex:1;font-weight:700">'+esc(name)+'</span>'+badge+homeSwitchHTML(kind,id,it.visible,name)
@@ -14342,6 +14346,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.23","並び替えを「水」パターンの左／右ステッパーへ刷新。展開チップ廃止、端ではボタン無効化。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.21","ウィジェット部屋刷新。アイコンドック固定＋段バッジ、矢印ボタン廃止、位置バッジタップで移動先選択、ドラッグハンドル、ON直後ハイライト。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.20","ウィジェット部屋のアイコンプレビューだけを上部固定し、各項目に段数・位置バッジ（〇段目・〇番目／非表示）を表示。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.19","ウィジェット部屋のプレビューを上部に固定し、見ながら並べ替え・ON/OFFできるようにした。既存の記録はそのまま"],
