@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.42";
+const APP_VERSION="v10.35.43";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6287,7 +6287,7 @@ function makeFolder(a,b){
  else if(fb&&fb.items.length<4&&!fa)fb.items.push(a);
  else if(!fa&&!fb)folders.push({id:"f"+Date.now(),items:[a,b]});
  else{toast("このフォルダには入れられません");return}
- const nf=folderOf(a);if(nf&&!nf.name)nf.name=autoFolderName(nf.items);
+ const nf=folderOf(a);if(nf)nf.name=autoFolderName(nf.items);
  data.homeFolders=folders;save();ui.folderPick=null;render();toast("フォルダにしました");
 }
 function saveFolderName(id,del){
@@ -6298,7 +6298,7 @@ function saveFolderName(id,del){
 }
 function removeFromFolder(fid,id){
  const f=homeFolders().find(v=>v.id===fid);if(!f)return;
- f.items=f.items.filter(v=>v!==id);
+ f.items=f.items.filter(v=>v!==id);if(f.items.length>=2)f.name=autoFolderName(f.items);
  if(f.items.length<2){data.homeFolders=homeFolders().filter(v=>v.id!==fid);ui.folderOpen=null}
  save();render();toast("フォルダから外しました");
 }
@@ -14436,6 +14436,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.43","アイコンの追加・削除に合わせてフォルダ名を常時自動更新。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.42","フォルダからアイコンを1つずつ外せるようにした（残り1つで自動解除）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.41","フォルダへの追加を相手リストに表示し、保存・削除時にポップアップで知らせるようにした。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.40","アイコン長押しでフォルダ相手リストが出るよう修正（iPhoneの長押しメニュー抑止）。既存の記録はそのまま"],
