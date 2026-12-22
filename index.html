@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.3";
+const APP_VERSION="v10.35.5";
 const APP_BUILD="2026/12/22 02:05";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4110,7 +4110,7 @@ function headMenuHTML(){
  return '<div class="headmenu-wrap"><button type="button" class="headmenu-ver'+(upd?" has-update":"")+'" aria-haspopup="menu" aria-expanded="'+open+'" aria-label="メニュー（会議室・更新・設定）" onclick="ui.headMenu=!ui.headMenu;render()">'+(upd?ui.latestVersion+" 更新あり":APP_VERSION)+'</button>'
   +(open?'<div class="headmenu" role="menu">'
    +(upd?'<button type="button" class="setbtn headmenu-update" onclick="reloadFresh(this)">今すぐ更新（'+ui.latestVersion+'へ）</button>':"")
-   +diaryBtnHTML()+refreshBtnHTML()+settingsBtnHTML()+'</div>':"")+'</div>';
+   +diaryBtnHTML()+refreshBtnHTML()+settingsBtnHTML()+'<button type="button" class="setbtn" style="min-height:42px;border-radius:999px;padding:0 14px;font-size:16px;font-weight:700" onclick="copySpecSheet()">仕様書をコピー</button></div>':"")+'</div>';
 }
 function refreshBtnHTML(){
  return '<button type="button" class="setbtn refreshbtn" aria-label="最新版に更新" title="最新版に更新（記録は消えません）" onclick="manualUpdateCheck(this)">更新</button>';
@@ -6026,7 +6026,7 @@ function toggleHomeLayoutItem(kind,id,el){
  const layout=homeLayout(),list=layout[kind];
  const it=list.find(x=>x.id===id);if(!it)return;
  it.visible=!it.visible;data.homeLayout=layout;save();
- if(el){const inp=el.querySelector?el.querySelector("input"):null;if(inp)inp.checked=it.visible}
+ if(el&&el.classList){el.classList.toggle("on",it.visible);el.setAttribute("aria-checked",String(it.visible))}
  const dr=document.querySelector?document.querySelector(".drawer"):null;
  const keepScroll=dr?dr.scrollTop:null,keepY=window.scrollY||0;
  ui._keepDrawerDOM=!!ui.drawerOpen;
@@ -6048,8 +6048,7 @@ function moveHomeLayoutItem(kind,id,dir){
  data.homeLayout=layout;save();render();
 }
 function homeSwitchHTML(kind,id,visible,label){
- return '<label class="switch home-switch" onclick="event.preventDefault();event.stopPropagation();toggleHomeLayoutItem('+jsArg(kind)+','+jsArg(id)+',this)">'
-  +'<input type="checkbox" '+(visible?"checked ":"")+'aria-label="'+esc(label)+'をホームに表示" tabindex="-1"><span class="track"></span></label>';
+ return '<div class="switch home-switch'+(visible?" on":"")+'" role="switch" aria-checked="'+!!visible+'" aria-label="'+esc(label)+'をホームに表示" data-key="'+esc(kind+":"+id)+'" onclick="event.stopPropagation();toggleHomeLayoutItem('+jsArg(kind)+','+jsArg(id)+',this)"><span class="track"></span></div>';
 }
 function homeQuickMemoFocus(el){
  /* キーボード表示時に保存ボタンまで見える位置へ寄せる（下部ナビとの干渉回避） */
@@ -14185,10 +14184,34 @@ async function fetchLatestVersion(){
   return m?m[1]:null;
  }catch(e){return null}
 }
+function autoUpdateNow(v){
+ try{
+  if(sessionStorage.getItem("mylife-auto-updated-to")===v)return;
+  sessionStorage.setItem("mylife-auto-updated-to",v);
+  sessionStorage.setItem("mylife-auto-update-toast",v);
+ }catch(e){}
+ reloadFresh(null);
+}
 async function checkForUpdate(){
  const v=await fetchLatestVersion();
- if(v&&versionNewer(v,APP_VERSION)&&ui.latestVersion!==v){ui.latestVersion=v;render()}
+ if(v&&versionNewer(v,APP_VERSION)){
+  ui.latestVersion=v;
+  const ae=document.activeElement;
+  const typing=ae&&(/INPUT|TEXTAREA|SELECT/.test(ae.tagName||"")||ae.isContentEditable);
+  if(typing){ui._pendingAutoUpdate=v;render()}
+  else autoUpdateNow(v);
+ }
  return v;
+}
+function copySpecSheet(){
+ const errs=(typeof errorLogRead==="function"?errorLogRead():[]).slice(0,5);
+ const txt=["MY LIFE 修正依頼仕様書","現在のバージョン: "+APP_VERSION,
+  "直近のエラーログ: "+(errs.length?JSON.stringify(errs):"なし"),
+  "data.homeLayout: "+JSON.stringify(data.homeLayout||{}),
+  "依頼内容: （ここに書く）"].join("\n");
+ const done=()=>toast("仕様書をコピーしました");
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done).catch(()=>toast("コピーできませんでした"));
+ else toast("コピーできませんでした");
 }
 async function manualUpdateCheck(btn){
  if(ui.latestVersion&&versionNewer(ui.latestVersion,APP_VERSION)){reloadFresh(btn);return}
@@ -14293,6 +14316,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.5","完全自動更新。起動時・復帰時・60秒ごとに新版を確認し、見つけたら自動で最新版へ切り替える（入力中は入力完了まで待機、無限リロード防止付き、更新後にトースト表示）。メニューに「仕様書をコピー」追加。既存の記録はそのまま"],
+ ["2026年12月22日","v10.35.4","左メニューのスイッチ見た目が切り替わらない不具合を修正（divスイッチ化・.onクラス直接切替）。全項目のキーを総点検し、天気・メモ等もHOME表示と編集画面に同期。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.3","更新検知バグ修正。確認用取得に時刻クエリを付けてキャッシュを確実にすり抜け、バージョン抽出を確実化。手動「更新」は新版検知で即更新、比較できない場合や続けて2回押した場合は強制更新する。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.2","左メニューのスイッチ操作でページ最上部へ飛ぶ不具合を修正。スイッチのクリックで既定動作と伝播を止め、左メニューは再描画せず対象スイッチとHOME表示だけ更新（スクロール位置も維持）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.1","左メニューの表示ON/OFFを連続で切り替えられるよう修正（メニューが閉じない・スクロール位置維持）。「今日の進み具合」「クイックメモ」も左メニューからON/OFFでき、トップの編集と同期。既存の記録はそのまま"],
@@ -15958,6 +15983,15 @@ if(typeof document!=="undefined"&&document.addEventListener){
 if(typeof window!=="undefined"&&window.setInterval)setInterval(()=>applyNightTheme(),60000);
 applyDeepLink();
 checkUpdateResult();checkForUpdate();
+try{const _at=sessionStorage.getItem("mylife-auto-update-toast");
+ if(_at){sessionStorage.removeItem("mylife-auto-update-toast");
+  if(_at===APP_VERSION)setTimeout(()=>toast("最新バージョン（"+APP_VERSION+"）に自動更新しました"),600);}}catch(e){}
+if(typeof window!=="undefined"&&window.setInterval)setInterval(()=>checkForUpdate(),60000);
+if(typeof window!=="undefined"&&window.addEventListener){
+ window.addEventListener("pageshow",()=>checkForUpdate());
+ window.addEventListener("focus",()=>checkForUpdate());
+ window.addEventListener("focusout",()=>{setTimeout(()=>{if(ui._pendingAutoUpdate){const v=ui._pendingAutoUpdate;ui._pendingAutoUpdate=null;autoUpdateNow(v)}},300)});
+}
 countOtherAccess();migratePhotosToIDB().then(()=>cleanupOrphanPhotos());
 }catch(e){showBootRecovery(e)}
 </script>
@@ -16175,6 +16209,11 @@ html[data-bg-theme="dark"] .mm-sheet,html[data-bg-theme="dark"] .todo-sheet,html
 <style id="my-life-v10-35">
 .headmenu-ver.has-update{background:#34c759;color:#fff;border-radius:999px;padding:0 14px}
 .headmenu-update{background:#34c759;color:#fff;border-color:#34c759;min-height:44px;border-radius:999px;padding:0 16px;font-size:16px;font-weight:800;white-space:nowrap}
+</style>
+<style id="my-life-v10-354">
+.home-switch{cursor:pointer}
+.home-switch.on .track{background:#34c759}
+.home-switch.on .track::after{left:27px}
 </style>
 </body>
 </html>
