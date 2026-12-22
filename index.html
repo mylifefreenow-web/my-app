@@ -4006,7 +4006,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.87";
+const APP_VERSION="v10.35.88";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -14538,6 +14538,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.88","復元確認日時表示とバックアップ確認チェックを追加。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.87","バックアップ日は成功後だけ記録、記録のある口座はアーカイブ不可、残高警告を2択に。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.86","全口座の検算（消えた口座への記録を検出）を追加。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.85","金額チェックを共通化（1円以上の整数のみ）。既存の記録はそのまま"],
@@ -15282,8 +15283,9 @@ function settingsHTML(){
  const bytes=new Blob([JSON.stringify(data)]).size;
  h+='<details class="acc" id="backup-section"'+(ui.openBackup?" open":"")+'><summary>バックアップと復元'+helpBtn("backup")+'</summary><div class="inner">'+helpBox("backup")
   +'<p class="muted">保存容量：約 '+(bytes>=1048576?(bytes/1048576).toFixed(2)+"MB":Math.max(1,Math.round(bytes/1024))+"KB")
-  +'／最終バックアップ：'+(data.lastBackupAt?String(data.lastBackupAt).slice(0,10):"まだありません")+'</p>'
+  +'／最終バックアップ：'+(data.lastBackupAt?String(data.lastBackupAt).slice(0,10):"まだありません")+'／復元確認：'+(data.lastRestoreAt?String(data.lastRestoreAt).slice(0,16).replace("T"," "):"まだありません")+'</p>'
   +'<p class="muted" style="white-space:pre-line">今の記録\n'+esc(backupCountsText(backupCounts(data)))+'</p>'
+  +'<button class="btn full" onclick="checkBackup()">バックアップ確認チェック</button>'
   +'<button class="btn primary full" onclick="exportBackup()">バックアップを保存</button>'
   +'<label class="field restore-file" style="margin-top:14px"><span>バックアップファイルから復元</span><input type="file" accept=".json,application/json" onchange="importBackup(this)"></label>'
   +'<button class="btn blue full" onclick="copyBackup()">バックアップをコピー</button>'
@@ -15677,6 +15679,7 @@ function backupHash(d){
  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
  return (h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0");
 }
+function checkBackup(){const c=backupCounts(data);showBackupCountsPopup("バックアップ確認",c,"照合番号："+backupHash(data)+"\nこの件数で保存・復元できます。")}
 function backupSummary(d){
  const counts=backupCounts(d);
  return {counts,total:backupCountsTotal(counts),hashVersion:1,hash:backupHash(d)};
@@ -15735,7 +15738,7 @@ async function applyImport(text){
  const diffs=Object.keys(BACKUP_COUNT_LABELS)
   .filter(k=>(Number(expected[k])||0)!==(Number(actual[k])||0))
   .map(k=>BACKUP_COUNT_LABELS[k]+"：バックアップ "+(Number(expected[k])||0)+"件 → 復元後 "+(Number(actual[k])||0)+"件");
- if(saved){markStage(98);save()}
+ if(saved){data.lastRestoreAt=new Date().toISOString();markStage(98);save()}
  render();
  if(!saved){
   showBackupCountsPopup("復元を保存できませんでした",actual,"保存に失敗したため、変更は取り消されています。もう一度試してください。");
