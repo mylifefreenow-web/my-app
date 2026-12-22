@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.44";
+const APP_VERSION="v10.35.45";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6258,7 +6258,10 @@ function homeAppGridHTML(layout){
   const cands=visible.filter(x=>x.id!==ui.folderPick&&!(folderOf(x.id)&&folderOf(x.id).items.length>=4));
   sheet='<div class="card"><h3>'+esc(src[2]||"")+'とフォルダにする相手</h3>'
    +(cands.length?cands.map(x=>{const a=HOME_APPS.find(v=>v[0]===x.id)||[];
-     return '<button type="button" class="btn full" style="margin:4px 0" onclick="makeFolder(&#39;'+ui.folderPick+'&#39;,&#39;'+x.id+'&#39;)">'+(a[1]||"")+' '+esc(a[2]||x.id)+'</button>'}).join("")
+     const f=folderOf(x.id);
+     const label=f?esc(f.name||"フォルダ")+'（中身：'+f.items.map(id=>esc((HOME_APPS.find(v=>v[0]===id)||[])[2]||id)).join("・")+'）'
+                  :(a[1]||"")+' '+esc(a[2]||x.id);
+     return '<button type="button" class="btn full" style="margin:4px 0" onclick="makeFolder(&#39;'+ui.folderPick+'&#39;,&#39;'+x.id+'&#39;)">'+label+'</button>'}).join("")
     :'<p class="muted">選べるアイコンがありません。</p>')
    +'<button type="button" class="btn full" onclick="ui.folderPick=null;render()">キャンセル</button></div>';
  }
@@ -14452,6 +14455,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.45","フォルダ相手リストにフォルダ名と中身を表示。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.44","ドックにもフォルダ表示、フォルダに個数バッジ、フォルダ長押しで編集画面。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.43","アイコンの追加・削除に合わせてフォルダ名を常時自動更新。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.42","フォルダからアイコンを1つずつ外せるようにした（残り1つで自動解除）。既存の記録はそのまま"],
