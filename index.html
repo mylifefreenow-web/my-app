@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.15";
+const APP_VERSION="v10.35.16";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4109,7 +4109,7 @@ function headMenuHTML(){
  return '<button type="button" class="headmenu-ver" aria-label="バージョンと更新" onclick="go(&#39;version&#39;)">'+APP_VERSION+'</button>';
 }
 function healthPageHTML(){
- return appHeadHTML({title:"体調・睡眠"})+conditionCardHTML()+sleepCardHTML();
+ return appHeadHTML({title:"体調・睡眠"})+'<div style="padding-bottom:calc(140px + env(safe-area-inset-bottom))">'+conditionCardHTML()+sleepCardHTML()+'</div>';
 }
 function sleepPageHTML(){
  return appHeadHTML({title:"睡眠"})+sleepCardHTML();
@@ -4300,6 +4300,7 @@ function drawerHTML(){
   +drawerItemHTML("💧","水","今日の水分","drawerGo('exercise')",tab==="exercise","","water","widgets")
   +drawerItemHTML("📊","今日の進み具合","今日の達成状況","drawerGo('home')",false,"","progress","widgets")
   +drawerItemHTML("📝","クイックメモ","すぐ書けるメモ","drawerGo('home')",false,"","quickmemo","widgets")
+  +drawerItemHTML("🌡️","体調・睡眠","体調スコアと睡眠","drawerGo('health')",tab==="health","","health")
   +drawerItemHTML("📈","傾向と対策","食事・運動・体重の判定","drawerGo('trend')",tab==="trend","","trend")
   +drawerItemHTML("🕐","1日のタイムライン","予定・食事・運動・家計簿・Todoと記録カレンダー","drawerGo('timeline')",tab==="timeline","")
   +drawerItemHTML("🔍","横断検索","メモ・予定・家計簿・連絡帳・Todo","drawerGo('search')",tab==="search","")
@@ -6043,7 +6044,9 @@ function homeLayout(){
    if(!defs.some(d=>d[0]===x.id))continue;
    seen.add(x.id);out.push({id:x.id,visible:x.visible!==false});
   }
-  for(const d of defs)if(!seen.has(d[0]))out.push({id:d[0],visible:true});
+  const visCount=out.filter(x=>x.visible).length;
+  const newVisible=out.length===0||visCount>out.length/2;
+  for(const d of defs)if(!seen.has(d[0]))out.push({id:d[0],visible:newVisible});
   return out;
  };
  const cur=(data.homeLayout&&typeof data.homeLayout==="object"&&!Array.isArray(data.homeLayout))?data.homeLayout:{};
@@ -14282,6 +14285,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.16","左メニューに「体調・睡眠」追加、体調・睡眠画面の下部余白確保、全OFF時に新アイコンが自動ON復帰しないよう修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.15","「睡眠」「体調」を「体調・睡眠」1アイコンに統合し、編集のON/OFFが確実に反映されるよう修正。既存の睡眠・体調データはそのまま"],
  ["2026年12月22日","v10.35.14","記録カレンダーの祝日名・「今日」ラベルの文字切れを解消し、今日マークを赤からネイビーに変更。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.13","「何を記録しますか？」を見やすく改善。背景はHOMEと同じ色、2列・縦1列とも枠付きカード、文字を大きく濃くした。既存の記録はそのまま"],
