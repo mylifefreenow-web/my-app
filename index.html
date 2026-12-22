@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.65";
+const APP_VERSION="v10.35.66";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4137,7 +4137,7 @@ function setAllHomeVisible(on){
  layout.widgets.forEach(x=>x.visible=on);layout.apps.forEach(x=>x.visible=on);
  data.homeLayout=layout;save();render();toast(on?"全てONにしました":"全てOFFにしました");
 }
-const DOCK_OPTIONS=[["home","🏠","今日"],["timeline","🕐","履歴"],["quickadd","＋","追加"],["search","🔍","検索"]];
+const DOCK_OPTIONS=[["homebtn","◯","ホーム"],["home","🏠","今日"],["timeline","🕐","履歴"],["quickadd","＋","追加"],["search","🔍","検索"]];
 function dockTabs(){
  const valid=new Set([...DOCK_OPTIONS.map(x=>x[0]),...HOME_APPS.map(x=>x[0])]);
  let t=Array.isArray(data.dockTabs)?data.dockTabs.filter(id=>valid.has(id)):[];
@@ -5005,8 +5005,8 @@ function render(){
   return '<button data-tab="'+id+'" class="'+(cls||"")+(active?"on":"")+'" onclick="go(\''+id+'\')"><span class="ico">'+icon+"</span>"+name+badgeHTML(badge)+"</button>";
  };
  $("nav").innerHTML=dockTabs().map(id=>{const o=dockItem(id);
-  const active=id==="quickadd"?ui.quickAdd:tab===id;
-  const act=id==="quickadd"?"ui.quickAdd=true;render()":"go('"+id+"')";
+  const active=id==="quickadd"?ui.quickAdd:id==="homebtn"?tab==="home":tab===id;
+  const act=id==="quickadd"?"ui.quickAdd=true;render()":"go('"+(id==="homebtn"?"home":id)+"')";
   return '<button class="'+(active?"on":"")+'" onclick="'+act+'"><span class="ico">'+o[1]+'</span>'+esc(o[2])+'</button>'}).join("");
  const warn=saveFailureBannerHTML();
  const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,quickinput:quickInputHTML,apps:appsHTML,budget:budgetHTML,speech:speechHTML,feedback:feedbackHTML,pending:pendingHTML,kaigishitsu:kaigishitsuHTML,version:versionHTML,health:healthPageHTML,widgetroom:widgetRoomHTML,sleep:healthPageHTML,condition:healthPageHTML};
@@ -14524,6 +14524,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.66","ドックにHOMEに戻る丸ボタンを追加。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.65","ドックに初期設定に戻すボタンを追加。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.64","ウィジェット部屋の表示エラーを修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.63","全ON／全OFFを1つのトグルにまとめた。既存の記録はそのまま"],
