@@ -3797,19 +3797,50 @@ function appsHTML(){
 }
 function quickAddLayout(){return data.display&&data.display.quickAddLayout==="list"?"list":"grid"}
 function setQuickAddLayout(v){if(!data.display||typeof data.display!=="object")data.display={};data.display.quickAddLayout=v;save();render()}
+
+/* v10.36.2: iOS設定風アイコン（単色バッジ＋白SVG） */
+const IOS_ICON_COLORS={schedule:"#FF3B30",meal:"#FF9500",exercise:"#34C759",finance:"#FF2D55",budget:"#30B0C7",memo:"#FFCC00",memotodo:"#FFCC00",contacts:"#8E8E93",contact:"#8E8E93",water:"#007AFF",trend:"#AF52DE",quickinput:"#FF9500",settings:"#8E8E93",feedback:"#007AFF",pending:"#FF9500",health:"#FF2D55",morning:"#FF9500",weather:"#007AFF",now:"#FF3B30",progress:"#34C759",quickmemo:"#FFCC00",timeline:"#5856D6",search:"#8E8E93",home:"#007AFF",quickadd:"#007AFF",homebtn:"#8E8E93"};
+const IOS_ICON_PATHS={
+ schedule:'<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 10h16M8 4v4M16 4v4"/>',
+ meal:'<path d="M7 3v7M4.5 3v4a2.5 2.5 0 0 0 5 0V3M7 10v11M17 3c-1.8 2-2.5 5-2.5 8H17v10M17 3v18"/>',
+ exercise:'<path d="M3 12h4l2.5-6 4 12L16 12h5"/>',
+ finance:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16.5 15h.01"/>',
+ budget:'<path d="M6 3h13v18H6zM6 3v18M10 8h6M10 12h6"/>',
+ memo:'<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7"/>',
+ contacts:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.2 3.8-4.5 7-4.5s5.8 1.3 7 4.5"/>',
+ water:'<path d="M12 3.5c3.2 4 6 7.4 6 11a6 6 0 1 1-12 0c0-3.6 2.8-7 6-11z"/>',
+ trend:'<path d="M4 19V5M4 19h16M7 15l4-5 3.5 3L19 7"/>',
+ quickinput:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19zM14.5 6.5l3 3"/>',
+ settings:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+ feedback:'<path d="M4 5h16v11H9l-5 4z"/>',
+ pending:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
+ health:'<path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7z"/>',
+ morning:'<circle cx="12" cy="13" r="4"/><path d="M12 4V2.5M5 13H3M21 13h-2M6 7l-1.2-1.2M18 7l1.2-1.2M4 20h16"/>',
+ weather:'<path d="M7 18h10a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 6.8 12 3.8 3.8 0 0 0 7 18z"/>',
+ now:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
+ progress:'<path d="M5 20V11M12 20V4M19 20v-7"/>',
+ quickmemo:'<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5"/>',
+ timeline:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+ search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',
+ home:'<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/>',
+ quickadd:'<path d="M12 5v14M5 12h14"/>'
+};
+IOS_ICON_PATHS.memotodo=IOS_ICON_PATHS.memo;IOS_ICON_PATHS.contact=IOS_ICON_PATHS.contacts;
+function iosSVG(id,size,color){const p=IOS_ICON_PATHS[id]||IOS_ICON_PATHS.quickadd;return '<svg width="'+(size||18)+'" height="'+(size||18)+'" viewBox="0 0 24 24" fill="none" stroke="'+(color||"#fff")+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'}
+function iosBadge(id,px){const c=IOS_ICON_COLORS[id]||"#8E8E93";const r=Math.round((px||29)*0.28);return '<span class="ios-badge" style="display:inline-flex;align-items:center;justify-content:center;width:'+(px||29)+'px;height:'+(px||29)+'px;border-radius:'+r+'px;background:'+c+';flex:none">'+iosSVG(id,Math.round((px||29)*0.62))+'</span>'}
 const QA_COLORS={schedule:"#FF3B30",meal:"#FF9500",exercise:"#34C759",finance:"#FF2D55",memo:"#FFCC00",contact:"#8E8E93",water:"#007AFF"};
 function quickAddHTML(){
  if(!ui.quickAdd)return "";
  const items=[["schedule","📅","予定","日時を決める"],["meal","🍚","食事","食べたもの"],["exercise","🏃","運動","有酸素・筋トレ"],["finance","👛","家計簿","収入か支出"],["memo","📝","メモ","一文・文章"],["contact","📇","連絡帳","病院・お店など"]];
  const layout=quickAddLayout();
- const tile=([id,icon,name,sub])=>'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;startWizard(\''+id+'\')"><span class="qa-badge" style="background:'+(QA_COLORS[id]||"#8E8E93")+'">'+icon+'</span><b>'+name+'</b><small>'+sub+'</small></button>';
+ const tile=([id,icon,name,sub])=>'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;startWizard(\''+id+'\')"><span class="qa-badge" style="background:'+(QA_COLORS[id]||"#8E8E93")+'">'+iosSVG(id,18)+'</span><b>'+name+'</b><small>'+sub+'</small></button>';
  return '<div class="quickadd-full" role="dialog" aria-label="何を記録しますか？">'
   +'<div class="quickadd-head"><button type="button" class="sheet-close" onclick="ui.quickAdd=false;render()">✕ 閉じる</button><b>何を記録しますか？</b><span class="sp"></span></div>'
   +'<div class="quickadd-toggle" role="group" aria-label="表示の切り替え">'
   +'<button type="button" class="chip'+(layout==="grid"?" on":"")+'" aria-pressed="'+(layout==="grid")+'" onclick="setQuickAddLayout(\'grid\')">2列</button>'
   +'<button type="button" class="chip'+(layout==="list"?" on":"")+'" aria-pressed="'+(layout==="list")+'" onclick="setQuickAddLayout(\'list\')">縦1列</button></div>'
   +'<div class="quick-grid'+(layout==="list"?" quick-list":"")+'">'+items.map(tile).join("")
-  +'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;tab=\'quickinput\';ui.draft={kind:\'water\',keyword:\'水 1杯\',lines:[\'水分を記録します\',\'水 1杯\'],data:{date:today(),cups:1}};render()"><span class="qa-badge" style="background:#007AFF">💧</span><b>水 1杯</b><small>水分を記録</small></button></div>'
+  +'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;tab=\'quickinput\';ui.draft={kind:\'water\',keyword:\'水 1杯\',lines:[\'水分を記録します\',\'水 1杯\'],data:{date:today(),cups:1}};render()"><span class="qa-badge" style="background:#007AFF">'+iosSVG("water",18)+'</span><b>水 1杯</b><small>水分を記録</small></button></div>'
   +'<button type="button" class="btn full" style="margin-top:14px" onclick="ui.quickAdd=false;go(\'quickinput\')">かんたん入力で記録</button>'
   +'</div>';
 }
@@ -4025,7 +4056,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.1";
+const APP_VERSION="v10.36.2";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4219,11 +4250,11 @@ function widgetRoomHTML(){
    +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;flex:1;border-top:1px solid rgba(120,130,150,.18);border-left:1px solid rgba(120,130,150,.18)">'
    +visApps.slice(r*4,r*4+4).map(x=>{
      const f=typeof folderOf==="function"?folderOf(x.id):null;
-     if(f){const minis=f.items.slice(0,4).map(id=>{const aa=HOME_APPS.find(v=>v[0]===id)||[];return '<span style="font-size:14px">'+(aa[1]||"")+'</span>'}).join("");
+     if(f){const minis=f.items.slice(0,4).map(id=>{const aa=HOME_APPS.find(v=>v[0]===id)||[];return iosBadge(id,18)}).join("");
       return '<div style="text-align:center;font-size:11px;font-weight:700;padding:3px 2px;border-right:1px solid rgba(120,130,150,.18);border-bottom:1px solid rgba(120,130,150,.18);min-width:0"><div style="display:grid;grid-template-columns:1fr 1fr;place-items:center;height:40px">'+minis+'</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(f.name||"フォルダ")+' ('+f.items.length+')</div></div>'}
      const a=HOME_APPS.find(v=>v[0]===x.id)||[];
      const hl=ui._hlId===x.id?'outline:4px solid #ff9500;outline-offset:2px;border-radius:14px;background:rgba(255,149,0,.15);':'';
-     return '<div style="text-align:center;font-size:11px;font-weight:700;padding:3px 2px;border-right:1px solid rgba(120,130,150,.18);border-bottom:1px solid rgba(120,130,150,.18);'+hl+'"><div style="font-size:24px">'+(a[1]||"")+'</div>'+esc(a[2]||x.id)+'</div>'}).join("")
+     return '<div style="text-align:center;font-size:11px;font-weight:700;padding:3px 2px;border-right:1px solid rgba(120,130,150,.18);border-bottom:1px solid rgba(120,130,150,.18);'+hl+'"><div>'+iosBadge(x.id,30)+'</div>'+esc(a[2]||x.id)+'</div>'}).join("")
    +'</div></div>';
  }
  let h=appHeadHTML({title:"ウィジェット"});
@@ -4249,7 +4280,7 @@ function widgetRoomHTML(){
  const dt=dockTabs();
  const allOpts=[...DOCK_OPTIONS,...HOME_APPS.map(a=>[a[0],a[1],a[2]])];
  const preview='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 10px;text-align:center">'
-  +dt.map(id=>{const o=dockItem(id);return '<div><div style="font-size:22px">'+o[1]+'</div><div style="font-size:12px;font-weight:800">'+esc(o[2])+'</div></div>'}).join("")+'</div>';
+  +dt.map(id=>{const o=dockItem(id);return '<div><div>'+(id==="homebtn"?'<span style="font-size:22px">◯</span>':iosSVG(id,22,"currentColor"))+'</div><div style="font-size:12px;font-weight:800">'+esc(o[2])+'</div></div>'}).join("")+'</div>';
  const selectors=dt.map((id,i)=>'<div style="display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)"><span style="font-weight:800;flex:none">'+(i+1)+'番目</span><select style="flex:1" onchange="setDockTab('+i+',this.value)">'
   +allOpts.map(o=>'<option value="'+o[0]+'"'+(o[0]===id?" selected":"")+'>'+o[1]+' '+esc(o[2])+'</option>').join("")+'</select></div>').join("");
  if(wrTab==="dock")h+=sec("下ドック（プレビュー）",preview+selectors+'<button type="button" class="btn full" style="margin-top:10px" onclick="resetDockTabs()">初期設定に戻す</button><button type="button" class="btn full" style="margin-top:10px" onclick="dockHomeOnly()">◯ボタンだけにする</button>');
@@ -4402,7 +4433,7 @@ function drawerItemHTML(icon,name,sub,onclick,active,badge,homeId,homeKind){
  }
  return '<div class="drawer-item'+(active?" on":"")+'">'
   +'<button type="button" class="drawer-main" onclick="'+onclick+'">'
-  +'<span class="ico">'+icon+'</span><span class="grow">'+esc(name)
+  +iosBadge(homeId||({"1日のタイムライン":"timeline","横断検索":"search"}[name]||"quickadd"),29)+'<span class="grow">'+esc(name)
   +(sub?'<small>'+esc(sub)+'</small>':"")+'</span>'
   +(badge?'<span class="drawer-badge">'+badge+'</span>':"")
   +'<span class="chev">›</span></button>'+sw+'</div>';
@@ -5036,7 +5067,7 @@ function render(){
   const active=id==="quickadd"?ui.quickAdd:id==="homebtn"?tab==="home":tab===id;
   const act=id==="quickadd"?"ui.quickAdd=true;render()":"go('"+(id==="homebtn"?"home":id)+"')";
   if(id==="homebtn")return '<button onclick="'+act+'" aria-label="ホーム" style="background:transparent;border:0;box-shadow:none"><span style="font-size:44px;font-weight:900;line-height:1">◯</span></button>';
-  return '<button class="'+(active?"on":"")+'" onclick="'+act+'"><span class="ico">'+o[1]+'</span>'+esc(o[2])+'</button>'}).join("");
+  return '<button class="'+(active?"on":"")+'" onclick="'+act+'"><span class="ico">'+iosSVG(id,22,"currentColor")+'</span>'+esc(o[2])+'</button>'}).join("");
  $("nav").style.cssText=dockTabs().length===1&&dockTabs()[0]==="homebtn"?"background:transparent;border:0;box-shadow:none":"";
  const warn=saveFailureBannerHTML();
  const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,quickinput:quickInputHTML,apps:appsHTML,budget:budgetHTML,speech:speechHTML,feedback:feedbackHTML,pending:pendingHTML,kaigishitsu:kaigishitsuHTML,version:versionHTML,health:healthPageHTML,widgetroom:widgetRoomHTML,backup:backupPageHTML,sleep:healthPageHTML,condition:healthPageHTML};
@@ -6312,11 +6343,11 @@ function homeAppGridHTML(layout){
   if(f){
    if(seenFolder.has(f.id))return "";
    seenFolder.add(f.id);
-   const minis=f.items.slice(0,4).map(id=>{const a=HOME_APPS.find(v=>v[0]===id)||[];return '<span style="font-size:20px;line-height:1.3">'+(a[1]||"")+'</span>'}).join("");
+   const minis=f.items.slice(0,4).map(id=>{const a=HOME_APPS.find(v=>v[0]===id)||[];return iosBadge(id,24)}).join("");
    return '<button type="button" class="home-app" onclick="if(ui._lpFired){ui._lpFired=false;return}ui.folderOpen=&#39;'+f.id+'&#39;;render()"'
     +' style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation"'
    +' onpointerdown="startFolderLongPress(&#39;'+f.id+'&#39;)" onpointerup="cancelIconLongPress()" onpointerleave="cancelIconLongPress()" onpointercancel="cancelIconLongPress()" ontouchstart="startFolderLongPress(&#39;'+f.id+'&#39;)" ontouchend="cancelIconLongPress()" ontouchcancel="cancelIconLongPress()" oncontextmenu="event.preventDefault();return false" aria-label="フォルダ">'
-    +'<span class="home-app-ico" style="display:grid;grid-template-columns:1fr 1fr;place-items:center;padding:6px;box-sizing:border-box">'+minis
+    +'<span class="home-app-ico" style="display:grid;grid-template-columns:1fr 1fr;place-items:center;padding:6px;box-sizing:border-box;background:#E5E5EA;border:0">'+minis
     +'</span>'
     +'<span class="home-app-label">'+esc(f.name||"フォルダ")+'</span></button>';
   }
@@ -6328,7 +6359,7 @@ function homeAppGridHTML(layout){
    +' onpointerdown="startIconLongPress(&#39;'+x.id+'&#39;)" onpointerup="cancelIconLongPress()" onpointerleave="cancelIconLongPress()" onpointercancel="cancelIconLongPress()"'
    +' ontouchstart="startIconLongPress(&#39;'+x.id+'&#39;)" ontouchend="cancelIconLongPress()" ontouchcancel="cancelIconLongPress()"'
    +' oncontextmenu="event.preventDefault();return false" aria-label="'+esc(app[2])+'">'
-   +'<span class="home-app-ico">'+app[1]+badge+'</span>'
+   +'<span class="home-app-ico" style="background:'+(IOS_ICON_COLORS[x.id]||"#8E8E93")+';border:0">'+iosSVG(x.id,34)+badge+'</span>'
    +'<span class="home-app-label">'+esc(app[2])+'</span></button>';
  }).join("");
  let sheet="";
@@ -6357,7 +6388,7 @@ function homeAppGridHTML(layout){
    +'<button type="button" class="btn" style="flex:1" onclick="saveFolderName(&#39;'+f.id+'&#39;,true)">名前を削除</button></div>'
    +'<div class="home-app-grid">'
    +f.items.map(id=>{const a=HOME_APPS.find(v=>v[0]===id)||[];
-     return '<button type="button" class="home-app" onclick="ui.folderOpen=null;go(&#39;'+id+'&#39;)"><span class="home-app-ico">'+(a[1]||"")+'</span><span class="home-app-label">'+esc(a[2]||id)+'</span></button>'}).join("")
+     return '<button type="button" class="home-app" onclick="ui.folderOpen=null;go(&#39;'+id+'&#39;)"><span class="home-app-ico" style="background:'+(IOS_ICON_COLORS[id]||"#8E8E93")+';border:0">'+iosSVG(id,34)+'</span><span class="home-app-label">'+esc(a[2]||id)+'</span></button>'}).join("")
    +'</div>'
    +f.items.map(id=>{const a=HOME_APPS.find(v=>v[0]===id)||[];
      return '<button type="button" class="btn full" style="margin:4px 0;font-size:15px;white-space:normal;line-height:1.3" onclick="removeFromFolder(&#39;'+f.id+'&#39;,&#39;'+id+'&#39;)">'+esc(a[2]||id)+'をフォルダから外す</button>'}).join("")
@@ -14580,6 +14611,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.36.2","アイコンをiOS設定風のカラーバッジ＋白SVGに統一。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.1","保存ボタンをiOS純正の控えめな形式に。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.0","全画面をiPhone純正風に統一。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.99","記録メニューをiPhone純正風に。既存の記録はそのまま"],
@@ -16663,6 +16695,16 @@ input,textarea,select{background:#FFFFFF;border:1px solid #E5E5EA;color:#000}
 .btn.danger{background:#F2F2F7;color:#FF3B30;border:0;box-shadow:none}
 .nav button{border:0;box-shadow:none;background:transparent}
 .nav button.on{color:#007AFF;background:transparent;outline:0}
+</style>
+<style id="ios-icons-fix">
+html[data-bg-theme] body{background:var(--bg);color:var(--ink)}
+html[data-bg-theme="dark"] .card,html[data-bg-theme="dark"] details.acc,html[data-bg-theme="dark"] .setcard,html[data-bg-theme="dark"] .sumcard,html[data-bg-theme="dark"] .foldercard,html[data-bg-theme="dark"] .app-tile,html[data-bg-theme="dark"] .quick-tile,html[data-bg-theme="dark"] .catbtn,html[data-bg-theme="dark"] .homelink{background:#1c1c1e;color:#fff}
+html[data-bg-theme="dark"] input,html[data-bg-theme="dark"] textarea,html[data-bg-theme="dark"] select{background:#1c1c1e;border-color:#38383a;color:#fff}
+html[data-bg-theme="dark"] .chip{background:#2c2c2e;color:#fff}
+html[data-bg-theme="dark"] .chip.on{background:#636366;color:#fff}
+html[data-bg-theme="dark"] .muted,html[data-bg-theme="dark"] .sub,html[data-bg-theme="dark"] small{color:#98989f}
+.qa-badge svg{display:block}
+.drawer-main .ios-badge{margin-right:2px}
 </style>
 </body>
 </html>
