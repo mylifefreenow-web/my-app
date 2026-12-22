@@ -4055,7 +4055,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.22";
+const APP_VERSION="v10.36.23";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -9233,9 +9233,9 @@ function finFormHTML(){
      +'<span class="grow"><b>'+esc(accName(id))+'</b></span>'
      +'<b>'+(id==="credit"?"あと払い":yen(balanceOf(id)))+'</b></button>').join("")+"</section>";
  }else if(step==="amount"){
-  const calcMode=ui.finCalcMode==="calc",isRent=f.type==="expense"&&f.categoryId==="__rent";
+  const calcMode=false,isRent=f.type==="expense"&&f.categoryId==="__rent";
   h+='<section class="finsec"><div class="finsec-head fin-amount-head"><span class="finsec-title">金額（円）</span>'
-   +'<button type="button" class="btn small" onclick="setFinCalcMode(\''+(calcMode?"input":"calc")+'\')">'+(calcMode?"入力欄に戻る":"電卓で入れる")+'</button></div>';
+   +'<button type="button" class="btn small" onclick="setFinCalcMode(\''+(calcMode?"input":"calc")+'\')">'+(calcMode?"入力欄に戻る":"金額を入れる")+'</button></div>';
   if(!isRent&&!f.id){
    const prev=alive(data.transactions).filter(t=>t.type===f.type&&t.categoryId===f.categoryId&&t.amount>0)
     .sort((a,b)=>b.date.localeCompare(a.date))[0];
@@ -14698,6 +14698,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.36.23","電卓表示と関連コードを削除。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.22","電卓を削除。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.21","電卓の÷×−＋＝が実際に計算できるよう修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.20","電卓をiPhone電卓に変更。既存の記録はそのまま"],
