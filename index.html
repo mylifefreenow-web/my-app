@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.26";
+const APP_VERSION="v10.35.27";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4156,7 +4156,7 @@ function widgetRoomHTML(){
   dock+='<div style="display:flex;align-items:center;gap:6px"><span style="font-size:11px;color:var(--sub);font-weight:800;flex:none;width:34px">'+(r+1)+'段目</span>'
    +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:1">'
    +visApps.slice(r*4,r*4+4).map(x=>{const a=HOME_APPS.find(v=>v[0]===x.id)||[];
-     const hl=ui._hlId===x.id?'outline:3px solid #34c759;border-radius:12px;':'';
+     const hl=ui._hlId===x.id?'outline:4px solid #ff9500;outline-offset:2px;border-radius:14px;background:rgba(255,149,0,.15);padding:4px 0;':'';
      return '<div style="text-align:center;font-size:12px;font-weight:700;'+hl+'"><div style="font-size:24px">'+(a[1]||"")+'</div>'+esc(a[2]||x.id)+'</div>'}).join("")
    +'</div></div>';
  }
@@ -6122,7 +6122,7 @@ function toggleHomeLayoutItem(kind,id,el){
   if(other){const nm=(HOME_WIDGETS.find(w=>w[0]===other.id)||[])[1]||other.id;
    toast(nm+" が表示中のため追加できません");return}
  }
- it.visible=!it.visible;data.homeLayout=layout;save();ui._hlId=id;ui._hlAt=Date.now();setTimeout(()=>{if(ui._hlId===id){ui._hlId=null;render()}},1000);
+ it.visible=!it.visible;data.homeLayout=layout;save();ui._hlId=id;ui._hlAt=Date.now();
  if(el&&el.classList){el.classList.toggle("on",it.visible);el.setAttribute("aria-checked",String(it.visible))}
  const dr=document.querySelector?document.querySelector(".drawer"):null;
  const keepScroll=dr?dr.scrollTop:null,keepY=window.scrollY||0;
@@ -6137,6 +6137,7 @@ const HOME_APP_GROUPS=[["計画・記録",["schedule","meal","exercise","memo","
  ["暮らし",["finance","budget","contacts","quickinput"]],
  ["管理・その他",["settings","feedback","pending","health"]]];
 function moveHomeLayoutItem(kind,id,dir){
+ ui._hlId=id;
  const layout=homeLayout(),list=layout[kind];
  const i=list.findIndex(x=>x.id===id);if(i<0)return;
  const j=i+dir; /* v10.33.0: グループ制限なしで自由移動 */
@@ -14345,6 +14346,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.27","ウィジェット部屋で操作中のアイコンに色付き太枠を付け、次に操作するまで残すようにした。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.26","ウィジェット部屋のアイコンドックを画面上部に固定（fixed）し、スクロールしても常に見えるようにした。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.25","ウィジェット部屋のテキストプレビューを削除し、アイコンドックだけにした。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.24","v10.35.23の構文エラーを修正し真っ白画面を解消。既存の記録はそのまま"],
