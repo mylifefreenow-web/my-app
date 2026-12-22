@@ -4051,7 +4051,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.37";
+const APP_VERSION="v10.36.38";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -14568,6 +14568,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.36.38","ボタン中央CSSの重複を整理。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.37","完了表示を1秒に。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.36","飲み物を選ぶ画面に食べ物の選択が混ざらないよう修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.35","削除確認の文言を短く。既存の記録はそのまま"],
@@ -16705,27 +16706,21 @@ html[data-bg-theme="dark"] .muted,html[data-bg-theme="dark"] .sub,html[data-bg-t
 .drawer-main .ios-badge{margin-right:2px}
 </style>
 <style id="btn-fix">.btn.primary{background:#F2F2F7!important;color:#007AFF!important;border:0!important;box-shadow:none!important}</style>
-<style id="numpad-ios">
-.numpadkeys{gap:12px}
-.numpadkey{border-radius:50%;aspect-ratio:1;min-height:0;background:#333;color:#fff;box-shadow:none;font-weight:500}
-.numpadkey.fn{background:#A5A5A5;color:#000}
+<style id="numpad-consolidated">
+.numpadkeys{max-width:340px;margin:8px auto;gap:10px}
+.numpadkey{border-radius:50%;aspect-ratio:1;min-height:0;background:#333!important;color:#fff!important;box-shadow:none;font-weight:400;font-size:28px}
+.numpadkey.fn{background:#A5A5A5!important;color:#000!important}
 </style>
-<style id="btn-center">button,.btn,.chip,.catbtn{text-align:center;justify-content:center;align-items:center}</style>
-<style id="self-audit">.catbtn,.mealcard{text-align:center!important}.btn{border-radius:14px}</style>
-<style id="btn-vcenter">.chip,.catbtn,.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center}</style>
-<style id="all-center">button{display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important}</style>
-<style id="btn-true-center">
-button,.btn,.chip,.catbtn{display:flex!important;flex-direction:column;align-items:center!important;justify-content:center!important;text-align:center!important;line-height:1.2!important;padding-top:10px!important;padding-bottom:10px!important}
+<style id="btn-center-consolidated">
+/* ボタン文字の上下左右中央（旧btn-center/self-audit/btn-vcenter/all-center/btn-true-center/btn-center-finalを統合。カード型・行型は後段btn-layout-fix/setcard-fixで復元） */
+button,.btn,.chip,.catbtn{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;text-align:center!important;line-height:1.2!important;padding-top:10px!important;padding-bottom:10px!important}
 button>*{margin-top:0!important;margin-bottom:0!important}
-</style>
-<style id="btn-center-final">
-button,.btn,.chip,.catbtn{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;text-align:center!important;line-height:1.2!important}
 .chip::before{content:none!important}
+.catbtn,.mealcard{text-align:center!important}
+.btn{border-radius:14px}
 </style>
-<style id="numpad-final">.numpadkeys{max-width:360px;margin:8px auto}.numpadkey{font-size:28px}</style>
 <style id="chip-on-fix">.chip.on{background:#007AFF!important;color:#fff!important;outline:none!important;box-shadow:none!important}</style>
 <style id="food-close-fix">.quickadd-full .sheet-close{position:relative;z-index:999;pointer-events:auto}</style>
-<style id="numpad-iphone">.numpadkeys{max-width:340px;gap:10px}.numpadkey{background:#333!important;color:#fff!important;font-weight:400}.numpadkey.fn{background:#A5A5A5!important;color:#000!important}</style>
 <style id="setcard-fix">
 .setgrid{display:grid!important;grid-template-columns:1fr!important;gap:10px}
 button.setcard{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;text-align:left!important;width:100%;box-sizing:border-box;padding:14px!important;background:var(--surface);border:2px solid var(--line);border-radius:16px}
