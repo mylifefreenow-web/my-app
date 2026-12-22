@@ -4051,7 +4051,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.31";
+const APP_VERSION="v10.36.32";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7523,8 +7523,7 @@ function mealAddSheetHTML(meals){
 }
 function openMealType(type){
  const ms=alive(data.meals).filter(m=>m.date===ui.mealDate&&m.type===type);
- if(ms.length===1){editMeal(ms[0].id);return}
- if(ms.length>1){ui.mealListType=type;ui.mealView="list";render();window.scrollTo(0,0);return}
+ if(ms.length>=1){ui.mealListType=type;ui.mealView="list";render();window.scrollTo(0,0);return}
  newMealForm(type);
 }
 function newMealForm(type){
@@ -7701,7 +7700,7 @@ function saveMeal(continueInput){
  /* 保存失敗時は save() の共通警告が出て、成功表示は抑止される */
  celebrate(continueInput&&!wasEdit?"食事を登録しました。続けて入力できます":"食事を登録しました");render();
 }
-function editMeal(id){const m=byId(data.meals,id);if(!m)return;ui.mealDate=m.date;ui.mealForm={id:m.id,date:m.date,type:m.type,items:JSON.parse(JSON.stringify(m.items)),photo:photoSrc(m)||"",inputKind:"food"};ui.mealAddOpen=false;ui.mealView="form";const jump=tab!=="meal";tab="meal";render();if(jump)window.scrollTo(0,0)}
+function editMeal(id){const m=byId(data.meals,id);if(!m)return;ui.mealDate=m.date;ui.mealForm={id:m.id,date:m.date,type:m.type,items:JSON.parse(JSON.stringify(m.items)),photo:photoSrc(m)||"",inputKind:""};ui.mealAddOpen=false;ui.mealView="form";const jump=tab!=="meal";tab="meal";render();if(jump)window.scrollTo(0,0)}
 function deleteMeal(){
  const m=ui.mealForm&&byId(data.meals,ui.mealForm.id);if(!m)return;
  let also=false;
@@ -14565,6 +14564,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.36.32","食事の追加時に前回選択が残らないよう修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.31","全ボタン中央CSSで崩れたカード・行型ボタンのレイアウトを修復。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.30","セットから選ぶ画面のレイアウト修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.29","食べ物選択の選択表示・確定・閉じるを修正。既存の記録はそのまま"],
