@@ -3044,7 +3044,7 @@ function usableMoneyHTML(ym){
   +'<div class="row"><span class="grow u-tal" ><b>− 食費予算の残り</b><small>'+foodLine+'</small></span>'
   +'<b style="font-size:20px">−'+yenHTML(u.foodReserve)+'</b></div>'
   +'<div class="row" style="border-top:2px solid var(--line)"><span class="grow u-tal" ><b>実質あと使える額</b>'+helpBtn("usableMoney")+'<small>引き落とし予定と食費予算の残りを確保したあと、自由に使える目安です</small></span>'
-  +'<b class="'+(u.remaining<0? u-fs24" neg":"pos")+'">'+yenHTML(u.remaining)+'</b></div>'
+  +'<b class="'+(u.remaining<0? "neg u-fs24":"pos u-fs24")+'">'+yenHTML(u.remaining)+'</b></div>'
   +(warnings.length?'<p class="neg" style="margin:6px 0 0;font-weight:800">'+esc(warnings[0])+'</p>'
     +(warnings.length>1?'<p class="muted" style="margin:2px 0 0">ほか'+(warnings.length-1)+'件の注意があります</p>':""):"")
   +(u.estimate?'<p class="muted" style="margin:2px 0">まだ記録されていない分は、設定の内訳で見込んでいます。記録すると実際の金額に変わります。</p>':"")
@@ -3959,7 +3959,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.59";
+const APP_VERSION="v10.36.60";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -8037,7 +8037,7 @@ function financeHTML(){
  h+='<div class="card" style="box-shadow:none;border:0;padding:0"><div class="btns" style="align-items:center"><button class="btn small" onclick="moveFinMonth(-1)">◀</button><b style="flex:1;text-align:center">'+ym.replace("-","年")+'月</b><button class="btn small" onclick="moveFinMonth(1)">▶</button></div>'
   +'<div class="stats"><div><small>収入</small><b class="pos u-fs24" >'+yenHTML(ms.income)+'</b></div>'
   +'<div><small>支出</small><b class="neg u-fs24" >'+yenHTML(ms.expense)+'</b></div>'
-  +'<div><small>収支</small><b class="'+(ms.balance<0? u-fs24" neg":"pos")+'">'+yenHTML(ms.balance)+"</b></div></div>";
+  +'<div><small>収支</small><b class="'+(ms.balance<0? "neg u-fs24":"pos u-fs24")+'">'+yenHTML(ms.balance)+"</b></div></div>";
  const totals=catMonthTotals();
  const expAvg={},incAvg={};
  data.expenseCats.forEach(c=>{const a=catAverage(totals.exp,c.id,ym);if(a)expAvg[c.id]=a});
@@ -13023,6 +13023,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.36.60","v10.36.59のクラス化で壊れた条件式を修正。既存の記録はそのまま"],
  ["2026年12月23日","v10.36.59","繰り返すインラインstyleをさらにクラス化。見た目・動作・既存の記録はそのまま"],
  ["2026年12月23日","v10.36.58","画面ごとの関数に区切りコメントを追加し、探しやすく整理。見た目・動作・既存の記録はそのまま"],
  ["2026年12月23日","v10.36.57","最終CSSの!importantを減らし、詳細度で統一。見た目・動作・既存の記録はそのまま"],
