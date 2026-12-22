@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.39";
+const APP_VERSION="v10.35.40";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6233,7 +6233,10 @@ function homeAppGridHTML(layout){
   const badge=(x.id==="pending"||x.id==="memo")&&pendingTotal()
    ?'<span class="home-app-badge">'+badgeLabel(pendingTotal())+'</span>':"";
   return '<button type="button" class="home-app" onclick="if(ui._lpFired){ui._lpFired=false;return}go('+jsArg(x.id)+')"'
-   +' onpointerdown="startIconLongPress(&#39;'+x.id+'&#39;)" onpointerup="cancelIconLongPress()" onpointerleave="cancelIconLongPress()" aria-label="'+esc(app[2])+'">'
+   +' style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation"'
+   +' onpointerdown="startIconLongPress(&#39;'+x.id+'&#39;)" onpointerup="cancelIconLongPress()" onpointerleave="cancelIconLongPress()" onpointercancel="cancelIconLongPress()"'
+   +' ontouchstart="startIconLongPress(&#39;'+x.id+'&#39;)" ontouchend="cancelIconLongPress()" ontouchcancel="cancelIconLongPress()"'
+   +' oncontextmenu="event.preventDefault();return false" aria-label="'+esc(app[2])+'">'
    +'<span class="home-app-ico">'+app[1]+badge+'</span>'
    +'<span class="home-app-label">'+esc(app[2])+'</span></button>';
  }).join("");
@@ -6265,7 +6268,7 @@ function homeAppGridHTML(layout){
 }
 function startIconLongPress(id){
  cancelIconLongPress();
- ui._lpTimer=setTimeout(()=>{ui._lpFired=true;ui.folderPick=id;render()},550);
+ ui._lpTimer=setTimeout(()=>{ui._lpFired=true;ui.folderPick=id;if(navigator.vibrate)navigator.vibrate(10);render()},450);
 }
 function cancelIconLongPress(){if(ui._lpTimer){clearTimeout(ui._lpTimer);ui._lpTimer=null}}
 function autoFolderName(items){
@@ -14425,6 +14428,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.40","アイコン長押しでフォルダ相手リストが出るよう修正（iPhoneの長押しメニュー抑止）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.39","フォルダ名を自動生成し、あとから編集・削除できるようにした。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.38","フォルダ名の追加・編集・削除に対応。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.37","HOMEアイコンのフォルダ化を追加。長押しで相手を選ぶと最大4つまで2×2フォルダに収納、タップで開く。既存の記録はそのまま"],
