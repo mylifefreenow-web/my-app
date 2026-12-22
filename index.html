@@ -2698,8 +2698,7 @@ function paypayTopupHTML(ctx,amount,excludeId){
  let h='<div style="border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;background:var(--bg)">'
   +line("支払い",yen(info.amount))
   +line("不足分",'<span class="neg">'+yen(info.shortage)+'</span>')
-  +line("口座残高",yen(info.bankBalance))
-  +line("PayPay残高",yen(info.balance));
+  +line("口座残高",yen(info.bankBalance));
  if(!opts.length){
   h+='<p class="neg" style="margin:8px 0 0;font-weight:800">銀行口座の残高も足りません。取引は中止します。</p></div>';
   return h;
@@ -2768,7 +2767,7 @@ function balanceFixHTML(ctx,accountId,amount,excludeId,switchFn,opts){
  if(opts.paypayTopup&&accountId==="paypay"){
   const info=paypayTopupInfo(amount,excludeId);
   if(info&&paypayChargeOptions(info).length)
-   return '<div class="balancefix" id="bf-'+ctx+'" role="alert"><p class="bf-title">⚠️ PayPay残高が足りません</p><div class="row"><span class="grow">PayPay現在残高</span><b>'+yen(info.balance)+'</b></div><div class="row"><span class="grow">必要額</span><b>'+yen(info.amount)+'</b></div>'+paypayTopupHTML(ctx,amount,excludeId)+'<button type="button" class="btn full" onclick="closeBalanceFix()">閉じる</button></div>';
+   return '<div class="balancefix" id="bf-'+ctx+'" role="alert"><p class="bf-title">⚠️ PayPay残高が足りません</p>'+paypayTopupHTML(ctx,amount,excludeId)+'</div>';
  }
  /* 通常の残高不足は、警告・現在残高・必要額・閉じるだけにする */
  let h='<div class="balancefix" id="bf-'+ctx+'" role="alert">'
@@ -4051,7 +4050,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.44";
+const APP_VERSION="v10.36.45";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -14563,6 +14562,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.36.45","PayPay残高不足画面の重複表示を整理。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.44","予定の追加画面を詰めて1画面に。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.43","画面の説明文・ヘルプ表示を整理。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.42","予定の追加・編集を全画面表示に。既存の記録はそのまま"],
