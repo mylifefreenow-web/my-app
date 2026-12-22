@@ -4051,7 +4051,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.25";
+const APP_VERSION="v10.36.26";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -9217,13 +9217,13 @@ function finFormHTML(){
   h+='<section class="finsec"><div class="finsec-head">振替先を選んでください</div>'
    +TRANSFER_DEST_IDS.filter(id=>{const a=byId(data.accounts,id);return a&&!a.archived}).map(id=>{
      const src=TRANSFER_SOURCE[id];
-     return '<button type="button" class="row" style="width:100%;text-align:left;background:var(--surface);border:2px solid '+(f.toAccountId===id?"var(--accent,#3d9dbd)":"var(--line)")+';border-radius:14px;padding:12px;margin:6px 0;cursor:pointer;color:inherit" onclick="pickFinToAccount(\''+id+'\')">'
+     return '<button type="button" class="row" style="width:100%;justify-content:space-between;text-align:left;background:var(--surface);border:2px solid '+(f.toAccountId===id?"var(--accent,#3d9dbd)":"var(--line)")+';border-radius:14px;padding:12px;margin:6px 0;cursor:pointer;color:inherit" onclick="pickFinToAccount(\''+id+'\')">'
       +'<span class="grow"><b>'+esc(accName(id))+'</b><br><small>'+esc(accName(src))+'残高 '+yen(balanceOf(src))+' から</small></span>'
       +'<b>'+yen(balanceOf(id))+'</b></button>';
     }).join("")+"</section>";
  }else if(step==="account"){
   h+='<section class="finsec"><div class="finsec-head">'+(f.type==="income"?"入金先":"支払い口座")+'を選んでください</div>'
-   +finAccountIds(f).map(id=>'<button type="button" class="row" style="width:100%;text-align:left;background:var(--surface);border:2px solid '+(f.accountId===id?"var(--accent,#3d9dbd)":"var(--line)")+';border-radius:14px;padding:12px;margin:6px 0;cursor:pointer;color:inherit" onclick="pickFinAccount(\''+id+'\')">'
+   +finAccountIds(f).map(id=>'<button type="button" class="row" style="width:100%;justify-content:space-between;text-align:left;background:var(--surface);border:2px solid '+(f.accountId===id?"var(--accent,#3d9dbd)":"var(--line)")+';border-radius:14px;padding:12px;margin:6px 0;cursor:pointer;color:inherit" onclick="pickFinAccount(\''+id+'\')">'
      +'<span class="grow"><b>'+esc(accName(id))+'</b></span>'
      +'<b>'+(id==="credit"?"あと払い":yen(balanceOf(id)))+'</b></button>').join("")+"</section>";
  }else if(step==="amount"){
@@ -14567,6 +14567,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.36.26","口座名と金額を左右に分離。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.25","金額入力まわりを整理。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.24","全画面から削除。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.23","金額入力の表示と関連コードを削除。既存の記録はそのまま"],
