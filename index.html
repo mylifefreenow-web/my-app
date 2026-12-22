@@ -415,7 +415,7 @@ table{width:100%;max-width:100%;border-collapse:collapse}td,th{word-break:break-
 .mm-manual{white-space:pre-wrap;line-height:1.8}
 
 /* ---------- 「？」ヘルプ（v3.8.1） ---------- */
-.helpbtn{touch-action:manipulation;-webkit-user-select:none;user-select:none;display:inline-grid;place-items:center;width:28px;height:28px;min-width:28px;margin-left:7px;border:2px solid var(--line);border-radius:50%;background:var(--tint-blue);color:var(--blue-d);font-size:16px;font-weight:900;line-height:1;cursor:pointer;vertical-align:middle;padding:0}
+.helpbtn{touch-action:manipulation;-webkit-user-select:none;user-select:none;display:inline-flex!important;align-items:center;justify-content:center;flex:none;width:28px;height:28px;min-width:28px;margin-left:7px;border:2px solid var(--line);border-radius:50%;background:var(--tint-blue);color:var(--blue-d);font-size:16px;font-weight:900;line-height:1;cursor:pointer;vertical-align:middle;padding:0!important}
 .helpbtn:active{transform:translateY(2px)}
 .helpbtn[aria-expanded="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
 .helpbox{display:none;background:var(--tint-blue);border-left:5px solid var(--blue);border-radius:14px;padding:10px 13px;margin:8px 0 12px;color:var(--ink);font-size:14px;font-weight:700;line-height:1.65;text-align:left}
@@ -4068,7 +4068,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.50";
+const APP_VERSION="v10.36.51";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6639,7 +6639,7 @@ function homeHTML(){
    detail:weightCardHTML(),badge:bd.weight}
  ],openId);
  h+="</div>";
- if(ui.morningOpen)h+=editSheetHTML("朝の確認リスト","closeMorning()",morningListHTML(),null,"fin-full");
+ if(ui.morningOpen)h+=editSheetHTML("朝の確認リスト","closeMorning()",morningListHTML(null,true),null,"fin-full");
  return h;
 }
 /* v8.8.0: 体重グラフ（点に日付・kg、目標の破線、薄い塗り、軸の目盛り） */
@@ -14216,9 +14216,9 @@ all[t][kind]=true;save();
 if(morningRemaining()===0)celebrate("朝の確認が全部終わったよ⭐ 今日もいい1日にしよう");
 render();
 }
-function morningListHTML(now){
+function morningListHTML(now,inSheet){
 const items=morningItems(now);
-let h='<div class="card"><h2 class="h2">朝の確認リスト'+helpBtn("morning")+'</h2>'+helpBox("morning");
+let h='<div class="card">'+(inSheet?"":'<h2 class="h2">朝の確認リスト'+helpBtn("morning")+'</h2>'+helpBox("morning"));
 for(const it of items){
 h+='<div class="row" style="flex-wrap:wrap"><span class="grow" style="text-align:left!important"><b>'
 +(it.done?"✓ ":"")+esc(it.name)+'</b><small>'+esc(it.detail)+'</small></span>';
@@ -14598,6 +14598,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.36.51","朝の確認リストのタイトル二重表示と？ボタンの位置を修正。既存の記録はそのまま"],
  ["2026年12月23日","v10.36.50","食事一覧にセット名を表示。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.49","下の◯ホームボタンを大きく下端寄せにし、全画面シート表示中は非表示に。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.48","下の◯ホームボタンにタップ時の波紋を追加。既存の記録はそのまま"],
