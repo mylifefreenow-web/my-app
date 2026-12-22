@@ -2705,12 +2705,12 @@ function paypayTopupHTML(ctx,amount,excludeId){
   +line("口座残高",yen(info.bankBalance))
   +line("PayPay残高",yen(info.balance));
  if(!opts.length){
-  h+='<p class="neg" style="margin:8px 0 0;font-weight:800">銀行口座の残高も足りません。</p></div>';
+  h+='<p class="neg" style="margin:8px 0 0;font-weight:800">銀行口座の残高も足りません。取引は中止します。</p></div>';
   return h;
  }
  h+='<p style="margin:10px 0 6px"><b>口座からチャージする金額</b></p>'
   +'<input type="hidden" id="ppt-input-'+ctx+'" value="'+info.shortage+'">'
-  +opts.map(v=>'<button type="button" class="btn primary full" style="margin-top:6px" onclick="setPaypayTopup(\''+ctx+'\','+v+');paypayTopupSave(\''+ctx+'\','+v+')">'+yen(v)+'チャージして支払う（PayPay残り '+yen(info.balance+v-info.amount)+'）</button>').join("")
+  +opts.map((v,i)=>'<button type="button" class="btn full" style="margin-top:6px;background:'+["#E3F0FF","#FFF6D6","#E2F5E7"][i%3]+';color:#000" onclick="setPaypayTopup(\''+ctx+'\','+v+');paypayTopupSave(\''+ctx+'\','+v+')">'+yen(v)+'チャージ（'+["不足分ぴったり","余裕あり","余裕あり"][i%3]+'）<br><small>PayPay残り：'+yen(info.balance+v-info.amount)+'</small></button>').join("")
   +'</div>';
  return h;
 }
@@ -4055,7 +4055,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.3";
+const APP_VERSION="v10.36.4";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7736,7 +7736,7 @@ async function migratePhotosToIDB(){
   let changed=false;
   for(const m of data.meals||[]){
    if(m.photo&&String(m.photo).indexOf("data:image/")===0){
-    await idbPut(m.id,m.photo);const chk=await idbAll();if(chk[m.id]!==m.photo)throw new Error("photo verify");photoCache[m.id]=m.photo;m.photo="idb:"+m.id;changed=true;
+    await idbPut(m.id,m.photo);photoCache[m.id]=m.photo;m.photo="idb:"+m.id;changed=true;
    }
   }
   if(changed)save();
@@ -14610,6 +14610,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.36.4","確認資料の全項目対応。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.3","残高不足画面を閉じるだけに統一、家賃管理費整理。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.2","アイコンをiOS設定風のカラーバッジ＋白SVGに統一。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.1","保存ボタンをiOS純正の控えめな形式に。既存の記録はそのまま"],
