@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.71";
+const APP_VERSION="v10.35.72";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4138,7 +4138,7 @@ function setAllHomeVisible(on){
  data.homeLayout=layout;save();render();toast(on?"全てONにしました":"全てOFFにしました");
 }
 const DOCK_OPTIONS=[["homebtn","◯","ホーム"],["home","🏠","今日"],["timeline","🕐","履歴"],["quickadd","＋","追加"],["search","🔍","検索"]];
-function dockTabs(){return ["homebtn"];/*fixed*/
+function dockTabs(){
  const valid=new Set([...DOCK_OPTIONS.map(x=>x[0]),...HOME_APPS.map(x=>x[0])]);
  let t=Array.isArray(data.dockTabs)?data.dockTabs.filter(id=>valid.has(id)):[];
  t=[...new Set(t)];
@@ -4199,8 +4199,8 @@ function widgetRoomHTML(){
    +'</div></div>';
  }
  let h=appHeadHTML({title:"ウィジェット"});
- const wrTab="widget";
- const tabBar='';const _tabBarUnused='<div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="btn'+(wrTab==="widget"?" primary":"")+'" style="flex:1" onclick="ui.widgetRoomTab=&#39;widget&#39;;render()">ウィジェット</button><button type="button" class="btn'+(wrTab==="dock"?" primary":"")+'" style="flex:1" onclick="ui.widgetRoomTab=&#39;dock&#39;;render()">ドック</button></div>';
+ const wrTab=ui.widgetRoomTab==="dock"?"dock":"widget";
+ const tabBar='<div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="btn'+(wrTab==="widget"?" primary":"")+'" style="flex:1" onclick="ui.widgetRoomTab=&#39;widget&#39;;render()">ウィジェット</button><button type="button" class="btn'+(wrTab==="dock"?" primary":"")+'" style="flex:1" onclick="ui.widgetRoomTab=&#39;dock&#39;;render()">ドック</button></div>';
  if(wrTab==="dock")h+=tabBar;
  if(wrTab==="widget"){const allOn=[...layout.widgets,...layout.apps].every(x=>x.visible);
   h+='<div style="display:flex;align-items:center;gap:8px;padding:6px 4px;margin-bottom:8px"><span style="flex:1;font-weight:800">すべて表示</span>'+homeSwitchHTML("all","all",allOn,"すべて表示")+'</div>';}
@@ -14527,6 +14527,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.72","ドック設定を復活（位置は固定のまま、中身は選べる）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.71","ウィジェット部屋のタブ表示を削除（ドック固定のため）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.70","全コード監査で見つかった不具合を修正（ドックタブ整理・フォルダ名・自動名・並べ替え・重複id）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.69","ドックを◯ホームボタン固定にした。既存の記録はそのまま"],
