@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.41";
+const APP_VERSION="v10.35.42";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6260,6 +6260,8 @@ function homeAppGridHTML(layout){
    +f.items.map(id=>{const a=HOME_APPS.find(v=>v[0]===id)||[];
      return '<button type="button" class="home-app" onclick="ui.folderOpen=null;go(&#39;'+id+'&#39;)"><span class="home-app-ico">'+(a[1]||"")+'</span><span class="home-app-label">'+esc(a[2]||id)+'</span></button>'}).join("")
    +'</div>'
+   +f.items.map(id=>{const a=HOME_APPS.find(v=>v[0]===id)||[];
+     return '<button type="button" class="btn full" style="margin:4px 0" onclick="removeFromFolder(&#39;'+f.id+'&#39;,&#39;'+id+'&#39;)">'+esc(a[2]||id)+'をフォルダから外す</button>'}).join("")
    +(f.items.length<4?'<p class="muted">追加は、入れたいアイコンを長押しして選んでください。</p>':'<p class="muted">最大4つまでです。</p>')
    +'<button type="button" class="btn full" onclick="dissolveFolder(&#39;'+f.id+'&#39;)">フォルダを解除</button>'
    +'<button type="button" class="btn full" style="margin-top:6px" onclick="ui.folderOpen=null;render()">閉じる</button></div>';
@@ -6293,6 +6295,12 @@ function saveFolderName(id,del){
  const el=document.getElementById("folder-name");
  f.name=del?"":(el?el.value.trim():"");
  save();render();toast(del?"フォルダ名を削除しました":"フォルダ名を保存しました");
+}
+function removeFromFolder(fid,id){
+ const f=homeFolders().find(v=>v.id===fid);if(!f)return;
+ f.items=f.items.filter(v=>v!==id);
+ if(f.items.length<2){data.homeFolders=homeFolders().filter(v=>v.id!==fid);ui.folderOpen=null}
+ save();render();toast("フォルダから外しました");
 }
 function dissolveFolder(id){
  data.homeFolders=homeFolders().filter(f=>f.id!==id);save();ui.folderOpen=null;render();toast("フォルダを解除しました");
@@ -14428,6 +14436,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.42","フォルダからアイコンを1つずつ外せるようにした（残り1つで自動解除）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.41","フォルダへの追加を相手リストに表示し、保存・削除時にポップアップで知らせるようにした。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.40","アイコン長押しでフォルダ相手リストが出るよう修正（iPhoneの長押しメニュー抑止）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.39","フォルダ名を自動生成し、あとから編集・削除できるようにした。既存の記録はそのまま"],
