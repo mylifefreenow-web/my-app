@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.34";
+const APP_VERSION="v10.35.35";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4157,17 +4157,17 @@ function widgetRoomHTML(){
    +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;flex:1;border-top:1px solid rgba(120,130,150,.18);border-left:1px solid rgba(120,130,150,.18)">'
    +visApps.slice(r*4,r*4+4).map(x=>{const a=HOME_APPS.find(v=>v[0]===x.id)||[];
      const hl=ui._hlId===x.id?'outline:4px solid #ff9500;outline-offset:2px;border-radius:14px;background:rgba(255,149,0,.15);':'';
-     return '<div style="text-align:center;font-size:12px;font-weight:700;padding:6px 2px;border-right:1px solid rgba(120,130,150,.18);border-bottom:1px solid rgba(120,130,150,.18);'+hl+'"><div style="font-size:24px">'+(a[1]||"")+'</div>'+esc(a[2]||x.id)+'</div>'}).join("")
+     return '<div style="text-align:center;font-size:11px;font-weight:700;padding:3px 2px;border-right:1px solid rgba(120,130,150,.18);border-bottom:1px solid rgba(120,130,150,.18);'+hl+'"><div style="font-size:24px">'+(a[1]||"")+'</div>'+esc(a[2]||x.id)+'</div>'}).join("")
    +'</div></div>';
  }
  let h=appHeadHTML({title:"ウィジェット"});
  const visW=layout.widgets.filter(x=>x.visible);
  const wSpan={morning:4,weather:2,now:2,water:2,progress:4,quickmemo:4};
  const wRow='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px">'
-  +(visW.length?visW.map(x=>'<div style="grid-column:span '+(wSpan[x.id]||4)+';background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:7px 12px;font-weight:800;display:flex;justify-content:space-between;gap:6px;'+(ui._hlId===x.id?'outline:3px solid #ff9500;':'')+'"><span>'+esc((HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)+'</span><small style="color:var(--sub)">簡易表示</small></div>').join(""):'<span style="font-size:12px;color:var(--sub);font-weight:700">今日の情報なし</span>')
+  +(visW.length?visW.map(x=>'<div style="grid-column:span '+(wSpan[x.id]||4)+';background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-weight:800;font-size:13px;display:flex;justify-content:space-between;gap:6px;'+(ui._hlId===x.id?'outline:3px solid #ff9500;':'')+'"><span>'+esc((HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)+'</span><small style="color:var(--sub)">簡易表示</small></div>').join(""):'<span style="font-size:12px;color:var(--sub);font-weight:700">今日の情報なし</span>')
   +'</div>';
  const dockRows=Math.max(1,Math.ceil(visApps.length/4));
- h+='<div style="height:336px"></div>'
+ h+='<div style="height:430px"></div>'
   +'<div id="widgetDock" style="position:fixed;top:0;left:0;right:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.12);padding:calc(8px + env(safe-area-inset-top)) 16px 10px">'+wRow+dock+'</div>';
  h+=sec("今日の情報",layout.widgets.map(x=>row("widgets",x.id,(HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)).join(""));
  for(const[g,ids]of HOME_APP_GROUPS){
@@ -14354,6 +14354,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.35","ドックをコンパクト化し、下のリストが見えるようにした。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.34","ドックの簡易表示にサイズを付け、水・NOW・天気は横2つ分で表示。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.33","ドックの「今日の情報」を簡易表示カードで出すようにした。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.32","ドックにExcel風の薄い縦横罫線を追加。既存の記録はそのまま"],
