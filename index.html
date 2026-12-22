@@ -3294,7 +3294,7 @@ function debtHTML(){
   +'<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">'
   +'<div><small>元金</small><b style="font-size:20px">'+yenHTML(st.principal)+'</b></div>'
   +'<div><small>返済済み</small><b class="pos u-fs20" >'+yenHTML(st.paid)+'</b></div>'
-  +'<div><small>残り</small><b class="'+(st.remain>0? u-fs20" neg":"pos")+'">'+yenHTML(st.remain)+'</b></div></div>'
+  +'<div><small>残り</small><b class="'+(st.remain>0? "neg u-fs20":"pos u-fs20")+'">'+yenHTML(st.remain)+'</b></div></div>'
   +(st.remain<=0&&st.principal>0?'<p style="font-weight:800">完済しています</p>':"")
   +'<div class="btns"><input type="text" inputmode="numeric" id="debt-principal" value="'+esc(fmtAmt(st.principal))+'" placeholder="元金（円）" style="flex:2 1 160px" oninput="fmtMoney(this)">'
   +'<button type="button" class="btn blue" onclick="saveDebtPrincipal()">元金を保存</button></div>'
@@ -3959,7 +3959,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.60";
+const APP_VERSION="v10.36.61";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4959,7 +4959,7 @@ function weeklyInnerHTML(wr){
   +'<div><small>体重の変化</small><b style="font-size:22px">'+wc+"</b></div>"
   +'<div><small>運動</small><b style="font-size:22px">'+wr.exCount+'<span class="unit">回</span></b></div>'
   +'<div><small>食費</small><b style="font-size:22px">'+yenHTML(wr.food)+"</b></div>"
-  +'<div><small>収支</small><b class="'+(wr.balance<0? u-fs22" neg":"pos")+'">'+yenHTML(wr.balance)+"</b></div>"
+  +'<div><small>収支</small><b class="'+(wr.balance<0? "neg u-fs22":"pos u-fs22")+'">'+yenHTML(wr.balance)+"</b></div>"
   +'<div><small>平均睡眠</small><b style="font-size:22px">'+(wr.sleepAvg===null?"—":sleepDurLabel(wr.sleepAvg))+"</b></div></div>"
   +noticeBubbleHTML([wr.comment]);
 }
@@ -5065,7 +5065,7 @@ function forecastHTML(now){
  const f=monthForecast(now);
  return '<div style="border-top:2px solid var(--line);margin-top:12px;padding-top:10px">'
   +'<h3 style="margin:0 0 6px">月末の見通し'+helpBtn("forecast")+"</h3>"+helpBox("forecast")
-  +'<p style="margin:4px 0">月末の合計残高は <b class="'+(f.forecast<0? u-fs22" neg":"")+'">約'+yenHTML(f.forecast)+"</b> の見込みです（あと"+f.remainingDays+"日）</p>"
+  +'<p style="margin:4px 0">月末の合計残高は <b class="'+(f.forecast<0? "neg u-fs22":" u-fs22")+'">約'+yenHTML(f.forecast)+"</b> の見込みです（あと"+f.remainingDays+"日）</p>"
   +'<p class="muted" style="margin:2px 0">今の合計 '+yen(f.totalBal)+" − 支出ペース 約"+yen(f.projectedVariable)
   +"（1日約"+yen(f.dailyPace)+"）"
   +(f.fixedRemaining?" − 未記録の固定費 "+yen(f.fixedRemaining):"")
@@ -8019,7 +8019,7 @@ function financeHTML(){
  const total=data.accounts.filter(a=>!a.archived).reduce((s,a)=>s+balanceOf(a.id),0);
  /* 表面は実質あと使える額だけ。残高合計と口座ごとは折りたたみの中 */
  h+='<details class="acc" open><summary>残高'+helpBtn("financeBalance")+'</summary><div class="inner">'+helpBox("financeBalance")
-  +data.accounts.filter(a=>!a.archived).map(a=>'<div class="row rowtap" role="button" tabindex="0" onclick="ui.finAccountId=\''+a.id+'\';render()"><span class="grow">'+esc(a.name)+'</span><b class="'+(balanceOf(a.id)<0? u-fs20" neg":"")+'">'+yenHTML(balanceOf(a.id))+'</b><span class="chev">›</span></div>').join("")
+  +data.accounts.filter(a=>!a.archived).map(a=>'<div class="row rowtap" role="button" tabindex="0" onclick="ui.finAccountId=\''+a.id+'\';render()"><span class="grow">'+esc(a.name)+'</span><b class="'+(balanceOf(a.id)<0? "neg u-fs20":" u-fs20")+'">'+yenHTML(balanceOf(a.id))+'</b><span class="chev">›</span></div>').join("")
   +'<div class="row" style="border-top:2px solid var(--line)"><span class="grow u-tal" ><b>合計</b></span><b style="font-size:20px">'+yenHTML(total)+'</b></div>'
   +"</div></details>";
  const ym=ui.finMonth,ms=monthSummary(ym);
@@ -13023,6 +13023,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.36.61","クラス化で壊れた条件式を全て修正し、構文チェックを通してから公開。既存の記録はそのまま"],
  ["2026年12月23日","v10.36.60","v10.36.59のクラス化で壊れた条件式を修正。既存の記録はそのまま"],
  ["2026年12月23日","v10.36.59","繰り返すインラインstyleをさらにクラス化。見た目・動作・既存の記録はそのまま"],
  ["2026年12月23日","v10.36.58","画面ごとの関数に区切りコメントを追加し、探しやすく整理。見た目・動作・既存の記録はそのまま"],
