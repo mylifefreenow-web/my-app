@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.9";
+const APP_VERSION="v10.35.11";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4025,8 +4025,9 @@ function pageGuideHTML(){
   bd.schedule?"今日の予定が残ってるよ。":
   bd.meal?"食事の記録がまだあるよ。":
   "今日も記録できてるね。";
- return '<p class="page-guide"><b>一言</b><span class="guide-lines"><span class="guide-line">'+esc(advice)+'</span></span>'
-  +'</p>';
+ const dest=bd.water?"exercise":bd.schedule?"schedule":bd.meal?"meal":"home";
+ return '<button type="button" class="page-guide" style="width:100%;text-align:left;cursor:pointer" onclick="go(&#39;'+dest+'&#39;)" aria-label="一言：'+esc(advice)+' タップで記録画面へ"><b>一言</b><span class="guide-lines"><span class="guide-line">'+esc(advice)+'</span></span>'
+  +'</button>';
 }
 function openMorning(){
  tab="home";ui.morningOpen=true;ui.drawerOpen=false;ui._drawerShown=false;
@@ -4107,14 +4108,34 @@ function menuBtnHTML(){
 function headMenuHTML(){
  return '<button type="button" class="headmenu-ver" aria-label="バージョンと更新" onclick="go(&#39;version&#39;)">'+APP_VERSION+'</button>';
 }
+function sleepPageHTML(){
+ return appHeadHTML({title:"睡眠"})+sleepCardHTML();
+}
+function conditionPageHTML(){
+ const todayRec=(data.conditionLogs||[]).find(x=>x.date===today());
+ const score=todayRec?todayRec.score:0;
+ return appHeadHTML({title:"体調"})
+  +'<div class="card"><p>今日の体調スコア</p><div style="display:flex;gap:8px">'
+  +[1,2,3,4,5].map(n=>'<button type="button" class="chip'+(score===n?" on":"")+'" onclick="saveCondition('+n+')">'+n+'</button>').join("")
+  +'</div><textarea id="cond-memo" rows="3" style="width:100%;margin-top:10px" placeholder="一言メモ">'+esc(todayRec?todayRec.memo||"":"")+'</textarea>'
+  +'<button type="button" class="btn primary full" onclick="saveCondition()">保存</button></div>';
+}
+function saveCondition(score){
+ if(!Array.isArray(data.conditionLogs))data.conditionLogs=[];
+ let rec=data.conditionLogs.find(x=>x.date===today());
+ if(!rec){rec={id:uid(),date:today(),score:0,memo:""};data.conditionLogs.push(rec)}
+ if(score)rec.score=score;
+ const el=document.getElementById("cond-memo");if(el)rec.memo=el.value;
+ save();toast("体調を保存しました");render();
+}
 function versionHTML(){
  return appHeadHTML({title:"バージョン"})
   +'<div class="card" style="overflow-wrap:anywhere"><p>現在のバージョン: <b>'+APP_VERSION+'</b></p>'
   +'<button type="button" class="btn primary full" onclick="reloadFresh(this)">今すぐ更新</button>'
-  +'<button type="button" class="btn full" style="margin-top:8px" onclick="go(&#39;kaigishitsu&#39;)">会議室コマンドを開く</button>'
-  +'<a class="btn full" style="display:block;text-align:center;margin-top:8px" href="'+esc(diaryURL())+'" target="_blank" rel="noopener">会議室を開く</a>'
+  +'<button type="button" class="btn full" style="margin-top:8px" onclick="go(&#39;kaigishitsu&#39;)">会議室を開く</button>'
   +'<button type="button" class="btn full" style="margin-top:8px" onclick="copySpecSheet()">仕様書をコピー</button>'
-  +'<button type="button" class="btn full" style="margin-top:8px" onclick="go(&#39;home&#39;)">閉じる</button></div>';
+  +'<button type="button" class="btn full" style="margin-top:8px" onclick="go(&#39;home&#39;)">閉じる</button></div>'
+  +'<div class="card"><h3>今回の更新内容（'+APP_VERSION+'）</h3><p>'+esc((UPDATE_HISTORY[0]||[])[2]||"")+'</p></div>';
 }
 function refreshBtnHTML(){
  return '<button type="button" class="setbtn refreshbtn" aria-label="最新版に更新" title="最新版に更新（記録は消えません）" onclick="reloadFresh(this)">更新</button>';
@@ -4869,7 +4890,7 @@ function render(){
   +'<button class="'+(ui.quickAdd?"on":"")+'" aria-label="記録を追加" onclick="ui.quickAdd=true;render()"><span class="ico">＋</span>追加</button>'
   +'<button class="'+(tab==="search"?"on":"")+'" onclick="go(\'search\')"><span class="ico">🔍</span>検索</button>';
  const warn=saveFailureBannerHTML();
- const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,quickinput:quickInputHTML,apps:appsHTML,budget:budgetHTML,speech:speechHTML,feedback:feedbackHTML,pending:pendingHTML,kaigishitsu:kaigishitsuHTML,version:versionHTML};
+ const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,quickinput:quickInputHTML,apps:appsHTML,budget:budgetHTML,speech:speechHTML,feedback:feedbackHTML,pending:pendingHTML,kaigishitsu:kaigishitsuHTML,version:versionHTML,sleep:sleepPageHTML,condition:conditionPageHTML};
  const appEl=$("app");
  if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
  const prevExSheet=appEl&&appEl.querySelector?appEl.querySelector(".todo-sheet.ex-sheet"):null;
@@ -6010,7 +6031,8 @@ const HOME_WIDGETS=[["morning","朝の確認"],["weather","天気"],["now","NOW"
 const HOME_APPS=[["schedule","📅","予定","#ffe1e1"],["meal","🍚","食事","#ffe4cf"],["exercise","🏃","運動","#dff3e6"],
  ["memo","📝","メモ","#fff0c2"],["trend","✨","インサイト","#e6defc"],["finance","👛","家計簿","#dbeafe"],
  ["budget","📒","簡易家計簿","#dff3e6"],["contacts","📇","連絡帳","#ffe1e1"],["quickinput","✏️","かんたん入力","#fff0c2"],
- ["settings","⚙️","設定","#e6defc"],["feedback","💬","フィードバック","#dbeafe"],["pending","●","送信保留","#ffe4cf"]];
+ ["settings","⚙️","設定","#e6defc"],["feedback","💬","フィードバック","#dbeafe"],["pending","●","送信保留","#ffe4cf"],
+ ["sleep","😴","睡眠","#e6defc"],["condition","🌡️","体調","#dff3e6"]];
 function homeLayout(){
  const norm=(list,defs)=>{
   const out=[],seen=new Set();
@@ -6048,7 +6070,7 @@ function toggleHomeLayoutItem(kind,id,el){
 }
 const HOME_APP_GROUPS=[["計画・記録",["schedule","meal","exercise","memo","trend"]],
  ["暮らし",["finance","budget","contacts","quickinput"]],
- ["管理・その他",["settings","feedback","pending"]]];
+ ["管理・その他",["settings","feedback","pending","sleep","condition"]]];
 function moveHomeLayoutItem(kind,id,dir){
  const layout=homeLayout(),list=layout[kind];
  const i=list.findIndex(x=>x.id===id);if(i<0)return;
@@ -14206,12 +14228,20 @@ function copySpecSheet(){
   "依頼内容: （ここに書く）"].join("\n");
  copyText(txt,()=>toast("仕様書をコピーしました"));
 }
-async function reloadFresh(btn){
+function reloadFresh(btn){
  if(btn){btn.disabled=true;btn.textContent="更新中…"}
- try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k).catch(()=>false)))}}catch(e){}
- try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister().catch(()=>false)))}}catch(e){}
- const u=new URL(location.href);u.searchParams.set("_t",String(Date.now()));
- location.replace(u.toString());
+ try{sessionStorage.setItem(UPDATE_PENDING_KEY,JSON.stringify({from:APP_VERSION,at:Date.now()}))}catch(e){}
+ try{localStorage.setItem(UPDATE_PENDING_KEY,JSON.stringify({from:APP_VERSION,at:Date.now()}))}catch(e){}
+ showUpdatePopup("更新しています","しばらくお待ちください…",true);
+ setTimeout(()=>{
+  try{
+   const u=new URL(location.href);
+   u.searchParams.set("r",String(Date.now()));
+   location.replace(u.toString());
+  }catch(e){
+   try{location.href=location.pathname+'?r='+Date.now()}catch(e2){location.reload(true)}
+  }
+ },450);
 }
 function errorLogText(){
  const list=errorLogRead();
@@ -14250,6 +14280,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.11","更新ボタンを一番最初の方式（?r=時刻で即リロード）に戻した。既存の記録はそのまま"],
+ ["2026年12月22日","v10.35.10","機能強化パック。バージョン専用ページの会議室ボタンを1つに統合し更新内容カード追加。ホーム上部「一言」タップで該当記録画面へ移動。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.9","更新処理を原点回帰。自動チェック・タイマー・ガード類を全廃し、「今すぐ更新」でキャッシュ削除＋即リロードする単純な仕組みに。右上バージョンは専用ページを開く。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.8","会議室コマンドセンター化。要望メモ＋タグからGemini向け依頼文をコピーでき、Muse会議室で最新アプデ報告を見られる。自動更新テスト対象。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.7","自動更新が発火しない問題を修正。更新ガードは到達確認後に確定し、未到達なら60秒後に再試行。更新確認の診断情報（時刻・URL・status・抽出バージョン・エラー）を仕様書コピーに含める。既存の記録はそのまま"],
