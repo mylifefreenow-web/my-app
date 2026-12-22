@@ -2433,7 +2433,7 @@ function save(){
  if(window.__LOAD_FAILED){try{alert("記録の読み込みに失敗したため、保存を止めています。設定のバックアップと復元から復元してください。")}catch(e){}return false}
  try{
   if(!Number.isFinite(Number(data.schemaVersion)))data.schemaVersion=DATA_SCHEMA_VERSION;
-  const text=JSON.stringify(data);
+  data._savedAt=Date.now();const text=JSON.stringify(data);
   localStorage.setItem(KEY,text);
   if(localStorage.getItem(KEY)!==text)throw new Error("保存内容を確認できませんでした");
   lastPersistedText=text;
@@ -4055,7 +4055,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.4";
+const APP_VERSION="v10.36.5";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7560,7 +7560,7 @@ function mealSheetHTML(){
  h+=draftBannerHTML("meal")+'<div class="card">';
  if(data.mealSets.length)h+='<div class="field"><button type="button" class="btn blue full" onclick="ui.mealSetOpen=true;render()">⭐ セットから選ぶ</button></div>';
  h+='<div class="field"><span>最初に選んでね</span><div class="grid2"><button type="button" class="catbtn mealcard'+(f.inputKind==="food"?" on":"")+'" style="--c:#e09a4e" onclick="pickMealInputKind(\'food\')"><b>🍚 食べ物</b><small>食品・料理を追加</small></button><button type="button" class="catbtn mealcard'+(f.inputKind==="drink"?" on":"")+'" style="--c:#3d9dbd" onclick="pickMealInputKind(\'drink\')"><b>🥤 飲み物</b><small>飲み物を追加</small></button></div></div>'
-if(f.inputKind)h+='<div class="field"><span>'+(f.inputKind==="drink"?"飲み物":"食べ物")+'を追加'+helpBtn("mealFoods")+'</span>'+helpBox("mealFoods")+foodGroupsHTML()+"</div>";
+if(f.inputKind)h+='<div class="quickadd-full" role="dialog"><div class="quickadd-head"><button type="button" class="sheet-close" onclick="pickMealInputKind(\'\');render()">✕ 閉じる</button><b>'+(f.inputKind==="drink"?"飲み物を選ぶ":"食べ物を選ぶ")+'</b><span class="sp"></span></div>'+foodGroupsHTML()+'</div>';
  else h+='<div class="meal-guide"><b>食べ物か飲み物を選んでください</b><p class="muted" style="margin:4px 0 0">選んだあとに品名とカロリーを入力できます。</p></div>';
  if(f.items.length)h+=mealItemsGroupedHTML(f);
  else h+=emptyHTML("まだ何も入っていません。");
@@ -7764,7 +7764,11 @@ async function initFromIDB(){
   const all=await idbAll();
   if(all["__data__"]){
    const parsed=normalizeData(JSON.parse(all["__data__"]));
-   data=parsed;ensureFields();lastPersistedText=all["__data__"];
+   const localRaw=localStorage.getItem(KEY);let localData=null;
+   try{localData=localRaw?JSON.parse(localRaw):null}catch(e){}
+   if(localData&&(localData._savedAt||0)>(parsed._savedAt||0)){data=normalizeData(localData);await dualSaveToIDB(localRaw)}
+   else data=parsed;
+   ensureFields();lastPersistedText=all["__data__"];
   }else{
    const raw=localStorage.getItem(KEY);
    if(raw)await dualSaveToIDB(raw);
@@ -14610,6 +14614,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.36.5","食べ物選択専用画面と新旧データ判定。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.4","確認資料の全項目対応。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.3","残高不足画面を閉じるだけに統一、家賃管理費整理。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.2","アイコンをiOS設定風のカラーバッジ＋白SVGに統一。既存の記録はそのまま"],
