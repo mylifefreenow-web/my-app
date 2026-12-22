@@ -4007,7 +4007,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.90";
+const APP_VERSION="v10.35.91";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -14493,7 +14493,7 @@ function reloadFresh(btn){
  try{localStorage.setItem(UPDATE_PENDING_KEY,JSON.stringify({from:APP_VERSION,at:Date.now()}))}catch(e){}
  try{const bj=backupJSON();const o=JSON.parse(bj);
   if(!o.data||backupHash(o.data)!==o.summary.hash)throw new Error("check");
-  localStorage.setItem(KEY+"-before-update",bj);
+  localStorage.setItem(KEY+"-before-update",bj);data.lastAutoBackupAt=new Date().toISOString();save();
  }catch(e){alert("更新前の自動バックアップ確認に失敗しました。更新を中止します。");if(btn){btn.disabled=false;btn.textContent="今すぐ更新"}return}
  showUpdatePopup("更新しています","しばらくお待ちください…",true);
  setTimeout(()=>{
@@ -14543,6 +14543,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.91","自動バックアップの日時を設定に表示。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.90","更新前に自動バックアップと復元テストを行う。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.89","読み込み失敗時は保存停止、残高合わせ履歴を記録。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.88","復元確認日時表示とバックアップ確認チェックを追加。既存の記録はそのまま"],
@@ -15290,7 +15291,7 @@ function settingsHTML(){
  const bytes=new Blob([JSON.stringify(data)]).size;
  h+='<details class="acc" id="backup-section"'+(ui.openBackup?" open":"")+'><summary>バックアップと復元'+helpBtn("backup")+'</summary><div class="inner">'+helpBox("backup")
   +'<p class="muted">保存容量：約 '+(bytes>=1048576?(bytes/1048576).toFixed(2)+"MB":Math.max(1,Math.round(bytes/1024))+"KB")
-  +'／最終バックアップ：'+(data.lastBackupAt?String(data.lastBackupAt).slice(0,10):"まだありません")+'／復元確認：'+(data.lastRestoreAt?String(data.lastRestoreAt).slice(0,16).replace("T"," "):"まだありません")+'</p>'
+  +'／最終バックアップ：'+(data.lastBackupAt?String(data.lastBackupAt).slice(0,10):"まだありません")+'／自動バックアップ：'+(data.lastAutoBackupAt?String(data.lastAutoBackupAt).slice(0,16).replace("T"," "):"まだありません")+'／復元確認：'+(data.lastRestoreAt?String(data.lastRestoreAt).slice(0,16).replace("T"," "):"まだありません")+'</p>'
   +'<p class="muted" style="white-space:pre-line">今の記録\n'+esc(backupCountsText(backupCounts(data)))+'</p>'
   +'<button class="btn full" onclick="checkBackup()">バックアップ確認チェック</button>'
   +'<button class="btn primary full" onclick="exportBackup()">バックアップを保存</button>'
