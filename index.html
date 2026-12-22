@@ -3959,7 +3959,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.57";
+const APP_VERSION="v10.36.58";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6236,6 +6236,7 @@ function homeLayoutHTML(){
  return h;
 }
 
+/* ===== 画面: HOME ===== */
 function homeHTML(){
  const b=balanceToday(),ms=monthSummary(today().slice(0,7));
  /* ホームの「次の予定」では、終了時刻を過ぎた今日の予定は出さない（進行中は残す） */
@@ -6895,6 +6896,7 @@ function purgeSched(id){
  if(!cfm("「"+x.title+"」を完全に削除しますか？元に戻せません。",()=>purgeSched(id)))return;
  data.schedules=data.schedules.filter(y=>y.id!==id);markStage(7);save();render();
 }
+/* ===== 画面: 予定 ===== */
 function scheduleHTML(){
  if(ui.schedDetail&&!ui.schedFormOpen)return schedDetailScreenHTML();
  let h=appHeadHTML({title:"📅 予定"});
@@ -7161,6 +7163,7 @@ const mealTypeName=t=>(MEAL_TYPES.find(x=>x[0]===t)||[])[1]||t;
 const mealKcalOf=m=>Math.round(m.items.reduce((s,i)=>s+i.kcal*i.qty,0));
 function ensureMealForm(){if(!ui.mealForm)ui.mealForm={id:"",date:ui.mealDate,type:"lunch",items:[],photo:""}}
 function mealFormKcal(){ensureMealForm();return Math.round(ui.mealForm.items.reduce((s,i)=>s+i.kcal*i.qty,0))}
+/* ===== 画面: 食事 ===== */
 function mealHTML(){
  if(ui.mealView==="form"&&ui.mealForm)return mealTopHTML()+mealSheetHTML();
  if(ui.mealView==="list")return mealListHTML();
@@ -7795,6 +7798,7 @@ function exAddSheetHTML(logs){
  return editSheetHTML("🏃 運動を記録","closeExAdd()",inner,null,"full-select");
 }
 function closeExForm(){markStageSave(48);if(!ui.exForm||!ui.exForm.id)clearDraft("ex");ui.exForm=null;ui.exFormOpen=false;render()}
+/* ===== 画面: 運動・水 ===== */
 function exerciseHTML(){
  const logs=alive(data.exLogs).filter(e=>e.date===ui.exDate);
  const isToday=ui.exDate===today();
@@ -8007,6 +8011,7 @@ function openTobaccoForm(){
  ui.finForm={id:"",type:"expense",date:today(),amount:last?last.amount:"",categoryId:cat?cat.id:"",accountId:acc?acc.id:"",toAccountId:"paypay",memo:"タバコ",rent:"",kanri:""};
  ui._draftRestored="";ui.finFromConfirm=false;ui.finBalanceOpen=false;ui.finStep=finInitialStep(ui.finForm);ui.finFormOpen=true;tab="finance";render();
 }
+/* ===== 画面: 家計簿 ===== */
 function financeHTML(){
  if(ui.debtOpen)return debtHTML();
  let h=headerHTML("👛 家計簿");
@@ -10739,6 +10744,7 @@ function highlightsHTML(){
 function memoHeadHTML(title){
  return appHeadHTML({title:title});
 }
+/* ===== 画面: メモ・Todo・連絡帳 ===== */
 function memoHTML(){
  const s=memoSettings();
  let h='<div class="mm-wrap" style="--mmfs:'+s.fontScale+'">';
@@ -13017,6 +13023,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.36.58","画面ごとの関数に区切りコメントを追加し、探しやすく整理。見た目・動作・既存の記録はそのまま"],
  ["2026年12月23日","v10.36.57","最終CSSの!importantを減らし、詳細度で統一。見た目・動作・既存の記録はそのまま"],
  ["2026年12月23日","v10.36.56","繰り返すインラインstyleをユーティリティクラスへ移行開始。見た目・動作・既存の記録はそのまま"],
  ["2026年12月23日","v10.36.55","iPhone基準の変数を余白・アイコン・文字サイズまで広げ、ボタン・チップ・カードの最終指定を統一。見た目・動作・既存の記録はそのまま"],
