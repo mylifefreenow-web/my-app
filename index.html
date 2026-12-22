@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.0";
+const APP_VERSION="v10.35.3";
 const APP_BUILD="2026/12/22 02:05";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4271,6 +4271,8 @@ function drawerHTML(){
   +drawerItemHTML("🌤️","天気","1時間ごとの天気","drawerWeather()",false,"","weather","widgets")
   +drawerItemHTML("🕐","NOW","次の予定","drawerGo('schedule')",tab==="schedule","","now","widgets")
   +drawerItemHTML("💧","水","今日の水分","drawerGo('exercise')",tab==="exercise","","water","widgets")
+  +drawerItemHTML("📊","今日の進み具合","今日の達成状況","drawerGo('home')",false,"","progress","widgets")
+  +drawerItemHTML("📝","クイックメモ","すぐ書けるメモ","drawerGo('home')",false,"","quickmemo","widgets")
   +drawerItemHTML("📈","傾向と対策","食事・運動・体重の判定","drawerGo('trend')",tab==="trend","","trend")
   +drawerItemHTML("🕐","1日のタイムライン","予定・食事・運動・家計簿・Todoと記録カレンダー","drawerGo('timeline')",tab==="timeline","")
   +drawerItemHTML("🔍","横断検索","メモ・予定・家計簿・連絡帳・Todo","drawerGo('search')",tab==="search","")
@@ -4283,6 +4285,7 @@ function drawerHTML(){
  return h;
 }
 function renderDrawer(){
+ if(ui._keepDrawerDOM)return;
  const root=$("drawer-root");if(!root)return;
  root.innerHTML=ui.drawerOpen?drawerHTML():"";
 }
@@ -6019,10 +6022,19 @@ function homeLayout(){
  data.homeLayout=layout;
  return layout;
 }
-function toggleHomeLayoutItem(kind,id){
+function toggleHomeLayoutItem(kind,id,el){
  const layout=homeLayout(),list=layout[kind];
  const it=list.find(x=>x.id===id);if(!it)return;
- it.visible=!it.visible;data.homeLayout=layout;save();render();
+ it.visible=!it.visible;data.homeLayout=layout;save();
+ if(el){const inp=el.querySelector?el.querySelector("input"):null;if(inp)inp.checked=it.visible}
+ const dr=document.querySelector?document.querySelector(".drawer"):null;
+ const keepScroll=dr?dr.scrollTop:null,keepY=window.scrollY||0;
+ ui._keepDrawerDOM=!!ui.drawerOpen;
+ render();
+ ui._keepDrawerDOM=false;
+ const nd=document.querySelector?document.querySelector(".drawer"):null;
+ if(nd&&keepScroll!==null)nd.scrollTop=keepScroll;
+ if(window.scrollTo)window.scrollTo(0,keepY);
 }
 const HOME_APP_GROUPS=[["計画・記録",["schedule","meal","exercise","memo","trend"]],
  ["暮らし",["finance","budget","contacts","quickinput"]],
@@ -6036,9 +6048,8 @@ function moveHomeLayoutItem(kind,id,dir){
  data.homeLayout=layout;save();render();
 }
 function homeSwitchHTML(kind,id,visible,label){
- return '<label class="switch home-switch" onclick="event.stopPropagation()">'
-  +'<input type="checkbox" '+(visible?"checked ":"")+'aria-label="'+esc(label)+'をホームに表示"'
-  +' onchange="toggleHomeLayoutItem('+jsArg(kind)+','+jsArg(id)+')"><span class="track"></span></label>';
+ return '<label class="switch home-switch" onclick="event.preventDefault();event.stopPropagation();toggleHomeLayoutItem('+jsArg(kind)+','+jsArg(id)+',this)">'
+  +'<input type="checkbox" '+(visible?"checked ":"")+'aria-label="'+esc(label)+'をホームに表示" tabindex="-1"><span class="track"></span></label>';
 }
 function homeQuickMemoFocus(el){
  /* キーボード表示時に保存ボタンまで見える位置へ寄せる（下部ナビとの干渉回避） */
@@ -14166,10 +14177,11 @@ function versionNewer(a,b){
 async function fetchLatestVersion(){
  try{
   if(location.protocol!=="http:"&&location.protocol!=="https:")return null;
-  const r=await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"});
+  const r=await fetch(location.pathname+"?vcheck="+Date.now(),{cache:"no-store"});
   if(!r.ok)return null;
   const t=await r.text();
-  const m=t.match(/APP_VERSION\s*=\s*"(v[0-9.]+)"/);
+  const m=t.match(/APP_VERSION\s*=\s*"(v[0-9]+\.[0-9]+\.[0-9]+)"/)
+   ||t.match(/<title>[^<]*?(v[0-9]+\.[0-9]+\.[0-9]+)/);
   return m?m[1]:null;
  }catch(e){return null}
 }
@@ -14180,9 +14192,13 @@ async function checkForUpdate(){
 }
 async function manualUpdateCheck(btn){
  if(ui.latestVersion&&versionNewer(ui.latestVersion,APP_VERSION)){reloadFresh(btn);return}
+ const now=Date.now(),second=ui._manualUpdateAt&&now-ui._manualUpdateAt<15000;
+ ui._manualUpdateAt=now;
+ if(second){reloadFresh(btn);return}
  const v=await fetchLatestVersion();
- if(v&&versionNewer(v,APP_VERSION)){ui.latestVersion=v;reloadFresh(btn);return}
- toast("現在は最新です（反映待ちの場合は少しおいて再試行）");
+ if(!v){reloadFresh(btn);return}
+ if(versionNewer(v,APP_VERSION)){ui.latestVersion=v;reloadFresh(btn);return}
+ toast("現在は最新です（もう一度押すと強制更新します）");
 }
 async function reloadFresh(btn){
  if(btn){btn.disabled=true;btn.textContent="更新中…"}
@@ -14277,6 +14293,9 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.3","更新検知バグ修正。確認用取得に時刻クエリを付けてキャッシュを確実にすり抜け、バージョン抽出を確実化。手動「更新」は新版検知で即更新、比較できない場合や続けて2回押した場合は強制更新する。既存の記録はそのまま"],
+ ["2026年12月22日","v10.35.2","左メニューのスイッチ操作でページ最上部へ飛ぶ不具合を修正。スイッチのクリックで既定動作と伝播を止め、左メニューは再描画せず対象スイッチとHOME表示だけ更新（スクロール位置も維持）。既存の記録はそのまま"],
+ ["2026年12月22日","v10.35.1","左メニューの表示ON/OFFを連続で切り替えられるよう修正（メニューが閉じない・スクロール位置維持）。「今日の進み具合」「クイックメモ」も左メニューからON/OFFでき、トップの編集と同期。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.0","安全な更新通知。起動時と復帰時に裏側で最新版を確認し、新しい版があるときだけ右上のバージョン番号が色付き「更新あり」に変わる。勝手なリロードはしない。メニューの「今すぐ更新」を押したときだけ更新する。手動「更新」で最新版がなければトーストで知らせる。既存の記録はそのまま"],
  ["2026年12月22日","v10.34.1","ヘッダー右上を整理。普段はバージョン番号だけ表示し、タップすると会議室・更新・設定のメニューが開く。更新処理と既存の記録はそのまま"],
  ["2026年12月22日","v10.34.0","HOME完全整理。朝の確認・天気・NOW・水をHOME表示ON/OFF・並べ替え対象に統合し左メニューからも開けるようにした。天気カードをスリム化（お天気マーク＋現在気温、最高／最低なし、タップで詳細）。クイック記録ブロックと「ウィジェット」「アプリ」見出し・サブタイトルを削除。フッターを「今日・履歴・追加・検索」の均一4タブに統一。「何を記録しますか？」を全画面化し2列／縦1列の切替（保存あり）を追加。既存の記録はそのまま"],
