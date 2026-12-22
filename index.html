@@ -2053,6 +2053,9 @@ input[type=text],input[type=number],input[type=date],textarea,select{border-radi
 .nav .home-circle-ring{width:40px;height:40px;border-width:2px}
 .nav .home-circle-btn:active{transform:none}
 .nav .home-circle-btn:active .home-circle-ring{border-width:3px}
+/* ◯タップ時の波紋: 指で隠れても分かるよう外側へ広がって消える（約0.35秒） */
+.home-ripple{position:fixed;z-index:600;pointer-events:none;border-radius:var(--radius-pill);border:2px solid var(--header-home-ring);box-sizing:border-box;transform:translate(-50%,-50%) scale(.55);opacity:.75;animation:home-ripple .35s ease-out forwards}
+@keyframes home-ripple{to{transform:translate(-50%,-50%) scale(1.9);opacity:0}}
 .apphead .menubtn,.apphead .setbtn,.apphead .backbtn{min-width:44px;min-height:44px}
 /* ◯追加で狭くなるヘッダーは、タイトル側を詰めて3ボタンの押しやすさを優先する */
 .apphead-row{gap:4px}
@@ -2073,6 +2076,7 @@ input[type=text],input[type=number],input[type=date],textarea,select{border-radi
 button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){
  .btn:active,.chip:active,.home-circle-btn:active .home-circle-ring{transform:none}
+ .home-ripple{animation:none;opacity:0}
 }
 </style>
 
@@ -4060,7 +4064,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.47";
+const APP_VERSION="v10.36.48";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5058,6 +5062,18 @@ function editSheetHTML(title,closeFn,inner,deleteFn,extraClass){
   +(deleteFn?'<button type="button" class="iconbtn" aria-label="削除" onclick="'+deleteFn+'">🗑</button>':"")+'</div>'
   +inner+'</div>';
 }
+function homeRipple(ev){
+ try{
+  const btn=ev&&ev.currentTarget;if(!btn)return;
+  const ring=btn.querySelector(".home-circle-ring")||btn;
+  const r=ring.getBoundingClientRect();if(!r.width)return;
+  const el=document.createElement("span");el.className="home-ripple";
+  el.style.left=(r.left+r.width/2)+"px";el.style.top=(r.top+r.height/2)+"px";
+  el.style.width=r.width+"px";el.style.height=r.height+"px";
+  document.body.appendChild(el);
+  setTimeout(()=>{if(el.parentNode)el.parentNode.removeChild(el)},400);
+ }catch(e){}
+}
 function render(){
  applyFontScale();applyNightTheme();applyDisplayPrefs();persistDrafts();
  const bd=navBadges();
@@ -5069,7 +5085,7 @@ function render(){
  $("nav").innerHTML=dockTabs().map(id=>{const o=dockItem(id);
   const active=id==="quickadd"?ui.quickAdd:id==="homebtn"?tab==="home":tab===id;
   const act=id==="quickadd"?"ui.quickAdd=true;render()":"go('"+(id==="homebtn"?"home":id)+"')";
-  if(id==="homebtn")return '<button class="home-circle-btn" onclick="'+act+'" aria-label="ホーム"><span class="home-circle-ring"></span></button>';
+  if(id==="homebtn")return '<button class="home-circle-btn" onclick="homeRipple(event);'+act+'" aria-label="ホーム"><span class="home-circle-ring"></span></button>';
   return '<button class="'+(active?"on":"")+'" onclick="'+act+'"><span class="ico">'+iosSVG(id,22,"currentColor")+'</span>'+esc(o[2])+'</button>'}).join("");
  $("nav").style.cssText=dockTabs().length===1&&dockTabs()[0]==="homebtn"?"background:transparent;border:0;box-shadow:none":"";
  const warn=saveFailureBannerHTML();
@@ -14574,6 +14590,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.36.48","下の◯ホームボタンにタップ時の波紋を追加。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.47","下の◯ホームボタンに二重リングと押下時の手応えを追加。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.46","家計簿確認画面のサマリーを2×2表示に。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.45","PayPay残高不足画面の重複表示を整理。既存の記録はそのまま"],
