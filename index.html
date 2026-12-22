@@ -4051,7 +4051,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.42";
+const APP_VERSION="v10.36.43";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7192,7 +7192,6 @@ function scheduleHTML(){
    }).join("")
   +'<button type="button" class="todo-tab plus" aria-label="予定を追加" onclick="openSchedForm()">＋</button></div>';
  if(ui.schedView==="trash")return h+schedTrashHTML()+(ui.schedFormOpen?schedSheetHTML():"");
- h+='<p class="swipe-hint">予定は右スワイプで完了、左スワイプでゴミ箱へ移せます。</p>';
  /* 編集／その他 */
  h+='<div class="todo-subbar">'
   +'<button class="btn small" aria-expanded="'+(!!ui.schedEditList)+'" onclick="ui.schedEditList=!ui.schedEditList;render()">編集</button>'
@@ -7483,7 +7482,6 @@ function mealTopHTML(){
   +'<div class="datelabel">'+dateLabel(ui.mealDate)+(isToday?"　今日":"")+"</div>"
   +'<button type="button" class="navbtn" aria-label="次の日" onclick="ui.mealDate=addDays(ui.mealDate,1);render()">›</button></div>';
  if(!isToday)h+='<button class="btn full" style="margin:-4px 0 12px" onclick="ui.mealDate=today();render()">今日に戻る</button>';
- h+='<p class="muted" style="margin:0 0 10px">食事の記録のしかた'+helpBtn("mealTop")+'</p>'+helpBox("mealTop");
  const meals=alive(data.meals).filter(m=>m.date===ui.mealDate);
  const mealRemain=mealRemainingKcal(ui.mealDate,0,"");
  h+='<div class="card" style="display:flex;gap:16px;align-items:flex-end"><div style="flex:1;min-width:0"><p class="muted" style="margin:0">この日の合計</p><div class="bigtotal">'+kcalHTML(mealKcalOn(ui.mealDate))+'</div></div>'
@@ -8762,7 +8760,6 @@ function exSheetHTML(){
    +'<p class="muted" style="margin:8px 0 0">'+esc(strengthLabel(f.loadKg,f.reps,f.sets))+"（合計"+num((Number(f.reps)||0)*(Number(f.sets)||0))+"回）</p></div>";
  }
  if(!latestWeight())h+='<p class="muted">体重が未記録のため65kgで計算しています。</p>';
- h+='<p class="muted" style="margin:10px 0 0">消費カロリーの計算'+helpBtn("exCalc")+'</p>'+helpBox("exCalc");
  h+=exBarHTML();
  h+='<div class="formactions"><button type="button" class="btn primary full" onclick="saveEx()">'+(f.id?"保存する":"登録して終わる")+"</button>"
   +(f.id?"":'<button type="button" class="btn full" onclick="saveEx(true)">続けて入力</button>')
@@ -8945,7 +8942,6 @@ function financeHTML(){
  let h=headerHTML("👛 家計簿");
  h+=balanceGuideHTML();
  const total=data.accounts.filter(a=>!a.archived).reduce((s,a)=>s+balanceOf(a.id),0);
- h+='<div class="card accent" style="padding:12px 14px"><b style="font-size:18px">家計簿のホーム</b><p class="muted" style="margin:3px 0 0">残高を確認して、必要な記録だけを追加できます。</p></div>';
  /* 表面は実質あと使える額だけ。残高合計と口座ごとは折りたたみの中 */
  h+='<details class="acc" open><summary>残高'+helpBtn("financeBalance")+'</summary><div class="inner">'+helpBox("financeBalance")
   +data.accounts.filter(a=>!a.archived).map(a=>'<div class="row rowtap" role="button" tabindex="0" onclick="ui.finAccountId=\''+a.id+'\';render()"><span class="grow">'+esc(a.name)+'</span><b style="font-size:20px" class="'+(balanceOf(a.id)<0?"neg":"")+'">'+yenHTML(balanceOf(a.id))+'</b><span class="chev">›</span></div>').join("")
@@ -13811,7 +13807,6 @@ function contactsHTML(){
  const inFolder=!!curId&&!q;
  let h=pageHeadHTML("📇","連絡帳","フォルダの中に連絡先を作ります");
  if(!inFolder){
- h+='<p class="muted" style="margin:0 0 10px">フォルダの使い方'+helpBtn("contactFolder--top")+'</p>'+helpBox("contactFolder--top");
  h+='<div class="mm-search"><input type="search" id="contact-q" placeholder="名前・電話番号・住所・担当者・URLで検索" value="'+esc(ui.contactQuery||"")+'" '
   +'oninput="ui.contactQuery=this.value;render();const e=document.getElementById(\'contact-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}"></div>';
  h+='<div class="chips"><span class="muted" style="align-self:center;font-weight:800">並び：</span>'
@@ -14568,6 +14563,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.36.43","画面の説明文・ヘルプ表示を整理。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.42","予定の追加・編集を全画面表示に。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.41","編集画面のタイトルを中央・太字に。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.40","完了表示の背景を不透明に。既存の記録はそのまま"],
