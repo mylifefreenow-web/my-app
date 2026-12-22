@@ -3298,7 +3298,7 @@ function debtHTML(){
   +(st.remain<=0&&st.principal>0?'<p style="font-weight:800">完済しています</p>':"")
   +'<div class="btns"><input type="text" inputmode="numeric" id="debt-principal" value="'+esc(fmtAmt(st.principal))+'" placeholder="元金（円）" style="flex:2 1 160px" oninput="fmtMoney(this)">'
   +'<button type="button" class="btn blue" onclick="saveDebtPrincipal()">元金を保存</button></div>'
-  +'<p class="muted" style="margin:4px 0 0">利息はなしで計算しています。</p></div>';
+  +'<p class="muted u-mt4">利息はなしで計算しています。</p></div>';
  /* かんたん入力のアドバイス */
  h+='<div class="card"><h2 class="h2">返済アドバイス（目安）</h2>'+debtAdviceHTML(adv)+'</div>';
  /* シミュレーション */
@@ -3959,7 +3959,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.61";
+const APP_VERSION="v10.36.62";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5292,7 +5292,7 @@ function timelineHTML(){
   +'<button type="button" class="btn small" onclick="ui.timelineMonth=addDays(\''+ym+'-01\',-1).slice(0,7);render()">‹ 前の月</button>'
   +'<div class="timeline-nav-title">'+y+"年"+m+'月<small>記録カレンダー</small></div>'
   +'<button type="button" class="btn small" onclick="ui.timelineMonth=addDays(\''+ym+'-'+String(lastDay).padStart(2,"0")+'\',1).slice(0,7);render()">次の月 ›</button></div>'
-  +'<p class="muted" style="margin:8px 0 0">色の点は、食事・運動・家計簿・予定の記録です。日を押すと上のタイムラインが変わります。</p>'
+  +'<p class="muted u-mt8">色の点は、食事・運動・家計簿・予定の記録です。日を押すと上のタイムラインが変わります。</p>'
   +'<div class="record-cal">'
   +["日","月","火","水","木","金","土"].map(d=>'<div class="dow">'+d+"</div>").join("")
   +Array.from({length:startDow},()=>"<div></div>").join("");
@@ -6078,7 +6078,7 @@ function homeWidgetHTML(id){
    :"プロフィールを入れると分かります";
   const remain=bd.home+bd.meal+bd.exercise+bd.schedule;
   return '<section class="home-widget card" role="button" tabindex="0" aria-label="今日の進み具合" onclick="go(\'trend\')">'
-   +'<h2 class="h2">✅ 今日の進み具合</h2><p class="muted" style="margin:4px 0 0">'
+   +'<h2 class="h2">✅ 今日の進み具合</h2><p class="muted u-mt4">'
    +(st.count>0?"連続記録 "+st.count+"日目":"連続記録はまだ0日")
    +(remain>0?"・未完了 "+remain+"件":"・全部済んでいます")+"・"+bal+'</p></section>';
  }
@@ -7282,7 +7282,7 @@ function mealSheetHTML(){
  if(data.mealSets.length)h+='<div class="field"><button type="button" class="btn blue full" onclick="ui.mealSetOpen=true;render()">⭐ セットから選ぶ</button></div>';
  h+='<div class="field"><span>最初に選んでね</span><div class="grid2"><button type="button" class="catbtn mealcard'+(f.inputKind==="food"?" on":"")+'" style="--c:#e09a4e" onclick="pickMealInputKind(\'food\')"><b>🍚 食べ物</b><small>食品・料理を追加</small></button><button type="button" class="catbtn mealcard'+(f.inputKind==="drink"?" on":"")+'" style="--c:#3d9dbd" onclick="pickMealInputKind(\'drink\')"><b>🥤 飲み物</b><small>飲み物を追加</small></button></div></div>'
 if(f.inputKind)h+='<div class="quickadd-full" role="dialog"><div class="quickadd-head"><button type="button" class="sheet-close" onclick="pickMealInputKind(\'\')">✕ 閉じる</button><b>'+(f.inputKind==="drink"?"飲み物を選ぶ":"食べ物を選ぶ")+'</b><span class="sp"></span></div>'+mealSelectedSummaryHTML(f)+foodGroupsHTML()+'<button type="button" class="btn primary full" style="position:sticky;bottom:12px" onclick="pickMealInputKind(\'\')">確定して次へ（'+mealPickerItems(f).length+'件）</button></div>';
- else h+='<div class="meal-guide"><b>食べ物か飲み物を選んでください</b><p class="muted" style="margin:4px 0 0">選んだあとに品名とカロリーを入力できます。</p></div>';
+ else h+='<div class="meal-guide"><b>食べ物か飲み物を選んでください</b><p class="muted u-mt4">選んだあとに品名とカロリーを入力できます。</p></div>';
  if(f.items.length)h+=mealItemsGroupedHTML(f);
  else h+=emptyHTML("まだ何も入っていません。");
  if(f.inputKind)h+='<div class="btns"><input type="text" id="mf-manual-name" list="food-name-list" placeholder="手動：品名" style="flex:2 1 140px">'+datalistHTML("food-name-list",foodNameSuggestions())+'<input type="number" inputmode="numeric" id="mf-manual-kcal" placeholder="kcal" style="flex:1 1 84px"><button class="btn" onclick="addManualItem()">追加</button></div>';
@@ -7591,10 +7591,10 @@ function mealPhotoFieldHTML(){
    +'<input type="file" accept="image/*" onchange="handleMealPhoto(this)"></label>';
  }else{
   h+='<input type="file" accept="image/*" onchange="handleMealPhoto(this)">'
-   +'<p class="muted" style="margin:4px 0 0">外食の写真を残せます。写真は縮小してこの端末の中に保存されます。品名とカロリーは下の手動欄や食品タップで入れてください。</p>';
+   +'<p class="muted u-mt4">外食の写真を残せます。写真は縮小してこの端末の中に保存されます。品名とカロリーは下の手動欄や食品タップで入れてください。</p>';
  }
  const st=mealPhotoStats();
- if(st.count)h+='<p class="muted" style="margin:4px 0 0">保存中の食事写真：'+st.count+'枚（約'+Math.max(1,Math.round(st.bytes/1024))+'KB）</p>';
+ if(st.count)h+='<p class="muted u-mt4">保存中の食事写真：'+st.count+'枚（約'+Math.max(1,Math.round(st.bytes/1024))+'KB）</p>';
  h+=mealPhotoWarnHTML();
  return h+"</div>";
 }
@@ -7904,7 +7904,7 @@ function exSheetHTML(){
    +'<div><small class="muted">セット数</small>'
    +pulldownHTML("セット数",f.sets,[1,2,3,4,5].map(n=>[n,n+"セット"]),"setExField('sets',Number(this.value))")+"</div>"
    +"</div>"
-   +'<p class="muted" style="margin:8px 0 0">'+esc(strengthLabel(f.loadKg,f.reps,f.sets))+"（合計"+num((Number(f.reps)||0)*(Number(f.sets)||0))+"回）</p></div>";
+   +'<p class="muted u-mt8">'+esc(strengthLabel(f.loadKg,f.reps,f.sets))+"（合計"+num((Number(f.reps)||0)*(Number(f.sets)||0))+"回）</p></div>";
  }
  if(!latestWeight())h+='<p class="muted">体重が未記録のため65kgで計算しています。</p>';
  h+=exBarHTML();
@@ -10247,7 +10247,7 @@ function wizHTML(){
  const steps=wizSteps(),step=steps[Math.min(w.i,steps.length-1)];
  let wizNextBtn="";
  let h='<div style="margin-top:12px">'+noticeBubbleHTML([step.q]);
- h+='<p class="muted" style="margin:8px 0 0">ステップ '+(Math.min(w.i,steps.length-1)+1)+" / "+steps.length
+ h+='<p class="muted u-mt8">ステップ '+(Math.min(w.i,steps.length-1)+1)+" / "+steps.length
   +((ui.wizQueue&&ui.wizQueue.length)?"　あと"+ui.wizQueue.length+"つ":"")+"</p>";
  if(step.type==="choice"||step.type==="date"){
   const opts=step.options||[];
@@ -10261,7 +10261,7 @@ function wizHTML(){
  }
  if(step.type==="time"){
   const pending=(ui.wizHour===undefined?null:ui.wizHour);
-  h+='<p class="muted" style="margin:8px 0 0">'+(pending===null?"まず時を選んでね（今の時間から表示してるよ）":pending+"時だね。そのままでよければ下のボタン、分は+15分などで選んでね")+'</p>';
+  h+='<p class="muted u-mt8">'+(pending===null?"まず時を選んでね（今の時間から表示してるよ）":pending+"時だね。そのままでよければ下のボタン、分は+15分などで選んでね")+'</p>';
   h+=timePickerHTML("","wizPickHour(","wizPickMinute(","wizPickNoTime()",pending);
   if(pending!==null)wizNextBtn='<button class="btn primary" onclick="wizPickMinute(0)">'+pending+':00で次へ ›</button>';
  }
@@ -11015,7 +11015,7 @@ function noteDueBoxHTML(n,locked){
   +(has?'<button type="button" class="btn small" onclick="toggleNoteTodoDone()"'+(locked?" disabled":"")+'>'+(n.todoDone?"未完了に戻す":"✓ 完了にする")+'</button>'
        +'<button type="button" class="btn small danger" onclick="clearMemoDue(\''+n.id+'\')"'+(locked?" disabled":"")+'>期限を外す</button>':"")
   +'</div>';
- if(has)h+='<p class="muted" style="margin:8px 0 0">期限：'+dateLabel(n.due)+(n.dueTime?" "+esc(n.dueTime):"")
+ if(has)h+='<p class="muted u-mt8">期限：'+dateLabel(n.due)+(n.dueTime?" "+esc(n.dueTime):"")
   +'。Todoリスト・予定ページ・ホームにも出ます。</p>';
  return h+"</div>";
 }
@@ -13023,6 +13023,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.36.62","安全な範囲でインラインstyleをクラス化し、構文チェック後に公開。見た目・動作・既存の記録はそのまま"],
  ["2026年12月23日","v10.36.61","クラス化で壊れた条件式を全て修正し、構文チェックを通してから公開。既存の記録はそのまま"],
  ["2026年12月23日","v10.36.60","v10.36.59のクラス化で壊れた条件式を修正。既存の記録はそのまま"],
  ["2026年12月23日","v10.36.59","繰り返すインラインstyleをさらにクラス化。見た目・動作・既存の記録はそのまま"],
@@ -15238,7 +15239,7 @@ button.btn:has(>br){flex-direction:column!important}
 .sched-full .savebtn{min-height:48px!important;margin-top:6px}
 
 /* --- ios-utils-v1 --- */
-.u-mt8{margin-top:8px}.u-mt10{margin-top:10px}.u-mt12{margin-top:12px}.u-mt14{margin-top:14px}.u-mt16{margin-top:16px}.u-m0{margin:0}.u-tal{text-align:left}.u-flex1{flex:1}.u-flex1o{flex:1;order:0}.u-flexnone{flex:none}.u-m4{margin:4px 0}.u-m6{margin:6px 0}.u-m8{margin:8px 0}.u-mb6{margin:0 0 6px}.u-mb12{margin:0 0 12px}.u-fw700{font-weight:700}.u-fw800{font-weight:800}.u-fs20{font-size:20px}.u-fs22{font-size:22px}.u-fs24{font-size:24px}
+.u-mt8{margin-top:8px}.u-mt10{margin-top:10px}.u-mt12{margin-top:12px}.u-mt14{margin-top:14px}.u-mt16{margin-top:16px}.u-m0{margin:0}.u-tal{text-align:left}.u-flex1{flex:1}.u-flex1o{flex:1;order:0}.u-flexnone{flex:none}.u-m4{margin:4px 0}.u-m6{margin:6px 0}.u-m8{margin:8px 0}.u-mb6{margin:0 0 6px}.u-mb12{margin:0 0 12px}.u-fw700{font-weight:700}.u-fw800{font-weight:800}.u-fs20{font-size:20px}.u-fs22{font-size:22px}.u-fs24{font-size:24px}.u-mt4{margin-top:4px}
 /* --- ios-tokens-v2 --- */
 :root{--ios-space-1:4px;--ios-space-2:8px;--ios-space-3:12px;--ios-space-4:16px;--ios-space-5:20px;--ios-icon:60px;--ios-icon-radius:13.5px;--ios-badge:30px;--ios-badge-radius:8px;--ios-font-body:17px;--ios-font-sub:15px;--ios-font-caption:13px;--ios-font-title:20px;--ios-btn-min-h:44px;--ios-chip-min-h:36px;--ios-card-pad:16px}
 .card,details.acc,.setcard,.sumcard,.foldercard,.app-tile,.quick-tile,.catbtn,.homelink{border-radius:var(--ios-radius-card)}
