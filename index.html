@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.7";
+const APP_VERSION="v10.35.8";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4110,7 +4110,7 @@ function headMenuHTML(){
  return '<div class="headmenu-wrap"><button type="button" class="headmenu-ver'+(upd?" has-update":"")+'" aria-haspopup="menu" aria-expanded="'+open+'" aria-label="メニュー（会議室・更新・設定）" onclick="ui.headMenu=!ui.headMenu;render()">'+(upd?ui.latestVersion+" 更新あり":APP_VERSION)+'</button>'
   +(open?'<div class="headmenu" role="menu">'
    +(upd?'<button type="button" class="setbtn headmenu-update" onclick="reloadFresh(this)">今すぐ更新（'+ui.latestVersion+'へ）</button>':"")
-   +diaryBtnHTML()+refreshBtnHTML()+settingsBtnHTML()+'<button type="button" class="setbtn" style="min-height:42px;border-radius:999px;padding:0 14px;font-size:16px;font-weight:700" onclick="copySpecSheet()">仕様書をコピー</button></div>':"")+'</div>';
+   +diaryBtnHTML()+refreshBtnHTML()+settingsBtnHTML()+'<button type="button" class="setbtn" style="min-height:42px;border-radius:999px;padding:0 14px;font-size:16px;font-weight:700" onclick="copySpecSheet()">仕様書をコピー</button><button type="button" class="setbtn" style="min-height:42px;border-radius:999px;padding:0 14px;font-size:16px;font-weight:700" onclick="go(&#39;kaigishitsu&#39;)">会議室コマンド</button></div>':"")+'</div>';
 }
 function refreshBtnHTML(){
  return '<button type="button" class="setbtn refreshbtn" aria-label="最新版に更新" title="最新版に更新（記録は消えません）" onclick="manualUpdateCheck(this)">更新</button>';
@@ -4865,7 +4865,7 @@ function render(){
   +'<button class="'+(ui.quickAdd?"on":"")+'" aria-label="記録を追加" onclick="ui.quickAdd=true;render()"><span class="ico">＋</span>追加</button>'
   +'<button class="'+(tab==="search"?"on":"")+'" onclick="go(\'search\')"><span class="ico">🔍</span>検索</button>';
  const warn=saveFailureBannerHTML();
- const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,quickinput:quickInputHTML,apps:appsHTML,budget:budgetHTML,speech:speechHTML,feedback:feedbackHTML,pending:pendingHTML};
+ const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,quickinput:quickInputHTML,apps:appsHTML,budget:budgetHTML,speech:speechHTML,feedback:feedbackHTML,pending:pendingHTML,kaigishitsu:kaigishitsuHTML};
  const appEl=$("app");
  if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
  const prevExSheet=appEl&&appEl.querySelector?appEl.querySelector(".todo-sheet.ex-sheet"):null;
@@ -14223,6 +14223,27 @@ async function checkForUpdate(){
   return v;
  }finally{ui._checkingUpdate=false}
 }
+function kaigishitsuHTML(){
+ const tags=["アイコン追加","レイアウト調整","不具合報告","使い勝手改善"];
+ const notes=UPDATE_HISTORY.slice(0,3).map(u=>'<div class="card"><b>'+esc(u[1])+'</b> <small>'+esc(u[0])+'</small><p>'+esc(u[2])+'</p></div>').join("");
+ return appHeadHTML({title:"会議室"})
+  +'<div class="card"><h3>Gemini会議室へ投稿</h3>'
+  +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">'
+  +tags.map(t=>'<button type="button" class="chip" onclick="ui.kTag='+jsArg(t)+';render()">'+t+'</button>').join("")+'</div>'
+  +'<textarea id="k-memo" rows="4" style="width:100%" placeholder="要望・気づきメモ" oninput="ui.kMemo=this.value">'+esc(ui.kMemo||"")+'</textarea>'
+  +'<button type="button" class="btn primary full" onclick="copyGeminiRequest()">依頼文をコピー（Gemini会議室用）</button>'
+  +'<a class="btn full" style="display:block;text-align:center;margin-top:8px" href="https://gemini.google.com/" target="_blank" rel="noopener">Geminiを開く</a></div>'
+  +'<h3 style="margin:16px 4px 8px">Muse会議室（最新アプデ報告）</h3>'+notes;
+}
+function copyGeminiRequest(){
+ const layout=homeLayout();
+ const on=[...layout.widgets,...layout.apps].filter(x=>x.visible).map(x=>x.id).join(",");
+ const txt=["MY LIFE 修正依頼","タグ: "+(ui.kTag||"未選択"),"要望: "+(ui.kMemo||""),
+  "現在のバージョン: "+APP_VERSION,
+  "更新診断(lastCheck): "+JSON.stringify(ui._updateDiag||null),
+  "homeLayout有効項目: "+on].join("\n");
+ copyText(txt,()=>toast("コピーしました。Geminiに貼り付けてください"));
+}
 function copySpecSheet(){
  const errs=(typeof errorLogRead==="function"?errorLogRead():[]).slice(0,5);
  const txt=["MY LIFE 修正依頼仕様書","現在のバージョン: "+APP_VERSION,
@@ -14335,6 +14356,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.8","会議室コマンドセンター化。要望メモ＋タグからGemini向け依頼文をコピーでき、Muse会議室で最新アプデ報告を見られる。自動更新テスト対象。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.7","自動更新が発火しない問題を修正。更新ガードは到達確認後に確定し、未到達なら60秒後に再試行。更新確認の診断情報（時刻・URL・status・抽出バージョン・エラー）を仕様書コピーに含める。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.6","自動更新の入力中待機を修正。入力欄から次の入力欄へ移動しただけでは自動リロードせず、入力が終わるまで待つようにした。更新確認の同時実行も防止し、「仕様書をコピー」はiPhoneでもコピーできる方式に変更。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.5","完全自動更新。起動時・復帰時・60秒ごとに新版を確認し、見つけたら自動で最新版へ切り替える（入力中は入力完了まで待機、無限リロード防止付き、更新後にトースト表示）。メニューに「仕様書をコピー」追加。既存の記録はそのまま"],
