@@ -3321,7 +3321,7 @@ function cancelDebtEdit(){ui.debtForm=null;ui.debtFormOpen=false;render()}
 function saveDebtPayment(){
  const f=ensureDebtForm();syncDebtForm();
  const amount=Math.round(Number(f.amount));
- if(!amount||amount<=0){alert("返済金額は1円以上の整数で入力してください");return}
+ if(!validAmount(amount)){alert("返済金額は1円以上の整数で入力してください");return}
  if(!f.date){alert("日付を入れてください");return}
  const d=debtData();
  const existing=f.id?d.payments.find(p=>p.id===f.id):null;
@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.84";
+const APP_VERSION="v10.35.85";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5642,7 +5642,7 @@ function saveDebit(){
  const accountId=pend?pend.accountId:debitAccountId($("debit-account").value);
  if(!name){alert("項目名を入力してください");return}
  if(!day){alert("毎月何日か入力してください");return}
- if(!Number.isFinite(amount)||amount<=0){alert("金額の目安を入力してください");return}
+ if(!validAmount(amount)){alert("金額の目安を入力してください");return}
  const list=debitsData();
  const id=(ui.debitDupOk&&ui.debitOverwriteId)||(ui.debitForm&&ui.debitForm.id);
  if(!id&&!ui.debitDupOk){
@@ -9286,7 +9286,7 @@ function saveFin(continueInput){
   rec={type:"expense",date:f.date,amount:rent+kanri,categoryId:rentCat.id,accountId:f.accountId,toAccountId:"",memo:f.memo||"家賃・管理費一括引き落とし",split};
  }else{
   const amount=Math.round(Number(f.amount));
-  if(!amount||amount<=0){alert("金額は1円以上の整数で入力してください");return}
+  if(!validAmount(amount)){alert("金額は1円以上の整数で入力してください");return}
   const sourceId=f.type==="transfer"?transferSourceId(f.accountId,f.toAccountId):f.accountId;
   if(f.type==="transfer"&&sourceId===f.toAccountId){alert("振替元と振替先が同じです。別の口座を選んでください。登録を中止しました。");return}
   rec={type:f.type,date:f.date,amount,categoryId:f.type==="transfer"?"":f.categoryId,accountId:sourceId,toAccountId:f.type==="transfer"?f.toAccountId:"",memo:f.memo,split:null};
@@ -9486,7 +9486,7 @@ function shopBack(){ensureShop();syncShopForm();ui.shopStep=Math.max(1,ui.shopSt
 function addShopItem(){
  ensureShop();syncShopForm();ui.shopOpen=true;const f=ui.shopForm;
  const amount=Math.round(Number(f.amount));
- if(!amount||amount<=0){alert("金額を入力してください");return}
+ if(!validAmount(amount)){alert("金額を入力してください");return}
  const item={id:f.editIdx>=0?data.shoppingCart.items[f.editIdx].id:uid(),store:(f.store||"").trim(),name:(f.name||"").trim(),categoryId:f.categoryId,amount};
  if(f.editIdx>=0)data.shoppingCart.items[f.editIdx]=item;else data.shoppingCart.items.push(item);
  ui.shopForm={store:f.store||"",name:"",amount:"",categoryId:f.categoryId,editIdx:-1};data.shoppingCart.store=f.store||"";
@@ -14531,6 +14531,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.85","金額チェックを共通化（1円以上の整数のみ）。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.84","ホームに最終バックアップ日と7日通知を表示。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.83","保存領域の永続化を申請するようにした。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.82","バックアップ通知を7日経過で出すようにした。既存の記録はそのまま"],
