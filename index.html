@@ -4055,7 +4055,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.19";
+const APP_VERSION="v10.36.20";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -9902,14 +9902,16 @@ function undoQuick(){
 function calcApply(cur,key){
  let v=Math.round(Number(cur))||0;
  if(key==="C")return 0;
+ if(key==="%")return Math.round(v/100);
+ if(key==="neg")return -v;
+ if(["/","*","-","+","=","."].includes(key))return v;
  if(key==="back")return Math.floor(v/10);
  if(key.charAt(0)==="+")return Math.min(999999999,v+(Number(key.slice(1))||0));
  if(key==="00")return Math.min(999999999,v*100);
  return Math.min(999999999,v*10+(Number(key)||0));
 }
 function calcKeysHTML(ctx){
- const keys=[["7",""],["8",""],["9",""],["back","⌫","fn"],["4",""],["5",""],["6",""],["C","C","fn"],
-  ["1",""],["2",""],["3",""],["+100","+100","plus"],["0",""],["00","00"],["+500","+500","plus"],["+1000","+1000","plus"]];
+ const keys=[["back","⌫","fn"],["C","AC","fn"],["%","%","fn"],["/","÷","plus"],["7",""],["8",""],["9",""],["*","×","plus"],["4",""],["5",""],["6",""],["-","−","plus"],["1",""],["2",""],["3",""],["+","＋","plus"],["neg","±"],["0",""],[".","."],["=","＝","plus"]];
  return '<div class="calckeys">'+keys.map(([k,label,cls])=>
   '<button type="button" class="calckey '+(cls||"")+'" aria-label="電卓 '+esc(label||k)+'" onclick="calcKey(\''+ctx+"','"+k+'\')">'+esc(label||k)+"</button>").join("")+"</div>";
 }
@@ -14614,6 +14616,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.36.20","電卓をiPhone電卓に変更。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.19","電卓をiPhone寄りに。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.18","食べ物選択の閉じるを修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.17","選択ボタンの黒表示を修正。既存の記録はそのまま"],
