@@ -4001,7 +4001,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.19";
+const APP_VERSION="v10.35.20";
 const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4138,14 +4138,20 @@ function widgetRoomHTML(){
   :'<button type="button" class="chip" aria-label="左へ" onclick="moveHomeLayoutItem(&#39;apps&#39;,&#39;'+id+'&#39;,-1)">←</button><button type="button" class="chip" aria-label="右へ" onclick="moveHomeLayoutItem(&#39;apps&#39;,&#39;'+id+'&#39;,1)">→</button>';
  const row=(kind,id,name)=>{
   const it=layout[kind].find(x=>x.id===id);if(!it)return "";
-  return '<div style="display:flex;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px solid var(--line)"><span style="flex:1;font-weight:700">'+esc(name)+'</span>'+moveBtns(kind,id)+homeSwitchHTML(kind,id,it.visible,name)+'</div>';
+  let badge="";
+  if(kind==="apps"){
+   const vis=layout.apps.filter(x=>x.visible);const idx=vis.findIndex(x=>x.id===id);
+   badge='<small style="display:block;color:var(--sub);font-weight:700">'+(idx>=0?(Math.floor(idx/4)+1)+"段目・"+((idx%4)+1)+"番目":"非表示")+'</small>';
+  }
+  return '<div style="display:flex;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px solid var(--line)"><span style="flex:1;font-weight:700">'+esc(name)+badge+'</span>'+moveBtns(kind,id)+homeSwitchHTML(kind,id,it.visible,name)+'</div>';
  };
  const sec=(title,rows)=>'<div class="card"><h3>'+title+'</h3>'+rows+'</div>';
  const prevW=layout.widgets.filter(x=>x.visible).map(x=>'<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px 0;font-weight:700">'+esc((HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)+'</div>').join("");
  const prevA=layout.apps.filter(x=>x.visible).map(x=>{const a=HOME_APPS.find(v=>v[0]===x.id)||[];return '<div style="text-align:center;font-size:12px;font-weight:700"><div style="font-size:24px">'+(a[1]||"")+'</div>'+esc(a[2]||x.id)+'</div>'}).join("");
  let h=appHeadHTML({title:"ウィジェット"});
- h+='<div class="card" style="position:sticky;top:8px;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.15)"><h3>プレビュー</h3>'+(prevW||'<p class="muted">ウィジェットなし</p>')
-  +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px">'+prevA+'</div></div>';
+ h+='<div class="card">'+(prevW||'<p class="muted">ウィジェットなし</p>')+'</div>'
+  +'<div style="position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.08);padding:10px 4px">'
+  +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">'+prevA+'</div></div>';
  h+=sec("今日の情報",layout.widgets.map(x=>row("widgets",x.id,(HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)).join(""));
  for(const[g,ids]of HOME_APP_GROUPS){
   h+=sec(g,layout.apps.filter(x=>ids.includes(x.id)).map(x=>row("apps",x.id,(HOME_APPS.find(a=>a[0]===x.id)||[])[2]||x.id)).join(""));
@@ -14307,6 +14313,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.20","ウィジェット部屋のアイコンプレビューだけを上部固定し、各項目に段数・位置バッジ（〇段目・〇番目／非表示）を表示。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.19","ウィジェット部屋のプレビューを上部に固定し、見ながら並べ替え・ON/OFFできるようにした。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.18","ウィジェット部屋にリアルタイムプレビューと上下左右の並べ替えボタンを追加。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.17","ウィジェット特別部屋を追加。ヘッダーのバージョン番号の下から開き、ジャンル分け＋iPhone設定風トグルで表示ON/OFFできる。既存の編集・左メニューはそのまま"],
