@@ -4055,8 +4055,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.20";
-const APP_BUILD="2026/12/22 11:25";
+const APP_VERSION="v10.36.21";
+const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「かんたん入力」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -4376,7 +4376,7 @@ const HELP_TEXT={
  nightDark:"オンにすると、22時から朝6時まで画面が自動で暗くなります。iPhone自体のダークモードとは別に働きます。朝になると元の表示に戻ります。",
  fontSize:"アプリ全体の文字の大きさです。「普通」を真ん中に、小さい側2段階・大きい側2段階の5段階から選べます。疲れた日や夜は大きい側が読みやすくなります。メモ帳の文字サイズは、メモの設定で別に変えられます。",
  water:"1日の水分の目安です。最新の体重×約30ml（65歳以上は約25ml）を、コップ1杯200mlで割って杯数にしています。例：65kgなら約1,950mlで10杯が目安です。体重が未記録のときは一般的な目安として8杯を表示します。食事からも水分は取れるので、無理に飲み切る必要はありません。医師から水分量の指示がある場合は、そちらを優先してください。かんたん入力に「水 1杯」「水飲んだ」と書いても記録できます。",
- calc:"金額は入力欄に直接打つことも、電卓の大きなボタンで作ることもできます。電卓では数字を押すたびに金額が増え、+100などのボタンで足せます。⌫は最後の1けたを消し、Cは0に戻します。下の残高表示もその場で変わります。",
+ calc:"金額は入力欄に直接打つことも、iPhone電卓と同じ配置の電卓で計算することもできます。÷×−＋を押して次の数字を入れ、＝で答えが出ます。⌫は最後の1けたを消し、ACは0に戻します。下の残高表示もその場で変わります。",
  deepLink:"ホーム画面のアイコンは「MY LIFE」本体の1つだけにしてください。実機で確認したところ、「かんたん入力」など別のアイコンを増やすと記録の保存場所がアイコンごとに分かれ、別アイコンで記録しても本体には出ませんでした。本体へ送ることもできません。かんたん入力は入力補助なので、MY LIFE本体の中で使ってください。記録・保存は本体側にまとまります。別アイコンを作ってしまったら、そのアイコンでは記録せず削除してください。本体の記録には影響しません。",
  streak:"食事・運動・体重・水のどれかを記録した日が、何日続いているかです。どれか1つで大丈夫です。例：水を1杯記録するだけでも、その日は記録した日になります。夕方になっても今日の記録がないときは、途切れそうなことをお知らせします。",
  weekly:"先週（月曜〜日曜）の体重の変化・運動した回数・食費・収支をまとめたものです。日曜の夜から月曜の朝にかけては、ホームに大きく出ます。それ以外の日は、開閉式の中でいつでも見られます。",
@@ -9153,12 +9153,13 @@ function finStepName(step,f){
 }
 function finGoStep(n){syncFinForm();ui.finStep=n;render()}
 function setFinPrevAmount(amount){
- ensureFinForm();ui.finForm.amount=String(amount);
+ ensureFinForm();ui._calc={};ui.finForm.amount=String(amount);
  const el=document.getElementById("ff-amount");
  if(el)el.value=fmtAmt(amount);
  updateFinBar();
 }
 function finNextFromAmount(){
+ if(ui.finCalcMode==="calc")calcFinalize("fin");
  syncFinForm();const f=ui.finForm;
  const amt=f.categoryId==="__rent"?(Number(f.rent)||0)+(Number(f.kanri)||0):Number(f.amount)||0;
  if(!(amt>0)){alert("金額を入力してください");return}
@@ -9242,8 +9243,8 @@ function finFormHTML(){
   }
   if(isRent&&calcMode){
    const tgt=ui.finCalcTarget==="kanri"?"kanri":"rent";
-   h+='<div class="chips"><button type="button" class="chip'+(tgt==="rent"?" on":"")+'" style="--c:#e2605c" onclick="ui.finCalcTarget=\'rent\';render()">家賃 '+yen(Number(f.rent)||0)+'</button>'
-    +'<button type="button" class="chip'+(tgt==="kanri"?" on":"")+'" style="--c:#e09a4e" onclick="ui.finCalcTarget=\'kanri\';render()">管理費 '+yen(Number(f.kanri)||0)+'</button></div>'
+   h+='<div class="chips"><button type="button" class="chip'+(tgt==="rent"?" on":"")+'" style="--c:#e2605c" onclick="setFinCalcTarget(\'rent\')">家賃 '+yen(Number(f.rent)||0)+'</button>'
+    +'<button type="button" class="chip'+(tgt==="kanri"?" on":"")+'" style="--c:#e09a4e" onclick="setFinCalcTarget(\'kanri\')">管理費 '+yen(Number(f.kanri)||0)+'</button></div>'
     +'<div class="calcdisp"><small>'+(tgt==="kanri"?"管理費":"家賃")+'</small><span id="ff-calc-display">'+yen(Number(f[tgt])||0)+'</span></div>';
   }else if(isRent){
    h+='<div class="grid2"><label class="field"><span>家賃（円）</span><input type="text" inputmode="numeric" id="ff-rent" value="'+esc(fmtAmt(f.rent))+'" oninput="ui.finForm.rent=fmtMoney(this);updateFinBar()"></label>'
@@ -9898,40 +9899,121 @@ function undoQuick(){
  if(celebrateTimer)clearTimeout(celebrateTimer);
  save();toast("取り消しました");render();
 }
-/* 電卓（家計簿フォーム・買い物リスト共通）。表示と固定バーだけ更新し、再描画しない */
-function calcApply(cur,key){
- let v=Math.round(Number(cur))||0;
- if(key==="C")return 0;
- if(key==="%")return Math.round(v/100);
- if(key==="neg")return -v;
- if(["/","*","-","+","=","."].includes(key))return v;
- if(key==="back")return Math.floor(v/10);
- if(key.charAt(0)==="+")return Math.min(999999999,v+(Number(key.slice(1))||0));
- if(key==="00")return Math.min(999999999,v*100);
- return Math.min(999999999,v*10+(Number(key)||0));
+/* 電卓（家計簿フォーム・買い物リスト共通）。iPhone電卓と同じ配置で、÷×−＋＝も実際に計算する。
+   表示と固定バーだけ更新し、再描画しない。金額欄には四捨五入した円の値を入れる。 */
+function calcState(ctx,field,cur){
+ if(!ui._calc)ui._calc={};
+ const id=ctx+":"+field;
+ if(!ui._calc[id])ui._calc[id]={acc:null,op:null,lastOp:null,lastOperand:null,entry:String(Math.round(Number(cur)||0)),entering:false,error:false};
+ return ui._calc[id];
 }
-function calcKeysHTML(ctx){
- const keys=[["back","⌫","fn"],["C","AC","fn"],["%","%","fn"],["/","÷","plus"],["7",""],["8",""],["9",""],["*","×","plus"],["4",""],["5",""],["6",""],["-","−","plus"],["1",""],["2",""],["3",""],["+","＋","plus"],["neg","±"],["0",""],[".","."],["=","＝","plus"]];
- return '<div class="calckeys">'+keys.map(([k,label,cls])=>
-  '<button type="button" class="calckey '+(cls||"")+'" aria-label="電卓 '+esc(label||k)+'" onclick="calcKey(\''+ctx+"','"+k+'\')">'+esc(label||k)+"</button>").join("")+"</div>";
+function calcTrim(v){
+ if(!isFinite(v))return null;
+ v=Math.max(-999999999,Math.min(999999999,v));
+ return String(parseFloat(v.toPrecision(10)));
 }
-function calcKey(ctx,key){
- if(ctx==="fin"){
-  ensureFinForm();const f=ui.finForm;
-  const field=(f.type==="expense"&&f.categoryId==="__rent")?(ui.finCalcTarget==="kanri"?"kanri":"rent"):"amount";
-  f[field]=calcApply(f[field],key);
-  const d=$("ff-calc-display");if(d)d.textContent=yen(f[field]);
-  const inp=$("ff-amount");if(inp)inp.value=fmtAmt(f.amount);
-  updateFinBar();
- }else{
-  ensureShop();const f=ui.shopForm;
-  f.amount=calcApply(f.amount,key);
-  const d=$("shop-calc-display");if(d)d.textContent=yen(f.amount);
-  const inp=$("shop-amount");if(inp)inp.value=fmtAmt(f.amount);
-  updateShopBar();
+function calcCompute(a,op,b){
+ if(op==="+")return a+b;
+ if(op==="-")return a-b;
+ if(op==="*")return a*b;
+ if(op==="/")return b===0?NaN:a/b;
+ return b;
+}
+function calcSetEntry(st,v){
+ const t=calcTrim(v);
+ if(t===null){st.error=true;st.entry="0";st.acc=null;st.op=null;st.entering=false;return false}
+ st.entry=t;return true;
+}
+function calcApplyKey(st,key){
+ if(key==="C"){st.acc=null;st.op=null;st.lastOp=null;st.lastOperand=null;st.entry="0";st.entering=false;st.error=false;return}
+ if(st.error){if(/^[0-9.]$/.test(key)){st.error=false;st.entry="0";st.entering=false}else return}
+ const cur=Number(st.entry)||0;
+ if(/^[0-9]$/.test(key)){
+  if(!st.entering){st.entry=key;st.entering=true}
+  else if(st.entry==="0")st.entry=key;
+  else if(st.entry==="-0")st.entry="-"+key;
+  else if(st.entry.replace(/[^0-9]/g,"").length<9)st.entry+=key;
+  return;
+ }
+ if(key==="."){
+  if(!st.entering){st.entry="0.";st.entering=true}
+  else if(!st.entry.includes("."))st.entry+=".";
+  return;
+ }
+ if(key==="back"){
+  if(st.entering){st.entry=st.entry.slice(0,-1);if(st.entry===""||st.entry==="-")st.entry="0"}
+  return;
+ }
+ if(key==="neg"){st.entry=st.entry.startsWith("-")?st.entry.slice(1):"-"+st.entry;return}
+ if(key==="%"){
+  const v=(st.op==="+"||st.op==="-")&&st.acc!==null?st.acc*cur/100:cur/100;
+  if(calcSetEntry(st,v))st.entering=true;
+  return;
+ }
+ if(["/","*","-","+"].includes(key)){
+  if(st.op&&st.entering){
+   if(!calcSetEntry(st,calcCompute(st.acc,st.op,cur)))return;
+  }
+  st.acc=Number(st.entry)||0;st.op=key;st.entering=false;return;
+ }
+ if(key==="="){
+  if(st.op){
+   const operand=st.entering?cur:st.acc;
+   st.lastOp=st.op;st.lastOperand=operand;
+   if(!calcSetEntry(st,calcCompute(st.acc,st.op,operand)))return;
+   st.acc=null;st.op=null;st.entering=false;
+  }else if(st.lastOp){
+   if(!calcSetEntry(st,calcCompute(cur,st.lastOp,st.lastOperand)))return;
+   st.entering=false;
+  }
  }
 }
-function setFinCalcMode(mode){syncFinForm();ui.finCalcMode=mode==="calc"?"calc":"input";render()}
+function calcDisplayText(st){
+ if(st.error)return "エラー";
+ const neg=st.entry.startsWith("-");
+ const parts=(neg?st.entry.slice(1):st.entry).split(".");
+ let t=(neg?"-":"")+Number(parts[0]||"0").toLocaleString("ja-JP");
+ if(parts.length>1)t+="."+parts[1];
+ return t+"円";
+}
+function calcFieldOf(ctx,f){
+ return ctx==="fin"&&f.type==="expense"&&f.categoryId==="__rent"?(ui.finCalcTarget==="kanri"?"kanri":"rent"):"amount";
+}
+function calcSync(ctx){
+ const f=ctx==="fin"?ui.finForm:ui.shopForm;
+ const field=calcFieldOf(ctx,f);
+ const st=calcState(ctx,field,f[field]);
+ f[field]=st.error?0:Math.round(Number(st.entry)||0);
+ const d=$(ctx==="fin"?"ff-calc-display":"shop-calc-display");
+ if(d)d.textContent=calcDisplayText(st);
+ const inp=$(ctx==="fin"?"ff-amount":"shop-amount");
+ if(inp)inp.value=fmtAmt(f.amount);
+ document.querySelectorAll(".calckey[data-calckey]").forEach(b=>b.classList.toggle("calc-on",b.dataset.calckey===st.op));
+ if(ctx==="fin")updateFinBar();else updateShopBar();
+ return st;
+}
+function calcFinalize(ctx){
+ const f=ctx==="fin"?ui.finForm:ui.shopForm;
+ if(!f)return;
+ const field=calcFieldOf(ctx,f);
+ const st=ui._calc&&ui._calc[ctx+":"+field];
+ if(st&&st.op)calcApplyKey(st,"=");
+ if(st)calcSync(ctx);
+}
+function calcKeysHTML(ctx){
+ const keys=[["back","⌫","fn"],["C","AC","fn"],["%","%","fn"],["/","÷","plus"],["7",""],["8",""],["9",""],["*","×","plus"],["4",""],["5",""],["6",""],["-","−","plus"],["1",""],["2",""],["3",""],["+","+","plus"],["neg","⁺⁄₋"],["0",""],[".","."],["=","=","plus"]];
+ return '<div class="calckeys">'+keys.map(([k,label,cls])=>
+  '<button type="button" class="calckey '+(cls||"")+'" data-calckey="'+k+'" aria-label="電卓 '+esc(label||k)+'" onclick="calcKey(\''+ctx+"','"+k+'\')">'+esc(label||k)+"</button>").join("")+"</div>";
+}
+function calcKey(ctx,key){
+ if(ctx==="fin")ensureFinForm();else ensureShop();
+ const f=ctx==="fin"?ui.finForm:ui.shopForm;
+ const field=calcFieldOf(ctx,f);
+ calcApplyKey(calcState(ctx,field,f[field]),key);
+ calcSync(ctx);
+}
+function setFinCalcTarget(tgt){calcFinalize("fin");ui._calc={};ui.finCalcTarget=tgt==="kanri"?"kanri":"rent";render()}
+function setFinCalcMode(mode){if(mode!=="calc")calcFinalize("fin");syncFinForm();ui._calc={};ui.finCalcMode=mode==="calc"?"calc":"input";render()}
 
 
 /* ---------- v5.8.0: 片手モード・動きを減らす・読み上げ・お気に入りピン・数字ボタン・削除確認 ---------- */
@@ -14616,6 +14698,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.36.21","電卓の÷×−＋＝が実際に計算できるよう修正。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.20","電卓をiPhone電卓に変更。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.19","電卓をiPhone寄りに。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.18","食べ物選択の閉じるを修正。既存の記録はそのまま"],
@@ -16758,6 +16841,6 @@ button,.btn,.chip,.catbtn{display:flex!important;flex-direction:row!important;al
 <style id="calc-final">.calckeys{max-width:360px;margin:8px auto}.calckey{font-size:28px}</style>
 <style id="chip-on-fix">.chip.on{background:#007AFF!important;color:#fff!important;outline:none!important;box-shadow:none!important}</style>
 <style id="food-close-fix">.quickadd-full .sheet-close{position:relative;z-index:999;pointer-events:auto}</style>
-<style id="calc-iphone">.calckeys{max-width:340px;gap:10px}.calckey{background:#333!important;color:#fff!important;font-weight:400}.calckey.fn{background:#A5A5A5!important;color:#000!important}.calckey.plus{background:#FF9F0A!important;color:#fff!important}</style>
+<style id="calc-iphone">.calckey.calc-on{background:#FFFFFF!important;color:#FF9F0A!important}.calckeys{max-width:340px;gap:10px}.calckey{background:#333!important;color:#fff!important;font-weight:400}.calckey.fn{background:#A5A5A5!important;color:#000!important}.calckey.plus{background:#FF9F0A!important;color:#fff!important}</style>
 </body>
 </html>
