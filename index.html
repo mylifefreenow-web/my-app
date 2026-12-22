@@ -2457,7 +2457,7 @@ function undoCompleteToast(label,state){
  ui._undoComplete=state;
  if(celebrateTimer)clearTimeout(celebrateTimer);
  $("toast").innerHTML='<div class="toast undo-toast"><span>'+esc(label)+'</span><button type="button" class="toast-undo" onclick="undoComplete()">取り消す</button></div>';
- celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";ui._undoComplete=null},4000);
+ celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";ui._undoComplete=null},3000);
 }
 function undoComplete(){
  const st=ui._undoComplete;ui._undoComplete=null;
@@ -2487,7 +2487,7 @@ function toast(msg,opts){
   &&/しました|できました|完了|終わった|達成|記録済み|保存済み|登録済み|おやすみなさい/.test(String(msg))){
   showSaveFailureToast();return;
  }
- if(celebrateTimer)clearTimeout(celebrateTimer);$("toast").innerHTML='<div class="toast">'+esc(msg)+"</div>";celebrateTimer=setTimeout(()=>$("toast").innerHTML="",2600)}
+ if(celebrateTimer)clearTimeout(celebrateTimer);$("toast").innerHTML='<div class="toast">'+esc(msg)+"</div>";const done=/しました|できました|完了|終わった|達成|記録済み|保存済み|登録済み/.test(String(msg));celebrateTimer=setTimeout(()=>$("toast").innerHTML="",done?1000:2600)}
 /* v4.0.0: 登録完了の小さなご褒美表示（かんたん入力の一言＋星。取り消しボタン付きも可） */
 function celebrate(msg,opts){
  opts=opts||{};
@@ -2508,7 +2508,7 @@ function undoDeleteToast(items){
  ui.lastDeleted=items;
  $("toast").innerHTML='<div class="toast undo-toast" role="status"><span>ゴミ箱へ移しました</span><button type="button" onclick="undoDelete()">取り消す</button></div>';
  if(celebrateTimer)clearTimeout(celebrateTimer);
- celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";ui.lastDeleted=null},5000);
+ celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";ui.lastDeleted=null},3000);
 }
 function undoDelete(){
  const items=ui.lastDeleted||[];ui.lastDeleted=null;
@@ -3753,7 +3753,7 @@ const list=budgetData().items,i=list.findIndex(x=>x.id===id);if(i<0)return;
 const it=list.splice(i,1)[0];save();ui._budgetUndo={it,i};render();
 if(celebrateTimer)clearTimeout(celebrateTimer);
 $("toast").innerHTML='<div class="toast undo-toast"><span>項目を削除しました</span><button type="button" class="toast-undo" onclick="budgetUndo()">取り消す</button></div>';
-celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";ui._budgetUndo=null},4000);
+celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";ui._budgetUndo=null},3000);
 }
 function budgetUndo(){
 const u=ui._budgetUndo;ui._budgetUndo=null;if($("toast"))$("toast").innerHTML="";if(!u)return;
@@ -3849,7 +3849,7 @@ function go(t){
   if(ui.navStack.length>20)ui.navStack.shift();
  }
  rememberMemoTodoSide(t);
- ui.drawerOpen=false;ui._drawerShown=false;ui.weightForm=null;ui.folderEdit=null;ui.quickAdd=false;
+ ui.drawerOpen=false;ui._drawerShown=false;ui.weightForm=null;ui.folderEdit=null;ui.quickAdd=false;ui.folderOpen=null;ui.folderPick=null;ui.finBalanceOpen=false;
  if(document.body&&document.body.style)document.body.style.overflow="";
  if(t==="meal"){ui.mealView="";ui.mealForm=null;ui.mealAddOpen=false}
  if(t==="memo"||t==="list"){ui.memoView="";ui.editNoteId="";ui.memoMenu=null;ui.memoListMenu=false;ui.memoAddOpen=false;ui.noteFolderId="";ui.memoQuery=""}
@@ -4051,7 +4051,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.38";
+const APP_VERSION="v10.36.39";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -8938,7 +8938,7 @@ function openTobaccoForm(){
  const cash=data.accounts.find(a=>a.id==="cash"&&!a.archived);
  const acc=lastAcc||cash||data.accounts.find(a=>!a.archived);
  ui.finForm={id:"",type:"expense",date:today(),amount:last?last.amount:"",categoryId:cat?cat.id:"",accountId:acc?acc.id:"",toAccountId:"paypay",memo:"タバコ",rent:"",kanri:""};
- ui._draftRestored="";ui.finFromConfirm=false;ui.finStep=finInitialStep(ui.finForm);ui.finFormOpen=true;tab="finance";render();
+ ui._draftRestored="";ui.finFromConfirm=false;ui.finBalanceOpen=false;ui.finStep=finInitialStep(ui.finForm);ui.finFormOpen=true;tab="finance";render();
 }
 function financeHTML(){
  if(ui.debtOpen)return debtHTML();
@@ -9121,8 +9121,8 @@ function categoryHistoryHTML(cid,type){
   +'<button type="button" class="btn primary full" style="margin-top:16px" onclick="ui.finCatId=null;render()">閉じる</button>';
  return editSheetHTML(esc(c.name)+"の履歴","ui.finCatId=null;render()",body,null,"fin-full");
 }
-function openFinForm(){const dr=getDraft("fin");ui.finForm=dr?JSON.parse(JSON.stringify(dr.form)):null;ui._draftRestored=dr?"fin":"";ensureFinForm();ui.finFromConfirm=false;ui.finStep=finInitialStep(ui.finForm);ui.finFormOpen=true;tab="finance";render()}
-function closeFinForm(){if(!ui.finForm||!ui.finForm.id)clearDraft("fin");ui.finForm=null;ui.finFormOpen=false;render()}
+function openFinForm(){const dr=getDraft("fin");ui.finForm=dr?JSON.parse(JSON.stringify(dr.form)):null;ui._draftRestored=dr?"fin":"";ensureFinForm();ui.finFromConfirm=false;ui.finBalanceOpen=false;ui.finStep=finInitialStep(ui.finForm);ui.finFormOpen=true;tab="finance";render()}
+function closeFinForm(){if(!ui.finForm||!ui.finForm.id)clearDraft("fin");ui.finForm=null;ui.finFormOpen=false;ui.finBalanceOpen=false;render()}
 function finSheetHTML(){
  ensureFinForm();const f=ui.finForm;
  const steps=finSteps(f),step=steps[Math.min(ui.finStep||0,steps.length-1)];
@@ -14568,6 +14568,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.36.39","画面を移ったときの表示残りと、取り消し表示の時間を統一。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.38","ボタン中央CSSの重複を整理。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.37","完了表示を1秒に。既存の記録はそのまま"],
  ["2026年12月22日","v10.36.36","飲み物を選ぶ画面に食べ物の選択が混ざらないよう修正。既存の記録はそのまま"],
