@@ -4001,8 +4001,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.35.5";
-const APP_BUILD="2026/12/22 02:05";
+const APP_VERSION="v10.35.7";
+const APP_BUILD="2026/12/22 11:25";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は「かんたん入力」か「いつもの記録」から。今日のようすは下のタイルで見られます",
@@ -6001,6 +6001,7 @@ function weightCardHTML(){
   +weightChart()+weightListHTML(14)+"</div></details></div>";
 }
 /* ---------- v10.30.0: HOMEウィジェット＋4列アプリアイコン ---------- */
+const HOME_WIDGET_LAYOUT={now:"wide",water:"wide"};
 const HOME_WIDGETS=[["morning","朝の確認"],["weather","天気"],["now","NOW"],["water","水"],["progress","今日の進み具合"],["quickmemo","クイックメモ"]];
 const HOME_APPS=[["schedule","📅","予定","#ffe1e1"],["meal","🍚","食事","#ffe4cf"],["exercise","🏃","運動","#dff3e6"],
  ["memo","📝","メモ","#fff0c2"],["trend","✨","インサイト","#e6defc"],["finance","👛","家計簿","#dbeafe"],
@@ -6025,6 +6026,11 @@ function homeLayout(){
 function toggleHomeLayoutItem(kind,id,el){
  const layout=homeLayout(),list=layout[kind];
  const it=list.find(x=>x.id===id);if(!it)return;
+ if(!it.visible&&kind==="widgets"&&HOME_WIDGET_LAYOUT[id]==="wide"){
+  const other=list.find(x=>x.id!==id&&x.visible&&HOME_WIDGET_LAYOUT[x.id]==="wide");
+  if(other){const nm=(HOME_WIDGETS.find(w=>w[0]===other.id)||[])[1]||other.id;
+   toast(nm+" が表示中のため追加できません");return}
+ }
  it.visible=!it.visible;data.homeLayout=layout;save();
  if(el&&el.classList){el.classList.toggle("on",it.visible);el.setAttribute("aria-checked",String(it.visible))}
  const dr=document.querySelector?document.querySelector(".drawer"):null;
@@ -14174,44 +14180,57 @@ function versionNewer(a,b){
  return false;
 }
 async function fetchLatestVersion(){
+ const base=location.pathname.endsWith("/")?location.pathname+"index.html":location.pathname;
+ const url=base+"?vcheck="+Date.now();
+ const diag={at:new Date().toISOString(),url:url,status:null,extractedVersion:null,error:null};
  try{
-  if(location.protocol!=="http:"&&location.protocol!=="https:")return null;
-  const r=await fetch(location.pathname+"?vcheck="+Date.now(),{cache:"no-store"});
-  if(!r.ok)return null;
+  if(location.protocol!=="http:"&&location.protocol!=="https:"){diag.error="not http(s)";ui._updateDiag=diag;return null}
+  const r=await fetch(url,{cache:"no-store"});
+  diag.status=r.status;
+  if(!r.ok){diag.error="http "+r.status;ui._updateDiag=diag;return null}
   const t=await r.text();
   const m=t.match(/APP_VERSION\s*=\s*"(v[0-9]+\.[0-9]+\.[0-9]+)"/)
    ||t.match(/<title>[^<]*?(v[0-9]+\.[0-9]+\.[0-9]+)/);
-  return m?m[1]:null;
- }catch(e){return null}
+  diag.extractedVersion=m?m[1]:null;
+  if(!m)diag.error="version not found";
+  ui._updateDiag=diag;
+  return diag.extractedVersion;
+ }catch(e){diag.error=String(e&&e.message||e);ui._updateDiag=diag;return null}
 }
 function autoUpdateNow(v){
  try{
-  if(sessionStorage.getItem("mylife-auto-updated-to")===v)return;
-  sessionStorage.setItem("mylife-auto-updated-to",v);
+  const prev=JSON.parse(sessionStorage.getItem("mylife-auto-update-attempt")||"null");
+  if(prev&&prev.v===v&&Date.now()-(prev.at||0)<60000)return;
+  sessionStorage.setItem("mylife-auto-update-attempt",JSON.stringify({v:v,at:Date.now()}));
   sessionStorage.setItem("mylife-auto-update-toast",v);
  }catch(e){}
  reloadFresh(null);
 }
+function isTypingNow(){
+ const ae=document.activeElement;
+ return !!(ae&&(/INPUT|TEXTAREA|SELECT/.test(ae.tagName||"")||ae.isContentEditable));
+}
 async function checkForUpdate(){
- const v=await fetchLatestVersion();
- if(v&&versionNewer(v,APP_VERSION)){
-  ui.latestVersion=v;
-  const ae=document.activeElement;
-  const typing=ae&&(/INPUT|TEXTAREA|SELECT/.test(ae.tagName||"")||ae.isContentEditable);
-  if(typing){ui._pendingAutoUpdate=v;render()}
-  else autoUpdateNow(v);
- }
- return v;
+ if(ui._checkingUpdate)return null;
+ ui._checkingUpdate=true;
+ try{
+  const v=await fetchLatestVersion();
+  if(v&&versionNewer(v,APP_VERSION)){
+   ui.latestVersion=v;
+   if(isTypingNow()){ui._pendingAutoUpdate=v;render()}
+   else autoUpdateNow(v);
+  }
+  return v;
+ }finally{ui._checkingUpdate=false}
 }
 function copySpecSheet(){
  const errs=(typeof errorLogRead==="function"?errorLogRead():[]).slice(0,5);
  const txt=["MY LIFE 修正依頼仕様書","現在のバージョン: "+APP_VERSION,
   "直近のエラーログ: "+(errs.length?JSON.stringify(errs):"なし"),
   "data.homeLayout: "+JSON.stringify(data.homeLayout||{}),
+  "更新診断(lastCheck): "+JSON.stringify(ui._updateDiag||null),
   "依頼内容: （ここに書く）"].join("\n");
- const done=()=>toast("仕様書をコピーしました");
- if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done).catch(()=>toast("コピーできませんでした"));
- else toast("コピーできませんでした");
+ copyText(txt,()=>toast("仕様書をコピーしました"));
 }
 async function manualUpdateCheck(btn){
  if(ui.latestVersion&&versionNewer(ui.latestVersion,APP_VERSION)){reloadFresh(btn);return}
@@ -14316,6 +14335,8 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月22日","v10.35.7","自動更新が発火しない問題を修正。更新ガードは到達確認後に確定し、未到達なら60秒後に再試行。更新確認の診断情報（時刻・URL・status・抽出バージョン・エラー）を仕様書コピーに含める。既存の記録はそのまま"],
+ ["2026年12月22日","v10.35.6","自動更新の入力中待機を修正。入力欄から次の入力欄へ移動しただけでは自動リロードせず、入力が終わるまで待つようにした。更新確認の同時実行も防止し、「仕様書をコピー」はiPhoneでもコピーできる方式に変更。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.5","完全自動更新。起動時・復帰時・60秒ごとに新版を確認し、見つけたら自動で最新版へ切り替える（入力中は入力完了まで待機、無限リロード防止付き、更新後にトースト表示）。メニューに「仕様書をコピー」追加。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.4","左メニューのスイッチ見た目が切り替わらない不具合を修正（divスイッチ化・.onクラス直接切替）。全項目のキーを総点検し、天気・メモ等もHOME表示と編集画面に同期。既存の記録はそのまま"],
  ["2026年12月22日","v10.35.3","更新検知バグ修正。確認用取得に時刻クエリを付けてキャッシュを確実にすり抜け、バージョン抽出を確実化。手動「更新」は新版検知で即更新、比較できない場合や続けて2回押した場合は強制更新する。既存の記録はそのまま"],
@@ -15985,12 +16006,12 @@ applyDeepLink();
 checkUpdateResult();checkForUpdate();
 try{const _at=sessionStorage.getItem("mylife-auto-update-toast");
  if(_at){sessionStorage.removeItem("mylife-auto-update-toast");
-  if(_at===APP_VERSION)setTimeout(()=>toast("最新バージョン（"+APP_VERSION+"）に自動更新しました"),600);}}catch(e){}
+  if(_at===APP_VERSION){try{sessionStorage.removeItem("mylife-auto-update-attempt")}catch(e){}setTimeout(()=>toast("最新バージョン（"+APP_VERSION+"）に自動更新しました"),600);}}}catch(e){}
 if(typeof window!=="undefined"&&window.setInterval)setInterval(()=>checkForUpdate(),60000);
 if(typeof window!=="undefined"&&window.addEventListener){
  window.addEventListener("pageshow",()=>checkForUpdate());
  window.addEventListener("focus",()=>checkForUpdate());
- window.addEventListener("focusout",()=>{setTimeout(()=>{if(ui._pendingAutoUpdate){const v=ui._pendingAutoUpdate;ui._pendingAutoUpdate=null;autoUpdateNow(v)}},300)});
+ window.addEventListener("focusout",()=>{setTimeout(()=>{if(ui._pendingAutoUpdate&&!isTypingNow()){const v=ui._pendingAutoUpdate;ui._pendingAutoUpdate=null;autoUpdateNow(v)}},300)});
 }
 countOtherAccess();migratePhotosToIDB().then(()=>cleanupOrphanPhotos());
 }catch(e){showBootRecovery(e)}
