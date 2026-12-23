@@ -3695,7 +3695,7 @@ function budgetDebitsHTML(){
  let h='<div class="card budget-card"><details class="acc" ontoggle="ui.budgetDebitsOpen=this.open"'+(ui.budgetDebitsOpen?" open":"")+'>'
   +'<summary>引き落とし（'+list.length+'件・合計 '+yen(budgetDebitsTotal())+'）</summary><div class="inner">';
  h+=list.length?list.map(d=>'<div class="row"><span class="grow u-tal" ><b>'+esc(d.name||"")+'</b><small>毎月'+esc(d.day||"")+'日</small></span><b>'+yen(Number(d.amount)||0)+'</b></div>').join("")
-  :'<p class="muted">登録済みの引き落としはありません。お金の「固定費・引き落とし・集計」から登録できます。</p>';
+  :'<p class="muted">登録済みの引き落としはありません。お金タブの「引き落とし予定」から登録できます。</p>';
  h+='<div class="row"><span class="grow u-tal" ><b>引き落としを支出合計に含める</b></span>'
   +'<label class="switch home-switch"><input type="checkbox" '+(budgetData().includeDebits?"checked ":"")
   +'aria-label="引き落としを支出合計に含める" onchange="budgetToggleDebits(this.checked)"><span class="track"></span></label></div>';
@@ -4060,7 +4060,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.35";
+const APP_VERSION="v10.38.36";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5554,7 +5554,7 @@ function debitsHTML(){
  const next=list.length?debitInfo(list[0]):null;
  const nextTxt=next?"（次は"+esc(list[0].name)+"・"+(next.days===0?"今日":next.days===1?"明日":"あと"+next.days+"日")+"）":"";
  let h='<details class="acc fin-page" ontoggle="ui.debitsOpen=this.open"'+(ui.debitsOpen?" open":"")
-  +'><summary>引き落とし<span class="muted">'+nextTxt+'</span></summary><div class="inner">'+helpBox("debit");
+  +'><summary>引き落とし予定<span class="muted">'+nextTxt+'</span></summary><div class="inner">'+helpBox("debit");
  if(list.length){
   h+='<p class="debit-summary">'+(visible.length?'1週間以内・'+visible.length+'件':'1週間以内の引き落としはありません')+'（全'+list.length+'件）</p>'
    +debitLinesHTML(list.filter(d=>visible.includes(d)));
@@ -8265,9 +8265,8 @@ function financeDataHTML(ym,ms){
     :emptyHTML("この月の記録はありません。",'<button class="btn primary" onclick="openFinForm()">＋ 記録する</button>'))
   +'</div></details>';
  h+='<div class="fin-group">管理・集計・その他</div>';
- h+='<details class="acc fin-page" ontoggle="ui.finMoreOpen=this.open"'+(ui.finMoreOpen?" open":"")+'><summary>固定費・引き落とし・集計</summary><div class="inner">';
+ h+='<details class="acc fin-page" ontoggle="ui.finMoreOpen=this.open"'+(ui.finMoreOpen?" open":"")+'><summary>固定費・集計</summary><div class="inner">';
  h+=fixedProposalsHTML();
- h+=debitsHTML();
  h+='</div></details>';
  return h;
 }
@@ -8288,6 +8287,7 @@ function financeHTML(){
   +data.accounts.filter(a=>!a.archived).map(a=>'<div class="row rowtap" role="button" tabindex="0" onclick="ui.finAccountId=\''+a.id+'\';render()"><span class="grow">'+esc(a.name)+'</span><b class="'+(balanceOf(a.id)<0? "neg u-fs20":" u-fs20")+'">'+yenHTML(balanceOf(a.id))+'</b><span class="chev">›</span></div>').join("")
   +'<div class="row border-top"><span class="grow u-tal" ><b>合計</b></span><b class="font-20">'+yenHTML(total)+'</b></div>'
   +"</div></details>";
+ h+=debitsHTML();
  if(ui.finToolsOpen){
   h+='<details class="acc fin-tint-a fin-page" ontoggle="ui.finToolsOpen=this.open;if(!this.open)ui.receiptOpen=false" open'
    +'><summary>レシート・チャージ</summary><div class="inner">'
@@ -12453,7 +12453,7 @@ const MANUAL_SECTIONS=[
 ["予定","今日・明日・1週間・今月・来月のタブで予定を見られます。下の＋で追加し、予定タップで編集シートが開きます。繰り返しや「祭日は表示しない」も設定できます。病院・注射・更新などはカウントダウンで1年先まで見られます。完了にするとバッジが消えます。"],
 ["食事","下の＋をタップして朝・昼・夜・間食を選ぶと、下からその食事だけの入力シートが開きます。記録をタップすると編集シートが開きます。セット（作業所B弁当など）や食品タップでカロリーを入れられ、写真も付けられます。品名とカロリーの文章を貼ってまとめて記録もできます。お金の記録はお金の買い物カートやレシート読み取りでどうぞ。"],
 ["運動","下の＋を押すと有酸素・筋トレを選ぶシートが開き、選ぶとそれぞれ専用の入力シートが開きます。記録をタップすると編集シートが開きます。時間や重量を入れると消費カロリーがその場で分かります。水（水分）の記録もこのページにあります。"],
-["お金","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で下からシートが開き、まず種類（収入・支出・振替。最初は何も選ばれていません）を選ぶと金額・カテゴリ・口座の入力が出て記録でき、記録をタップすると編集シートが開きます。金額は入力欄に入れます。PayPay・PASMO・スーパーのチャージ（業務スーパー・エコスは現金のみ）、買い物カート（買うものを先に入れておいて、買ったら支出として登録する欄。店→品名・個数・金額→カテゴリ→確認の順に進み、決定で計上）、レシート読み取り（撮影すると品名・カテゴリ・値段・支払い方法を読み取ります）、引き落とし日、タバコ・自販機の集計、予算タブ（使えるお金・食費の月予算・生活保護の内訳）、返済タブ、貯金（目安入力）タブ、データタブ（今月の収支・カテゴリ別・月末の見通し・記録・固定費・引き落とし・集計）（項目ごとの現在の金額・毎月の目安、1年後などの見込み、目標額、＋1,000円、更新日順・金額順。個人の目安で家計簿・残高には反映されません）、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。PayPayが足りないときは、不足分を銀行口座からチャージして支払う一括記録もできます。"],
+["お金","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で下からシートが開き、まず種類（収入・支出・振替。最初は何も選ばれていません）を選ぶと金額・カテゴリ・口座の入力が出て記録でき、記録をタップすると編集シートが開きます。金額は入力欄に入れます。PayPay・PASMO・スーパーのチャージ（業務スーパー・エコスは現金のみ）、買い物カート（買うものを先に入れておいて、買ったら支出として登録する欄。店→品名・個数・金額→カテゴリ→確認の順に進み、決定で計上）、レシート読み取り（撮影すると品名・カテゴリ・値段・支払い方法を読み取ります）、引き落とし日、タバコ・自販機の集計、予算タブ（使えるお金・食費の月予算・生活保護の内訳）、返済タブ、貯金（目安入力）タブ、データタブ（今月の収支・カテゴリ別・月末の見通し・記録・固定費・集計）（項目ごとの現在の金額・毎月の目安、1年後などの見込み、目標額、＋1,000円、更新日順・金額順。個人の目安で家計簿・残高には反映されません）、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。PayPayが足りないときは、不足分を銀行口座からチャージして支払う一括記録もできます。"],
 ["メモ・Todo","下のメニューの「メモ・Todo」から開き、上部の切り替えでメモ・リスト・Todoを行き来できます。最後に開いていた側が次も開きます。メモ画面はフォルダとメモだけ、リスト（チェックリスト）はリスト画面に集まります。ピン留め、★の重要度、タグ、ロック、アーカイブ、ゴミ箱があります。入力すると自動で保存されます。メモに期限を付けるとTodoリストにも出て、完了も連動します。★4つ以上の重要なフォルダとメモはメモ画面の上、重要なリストはリスト画面の上の「重要」にすぐ見える形で出ます。"],
 ["Todo","「メモ・Todo」の上部の切り替えで開く、やることの一覧です。期限を入れると期限切れ・今日まで・明日までが分かり、★で重要度も付けられます。フォルダで分けることもできます。リストの名前変更や削除は、リストを選んで「リスト編集」か、「その他」の各リストの「編集」からできます。期限を付けたメモも「メモ」の印つきでここに出ます。"],
 ["連絡帳","連絡先をフォルダの中に作ります。名前・電話・メモで検索でき、「電話」ボタンで電話をかけられます。連絡先をタップすると、下から編集シートが開きます。フォルダの名前変更や削除は、フォルダの「編集」からできます。"],
@@ -12935,6 +12935,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.36","引き落としをデータタブから削除し、お金タブの残高の下へ「引き落とし予定」として移動した。データタブ側は固定費・集計だけにした"],
  ["2026年12月24日","v10.38.35","簡易家計簿を1画面に収めやすくした。説明を1行の注記に短縮し、項目追加を見出し横の小さいボタンにし、行・合計・引き落としの余白を詰めた。簡易家計簿では左の戻るボタンを出さず文字への被りを防いだ"],
  ["2026年12月24日","v10.38.34","残高不足アラートの閉じるボタンが効かない問題を直した。閉じたら同じ内容では再表示せず、金額や口座が変わるか、もう一度保存を試したときだけ再び出す。PayPay不足の案内にも閉じるボタンを付けた"],
  ["2026年12月24日","v10.38.33","返済タブで元金0円・履歴0件の初期状態は完済表示にせず、元金入力を案内するようにした。残り0円時は返済シミュレーションを折りたたみ、返済額チップは折り返し、元金・シミュレーション入力欄を入力ボックス風に揃えた"],
