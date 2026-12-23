@@ -3936,7 +3936,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.40";
+const APP_VERSION="v10.37.41";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12659,6 +12659,7 @@ function auditHTML(){
  +'</div><div class="card"><h2 class="h2">アプリ登録</h2><input id="audit-app-name" placeholder="アプリ名"><button type="button" class="btn full u-mt8" onclick="auditAddApp()">登録する</button><ul>'+(ui.auditApps||[]).map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul></div>'
  +'<div class="card"><h2 class="h2">画像校正</h2><input type="file" accept="image/*" multiple onchange="auditLoadImages(this)"><p class="muted">添付画像：'+(ui.auditImages||0)+'枚</p></div>'
  +'<div class="card"><h2 class="h2">指摘ごとの審査</h2>'+['ug番号','!important','インラインstyle','重複ID候補'].map((x,i)=>'<p>'+x+'：'+((ui.auditJudge||{})[i]||'未判断')+'</p><div class="chips">'+['修正対象','スキップ','保留','現状承認'].map(v=>'<button type="button" class="chip" onclick="auditJudge('+i+',&#39;'+v+'&#39;)">'+v+'</button>').join('')+'</div>').join('')+'</div>'
+ +'<div class="card"><h2 class="h2">監査履歴</h2><ul>'+auditHistory().map(h=>'<li>'+esc(h.at)+' '+esc(h.name)+' '+h.size+'バイト</li>').join('')+'</ul></div>'
  +'<div class="card"><h2 class="h2">分類</h2><ul><li>完了：再作業禁止</li><li>問題なし：確認済み</li><li>未調査：まだ確認していない</li><li>要修正：具体的な問題を発見</li></ul></div>';
 }
 async function auditLoadFile(input){
@@ -12673,7 +12674,9 @@ async function auditLoadFile(input){
   inline:(text.match(/style=/g)||[]).length,dupIds:dup.size};
  try{const prev=JSON.parse(localStorage.getItem(KEY+"-audit-prev")||"null");
   ui.auditDiff=prev?("前回との差分：容量 "+(ui.auditResult.size-prev.size)+"バイト、行数 "+(ui.auditResult.lines-prev.lines)):"初回監査です";
-  localStorage.setItem(KEY+"-audit-prev",JSON.stringify(ui.auditResult))}catch(e){}
+  localStorage.setItem(KEY+"-audit-prev",JSON.stringify(ui.auditResult));
+  const hist=auditHistory();hist.unshift({at:new Date().toISOString().slice(0,16).replace("T"," "),name:ui.auditResult.name,size:ui.auditResult.size});
+  localStorage.setItem(KEY+"-audit-history",JSON.stringify(hist.slice(0,20)))}catch(e){}
  render();toast("監査しました");
 }
 function auditCopyRequest(){
@@ -12692,6 +12695,10 @@ function auditLoadImages(input){
 
 function auditJudge(i,v){
  ui.auditJudge=ui.auditJudge||{};ui.auditJudge[i]=v;render();toast("審査を記録しました");
+}
+
+function auditHistory(){
+ try{return JSON.parse(localStorage.getItem(KEY+"-audit-history")||"[]")}catch(e){return[]}
 }
 function kaigishitsuHTML(){
  const tags=["アイコン追加","レイアウト調整","不具合報告","使い勝手改善"];
@@ -12790,6 +12797,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.41","監査室に監査履歴を追加。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.40","監査室に指摘ごとの審査を追加。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.39","監査室に複数アプリ登録、差分監査、画像添付を追加。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.38","監査室の基礎を追加。HTMLを読み込み、基本解析と修正依頼書コピーができる。既存の記録はそのまま"],
