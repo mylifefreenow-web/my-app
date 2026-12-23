@@ -3953,7 +3953,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.98";
+const APP_VERSION="v10.36.99";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -8316,6 +8316,7 @@ function finFormHTML(){
     +'<label class="field"><span>管理費（円）</span><input type="text" inputmode="numeric" id="ff-kanri" value="'+esc(fmtAmt(f.kanri))+'" oninput="ui.finForm.kanri=fmtMoney(this);updateFinBar()"></label></div>';
   }else{
    h+='<input type="text" inputmode="numeric" id="ff-amount" value="'+esc(fmtAmt(f.amount))+'" placeholder="金額" oninput="ui.finForm.amount=fmtMoney(this);updateFinBar()">';
+   h+=numPadHTML("ff-amount",{money:true,label:"電卓"});
   }
   
   h+="</section>";
@@ -8978,7 +8979,7 @@ function stopSpeech(){
 function numPadHTML(id,opts){
  opts=opts||{};
  const open=ui.numPad===id;
- let h='<div class="numpad"><button type="button" class="chip'+(open?" on":"")+' ug30" onclick="toggleNumPad(\''+id+'\')">'+(opts.label||"数字")+"をボタンで入力"+(open?"（閉じる）":"")+"</button>";
+ let h='<div class="numpad"><button type="button" class="chip'+(open?" on":"")+' ug30" onclick="toggleNumPad(\''+id+'\')">'+(opts.label||"数字")+(opts.label==="電卓"?"":"をボタンで入力")+(open?"（閉じる）":"")+"</button>";
  if(open){
   const keys=["back","C","%","÷","7","8","9","×","4","5","6","−","1","2","3","+","+/-","0",".","="];
   h+='<div class="numpadkeys">'+keys.map(k=>
@@ -13038,6 +13039,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.36.99","家計簿の金額画面に電卓ボタンを付けた。既存の記録はそのまま"],
  ["2026年12月23日","v10.36.98","電卓のCをAC表示に修正。既存の記録はそのまま"],
  ["2026年12月23日","v10.36.97","電卓をiPhone純正風の小さめ4列にし、チュートリアルON/OFFで閉じないよう修正。既存の記録はそのまま"],
  ["2026年12月23日","v10.36.96","更新中の表示を3.5秒に延ばして余韻を持たせた。既存の記録はそのまま"],
