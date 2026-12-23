@@ -3522,7 +3522,7 @@ let ui={finMonth:today().slice(0,7),mealDate:today(),exDate:today(),schedRange:"
  finForm:null,mealForm:null,exForm:null,schedForm:null,schedFormOpen:false,schedDetail:null,schedMenuOpen:false,schedEditList:false,schedView:"list",finFormOpen:false,exFormOpen:false,exAddOpen:false,mealAddOpen:false,memoAddOpen:false,todoAddOpen:false,contactAddOpen:false,calMonth:today().slice(0,7),draft:null,trendDays:7,noteFolderId:"",contactQuery:"",noteForm:null,contactForm:null,
  drawerOpen:false,weightPeriod:"month",weightOpen:false,todoFolderId:"",todoQuery:"",todoFilter:"all",todoSort:"due",todoForm:null,todoDoneOpen:false,todoFormOpen:false,todoMenuOpen:false,todoView:"list",todoListForm:null,todoEditList:false,todoCalMonth:today().slice(0,7),
  contactFolderId:"",contactSort:"pri",folderEdit:null,exportMonth:today().slice(0,7),setupGuide:null,homeOpen:"",weatherOpen:false};
-const TABS=[["home","🏠","ホーム"],["schedule","📅","予定"],["meal","🍚","食事"],["exercise","🏃","運動"],["finance","👛","家計簿"],["memotodo","📝","メモ・Todo"],["contacts","📇","連絡帳"],["settings","⚙️","設定"]];
+const TABS=[["home","🏠","ホーム"],["schedule","📅","予定"],["meal","🍚","食事"],["exercise","🏃","運動"],["finance","👛","お金"],["memotodo","📝","メモ・Todo"],["contacts","📇","連絡帳"],["settings","⚙️","設定"]];
 /* v6.3.0: メモとTodoは下部メニュー・ドロワーで1項目。内部の画面は memo / todo のままで、
    最後に開いていた側を data.display.memoTodoSide に覚える */
 function memoTodoSide(){const v=data.display&&data.display.memoTodoSide;return (v==="todo"||v==="list")?v:"memo"}
@@ -3664,7 +3664,7 @@ function appsHTML(){
  const groups=[
   ["計画",[["schedule","📅","予定","今日からの予定"]]],
   ["記録",[["meal","🍚","食事","朝・昼・夜・間食"],["exercise","🏃","運動","有酸素・筋トレ・水"],["memo","📝","メモ","メモ・リスト"],["trend","✨","インサイト","傾向をまとめて見る"]]],
-  ["暮らし",[["finance","👛","家計簿","収入・支出・残高"],["budget","📒","簡易家計簿","目安の計算・コピー"],["contacts","📇","連絡帳","病院・お店など"],["quickinput","✏️","かんたん入力","短い言葉で記録"],["settings","⚙️","設定","表示・バックアップ"]]]
+  ["暮らし",[["finance","👛","お金","収入・支出・残高"],["budget","📒","簡易家計簿","目安の計算・コピー"],["contacts","📇","連絡帳","病院・お店など"],["quickinput","✏️","かんたん入力","短い言葉で記録"],["settings","⚙️","設定","表示・バックアップ"]]]
  ];
  let h=appHeadHTML({title:"アプリ"}),i=0;
  for(const [g,tiles] of groups){
@@ -3711,7 +3711,7 @@ function iosBadge(id,px){const c=IOS_ICON_COLORS[id]||"#8E8E93";const r=Math.rou
 const QA_COLORS={schedule:"#FF3B30",meal:"#FF9500",exercise:"#34C759",finance:"#FF2D55",memo:"#FFCC00",contact:"#8E8E93",water:"#007AFF"};
 function quickAddHTML(){
  if(!ui.quickAdd)return "";
- const items=[["schedule","📅","予定","日時を決める"],["meal","🍚","食事","食べたもの"],["exercise","🏃","運動","有酸素・筋トレ"],["finance","👛","家計簿","収入か支出"],["memo","📝","メモ","一文・文章"],["contact","📇","連絡帳","病院・お店など"]];
+ const items=[["schedule","📅","予定","日時を決める"],["meal","🍚","食事","食べたもの"],["exercise","🏃","運動","有酸素・筋トレ"],["finance","👛","お金","収入か支出"],["memo","📝","メモ","一文・文章"],["contact","📇","連絡帳","病院・お店など"]];
  const layout=quickAddLayout();
  const tile=([id,icon,name,sub])=>'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;startWizard(\''+id+'\')"><span class="qa-badge" style="background:'+(QA_COLORS[id]||"#8E8E93")+'">'+iosSVG(id,18)+'</span><b>'+name+'</b><small>'+sub+'</small></button>';
  return '<div class="quickadd-full" role="dialog" aria-label="何を記録しますか？">'
@@ -3936,7 +3936,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.49";
+const APP_VERSION="v10.37.50";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5964,7 +5964,7 @@ function weightCardHTML(){
 const HOME_WIDGET_LAYOUT={now:"wide",water:"wide"};
 const HOME_WIDGETS=[["morning","朝の確認"],["weather","天気"],["now","NOW"],["water","水"],["progress","今日の進み具合"],["quickmemo","クイックメモ"]];
 const HOME_APPS=[["schedule","📅","予定","#ffe1e1"],["meal","🍚","食事","#ffe4cf"],["exercise","🏃","運動","#dff3e6"],
- ["memo","📝","メモ","#fff0c2"],["trend","✨","インサイト","#e6defc"],["finance","👛","家計簿","#dbeafe"],
+ ["memo","📝","メモ","#fff0c2"],["trend","✨","インサイト","#e6defc"],["finance","👛","お金","#dbeafe"],
  ["budget","📒","簡易家計簿","#dff3e6"],["contacts","📇","連絡帳","#ffe1e1"],["quickinput","✏️","かんたん入力","#fff0c2"],
  ["settings","⚙️","設定","#e6defc"],
  ["health","🌡️","体調・睡眠","#dff3e6"]];
@@ -6482,7 +6482,7 @@ function trendHTML(){
   +'<p class="muted">My OSにそのまま貼れます。先週の振り返りは週の振り返りにあります。</p></div></details>';
  h+='<details class="acc" open><summary>まとめて見る</summary><div class="inner">'
   +'<div class="quick-grid">'
-  +'<button type="button" class="quick-tile" onclick="go(\'finance\')"><b>👛 家計簿</b><small>食費・コンビニ・タバコ</small></button>'
+  +'<button type="button" class="quick-tile" onclick="go(\'finance\')"><b>👛 お金</b><small>食費・コンビニ・タバコ</small></button>'
   +'<button type="button" class="quick-tile" onclick="go(\'exercise\')"><b>🏃 運動・水</b><small>消費と水分</small></button>'
   +'<button type="button" class="quick-tile" onclick="go(\'meal\')"><b>🍚 食事</b><small>摂取カロリー</small></button>'
   +'<button type="button" class="quick-tile" onclick="go(\'timeline\')"><b>🕐 タイムライン</b><small>日ごとの記録</small></button>'
@@ -8032,9 +8032,22 @@ function openTobaccoForm(){
  ui._draftRestored="";ui.finFromConfirm=false;ui.finBalanceOpen=false;ui.finStep=finInitialStep(ui.finForm);ui.finFormOpen=true;tab="finance";render();
 }
 /* ===== 画面: 家計簿 ===== */
+
+function budgetTabHTML(){
+ const hg=hogoSettings();
+ return '<div class="card"><h2 class="h2">予算</h2>'
+ +'<button type="button" class="btn primary full" onclick="go(\'budget\')">簡易家計簿を開く</button></div>'
+ +'<details class="acc" open><summary>使えるお金の計算用（支給額の内訳）</summary><div class="inner">'
+ +'<div class="grid2"><label class="field"><span>家賃扶助（円）</span><input type="text" inputmode="numeric" id="hogo-rent-aid" value="'+esc(fmtAmt(hg.rentAid||""))+'" oninput="fmtMoney(this)"></label>'
+ +'<label class="field"><span>生活扶助（円）</span><input type="text" inputmode="numeric" id="hogo-living-aid" value="'+esc(fmtAmt(hg.livingAid||""))+'" oninput="fmtMoney(this)"></label></div>'
+ +'<label class="field"><span>管理費の目安（円）</span><input type="text" inputmode="numeric" id="hogo-kanri" value="'+esc(fmtAmt(hg.kanriEstimate||""))+'" oninput="fmtMoney(this)"></label>'
+ +'<button class="btn primary full" onclick="saveHogoSettings()">内訳を保存</button></div></details>';
+}
 function financeHTML(){
  if(ui.debtOpen)return debtHTML();
- let h=headerHTML("👛 家計簿");
+ let h=headerHTML("👛 お金");
+ h+='<div class="chips"><button type="button" class="chip'+(!ui.finBudgetTab?" on":"")+'" onclick="ui.finBudgetTab=false;render()">お金</button><button type="button" class="chip'+(ui.finBudgetTab?" on":"")+'" onclick="ui.finBudgetTab=true;render()">予算</button></div>';
+ if(ui.finBudgetTab){h+=budgetTabHTML();return h}
  h+=balanceGuideHTML();
  const total=data.accounts.filter(a=>!a.archived).reduce((s,a)=>s+balanceOf(a.id),0);
  /* 表面は実質あと使える額だけ。残高合計と口座ごとは折りたたみの中 */
@@ -8044,7 +8057,7 @@ function financeHTML(){
   +"</div></details>";
  const ym=ui.finMonth,ms=monthSummary(ym);
  h+=usableMoneyHTML(ym);
- h+='<div class="card pad-10-12"><button type="button" class="btn primary full mt-0" onclick="openFinForm()">＋ 家計簿に記録する</button><p class="muted margin-top-note">残高不足のときは記録せず、警告だけを表示します。</p></div>';
+ h+='<div class="card pad-10-12"><button type="button" class="btn primary full mt-0" onclick="openFinForm()">＋ お金に記録する</button><p class="muted margin-top-note">残高不足のときは記録せず、警告だけを表示します。</p></div>';
  if(ui.finToolsOpen){
   h+='<details class="acc fin-tint-a fin-page" ontoggle="ui.finToolsOpen=this.open;if(!this.open)ui.receiptOpen=false" open'
    +'><summary>レシート・チャージ</summary><div class="inner">'
@@ -8144,7 +8157,7 @@ function financeHTML(){
  h+=debitsHTML();
  h+=debtSummaryCardHTML();
  h+='</div></details>';
- h+='<div class="height-76"></div><button class="fab" aria-label="家計簿に記録" onclick="openFinForm()">＋</button>';
+ h+='<div class="height-76"></div><button class="fab" aria-label="お金に記録" onclick="openFinForm()">＋</button>';
  return h+(ui.barMode==="shop"&&ui.shopOpen&&!ui.finFormOpen?shopBarHTML():"")+(ui.finFormOpen?finSheetHTML():"") +(ui.finAccountId?accountHistoryHTML(ui.finAccountId):"")+(ui.finCatId?categoryHistoryHTML(ui.finCatId,ui.finCatType||"expense"):"");
 }
 function accountHistoryHTML(id){
@@ -8217,7 +8230,7 @@ function closeFinForm(){if(!ui.finForm||!ui.finForm.id)clearDraft("fin");ui.finF
 function finSheetHTML(){
  ensureFinForm();const f=ui.finForm;
  const steps=finSteps(f),step=steps[Math.min(ui.finStep||0,steps.length-1)];
- return editSheetHTML(f.id?"記録を編集":"家計簿に記録","closeFinForm()",finFormHTML()+((step==="amount"||step==="confirm")?finBarHTML():""),null,"fin-full");
+ return editSheetHTML(f.id?"記録を編集":"お金に記録","closeFinForm()",finFormHTML()+((step==="amount"||step==="confirm")?finBarHTML():""),null,"fin-full");
 }
 /* 家計簿は1画面1つずつ進む。選択肢は前の選択で絞る */
 function finAccountIds(f){
@@ -12510,7 +12523,7 @@ return data.deviceChecks;
 }
 
 const TUTORIAL_STAGES=["プロフィールを入れる", "体重を入れる", "予定を1件作る", "予定を編集する", "予定を完了にする", "予定をゴミ箱から戻す", "予定を完全に削除する", "繰り返し予定を作る", "終日予定を作る", "予定にメモを付ける", "カレンダーで予定を見る", "NOW表示を確認する", "予定の重なり確認を見る", "予定を検索する", "タイムラインで予定を見る", "予定をキャンセルする", "予定の時刻を変更する", "予定のカテゴリを変える", "明日の予定を作る", "予定を全部確認する", "朝食を記録する", "昼食を記録する", "夕食を記録する", "間食を記録する", "食事を編集する", "食事を削除する", "写真を付ける", "写真を消す", "セットを保存する", "セットを使う", "カロリー残りを見る", "食事を検索する", "昨日の食事を見る", "食事をキャンセルする", "食事を確認する", "運動を記録する", "運動を編集する", "運動を削除する", "散歩を記録する", "筋トレを記録する", "水を1杯飲む", "水を減らす", "水の目標を見る", "体重を記録する", "体重を編集する", "運動を検索する", "インサイトで運動を見る", "運動をキャンセルする", "水をキャンセルする", "運動を確認する", "生活保護費を銀行に入れる", "工賃を現金に入れる", "現金で支出する", "銀行から支出する", "PayPayで支出する", "PayPay不足分ちょうどチャージ", "PayPay不足+5,000円チャージ", "家計簿を編集して残高差額を見る", "家計簿を削除して残高が戻る", "銀行→PayPay振替", "銀行→現金振替", "現金→銀行振替", "現金→PASMO振替", "現金→業務スーパー振替", "現金→エコス振替", "同額・振替先違いを2件記録", "同じ振替を今回も追加", "同じ振替を既存記録を修正", "家賃・管理費を一括で引く", "引き落とし3件の累積残高を見る", "実質あと使える額を見る", "残高の内訳を見る", "初期残高を入れる", "月を切り替えて集計を見る", "家計簿を確認する（戻るは左上）", "メモを作る", "メモを編集する", "メモを削除する", "メモをゴミ箱から戻す", "フォルダを作る", "Todoを作る", "Todoを完了にする", "Todoを削除する", "連絡帳を見る", "メモを確認する", "かんたん入力で水と言う", "かんたん入力で予定を作る", "かんたん入力で食事を作る", "かんたん入力で家計簿を作る（口座が絞られているか）", "かんたん入力をキャンセルする", "インサイトを見る", "昨日の振り返りを見る", "振り返りをコピーする", "検索する", "全体を確認する（確認画面が1画面に収まるか）", "バックアップを保存する", "バックアップをコピーする", "復元する", "再起動して記録を見る", "全部確認する"];
-const TUTORIAL_GROUPS=[["予定",20],["食事",15],["運動・水",15],["家計簿",25],["メモ・Todo",10],["かんたん入力・インサイト",10],["保存・復元",5]];
+const TUTORIAL_GROUPS=[["予定",20],["食事",15],["運動・水",15],["お金",25],["メモ・Todo",10],["かんたん入力・インサイト",10],["保存・復元",5]];
 function tutorialGroupOf(n){let s=0;for(const [g,c] of TUTORIAL_GROUPS){if(n>s&&n<=s+c)return g;s+=c}return ""}
 function tutorialOff(){
  if(!data.tutorialOff||typeof data.tutorialOff!=="object"||Array.isArray(data.tutorialOff))data.tutorialOff={};
@@ -12669,6 +12682,7 @@ function auditHTML(){
  +'<div class="card"><h2 class="h2">完了証明</h2><p>対象バージョン：'+APP_VERSION+'</p><p>内部構造整理1〜15：完了</p><p>監査室：基礎と高度化を実装</p></div>'
  +'<div class="card"><h2 class="h2">画像原因メモ</h2><input id="audit-cause" placeholder="原因候補"><button type="button" class="btn full u-mt8" onclick="auditAddCause()">記録する</button><ul>'+(ui.auditCauses||[]).map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul></div>'
  +'<div class="card"><h2 class="h2">かんたん修正依頼</h2><textarea id="audit-request" placeholder="直してほしいことを普通の言葉で"></textarea><textarea id="audit-claim" placeholder="モコがここを修正したよ、の1文"></textarea><button type="button" class="btn blue full u-mt8" onclick="auditCopySimple()">テキストをコピー</button><button type="button" class="btn full u-mt8" onclick="auditMakeImage()">画像と報告書を1枚にする</button><p>'+esc(ui.auditVerdict||'')+'</p></div>'
+ +'<div class="card"><h2 class="h2">監査室の取説</h2><ol><li>直したい場所の画像を選ぶ</li><li>普通の言葉で書く</li><li>画像と報告書を1枚にする、またはテキストをコピー</li><li>モコに投げる</li><li>最新ファイルを監査にかける</li><li>モコの「ここを修正したよ」を貼る</li><li>前回と変わってないか判定を見る</li></ol></div>'
  +'<div class="card"><h2 class="h2">分類</h2><ul><li>完了：再作業禁止</li><li>問題なし：確認済み</li><li>未調査：まだ確認していない</li><li>要修正：具体的な問題を発見</li></ul></div>';
 }
 async function auditLoadFile(input){
@@ -12861,6 +12875,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.50","家計簿のタイトルをお金へ変更し、予算タブへ簡易家計簿と使えるお金の計算を移動。監査室に取説を追加。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.49","監査室に前回ソース記録、差分判定、修正依頼テキスト、画像と報告書の合成を追加。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.48","監査室に総合ダッシュボード、完了証明、画像原因メモ、操作監査拡張を追加。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.47","監査室のアプリ登録と固有ルールを保存するようにした。既存の記録はそのまま"],
@@ -13126,14 +13141,7 @@ function settingsHTML(){
   +'</div></details>';
  h+=csvTestHTML();
  h+=imageAuditHTML();
- h+='<details class="acc"><summary>📒 簡易家計簿</summary><div class="inner"><p class="muted">目安をメモして、コピーできるページです。項目は自分で追加・編集・削除できます。ここに入れた金額は、家計簿・残高・使えるお金など、ほかの画面には反映されません。</p><button type="button" class="btn primary full" onclick="go(\'budget\')">簡易家計簿を開く</button></div></details>';
  const hg=hogoSettings();
- h+='<details class="acc" id="hogo-section"'+(ui.openHogo?" open":"")+'><summary>使えるお金の計算用（支給額の内訳）'+helpBtn("hogo")+'</summary><div class="inner">'+helpBox("hogo")
-  +'<div class="grid2"><label class="field"><span>家賃扶助（円）</span><input type="text" inputmode="numeric" id="hogo-rent-aid" value="'+esc(fmtAmt(hg.rentAid||""))+'" placeholder="例：40,000" oninput="fmtMoney(this)"></label>'
-  +'<label class="field"><span>生活扶助（円）</span><input type="text" inputmode="numeric" id="hogo-living-aid" value="'+esc(fmtAmt(hg.livingAid||""))+'" placeholder="例：70,000" oninput="fmtMoney(this)"></label></div>'
-  +'<label class="field"><span>管理費の目安（円）</span><input type="text" inputmode="numeric" id="hogo-kanri" value="'+esc(fmtAmt(hg.kanriEstimate||""))+'" placeholder="例：5,000" oninput="fmtMoney(this)"></label>'
-  +(hogoTotal()>0?'<p class="muted">支給額の合計 '+yen(hogoTotal())+'／家賃・管理費の見込み '+yen(hg.rentAid+hg.kanriEstimate)+'／使えるお金の目安 '+yen(hogoTotal()-hg.rentAid-hg.kanriEstimate)+'（工賃などの収入が入ると増えます）</p>':"")
-  +'<button class="btn primary full" onclick="saveHogoSettings()">内訳を保存</button></div></details>';
  h+='<div class="set-group">カテゴリ管理</div>';
  h+=manageListHTML("収入カテゴリ",data.incomeCats,"incomeCats",true);
  h+=manageListHTML("支出カテゴリ",data.expenseCats,"expenseCats",true);
