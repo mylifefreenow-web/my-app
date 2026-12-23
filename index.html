@@ -3903,7 +3903,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.68";
+const APP_VERSION="v10.37.69";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5262,12 +5262,8 @@ function searchHTML(){
  return appHeadHTML({title:"🔍 横断検索",sub:"メモ・予定・お金・連絡帳・Todo"})
   +'<div class="card"><h2 class="h2">探す言葉'+helpBtn("globalSearch")+"</h2>"+helpBox("globalSearch")
   +'<input type="text" id="global-search" placeholder="例：タバコ、病院、牛乳" value="'+esc(ui.searchQuery||"")+'" oninput="ui.searchQuery=this.value;renderSearchResults()">'
-  +'<div class="search-filters">'
-  +[["all","全部"],["memotodo","メモ・Todo"],["schedule","予定"],["meal","食事"],["exercise","運動"],["transaction","お金"],["contact","連絡帳"]].map(([id,name])=>'<button type="button" class="chip'+((ui.searchKind||"all")===id?" on":"")+' chip-blue2" onclick="ui.searchKind=\''+id+'\';render()">'+name+"</button>").join("")
-  +"</div>"
-  +'<div class="search-filters">'
-  +[["all","期間：全部"],["week","今週"],["month","今月"],["3month","3ヶ月"],["half","半年"],["year","今年"]].map(([id,name])=>'<button type="button" class="chip'+((ui.searchPeriod||"all")===id?" on":"")+' chip-green" onclick="ui.searchPeriod=\''+id+'\';render()">'+name+"</button>").join("")
-  +"</div></div>"
+  +'<label>種類<select onchange="ui.searchKind=this.value;render()">'+[["all","全部"],["memotodo","メモ・Todo"],["schedule","予定"],["meal","食事"],["exercise","運動"],["transaction","お金"],["contact","連絡帳"]].map(([id,name])=>'<option value="'+id+'"'+((ui.searchKind||"all")===id?" selected":"")+'>'+name+"</option>").join("")+"</select></label>"
+  +'<label>期間<select onchange="ui.searchPeriod=this.value;render()">'+[["all","期間：全部"],["week","今週"],["month","今月"],["3month","3ヶ月"],["half","半年"],["year","今年"]].map(([id,name])=>'<option value="'+id+'"'+((ui.searchPeriod||"all")===id?" selected":"")+'>'+name+"</option>").join("")+"</select></label></div>"
   +'<div id="search-results">'+searchResultsHTML()+"</div>";
 }
 function goSearchResult(kind,id){
@@ -12834,6 +12830,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.69","横断検索の種類と期間をメニュー選択にした。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.68","監査をまりお作業とモコ報告書で切り替え、テキストコピーとプレビューコピーにした。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.67","監査の文字数100、カウントダウン、校正、画像比率を直した。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.66","更新中案内の改行を直した。既存の記録はそのまま"],
