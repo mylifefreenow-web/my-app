@@ -3954,7 +3954,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.24";
+const APP_VERSION="v10.37.25";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7034,7 +7034,7 @@ function closeSchedForm(){markStageSave(16);if(!ui.schedForm||!ui.schedForm.id)c
 function calendarHTML(selDate){
  const[y,m]=ui.calMonth.split("-").map(Number);
  const first=new Date(y,m-1,1),last=new Date(y,m,0).getDate();
- let h='<div class="btns align-center"><button class="btn small" onclick="moveCal(-1)">◀ 前の月</button><b class="ug141">'+y+"年"+m+'月</b><button class="btn small" onclick="moveCal(1)">次の月 ▶</button></div>';
+ let h='<div class="btns align-center"><button class="btn small" onclick="moveCal(-1)">◀ 前の月</button><b class="month-label">'+y+"年"+m+'月</b><button class="btn small" onclick="moveCal(1)">次の月 ▶</button></div>';
  h+='<div class="cal">'+[...DOW].map((d,i)=>'<span class="dow '+(i===0?"sun":i===6?"sat":"")+'">'+d+"</span>").join("");
  for(let i=0;i<first.getDay();i++)h+="<span></span>";
  for(let d=1;d<=last;d++){
@@ -7095,7 +7095,7 @@ function timePickerHTML(curTime,hourFn,minFn,noneCall,pendingHour){
  for(let hh=0;hh<24;hh++)h+='<button type="button" data-hour="'+hh+'" class="chip'+(selHour===hh?" on":"")+' ug22" onclick="'+hourFn+hh+')">'+hh+'時</button>';
  h+='</div><div class="minrow">';
  for(const mm of[15,30,45])h+='<button type="button" class="chip'+(p&&p.m===mm?" on":"")+' ug22" onclick="'+minFn+mm+')">+ '+mm+'分</button>';
- h+='<button type="button" class="chip'+(!curTime&&pendingHour===undefined?" on":"")+' ug142" onclick="'+noneCall+'">時刻なし</button></div>';
+ h+='<button type="button" class="chip'+(!curTime&&pendingHour===undefined?" on":"")+' chip-gray" onclick="'+noneCall+'">時刻なし</button></div>';
  return h;
 }
 function pickSchedTime(which,t){syncSchedInputs();ensureSchedForm();if(which==="start")ui.schedForm.time=t;else ui.schedForm.endTime=t;render()}
@@ -7116,7 +7116,7 @@ function schedFormHTML(){
   if(!f.allDay&&timeVal)s+='<button type="button" class="dttime'+(target===which?" on":"")+'" onclick="selectSchedSide(\''+which+"')\">🕐 "+timeVal+"</button>";
   return s+"</div>";
  };
- h+='<div class="field ug143"><span>日付と時刻</span></div>';
+ h+='<div class="field mb-2"><span>日付と時刻</span></div>';
  h+='<div class="dtgrid">'+dtBox("開始",f.date,f.time,"start")+dtBox("終了",f.endDate,f.endTime,"end")+"</div>";
  if(!f.allDay){
   const curTime=target==="end"?f.endTime:f.time;
@@ -7232,7 +7232,7 @@ function mealBandHTML(m){
   +(m.price?'<span class="mi"><small>購入 '+yen(m.price)+'（'+esc(accName(m.accountId))+'）</small><small></small></span>':"")
   +"</button>";
  if(!photoSrc(m))return band;
- return '<div class="mealband-wrap"><button type="button" class="mealband-thumb" aria-label="写真を大きく見る" onclick="viewMealPhoto(\''+m.id+'\')"><img class="mealband-thumb ug144" src="'+photoSrc(m)+'" alt="食事の写真"></button>'+band+"</div>";
+ return '<div class="mealband-wrap"><button type="button" class="mealband-thumb" aria-label="写真を大きく見る" onclick="viewMealPhoto(\''+m.id+'\')"><img class="mealband-thumb border-none" src="'+photoSrc(m)+'" alt="食事の写真"></button>'+band+"</div>";
 }
 function mealTopHTML(){
  let h=mealHeadHTML("食事","食べたものとカロリー");
@@ -7240,11 +7240,11 @@ function mealTopHTML(){
  h+='<div class="datenav"><button type="button" class="navbtn" aria-label="前の日" onclick="ui.mealDate=addDays(ui.mealDate,-1);render()">‹</button>'
   +'<div class="datelabel">'+dateLabel(ui.mealDate)+(isToday?"　今日":"")+"</div>"
   +'<button type="button" class="navbtn" aria-label="次の日" onclick="ui.mealDate=addDays(ui.mealDate,1);render()">›</button></div>';
- if(!isToday)h+='<button class="btn full ug145" onclick="ui.mealDate=today();render()">今日に戻る</button>';
+ if(!isToday)h+='<button class="btn full margin-tight" onclick="ui.mealDate=today();render()">今日に戻る</button>';
  const meals=alive(data.meals).filter(m=>m.date===ui.mealDate);
  const mealRemain=mealRemainingKcal(ui.mealDate,0,"");
- h+='<div class="card ug146"><div class="ug3"><p class="muted u-m0" >この日の合計</p><div class="bigtotal">'+kcalHTML(mealKcalOn(ui.mealDate))+'</div></div>'
-  +'<div class="ug147"><p class="muted u-m0" >'+(mealRemain===null?"あと食べられる量":mealRemain>=0?"あと食べられます":"オーバー")+'</p><div class="ug148">'+(mealRemain===null?"目安未設定":num(Math.abs(mealRemain))+'<small class="sub-16">kcal</small>')+'</div></div></div>';
+ h+='<div class="card row-end-16"><div class="ug3"><p class="muted u-m0" >この日の合計</p><div class="bigtotal">'+kcalHTML(mealKcalOn(ui.mealDate))+'</div></div>'
+  +'<div class="grow-right-min"><p class="muted u-m0" >'+(mealRemain===null?"あと食べられる量":mealRemain>=0?"あと食べられます":"オーバー")+'</p><div class="big-number-tight">'+(mealRemain===null?"目安未設定":num(Math.abs(mealRemain))+'<small class="sub-16">kcal</small>')+'</div></div></div>';
  if(!meals.length)h+='<div class="card">'+emptyHTML("この日の食事記録はまだありません。",'<button class="btn primary" onclick="openMealAdd()">＋ 食事を記録</button>')+"</div>";
  for(const [id] of MEAL_TYPES){
   const ms=meals.filter(m=>m.type===id);
@@ -7310,22 +7310,22 @@ function mealPickerItems(f){
 function mealSelectedSummaryHTML(f){
  const sel=mealPickerItems(f);
  const total=Math.round(sel.reduce((a,{i})=>a+i.kcal*i.qty,0));
- let h='<div class="ug149"><p class="muted u-mb6" >選択中：'+sel.length+'件　合計 '+num(total)+'kcal（食材タップで追加、−で減らす）</p>';
- h+=sel.map(({i,idx})=>'<div class="row ug150"><span class="grow ug151"><b>'+esc(i.name)+'</b> <small>'+num(Math.round(i.kcal*i.qty))+'kcal</small></span><span class="qty"><button type="button" aria-label="'+esc(i.name)+'を減らす" onclick="changeQty('+idx+',-1)">−</button><b>'+i.qty+'</b><button type="button" aria-label="'+esc(i.name)+'を増やす" onclick="changeQty('+idx+',1)">＋</button></span></div>').join("");
+ let h='<div class="panel-center"><p class="muted u-mb6" >選択中：'+sel.length+'件　合計 '+num(total)+'kcal（食材タップで追加、−で減らす）</p>';
+ h+=sel.map(({i,idx})=>'<div class="row row-center-pad"><span class="grow left-min"><b>'+esc(i.name)+'</b> <small>'+num(Math.round(i.kcal*i.qty))+'kcal</small></span><span class="qty"><button type="button" aria-label="'+esc(i.name)+'を減らす" onclick="changeQty('+idx+',-1)">−</button><b>'+i.qty+'</b><button type="button" aria-label="'+esc(i.name)+'を増やす" onclick="changeQty('+idx+',1)">＋</button></span></div>').join("");
  return h+"</div>";
 }
 function mealSheetHTML(){
  ensureMealForm();const f=ui.mealForm;
  const title=mealTypeName(f.type)+(f.id?"を編集":"を記録");
- let h=(f.date===today()?"":'<p class="muted ug152">対象日：'+dateLabel(f.date)+'</p>');
+ let h=(f.date===today()?"":'<p class="muted mb-8">対象日：'+dateLabel(f.date)+'</p>');
  h+=draftBannerHTML("meal")+'<div class="card">';
  if(data.mealSets.length)h+='<div class="field"><button type="button" class="btn blue full" onclick="ui.mealSetOpen=true;render()">⭐ セットから選ぶ</button></div>';
- h+='<div class="field"><span>最初に選んでね</span><div class="grid2"><button type="button" class="catbtn mealcard'+(f.inputKind==="food"?" on":"")+' ug153" onclick="pickMealInputKind(\'food\')"><b>🍚 食べ物</b><small>食品・料理を追加</small></button><button type="button" class="catbtn mealcard'+(f.inputKind==="drink"?" on":"")+' ug30" onclick="pickMealInputKind(\'drink\')"><b>🥤 飲み物</b><small>飲み物を追加</small></button></div></div>'
-if(f.inputKind)h+='<div class="quickadd-full" role="dialog"><div class="quickadd-head"><button type="button" class="sheet-close" onclick="pickMealInputKind(\'\')">✕ 閉じる</button><b>'+(f.inputKind==="drink"?"飲み物を選ぶ":"食べ物を選ぶ")+'</b><span class="sp"></span></div>'+mealSelectedSummaryHTML(f)+foodGroupsHTML()+'<button type="button" class="btn primary full ug154" onclick="pickMealInputKind(\'\')">確定して次へ（'+mealPickerItems(f).length+'件）</button></div>';
+ h+='<div class="field"><span>最初に選んでね</span><div class="grid2"><button type="button" class="catbtn mealcard'+(f.inputKind==="food"?" on":"")+' chip-orange" onclick="pickMealInputKind(\'food\')"><b>🍚 食べ物</b><small>食品・料理を追加</small></button><button type="button" class="catbtn mealcard'+(f.inputKind==="drink"?" on":"")+' ug30" onclick="pickMealInputKind(\'drink\')"><b>🥤 飲み物</b><small>飲み物を追加</small></button></div></div>'
+if(f.inputKind)h+='<div class="quickadd-full" role="dialog"><div class="quickadd-head"><button type="button" class="sheet-close" onclick="pickMealInputKind(\'\')">✕ 閉じる</button><b>'+(f.inputKind==="drink"?"飲み物を選ぶ":"食べ物を選ぶ")+'</b><span class="sp"></span></div>'+mealSelectedSummaryHTML(f)+foodGroupsHTML()+'<button type="button" class="btn primary full sticky-bottom" onclick="pickMealInputKind(\'\')">確定して次へ（'+mealPickerItems(f).length+'件）</button></div>';
  else h+='<div class="meal-guide"><b>食べ物か飲み物を選んでください</b><p class="muted u-mt4">選んだあとに品名とカロリーを入力できます。</p></div>';
  if(f.items.length)h+=mealItemsGroupedHTML(f);
  else h+=emptyHTML("まだ何も入っていません。");
- if(f.inputKind)h+='<div class="btns"><input type="text" id="mf-manual-name" list="food-name-list" placeholder="手動：品名" class="ug155">'+datalistHTML("food-name-list",foodNameSuggestions())+'<input type="number" inputmode="numeric" id="mf-manual-kcal" placeholder="kcal" class="ug156"><button class="btn" onclick="addManualItem()">追加</button></div>';
+ if(f.inputKind)h+='<div class="btns"><input type="text" id="mf-manual-name" list="food-name-list" placeholder="手動：品名" class="field-flex-wide">'+datalistHTML("food-name-list",foodNameSuggestions())+'<input type="number" inputmode="numeric" id="mf-manual-kcal" placeholder="kcal" class="field-flex-small"><button class="btn" onclick="addManualItem()">追加</button></div>';
  if(f.inputKind)h+=numPadHTML("mf-manual-kcal",{label:"カロリー"});
  if(f.id)h+=mealPhotoFieldHTML();
  h+='<div class="formactions">'
@@ -7338,7 +7338,7 @@ if(f.inputKind)h+='<div class="quickadd-full" role="dialog"><div class="quickadd
   +'</div>';
  h+="</div>";
  if(ui.mealSetOpen)h+=editSheetHTML("⭐ セットから選ぶ","ui.mealSetOpen=false;render()",
-   '<p class="muted ug157">タップすると食事入力に反映されます。</p>'+mealSetCardsHTML("applyMealSet"),null,"full-select");
+   '<p class="muted mb-10">タップすると食事入力に反映されます。</p>'+mealSetCardsHTML("applyMealSet"),null,"full-select");
  return editSheetHTML(title,"closeMealSub()",h+mealBarHTML(),null,"full-select meal-input-sheet");
 }
 function openMealStats(){ui.mealView="stats";render();window.scrollTo(0,0)}
@@ -7390,7 +7390,7 @@ function foodGroupsHTML(){
   return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b,"ja")});
  return groups.map((g,gi)=>{
   const items=sortByUsage(foods.filter(f=>(f.group||"食べ物")===g),"foods");
-  return '<details open class="acc ug158"><summary>'
+  return '<details open class="acc card-outline-center"><summary>'
    +(g==="飲み物"?"🥤 ":g==="食べ物"?"🍚 ":"📦 ")+esc(g)+"（"+items.length+'件）</summary><div class="inner"><div class="chips">'
    +items.map(food=>{const sel=(ui.mealForm.items||[]).find(i=>i.foodId===food.id);return '<button type="button" class="chip'+(sel?" on":"")+' ug30" onclick="addMealItem(\''+food.id+'\')">'+(sel?"✓ ":"")+esc(food.name)+" "+food.kcal+"kcal"+(sel?" ×"+sel.qty:"")+"</button>"}).join("")
    +"</div></div></details>"}).join("");
@@ -7564,7 +7564,7 @@ function mealPhotoWarnHTML(){
  const st=mealPhotoStats();
  if(st.count<20&&st.bytes<1500000)return"";
  const mb=(st.bytes/1048576).toFixed(1);
- return '<p class="neg ug159">⚠️ 食事の写真が'+st.count+'枚（約'+mb+'MB）あります。写真が増えると保存容量を圧迫して、記録が保存できなくなることがあります。古い食事の写真は、編集画面から削除してください。</p>';
+ return '<p class="neg strong-margin">⚠️ 食事の写真が'+st.count+'枚（約'+mb+'MB）あります。写真が増えると保存容量を圧迫して、記録が保存できなくなることがあります。古い食事の写真は、編集画面から削除してください。</p>';
 }
 function shrinkMealPhoto(dataUrl,done){
  try{
@@ -7784,13 +7784,13 @@ function mealPasteHTML(){
  let h='<details class="acc" ontoggle="ui.mealPasteOpen=this.open" '+(ui.mealPasteOpen?"open":"")
   +'><summary>貼り付けで記録'+(mp.items&&mp.items.length?"（"+mp.items.length+"品・"+num(mealPasteTotal())+"kcal）":"")
   +helpBtn("mealPaste")+'</summary><div class="inner">'+helpBox("mealPaste");
- h+='<p class="muted ug152">外食の写真をモコのチャットに送ると、品名とカロリーを貼れる形で返します。ここに貼って「読み取る」を押すと、1つずつ確認・修正・削除してから記録できます。</p>';
+ h+='<p class="muted mb-8">外食の写真をモコのチャットに送ると、品名とカロリーを貼れる形で返します。ここに貼って「読み取る」を押すと、1つずつ確認・修正・削除してから記録できます。</p>';
  h+='<div class="field"><span>どの食事？（'+dateLabel(ui.mealDate)+'）</span><div class="chips">'
   +MEAL_TYPES.map(([id])=>'<button type="button" class="chip'+(mp.type===id?" on":"")+'" style="--c:'+MEAL_META[id].color+'" onclick="pickMealPasteType(\''+id+'\')">'+MEAL_META[id].name+"</button>").join("")
   +"</div></div>";
  h+='<label class="field"><span>品名とカロリー（1行に1品目・薄い文字は例です）</span>'
   +'<textarea id="mp-text" rows="4" placeholder="例）ラーメン 650kcal&#10;例）餃子 300kcal">'+esc(mp.text)+'</textarea></label>';
- h+='<div class="btns"><button type="button" class="btn blue ug160" onclick="parseMealPaste()">読み取る</button>'
+ h+='<div class="btns"><button type="button" class="btn blue flex-2" onclick="parseMealPaste()">読み取る</button>'
   +'<button type="button" class="btn" onclick="fillMealPasteExample()">例を入れる</button></div>';
  if(mp.items){
   if(mp.items.length){
@@ -7846,7 +7846,7 @@ function exerciseHTML(){
  h+='<div class="datenav"><button type="button" class="navbtn" aria-label="前の日" onclick="ui.exDate=addDays(ui.exDate,-1);render()">‹</button>'
   +'<div class="datelabel">'+dateLabel(ui.exDate)+(isToday?"　今日":"")+"</div>"
   +'<button type="button" class="navbtn" aria-label="次の日" onclick="ui.exDate=addDays(ui.exDate,1);render()">›</button></div>';
- if(!isToday)h+='<button class="btn full ug145" onclick="ui.exDate=today();render()">今日に戻る</button>';
+ if(!isToday)h+='<button class="btn full margin-tight" onclick="ui.exDate=today();render()">今日に戻る</button>';
  /* v10.7.0: 食事ページと同じく、下の＋から有酸素・筋トレを選んで入力する */
  h+='<div class="card red"><p class="muted u-m0" >この日の消費</p>'
   +'<div class="bigtotal">'+kcalHTML(exKcalOn(ui.exDate))+'</div></div>';
@@ -7893,7 +7893,7 @@ function exLoadSelectHTML(t,on){
  const cur=lastStrengthLoad(t);
  const opts=EX_LOAD_OPTIONS.slice();
  if(cur>0&&!opts.includes(cur)){opts.push(cur);opts.sort((a,b)=>a-b)}
- return '<span class="pulldown-wrap ug161">'
+ return '<span class="pulldown-wrap width-92">'
   +'<select aria-label="'+esc(t.name)+'のキロ数" onchange="setExLoad(\''+t.id+'\',Number(this.value))" '
   +'class="pulldown-select" style="border-color:'+(on?"#d96a63":"var(--line)")+';color:var(--muted);text-align:center">'
   +(cur>0?"":'<option value="" selected>未記録</option>')
@@ -7909,17 +7909,17 @@ function exSheetHTML(){
  ensureExForm();const f=ui.exForm;
  const isStrength=f.kind==="strength";
  const title=(isStrength?"筋トレ":"有酸素")+(f.id?"を編集":"を記録");
- let h=(f.date===today()?"":'<p class="muted ug152">対象日：'+dateLabel(f.date)+'</p>');
+ let h=(f.date===today()?"":'<p class="muted mb-8">対象日：'+dateLabel(f.date)+'</p>');
  h+=draftBannerHTML("ex")+'<div class="card">';
  const exTypeList=sortByUsage(data.exTypes.filter(t=>!t.archived&&t.kind===f.kind),"exTypes");
  h+='<div class="field"><span>種目'+helpBtn("exType")+'</span>'+helpBox("exType");
  if(f.kind==="strength"){
   /* v10.15.1: 種目と前回のキロ数は一体化せず、横に分離した箱で出す */
-  h+='<div class="ug162">'
+  h+='<div class="grid-gap">'
    +exTypeList.map(t=>{
      const kg=lastStrengthLoad(t),on=f.typeId===t.id;
-     return '<div class="ug163">'
-      +'<button type="button" class="chip'+(on?" on":"")+' ug164" onclick="setExType(\''+t.id+'\')">'
+     return '<div class="grid-side">'
+      +'<button type="button" class="chip'+(on?" on":"")+' chip-red-ellipsis" onclick="setExType(\''+t.id+'\')">'
       +esc(t.name)+(t.part?"（"+esc(t.part)+"）":"")+"</button>"
       +exLoadSelectHTML(t,on)+"</div>";
     }).join("")+"</div>";
@@ -7930,8 +7930,8 @@ function exSheetHTML(){
  h+="</div>";
  if(f.kind==="cardio"&&isLightWorkType(byId(data.exTypes,f.typeId))){
   h+='<div class="field"><span>作業した時間'+helpBtn("exTime")+'</span>'+helpBox("exTime")
-   +'<p class="muted ug152">座っての軽い作業（お菓子の箱折り・チラシ数えなど）です。2時間・3時間・4時間から選んでね。</p>'
-   +'<div class="ug165">'+LIGHT_WORK_MINUTES.map(m=>'<button type="button" class="chip'+(Number(f.minutes)===m?" on":"")+' ug166" onclick="setExField(\'minutes\','+m+')">'+exMinutesLabel(m)+'</button>').join("")+'</div></div>';
+   +'<p class="muted mb-8">座っての軽い作業（お菓子の箱折り・チラシ数えなど）です。2時間・3時間・4時間から選んでね。</p>'
+   +'<div class="grid-3">'+LIGHT_WORK_MINUTES.map(m=>'<button type="button" class="chip'+(Number(f.minutes)===m?" on":"")+' btn-tall" onclick="setExField(\'minutes\','+m+')">'+exMinutesLabel(m)+'</button>').join("")+'</div></div>';
  }else if(f.kind==="cardio"){
   h+='<div class="field"><span>運動した時間'+helpBtn("exTime")+'</span>'+helpBox("exTime")
    +pulldownHTML("運動した時間",f.minutes,EX_MINUTE_OPTIONS.concat(Number(f.minutes)>0&&!EX_MINUTE_OPTIONS.includes(Number(f.minutes))?[Number(f.minutes)]:[]).sort((a,b)=>a-b).map(m=>[m,m+"分"]),"setExField('minutes',Number(this.value))")
@@ -8064,7 +8064,7 @@ function financeHTML(){
   +"</div></details>";
  const ym=ui.finMonth,ms=monthSummary(ym);
  h+=usableMoneyHTML(ym);
- h+='<div class="card ug167"><button type="button" class="btn primary full ug32" onclick="openFinForm()">＋ 家計簿に記録する</button><p class="muted ug168">残高不足のときは記録せず、警告だけを表示します。</p></div>';
+ h+='<div class="card pad-10-12"><button type="button" class="btn primary full ug32" onclick="openFinForm()">＋ 家計簿に記録する</button><p class="muted margin-top-note">残高不足のときは記録せず、警告だけを表示します。</p></div>';
  if(ui.finToolsOpen){
   h+='<details class="acc fin-tint-a fin-page" ontoggle="ui.finToolsOpen=this.open;if(!this.open)ui.receiptOpen=false" open'
    +'><summary>レシート・チャージ</summary><div class="inner">'
@@ -8074,7 +8074,7 @@ function financeHTML(){
  h+='<div class="fin-group">今月と記録</div>';
  h+='<details class="acc fin-tint-b fin-page" ontoggle="ui.finMonthOpen=this.open"'+(ui.finMonthOpen?" open":"")
   +'><summary>今月<span class="muted">　収支 '+yen(ms.balance)+'</span></summary><div class="inner">';
- h+='<div class="card ug169"><div class="btns align-center"><button class="btn small" onclick="moveFinMonth(-1)">◀</button><b class="ug141">'+ym.replace("-","年")+'月</b><button class="btn small" onclick="moveFinMonth(1)">▶</button></div>'
+ h+='<div class="card card-plain"><div class="btns align-center"><button class="btn small" onclick="moveFinMonth(-1)">◀</button><b class="month-label">'+ym.replace("-","年")+'月</b><button class="btn small" onclick="moveFinMonth(1)">▶</button></div>'
   +'<div class="stats"><div><small>収入</small><b class="pos u-fs24" >'+yenHTML(ms.income)+'</b></div>'
   +'<div><small>支出</small><b class="neg u-fs24" >'+yenHTML(ms.expense)+'</b></div>'
   +'<div><small>収支</small><b class="'+(ms.balance<0? "neg u-fs24":"pos u-fs24")+'">'+yenHTML(ms.balance)+"</b></div></div>";
@@ -8095,9 +8095,9 @@ function financeHTML(){
     const pct=um2.configured&&um2.usable>0?amt/um2.usable*100:null;
     const pctTxt=isHousing?"必須":(pct===null?(ms.expense?Math.round(amt/ms.expense*100)+"%":""):"約"+Math.round(pct)+"%");
     const barPct=isHousing?(um2.housingTotal>0?amt/um2.housingTotal*100:0):(pct===null?(ms.expense?amt/ms.expense*100:0):pct);
-    return '<div class="ug170" role="button" tabindex="0" onclick="ui.finCatId=\''+cid+'\';ui.finCatType=\'expense\';render()"><div class="row ug171"><span class="grow u-tal" ><b>'+finCatLabel(c)+'</b></span>'
-     +'<b>'+yen(amt)+'</b><span class="muted ug172">'+pctTxt+'</span></div>'
-     +'<div class="progress ug173"><i style="width:'+Math.min(100,Math.max(0,barPct))+'%'+'"></i></div>'
+    return '<div class="margin-8" role="button" tabindex="0" onclick="ui.finCatId=\''+cid+'\';ui.finCatType=\'expense\';render()"><div class="row row-plain"><span class="grow u-tal" ><b>'+finCatLabel(c)+'</b></span>'
+     +'<b>'+yen(amt)+'</b><span class="muted value-right">'+pctTxt+'</span></div>'
+     +'<div class="progress spacer-10"><i style="width:'+Math.min(100,Math.max(0,barPct))+'%'+'"></i></div>'
      +'</div>';
    }).join("")
   +(um2.configured?'<p class="muted note-top">％は使えるお金 '+yen(um2.usable)+(um2.estimate?"（見込み）":"")+' に対する割合です。家賃・管理費は必須のため、使えるお金からは除いています。</p>':"")
@@ -8113,9 +8113,9 @@ function financeHTML(){
     const c=byId(data.incomeCats,cid);
     const pctTxt=ms.income?Math.round(amt/ms.income*100)+"%":"";
     const barPct=ms.income?amt/ms.income*100:0;
-    return '<div class="ug170" role="button" tabindex="0" onclick="ui.finCatId=\''+cid+'\';ui.finCatType=\'income\';render()"><div class="row ug171"><span class="grow u-tal" ><b>'+(c?esc(c.name):"その他")+'</b></span>'
-     +'<b>'+yen(amt)+'</b><span class="muted ug172">'+pctTxt+'</span></div>'
-     +'<div class="progress ug173"><i style="width:'+Math.min(100,Math.max(0,barPct))+'%'+'"></i></div>'
+    return '<div class="margin-8" role="button" tabindex="0" onclick="ui.finCatId=\''+cid+'\';ui.finCatType=\'income\';render()"><div class="row row-plain"><span class="grow u-tal" ><b>'+(c?esc(c.name):"その他")+'</b></span>'
+     +'<b>'+yen(amt)+'</b><span class="muted value-right">'+pctTxt+'</span></div>'
+     +'<div class="progress spacer-10"><i style="width:'+Math.min(100,Math.max(0,barPct))+'%'+'"></i></div>'
      +'</div>';
    }).join("")
   +"</div></details>";
@@ -8132,7 +8132,7 @@ function financeHTML(){
  if(data.budgetFood>0){
   h+='<p class="ug24">予算 '+yen(data.budgetFood)+'／使用 '+yen(foodUsed)+'／<b class="'+(data.budgetFood-foodUsed<0?"neg":"pos")+'">残り '+yen(data.budgetFood-foodUsed)+'</b></p>'
    +'<div class="progress'+(foodUsed>data.budgetFood?" over":"")+'"><i style="width:'+Math.min(100,foodUsed/data.budgetFood*100)+'%"></i></div>'
-   +(foodUsed>data.budgetFood?'<p class="ug174">⚠️ 食費予算を '+yen(foodUsed-data.budgetFood)+' 超えています</p>':"")
+   +(foodUsed>data.budgetFood?'<p class="error-margin">⚠️ 食費予算を '+yen(foodUsed-data.budgetFood)+' 超えています</p>':"")
    +(cartFood?'<p class="muted">買い物カートの食費 '+yen(cartFood)+' を確定すると、残りは '+yen(data.budgetFood-foodUsed-cartFood)+' になります。</p>':"");
  }else h+='<p class="muted">今月の食費は '+yen(foodUsed)+' です。月予算を設定すると残りが分かります。</p>';
  h+='<div class="btns"><input type="text" inputmode="numeric" id="fin-budget-food" value="'+esc(fmtAmt(data.budgetFood||""))+'" placeholder="食費の月予算（円）" class="ug28" oninput="fmtMoney(this)">'
@@ -8153,7 +8153,7 @@ function financeHTML(){
   +'><summary>記録<span class="muted">　'+ym.replace("-","年")+'月・'+txs.length+'件</span></summary><div class="inner">'+helpBox("financeRecord")
   +'<div class="btns margin-note">'
   +'<button type="button" class="btn small u-flex1o"  onclick="moveFinMonth(-1)">先月</button>'
-  +'<button type="button" class="btn small'+(ym===today().slice(0,7)?" primary":"")+' ug175" onclick="ui.finMonth=today().slice(0,7);render()">今月</button>'
+  +'<button type="button" class="btn small'+(ym===today().slice(0,7)?" primary":"")+' grow-order" onclick="ui.finMonth=today().slice(0,7);render()">今月</button>'
   +'<button type="button" class="btn small u-flex1o"  onclick="moveFinMonth(1)">翌月</button></div>'
   +(txs.length?txs.map(txRow).join("")
     :emptyHTML("この月の記録はありません。",'<button class="btn primary" onclick="openFinForm()">＋ 記録する</button>'))
@@ -8190,11 +8190,11 @@ function accountHistoryHTML(id){
   return '<div class="row rowtap" onclick="editFin(\''+t.id+'\')"><span class="grow u-tal" ><b>'+title+'</b><small>'+sub+'</small></span><b class="'+(sign==="+"?"pos":"neg")+'">'+sign+yen(t.amount)+'</b><span class="chev">›</span></div>'};
  const body='<p class="ug24"><span class="bignum">'+yenHTML(balanceOf(id))+'</span></p>'
   +'<div class="btns u-m8" >'
-  +[["week","先週"],["month","今月"],["3m","3ヶ月"]].map(x=>'<button type="button" class="btn small'+((ui.finAccountPeriod||"month")===x[0]?" primary":"")+' ug175" onclick="ui.finAccountPeriod=\''+x[0]+'\';render()">'+x[1]+'</button>').join("")
+  +[["week","先週"],["month","今月"],["3m","3ヶ月"]].map(x=>'<button type="button" class="btn small'+((ui.finAccountPeriod||"month")===x[0]?" primary":"")+' grow-order" onclick="ui.finAccountPeriod=\''+x[0]+'\';render()">'+x[1]+'</button>').join("")
   +'</div>'
   +((ui.finAccountPeriod||"month")==="month"?'<div class="btns u-m8" >'
   +'<button type="button" class="btn small u-flex1o"  onclick="ui.finAccountMonth=shiftMonth(ui.finAccountMonth||today().slice(0,7),-1);render()">先月</button>'
-  +'<button type="button" class="btn small'+(ym===today().slice(0,7)?" primary":"")+' ug175" onclick="ui.finAccountMonth=today().slice(0,7);render()">今月</button>'
+  +'<button type="button" class="btn small'+(ym===today().slice(0,7)?" primary":"")+' grow-order" onclick="ui.finAccountMonth=today().slice(0,7);render()">今月</button>'
   +'<button type="button" class="btn small u-flex1o"  onclick="ui.finAccountMonth=shiftMonth(ui.finAccountMonth||today().slice(0,7),1);render()">翌月</button></div>':"")
   +'<p class="muted u-m4" >'+ym.replace("-","年")+'月　入った '+yen(inSum)+'／出た '+yen(outSum)+'</p>'
   +'<p class="muted u-m4" >'+year+'年　出た合計 '+yen(yearOut)+'／月平均 '+yen(Math.round(yearOut/12))+'</p>'
@@ -8220,11 +8220,11 @@ function categoryHistoryHTML(cid,type){
  const row=t=>'<div class="row rowtap" onclick="editFin(\''+t.id+'\')"><span class="grow u-tal" ><b>'+esc(c.name)+'</b><small>'+dateLabel(t.date)+'・'+accName(t.accountId)+(t.memo?"／"+esc(t.memo):"")+'</small></span><b class="'+(type==="income"?"pos":"neg")+'">'+(type==="income"?"+":"−")+yen(t.amount)+'</b><span class="chev">›</span></div>';
  const body='<p class="ug24"><span class="bignum">'+yenHTML(sum)+'</span></p>'
   +'<div class="btns u-m8" >'
-  +[["week","先週"],["month","今月"],["3m","3ヶ月"]].map(x=>'<button type="button" class="btn small'+(period===x[0]?" primary":"")+' ug175" onclick="ui.finCatPeriod=\''+x[0]+'\';render()">'+x[1]+'</button>').join("")
+  +[["week","先週"],["month","今月"],["3m","3ヶ月"]].map(x=>'<button type="button" class="btn small'+(period===x[0]?" primary":"")+' grow-order" onclick="ui.finCatPeriod=\''+x[0]+'\';render()">'+x[1]+'</button>').join("")
   +'</div>'
   +(period==="month"?'<div class="btns u-m8" >'
    +'<button type="button" class="btn small u-flex1o"  onclick="ui.finCatMonth=shiftMonth(ui.finCatMonth||today().slice(0,7),-1);render()">先月</button>'
-   +'<button type="button" class="btn small'+(ym===today().slice(0,7)?" primary":"")+' ug175" onclick="ui.finCatMonth=today().slice(0,7);render()">今月</button>'
+   +'<button type="button" class="btn small'+(ym===today().slice(0,7)?" primary":"")+' grow-order" onclick="ui.finCatMonth=today().slice(0,7);render()">今月</button>'
    +'<button type="button" class="btn small u-flex1o"  onclick="ui.finCatMonth=shiftMonth(ui.finCatMonth||today().slice(0,7),1);render()">翌月</button></div>':"")
   +'<p class="muted u-m4" >'+year+'年　合計 '+yen(yearSum)+'／月平均 '+yen(Math.round(yearSum/12))+'</p>'
   +'<p class="muted">履歴 '+txs.length+'件（新着が上）</p>'
@@ -10867,7 +10867,7 @@ function memoAddSheetHTML(){
  const cur=validFolderId(ui.noteFolderId,"memo")?byId(data.folders,ui.noteFolderId):null;
  const inner='<p class="muted u-mb12" >何を追加しますか？'+(cur?'（いま「'+esc(cur.name)+'」の中）':"")+"</p>"
   +'<div class="memo-add-grid">'
-  +'<button type="button" class="catbtn mealcard ug153" onclick="pickMemoAdd(\'folder\')"><b>フォルダ</b><small>まとめる場所</small></button>'
+  +'<button type="button" class="catbtn mealcard chip-orange" onclick="pickMemoAdd(\'folder\')"><b>フォルダ</b><small>まとめる場所</small></button>'
   +'<button type="button" class="catbtn mealcard ug214" onclick="pickMemoAdd(\'note\')"><b>メモ</b><small>文章を書く</small></button>'
   +'<button type="button" class="catbtn mealcard ug215" onclick="ui.memoAddOpen=false;go(\'todo\')"><b>Todo</b><small>やること</small></button>'
   +"</div>";
@@ -11965,7 +11965,7 @@ function todoCalendarHTML(selDate){
  const ym=ui.todoCalMonth||today().slice(0,7);
  const[y,m]=ym.split("-").map(Number);
  const first=new Date(y,m-1,1),last=new Date(y,m,0).getDate();
- let h='<div class="btns align-center"><button type="button" class="btn small" onclick="moveTodoCal(-1)">◀ 前の月</button><b class="ug141">'+y+"年"+m+'月</b><button type="button" class="btn small" onclick="moveTodoCal(1)">次の月 ▶</button></div>';
+ let h='<div class="btns align-center"><button type="button" class="btn small" onclick="moveTodoCal(-1)">◀ 前の月</button><b class="month-label">'+y+"年"+m+'月</b><button type="button" class="btn small" onclick="moveTodoCal(1)">次の月 ▶</button></div>';
  h+='<div class="cal">'+[...DOW].map((d,i)=>'<span class="dow '+(i===0?"sun":i===6?"sat":"")+'">'+d+"</span>").join("");
  for(let i=0;i<first.getDay();i++)h+="<span></span>";
  for(let d=1;d<=last;d++){
@@ -12182,7 +12182,7 @@ function todoAddSheetHTML(){
  const inner='<p class="muted u-mb12" >何を追加しますか？'+(cur?'（いま「'+esc(cur.name)+'」の中）':"")+"</p>"
   +'<div class="grid2">'
   +'<button type="button" class="catbtn mealcard chip-green" onclick="pickTodoAdd(\'todo\')"><b>Todo</b><small>やることを追加</small></button>'
-  +'<button type="button" class="catbtn mealcard ug153" onclick="pickTodoAdd(\'list\')"><b>リスト</b><small>まとめる場所</small></button>'
+  +'<button type="button" class="catbtn mealcard chip-orange" onclick="pickTodoAdd(\'list\')"><b>リスト</b><small>まとめる場所</small></button>'
   +"</div>";
  return editSheetHTML("✅ 追加する","closeTodoPick()",inner);
 }
@@ -12251,7 +12251,7 @@ function todoHTML(){
    +'<div class="field"><span>期限'+helpBtn("todoDue")+'</span>'+helpBox("todoDue")
    +'<div class="chips">'
    +[["今日",today()],["明日",addDays(today(),1)],["期限なし",""]]
-    .map(([label,v])=>'<button type="button" class="chip'+((f.due||"")===v?" on":"")+' ug153" '
+    .map(([label,v])=>'<button type="button" class="chip'+((f.due||"")===v?" on":"")+' chip-orange" '
      +'onclick="setTodoDueQuick(\''+v+'\')">'+label+"</button>").join("")
    +"</div>"+todoCalendarHTML(f.due||"")+"</div>"
    +'<div class="field"><span>繰り返し</span><div class="chips">'
@@ -12415,7 +12415,7 @@ function contactAddSheetHTML(){
  const inner='<p class="muted u-mb12" >何を追加しますか？'+(cur?'（いま「'+esc(cur.name)+'」の中）':"")+"</p>"
   +'<div class="grid2">'
   +'<button type="button" class="catbtn mealcard ug228" onclick="pickContactAdd(\'contact\')"><b>連絡先</b><small>名前・電話など</small></button>'
-  +'<button type="button" class="catbtn mealcard ug153" onclick="pickContactAdd(\'folder\')"><b>フォルダ</b><small>まとめる場所</small></button>'
+  +'<button type="button" class="catbtn mealcard chip-orange" onclick="pickContactAdd(\'folder\')"><b>フォルダ</b><small>まとめる場所</small></button>'
   +"</div>";
  return editSheetHTML("📇 追加する","closeContactPick()",inner);
 }
@@ -13097,6 +13097,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.25","内部構造整理：ug141からug175を意味付け。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.24","内部構造整理：ug107からug140を意味付け。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.23","古い更新履歴を会議室保管庫へ移し、本体は直近80件に整理。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.22","完了タイトルのインラインstyleをクラスへ移行。既存の記録はそのまま"],
@@ -13326,7 +13327,7 @@ function settingsHTML(){
   +'<span>横スライドでページ切替（右で次・左で前）</span><span class="switch-state">'+(swipeNavOn()?"ON":"OFF")+'</span></div>'
   +'<p class="muted">画面の左右のはしの方から軽く横にスライドすると、下のメニューと同じ順番でページが変わります。入力シートの中でも切り替わります。横にスクロールするチップやカレンダーの上では切り替わりません。</p>'
   +'<p class="muted ug246">お気に入りピン：選んだ項目がホームの上に固定されます。</p>'
-  +'<div class="chips">'+PIN_ITEMS.map(([id,icon,name])=>'<button type="button" class="chip'+(homePins().includes(id)?" on":"")+' ug153" onclick="togglePin(\''+id+'\')">'+name+"</button>").join("")+"</div>"
+  +'<div class="chips">'+PIN_ITEMS.map(([id,icon,name])=>'<button type="button" class="chip'+(homePins().includes(id)?" on":"")+' chip-orange" onclick="togglePin(\''+id+'\')">'+name+"</button>").join("")+"</div>"
   +'<div class="btns u-mt12" ><button type="button" class="btn blue" onclick="speakToday()">今日を読み上げ</button>'
   +'<button type="button" class="btn" onclick="stopSpeech()">止める</button></div>'
   +"</div></details>";
@@ -14925,41 +14926,41 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .error-bold{font-weight:800;color:var(--err);margin:4px 2px}
 .sub-bold-block{display:block;color:var(--sub);font-weight:800;margin-top:2px}
 .align-center{align-items:center}
-.ug141{flex:1;text-align:center;white-space:nowrap;min-width:110px}
-.ug142{--c:#9aa7ba}
-.ug143{margin-bottom:2px}
-.ug144{border:0}
-.ug145{margin:-4px 0 12px}
-.ug146{display:flex;gap:16px;align-items:flex-end}
-.ug147{flex:1;min-width:0;text-align:right}
-.ug148{font-size:30px;font-weight:900;line-height:1.2}
-.ug149{max-width:560px;margin:10px auto}
-.ug150{align-items:center;gap:8px;padding:4px 0}
-.ug151{text-align:left;min-width:0}
-.ug152{margin:0 0 8px}
-.ug153{--c:#e09a4e}
-.ug154{position:sticky;bottom:12px}
-.ug155{flex:2 1 140px}
-.ug156{flex:1 1 84px}
-.ug157{margin:0 0 10px}
-.ug158{box-shadow:none;border:3px solid var(--line);margin:8px 0;max-width:560px;margin-left:auto;margin-right:auto}
-.ug159{font-weight:800;margin:6px 0}
-.ug160{flex:2}
-.ug161{width:92px}
-.ug162{display:grid;gap:8px;margin:6px 0}
-.ug163{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;align-items:stretch}
-.ug164{--c:#d96a63;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ug165{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.ug166{min-height:56px;font-size:17px}
-.ug167{padding:10px 12px}
-.ug168{margin:8px 2px 0}
-.ug169{box-shadow:none;border:0;padding:0}
-.ug170{margin:8px 0}
-.ug171{border:0;padding:2px 0}
-.ug172{flex:none;min-width:52px;text-align:right}
-.ug173{height:10px}
-.ug174{margin:4px 0;font-weight:800;color:var(--err)}
-.ug175{flex:1;order:0}
+.month-label{flex:1;text-align:center;white-space:nowrap;min-width:110px}
+.chip-gray{--c:#9aa7ba}
+.mb-2{margin-bottom:2px}
+.border-none{border:0}
+.margin-tight{margin:-4px 0 12px}
+.row-end-16{display:flex;gap:16px;align-items:flex-end}
+.grow-right-min{flex:1;min-width:0;text-align:right}
+.big-number-tight{font-size:30px;font-weight:900;line-height:1.2}
+.panel-center{max-width:560px;margin:10px auto}
+.row-center-pad{align-items:center;gap:8px;padding:4px 0}
+.left-min{text-align:left;min-width:0}
+.mb-8{margin:0 0 8px}
+.chip-orange{--c:#e09a4e}
+.sticky-bottom{position:sticky;bottom:12px}
+.field-flex-wide{flex:2 1 140px}
+.field-flex-small{flex:1 1 84px}
+.mb-10{margin:0 0 10px}
+.card-outline-center{box-shadow:none;border:3px solid var(--line);margin:8px 0;max-width:560px;margin-left:auto;margin-right:auto}
+.strong-margin{font-weight:800;margin:6px 0}
+.flex-2{flex:2}
+.width-92{width:92px}
+.grid-gap{display:grid;gap:8px;margin:6px 0}
+.grid-side{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;align-items:stretch}
+.chip-red-ellipsis{--c:#d96a63;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.btn-tall{min-height:56px;font-size:17px}
+.pad-10-12{padding:10px 12px}
+.margin-top-note{margin:8px 2px 0}
+.card-plain{box-shadow:none;border:0;padding:0}
+.margin-8{margin:8px 0}
+.row-plain{border:0;padding:2px 0}
+.value-right{flex:none;min-width:52px;text-align:right}
+.spacer-10{height:10px}
+.error-margin{margin:4px 0;font-weight:800;color:var(--err)}
+.grow-order{flex:1;order:0}
 .ug176{height:76px}
 .ug177{box-shadow:none;border:2px solid var(--line)}
 .ug178{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
