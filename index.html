@@ -3936,7 +3936,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.51";
+const APP_VERSION="v10.37.52";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12665,7 +12665,7 @@ function auditHTML(){
  const r=ui.auditResult,step=ui.auditStep||1;
  let h=appHeadHTML({title:"監査室",sub:"一度やったことは忘れない。終わった仕事は繰り返さない"});
  if(step===1){
-  h+='<div class="card"><p class="muted">1/2</p><textarea id="audit-request" placeholder="直してほしいことを普通の言葉で">'+esc(ui.auditRequestText||"")+'</textarea>'
+  h+='<div class="card"><h2 class="h2">まりお作業</h2><p class="muted">1/2</p><textarea id="audit-request" placeholder="直してほしいことを普通の言葉で">'+esc(ui.auditRequestText||"")+'</textarea>'
   +'<label class="btn full u-mt8">🖼 画像添付<input type="file" accept="image/*" hidden onchange="auditLoadImages(this)"></label>'
   +'<p class="muted">添付画像：'+(ui.auditImages||0)+'枚</p>'
   +'<textarea id="audit-claim" placeholder="モコがここを修正したよ、の1文">'+esc(ui.auditClaimText||"")+'</textarea>'
@@ -12673,12 +12673,13 @@ function auditHTML(){
   +'<p>'+esc(ui.auditVerdict||"")+'</p>'
   +'<button type="button" class="btn blue full u-mt8" onclick="auditNext()">次へ</button></div>';
  }else{
-  h+='<div class="card"><p class="muted">2/2 報告書</p><pre>'+esc(auditReportText())+'</pre>'
+  h+='<div class="card"><h2 class="h2">まりお作業</h2><p class="muted">2/2 報告書</p><pre>'+esc(auditReportText())+'</pre>'
   +(ui.auditImageData?'<img src="'+ui.auditImageData+'" style="max-width:100%">':'')
   +'<button type="button" class="btn blue full u-mt8" onclick="auditCopySimple()">コピー</button>'
   +'<button type="button" class="btn full u-mt8" onclick="auditMakeImage()">画像と報告書を1枚にする</button>'
   +'<button type="button" class="btn full u-mt8" onclick="ui.auditStep=1;render()">戻る</button></div>';
  }
+ h+='<div class="card"><h2 class="h2">モコからの報告書</h2><p class="muted">1. モコの報告書を貼る</p><textarea id="audit-claim2" placeholder="モコがここを修正したよ、の1文">'+esc(ui.auditClaimText||"")+'</textarea><p class="muted">2. 最新ファイルを選ぶ</p><input type="file" accept=".html,text/html" onchange="auditLoadFile(this)"><p class="muted">3. 判定を見る</p><p>'+esc(ui.auditVerdict||"未判定")+'</p><button type="button" class="btn blue full u-mt8" onclick="auditCopySimple()">コピーしてモコに投げる</button></div>';
  h+='<details class="acc"><summary>詳しい監査</summary><div class="inner">'
  +'<p>対象：'+esc(r?r.name:"未読み込み")+'</p>'
  +(r?'<ul><li>容量：'+r.size+'</li><li>行数：'+r.lines+'</li><li>ug番号：'+r.ug+'件</li><li>!important：'+r.important+'個</li><li>インラインstyle：'+r.inline+'か所</li><li>重複ID候補：'+r.dupIds+'件</li></ul>':'')
@@ -12884,6 +12885,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.52","監査室をまりお作業とモコからの報告書に分けた。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.51","監査室をステップ入力にし、かんたん修正依頼を1番上へ移動。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.50","家計簿のタイトルをお金へ変更し、予算タブへ簡易家計簿と使えるお金の計算を移動。監査室に取説を追加。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.49","監査室に前回ソース記録、差分判定、修正依頼テキスト、画像と報告書の合成を追加。既存の記録はそのまま"],
