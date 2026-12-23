@@ -3903,7 +3903,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.70";
+const APP_VERSION="v10.37.71";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -11298,15 +11298,12 @@ function memoSettingsHTML(){
  const s=memoSettings();
  let h=memoHeadHTML("⚙ メモ帳の設定");
  h+='<div class="mm-bar"><button class="btn" onclick="memoBack()">‹戻る</button></div>';
- h+='<div class="card"><h2 class="h2">文字サイズ</h2><div class="chips">'
-  +[[0.9,"小"],[1,"標準"],[1.15,"大"],[1.3,"特大"],[1.5,"最大"]].map(([v,name])=>
-   '<button type="button" class="chip'+(s.fontScale===v?" on":"")+' chip-blue2" '
-   +'onclick="memoSettings().fontScale='+v+';save();render()">'+name+"</button>").join("")
-  +"</div></div>";
- h+='<div class="card"><h2 class="h2">並び順</h2><div class="chips">'
-  +Object.keys(MEMO_SORTS).map(k=>'<button type="button" class="chip'+(s.sortMode===k?" on":"")
-   +' chip-green" onclick="setMemoSort(\''+k+'\')">'+MEMO_SORTS[k]+"</button>").join("")
-  +"</div>"
+ h+='<div class="card"><h2 class="h2">文字サイズ</h2><select onchange="memoSettings().fontScale=Number(this.value);save();render()">'
+  +[[0.9,"小"],[1,"標準"],[1.15,"大"],[1.3,"特大"],[1.5,"最大"]].map(([v,name])=>'<option value="'+v+'"'+(s.fontScale===v?" selected":"")+">"+name+"</option>").join("")
+  +"</select></div>";
+ h+='<div class="card"><h2 class="h2">並び順</h2><select onchange="setMemoSort(this.value)">'
+  +Object.keys(MEMO_SORTS).map(k=>'<option value="'+k+'"'+(s.sortMode===k?" selected":"")+">"+MEMO_SORTS[k]+"</option>").join("")
+  +"</select>"
   +'<label class="field"><span>重要なフォルダ／メモの表示件数</span><select onchange="memoSettings().limit=Number(this.value);save();render()">'
   +[[10,"10件"],[20,"20件"],[30,"30件"],[50,"50件"],[100,"100件"],[0,"全部"]].map(([v,name])=>
    '<option value="'+v+'"'+(s.limit===v?" selected":"")+">"+name+"</option>").join("")
@@ -12786,6 +12783,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.71","メモ設定の文字サイズと並び順をメニュー選択にした。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.70","監査の画像添付とMy OS関係を削除した。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.69","横断検索の種類と期間をメニュー選択にした。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.68","監査をまりお作業とモコ報告書で切り替え、テキストコピーとプレビューコピーにした。既存の記録はそのまま"],
