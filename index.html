@@ -3909,7 +3909,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.57";
+const APP_VERSION="v10.37.58";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12668,8 +12668,15 @@ function auditAdvice(r){
  if(r.important)a.push("!importantが"+r.important+"個あります。残す理由を記録してください");
  if(r.inline)a.push("インラインstyleが"+r.inline+"か所あります。動的な値だけか確認してください");
  if(r.dupIds)a.push("重複ID候補が"+r.dupIds+"件あります。同時に表示されないか確認してください");
- if(r.unusedFn)a.push("未使用関数候補が"+r.unusedFn+"件あります。動的参照でないか確認してください");
- if(r.unusedCss)a.push("未使用CSS候補が"+r.unusedCss+"件あります。削除前に参照を確認してください");
+ if(r.unusedFnNames&&r.unusedFnNames.length)a.push("未使用関数候補："+r.unusedFnNames.join("、"));
+ if(r.unusedCssNames&&r.unusedCssNames.length)a.push("未使用CSS候補："+r.unusedCssNames.slice(0,20).join("、"));
+ a.push("重複ID候補："+((r.dupIdNames||[]).join("、")||"なし")+"（動的・条件表示は実害なし候補）");
+ a.push("同じ言葉："+((r.sameWords||[]).join(" / ")));
+ a.push("押せないボタン候補："+(r.deadButtons||0)+"件");
+ a.push("お金の入口："+((r.moneyEntrances||[]).join(" / ")));
+ a.push("差分監査：前回から増えた分だけ確認。済んだ項目は次回出さない");
+ a.push("報告チェック：変更ファイル・diff・grep・cmp・テスト・未確認・次はなんばんか・コピペ報告書");
+ a.push("進め方チェック：条件途中で作業開始しない、まてで止まる、アドバイス小出ししない");
  a.push("210件チェック：見た目・ボタン・保存・お金・更新・夜モード・同じ処理・済んだこと・監査を確認してください");
  a.push("構文エラーで公開しない、置換が入ったかgrep、保存後の内部データと再読み込み後の残高を確認してください");
  a.push("実機でしか分からない崩れは未確認と書いてください");
@@ -12685,8 +12692,8 @@ async function auditLoadFile(input){
   ug:(text.match(/\.ug\d+\{/g)||[]).length,
   important:(text.match(/!important/g)||[]).length,
   inline:(text.match(/style=/g)||[]).length,dupIds:dup.size,
-  unusedFn:[...text.matchAll(/function\s+([A-Za-z_$][\w$]*)\s*\(/g)].map(m=>m[1]).filter(n=>(text.match(new RegExp('\\b'+n+'\\b','g'))||[]).length<=1).length,
-  hash:[...text].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,0).toString(16),unusedCss:[...new Set([...text.matchAll(/\.([A-Za-z][\w-]*)/g)].map(m=>m[1]))].filter(c=>(text.match(new RegExp(c,'g'))||[]).length<=1).length};
+  unusedFnNames:[...text.matchAll(/function\s+([A-Za-z_$][\w$]*)\s*\(/g)].map(m=>m[1]).filter(n=>(text.match(new RegExp('\\b'+n+'\\b','g'))||[]).length<=1),
+  hash:[...text].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,0).toString(16),unusedCssNames:(()=>{const styles=[...text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join(' ');return [...new Set([...styles.matchAll(/\.([A-Za-z][\w-]*)/g)].map(m=>m[1]))].filter(c=>(text.match(new RegExp(c,'g'))||[]).length<=1)})(),dupIdNames:[...dup],sameWords:['家計簿','戻る','閉じる','保存'].map(w=>w+':'+(text.split(w).length-1)),deadButtons:(text.match(/onclick=""/g)||[]).length,moneyEntrances:['transferSourceId','validateTxBalance','showDupCheck'].map(w=>w+':'+(text.split(w).length-1))};
  try{const prev=JSON.parse(localStorage.getItem(KEY+"-audit-prev")||"null");
   ui.auditDiff=prev?("前回との差分：容量 "+(ui.auditResult.size-prev.size)+"バイト、行数 "+(ui.auditResult.lines-prev.lines)):"初回監査です";
   ui.auditVerdict=prev&&prev.hash===ui.auditResult.hash?"前回と変わってないですね":"前回から変わっています";
@@ -12844,6 +12851,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.58","監査ロジックを全て追加。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.57","インラインstyleを確認し静的な1か所をクラス化。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.56","未使用CSS候補の安全な分を削除。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.55","未使用関数候補8件を削除。既存の記録はそのまま"],
