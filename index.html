@@ -3903,7 +3903,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.13";
+const APP_VERSION="v10.38.14";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -11843,10 +11843,7 @@ function todoHTML(){
   const palette=["","#5aa7c2","#3da97c","#e09a4e","#dd6f6a","#8a76d6","#d97bb5","#9aa7ba"];
   h+='<div class="todo-sheet-back" onclick="ui.todoForm=null;ui.todoFormOpen=false;render()"></div>'
    +'<div class="todo-sheet" role="dialog" aria-label="'+(f.id?"Todoを編集":"Todoを追加")+'">'
-   +'<div class="todo-sheet-head">'
-   +(f.id?'<button type="button" class="iconbtn" aria-label="このTodoを削除" onclick="deleteTodo(\''+f.id+'\')">🗑</button>':"")
-   +"<b>"+(f.id?"Todoを編集":"Todoを追加")+'</b><span class="sp"></span>'
-   +'<button type="button" class="iconbtn" aria-label="閉じる" onclick="ui.todoForm=null;ui.todoFormOpen=false;render()">×</button></div>'
+   +'<div class="todo-sheet-head"><b>'+(f.id?"Todoを編集":"Todoを追加")+'</b></div>'
    +'<label class="field"><span>内容</span><input type="text" id="td-text" placeholder="例：提出する" value="'+esc(f.text||"")+'" '
    +'onkeydown="if(event.key===\'Enter\'&&!event.isComposing)saveTodo()"></label>'
    +'<div class="field"><span>色</span><div class="todo-colors">'
@@ -11867,7 +11864,7 @@ function todoHTML(){
    +'<label class="field"><span>リスト（フォルダ）'+helpBtn("contactFolder")+'</span>'+helpBox("contactFolder")+'<select id="td-folder">'
    +folderOptionsHTML(f.folderId||"",true)+"</select></label>"
    +starPickerHTML("todoForm",f.stars||0)
-   +'<button type="button" class="savebtn" onclick="saveTodo()">'+(f.id?"保存":"追加")+"</button>"
+   +'<div style="display:flex;align-items:center;gap:12px;margin-top:16px">'+(f.id?'<button type="button" class="iconbtn" aria-label="このTodoを削除" onclick="deleteTodo(\''+f.id+'\')">🗑</button>':'')+'<button type="button" class="savebtn" onclick="saveTodo()">'+(f.id?"保存":"追加")+'</button><button type="button" class="sheet-close" aria-label="閉じる" onclick="ui.todoForm=null;ui.todoFormOpen=false;render()">✕ 閉じる</button></div>'
    +"</div>";
  }
  /* 本文：丸チェック＋文字だけのシンプルな行 */
@@ -12769,6 +12766,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.14","Todoシートを統一した。既存の記録はそのまま"],
  ["2026年12月24日","v10.38.13","予定シートを連絡先と統一した。既存の記録はそのまま"],
  ["2026年12月24日","v10.38.12","フッターを1行にまとめた。既存の記録はそのまま"],
  ["2026年12月24日","v10.38.11","保存ボタンを縮めた。既存の記録はそのまま"],
