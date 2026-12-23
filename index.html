@@ -3278,7 +3278,7 @@ function debtSheetHTML(){
   +'<div class="switchrow"><label class="switch"><input type="checkbox" '+(f.linked?"checked":"")+' onchange="setDebtLinked(this.checked)"><span class="track"></span></label>'
    +'<span>お金に支出として記録する</span><span class="switch-state">'+(f.linked?"ON":"OFF")+'</span></div>';
  if(f.linked){
-  h+='<div class="field"><span>支払い口座</span>'+accChips(f.accountId,"pickDebtAccount")+'</div>';
+  h+='<label class="field"><span>支払い口座</span><select onchange="pickDebtAccount(this.value)"><option value="">選択してください</option>'+data.accounts.filter(a=>!a.archived).map(a=>'<option value="'+a.id+'"'+(f.accountId===a.id?" selected":"")+">"+esc(a.name)+"</option>").join("")+"</select></label>";
   const existing=f.id?debtData().payments.find(p=>p.id===f.id):null;
   h+=balanceFixHTML("debt",f.accountId,Number(f.amount)||0,existing?existing.txId||"":"","pickDebtAccount");
  }
@@ -3903,7 +3903,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.71";
+const APP_VERSION="v10.37.72";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12783,6 +12783,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.72","返済の支払い口座をメニュー選択にした。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.71","メモ設定の文字サイズと並び順をメニュー選択にした。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.70","監査の画像添付とMy OS関係を削除した。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.69","横断検索の種類と期間をメニュー選択にした。既存の記録はそのまま"],
