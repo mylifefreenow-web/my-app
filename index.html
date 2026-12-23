@@ -2260,7 +2260,7 @@ function seed(){return{
   {id:"quick-bangohan",kind:"mealSet",setId:"set-bangohan",setName:"晩ごはん",mealType:"dinner",label:"晩ごはん",icon:"🌙"},
   {id:"quick-walk30",kind:"exercise",exTypeId:"walk",minutes:30,label:"散歩30分",icon:"🏃"}],
  water:{},display:{fontScale:"normal",autoNightDark:true,handMode:"left",reduceMotion:false,memoTodoSide:"memo",swipeNav:true},homePins:[],homeLayout:{maxRows:3,widgets:[{id:"weather",visible:true},{id:"progress",visible:true},{id:"quickmemo",visible:true}],apps:[{id:"schedule",visible:true,size:"1x1"},{id:"meal",visible:true},{id:"exercise",visible:true},{id:"memo",visible:true},{id:"trend",visible:true},{id:"finance",visible:true},{id:"budget",visible:true},{id:"contacts",visible:true},{id:"quickinput",visible:true},{id:"settings",visible:true}]},
- fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:0,payments:[]},setupGuide:{skipped:{},doneSteps:[]},deviceChecks:{},morningChecks:{},bentoDismissed:{},debits:[],sleepLogs:[],sleepPending:null,usage:{},drafts:{},weatherCache:null,lastBackupAt:"",backupSkipUntil:"",simpleBudget:{items:[]},lightWorkKcalDone:false,defaultListsDone:true,defaultContactFoldersDone:true,folders:[],notes:[],todos:[],contacts:[],memoCats:[],memoTpls:[],pendingSends:[]
+ fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:0,payments:[]},savings:{goal:0,monthly:1000,records:[]},setupGuide:{skipped:{},doneSteps:[]},deviceChecks:{},morningChecks:{},bentoDismissed:{},debits:[],sleepLogs:[],sleepPending:null,usage:{},drafts:{},weatherCache:null,lastBackupAt:"",backupSkipUntil:"",simpleBudget:{items:[]},lightWorkKcalDone:false,defaultListsDone:true,defaultContactFoldersDone:true,folders:[],notes:[],todos:[],contacts:[],memoCats:[],memoTpls:[],pendingSends:[]
 }}
 let storageOK=true;
 /* v10.4.0: 保存データの一部が壊れていても（null・文字列など）起動できるよう、
@@ -2290,6 +2290,7 @@ function normalizeData(d){
  /* v10.29.0: かんたん入力削除。旧データのキーワード・学習データは読み込み時に取り除く（旧バックアップ復元でも壊れない） */
  delete d.mikasaKeywords;delete d.mikasaLearn;delete d._catKwSeeded;
  if(!Array.isArray(d.debt.payments)){drop("debt.payments",1);d.debt.payments=[]}
+ if(!isObj(d.savings)||!Array.isArray(d.savings.records)){drop("savings.records",1);d.savings={goal:0,monthly:1000,records:[]}}
  if(!isObj(d.setupGuide.skipped)){drop("setupGuide.skipped",1);d.setupGuide.skipped={}}
  if(!Array.isArray(d.setupGuide.doneSteps)){drop("setupGuide.doneSteps",1);d.setupGuide.doneSteps=[]}
  if(d.weatherCache!==null&&!isObj(d.weatherCache)){drop("weatherCache",1);d.weatherCache=null}
@@ -3005,31 +3006,28 @@ function saveHogoSettings(){
   kanriEstimate:Math.max(0,Math.round(parseAmt($("hogo-kanri").value))||0)};
  save();toast("生活保護費の内訳を保存しました");render();
 }
-/* ---------- v5.5.0: 返済タブ ----------
-   元金（初期値250,000円・編集可能）・利息なし。
-   返済の記録はお金の支出（返済カテゴリ）と連動でき、残高不足チェックも適用する。
-   アドバイスは「実質あと使える額」から見た目安で、断定的な金融助言にはしない。 */
+/* ---------- 返済タブ ----------
+   元金・利息なし。個人の目安としてだけ記録し、家計簿・残高・他のデータへ反映しない。
+   旧版で連動していた記録は、金額と日付だけ残して連動情報を外す。既存の家計簿記録は消さない。 */
 function debtData(){
  if(!data.debt||typeof data.debt!=="object"||Array.isArray(data.debt))data.debt={principal:0,payments:[]};
  const v=Math.round(Number(data.debt.principal));
  data.debt.principal=Number.isFinite(v)&&v>=0?v:250000;
  if(!Array.isArray(data.debt.payments))data.debt.payments=[];
- data.debt.payments=data.debt.payments.filter(x=>x&&typeof x==="object"&&x.id&&typeof x.date==="string"&&Number(x.amount)>0);
+ data.debt.payments=data.debt.payments
+  .filter(x=>x&&typeof x==="object"&&x.id&&typeof x.date==="string"&&Number(x.amount)>0)
+  .map(x=>{
+   const t=x.txId&&Array.isArray(data.transactions)?byId(data.transactions,x.txId):null;
+   const linked=t&&!t.deletedAt?t:null;
+   return{id:x.id,date:linked?linked.date:x.date,
+    amount:Math.round(Number(linked?linked.amount:x.amount))||0,
+    memo:typeof x.memo==="string"?x.memo:""};
+  });
  return data.debt;
 }
-function debtCat(){
- let c=data.expenseCats.find(x=>x.name==="返済");
- if(!c){c={id:"exp-hensai",name:"返済",icon:"💸",color:"#8a76d6",archived:false};data.expenseCats.push(c)}
- return c;
-}
 function debtPayments(){
- /* 連動した家計簿の記録が編集されていたら、そちらに合わせる */
- const list=debtData().payments.map(pay=>{
-  const t=pay.txId?byId(data.transactions,pay.txId):null;
-  if(t&&!t.deletedAt)return{...pay,amount:t.amount,date:t.date,accountId:t.accountId,linked:true};
-  return{...pay,amount:Math.round(Number(pay.amount))||0,linked:!!(pay.txId&&t&&!t.deletedAt)};
- });
- return list.sort((a,b)=>b.date.localeCompare(a.date));
+ return debtData().payments.map(pay=>({...pay,amount:Math.round(Number(pay.amount))||0}))
+  .sort((a,b)=>b.date.localeCompare(a.date));
 }
 function debtStats(){
  const principal=debtData().principal;
@@ -3067,8 +3065,8 @@ function debtAdvice(now){
  const ym=dstr(now).slice(0,7);
  const um=usableMoney(ym);
  const paidThisMonth=debtPayments().filter(p=>p.date.startsWith(ym)).reduce((s,p)=>s+p.amount,0);
- /* 返済する前の「残るはずだった額」を土台にする */
- const base=um.remaining+paidThisMonth;
+ /* 返済記録は家計簿へ反映しないため、目安は今の実質あと使える額そのものを土台にする */
+ const base=um.remaining;
  const round4000=v=>Math.max(0,Math.floor(v/4000)*4000);
  const ideal=Math.min(st.remain,round4000(base*0.4));
  const idealLow=ideal>0?Math.min(ideal,Math.max(4000,round4000(base*0.25))):0;
@@ -3100,7 +3098,7 @@ function debtAdvice(now){
   lines.push("実質あと使える額 "+yen(um.remaining)+"。返済は少なめで大丈夫。");
   lines.push("生活費を優先してね。");
  }else{
-  lines.push("返済前で残る見込み 約"+yen(base));
+  lines.push("実質あと使える額 約"+yen(base)+" から見た目安です");
   if(patterns.length){
    patterns.forEach((p,i)=>{
     lines.push((i===0?"返済パターン例\n":"")
@@ -3145,15 +3143,10 @@ function debtAmountScrollHTML(selected,onPick){
 function debtBarHTML(st){
  return '<div class="progress spacer-16"><i style="--p:'+Math.min(100,Math.max(0,st.pct))+'%;background:#8a76d6"></i></div>';
 }
-function debtHomeLineHTML(){
- const st=debtStats();
- return '<div class="row"><span class="grow u-tal" ><b>返済</b><small>返済済み '+Math.round(st.pct)+'%・残り '+yen(st.remain)+'</small></span>'
-  +'<button type="button" class="btn small blue" onclick="openDebt()">開く</button></div>';
-}
 function openDebt(){markStageSave(72);ui.finTab="debt";ui.finFormOpen=false;ui.debtFormOpen=false;tab="finance";render();window.scrollTo(0,0)}
 function openDebtAdd(){ui.debtForm=null;ensureDebtForm();ui.debtFormOpen=true;render()}
 function ensureDebtForm(){
- if(!ui.debtForm)ui.debtForm={id:"",amount:"",date:today(),accountId:"cash",linked:true,memo:""};
+ if(!ui.debtForm)ui.debtForm={id:"",amount:"",date:today(),memo:""};
  return ui.debtForm;
 }
 function syncDebtForm(){
@@ -3162,8 +3155,6 @@ function syncDebtForm(){
  if($("debt-date"))f.date=$("debt-date").value;
  if($("debt-memo"))f.memo=$("debt-memo").value;
 }
-function pickDebtAccount(id){syncDebtForm();ui.debtForm.accountId=id;render()}
-function setDebtLinked(v){syncDebtForm();ui.debtForm.linked=!!v;render()}
 function setDebtSimMonthly(v){ui.debtSimMonthly=v;render()}
 function setDebtSimMonths(v){ui.debtSimMonths=v;render()}
 function saveDebtPrincipal(){
@@ -3173,7 +3164,7 @@ function saveDebtPrincipal(){
 }
 function editDebtPayment(id){
  const p=debtPayments().find(x=>x.id===id);if(!p)return;
- ui.debtForm={id:p.id,amount:p.amount,date:p.date,accountId:p.accountId||"cash",linked:!!p.txId,memo:p.memo||""};
+ ui.debtForm={id:p.id,amount:p.amount,date:p.date,memo:p.memo||""};
  ui.debtFormOpen=true;
  render();
 }
@@ -3185,17 +3176,7 @@ function saveDebtPayment(){
  if(!f.date){alert("日付を入れてください");return}
  const d=debtData();
  const existing=f.id?d.payments.find(p=>p.id===f.id):null;
- let tx=existing&&existing.txId?byId(data.transactions,existing.txId):null;
- if(tx&&tx.deletedAt)tx=null;
- if(f.linked){
-  const rec={type:"expense",date:f.date,amount,categoryId:debtCat().id,accountId:f.accountId,toAccountId:"",memo:f.memo||"返済",split:null};
-  if(!validateTxBalance(rec,tx?tx.id:"",{ctx:"debt"}))return;
-  if(tx)Object.assign(tx,rec);
-  else{tx={id:uid(),...rec,deletedAt:null};data.transactions.push(tx)}
- }else if(tx){
-  tx.deletedAt=new Date().toISOString();tx=null;
- }
- const pay={id:existing?existing.id:uid(),date:f.date,amount,accountId:f.accountId,memo:f.memo||"",txId:tx?tx.id:""};
+ const pay={id:existing?existing.id:uid(),date:f.date,amount,memo:f.memo||""};
  if(existing)Object.assign(existing,pay);else d.payments.push(pay);
  ui.debtForm=null;ui.debtFormOpen=false;save();
  const st=debtStats();
@@ -3205,8 +3186,7 @@ function saveDebtPayment(){
 function deleteDebtPayment(id){
  const d=debtData();
  const p=d.payments.find(x=>x.id===id);if(!p)return;
- if(!confirmDelete("返済の記録 "+yen(p.amount||0)+(isValidDateString(p.date)?"（"+dateLabel(p.date)+"）":""),"金額と日付の履歴が消えます"+(p.txId?"\nお金の支出もゴミ箱へ移します。":""),undefined,()=>deleteDebtPayment(id)))return;
- if(p.txId){const t=byId(data.transactions,p.txId);if(t)t.deletedAt=new Date().toISOString()}
+ if(!confirmDelete("返済の記録 "+yen(p.amount||0)+(isValidDateString(p.date)?"（"+dateLabel(p.date)+"）":""),"金額と日付の履歴が消えます。家計簿・残高は変わりません。",undefined,()=>deleteDebtPayment(id)))return;
  d.payments=d.payments.filter(x=>x.id!==id);
  if(ui.debtForm&&ui.debtForm.id===id){ui.debtForm=null;ui.debtFormOpen=false}
  save();toast("返済の記録を削除しました");render();
@@ -3253,7 +3233,7 @@ function debtHTML(){
  const pays=debtPayments();
  h+='<div class="card"><h2 class="h2">返済の履歴（'+pays.length+'件）</h2>';
  h+=pays.length?pays.map(p=>'<div class="row rowtap" onclick="editDebtPayment(\''+p.id+'\')"><span class="grow u-tal" ><b>'+yen(p.amount)+'</b><small>'
-   +dateLabel(p.date)+(p.linked?"・"+accName(p.accountId)+"から支出":"・お金連動なし")+(p.memo?"／"+esc(p.memo):"")
+   +dateLabel(p.date)+(p.memo?"／"+esc(p.memo):"")
    +'</small></span><span class="chev">›</span></div>').join("")
   :emptyHTML("まだ返済の記録がありません。");
  h+='</div>';
@@ -3264,16 +3244,157 @@ function debtSheetHTML(){
  let h='<label class="field"><span>返済金額（円）</span><input type="text" inputmode="numeric" id="debt-amount" inputmode="numeric" value="'+esc(fmtAmt(f.amount))+'" placeholder="例：8,000" oninput="ui.debtForm.amount=fmtMoney(this)"></label>'
   +debtAmountScrollHTML(Number(f.amount)||0,"syncDebtForm();ui.debtForm.amount={v};render()")
   +'<label class="field"><span>日付</span><input type="date" id="debt-date" value="'+esc(f.date)+'"></label>'
-  +'<div class="switchrow"><label class="switch"><input type="checkbox" '+(f.linked?"checked":"")+' onchange="setDebtLinked(this.checked)"><span class="track"></span></label>'
-   +'<span>お金に支出として記録する</span><span class="switch-state">'+(f.linked?"ON":"OFF")+'</span></div>';
- if(f.linked){
-  h+='<label class="field"><span>支払い口座</span><select onchange="pickDebtAccount(this.value)"><option value="">選択してください</option>'+data.accounts.filter(a=>!a.archived).map(a=>'<option value="'+a.id+'"'+(f.accountId===a.id?" selected":"")+">"+esc(a.name)+"</option>").join("")+"</select></label>";
-  const existing=f.id?debtData().payments.find(p=>p.id===f.id):null;
-  h+=balanceFixHTML("debt",f.accountId,Number(f.amount)||0,existing?existing.txId||"":"","pickDebtAccount");
- }
+  +'<p class="muted">個人の目安です。家計簿・残高・他のデータには反映されません。</p>'
  h+='<label class="field"><span>メモ（任意）</span><input type="text" id="debt-memo" value="'+esc(f.memo)+'" placeholder="例：今月分"></label>'
   +'<button type="button" class="savebtn" onclick="saveDebtPayment()">'+(f.id?"保存する":"返済を記録する")+'</button>';
  return editSheetHTML(f.id?"返済の記録を編集":"返済を記録する","cancelDebtEdit()",h,f.id?"deleteDebtPayment('"+f.id+"')":"", "fin-full");
+}
+
+/* ---------- 貯金タブ ----------
+   毎月1,000円のような個人の目安としてだけ記録し、家計簿・残高・他のデータへ反映しない。 */
+function savingsData(){
+ if(!data.savings||typeof data.savings!=="object"||Array.isArray(data.savings))
+  data.savings={goal:0,monthly:1000,records:[]};
+ const goal=Math.round(Number(data.savings.goal));
+ data.savings.goal=Number.isFinite(goal)&&goal>=0?goal:0;
+ const monthly=Math.round(Number(data.savings.monthly));
+ data.savings.monthly=Number.isFinite(monthly)&&monthly>=0?monthly:1000;
+ if(!Array.isArray(data.savings.records))data.savings.records=[];
+ data.savings.records=data.savings.records
+  .filter(x=>x&&typeof x==="object"&&x.id&&typeof x.date==="string"&&Number(x.amount)>0)
+  .map(x=>({id:x.id,date:x.date,amount:Math.round(Number(x.amount))||0,
+   memo:typeof x.memo==="string"?x.memo:""}));
+ return data.savings;
+}
+function savingsRecords(){
+ return savingsData().records.map(r=>({...r})).sort((a,b)=>b.date.localeCompare(a.date));
+}
+function savingsStats(){
+ const d=savingsData(),records=savingsRecords();
+ const saved=records.reduce((sum,r)=>sum+r.amount,0);
+ const remain=Math.max(0,d.goal-saved);
+ const pct=d.goal>0?Math.min(100,saved/d.goal*100):0;
+ const ym=today().slice(0,7);
+ const thisMonth=records.filter(r=>r.date.startsWith(ym)).reduce((sum,r)=>sum+r.amount,0);
+ return{goal:d.goal,monthly:d.monthly,saved,remain,pct,thisMonth};
+}
+function openSavings(){ui.finTab="savings";ui.finFormOpen=false;ui.savingsFormOpen=false;tab="finance";render();window.scrollTo(0,0)}
+function saveSavingsPlan(){
+ const goal=Math.round(parseAmt($("savings-goal")?$("savings-goal").value:""));
+ const monthly=Math.round(parseAmt($("savings-monthly")?$("savings-monthly").value:""));
+ if(!Number.isFinite(goal)||goal<0){alert("目標額は0円以上の金額で入力してください");return}
+ if(!Number.isFinite(monthly)||monthly<0){alert("毎月の目安は0円以上の金額で入力してください");return}
+ const d=savingsData();d.goal=goal;d.monthly=monthly;ui.savingsSimMonthly=monthly;
+ save();toast("貯金の目安を保存しました");render();
+}
+function setSavingsSimMonthly(v){ui.savingsSimMonthly=v;render()}
+function setSavingsSimMonths(v){ui.savingsSimMonths=v;render()}
+const SAVINGS_AMOUNTS=[500,1000,2000,3000,5000,10000];
+function savingsAmountScrollHTML(selected,onPick){
+ return '<div class="scrollrow" role="group" aria-label="貯金額">'
+  +SAVINGS_AMOUNTS.map(v=>'<button type="button" class="chip'+(selected===v?" on":"")+'" onclick="'+onPick.replace("{v}",v)+'">'+num(v)+'円</button>').join("")
+  +'</div>';
+}
+function savingsBarHTML(st){
+ return '<div class="progress spacer-16"><i style="--p:'+Math.min(100,Math.max(0,st.pct))+'%;background:#3da97c"></i></div>';
+}
+function openSavingsAdd(){
+ ui.savingsForm=null;ensureSavingsForm();ui.savingsFormOpen=true;render();
+}
+function ensureSavingsForm(){
+ if(!ui.savingsForm)ui.savingsForm={id:"",amount:savingsData().monthly||1000,date:today(),memo:""};
+ return ui.savingsForm;
+}
+function syncSavingsForm(){
+ const f=ui.savingsForm;if(!f)return;
+ if($("savings-amount"))f.amount=$("savings-amount").value.replace(/,/g,"");
+ if($("savings-date"))f.date=$("savings-date").value;
+ if($("savings-memo"))f.memo=$("savings-memo").value;
+}
+function editSavingsRecord(id){
+ const r=savingsRecords().find(x=>x.id===id);if(!r)return;
+ ui.savingsForm={id:r.id,amount:r.amount,date:r.date,memo:r.memo||""};
+ ui.savingsFormOpen=true;render();
+}
+function cancelSavingsEdit(){ui.savingsForm=null;ui.savingsFormOpen=false;render()}
+function saveSavingsRecord(){
+ const f=ensureSavingsForm();syncSavingsForm();
+ const amount=Math.round(Number(f.amount));
+ if(!validAmount(amount)){alert("貯金額は1円以上の整数で入力してください");return}
+ if(!f.date){alert("日付を入れてください");return}
+ const d=savingsData();
+ const existing=f.id?d.records.find(r=>r.id===f.id):null;
+ const rec={id:existing?existing.id:uid(),date:f.date,amount,memo:f.memo||""};
+ if(existing)Object.assign(existing,rec);else d.records.push(rec);
+ ui.savingsForm=null;ui.savingsFormOpen=false;save();
+ const st=savingsStats();
+ celebrate(st.goal>0&&st.remain<=0?"貯金の目標に届きました⭐":"貯金を記録しました（合計"+yen(st.saved)+"）");
+ render();
+}
+function deleteSavingsRecord(id){
+ const d=savingsData();
+ const r=d.records.find(x=>x.id===id);if(!r)return;
+ if(!confirmDelete("貯金の記録 "+yen(r.amount||0)+(isValidDateString(r.date)?"（"+dateLabel(r.date)+"）":""),
+  "金額と日付の履歴が消えます。家計簿・残高は変わりません。",undefined,()=>deleteSavingsRecord(id)))return;
+ d.records=d.records.filter(x=>x.id!==id);
+ if(ui.savingsForm&&ui.savingsForm.id===id){ui.savingsForm=null;ui.savingsFormOpen=false}
+ save();toast("貯金の記録を削除しました");render();
+}
+function savingsHTML(){
+ const st=savingsStats();
+ if(ui.savingsSimMonthly===undefined)ui.savingsSimMonthly=st.monthly||1000;
+ if(ui.savingsSimMonths===undefined)ui.savingsSimMonths=12;
+ const simMonthly=Math.round(Number(ui.savingsSimMonthly))||0;
+ const simMonthsInput=Math.round(Number(ui.savingsSimMonths))||0;
+ const monthsForMonthly=st.remain<=0?0:simMonthly>0?Math.ceil(st.remain/simMonthly):Infinity;
+ const monthlyForMonths=st.remain<=0?0:simMonthsInput>0?Math.ceil(st.remain/simMonthsInput/100)*100:Infinity;
+ let h='<div class="card accent"><h2 class="h2">貯金の進み具合'+helpBtn("savings")+'</h2>'+helpBox("savings")
+  +'<p class="margin-4"><span class="bignum">'+num(st.saved)+'<span class="unit">円</span></span>'
+  +' <span class="muted">貯金済み</span></p>'
+  +(st.goal>0?savingsBarHTML(st):"")
+  +'<div class="stats grid-3-min">'
+  +'<div><small>目標</small><b class="font-20">'+yenHTML(st.goal)+'</b></div>'
+  +'<div><small>貯金済み</small><b class="pos u-fs20">'+yenHTML(st.saved)+'</b></div>'
+  +'<div><small>あと</small><b class="'+(st.remain>0?"neg u-fs20":"pos u-fs20")+'">'+yenHTML(st.remain)+'</b></div></div>'
+  +(st.goal>0&&st.remain<=0?'<p class="weight-800">目標に届いています</p>':"")
+  +'<p class="margin-4">今月は <b>'+yen(st.thisMonth)+'</b>／目安は毎月 <b>'+yen(st.monthly)+'</b></p>'
+  +'<div class="grid2"><label class="field"><span>目標額（円）</span><input type="text" inputmode="numeric" id="savings-goal" value="'+esc(fmtAmt(st.goal))+'" placeholder="例：12,000" oninput="fmtMoney(this)"></label>'
+  +'<label class="field"><span>毎月の目安（円）</span><input type="text" inputmode="numeric" id="savings-monthly" value="'+esc(fmtAmt(st.monthly))+'" placeholder="例：1,000" oninput="fmtMoney(this)"></label></div>'
+  +'<button type="button" class="btn blue full" onclick="saveSavingsPlan()">目標と目安を保存</button>'
+  +'<p class="muted u-mt4">個人の目安です。家計簿・残高・他のデータには反映されません。</p></div>';
+ h+='<div class="card"><h2 class="h2">貯金シミュレーション</h2>'
+  +'<div class="field"><span>毎月いくら貯める？</span>'
+  +savingsAmountScrollHTML(simMonthly,"setSavingsSimMonthly({v})")
+  +'<input type="text" inputmode="numeric" id="savings-sim-monthly" value="'+esc(fmtAmt(simMonthly||""))+'" placeholder="毎月の貯金額（円）" oninput="fmtMoney(this)" onchange="setSavingsSimMonthly(Math.round(parseAmt(this.value))||0)"></div>'
+  +(simMonthly>0?'<p class="margin-6">毎月 <b>'+yen(simMonthly)+'</b> なら、1年で <b>'+yen(simMonthly*12)+'</b> になります。</p>':"")
+  +(st.goal<=0?'<p class="muted">目標額を入れると、届くまでの期間も出ます。</p>'
+    :st.remain<=0?'<p class="weight-800">目標に届いているので、追加の目安は自由です。</p>'
+    :simMonthly>0?'<p class="margin-6">あと <b>'+yen(st.remain)+'</b> は、<b>'+debtDurationLabel(monthsForMonthly)+'</b>（'+monthsForMonthly+'回）で届く計算です。</p>'
+    :'<p class="muted">毎月の貯金額を入れると、目標までの期間が出ます。</p>')
+  +'<div class="field"><span>何ヶ月で貯めたい？</span>'
+  +'<select onchange="setSavingsSimMonths(Number(this.value))">'+[6,12,24,36,60].map(v=>'<option value="'+v+'"'+(simMonthsInput===v?" selected":"")+">"+debtDurationLabel(v)+"</option>").join("")+"</select>"
+  +'<input type="text" inputmode="numeric" id="savings-sim-months" value="'+esc(simMonthsInput||"")+'" placeholder="期間（ヶ月）" onchange="setSavingsSimMonths(Math.round(parseAmt(this.value))||0)"></div>'
+  +(st.remain>0&&simMonthsInput>0?'<p class="margin-6">'+debtDurationLabel(simMonthsInput)+'で貯めるなら、毎月 <b>'+yen(monthlyForMonths)+'</b> くらいです。</p>':"")
+  +'</div>';
+ h+='<button type="button" class="btn primary full mb-12" onclick="openSavingsAdd()">＋ 貯金を記録する</button>';
+ const records=savingsRecords();
+ h+='<div class="card"><h2 class="h2">貯金の履歴（'+records.length+'件）</h2>';
+ h+=records.length?records.map(r=>'<div class="row rowtap" onclick="editSavingsRecord(\''+r.id+'\')"><span class="grow u-tal"><b>'+yen(r.amount)+'</b><small>'
+   +dateLabel(r.date)+(r.memo?"／"+esc(r.memo):"")
+   +'</small></span><span class="chev">›</span></div>').join("")
+  :emptyHTML("まだ貯金の記録がありません。");
+ h+='</div>';
+ return h+(ui.savingsFormOpen?savingsSheetHTML():"");
+}
+function savingsSheetHTML(){
+ const f=ensureSavingsForm();
+ const h='<label class="field"><span>貯金額（円）</span><input type="text" inputmode="numeric" id="savings-amount" value="'+esc(fmtAmt(f.amount))+'" placeholder="例：1,000" oninput="ui.savingsForm.amount=fmtMoney(this)"></label>'
+  +savingsAmountScrollHTML(Number(f.amount)||0,"syncSavingsForm();ui.savingsForm.amount={v};render()")
+  +'<label class="field"><span>日付</span><input type="date" id="savings-date" value="'+esc(f.date)+'"></label>'
+  +'<p class="muted">個人の目安です。家計簿・残高・他のデータには反映されません。</p>'
+  +'<label class="field"><span>メモ（任意）</span><input type="text" id="savings-memo" value="'+esc(f.memo)+'" placeholder="例：今月分"></label>'
+  +'<button type="button" class="savebtn" onclick="saveSavingsRecord()">'+(f.id?"保存する":"貯金を記録する")+'</button>';
+ return editSheetHTML(f.id?"貯金の記録を編集":"貯金を記録する","cancelSavingsEdit()",h,f.id?"deleteSavingsRecord('"+f.id+"')":"", "fin-full");
 }
 
 function latestWeight(){const w=[...data.weights].sort((a,b)=>a.date.localeCompare(b.date));return w.length?w[w.length-1].kg:null}
@@ -3696,7 +3817,7 @@ function go(t){
  if(t==="memo"||t==="list"){ui.memoView="";ui.editNoteId="";ui.memoMenu=null;ui.memoListMenu=false;ui.memoAddOpen=false;ui.noteFolderId="";ui.memoQuery=""}
  if(t==="todo"){ui.todoFolderId="";ui.todoQuery="";ui.todoFilter="all";ui.todoForm=null;ui.todoFormOpen=false;ui.todoAddOpen=false;ui.todoMenuOpen=false;ui.todoView="list";ui.todoListForm=null;ui.todoEditList=false}
  if(t==="contacts"){ui.contactFolderId="";ui.contactQuery="";ui.contactForm=null;ui.contactFormOpen=false;ui.contactAddOpen=false}
- if(t==="finance"){ui.finFormOpen=false;ui.finForm=null;ui.debtFormOpen=false;ui.debitFormOpen=false}
+ if(t==="finance"){ui.finFormOpen=false;ui.finForm=null;ui.debtFormOpen=false;ui.savingsFormOpen=false;ui.debitFormOpen=false}
  if(t==="exercise"){ui.exFormOpen=false;ui.exForm=null;ui.exAddOpen=false}
  if(t==="schedule"){ui.schedDetail=null;ui.schedFormOpen=false;ui.schedMenuOpen=false;ui.schedView="list"}
  tab=t;if(t==="search")ui._focusId="global-search";
@@ -3892,7 +4013,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.23";
+const APP_VERSION="v10.38.24";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -3900,7 +4021,7 @@ const PAGE_GUIDES={
  schedule:"予定は行をタップで編集、追加は右上の＋から。期限のTodoもここに出ます",
  meal:"食事の記録は下の＋から。朝・昼・夜・間食を選ぶと入力が開きます",
  exercise:"下の＋から有酸素・筋トレを選んで記録。水の記録もこのページにあります",
- finance:"記録は＋から。買い物カート・引き落としはこのページ、返済は返済タブにあります",
+ finance:"記録は＋から。返済・貯金は個人の目安タブで、家計簿・残高には反映されません",
  memo:"追加は下の＋から。メモ・リスト・フォルダを選べます。期限を付けるとTodoにも出ます",
  list:"リストだけを集めた画面です。追加は下の＋から、見本・定番も選べます",
  todo:"追加は下の＋から。Todo・リストを選べます。○をタップすると完了になります",
@@ -4214,7 +4335,8 @@ exportText:"月のお金（収入・支出・カテゴリ別・口座残高）�
 myos:"週の振り返りを、My OS（自分だけのWikipedia）の記録に貼れる一文に変換します。コピーしてMy OSの記録欄に貼ると、年表にも反映されやすい形になっています。",
 deviceCheck:"音声入力やドラッグなど、実機でしか分からない動作の確認リストです。試せたら「確認する」を押してチェックしてください。チェックは保存されます。",
 hogo:"生活保護費の内訳です。家賃扶助と生活扶助を入れると、合計が支給額になります。例：家賃扶助40,000円＋生活扶助70,000円＝110,000円。管理費の目安は、家賃と一緒に引き落とされる管理費のいつもの金額です。収入の記録は今まで通り「生活保護費」1件で大丈夫です。",
-debt:"お金の返済タブです。元金（最初は250,000円、編集できます）に対して、返済した分が何％か、残りいくらかが見られます。利息はなしで計算します。「返済を記録する」で金額と日付を入れると、お金の支出（返済カテゴリ）にも記録できます（連動なしも選べます）。シミュレーションでは、毎月いくら返したら何年何ヶ月で終わるか、逆に何ヶ月で返したい場合の毎月額が分かります。かんたん入力のアドバイスは、今月の「実質あと使える額」から見た無理のない目安です。生活費や予備のお金は残して、無理のない範囲でどうぞ。",
+debt:"お金の返済タブです。元金に対して、返済した分が何％か、残りいくらかが見られます。利息はなしで計算します。個人の目安としてだけ記録し、家計簿・残高・他のデータには反映されません。シミュレーションでは、毎月いくら返したら何年何ヶ月で終わるか、逆に何ヶ月で返したい場合の毎月額が分かります。",
+savings:"お金の貯金タブです。毎月1,000円のような目安、目標額、貯金した合計と履歴を記録できます。個人の目安としてだけ記録し、家計簿・残高・他のデータには反映されません。シミュレーションでは、毎月の額から1年分と目標までの期間、逆に期間から毎月の目安が分かります。",
 usableMoney:"使えるお金は、今月の収入（生活保護費＋作業所B工賃など）から、必須の家賃と管理費を引いた金額です。例：110,000円−家賃・管理費45,000円＝65,000円。工賃が入るとその分増えます。家賃・管理費や生活保護費がまだ記録されていない月は、設定の内訳を使った見込みとして表示します。「あと残る額」は、使えるお金から家賃・管理費以外の支出を引いた額です。そこから、電話・ガス・ネット・サブスクなど登録済み引き落とし日の今月これから来る分と、食費予算の残り（予算−今月の食費）を確保したものが「実質あと使える額」です。家賃・管理費は使えるお金で既に引いているので二重には引きません。既に支出として記録済みの分も二重に引きません。カテゴリ別の％は、この使えるお金に対する割合です。画面では「実質あと使える額」と金額だけを表示し、タップすると内訳（使えるお金・あと残る額・引き落とし予定・食費予算の残り）が開きます。もう一度タップすると閉じます。",
 bento:"予定に作業所Bがある日は、昼ごろホームで「作業所B弁当を記録する？」と提案します。押すと今日の昼ごはんに登録されます。昼を記録済みの日や、「今日はしない」を押した日は出ません。",
 tobacco:"メモに「タバコ」と入っている支出を集めた集計です。カテゴリが雑費以外でも集計に入ります。かんたん入力に「コンビニ タバコ 600」と入れると、そのまま記録されてここに出ます。今月の回数・金額、買った日の一覧、月ごとの推移、平均で何日に1回買っているか、月平均の回数・金額、前回買ってからの日数が見られます。月平均は、最初の記録の月から今月までの月数で割った目安です。",
@@ -6273,7 +6395,6 @@ function homeHTML(){
   +mainAccs.map(a=>'<div class="row"><span class="grow u-tal" ><b>'+esc(a.name)+'</b></span><b>'+yen(balanceOf(a.id))+'</b></div>').join("")
   +'<p class="muted">今月の収支 '+(ms.balance>=0?"+":"−")+yen(Math.abs(ms.balance))+'</p>'
   +debitHomeLineHTML()
-  +debtHomeLineHTML()
   +'<button type="button" class="btn blue full" onclick="go(\'finance\')">お金を開く</button></div>';
  const balSummary=b.ready
   ?"摂取 "+num(b.intake)+"kcal・消費 "+num(b.consumption)+"kcal"+(b.target!==null?(b.remain>=0?"・あと "+num(b.remain)+"kcal":"・"+num(-b.remain)+"kcal オーバー"):"")
@@ -7998,11 +8119,12 @@ function budgetTabHTML(){
  +'<button class="btn primary full" onclick="saveHogoSettings()">内訳を保存</button></div></details>';
 }
 function financeHTML(){
- const finTab=["budget","debt"].includes(ui.finTab)?ui.finTab:"money";
+ const finTab=["budget","debt","savings"].includes(ui.finTab)?ui.finTab:"money";
  let h=headerHTML("👛 お金");
- h+='<div class="chips"><button type="button" class="chip'+(finTab==="money"?" on":"")+'" onclick="ui.finTab=\'money\';render()">お金</button><button type="button" class="chip'+(finTab==="budget"?" on":"")+'" onclick="ui.finTab=\'budget\';render()">予算</button><button type="button" class="chip'+(finTab==="debt"?" on":"")+'" onclick="ui.finTab=\'debt\';markStageSave(72);render()">返済</button></div>';
+ h+='<div class="chips"><button type="button" class="chip'+(finTab==="money"?" on":"")+'" onclick="ui.finTab=\'money\';render()">お金</button><button type="button" class="chip'+(finTab==="budget"?" on":"")+'" onclick="ui.finTab=\'budget\';render()">予算</button><button type="button" class="chip'+(finTab==="debt"?" on":"")+'" onclick="ui.finTab=\'debt\';markStageSave(72);render()">返済</button><button type="button" class="chip'+(finTab==="savings"?" on":"")+'" onclick="ui.finTab=\'savings\';render()">貯金</button></div>';
  if(finTab==="budget"){h+=budgetTabHTML();return h}
  if(finTab==="debt"){h+=debtHTML();return h}
+ if(finTab==="savings"){h+=savingsHTML();return h}
  h+=balanceGuideHTML();
  const total=data.accounts.filter(a=>!a.archived).reduce((s,a)=>s+balanceOf(a.id),0);
  /* 表面は実質あと使える額だけ。残高合計と口座ごとは折りたたみの中 */
@@ -8671,7 +8793,7 @@ function setReduceMotion(v){
  data.display.reduceMotion=!!v;save();applyDisplayPrefs();
  toast(v?"動きを減らしました":"動きを元に戻しました");render();
 }
-const PIN_ITEMS=[["debt","💸","返済"],["debits","🏦","引き落とし日"],["search","🔍","横断検索"],
+const PIN_ITEMS=[["debt","💸","返済"],["savings","🐷","貯金"],["debits","🏦","引き落とし日"],["search","🔍","横断検索"],
  ["fininput","👛","お金の入力"],["quickinput","✏️","かんたん入力"],
  ["trend","📊","傾向と対策"],["backup","💾","バックアップ"]];
 function homePins(){
@@ -8689,6 +8811,7 @@ function togglePin(id){
 }
 function openPin(id){
  if(id==="debt"){openDebt();return}
+ if(id==="savings"){openSavings();return}
  if(id==="debits"){ui.debitsOpen=true;go("finance");return}
  if(id==="search"){go("search");return}
  if(id==="fininput"){openFinForm();return}
@@ -8742,8 +8865,6 @@ function speechSummaryText(){
  if(w)parts.push("最新の体重は"+w+"キロです。");
  const wt2=weatherSpeechLine();
  if(wt2)parts.push(wt2);
- const dst=debtStats();
- if(dst.paid>0||dst.principal!==250000)parts.push("返済の残りは"+num(dst.remain)+"円で、返済済みは"+Math.round(dst.pct)+"パーセントです。");
  const nd=debitsSorted()[0];
  if(nd){const info=debitInfo(nd);
   parts.push("次の引き落としは"+nd.name+"で、"+(info.days===0?"今日":info.days===1?"明日":"あと"+info.days+"日")+"、目安"+num(info.amount)+"円です。"+(info.isCredit?"あと払いです。":info.enough?"引き落とし可です。":"残高不足です。あと"+num(info.short)+"円必要です。"));}
@@ -9276,6 +9397,11 @@ function debtCheckDraft(){
  return infoDraft(["返済済みは"+Math.round(st.pct)+"%（"+yen(st.paid)+"／元金"+yen(st.principal)+"）、残りは"+yen(st.remain)+"だよ。",
   "記録するときは「返済 4000円」のように書いてね。"],"debt","返済タブを開く");
 }
+function savingsCheckDraft(){
+ const st=savingsStats();
+ return infoDraft(["貯金済みは"+yen(st.saved)+(st.goal>0?"、目標まであと"+yen(st.remain):"")+"だよ。",
+  "記録するときは「貯金 1000円」のように書いてね。"],"savings","貯金タブを開く");
+}
 function infoDraftAction(action){
  ui.draft=null;
  if(action==="receipt"){ui.receiptOpen=true;tab="finance";render();
@@ -9283,6 +9409,7 @@ function infoDraftAction(action){
   return}
  if(action==="mealpaste"){ui.mealPasteOpen=true;tab="meal";render();window.scrollTo(0,0);return}
  if(action==="debt"){openDebt();return}
+ if(action==="savings"){openSavings();return}
  if(action==="setup"){startSetupGuide();return}
  if(action==="settings"){go("settings");return}
  if(action==="finance"){go("finance");return}
@@ -9337,14 +9464,21 @@ function interpret(text){
   return{kind:"debit",lines:["引き落とし日を登録します","項目："+name,"毎月"+day+"日・目安"+yen(amount)+"・"+accName(accountId)],
    data:{name,day,amount,accountId}};
  }
- /* 返済：確認と記録（例：返済 4000円） */
+ /* 返済：確認と記録（例：返済 4000円）。個人の目安だけで、家計簿へ反映しない */
  if(/返済/.test(t)){
   if(!amount||/残り|いくら|確認|教えて/.test(t)&&!/\d/.test(t))return debtCheckDraft();
-  const accountId=/paypay|ペイペイ/i.test(t)?"paypay":/口座|銀行/.test(t)?"bank":"cash";
   const st=debtStats();
-  return{kind:"debtpay",lines:["返済を記録します","金額："+yen(amount)+"・"+accName(accountId)+"（お金の返済カテゴリにも記録）",
-   "記録後の残り："+yen(Math.max(0,st.remain-amount))],
-   data:{date,amount,accountId,linked:true,memo:"返済"}};
+  return{kind:"debtpay",lines:["返済を記録します","金額："+yen(amount),
+   "家計簿・残高には反映されません","記録後の残り："+yen(Math.max(0,st.remain-amount))],
+   data:{date,amount,memo:"返済"}};
+ }
+ /* 貯金：確認と記録（例：貯金 1000円）。個人の目安だけで、家計簿へ反映しない */
+ if(/貯金/.test(t)){
+  if(!amount||/合計|いくら|確認|教えて/.test(t)&&!/\d/.test(t))return savingsCheckDraft();
+  const st=savingsStats();
+  return{kind:"savings",lines:["貯金を記録します","金額："+yen(amount),
+   "家計簿・残高には反映されません","記録後の合計："+yen(st.saved+amount)],
+   data:{date,amount,memo:"貯金"}};
  }
  /* 連絡帳 */
  if(phoneM){
@@ -9525,11 +9659,12 @@ function saveDraft(){
  else if(d.kind==="info"){ui.draft=null;render();return}
  else if(d.kind==="debit"){debitsData().push({id:uid(),name:d.data.name,day:d.data.day,amount:d.data.amount,accountId:debitAccountId(d.data.accountId)});tab="finance";}
  else if(d.kind==="debtpay"){
-  const rec={type:"expense",date:d.data.date,amount:d.data.amount,categoryId:debtCat().id,accountId:d.data.accountId,toAccountId:"",memo:d.data.memo||"返済",split:null};
-  if(!validateTxBalance(rec,"",{ctx:"draft"}))return;
-  const tx={id:uid(),...rec,deletedAt:null};data.transactions.push(tx);
-  debtData().payments.push({id:uid(),date:d.data.date,amount:d.data.amount,accountId:d.data.accountId,memo:d.data.memo||"",txId:tx.id});
-  bumpUsage("expenseCats",rec.categoryId);bumpUsage("accounts",rec.accountId);
+  debtData().payments.push({id:uid(),date:d.data.date,amount:d.data.amount,memo:d.data.memo||""});
+  ui.finTab="debt";tab="finance";
+ }
+ else if(d.kind==="savings"){
+  savingsData().records.push({id:uid(),date:d.data.date,amount:d.data.amount,memo:d.data.memo||""});
+  ui.finTab="savings";tab="finance";
  }
  else if(d.kind==="note")data.notes.push({id:uid(),folderId:defaultNoteFolderId(),title:d.data.title,body:d.data.body,
   html:"",kind:"note",items:[],url:"",stars:0,pinned:false,archived:false,locked:false,tags:[],color:"",catId:"",
@@ -9643,7 +9778,7 @@ function wizSteps(){
     {id:"shopping",label:"買い物カート",color:"#3da97c"},
     
     {id:"debit",label:"引き落とし日の登録",color:"#8a76d6"},
-    {id:"debt",label:"返済を記録",color:"#8a76d6"}]});
+    {id:"debt",label:"返済を記録",color:"#8a76d6"},{id:"savings",label:"貯金を記録",color:"#3da97c"}]});
   const amtOpts=[]; /* 金額クイックチップは実数と合わないため廃止（v5.8.3） */
   if(a.kind==="income"||a.kind==="expense"){
    const cats=sortByUsage((a.kind==="income"?data.incomeCats:data.expenseCats).filter(c=>!c.archived),a.kind==="income"?"incomeCats":"expenseCats");
@@ -9702,11 +9837,15 @@ function wizSteps(){
   }
   if(a.kind==="debt"){
    const st=debtStats();
-   steps.push({key:"amount",q:"返済はいくら？（残り"+yen(st.remain)+"・4,000円単位の目安）",type:"number",unit:"円",
+   steps.push({key:"amount",q:"返済はいくら？（残り"+yen(st.remain)+"・個人の目安で家計簿には反映されません）",type:"number",unit:"円",
      options:DEBT_AMOUNTS.map(v=>({id:v,label:num(v)+"円",color:"#8a76d6"}))});
-   steps.push({key:"accountId",q:"支払い口座はどこ？",type:"choice",options:accOpts(false)});
-   steps.push({key:"linked",q:"お金の支出（返済カテゴリ）にも記録する？",type:"choice",options:[
-     {id:"yes",label:"記録する",color:"#3da97c"},{id:"no",label:"連動なし",color:"#9aa7ba"}]});
+   steps.push({key:"memo",q:"メモは？（任意）",type:"text",optional:true,placeholder:"メモ"});
+  }
+  if(a.kind==="savings"){
+   const st=savingsStats();
+   steps.push({key:"amount",q:"貯金はいくら？（合計"+yen(st.saved)+"・個人の目安で家計簿には反映されません）",type:"number",unit:"円",
+     options:SAVINGS_AMOUNTS.map(v=>({id:v,label:num(v)+"円",color:"#3da97c"}))});
+   steps.push({key:"memo",q:"メモは？（任意）",type:"text",optional:true,placeholder:"メモ"});
   }
  }
  if(w.cat==="memo"){
@@ -9851,9 +9990,12 @@ function wizSummary(){
  }
  if(w.cat==="finance"){
   if(a.kind==="debit")lines.push("引き落とし日の登録","項目："+(a.debitName||""),"毎月"+(a.debitDay||1)+"日・目安"+yen(a.amount||0)+"・"+accName(a.accountId));
-  else if(a.kind==="debt")lines.push("返済を記録","金額："+yen(a.amount||0)+"・"+accName(a.accountId),
-    a.linked==="no"?"お金には記録しません":"お金の返済カテゴリにも記録します",
+  else if(a.kind==="debt")lines.push("返済を記録","金額："+yen(a.amount||0),
+    "家計簿・残高には反映されません",(a.memo?"メモ："+a.memo:""),
     "記録後の残り："+yen(Math.max(0,debtStats().remain-(Number(a.amount)||0))));
+  else if(a.kind==="savings")lines.push("貯金を記録","金額："+yen(a.amount||0),
+    "家計簿・残高には反映されません",(a.memo?"メモ："+a.memo:""),
+    "記録後の合計："+yen(savingsStats().saved+(Number(a.amount)||0)));
   else if(a.categoryId==="__rent")lines.push("家賃・管理費（一括）","家賃："+yen(a.rent||0)+"＋管理費："+yen(a.kanri||0)+"＝"+yen((a.rent||0)+(a.kanri||0)),"引き落とし："+accName(a.accountId),(a.memo?"メモ："+a.memo:""));
   else if(a.kind==="paypay"&&a.paypayKind==="charge")lines.push("PayPayチャージ","銀行口座 → PayPay","金額："+yen(a.amount||0));
   else if(a.kind==="pasmo")lines.push("PASMOチャージ","現金 → PASMO","金額："+yen(a.amount||0));
@@ -9883,7 +10025,6 @@ function wizFinanceNeed(){
  if(a.kind==="transfer")return{accountId:transferSourceId(a.accountId,a.toAccountId),amount:Number(a.amount)||0,switchable:!isCashOnlyChargeAccount(a.toAccountId)};
  if(a.kind==="paypay"&&a.paypayKind==="friendOut")return{accountId:"paypay",amount:Number(a.amount)||0,switchable:false,topup:true};
  if(a.kind==="expense")return{accountId:a.accountId,amount:Number(a.amount)||0,switchable:true,topup:a.accountId==="paypay"};
- if(a.kind==="debt"&&a.linked!=="no")return{accountId:a.accountId,amount:Number(a.amount)||0,switchable:true,topup:a.accountId==="paypay"};
  return null;
 }
 function wizFixAccount(id){if(ui.wiz){ui.wiz.a.accountId=ui.wiz.a.kind==="transfer"?transferSourceId(id,ui.wiz.a.toAccountId):id;render()}}
@@ -9920,21 +10061,17 @@ function wizSave(){
  if(w.cat==="finance"&&a.kind==="debt"){
   const amount=Math.round(Number(a.amount)||0);
   if(!(amount>0)){alert("金額を入力してください");return}
-  let tx=null;
-  if(a.linked!=="no"){
-   const rec={type:"expense",date:today(),amount,categoryId:debtCat().id,accountId:a.accountId,toAccountId:"",memo:"返済",split:null};
-   let topupRec=null;
-   if(ui.paypayTopupCtx==="wiz"&&rec.accountId==="paypay"){
-    const t=preparePaypayTopup("wiz",rec.amount,"",rec.date);if(!t)return;topupRec=t.rec;
-   }
-   if(!topupRec&&!validateTxBalance(rec,"",{ctx:"wiz"}))return;
-   if(topupRec)data.transactions.push({id:uid(),...topupRec,deletedAt:null});
-   tx={id:uid(),...rec,deletedAt:null};data.transactions.push(tx);
-   bumpUsage("expenseCats",rec.categoryId);bumpUsage("accounts",rec.accountId);
-  }
-  debtData().payments.push({id:uid(),date:today(),amount,accountId:a.accountId,memo:"",txId:tx?tx.id:""});
+  debtData().payments.push({id:uid(),date:today(),amount,memo:a.memo||""});
   save();w.done=true;
   celebrate(debtStats().remain<=0?"完済しました⭐":"返済を記録しました（残り"+yen(debtStats().remain)+"）");
+  render();return;
+ }
+ if(w.cat==="finance"&&a.kind==="savings"){
+  const amount=Math.round(Number(a.amount)||0);
+  if(!(amount>0)){alert("金額を入力してください");return}
+  savingsData().records.push({id:uid(),date:today(),amount,memo:a.memo||""});
+  save();w.done=true;
+  celebrate("貯金を記録しました（合計"+yen(savingsStats().saved)+"）");
   render();return;
  }
  if(w.cat==="finance"){
@@ -12283,7 +12420,7 @@ const MANUAL_SECTIONS=[
 ["予定","今日・明日・1週間・今月・来月のタブで予定を見られます。下の＋で追加し、予定タップで編集シートが開きます。繰り返しや「祭日は表示しない」も設定できます。病院・注射・更新などはカウントダウンで1年先まで見られます。完了にするとバッジが消えます。"],
 ["食事","下の＋をタップして朝・昼・夜・間食を選ぶと、下からその食事だけの入力シートが開きます。記録をタップすると編集シートが開きます。セット（作業所B弁当など）や食品タップでカロリーを入れられ、写真も付けられます。品名とカロリーの文章を貼ってまとめて記録もできます。お金の記録はお金の買い物カートやレシート読み取りでどうぞ。"],
 ["運動","下の＋を押すと有酸素・筋トレを選ぶシートが開き、選ぶとそれぞれ専用の入力シートが開きます。記録をタップすると編集シートが開きます。時間や重量を入れると消費カロリーがその場で分かります。水（水分）の記録もこのページにあります。"],
-["お金","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で下からシートが開き、まず種類（収入・支出・振替。最初は何も選ばれていません）を選ぶと金額・カテゴリ・口座の入力が出て記録でき、記録をタップすると編集シートが開きます。金額は入力欄に入れます。PayPay・PASMO・スーパーのチャージ（業務スーパー・エコスは現金のみ）、買い物カート（買うものを先に入れておいて、買ったら支出として登録する欄。店→品名・個数・金額→カテゴリ→確認の順に進み、決定で計上）、レシート読み取り（撮影すると品名・カテゴリ・値段・支払い方法を読み取ります）、引き落とし日、タバコ・自販機の集計、返済タブ、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。PayPayが足りないときは、不足分を銀行口座からチャージして支払う一括記録もできます。"],
+["お金","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で下からシートが開き、まず種類（収入・支出・振替。最初は何も選ばれていません）を選ぶと金額・カテゴリ・口座の入力が出て記録でき、記録をタップすると編集シートが開きます。金額は入力欄に入れます。PayPay・PASMO・スーパーのチャージ（業務スーパー・エコスは現金のみ）、買い物カート（買うものを先に入れておいて、買ったら支出として登録する欄。店→品名・個数・金額→カテゴリ→確認の順に進み、決定で計上）、レシート読み取り（撮影すると品名・カテゴリ・値段・支払い方法を読み取ります）、引き落とし日、タバコ・自販機の集計、返済・貯金タブ（個人の目安で家計簿・残高には反映されません）、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。PayPayが足りないときは、不足分を銀行口座からチャージして支払う一括記録もできます。"],
 ["メモ・Todo","下のメニューの「メモ・Todo」から開き、上部の切り替えでメモ・リスト・Todoを行き来できます。最後に開いていた側が次も開きます。メモ画面はフォルダとメモだけ、リスト（チェックリスト）はリスト画面に集まります。ピン留め、★の重要度、タグ、ロック、アーカイブ、ゴミ箱があります。入力すると自動で保存されます。メモに期限を付けるとTodoリストにも出て、完了も連動します。★4つ以上の重要なフォルダとメモはメモ画面の上、重要なリストはリスト画面の上の「重要」にすぐ見える形で出ます。"],
 ["Todo","「メモ・Todo」の上部の切り替えで開く、やることの一覧です。期限を入れると期限切れ・今日まで・明日までが分かり、★で重要度も付けられます。フォルダで分けることもできます。リストの名前変更や削除は、リストを選んで「リスト編集」か、「その他」の各リストの「編集」からできます。期限を付けたメモも「メモ」の印つきでここに出ます。"],
 ["連絡帳","連絡先をフォルダの中に作ります。名前・電話・メモで検索でき、「電話」ボタンで電話をかけられます。連絡先をタップすると、下から編集シートが開きます。フォルダの名前変更や削除は、フォルダの「編集」からできます。"],
@@ -12765,6 +12902,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.24","お金に貯金タブを作り、毎月1,000円の目安で記録・目標・シミュレーションができるようにした。貯金と返済は個人の目安として、家計簿・残高・他のデータへ反映しない形に統一した"],
  ["2026年12月24日","v10.38.23","お金に返済タブを作り、固定費・引き落とし・集計の中にあった返済ページを返済タブへ移動した。既存の記録はそのまま"],
  ["2026年12月24日","v10.38.22","メモのデフォルト「muse専用 修正依頼」フォルダを削除し、初期化しても作らないようにした。中身がある場合は記録を守るため残す"],
  ["2026年12月24日","v10.38.21","連絡帳の全ページを統一し、閉じるボタンと青い＋の重複をなくした。既存の記録はそのまま"],
@@ -13226,7 +13364,7 @@ async function restoreFromIDB(){
   alert("IndexedDBからの復旧に失敗しました\n"+msg+"\n現在のデータはそのままです。");
  }
 }
-async function deleteAll(){const n=alive(data.transactions).length+alive(data.meals).length+alive(data.exLogs).length+alive(data.schedules).length+alive(data.notes).length+alive(data.todos).length+alive(data.contacts).length+alive(data.weights).length+Object.keys(data.water||{}).length+alive(data.sleepLogs).length+alive(data.debt.payments).length+alive(data.debits).length;if(!cfm("すべての記録（約"+n+"件）を完全に削除しますか？元に戻せません。",()=>deleteAll()))return;
+async function deleteAll(){const n=alive(data.transactions).length+alive(data.meals).length+alive(data.exLogs).length+alive(data.schedules).length+alive(data.notes).length+alive(data.todos).length+alive(data.contacts).length+alive(data.weights).length+Object.keys(data.water||{}).length+alive(data.sleepLogs).length+alive(data.debt.payments).length+alive(data.savings.records).length+alive(data.debits).length;if(!cfm("すべての記録（約"+n+"件）を完全に削除しますか？元に戻せません。",()=>deleteAll()))return;
  if(!cfm("最終確認です。本当に削除してよいですか？\nこの操作は取り消せません。",()=>deleteAll()))return;
  const keep={display:data.display};data=seed();if(keep.display)data.display=keep.display;ensureFields();
  if(save()===false){render();return}
@@ -13351,6 +13489,17 @@ function validateBackupData(d){
      ||!Number.isFinite(Number(x.amount))||Number(x.amount)<=0)return"返済履歴が不正です";
   }
  }
+ if(d.savings!==undefined){
+  if(!isObj(d.savings))return"貯金データが不正です";
+  if(d.savings.goal!==undefined&&(!Number.isFinite(Number(d.savings.goal))||Number(d.savings.goal)<0))return"貯金の目標額が不正です";
+  if(d.savings.monthly!==undefined&&(!Number.isFinite(Number(d.savings.monthly))||Number(d.savings.monthly)<0))return"貯金の毎月の目安が不正です";
+  if(d.savings.records!==undefined){
+   if(!Array.isArray(d.savings.records))return"貯金履歴が不正です";
+   for(const x of d.savings.records)
+    if(!isObj(x)||typeof x.id!=="string"||!x.id||!isValidDateString(x.date)
+     ||!Number.isFinite(Number(x.amount))||Number(x.amount)<=0)return"貯金履歴が不正です";
+  }
+ }
  if(d.balanceGuideDone!==undefined&&typeof d.balanceGuideDone!=="boolean")return"残高案内の記録が不正です";
  if(d.defaultListsDone!==undefined&&typeof d.defaultListsDone!=="boolean")return"デフォルトリストの記録が不正です";
  if(d.defaultContactFoldersDone!==undefined&&typeof d.defaultContactFoldersDone!=="boolean")return"連絡帳フォルダの記録が不正です";
@@ -13459,7 +13608,7 @@ function backupFileStamp(){
 }
 /* v10.14.0: バックアップ時に種類ごとの件数と中身の照合番号を一緒に入れ、
     復元したときに「本当に全部戻ったか」を件数と照合番号で確かめられるようにする。 */
-const BACKUP_COUNT_LABELS={schedules:"予定",meals:"食事",mealItems:"食事の品目",exLogs:"運動",transactions:"お金",weights:"体重",waterDays:"水（日数）",waterCups:"水（杯）",notes:"メモ",lists:"リスト",todos:"Todo",contacts:"連絡帳",folders:"フォルダ",debits:"引き落とし",debtPayments:"返済",sleepLogs:"睡眠",photos:"写真",trash:"ゴミ箱"};
+const BACKUP_COUNT_LABELS={schedules:"予定",meals:"食事",mealItems:"食事の品目",exLogs:"運動",transactions:"お金",weights:"体重",waterDays:"水（日数）",waterCups:"水（杯）",notes:"メモ",lists:"リスト",todos:"Todo",contacts:"連絡帳",folders:"フォルダ",debits:"引き落とし",debtPayments:"返済",savingsRecords:"貯金",sleepLogs:"睡眠",photos:"写真",trash:"ゴミ箱"};
 function backupCounts(d){
  d=d&&typeof d==="object"?d:{};
  const arr=k=>Array.isArray(d[k])?d[k].filter(x=>x&&typeof x==="object"):[];
@@ -13485,13 +13634,14 @@ function backupCounts(d){
   folders:alive("folders").length,
   debits:alive("debits").length,
   debtPayments:d.debt&&Array.isArray(d.debt.payments)?d.debt.payments.length:0,
+  savingsRecords:d.savings&&Array.isArray(d.savings.records)?d.savings.records.length:0,
   sleepLogs:alive("sleepLogs").length,
   photos:meals.filter(m=>typeof m.photo==="string"&&(m.photo.indexOf("data:image/")===0||m.photo.indexOf("idb:")===0)).length,
   trash:trashKeys.reduce((n,k)=>n+arr(k).filter(x=>x.deletedAt).length,0)
  };
 }
 function backupCountsTotal(c){
- return ["schedules","meals","exLogs","transactions","weights","notes","lists","todos","contacts","debits","debtPayments","sleepLogs"]
+ return ["schedules","meals","exLogs","transactions","weights","notes","lists","todos","contacts","debits","debtPayments","savingsRecords","sleepLogs"]
   .reduce((n,k)=>n+(Number(c&&c[k])||0),0);
 }
 function backupCountsText(c){
@@ -13502,7 +13652,7 @@ function backupCountsText(c){
   +"体重 "+n("weights")+"件・水 "+n("waterDays")+"日分（"+n("waterCups")+"杯）\n"
   +"メモ "+n("notes")+"件・リスト "+n("lists")+"件・Todo "+n("todos")+"件\n"
   +"連絡帳 "+n("contacts")+"件・フォルダ "+n("folders")+"件\n"
-  +"引き落とし "+n("debits")+"件・返済 "+n("debtPayments")+"件・睡眠 "+n("sleepLogs")+"件\n"
+  +"引き落とし "+n("debits")+"件・返済 "+n("debtPayments")+"件・貯金 "+n("savingsRecords")+"件・睡眠 "+n("sleepLogs")+"件\n"
   +"写真 "+n("photos")+"枚・ゴミ箱 "+n("trash")+"件\n"
   +"記録の合計 "+backupCountsTotal(c)+"件";
 }
@@ -13890,10 +14040,8 @@ function migrateDefaults(){
 setupGuideData();deviceChecksData();morningChecksData();
  /* v5.3.0: 生活保護費の内訳を「無ければ追加」で移行 */
  hogoSettings();
- /* v5.5.0: 返済タブのデータと「返済」カテゴリを「無ければ追加」で移行 */
- debtData();
- if(!data.expenseCats.some(c=>c.name==="返済"))
-  data.expenseCats.splice(Math.max(0,data.expenseCats.findIndex(c=>c.name==="その他")),0,{id:"exp-hensai",name:"返済",icon:"💸",color:"#8a76d6",archived:false});
+ /* 返済・貯金は個人の目安だけ。家計簿カテゴリや残高へ連動させない */
+ debtData();savingsData();
  /* v5.6.0: 弁当提案・引き落とし・睡眠を「無ければ追加」で移行 */
  bentoDismissedData();
  data.debits=debitsData().filter(x=>x&&typeof x==="object"&&typeof x.name==="string"&&x.name);
