@@ -143,7 +143,7 @@ details.acc .inner{padding-bottom:14px}
 .live{background:var(--surface);color:var(--ink);border-left:6px solid var(--red);border-radius:18px;padding:14px;text-align:center;margin:10px 0;box-shadow:0 4px 0 var(--line)}
 .live small{display:block;opacity:.9}.live b{font-size:36px}
 .progress{height:16px;background:var(--line);border-radius:999px;overflow:hidden}
-.progress i{display:block;height:100%;background:var(--ok);border-radius:999px;transition:width .3s}
+.progress i{display:block;height:100%;width:var(--p,0%);background:var(--ok);border-radius:999px;transition:width .3s}
 .waterbar{position:relative;height:22px;background:var(--tint-blue);border-radius:999px;margin:10px 0 6px}
 .waterbar i{display:block;height:100%;background:linear-gradient(90deg,#7fc4de,#3d9dbd);border-radius:999px;transition:width .3s;min-width:0}
 .waterbar.done i{background:linear-gradient(90deg,#6fc7a5,#3da97c)}
@@ -1853,13 +1853,13 @@ html[data-theme=dark] .home-top{background:linear-gradient(180deg,#274b63,#1c344
 /* v10.28.30: 水バー改良 */
 .homewater{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px;font-weight:700;font-size:16px}
 .homewater-track{flex:0 1 42%;height:12px;background:#e3e8f0;border-radius:99px;overflow:hidden}
-.homewater-track i{display:block;height:100%;background:#4aa3c7;border-radius:99px}
+.homewater-track i{display:block;height:100%;width:var(--p,0%);background:#4aa3c7;border-radius:99px}
 .homewater-btn{flex:1;min-height:44px;border:0;border-radius:999px;background:#eef1f6;color:#263146;font-size:22px;font-weight:800}
 .homewater-btn.plus{background:#e5736b;color:#fff}
 /* v10.28.31: 水ノルマ線 */
 .homewater-track{position:relative;overflow:visible}
 .homewater-track i{border-radius:99px}
-.homewater-track em{position:absolute;top:-4px;bottom:-4px;width:3px;background:#e5736b;border-radius:99px}
+.homewater-track em{position:absolute;left:var(--mark,0%);top:-4px;bottom:-4px;width:3px;background:#e5736b;border-radius:99px}
 /* v10.28.35: 振り返りの縦幅 */
 .review-acc>summary{padding:20px 18px}
 .review-acc .inner{padding:18px}
@@ -3176,7 +3176,7 @@ function debtAmountScrollHTML(selected,onPick){
   +'</div>';
 }
 function debtBarHTML(st){
- return '<div class="progress spacer-16"><i style="width:'+Math.min(100,Math.max(0,st.pct))+'%;background:#8a76d6"></i></div>';
+ return '<div class="progress spacer-16"><i style="--p:'+Math.min(100,Math.max(0,st.pct))+'%;background:#8a76d6"></i></div>';
 }
 function debtSummaryCardHTML(){
  const st=debtStats();
@@ -3936,7 +3936,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.36";
+const APP_VERSION="v10.37.37";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4795,7 +4795,7 @@ function addWater(n,date){
 /* v10.28.201: ホームと運動ページで共通の水ウィジェット。どちらで押しても同じ記録（data.water）を増減する */
 function homeWaterHTML(date,withId){
  const d=date||today(),cur=waterCupsOn(d),tg=waterTarget().cups,arg=d===today()?"":",'"+d+"'";
- return '<div class="homewater"'+(withId?' id="water-card"':"")+'><span>💧 水 '+(d===today()?"":dateLabel(d)+" ")+cur+'／'+tg+'杯</span><div class="homewater-track"><i style="width:'+Math.min(100,cur/tg*100)+'%"></i><em style="left:'+(5/tg*100)+'%"></em></div>'
+ return '<div class="homewater"'+(withId?' id="water-card"':"")+'><span>💧 水 '+(d===today()?"":dateLabel(d)+" ")+cur+'／'+tg+'杯</span><div class="homewater-track"><i style="--p:'+Math.min(100,cur/tg*100)+'%"></i><em style="--mark:'+(5/tg*100)+'%"></em></div>'
   +'<button type="button" class="homewater-btn" aria-label="1杯減らす" onclick="addWater(-1'+arg+')">−</button>'
   +'<button type="button" class="homewater-btn plus" aria-label="1杯増やす" onclick="addWater(1'+arg+')">＋</button></div>';
 }
@@ -8077,7 +8077,7 @@ function financeHTML(){
     const barPct=isHousing?(um2.housingTotal>0?amt/um2.housingTotal*100:0):(pct===null?(ms.expense?amt/ms.expense*100:0):pct);
     return '<div class="margin-8" role="button" tabindex="0" onclick="ui.finCatId=\''+cid+'\';ui.finCatType=\'expense\';render()"><div class="row row-plain"><span class="grow u-tal" ><b>'+finCatLabel(c)+'</b></span>'
      +'<b>'+yen(amt)+'</b><span class="muted value-right">'+pctTxt+'</span></div>'
-     +'<div class="progress spacer-10"><i style="width:'+Math.min(100,Math.max(0,barPct))+'%'+'"></i></div>'
+     +'<div class="progress spacer-10"><i style="--p:'+Math.min(100,Math.max(0,barPct))+'%'+'"></i></div>'
      +'</div>';
    }).join("")
   +(um2.configured?'<p class="muted note-top">％は使えるお金 '+yen(um2.usable)+(um2.estimate?"（見込み）":"")+' に対する割合です。家賃・管理費は必須のため、使えるお金からは除いています。</p>':"")
@@ -8095,7 +8095,7 @@ function financeHTML(){
     const barPct=ms.income?amt/ms.income*100:0;
     return '<div class="margin-8" role="button" tabindex="0" onclick="ui.finCatId=\''+cid+'\';ui.finCatType=\'income\';render()"><div class="row row-plain"><span class="grow u-tal" ><b>'+(c?esc(c.name):"その他")+'</b></span>'
      +'<b>'+yen(amt)+'</b><span class="muted value-right">'+pctTxt+'</span></div>'
-     +'<div class="progress spacer-10"><i style="width:'+Math.min(100,Math.max(0,barPct))+'%'+'"></i></div>'
+     +'<div class="progress spacer-10"><i style="--p:'+Math.min(100,Math.max(0,barPct))+'%'+'"></i></div>'
      +'</div>';
    }).join("")
   +"</div></details>";
@@ -8111,7 +8111,7 @@ function financeHTML(){
  h+='<div class="section-divider"><h3 class="section-title">食費予算</h3>'+helpBox("foodBudget");
  if(data.budgetFood>0){
   h+='<p class="margin-4">予算 '+yen(data.budgetFood)+'／使用 '+yen(foodUsed)+'／<b class="'+(data.budgetFood-foodUsed<0?"neg":"pos")+'">残り '+yen(data.budgetFood-foodUsed)+'</b></p>'
-   +'<div class="progress'+(foodUsed>data.budgetFood?" over":"")+'"><i style="width:'+Math.min(100,foodUsed/data.budgetFood*100)+'%"></i></div>'
+   +'<div class="progress'+(foodUsed>data.budgetFood?" over":"")+'"><i style="--p:'+Math.min(100,foodUsed/data.budgetFood*100)+'%"></i></div>'
    +(foodUsed>data.budgetFood?'<p class="error-margin">⚠️ 食費予算を '+yen(foodUsed-data.budgetFood)+' 超えています</p>':"")
    +(cartFood?'<p class="muted">買い物カートの食費 '+yen(cartFood)+' を確定すると、残りは '+yen(data.budgetFood-foodUsed-cartFood)+' になります。</p>':"");
  }else h+='<p class="muted">今月の食費は '+yen(foodUsed)+' です。月予算を設定すると残りが分かります。</p>';
@@ -12744,6 +12744,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.37","Bグループ：進捗バーの動的な値をCSS変数へ寄せ、データ対応を整理。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.36","送信保留まわりの未使用CSSを削除。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.35","Aグループ：送信まわりの未使用関数を削除し、入口と移行コードを整理。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.34","モコに送るメモと送信保留の入口を削除。直接チャットで伝える形に整理。既存の記録はそのまま"],
