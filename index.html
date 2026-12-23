@@ -1934,11 +1934,12 @@ details.acc.usable-acc .usable-label{font-size:20px;font-weight:900}
 .quick-tile b{font-size:16px;line-height:1.35}
 .quick-tile small{color:var(--ink);opacity:.85;font-size:12.5px;line-height:1.4}
 /* v10.28.201: 簡易家計簿 */
-.budrow{display:flex;align-items:center;gap:8px;margin:8px 0}
+.budrow{display:flex;align-items:center;gap:6px;margin:5px 0}
+.budget-card{padding:12px;margin-bottom:10px}.budget-note{margin:0 0 8px}.budget-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .budrow .bud-name{flex:1;min-width:0}
 .budrow .bud-amt{width:7.5em;flex:none;text-align:right}
-.budrow .bud-del{flex:none;min-width:44px;min-height:44px}
-.bud-total{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:18px;margin:12px 0}
+.budrow .bud-del{flex:none;min-width:40px;min-height:40px}
+.bud-total{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:18px;margin:6px 0}
 </style>
 
 <style id="my-life-ios-v10-29">
@@ -2432,7 +2433,7 @@ function undoComplete(){
 function backBtnHTML(){
  if(tab==="home"||tab==="quickinput"||tab==="search"||ui.wiz||ui.draft||!(ui.navStack&&ui.navStack.length))return "";
  if(ui.todoListForm||ui.todoFormOpen||ui.schedFormOpen||ui.finFormOpen||ui.mealForm||ui.exFormOpen||ui.contactFormOpen||ui.folderCreate)return "";
- if(tab==="finance")return "";
+ if(tab==="finance"||tab==="budget")return "";
  return '<button type="button" class="back-fab" aria-label="前のページへ戻る" onclick="backNav()">←</button>';
 }
 function backNav(){
@@ -3691,7 +3692,7 @@ function budgetToggleDebits(on){
 }
 function budgetDebitsHTML(){
  const list=(Array.isArray(data.debits)?data.debits:[]).slice().sort((a,b)=>(a.day||0)-(b.day||0));
- let h='<div class="card"><details class="acc" ontoggle="ui.budgetDebitsOpen=this.open"'+(ui.budgetDebitsOpen?" open":"")+'>'
+ let h='<div class="card budget-card"><details class="acc" ontoggle="ui.budgetDebitsOpen=this.open"'+(ui.budgetDebitsOpen?" open":"")+'>'
   +'<summary>引き落とし（'+list.length+'件・合計 '+yen(budgetDebitsTotal())+'）</summary><div class="inner">';
  h+=list.length?list.map(d=>'<div class="row"><span class="grow u-tal" ><b>'+esc(d.name||"")+'</b><small>毎月'+esc(d.day||"")+'日</small></span><b>'+yen(Number(d.amount)||0)+'</b></div>').join("")
   :'<p class="muted">登録済みの引き落としはありません。お金の「固定費・引き落とし・集計」から登録できます。</p>';
@@ -3726,20 +3727,20 @@ if(t){const d=budgetTotal();t.textContent=(d<0?"−":"")+yen(Math.abs(d))}
 function budgetHTML(){
 const items=budgetData().items;
 let h=appHeadHTML({title:"📒 簡易家計簿"});
-h+='<div class="card"><p class="muted u-m0" >目安をメモするページです。ここに入れた金額は、お金・残高・使えるお金など、ほかの画面には反映されません。</p></div>';
+h+='<p class="muted budget-note">目安用・他データ非連携</p>';
 const section=(kind,label)=>{
 const list=items.filter(x=>x.kind===kind);
-let x='<div class="card"><p class="group-label mt-0">'+label+'</p>';
+let x='<div class="card budget-card"><div class="budget-head"><p class="group-label mt-0">'+label+'</p><button type="button" class="btn small blue" onclick="budgetAdd(\''+kind+'\')">＋ 追加</button></div>';
 x+=list.length?list.map(it=>'<div class="budrow"><input type="text" class="bud-name" data-bud-id="'+esc(it.id)+'" id="bud-n-'+esc(it.id)+'" value="'+esc(it.name||"")+'" placeholder="項目（例：'+(kind==="income"?"給料":"食費")+'）" aria-label="項目名" oninput="budgetInput(this)" onchange="budgetSet('+jsArg(it.id)+',\'name\',this.value)">'
 +'<input type="text" inputmode="numeric" class="bud-amt" data-bud-id="'+esc(it.id)+'" value="'+esc(it.amount?fmtAmt(it.amount):"")+'" placeholder="0" aria-label="金額" oninput="fmtMoney(this);budgetInput(this)" onchange="budgetSet('+jsArg(it.id)+',\'amount\',this.value)"><span>円</span>'
 +'<button type="button" class="btn small bud-del" aria-label="この項目を削除" onclick="budgetDel('+jsArg(it.id)+')">🗑</button></div>').join("")
-:'<p class="muted">まだ項目がありません。下のボタンから追加できます。</p>';
-x+='<button type="button" class="btn blue full" onclick="budgetAdd(\''+kind+'\')">＋ '+label+'の項目を追加</button></div>';
+:'<p class="muted">まだ項目がありません。右上の＋から追加できます。</p>';
+x+='</div>';
 return x;
 };
 h+=section("income","収入")+section("expense","支出")+budgetDebitsHTML();
-h+='<div class="card">'+budgetTotalsHTML()
-+'<button type="button" class="btn primary full" onclick="budgetCopy()">📋 コピーする</button></div>';
+h+='<div class="card budget-card">'+budgetTotalsHTML()
++'<button type="button" class="btn primary full" style="min-height:44px;margin-top:6px" onclick="budgetCopy()">📋 コピーする</button></div>';
 return h;
 }
 function budgetInput(el){
@@ -4059,7 +4060,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.34";
+const APP_VERSION="v10.38.35";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12934,6 +12935,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.35","簡易家計簿を1画面に収めやすくした。説明を1行の注記に短縮し、項目追加を見出し横の小さいボタンにし、行・合計・引き落としの余白を詰めた。簡易家計簿では左の戻るボタンを出さず文字への被りを防いだ"],
  ["2026年12月24日","v10.38.34","残高不足アラートの閉じるボタンが効かない問題を直した。閉じたら同じ内容では再表示せず、金額や口座が変わるか、もう一度保存を試したときだけ再び出す。PayPay不足の案内にも閉じるボタンを付けた"],
  ["2026年12月24日","v10.38.33","返済タブで元金0円・履歴0件の初期状態は完済表示にせず、元金入力を案内するようにした。残り0円時は返済シミュレーションを折りたたみ、返済額チップは折り返し、元金・シミュレーション入力欄を入力ボックス風に揃えた"],
  ["2026年12月24日","v10.38.32","ヘッダーをタイトル行と日付行の上下2段に戻した。日付は西暦・和暦とも省略せず横幅いっぱいに1行表示し、バージョン・ウィジェットは小さめのピルで縦余白を詰めて見切れを防いだ"],
