@@ -2305,7 +2305,7 @@ function seed(){return{
   {id:"quick-asagohan",kind:"mealSet",setId:"set-asagohan",setName:"朝ごはん",mealType:"breakfast",label:"朝ごはん",icon:"🌅"},
   {id:"quick-bangohan",kind:"mealSet",setId:"set-bangohan",setName:"晩ごはん",mealType:"dinner",label:"晩ごはん",icon:"🌙"},
   {id:"quick-walk30",kind:"exercise",exTypeId:"walk",minutes:30,label:"散歩30分",icon:"🏃"}],
- water:{},display:{fontScale:"normal",autoNightDark:true,handMode:"left",reduceMotion:false,memoTodoSide:"memo",swipeNav:true},homePins:[],homeLayout:{maxRows:3,widgets:[{id:"weather",visible:true},{id:"progress",visible:true},{id:"quickmemo",visible:true}],apps:[{id:"schedule",visible:true,size:"1x1"},{id:"meal",visible:true},{id:"exercise",visible:true},{id:"memo",visible:true},{id:"trend",visible:true},{id:"finance",visible:true},{id:"budget",visible:true},{id:"contacts",visible:true},{id:"quickinput",visible:true},{id:"settings",visible:true},{id:"feedback",visible:true},{id:"pending",visible:true}]},
+ water:{},display:{fontScale:"normal",autoNightDark:true,handMode:"left",reduceMotion:false,memoTodoSide:"memo",swipeNav:true},homePins:[],homeLayout:{maxRows:3,widgets:[{id:"weather",visible:true},{id:"progress",visible:true},{id:"quickmemo",visible:true}],apps:[{id:"schedule",visible:true,size:"1x1"},{id:"meal",visible:true},{id:"exercise",visible:true},{id:"memo",visible:true},{id:"trend",visible:true},{id:"finance",visible:true},{id:"budget",visible:true},{id:"contacts",visible:true},{id:"quickinput",visible:true},{id:"settings",visible:true}]},
  fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:0,payments:[]},setupGuide:{skipped:{},doneSteps:[]},deviceChecks:{},morningChecks:{},bentoDismissed:{},debits:[],sleepLogs:[],sleepPending:null,usage:{},drafts:{},weatherCache:null,lastBackupAt:"",backupSkipUntil:"",simpleBudget:{items:[]},lightWorkKcalDone:false,defaultListsDone:true,defaultContactFoldersDone:true,fixFolderDone:true,fixFolderRenameDone:true,folders:[{id:"default-folder-fix",name:"muse専用 修正依頼",parentId:"",scope:"memo",deletedAt:null,stars:0,sortOrder:999,archived:false,locked:false,tags:[],color:"",updatedAt:0}],notes:[],todos:[],contacts:[],memoCats:[],memoTpls:[],pendingSends:[]
 }}
 let storageOK=true;
@@ -3677,13 +3677,12 @@ function appsHTML(){
  const groups=[
   ["計画",[["schedule","📅","予定","今日からの予定"]]],
   ["記録",[["meal","🍚","食事","朝・昼・夜・間食"],["exercise","🏃","運動","有酸素・筋トレ・水"],["memo","📝","メモ","メモ・リスト"],["trend","✨","インサイト","傾向をまとめて見る"]]],
-  ["暮らし",[["finance","👛","家計簿","収入・支出・残高"],["budget","📒","簡易家計簿","目安の計算・コピー"],["contacts","📇","連絡帳","病院・お店など"],["quickinput","✏️","かんたん入力","短い言葉で記録"],["settings","⚙️","設定","表示・バックアップ"],["feedback","💬","フィードバック","修正をまとめて送る"],["pending","●","送信保留","選んでまとめて送る"]]]
+  ["暮らし",[["finance","👛","家計簿","収入・支出・残高"],["budget","📒","簡易家計簿","目安の計算・コピー"],["contacts","📇","連絡帳","病院・お店など"],["quickinput","✏️","かんたん入力","短い言葉で記録"],["settings","⚙️","設定","表示・バックアップ"]]]
  ];
  let h=appHeadHTML({title:"アプリ"}),i=0;
  for(const [g,tiles] of groups){
   h+='<p class="group-label">'+g+'</p><div class="app-tiles">'
    +tiles.map(([id,icon,name,sub])=>'<button type="button" class="app-tile" style="background:'+["#dff3e6","#ffe4cf","#dbeafe","#ffe1e1","#fff0c2","#e6defc"][(i++)%6]+'" onclick="go(\''+id+'\')"><span class="app-ico">'+icon+'</span>'
-    +((id==="memo"||id==="pending")&&pendingTotal()?'<span class="send-pending-badge">● 送信保留 '+pendingTotal()+'</span>':"")
     +'<b>'+name+'</b><small>'+sub+'</small></button>').join("")
    +'</div>';
  }
@@ -3950,7 +3949,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.33";
+const APP_VERSION="v10.37.34";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4346,8 +4345,6 @@ function drawerHTML(){
   +drawerItemHTML("🔍","横断検索","メモ・予定・家計簿・連絡帳・Todo","drawerGo('search')",tab==="search","")
   +drawerItemHTML("✏️","かんたん入力","短い言葉で記録","drawerGo('quickinput')",tab==="quickinput","","quickinput")
   +drawerItemHTML("📒","簡易家計簿","目安の計算・コピー","drawerGo('budget')",tab==="budget","","budget")
-  +drawerItemHTML("💬","フィードバック","修正をまとめて送る","drawerGo('feedback')",tab==="feedback","","feedback")
-  +drawerItemHTML("●","送信保留","選んでまとめて送る","drawerGo('pending')",tab==="pending",pendingTotal()?badgeLabel(pendingTotal()):"","pending")
   +'<p class="drawer-foot">記録はこの端末の中に保存されます。<br>右のスイッチでホームへの表示を切り替えられます。</p>'
   +'</aside></div>';
  return h;
@@ -4878,7 +4875,7 @@ function render(){
  if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
  const prevExSheet=appEl&&appEl.querySelector?appEl.querySelector(".todo-sheet.ex-sheet"):null;
  const prevExScroll=prevExSheet?prevExSheet.scrollTop:null;
- try{$("app").innerHTML=warn+(ui.dupCheck?dupCheckHTML():"")+(typeof tutorialClearHTML==="function"?tutorialClearHTML():"")+(ui.tutorialPopup?'<div class="tutorial-popup" onclick="ui.tutorialPopup=null;render()">チュートリアル成功！<br><small>'+esc(ui.tutorialPopup)+'</small></div>':"")+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"") +(ui.photoViewId?photoViewerHTML():"")+(ui.folderCreate?folderCreateSheetHTML():"")+quickAddHTML()+backBtnHTML()+feedbackFabHTML()+(ui.fbOpen?feedbackSheetHTML():"")+(ui.imgView?imageViewerHTML():"");
+ try{$("app").innerHTML=warn+(ui.dupCheck?dupCheckHTML():"")+(typeof tutorialClearHTML==="function"?tutorialClearHTML():"")+(ui.tutorialPopup?'<div class="tutorial-popup" onclick="ui.tutorialPopup=null;render()">チュートリアル成功！<br><small>'+esc(ui.tutorialPopup)+'</small></div>':"")+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"") +(ui.photoViewId?photoViewerHTML():"")+(ui.folderCreate?folderCreateSheetHTML():"")+quickAddHTML()+backBtnHTML()+(ui.imgView?imageViewerHTML():"");
   if(prevExScroll!==null&&appEl.querySelector){const ns=appEl.querySelector(".todo-sheet.ex-sheet");if(ns){ns.scrollTop=prevExScroll;ns.scrollLeft=0}}}
  catch(err){$("app").innerHTML=warn+'<div class="card"><h2 class="h2">⚠️ 表示エラー</h2><p class="muted">'+esc(err&&err.message||err)+'</p><button type="button" class="btn primary full" onclick="go(\'home\')">ホームへ戻る</button></div>'}
  if(typeof window!=="undefined"&&window.scrollX)window.scrollTo(0,window.scrollY||0);
@@ -5982,7 +5979,7 @@ const HOME_WIDGETS=[["morning","朝の確認"],["weather","天気"],["now","NOW"
 const HOME_APPS=[["schedule","📅","予定","#ffe1e1"],["meal","🍚","食事","#ffe4cf"],["exercise","🏃","運動","#dff3e6"],
  ["memo","📝","メモ","#fff0c2"],["trend","✨","インサイト","#e6defc"],["finance","👛","家計簿","#dbeafe"],
  ["budget","📒","簡易家計簿","#dff3e6"],["contacts","📇","連絡帳","#ffe1e1"],["quickinput","✏️","かんたん入力","#fff0c2"],
- ["settings","⚙️","設定","#e6defc"],["feedback","💬","フィードバック","#dbeafe"],["pending","●","送信保留","#ffe4cf"],
+ ["settings","⚙️","設定","#e6defc"],
  ["health","🌡️","体調・睡眠","#dff3e6"]];
 const HOME_ICON_SIZES={"1x1":[1,1],"1x2":[2,1],"2x2":[2,2]};
 function homeIconPlacement(layout){
@@ -6052,7 +6049,7 @@ function toggleHomeLayoutItem(kind,id,el){
 }
 const HOME_APP_GROUPS=[["計画・記録",["schedule","meal","exercise","memo","trend"]],
  ["暮らし",["finance","budget","contacts","quickinput"]],
- ["管理・その他",["settings","feedback","pending","health"]]];
+ ["管理・その他",["settings","health"]]];
 function moveHomeLayoutItem(kind,id,dir){
  const _sy=window.scrollY;requestAnimationFrame(()=>window.scrollTo(0,_sy));
  ui._hlId=id;
@@ -10723,8 +10720,6 @@ function memoRowHTML(entry,opts){
   +(meta?'<span class="mm-meta">'+esc(meta)+"</span>":"")+"</span>";
  const imp=isF?(item.stars||0):noteImportance(item);
  if(imp)h+='<span class="mm-stars">'+"★".repeat(imp)+"</span>";
- const pend=isF?folderPendingCount(item.id):(item.sendPending?1:0);
- if(pend)h+='<span class="send-pending-badge" aria-label="送信保留'+pend+'件">● 送信保留'+(isF&&pend>1?" "+pend:"")+'</span>';
  if(!isF&&normalizeUrl(item.url))h+='<a class="mm-menu-btn link-center" aria-label="URLを開く" title="URLを開く" href="'+esc(normalizeUrl(item.url))+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">URL</a>';
  h+='<button type="button" class="mm-menu-btn" aria-label="メニュー" onclick="event.stopPropagation();openMemoMenu('+jsArg(kind)+','+jsArg(item.id)+')">…</button></div>';
  return h;
@@ -10811,10 +10806,6 @@ function memoMainHTML(){
  const q=(ui.memoQuery||"").trim();
  const inFolder=!!curId&&!q;
  let h=memoHeadHTML(q?"🔍 検索":cur?esc(cur.name):isListPage?"📋 リスト":"📒 メモ帳");
- const pendCount=isListPage?0:pendingTotal();
- if(pendCount)h+='<button type="button" class="send-pending-banner" onclick="go(\'pending\')">'
-  +'<span class="send-pending-badge">●</span><span>送信保留が'+pendCount+'件あります</span>'
-  +'<span class="ml-auto">選んで送る ›</span></button>';
  if(inFolder)h+='<div class="mm-crumb"><button class="btn small" onclick="memoBack()">‹ 戻る</button>'
   +'<span class="path">現在：'+esc(folderPath(curId))+"</span>"
   +'<button class="btn small ml-auto" onclick="ui.noteFolderId=\'\';render()">全体へ</button>'
@@ -11153,8 +11144,6 @@ function noteEditorHTML(){
  }
  h+='<div class="formactions nobar"><div class="mm-savestate no-top-border" id="mm-savestate">'+esc(ui.memoSaveState||"保存済み")
   +(n.updatedAt?" ・ 更新 "+new Date(n.updatedAt).toLocaleString("ja-JP"):"")+"</div>"
-  +'<button class="btn full" onclick="toggleSendPending()">'+(n.sendPending?"● 送信保留中（タップで解除）":"送信保留にする")+'</button>'
-  +'<button class="btn full" onclick="memoSendToMuse()">museに送る</button>'
   +'<button class="btn primary full" onclick="closeNoteEditor()">‹ 一覧へ戻る'+(saveFailed?"（⚠️ 保存できていません）":"（自動で保存済み）")+'</button></div>';
  return h+"</div>";
 }
@@ -13094,6 +13083,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.34","モコに送るメモと送信保留の入口を削除。直接チャットで伝える形に整理。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.33","食事セット追加時の壊れた項目エラーを修正。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.32","CSSの完全一致した重複を整理し、残りは上書き順として記録。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.31","CSSの上書き済み重複を整理。既存の記録はそのまま"],
