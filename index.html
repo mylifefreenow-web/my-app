@@ -2089,6 +2089,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue);outl
 .home-app{border:0;background:none;padding:4px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:44px;-webkit-tap-highlight-color:transparent}
 .home-app:active{transform:scale(.95);filter:brightness(.96)}
 .home-app-ico{position:relative;width:58px;height:58px;border-radius:14px;display:grid;place-items:center;font-size:28px;border:1px solid var(--line)}
+.home-app.size-1x2{grid-column:span 2}.home-app.size-2x2{grid-column:span 2;grid-row:span 2}.home-app.wide-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:10px;align-items:flex-start;text-align:left}.home-app.wide-card .home-app-label{font-size:16px}.home-app-info{font-size:13px;color:var(--sub)}.home-size-row{display:flex;gap:6px;align-items:center;margin:2px 0 8px 34px;flex-wrap:wrap}.home-size-row .chip[disabled]{opacity:.35}.home-size-note{font-size:13px;color:var(--sub)}
 .home-app-label{font-size:11px;font-weight:700;color:var(--ink);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.4px}
 .home-app-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:999px;background:var(--red,#e5484d);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px}
 .home-edit-panel .group-label{margin:12px 0 4px}
@@ -3953,7 +3954,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.7";
+const APP_VERSION="v10.37.8";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4086,7 +4087,7 @@ function saveCondition(score){
 }
 function setAllHomeVisible(on){
  const layout=homeLayout();
- layout.widgets.forEach(x=>x.visible=on);layout.apps.forEach(x=>x.visible=on);if(on){const w=layout.widgets.find(x=>x.id==="water");if(w)w.visible=false}
+ layout.widgets.forEach(x=>x.visible=on);layout.apps.forEach(x=>x.visible=on);if(on){const w=layout.widgets.find(x=>x.id==="water");if(w)w.visible=false;if(!homeLayoutFits(layout)){toast("ここに広げる空きスペースがありません。周りのアイコンを移動してからお試しください。");return}}
  data.homeLayout=layout;save();render();toast(on?"全てONにしました":"全てOFFにしました");
 }
 const DOCK_OPTIONS=[["homebtn","◯","ホーム"],["home","🏠","今日"],["timeline","🕐","履歴"],["quickadd","＋","追加"],["search","🔍","検索"]];
@@ -4124,7 +4125,14 @@ function widgetRoomHTML(){
      +'<button type="button" class="chip" '+(idx===vis.length-1?"disabled style=\"opacity:.35\"":"")+' onclick="moveHomeLayoutItem(&#39;apps&#39;,&#39;'+id+'&#39;,1)">右</button></span>'
     :'<span class="chip">非表示</span>';
   }
-  const menu="";
+  let menu="";
+  if(kind==="apps"&&it.visible&&!(typeof folderOf==="function"&&folderOf(id))){
+   menu='<div class="home-size-row">'+["1x1","1x2","2x2"].map(sz=>{
+    const trial=JSON.parse(JSON.stringify(layout));trial.apps.find(v=>v.id===id).size=sz;
+    const ok=homeLayoutFits(trial);
+    return '<button type="button" class="chip'+((it.size||"1x1")===sz?" on":"")+'" '+(ok?"":"disabled")+' onclick="setHomeIconSize(\''+id+'\',\''+sz+'\')">'+sz.replace("x","×")+'</button>';
+   }).join("")+(["1x2","2x2"].some(sz=>{const t=JSON.parse(JSON.stringify(layout));t.apps.find(v=>v.id===id).size=sz;return !homeLayoutFits(t)})?'<span class="home-size-note">空きスペース不足</span>':"")+'</div>';
+  }
   return '<div class="ug51">'
    +'<span aria-label="ドラッグで並べ替え" class="ug52" onpointerdown="startRowDrag(event,&#39;'+kind+'&#39;,&#39;'+id+'&#39;)">≡</span>'
    +'<span class="ug53">'+esc(name)+'</span>'+badge+homeSwitchHTML(kind,id,it.visible,name)+'</div>'+menu;
@@ -5981,13 +5989,38 @@ const HOME_APPS=[["schedule","📅","予定","#ffe1e1"],["meal","🍚","食事",
  ["budget","📒","簡易家計簿","#dff3e6"],["contacts","📇","連絡帳","#ffe1e1"],["quickinput","✏️","かんたん入力","#fff0c2"],
  ["settings","⚙️","設定","#e6defc"],["feedback","💬","フィードバック","#dbeafe"],["pending","●","送信保留","#ffe4cf"],
  ["health","🌡️","体調・睡眠","#dff3e6"]];
+const HOME_ICON_SIZES={"1x1":[1,1],"1x2":[2,1],"2x2":[2,2]};
+function homeIconPlacement(layout){
+ const cols=4,rows=layout.maxRows||3,grid=Array.from({length:rows},()=>Array(cols).fill(null)),seen=new Set(),place={};
+ for(const x of layout.apps.filter(v=>v.visible)){
+  const f=typeof folderOf==="function"?folderOf(x.id):null;
+  const key=f?"folder:"+f.id:x.id;
+  if(seen.has(key))continue;seen.add(key);
+  const size=f?"1x1":(x.size||"1x1"),[w,h]=HOME_ICON_SIZES[size]||[1,1];
+  let done=false;
+  for(let r=0;r<=rows-h&&!done;r++)for(let c=0;c<=cols-w;c++){
+   let ok=true;
+   for(let rr=r;rr<r+h;rr++)for(let cc=c;cc<c+w;cc++)if(grid[rr][cc])ok=false;
+   if(ok){for(let rr=r;rr<r+h;rr++)for(let cc=c;cc<c+w;cc++)grid[rr][cc]=key;place[key]={row:r+1,col:c+1,w,h,size};done=true;break}
+  }
+  if(!done)return null;
+ }
+ return place;
+}
+function homeLayoutFits(layout){return !!homeIconPlacement(layout)}
+function setHomeIconSize(id,size){
+ const layout=homeLayout(),it=layout.apps.find(x=>x.id===id);if(!it)return;
+ const old=it.size;it.size=size;
+ if(!homeLayoutFits(layout)){it.size=old;toast("ここに広げる空きスペースがありません。周りのアイコンを移動してからお試しください。");render();return}
+ data.homeLayout=layout;save();render();toast("サイズを変更しました");
+}
 function homeLayout(){
  const norm=(list,defs)=>{
   const out=[],seen=new Set();
   if(Array.isArray(list))for(const x of list){
    if(!x||typeof x!=="object"||seen.has(x.id))continue;
    if(!defs.some(d=>d[0]===x.id))continue;
-   seen.add(x.id);out.push({id:x.id,visible:x.visible!==false});
+   seen.add(x.id);out.push({id:x.id,visible:x.visible!==false,size:["1x1","1x2","2x2"].includes(x.size)?x.size:"1x1"});
   }
   const visCount=out.filter(x=>x.visible).length;
   const newVisible=false;
@@ -5995,7 +6028,7 @@ function homeLayout(){
   return out;
  };
  const cur=(data.homeLayout&&typeof data.homeLayout==="object"&&!Array.isArray(data.homeLayout))?data.homeLayout:{};
- const layout={widgets:norm(cur.widgets,HOME_WIDGETS),apps:norm(cur.apps,HOME_APPS)};
+ const layout={widgets:norm(cur.widgets,HOME_WIDGETS),apps:norm(cur.apps,HOME_APPS),maxRows:Math.min(6,Math.max(1,parseInt(cur.maxRows)||3))};
  if(!data._homeResetV51){layout.widgets.forEach(x=>x.visible=false);layout.apps.forEach(x=>x.visible=false);data._homeResetV51=true}
  data.homeLayout=layout;
  return layout;
@@ -6009,7 +6042,9 @@ function toggleHomeLayoutItem(kind,id,el){
   if(other){const nm=(HOME_WIDGETS.find(w=>w[0]===other.id)||[])[1]||other.id;
    toast(nm+" が表示中のため追加できません");return}
  }
- it.visible=!it.visible;data.homeLayout=layout;save();ui._hlId=id;ui._hlAt=Date.now();
+ it.visible=!it.visible;
+ if(kind==="apps"&&it.visible&&!homeLayoutFits(layout)){it.visible=false;toast("ここに広げる空きスペースがありません。周りのアイコンを移動してからお試しください。");return}
+ data.homeLayout=layout;save();ui._hlId=id;ui._hlAt=Date.now();
  if(el&&el.classList){el.classList.toggle("on",it.visible);el.setAttribute("aria-checked",String(it.visible))}
  const dr=document.querySelector?document.querySelector(".drawer"):null;
  const keepScroll=dr?dr.scrollTop:null,keepY=window.scrollY||0;
@@ -6032,6 +6067,7 @@ function moveHomeLayoutItem(kind,id,dir){
  if(kind==="apps"&&list[i].visible){while(j>=0&&j<list.length&&!list[j].visible)j+=dir}
  if(j<0||j>=list.length)return;
  const tmp=list[i];list[i]=list[j];list[j]=tmp;
+ if(kind==="apps"&&!homeLayoutFits(layout)){list[j]=list[i];list[i]=tmp;toast("ここに広げる空きスペースがありません。周りのアイコンを移動してからお試しください。");return}
  data.homeLayout=layout;save();render();
 }
 function homeSwitchHTML(kind,id,visible,label){
@@ -6101,6 +6137,7 @@ function homeAppGridHTML(layout){
  const visible=layout.apps.filter(x=>x.visible);
  if(!visible.length)return ui.homeEdit?'<p class="muted">表示中のアイコンがありません。</p>':"";
  const seenFolder=new Set();
+ const placement=homeIconPlacement(layout)||{};
  const cells=visible.map(x=>{
   const f=folderOf(x.id);
   if(f){
@@ -6117,13 +6154,14 @@ function homeAppGridHTML(layout){
   const app=HOME_APPS.find(a=>a[0]===x.id);
   const badge=(x.id==="pending"||x.id==="memo")&&pendingTotal()
    ?'<span class="home-app-badge">'+badgeLabel(pendingTotal())+'</span>':"";
-  return '<button type="button" class="home-app ug106" onclick="if(ui._lpFired){ui._lpFired=false;return}go('+jsArg(x.id)+')"'
+  const pl=placement[x.id]||{row:1,col:1,size:"1x1"};const wide=pl.size!=="1x1";
+  return '<button type="button" class="home-app ug106 size-'+pl.size+(wide?" wide-card":"")+'" style="grid-row:'+pl.row+" / span "+pl.h+';grid-column:'+pl.col+" / span "+pl.w+'" onclick="if(ui._lpFired){ui._lpFired=false;return}go('+jsArg(x.id)+')"'
    +''
    +' onpointerdown="startIconLongPress(&#39;'+x.id+'&#39;)" onpointerup="cancelIconLongPress()" onpointerleave="cancelIconLongPress()" onpointercancel="cancelIconLongPress()"'
    +' ontouchstart="startIconLongPress(&#39;'+x.id+'&#39;)" ontouchend="cancelIconLongPress()" ontouchcancel="cancelIconLongPress()"'
    +' oncontextmenu="event.preventDefault();return false" aria-label="'+esc(app[2])+'">'
    +'<span class="home-app-ico" style="background:'+(IOS_ICON_COLORS[x.id]||"#8E8E93")+';border:0">'+iosSVG(x.id,34)+badge+'</span>'
-   +'<span class="home-app-label">'+esc(app[2])+'</span></button>';
+   +'<span class="home-app-label">'+esc(app[2])+'</span>'+(wide?'<span class="home-app-info">タップで開く</span>':"")+'</button>';
  }).join("");
  let sheet="";
  if(ui.folderPick){
@@ -6218,12 +6256,17 @@ function saveFolderName(id,del){
 }
 function removeFromFolder(fid,id){
  const f=homeFolders().find(v=>v.id===fid);if(!f)return;
+ const _old=JSON.stringify(data.homeFolders);
  f.items=f.items.filter(v=>v!==id);if(f.items.length>=2)if(!f._named&&!f._noname)f.name=autoFolderName(f.items);
  if(f.items.length<2){data.homeFolders=homeFolders().filter(v=>v.id!==fid);ui.folderOpen=null}
+ if(!homeLayoutFits(homeLayout())){data.homeFolders=JSON.parse(_old);toast("ここに広げる空きスペースがありません。周りのアイコンを移動してからお試しください。");return}
  save();render();toast("フォルダから外しました");
 }
 function dissolveFolder(id){
- data.homeFolders=homeFolders().filter(f=>f.id!==id);save();ui.folderOpen=null;render();toast("フォルダを解除しました");
+ const _old=JSON.stringify(data.homeFolders);
+ data.homeFolders=homeFolders().filter(f=>f.id!==id);
+ if(!homeLayoutFits(homeLayout())){data.homeFolders=JSON.parse(_old);toast("ここに広げる空きスペースがありません。周りのアイコンを移動してからお試しください。");return}
+ save();ui.folderOpen=null;render();toast("フォルダを解除しました");
 }
 function homeLayoutHTML(){
  const layout=homeLayout();
@@ -13054,6 +13097,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.8","ホームアイコンのウィジェット変形（1×1/1×2/2×2、最大3行）を追加。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.7","テンキーの000ワイドキーを修正。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.6","家計簿の金額入力を日本円用4x4テンキーに刷新。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.5","予定の開始・終了枠を縦並びにして日時重なりを修正。既存の記録はそのまま"],
