@@ -1036,8 +1036,8 @@ html[data-theme=dark] .todotap2 .duesmall.due-today{color:#e8c15a}
 .todo-addbtn{width:58px;height:58px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:34px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 4px 0 var(--blue-d),0 8px 18px rgba(0,0,0,.18);flex:none}
 .todo-addbtn:active,.todo-trashbtn:active{transform:translateY(2px);box-shadow:none}
 .todo-donehead{display:flex;align-items:center;gap:8px;margin:14px 2px 4px;font-weight:900;color:var(--sub)}
-.todo-sheet-back{position:fixed;inset:0;background:#0f1117;z-index:44}
-.todo-sheet{position:fixed;left:0;right:0;bottom:0;z-index:45;background:#0f1117;opacity:1;backdrop-filter:none;border-radius:24px 24px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom));max-height:88dvh;overflow-y:auto;box-shadow:0 -8px 30px rgba(43,54,80,.25)}
+.todo-sheet-back{position:fixed;inset:0;background:var(--bg);z-index:44}
+.todo-sheet{position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--bg);opacity:1;backdrop-filter:none;border-radius:24px 24px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom));max-height:88dvh;overflow-y:auto;box-shadow:0 -8px 30px rgba(43,54,80,.25)}
 .todo-sheet-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .todo-sheet-head b{font-size:16px}
 .todo-sheet-head .sp{flex:1}
@@ -1052,7 +1052,7 @@ html[data-theme=dark] .todotap2 .duesmall.due-today{color:#e8c15a}
 .edit-sheet .formactions{bottom:0;margin-left:0;margin-right:0}
 .edit-sheet .livebar{position:sticky;left:auto;right:auto;bottom:6px;margin:10px 0 0;max-width:none;z-index:6}
 .edit-sheet .livebar-spacer{display:none}
-.edit-sheet .todo-sheet-head{position:sticky;top:-14px;background:#0f1117;padding:14px 0 8px;margin:-14px 0 8px;z-index:7}
+.edit-sheet .todo-sheet-head{position:sticky;top:-14px;background:var(--bg);padding:14px 0 8px;margin:-14px 0 8px;z-index:7}
 .rowtap{cursor:pointer}
 .rowtap:active{background:var(--tint-blue)}
 /* v10.2.1: 運動・食事カードの記録表示がはみ出さないよう改行を許可 */
@@ -3903,7 +3903,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.2";
+const APP_VERSION="v10.38.3";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4790,7 +4790,7 @@ function badgeHTML(n){
 /* v10.2.0: 下からの編集シート（Todo・予定と同じ方式を他カテゴリにも） */
 function editSheetHTML(title,closeFn,inner,deleteFn,extraClass){
  return '<div class="todo-sheet-back" onclick="'+closeFn+'"></div>'
-  +'<div class="todo-sheet edit-sheet'+(extraClass?" "+extraClass:"")+'" style="background:#0f1117;opacity:1" role="dialog" aria-label="'+esc(title)+'">'
+  +'<div class="todo-sheet edit-sheet'+(extraClass?" "+extraClass:"")+'" style="background:var(--bg);opacity:1" role="dialog" aria-label="'+esc(title)+'">'
   +'<div class="todo-sheet-head">'
   +'<button type="button" class="sheet-close" aria-label="閉じる" onclick="'+closeFn+'">✕ 閉じる</button>'
   +'<b>'+esc(title)+'</b><span class="sp"></span>'
@@ -12772,6 +12772,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.38.3","シート背景をテーマ色に戻した。既存の記録はそのまま"],
  ["2026年12月23日","v10.38.2","追加シートで後ろを見せないようにした。既存の記録はそのまま"],
  ["2026年12月23日","v10.38.1","シートヘッダー背景を本体に合わせた。既存の記録はそのまま"],
  ["2026年12月23日","v10.38.0","シート全体の背景を揃えた。既存の記録はそのまま"],
