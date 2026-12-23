@@ -3903,7 +3903,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.83";
+const APP_VERSION="v10.37.84";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7332,9 +7332,9 @@ function foodGroupsHTML(){
  return groups.map((g,gi)=>{
   const items=sortByUsage(foods.filter(f=>(f.group||"食べ物")===g),"foods");
   return '<details open class="acc card-outline-center"><summary>'
-   +(g==="飲み物"?"🥤 ":g==="食べ物"?"🍚 ":"📦 ")+esc(g)+"（"+items.length+'件）</summary><div class="inner"><div class="chips">'
-   +items.map(food=>{const sel=(ui.mealForm.items||[]).find(i=>i.foodId===food.id);return '<button type="button" class="chip'+(sel?" on":"")+' chip-blue2" onclick="addMealItem(\''+food.id+'\')">'+(sel?"✓ ":"")+esc(food.name)+" "+food.kcal+"kcal"+(sel?" ×"+sel.qty:"")+"</button>"}).join("")
-   +"</div></div></details>"}).join("");
+   +(g==="飲み物"?"🥤 ":g==="食べ物"?"🍚 ":"📦 ")+esc(g)+"（"+items.length+'件）</summary><div class="inner">'
+   +'<label>食品<select onchange="if(this.value)addMealItem(this.value)"><option value="">選択してください</option>'+items.map(food=>{const sel=(ui.mealForm.items||[]).find(i=>i.foodId===food.id);return '<option value="'+food.id+'">'+(sel?"✓ ":"")+esc(food.name)+" "+food.kcal+"kcal"+(sel?" ×"+sel.qty:"")+"</option>"}).join("")+"</select></label>"
+   +"</div></details>"}).join("");
 }
 function addMealItem(foodId){
  ensureMealForm();const food=byId(data.foods,foodId);
@@ -12772,6 +12772,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.84","食事グループをメニュー選択にした。タブ切り替えは維持。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.83","最新版にした。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.82","メモONで表示エラーになるpendingTotal残りを消した。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.81","テンキーの000が大きすぎる問題を直した。既存の記録はそのまま"],
