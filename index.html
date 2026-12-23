@@ -3903,7 +3903,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.4";
+const APP_VERSION="v10.38.5";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12003,7 +12003,7 @@ function updateContactFareRound(){const input=$("ct-fare"),out=$("ct-fare-round"
 function contactRowHTML(c,showPath){
  const meta=[c.phone||"電話番号なし",c.person?"担当："+c.person:"",c.hours?"時間："+c.hours:"",showPath&&c.folderId?"フォルダ："+folderPath(c.folderId):""].filter(Boolean).join("　・　");
  const extra=(c.address?"住所："+c.address:" ")+(c.memo?"　"+c.memo:"");
- return '<div class="mm-row contact-row"'+lpAttrs("contact",c.id)+' onclick="editContact(\''+c.id+'\')"><span class="mm-ico contact-avatar">📇</span><span class="mm-main"><span class="mm-name">'+esc(c.name||"名前なし")+' '+starHTML("contacts",c.id,c.stars)+'</span><span class="mm-meta">'+esc(meta)+'</span>'+(extra.trim()?'<span class="mm-contact-extra">'+esc(extra.trim())+'</span>':"")+'</span>'
+ return '<div class="mm-row contact-row"'+lpAttrs("contact",c.id)+' onclick="editContact(\''+c.id+'\')"><span class="mm-ico contact-avatar">📇</span><span class="mm-main"><span class="mm-name">'+esc(c.name||"名前なし")+' '+'<span class="stars ro">'+[1,2,3,4,5].map(n=>'<span class="starbtn'+(n<=(c.stars||0)?" on":"")+'">'+(n<=(c.stars||0)?"★":"☆")+'</span>').join("")+'</span>'+'</span><span class="mm-meta">'+esc(meta)+'</span>'+(extra.trim()?'<span class="mm-contact-extra">'+esc(extra.trim())+'</span>':"")+'</span>'
   +(c.phone?'<a class="btn small blue link-center-fixed" onclick="event.stopPropagation()" href="tel:'+esc(c.phone.replace(/[^0-9+]/g,""))+'">電話</a>':'<span class="chev">›</span>')
   +'</div>';
 }
@@ -12772,6 +12772,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.5","連絡帳一覧の星タップで詳細を開くようにした。既存の記録はそのまま"],
  ["2026年12月24日","v10.38.4","重要度の星を横並びにした。既存の記録はそのまま"],
  ["2026年12月23日","v10.38.3","シート背景をテーマ色に戻した。既存の記録はそのまま"],
  ["2026年12月23日","v10.38.2","追加シートで後ろを見せないようにした。既存の記録はそのまま"],
