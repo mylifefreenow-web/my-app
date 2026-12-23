@@ -3936,7 +3936,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.45";
+const APP_VERSION="v10.37.46";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12688,7 +12688,7 @@ async function auditLoadFile(input){
 }
 function auditCopyRequest(){
  const r=ui.auditResult;if(!r)return;
- copyText("修正依頼書\n対象："+r.name+"\n容量："+r.size+"バイト\n行数："+r.lines+"\nug番号："+r.ug+"件\n!important："+r.important+"個\nインラインstyle："+r.inline+"か所\n重複ID候補："+r.dupIds+"件\n承認した項目だけ修正してください。");
+ copyText("修正依頼書\n審査："+JSON.stringify(ui.auditJudge||{})+"\n重点監査："+(ui.auditFocus||"")+"\n対象："+r.name+"\n容量："+r.size+"バイト\n行数："+r.lines+"\nug番号："+r.ug+"件\n!important："+r.important+"個\nインラインstyle："+r.inline+"か所\n重複ID候補："+r.dupIds+"件\n承認した項目だけ修正してください。");
  toast("修正依頼書をコピーしました");
 }
 
@@ -12822,6 +12822,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.46","修正依頼書に審査結果と重点監査を入れるようにした。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.45","監査室に監査履歴の比較を追加。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.44","監査室に重点監査、重大度、確信度、ハッシュ表示を追加。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.43","監査室に静的解析候補、画像メモ、操作チェックを追加。既存の記録はそのまま"],
