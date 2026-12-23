@@ -3903,7 +3903,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.74";
+const APP_VERSION="v10.37.75";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -11837,11 +11837,9 @@ function todoHTML(){
  if(ui.todoEditList){
   h+='<div class="mm-search"><input type="search" id="todo-q" placeholder="Todoを検索" value="'+esc(ui.todoQuery||"")+'" '
    +'oninput="ui.todoQuery=this.value;render();const e=document.getElementById(\'todo-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}"></div>';
-  h+='<div class="chips"><span class="muted self-center">並び：</span>'
-   +[["due","期限順"],["pri","重要度順"],["manual","手動"]]
-    .map(([id,label])=>'<button type="button" class="chip'+((ui.todoSort||"due")===id?" on":"")+' chip-green" '
-     +'onclick="ui.todoSort=\''+id+'\';render()">'+label+"</button>").join("")
-   +"</div>";
+  h+='<label>並び：<select onchange="ui.todoSort=this.value;render()">'
+   +[["due","期限順"],["pri","重要度順"],["manual","手動"]].map(([id,label])=>'<option value="'+id+'"'+((ui.todoSort||"due")===id?" selected":"")+">"+label+"</option>").join("")
+   +"</select></label>";
   if(curId)h+='<div class="chips"><button type="button" class="chip" onclick="openTodoListForm()">＋ このリストの中にリストを作る</button></div>';
  }
  if(curId&&!q)h+=folderCrumbHTML(curId,"todo");
@@ -12082,11 +12080,9 @@ function contactsHTML(){
  if(!inFolder){
  h+='<div class="mm-search"><input type="search" id="contact-q" placeholder="名前・電話番号・住所・担当者・URLで検索" value="'+esc(ui.contactQuery||"")+'" '
   +'oninput="ui.contactQuery=this.value;render();const e=document.getElementById(\'contact-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}"></div>';
- h+='<div class="chips"><span class="muted self-center">並び：</span>'
-  +[["pri","重要度順"],["name","名前順"]]
-   .map(([id,label])=>'<button type="button" class="chip'+((ui.contactSort||"pri")===id?" on":"")+' chip-pink" '
-    +'onclick="ui.contactSort=\''+id+'\';render()">'+label+"</button>").join("")
-  +"</div>";
+ h+='<label>並び：<select onchange="ui.contactSort=this.value;render()">'
+  +[["pri","重要度順"],["name","名前順"]].map(([id,label])=>'<option value="'+id+'"'+((ui.contactSort||"pri")===id?" selected":"")+">"+label+"</option>").join("")
+  +"</select></label>";
  }
  if(!q){
   h+='<div class="contact-section-label">'+(curId?'このフォルダの連絡先':'フォルダ')+'</div>';
@@ -12781,6 +12777,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.75","Todoと連絡帳の並びをメニュー選択にした。タブ切り替えは維持。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.74","テーマ・利き手・返済期間をメニュー選択にした。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.73","食事・Todo繰り返し・性別をメニュー選択にした。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.72","返済の支払い口座をメニュー選択にした。既存の記録はそのまま"],
