@@ -3954,7 +3954,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.12";
+const APP_VERSION="v10.37.13";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4133,12 +4133,12 @@ function widgetRoomHTML(){
     return '<button type="button" class="chip'+((it.size||"1x1")===sz?" on":"")+'" '+(ok?"":"disabled")+' onclick="setHomeIconSize(\''+id+'\',\''+sz+'\')">'+sz.replace("x","×")+'</button>';
    }).join("")+(["1x2","2x2"].some(sz=>{const t=JSON.parse(JSON.stringify(layout));t.apps.find(v=>v.id===id).size=sz;return !homeLayoutFits(t)})?'<span class="home-size-note">空きスペース不足</span>':"")+'</div>';
   }
-  return '<div class="ug51">'
-   +'<span aria-label="ドラッグで並べ替え" class="ug52" onpointerdown="startRowDrag(event,&#39;'+kind+'&#39;,&#39;'+id+'&#39;)">≡</span>'
-   +'<span class="ug53">'+esc(name)+'</span>'+badge+homeSwitchHTML(kind,id,it.visible,name)+'</div>'+menu;
+  return '<div class="widget-setting-row">'
+   +'<span aria-label="ドラッグで並べ替え" class="widget-drag-handle" onpointerdown="startRowDrag(event,&#39;'+kind+'&#39;,&#39;'+id+'&#39;)">≡</span>'
+   +'<span class="widget-setting-name">'+esc(name)+'</span>'+badge+homeSwitchHTML(kind,id,it.visible,name)+'</div>'+menu;
  };
  const sec=(title,rows)=>'<div class="card"><h3>'+title+'</h3>'+rows+'</div>';
- const prevW=layout.widgets.filter(x=>x.visible).map(x=>'<div class="ug54">'+esc((HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)+'</div>').join("");
+ const prevW=layout.widgets.filter(x=>x.visible).map(x=>'<div class="widget-preview-chip">'+esc((HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)+'</div>').join("");
  const _seenF=new Set();
  const visApps=layout.apps.filter(x=>x.visible).filter(x=>{
   const f=typeof folderOf==="function"?folderOf(x.id):null;
@@ -4146,14 +4146,14 @@ function widgetRoomHTML(){
   if(_seenF.has(f.id))return false;
   _seenF.add(f.id);return true;
  });
- let dock='<div class="ug55"><span class="ug56"></span><div class="ug57"><span>1</span><span>2</span><span>3</span><span>4</span></div></div>';
+ let dock='<div class="widget-grid-row"><span class="widget-grid-corner"></span><div class="widget-grid-cols"><span>1</span><span>2</span><span>3</span><span>4</span></div></div>';
  for(let r=0;r<Math.ceil(visApps.length/4);r++){
-  dock+='<div class="ug55"><span class="ug58">'+(r+1)+'</span>'
-   +'<div class="ug59">'
+  dock+='<div class="widget-grid-row"><span class="widget-grid-rownum">'+(r+1)+'</span>'
+   +'<div class="widget-grid-cells">'
    +visApps.slice(r*4,r*4+4).map(x=>{
      const f=typeof folderOf==="function"?folderOf(x.id):null;
      if(f){const minis=f.items.slice(0,4).map(id=>{const aa=HOME_APPS.find(v=>v[0]===id)||[];return iosBadge(id,18)}).join("");
-      return '<div class="ug60"><div class="ug61">'+minis+'</div><div class="ug62">'+esc(f.name||"フォルダ")+' ('+f.items.length+')</div></div>'}
+      return '<div class="widget-grid-cell"><div class="widget-folder-minis">'+minis+'</div><div class="widget-grid-label">'+esc(f.name||"フォルダ")+' ('+f.items.length+')</div></div>'}
      const a=HOME_APPS.find(v=>v[0]===x.id)||[];
      const hl=ui._hlId===x.id?'outline:4px solid #ff9500;outline-offset:2px;border-radius:14px;background:rgba(255,149,0,.15);':'';
      return '<div style="text-align:center;font-size:11px;font-weight:700;padding:3px 2px;border-right:1px solid rgba(120,130,150,.18);border-bottom:1px solid rgba(120,130,150,.18);'+hl+'"><div>'+iosBadge(x.id,30)+'</div>'+esc(a[2]||x.id)+'</div>'}).join("")
@@ -4161,18 +4161,18 @@ function widgetRoomHTML(){
  }
  let h=appHeadHTML({title:"ウィジェット"});
  const wrTab=ui.widgetRoomTab==="dock"?"dock":"widget";
- const tabBar='<div class="ug63"><button type="button" class="btn'+(wrTab==="widget"?" primary":"")+' ug64" onclick="ui.widgetRoomTab=&#39;widget&#39;;render()">ウィジェット</button><button type="button" class="btn'+(wrTab==="dock"?" primary":"")+' ug64" onclick="ui.widgetRoomTab=&#39;dock&#39;;render()">ドック</button></div>';
+ const tabBar='<div class="flex-row-gap"><button type="button" class="btn'+(wrTab==="widget"?" primary":"")+' flex-1" onclick="ui.widgetRoomTab=&#39;widget&#39;;render()">ウィジェット</button><button type="button" class="btn'+(wrTab==="dock"?" primary":"")+' flex-1" onclick="ui.widgetRoomTab=&#39;dock&#39;;render()">ドック</button></div>';
  if(wrTab==="dock")h+=tabBar;
  if(wrTab==="widget"){const allOn=[...layout.widgets,...layout.apps].every(x=>x.visible);
-  h+='<div class="ug65"><span class="ug66">すべて表示</span>'+homeSwitchHTML("all","all",allOn,"すべて表示")+'</div>';}
+  h+='<div class="widget-all-row"><span class="widget-all-label">すべて表示</span>'+homeSwitchHTML("all","all",allOn,"すべて表示")+'</div>';}
  const visW=layout.widgets.filter(x=>x.visible);
  const wSpan={morning:4,weather:2,now:2,water:2,progress:4,quickmemo:4};
- const wRow='<div class="ug67">'
-  +(visW.length?visW.map(x=>'<div style="flex:none;min-width:'+((wSpan[x.id]||4)*22)+'%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-weight:800;font-size:13px;display:flex;justify-content:space-between;gap:6px;'+(ui._hlId===x.id?'outline:3px solid #ff9500;':'')+'"><span>'+esc((HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)+'</span><small class="ug68">簡易表示</small></div>').join(""):'<span class="ug69">今日の情報なし</span>')
+ const wRow='<div class="widget-preview-row">'
+  +(visW.length?visW.map(x=>'<div style="flex:none;min-width:'+((wSpan[x.id]||4)*22)+'%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-weight:800;font-size:13px;display:flex;justify-content:space-between;gap:6px;'+(ui._hlId===x.id?'outline:3px solid #ff9500;':'')+'"><span>'+esc((HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)+'</span><small class="widget-preview-note">簡易表示</small></div>').join(""):'<span class="widget-preview-empty">今日の情報なし</span>')
   +'</div>';
  const dockRows=Math.max(1,Math.ceil(visApps.length/4));
- if(wrTab==="widget")h+='<div class="ug70"></div>'
-  +'<div id="widgetDock" class="ug71">'+tabBar+wRow+dock+'</div>';
+ if(wrTab==="widget")h+='<div class="widget-dock-spacer"></div>'
+  +'<div id="widgetDock" class="widget-dock-fixed">'+tabBar+wRow+dock+'</div>';
  if(wrTab==="widget"){
  h+=sec("今日の情報",layout.widgets.map(x=>row("widgets",x.id,(HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)).join(""));
  for(const[g,ids]of HOME_APP_GROUPS){
@@ -4181,12 +4181,12 @@ function widgetRoomHTML(){
  }
  const dt=dockTabs();
  const allOpts=[...DOCK_OPTIONS,...HOME_APPS.map(a=>[a[0],a[1],a[2]])];
- const preview='<div class="ug72">'
-  +dt.map(id=>{const o=dockItem(id);return '<div><div>'+(id==="homebtn"?'<span class="home-circle-ring small"></span>':iosSVG(id,22,"currentColor"))+'</div><div class="ug73">'+esc(o[2])+'</div></div>'}).join("")+'</div>';
- const selectors=dt.map((id,i)=>'<div class="ug74"><span class="ug75">'+(i+1)+'番目</span><select class="ug64" onchange="setDockTab('+i+',this.value)">'
+ const preview='<div class="dock-preview">'
+  +dt.map(id=>{const o=dockItem(id);return '<div><div>'+(id==="homebtn"?'<span class="home-circle-ring small"></span>':iosSVG(id,22,"currentColor"))+'</div><div class="dock-preview-label">'+esc(o[2])+'</div></div>'}).join("")+'</div>';
+ const selectors=dt.map((id,i)=>'<div class="dock-select-row"><span class="dock-select-label">'+(i+1)+'番目</span><select class="flex-1" onchange="setDockTab('+i+',this.value)">'
   +allOpts.map(o=>'<option value="'+o[0]+'"'+(o[0]===id?" selected":"")+'>'+o[1]+' '+esc(o[2])+'</option>').join("")+'</select></div>').join("");
  if(wrTab==="dock")h+=sec("下ドック（プレビュー）",preview+selectors+'<button type="button" class="btn full u-mt10"  onclick="resetDockTabs()">初期設定に戻す</button><button type="button" class="btn full u-mt10"  onclick="dockHomeOnly()">◯ボタンだけにする</button>');
- return h+'<div class="ug76"><button type="button" class="btn full" onclick="go(&#39;home&#39;)">閉じる</button></div>';
+ return h+'<div class="widget-room-bottom"><button type="button" class="btn full" onclick="go(&#39;home&#39;)">閉じる</button></div>';
 }
 function startRowDrag(ev,kind,id){
  ev.preventDefault();
@@ -5097,7 +5097,7 @@ function backupReminderHTML(now){
  if(!r)return"";
  const msg=r.never?"まだバックアップがありません。記録はこの端末の中だけにあるので、一度保存しておくと安心です。"
   :"最後のバックアップから"+r.days+"日たっています。そろそろ保存しておくと安心です。";
- return '<div class="banner ug84"><span class="ug64">'+esc(msg)+helpBtn("backupReminder")+"</span>"
+ return '<div class="banner ug84"><span class="flex-1">'+esc(msg)+helpBtn("backupReminder")+"</span>"
   +'<button type="button" class="btn small blue u-flexnone"  onclick="goBackup()">バックアップへ</button>'
   +'<button type="button" class="btn small u-flexnone"  onclick="skipBackupReminder()">スキップ</button></div>'
   +helpBox("backupReminder");
@@ -6185,7 +6185,7 @@ function homeAppGridHTML(layout){
   const f=homeFolders().find(v=>v.id===ui.folderOpen);
   if(f)sheet='<div class="ug108"><h3>'+esc(f.name||"フォルダ")+'</h3>'
    +'<input id="folder-name" value="'+esc(f.name||"")+'" placeholder="フォルダ名" class="ug105">'
-   +'<div class="ug63"><button type="button" class="btn u-flex1"  onclick="saveFolderName(&#39;'+f.id+'&#39;)">名前を保存</button>'
+   +'<div class="flex-row-gap"><button type="button" class="btn u-flex1"  onclick="saveFolderName(&#39;'+f.id+'&#39;)">名前を保存</button>'
    +'<button type="button" class="btn u-flex1"  onclick="saveFolderName(&#39;'+f.id+'&#39;,true)">名前を削除</button></div>'
    +'<div class="home-app-grid">'
    +f.items.map(id=>{const a=HOME_APPS.find(v=>v[0]===id)||[];
@@ -6549,7 +6549,7 @@ function trendHTML(){
  const dow=(parseD(today()).getDay()+6)%7,weekFrom=addDays(today(),-dow),monthFrom=today().slice(0,8)+"01";
  const weekOver=calorieOverStats(weekFrom,today()),monthOver=calorieOverStats(monthFrom,today());
  h+='<details class="acc" open><summary>カロリーオーバー</summary><div class="inner">'
-  +'<div class="ug124"><div class="ug64"><p class="muted u-m0" >今週</p><div class="ug125">'+num(weekOver.total)+'<small class="ug123">kcal</small></div><p class="muted ug15">超えた日 '+weekOver.days+'日</p></div>'
+  +'<div class="ug124"><div class="flex-1"><p class="muted u-m0" >今週</p><div class="ug125">'+num(weekOver.total)+'<small class="ug123">kcal</small></div><p class="muted ug15">超えた日 '+weekOver.days+'日</p></div>'
   +'<div class="ug126"><p class="muted u-m0" >今月</p><div class="ug125">'+num(monthOver.total)+'<small class="ug123">kcal</small></div><p class="muted ug15">超えた日 '+monthOver.days+'日</p></div></div>'
   +'<p class="muted">目安を超えた分だけを足しています。例えば毎日500kcal超えると、30日で15,000kcalオーバーになります。</p></div></details>';
  /* 日ごとの記録 */
@@ -13098,6 +13098,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.13","ウィジェット設定まわりのクラス名を意味付け。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.12","CSS重複整理の誤りを戻し、完全一致ルールだけを安全に整理。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.10","よく触るクラスの意味付け（ホーム・テンキー・金額ステップ）。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.9","夜の自動ダークが背景テーマに上書きされる問題を修正。既存の記録はそのまま"],
@@ -15424,32 +15425,32 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .ug48{width:100%;margin-top:10px}
 .ug49{display:inline-flex;align-items:center;gap:4px}
 .ug50{min-width:34px;text-align:center}
-.ug51{display:flex;align-items:center;gap:6px;padding:10px 4px;border-bottom:1px solid var(--line)}
-.ug52{cursor:grab;padding:14px 8px;color:var(--sub);touch-action:none;font-size:20px;flex:none}
-.ug53{flex:1;font-weight:700;white-space:nowrap;min-width:64px}
-.ug54{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px 0;font-weight:700}
-.ug55{display:flex;align-items:center;gap:6px}
-.ug56{flex:none;width:34px}
-.ug57{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:1;text-align:center;font-size:11px;color:var(--sub);font-weight:800}
-.ug58{font-size:11px;color:var(--sub);font-weight:800;flex:none;width:34px}
-.ug59{display:grid;grid-template-columns:repeat(4,1fr);gap:0;flex:1;border-top:1px solid rgba(120,130,150,.18);border-left:1px solid rgba(120,130,150,.18)}
-.ug60{text-align:center;font-size:11px;font-weight:700;padding:3px 2px;border-right:1px solid rgba(120,130,150,.18);border-bottom:1px solid rgba(120,130,150,.18);min-width:0}
-.ug61{display:grid;grid-template-columns:1fr 1fr;place-items:center;height:40px}
-.ug62{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ug63{display:flex;gap:6px;margin-bottom:8px}
-.ug64{flex:1}
-.ug65{display:flex;align-items:center;gap:8px;padding:6px 4px;margin-bottom:8px}
-.ug66{flex:1;font-weight:800}
-.ug67{display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;padding-bottom:2px}
-.ug68{color:var(--sub)}
-.ug69{font-size:12px;color:var(--sub);font-weight:700}
-.ug70{height:46vh}
-.ug71{position:fixed;top:0;left:0;right:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.12);max-height:44vh;overflow-y:auto;padding:calc(6px + env(safe-area-inset-top)) 16px 8px}
-.ug72{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 10px;text-align:center}
-.ug73{font-size:12px;font-weight:800}
-.ug74{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
-.ug75{font-weight:800;flex:none}
-.ug76{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
+.widget-setting-row{display:flex;align-items:center;gap:6px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.widget-drag-handle{cursor:grab;padding:14px 8px;color:var(--sub);touch-action:none;font-size:20px;flex:none}
+.widget-setting-name{flex:1;font-weight:700;white-space:nowrap;min-width:64px}
+.widget-preview-chip{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px 0;font-weight:700}
+.widget-grid-row{display:flex;align-items:center;gap:6px}
+.widget-grid-corner{flex:none;width:34px}
+.widget-grid-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:1;text-align:center;font-size:11px;color:var(--sub);font-weight:800}
+.widget-grid-rownum{font-size:11px;color:var(--sub);font-weight:800;flex:none;width:34px}
+.widget-grid-cells{display:grid;grid-template-columns:repeat(4,1fr);gap:0;flex:1;border-top:1px solid rgba(120,130,150,.18);border-left:1px solid rgba(120,130,150,.18)}
+.widget-grid-cell{text-align:center;font-size:11px;font-weight:700;padding:3px 2px;border-right:1px solid rgba(120,130,150,.18);border-bottom:1px solid rgba(120,130,150,.18);min-width:0}
+.widget-folder-minis{display:grid;grid-template-columns:1fr 1fr;place-items:center;height:40px}
+.widget-grid-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flex-row-gap{display:flex;gap:6px;margin-bottom:8px}
+.flex-1{flex:1}
+.widget-all-row{display:flex;align-items:center;gap:8px;padding:6px 4px;margin-bottom:8px}
+.widget-all-label{flex:1;font-weight:800}
+.widget-preview-row{display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;padding-bottom:2px}
+.widget-preview-note{color:var(--sub)}
+.widget-preview-empty{font-size:12px;color:var(--sub);font-weight:700}
+.widget-dock-spacer{height:46vh}
+.widget-dock-fixed{position:fixed;top:0;left:0;right:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.12);max-height:44vh;overflow-y:auto;padding:calc(6px + env(safe-area-inset-top)) 16px 8px}
+.dock-preview{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 10px;text-align:center}
+.dock-preview-label{font-size:12px;font-weight:800}
+.dock-select-row{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
+.dock-select-label{font-weight:800;flex:none}
+.widget-room-bottom{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 .ug77{overflow-wrap:anywhere}
 .ug78{width:auto;border-radius:999px;padding:0 12px;white-space:nowrap}
 .ug79{grid-template-columns:repeat(2,minmax(0,1fr))}
