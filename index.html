@@ -410,12 +410,12 @@ body .due-today{color:#c47b12;font-weight:900}
 .mm-item{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:2px solid var(--line)}
 .mm-item input[type=checkbox]{width:26px;height:26px;flex:none;accent-color:var(--ok)}
 .mm-item input[type=text]{flex:1;min-width:0;border:0;background:none;outline:0;font-size:1.05em;padding:6px 2px}
-.mm-item.done input[type=text],.done-title{text-decoration:line-through;color:var(--sub)}
+.mm-item.done input[type=text],.done-title{text-decoration:line-through;color:var(--sub)}.streak-line{margin:2px 0 8px;font-weight:800}.streak-line.risk{color:var(--err)}.fin-account-row{width:100%;justify-content:space-between;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:12px;margin:6px 0;cursor:pointer;color:inherit}.fin-account-row.on{border-color:var(--accent,#3d9dbd)}.sched-inline-title{display:inline;font-size:16px}.widget-preview-cell{text-align:center;font-size:11px;font-weight:700;padding:3px 2px;border-right:1px solid rgba(120,130,150,.18);border-bottom:1px solid rgba(120,130,150,.18)}
 .mm-locked{background:var(--tint-warm);border-left:8px solid var(--yellow);border-radius:14px;padding:10px 14px;font-weight:800;margin:10px 0}
 .mm-manual{white-space:pre-wrap;line-height:1.8}
 
 /* ---------- 「？」ヘルプ（v3.8.1） ---------- */
-.helpbtn{touch-action:manipulation;-webkit-user-select:none;user-select:none;display:inline-flex!important;align-items:center;justify-content:center;flex:none;width:28px;height:28px;min-width:28px;margin-left:7px;border:2px solid var(--line);border-radius:50%;background:var(--tint-blue);color:var(--blue-d);font-size:16px;font-weight:900;line-height:1;cursor:pointer;vertical-align:middle;padding:0!important}
+.helpbtn{touch-action:manipulation;-webkit-user-select:none;user-select:none;display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;min-width:28px;margin-left:7px;border:2px solid var(--line);border-radius:50%;background:var(--tint-blue);color:var(--blue-d);font-size:16px;font-weight:900;line-height:1;cursor:pointer;vertical-align:middle;padding:0}
 .helpbtn:active{transform:translateY(2px)}
 .helpbtn[aria-expanded="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
 .helpbox{display:none;background:var(--tint-blue);border-left:5px solid var(--blue);border-radius:14px;padding:10px 13px;margin:8px 0 12px;color:var(--ink);font-size:14px;font-weight:700;line-height:1.65;text-align:left}
@@ -3954,7 +3954,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.28";
+const APP_VERSION="v10.37.29";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4917,7 +4917,7 @@ function streakLineHTML(now){
  else if(st.todayDone)txt="連続記録 "+st.count+"日目（今日も記録済み）";
  else if(st.atRisk)txt="連続記録 "+st.count+"日が途切れそう。今日の記録を1つどうぞ（水1杯でもOK）";
  else txt="連続記録 "+st.count+"日（今日はまだ）";
- return '<p style="margin:2px 0 8px;font-weight:800'+(st.atRisk?";color:var(--err)":"")+'">'+esc(txt)+helpBtn("streak")+"</p>";
+ return '<p class="streak-line'+(st.atRisk?" risk":"")+'">'+esc(txt)+helpBtn("streak")+"</p>";
 }
 function weekRange(now){
  now=now||new Date();
@@ -8336,13 +8336,13 @@ function finFormHTML(){
   h+='<section class="finsec"><div class="finsec-head">振替先を選んでください</div>'
    +TRANSFER_DEST_IDS.filter(id=>{const a=byId(data.accounts,id);return a&&!a.archived}).map(id=>{
      const src=TRANSFER_SOURCE[id];
-     return '<button type="button" class="row" style="width:100%;justify-content:space-between;text-align:left;background:var(--surface);border:2px solid '+(f.toAccountId===id?"var(--accent,#3d9dbd)":"var(--line)")+';border-radius:14px;padding:12px;margin:6px 0;cursor:pointer;color:inherit" onclick="pickFinToAccount(\''+id+'\')">'
+     return '<button type="button" class="row fin-account-row'+(f.toAccountId===id?" on":"")+'" onclick="pickFinToAccount(\''+id+'\')">'
       +'<span class="grow u-tal" ><b>'+esc(accName(id))+'</b><br><small>'+esc(accName(src))+'残高 '+yen(balanceOf(src))+' から</small></span>'
       +'<b>'+yen(balanceOf(id))+'</b></button>';
     }).join("")+"</section>";
  }else if(step==="account"){
   h+='<section class="finsec"><div class="finsec-head">'+(f.type==="income"?"入金先":"支払い口座")+'を選んでください</div>'
-   +finAccountIds(f).map(id=>'<button type="button" class="row" style="width:100%;justify-content:space-between;text-align:left;background:var(--surface);border:2px solid '+(f.accountId===id?"var(--accent,#3d9dbd)":"var(--line)")+';border-radius:14px;padding:12px;margin:6px 0;cursor:pointer;color:inherit" onclick="pickFinAccount(\''+id+'\')">'
+   +finAccountIds(f).map(id=>'<button type="button" class="row fin-account-row'+(f.accountId===id?" on":"")+'" onclick="pickFinAccount(\''+id+'\')">'
      +'<span class="grow u-tal" ><b>'+esc(accName(id))+'</b></span>'
      +'<b>'+(id==="credit"?"あと払い":yen(balanceOf(id)))+'</b></button>').join("")+"</section>";
  }else if(step==="amount"){
@@ -12760,7 +12760,7 @@ h+='<button type="button" class="btn small blue" onclick="go(\'schedule\')">見�
 h+="</div>";
 if(it.id==="schedule"&&it.list.length)
 h+=it.list.map(o=>{const done=(o.sched.doneDates||[]).includes(today());
-return '<button type="button" class="schedtap indent-block" aria-label="予定の詳細を開く" onclick="openSchedDetail(\''+o.sched.id+"','"+today()+"')\">"+'<span class="tagchip sched">予定</span> <small class="inline">'+esc(schedTimeText(o))+'</small> <b style="display:inline;font-size:16px;'+(done?"text-decoration:line-through;color:var(--sub)":"")+'">'+(done?"✓ ":"")+esc(o.sched.title)+(done?' <span class="scheddone-label">✓ 完了</span>':"")+'</b></button>' }).join("");
+return '<button type="button" class="schedtap indent-block" aria-label="予定の詳細を開く" onclick="openSchedDetail(\''+o.sched.id+"','"+today()+"')\">"+'<span class="tagchip sched">予定</span> <small class="inline">'+esc(schedTimeText(o))+'</small> <b class="sched-inline-title'+(done?" done-title":"")+'">'+(done?"✓ ":"")+esc(o.sched.title)+(done?' <span class="scheddone-label">✓ 完了</span>':"")+'</b></button>' }).join("");
 if(it.id==="todo"&&it.list.length){
 h+=it.list.slice(0,5).map(x=>'<div class="row todorow indent-pad">'
 +'<button type="button" class="todocheck" aria-label="Todoを完了にする" onclick="toggleTodo(\''+x.id+'\')"></button>'
@@ -13097,6 +13097,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.29","インラインstyleと!importantを安全な範囲で最後まで整理。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.28","内部構造整理：残りのug番号を全部意味付け。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.27","内部構造整理：ug211からug245を意味付け。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.26","内部構造整理：ug176からug210を意味付け。既存の記録はそのまま"],
@@ -14694,7 +14695,7 @@ html[data-bg-theme="dark"] .muted,html[data-bg-theme="dark"] .sub,html[data-bg-t
 
 /* --- btn-fix --- */body .btn.primary{background:var(--ios-bg);color:var(--ios-blue);border:0;box-shadow:none}
 /* --- numpad-consolidated --- */
-.numpad .numpadkeys{grid-template-columns:repeat(4,minmax(0,1fr));max-width:230px;margin:4px auto;gap:5px}body .numpadkey.op{background:#FF9500;color:#fff}body .numpadkey{font-size:20px;padding:6px 2px}.finform .formactions{position:static;margin-top:8px}.tenkey-wide{grid-column:span 2;border-radius:999px!important;aspect-ratio:auto!important}
+.numpad .numpadkeys{grid-template-columns:repeat(4,minmax(0,1fr));max-width:230px;margin:4px auto;gap:5px}body .numpadkey.op{background:#FF9500;color:#fff}body .numpadkey{font-size:20px;padding:6px 2px}.finform .formactions{position:static;margin-top:8px}.tenkey-wide{grid-column:span 2;border-radius:999px;aspect-ratio:auto}
 body .numpadkey{border-radius:50%;aspect-ratio:1;min-height:0;background:#333;color:#fff;box-shadow:none;font-weight:400;font-size:28px}
 body .numpadkey.fn{background:#A5A5A5;color:#000}
 
