@@ -2674,7 +2674,7 @@ function syncBeforeBalanceFix(){
  try{if(typeof syncShopForm==="function")syncShopForm()}catch(e){}
  try{if(typeof syncReceiptPaste==="function")syncReceiptPaste()}catch(e){}
 }
-function closeBalanceFix(ctx,accountId,amount){ui.balanceFix=null;ui.balanceFixDismissed=[ctx,accountId,amount].join("|");render()}
+function closeBalanceFix(ctx,accountId,amount){ui.balanceFix=null;ui.balanceFixDismissed=null;ui.finForm=null;ui.finFormOpen=false;ui.finBalanceOpen=false;ui.draft=null;ui.wiz=null;ui.finTab="money";tab="finance";render();window.scrollTo(0,0)}
 /* 残高不足の案内ボックス。switchFn は残高のある口座へ切り替える関数名（任意） */
 function balanceFixHTML(ctx,accountId,amount,excludeId,switchFn,opts){
  opts=opts||{};
@@ -4060,7 +4060,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.36";
+const APP_VERSION="v10.38.37";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12935,6 +12935,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.37","残高不足アラートの「閉じる」を押したら、アラートだけ消すのではなく記録画面を閉じてお金トップへ戻るようにした。PayPay以外でも同じ"],
  ["2026年12月24日","v10.38.36","引き落としをデータタブから削除し、お金タブの残高の下へ「引き落とし予定」として移動した。データタブ側は固定費・集計だけにした"],
  ["2026年12月24日","v10.38.35","簡易家計簿を1画面に収めやすくした。説明を1行の注記に短縮し、項目追加を見出し横の小さいボタンにし、行・合計・引き落としの余白を詰めた。簡易家計簿では左の戻るボタンを出さず文字への被りを防いだ"],
  ["2026年12月24日","v10.38.34","残高不足アラートの閉じるボタンが効かない問題を直した。閉じたら同じ内容では再表示せず、金額や口座が変わるか、もう一度保存を試したときだけ再び出す。PayPay不足の案内にも閉じるボタンを付けた"],
