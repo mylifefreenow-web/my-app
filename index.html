@@ -3903,7 +3903,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.12";
+const APP_VERSION="v10.38.13";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6965,11 +6965,8 @@ function schedSheetHTML(){
  ensureSchedForm();const f=ui.schedForm;
  return '<div class="todo-sheet-back" onclick="closeSchedForm()"></div>'
   +'<div class="todo-sheet sched-full" role="dialog" aria-label="'+(f.id?"予定を編集":"予定を追加")+'">'
-  +'<div class="todo-sheet-head">'
-  +(f.id?'<button type="button" class="iconbtn" aria-label="この予定を削除" onclick="deleteSched()">🗑</button>':"")
-  +'<span><b>'+(f.id?"予定を編集":"予定を追加")+'</b><small class="sub-bold-block">本日：'+esc(fullDateLabel(today()))+'</small></span><span class="sp"></span>'
-  +'<button type="button" class="iconbtn" aria-label="閉じる" onclick="closeSchedForm()">×</button></div>'
-  +schedFormHTML()+"</div>";
+  +'<div class="todo-sheet-head"><span><b>'+(f.id?"予定を編集":"予定を追加")+'</b><small class="sub-bold-block">本日：'+esc(fullDateLabel(today()))+'</small></span></div>'
+  +schedFormHTML().replace(/<button type="button" class="savebtn"[^>]*>[^<]*<\/button>/,m=>'<div style="display:flex;align-items:center;gap:12px;margin-top:16px">'+(f.id?'<button type="button" class="iconbtn" aria-label="この予定を削除" onclick="deleteSched()">🗑</button>':'')+m+'<button type="button" class="sheet-close" aria-label="閉じる" onclick="closeSchedForm()">✕ 閉じる</button></div>')+"</div>";
 }
 function openSchedForm(){const dr=getDraft("sched");ui.schedForm=dr?JSON.parse(JSON.stringify(dr.form)):null;ui._draftRestored=dr?"sched":"";ui.schedCalTarget="start";ui.schedCalOpen=false;ensureSchedForm();ui.schedFormOpen=true;ui.schedDetail=null;ui.calMonth=ui.schedForm.date.slice(0,7);ui._focusId="sf-title";render()}
 function closeSchedForm(){markStageSave(16);if(!ui.schedForm||!ui.schedForm.id)clearDraft("sched");ui.schedForm=null;ui.schedFormOpen=false;ui.schedCalOpen=false;render()}
@@ -12772,6 +12769,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.13","予定シートを連絡先と統一した。既存の記録はそのまま"],
  ["2026年12月24日","v10.38.12","フッターを1行にまとめた。既存の記録はそのまま"],
  ["2026年12月24日","v10.38.11","保存ボタンを縮めた。既存の記録はそのまま"],
  ["2026年12月24日","v10.38.10","シート操作を下部にまとめた。既存の記録はそのまま"],
