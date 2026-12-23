@@ -1372,7 +1372,9 @@ html[data-font="large"] details.acc .inner>details.acc>summary{min-height:52px;f
 /* ---------- v7.1.3: 引き落とし日一覧をコンパクトに ---------- */
 /* 近い順に3件だけ出し、残りと登録フォームは開閉式にして縦長を防ぐ */
 .debit-summary{margin:2px 0 4px;color:var(--sub);font-size:13.5px;font-weight:700}
-.debit-row{align-items:center;gap:8px;padding:9px 2px;cursor:default}
+.debit-row{align-items:center;gap:8px;padding:8px 2px;cursor:default}
+details.acc.debit-page[open]>summary{top:calc(-10px - env(safe-area-inset-top));margin:0 -14px;padding:calc(18px + env(safe-area-inset-top)) 18px 14px 164px;background:var(--bg);border-bottom:1px solid var(--line);opacity:1}
+.debit-add{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:4;background:var(--bg);padding:8px 0}
 .debit-row::after{left:2px}
 .debit-row .grow{min-width:0}
 .debit-row .debit-title{display:flex;align-items:baseline;gap:8px;min-width:0}
@@ -4060,7 +4062,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.37";
+const APP_VERSION="v10.38.38";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5528,11 +5530,8 @@ function debitLineHTML(debit,projBalance){
    :'<span class="overline">残高不足（あと'+yen(info.amount-before)+'）⚠️</span>';
  return '<div class="row debit-row rowtap" onclick="editDebit(\''+debit.id+'\')"><span class="grow">'
   +'<span class="debit-title"><b>'+esc(debit.name)+'</b><span class="debit-when">'+when+'</span></span>'
-  +'<small>毎月'+(Number(debit.day)||1)+'日</small>'
-  +'<small>次は'+dateLabel(info.date)+'・'+when+'</small>'
-  +'<small>目安 '+yen(info.amount)+'</small>'
-  +(info.isCredit?"":'<small>'+esc(accName(debit.accountId))+' 引き落とし後の残高 '+yen(after)+'</small>')
-  +'<small>'+judge+'</small></span><span class="chev">›</span></div>';
+  +'<small>毎月'+(Number(debit.day)||1)+'日・次は'+dateLabel(info.date)+'・目安 '+yen(info.amount)+'</small>'
+  +'<small>'+(info.isCredit?"":esc(accName(debit.accountId))+' 引き落とし後 '+yen(after)+'・')+judge+'</small></span><span class="chev">›</span></div>';
 }
 function debitLinesHTML(list){
  const running={};
@@ -5553,7 +5552,7 @@ function debitsHTML(){
     次の引き落としだけは見出しに出して、開かなくても分かるようにする */
  const next=list.length?debitInfo(list[0]):null;
  const nextTxt=next?"（次は"+esc(list[0].name)+"・"+(next.days===0?"今日":next.days===1?"明日":"あと"+next.days+"日")+"）":"";
- let h='<details class="acc fin-page" ontoggle="ui.debitsOpen=this.open"'+(ui.debitsOpen?" open":"")
+ let h='<details class="acc fin-page debit-page" ontoggle="ui.debitsOpen=this.open"'+(ui.debitsOpen?" open":"")
   +'><summary>引き落とし予定<span class="muted">'+nextTxt+'</span></summary><div class="inner">'+helpBox("debit");
  if(list.length){
   h+='<p class="debit-summary">'+(visible.length?'1週間以内・'+visible.length+'件':'1週間以内の引き落としはありません')+'（全'+list.length+'件）</p>'
@@ -5572,7 +5571,7 @@ function debitsHTML(){
  }else{
   h+='<p class="muted">まだ登録がありません。家賃・管理費や電気代の引き落とし日を入れておくと、あと何日かと引き落としできるかが見えます。</p>';
  }
- h+='<button type="button" class="btn full u-mt10"  onclick="openDebitAdd()">＋ 引き落としを登録</button>';
+ h+='<div class="debit-add"><button type="button" class="btn full" onclick="openDebitAdd()">＋ 引き落としを登録</button></div>';
  h+="</div></details>";
  return h+(ui.debitFormOpen?debitSheetHTML():"");
 }
@@ -12935,6 +12934,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.38","引き落とし予定一覧を見やすくした。固定ヘッダーを不透明にして背面の透け・はみ出しを防ぎ、各項目を3行に集約し、登録ボタンを下部固定にした。縦スクロールはそのまま"],
  ["2026年12月24日","v10.38.37","残高不足アラートの「閉じる」を押したら、アラートだけ消すのではなく記録画面を閉じてお金トップへ戻るようにした。PayPay以外でも同じ"],
  ["2026年12月24日","v10.38.36","引き落としをデータタブから削除し、お金タブの残高の下へ「引き落とし予定」として移動した。データタブ側は固定費・集計だけにした"],
  ["2026年12月24日","v10.38.35","簡易家計簿を1画面に収めやすくした。説明を1行の注記に短縮し、項目追加を見出し横の小さいボタンにし、行・合計・引き落としの余白を詰めた。簡易家計簿では左の戻るボタンを出さず文字への被りを防いだ"],
