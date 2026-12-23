@@ -410,7 +410,7 @@ body .due-today{color:#c47b12;font-weight:900}
 .mm-item{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:2px solid var(--line)}
 .mm-item input[type=checkbox]{width:26px;height:26px;flex:none;accent-color:var(--ok)}
 .mm-item input[type=text]{flex:1;min-width:0;border:0;background:none;outline:0;font-size:1.05em;padding:6px 2px}
-.mm-item.done input[type=text]{text-decoration:line-through;color:var(--sub)}
+.mm-item.done input[type=text],.done-title{text-decoration:line-through;color:var(--sub)}
 .mm-locked{background:var(--tint-warm);border-left:8px solid var(--yellow);border-radius:14px;padding:10px 14px;font-weight:800;margin:10px 0}
 .mm-manual{white-space:pre-wrap;line-height:1.8}
 
@@ -3954,7 +3954,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.21";
+const APP_VERSION="v10.37.22";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6322,7 +6322,7 @@ function homeHTML(){
  if(todays.length){
   schedDetail+=todays.map(o=>{
    const done=(o.sched.doneDates||[]).includes(today());
-   return '<div class="row schedrow'+(done?" done":"")+'"><button type="button" class="grow schedtap" aria-label="予定の詳細を開く" onclick="openSchedDetail(\''+o.sched.id+"','"+today()+"')\">"+'<small>'+esc(schedTimeText(o))+(done?'　<span class="scheddone-label">✓ 完了</span>':"")+'</small><b style="'+(done?"text-decoration:line-through;color:var(--sub)":"")+'">'+(done?"✓ ":"")+esc(o.sched.title)+'</b></button></div>';
+   return '<div class="row schedrow'+(done?" done":"")+'"><button type="button" class="grow schedtap" aria-label="予定の詳細を開く" onclick="openSchedDetail(\''+o.sched.id+"','"+today()+"')\">"+'<small>'+esc(schedTimeText(o))+(done?'　<span class="scheddone-label">✓ 完了</span>':"")+'</small><b class="'+(done?"done-title":"")+'">'+(done?"✓ ":"")+esc(o.sched.title)+'</b></button></div>';
   }).join("");
  }else schedDetail+='<p class="muted">今日の残りの予定はありません。</p>';
  schedDetail+='<div class="daysec todo">Todo（期限）<span class="cnt">'+todayTodos.length+'件</span></div>';
@@ -6772,7 +6772,7 @@ function schedDetailScreenHTML(){
  const timeText=s.allDay?"終日":s.time?jpTime(s.time)+(s.endTime?"〜"+jpTime(s.endTime):""):"時刻なし";
  const repeatName={daily:"毎日",weekdays:"平日のみ",weekly:"毎週",biweekly:"2週間ごと",fourweekly:"4週間ごと",monthly:"毎月",yearly:"毎年"}[s.repeat]||"";
  let h=appHeadHTML({title:"予定の詳細",back:"closeSchedDetail()"});
- h+='<div class="card"><div class="scheddetail-head"><span class="schedbar" style="background:'+schedColor(s)+'"></span><div class="grow"><div class="scheddetail-title" style="'+(done?"text-decoration:line-through;color:var(--sub)":"")+'">'+esc(s.title)+'</div>'
+ h+='<div class="card"><div class="scheddetail-head"><span class="schedbar" style="background:'+schedColor(s)+'"></span><div class="grow"><div class="scheddetail-title'+(done?" done-title":"")+'">'+esc(s.title)+'</div>'
   +'<div class="scheddetail-cat">'+(cat?esc(cat.name):"予定")+"</div></div></div>"
   +'<div class="scheddetail-row"><span>日付</span><b>'+esc(dateText)+"</b></div>"
   +'<div class="scheddetail-row"><span>時間</span><b>'+esc(timeText)+"</b></div>"
@@ -13097,6 +13097,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.22","完了タイトルのインラインstyleをクラスへ移行。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.21","CSSの完全一致した重複を1件整理。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.20","共通部品まわりのクラス名を意味付け。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.19","戻るボタンの表記を統一。既存の記録はそのまま"],
