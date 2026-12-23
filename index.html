@@ -3953,7 +3953,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.5";
+const APP_VERSION="v10.37.6";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -8316,7 +8316,7 @@ function finFormHTML(){
     +'<label class="field"><span>管理費（円）</span><input type="text" inputmode="numeric" id="ff-kanri" value="'+esc(fmtAmt(f.kanri))+'" oninput="ui.finForm.kanri=fmtMoney(this);updateFinBar()"></label></div>';
   }else{
    h+='<input type="text" inputmode="numeric" id="ff-amount" value="'+esc(fmtAmt(f.amount))+'" placeholder="金額" oninput="ui.finForm.amount=fmtMoney(this);updateFinBar()">';
-   h+=numPadHTML("ff-amount",{money:true,label:"電卓"});
+   h+=numPadHTML("ff-amount",{money:true,label:"テンキー",tenkey:true});
   }
   
   h+="</section>";
@@ -8979,9 +8979,9 @@ function stopSpeech(){
 function numPadHTML(id,opts){
  opts=opts||{};
  const open=ui.numPad===id;
- let h='<div class="numpad"><button type="button" class="chip'+(open?" on":"")+' ug30" onclick="toggleNumPad(\''+id+'\')">'+(opts.label||"数字")+(opts.label==="電卓"?"":"をボタンで入力")+(open?"（閉じる）":"")+"</button>";
+ let h='<div class="numpad"><button type="button" class="chip'+(open?" on":"")+' ug30" onclick="toggleNumPad(\''+id+'\')">'+(opts.label||"数字")+(opts.tenkey?"":"をボタンで入力")+(open?"（閉じる）":"")+"</button>";
  if(open){
-  const keys=["back","C","%","÷","7","8","9","×","4","5","6","−","1","2","3","+","+/-","0",".","="];
+  const keys=opts.tenkey?["7","8","9","back","4","5","6","C","1","2","3","%","0","00","000"]:["back","C","%","÷","7","8","9","×","4","5","6","−","1","2","3","+","+/-","0",".","="];
   h+='<div class="numpadkeys">'+keys.map(k=>
    '<button type="button" class="numpadkey'+(k==="back"||k==="C"||k==="%"?" fn":(["÷","×","−","+","="].includes(k)?" op":""))+'" aria-label="数字ボタン '+k+'" onclick="numPadKey(\''+id+"','"+k+"',"+(opts.decimal?"true":"false")+","+(opts.money?"true":"false")+')">'
    +(k==="back"?"⌫":k==="C"?"AC":k)+"</button>").join("")+"</div>";
@@ -8994,7 +8994,9 @@ function numPadApply(cur,key,decimal,money){
  if(key==="C")return "";
  if(key==="back")return v.slice(0,-1);
  if(key==="."&&(!decimal||v.includes(".")))return v;
- if(key==="00"&&!money)return v;
+ if((key==="00"||key==="000")&&!money)return v;
+ if((key==="00"||key==="000")&&(!v||v==="0"))return v;
+ if(money&&(v+key).replace(/\D/g,"").length>9)return fmtAmt(v);
  if(v==="0"&&key!==".")v="";
  v+=key;
  if(money)return fmtAmt(v);
@@ -13052,6 +13054,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.6","家計簿の金額入力を日本円用4x4テンキーに刷新。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.5","予定の開始・終了枠を縦並びにして日時重なりを修正。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.4","家計簿金額画面のチップ潜り込みと下部はみ出しを修正し、電卓をさらに小さめに調整。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.3","予定の開始・終了枠と年月表示、時刻横列の端の見切れを調整。既存の記録はそのまま"],
@@ -15227,7 +15230,7 @@ html[data-bg-theme="dark"] .muted,html[data-bg-theme="dark"] .sub,html[data-bg-t
 
 /* --- btn-fix --- */body .btn.primary{background:var(--ios-bg);color:var(--ios-blue);border:0;box-shadow:none}
 /* --- numpad-consolidated --- */
-.numpad .numpadkeys{grid-template-columns:repeat(4,minmax(0,1fr));max-width:230px;margin:4px auto;gap:5px}body .numpadkey.op{background:#FF9500;color:#fff}body .numpadkey{font-size:20px;padding:6px 2px}.finform .formactions{position:static;margin-top:8px}
+.numpad .numpadkeys{grid-template-columns:repeat(4,minmax(0,1fr));max-width:230px;margin:4px auto;gap:5px}body .numpadkey.op{background:#FF9500;color:#fff}body .numpadkey{font-size:20px;padding:6px 2px}.finform .formactions{position:static;margin-top:8px}.ug252{grid-column:span 2;border-radius:999px!important;aspect-ratio:auto!important}
 body .numpadkey{border-radius:50%;aspect-ratio:1;min-height:0;background:#333;color:#fff;box-shadow:none;font-weight:400;font-size:28px}
 body .numpadkey.fn{background:#A5A5A5;color:#000}
 
