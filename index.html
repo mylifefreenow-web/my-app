@@ -2944,7 +2944,7 @@ function usableMoneyHTML(ym){
  const u=usableMoney(ym);
  if(!u.configured)
   return '<div class="card yellow"><h2 class="h2">使えるお金'+helpBtn("usableMoney")+'</h2>'+helpBox("usableMoney")
-   +'<p class="muted u-m4" >設定で生活保護費の内訳（家賃扶助・生活扶助）を入れると、家賃と管理費を引いた「使えるお金」や、カテゴリごとの％、月末に残る額が見られます。</p>'
+   +'<p class="muted u-m4" >予算タブで生活保護の内訳（家賃扶助・生活扶助）を入れると、家賃と管理費を引いた「使えるお金」や、カテゴリごとの％、月末に残る額が見られます。</p>'
    +'<button class="btn blue full" onclick="goHogoSettings()">生活保護費の内訳を入れる</button></div>';
  const incParts=[];
  if(u.hogoIncome>0)incParts.push("生活保護費 "+yen(u.hogoIncome));
@@ -2994,11 +2994,11 @@ function usableMoneyHTML(ym){
   +'<b class="'+(u.remaining<0? "neg u-fs24":"pos u-fs24")+'">'+yenHTML(u.remaining)+'</b></div>'
   +(warnings.length?'<p class="neg strong-top6">'+esc(warnings[0])+'</p>'
     +(warnings.length>1?'<p class="muted margin-top2">ほか'+(warnings.length-1)+'件の注意があります</p>':""):"")
-  +(u.estimate?'<p class="muted margin-2">まだ記録されていない分は、設定の内訳で見込んでいます。記録すると実際の金額に変わります。</p>':"")
+  +(u.estimate?'<p class="muted margin-2">まだ記録されていない分は、予算タブの内訳で見込んでいます。記録すると実際の金額に変わります。</p>':"")
   +'</div></details>';
 }
 function goHogoSettings(){
- ui.openHogo=true;tab="settings";render();
+ ui.finTab="budget";tab="finance";render();
  try{const el=document.getElementById("hogo-section");if(el)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"})}catch(e){}
 }
 function saveHogoSettings(){
@@ -4049,7 +4049,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.27";
+const APP_VERSION="v10.38.28";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4373,7 +4373,7 @@ deviceCheck:"音声入力やドラッグなど、実機でしか分からない�
 hogo:"生活保護費の内訳です。家賃扶助と生活扶助を入れると、合計が支給額になります。例：家賃扶助40,000円＋生活扶助70,000円＝110,000円。管理費の目安は、家賃と一緒に引き落とされる管理費のいつもの金額です。収入の記録は今まで通り「生活保護費」1件で大丈夫です。",
 debt:"お金の返済タブです。元金に対して、返済した分が何％か、残りいくらかが見られます。利息はなしで計算します。個人の目安としてだけ記録し、家計簿・残高・他のデータには反映されません。シミュレーションでは、毎月いくら返したら何年何ヶ月で終わるか、逆に何ヶ月で返したい場合の毎月額が分かります。",
 savings:"貯金（目安入力）の独立ページです。項目ごとに名前・現在の金額・毎月の目安・メモを入れて、金額を直接上書きします。合計、3ヶ月後・6ヶ月後・1年後・2年後の見込みと棒グラフ、目標額に対する達成率・あといくら・何ヶ月で届くかが見られます。項目の＋1,000円で現在の金額にすぐ足せます。最終更新日から30日以上たつと「更新が古いです」と出ます。並びは更新日順・金額順に切り替えられます。追加・編集シートは×閉じるで保存せずに戻れます。入出金履歴はなく、他機能・他データとは非連携です。",
-usableMoney:"使えるお金は、今月の収入（生活保護費＋作業所B工賃など）から、必須の家賃と管理費を引いた金額です。例：110,000円−家賃・管理費45,000円＝65,000円。工賃が入るとその分増えます。家賃・管理費や生活保護費がまだ記録されていない月は、設定の内訳を使った見込みとして表示します。「あと残る額」は、使えるお金から家賃・管理費以外の支出を引いた額です。そこから、電話・ガス・ネット・サブスクなど登録済み引き落とし日の今月これから来る分と、食費予算の残り（予算−今月の食費）を確保したものが「実質あと使える額」です。家賃・管理費は使えるお金で既に引いているので二重には引きません。既に支出として記録済みの分も二重に引きません。カテゴリ別の％は、この使えるお金に対する割合です。画面では「実質あと使える額」と金額だけを表示し、タップすると内訳（使えるお金・あと残る額・引き落とし予定・食費予算の残り）が開きます。もう一度タップすると閉じます。",
+usableMoney:"使えるお金は、今月の収入（生活保護費＋作業所B工賃など）から、必須の家賃と管理費を引いた金額です。例：110,000円−家賃・管理費45,000円＝65,000円。工賃が入るとその分増えます。家賃・管理費や生活保護費がまだ記録されていない月は、予算タブの内訳を使った見込みとして表示します。「あと残る額」は、使えるお金から家賃・管理費以外の支出を引いた額です。そこから、電話・ガス・ネット・サブスクなど登録済み引き落とし日の今月これから来る分と、食費予算の残り（予算−今月の食費）を確保したものが「実質あと使える額」です。家賃・管理費は使えるお金で既に引いているので二重には引きません。既に支出として記録済みの分も二重に引きません。カテゴリ別の％は、この使えるお金に対する割合です。画面では「実質あと使える額」と金額だけを表示し、タップすると内訳（使えるお金・あと残る額・引き落とし予定・食費予算の残り）が開きます。もう一度タップすると閉じます。",
 bento:"予定に作業所Bがある日は、昼ごろホームで「作業所B弁当を記録する？」と提案します。押すと今日の昼ごはんに登録されます。昼を記録済みの日や、「今日はしない」を押した日は出ません。",
 tobacco:"メモに「タバコ」と入っている支出を集めた集計です。カテゴリが雑費以外でも集計に入ります。かんたん入力に「コンビニ タバコ 600」と入れると、そのまま記録されてここに出ます。今月の回数・金額、買った日の一覧、月ごとの推移、平均で何日に1回買っているか、月平均の回数・金額、前回買ってからの日数が見られます。月平均は、最初の記録の月から今月までの月数で割った目安です。",
 vending:"メモに「自販機」と入っている支出を集めた集計です。カテゴリが食費以外でも集計に入ります。かんたん入力に「自販機 コーヒー 現金 120」と入れると、そのまま記録されてここに出ます。今月の回数・金額、買った日の一覧、月ごとの推移、平均で何日に1回買っているか、月平均の回数・金額、前回買ってからの日数が見られます。月平均は、最初の記録の月から今月までの月数で割った目安です。",
@@ -8148,7 +8148,10 @@ function budgetTabHTML(){
  const hg=hogoSettings();
  return '<div class="card"><h2 class="h2">予算</h2>'
  +'<button type="button" class="btn primary full" onclick="go(\'budget\')">簡易家計簿を開く</button></div>'
- +'<details class="acc" open><summary>使えるお金の計算用（支給額の内訳）</summary><div class="inner">'
+ +'<details class="acc" open><summary>食費の月予算</summary><div class="inner">'
+ +'<label class="field u-mt12"><span>食費の月予算（円、0でなし）</span><input type="text" inputmode="numeric" id="budget-food" value="'+esc(fmtAmt(data.budgetFood||""))+'" oninput="fmtMoney(this)"></label>'
+ +'<button class="btn blue full" onclick="saveFoodBudget()">予算を保存</button></div></details>'
+ +'<details class="acc" id="hogo-section" open><summary>生活保護の内訳（使えるお金の計算用）</summary><div class="inner">'
  +'<div class="grid2"><label class="field"><span>家賃扶助（円）</span><input type="text" inputmode="numeric" id="hogo-rent-aid" value="'+esc(fmtAmt(hg.rentAid||""))+'" oninput="fmtMoney(this)"></label>'
  +'<label class="field"><span>生活扶助（円）</span><input type="text" inputmode="numeric" id="hogo-living-aid" value="'+esc(fmtAmt(hg.livingAid||""))+'" oninput="fmtMoney(this)"></label></div>'
  +'<label class="field"><span>管理費の目安（円）</span><input type="text" inputmode="numeric" id="hogo-kanri" value="'+esc(fmtAmt(hg.kanriEstimate||""))+'" oninput="fmtMoney(this)"></label>'
@@ -8170,7 +8173,6 @@ function financeHTML(){
   +"</div></details>";
  const ym=ui.finMonth,ms=monthSummary(ym);
  h+=usableMoneyHTML(ym);
- h+='<div class="card pad-10-12"><button type="button" class="btn primary full mt-0" onclick="openFinForm()">＋ お金に記録する</button><p class="muted margin-top-note">残高不足のときは記録せず、警告だけを表示します。</p></div>';
  if(ui.finToolsOpen){
   h+='<details class="acc fin-tint-a fin-page" ontoggle="ui.finToolsOpen=this.open;if(!this.open)ui.receiptOpen=false" open'
    +'><summary>レシート・チャージ</summary><div class="inner">'
@@ -8657,7 +8659,7 @@ function quickFriend(dir){
  save();toast("記録しました");render();
 }
 function saveFoodBudget(){
- const v=Math.round(parseAmt($("fin-budget-food")?.value));
+ const v=Math.round(parseAmt(($("fin-budget-food")||$("budget-food"))?.value));
  data.budgetFood=v>0?v:0;save();toast(data.budgetFood?"食費予算を保存しました":"食費予算をなしにしました");render();
 }
 function paypaySectionHTML(){
@@ -9418,7 +9420,7 @@ function debitCheckDraft(){
 function moneyCheckDraft(){
  const um=usableMoney(today().slice(0,7));
  if(!um.configured)
-  return infoDraft(["使えるお金は、設定で生活保護費の内訳を入れると計算できるよ。",
+  return infoDraft(["使えるお金は、予算タブで生活保護の内訳を入れると計算できるよ。",
    "今月これからの引き落とし予定は合計"+yen(um.upcomingDebitTotal)+"、食費予算の残りは"+yen(um.foodReserve)+"だよ。"],"settings","設定を開く");
  const lines=[
   "使えるお金は"+yen(um.usable)+(um.estimate?"（見込み）":"")+"、あと残る額は"+yen(um.remainingBeforeDebits)+"だよ。",
@@ -12432,7 +12434,7 @@ const MANUAL_SECTIONS=[
 ["メモ・Todo","下のメニューの「メモ・Todo」から開き、上部の切り替えでメモ・リスト・Todoを行き来できます。最後に開いていた側が次も開きます。メモ画面はフォルダとメモだけ、リスト（チェックリスト）はリスト画面に集まります。ピン留め、★の重要度、タグ、ロック、アーカイブ、ゴミ箱があります。入力すると自動で保存されます。メモに期限を付けるとTodoリストにも出て、完了も連動します。★4つ以上の重要なフォルダとメモはメモ画面の上、重要なリストはリスト画面の上の「重要」にすぐ見える形で出ます。"],
 ["Todo","「メモ・Todo」の上部の切り替えで開く、やることの一覧です。期限を入れると期限切れ・今日まで・明日までが分かり、★で重要度も付けられます。フォルダで分けることもできます。リストの名前変更や削除は、リストを選んで「リスト編集」か、「その他」の各リストの「編集」からできます。期限を付けたメモも「メモ」の印つきでここに出ます。"],
 ["連絡帳","連絡先をフォルダの中に作ります。名前・電話・メモで検索でき、「電話」ボタンで電話をかけられます。連絡先をタップすると、下から編集シートが開きます。フォルダの名前変更や削除は、フォルダの「編集」からできます。"],
-["設定","プロフィール（県・市は天気に使います）、初期残高、生活保護費の内訳、カテゴリや食品の管理、文字の大きさ、取説、記録の書き出し、実機確認チェックリスト、アイコンは1つだけ（別アイコンを作らない案内）、ChatGPT相談、このアプリについて、アップデート記録、エラーの記録、バックアップと復元、ゴミ箱があります。記録はこの端末の中だけにあるので、月に1回くらいのバックアップが安心です。"]
+["設定","プロフィール（県・市は天気に使います）、初期残高、カテゴリや食品の管理、文字の大きさ、取説、記録の書き出し、実機確認チェックリスト、アイコンは1つだけ（別アイコンを作らない案内）、ChatGPT相談、このアプリについて、アップデート記録、エラーの記録、バックアップと復元、ゴミ箱があります。記録はこの端末の中だけにあるので、月に1回くらいのバックアップが安心です。"]
 ];
 function manualHTML(){
 let h='<details class="acc"><summary>取説（使い方）'+helpBtn("manual")+'</summary><div class="inner">'+helpBox("manual");
@@ -12910,6 +12912,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.28","お金の「＋ お金に記録する」ボタンと説明を削除した。予算タブに食費の月予算と生活保護の内訳をまとめ、設定側の食費予算を削除した。生活保護費の内訳ボタンは予算タブへ移動するようにした"],
  ["2026年12月24日","v10.38.27","貯金ページを1画面に収まるようコンパクト化した。シミュレーションを2列×2行のグリッドと極細バーにし、目標額入力と保存を横並びにした。追加ボタンは項目見出しの右端へ移し、カード余白を詰め、貯金タブでは左の戻るボタンが項目に被らないようにした"],
  ["2026年12月24日","v10.38.26","貯金（目安入力）に閉じるボタン、項目ごとの毎月目安、3ヶ月・6ヶ月・1年・2年後のシミュレーションと棒グラフ、目標額・達成率・あと何ヶ月、＋1,000円、更新が古い表示、更新日順・金額順を追加した。取説も更新し、他データとは非連携のまま"],
  ["2026年12月24日","v10.38.25","貯金を目安入力の独立ページに簡潔化した。合計を大きく表示し、項目ごとに名前・現在の金額・メモ・最終更新日だけを上書き保存する。入出金履歴・目標・シミュレーションは持たず、他データとは非連携"],
@@ -13246,11 +13249,7 @@ function settingsHTML(){
   +'<div class="btns u-mt12" ><button type="button" class="btn blue" onclick="speakToday()">今日を読み上げ</button>'
   +'<button type="button" class="btn" onclick="stopSpeech()">止める</button></div>'
   +"</div></details>";
- h+='<div class="set-group">お金</div>';
- h+='<details class="acc"><summary>食費の月予算</summary><div class="inner">'
-  +'<label class="field u-mt12" ><span>食費の月予算（円、0でなし）</span><input type="text" inputmode="numeric" id="budget-food" value="'+esc(fmtAmt(data.budgetFood||""))+'" oninput="fmtMoney(this)"></label>'
-  +'<button class="btn blue full" onclick="data.budgetFood=parseAmt(document.getElementById(\'budget-food\').value)||0;save();toast(\'予算を保存しました\');render()">予算を保存</button>'
-  +'</div></details>';
+ h+='<div class="set-group">照合</div>';
  h+=csvTestHTML();
  h+=imageAuditHTML();
  const hg=hogoSettings();
