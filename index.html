@@ -1373,7 +1373,9 @@ html[data-font="large"] details.acc .inner>details.acc>summary{min-height:52px;f
 /* 近い順に3件だけ出し、残りと登録フォームは開閉式にして縦長を防ぐ */
 .debit-summary{margin:2px 0 4px;color:var(--sub);font-size:13.5px;font-weight:700}
 .debit-row{align-items:center;gap:8px;padding:8px 2px;cursor:default}
-details.acc.debit-page[open]>summary{top:calc(-10px - env(safe-area-inset-top));margin:0 -14px;padding:calc(18px + env(safe-area-inset-top)) 18px 14px 164px;background:var(--bg);border-bottom:1px solid var(--line);opacity:1}
+details.acc.debit-page[open]>summary{top:calc(-10px - env(safe-area-inset-top));margin:0 -14px;padding:calc(18px + env(safe-area-inset-top)) 18px 14px 164px;background:var(--bg);border-bottom:1px solid var(--line);border-radius:0;overflow:hidden;opacity:1;z-index:6;box-shadow:0 2px 0 var(--bg)}
+details.acc.debit-page[open]>.inner{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.debit-row .overline,.debit-row .okline{white-space:nowrap}
 .debit-add{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:4;background:var(--bg);padding:8px 0}
 .debit-row::after{left:2px}
 .debit-row .grow{min-width:0}
@@ -4060,7 +4062,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.39";
+const APP_VERSION="v10.38.40";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12932,6 +12934,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.40","引き落とし予定の仕上げ。ヘッダー下端から背面が透けないようにし、残高不足の改行崩れを防ぎ、下部固定ボタンと最後の項目が重ならないよう余白を付けた"],
  ["2026年12月24日","v10.38.39","簡易家計簿の引き落とし欄は表面そのままで、タップしたらお金タブの引き落とし予定の詳細へ移動するようにした"],
  ["2026年12月24日","v10.38.38","引き落とし予定一覧を見やすくした。固定ヘッダーを不透明にして背面の透け・はみ出しを防ぎ、各項目を3行に集約し、登録ボタンを下部固定にした。縦スクロールはそのまま"],
  ["2026年12月24日","v10.38.37","残高不足アラートの「閉じる」を押したら、アラートだけ消すのではなく記録画面を閉じてお金トップへ戻るようにした。PayPay以外でも同じ"],
