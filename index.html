@@ -4062,7 +4062,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.41";
+const APP_VERSION="v10.38.42";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12934,6 +12934,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.42","アップデート記録の日付に、今日・昨日・一昨日・何日前かを表示して、すぐに分かるようにした"],
  ["2026年12月24日","v10.38.41","ウィジェット画面の下ドックプレビューがナイトモードで真っ白になり中身が見えなかった問題を直した。背景と文字色をテーマに合わせた"],
  ["2026年12月24日","v10.38.40","引き落とし予定の仕上げ。ヘッダー下端から背面が透けないようにし、残高不足の改行崩れを防ぎ、下部固定ボタンと最後の項目が重ならないよう余白を付けた"],
  ["2026年12月24日","v10.38.39","簡易家計簿の引き落とし欄は表面そのままで、タップしたらお金タブの引き落とし予定の詳細へ移動するようにした"],
@@ -13151,10 +13152,15 @@ function copyUpdateHistoryDate(date){
  copyText("📜 MY LIFE アップデート記録\n\n"+date+"（"+rows.length+"件）\n"+rows.map(r=>r[1]+"　"+r[2]).join("\n"));
  toast(date+"の記録をコピーしました");
 }
+function histRelativeLabel(date){
+ const m=String(date).match(/(\d+)年(\d+)月(\d+)日/);if(!m)return "";
+ const d=new Date(+m[1],+m[2]-1,+m[3]),now=new Date();now.setHours(0,0,0,0);
+ const diff=Math.round((now-d)/86400000);
+ return diff===0?"今日":diff===1?"昨日":diff===2?"一昨日":diff>2?diff+"日前":"";
+}
 function histDateLabel(date){
- const f=d=>d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日";
- const now=new Date(),y=new Date(now);y.setDate(y.getDate()-1);
- return date===f(now)?"今日をコピー":date===f(y)?"昨日をコピー":"この日をコピー";
+ const r=histRelativeLabel(date);
+ return r==="今日"?"今日をコピー":r==="昨日"?"昨日をコピー":r==="一昨日"?"一昨日をコピー":"この日をコピー";
 }
 function diaryURL(){try{return location.origin+location.pathname.replace(/[^/]*$/,"diary.html")}catch(e){return ""}}
 function updateHistoryHTML(){
@@ -13163,7 +13169,7 @@ function updateHistoryHTML(){
  h+='<div class="btns margin-10"><button type="button" class="btn blue" onclick="copyUpdateHistory()">コピーする</button></div>';
  let lastDate="",histIndex=0;
  for(const [date,ver,text] of UPDATE_HISTORY){
-  if(date!==lastDate){h+='<div class="hist-date row-wrap-10"><span>'+esc(date)+'</span><button type="button" class="btn small blue" onclick="copyUpdateHistoryDate(\''+esc(date)+'\')">'+histDateLabel(date)+'</button></div>';lastDate=date;histIndex=0}
+  if(date!==lastDate){h+='<div class="hist-date row-wrap-10"><span>'+(histRelativeLabel(date)?esc(histRelativeLabel(date))+'・':"")+esc(date)+'</span><button type="button" class="btn small blue" onclick="copyUpdateHistoryDate(\''+esc(date)+'\')">'+histDateLabel(date)+'</button></div>';lastDate=date;histIndex=0}
   h+='<div class="hist-item'+(histIndex%2?" alt":"")+'"><span class="hist-ver">'+esc(ver)
    +'</span><span class="hist-text">'+readableLineHTML(text)+'</span></div>';
   histIndex++;
