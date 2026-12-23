@@ -2331,7 +2331,7 @@ function normalizeData(d){
   "exTypes","exLogs","schedCats","schedules","weights","quickRecords",
   "debits","sleepLogs","folders","notes","todos","contacts","memoCats","memoTpls"])
   if(Array.isArray(d[k])){const before=d[k].length;d[k]=d[k].filter(isObj);drop(k,before-d[k].length)}
- for(const k of["mealSets","meals"])for(const x of d[k])if(!Array.isArray(x.items)){drop(k+".items",1);x.items=[]}
+ for(const x of d.mealSets)if(!Array.isArray(x.items))x.items=[];for(const x of d.meals)if(!Array.isArray(x.items)){drop("meals.items",1);x.items=[]}
  if(!isObj(d.shoppingCart)||!Array.isArray(d.shoppingCart.items)){drop("shoppingCart",1);d.shoppingCart=s.shoppingCart}
  /* v10.29.0: かんたん入力削除。旧データのキーワード・学習データは読み込み時に取り除く（旧バックアップ復元でも壊れない） */
  delete d.mikasaKeywords;delete d.mikasaLearn;delete d._catKwSeeded;
@@ -3950,7 +3950,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.32";
+const APP_VERSION="v10.37.33";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12579,6 +12579,7 @@ function addMaster(kind){
  if(kind==="exTypes"){const k=confirm("有酸素ですか？ OK：有酸素／キャンセル：筋トレ")?"cardio":"strength";
   const met=Number(prompt("メッツ（運動の強さ）","3"))||3;Object.assign(base,{kind:k,met,part:k==="strength"?(prompt("部位","")||""):""})}
  if(kind==="schedCats")base.countdown=confirm("カウントダウンに表示しますか？");
+ if(kind==="mealSets")base.items=[];
  masterArray(kind).push(base);save();render();
 }
 function editMaster(kind,id){
@@ -13093,6 +13094,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.33","食事セット追加時の壊れた項目エラーを修正。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.32","CSSの完全一致した重複を整理し、残りは上書き順として記録。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.31","CSSの上書き済み重複を整理。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.30","ウィジェットプレビューのインラインstyleをクラスへ移行。既存の記録はそのまま"],
