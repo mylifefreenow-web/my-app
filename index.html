@@ -3954,7 +3954,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.9";
+const APP_VERSION="v10.37.10";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6144,7 +6144,7 @@ function homeAppGridHTML(layout){
    if(seenFolder.has(f.id))return "";
    seenFolder.add(f.id);
    const minis=f.items.slice(0,4).map(id=>{const a=HOME_APPS.find(v=>v[0]===id)||[];return iosBadge(id,24)}).join("");
-   return '<button type="button" class="home-app ug106" onclick="if(ui._lpFired){ui._lpFired=false;return}ui.folderOpen=&#39;'+f.id+'&#39;;render()"'
+   return '<button type="button" class="home-app home-app-touch" onclick="if(ui._lpFired){ui._lpFired=false;return}ui.folderOpen=&#39;'+f.id+'&#39;;render()"'
     +''
    +' onpointerdown="startFolderLongPress(&#39;'+f.id+'&#39;)" onpointerup="cancelIconLongPress()" onpointerleave="cancelIconLongPress()" onpointercancel="cancelIconLongPress()" ontouchstart="startFolderLongPress(&#39;'+f.id+'&#39;)" ontouchend="cancelIconLongPress()" ontouchcancel="cancelIconLongPress()" oncontextmenu="event.preventDefault();return false" aria-label="フォルダ">'
     +'<span class="home-app-ico ug107">'+minis
@@ -6155,7 +6155,7 @@ function homeAppGridHTML(layout){
   const badge=(x.id==="pending"||x.id==="memo")&&pendingTotal()
    ?'<span class="home-app-badge">'+badgeLabel(pendingTotal())+'</span>':"";
   const pl=placement[x.id]||{row:1,col:1,size:"1x1"};const wide=pl.size!=="1x1";
-  return '<button type="button" class="home-app ug106 size-'+pl.size+(wide?" wide-card":"")+'" style="grid-row:'+pl.row+" / span "+pl.h+';grid-column:'+pl.col+" / span "+pl.w+'" onclick="if(ui._lpFired){ui._lpFired=false;return}go('+jsArg(x.id)+')"'
+  return '<button type="button" class="home-app home-app-touch size-'+pl.size+(wide?" wide-card":"")+'" style="grid-row:'+pl.row+" / span "+pl.h+';grid-column:'+pl.col+" / span "+pl.w+'" onclick="if(ui._lpFired){ui._lpFired=false;return}go('+jsArg(x.id)+')"'
    +''
    +' onpointerdown="startIconLongPress(&#39;'+x.id+'&#39;)" onpointerup="cancelIconLongPress()" onpointerleave="cancelIconLongPress()" onpointercancel="cancelIconLongPress()"'
    +' ontouchstart="startIconLongPress(&#39;'+x.id+'&#39;)" ontouchend="cancelIconLongPress()" ontouchcancel="cancelIconLongPress()"'
@@ -8306,7 +8306,7 @@ function finFormHTML(){
  const catName=f.categoryId==="__rent"?"家賃・管理費（一括）":((byId(f.type==="income"?data.incomeCats:data.expenseCats,f.categoryId)||{}).name||"");
  let h=draftBannerHTML("fin")+'<div class="card finform">';
  /* 進み具合と、選んだもの（タップで戻って直せる） */
- h+='<div class="ug180">'
+ h+='<div class="fin-step-row">'
   +'<button type="button" class="btn small" onclick="'+(ui.finStep>0?'finGoStep('+(ui.finStep-1)+')':'closeFinForm()')+'">← 戻る</button>'
   +'<p class="muted ug181">'+(ui.finStep+1)+'／'+steps.length+'　'+finStepName(step,f)+'</p>'
   +'<button type="button" class="btn small" onclick="ui.finBalanceOpen=true;render()">残高</button></div>';
@@ -9027,7 +9027,7 @@ function numPadHTML(id,opts){
  if(open){
   const keys=opts.tenkey?["7","8","9","back","4","5","6","C","1","2","3","%","0","00","000"]:["back","C","%","÷","7","8","9","×","4","5","6","−","1","2","3","+","+/-","0",".","="];
   h+='<div class="numpadkeys">'+keys.map(k=>
-   '<button type="button" class="numpadkey'+(k==="000"?" ug252":"")+(k==="back"||k==="C"||k==="%"?" fn":(["÷","×","−","+","="].includes(k)?" op":""))+'" aria-label="数字ボタン '+k+'" onclick="numPadKey(\''+id+"','"+k+"',"+(opts.decimal?"true":"false")+","+(opts.money?"true":"false")+')">'
+   '<button type="button" class="numpadkey'+(k==="000"?" tenkey-wide":"")+(k==="back"||k==="C"||k==="%"?" fn":(["÷","×","−","+","="].includes(k)?" op":""))+'" aria-label="数字ボタン '+k+'" onclick="numPadKey(\''+id+"','"+k+"',"+(opts.decimal?"true":"false")+","+(opts.money?"true":"false")+')">'
    +(k==="back"?"⌫":k==="C"?"AC":k)+"</button>").join("")+"</div>";
  }
  return h+"</div>";
@@ -13098,6 +13098,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.10","よく触るクラスの意味付け（ホーム・テンキー・金額ステップ）。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.9","夜の自動ダークが背景テーマに上書きされる問題を修正。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.8","ホームアイコンのウィジェット変形（1×1/1×2/2×2、最大3行）を追加。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.7","テンキーの000ワイドキーを修正。既存の記録はそのまま"],
@@ -15277,7 +15278,7 @@ html[data-bg-theme="dark"] .muted,html[data-bg-theme="dark"] .sub,html[data-bg-t
 
 /* --- btn-fix --- */body .btn.primary{background:var(--ios-bg);color:var(--ios-blue);border:0;box-shadow:none}
 /* --- numpad-consolidated --- */
-.numpad .numpadkeys{grid-template-columns:repeat(4,minmax(0,1fr));max-width:230px;margin:4px auto;gap:5px}body .numpadkey.op{background:#FF9500;color:#fff}body .numpadkey{font-size:20px;padding:6px 2px}.finform .formactions{position:static;margin-top:8px}.ug252{grid-column:span 2;border-radius:999px!important;aspect-ratio:auto!important}
+.numpad .numpadkeys{grid-template-columns:repeat(4,minmax(0,1fr));max-width:230px;margin:4px auto;gap:5px}body .numpadkey.op{background:#FF9500;color:#fff}body .numpadkey{font-size:20px;padding:6px 2px}.finform .formactions{position:static;margin-top:8px}.tenkey-wide{grid-column:span 2;border-radius:999px!important;aspect-ratio:auto!important}
 body .numpadkey{border-radius:50%;aspect-ratio:1;min-height:0;background:#333;color:#fff;box-shadow:none;font-weight:400;font-size:28px}
 body .numpadkey.fn{background:#A5A5A5;color:#000}
 
@@ -15477,7 +15478,7 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .ug103{margin:6px 0 0}
 .ug104{box-shadow:none;border:2px solid var(--line);margin:12px 0 0}
 .ug105{width:100%;box-sizing:border-box;margin-bottom:8px}
-.ug106{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.home-app-touch{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .ug107{display:grid;grid-template-columns:1fr 1fr;place-items:center;padding:6px;box-sizing:border-box;background:#E5E5EA;border:0}
 .ug108{position:fixed;inset:0;z-index:80;background:var(--bg);padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));overflow:hidden;box-sizing:border-box}
 .ug109{margin:4px 0;font-size:15px;white-space:normal;line-height:1.3}
@@ -15551,7 +15552,7 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .ug177{box-shadow:none;border:2px solid var(--line)}
 .ug178{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
 .ug179{flex:1;margin:0}
-.ug180{display:flex;align-items:center;gap:10px;margin:0 0 6px;background:var(--surface);padding:6px 0}
+.fin-step-row{display:flex;align-items:center;gap:10px;margin:0 0 6px;background:var(--surface);padding:6px 0}
 .ug181{margin:0;font-weight:800;flex:1}
 .ug182{margin-bottom:8px}
 .ug183{font-weight:800;margin:8px 0 0}
