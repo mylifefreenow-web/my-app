@@ -282,7 +282,7 @@ table{width:100%;max-width:100%;border-collapse:collapse}td,th{word-break:break-
 .livebar .lb-sub{font-size:13px;color:var(--sub);display:block}
 .livebar .lb-value{margin-left:auto;font-size:30px;font-weight:900;white-space:nowrap;line-height:1.15}
 .livebar-spacer{height:84px}
-.fin-balance{position:sticky;bottom:6px;z-index:6;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-left:6px solid var(--ok);border-radius:16px;padding:10px 14px;margin:10px 0 0;box-shadow:0 6px 18px rgba(38,50,77,.16)}
+.fin-balance{position:static;z-index:1;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-left:6px solid var(--ok);border-radius:16px;padding:10px 14px;margin:10px 0 0;box-shadow:0 6px 18px rgba(38,50,77,.16)}
 .fin-balance .fb-head{font-size:13px;font-weight:800;color:var(--sub);margin-bottom:4px}
 .fin-balance .fb-row{display:flex;align-items:baseline;gap:8px;padding:3px 0;font-size:17px}
 .fin-balance .fb-name{font-weight:800;min-width:0}
@@ -3953,7 +3953,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.0";
+const APP_VERSION="v10.37.1";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -13039,6 +13039,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.1","家計簿金額画面の上下ズレと重なりを解消し、電卓を小さめに調整。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.0","電卓の右列をiPhone純正のオレンジ色に修正。既存の記録はそのまま"],
  ["2026年12月23日","v10.36.99","家計簿の金額画面に電卓ボタンを付けた。既存の記録はそのまま"],
  ["2026年12月23日","v10.36.98","電卓のCをAC表示に修正。既存の記録はそのまま"],
@@ -15094,7 +15095,7 @@ html[data-bg-theme="dark"] .mm-sheet,html[data-bg-theme="dark"] .todo-sheet,html
 /* --- my-life-v10-33 --- */
 /* v10.33.0: 仕上げ改善。!important は増やさない。 */
 .sheet-close{background:var(--surface);color:var(--ink);border:1.5px solid var(--line);font-size:16px;padding:8px 18px}
-.fin-full .todo-sheet-head{position:sticky;top:0;background:var(--surface);z-index:2;padding:8px 0}
+.fin-full .todo-sheet-head{position:sticky;top:calc(-14px - env(safe-area-inset-top));background:var(--surface);z-index:10;padding:calc(14px + env(safe-area-inset-top)) 0 8px;margin-top:calc(-14px - env(safe-area-inset-top))}
 .wiz-nav-bottom{display:flex;gap:8px;align-items:stretch;margin-top:14px}
 .wiz-nav-bottom .btn{flex:1 1 0;min-width:0;white-space:nowrap;min-height:44px;font-size:15px}
 .todo-sheet.full-select{inset:0;left:0;right:0;top:0;bottom:0;max-height:none;height:100dvh;border-radius:0;background:var(--bg);padding:calc(12px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;z-index:60}
@@ -15209,7 +15210,7 @@ html[data-bg-theme="dark"] .muted,html[data-bg-theme="dark"] .sub,html[data-bg-t
 
 /* --- btn-fix --- */body .btn.primary{background:var(--ios-bg);color:var(--ios-blue);border:0;box-shadow:none}
 /* --- numpad-consolidated --- */
-.numpad .numpadkeys{grid-template-columns:repeat(4,minmax(0,1fr));max-width:300px;margin:8px auto;gap:8px}body .numpadkey.op{background:#FF9500;color:#fff}body .numpadkey{font-size:24px}
+.numpad .numpadkeys{grid-template-columns:repeat(4,minmax(0,1fr));max-width:260px;margin:6px auto;gap:6px}body .numpadkey.op{background:#FF9500;color:#fff}body .numpadkey{font-size:20px;padding:6px 2px}.finform .formactions{position:static;margin-top:8px}
 body .numpadkey{border-radius:50%;aspect-ratio:1;min-height:0;background:#333;color:#fff;box-shadow:none;font-weight:400;font-size:28px}
 body .numpadkey.fn{background:#A5A5A5;color:#000}
 
@@ -15483,7 +15484,7 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .ug177{box-shadow:none;border:2px solid var(--line)}
 .ug178{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
 .ug179{flex:1;margin:0}
-.ug180{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.ug180{display:flex;align-items:center;gap:10px;margin:0 0 6px;position:sticky;top:64px;background:var(--surface);z-index:9;padding:6px 0}
 .ug181{margin:0;font-weight:800;flex:1}
 .ug182{margin-bottom:8px}
 .ug183{font-weight:800;margin:8px 0 0}
