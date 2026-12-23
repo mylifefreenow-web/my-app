@@ -3903,7 +3903,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.77";
+const APP_VERSION="v10.37.78";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -9485,18 +9485,17 @@ function draftHTML(){
   const short=d.data.type==="expense"&&d.data.accountId!=="credit"&&after<0;
   return '<div class="mt-12">'+noticeBubbleHTML(["こう記録するね！違ったらタップで直してね"])
    +'<div class="card card-outline-top">'
-   +'<div class="chips"><button type="button" class="chip'+(d.data.type==="expense"?" on":"")+' chip-red" onclick="draftSetType(\'expense\')">支出</button>'
-   +'<button type="button" class="chip'+(d.data.type==="income"?" on":"")+' chip-green" onclick="draftSetType(\'income\')">収入</button></div>'
+   +'<label>種類<select onchange="draftSetType(this.value)"><option value="expense"'+(d.data.type==="expense"?" selected":"")+'>支出</option><option value="income"'+(d.data.type==="income"?" selected":"")+'>収入</option></select></label>'
    +'<label class="field"><span>金額（円）</span><input type="text" inputmode="numeric" value="'+esc(fmtAmt(d.data.amount))+'" oninput="fmtMoney(this)" onchange="draftSetAmount(this.value)"></label>'
-   +'<div class="field"><span>カテゴリ</span>'+chips(cats.slice(0,6).concat(cats.slice(6).filter(c=>c.id===d.data.categoryId)),d.data.categoryId,"draftSetCat")+'</div>'
+   +'<label class="field"><span>カテゴリ</span><select onchange="draftSetCat(this.value)"><option value="">選択してください</option>'+cats.map(c=>'<option value="'+c.id+'"'+(d.data.categoryId===c.id?" selected":"")+">"+esc(c.name)+"</option>").join("")+"</select></label>" 
    +(d.askAccount
      ?'<div class="warn-box">'
       +'<b class="font-17">💴 '+(d.data.type==="income"?"入金先はどれ？":"支払いはどれ？")+'</b>'
       +'<p class="muted margin-note">口座・引き落とし・PayPayなどから選んでね。前回の口座を選んでいます。</p>'
-      +chips(accs.map(a=>({id:a.id,name:a.name+" "+(a.id==="credit"?"あと払い":yen(balanceOf(a.id))),color:a.color})),d.data.accountId,"draftSetAcc")
+      +'<select onchange="draftSetAcc(this.value)"><option value="">選択してください</option>'+accs.map(a=>'<option value="'+a.id+'"'+(d.data.accountId===a.id?" selected":"")+">"+esc(a.name)+" "+(a.id==="credit"?"あと払い":yen(balanceOf(a.id)))+"</option>").join("")+"</select>" 
       +(d.accountChosen?'<p class="strong-top6">✓ '+esc(accName(d.data.accountId))+'で記録します</p>':"")
       +'</div>'
-     :'<div class="field"><span>'+(d.data.type==="income"?"入金先":"支払い口座")+'</span>'+chips(accs.map(a=>({id:a.id,name:a.name+" "+(a.id==="credit"?"あと払い":yen(balanceOf(a.id))),color:a.color})),d.data.accountId,"draftSetAcc")+'</div>')
+     :'<div class="field"><span>'+(d.data.type==="income"?"入金先":"支払い口座")+'</span>'+'<select onchange="draftSetAcc(this.value)"><option value="">選択してください</option>'+accs.map(a=>'<option value="'+a.id+'"'+(d.data.accountId===a.id?" selected":"")+">"+esc(a.name)+" "+(a.id==="credit"?"あと払い":yen(balanceOf(a.id)))+"</option>").join("")+"</select>" +'</div>')
    +'<label class="field"><span>メモ（店名・品名）</span><input type="text" value="'+esc(d.data.memo||"")+'" onchange="draftSetMemo(this.value)"></label>'
    +'<p class="muted u-m6" >'+dateLabel(d.data.date)+'・'+esc(accName(d.data.accountId))+'残高 '+yen(bal)+' → 記録後 <b class="'+(short?"neg":"")+'">'+yen(after)+'</b>'+(short?'（残高が足りません）':'')+'</p>'
    +balanceFixHTML("draft",d.data.accountId,d.data.type==="expense"?d.data.amount:0,"","draftSetAcc",{paypayTopup:d.data.type==="expense"})
@@ -12774,6 +12773,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.78","お金の支出収入・カテゴリ・口座をメニュー選択にした。タブ切り替えは維持。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.77","かんたん入力カテゴリとTodo期限をメニュー選択にした。タブ切り替えは維持。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.76","タイムライン期間・予定繰り返し・運動種類をメニュー選択にした。タブ切り替えは維持。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.75","Todoと連絡帳の並びをメニュー選択にした。タブ切り替えは維持。既存の記録はそのまま"],
