@@ -1291,7 +1291,7 @@ html[data-motion="reduce"] .receipt-camera-guide{transition:none}
 html{scroll-padding-top:108px}
 .apphead{display:block}
 .apphead-row{display:flex;align-items:center;gap:8px}
-.apphead-sub{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+.apphead-sub{margin:2px 0 0;white-space:nowrap;line-height:1.2;width:100%}
 .apphead .ver{font-size:18px;font-weight:900;color:var(--ink);line-height:1.15;letter-spacing:.02em}
 @media(max-width:380px){.apphead .ver{font-size:17px}}
 .drawer-head small{font-weight:900}
@@ -4053,7 +4053,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.31";
+const APP_VERSION="v10.38.32";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4149,8 +4149,9 @@ function appHeadHTML(o){
   ?"":""; /* v10.33.0: 謎の丸ボタン（◯）を撤去 */
  return '<div class="apphead"><div class="apphead-row">'+left
   +(o.logo?'<div class="logo">'+o.logo+'</div>':"")
-  +'<div class="apphead-title"><h2>'+o.title+'</h2>'+(sub?'<p class="apphead-sub">'+sub+'</p>':"")+'</div>'
+  +'<div class="apphead-title"><h2>'+o.title+'</h2></div>'
   +'<div class="apphead-right">'+headMenuHTML()+'</div></div>'
+  +(sub?'<p class="apphead-sub">'+sub+'</p>':"")
   +tutorialBannerHTML()+'</div>'+(o.back?"":pageGuideHTML());
 }
 function menuBtnHTML(){
@@ -4160,7 +4161,7 @@ function checkNewVersion(){try{fetch(location.pathname+"?vcheck="+Date.now(),{ca
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 setTimeout(checkNewVersion,3000);setInterval(checkNewVersion,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkNewVersion()});
 function headMenuHTML(){
- const bs="border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px;font-weight:700;line-height:1.2;padding:4px 12px;border-radius:999px;cursor:pointer";
+ const bs="border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px;font-weight:700;line-height:1.15;padding:2px 10px;white-space:nowrap;border-radius:999px;cursor:pointer";
  return '<div class="col-end"><button type="button" style="'+bs+(ui._newVer?';background:#34c759;color:#fff;border-color:#34c759':'')+'" aria-label="バージョンと更新" onclick="go(&#39;version&#39;)">'+(ui._newVer?"更新してください":APP_VERSION)+'</button>'
   +'<button type="button" style="'+bs+'" onclick="go(&#39;widgetroom&#39;)">ウィジェット</button></div>';
 }
@@ -12927,6 +12928,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.32","ヘッダーをタイトル行と日付行の上下2段に戻した。日付は西暦・和暦とも省略せず横幅いっぱいに1行表示し、バージョン・ウィジェットは小さめのピルで縦余白を詰めて見切れを防いだ"],
  ["2026年12月24日","v10.38.31","ヘッダーの日付をタイトル下へ寄せ、バージョン・ウィジェットを横並びにして固定ヘッダーを薄くした。予算タブは食費予算と生活保護の内訳を初期は閉じ、使えるお金の説明を短くし、簡易家計簿ボタンの独立カードを省いて1画面に収めやすくした。お金タブでは左の戻るボタンを出さず文字への被りを防いだ"],
  ["2026年12月24日","v10.38.30","お金関連ページの固定ヘッダーをタブバーまで拡大し、不透明背景と区切り線を付けた。バージョン・ウィジェットボタンを薄型化し、横ズレとオーバースクロールを抑えた。編集シートのタイトル上余白と保存・削除の配置を詰めて統一した"],
  ["2026年12月24日","v10.38.29","お金タブから使えるお金の箇所を削除し、予算タブへ移した。お金ページはタイトル・日付・タブ列までを全タブ共通ヘッダーに統一し、今後タブが増えても同じヘッダーを使う形にし、データタブを追加して今月の収支・カテゴリ別・月末の見通し・記録・固定費・引き落とし・集計を集結させた"],
@@ -14395,7 +14397,7 @@ countOtherAccess();initFromIDB().then(()=>migratePhotosToIDB()).then(()=>cleanup
 .apphead-btns .refreshbtn{min-width:52px}
 .apphead-btns a.setbtn{min-width:60px}
 .apphead-btns .setbtn,.apphead-btns a.setbtn{display:inline-flex;align-items:center;justify-content:center;line-height:1.15}
-.apphead-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+.apphead-sub{white-space:nowrap;line-height:1.2;width:100%}
 .card,.inner,.helpbox,.page-guide,p,li{line-break:strict;word-break:normal;overflow-wrap:anywhere}
 .btn,.chip,.seg button,.nav button,.setbtn{writing-mode:horizontal-tb;word-break:keep-all}
 @media(max-width:380px){
@@ -14758,7 +14760,7 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .font-26-margin{font-size:26px;margin:8px 0}
 .text-18{font-size:18px;line-height:1.7}
 .warn-btn{cursor:pointer;background:#fff7ed;color:#7c2d12;border:1px solid #fed7aa;border-radius:12px;padding:8px 12px;margin:6px 0 0;font-weight:800}
-.col-end{display:flex;flex-direction:row;align-items:center;gap:4px}
+.col-end{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 .pb-safe{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
 .row-gap8{display:flex;gap:8px}
 .full-top10{width:100%;margin-top:10px}
