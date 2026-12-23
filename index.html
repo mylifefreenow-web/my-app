@@ -3936,7 +3936,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.54";
+const APP_VERSION="v10.37.55";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -9000,12 +9000,7 @@ function cfmChoice(msg,okLabel,cancelLabel,retry){
  return null;
 }
 /* 聞くだけ。OKのときだけ onOk を実行する（操作のやり直しはしない） */
-function cfmAsk(msg,onOk){
- const n=cfmNative(msg);
- if(n===true){onOk();return}
- if(n===false)return;
- cfmOverlay(msg,[{label:"キャンセル",cb:()=>{}},{label:"OK",primary:true,cb:onOk}]);
-}
+
 /* 削除確認：対象名だけを短く出す */
 function confirmDelete(label,detail,recoverable,retry){
  return cfm("「"+label+"」を削除しますか？",retry);
@@ -12727,16 +12722,9 @@ async function auditLoadFile(input){
   try{localStorage.setItem(KEY+"-audit-prev-source",text)}catch(e){}localStorage.setItem(KEY+"-audit-history",JSON.stringify(hist.slice(0,20)))}catch(e){}
  render();toast("監査しました");
 }
-function auditCopyRequest(){
- const r=ui.auditResult;if(!r)return;
- copyText("修正依頼書\n審査："+JSON.stringify(ui.auditJudge||{})+"\n重点監査："+(ui.auditFocus||"")+"\n対象："+r.name+"\n容量："+r.size+"バイト\n行数："+r.lines+"\nug番号："+r.ug+"件\n!important："+r.important+"個\nインラインstyle："+r.inline+"か所\n重複ID候補："+r.dupIds+"件\n承認した項目だけ修正してください。");
- toast("修正依頼書をコピーしました");
-}
 
-function auditAddApp(){
- const e=$("audit-app-name"),v=e?e.value.trim():"";if(!v)return;
- try{localStorage.setItem(KEY+"-audit-apps",JSON.stringify(auditApps().concat(v)))}catch(e){}render();toast("登録しました");
-}
+
+
 function auditLoadImages(input){
  ui.auditImages=input.files?input.files.length:0;
  const f=input.files&&input.files[0];
@@ -12752,31 +12740,17 @@ function auditHistory(){
  try{return JSON.parse(localStorage.getItem(KEY+"-audit-history")||"[]")}catch(e){return[]}
 }
 
-function auditAddRule(){
- const e=$("audit-rule"),v=e?e.value.trim():"";if(!v)return;
- try{localStorage.setItem(KEY+"-audit-rules",JSON.stringify(auditRules().concat(v)))}catch(e){}render();toast("追加しました");
-}
 
-function auditAddImageNote(){
- const e=$("audit-image-note"),v=e?e.value.trim():"";if(!v)return;
- ui.auditImageNotes=(ui.auditImageNotes||[]).concat(v);render();toast("記録しました");
-}
-function auditOp(i,v){
- ui.auditOps=ui.auditOps||{};ui.auditOps[i]=v;render();toast("記録しました");
-}
 
-function auditSetFocus(){
- const a=$("audit-focus"),b=$("audit-check");
- ui.auditFocus=((a?a.value:"")+" / "+(b?b.value:"")).trim();render();toast("記録しました");
-}
+
+
+
+
 
 function auditApps(){try{return JSON.parse(localStorage.getItem(KEY+"-audit-apps")||"[]")}catch(e){return[]}}
 function auditRules(){try{return JSON.parse(localStorage.getItem(KEY+"-audit-rules")||"[]")}catch(e){return[]}}
 
-function auditAddCause(){
- const e=$("audit-cause"),v=e?e.value.trim():"";if(!v)return;
- ui.auditCauses=(ui.auditCauses||[]).concat(v);render();toast("記録しました");
-}
+
 
 function auditCopySimple(){
  const req=($("audit-request")||{}).value||"",claim=($("audit-claim")||{}).value||"";
@@ -12897,6 +12871,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.55","未使用関数候補8件を削除。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.54","監査室に210件チェックに基づくアドバイスを追加。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.53","監査室の重複したモコ申告欄を削除。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.52","監査室をまりお作業とモコからの報告書に分けた。既存の記録はそのまま"],
