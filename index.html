@@ -2073,7 +2073,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue);outl
 const KEY="mylife-rebuild-v1";
 /* データ形式の版。アプリの版とは分けて管理し、通常データとバックアップの両方に記録する。
    復元時はこの値が無くても（旧バックアップ）そのまま読み込める。 */
-const DATA_SCHEMA_VERSION=5;
+const DATA_SCHEMA_VERSION=6;
 /* 文字の大きさ5段階。旧設定の normal=普通、large=大きい として引き継ぐ */
 const FONT_SCALE_OPTIONS=[["small2","かなり小さい"],["small","小さい"],["normal","普通"],["large","大きい"],["large2","かなり大きい"]];
 function normalizeFontScale(v){return FONT_SCALE_OPTIONS.some(o=>o[0]===v)?v:"normal"}
@@ -2260,7 +2260,7 @@ function seed(){return{
   {id:"quick-bangohan",kind:"mealSet",setId:"set-bangohan",setName:"晩ごはん",mealType:"dinner",label:"晩ごはん",icon:"🌙"},
   {id:"quick-walk30",kind:"exercise",exTypeId:"walk",minutes:30,label:"散歩30分",icon:"🏃"}],
  water:{},display:{fontScale:"normal",autoNightDark:true,handMode:"left",reduceMotion:false,memoTodoSide:"memo",swipeNav:true},homePins:[],homeLayout:{maxRows:3,widgets:[{id:"weather",visible:true},{id:"progress",visible:true},{id:"quickmemo",visible:true}],apps:[{id:"schedule",visible:true,size:"1x1"},{id:"meal",visible:true},{id:"exercise",visible:true},{id:"memo",visible:true},{id:"trend",visible:true},{id:"finance",visible:true},{id:"budget",visible:true},{id:"contacts",visible:true},{id:"quickinput",visible:true},{id:"settings",visible:true}]},
- fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:0,payments:[]},setupGuide:{skipped:{},doneSteps:[]},deviceChecks:{},morningChecks:{},bentoDismissed:{},debits:[],sleepLogs:[],sleepPending:null,usage:{},drafts:{},weatherCache:null,lastBackupAt:"",backupSkipUntil:"",simpleBudget:{items:[]},lightWorkKcalDone:false,defaultListsDone:true,defaultContactFoldersDone:true,fixFolderDone:true,fixFolderRenameDone:true,folders:[{id:"default-folder-fix",name:"muse専用 修正依頼",parentId:"",scope:"memo",deletedAt:null,stars:0,sortOrder:999,archived:false,locked:false,tags:[],color:"",updatedAt:0}],notes:[],todos:[],contacts:[],memoCats:[],memoTpls:[],pendingSends:[]
+ fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:0,payments:[]},setupGuide:{skipped:{},doneSteps:[]},deviceChecks:{},morningChecks:{},bentoDismissed:{},debits:[],sleepLogs:[],sleepPending:null,usage:{},drafts:{},weatherCache:null,lastBackupAt:"",backupSkipUntil:"",simpleBudget:{items:[]},lightWorkKcalDone:false,defaultListsDone:true,defaultContactFoldersDone:true,folders:[],notes:[],todos:[],contacts:[],memoCats:[],memoTpls:[],pendingSends:[]
 }}
 let storageOK=true;
 /* v10.4.0: 保存データの一部が壊れていても（null・文字列など）起動できるよう、
@@ -3903,7 +3903,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.21";
+const APP_VERSION="v10.38.22";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12776,6 +12776,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.22","メモのデフォルト「muse専用 修正依頼」フォルダを削除し、初期化しても作らないようにした。中身がある場合は記録を守るため残す"],
  ["2026年12月24日","v10.38.21","連絡帳の全ページを統一し、閉じるボタンと青い＋の重複をなくした。既存の記録はそのまま"],
  ["2026年12月24日","v10.38.20","右下閉じるを削除した。既存の記録はそのまま"],
  ["2026年12月24日","v10.38.19","青い＋ボタンを削除した。既存の記録はそのまま"],
@@ -13718,6 +13719,16 @@ function migrateLightWorkKcal(){
  data.lightWorkKcalDone=true;
  if(n)setTimeout(()=>{try{toast("軽作業の記録 "+n+"件を、1時間75kcalの計算に直しました")}catch(e){}},1500);
 }
+function removeDefaultFixFolder(){
+ if(!Array.isArray(data.folders))return;
+ const targets=data.folders.filter(f=>f&&!f.deletedAt&&(f.id==="default-folder-fix"||(!f.parentId&&folderScope(f)==="memo"&&(f.name==="muse専用 修正依頼"||f.name==="修正依頼"))));
+ if(!targets.length)return;
+ const targetIds=new Set(targets.map(f=>f.id));
+ const hasChild=data.folders.some(f=>f&&!f.deletedAt&&targetIds.has(f.parentId));
+ const hasItem=["notes","todos","contacts"].some(k=>Array.isArray(data[k])&&data[k].some(x=>x&&!x.deletedAt&&targetIds.has(x.folderId)));
+ if(hasChild||hasItem)return;
+ data.folders=data.folders.filter(f=>!targetIds.has(f.id));
+}
 function migrateData(){data.defaultListsDone=true;data.defaultContactFoldersDone=true;
  normalizeTransactionAmounts();
  ensureAmazonExpenseCategory();
@@ -13740,7 +13751,11 @@ function migrateData(){data.defaultListsDone=true;data.defaultContactFoldersDone
   migrateTobaccoCategoryIcon();
   data.schemaVersion=5;
  }
- /* 現行版（5以上）のデータでは移行を再実行しない。
+ if(version<6){
+  removeDefaultFixFolder();
+  data.schemaVersion=6;
+ }
+ /* 現行版（6以上）のデータでは移行を再実行しない。
     新しい初期値や形式変更は、DATA_SCHEMA_VERSIONを上げてここに追加する。 */
 }
 function normalizeTransactionAmounts(){
@@ -14082,18 +14097,6 @@ setupGuideData();deviceChecksData();morningChecksData();
   data.defaultListsDone=true;
  }
  if(!Array.isArray(data.pendingSends))data.pendingSends=[];
- if(data.fixFolderDone!==true){
-  if(!data.folders.some(f=>f.id==="default-folder-fix"||(!f.parentId&&(f.name==="修正依頼"||f.name==="muse専用 修正依頼")))){
-   data.folders.push({id:"default-folder-fix",name:"muse専用 修正依頼",parentId:"",scope:"memo",deletedAt:null,stars:0,sortOrder:999,
-    archived:false,locked:false,tags:[],color:"",updatedAt:Date.now()});
-  }
-  data.fixFolderDone=true;
- }
- if(data.fixFolderRenameDone!==true){
-  const ff=data.folders.find(f=>f.id==="default-folder-fix"||(!f.parentId&&f.name==="修正依頼"));
-  if(ff)ff.name="muse専用 修正依頼";
-  data.fixFolderRenameDone=true;
- }
 }
 
 /* ---------- v5.8.5: キーボード表示の判定（登録ボタン欄の重なり防止） ---------- */
