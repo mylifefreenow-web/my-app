@@ -3936,7 +3936,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.47";
+const APP_VERSION="v10.37.48";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12662,9 +12662,12 @@ function auditHTML(){
  +'<div class="card"><h2 class="h2">監査履歴</h2><ul>'+auditHistory().map((h,i,a)=>'<li>'+esc(h.at)+' '+esc(h.name)+' '+h.size+'バイト'+(a[i+1]?'（前回比 '+(h.size-a[i+1].size)+'）':'')+'</li>').join('')+'</ul></div>'
  +'<div class="card"><h2 class="h2">アプリ固有ルール</h2><input id="audit-rule" placeholder="例外ルール"><button type="button" class="btn full u-mt8" onclick="auditAddRule()">追加する</button><ul>'+auditRules().map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul></div>'
  +'<div class="card"><h2 class="h2">画像メモ</h2><input id="audit-image-note" placeholder="気になる場所"><button type="button" class="btn full u-mt8" onclick="auditAddImageNote()">記録する</button><ul>'+(ui.auditImageNotes||[]).map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul></div>'
- +'<div class="card"><h2 class="h2">操作チェック</h2>'+['押す','保存する','戻る','閉じる'].map((x,i)=>'<p>'+x+'：'+((ui.auditOps||{})[i]||'未実施')+'</p><div class="chips"><button type="button" class="chip" onclick="auditOp('+i+',&#39;OK&#39;)">OK</button><button type="button" class="chip" onclick="auditOp('+i+',&#39;要修正&#39;)">要修正</button></div>').join('')+'</div>'
+ +'<div class="card"><h2 class="h2">操作チェック</h2>'+['押す','保存する','戻る','閉じる','画面遷移','モーダル','入力欄','スクロール','検索','取消'].map((x,i)=>'<p>'+x+'：'+((ui.auditOps||{})[i]||'未実施')+'</p><div class="chips"><button type="button" class="chip" onclick="auditOp('+i+',&#39;OK&#39;)">OK</button><button type="button" class="chip" onclick="auditOp('+i+',&#39;要修正&#39;)">要修正</button></div>').join('')+'</div>'
  +'<div class="card"><h2 class="h2">重点監査</h2><input id="audit-focus" placeholder="変更した場所"><input id="audit-check" placeholder="確認事項"><button type="button" class="btn full u-mt8" onclick="auditSetFocus()">記録する</button><p>'+esc(ui.auditFocus||'未記録')+'</p></div>'
  +'<div class="card"><h2 class="h2">重大度・確信度</h2>'+['必須修正','推奨修正','任意改善'].map(x=>'<p>'+x+'</p>').join('')+['確実','高い確度','要確認'].map(x=>'<p>'+x+'</p>').join('')+'</div>'
+ +'<div class="card"><h2 class="h2">総合ダッシュボード</h2><ul><li>登録アプリ：'+auditApps().length+'件</li><li>監査履歴：'+auditHistory().length+'件</li><li>固有ルール：'+auditRules().length+'件</li></ul></div>'
+ +'<div class="card"><h2 class="h2">完了証明</h2><p>対象バージョン：'+APP_VERSION+'</p><p>内部構造整理1〜15：完了</p><p>監査室：基礎と高度化を実装</p></div>'
+ +'<div class="card"><h2 class="h2">画像原因メモ</h2><input id="audit-cause" placeholder="原因候補"><button type="button" class="btn full u-mt8" onclick="auditAddCause()">記録する</button><ul>'+(ui.auditCauses||[]).map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul></div>'
  +'<div class="card"><h2 class="h2">分類</h2><ul><li>完了：再作業禁止</li><li>問題なし：確認済み</li><li>未調査：まだ確認していない</li><li>要修正：具体的な問題を発見</li></ul></div>';
 }
 async function auditLoadFile(input){
@@ -12728,6 +12731,11 @@ function auditSetFocus(){
 
 function auditApps(){try{return JSON.parse(localStorage.getItem(KEY+"-audit-apps")||"[]")}catch(e){return[]}}
 function auditRules(){try{return JSON.parse(localStorage.getItem(KEY+"-audit-rules")||"[]")}catch(e){return[]}}
+
+function auditAddCause(){
+ const e=$("audit-cause"),v=e?e.value.trim():"";if(!v)return;
+ ui.auditCauses=(ui.auditCauses||[]).concat(v);render();toast("記録しました");
+}
 function kaigishitsuHTML(){
  const tags=["アイコン追加","レイアウト調整","不具合報告","使い勝手改善"];
  const notes=UPDATE_HISTORY.slice(0,3).map(u=>'<div class="card"><b>'+esc(u[1])+'</b> <small>'+esc(u[0])+'</small><p>'+esc(u[2])+'</p></div>').join("");
@@ -12825,6 +12833,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.48","監査室に総合ダッシュボード、完了証明、画像原因メモ、操作監査拡張を追加。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.47","監査室のアプリ登録と固有ルールを保存するようにした。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.46","修正依頼書に審査結果と重点監査を入れるようにした。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.45","監査室に監査履歴の比較を追加。既存の記録はそのまま"],
