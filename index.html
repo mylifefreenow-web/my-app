@@ -3903,7 +3903,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.69";
+const APP_VERSION="v10.37.70";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6295,7 +6295,7 @@ function homeHTML(){
  todayItems.push({id:"progress",icon:"✅",title:"今日の進み具合",
   summary:(st.count>0?"連続記録 "+st.count+"日目":"連続記録はまだ0日")+(bd.home+bd.meal+bd.exercise+bd.schedule>0?"・未完了 "+(bd.home+bd.meal+bd.exercise+bd.schedule)+"件"+(bd.water?"（水不足を含む）":""):"・全部済んでいます")+"・"+balSummary,
   detail:todayProgressHTML()+balanceCardHTML(b)
-   +'<div class="card"><h2 class="h2">'+wr.label+'の振り返り'+helpBtn("weekly")+'</h2>'+helpBox("weekly")+weeklyInnerHTML(wr)+myosWeeklyHTML()+'</div>',
+   +'<div class="card"><h2 class="h2">'+wr.label+'の振り返り'+helpBtn("weekly")+'</h2>'+helpBox("weekly")+weeklyInnerHTML(wr)+'</div>',
   badge:bd.home+bd.meal+bd.exercise+bd.schedule});
  todayItems.push({id:"schedule",icon:"📅",title:"次の予定",summary:schedSummary,detail:schedDetail,badge:bd.schedule});
  if(false)h+=homeGroupHTML("きょうのようす",todayItems,openId);
@@ -12434,24 +12434,7 @@ const cur=ui.exportMonth||today().slice(0,7);
 const[y,m]=cur.split("-").map(Number);
 ui.exportMonth=dstr(new Date(y,m-1+n,1)).slice(0,7);render();
 }
-function exportHTML(){return myosWeeklyHTML()}
-function myosWeeklyText(now){
-const wr=weekReview(now);
-const y1=Number(wr.from.slice(0,4)),y2=Number(wr.to.slice(0,4));
-const range=y1+"年"+dateLabel(wr.from)+"〜"+(y2!==y1?y2+"年":"")+dateLabel(wr.to);
-let s=range+"は、運動"+wr.exCount+"回、食費"+yen(wr.food)+"、収支"+yen(wr.balance)+"でした。";
-if(wr.weightChange!==null)
-s+="体重は"+(wr.weightChange>0?"+":"")+wr.weightChange+"kgの変化でした。";
-s+="記録した日は"+wr.recordedDays+"日です。";
-return s;
-}
-function copyMyosWeekly(){copyText(myosWeeklyText())}
-function myosWeeklyHTML(){
-return '<div class="mt-14"><p class="section-title"><b>My OS連携メモ</b>'
-+helpBtn("myos")+'</p>'+helpBox("myos")
-+'<textarea id="myos-text" readonly class="min-height-76">'+esc(myosWeeklyText())+'</textarea>'
-+'<button type="button" class="btn blue full" onclick="copyMyosWeekly()">My OS用の一文をコピー</button></div>';
-}
+function exportHTML(){return ''}
 const DEVICE_CHECKS=[
 ["voice","音声入力","かんたん入力の段階的入力で「話して答える」が使える"],
 ["drag","フォルダのドラッグ","メモのフォルダをドラッグで並び替えできる"],
@@ -12611,14 +12594,10 @@ function auditHTML(){
  let h=appHeadHTML({title:"監査室",sub:"一度やったことは忘れない。終わった仕事は繰り返さない"});const mode=ui.auditMode||"mario";h+='<div class="chips"><button type="button" class="chip'+(mode==="mario"?" on":"")+'" onclick="ui.auditMode=\'mario\';render()">まりお作業</button><button type="button" class="chip'+(mode==="moko"?" on":"")+'" onclick="ui.auditMode=\'moko\';render()">モコからの報告書</button></div>';
  if(mode==="mario"&&step===1){
   h+='<div class="card"><h2 class="h2">まりお作業</h2><p class="muted">1/2</p><textarea id="audit-request" maxlength="100" oninput="auditCount(this)" placeholder="直してほしいことを普通の言葉で">'+esc(ui.auditRequestText||"")+'</textarea><p class="muted" id="audit-count">'+(100-(ui.auditRequestText||"").length)+'/100</p>'
-  +'<label class="btn full u-mt8">🖼 画像添付<input type="file" accept="image/*" hidden onchange="auditLoadImages(this)"></label>'
-  +'<p class="muted">添付画像：'+(ui.auditImages||0)+'枚</p>'
   +'<button type="button" class="btn blue full u-mt8" onclick="auditNext()">次へ</button></div>';
  }else if(mode==="mario"){
   h+='<div class="card"><h2 class="h2">まりお作業</h2><p class="muted">2/2 報告書</p><pre>'+esc(auditReportText())+'</pre>'
-  +(ui.auditPreview?'<img src="'+ui.auditPreview+'" class="audit-img">':ui.auditImageData?'<img src="'+ui.auditImageData+'" class="audit-img">':'')
   +'<button type="button" class="btn blue full u-mt8" onclick="auditCopySimple()">テキストコピー</button>'
-  +'<button type="button" class="btn full u-mt8" onclick="auditMakeImage()">プレビューコピー</button>'
   +'<button type="button" class="btn full u-mt8" onclick="ui.auditStep=1;render()">戻る</button></div>';
  }
  if(mode==="moko")h+='<div class="card"><h2 class="h2">モコからの報告書</h2><p class="muted">1. モコの報告書を貼る</p><textarea id="audit-claim2" placeholder="モコがここを修正したよ、の1文">'+esc(ui.auditClaimText||"")+'</textarea><p class="muted">2. 最新ファイルを選ぶ</p><input type="file" accept=".html,text/html" onchange="auditLoadFile(this)"><p class="muted">3. 判定を見る</p><p>'+esc(ui.auditVerdict||"未判定")+'</p><button type="button" class="btn blue full u-mt8" onclick="auditCopySimple()">コピーしてモコに投げる</button></div>';
@@ -12626,7 +12605,7 @@ function auditHTML(){
  +'<p>対象：'+esc(r?r.name:"未読み込み")+'</p>'
  +(r?'<ul><li>容量：'+r.size+'</li><li>行数：'+r.lines+'</li><li>ug番号：'+r.ug+'件</li><li>!important：'+r.important+'個</li><li>インラインstyle：'+r.inline+'か所</li><li>重複ID候補：'+r.dupIds+'件</li></ul>':'')
  +'<p>'+esc(ui.auditDiff||"")+'</p><h3>アドバイス</h3><ul>'+auditAdvice(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>';
- h+='<details class="acc"><summary>監査室の取説</summary><div class="inner"><ol><li>普通の言葉で書く</li><li>画像を添付する</li><li>次へで報告書を見る</li><li>コピーしてモコに投げる</li><li>最新ファイルを監査にかける</li><li>判定を見る</li></ol></div></details>';
+ h+='<details class="acc"><summary>監査室の取説</summary><div class="inner"><ol><li>普通の言葉で書く</li><li>次へで報告書を見る</li><li>コピーしてモコに投げる</li><li>最新ファイルを監査にかける</li><li>判定を見る</li></ol></div></details>';
  return h;
 }
 function auditCount(el){ui.auditRequestText=el.value;const n=document.getElementById("audit-count");if(n)n.textContent=(100-el.value.length)+"/100"}
@@ -12684,12 +12663,6 @@ async function auditLoadFile(input){
 
 
 
-function auditLoadImages(input){
- ui.auditImages=input.files?input.files.length:0;
- const f=input.files&&input.files[0];
- if(f){const r=new FileReader();r.onload=()=>{ui.auditImageData=r.result;render()};r.readAsDataURL(f)}
- render();toast("画像を添付しました");
-}
 
 function auditJudge(i,v){
  ui.auditJudge=ui.auditJudge||{};ui.auditJudge[i]=v;render();toast("審査を記録しました");
@@ -12715,23 +12688,6 @@ function auditCopySimple(){
  const req=($("audit-request")||{}).value||"",claim=($("audit-claim2")||{}).value||"";
  ui.auditRequestText=req||ui.auditRequestText||"";ui.auditClaimText=claim||ui.auditClaimText||"";copyText(auditReportText());
  toast("コピーしました");
-}
-function auditMakeImage(){
- const req=($("audit-request")||{}).value||"",claim=($("audit-claim2")||{}).value||"";
- const c=document.createElement("canvas");c.width=900;c.height=1200;
- const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,900,1200);
- x.fillStyle="#000";x.font="28px sans-serif";
- x.fillText("監査報告書",40,60);
- x.font="24px sans-serif";
- const rt=auditProof(req||ui.auditRequestText||"");for(let i=0;i<rt.length;i+=28)x.fillText(i?"　"+rt.slice(i,i+28):"修正依頼："+rt.slice(i,i+28),40,120+Math.floor(i/28)*34);
- x.fillText("モコの申告："+(claim||ui.auditClaimText||"").slice(0,100),40,320);
- x.fillText("判定："+(ui.auditVerdict||"未判定"),40,370);
- const done=()=>{
-  ui.auditPreview=c.toDataURL("image/jpeg",0.85);render();
-  c.toBlob(async b=>{try{await navigator.clipboard.write([new ClipboardItem({"image/jpeg":b})]);toast("プレビューをコピーしました")}catch(e){toast("プレビューを作りました。長押しでコピーしてください")}});
- };
- if(ui.auditImageData){const img=new Image();img.onload=()=>{const sc=Math.min(820/img.width,760/img.height);x.drawImage(img,40,410,img.width*sc,img.height*sc);done()};img.src=ui.auditImageData}
- else done();
 }
 function kaigishitsuHTML(){
  const tags=["アイコン追加","レイアウト調整","不具合報告","使い勝手改善"];
@@ -12830,6 +12786,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.70","監査の画像添付とMy OS関係を削除した。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.69","横断検索の種類と期間をメニュー選択にした。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.68","監査をまりお作業とモコ報告書で切り替え、テキストコピーとプレビューコピーにした。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.67","監査の文字数100、カウントダウン、校正、画像比率を直した。既存の記録はそのまま"],
