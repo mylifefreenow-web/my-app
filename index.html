@@ -3936,7 +3936,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.50";
+const APP_VERSION="v10.37.51";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12662,28 +12662,37 @@ function closeUpdatePopup(){
 }
 
 function auditHTML(){
- const r=ui.auditResult;
- return appHeadHTML({title:"監査室",sub:"一度やったことは忘れない。終わった仕事は繰り返さない"})
- +'<div class="card"><h2 class="h2">HTMLを読み込む</h2><p class="muted">対象アプリのHTMLを選ぶと、基本解析をします。個人データには触れません。</p>'
- +'<input type="file" accept=".html,text/html" onchange="auditLoadFile(this)">'
- +(r?'<p><b>'+esc(r.name)+'</b></p><ul><li>容量：'+r.size+'バイト</li><li>行数：'+r.lines+'</li><li>ug番号：'+r.ug+'件</li><li>!important：'+r.important+'個</li><li>インラインstyle：'+r.inline+'か所</li><li>重複ID候補：'+r.dupIds+'件</li><li>未使用関数候補：'+r.unusedFn+'件</li><li>未使用CSS候補：'+r.unusedCss+'件</li><li>ハッシュ：'+r.hash+'</li></ul>'
- +(ui.auditDiff?'<p>'+esc(ui.auditDiff)+'</p>':'')
- +'<button type="button" class="btn blue full" onclick="auditCopyRequest()">修正依頼書を一括コピー</button>':'<p class="muted">まだ読み込んでいません。</p>')
- +'</div><div class="card"><h2 class="h2">アプリ登録</h2><input id="audit-app-name" placeholder="アプリ名"><button type="button" class="btn full u-mt8" onclick="auditAddApp()">登録する</button><ul>'+auditApps().map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul></div>'
- +'<div class="card"><h2 class="h2">画像校正</h2><input type="file" accept="image/*" multiple onchange="auditLoadImages(this)"><p class="muted">添付画像：'+(ui.auditImages||0)+'枚</p></div>'
- +'<div class="card"><h2 class="h2">指摘ごとの審査</h2>'+['ug番号','!important','インラインstyle','重複ID候補'].map((x,i)=>'<p>'+x+'：'+((ui.auditJudge||{})[i]||'未判断')+'</p><div class="chips">'+['修正対象','スキップ','保留','現状承認'].map(v=>'<button type="button" class="chip" onclick="auditJudge('+i+',&#39;'+v+'&#39;)">'+v+'</button>').join('')+'</div>').join('')+'</div>'
- +'<div class="card"><h2 class="h2">監査履歴</h2><ul>'+auditHistory().map((h,i,a)=>'<li>'+esc(h.at)+' '+esc(h.name)+' '+h.size+'バイト'+(a[i+1]?'（前回比 '+(h.size-a[i+1].size)+'）':'')+'</li>').join('')+'</ul></div>'
- +'<div class="card"><h2 class="h2">アプリ固有ルール</h2><input id="audit-rule" placeholder="例外ルール"><button type="button" class="btn full u-mt8" onclick="auditAddRule()">追加する</button><ul>'+auditRules().map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul></div>'
- +'<div class="card"><h2 class="h2">画像メモ</h2><input id="audit-image-note" placeholder="気になる場所"><button type="button" class="btn full u-mt8" onclick="auditAddImageNote()">記録する</button><ul>'+(ui.auditImageNotes||[]).map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul></div>'
- +'<div class="card"><h2 class="h2">操作チェック</h2>'+['押す','保存する','戻る','閉じる','画面遷移','モーダル','入力欄','スクロール','検索','取消'].map((x,i)=>'<p>'+x+'：'+((ui.auditOps||{})[i]||'未実施')+'</p><div class="chips"><button type="button" class="chip" onclick="auditOp('+i+',&#39;OK&#39;)">OK</button><button type="button" class="chip" onclick="auditOp('+i+',&#39;要修正&#39;)">要修正</button></div>').join('')+'</div>'
- +'<div class="card"><h2 class="h2">重点監査</h2><input id="audit-focus" placeholder="変更した場所"><input id="audit-check" placeholder="確認事項"><button type="button" class="btn full u-mt8" onclick="auditSetFocus()">記録する</button><p>'+esc(ui.auditFocus||'未記録')+'</p></div>'
- +'<div class="card"><h2 class="h2">重大度・確信度</h2>'+['必須修正','推奨修正','任意改善'].map(x=>'<p>'+x+'</p>').join('')+['確実','高い確度','要確認'].map(x=>'<p>'+x+'</p>').join('')+'</div>'
- +'<div class="card"><h2 class="h2">総合ダッシュボード</h2><ul><li>登録アプリ：'+auditApps().length+'件</li><li>監査履歴：'+auditHistory().length+'件</li><li>固有ルール：'+auditRules().length+'件</li></ul></div>'
- +'<div class="card"><h2 class="h2">完了証明</h2><p>対象バージョン：'+APP_VERSION+'</p><p>内部構造整理1〜15：完了</p><p>監査室：基礎と高度化を実装</p></div>'
- +'<div class="card"><h2 class="h2">画像原因メモ</h2><input id="audit-cause" placeholder="原因候補"><button type="button" class="btn full u-mt8" onclick="auditAddCause()">記録する</button><ul>'+(ui.auditCauses||[]).map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul></div>'
- +'<div class="card"><h2 class="h2">かんたん修正依頼</h2><textarea id="audit-request" placeholder="直してほしいことを普通の言葉で"></textarea><textarea id="audit-claim" placeholder="モコがここを修正したよ、の1文"></textarea><button type="button" class="btn blue full u-mt8" onclick="auditCopySimple()">テキストをコピー</button><button type="button" class="btn full u-mt8" onclick="auditMakeImage()">画像と報告書を1枚にする</button><p>'+esc(ui.auditVerdict||'')+'</p></div>'
- +'<div class="card"><h2 class="h2">監査室の取説</h2><ol><li>直したい場所の画像を選ぶ</li><li>普通の言葉で書く</li><li>画像と報告書を1枚にする、またはテキストをコピー</li><li>モコに投げる</li><li>最新ファイルを監査にかける</li><li>モコの「ここを修正したよ」を貼る</li><li>前回と変わってないか判定を見る</li></ol></div>'
- +'<div class="card"><h2 class="h2">分類</h2><ul><li>完了：再作業禁止</li><li>問題なし：確認済み</li><li>未調査：まだ確認していない</li><li>要修正：具体的な問題を発見</li></ul></div>';
+ const r=ui.auditResult,step=ui.auditStep||1;
+ let h=appHeadHTML({title:"監査室",sub:"一度やったことは忘れない。終わった仕事は繰り返さない"});
+ if(step===1){
+  h+='<div class="card"><p class="muted">1/2</p><textarea id="audit-request" placeholder="直してほしいことを普通の言葉で">'+esc(ui.auditRequestText||"")+'</textarea>'
+  +'<label class="btn full u-mt8">🖼 画像添付<input type="file" accept="image/*" hidden onchange="auditLoadImages(this)"></label>'
+  +'<p class="muted">添付画像：'+(ui.auditImages||0)+'枚</p>'
+  +'<textarea id="audit-claim" placeholder="モコがここを修正したよ、の1文">'+esc(ui.auditClaimText||"")+'</textarea>'
+  +'<input type="file" accept=".html,text/html" onchange="auditLoadFile(this)">'
+  +'<p>'+esc(ui.auditVerdict||"")+'</p>'
+  +'<button type="button" class="btn blue full u-mt8" onclick="auditNext()">次へ</button></div>';
+ }else{
+  h+='<div class="card"><p class="muted">2/2 報告書</p><pre>'+esc(auditReportText())+'</pre>'
+  +(ui.auditImageData?'<img src="'+ui.auditImageData+'" style="max-width:100%">':'')
+  +'<button type="button" class="btn blue full u-mt8" onclick="auditCopySimple()">コピー</button>'
+  +'<button type="button" class="btn full u-mt8" onclick="auditMakeImage()">画像と報告書を1枚にする</button>'
+  +'<button type="button" class="btn full u-mt8" onclick="ui.auditStep=1;render()">戻る</button></div>';
+ }
+ h+='<details class="acc"><summary>詳しい監査</summary><div class="inner">'
+ +'<p>対象：'+esc(r?r.name:"未読み込み")+'</p>'
+ +(r?'<ul><li>容量：'+r.size+'</li><li>行数：'+r.lines+'</li><li>ug番号：'+r.ug+'件</li><li>!important：'+r.important+'個</li><li>インラインstyle：'+r.inline+'か所</li><li>重複ID候補：'+r.dupIds+'件</li></ul>':'')
+ +'<p>'+esc(ui.auditDiff||"")+'</p></div></details>';
+ h+='<details class="acc"><summary>監査室の取説</summary><div class="inner"><ol><li>普通の言葉で書く</li><li>画像を添付する</li><li>次へで報告書を見る</li><li>コピーしてモコに投げる</li><li>最新ファイルを監査にかける</li><li>判定を見る</li></ol></div></details>';
+ return h;
+}
+function auditNext(){
+ ui.auditRequestText=($("audit-request")||{}).value||"";
+ ui.auditClaimText=($("audit-claim")||{}).value||"";
+ ui.auditStep=2;render();
+}
+function auditReportText(){
+ return "監査室へ\n修正依頼："+(ui.auditRequestText||"")+"\nモコの申告："+(ui.auditClaimText||"")+"\n判定："+(ui.auditVerdict||"未判定");
 }
 async function auditLoadFile(input){
  const f=input.files&&input.files[0];if(!f)return;
@@ -12758,7 +12767,7 @@ function auditAddCause(){
 
 function auditCopySimple(){
  const req=($("audit-request")||{}).value||"",claim=($("audit-claim")||{}).value||"";
- copyText("監査室へ\n修正依頼："+req+"\nモコの申告："+claim+"\n判定："+(ui.auditVerdict||"未判定"));
+ ui.auditRequestText=req||ui.auditRequestText||"";ui.auditClaimText=claim||ui.auditClaimText||"";copyText(auditReportText());
  toast("コピーしました");
 }
 function auditMakeImage(){
@@ -12875,6 +12884,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.51","監査室をステップ入力にし、かんたん修正依頼を1番上へ移動。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.50","家計簿のタイトルをお金へ変更し、予算タブへ簡易家計簿と使えるお金の計算を移動。監査室に取説を追加。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.49","監査室に前回ソース記録、差分判定、修正依頼テキスト、画像と報告書の合成を追加。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.48","監査室に総合ダッシュボード、完了証明、画像原因メモ、操作監査拡張を追加。既存の記録はそのまま"],
