@@ -3005,7 +3005,7 @@ function saveHogoSettings(){
   kanriEstimate:Math.max(0,Math.round(parseAmt($("hogo-kanri").value))||0)};
  save();toast("生活保護費の内訳を保存しました");render();
 }
-/* ---------- v5.5.0: 返済ページ ----------
+/* ---------- v5.5.0: 返済タブ ----------
    元金（初期値250,000円・編集可能）・利息なし。
    返済の記録はお金の支出（返済カテゴリ）と連動でき、残高不足チェックも適用する。
    アドバイスは「実質あと使える額」から見た目安で、断定的な金融助言にはしない。 */
@@ -3145,23 +3145,12 @@ function debtAmountScrollHTML(selected,onPick){
 function debtBarHTML(st){
  return '<div class="progress spacer-16"><i style="--p:'+Math.min(100,Math.max(0,st.pct))+'%;background:#8a76d6"></i></div>';
 }
-function debtSummaryCardHTML(){
- const st=debtStats();
- /* v10.11.2: 家計簿トップを短くするため、返済は閉じた折りたたみから開く */
- return '<details class="acc fin-page" ontoggle="ui.debtCardOpen=this.open"'+(ui.debtCardOpen?" open":"")
-  +'><summary>返済<span class="muted">　残り '+yen(st.remain)+'</span></summary><div class="inner">'+helpBox("debt")
-  +'<p class="margin-4">返済済み <b class="font-22">'+Math.round(st.pct)+'%</b>'
-  +'（'+yen(st.paid)+' ／ 元金 '+yen(st.principal)+'）・残り <b>'+yen(st.remain)+'</b></p>'
-  +debtBarHTML(st)
-  +'<button type="button" class="btn blue full u-mt10"  onclick="openDebt()">返済ページを開く</button></div></details>';
-}
 function debtHomeLineHTML(){
  const st=debtStats();
  return '<div class="row"><span class="grow u-tal" ><b>返済</b><small>返済済み '+Math.round(st.pct)+'%・残り '+yen(st.remain)+'</small></span>'
   +'<button type="button" class="btn small blue" onclick="openDebt()">開く</button></div>';
 }
-function openDebt(){markStageSave(72);ui.debtOpen=true;ui.finFormOpen=false;ui.debtFormOpen=false;tab="finance";render();window.scrollTo(0,0)}
-function closeDebt(){ui.debtOpen=false;ui.debtForm=null;ui.debtFormOpen=false;render();window.scrollTo(0,0)}
+function openDebt(){markStageSave(72);ui.finTab="debt";ui.finFormOpen=false;ui.debtFormOpen=false;tab="finance";render();window.scrollTo(0,0)}
 function openDebtAdd(){ui.debtForm=null;ensureDebtForm();ui.debtFormOpen=true;render()}
 function ensureDebtForm(){
  if(!ui.debtForm)ui.debtForm={id:"",amount:"",date:today(),accountId:"cash",linked:true,memo:""};
@@ -3230,7 +3219,7 @@ function debtHTML(){
  const simMonthsInput=Math.round(Number(ui.debtSimMonths))||0;
  const monthsForMonthly=debtMonthsFor(simMonthly,st.remain);
  const monthlyForMonths=debtMonthlyFor(simMonthsInput,st.remain);
- let h=appHeadHTML({title:"💸 返済",back:"closeDebt()"});
+ let h="";
  /* 進み具合 */
  h+='<div class="card accent"><h2 class="h2">返済の進み具合'+helpBtn("debt")+'</h2>'+helpBox("debt")
   +'<p class="margin-4"><span class="bignum">'+Math.round(st.pct)+'<span class="unit">％</span></span>'
@@ -3707,7 +3696,7 @@ function go(t){
  if(t==="memo"||t==="list"){ui.memoView="";ui.editNoteId="";ui.memoMenu=null;ui.memoListMenu=false;ui.memoAddOpen=false;ui.noteFolderId="";ui.memoQuery=""}
  if(t==="todo"){ui.todoFolderId="";ui.todoQuery="";ui.todoFilter="all";ui.todoForm=null;ui.todoFormOpen=false;ui.todoAddOpen=false;ui.todoMenuOpen=false;ui.todoView="list";ui.todoListForm=null;ui.todoEditList=false}
  if(t==="contacts"){ui.contactFolderId="";ui.contactQuery="";ui.contactForm=null;ui.contactFormOpen=false;ui.contactAddOpen=false}
- if(t==="finance"){ui.finFormOpen=false;ui.finForm=null;ui.debtOpen=false;ui.debtFormOpen=false;ui.debitFormOpen=false}
+ if(t==="finance"){ui.finFormOpen=false;ui.finForm=null;ui.debtFormOpen=false;ui.debitFormOpen=false}
  if(t==="exercise"){ui.exFormOpen=false;ui.exForm=null;ui.exAddOpen=false}
  if(t==="schedule"){ui.schedDetail=null;ui.schedFormOpen=false;ui.schedMenuOpen=false;ui.schedView="list"}
  tab=t;if(t==="search")ui._focusId="global-search";
@@ -3903,7 +3892,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.22";
+const APP_VERSION="v10.38.23";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -3911,7 +3900,7 @@ const PAGE_GUIDES={
  schedule:"予定は行をタップで編集、追加は右上の＋から。期限のTodoもここに出ます",
  meal:"食事の記録は下の＋から。朝・昼・夜・間食を選ぶと入力が開きます",
  exercise:"下の＋から有酸素・筋トレを選んで記録。水の記録もこのページにあります",
- finance:"記録は＋から。買い物カート・引き落とし・返済もこのページにあります",
+ finance:"記録は＋から。買い物カート・引き落としはこのページ、返済は返済タブにあります",
  memo:"追加は下の＋から。メモ・リスト・フォルダを選べます。期限を付けるとTodoにも出ます",
  list:"リストだけを集めた画面です。追加は下の＋から、見本・定番も選べます",
  todo:"追加は下の＋から。Todo・リストを選べます。○をタップすると完了になります",
@@ -4225,7 +4214,7 @@ exportText:"月のお金（収入・支出・カテゴリ別・口座残高）�
 myos:"週の振り返りを、My OS（自分だけのWikipedia）の記録に貼れる一文に変換します。コピーしてMy OSの記録欄に貼ると、年表にも反映されやすい形になっています。",
 deviceCheck:"音声入力やドラッグなど、実機でしか分からない動作の確認リストです。試せたら「確認する」を押してチェックしてください。チェックは保存されます。",
 hogo:"生活保護費の内訳です。家賃扶助と生活扶助を入れると、合計が支給額になります。例：家賃扶助40,000円＋生活扶助70,000円＝110,000円。管理費の目安は、家賃と一緒に引き落とされる管理費のいつもの金額です。収入の記録は今まで通り「生活保護費」1件で大丈夫です。",
-debt:"返済ページです。元金（最初は250,000円、編集できます）に対して、返済した分が何％か、残りいくらかが見られます。利息はなしで計算します。「返済を記録する」で金額と日付を入れると、お金の支出（返済カテゴリ）にも記録できます（連動なしも選べます）。シミュレーションでは、毎月いくら返したら何年何ヶ月で終わるか、逆に何ヶ月で返したい場合の毎月額が分かります。かんたん入力のアドバイスは、今月の「実質あと使える額」から見た無理のない目安です。生活費や予備のお金は残して、無理のない範囲でどうぞ。",
+debt:"お金の返済タブです。元金（最初は250,000円、編集できます）に対して、返済した分が何％か、残りいくらかが見られます。利息はなしで計算します。「返済を記録する」で金額と日付を入れると、お金の支出（返済カテゴリ）にも記録できます（連動なしも選べます）。シミュレーションでは、毎月いくら返したら何年何ヶ月で終わるか、逆に何ヶ月で返したい場合の毎月額が分かります。かんたん入力のアドバイスは、今月の「実質あと使える額」から見た無理のない目安です。生活費や予備のお金は残して、無理のない範囲でどうぞ。",
 usableMoney:"使えるお金は、今月の収入（生活保護費＋作業所B工賃など）から、必須の家賃と管理費を引いた金額です。例：110,000円−家賃・管理費45,000円＝65,000円。工賃が入るとその分増えます。家賃・管理費や生活保護費がまだ記録されていない月は、設定の内訳を使った見込みとして表示します。「あと残る額」は、使えるお金から家賃・管理費以外の支出を引いた額です。そこから、電話・ガス・ネット・サブスクなど登録済み引き落とし日の今月これから来る分と、食費予算の残り（予算−今月の食費）を確保したものが「実質あと使える額」です。家賃・管理費は使えるお金で既に引いているので二重には引きません。既に支出として記録済みの分も二重に引きません。カテゴリ別の％は、この使えるお金に対する割合です。画面では「実質あと使える額」と金額だけを表示し、タップすると内訳（使えるお金・あと残る額・引き落とし予定・食費予算の残り）が開きます。もう一度タップすると閉じます。",
 bento:"予定に作業所Bがある日は、昼ごろホームで「作業所B弁当を記録する？」と提案します。押すと今日の昼ごはんに登録されます。昼を記録済みの日や、「今日はしない」を押した日は出ません。",
 tobacco:"メモに「タバコ」と入っている支出を集めた集計です。カテゴリが雑費以外でも集計に入ります。かんたん入力に「コンビニ タバコ 600」と入れると、そのまま記録されてここに出ます。今月の回数・金額、買った日の一覧、月ごとの推移、平均で何日に1回買っているか、月平均の回数・金額、前回買ってからの日数が見られます。月平均は、最初の記録の月から今月までの月数で割った目安です。",
@@ -8009,10 +7998,11 @@ function budgetTabHTML(){
  +'<button class="btn primary full" onclick="saveHogoSettings()">内訳を保存</button></div></details>';
 }
 function financeHTML(){
- if(ui.debtOpen)return debtHTML();
+ const finTab=["budget","debt"].includes(ui.finTab)?ui.finTab:"money";
  let h=headerHTML("👛 お金");
- h+='<div class="chips"><button type="button" class="chip'+(!ui.finBudgetTab?" on":"")+'" onclick="ui.finBudgetTab=false;render()">お金</button><button type="button" class="chip'+(ui.finBudgetTab?" on":"")+'" onclick="ui.finBudgetTab=true;render()">予算</button></div>';
- if(ui.finBudgetTab){h+=budgetTabHTML();return h}
+ h+='<div class="chips"><button type="button" class="chip'+(finTab==="money"?" on":"")+'" onclick="ui.finTab=\'money\';render()">お金</button><button type="button" class="chip'+(finTab==="budget"?" on":"")+'" onclick="ui.finTab=\'budget\';render()">予算</button><button type="button" class="chip'+(finTab==="debt"?" on":"")+'" onclick="ui.finTab=\'debt\';markStageSave(72);render()">返済</button></div>';
+ if(finTab==="budget"){h+=budgetTabHTML();return h}
+ if(finTab==="debt"){h+=debtHTML();return h}
  h+=balanceGuideHTML();
  const total=data.accounts.filter(a=>!a.archived).reduce((s,a)=>s+balanceOf(a.id),0);
  /* 表面は実質あと使える額だけ。残高合計と口座ごとは折りたたみの中 */
@@ -8120,7 +8110,6 @@ function financeHTML(){
  h+='<details class="acc fin-page" ontoggle="ui.finMoreOpen=this.open"'+(ui.finMoreOpen?" open":"")+'><summary>固定費・引き落とし・集計</summary><div class="inner">';
  h+=fixedProposalsHTML();
  h+=debitsHTML();
- h+=debtSummaryCardHTML();
  h+='</div></details>';
  h+='<div class="height-76"></div><button class="fab" aria-label="お金に記録" onclick="openFinForm()">＋</button>';
  return h+(ui.barMode==="shop"&&ui.shopOpen&&!ui.finFormOpen?shopBarHTML():"")+(ui.finFormOpen?finSheetHTML():"") +(ui.finAccountId?accountHistoryHTML(ui.finAccountId):"")+(ui.finCatId?categoryHistoryHTML(ui.finCatId,ui.finCatType||"expense"):"");
@@ -9285,7 +9274,7 @@ function moneyCheckDraft(){
 function debtCheckDraft(){
  const st=debtStats();
  return infoDraft(["返済済みは"+Math.round(st.pct)+"%（"+yen(st.paid)+"／元金"+yen(st.principal)+"）、残りは"+yen(st.remain)+"だよ。",
-  "記録するときは「返済 4000円」のように書いてね。"],"debt","返済ページを開く");
+  "記録するときは「返済 4000円」のように書いてね。"],"debt","返済タブを開く");
 }
 function infoDraftAction(action){
  ui.draft=null;
@@ -12262,7 +12251,7 @@ steps.push({id:"hogoKanri",kind:"hogoKanri",icon:"🧹",q:"管理費の目安は
 hint:"家賃と一緒に口座から引き落とされる管理費の、いつもの金額です。",unit:"円",placeholder:"例：5,000",
 done:hogoTotal()>0,value:hg.kanriEstimate||""});
 steps.push({id:"debtPrincipal",kind:"debtPrincipal",icon:"💸",q:"返済の元金はいくら？",
-hint:"返済ページの計算に使います。利息はなしで計算します。返済がなければスキップして大丈夫。",unit:"円",placeholder:"例：250,000",
+hint:"返済タブの計算に使います。利息はなしで計算します。返済がなければスキップして大丈夫。",unit:"円",placeholder:"例：250,000",
 done:debtData().payments.length>0||Number(debtData().principal)!==250000,value:debtData().principal||""});
 steps.push({id:"debitGuide",kind:"info",icon:"🏦",q:"引き落とし日は登録した？",
 hint:"家賃・電気代などの毎月の引き落としは、お金ページの「引き落とし日」や、かんたん入力に「引き落とし 電気代 27日 5000円」と書いて登録できます。あと何日かと引き落としできるかが見られます。",
@@ -12294,7 +12283,7 @@ const MANUAL_SECTIONS=[
 ["予定","今日・明日・1週間・今月・来月のタブで予定を見られます。下の＋で追加し、予定タップで編集シートが開きます。繰り返しや「祭日は表示しない」も設定できます。病院・注射・更新などはカウントダウンで1年先まで見られます。完了にするとバッジが消えます。"],
 ["食事","下の＋をタップして朝・昼・夜・間食を選ぶと、下からその食事だけの入力シートが開きます。記録をタップすると編集シートが開きます。セット（作業所B弁当など）や食品タップでカロリーを入れられ、写真も付けられます。品名とカロリーの文章を貼ってまとめて記録もできます。お金の記録はお金の買い物カートやレシート読み取りでどうぞ。"],
 ["運動","下の＋を押すと有酸素・筋トレを選ぶシートが開き、選ぶとそれぞれ専用の入力シートが開きます。記録をタップすると編集シートが開きます。時間や重量を入れると消費カロリーがその場で分かります。水（水分）の記録もこのページにあります。"],
-["お金","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で下からシートが開き、まず種類（収入・支出・振替。最初は何も選ばれていません）を選ぶと金額・カテゴリ・口座の入力が出て記録でき、記録をタップすると編集シートが開きます。金額は入力欄に入れます。PayPay・PASMO・スーパーのチャージ（業務スーパー・エコスは現金のみ）、買い物カート（買うものを先に入れておいて、買ったら支出として登録する欄。店→品名・個数・金額→カテゴリ→確認の順に進み、決定で計上）、レシート読み取り（撮影すると品名・カテゴリ・値段・支払い方法を読み取ります）、引き落とし日、タバコ・自販機の集計、返済ページ、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。PayPayが足りないときは、不足分を銀行口座からチャージして支払う一括記録もできます。"],
+["お金","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で下からシートが開き、まず種類（収入・支出・振替。最初は何も選ばれていません）を選ぶと金額・カテゴリ・口座の入力が出て記録でき、記録をタップすると編集シートが開きます。金額は入力欄に入れます。PayPay・PASMO・スーパーのチャージ（業務スーパー・エコスは現金のみ）、買い物カート（買うものを先に入れておいて、買ったら支出として登録する欄。店→品名・個数・金額→カテゴリ→確認の順に進み、決定で計上）、レシート読み取り（撮影すると品名・カテゴリ・値段・支払い方法を読み取ります）、引き落とし日、タバコ・自販機の集計、返済タブ、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。PayPayが足りないときは、不足分を銀行口座からチャージして支払う一括記録もできます。"],
 ["メモ・Todo","下のメニューの「メモ・Todo」から開き、上部の切り替えでメモ・リスト・Todoを行き来できます。最後に開いていた側が次も開きます。メモ画面はフォルダとメモだけ、リスト（チェックリスト）はリスト画面に集まります。ピン留め、★の重要度、タグ、ロック、アーカイブ、ゴミ箱があります。入力すると自動で保存されます。メモに期限を付けるとTodoリストにも出て、完了も連動します。★4つ以上の重要なフォルダとメモはメモ画面の上、重要なリストはリスト画面の上の「重要」にすぐ見える形で出ます。"],
 ["Todo","「メモ・Todo」の上部の切り替えで開く、やることの一覧です。期限を入れると期限切れ・今日まで・明日までが分かり、★で重要度も付けられます。フォルダで分けることもできます。リストの名前変更や削除は、リストを選んで「リスト編集」か、「その他」の各リストの「編集」からできます。期限を付けたメモも「メモ」の印つきでここに出ます。"],
 ["連絡帳","連絡先をフォルダの中に作ります。名前・電話・メモで検索でき、「電話」ボタンで電話をかけられます。連絡先をタップすると、下から編集シートが開きます。フォルダの名前変更や削除は、フォルダの「編集」からできます。"],
@@ -12776,6 +12765,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.23","お金に返済タブを作り、固定費・引き落とし・集計の中にあった返済ページを返済タブへ移動した。既存の記録はそのまま"],
  ["2026年12月24日","v10.38.22","メモのデフォルト「muse専用 修正依頼」フォルダを削除し、初期化しても作らないようにした。中身がある場合は記録を守るため残す"],
  ["2026年12月24日","v10.38.21","連絡帳の全ページを統一し、閉じるボタンと青い＋の重複をなくした。既存の記録はそのまま"],
  ["2026年12月24日","v10.38.20","右下閉じるを削除した。既存の記録はそのまま"],
@@ -13900,7 +13890,7 @@ function migrateDefaults(){
 setupGuideData();deviceChecksData();morningChecksData();
  /* v5.3.0: 生活保護費の内訳を「無ければ追加」で移行 */
  hogoSettings();
- /* v5.5.0: 返済ページのデータと「返済」カテゴリを「無ければ追加」で移行 */
+ /* v5.5.0: 返済タブのデータと「返済」カテゴリを「無ければ追加」で移行 */
  debtData();
  if(!data.expenseCats.some(c=>c.name==="返済"))
   data.expenseCats.splice(Math.max(0,data.expenseCats.findIndex(c=>c.name==="その他")),0,{id:"exp-hensai",name:"返済",icon:"💸",color:"#8a76d6",archived:false});
