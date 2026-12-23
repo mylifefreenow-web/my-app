@@ -4049,7 +4049,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.28";
+const APP_VERSION="v10.38.29";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -8146,8 +8146,8 @@ function openTobaccoForm(){
 
 function budgetTabHTML(){
  const hg=hogoSettings();
- return '<div class="card"><h2 class="h2">予算</h2>'
- +'<button type="button" class="btn primary full" onclick="go(\'budget\')">簡易家計簿を開く</button></div>'
+ return usableMoneyHTML(ui.finMonth||today().slice(0,7))
+ +'<div class="card"><button type="button" class="btn primary full" onclick="go(\'budget\')">簡易家計簿を開く</button></div>'
  +'<details class="acc" open><summary>食費の月予算</summary><div class="inner">'
  +'<label class="field u-mt12"><span>食費の月予算（円、0でなし）</span><input type="text" inputmode="numeric" id="budget-food" value="'+esc(fmtAmt(data.budgetFood||""))+'" oninput="fmtMoney(this)"></label>'
  +'<button class="btn blue full" onclick="saveFoodBudget()">予算を保存</button></div></details>'
@@ -8157,28 +8157,15 @@ function budgetTabHTML(){
  +'<label class="field"><span>管理費の目安（円）</span><input type="text" inputmode="numeric" id="hogo-kanri" value="'+esc(fmtAmt(hg.kanriEstimate||""))+'" oninput="fmtMoney(this)"></label>'
  +'<button class="btn primary full" onclick="saveHogoSettings()">内訳を保存</button></div></details>';
 }
-function financeHTML(){
- const finTab=["budget","debt","savings"].includes(ui.finTab)?ui.finTab:"money";
- let h=headerHTML("👛 お金");
- h+='<div class="chips"><button type="button" class="chip'+(finTab==="money"?" on":"")+'" onclick="ui.finTab=\'money\';render()">お金</button><button type="button" class="chip'+(finTab==="budget"?" on":"")+'" onclick="ui.finTab=\'budget\';render()">予算</button><button type="button" class="chip'+(finTab==="debt"?" on":"")+'" onclick="ui.finTab=\'debt\';markStageSave(72);render()">返済</button><button type="button" class="chip'+(finTab==="savings"?" on":"")+'" onclick="ui.finTab=\'savings\';render()">貯金</button></div>';
- if(finTab==="budget"){h+=budgetTabHTML();return h}
- if(finTab==="debt"){h+=debtHTML();return h}
- if(finTab==="savings"){h+=savingsHTML();return h}
- h+=balanceGuideHTML();
- const total=data.accounts.filter(a=>!a.archived).reduce((s,a)=>s+balanceOf(a.id),0);
- /* 表面は実質あと使える額だけ。残高合計と口座ごとは折りたたみの中 */
- h+='<details class="acc" open><summary>残高'+helpBtn("financeBalance")+'</summary><div class="inner">'+helpBox("financeBalance")
-  +data.accounts.filter(a=>!a.archived).map(a=>'<div class="row rowtap" role="button" tabindex="0" onclick="ui.finAccountId=\''+a.id+'\';render()"><span class="grow">'+esc(a.name)+'</span><b class="'+(balanceOf(a.id)<0? "neg u-fs20":" u-fs20")+'">'+yenHTML(balanceOf(a.id))+'</b><span class="chev">›</span></div>').join("")
-  +'<div class="row border-top"><span class="grow u-tal" ><b>合計</b></span><b class="font-20">'+yenHTML(total)+'</b></div>'
-  +"</div></details>";
- const ym=ui.finMonth,ms=monthSummary(ym);
- h+=usableMoneyHTML(ym);
- if(ui.finToolsOpen){
-  h+='<details class="acc fin-tint-a fin-page" ontoggle="ui.finToolsOpen=this.open;if(!this.open)ui.receiptOpen=false" open'
-   +'><summary>レシート・チャージ</summary><div class="inner">'
-   +paypaySectionHTML()
-   +'</div></details>';
- }
+/* お金ページ共通ヘッダー：タイトル・日付・タブ列まで。全タブで統一し、タブ追加時もここへ足す */
+const FIN_TABS=[["money","お金"],["budget","予算"],["debt","返済"],["savings","貯金"],["data","データ"]];
+function financeHeaderHTML(finTab){
+ return headerHTML("👛 お金")
+  +'<div class="chips">'+FIN_TABS.map(([id,name])=>'<button type="button" class="chip'+(finTab===id?" on":"")
+   +'" onclick="ui.finTab=\''+id+'\';'+(id==="debt"?"markStageSave(72);":"")+'render()">'+name+'</button>').join("")+'</div>';
+}
+function financeDataHTML(ym,ms){
+ let h='';
  h+='<div class="fin-group">今月と記録</div>';
  h+='<details class="acc fin-tint-b fin-page" ontoggle="ui.finMonthOpen=this.open"'+(ui.finMonthOpen?" open":"")
   +'><summary>今月<span class="muted">　収支 '+yen(ms.balance)+'</span></summary><div class="inner">';
@@ -8271,6 +8258,31 @@ function financeHTML(){
  h+=fixedProposalsHTML();
  h+=debitsHTML();
  h+='</div></details>';
+ return h;
+}
+function financeHTML(){
+ const finTab=FIN_TABS.some(([id])=>id===ui.finTab)?ui.finTab:"money";
+ let h=financeHeaderHTML(finTab);
+ const ym=ui.finMonth,ms=monthSummary(ym);
+ if(finTab==="budget"){h+=budgetTabHTML();return h}
+ if(finTab==="debt"){h+=debtHTML();return h}
+ if(finTab==="savings"){h+=savingsHTML();return h}
+ if(finTab==="data"){h+=financeDataHTML(ym,ms)
+  +'<div class="height-76"></div><button class="fab" aria-label="お金に記録" onclick="openFinForm()">＋</button>';
+  return h+(ui.barMode==="shop"&&ui.shopOpen&&!ui.finFormOpen?shopBarHTML():"")+(ui.finFormOpen?finSheetHTML():"")+(ui.finAccountId?accountHistoryHTML(ui.finAccountId):"")+(ui.finCatId?categoryHistoryHTML(ui.finCatId,ui.finCatType||"expense"):"")}
+ h+=balanceGuideHTML();
+ const total=data.accounts.filter(a=>!a.archived).reduce((s,a)=>s+balanceOf(a.id),0);
+ /* 表面は実質あと使える額だけ。残高合計と口座ごとは折りたたみの中 */
+ h+='<details class="acc" open><summary>残高'+helpBtn("financeBalance")+'</summary><div class="inner">'+helpBox("financeBalance")
+  +data.accounts.filter(a=>!a.archived).map(a=>'<div class="row rowtap" role="button" tabindex="0" onclick="ui.finAccountId=\''+a.id+'\';render()"><span class="grow">'+esc(a.name)+'</span><b class="'+(balanceOf(a.id)<0? "neg u-fs20":" u-fs20")+'">'+yenHTML(balanceOf(a.id))+'</b><span class="chev">›</span></div>').join("")
+  +'<div class="row border-top"><span class="grow u-tal" ><b>合計</b></span><b class="font-20">'+yenHTML(total)+'</b></div>'
+  +"</div></details>";
+ if(ui.finToolsOpen){
+  h+='<details class="acc fin-tint-a fin-page" ontoggle="ui.finToolsOpen=this.open;if(!this.open)ui.receiptOpen=false" open'
+   +'><summary>レシート・チャージ</summary><div class="inner">'
+   +paypaySectionHTML()
+   +'</div></details>';
+ }
  h+='<div class="height-76"></div><button class="fab" aria-label="お金に記録" onclick="openFinForm()">＋</button>';
  return h+(ui.barMode==="shop"&&ui.shopOpen&&!ui.finFormOpen?shopBarHTML():"")+(ui.finFormOpen?finSheetHTML():"") +(ui.finAccountId?accountHistoryHTML(ui.finAccountId):"")+(ui.finCatId?categoryHistoryHTML(ui.finCatId,ui.finCatType||"expense"):"");
 }
@@ -12430,7 +12442,7 @@ const MANUAL_SECTIONS=[
 ["予定","今日・明日・1週間・今月・来月のタブで予定を見られます。下の＋で追加し、予定タップで編集シートが開きます。繰り返しや「祭日は表示しない」も設定できます。病院・注射・更新などはカウントダウンで1年先まで見られます。完了にするとバッジが消えます。"],
 ["食事","下の＋をタップして朝・昼・夜・間食を選ぶと、下からその食事だけの入力シートが開きます。記録をタップすると編集シートが開きます。セット（作業所B弁当など）や食品タップでカロリーを入れられ、写真も付けられます。品名とカロリーの文章を貼ってまとめて記録もできます。お金の記録はお金の買い物カートやレシート読み取りでどうぞ。"],
 ["運動","下の＋を押すと有酸素・筋トレを選ぶシートが開き、選ぶとそれぞれ専用の入力シートが開きます。記録をタップすると編集シートが開きます。時間や重量を入れると消費カロリーがその場で分かります。水（水分）の記録もこのページにあります。"],
-["お金","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で下からシートが開き、まず種類（収入・支出・振替。最初は何も選ばれていません）を選ぶと金額・カテゴリ・口座の入力が出て記録でき、記録をタップすると編集シートが開きます。金額は入力欄に入れます。PayPay・PASMO・スーパーのチャージ（業務スーパー・エコスは現金のみ）、買い物カート（買うものを先に入れておいて、買ったら支出として登録する欄。店→品名・個数・金額→カテゴリ→確認の順に進み、決定で計上）、レシート読み取り（撮影すると品名・カテゴリ・値段・支払い方法を読み取ります）、引き落とし日、タバコ・自販機の集計、返済タブと貯金（目安入力）タブ（項目ごとの現在の金額・毎月の目安、1年後などの見込み、目標額、＋1,000円、更新日順・金額順。個人の目安で家計簿・残高には反映されません）、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。PayPayが足りないときは、不足分を銀行口座からチャージして支払う一括記録もできます。"],
+["お金","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で下からシートが開き、まず種類（収入・支出・振替。最初は何も選ばれていません）を選ぶと金額・カテゴリ・口座の入力が出て記録でき、記録をタップすると編集シートが開きます。金額は入力欄に入れます。PayPay・PASMO・スーパーのチャージ（業務スーパー・エコスは現金のみ）、買い物カート（買うものを先に入れておいて、買ったら支出として登録する欄。店→品名・個数・金額→カテゴリ→確認の順に進み、決定で計上）、レシート読み取り（撮影すると品名・カテゴリ・値段・支払い方法を読み取ります）、引き落とし日、タバコ・自販機の集計、予算タブ（使えるお金・食費の月予算・生活保護の内訳）、返済タブ、貯金（目安入力）タブ、データタブ（今月の収支・カテゴリ別・月末の見通し・記録・固定費・引き落とし・集計）（項目ごとの現在の金額・毎月の目安、1年後などの見込み、目標額、＋1,000円、更新日順・金額順。個人の目安で家計簿・残高には反映されません）、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。PayPayが足りないときは、不足分を銀行口座からチャージして支払う一括記録もできます。"],
 ["メモ・Todo","下のメニューの「メモ・Todo」から開き、上部の切り替えでメモ・リスト・Todoを行き来できます。最後に開いていた側が次も開きます。メモ画面はフォルダとメモだけ、リスト（チェックリスト）はリスト画面に集まります。ピン留め、★の重要度、タグ、ロック、アーカイブ、ゴミ箱があります。入力すると自動で保存されます。メモに期限を付けるとTodoリストにも出て、完了も連動します。★4つ以上の重要なフォルダとメモはメモ画面の上、重要なリストはリスト画面の上の「重要」にすぐ見える形で出ます。"],
 ["Todo","「メモ・Todo」の上部の切り替えで開く、やることの一覧です。期限を入れると期限切れ・今日まで・明日までが分かり、★で重要度も付けられます。フォルダで分けることもできます。リストの名前変更や削除は、リストを選んで「リスト編集」か、「その他」の各リストの「編集」からできます。期限を付けたメモも「メモ」の印つきでここに出ます。"],
 ["連絡帳","連絡先をフォルダの中に作ります。名前・電話・メモで検索でき、「電話」ボタンで電話をかけられます。連絡先をタップすると、下から編集シートが開きます。フォルダの名前変更や削除は、フォルダの「編集」からできます。"],
@@ -12912,6 +12924,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.29","お金タブから使えるお金の箇所を削除し、予算タブへ移した。お金ページはタイトル・日付・タブ列までを全タブ共通ヘッダーに統一し、今後タブが増えても同じヘッダーを使う形にし、データタブを追加して今月の収支・カテゴリ別・月末の見通し・記録・固定費・引き落とし・集計を集結させた"],
  ["2026年12月24日","v10.38.28","お金の「＋ お金に記録する」ボタンと説明を削除した。予算タブに食費の月予算と生活保護の内訳をまとめ、設定側の食費予算を削除した。生活保護費の内訳ボタンは予算タブへ移動するようにした"],
  ["2026年12月24日","v10.38.27","貯金ページを1画面に収まるようコンパクト化した。シミュレーションを2列×2行のグリッドと極細バーにし、目標額入力と保存を横並びにした。追加ボタンは項目見出しの右端へ移し、カード余白を詰め、貯金タブでは左の戻るボタンが項目に被らないようにした"],
  ["2026年12月24日","v10.38.26","貯金（目安入力）に閉じるボタン、項目ごとの毎月目安、3ヶ月・6ヶ月・1年・2年後のシミュレーションと棒グラフ、目標額・達成率・あと何ヶ月、＋1,000円、更新が古い表示、更新日順・金額順を追加した。取説も更新し、他データとは非連携のまま"],
