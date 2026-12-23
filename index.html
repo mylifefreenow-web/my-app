@@ -2673,25 +2673,27 @@ function syncBeforeBalanceFix(){
  try{if(typeof syncShopForm==="function")syncShopForm()}catch(e){}
  try{if(typeof syncReceiptPaste==="function")syncReceiptPaste()}catch(e){}
 }
-function closeBalanceFix(){ui.balanceFix=null;render()}
+function closeBalanceFix(ctx,accountId,amount){ui.balanceFix=null;ui.balanceFixDismissed=[ctx,accountId,amount].join("|");render()}
 /* 残高不足の案内ボックス。switchFn は残高のある口座へ切り替える関数名（任意） */
 function balanceFixHTML(ctx,accountId,amount,excludeId,switchFn,opts){
  opts=opts||{};
  const sh=shortageOf(accountId,amount,excludeId);
  if(!sh)return"";
+ if(ui.balanceFixDismissed===[ctx,accountId,amount].join("|"))return"";
  const open=ui.balanceFix&&ui.balanceFix.ctx===ctx&&ui.balanceFix.accountId===accountId;
  /* PayPay不足は「チャージするか、やめるか」の2択だけ見せる */
  if(opts.paypayTopup&&accountId==="paypay"){
   const info=paypayTopupInfo(amount,excludeId);
   if(info&&paypayChargeOptions(info).length)
-   return '<div class="balancefix" id="bf-'+ctx+'" role="alert"><p class="bf-title">⚠️ PayPay残高が足りません</p>'+paypayTopupHTML(ctx,amount,excludeId)+'</div>';
+   return '<div class="balancefix" id="bf-'+ctx+'" role="alert"><p class="bf-title">⚠️ PayPay残高が足りません</p>'+paypayTopupHTML(ctx,amount,excludeId)
+    +'<button type="button" class="btn full u-mt10" onclick="closeBalanceFix(\''+ctx+'\',\''+accountId+'\','+amount+')">閉じる</button></div>';
  }
  /* 通常の残高不足は、警告・現在残高・必要額・閉じるだけにする */
  let h='<div class="balancefix" id="bf-'+ctx+'" role="alert">'
   +'<p class="bf-title">⚠️ '+esc(accName(accountId))+'が足りません</p>'
   +'<div class="row"><span class="grow">現在残高</span><b>'+yen(sh.balance)+'</b></div>'
   +'<div class="row"><span class="grow">必要額</span><b>'+yen(sh.amount)+'</b></div>'
-  +'<p>取引は中止します</p><button type="button" class="btn full u-mt10"  onclick="closeBalanceFix()">閉じる</button>';
+  +'<p>取引は中止します</p><button type="button" class="btn full u-mt10" onclick="closeBalanceFix(\''+ctx+'\',\''+accountId+'\','+amount+')">閉じる</button>';
  return h+'</div>';
 }
 /* 初期残高が全部0のまま使い始めたときの一度だけの案内 */
@@ -2718,6 +2720,7 @@ function validateTxBalance(recs,excludeId,opts){
      PayPayの支出不足は、不足分チャージの導線を優先して案内する（v6.8.0） */
   syncBeforeBalanceFix();
   const paypayExpense=err.accountId==="paypay"&&list.some(r=>r&&r.type==="expense"&&r.accountId==="paypay");
+  ui.balanceFixDismissed=null;
   ui.balanceFix=paypayExpense?null:{ctx:opts.ctx,accountId:err.accountId};
   render();
   toast(accName(err.accountId)+"の残高があと"+yen(err.shortage)+"足りません。"+(paypayExpense?"不足分チャージもできます":"今の残高を入れてね"));
@@ -4056,7 +4059,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.33";
+const APP_VERSION="v10.38.34";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12931,6 +12934,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.34","残高不足アラートの閉じるボタンが効かない問題を直した。閉じたら同じ内容では再表示せず、金額や口座が変わるか、もう一度保存を試したときだけ再び出す。PayPay不足の案内にも閉じるボタンを付けた"],
  ["2026年12月24日","v10.38.33","返済タブで元金0円・履歴0件の初期状態は完済表示にせず、元金入力を案内するようにした。残り0円時は返済シミュレーションを折りたたみ、返済額チップは折り返し、元金・シミュレーション入力欄を入力ボックス風に揃えた"],
  ["2026年12月24日","v10.38.32","ヘッダーをタイトル行と日付行の上下2段に戻した。日付は西暦・和暦とも省略せず横幅いっぱいに1行表示し、バージョン・ウィジェットは小さめのピルで縦余白を詰めて見切れを防いだ"],
  ["2026年12月24日","v10.38.31","ヘッダーの日付をタイトル下へ寄せ、バージョン・ウィジェットを横並びにして固定ヘッダーを薄くした。予算タブは食費予算と生活保護の内訳を初期は閉じ、使えるお金の説明を短くし、簡易家計簿ボタンの独立カードを省いて1画面に収めやすくした。お金タブでは左の戻るボタンを出さず文字への被りを防いだ"],
