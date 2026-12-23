@@ -3953,7 +3953,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.1";
+const APP_VERSION="v10.37.2";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -13002,6 +13002,19 @@ function reloadFresh(btn){
   }
  },3500);
 }
+function checkUpdateResult(){
+ let pending=null;
+ try{pending=JSON.parse(localStorage.getItem(UPDATE_PENDING_KEY)||"null")}catch(e){}
+ if(!pending||!pending.from)return;
+ try{localStorage.removeItem(UPDATE_PENDING_KEY);sessionStorage.removeItem(UPDATE_PENDING_KEY)}catch(e){}
+ fetch(location.pathname+"?vcheck="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("fetch");return r.text()}).then(t=>{
+  const m=t.match(/APP_VERSION="(v[0-9.]+)"/);
+  if(!m)throw new Error("parse");
+  if(m[1]!==APP_VERSION){ui._newVer=m[1];showUpdatePopup("最新版（"+m[1]+"）があります。さらに更新してください","いまは "+APP_VERSION+" です。",false)}
+  else if(pending.from!==APP_VERSION)showUpdatePopup("バージョン "+APP_VERSION+" に更新しました","最新版です。",false);
+  else showUpdatePopup("最新版です","バージョン "+APP_VERSION+" です。",false);
+ }).catch(()=>showUpdatePopup("更新の確認ができませんでした","通信を確認して、もう一度更新を押してください。いまは "+APP_VERSION+" です。",false));
+}
 function errorLogText(){
  const list=errorLogRead();
  const lines=["MY LIFE "+APP_VERSION+"（ビルド "+APP_BUILD+"）エラーの記録 "+list.length+"件"];
@@ -13039,6 +13052,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.2","更新後の案内を最新版・更新完了・さらに新しい版ありで出し分けるよう修正。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.1","家計簿金額画面の上下ズレと重なりを解消し、電卓を小さめに調整。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.0","電卓の右列をiPhone純正のオレンジ色に修正。既存の記録はそのまま"],
  ["2026年12月23日","v10.36.99","家計簿の金額画面に電卓ボタンを付けた。既存の記録はそのまま"],
@@ -14929,7 +14943,7 @@ if(typeof document!=="undefined"&&document.addEventListener){
  },true);
 }
 if(typeof window!=="undefined"&&window.setInterval)setInterval(()=>applyNightTheme(),60000);
-applyDeepLink();
+applyDeepLink();setTimeout(checkUpdateResult,800);
 
 countOtherAccess();initFromIDB().then(()=>migratePhotosToIDB()).then(()=>cleanupOrphanPhotos());
 }catch(e){showBootRecovery(e)}
