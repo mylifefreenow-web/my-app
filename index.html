@@ -3903,7 +3903,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.63";
+const APP_VERSION="v10.37.64";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12438,20 +12438,7 @@ const cur=ui.exportMonth||today().slice(0,7);
 const[y,m]=cur.split("-").map(Number);
 ui.exportMonth=dstr(new Date(y,m-1+n,1)).slice(0,7);render();
 }
-function exportHTML(){
-const ym=ui.exportMonth||today().slice(0,7);
-const[y,m]=ym.split("-").map(Number);
-return '<details class="acc"><summary>記録の書き出し'+helpBtn("exportText")+'</summary><div class="inner">'+helpBox("exportText")
-+'<div class="btns row-between">'
-+'<button type="button" class="btn small" onclick="moveExportMonth(-1)">‹ 前の月</button>'
-+'<b>'+y+"年"+m+'月</b>'
-+'<button type="button" class="btn small" onclick="moveExportMonth(1)">次の月 ›</button></div>'
-+'<textarea id="export-text" readonly class="min-height-180">'+esc(exportMonthText(ym))+'</textarea>'
-+'<button type="button" class="btn blue full" onclick="copyText(document.getElementById(\'export-text\').value)">コピーする</button>'
-+'<p class="muted">メモアプリやChatGPTに貼り付けられます。金額や体重が含まれるので、送る前に確認してください。</p>'
-+myosWeeklyHTML()
-+"</div></details>";
-}
+function exportHTML(){return myosWeeklyHTML()}
 function myosWeeklyText(now){
 const wr=weekReview(now);
 const y1=Number(wr.from.slice(0,4)),y2=Number(wr.to.slice(0,4));
@@ -12633,9 +12620,9 @@ function auditHTML(){
   +'<button type="button" class="btn blue full u-mt8" onclick="auditNext()">次へ</button></div>';
  }else{
   h+='<div class="card"><h2 class="h2">まりお作業</h2><p class="muted">2/2 報告書</p><pre>'+esc(auditReportText())+'</pre>'
-  +(ui.auditImageData?'<img src="'+ui.auditImageData+'" class="audit-img">':'')
+  +(ui.auditPreview?'<img src="'+ui.auditPreview+'" class="audit-img">':ui.auditImageData?'<img src="'+ui.auditImageData+'" class="audit-img">':'')
   +'<button type="button" class="btn blue full u-mt8" onclick="auditCopySimple()">コピー</button>'
-  +'<button type="button" class="btn full u-mt8" onclick="auditMakeImage()">画像と報告書を1枚にする</button>'
+  +'<button type="button" class="btn full u-mt8" onclick="auditMakeImage()">画像プレビューをコピー</button>'
   +'<button type="button" class="btn full u-mt8" onclick="ui.auditStep=1;render()">戻る</button></div>';
  }
  h+='<div class="card"><h2 class="h2">モコからの報告書</h2><p class="muted">1. モコの報告書を貼る</p><textarea id="audit-claim2" placeholder="モコがここを修正したよ、の1文">'+esc(ui.auditClaimText||"")+'</textarea><p class="muted">2. 最新ファイルを選ぶ</p><input type="file" accept=".html,text/html" onchange="auditLoadFile(this)"><p class="muted">3. 判定を見る</p><p>'+esc(ui.auditVerdict||"未判定")+'</p><button type="button" class="btn blue full u-mt8" onclick="auditCopySimple()">コピーしてモコに投げる</button></div>';
@@ -12742,8 +12729,8 @@ function auditMakeImage(){
  x.fillText("モコの申告："+claim.slice(0,30),40,170);
  x.fillText("判定："+(ui.auditVerdict||"未判定"),40,220);
  const done=()=>{
-  const a=document.createElement("a");a.href=c.toDataURL("image/jpeg",0.85);
-  a.download="audit-report.jpg";a.click();toast("画像を作りました");
+  ui.auditPreview=c.toDataURL("image/jpeg",0.85);render();
+  c.toBlob(async b=>{try{await navigator.clipboard.write([new ClipboardItem({"image/jpeg":b})]);toast("プレビューをコピーしました")}catch(e){toast("プレビューを作りました。長押しでコピーしてください")}});
  };
  if(ui.auditImageData){const img=new Image();img.onload=()=>{x.drawImage(img,40,260,820,820);done()};img.src=ui.auditImageData}
  else done();
@@ -12845,6 +12832,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.64","設定の記録の書き出しを削除し、監査画像プレビューをコピーできるようにした。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.63","説明文の家計簿をお金へ変更。簡易家計簿はそのまま。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.62","tile-mとweather-toggleの残りを削除。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.61","tile-m、weather-toggle、headmenu-verを削除。既存の記録はそのまま"],
