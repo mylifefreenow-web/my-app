@@ -3954,7 +3954,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.23";
+const APP_VERSION="v10.37.24";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6146,7 +6146,7 @@ function homeAppGridHTML(layout){
    return '<button type="button" class="home-app home-app-touch" onclick="if(ui._lpFired){ui._lpFired=false;return}ui.folderOpen=&#39;'+f.id+'&#39;;render()"'
     +''
    +' onpointerdown="startFolderLongPress(&#39;'+f.id+'&#39;)" onpointerup="cancelIconLongPress()" onpointerleave="cancelIconLongPress()" onpointercancel="cancelIconLongPress()" ontouchstart="startFolderLongPress(&#39;'+f.id+'&#39;)" ontouchend="cancelIconLongPress()" ontouchcancel="cancelIconLongPress()" oncontextmenu="event.preventDefault();return false" aria-label="フォルダ">'
-    +'<span class="home-app-ico ug107">'+minis
+    +'<span class="home-app-ico grid-2-center">'+minis
     +'</span>'
     +'<span class="home-app-label">'+esc(f.name||"フォルダ")+'</span></button>';
   }
@@ -6182,7 +6182,7 @@ function homeAppGridHTML(layout){
  }
  if(ui.folderOpen){
   const f=homeFolders().find(v=>v.id===ui.folderOpen);
-  if(f)sheet='<div class="ug108"><h3>'+esc(f.name||"フォルダ")+'</h3>'
+  if(f)sheet='<div class="fullscreen-panel"><h3>'+esc(f.name||"フォルダ")+'</h3>'
    +'<input id="folder-name" value="'+esc(f.name||"")+'" placeholder="フォルダ名" class="input-full">'
    +'<div class="flex-row-gap"><button type="button" class="btn u-flex1"  onclick="saveFolderName(&#39;'+f.id+'&#39;)">名前を保存</button>'
    +'<button type="button" class="btn u-flex1"  onclick="saveFolderName(&#39;'+f.id+'&#39;,true)">名前を削除</button></div>'
@@ -6191,10 +6191,10 @@ function homeAppGridHTML(layout){
      return '<button type="button" class="home-app" onclick="ui.folderOpen=null;go(&#39;'+id+'&#39;)"><span class="home-app-ico" style="background:'+(IOS_ICON_COLORS[id]||"#8E8E93")+';border:0">'+iosSVG(id,34)+'</span><span class="home-app-label">'+esc(a[2]||id)+'</span></button>'}).join("")
    +'</div>'
    +f.items.map(id=>{const a=HOME_APPS.find(v=>v[0]===id)||[];
-     return '<button type="button" class="btn full ug109" onclick="removeFromFolder(&#39;'+f.id+'&#39;,&#39;'+id+'&#39;)">'+esc(a[2]||id)+'をフォルダから外す</button>'}).join("")
+     return '<button type="button" class="btn full text-small-wrap" onclick="removeFromFolder(&#39;'+f.id+'&#39;,&#39;'+id+'&#39;)">'+esc(a[2]||id)+'をフォルダから外す</button>'}).join("")
    +(f.items.length<4?'<p class="muted">追加は、入れたいアイコンを長押しして選んでください。</p>':'<p class="muted">最大4つまでです。</p>')
    +'<button type="button" class="btn full" onclick="dissolveFolder(&#39;'+f.id+'&#39;)">フォルダを解除</button>'
-   +'<button type="button" class="btn full ug110" onclick="ui.folderOpen=null;render()">閉じる</button></div>';
+   +'<button type="button" class="btn full mt-6" onclick="ui.folderOpen=null;render()">閉じる</button></div>';
  }
  return '<div class="home-app-grid" aria-label="アプリ">'+cells+'</div>'+sheet;
 }
@@ -6269,7 +6269,7 @@ function dissolveFolder(id){
 }
 function homeLayoutHTML(){
  const layout=homeLayout();
- let h=(auditAccounts()?'<div class="banner">口座が見つからない記録が'+auditAccounts()+'件あります。家計簿で確認してください。</div>':'')+holidayExpiryNoticeHTML()+backupReminderHTML()+'<p class="muted ug111">最終バックアップ：'+(data.lastBackupAt?String(data.lastBackupAt).slice(0,10):"まだありません")+'</p>';
+ let h=(auditAccounts()?'<div class="banner">口座が見つからない記録が'+auditAccounts()+'件あります。家計簿で確認してください。</div>':'')+holidayExpiryNoticeHTML()+backupReminderHTML()+'<p class="muted caption-small">最終バックアップ：'+(data.lastBackupAt?String(data.lastBackupAt).slice(0,10):"まだありません")+'</p>';
  for(const x of layout.widgets)if(x.visible)h+=homeWidgetHTML(x.id);
  h+=homeAppGridHTML(layout);
  return h;
@@ -6393,7 +6393,7 @@ function weightGraphSVG(points,goal,opts){
  const X=p=>pts.length===1&&!opts.from?(L+R)/2:L+Math.min(1,Math.max(0,diffDays(from,p.date)/span))*(R-L);
  const Y=kg=>T+(1-(kg-lo)/(hi-lo))*(B-T);
  const f=v=>Math.round(v*10)/10;
- let s='<div class="wgraph ug112"><svg viewBox="0 0 340 '+H+'" class="ug113" role="img" aria-label="体重の推移グラフ">';
+ let s='<div class="wgraph pos-relative"><svg viewBox="0 0 340 '+H+'" class="block-full" role="img" aria-label="体重の推移グラフ">';
  /* 格子線と右側のkg目盛り */
  for(let i=0;i<=3;i++){
   const gv=lo+(hi-lo)*i/3,y=Y(gv);
@@ -6413,7 +6413,7 @@ function weightGraphSVG(points,goal,opts){
   const gy=Y(goal);
   s+='<line x1="'+L+'" x2="'+R+'" y1="'+f(gy)+'" y2="'+f(gy)+'" stroke="var(--ok)" stroke-width="1.8" stroke-dasharray="6 4" opacity="0.85"/>'
    +'<text x="'+(R+6)+'" y="'+f(gy+3.5)+'" font-size="10.5" font-weight="800" fill="var(--ok)">目標</text>'
-   +'<text x="'+R+'" y="'+f(gy-5)+'" font-size="11" font-weight="700" text-anchor="end" fill="var(--ok)" class="ug114" stroke="var(--surface)" stroke-width="3">'+kgText(goal)+'kg</text>';
+   +'<text x="'+R+'" y="'+f(gy-5)+'" font-size="11" font-weight="700" text-anchor="end" fill="var(--ok)" class="svg-stroke" stroke="var(--surface)" stroke-width="3">'+kgText(goal)+'kg</text>';
  }
  const coords=pts.map(p=>({x:X(p),y:Y(p.kg),p}));
  if(pts.length>=2){
@@ -6432,10 +6432,10 @@ function weightGraphSVG(points,goal,opts){
    const above=c.y>T+16;
    const anchor=c.x<L+24?"start":c.x>R-24?"end":"middle";
    s+='<text x="'+f(c.x)+'" y="'+f(above?c.y-10:c.y+18)+'" font-size="'+(last?13:11.5)+'" font-weight="'+(last?800:600)
-    +'" text-anchor="'+anchor+'" fill="var(--ink)" class="ug114" stroke="var(--surface)" stroke-width="3.5">'+kgText(c.p.kg)+'</text>';
+    +'" text-anchor="'+anchor+'" fill="var(--ink)" class="svg-stroke" stroke="var(--surface)" stroke-width="3.5">'+kgText(c.p.kg)+'</text>';
   }
  });
- s+='</svg><div class="weight-tip ug115"></div></div>';
+ s+='</svg><div class="weight-tip chart-tooltip"></div></div>';
  return s;
 }
 function weightSummaryHTML(){
@@ -6447,10 +6447,10 @@ function weightSummaryHTML(){
  const weekAgoDate=addDays(latest.date,-7);
  const weekBase=[...all].reverse().find(x=>x.date<=weekAgoDate);
  const week=weekBase?latest.kg-weekBase.kg:null;
- const stat=(label,value)=>'<div class="ug116">'
-  +'<small class="ug117">'+label+'</small>'
-  +'<b class="ug118">'+value+'</b></div>';
- let h='<div class="ug119">';
+ const stat=(label,value)=>'<div class="stat-box">'
+  +'<small class="stat-label">'+label+'</small>'
+  +'<b class="nowrap-16">'+value+'</b></div>';
+ let h='<div class="row-gap-8">';
  h+=all.length>=2?stat("スタートから",kgDiffText(total)):stat("記録","1件目");
  h+=stat("今週の変化",week===null?"—":kgDiffText(week));
  if(goal){
@@ -6497,7 +6497,7 @@ function trendHTML(){
  h+='<div class="card accent u-mt12" ><h2 class="h2 u-fs22" >インサイト'+helpBtn("trend")+'</h2>'+helpBox("trend")
   +'<p class="muted">食事・運動・体重から、いまの状態とこれからを見ます</p></div>';
  h+='<details class="acc review-acc"><summary>昨日の振り返り</summary><div class="inner">'
-  +'<p class="ug120">'+esc(yesterdayReviewText())+'</p>'
+  +'<p class="pre-line">'+esc(yesterdayReviewText())+'</p>'
   +'<button type="button" class="btn primary full" onclick="copyYesterdayReview()">コピーする</button>'
   +'<p class="muted">My OSにそのまま貼れます。先週の振り返りは週の振り返りにあります。</p></div></details>';
  h+='<details class="acc" open><summary>まとめて見る</summary><div class="inner">'
@@ -6511,8 +6511,8 @@ function trendHTML(){
  h+='<details class="acc" open><summary>今日のバランス</summary><div class="inner">'+helpBtn("balance")+helpBox("balance");
  if(o.ready){
   h+='<div class="stats">'
-   +'<div><small>摂取</small><b>'+num(o.intake)+'<small class="ug121">kcal</small></b></div>'
-   +'<div><small>消費</small><b>'+num(o.expenditure)+'<small class="ug121">kcal</small></b></div>'
+   +'<div><small>摂取</small><b>'+num(o.intake)+'<small class="inline-16">kcal</small></b></div>'
+   +'<div><small>消費</small><b>'+num(o.expenditure)+'<small class="inline-16">kcal</small></b></div>'
    +'<div><small>差し引き</small><b class="'+(o.net>0?"neg":"pos")+'">'+(o.net>=0?"+":"−")+num(Math.abs(o.net))+"</b></div></div>";
   h+='<p class="muted">消費 ＝ 基本 '+num(o.base)+'（基礎代謝＋日常の活動）＋ 運動 '+num(o.exercise)+"kcal</p>";
   if(o.targetIntake!==null)h+='<p class="'+(o.remaining>=0?"okline":"overline")+'">摂取の目安 '+num(o.targetIntake)+'kcal → '
@@ -6526,8 +6526,8 @@ function trendHTML(){
  /* 体重の推移 */
  h+='<details class="acc" open><summary>体重の推移</summary><div class="inner">'+helpBtn("weight")+helpBox("weight");
  if(wt.latest===null)h+='<p class="muted">体重の記録がありません。</p>';
- else h+='<p class="ug122">'+wt.latest.toFixed(1)
-  +'<small class="ug123">kg（'+wt.latestDate+"）</small></p>";
+ else h+='<p class="big-number">'+wt.latest.toFixed(1)
+  +'<small class="sub-16">kg（'+wt.latestDate+"）</small></p>";
  if(goal!==null&&wt.latest!==null)
   h+='<p class="muted">目標 '+goal+"kg まで "
    +(plan&&plan.mode!=="maintain"?"あと "+Math.abs(plan.diffKg)+"kg":"（ほぼ達成）")
@@ -6548,8 +6548,8 @@ function trendHTML(){
  const dow=(parseD(today()).getDay()+6)%7,weekFrom=addDays(today(),-dow),monthFrom=today().slice(0,8)+"01";
  const weekOver=calorieOverStats(weekFrom,today()),monthOver=calorieOverStats(monthFrom,today());
  h+='<details class="acc" open><summary>カロリーオーバー</summary><div class="inner">'
-  +'<div class="ug124"><div class="flex-1"><p class="muted u-m0" >今週</p><div class="ug125">'+num(weekOver.total)+'<small class="ug123">kcal</small></div><p class="muted ug15">超えた日 '+weekOver.days+'日</p></div>'
-  +'<div class="ug126"><p class="muted u-m0" >今月</p><div class="ug125">'+num(monthOver.total)+'<small class="ug123">kcal</small></div><p class="muted ug15">超えた日 '+monthOver.days+'日</p></div></div>'
+  +'<div class="row-gap-16"><div class="flex-1"><p class="muted u-m0" >今週</p><div class="big-number-30">'+num(weekOver.total)+'<small class="sub-16">kcal</small></div><p class="muted ug15">超えた日 '+weekOver.days+'日</p></div>'
+  +'<div class="grow-right"><p class="muted u-m0" >今月</p><div class="big-number-30">'+num(monthOver.total)+'<small class="sub-16">kcal</small></div><p class="muted ug15">超えた日 '+monthOver.days+'日</p></div></div>'
   +'<p class="muted">目安を超えた分だけを足しています。例えば毎日500kcal超えると、30日で15,000kcalオーバーになります。</p></div></details>';
  /* 日ごとの記録 */
  if(f.ready){
@@ -6574,19 +6574,19 @@ function weightChart(){
  const pts=all.filter(x=>x.date>=from&&x.date<=to);
  const fmt=ds=>ds.replace(/-/g,"/");
  let h=weightSummaryHTML();
- h+='<div class="seg ug127">'+WEIGHT_PERIODS.map(x=>
+ h+='<div class="seg margin-note">'+WEIGHT_PERIODS.map(x=>
   '<button type="button" class="'+(x[0]===per[0]?"on":"")+'" onclick="ui.weightPeriod=\''+x[0]+'\';render()">'+x[1]+'</button>').join("")+"</div>";
- h+='<p class="muted ug128">'+fmt(from)+" 〜 "+fmt(to)+"</p>";
+ h+='<p class="muted center-bold">'+fmt(from)+" 〜 "+fmt(to)+"</p>";
  if(!pts.length){
-  h+='<p class="muted ug129">'+per[3]+'の記録はありません。</p>';
+  h+='<p class="muted center-pad">'+per[3]+'の記録はありません。</p>';
  }else{
   h+=weightGraphSVG(pts,goal,{from,to});
   const avg=pts.reduce((sum,x)=>sum+x.kg,0)/pts.length;
   const change=pts.length>=2?pts[pts.length-1].kg-pts[0].kg:null;
-  h+='<p class="ug130">'+per[3]+"の平均 "+kgText(avg)+"kg"
-   +'<small class="muted ug131">（'+pts.length+"件"
+  h+='<p class="center-strong">'+per[3]+"の平均 "+kgText(avg)+"kg"
+   +'<small class="muted weight-600">（'+pts.length+"件"
    +(change===null?"":"・期間の変化 "+kgDiffText(change))+"）</small></p>";
-  h+='<p class="muted ug132">点をタップすると日付と体重が出ます。</p>';
+  h+='<p class="muted center-small">点をタップすると日付と体重が出ます。</p>';
  }
  return h;
 }
@@ -6647,7 +6647,7 @@ function weightSheetHTML(){
  const f=ui.weightForm;if(!f)return"";
  const inner='<label class="field"><span>日付</span><input type="date" id="wt-date" value="'+esc(f.date)+'"></label>'
   +'<label class="field"><span>体重（kg）</span><input type="text" inputmode="decimal" id="wt-kg" value="'+esc(f.kg)+'" oninput="formatWeightInput(this)"></label>'
-  +'<p class="muted ug133">733のように連続で打つと、73.3と自動で小数点が入ります。</p>'
+  +'<p class="muted margin-bottom-4">733のように連続で打つと、73.3と自動で小数点が入ります。</p>'
   +'<button type="button" class="savebtn" onclick="saveWeightEdit()">保存</button>';
  return editSheetHTML("体重の記録を編集","closeWeightSheet()",inner,"deleteWeight('"+f.id+"')");
 }
@@ -6824,7 +6824,7 @@ function todoSchedRowHTML(x){
  const when=(overdue?"期限切れ "+dateLabel(x.due):x.due===today()?"今日まで":"期限："+dateLabel(x.due))
   +(x.dueTime?" "+x.dueTime:"");
  return '<div class="row todoline2"'+(x.isMemo?"":lpAttrs("todo",x.id))+'>'
-  +'<button type="button" class="todocheck ug134" aria-label="Todoを完了にする" onclick="confirmToggleTodo(\''+x.id+'\')"></button>'
+  +'<button type="button" class="todocheck check-gold" aria-label="Todoを完了にする" onclick="confirmToggleTodo(\''+x.id+'\')"></button>'
   +'<span class="grow"><button type="button" class="todotap2" onclick="editTodo(\''+x.id+'\')" aria-label="'+(x.isMemo?"メモを開く":"Todoを編集")+'">'
   +(x.isMemo?'<span class="tagchip memo">メモ</span> ':'<span class="tagchip todo">Todo</span> ')
   +"<b>"+esc(x.text)+"</b>"
@@ -6847,11 +6847,11 @@ function daySectionsHTML(date,occ,showEmpty){
     else if(seenDone&&!boundaryDone){line='<div class="sched-boundary" role="separator" aria-label="完了済みとこれからの予定の境界"></div>';boundaryDone=true}
     return line+schedRow(o);
    }).join("");
-  }else h+='<p class="muted ug135">予定はありません。</p>';
+  }else h+='<p class="muted margin-6-2">予定はありません。</p>';
  }
  if(todos.length||showEmpty){
   h+='<div class="daysec todo">Todo（期限）<span class="cnt">'+todos.length+'件</span></div>';
-  h+=todos.length?todos.map(x=>todoSchedRowHTML(x)).join(""):'<p class="muted ug135">期限のTodoはありません。</p>';
+  h+=todos.length?todos.map(x=>todoSchedRowHTML(x)).join(""):'<p class="muted margin-6-2">期限のTodoはありません。</p>';
  }
  return h;
 }
@@ -6882,7 +6882,7 @@ function nowCardHTML(){
   const cat=byId(data.schedCats,ongoing.sched.catId);
   const remainMins=Math.max(0,Math.ceil((ongoing.end-now)/60000));
   const remain=remainMins>=1440?Math.floor(remainMins/1440)+"日"+Math.floor(remainMins%1440/60)+"時間":remainMins>=60?Math.floor(remainMins/60)+"時間"+(remainMins%60)+"分":remainMins+"分";
-    h+='<div class="ug136"><button type="button" class="todocheck" style="--checkc:'+schedColor(ongoing.sched)+'" aria-label="完了にする" onclick="toggleDone(\''+ongoing.sched.id+"','"+ongoing.date+'\')"></button><div class="nowtitle u-flex1" >'+esc(ongoing.sched.title)+'</div><button type="button" class="rowtrash" aria-label="ゴミ箱へ" onclick="deleteSchedById(\''+ongoing.sched.id+'\')">🗑</button></div>' 
+    h+='<div class="row-center-12"><button type="button" class="todocheck" style="--checkc:'+schedColor(ongoing.sched)+'" aria-label="完了にする" onclick="toggleDone(\''+ongoing.sched.id+"','"+ongoing.date+'\')"></button><div class="nowtitle u-flex1" >'+esc(ongoing.sched.title)+'</div><button type="button" class="rowtrash" aria-label="ゴミ箱へ" onclick="deleteSchedById(\''+ongoing.sched.id+'\')">🗑</button></div>' 
    +'<div class="nextbox">いまの予定です（あと'+remain+'）<br><b>'+""+esc(ongoing.sched.title)+'</b><br>'
    +(ongoing.sched.time||"")+(ongoing.sched.endTime?"〜"+ongoing.sched.endTime:"")+'</div>';
  }else{
@@ -6982,7 +6982,7 @@ function scheduleHTML(){
  let first=true;
  for(const ym of Object.keys(groups).sort()){
   const[y,m]=ym.split("-");
-  h+='<details class="acc ug137" '+(first?"open":"")+'><summary>'+y+"年"+Number(m)+"月（"+groups[ym].length+'件）</summary><div class="inner">'
+  h+='<details class="acc card-outline" '+(first?"open":"")+'><summary>'+y+"年"+Number(m)+"月（"+groups[ym].length+'件）</summary><div class="inner">'
    +groups[ym].map(o=>{const days=diffDays(today(),o.date);
      return '<div class="row todoline2'+(o.done?" done scheddone":"")+'">'
       +'<button type="button" class="todocheck'+(o.done?" done":"")+'" style="--checkc:'+schedColor(o.sched)+'" aria-label="完了の切替" onclick="toggleDone(\''+o.sched.id+"','"+o.date+"')\">"+(o.done?"✓":"")+"</button>"
@@ -7006,7 +7006,7 @@ function scheduleHTML(){
   if(!singleDay&&!occ.length&&!todos.length&&!HOLIDAYS[dd])continue;
   any=true;
   if(!singleDay)body+='<div class="daydate">'+dateLabel(dd)+(dd===today()?"（今日）":"")+"</div>";
-  if(HOLIDAYS[dd]&&!singleDay)body+='<p class="muted ug138">'+"🎌 "+HOLIDAYS[dd]+"</p>";
+  if(HOLIDAYS[dd]&&!singleDay)body+='<p class="muted error-bold">'+"🎌 "+HOLIDAYS[dd]+"</p>";
   body+=daySectionsHTML(dd,occ,singleDay);
  }
  if(!any)body=emptyHTML("まだ予定も期限のTodoもありません。",'<button class="btn primary" onclick="openSchedForm()">＋ 予定を追加</button>');
@@ -7025,7 +7025,7 @@ function schedSheetHTML(){
   +'<div class="todo-sheet sched-full" role="dialog" aria-label="'+(f.id?"予定を編集":"予定を追加")+'">'
   +'<div class="todo-sheet-head">'
   +(f.id?'<button type="button" class="iconbtn" aria-label="この予定を削除" onclick="deleteSched()">🗑</button>':"")
-  +'<span><b>'+(f.id?"予定を編集":"予定を追加")+'</b><small class="ug139">本日：'+esc(fullDateLabel(today()))+'</small></span><span class="sp"></span>'
+  +'<span><b>'+(f.id?"予定を編集":"予定を追加")+'</b><small class="sub-bold-block">本日：'+esc(fullDateLabel(today()))+'</small></span><span class="sp"></span>'
   +'<button type="button" class="iconbtn" aria-label="閉じる" onclick="closeSchedForm()">×</button></div>'
   +schedFormHTML()+"</div>";
 }
@@ -7034,7 +7034,7 @@ function closeSchedForm(){markStageSave(16);if(!ui.schedForm||!ui.schedForm.id)c
 function calendarHTML(selDate){
  const[y,m]=ui.calMonth.split("-").map(Number);
  const first=new Date(y,m-1,1),last=new Date(y,m,0).getDate();
- let h='<div class="btns ug140"><button class="btn small" onclick="moveCal(-1)">◀ 前の月</button><b class="ug141">'+y+"年"+m+'月</b><button class="btn small" onclick="moveCal(1)">次の月 ▶</button></div>';
+ let h='<div class="btns align-center"><button class="btn small" onclick="moveCal(-1)">◀ 前の月</button><b class="ug141">'+y+"年"+m+'月</b><button class="btn small" onclick="moveCal(1)">次の月 ▶</button></div>';
  h+='<div class="cal">'+[...DOW].map((d,i)=>'<span class="dow '+(i===0?"sun":i===6?"sat":"")+'">'+d+"</span>").join("");
  for(let i=0;i<first.getDay();i++)h+="<span></span>";
  for(let d=1;d<=last;d++){
@@ -7126,7 +7126,7 @@ function schedFormHTML(){
  }
  if(ui.schedCalOpen)h+='<div class="field"><span>'+(target==="end"?"終了日を変更":"開始日を変更")+'（タップで選択）</span>'+calendarHTML(target==="end"?f.endDate:f.date)+"</div>";
  const repeatName={none:"繰り返さない",daily:"毎日",weekdays:"平日のみ",weekly:"毎週",biweekly:"2週間ごと",fourweekly:"4週間ごと",monthly:"毎月",yearly:"毎年"}[f.repeat]||f.repeat;
- h+='<details class="acc ug137" '+((ui.schedRepeatOpen||f.repeat!=="none"||f.skipHolidays)?"open":"")+' ontoggle="ui.schedRepeatOpen=this.open"><summary><span id="sched-repeat-summary">繰り返し：'+repeatName+(f.skipHolidays?"・祭日は表示しない":"")+'</span></summary><div class="inner">'
+ h+='<details class="acc card-outline" '+((ui.schedRepeatOpen||f.repeat!=="none"||f.skipHolidays)?"open":"")+' ontoggle="ui.schedRepeatOpen=this.open"><summary><span id="sched-repeat-summary">繰り返し：'+repeatName+(f.skipHolidays?"・祭日は表示しない":"")+'</span></summary><div class="inner">'
   +'<div class="chips">'
   +[["none","繰り返さない"],["daily","毎日"],["weekdays","平日のみ"],["weekly","毎週"],["biweekly","2週間ごと"],["fourweekly","4週間ごと"],["monthly","毎月"],["yearly","毎年"]]
    .map(([id,name])=>'<button type="button" data-sched-repeat="'+id+'" class="chip'+(f.repeat===id?" on":"")+' chip-green" onclick="setSchedRepeat(\''+id+'\',this)">'+name+"</button>").join("")+"</div>"
@@ -7244,7 +7244,7 @@ function mealTopHTML(){
  const meals=alive(data.meals).filter(m=>m.date===ui.mealDate);
  const mealRemain=mealRemainingKcal(ui.mealDate,0,"");
  h+='<div class="card ug146"><div class="ug3"><p class="muted u-m0" >この日の合計</p><div class="bigtotal">'+kcalHTML(mealKcalOn(ui.mealDate))+'</div></div>'
-  +'<div class="ug147"><p class="muted u-m0" >'+(mealRemain===null?"あと食べられる量":mealRemain>=0?"あと食べられます":"オーバー")+'</p><div class="ug148">'+(mealRemain===null?"目安未設定":num(Math.abs(mealRemain))+'<small class="ug123">kcal</small>')+'</div></div></div>';
+  +'<div class="ug147"><p class="muted u-m0" >'+(mealRemain===null?"あと食べられる量":mealRemain>=0?"あと食べられます":"オーバー")+'</p><div class="ug148">'+(mealRemain===null?"目安未設定":num(Math.abs(mealRemain))+'<small class="sub-16">kcal</small>')+'</div></div></div>';
  if(!meals.length)h+='<div class="card">'+emptyHTML("この日の食事記録はまだありません。",'<button class="btn primary" onclick="openMealAdd()">＋ 食事を記録</button>')+"</div>";
  for(const [id] of MEAL_TYPES){
   const ms=meals.filter(m=>m.type===id);
@@ -8074,7 +8074,7 @@ function financeHTML(){
  h+='<div class="fin-group">今月と記録</div>';
  h+='<details class="acc fin-tint-b fin-page" ontoggle="ui.finMonthOpen=this.open"'+(ui.finMonthOpen?" open":"")
   +'><summary>今月<span class="muted">　収支 '+yen(ms.balance)+'</span></summary><div class="inner">';
- h+='<div class="card ug169"><div class="btns ug140"><button class="btn small" onclick="moveFinMonth(-1)">◀</button><b class="ug141">'+ym.replace("-","年")+'月</b><button class="btn small" onclick="moveFinMonth(1)">▶</button></div>'
+ h+='<div class="card ug169"><div class="btns align-center"><button class="btn small" onclick="moveFinMonth(-1)">◀</button><b class="ug141">'+ym.replace("-","年")+'月</b><button class="btn small" onclick="moveFinMonth(1)">▶</button></div>'
   +'<div class="stats"><div><small>収入</small><b class="pos u-fs24" >'+yenHTML(ms.income)+'</b></div>'
   +'<div><small>支出</small><b class="neg u-fs24" >'+yenHTML(ms.expense)+'</b></div>'
   +'<div><small>収支</small><b class="'+(ms.balance<0? "neg u-fs24":"pos u-fs24")+'">'+yenHTML(ms.balance)+"</b></div></div>";
@@ -8151,7 +8151,7 @@ function financeHTML(){
  /* 記録はデフォルトで閉じる。開くと1ヶ月分、新着が上 */
  h+='<details class="acc fin-tint-b fin-page u-mt10"  ontoggle="ui.finRecordsOpen=this.open"'+(ui.finRecordsOpen?" open":"")
   +'><summary>記録<span class="muted">　'+ym.replace("-","年")+'月・'+txs.length+'件</span></summary><div class="inner">'+helpBox("financeRecord")
-  +'<div class="btns ug127">'
+  +'<div class="btns margin-note">'
   +'<button type="button" class="btn small u-flex1o"  onclick="moveFinMonth(-1)">先月</button>'
   +'<button type="button" class="btn small'+(ym===today().slice(0,7)?" primary":"")+' ug175" onclick="ui.finMonth=today().slice(0,7);render()">今月</button>'
   +'<button type="button" class="btn small u-flex1o"  onclick="moveFinMonth(1)">翌月</button></div>'
@@ -8387,7 +8387,7 @@ function finFormHTML(){
    +(f.id?"":'<button type="button" class="btn small" onclick="saveFin(true)">続けて入力</button>')
    +(f.id?'<button type="button" class="btn danger sub full ug184" onclick="deleteFin()">削除</button>':"")+"</div>";
   /* v10.28.200: 残高不足の記録でも消せるよう、編集中は「削除」だけ出す（保存は従来どおり止める） */
-  else if(f.id)h+='<div class="formactions"><button type="button" class="btn danger sub full ug110" onclick="deleteFin()">この記録を削除</button></div>';
+  else if(f.id)h+='<div class="formactions"><button type="button" class="btn danger sub full mt-6" onclick="deleteFin()">この記録を削除</button></div>';
  }
  /* 戻るは左上に1つだけ */
  return h+"</div>";
@@ -9283,7 +9283,7 @@ function quickInputCardHTML(){
   +'<div class="chips">'+WIZ_CATS.map(c=>'<button type="button" class="chip" style="--c:'+c[2]+'" onclick="startWizard(\''+c[0]+'\')">'+c[1]+'</button>').join("")
   +'<button type="button" class="chip ug30" onclick="quickInputExample(\'水 1杯\');parseNatural()">水 1杯</button></div>'
   +'<p class="muted ug197">上の言葉を押すか、短い言葉を書いて「送る」を押してください。例：コンビニ タバコ 600／明日 10時 予定／散歩 20分</p>'
-  +'<button class="btn full ug110" onclick="startWizard()">質問に答えて入力する</button>';
+  +'<button class="btn full mt-6" onclick="startWizard()">質問に答えて入力する</button>';
  if(ui.draft)h+=draftHTML();
  return h+"</div>";
 }
@@ -9686,7 +9686,7 @@ function draftHTML(){
    +(d.askAccount
      ?'<div class="ug200">'
       +'<b class="ug201">💴 '+(d.data.type==="income"?"入金先はどれ？":"支払いはどれ？")+'</b>'
-      +'<p class="muted ug127">口座・引き落とし・PayPayなどから選んでね。前回の口座を選んでいます。</p>'
+      +'<p class="muted margin-note">口座・引き落とし・PayPayなどから選んでね。前回の口座を選んでいます。</p>'
       +chips(accs.map(a=>({id:a.id,name:a.name+" "+(a.id==="credit"?"あと払い":yen(balanceOf(a.id))),color:a.color})),d.data.accountId,"draftSetAcc")
       +(d.accountChosen?'<p class="ug14">✓ '+esc(accName(d.data.accountId))+'で記録します</p>':"")
       +'</div>'
@@ -11699,7 +11699,7 @@ function memoSettingsHTML(){
  if(!(data.memoCats||[]).length)h+='<p class="muted">カテゴリはまだありません。リスト用のカテゴリ（例：買い物、支払い）を作れます。</p>';
  for(const c of data.memoCats||[]){
   const tpls=(data.memoTpls||[]).filter(t=>t.catId===c.id);
-  h+='<details class="acc ug137"><summary>'
+  h+='<details class="acc card-outline"><summary>'
    +(c.color?'<span class="mm-dot" style="background:'+esc(c.color)+';display:inline-block"></span> ':"")
    +esc(c.name)+' <span class="muted">定番'+tpls.length+"件</span></summary><div class=\"inner\">";
   h+=tpls.length?tpls.map(t=>'<div class="row"><span class="grow u-tal" ><b>📌 '+esc(t.name)+"</b><small>"
@@ -11965,7 +11965,7 @@ function todoCalendarHTML(selDate){
  const ym=ui.todoCalMonth||today().slice(0,7);
  const[y,m]=ym.split("-").map(Number);
  const first=new Date(y,m-1,1),last=new Date(y,m,0).getDate();
- let h='<div class="btns ug140"><button type="button" class="btn small" onclick="moveTodoCal(-1)">◀ 前の月</button><b class="ug141">'+y+"年"+m+'月</b><button type="button" class="btn small" onclick="moveTodoCal(1)">次の月 ▶</button></div>';
+ let h='<div class="btns align-center"><button type="button" class="btn small" onclick="moveTodoCal(-1)">◀ 前の月</button><b class="ug141">'+y+"年"+m+'月</b><button type="button" class="btn small" onclick="moveTodoCal(1)">次の月 ▶</button></div>';
  h+='<div class="cal">'+[...DOW].map((d,i)=>'<span class="dow '+(i===0?"sun":i===6?"sat":"")+'">'+d+"</span>").join("");
  for(let i=0;i<first.getDay();i++)h+="<span></span>";
  for(let d=1;d<=last;d++){
@@ -12081,7 +12081,7 @@ function todoMenuHTML(all){
  h+='<button type="button" class="mrow" onclick="ui.todoView=\'trash\';ui.todoMenuOpen=false;render()">ゴミ箱<span class="cnt">'+trashN+"</span></button>";
  h+="<h3>作成したリスト</h3>";
  const folders=aliveFolders("memo");
- if(!folders.length)h+='<p class="muted ug135">リストはまだありません。下の「リストを追加」から作れます。</p>';
+ if(!folders.length)h+='<p class="muted margin-6-2">リストはまだありません。下の「リストを追加」から作れます。</p>';
  for(const f of folders){
   h+='<div class="mrow-wrap"><button type="button" class="mrow" onclick="openTodoFolder(\''+f.id+'\')">☰ '+esc(folderPath(f.id))
    +'<span class="cnt">'+todoOpenCountIn(f.id)+'</span></button>'
@@ -13097,6 +13097,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.24","内部構造整理：ug107からug140を意味付け。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.23","古い更新履歴を会議室保管庫へ移し、本体は直近80件に整理。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.22","完了タイトルのインラインstyleをクラスへ移行。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.21","CSSの完全一致した重複を1件整理。既存の記録はそのまま"],
@@ -13304,7 +13305,7 @@ function settingsHTML(){
   +'<button class="btn primary full" onclick="saveProfileAndWeight()">体重とプロフィールを保存</button>'
   +(bmr()?'<p class="muted">基礎代謝 約'+num(bmr())+'kcal'+(intakeTarget()!==null?'／摂取の目安 '+num(intakeTarget())+'kcal':"")+"</p>":"")
   +weightChart()
-  +'<details class="acc ug137"><summary>体重の記録一覧（編集・削除）</summary><div class="inner">'+weightListHTML(30)+"</div></details></div></details>";
+  +'<details class="acc card-outline"><summary>体重の記録一覧（編集・削除）</summary><div class="inner">'+weightListHTML(30)+"</div></details></div></details>";
  h+='<div class="set-group">表示・操作</div>';
  h+='<details class="acc"><summary>文字の大きさ'+helpBtn("fontSize")+'</summary><div class="inner">'+helpBox("fontSize")
   +pulldownHTML("文字の大きさ",normalizeFontScale(data.display&&data.display.fontScale),FONT_SCALE_OPTIONS,"setFontScale(this.value)")
@@ -14890,40 +14891,40 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .details-outline{box-shadow:none;border:2px solid var(--line);margin:12px 0 0}
 .input-full{width:100%;box-sizing:border-box;margin-bottom:8px}
 .home-app-touch{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-.ug107{display:grid;grid-template-columns:1fr 1fr;place-items:center;padding:6px;box-sizing:border-box;background:#E5E5EA;border:0}
-.ug108{position:fixed;inset:0;z-index:80;background:var(--bg);padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));overflow:hidden;box-sizing:border-box}
-.ug109{margin:4px 0;font-size:15px;white-space:normal;line-height:1.3}
-.ug110{margin-top:6px}
-.ug111{margin:6px 2px;font-size:12px}
-.ug112{position:relative}
-.ug113{width:100%;display:block}
-.ug114{paint-order:stroke}
-.ug115{display:none;position:absolute;transform:translate(-50%,-130%);background:var(--ink);color:var(--surface);font-size:16px;font-weight:700;padding:5px 10px;border-radius:10px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.18)}
-.ug116{flex:1;min-width:0;background:var(--tint-blue);border-radius:14px;padding:8px 6px;text-align:center}
-.ug117{display:block;color:var(--sub);font-size:16px;font-weight:700}
-.ug118{font-size:16px;white-space:nowrap}
-.ug119{display:flex;gap:8px;margin:10px 0}
-.ug120{white-space:pre-line;line-height:1.8}
-.ug121{display:inline;font-size:16px}
-.ug122{font-size:34px;font-weight:900;margin:4px 0}
-.ug123{font-size:16px;color:var(--sub)}
-.ug124{display:flex;gap:16px}
-.ug125{font-size:30px;font-weight:900}
-.ug126{flex:1;text-align:right}
-.ug127{margin:4px 0 8px}
-.ug128{margin:0 0 2px;text-align:center;font-weight:700}
-.ug129{text-align:center;padding:18px 0}
-.ug130{text-align:center;margin:4px 0 0;font-weight:800}
-.ug131{font-weight:600}
-.ug132{margin:2px 0 0;text-align:center}
-.ug133{margin:0 0 4px}
-.ug134{--checkc:#d9a93a}
-.ug135{margin:6px 2px}
-.ug136{display:flex;align-items:center;gap:12px}
-.ug137{box-shadow:none;border:3px solid var(--line)}
-.ug138{font-weight:800;color:var(--err);margin:4px 2px}
-.ug139{display:block;color:var(--sub);font-weight:800;margin-top:2px}
-.ug140{align-items:center}
+.grid-2-center{display:grid;grid-template-columns:1fr 1fr;place-items:center;padding:6px;box-sizing:border-box;background:#E5E5EA;border:0}
+.fullscreen-panel{position:fixed;inset:0;z-index:80;background:var(--bg);padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));overflow:hidden;box-sizing:border-box}
+.text-small-wrap{margin:4px 0;font-size:15px;white-space:normal;line-height:1.3}
+.mt-6{margin-top:6px}
+.caption-small{margin:6px 2px;font-size:12px}
+.pos-relative{position:relative}
+.block-full{width:100%;display:block}
+.svg-stroke{paint-order:stroke}
+.chart-tooltip{display:none;position:absolute;transform:translate(-50%,-130%);background:var(--ink);color:var(--surface);font-size:16px;font-weight:700;padding:5px 10px;border-radius:10px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.stat-box{flex:1;min-width:0;background:var(--tint-blue);border-radius:14px;padding:8px 6px;text-align:center}
+.stat-label{display:block;color:var(--sub);font-size:16px;font-weight:700}
+.nowrap-16{font-size:16px;white-space:nowrap}
+.row-gap-8{display:flex;gap:8px;margin:10px 0}
+.pre-line{white-space:pre-line;line-height:1.8}
+.inline-16{display:inline;font-size:16px}
+.big-number{font-size:34px;font-weight:900;margin:4px 0}
+.sub-16{font-size:16px;color:var(--sub)}
+.row-gap-16{display:flex;gap:16px}
+.big-number-30{font-size:30px;font-weight:900}
+.grow-right{flex:1;text-align:right}
+.margin-note{margin:4px 0 8px}
+.center-bold{margin:0 0 2px;text-align:center;font-weight:700}
+.center-pad{text-align:center;padding:18px 0}
+.center-strong{text-align:center;margin:4px 0 0;font-weight:800}
+.weight-600{font-weight:600}
+.center-small{margin:2px 0 0;text-align:center}
+.margin-bottom-4{margin:0 0 4px}
+.check-gold{--checkc:#d9a93a}
+.margin-6-2{margin:6px 2px}
+.row-center-12{display:flex;align-items:center;gap:12px}
+.card-outline{box-shadow:none;border:3px solid var(--line)}
+.error-bold{font-weight:800;color:var(--err);margin:4px 2px}
+.sub-bold-block{display:block;color:var(--sub);font-weight:800;margin-top:2px}
+.align-center{align-items:center}
 .ug141{flex:1;text-align:center;white-space:nowrap;min-width:110px}
 .ug142{--c:#9aa7ba}
 .ug143{margin-bottom:2px}
