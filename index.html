@@ -1115,11 +1115,12 @@ html[data-font="large"] .excard{min-height:100px}
 /* ---------- v6.5.0: 全ページ共通ヘッダー（タイトル1行・日付は省略なし・バージョンは⚙️の上） ---------- */
 html{scroll-padding-top:150px}
 .apphead{position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:8px;
- margin:-10px -16px 12px;padding:8px 16px 10px;
+ margin:-10px -16px 8px;padding:4px 16px 6px;
  background:color-mix(in srgb,var(--bg) 93%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
  box-shadow:0 1px 0 var(--line-soft)}
-.fin-head{position:sticky;top:0;z-index:16;background:var(--bg);border-bottom:1px solid var(--line);margin:-10px -16px 10px;padding:0 16px 8px}
-.fin-head .apphead{position:static;margin:0 -16px 6px;box-shadow:none}
+.fin-head{position:sticky;top:0;z-index:16;background:var(--bg);border-bottom:1px solid var(--line);margin:-10px -16px 8px;padding:0 16px 6px}
+.budget-compact{margin-bottom:8px}.budget-compact .inner{padding-top:6px}.budget-compact .btn{min-height:44px}
+.fin-head .apphead{position:static;margin:0 -16px 2px;box-shadow:none}
 .fin-head .chips{margin:0}
 .apphead-title{flex:1;min-width:0}
 .apphead-title h1,.apphead-title h2{margin:0;font-size:21px;line-height:1.2;letter-spacing:.03em;
@@ -1290,7 +1291,7 @@ html[data-motion="reduce"] .receipt-camera-guide{transition:none}
 html{scroll-padding-top:108px}
 .apphead{display:block}
 .apphead-row{display:flex;align-items:center;gap:8px}
-.apphead-sub{margin:3px 2px 0;white-space:normal;overflow-wrap:anywhere}
+.apphead-sub{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
 .apphead .ver{font-size:18px;font-weight:900;color:var(--ink);line-height:1.15;letter-spacing:.02em}
 @media(max-width:380px){.apphead .ver{font-size:17px}}
 .drawer-head small{font-weight:900}
@@ -2430,7 +2431,7 @@ function undoComplete(){
 function backBtnHTML(){
  if(tab==="home"||tab==="quickinput"||tab==="search"||ui.wiz||ui.draft||!(ui.navStack&&ui.navStack.length))return "";
  if(ui.todoListForm||ui.todoFormOpen||ui.schedFormOpen||ui.finFormOpen||ui.mealForm||ui.exFormOpen||ui.contactFormOpen||ui.folderCreate)return "";
- if(tab==="finance"&&ui.finTab==="savings")return "";
+ if(tab==="finance")return "";
  return '<button type="button" class="back-fab" aria-label="前のページへ戻る" onclick="backNav()">←</button>';
 }
 function backNav(){
@@ -2947,7 +2948,7 @@ function usableMoneyHTML(ym){
  const u=usableMoney(ym);
  if(!u.configured)
   return '<div class="card yellow"><h2 class="h2">使えるお金'+helpBtn("usableMoney")+'</h2>'+helpBox("usableMoney")
-   +'<p class="muted u-m4" >予算タブで生活保護の内訳（家賃扶助・生活扶助）を入れると、家賃と管理費を引いた「使えるお金」や、カテゴリごとの％、月末に残る額が見られます。</p>'
+   +'<p class="muted u-m4" >内訳を入れると、使えるお金が見られます。</p>'
    +'<button class="btn blue full" onclick="goHogoSettings()">生活保護費の内訳を入れる</button></div>';
  const incParts=[];
  if(u.hogoIncome>0)incParts.push("生活保護費 "+yen(u.hogoIncome));
@@ -3002,7 +3003,7 @@ function usableMoneyHTML(ym){
 }
 function goHogoSettings(){
  ui.finTab="budget";tab="finance";render();
- try{const el=document.getElementById("hogo-section");if(el)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"})}catch(e){}
+ try{const el=document.getElementById("hogo-section");if(el){el.open=true;el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"})}}catch(e){}
 }
 function saveHogoSettings(){
  data.hogo={rentAid:Math.max(0,Math.round(parseAmt($("hogo-rent-aid").value))||0),
@@ -4052,7 +4053,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.30";
+const APP_VERSION="v10.38.31";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4148,9 +4149,8 @@ function appHeadHTML(o){
   ?"":""; /* v10.33.0: 謎の丸ボタン（◯）を撤去 */
  return '<div class="apphead"><div class="apphead-row">'+left
   +(o.logo?'<div class="logo">'+o.logo+'</div>':"")
-  +'<div class="apphead-title"><h2>'+o.title+'</h2></div>'
+  +'<div class="apphead-title"><h2>'+o.title+'</h2>'+(sub?'<p class="apphead-sub">'+sub+'</p>':"")+'</div>'
   +'<div class="apphead-right">'+headMenuHTML()+'</div></div>'
-  +(sub?'<p class="apphead-sub">'+sub+'</p>':"")
   +tutorialBannerHTML()+'</div>'+(o.back?"":pageGuideHTML());
 }
 function menuBtnHTML(){
@@ -8150,11 +8150,11 @@ function openTobaccoForm(){
 function budgetTabHTML(){
  const hg=hogoSettings();
  return usableMoneyHTML(ui.finMonth||today().slice(0,7))
- +'<div class="card"><button type="button" class="btn primary full" onclick="go(\'budget\')">簡易家計簿を開く</button></div>'
- +'<details class="acc" open><summary>食費の月予算</summary><div class="inner">'
+ +'<button type="button" class="btn primary full" style="margin-bottom:8px;min-height:44px" onclick="go(\'budget\')">簡易家計簿を開く</button>'
+ +'<details class="acc budget-compact"><summary>食費の月予算</summary><div class="inner">'
  +'<label class="field u-mt12"><span>食費の月予算（円、0でなし）</span><input type="text" inputmode="numeric" id="budget-food" value="'+esc(fmtAmt(data.budgetFood||""))+'" oninput="fmtMoney(this)"></label>'
  +'<button class="btn blue full" onclick="saveFoodBudget()">予算を保存</button></div></details>'
- +'<details class="acc" id="hogo-section" open><summary>生活保護の内訳（使えるお金の計算用）</summary><div class="inner">'
+ +'<details class="acc budget-compact" id="hogo-section"><summary>生活保護の内訳（使えるお金の計算用）</summary><div class="inner">'
  +'<div class="grid2"><label class="field"><span>家賃扶助（円）</span><input type="text" inputmode="numeric" id="hogo-rent-aid" value="'+esc(fmtAmt(hg.rentAid||""))+'" oninput="fmtMoney(this)"></label>'
  +'<label class="field"><span>生活扶助（円）</span><input type="text" inputmode="numeric" id="hogo-living-aid" value="'+esc(fmtAmt(hg.livingAid||""))+'" oninput="fmtMoney(this)"></label></div>'
  +'<label class="field"><span>管理費の目安（円）</span><input type="text" inputmode="numeric" id="hogo-kanri" value="'+esc(fmtAmt(hg.kanriEstimate||""))+'" oninput="fmtMoney(this)"></label>'
@@ -12927,6 +12927,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.31","ヘッダーの日付をタイトル下へ寄せ、バージョン・ウィジェットを横並びにして固定ヘッダーを薄くした。予算タブは食費予算と生活保護の内訳を初期は閉じ、使えるお金の説明を短くし、簡易家計簿ボタンの独立カードを省いて1画面に収めやすくした。お金タブでは左の戻るボタンを出さず文字への被りを防いだ"],
  ["2026年12月24日","v10.38.30","お金関連ページの固定ヘッダーをタブバーまで拡大し、不透明背景と区切り線を付けた。バージョン・ウィジェットボタンを薄型化し、横ズレとオーバースクロールを抑えた。編集シートのタイトル上余白と保存・削除の配置を詰めて統一した"],
  ["2026年12月24日","v10.38.29","お金タブから使えるお金の箇所を削除し、予算タブへ移した。お金ページはタイトル・日付・タブ列までを全タブ共通ヘッダーに統一し、今後タブが増えても同じヘッダーを使う形にし、データタブを追加して今月の収支・カテゴリ別・月末の見通し・記録・固定費・引き落とし・集計を集結させた"],
  ["2026年12月24日","v10.38.28","お金の「＋ お金に記録する」ボタンと説明を削除した。予算タブに食費の月予算と生活保護の内訳をまとめ、設定側の食費予算を削除した。生活保護費の内訳ボタンは予算タブへ移動するようにした"],
@@ -14394,7 +14395,7 @@ countOtherAccess();initFromIDB().then(()=>migratePhotosToIDB()).then(()=>cleanup
 .apphead-btns .refreshbtn{min-width:52px}
 .apphead-btns a.setbtn{min-width:60px}
 .apphead-btns .setbtn,.apphead-btns a.setbtn{display:inline-flex;align-items:center;justify-content:center;line-height:1.15}
-.apphead-sub{white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.35}
+.apphead-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
 .card,.inner,.helpbox,.page-guide,p,li{line-break:strict;word-break:normal;overflow-wrap:anywhere}
 .btn,.chip,.seg button,.nav button,.setbtn{writing-mode:horizontal-tb;word-break:keep-all}
 @media(max-width:380px){
@@ -14757,7 +14758,7 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .font-26-margin{font-size:26px;margin:8px 0}
 .text-18{font-size:18px;line-height:1.7}
 .warn-btn{cursor:pointer;background:#fff7ed;color:#7c2d12;border:1px solid #fed7aa;border-radius:12px;padding:8px 12px;margin:6px 0 0;font-weight:800}
-.col-end{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.col-end{display:flex;flex-direction:row;align-items:center;gap:4px}
 .pb-safe{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
 .row-gap8{display:flex;gap:8px}
 .full-top10{width:100%;margin-top:10px}
