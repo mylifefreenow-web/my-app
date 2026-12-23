@@ -3936,7 +3936,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.37";
+const APP_VERSION="v10.37.38";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4183,7 +4183,7 @@ function versionHTML(){
  return appHeadHTML({title:"バージョン"})
   +'<div class="card wrap-anywhere"><p>現在のバージョン: <b>'+APP_VERSION+'</b></p>'
   +'<button type="button" class="btn blue full update-now-btn" onclick="reloadFresh(this)">今すぐ更新</button>'
-  +'<button type="button" class="btn full u-mt8"  onclick="go(&#39;kaigishitsu&#39;)">会議室を開く</button>'
+  +'<button type="button" class="btn full u-mt8"  onclick="go(&#39;kaigishitsu&#39;)">会議室を開く</button><button type="button" class="btn full u-mt8" onclick="go(&#39;audit&#39;)">監査室を開く</button>'
   +'<button type="button" class="btn full u-mt8"  onclick="copySpecSheet()">仕様書をコピー</button>'
   +'<button type="button" class="btn full u-mt8"  onclick="go(&#39;home&#39;)">閉じる</button></div>'
   +'<div class="card"><h3>今回の更新内容（'+APP_VERSION+'）</h3><p>'+esc((UPDATE_HISTORY[0]||[])[2]||"")+'</p></div>';
@@ -4857,7 +4857,7 @@ function render(){
   return '<button class="'+(active?"on":"")+'" onclick="'+act+'"><span class="ico">'+iosSVG(id,22,"currentColor")+'</span>'+esc(o[2])+'</button>'}).join("");
  $("nav").style.cssText=dockTabs().length===1&&dockTabs()[0]==="homebtn"?"background:transparent;border:0;box-shadow:none;bottom:calc(2px + env(safe-area-inset-bottom));padding-top:0;padding-bottom:0":"";
  const warn=saveFailureBannerHTML();
- const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,quickinput:quickInputHTML,apps:appsHTML,budget:budgetHTML,speech:speechHTML,kaigishitsu:kaigishitsuHTML,version:versionHTML,health:healthPageHTML,widgetroom:widgetRoomHTML,backup:backupPageHTML,sleep:healthPageHTML,condition:healthPageHTML};
+ const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,quickinput:quickInputHTML,apps:appsHTML,budget:budgetHTML,speech:speechHTML,kaigishitsu:kaigishitsuHTML,audit:auditHTML,version:versionHTML,health:healthPageHTML,widgetroom:widgetRoomHTML,backup:backupPageHTML,sleep:healthPageHTML,condition:healthPageHTML};
  const appEl=$("app");
  if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
  const prevExSheet=appEl&&appEl.querySelector?appEl.querySelector(".todo-sheet.ex-sheet"):null;
@@ -12647,6 +12647,33 @@ function closeUpdatePopup(){
  const wrap=document.getElementById("update-popup");
  if(wrap)wrap.innerHTML="";
 }
+
+function auditHTML(){
+ const r=ui.auditResult;
+ return appHeadHTML({title:"監査室",sub:"一度やったことは忘れない。終わった仕事は繰り返さない"})
+ +'<div class="card"><h2 class="h2">HTMLを読み込む</h2><p class="muted">対象アプリのHTMLを選ぶと、基本解析をします。個人データには触れません。</p>'
+ +'<input type="file" accept=".html,text/html" onchange="auditLoadFile(this)">'
+ +(r?'<p><b>'+esc(r.name)+'</b></p><ul><li>容量：'+r.size+'バイト</li><li>行数：'+r.lines+'</li><li>ug番号：'+r.ug+'件</li><li>!important：'+r.important+'個</li><li>インラインstyle：'+r.inline+'か所</li><li>重複ID候補：'+r.dupIds+'件</li></ul>'
+ +'<button type="button" class="btn blue full" onclick="auditCopyRequest()">修正依頼書を一括コピー</button>':'<p class="muted">まだ読み込んでいません。</p>')
+ +'</div><div class="card"><h2 class="h2">分類</h2><ul><li>完了：再作業禁止</li><li>問題なし：確認済み</li><li>未調査：まだ確認していない</li><li>要修正：具体的な問題を発見</li></ul></div>';
+}
+async function auditLoadFile(input){
+ const f=input.files&&input.files[0];if(!f)return;
+ const text=await f.text();
+ const ids=[...text.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+ const seen=new Set(),dup=new Set();
+ ids.forEach(id=>{if(seen.has(id))dup.add(id);seen.add(id)});
+ ui.auditResult={name:f.name,size:text.length,lines:text.split("\n").length,
+  ug:(text.match(/\.ug\d+\{/g)||[]).length,
+  important:(text.match(/!important/g)||[]).length,
+  inline:(text.match(/style=/g)||[]).length,dupIds:dup.size};
+ render();toast("監査しました");
+}
+function auditCopyRequest(){
+ const r=ui.auditResult;if(!r)return;
+ copyText("修正依頼書\n対象："+r.name+"\n容量："+r.size+"バイト\n行数："+r.lines+"\nug番号："+r.ug+"件\n!important："+r.important+"個\nインラインstyle："+r.inline+"か所\n重複ID候補："+r.dupIds+"件\n承認した項目だけ修正してください。");
+ toast("修正依頼書をコピーしました");
+}
 function kaigishitsuHTML(){
  const tags=["アイコン追加","レイアウト調整","不具合報告","使い勝手改善"];
  const notes=UPDATE_HISTORY.slice(0,3).map(u=>'<div class="card"><b>'+esc(u[1])+'</b> <small>'+esc(u[0])+'</small><p>'+esc(u[2])+'</p></div>').join("");
@@ -12744,6 +12771,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.38","監査室の基礎を追加。HTMLを読み込み、基本解析と修正依頼書コピーができる。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.37","Bグループ：進捗バーの動的な値をCSS変数へ寄せ、データ対応を整理。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.36","送信保留まわりの未使用CSSを削除。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.35","Aグループ：送信まわりの未使用関数を削除し、入口と移行コードを整理。既存の記録はそのまま"],
