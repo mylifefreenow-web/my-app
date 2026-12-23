@@ -1120,6 +1120,7 @@ html{scroll-padding-top:150px}
  box-shadow:0 1px 0 var(--line-soft)}
 .fin-head{position:sticky;top:0;z-index:16;background:var(--bg);border-bottom:1px solid var(--line);margin:-10px -16px 8px;padding:0 16px 6px}
 .budget-compact{margin-bottom:8px}.budget-compact .inner{padding-top:6px}.budget-compact .btn{min-height:44px}
+.debt-input{border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface)}
 .fin-head .apphead{position:static;margin:0 -16px 2px;box-shadow:none}
 .fin-head .chips{margin:0}
 .apphead-title{flex:1;min-width:0}
@@ -3097,7 +3098,9 @@ function debtAdvice(now){
    p.months=debtMonthsFor(p.amount,st.remain);
   });
  }
- if(st.remain<=0){
+ if(st.principal<=0&&debtPayments().length===0){
+  lines.push("元金を入力して進捗を確認できます。");
+ }else if(st.remain<=0){
   lines.push("完済おめでとう⭐ よく頑張ったね！");
  }else if(base<=0){
   lines.push("実質あと使える額 "+yen(um.remaining)+"。返済は少なめで大丈夫。");
@@ -3141,7 +3144,7 @@ function debtAdviceHTML(adv){
 }
 const DEBT_AMOUNTS=[4000,8000,12000,16000,20000,24000,28000,32000];
 function debtAmountScrollHTML(selected,onPick){
- return '<div class="scrollrow" role="group" aria-label="返済額（4,000円単位）">'
+ return '<div class="chips" role="group" aria-label="返済額（4,000円単位）">'
   +DEBT_AMOUNTS.map(v=>'<button type="button" class="chip'+(selected===v?" on":"")+' chip-purple" onclick="'+onPick.replace("{v}",v)+'">'+num(v)+'円</button>').join("")
   +'</div>';
 }
@@ -3207,7 +3210,7 @@ function debtHTML(){
  let h="";
  /* 進み具合 */
  h+='<div class="card accent"><h2 class="h2">返済の進み具合'+helpBtn("debt")+'</h2>'+helpBox("debt")
-  +'<p class="margin-4"><span class="bignum">'+Math.round(st.pct)+'<span class="unit">％</span></span>'
+  +'<p class="margin-4"><span class="bignum">'+(st.principal>0?Math.round(st.pct):0)+'<span class="unit">％</span></span>'
   +' <span class="muted">返済済み</span></p>'
   +debtBarHTML(st)
   +'<div class="stats grid-3-min">'
@@ -3215,24 +3218,24 @@ function debtHTML(){
   +'<div><small>返済済み</small><b class="pos u-fs20" >'+yenHTML(st.paid)+'</b></div>'
   +'<div><small>残り</small><b class="'+(st.remain>0? "neg u-fs20":"pos u-fs20")+'">'+yenHTML(st.remain)+'</b></div></div>'
   +(st.remain<=0&&st.principal>0?'<p class="weight-800">完済しています</p>':"")
-  +'<div class="btns"><input type="text" inputmode="numeric" id="debt-principal" value="'+esc(fmtAmt(st.principal))+'" placeholder="元金（円）" class="field-flex-160" oninput="fmtMoney(this)">'
+  +'<div class="btns"><input type="text" inputmode="numeric" id="debt-principal" value="'+esc(fmtAmt(st.principal))+'" placeholder="元金（円）" class="field-flex-160 debt-input" oninput="fmtMoney(this)">'
   +'<button type="button" class="btn blue" onclick="saveDebtPrincipal()">元金を保存</button></div>'
   +'<p class="muted u-mt4">利息はなしで計算しています。</p></div>';
  /* かんたん入力のアドバイス */
  h+='<div class="card"><h2 class="h2">返済アドバイス（目安）</h2>'+debtAdviceHTML(adv)+'</div>';
  /* シミュレーション */
- h+='<div class="card"><h2 class="h2">返済シミュレーション</h2>'
+ h+='<details class="acc"'+(st.remain>0?" open":"")+'><summary>返済シミュレーション</summary><div class="inner">'
   +'<div class="field"><span>毎月いくら返す？</span>'
   +debtAmountScrollHTML(simMonthly,"setDebtSimMonthly({v})")
-  +'<input type="text" inputmode="numeric" id="debt-sim-monthly" value="'+esc(fmtAmt(simMonthly||""))+'" placeholder="毎月の返済額（円）" oninput="fmtMoney(this)" onchange="setDebtSimMonthly(Math.round(parseAmt(this.value))||0)"></div>'
+  +'<input type="text" inputmode="numeric" id="debt-sim-monthly" class="debt-input" value="'+esc(fmtAmt(simMonthly||""))+'" placeholder="毎月の返済額（円）" oninput="fmtMoney(this)" onchange="setDebtSimMonthly(Math.round(parseAmt(this.value))||0)"></div>'
   +(st.remain<=0?'<p class="weight-800">残りはないので、返済は完了しています。</p>'
     :simMonthly>0?'<p class="margin-6">毎月 <b>'+yen(simMonthly)+'</b> 返すと、<b>'+debtDurationLabel(monthsForMonthly)+'</b>（'+monthsForMonthly+'回）で完済、'+debtPayoffLabel(monthsForMonthly)+'の見込みです。</p>'
     :'<p class="muted">毎月の返済額を入れると、完済までの期間が出ます。</p>')
   +'<div class="field"><span>何ヶ月で返したい？</span>'
   +'<select onchange="setDebtSimMonths(Number(this.value))">'+[12,24,36,60].map(v=>'<option value="'+v+'"'+(simMonthsInput===v?" selected":"")+">"+debtDurationLabel(v)+"</option>").join("")+"</select>"
-  +'<input type="text" inputmode="numeric" id="debt-sim-months" value="'+esc(simMonthsInput||"")+'" placeholder="期間（ヶ月）" onchange="setDebtSimMonths(Math.round(parseAmt(this.value))||0)"></div>'
+  +'<input type="text" inputmode="numeric" id="debt-sim-months" class="debt-input" value="'+esc(simMonthsInput||"")+'" placeholder="期間（ヶ月）" onchange="setDebtSimMonths(Math.round(parseAmt(this.value))||0)"></div>'
   +(st.remain>0&&simMonthsInput>0?'<p class="margin-6">'+debtDurationLabel(simMonthsInput)+'で返すなら、毎月 <b>'+yen(monthlyForMonths)+'</b> くらいです。</p>':"")
-  +'</div>';
+  +'</div></details>';
  h+='<button type="button" class="btn primary full mb-12" onclick="openDebtAdd()">＋ 返済を記録する</button>';
  /* 履歴 */
  const pays=debtPayments();
@@ -4053,7 +4056,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.32";
+const APP_VERSION="v10.38.33";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12928,6 +12931,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.33","返済タブで元金0円・履歴0件の初期状態は完済表示にせず、元金入力を案内するようにした。残り0円時は返済シミュレーションを折りたたみ、返済額チップは折り返し、元金・シミュレーション入力欄を入力ボックス風に揃えた"],
  ["2026年12月24日","v10.38.32","ヘッダーをタイトル行と日付行の上下2段に戻した。日付は西暦・和暦とも省略せず横幅いっぱいに1行表示し、バージョン・ウィジェットは小さめのピルで縦余白を詰めて見切れを防いだ"],
  ["2026年12月24日","v10.38.31","ヘッダーの日付をタイトル下へ寄せ、バージョン・ウィジェットを横並びにして固定ヘッダーを薄くした。予算タブは食費予算と生活保護の内訳を初期は閉じ、使えるお金の説明を短くし、簡易家計簿ボタンの独立カードを省いて1画面に収めやすくした。お金タブでは左の戻るボタンを出さず文字への被りを防いだ"],
  ["2026年12月24日","v10.38.30","お金関連ページの固定ヘッダーをタブバーまで拡大し、不透明背景と区切り線を付けた。バージョン・ウィジェットボタンを薄型化し、横ズレとオーバースクロールを抑えた。編集シートのタイトル上余白と保存・削除の配置を詰めて統一した"],
