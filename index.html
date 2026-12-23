@@ -59,7 +59,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .top h1{margin:0;font-size:28px;letter-spacing:.04em;line-height:1.15}
 .sub{color:var(--sub);margin:2px 0 0;font-size:15px}
 .ver{margin-left:auto;background:var(--surface);border-radius:999px;padding:4px 14px;box-shadow:0 3px 0 var(--line);font-weight:700}
-.audit-img{max-width:100%}
 .card{background:var(--surface);border-radius:var(--r);box-shadow:0 3px 0 var(--line);margin:0 0 var(--gap);padding:var(--pad);max-width:100%;min-width:0}
 .card.accent{border-left:6px solid var(--blue)}
 .card.red{border-left:6px solid var(--red)}
@@ -2052,7 +2051,6 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue);outl
 .home-app-ico{position:relative;width:58px;height:58px;border-radius:14px;display:grid;place-items:center;font-size:28px;border:1px solid var(--line)}
 .home-app.size-1x2{grid-column:span 2}.home-app.size-2x2{grid-column:span 2;grid-row:span 2}.home-app.wide-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:10px;align-items:flex-start;text-align:left}.home-app.wide-card .home-app-label{font-size:16px}.home-app-info{font-size:13px;color:var(--sub)}.home-size-row{display:flex;gap:6px;align-items:center;margin:2px 0 8px 34px;flex-wrap:wrap}.home-size-row .chip[disabled],.chip-disabled{opacity:.35}.wiz-line{margin:4px 0}.home-size-note{font-size:13px;color:var(--sub)}
 .home-app-label{font-size:11px;font-weight:700;color:var(--ink);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.4px}
-.home-app-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:999px;background:var(--red,#e5484d);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px}
 .home-edit-row{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
 .home-edit-row:last-child{border-bottom:0}
 .home-edit-row .grow{flex:1;min-width:0;font-weight:700}
@@ -4062,7 +4060,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.43";
+const APP_VERSION="v10.38.44";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4517,7 +4515,6 @@ function chips(items,sel,fn,cls,highlightFin){
   return '<button type="button" class="chip'+(sel===i.id?" on":"")+'" style="--c:'+(i.color||"#e2605c")+'" onclick="'+fn+"('"+i.id+"')\">"+(e?e+" ":"")+esc(i.name)+"</button>";
  }).join("")+"</div>";
 }
-function accChips(sel,fn,onlyIds,cls){return chips(sortByUsage(data.accounts.filter(a=>!a.archived&&(!onlyIds||onlyIds.includes(a.id))),"accounts"),sel,fn,cls)}
 /* ---------- v5.8.0: よく使う順・夜の自動ダーク・入力途中の下書き・長押しメニュー ---------- */
 function usageMap(kind){
  if(!data.usage||typeof data.usage!=="object"||Array.isArray(data.usage))data.usage={};
@@ -12538,50 +12535,6 @@ if(it.list.length>5)h+='<p class="muted indent">ほか'+(it.list.length-5)+"件<
 if(items.every(i=>i.done))h+='<p class="okline">全部済んでいます⭐</p>';
 return h+"</div>";
 }
-function exportMonthText(ym){
-ym=ym||today().slice(0,7);
-const[y,m]=ym.split("-").map(Number);
-const ms=monthSummary(ym);
-const incByCat={};
-for(const t of alive(data.transactions).filter(t=>t.date.startsWith(ym)&&t.type==="income"))
-incByCat[t.categoryId]=(incByCat[t.categoryId]||0)+t.amount;
-const lines=[];
-lines.push("■ MY LIFE 記録の書き出し（"+y+"年"+m+"月）");
-lines.push("");
-lines.push("");
-lines.push("収入 "+yen(ms.income)+"／支出 "+yen(ms.expense)+"／収支 "+yen(ms.balance));
-const inc=Object.entries(incByCat).sort((a,b)=>b[1]-a[1]);
-if(inc.length)
-lines.push("収入の内訳："+inc.map(([cid,amt])=>
-((byId(data.incomeCats,cid)||{}).name||"その他")+" "+yen(amt)).join("、"));
-const exp=Object.entries(ms.byCat).sort((a,b)=>b[1]-a[1]);
-lines.push(exp.length
-?"支出のカテゴリ別："+exp.map(([cid,amt])=>
-((byId(data.expenseCats,cid)||{}).name||"その他")+" "+yen(amt)).join("、")
-:"支出の記録はまだありません。");
-const foodCat=data.expenseCats.find(c=>c.name==="食費");
-if(foodCat)
-lines.push("食費 "+yen(ms.byCat[foodCat.id]||0)
-+(data.budgetFood?"（予算 "+yen(data.budgetFood)+"）":""));
-lines.push("口座残高："+data.accounts.filter(a=>!a.archived)
-.map(a=>a.name+" "+yen(balanceOf(a.id))).join("、"));
-lines.push("");
-lines.push("");
-const ws=data.weights.filter(w=>w.date.startsWith(ym))
-.sort((a,b)=>a.date.localeCompare(b.date));
-if(ws.length){
-lines.push(ws.map(w=>dateLabel(w.date)+" "+w.kg+"kg").join("、"));
-const diff=Math.round((ws[ws.length-1].kg-ws[0].kg)*10)/10;
-lines.push("月の変化："+(diff>0?"+":"")+diff+"kg"
-+(data.profile.goalWeight?"／目標 "+data.profile.goalWeight+"kg":""));
-}else lines.push("この月の体重記録はまだありません。");
-return lines.join("\n");
-}
-function moveExportMonth(n){
-const cur=ui.exportMonth||today().slice(0,7);
-const[y,m]=cur.split("-").map(Number);
-ui.exportMonth=dstr(new Date(y,m-1+n,1)).slice(0,7);render();
-}
 function exportHTML(){return ''}
 const DEVICE_CHECKS=[
 ["voice","音声入力","かんたん入力の段階的入力で「話して答える」が使える"],
@@ -12934,6 +12887,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.44","監査で出た安全な未使用関数3件と未使用CSS8件を削除した。ウィジェット変形用CSSなど誤検出は残した"],
  ["2026年12月24日","v10.38.43","アップデート記録の上にも今日・昨日・一昨日などの件数ボタンを付け、タップでその日へ飛べるようにした"],
  ["2026年12月24日","v10.38.42","アップデート記録の日付に、今日・昨日・一昨日・何日前かを表示して、すぐに分かるようにした"],
  ["2026年12月24日","v10.38.41","ウィジェット画面の下ドックプレビューがナイトモードで真っ白になり中身が見えなかった問題を直した。背景と文字色をテーマに合わせた"],
@@ -14906,8 +14860,6 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .chip-red-ellipsis{--c:#d96a63;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .btn-tall{min-height:56px;font-size:17px}
-.pad-10-12{padding:10px 12px}
-.margin-top-note{margin:8px 2px 0}
 .card-plain{box-shadow:none;border:0;padding:0}
 .margin-8{margin:8px 0}
 .row-plain{border:0;padding:2px 0}
@@ -14962,7 +14914,6 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .full-top{width:100%;box-sizing:border-box;margin-top:10px}
 .btn-sub{background:var(--surface);color:var(--sub)}
 .blue-strong{color:var(--blue-d);font-weight:900}
-.self-center{align-self:center;font-weight:800}
 .link-center-fixed{text-decoration:none;text-align:center;flex:none}
 .chip-pink{--c:#d97bb5}
 .wrap{flex-wrap:wrap}
@@ -14973,9 +14924,6 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .font-16{font-size:16px}
 .indent{margin:2px 0 2px 44px}
 .row-between{align-items:center;justify-content:space-between}
-.min-height-180{min-height:180px}
-.mt-14{margin-top:14px}
-.min-height-76{min-height:76px}
 .row-wrap-gap{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .width-full{width:100%}
 .block-center-top{display:block;text-align:center;margin-top:8px}
