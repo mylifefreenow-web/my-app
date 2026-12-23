@@ -3903,7 +3903,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.76";
+const APP_VERSION="v10.37.77";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -9086,8 +9086,8 @@ function quickInputCardHTML(){
  h+='<label class="field u-mt8" ><span>短い言葉で入力してください</span>'
   +'<span class="row-gap8"><input type="text" id="nl-text" class="grow-bold" placeholder="例：電気代 口座 5000" onkeydown="if(event.key===\'Enter\')parseNatural()">'
   +'<button type="button" class="btn primary btn-side" onclick="parseNatural()">送る</button></span></label>'
-  +'<div class="chips">'+WIZ_CATS.map(c=>'<button type="button" class="chip" style="--c:'+c[2]+'" onclick="startWizard(\''+c[0]+'\')">'+c[1]+'</button>').join("")
-  +'<button type="button" class="chip chip-blue2" onclick="quickInputExample(\'水 1杯\');parseNatural()">水 1杯</button></div>'
+  +'<label>カテゴリ<select onchange="if(this.value)startWizard(this.value)"><option value="">選択してください</option>'+WIZ_CATS.map(c=>'<option value="'+c[0]+'">'+c[1]+"</option>").join("")+"</select></label>"
+  +'<button type="button" class="btn full u-mt8" onclick="quickInputExample(\'水 1杯\');parseNatural()">水 1杯</button>'
   +'<p class="muted margin-small">上の言葉を押すか、短い言葉を書いて「送る」を押してください。例：コンビニ タバコ 600／明日 10時 予定／散歩 20分</p>'
   +'<button class="btn full mt-6" onclick="startWizard()">質問に答えて入力する</button>';
  if(ui.draft)h+=draftHTML();
@@ -11860,11 +11860,9 @@ function todoHTML(){
      +'aria-label="'+(c?"色を選ぶ":"色なし")+'" onclick="syncTodoForm();ui.todoForm.color=\''+c+'\';render()"></button>').join("")
    +"</div></div>"
    +'<div class="field"><span>期限'+helpBtn("todoDue")+'</span>'+helpBox("todoDue")
-   +'<div class="chips">'
-   +[["今日",today()],["明日",addDays(today(),1)],["期限なし",""]]
-    .map(([label,v])=>'<button type="button" class="chip'+((f.due||"")===v?" on":"")+' chip-orange" '
-     +'onclick="setTodoDueQuick(\''+v+'\')">'+label+"</button>").join("")
-   +"</div>"+todoCalendarHTML(f.due||"")+"</div>"
+   +'<select onchange="setTodoDueQuick(this.value)">'
+   +[["今日",today()],["明日",addDays(today(),1)],["期限なし",""]].map(([label,v])=>'<option value="'+v+'"'+((f.due||"")===v?" selected":"")+">"+label+"</option>").join("")
+   +"</select>"+todoCalendarHTML(f.due||"")+"</div>"
    +'<label class="field"><span>繰り返し</span><select onchange="syncTodoForm();ui.todoForm.repeat=this.value;render()">'
    +[["none","繰り返さない"],["daily","毎日"],["weekly","毎週"],["monthly","毎月"]].map(([id,name])=>'<option value="'+id+'"'+((f.repeat||"none")===id?" selected":"")+">"+name+"</option>").join("")
    +"</select></label>"
@@ -12776,6 +12774,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.77","かんたん入力カテゴリとTodo期限をメニュー選択にした。タブ切り替えは維持。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.76","タイムライン期間・予定繰り返し・運動種類をメニュー選択にした。タブ切り替えは維持。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.75","Todoと連絡帳の並びをメニュー選択にした。タブ切り替えは維持。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.74","テーマ・利き手・返済期間をメニュー選択にした。既存の記録はそのまま"],
