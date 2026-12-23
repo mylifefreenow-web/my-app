@@ -3903,7 +3903,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.75";
+const APP_VERSION="v10.37.76";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5208,9 +5208,9 @@ function timelineHTML(){
   +TIMELINE_FILTERS.map(([id,name])=>'<button type="button" class="chip'+(filter===id?" on":"")+' chip-blue" onclick="ui.timelineFilter=\''+id+'\';render()">'+name+'</button>').join("")
   +'</div>';
  const range=ui.timelineRange||"day";
- h+='<div class="card"><div class="chips">'
-  +[["day","1日"],["week","1週間"],["month","1ヶ月"]].map(([id,name])=>'<button type="button" class="chip'+(range===id?" on":"")+' chip-blue2" onclick="ui.timelineRange=\''+id+'\';render()">'+name+'</button>').join("")
-  +'</div>';
+ h+='<div class="card"><label>期間<select onchange="ui.timelineRange=this.value;render()">'
+  +[["day","1日"],["week","1週間"],["month","1ヶ月"]].map(([id,name])=>'<option value="'+id+'"'+(range===id?" selected":"")+">"+name+"</option>").join("")
+  +"</select></label>";
  if(range!=="day"){
   const days=range==="week"?7:30;
   for(let i=0;i<days;i++){
@@ -7070,9 +7070,8 @@ function schedFormHTML(){
  if(ui.schedCalOpen)h+='<div class="field"><span>'+(target==="end"?"終了日を変更":"開始日を変更")+'（タップで選択）</span>'+calendarHTML(target==="end"?f.endDate:f.date)+"</div>";
  const repeatName={none:"繰り返さない",daily:"毎日",weekdays:"平日のみ",weekly:"毎週",biweekly:"2週間ごと",fourweekly:"4週間ごと",monthly:"毎月",yearly:"毎年"}[f.repeat]||f.repeat;
  h+='<details class="acc card-outline" '+((ui.schedRepeatOpen||f.repeat!=="none"||f.skipHolidays)?"open":"")+' ontoggle="ui.schedRepeatOpen=this.open"><summary><span id="sched-repeat-summary">繰り返し：'+repeatName+(f.skipHolidays?"・祭日は表示しない":"")+'</span></summary><div class="inner">'
-  +'<div class="chips">'
-  +[["none","繰り返さない"],["daily","毎日"],["weekdays","平日のみ"],["weekly","毎週"],["biweekly","2週間ごと"],["fourweekly","4週間ごと"],["monthly","毎月"],["yearly","毎年"]]
-   .map(([id,name])=>'<button type="button" data-sched-repeat="'+id+'" class="chip'+(f.repeat===id?" on":"")+' chip-green" onclick="setSchedRepeat(\''+id+'\',this)">'+name+"</button>").join("")+"</div>"
+  +'<select onchange="setSchedRepeat(this.value,this)">'
+  +[["none","繰り返さない"],["daily","毎日"],["weekdays","平日のみ"],["weekly","毎週"],["biweekly","2週間ごと"],["fourweekly","4週間ごと"],["monthly","毎月"],["yearly","毎年"]].map(([id,name])=>'<option value="'+id+'"'+(f.repeat===id?" selected":"")+">"+name+"</option>").join("")+"</select>"
   +'<div class="switchrow"><label class="switch"><input type="checkbox" '+(f.skipHolidays?"checked":"")+' onchange="setSkipHolidays(this)"><span class="track"></span></label>'
   +'<span>祭日は表示しない</span><span class="switch-state" id="skip-holidays-state">'+(f.skipHolidays?"ON":"OFF")+'</span></div>'
   +"</div></details>";
@@ -7867,8 +7866,8 @@ function exSheetHTML(){
       +exLoadSelectHTML(t,on)+"</div>";
     }).join("")+"</div>";
  }else{
-  h+='<div class="chips">'
-   +exTypeList.map(t=>'<button type="button" class="chip'+(f.typeId===t.id?" on":"")+' chip-green" onclick="setExType(\''+t.id+"')\">"+esc(t.name)+(t.part?"（"+esc(t.part)+"）":"")+"</button>").join("")+"</div>";
+  h+='<label>運動の種類<select onchange="setExType(this.value)">'
+   +exTypeList.map(t=>'<option value="'+t.id+'"'+(f.typeId===t.id?" selected":"")+">"+esc(t.name)+(t.part?"（"+esc(t.part)+"）":"")+"</option>").join("")+"</select></label>";
  }
  h+="</div>";
  if(f.kind==="cardio"&&isLightWorkType(byId(data.exTypes,f.typeId))){
@@ -12777,6 +12776,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.76","タイムライン期間・予定繰り返し・運動種類をメニュー選択にした。タブ切り替えは維持。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.75","Todoと連絡帳の並びをメニュー選択にした。タブ切り替えは維持。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.74","テーマ・利き手・返済期間をメニュー選択にした。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.73","食事・Todo繰り返し・性別をメニュー選択にした。既存の記録はそのまま"],
