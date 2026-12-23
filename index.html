@@ -3954,7 +3954,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.26";
+const APP_VERSION="v10.37.27";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -10729,7 +10729,7 @@ function memoRowHTML(entry,opts){
  if(imp)h+='<span class="mm-stars">'+"★".repeat(imp)+"</span>";
  const pend=isF?folderPendingCount(item.id):(item.sendPending?1:0);
  if(pend)h+='<span class="send-pending-badge" aria-label="送信保留'+pend+'件">● 送信保留'+(isF&&pend>1?" "+pend:"")+'</span>';
- if(!isF&&normalizeUrl(item.url))h+='<a class="mm-menu-btn ug211" aria-label="URLを開く" title="URLを開く" href="'+esc(normalizeUrl(item.url))+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">URL</a>';
+ if(!isF&&normalizeUrl(item.url))h+='<a class="mm-menu-btn link-center" aria-label="URLを開く" title="URLを開く" href="'+esc(normalizeUrl(item.url))+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">URL</a>';
  h+='<button type="button" class="mm-menu-btn" aria-label="メニュー" onclick="event.stopPropagation();openMemoMenu('+jsArg(kind)+','+jsArg(item.id)+')">…</button></div>';
  return h;
 }
@@ -10818,10 +10818,10 @@ function memoMainHTML(){
  const pendCount=isListPage?0:pendingTotal();
  if(pendCount)h+='<button type="button" class="send-pending-banner" onclick="go(\'pending\')">'
   +'<span class="send-pending-badge">●</span><span>送信保留が'+pendCount+'件あります</span>'
-  +'<span class="ug212">選んで送る ›</span></button>';
+  +'<span class="ml-auto">選んで送る ›</span></button>';
  if(inFolder)h+='<div class="mm-crumb"><button class="btn small" onclick="memoBack()">‹ 戻る</button>'
   +'<span class="path">現在：'+esc(folderPath(curId))+"</span>"
-  +'<button class="btn small ug212" onclick="ui.noteFolderId=\'\';render()">全体へ</button>'
+  +'<button class="btn small ml-auto" onclick="ui.noteFolderId=\'\';render()">全体へ</button>'
   +'<button class="btn small" onclick="openMemoMenu(\'folder\',\''+curId+'\')">⋯</button></div>';
  if(!inFolder){
  h+=memoTodoSegHTML();
@@ -10837,7 +10837,7 @@ function memoMainHTML(){
   :isListPage?listEntries():memoChildren(curId).filter(e=>e.kind==="folder"||e.item.kind!=="list");
  h+='<div class="mm-list">';
  h+=entries.length?entries.map(e=>memoRowHTML(e,{showPath:!!q||isListPage||memoSegAll,drag:!q&&!memoSegAll,dragGroup:isListPage?"__lists":undefined})).join("")
-  :'<p class="muted ug213">'+(q?"見つかりませんでした。":(isListPage?"まだリストがありません。下の＋から作れます。":"まだ何もありません。下の＋からメモ・リスト・フォルダを作れます。"))+"</p>";
+  :'<p class="muted pad-row">'+(q?"見つかりませんでした。":(isListPage?"まだリストがありません。下の＋から作れます。":"まだ何もありません。下の＋からメモ・リスト・フォルダを作れます。"))+"</p>";
  h+="</div>";
  const trashCount=memoTrashItems().length;
  if(!inFolder){
@@ -10868,8 +10868,8 @@ function memoAddSheetHTML(){
  const inner='<p class="muted u-mb12" >何を追加しますか？'+(cur?'（いま「'+esc(cur.name)+'」の中）':"")+"</p>"
   +'<div class="memo-add-grid">'
   +'<button type="button" class="catbtn mealcard chip-orange" onclick="pickMemoAdd(\'folder\')"><b>フォルダ</b><small>まとめる場所</small></button>'
-  +'<button type="button" class="catbtn mealcard ug214" onclick="pickMemoAdd(\'note\')"><b>メモ</b><small>文章を書く</small></button>'
-  +'<button type="button" class="catbtn mealcard ug215" onclick="ui.memoAddOpen=false;go(\'todo\')"><b>Todo</b><small>やること</small></button>'
+  +'<button type="button" class="catbtn mealcard chip-sky" onclick="pickMemoAdd(\'note\')"><b>メモ</b><small>文章を書く</small></button>'
+  +'<button type="button" class="catbtn mealcard chip-leaf" onclick="ui.memoAddOpen=false;go(\'todo\')"><b>Todo</b><small>やること</small></button>'
   +"</div>";
  return editSheetHTML("📒 追加する","closeMemoAdd()",inner);
 }
@@ -10977,7 +10977,7 @@ function memoUrlChange(el){
  if(raw&&!u){alert("URLの形式を確認してください（例：https://example.com）");el.value=n.url||"";return}
  n.url=u||"";el.value=n.url;touchNote(n);
  const link=$("mm-url-open");
- if(link){link.outerHTML=n.url?'<a class="btn small blue ug216" id="mm-url-open" href="'+esc(n.url)+'" target="_blank" rel="noopener">URLを開く</a>':'<span id="mm-url-open"></span>'}
+ if(link){link.outerHTML=n.url?'<a class="btn small blue no-underline" id="mm-url-open" href="'+esc(n.url)+'" target="_blank" rel="noopener">URLを開く</a>':'<span id="mm-url-open"></span>'}
 }
 function memoBodyInput(el){
  const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
@@ -11060,7 +11060,7 @@ function noteDueBoxHTML(n,locked){
   +' onchange="setNoteDue(true)"></div>';
  h+='<div class="btns">'
   +[["今日",today()],["明日",addDays(today(),1)],["1週間後",addDays(today(),7)]]
-   .map(([label,v])=>'<button type="button" class="chip'+(has&&n.due===v?" on":"")+' ug217" onclick="setNoteDueQuick(\''+v+'\')"'+(locked?" disabled":"")+'>'+label+'</button>').join("")
+   .map(([label,v])=>'<button type="button" class="chip'+(has&&n.due===v?" on":"")+' chip-gold" onclick="setNoteDueQuick(\''+v+'\')"'+(locked?" disabled":"")+'>'+label+'</button>').join("")
   +(has?'<button type="button" class="btn small" onclick="toggleNoteTodoDone()"'+(locked?" disabled":"")+'>'+(n.todoDone?"未完了に戻す":"✓ 完了にする")+'</button>'
        +'<button type="button" class="btn small danger" onclick="clearMemoDue(\''+n.id+'\')"'+(locked?" disabled":"")+'>期限を外す</button>':"")
   +'</div>';
@@ -11096,7 +11096,7 @@ function noteEditorHTML(){
  let h=appHeadHTML({title:isList?"📋 リスト":"📒 メモ",back:"closeNoteEditor()"});
  h+='<div class="mm-editor">';
  h+='<div class="btns mm-editor-head">'
-  +'<input type="text" class="mm-title ug218" id="mm-title" placeholder="タイトル" value="'+esc(n.title||"")+'" '
+  +'<input type="text" class="mm-title flex-2-min" id="mm-title" placeholder="タイトル" value="'+esc(n.title||"")+'" '
   +(locked?"readonly":"")+' oninput="memoTitleInput(this)" onfocus="memoTitleFocus(this)">'
   +'<button class="btn danger u-flexnone"  onclick="trashMemoItem(\'note\',\''+n.id+'\')">🗑</button></div>';
  h+='<div class="mm-tools">'+starHTML("notes",n.id,n.stars)
@@ -11112,8 +11112,8 @@ function noteEditorHTML(){
   +'<span>URL</span><span class="mm-fold-sum">'+esc(n.url||"なし")+'</span>'
   +'<span class="mm-fold-toggle">'+(ui.memoUrlOpen?"閉じる ▲":"開く ▼")+'</span></button>'
   +(ui.memoUrlOpen
-   ?'<div class="btns ug219"><input type="url" inputmode="url" id="mm-url" aria-label="URL" placeholder="例：https://example.com" value="'+esc(n.url||"")+'"'+(locked?" readonly":"")+' onchange="memoUrlChange(this)" class="ug220">'
-    +(normalizeUrl(n.url)?'<a class="btn small blue ug216" id="mm-url-open" href="'+esc(normalizeUrl(n.url))+'" target="_blank" rel="noopener">URLを開く</a>':'<span id="mm-url-open"></span>')
+   ?'<div class="btns mt-9"><input type="url" inputmode="url" id="mm-url" aria-label="URL" placeholder="例：https://example.com" value="'+esc(n.url||"")+'"'+(locked?" readonly":"")+' onchange="memoUrlChange(this)" class="field-flex-200">'
+    +(normalizeUrl(n.url)?'<a class="btn small blue no-underline" id="mm-url-open" href="'+esc(normalizeUrl(n.url))+'" target="_blank" rel="noopener">URLを開く</a>':'<span id="mm-url-open"></span>')
     +"</div>"
    :"")
   +"</div>";
@@ -11155,7 +11155,7 @@ function noteEditorHTML(){
   h+='<div class="mm-rich" id="mm-rich" contenteditable="'+(!locked)+'" data-placeholder="ここに入力すると自動で保存されます" '
    +'oninput="memoBodyInput(this)" onpaste="memoPaste(event)">'+noteHtml(n)+"</div>"+memoImagesHTML(n);
  }
- h+='<div class="formactions nobar"><div class="mm-savestate ug221" id="mm-savestate">'+esc(ui.memoSaveState||"保存済み")
+ h+='<div class="formactions nobar"><div class="mm-savestate no-top-border" id="mm-savestate">'+esc(ui.memoSaveState||"保存済み")
   +(n.updatedAt?" ・ 更新 "+new Date(n.updatedAt).toLocaleString("ja-JP"):"")+"</div>"
   +'<button class="btn full" onclick="toggleSendPending()">'+(n.sendPending?"● 送信保留中（タップで解除）":"送信保留にする")+'</button>'
   +'<button class="btn full" onclick="memoSendToMuse()">museに送る</button>'
@@ -11246,7 +11246,7 @@ function pendingHTML(){
  const imgCount=items.reduce((a,x)=>a+x.images.length,0);
  let h=appHeadHTML({title:"送信保留",sub:"送れなかった分を、選んで送れます"});
  h+='<div class="card"><p class="muted u-m0" >送信保留 <b>'+items.length+'件</b>　画像 '+imgCount+'枚　いまのバージョン '+APP_VERSION+'</p>'
-  +'<p class="ug222">● '+esc(weeklyResetLabel())+'</p>'
+  +'<p class="strong-note">● '+esc(weeklyResetLabel())+'</p>'
   +'<div class="btns u-mt12" >'
   +'<button type="button" class="btn" onclick="pendingSelectAll(true)">全部選ぶ</button>'
   +'<button type="button" class="btn" onclick="pendingSelectAll(false)">全部外す</button></div>'
@@ -11265,7 +11265,7 @@ function pendingHTML(){
   if(item.images.length)h+='<div class="fb-thumbs">'
    +item.images.map((src,i)=>'<button type="button" class="fb-thumb" aria-label="画像を大きく見る" onclick="pendingViewImage(\''+item.key+'\','+i+')"><img src="'+src+'" alt=""></button>').join("")+'</div>';
   if(open&&item.fbId){
-   h+='<textarea rows="5" class="ug223" aria-label="保留の本文を直す" onchange="pendingEditText(\''+item.fbId+'\',this.value)">'+esc(item.text)+'</textarea>';
+   h+='<textarea rows="5" class="full-top" aria-label="保留の本文を直す" onchange="pendingEditText(\''+item.fbId+'\',this.value)">'+esc(item.text)+'</textarea>';
   }
   h+='<div class="btns u-mt12" >'
    +'<button type="button" class="btn" onclick="ui.pendingDetail='+(open?"null":"\'"+item.key+"\'")+';render()">'+(open?"閉じる":"詳細")+'</button>'
@@ -11440,7 +11440,7 @@ function memoMenuHTML(){
   h+='<div class="mm-sec">色</div><div class="mm-colors">'
    +MEMO_PALETTE.map(c=>'<button type="button" class="mm-colorbtn" style="background:'+c+'" '
      +'onclick="setMemoColor(\''+kind+"','"+id+"','"+c+'\')">'+(item.color===c?"✓":"")+"</button>").join("")
-   +'<button type="button" class="mm-colorbtn ug224" '
+   +'<button type="button" class="mm-colorbtn btn-sub" '
    +'onclick="setMemoColor(\''+kind+"','"+id+"','')\">なし</button></div>";
   h+='<button class="btn" onclick="editMemoTags(\''+kind+"','"+id+'\')">タグ: '
    +esc((item.tags||[]).map(t=>"#"+t).join(" ")||"なし")+"</button>";
@@ -11611,7 +11611,7 @@ function memoTrashHTML(){
   +'<p class="muted">削除から30日たつと、自動で完全に削除されます。</p>';
  if(items.length)h+=trashSelBarHTML("memo",items.length);
  h+='<div class="mm-list">';
- if(!items.length)h+='<p class="muted ug213">ゴミ箱は空です。</p>';
+ if(!items.length)h+='<p class="muted pad-row">ゴミ箱は空です。</p>';
  for(const{kind,item}of items){
   const icon="";
   const name=kind==="folder"?item.name:kind==="note"?(item.title||"無題のメモ"):kind==="todo"?item.text:item.name;
@@ -11629,7 +11629,7 @@ function memoArchiveHTML(){
  let h=memoHeadHTML("📦 アーカイブ");
  h+='<div class="mm-bar"><button class="btn" onclick="memoBack()">‹戻る</button></div>'
   +'<p class="muted">見ないけれど残しておくものです。「解除」で一覧に戻ります。</p><div class="mm-list">';
- if(!folders.length&&!notes.length)h+='<p class="muted ug213">空です。</p>';
+ if(!folders.length&&!notes.length)h+='<p class="muted pad-row">空です。</p>';
  for(const f of folders)
   h+='<div class="mm-row"><span class="mm-name">'+esc(f.name)+"</span>"
    +'<button class="btn small blue" onclick="toggleArchiveMemo(\'folder\',\''+f.id+'\')">解除</button>'
@@ -11861,7 +11861,7 @@ function folderCrumbHTML(currentId,kind){
  return '<div class="mm-crumb"><button class="btn small" onclick="'+backFn+'">‹ 戻る</button>'
   +'<span class="path">現在：'+esc(folderPath(currentId))+"</span>"
   +(kind==="contacts"?'<button class="btn small" onclick="openFolderEdit(\''+currentId+'\')">編集</button>':"")
-  +'<button class="btn small ug212" onclick="'+topFn+'">全体へ</button></div>';
+  +'<button class="btn small ml-auto" onclick="'+topFn+'">全体へ</button></div>';
 }
 /* v10.2.6: リスト（フォルダ）の名前変更・移動・削除。中のものは既存のゴミ箱の仕組みで一緒に隠れ、戻せる */
 function openFolderEdit(id){
@@ -12087,7 +12087,7 @@ function todoMenuHTML(all){
    +'<span class="cnt">'+todoOpenCountIn(f.id)+'</span></button>'
    +'<button type="button" class="listeditbtn" aria-label="「'+esc(f.name)+'」リストを編集" onclick="openFolderEdit(\''+f.id+'\')">編集</button></div>';
  }
- h+='<button type="button" class="mrow ug225" onclick="openTodoListForm()">＋ リストを追加</button>';
+ h+='<button type="button" class="mrow blue-strong" onclick="openTodoListForm()">＋ リストを追加</button>';
  return h+"</div>";
 }
 function openTodoListForm(){
@@ -12223,7 +12223,7 @@ function todoHTML(){
  if(ui.todoEditList){
   h+='<div class="mm-search"><input type="search" id="todo-q" placeholder="Todoを検索" value="'+esc(ui.todoQuery||"")+'" '
    +'oninput="ui.todoQuery=this.value;render();const e=document.getElementById(\'todo-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}"></div>';
-  h+='<div class="chips"><span class="muted ug226">並び：</span>'
+  h+='<div class="chips"><span class="muted self-center">並び：</span>'
    +[["due","期限順"],["pri","重要度順"],["manual","手動"]]
     .map(([id,label])=>'<button type="button" class="chip'+((ui.todoSort||"due")===id?" on":"")+' chip-green" '
      +'onclick="ui.todoSort=\''+id+'\';render()">'+label+"</button>").join("")
@@ -12399,7 +12399,7 @@ function contactRowHTML(c,showPath){
  const meta=[c.phone||"電話番号なし",c.person?"担当："+c.person:"",c.hours?"時間："+c.hours:"",showPath&&c.folderId?"フォルダ："+folderPath(c.folderId):""].filter(Boolean).join("　・　");
  const extra=(c.address?"住所："+c.address:" ")+(c.memo?"　"+c.memo:"");
  return '<div class="mm-row contact-row"'+lpAttrs("contact",c.id)+' onclick="editContact(\''+c.id+'\')"><span class="mm-ico contact-avatar">📇</span><span class="mm-main"><span class="mm-name">'+esc(c.name||"名前なし")+' '+starHTML("contacts",c.id,c.stars)+'</span><span class="mm-meta">'+esc(meta)+'</span>'+(extra.trim()?'<span class="mm-contact-extra">'+esc(extra.trim())+'</span>':"")+'</span>'
-  +(c.phone?'<a class="btn small blue ug227" onclick="event.stopPropagation()" href="tel:'+esc(c.phone.replace(/[^0-9+]/g,""))+'">電話</a>':'<span class="chev">›</span>')
+  +(c.phone?'<a class="btn small blue link-center-fixed" onclick="event.stopPropagation()" href="tel:'+esc(c.phone.replace(/[^0-9+]/g,""))+'">電話</a>':'<span class="chev">›</span>')
   +'</div>';
 }
 /* v10.8.0: 食事・運動と同じく、下の＋から何を追加するか選ぶ */
@@ -12414,7 +12414,7 @@ function contactAddSheetHTML(){
  const cur=validFolderId(ui.contactFolderId,"contacts")?byId(data.folders,ui.contactFolderId):null;
  const inner='<p class="muted u-mb12" >何を追加しますか？'+(cur?'（いま「'+esc(cur.name)+'」の中）':"")+"</p>"
   +'<div class="grid2">'
-  +'<button type="button" class="catbtn mealcard ug228" onclick="pickContactAdd(\'contact\')"><b>連絡先</b><small>名前・電話など</small></button>'
+  +'<button type="button" class="catbtn mealcard chip-pink" onclick="pickContactAdd(\'contact\')"><b>連絡先</b><small>名前・電話など</small></button>'
   +'<button type="button" class="catbtn mealcard chip-orange" onclick="pickContactAdd(\'folder\')"><b>フォルダ</b><small>まとめる場所</small></button>'
   +"</div>";
  return editSheetHTML("📇 追加する","closeContactPick()",inner);
@@ -12470,9 +12470,9 @@ function contactsHTML(){
  if(!inFolder){
  h+='<div class="mm-search"><input type="search" id="contact-q" placeholder="名前・電話番号・住所・担当者・URLで検索" value="'+esc(ui.contactQuery||"")+'" '
   +'oninput="ui.contactQuery=this.value;render();const e=document.getElementById(\'contact-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}"></div>';
- h+='<div class="chips"><span class="muted ug226">並び：</span>'
+ h+='<div class="chips"><span class="muted self-center">並び：</span>'
   +[["pri","重要度順"],["name","名前順"]]
-   .map(([id,label])=>'<button type="button" class="chip'+((ui.contactSort||"pri")===id?" on":"")+' ug228" '
+   .map(([id,label])=>'<button type="button" class="chip'+((ui.contactSort||"pri")===id?" on":"")+' chip-pink" '
     +'onclick="ui.contactSort=\''+id+'\';render()">'+label+"</button>").join("")
   +"</div>";
  }
@@ -12741,10 +12741,10 @@ function morningListHTML(now,inSheet){
 const items=morningItems(now);
 let h='<div class="card">'+(inSheet?"":'<h2 class="h2">朝の確認リスト'+helpBtn("morning")+'</h2>'+helpBox("morning"));
 for(const it of items){
-h+='<div class="row ug229"><span class="grow u-tal" ><b>'
+h+='<div class="row wrap"><span class="grow u-tal" ><b>'
 +(it.done?"✓ ":"")+esc(it.name)+'</b><small>'+esc(it.detail)+'</small></span>';
 if(it.id==="weight"&&!it.done)
-h+='<input type="text" inputmode="decimal" id="morning-weight" placeholder="kg" oninput="formatWeightInput(this)" class="ug230" aria-label="今日の体重">'
+h+='<input type="text" inputmode="decimal" id="morning-weight" placeholder="kg" oninput="formatWeightInput(this)" class="width-96" aria-label="今日の体重">'
 +'<button type="button" class="btn small primary" onclick="addWeight(\'morning-weight\')">記録</button>';
 else if(it.id==="water"&&!it.done)
 h+='<button type="button" class="btn small primary" onclick="addWater(1)">＋1杯</button>';
@@ -12760,13 +12760,13 @@ h+='<button type="button" class="btn small blue" onclick="go(\'schedule\')">見�
 h+="</div>";
 if(it.id==="schedule"&&it.list.length)
 h+=it.list.map(o=>{const done=(o.sched.doneDates||[]).includes(today());
-return '<button type="button" class="schedtap ug231" aria-label="予定の詳細を開く" onclick="openSchedDetail(\''+o.sched.id+"','"+today()+"')\">"+'<span class="tagchip sched">予定</span> <small class="ug232">'+esc(schedTimeText(o))+'</small> <b style="display:inline;font-size:16px;'+(done?"text-decoration:line-through;color:var(--sub)":"")+'">'+(done?"✓ ":"")+esc(o.sched.title)+(done?' <span class="scheddone-label">✓ 完了</span>':"")+'</b></button>' }).join("");
+return '<button type="button" class="schedtap indent-block" aria-label="予定の詳細を開く" onclick="openSchedDetail(\''+o.sched.id+"','"+today()+"')\">"+'<span class="tagchip sched">予定</span> <small class="inline">'+esc(schedTimeText(o))+'</small> <b style="display:inline;font-size:16px;'+(done?"text-decoration:line-through;color:var(--sub)":"")+'">'+(done?"✓ ":"")+esc(o.sched.title)+(done?' <span class="scheddone-label">✓ 完了</span>':"")+'</b></button>' }).join("");
 if(it.id==="todo"&&it.list.length){
-h+=it.list.slice(0,5).map(x=>'<div class="row todorow ug233">'
+h+=it.list.slice(0,5).map(x=>'<div class="row todorow indent-pad">'
 +'<button type="button" class="todocheck" aria-label="Todoを完了にする" onclick="toggleTodo(\''+x.id+'\')"></button>'
-+'<button type="button" class="grow todotap" onclick="editTodo(\''+x.id+'\')">'+(x.isMemo?'<span class="tagchip memo">メモ</span>':'<span class="tagchip todo">Todo</span>')+' <b class="ug234">'+esc(x.text||"")+"</b>"
++'<button type="button" class="grow todotap" onclick="editTodo(\''+x.id+'\')">'+(x.isMemo?'<span class="tagchip memo">メモ</span>':'<span class="tagchip todo">Todo</span>')+' <b class="font-16">'+esc(x.text||"")+"</b>"
 +'<small class="'+(x.due<today()?"due-over":"due-today")+'">'+(x.due<today()?"⚠️ 期限切れ（期限："+dateLabel(x.due)+(x.dueTime?" "+x.dueTime:"")+"）":"期限：今日まで"+(x.dueTime?" "+x.dueTime:""))+"</small></button></div>").join("");
-if(it.list.length>5)h+='<p class="muted ug235">ほか'+(it.list.length-5)+"件</p>";
+if(it.list.length>5)h+='<p class="muted indent">ほか'+(it.list.length-5)+"件</p>";
 }
 }
 if(items.every(i=>i.done))h+='<p class="okline">全部済んでいます⭐</p>';
@@ -12820,11 +12820,11 @@ function exportHTML(){
 const ym=ui.exportMonth||today().slice(0,7);
 const[y,m]=ym.split("-").map(Number);
 return '<details class="acc"><summary>記録の書き出し'+helpBtn("exportText")+'</summary><div class="inner">'+helpBox("exportText")
-+'<div class="btns ug236">'
++'<div class="btns row-between">'
 +'<button type="button" class="btn small" onclick="moveExportMonth(-1)">‹ 前の月</button>'
 +'<b>'+y+"年"+m+'月</b>'
 +'<button type="button" class="btn small" onclick="moveExportMonth(1)">次の月 ›</button></div>'
-+'<textarea id="export-text" readonly class="ug237">'+esc(exportMonthText(ym))+'</textarea>'
++'<textarea id="export-text" readonly class="min-height-180">'+esc(exportMonthText(ym))+'</textarea>'
 +'<button type="button" class="btn blue full" onclick="copyText(document.getElementById(\'export-text\').value)">コピーする</button>'
 +'<p class="muted">メモアプリやChatGPTに貼り付けられます。金額や体重が含まれるので、送る前に確認してください。</p>'
 +myosWeeklyHTML()
@@ -12842,9 +12842,9 @@ return s;
 }
 function copyMyosWeekly(){copyText(myosWeeklyText())}
 function myosWeeklyHTML(){
-return '<div class="ug238"><p class="section-title"><b>My OS連携メモ</b>'
+return '<div class="mt-14"><p class="section-title"><b>My OS連携メモ</b>'
 +helpBtn("myos")+'</p>'+helpBox("myos")
-+'<textarea id="myos-text" readonly class="ug239">'+esc(myosWeeklyText())+'</textarea>'
++'<textarea id="myos-text" readonly class="min-height-76">'+esc(myosWeeklyText())+'</textarea>'
 +'<button type="button" class="btn blue full" onclick="copyMyosWeekly()">My OS用の一文をコピー</button></div>';
 }
 const DEVICE_CHECKS=[
@@ -13005,12 +13005,12 @@ function kaigishitsuHTML(){
  const notes=UPDATE_HISTORY.slice(0,3).map(u=>'<div class="card"><b>'+esc(u[1])+'</b> <small>'+esc(u[0])+'</small><p>'+esc(u[2])+'</p></div>').join("");
  return appHeadHTML({title:"会議室"})
   +'<div class="card"><h3>Gemini会議室へ投稿</h3><button type="button" class="btn full ug39" onclick="window.open(diaryURL(),&#39;_blank&#39;)">過去の投稿を見る（大会議室）</button>'
-  +'<div class="ug240">'
+  +'<div class="row-wrap-gap">'
   +tags.map(t=>'<button type="button" class="chip" onclick="ui.kTag='+jsArg(t)+';render()">'+t+'</button>').join("")+'</div>'
-  +'<textarea id="k-memo" rows="4" class="ug241" placeholder="要望・気づきメモ" oninput="ui.kMemo=this.value">'+esc(ui.kMemo||"")+'</textarea>'
+  +'<textarea id="k-memo" rows="4" class="width-full" placeholder="要望・気づきメモ" oninput="ui.kMemo=this.value">'+esc(ui.kMemo||"")+'</textarea>'
   +'<button type="button" class="btn primary full" onclick="copyGeminiRequest()">依頼文をコピー（Gemini会議室用）</button>'
-  +'<a class="btn full ug242" href="https://gemini.google.com/" target="_blank" rel="noopener">Geminiを開く</a></div>'
-  +'<h3 class="ug243">Muse会議室（最新アプデ報告）</h3>'+notes;
+  +'<a class="btn full block-center-top" href="https://gemini.google.com/" target="_blank" rel="noopener">Geminiを開く</a></div>'
+  +'<h3 class="margin-heading">Muse会議室（最新アプデ報告）</h3>'+notes;
 }
 function copyGeminiRequest(){
  const layout=homeLayout();
@@ -13097,6 +13097,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.27","内部構造整理：ug211からug245を意味付け。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.26","内部構造整理：ug176からug210を意味付け。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.25","内部構造整理：ug141からug175を意味付け。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.24","内部構造整理：ug107からug140を意味付け。既存の記録はそのまま"],
@@ -13208,7 +13209,7 @@ function diaryURL(){try{return location.origin+location.pathname.replace(/[^/]*$
 function updateHistoryHTML(){
  let h='<details class="acc"><summary>アップデート記録'+helpBtn("updateHistory")+'</summary><div class="inner">'+helpBox("updateHistory");
  h+='<p class="muted">過去にこんな作業をしました。新しい順です。<br>作業開始は2026年12月16日未明（0時ごろの依頼から）で、同日19時台までにv8.7.2まで来ています。今日一日でここまで進みました。</p>';
- h+='<div class="btns ug244"><button type="button" class="btn blue" onclick="copyUpdateHistory()">コピーする</button></div>';
+ h+='<div class="btns margin-10"><button type="button" class="btn blue" onclick="copyUpdateHistory()">コピーする</button></div>';
  let lastDate="",histIndex=0;
  for(const [date,ver,text] of UPDATE_HISTORY){
   if(date!==lastDate){h+='<div class="hist-date ug9"><span>'+esc(date)+'</span><button type="button" class="btn small blue" onclick="copyUpdateHistoryDate(\''+esc(date)+'\')">'+histDateLabel(date)+'</button></div>';lastDate=date;histIndex=0}
@@ -13288,7 +13289,7 @@ function imageAuditHTML(){let h='<details class="acc"><summary>画像で確認�
 function settingsHTML(){
  let h=headerHTML("設定");
  
- h+='<div class="card"><p class="ug245">● '+esc(weeklyResetLabel())+'</p>'
+ h+='<div class="card"><p class="title-18-strong">● '+esc(weeklyResetLabel())+'</p>'
   +'<p class="muted note-top">museの週間リセットです。毎週、同じ曜日と時刻に自動で進みます。</p></div>';
  const p=data.profile;
  h+='<div class="set-group">プロフィール</div>';
@@ -14997,41 +14998,41 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .field-flex-150{flex:2 1 150px}
 .card-outline-bg-12{box-shadow:none;border:3px solid var(--line);margin-top:12px;background:var(--bg)}
 .font-30{font-size:30px}
-.ug211{text-decoration:none;display:flex;align-items:center;justify-content:center}
-.ug212{margin-left:auto}
-.ug213{padding:10px 4px}
-.ug214{--c:#5aa7c2}
-.ug215{--c:#7fb069}
-.ug216{text-decoration:none}
-.ug217{--c:#d9a93a}
-.ug218{flex:2;min-width:0}
-.ug219{margin-top:9px}
-.ug220{flex:2 1 200px;min-width:0}
-.ug221{border-top:0;padding-top:0;margin-top:0}
-.ug222{margin:8px 0 0;font-size:16px;font-weight:900}
-.ug223{width:100%;box-sizing:border-box;margin-top:10px}
-.ug224{background:var(--surface);color:var(--sub)}
-.ug225{color:var(--blue-d);font-weight:900}
-.ug226{align-self:center;font-weight:800}
-.ug227{text-decoration:none;text-align:center;flex:none}
-.ug228{--c:#d97bb5}
-.ug229{flex-wrap:wrap}
-.ug230{width:96px;flex:none}
-.ug231{display:block;margin:2px 0 2px 44px}
-.ug232{display:inline}
-.ug233{margin:4px 0 4px 36px;padding:6px 8px}
-.ug234{font-size:16px}
-.ug235{margin:2px 0 2px 44px}
-.ug236{align-items:center;justify-content:space-between}
-.ug237{min-height:180px}
-.ug238{margin-top:14px}
-.ug239{min-height:76px}
-.ug240{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.ug241{width:100%}
-.ug242{display:block;text-align:center;margin-top:8px}
-.ug243{margin:16px 4px 8px}
-.ug244{margin:10px 0}
-.ug245{margin:0;font-size:18px;font-weight:900}
+.link-center{text-decoration:none;display:flex;align-items:center;justify-content:center}
+.ml-auto{margin-left:auto}
+.pad-row{padding:10px 4px}
+.chip-sky{--c:#5aa7c2}
+.chip-leaf{--c:#7fb069}
+.no-underline{text-decoration:none}
+.chip-gold{--c:#d9a93a}
+.flex-2-min{flex:2;min-width:0}
+.mt-9{margin-top:9px}
+.field-flex-200{flex:2 1 200px;min-width:0}
+.no-top-border{border-top:0;padding-top:0;margin-top:0}
+.strong-note{margin:8px 0 0;font-size:16px;font-weight:900}
+.full-top{width:100%;box-sizing:border-box;margin-top:10px}
+.btn-sub{background:var(--surface);color:var(--sub)}
+.blue-strong{color:var(--blue-d);font-weight:900}
+.self-center{align-self:center;font-weight:800}
+.link-center-fixed{text-decoration:none;text-align:center;flex:none}
+.chip-pink{--c:#d97bb5}
+.wrap{flex-wrap:wrap}
+.width-96{width:96px;flex:none}
+.indent-block{display:block;margin:2px 0 2px 44px}
+.inline{display:inline}
+.indent-pad{margin:4px 0 4px 36px;padding:6px 8px}
+.font-16{font-size:16px}
+.indent{margin:2px 0 2px 44px}
+.row-between{align-items:center;justify-content:space-between}
+.min-height-180{min-height:180px}
+.mt-14{margin-top:14px}
+.min-height-76{min-height:76px}
+.row-wrap-gap{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.width-full{width:100%}
+.block-center-top{display:block;text-align:center;margin-top:8px}
+.margin-heading{margin:16px 4px 8px}
+.margin-10{margin:10px 0}
+.title-18-strong{margin:0;font-size:18px;font-weight:900}
 .ug246{margin:12px 0 6px}
 .ug247{text-decoration:none;text-align:center}
 .ug248{white-space:pre-line}
