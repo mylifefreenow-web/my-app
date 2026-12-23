@@ -3953,7 +3953,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.36.96";
+const APP_VERSION="v10.36.97";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -8980,10 +8980,7 @@ function numPadHTML(id,opts){
  const open=ui.numPad===id;
  let h='<div class="numpad"><button type="button" class="chip'+(open?" on":"")+' ug30" onclick="toggleNumPad(\''+id+'\')">'+(opts.label||"数字")+"をボタンで入力"+(open?"（閉じる）":"")+"</button>";
  if(open){
-  const keys=["7","8","9","4","5","6","1","2","3","0"];
-  if(opts.decimal)keys.push(".");
-  if(opts.money)keys.push("00");
-  keys.push("back","C");
+  const keys=["back","C","%","÷","7","8","9","×","4","5","6","−","1","2","3","+","+/-","0",".","="];
   h+='<div class="numpadkeys">'+keys.map(k=>
    '<button type="button" class="numpadkey'+(k==="back"||k==="C"?" fn":"")+'" aria-label="数字ボタン '+k+'" onclick="numPadKey(\''+id+"','"+k+"',"+(opts.decimal?"true":"false")+","+(opts.money?"true":"false")+')">'
    +(k==="back"?"⌫":k)+"</button>").join("")+"</div>";
@@ -9004,7 +9001,15 @@ function numPadApply(cur,key,decimal,money){
 }
 function numPadKey(id,key,decimal,money){
  const el=$(id);if(!el)return;
- el.value=numPadApply(el.value,key,decimal,money);
+ ui.calc=ui.calc||{};const c=ui.calc[id]=ui.calc[id]||{};
+ const cur=parseFloat(String(el.value||"").replace(/,/g,""))||0;
+ const calc=(a,op,b)=>op==="+"?a+b:op==="−"?a-b:op==="×"?a*b:op==="÷"?(b?a/b:0):b;
+ if(["+","−","×","÷"].includes(key)){c.acc=c.op?calc(c.acc||0,c.op,cur):cur;c.op=key;c.wait=true}
+ else if(key==="="){if(c.op){let r=calc(c.acc||0,c.op,cur);r=Math.round(r*100)/100;el.value=money?fmtAmt(String(Math.round(r))):String(r);c.acc=r;c.op="";c.wait=true}}
+ else if(key==="%"){let r=cur/100;el.value=money?fmtAmt(String(Math.round(r))):String(r)}
+ else if(key==="+/-"){el.value=String(-cur)}
+ else if(key==="C"){c.acc=0;c.op="";c.wait=false;el.value=""}
+ else{if(c.wait){el.value="";c.wait=false}el.value=numPadApply(el.value,key,true,money)}
  if((el.getAttribute("oninput")||"").includes("formatWeightInput"))formatWeightInput(el);
  try{el.dispatchEvent(new Event("input",{bubbles:true}))}catch(e){}
 }
@@ -12827,9 +12832,9 @@ function tutorialOff(){
  return data.tutorialOff;
 }
 function tutorialEnabled(n){const o=tutorialOff();return !o.all&&!o[tutorialGroupOf(n)]}
-function setTutorialOff(key,on){const o=tutorialOff();o[key]=!on;data.tutorialPrefsInitialized=true;save();render()}
+function setTutorialOff(key,on){const o=tutorialOff();o[key]=!on;data.tutorialPrefsInitialized=true;ui.openTutorial=true;const y=window.scrollY||0;save();render();requestAnimationFrame(()=>window.scrollTo(0,y))}
 function tutorialSettingsHTML(){
- const o=tutorialOff();let start=1;let h='<details class="acc"><summary>チュートリアル（100ステージ）</summary><div class="inner">';
+ const o=tutorialOff();let start=1;let h='<details class="acc"'+(ui.openTutorial?" open":"")+' ontoggle="ui.openTutorial=this.open"><summary>チュートリアル（100ステージ）</summary><div class="inner">';
  h+='<div class="switchrow"><label class="switch"><input type="checkbox" '+(!o.all?"checked":"")+' onchange="setTutorialOff(\'all\',this.checked)"><span class="track"></span></label><span>100まとめて</span><span class="switch-state">'+(!o.all?"ON":"OFF")+'</span></div>';
  for(const [g,c] of TUTORIAL_GROUPS){
   const stages=TUTORIAL_STAGES.slice(start-1,start-1+c);
@@ -13033,6 +13038,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.36.97","電卓をiPhone純正風の小さめ4列にし、チュートリアルON/OFFで閉じないよう修正。既存の記録はそのまま"],
  ["2026年12月23日","v10.36.96","更新中の表示を3.5秒に延ばして余韻を持たせた。既存の記録はそのまま"],
  ["2026年12月23日","v10.36.95","更新ボタンのクラス名の重なりを修正。既存の記録はそのまま"],
  ["2026年12月23日","v10.36.94","今すぐ更新ボタンの文字を見えるようにし、更新中表示に余韻を持たせた。既存の記録はそのまま"],
@@ -15199,7 +15205,7 @@ html[data-bg-theme="dark"] .muted,html[data-bg-theme="dark"] .sub,html[data-bg-t
 
 /* --- btn-fix --- */body .btn.primary{background:var(--ios-bg);color:var(--ios-blue);border:0;box-shadow:none}
 /* --- numpad-consolidated --- */
-.numpadkeys{max-width:340px;margin:8px auto;gap:10px}
+.numpad .numpadkeys{grid-template-columns:repeat(4,minmax(0,1fr));max-width:300px;margin:8px auto;gap:8px}body .numpadkey.op{background:#FF9500;color:#fff}body .numpadkey{font-size:24px}
 body .numpadkey{border-radius:50%;aspect-ratio:1;min-height:0;background:#333;color:#fff;box-shadow:none;font-weight:400;font-size:28px}
 body .numpadkey.fn{background:#A5A5A5;color:#000}
 
