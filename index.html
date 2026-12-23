@@ -3903,7 +3903,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.72";
+const APP_VERSION="v10.37.73";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7728,9 +7728,9 @@ function mealPasteHTML(){
   +'><summary>貼り付けで記録'+(mp.items&&mp.items.length?"（"+mp.items.length+"品・"+num(mealPasteTotal())+"kcal）":"")
   +helpBtn("mealPaste")+'</summary><div class="inner">'+helpBox("mealPaste");
  h+='<p class="muted mb-8">外食の写真をモコのチャットに送ると、品名とカロリーを貼れる形で返します。ここに貼って「読み取る」を押すと、1つずつ確認・修正・削除してから記録できます。</p>';
- h+='<div class="field"><span>どの食事？（'+dateLabel(ui.mealDate)+'）</span><div class="chips">'
-  +MEAL_TYPES.map(([id])=>'<button type="button" class="chip'+(mp.type===id?" on":"")+'" style="--c:'+MEAL_META[id].color+'" onclick="pickMealPasteType(\''+id+'\')">'+MEAL_META[id].name+"</button>").join("")
-  +"</div></div>";
+ h+='<label class="field"><span>どの食事？（'+dateLabel(ui.mealDate)+'）</span><select onchange="pickMealPasteType(this.value)">'
+  +MEAL_TYPES.map(([id])=>'<option value="'+id+'"'+(mp.type===id?" selected":"")+">"+MEAL_META[id].name+"</option>").join("")
+  +"</select></label>";
  h+='<label class="field"><span>品名とカロリー（1行に1品目・薄い文字は例です）</span>'
   +'<textarea id="mp-text" rows="4" placeholder="例）ラーメン 650kcal&#10;例）餃子 300kcal">'+esc(mp.text)+'</textarea></label>';
  h+='<div class="btns"><button type="button" class="btn blue flex-2" onclick="parseMealPaste()">読み取る</button>'
@@ -11868,11 +11868,9 @@ function todoHTML(){
     .map(([label,v])=>'<button type="button" class="chip'+((f.due||"")===v?" on":"")+' chip-orange" '
      +'onclick="setTodoDueQuick(\''+v+'\')">'+label+"</button>").join("")
    +"</div>"+todoCalendarHTML(f.due||"")+"</div>"
-   +'<div class="field"><span>繰り返し</span><div class="chips">'
-   +[["none","繰り返さない"],["daily","毎日"],["weekly","毎週"],["monthly","毎月"]]
-    .map(([id,name])=>'<button type="button" class="chip'+((f.repeat||"none")===id?" on":"")+' chip-green" '
-     +'onclick="syncTodoForm();ui.todoForm.repeat=\''+id+'\';render()">'+name+"</button>").join("")
-   +"</div></div>"
+   +'<label class="field"><span>繰り返し</span><select onchange="syncTodoForm();ui.todoForm.repeat=this.value;render()">'
+   +[["none","繰り返さない"],["daily","毎日"],["weekly","毎週"],["monthly","毎月"]].map(([id,name])=>'<option value="'+id+'"'+((f.repeat||"none")===id?" selected":"")+">"+name+"</option>").join("")
+   +"</select></label>"
    +'<div class="field"><span>期限の時刻（任意）（'+(f.dueTime||"時刻なし")+'）</span>'
    +timePickerHTML(f.dueTime||"","pickTodoHour(","pickTodoMinute(","pickTodoTime('')")
    +'</div>'
@@ -12783,6 +12781,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.73","食事・Todo繰り返し・性別をメニュー選択にした。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.72","返済の支払い口座をメニュー選択にした。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.71","メモ設定の文字サイズと並び順をメニュー選択にした。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.70","監査の画像添付とMy OS関係を削除した。既存の記録はそのまま"],
@@ -13027,8 +13026,8 @@ function settingsHTML(){
  h+='<details class="acc"'+(ui.profileOpen?" open":"")+' ontoggle="ui.profileOpen=this.open"><summary>プロフィールと体重'+helpBtn("settingsProfile")+'</summary><div class="inner">'+helpBox("settingsProfile")
   +'<div class="grid2"><label class="field"><span>生まれ年</span><input type="number" inputmode="numeric" id="pf-birth" value="'+esc(p.birthYear)+'" placeholder="例：1976"></label>'
   +'<label class="field"><span>身長 cm</span><input type="number" inputmode="decimal" id="pf-height" value="'+esc(p.height)+'"></label></div>'
-  +'<div class="field"><span>性別</span><div class="chips">'
-  +[["male","男性"],["female","女性"],["","回答しない"]].map(([id,name])=>'<button type="button" class="chip'+(p.sex===id?" on":"")+'" onclick="syncProfileInputs();data.profile.sex=\''+id+"';save();render()\">"+name+"</button>").join("")+"</div></div>"
+  +'<label class="field"><span>性別</span><select onchange="syncProfileInputs();data.profile.sex=this.value;save();render()">'
+  +[["male","男性"],["female","女性"],["","回答しない"]].map(([id,name])=>'<option value="'+id+'"'+(p.sex===id?" selected":"")+">"+name+"</option>").join("")+"</select></label>"
   +'<div class="grid2"><label class="field"><span>体重 kg</span><input type="text" inputmode="decimal" id="pf-weight" oninput="formatWeightInput(this)" value="'+esc(latestWeight()||"")+'" placeholder="例：65.5"></label>'
   +'<label class="field"><span>目標体重 kg</span><input type="text" inputmode="decimal" id="pf-goal" oninput="formatWeightInput(this)" value="'+esc(p.goalWeight)+'"></label></div>'
   +'<div class="grid2"><label class="field"><span>都道府県</span><input type="text" id="pf-pref" value="'+esc(p.prefecture||"")+'" placeholder="例：○○県"></label>'
