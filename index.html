@@ -1529,7 +1529,7 @@ html[data-font="large"] .formactions>.btn.wide{min-height:48px!important;font-si
 .formactions>.btn.danger{flex:1.1 1 28%}
 .formactions>.btn.wide{flex:1 1 44%}
 /* v10.10.7: 入力シートの登録・戻るボタンは内容に重ねず、シートの末尾に置く。
-   家計簿用に192px浮かせる古い指定でカテゴリの上に重なっていたため、全シート共通で固定を外す。
+   お金用に192px浮かせる古い指定でカテゴリの上に重なっていたため、全シート共通で固定を外す。
    金額・カロリーのバー（livebar）は入力中に数字が見えるよう下部表示のまま */
 .edit-sheet .formactions{position:static;bottom:auto}
 
@@ -2307,7 +2307,7 @@ function normalizeData(d){
 function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return seed();return normalizeData(JSON.parse(raw))}catch(e){storageOK=false;window.__LOAD_FAILED=true;return seed()}}
 let data=load();
 /* v3.2.1: ゴミ箱の自動削除（削除から30日経過で完全削除）。
-   対象は家計簿・食事・運動・予定・メモ・リスト・Todo・連絡帳・フォルダのすべて。
+   対象はお金・食事・運動・予定・メモ・リスト・Todo・連絡帳・フォルダのすべて。
    フォルダが期限切れの場合は中身（サブフォルダ・メモ・Todo・連絡先）も一緒に消す。 */
 function purgeOldTrash(){
  const limit=addDays(today(),-30);
@@ -2328,7 +2328,7 @@ function purgeOldTrash(){
 }
 purgeOldTrash();
 /* v7.5.1: 保存失敗を全経路で共通に扱う。
-   家計簿・予定・運動・食事・メモ・Todo・連絡帳・設定・かんたん入力等は
+   お金・予定・運動・食事・メモ・Todo・連絡帳・設定・かんたん入力等は
    すべてこの save() を通る。失敗時は成否を返し、警告バナーを出し続け、
    成功トースト／お祝い表示を出さない（toast/celebrate 側で抑止）。
    保存方式は localStorage のまま変更しない。 */
@@ -3007,7 +3007,7 @@ function saveHogoSettings(){
 }
 /* ---------- v5.5.0: 返済ページ ----------
    元金（初期値250,000円・編集可能）・利息なし。
-   返済の記録は家計簿の支出（返済カテゴリ）と連動でき、残高不足チェックも適用する。
+   返済の記録はお金の支出（返済カテゴリ）と連動でき、残高不足チェックも適用する。
    アドバイスは「実質あと使える額」から見た目安で、断定的な金融助言にはしない。 */
 function debtData(){
  if(!data.debt||typeof data.debt!=="object"||Array.isArray(data.debt))data.debt={principal:0,payments:[]};
@@ -3216,7 +3216,7 @@ function saveDebtPayment(){
 function deleteDebtPayment(id){
  const d=debtData();
  const p=d.payments.find(x=>x.id===id);if(!p)return;
- if(!confirmDelete("返済の記録 "+yen(p.amount||0)+(isValidDateString(p.date)?"（"+dateLabel(p.date)+"）":""),"金額と日付の履歴が消えます"+(p.txId?"\n家計簿の支出もゴミ箱へ移します。":""),undefined,()=>deleteDebtPayment(id)))return;
+ if(!confirmDelete("返済の記録 "+yen(p.amount||0)+(isValidDateString(p.date)?"（"+dateLabel(p.date)+"）":""),"金額と日付の履歴が消えます"+(p.txId?"\nお金の支出もゴミ箱へ移します。":""),undefined,()=>deleteDebtPayment(id)))return;
  if(p.txId){const t=byId(data.transactions,p.txId);if(t)t.deletedAt=new Date().toISOString()}
  d.payments=d.payments.filter(x=>x.id!==id);
  if(ui.debtForm&&ui.debtForm.id===id){ui.debtForm=null;ui.debtFormOpen=false}
@@ -3264,7 +3264,7 @@ function debtHTML(){
  const pays=debtPayments();
  h+='<div class="card"><h2 class="h2">返済の履歴（'+pays.length+'件）</h2>';
  h+=pays.length?pays.map(p=>'<div class="row rowtap" onclick="editDebtPayment(\''+p.id+'\')"><span class="grow u-tal" ><b>'+yen(p.amount)+'</b><small>'
-   +dateLabel(p.date)+(p.linked?"・"+accName(p.accountId)+"から支出":"・家計簿連動なし")+(p.memo?"／"+esc(p.memo):"")
+   +dateLabel(p.date)+(p.linked?"・"+accName(p.accountId)+"から支出":"・お金連動なし")+(p.memo?"／"+esc(p.memo):"")
    +'</small></span><span class="chev">›</span></div>').join("")
   :emptyHTML("まだ返済の記録がありません。");
  h+='</div>';
@@ -3276,7 +3276,7 @@ function debtSheetHTML(){
   +debtAmountScrollHTML(Number(f.amount)||0,"syncDebtForm();ui.debtForm.amount={v};render()")
   +'<label class="field"><span>日付</span><input type="date" id="debt-date" value="'+esc(f.date)+'"></label>'
   +'<div class="switchrow"><label class="switch"><input type="checkbox" '+(f.linked?"checked":"")+' onchange="setDebtLinked(this.checked)"><span class="track"></span></label>'
-   +'<span>家計簿に支出として記録する</span><span class="switch-state">'+(f.linked?"ON":"OFF")+'</span></div>';
+   +'<span>お金に支出として記録する</span><span class="switch-state">'+(f.linked?"ON":"OFF")+'</span></div>';
  if(f.linked){
   h+='<div class="field"><span>支払い口座</span>'+accChips(f.accountId,"pickDebtAccount")+'</div>';
   const existing=f.id?debtData().payments.find(p=>p.id===f.id):null;
@@ -3538,7 +3538,7 @@ function budgetDebitsHTML(){
  let h='<div class="card"><details class="acc" ontoggle="ui.budgetDebitsOpen=this.open"'+(ui.budgetDebitsOpen?" open":"")+'>'
   +'<summary>引き落とし（'+list.length+'件・合計 '+yen(budgetDebitsTotal())+'）</summary><div class="inner">';
  h+=list.length?list.map(d=>'<div class="row"><span class="grow u-tal" ><b>'+esc(d.name||"")+'</b><small>毎月'+esc(d.day||"")+'日</small></span><b>'+yen(Number(d.amount)||0)+'</b></div>').join("")
-  :'<p class="muted">登録済みの引き落としはありません。家計簿の「固定費・引き落とし・集計」から登録できます。</p>';
+  :'<p class="muted">登録済みの引き落としはありません。お金の「固定費・引き落とし・集計」から登録できます。</p>';
  h+='<div class="row"><span class="grow u-tal" ><b>引き落としを支出合計に含める</b></span>'
   +'<label class="switch home-switch"><input type="checkbox" '+(budgetData().includeDebits?"checked ":"")
   +'aria-label="引き落としを支出合計に含める" onchange="budgetToggleDebits(this.checked)"><span class="track"></span></label></div>';
@@ -3570,7 +3570,7 @@ if(t){const d=budgetTotal();t.textContent=(d<0?"−":"")+yen(Math.abs(d))}
 function budgetHTML(){
 const items=budgetData().items;
 let h=appHeadHTML({title:"📒 簡易家計簿"});
-h+='<div class="card"><p class="muted u-m0" >目安をメモするページです。ここに入れた金額は、家計簿・残高・使えるお金など、ほかの画面には反映されません。</p></div>';
+h+='<div class="card"><p class="muted u-m0" >目安をメモするページです。ここに入れた金額は、お金・残高・使えるお金など、ほかの画面には反映されません。</p></div>';
 const section=(kind,label)=>{
 const list=items.filter(x=>x.kind===kind);
 let x='<div class="card"><p class="group-label mt-0">'+label+'</p>';
@@ -3740,7 +3740,7 @@ function swipeTargetId(dir){
  return (j<0||j>=order.length)?"":order[j];
 }
 /* メニュー表示中・順番にない画面（設定・検索・傾向）では切替しない。
-   入力シート（予定・家計簿・食事・運動・Todo・連絡帳など）の中でも切替できる。
+   入力シート（予定・お金・食事・運動・Todo・連絡帳など）の中でも切替できる。
    移動先では go() がそのページの入力状態を閉じるので、シートが残ることはない。 */
 function swipeNavBlocked(){
  if(!swipeNavOn())return true;
@@ -3830,7 +3830,7 @@ function copyAppLink(){
 }
 /* v10.14.1: アカウント不要の簡単なアクセス数。
    記録がある端末は持ち主として数えず、記録のない端末が開いたときだけ1日1回数える。
-   数えるのは回数だけで、予定・家計簿・メモなどの記録は送らない。
+   数えるのは回数だけで、予定・お金・メモなどの記録は送らない。
    外部の無料カウンターを使うため、数字は目安（botやいたずらで増えることもある）。 */
 const ACCESS_COUNTER_NS="mylife-0783f56057f711feb34212c8";
 const ACCESS_OWNER_KEY=KEY+"-owner-device";
@@ -3880,7 +3880,7 @@ function accessCounterHTML(){
  const owner=accessCounterIsOwner();
  let h='<details class="acc"><summary>自分以外のアクセス</summary><div class="inner">';
  h+='<p class="muted">公開URLを、記録のない端末が開いた回数の目安です。1つの端末では1日1回だけ数えます。</p>';
- h+='<p class="muted">数えるのは回数だけで、予定・家計簿・メモなどの記録は送りません。botなどで増えることもあります。</p>';
+ h+='<p class="muted">数えるのは回数だけで、予定・お金・メモなどの記録は送りません。botなどで増えることもあります。</p>';
  h+='<p class="muted">'+(owner?"この端末は自分として数えていません。":"この端末は、まだ自分として登録されていません。")+'</p>';
  h+='<button type="button" class="btn primary full" onclick="loadAccessCounts()">アクセス数を見る</button>';
  if(!owner)h+='<button type="button" class="btn full u-mt10"  onclick="markOwnerDevice()">この端末は自分として数えない</button>';
@@ -3903,7 +3903,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.62";
+const APP_VERSION="v10.37.63";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -3918,7 +3918,7 @@ const PAGE_GUIDES={
  contacts:"追加は下の＋から。連絡先・フォルダを選べます。電話ボタンでそのまま掛けられます",
  settings:"プロフィール・表示・バックアップはここ。探しものは上の検索も使えます",
  trend:"食事・運動・体重の流れを見て、次に直すところを決めるページです",
- search:"メモ・予定・家計簿・連絡帳・Todoをまとめて探せます"
+ search:"メモ・予定・お金・連絡帳・Todoをまとめて探せます"
 };
 function pageGuideHTML(){
  if(tab!=="home")return "";
@@ -4163,7 +4163,7 @@ const HELP_TEXT={
  balance:"摂取は食事で入ったカロリー、消費は体を動かすために使った目安です。差し引きがマイナスなら、消費の方が多い日です。例：「あと300kcal」は、目安まであと300kcal食べられるという意味です。",
  weight:"733のように連続で打つと、73.3と自動で小数点が入ります。今日の分は、朝と夕方で変わっても確認なしで上書き更新できます。日付を選ぶと、過去の体重も記録できます（初期値は今日）。体重は毎日だいたい同じ時間に測ると比べやすくなります。1日で少し増減しても、水分などで変わるので、数日の流れを見てください。",
  trend:"直近の食事・運動・体重から、目標に近づいているかを見ます。✅は良い流れ、⚠️は見直すとよい点、ℹ️は知っておくとよいことです。数字は目安です。基礎代謝や運動消費も推定値なので、体調が気になるときは医師などに相談してください。",
- quickinput:"「書く」は気軽な一文で伝える方法です。例：「電気代 口座 5000」「自販機 缶コーヒー」「コンビニ タバコ 600」のように、品名・支払い方法・金額を書くと、カテゴリと口座を読み取って家計簿に入れます。違ったら確認画面でタップして直せます。口座が書かれていないときは、確認画面で「支払いはどれ？」と聞きます。「明日 10時 予定」「散歩 20分」のような予定・運動も読み取れます。",
+ quickinput:"「書く」は気軽な一文で伝える方法です。例：「電気代 口座 5000」「自販機 缶コーヒー」「コンビニ タバコ 600」のように、品名・支払い方法・金額を書くと、カテゴリと口座を読み取ってお金に入れます。違ったら確認画面でタップして直せます。口座が書かれていないときは、確認画面で「支払いはどれ？」と聞きます。「明日 10時 予定」「散歩 20分」のような予定・運動も読み取れます。",
   countdown:"イベント・病院・注射・更新など、種類で対象にした予定を1年先まで見られます。予定の種類で、カウントダウンに入れるかどうかを変えられます。",
  schedRange:"今日・明日・1週間・今月・来月で絞って見られます。「予定」と「Todo（期限）」に分かれて出ます。Todoの○をタップすると完了になり、Todoページにも反映されます。期限切れのTodoは今日のところに出ます。下の＋で予定を追加し、予定をタップすると下から編集シートが開きます。",
  schedDateTime:"開始か終了の日付を押すとカレンダーが開きます。時刻は1時間ごとの横スクロール（今の時間から表示します）で時を選び、時を選ぶと「○時ちょうど（:00）」になり、分は下の「+15分／+30分／+45分」で足せます。選んでいる側（開始／終了）に入ります。時刻が決まっていない予定は「時刻なし」で大丈夫です。",
@@ -4186,7 +4186,7 @@ const HELP_TEXT={
  financeCategory:"何のためのお金かを選びます。新規の記録では、間違えて記録しないよう種類もカテゴリも最初は何も選ばれていません。よく使うカテゴリと口座は、使っていくうちに前に出てくるようになります。収入と支出のカテゴリは分かれているので、間違えにくくなっています。家賃・管理費（一括）は、内訳を入れると1件の引き落としとして記録されます。",
  financeAccount:"お金が入る口座、または出ていく口座を選びます。新規の記録では口座も最初は未選択で、品名（カテゴリ）・値段（金額）・支払い方法が足りないまま登録すると、ポップアップで足りないものを知らせます。残高が足りない支出や振替は、間違い防止のため登録できません。クレジットカードは後払いなので対象外です。",
  charge:"チャージは振替として記録します。業務スーパー・エコスとPASMOは現金のみ、PayPayは銀行口座からの手動チャージです。例：現金1,000円を業務スーパーに入れると、現金が1,000円減り、業務スーパーが1,000円増えます。使ったときは支出で記録してください。",
- shopping:"買い物カートは、買うものを先に入れておいて、買ったら支出として登録する欄です。開くと「どこで買いますか？」から始まり、店→品名・個数・金額→カテゴリ→確認の順に進みます。選択肢にない店は「その他」を押して店名を入力できます。個数は1〜5個から選べ、金額は個数に合わせてその場で合計されます。例：「コンビニ・あんぱん2個・120円・食費」。確認画面で「食費に240円計上します」と出て、「決定」を押すと家計簿へ記録されます。品名の横の削除ボタンで消せます。",
+ shopping:"買い物カートは、買うものを先に入れておいて、買ったら支出として登録する欄です。開くと「どこで買いますか？」から始まり、店→品名・個数・金額→カテゴリ→確認の順に進みます。選択肢にない店は「その他」を押して店名を入力できます。個数は1〜5個から選べ、金額は個数に合わせてその場で合計されます。例：「コンビニ・あんぱん2個・120円・食費」。確認画面で「食費に240円計上します」と出て、「決定」を押すとお金へ記録されます。品名の横の削除ボタンで消せます。",
  memoPin:"ピン留めすると、大切なメモが上の「ピン留め」に集まります。★4つ以上の重要なフォルダとメモは、メモページを開いたらすぐ見える上の「重要」に出ます（折りたたみの中には隠れません）。",
  memoDue:"メモに期限を付けると、そのメモがTodoリストにも出ます（「メモ」の印つき）。メモ自体は消えません。Todo側で完了にチェックを入れると、メモ側にも「完了」が付きます。期限を外すとTodoからは消えます。予定ページ・ホーム・朝の確認リスト・バッジにも一緒に出ます。",
  memoLock:"ロックすると、間違って編集・移動・削除できなくなります。パスワードではありません。「ロック解除」を押すと、いつでも解除できます。",
@@ -4198,7 +4198,7 @@ const HELP_TEXT={
  settingsProfile:"生まれ年・身長・体重・目標体重から、摂取カロリーの目安を計算します。体重が変わったら、ホームか設定で記録し直してください。都道府県・市区町村を入れると、ホームにその場所の今日の天気が出ます。天気の取得のときだけ、県・市の名前が天気サービス（Open-Meteo）に送られます。住所の番地までは入れないでください。",
  weather:"プロフィールの都道府県・市区町村の天気です。ウェザーニュースのデータではなく、無料の天気サービス（Open-Meteo）から取得します。今の天気と気温が出て、「1時間ごとの天気を見る」を押すと、時刻・天気・降水量と降水確率・気温・風の表が開き、横にスクロールできます。結果は端末の中に保存して3時間は再利用するので、毎回は通信しません。右のボタンで今すぐ更新できます。通信できないときは、前回の天気か、短い案内が出ます。",
  initialBalance:"アプリを使い始めた時点で、各口座にあった金額です。例：財布に3,000円あったら、現金の初期残高は3,000円です。あとの収入・支出で残高が変わります。",
- backup:"記録はこの端末の中に保存されます。バックアップを保存しておくと、機種変更や間違って消したときに復元できます。保存したときは予定・食事・運動・家計簿などの件数が出て、復元したときに同じ件数か比べます。中身の照合番号も一緒に入るので、ファイルが壊れていないかも分かります。復元すると今の記録と置き換わりますが、復元前の記録は端末の中に控えとして残るので、間違えたら「復元前の控えに戻す」で戻せます。",
+ backup:"記録はこの端末の中に保存されます。バックアップを保存しておくと、機種変更や間違って消したときに復元できます。保存したときは予定・食事・運動・お金などの件数が出て、復元したときに同じ件数か比べます。中身の照合番号も一緒に入るので、ファイルが壊れていないかも分かります。復元すると今の記録と置き換わりますが、復元前の記録は端末の中に控えとして残るので、間違えたら「復元前の控えに戻す」で戻せます。",
  trash:"ゴミ箱のものは元に戻せます。削除から30日たつと自動で完全に削除され、戻せなくなります。",
  categories:"カテゴリや種目は追加・名前変更・非表示・削除ができます。使われているものは、過去の記録を守るため削除ではなく非表示になります。",
  memoImportant:"★4つ以上のフォルダやメモがここに集まります。大切なものに★を付けると、後から探しやすくなります。",
@@ -4211,9 +4211,9 @@ const HELP_TEXT={
  deepLink:"ホーム画面のアイコンは「MY LIFE」本体の1つだけにしてください。実機で確認したところ、「かんたん入力」など別のアイコンを増やすと記録の保存場所がアイコンごとに分かれ、別アイコンで記録しても本体には出ませんでした。本体へ送ることもできません。かんたん入力は入力補助なので、MY LIFE本体の中で使ってください。記録・保存は本体側にまとまります。別アイコンを作ってしまったら、そのアイコンでは記録せず削除してください。本体の記録には影響しません。",
  streak:"食事・運動・体重・水のどれかを記録した日が、何日続いているかです。どれか1つで大丈夫です。例：水を1杯記録するだけでも、その日は記録した日になります。夕方になっても今日の記録がないときは、途切れそうなことをお知らせします。",
  weekly:"先週（月曜〜日曜）の体重の変化・運動した回数・食費・収支をまとめたものです。日曜の夜から月曜の朝にかけては、ホームに大きく出ます。それ以外の日は、開閉式の中でいつでも見られます。",
- fixedCost:"家賃・管理費・サブスクなど、毎月同じ金額の支払いを見つけたら提案します。直近の月と、その前2か月のうちどちらかで同額だったものだけです。電気代のように金額が変わるものは提案しません。勝手に記録はせず、「記録する」を押したときだけ家計簿に入ります。「今月はしない」を押すと、その月はもう出ません。",
+ fixedCost:"家賃・管理費・サブスクなど、毎月同じ金額の支払いを見つけたら提案します。直近の月と、その前2か月のうちどちらかで同額だったものだけです。電気代のように金額が変わるものは提案しません。勝手に記録はせず、「記録する」を押したときだけお金に入ります。「今月はしない」を押すと、その月はもう出ません。",
  forecast:"月末の合計残高の見通しです。今の合計残高から、残りの日数分の支出ペース（家賃・サブスクなどの固定費を除いた、今月の1日あたりの支出）と、まだ記録していない固定費の提案分を引いて計算します。これから入る収入は入れていないので、少し厳しめの目安です。例：あと10日で1日1,000円ペースなら、約10,000円減る見込みです。",
- globalSearch:"メモ・予定・家計簿・連絡帳・Todoをまとめて探せます。例：「タバコ」と入れると、メモも家計簿の記録も出ます。結果を押すと、その記録の画面へ移動します。ひらがなとカタカナの違いは気にしなくて大丈夫です。",
+ globalSearch:"メモ・予定・お金・連絡帳・Todoをまとめて探せます。例：「タバコ」と入れると、メモもお金の記録も出ます。結果を押すと、その記録の画面へ移動します。ひらがなとカタカナの違いは気にしなくて大丈夫です。",
  backupReminder:"最後にバックアップしてから7日以上たつと、ホームでお知らせします。記録はこの端末の中だけにあるので、月に1回くらいのバックアップが安心です。バックアップを保存すると、お知らせは消えます。",
  setupGuide:"残高・プロフィール（生まれ年・身長・今の体重・目標体重・県・市）・食費予算・生活保護費の内訳・返済の元金を、かんたん入力で一問一答で順番に入れる入口です。県・市はトップ画面の天気に、生活保護費の内訳は使えるお金の計算に使います。終わっていない項目だけが出て、全部終わると入口は消えます。スキップもでき、設定からいつでも再実行できます。例：現金の残高に3000と入れると、現金残高が3,000円に合います。",
  aboutApp:"バージョンとビルド（作られた日時）、最後に保存できた時刻、記録がこの端末に保存できているか、保存容量の目安が見られます。「更新を確認して再読み込み」は、古い画面が残っているときに、キャッシュを避けて読み直すボタンです。画面右上のバージョン番号の下にある「更新」ボタンでも同じことができます。押すと「更新しています。しばらくお待ちください」と出て、読み直したあとに「更新完了」と今のバージョンが表示されます。バージョンが変わっていないときは、そのことも表示されます。どちらも記録は消えません。",
@@ -4221,19 +4221,19 @@ const HELP_TEXT={
  updateHistory:"これまでの主な更新を、西暦の日付つきで新しい順にまとめた記録です。過去にこんな作業をしました、という振り返り用です。「コピーする」で記録全体をコピーして、他の場所に貼り付けられます。",
  manual:"各ページの使い方を短くまとめた取説です。項目ごとの細かい説明は、各画面の「？」ボタンでも見られます。",
 morning:"朝に、体重・水・今日の予定・Todoをまとめて確認するリストです。予定とTodoは分けて出ます。体重と水はその場で記録でき、Todoは○で完了にできます。全部済むとホームから消えます。下のメニューの赤い数字（バッジ）とも連動しています。",
-exportText:"月の家計簿（収入・支出・カテゴリ別・口座残高）と体重の推移を、文章でコピーできます。メモアプリやChatGPTに貼り付ける用です。金額や体重が含まれるので、送る前に確認してください。",
+exportText:"月のお金（収入・支出・カテゴリ別・口座残高）と体重の推移を、文章でコピーできます。メモアプリやChatGPTに貼り付ける用です。金額や体重が含まれるので、送る前に確認してください。",
 myos:"週の振り返りを、My OS（自分だけのWikipedia）の記録に貼れる一文に変換します。コピーしてMy OSの記録欄に貼ると、年表にも反映されやすい形になっています。",
 deviceCheck:"音声入力やドラッグなど、実機でしか分からない動作の確認リストです。試せたら「確認する」を押してチェックしてください。チェックは保存されます。",
 hogo:"生活保護費の内訳です。家賃扶助と生活扶助を入れると、合計が支給額になります。例：家賃扶助40,000円＋生活扶助70,000円＝110,000円。管理費の目安は、家賃と一緒に引き落とされる管理費のいつもの金額です。収入の記録は今まで通り「生活保護費」1件で大丈夫です。",
-debt:"返済ページです。元金（最初は250,000円、編集できます）に対して、返済した分が何％か、残りいくらかが見られます。利息はなしで計算します。「返済を記録する」で金額と日付を入れると、家計簿の支出（返済カテゴリ）にも記録できます（連動なしも選べます）。シミュレーションでは、毎月いくら返したら何年何ヶ月で終わるか、逆に何ヶ月で返したい場合の毎月額が分かります。かんたん入力のアドバイスは、今月の「実質あと使える額」から見た無理のない目安です。生活費や予備のお金は残して、無理のない範囲でどうぞ。",
+debt:"返済ページです。元金（最初は250,000円、編集できます）に対して、返済した分が何％か、残りいくらかが見られます。利息はなしで計算します。「返済を記録する」で金額と日付を入れると、お金の支出（返済カテゴリ）にも記録できます（連動なしも選べます）。シミュレーションでは、毎月いくら返したら何年何ヶ月で終わるか、逆に何ヶ月で返したい場合の毎月額が分かります。かんたん入力のアドバイスは、今月の「実質あと使える額」から見た無理のない目安です。生活費や予備のお金は残して、無理のない範囲でどうぞ。",
 usableMoney:"使えるお金は、今月の収入（生活保護費＋作業所B工賃など）から、必須の家賃と管理費を引いた金額です。例：110,000円−家賃・管理費45,000円＝65,000円。工賃が入るとその分増えます。家賃・管理費や生活保護費がまだ記録されていない月は、設定の内訳を使った見込みとして表示します。「あと残る額」は、使えるお金から家賃・管理費以外の支出を引いた額です。そこから、電話・ガス・ネット・サブスクなど登録済み引き落とし日の今月これから来る分と、食費予算の残り（予算−今月の食費）を確保したものが「実質あと使える額」です。家賃・管理費は使えるお金で既に引いているので二重には引きません。既に支出として記録済みの分も二重に引きません。カテゴリ別の％は、この使えるお金に対する割合です。画面では「実質あと使える額」と金額だけを表示し、タップすると内訳（使えるお金・あと残る額・引き落とし予定・食費予算の残り）が開きます。もう一度タップすると閉じます。",
 bento:"予定に作業所Bがある日は、昼ごろホームで「作業所B弁当を記録する？」と提案します。押すと今日の昼ごはんに登録されます。昼を記録済みの日や、「今日はしない」を押した日は出ません。",
 tobacco:"メモに「タバコ」と入っている支出を集めた集計です。カテゴリが雑費以外でも集計に入ります。かんたん入力に「コンビニ タバコ 600」と入れると、そのまま記録されてここに出ます。今月の回数・金額、買った日の一覧、月ごとの推移、平均で何日に1回買っているか、月平均の回数・金額、前回買ってからの日数が見られます。月平均は、最初の記録の月から今月までの月数で割った目安です。",
 vending:"メモに「自販機」と入っている支出を集めた集計です。カテゴリが食費以外でも集計に入ります。かんたん入力に「自販機 コーヒー 現金 120」と入れると、そのまま記録されてここに出ます。今月の回数・金額、買った日の一覧、月ごとの推移、平均で何日に1回買っているか、月平均の回数・金額、前回買ってからの日数が見られます。月平均は、最初の記録の月から今月までの月数で割った目安です。",
-debit:"毎月の引き落とし日を登録しておくと、あと何日かと、引き落としできるかが見えます。例：「家賃・管理費・毎月27日・45,000円・銀行口座」。電話・ガス・ネット・サブスクなども登録しておくと、今月これから来る分が「実質あと使える額」から確保されます。金額は目安で大丈夫です。実際の支払いは、引き落とされたら家計簿に支出として記録してください。記録済みの分は二重に引かれません。",
+debit:"毎月の引き落とし日を登録しておくと、あと何日かと、引き落としできるかが見えます。例：「家賃・管理費・毎月27日・45,000円・銀行口座」。電話・ガス・ネット・サブスクなども登録しておくと、今月これから来る分が「実質あと使える額」から確保されます。金額は目安で大丈夫です。実際の支払いは、引き落とされたらお金に支出として記録してください。記録済みの分は二重に引かれません。",
 eve:"明日、種類が注射・病院の予定があると、前日にホームと朝の確認リストでお知らせします。例：「明日は注射の日」。準備や持ち物の確認に使ってください。",
 sleep:"寝た時刻と起きた時刻から睡眠時間を計算します。「今寝る」を押しておくと、起きたときに「今起きた」で1回で記録できます。時刻を直接入れて保存することもでき、記録は編集・削除できます。週の振り返りに平均睡眠時間が出ます。",
-receiptPaste:"「撮影して読み取る」を押すとカメラ画面が開きます。レシート全体を枠に入れて、枠が緑になって「撮影可能です」と出たら撮影してください。枠の色は明るさなどからの目安です。カメラが使えないときは、従来の写真選択に案内します。写真を選ぶ形でも、この端末のブラウザの中で文字を読み取り、この端末のブラウザの中で文字を読み取り、品名・カテゴリ・金額の確認一覧を自動で作ります。最初だけ読み取り部品と言語データを通信で読み込むため、少し時間がかかります。写真は外部に送られません。読み取りは完璧ではないので、1つずつ確認・修正・削除してから、まとめて家計簿に記録してください。記録ボタンの近くに「支払い方法」を大きく表示します。レシートの「現金」「お預かり」「PayPay」「クレジット」などの文字や店名から支払い方法を推定し、推定した場合はその旨を表示します。分からないときは、記録前に支払い方法を選ぶよう案内します。合計と記録後の残高も出て、残高が足りないときは案内が出ます。うまく読めないときは、明るい場所でレシート全体をまっすぐ大きく撮り直してください。文章を貼る形も予備として残しています。",
+receiptPaste:"「撮影して読み取る」を押すとカメラ画面が開きます。レシート全体を枠に入れて、枠が緑になって「撮影可能です」と出たら撮影してください。枠の色は明るさなどからの目安です。カメラが使えないときは、従来の写真選択に案内します。写真を選ぶ形でも、この端末のブラウザの中で文字を読み取り、この端末のブラウザの中で文字を読み取り、品名・カテゴリ・金額の確認一覧を自動で作ります。最初だけ読み取り部品と言語データを通信で読み込むため、少し時間がかかります。写真は外部に送られません。読み取りは完璧ではないので、1つずつ確認・修正・削除してから、まとめてお金に記録してください。記録ボタンの近くに「支払い方法」を大きく表示します。レシートの「現金」「お預かり」「PayPay」「クレジット」などの文字や店名から支払い方法を推定し、推定した場合はその旨を表示します。分からないときは、記録前に支払い方法を選ぶよう案内します。合計と記録後の残高も出て、残高が足りないときは案内が出ます。うまく読めないときは、明るい場所でレシート全体をまっすぐ大きく撮り直してください。文章を貼る形も予備として残しています。",
 mealPaste:"外食の写真をモコのチャットに送ると、品名とカロリーの目安を、貼れる形で返します。例：「ラーメン 650kcal」「餃子 300kcal」。ここに貼って「読み取る」を押すと、1品ずつ確認・修正・削除してから、選んだ食事（朝・昼・夜・間食）にまとめて記録できます。カロリーは写真からの目安なので、量に合わせて直してください。",
 mealPhoto:"食事の写真を付けられます。写真は小さく縮小して、この端末の中だけに保存されます。記録一覧に小さな写真が出て、タップすると大きく見られます。削除は食事の編集画面からできます。写真が増えると保存容量を圧迫するので、20枚を超えるとお知らせします。写真だけではカロリーは入らないので、品名とカロリーは手動欄・食品タップ・貼り付けで入れてください。外食の写真をモコのチャットに送ると、品名とカロリーの目安を貼れる形で返します。",
 chatgpt:"記録を文章にまとめてコピーします。ChatGPTに貼り付けると、その内容が外部に送られます。金額や体重も含まれるので、送る前に確認してください。"
@@ -4295,8 +4295,8 @@ function drawerHTML(){
   +drawerItemHTML("📝","クイックメモ","すぐ書けるメモ","drawerGo('home')",false,"","quickmemo","widgets")
   +drawerItemHTML("🌡️","体調・睡眠","体調スコアと睡眠","drawerGo('health')",tab==="health","","health")
   +drawerItemHTML("📈","傾向と対策","食事・運動・体重の判定","drawerGo('trend')",tab==="trend","","trend")
-  +drawerItemHTML("🕐","1日のタイムライン","予定・食事・運動・家計簿・Todoと記録カレンダー","drawerGo('timeline')",tab==="timeline","")
-  +drawerItemHTML("🔍","横断検索","メモ・予定・家計簿・連絡帳・Todo","drawerGo('search')",tab==="search","")
+  +drawerItemHTML("🕐","1日のタイムライン","予定・食事・運動・お金・Todoと記録カレンダー","drawerGo('timeline')",tab==="timeline","")
+  +drawerItemHTML("🔍","横断検索","メモ・予定・お金・連絡帳・Todo","drawerGo('search')",tab==="search","")
   +drawerItemHTML("✏️","かんたん入力","短い言葉で記録","drawerGo('quickinput')",tab==="quickinput","","quickinput")
   +drawerItemHTML("📒","簡易家計簿","目安の計算・コピー","drawerGo('budget')",tab==="budget","","budget")
   +'<p class="drawer-foot">記録はこの端末の中に保存されます。<br>右のスイッチでホームへの表示を切り替えられます。</p>'
@@ -4338,7 +4338,7 @@ if(window.addEventListener)window.addEventListener("keydown",e=>{
 });
 function goManage(kind){ui.openManage=kind;tab="settings";render();const el=document.getElementById("manage-"+kind);if(el)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"})}
 /* v10.12.4: 固定費と違い削る努力ができる食費・コンビニ・タバコだけ、
-   家計簿のカテゴリ・履歴で絵文字を付けて気づきやすくする。他は文字だけのまま */
+   お金のカテゴリ・履歴で絵文字を付けて気づきやすくする。他は文字だけのまま */
 function finHighlightEmoji(name,memo){
  const n=String(name||"").trim(),m=String(memo||"");
  if(n==="タバコ"||/タバコ|たばこ|煙草/.test(m))return "🚬";
@@ -4402,7 +4402,7 @@ function setAutoNightDark(v){
  toast(v?"夜は自動で暗くします（22時〜朝6時）":"夜の自動ダークをオフにしました");render();
 }
 /* 入力途中の下書き（家計簿・予定・食事・運動。新規入力のみ） */
-const DRAFT_LABELS={fin:"家計簿",sched:"予定",meal:"食事",ex:"運動"};
+const DRAFT_LABELS={fin:"お金",sched:"予定",meal:"食事",ex:"運動"};
 function draftsData(){
  if(!data.drafts||typeof data.drafts!=="object"||Array.isArray(data.drafts))data.drafts={};
  return data.drafts;
@@ -4607,7 +4607,7 @@ function duplicateMeal(id){
 function deleteMealById(id){
  const m=byId(data.meals,id);if(!m)return;
  let also=false;
- if(m.txId){const r=cfmChoice("「"+mealDeleteLabel(m)+"」を削除します。家計簿の食費記録「"+txDeleteLabel(byId(data.transactions,m.txId))+"」も一緒に削除しますか？\nOK：一緒に削除／キャンセル：食事だけ削除","一緒に削除","食事だけ削除",()=>deleteMealById(id));if(r===null)return;also=r}
+ if(m.txId){const r=cfmChoice("「"+mealDeleteLabel(m)+"」を削除します。お金の食費記録「"+txDeleteLabel(byId(data.transactions,m.txId))+"」も一緒に削除しますか？\nOK：一緒に削除／キャンセル：食事だけ削除","一緒に削除","食事だけ削除",()=>deleteMealById(id));if(r===null)return;also=r}
  else if(!confirmDelete(mealDeleteLabel(m),"品目とカロリーの記録が消えます",undefined,()=>deleteMealById(id)))return;
  m.deletedAt=new Date().toISOString();
  if(also&&m.txId&&byId(data.transactions,m.txId))byId(data.transactions,m.txId).deletedAt=new Date().toISOString();
@@ -5104,7 +5104,7 @@ function searchResultsHTML(){
   +r.notes.map(n=>row(n.kind==="list"?"☑️":"📝",n.title||"無題のメモ",(n.due?("期限 "+dateLabel(n.due)+(n.dueTime?" "+n.dueTime:"")+(n.todoDone?"・完了":"")+"／"):"")+notePlainText(n).slice(0,60),"note",n.id)).join("")+"</div>";
  if(r.schedules.length)h+='<div class="card"><h2 class="h2">予定（'+r.schedules.length+'件）</h2>'
   +r.schedules.map(x=>row("📅",x.title,dateLabel(x.date)+(x.time?" "+x.time:"")+(x.memo?"・"+x.memo:""),"schedule",x.id)).join("")+"</div>";
- if(r.transactions.length)h+='<div class="card"><h2 class="h2">家計簿（'+r.transactions.length+'件）</h2>'
+ if(r.transactions.length)h+='<div class="card"><h2 class="h2">お金（'+r.transactions.length+'件）</h2>'
   +r.transactions.map(t=>{
     const cat=t.type==="transfer"?null:byId(t.type==="income"?data.incomeCats:data.expenseCats,t.categoryId);
     const hl=t.type==="expense"?finHighlightEmoji(cat?cat.name:"",t.memo):"";
@@ -5148,7 +5148,7 @@ function timelineItems(date){
  }
  for(const t of alive(data.transactions).filter(x=>x.date===date)){
   const cat=t.type==="transfer"?null:byId(t.type==="income"?data.incomeCats:data.expenseCats,t.categoryId);
-  items.push({time:"家計簿",sort:"20:00",kind:"家計簿",title:(cat?cat.name:t.type==="transfer"?"振替":"その他")+" "+yen(t.amount),sub:accName(t.accountId)+(t.memo?"・"+t.memo:""),go:"finance"});
+  items.push({time:"お金",sort:"20:00",kind:"お金",title:(cat?cat.name:t.type==="transfer"?"振替":"その他")+" "+yen(t.amount),sub:accName(t.accountId)+(t.memo?"・"+t.memo:""),go:"finance"});
  }
  for(const t of allTodoItems().filter(x=>x.due===date)){
   items.push({time:t.dueTime||"期限",sort:t.dueTime||"09:00",kind:"Todo",title:t.text,sub:t.done?"完了":"未完了",go:"todo"});
@@ -5166,7 +5166,7 @@ const TIMELINE_FILTERS=[
 function timelineItemsFiltered(date,filter){
  const items=timelineItems(date);
  if(!filter||filter==="all")return items;
- const kinds={schedule:["予定"],meal:["食事"],exercise:["運動"],finance:["家計簿"],health:["水","体重"],todo:["Todo"]};
+ const kinds={schedule:["予定"],meal:["食事"],exercise:["運動"],finance:["お金"],health:["水","体重"],todo:["Todo"]};
  const allowed=kinds[filter]||[];
  return items.filter(it=>allowed.includes(it.kind));
 }
@@ -5243,7 +5243,7 @@ function timelineHTML(){
   +'<button type="button" class="btn small" onclick="ui.timelineMonth=addDays(\''+ym+'-01\',-1).slice(0,7);render()">‹ 前の月</button>'
   +'<div class="timeline-nav-title">'+y+"年"+m+'月<small>記録カレンダー</small></div>'
   +'<button type="button" class="btn small" onclick="ui.timelineMonth=addDays(\''+ym+'-'+String(lastDay).padStart(2,"0")+'\',1).slice(0,7);render()">次の月 ›</button></div>'
-  +'<p class="muted u-mt8">色の点は、食事・運動・家計簿・予定の記録です。日を押すと上のタイムラインが変わります。</p>'
+  +'<p class="muted u-mt8">色の点は、食事・運動・お金・予定の記録です。日を押すと上のタイムラインが変わります。</p>'
   +'<div class="record-cal">'
   +["日","月","火","水","木","金","土"].map(d=>'<div class="dow">'+d+"</div>").join("")
   +Array.from({length:startDow},()=>"<div></div>").join("");
@@ -5259,11 +5259,11 @@ function timelineHTML(){
  return h;
 }
 function searchHTML(){
- return appHeadHTML({title:"🔍 横断検索",sub:"メモ・予定・家計簿・連絡帳・Todo"})
+ return appHeadHTML({title:"🔍 横断検索",sub:"メモ・予定・お金・連絡帳・Todo"})
   +'<div class="card"><h2 class="h2">探す言葉'+helpBtn("globalSearch")+"</h2>"+helpBox("globalSearch")
   +'<input type="text" id="global-search" placeholder="例：タバコ、病院、牛乳" value="'+esc(ui.searchQuery||"")+'" oninput="ui.searchQuery=this.value;renderSearchResults()">'
   +'<div class="search-filters">'
-  +[["all","全部"],["memotodo","メモ・Todo"],["schedule","予定"],["meal","食事"],["exercise","運動"],["transaction","家計簿"],["contact","連絡帳"]].map(([id,name])=>'<button type="button" class="chip'+((ui.searchKind||"all")===id?" on":"")+' chip-blue2" onclick="ui.searchKind=\''+id+'\';render()">'+name+"</button>").join("")
+  +[["all","全部"],["memotodo","メモ・Todo"],["schedule","予定"],["meal","食事"],["exercise","運動"],["transaction","お金"],["contact","連絡帳"]].map(([id,name])=>'<button type="button" class="chip'+((ui.searchKind||"all")===id?" on":"")+' chip-blue2" onclick="ui.searchKind=\''+id+'\';render()">'+name+"</button>").join("")
   +"</div>"
   +'<div class="search-filters">'
   +[["all","期間：全部"],["week","今週"],["month","今月"],["3month","3ヶ月"],["half","半年"],["year","今年"]].map(([id,name])=>'<button type="button" class="chip'+((ui.searchPeriod||"all")===id?" on":"")+' chip-green" onclick="ui.searchPeriod=\''+id+'\';render()">'+name+"</button>").join("")
@@ -6216,7 +6216,7 @@ function dissolveFolder(id){
 }
 function homeLayoutHTML(){
  const layout=homeLayout();
- let h=(auditAccounts()?'<div class="banner">口座が見つからない記録が'+auditAccounts()+'件あります。家計簿で確認してください。</div>':'')+holidayExpiryNoticeHTML()+backupReminderHTML()+'<p class="muted caption-small">最終バックアップ：'+(data.lastBackupAt?String(data.lastBackupAt).slice(0,10):"まだありません")+'</p>';
+ let h=(auditAccounts()?'<div class="banner">口座が見つからない記録が'+auditAccounts()+'件あります。お金で確認してください。</div>':'')+holidayExpiryNoticeHTML()+backupReminderHTML()+'<p class="muted caption-small">最終バックアップ：'+(data.lastBackupAt?String(data.lastBackupAt).slice(0,10):"まだありません")+'</p>';
  for(const x of layout.widgets)if(x.visible)h+=homeWidgetHTML(x.id);
  h+=homeAppGridHTML(layout);
  return h;
@@ -6283,7 +6283,7 @@ function homeHTML(){
   +'<p class="muted">今月の収支 '+(ms.balance>=0?"+":"−")+yen(Math.abs(ms.balance))+'</p>'
   +debitHomeLineHTML()
   +debtHomeLineHTML()
-  +'<button type="button" class="btn blue full" onclick="go(\'finance\')">家計簿を開く</button></div>';
+  +'<button type="button" class="btn blue full" onclick="go(\'finance\')">お金を開く</button></div>';
  const balSummary=b.ready
   ?"摂取 "+num(b.intake)+"kcal・消費 "+num(b.consumption)+"kcal"+(b.target!==null?(b.remain>=0?"・あと "+num(b.remain)+"kcal":"・"+num(-b.remain)+"kcal オーバー"):"")
   :"プロフィールを入れると分かります";
@@ -7419,7 +7419,7 @@ function editMeal(id){const m=byId(data.meals,id);if(!m)return;ui.mealDate=m.dat
 function deleteMeal(){
  const m=ui.mealForm&&byId(data.meals,ui.mealForm.id);if(!m)return;
  let also=false;
- if(m.txId){const r=cfmChoice("「"+mealDeleteLabel(m)+"」を削除します。家計簿の食費記録「"+txDeleteLabel(byId(data.transactions,m.txId))+"」も一緒に削除しますか？\nOK：一緒に削除／キャンセル：食事だけ削除","一緒に削除","食事だけ削除",()=>deleteMeal());if(r===null)return;also=r}
+ if(m.txId){const r=cfmChoice("「"+mealDeleteLabel(m)+"」を削除します。お金の食費記録「"+txDeleteLabel(byId(data.transactions,m.txId))+"」も一緒に削除しますか？\nOK：一緒に削除／キャンセル：食事だけ削除","一緒に削除","食事だけ削除",()=>deleteMeal());if(r===null)return;also=r}
  else if(!confirmDelete(mealDeleteLabel(m),"品目とカロリーの記録が消えます",undefined,()=>deleteMeal()))return;
  m.deletedAt=new Date().toISOString();
  if(also&&m.txId&&byId(data.transactions,m.txId))byId(data.transactions,m.txId).deletedAt=new Date().toISOString();
@@ -7669,7 +7669,7 @@ function confirmReceiptPaste(){
  const n=recs.length,total=receiptPasteTotal();
  try{if(rp.ocrPreview&&URL.revokeObjectURL)URL.revokeObjectURL(rp.ocrPreview)}catch(e){}
  ui.receiptPaste={text:"",items:null,accountId:"",accountInferred:false,accountSource:"",date:rp.date,ocr:null,ocrPreview:"",ocrBusy:false};
- save();celebrate("レシート"+n+"件・"+yen(total)+"を家計簿に記録しました");render();
+ save();celebrate("レシート"+n+"件・"+yen(total)+"をお金に記録しました");render();
 }
 /* ----- 食事の貼り付け ----- */
 function ensureMealPaste(){
@@ -8478,7 +8478,7 @@ function saveFin(continueInput){
  if(rec.split)markStage(64);
  if(rec.type==="transfer"&&rec.toAccountId==="pasmo")markStage(70);
  {const c=byId(rec.type==="income"?data.incomeCats:data.expenseCats,rec.categoryId);if(rec.type==="income"&&c&&c.name==="生活保護費")markStage(63)}
- save();celebrate(continueInput&&!wasEdit?"家計簿に記録しました。続けて入力できます":"家計簿に記録しました");render();
+ save();celebrate(continueInput&&!wasEdit?"お金に記録しました。続けて入力できます":"お金に記録しました");render();
 }
 function editFin(id){
  const t=byId(data.transactions,id);if(!t)return;
@@ -8554,7 +8554,7 @@ const SHOP_STORES=["コンビニ","業務スーパー","エコス","スーパー
 /* 旧フォーム互換（他経路から呼ばれても壊れない） */
 function clearShop(){
  ensureShop();if(!data.shoppingCart.items.length)return;
- if(!cfm("買い物カートの品目 "+data.shoppingCart.items.length+"件を空にしますか？家計簿には記録されません。",()=>clearShop()))return;
+ if(!cfm("買い物カートの品目 "+data.shoppingCart.items.length+"件を空にしますか？お金には記録されません。",()=>clearShop()))return;
  data.shoppingCart.items=[];data.shoppingCart.store="";resetShopWizard();save();render();
 }
 function confirmShop(extraItems){
@@ -8581,7 +8581,7 @@ function confirmShop(extraItems){
  for(const rec of recs)data.transactions.push({id:uid(),...rec,deletedAt:null});
  cart.items=[];cart.store="";resetShopWizard();
  if(!save()){render();return false}
- celebrate("買い物を家計簿に記録しました");render();return true;
+ celebrate("買い物をお金に記録しました");render();return true;
 }
 function openShopping(){ui.finFormOpen=false;ui.shopOpen=true;ui.barMode="shop";tab="finance";render();try{const el=document.getElementById("shopping-section");if(el)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"})}catch(e){}}
 
@@ -8685,7 +8685,7 @@ function setReduceMotion(v){
  toast(v?"動きを減らしました":"動きを元に戻しました");render();
 }
 const PIN_ITEMS=[["debt","💸","返済"],["debits","🏦","引き落とし日"],["search","🔍","横断検索"],
- ["fininput","👛","家計簿の入力"],["quickinput","✏️","かんたん入力"],
+ ["fininput","👛","お金の入力"],["quickinput","✏️","かんたん入力"],
  ["trend","📊","傾向と対策"],["backup","💾","バックアップ"]];
 function homePins(){
  if(!Array.isArray(data.homePins))data.homePins=[];
@@ -8877,7 +8877,7 @@ function numPadKey(id,key,decimal,money){
 }
 /* v10.4.1: 削除確認に対象そのもの（名前・金額・日付）を出すための表示名 */
 function txDeleteLabel(t){
- if(!t)return "家計簿の記録";
+ if(!t)return "お金の記録";
  const when=isValidDateString(t.date)?dateLabel(t.date):"";
  if(t.type==="transfer")
   return "振替 "+accName(t.accountId)+" → "+accName(t.toAccountId)+" "+yen(t.amount||0)+(when?"（"+when+"）":"");
@@ -9269,7 +9269,7 @@ function debitCheckDraft(){
  if(um.configured)lines.push("あと残る額"+yen(um.remainingBeforeDebits)+"から引き落とし予定と食費予算の残りを引くと、実質あと使える額は"+yen(um.remaining)+"だよ。"+(um.remaining<0?"マイナスだから注意してね⚠️":""));
  for(const w of um.debitAccountWarnings)
   lines.push("⚠️ "+accName(w.accountId)+"は今の残高"+yen(w.balance)+"に対して、これからの引き落とし予定が合計"+yen(w.amount)+"あるよ。あと"+yen(w.short)+"足りないよ。");
- return infoDraft(lines,"finance","家計簿で見る");
+ return infoDraft(lines,"finance","お金で見る");
 }
 function moneyCheckDraft(){
  const um=usableMoney(today().slice(0,7));
@@ -9282,7 +9282,7 @@ function moneyCheckDraft(){
  ];
  for(const w of um.debitAccountWarnings)
   lines.push("⚠️ "+accName(w.accountId)+"は今の残高"+yen(w.balance)+"に対して、これからの引き落とし予定が合計"+yen(w.amount)+"あるよ。あと"+yen(w.short)+"足りないよ。");
- return infoDraft(lines,"finance","家計簿で見る");
+ return infoDraft(lines,"finance","お金で見る");
 }
 function debtCheckDraft(){
  const st=debtStats();
@@ -9328,7 +9328,7 @@ function interpret(text){
  /* v7.5.0: 案内・確認系（天気・レシート・エラー・睡眠・写真） */
  if(/天気/.test(t)&&amount===null)return weatherInfoDraft();
  if(/レシート/.test(t)&&amount===null)
-  return infoDraft(["レシートは家計簿ページの「レシート読み取り」で撮影すると、品名・カテゴリ・値段・支払い方法を読み取って確認一覧に出すよ。"],"receipt","レシート読み取りを開く");
+  return infoDraft(["レシートはお金ページの「レシート読み取り」で撮影すると、品名・カテゴリ・値段・支払い方法を読み取って確認一覧に出すよ。"],"receipt","レシート読み取りを開く");
  if(/エラー/.test(t)&&amount===null){
   const n=errorLogRead().length;
   return infoDraft(["エラーの記録は"+n+"件だよ。設定の下の方で見られて、コピーしてモコに送れるよ。"],"settings","設定を開く");
@@ -9355,7 +9355,7 @@ function interpret(text){
   if(!amount||/残り|いくら|確認|教えて/.test(t)&&!/\d/.test(t))return debtCheckDraft();
   const accountId=/paypay|ペイペイ/i.test(t)?"paypay":/口座|銀行/.test(t)?"bank":"cash";
   const st=debtStats();
-  return{kind:"debtpay",lines:["返済を記録します","金額："+yen(amount)+"・"+accName(accountId)+"（家計簿の返済カテゴリにも記録）",
+  return{kind:"debtpay",lines:["返済を記録します","金額："+yen(amount)+"・"+accName(accountId)+"（お金の返済カテゴリにも記録）",
    "記録後の残り："+yen(Math.max(0,st.remain-amount))],
    data:{date,amount,accountId,linked:true,memo:"返済"}};
  }
@@ -9514,7 +9514,7 @@ function draftHTML(){
   return '<div class="mt-12">'+noticeBubbleHTML(d.lines)
    +'<div class="btns col-top">'
    +'<button class="btn primary full btn-tall-64" onclick="chooseSagyosho(\'schedule\')">📅 予定を記録</button>'
-   +'<button class="btn full btn-tall-64" onclick="chooseSagyosho(\'income\')">👛 工賃を家計簿へ</button>'
+   +'<button class="btn full btn-tall-64" onclick="chooseSagyosho(\'income\')">👛 工賃をお金へ</button>'
    +'<button class="btn full" onclick="markStageSave(90);ui.draft=null;render()">キャンセル</button></div></div>';
  }
  if(d.kind==="info"){
@@ -9578,7 +9578,7 @@ function saveDraft(){
 }
 
 /* ---------- かんたん入力段階フォーム ---------- */
-const WIZ_CATS=[["schedule","予定","#8a76d6"],["meal","食事","#3da97c"],["exercise","運動","#d96a63"],["finance","家計簿","#e09a4e"],["memo","メモ","#3d9dbd"],["todo","Todo","#d9a93a"],["contact","連絡帳","#d97bb5"]];
+const WIZ_CATS=[["schedule","予定","#8a76d6"],["meal","食事","#3da97c"],["exercise","運動","#d96a63"],["finance","お金","#e09a4e"],["memo","メモ","#3d9dbd"],["todo","Todo","#d9a93a"],["contact","連絡帳","#d97bb5"]];
 function wizCatFromText(text){
  const t=String(text||"").replace(/[\s　、。！!？?]/g,"");
  const map={schedule:["予定","スケジュール"],meal:["食事","ご飯","ごはん","ランチ"],exercise:["運動","筋トレ","有酸素","軽作業"],finance:["家計簿","銀行","お金","収入","支出","レシート","引き落とし","返済"],memo:["メモ"],todo:["todo","Todo","TODO","やること"],contact:["連絡帳","連絡先"]};
@@ -9651,7 +9651,7 @@ function wizSteps(){
   }
  }
  if(w.cat==="finance"){
-  steps.push({key:"kind",q:"家計簿のどれを記録する？",type:"choice",options:[
+  steps.push({key:"kind",q:"お金のどれを記録する？",type:"choice",options:[
     {id:"income",label:"収入",color:"#3da97c"},{id:"expense",label:"支出",color:"#e2605c"},
     {id:"transfer",label:"振替",color:"#3d9dbd"},{id:"paypay",label:"PayPay",color:"#d96a63"},{id:"pasmo",label:"PASMOチャージ",color:"#3da97c"},
     {id:"shopping",label:"買い物カート",color:"#3da97c"},
@@ -9719,7 +9719,7 @@ function wizSteps(){
    steps.push({key:"amount",q:"返済はいくら？（残り"+yen(st.remain)+"・4,000円単位の目安）",type:"number",unit:"円",
      options:DEBT_AMOUNTS.map(v=>({id:v,label:num(v)+"円",color:"#8a76d6"}))});
    steps.push({key:"accountId",q:"支払い口座はどこ？",type:"choice",options:accOpts(false)});
-   steps.push({key:"linked",q:"家計簿の支出（返済カテゴリ）にも記録する？",type:"choice",options:[
+   steps.push({key:"linked",q:"お金の支出（返済カテゴリ）にも記録する？",type:"choice",options:[
      {id:"yes",label:"記録する",color:"#3da97c"},{id:"no",label:"連動なし",color:"#9aa7ba"}]});
   }
  }
@@ -9866,7 +9866,7 @@ function wizSummary(){
  if(w.cat==="finance"){
   if(a.kind==="debit")lines.push("引き落とし日の登録","項目："+(a.debitName||""),"毎月"+(a.debitDay||1)+"日・目安"+yen(a.amount||0)+"・"+accName(a.accountId));
   else if(a.kind==="debt")lines.push("返済を記録","金額："+yen(a.amount||0)+"・"+accName(a.accountId),
-    a.linked==="no"?"家計簿には記録しません":"家計簿の返済カテゴリにも記録します",
+    a.linked==="no"?"お金には記録しません":"お金の返済カテゴリにも記録します",
     "記録後の残り："+yen(Math.max(0,debtStats().remain-(Number(a.amount)||0))));
   else if(a.categoryId==="__rent")lines.push("家賃・管理費（一括）","家賃："+yen(a.rent||0)+"＋管理費："+yen(a.kanri||0)+"＝"+yen((a.rent||0)+(a.kanri||0)),"引き落とし："+accName(a.accountId),(a.memo?"メモ："+a.memo:""));
   else if(a.kind==="paypay"&&a.paypayKind==="charge")lines.push("PayPayチャージ","銀行口座 → PayPay","金額："+yen(a.amount||0));
@@ -10088,7 +10088,7 @@ function wizHTML(){
  const w=ui.wiz;if(!w)return"";
  if(w.done){
   const dest={schedule:["schedule","予定ページへ"],meal:["meal","食事ページへ"],
-   exercise:["exercise","運動ページへ"],finance:["finance","家計簿へ"],
+   exercise:["exercise","運動ページへ"],finance:["finance","お金へ"],
    memo:["memo","メモページへ"],todo:["todo","Todoページへ"],
    contact:["contacts","連絡帳へ"]}[w.cat];
   const cur=WIZ_CATS.find(c=>c[0]===w.cat);
@@ -12279,7 +12279,7 @@ steps.push({id:"debtPrincipal",kind:"debtPrincipal",icon:"💸",q:"返済の元�
 hint:"返済ページの計算に使います。利息はなしで計算します。返済がなければスキップして大丈夫。",unit:"円",placeholder:"例：250,000",
 done:debtData().payments.length>0||Number(debtData().principal)!==250000,value:debtData().principal||""});
 steps.push({id:"debitGuide",kind:"info",icon:"🏦",q:"引き落とし日は登録した？",
-hint:"家賃・電気代などの毎月の引き落としは、家計簿ページの「引き落とし日」や、かんたん入力に「引き落とし 電気代 27日 5000円」と書いて登録できます。あと何日かと引き落としできるかが見られます。",
+hint:"家賃・電気代などの毎月の引き落としは、お金ページの「引き落とし日」や、かんたん入力に「引き落とし 電気代 27日 5000円」と書いて登録できます。あと何日かと引き落としできるかが見られます。",
 unit:"",placeholder:"",done:debitsData().length>0,value:""});
 return steps;
 }
@@ -12306,9 +12306,9 @@ const MANUAL_SECTIONS=[
 ["ホーム","2列タイルの画面です。タイルをタップすると、その下に詳細が大きく開きます。上の方に今の天気と気温（設定のプロフィールで県・市を入れると出ます）があり、「1時間ごとの天気を見る」で時刻・天気・降水・気温・風の横スクロール表が開きます。タイルはかんたん入力への記録、いつもの記録、今日の進み具合（今日のバランスと週の振り返りもこの中）、次の予定、残高、体重です。朝は「朝の確認リスト」も出ます。保存に失敗すると画面の上に警告が出ます。"],
 ["かんたん入力","「段階的入力」はかんたん入力が1つずつ質問する入力方法で、「話して答える」で声でも答えられます。「書く」は気軽な一文で伝える方法です。例：「電気代 口座 5000」「コンビニ タバコ 600」「自販機 コーヒー 現金 120」「明日 10時 予定」「散歩 20分」「チェストプレス 20kg 10回 3セット」「メモ 明日までに提出」「体重 65.5kg」「体重 65kg 昨日」「水 1杯」「天気は？」「引き落とし確認」「返済 4000円」「レシート読み取り」「初期設定」。キーワードを登録しておくと最優先で読み取ります。かんたん入力は入力補助なので、MY LIFE本体の中で使ってください。別アイコンを増やすと保存場所が分かれて本体に記録が出ないため、アイコンは本体の1つだけにしてください。"],
 ["予定","今日・明日・1週間・今月・来月のタブで予定を見られます。下の＋で追加し、予定タップで編集シートが開きます。繰り返しや「祭日は表示しない」も設定できます。病院・注射・更新などはカウントダウンで1年先まで見られます。完了にするとバッジが消えます。"],
-["食事","下の＋をタップして朝・昼・夜・間食を選ぶと、下からその食事だけの入力シートが開きます。記録をタップすると編集シートが開きます。セット（作業所B弁当など）や食品タップでカロリーを入れられ、写真も付けられます。品名とカロリーの文章を貼ってまとめて記録もできます。お金の記録は家計簿の買い物カートやレシート読み取りでどうぞ。"],
+["食事","下の＋をタップして朝・昼・夜・間食を選ぶと、下からその食事だけの入力シートが開きます。記録をタップすると編集シートが開きます。セット（作業所B弁当など）や食品タップでカロリーを入れられ、写真も付けられます。品名とカロリーの文章を貼ってまとめて記録もできます。お金の記録はお金の買い物カートやレシート読み取りでどうぞ。"],
 ["運動","下の＋を押すと有酸素・筋トレを選ぶシートが開き、選ぶとそれぞれ専用の入力シートが開きます。記録をタップすると編集シートが開きます。時間や重量を入れると消費カロリーがその場で分かります。水（水分）の記録もこのページにあります。"],
-["家計簿","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で下からシートが開き、まず種類（収入・支出・振替。最初は何も選ばれていません）を選ぶと金額・カテゴリ・口座の入力が出て記録でき、記録をタップすると編集シートが開きます。金額は入力欄に入れます。PayPay・PASMO・スーパーのチャージ（業務スーパー・エコスは現金のみ）、買い物カート（買うものを先に入れておいて、買ったら支出として登録する欄。店→品名・個数・金額→カテゴリ→確認の順に進み、決定で計上）、レシート読み取り（撮影すると品名・カテゴリ・値段・支払い方法を読み取ります）、引き落とし日、タバコ・自販機の集計、返済ページ、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。PayPayが足りないときは、不足分を銀行口座からチャージして支払う一括記録もできます。"],
+["お金","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で下からシートが開き、まず種類（収入・支出・振替。最初は何も選ばれていません）を選ぶと金額・カテゴリ・口座の入力が出て記録でき、記録をタップすると編集シートが開きます。金額は入力欄に入れます。PayPay・PASMO・スーパーのチャージ（業務スーパー・エコスは現金のみ）、買い物カート（買うものを先に入れておいて、買ったら支出として登録する欄。店→品名・個数・金額→カテゴリ→確認の順に進み、決定で計上）、レシート読み取り（撮影すると品名・カテゴリ・値段・支払い方法を読み取ります）、引き落とし日、タバコ・自販機の集計、返済ページ、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。PayPayが足りないときは、不足分を銀行口座からチャージして支払う一括記録もできます。"],
 ["メモ・Todo","下のメニューの「メモ・Todo」から開き、上部の切り替えでメモ・リスト・Todoを行き来できます。最後に開いていた側が次も開きます。メモ画面はフォルダとメモだけ、リスト（チェックリスト）はリスト画面に集まります。ピン留め、★の重要度、タグ、ロック、アーカイブ、ゴミ箱があります。入力すると自動で保存されます。メモに期限を付けるとTodoリストにも出て、完了も連動します。★4つ以上の重要なフォルダとメモはメモ画面の上、重要なリストはリスト画面の上の「重要」にすぐ見える形で出ます。"],
 ["Todo","「メモ・Todo」の上部の切り替えで開く、やることの一覧です。期限を入れると期限切れ・今日まで・明日までが分かり、★で重要度も付けられます。フォルダで分けることもできます。リストの名前変更や削除は、リストを選んで「リスト編集」か、「その他」の各リストの「編集」からできます。期限を付けたメモも「メモ」の印つきでここに出ます。"],
 ["連絡帳","連絡先をフォルダの中に作ります。名前・電話・メモで検索でき、「電話」ボタンで電話をかけられます。連絡先をタップすると、下から編集シートが開きます。フォルダの名前変更や削除は、フォルダの「編集」からできます。"],
@@ -12484,7 +12484,7 @@ if(!data.deviceChecks||typeof data.deviceChecks!=="object"||Array.isArray(data.d
 return data.deviceChecks;
 }
 
-const TUTORIAL_STAGES=["プロフィールを入れる", "体重を入れる", "予定を1件作る", "予定を編集する", "予定を完了にする", "予定をゴミ箱から戻す", "予定を完全に削除する", "繰り返し予定を作る", "終日予定を作る", "予定にメモを付ける", "カレンダーで予定を見る", "NOW表示を確認する", "予定の重なり確認を見る", "予定を検索する", "タイムラインで予定を見る", "予定をキャンセルする", "予定の時刻を変更する", "予定のカテゴリを変える", "明日の予定を作る", "予定を全部確認する", "朝食を記録する", "昼食を記録する", "夕食を記録する", "間食を記録する", "食事を編集する", "食事を削除する", "写真を付ける", "写真を消す", "セットを保存する", "セットを使う", "カロリー残りを見る", "食事を検索する", "昨日の食事を見る", "食事をキャンセルする", "食事を確認する", "運動を記録する", "運動を編集する", "運動を削除する", "散歩を記録する", "筋トレを記録する", "水を1杯飲む", "水を減らす", "水の目標を見る", "体重を記録する", "体重を編集する", "運動を検索する", "インサイトで運動を見る", "運動をキャンセルする", "水をキャンセルする", "運動を確認する", "生活保護費を銀行に入れる", "工賃を現金に入れる", "現金で支出する", "銀行から支出する", "PayPayで支出する", "PayPay不足分ちょうどチャージ", "PayPay不足+5,000円チャージ", "家計簿を編集して残高差額を見る", "家計簿を削除して残高が戻る", "銀行→PayPay振替", "銀行→現金振替", "現金→銀行振替", "現金→PASMO振替", "現金→業務スーパー振替", "現金→エコス振替", "同額・振替先違いを2件記録", "同じ振替を今回も追加", "同じ振替を既存記録を修正", "家賃・管理費を一括で引く", "引き落とし3件の累積残高を見る", "実質あと使える額を見る", "残高の内訳を見る", "初期残高を入れる", "月を切り替えて集計を見る", "家計簿を確認する（戻るは左上）", "メモを作る", "メモを編集する", "メモを削除する", "メモをゴミ箱から戻す", "フォルダを作る", "Todoを作る", "Todoを完了にする", "Todoを削除する", "連絡帳を見る", "メモを確認する", "かんたん入力で水と言う", "かんたん入力で予定を作る", "かんたん入力で食事を作る", "かんたん入力で家計簿を作る（口座が絞られているか）", "かんたん入力をキャンセルする", "インサイトを見る", "昨日の振り返りを見る", "振り返りをコピーする", "検索する", "全体を確認する（確認画面が1画面に収まるか）", "バックアップを保存する", "バックアップをコピーする", "復元する", "再起動して記録を見る", "全部確認する"];
+const TUTORIAL_STAGES=["プロフィールを入れる", "体重を入れる", "予定を1件作る", "予定を編集する", "予定を完了にする", "予定をゴミ箱から戻す", "予定を完全に削除する", "繰り返し予定を作る", "終日予定を作る", "予定にメモを付ける", "カレンダーで予定を見る", "NOW表示を確認する", "予定の重なり確認を見る", "予定を検索する", "タイムラインで予定を見る", "予定をキャンセルする", "予定の時刻を変更する", "予定のカテゴリを変える", "明日の予定を作る", "予定を全部確認する", "朝食を記録する", "昼食を記録する", "夕食を記録する", "間食を記録する", "食事を編集する", "食事を削除する", "写真を付ける", "写真を消す", "セットを保存する", "セットを使う", "カロリー残りを見る", "食事を検索する", "昨日の食事を見る", "食事をキャンセルする", "食事を確認する", "運動を記録する", "運動を編集する", "運動を削除する", "散歩を記録する", "筋トレを記録する", "水を1杯飲む", "水を減らす", "水の目標を見る", "体重を記録する", "体重を編集する", "運動を検索する", "インサイトで運動を見る", "運動をキャンセルする", "水をキャンセルする", "運動を確認する", "生活保護費を銀行に入れる", "工賃を現金に入れる", "現金で支出する", "銀行から支出する", "PayPayで支出する", "PayPay不足分ちょうどチャージ", "PayPay不足+5,000円チャージ", "お金を編集して残高差額を見る", "お金を削除して残高が戻る", "銀行→PayPay振替", "銀行→現金振替", "現金→銀行振替", "現金→PASMO振替", "現金→業務スーパー振替", "現金→エコス振替", "同額・振替先違いを2件記録", "同じ振替を今回も追加", "同じ振替を既存記録を修正", "家賃・管理費を一括で引く", "引き落とし3件の累積残高を見る", "実質あと使える額を見る", "残高の内訳を見る", "初期残高を入れる", "月を切り替えて集計を見る", "お金を確認する（戻るは左上）", "メモを作る", "メモを編集する", "メモを削除する", "メモをゴミ箱から戻す", "フォルダを作る", "Todoを作る", "Todoを完了にする", "Todoを削除する", "連絡帳を見る", "メモを確認する", "かんたん入力で水と言う", "かんたん入力で予定を作る", "かんたん入力で食事を作る", "かんたん入力でお金を作る（口座が絞られているか）", "かんたん入力をキャンセルする", "インサイトを見る", "昨日の振り返りを見る", "振り返りをコピーする", "検索する", "全体を確認する（確認画面が1画面に収まるか）", "バックアップを保存する", "バックアップをコピーする", "復元する", "再起動して記録を見る", "全部確認する"];
 const TUTORIAL_GROUPS=[["予定",20],["食事",15],["運動・水",15],["お金",25],["メモ・Todo",10],["かんたん入力・インサイト",10],["保存・復元",5]];
 function tutorialGroupOf(n){let s=0;for(const [g,c] of TUTORIAL_GROUPS){if(n>s&&n<=s+c)return g;s+=c}return ""}
 function tutorialOff(){
@@ -12687,7 +12687,7 @@ async function auditLoadFile(input){
   important:(text.match(/!important/g)||[]).length,
   inline:(text.match(/style=/g)||[]).length,dupIds:dup.size,
   unusedFnNames:[...text.matchAll(/function\s+([A-Za-z_$][\w$]*)\s*\(/g)].map(m=>m[1]).filter(n=>(text.match(new RegExp('\\b'+n+'\\b','g'))||[]).length<=1),
-  hash:[...text].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,0).toString(16),unusedCssNames:(()=>{const styles=[...text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join(' ');return [...new Set([...styles.matchAll(/\.([A-Za-z][\w-]*)/g)].map(m=>m[1]))].filter(c=>(text.match(new RegExp(c,'g'))||[]).length<=1).filter(c=>!['fillRect','jpg','searchParams','fromEntries','recognize','getSeconds','isContentEditable','toUpperCase','getRegistrations','unregister','length','prototype','jsdelivr'].includes(c))})(),dupIdNames:[...dup],sameWords:['家計簿','戻る','閉じる','保存'].map(w=>w+':'+(text.split(w).length-1)),deadButtons:(text.match(/onclick=""/g)||[]).length,moneyEntrances:['transferSourceId','validateTxBalance','showDupCheck'].map(w=>w+':'+(text.split(w).length-1))};
+  hash:[...text].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,0).toString(16),unusedCssNames:(()=>{const styles=[...text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join(' ');return [...new Set([...styles.matchAll(/\.([A-Za-z][\w-]*)/g)].map(m=>m[1]))].filter(c=>(text.match(new RegExp(c,'g'))||[]).length<=1).filter(c=>!['fillRect','jpg','searchParams','fromEntries','recognize','getSeconds','isContentEditable','toUpperCase','getRegistrations','unregister','length','prototype','jsdelivr'].includes(c))})(),dupIdNames:[...dup],sameWords:['お金','戻る','閉じる','保存'].map(w=>w+':'+(text.split(w).length-1)),deadButtons:(text.match(/onclick=""/g)||[]).length,moneyEntrances:['transferSourceId','validateTxBalance','showDupCheck'].map(w=>w+':'+(text.split(w).length-1))};
  try{const prev=JSON.parse(localStorage.getItem(KEY+"-audit-prev")||"null");
   ui.auditDiff=prev?("前回との差分：容量 "+(ui.auditResult.size-prev.size)+"バイト、行数 "+(ui.auditResult.lines-prev.lines)):"初回監査です";
   ui.auditVerdict=prev&&prev.hash===ui.auditResult.hash?"前回と変わってないですね":"前回から変わっています";
@@ -12845,6 +12845,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.63","説明文の家計簿をお金へ変更。簡易家計簿はそのまま。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.62","tile-mとweather-toggleの残りを削除。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.61","tile-m、weather-toggle、headmenu-verを削除。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.60","監査の誤検出を分けた。既存の記録はそのまま"],
@@ -13163,7 +13164,7 @@ function settingsHTML(){
   +'</div></details>';
  /* ゴミ箱 */
  const trash=[];
- for(const[kind,label]of[["transactions","家計簿"],["meals","食事"],["exLogs","運動"],["schedules","予定"],["notes","メモ"],["todos","Todo"],["contacts","連絡帳"],["folders","フォルダ"]])
+ for(const[kind,label]of[["transactions","お金"],["meals","食事"],["exLogs","運動"],["schedules","予定"],["notes","メモ"],["todos","Todo"],["contacts","連絡帳"],["folders","フォルダ"]])
   for(const x of data[kind]||[])if(x.deletedAt)trash.push({kind,label,x});
  h+='<details class="acc"><summary>ゴミ箱（'+trash.length+'件）'+helpBtn("trash")+'</summary><div class="inner">'+helpBox("trash")+'<p class="muted">削除した記録はゴミ箱へ移動します。30日後に自動削除されます。今すぐ完全削除すると元に戻せません。</p>'
   +(trash.length?'<button class="btn danger full" onclick="purgeAllTrash()">全部削除（'+trash.length+'件）</button>':"")
@@ -13271,7 +13272,7 @@ function chatgptSummary(){
  lines.push(...explainBalance());
  const w=latestWeight();
  if(w)lines.push("","■ 体重","最新 "+w+"kg"+(data.profile.goalWeight?"／目標 "+data.profile.goalWeight+"kg":""));
- lines.push("","■ 今月の家計簿","収入 "+yen(ms.income)+"／支出 "+yen(ms.expense)+"／収支 "+yen(ms.balance));
+ lines.push("","■ 今月のお金","収入 "+yen(ms.income)+"／支出 "+yen(ms.expense)+"／収支 "+yen(ms.balance));
  const cats=Object.entries(ms.byCat).sort((a,b2)=>b2[1]-a[1]).slice(0,5)
   .map(([cid,amt])=>((byId(data.expenseCats,cid)||{}).name||"その他")+" "+yen(amt));
  if(cats.length)lines.push("支出のカテゴリ別："+cats.join("、"));
@@ -13309,9 +13310,9 @@ function validateBackupData(d){
   if(a.initial!==undefined&&!Number.isFinite(Number(a.initial)))return"口座の初期残高が不正です";
  }
  for(const t of d.transactions){
-  if(!["income","expense","transfer"].includes(t.type))return"家計簿データの種類が不正です";
-  if(!Number.isFinite(Number(t.amount))||Number(t.amount)<=0)return"家計簿データの金額が不正です";
-  if(!isValidDateString(t.date)||typeof t.accountId!=="string")return"家計簿データが不正です";
+  if(!["income","expense","transfer"].includes(t.type))return"お金データの種類が不正です";
+  if(!Number.isFinite(Number(t.amount))||Number(t.amount)<=0)return"お金データの金額が不正です";
+  if(!isValidDateString(t.date)||typeof t.accountId!=="string")return"お金データが不正です";
  }
  for(const s of d.mealSets)if(!Array.isArray(s.items))return"食事セットのデータが不正です";
  for(const sc of d.schedules){
@@ -13478,7 +13479,7 @@ function backupFileStamp(){
 }
 /* v10.14.0: バックアップ時に種類ごとの件数と中身の照合番号を一緒に入れ、
     復元したときに「本当に全部戻ったか」を件数と照合番号で確かめられるようにする。 */
-const BACKUP_COUNT_LABELS={schedules:"予定",meals:"食事",mealItems:"食事の品目",exLogs:"運動",transactions:"家計簿",weights:"体重",waterDays:"水（日数）",waterCups:"水（杯）",notes:"メモ",lists:"リスト",todos:"Todo",contacts:"連絡帳",folders:"フォルダ",debits:"引き落とし",debtPayments:"返済",sleepLogs:"睡眠",photos:"写真",trash:"ゴミ箱"};
+const BACKUP_COUNT_LABELS={schedules:"予定",meals:"食事",mealItems:"食事の品目",exLogs:"運動",transactions:"お金",weights:"体重",waterDays:"水（日数）",waterCups:"水（杯）",notes:"メモ",lists:"リスト",todos:"Todo",contacts:"連絡帳",folders:"フォルダ",debits:"引き落とし",debtPayments:"返済",sleepLogs:"睡眠",photos:"写真",trash:"ゴミ箱"};
 function backupCounts(d){
  d=d&&typeof d==="object"?d:{};
  const arr=k=>Array.isArray(d[k])?d[k].filter(x=>x&&typeof x==="object"):[];
@@ -13517,7 +13518,7 @@ function backupCountsText(c){
  c=c||{};
  const n=k=>Number(c[k])||0;
  return "予定 "+n("schedules")+"件・食事 "+n("meals")+"件（品目 "+n("mealItems")+"）\n"
-  +"運動 "+n("exLogs")+"件・家計簿 "+n("transactions")+"件\n"
+  +"運動 "+n("exLogs")+"件・お金 "+n("transactions")+"件\n"
   +"体重 "+n("weights")+"件・水 "+n("waterDays")+"日分（"+n("waterCups")+"杯）\n"
   +"メモ "+n("notes")+"件・リスト "+n("lists")+"件・Todo "+n("todos")+"件\n"
   +"連絡帳 "+n("contacts")+"件・フォルダ "+n("folders")+"件\n"
