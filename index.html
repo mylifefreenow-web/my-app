@@ -3692,16 +3692,14 @@ function budgetToggleDebits(on){
  budgetSyncFromDOM();
  budgetData().includeDebits=!!on;save();render();
 }
+function openDebitDetail(){budgetSyncFromDOM();ui.finTab="money";ui.debitsOpen=true;tab="finance";render();window.scrollTo(0,0)}
 function budgetDebitsHTML(){
- const list=(Array.isArray(data.debits)?data.debits:[]).slice().sort((a,b)=>(a.day||0)-(b.day||0));
- let h='<div class="card budget-card"><details class="acc" ontoggle="ui.budgetDebitsOpen=this.open"'+(ui.budgetDebitsOpen?" open":"")+'>'
-  +'<summary>引き落とし（'+list.length+'件・合計 '+yen(budgetDebitsTotal())+'）</summary><div class="inner">';
- h+=list.length?list.map(d=>'<div class="row"><span class="grow u-tal" ><b>'+esc(d.name||"")+'</b><small>毎月'+esc(d.day||"")+'日</small></span><b>'+yen(Number(d.amount)||0)+'</b></div>').join("")
-  :'<p class="muted">登録済みの引き落としはありません。お金タブの「引き落とし予定」から登録できます。</p>';
+ const list=(Array.isArray(data.debits)?data.debits:[]);
+ let h='<div class="card budget-card"><div class="row rowtap" role="button" tabindex="0" onclick="openDebitDetail()"><span class="grow u-tal"><b>引き落とし（'+list.length+'件・合計 '+yen(budgetDebitsTotal())+'）</b></span><span class="chev">›</span></div>';
  h+='<div class="row"><span class="grow u-tal" ><b>引き落としを支出合計に含める</b></span>'
   +'<label class="switch home-switch"><input type="checkbox" '+(budgetData().includeDebits?"checked ":"")
   +'aria-label="引き落としを支出合計に含める" onchange="budgetToggleDebits(this.checked)"><span class="track"></span></label></div>';
- return h+'</div></details></div>';
+ return h+'</div>';
 }
 function budgetTotal(){return budgetSum("income")-budgetSum("expense")}
 function budgetSyncFromDOM(){
@@ -4062,7 +4060,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.38";
+const APP_VERSION="v10.38.39";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12934,6 +12932,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.39","簡易家計簿の引き落とし欄は表面そのままで、タップしたらお金タブの引き落とし予定の詳細へ移動するようにした"],
  ["2026年12月24日","v10.38.38","引き落とし予定一覧を見やすくした。固定ヘッダーを不透明にして背面の透け・はみ出しを防ぎ、各項目を3行に集約し、登録ボタンを下部固定にした。縦スクロールはそのまま"],
  ["2026年12月24日","v10.38.37","残高不足アラートの「閉じる」を押したら、アラートだけ消すのではなく記録画面を閉じてお金トップへ戻るようにした。PayPay以外でも同じ"],
  ["2026年12月24日","v10.38.36","引き落としをデータタブから削除し、お金タブの残高の下へ「引き落とし予定」として移動した。データタブ側は固定費・集計だけにした"],
