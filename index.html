@@ -3949,7 +3949,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.34";
+const APP_VERSION="v10.37.35";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4870,7 +4870,7 @@ function render(){
   return '<button class="'+(active?"on":"")+'" onclick="'+act+'"><span class="ico">'+iosSVG(id,22,"currentColor")+'</span>'+esc(o[2])+'</button>'}).join("");
  $("nav").style.cssText=dockTabs().length===1&&dockTabs()[0]==="homebtn"?"background:transparent;border:0;box-shadow:none;bottom:calc(2px + env(safe-area-inset-bottom));padding-top:0;padding-bottom:0":"";
  const warn=saveFailureBannerHTML();
- const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,quickinput:quickInputHTML,apps:appsHTML,budget:budgetHTML,speech:speechHTML,feedback:feedbackHTML,pending:pendingHTML,kaigishitsu:kaigishitsuHTML,version:versionHTML,health:healthPageHTML,widgetroom:widgetRoomHTML,backup:backupPageHTML,sleep:healthPageHTML,condition:healthPageHTML};
+ const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,quickinput:quickInputHTML,apps:appsHTML,budget:budgetHTML,speech:speechHTML,kaigishitsu:kaigishitsuHTML,version:versionHTML,health:healthPageHTML,widgetroom:widgetRoomHTML,backup:backupPageHTML,sleep:healthPageHTML,condition:healthPageHTML};
  const appEl=$("app");
  if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
  const prevExSheet=appEl&&appEl.querySelector?appEl.querySelector(".todo-sheet.ex-sheet"):null;
@@ -8812,150 +8812,6 @@ function speakKind(kind){
  if(kind==="weather")return speakText(weatherSpeechLine()||"天気はまだ取得できていません。");
  return speakToday();
 }
-function feedbackHTML(){
- const text=ui.feedbackText||"";
- return appHeadHTML({title:"フィードバック",sub:"直してほしいことをまとめて書けます"})
-  +'<div class="card"><p class="muted">気づいたことを、1行に1つずつ書いてください。あとでまとめてコピーして、モコに送れます。</p>'
-  +'<div class="chips mb-12">'+["ホーム","予定","食事","運動","家計簿","メモ","Todo","連絡帳","かんたん入力","検索","タイムライン","インサイト","読み上げ","設定","その他"].map(name=>'<button type="button" class="chip'+((ui.feedbackPage||"その他")===name?" on":"")+'" onclick="ui.feedbackPage=\''+name+'\';render()">'+name+'</button>').join("")+'</div>'
-  +'<textarea id="feedbackText" rows="10" class="full-box" placeholder="例：\n予定の文字が小さい\n家計簿のボタンが押しにくい" oninput="ui.feedbackText=this.value">'+esc(text)+'</textarea>'
-  +'<button type="button" class="btn blue full u-mt12"  onclick="sendFeedbackPage()">museに送る</button>'
-  +'<button type="button" class="btn full u-mt10"  onclick="copyFeedback()">まとめてコピー</button>'
-  +'<button type="button" class="btn full u-mt10"  onclick="ui.feedbackText=\'\';render()">消す</button></div>';
-}
-async function copyFeedback(){
- const text=(ui.feedbackText||"").trim();
- if(!text){toast("まだ書かれていません");return}
- const body="マイライフの修正をお願いします。\nページ："+(ui.feedbackPage||"その他")+"\nバージョン："+APP_VERSION+"\n\n"+text;
- try{await navigator.clipboard.writeText(body);toast("コピーしました")}
- catch(e){toast("コピーできませんでした")}
-}
-function feedbackPageName(){
- const names={home:"ホーム",schedule:"予定",meal:"食事",exercise:"運動",finance:"家計簿",memo:"メモ",list:"メモ",todo:"Todo",contacts:"連絡帳",settings:"設定",trend:"インサイト",search:"検索",timeline:"タイムライン",quickinput:"かんたん入力",apps:"アプリ",budget:"簡易家計簿",speech:"読み上げ",feedback:"フィードバック"};
- return names[tab]||"その他";
-}
-function feedbackFabHTML(){
- if(tab==="home")return ""; /* v10.31.0: HOMEでは💬送るを出さない */
- if(tab==="feedback"||tab==="pending"||tab==="quickinput"||tab==="search"||ui.wiz||ui.fbOpen||ui.quickAdd||ui.drawerOpen||ui.weightForm||ui.lpMenu||ui.photoViewId||ui.folderCreate||ui.editNoteId||ui.draft)return "";
- if(ui.todoListForm||ui.todoFormOpen||ui.schedFormOpen||ui.finFormOpen||ui.mealForm||ui.exFormOpen||ui.contactFormOpen)return "";
- const bottom=fbFabBottom();
- return "";
-}
-function fbFabBottom(){
- if(typeof ui.fbBottom==="number")return ui.fbBottom;
- let v=88;
- try{const raw=localStorage.getItem(KEY+"-fb-bottom");if(raw!==null&&isFinite(Number(raw)))v=Number(raw)}catch(e){}
- ui.fbBottom=fbClampBottom(v);return ui.fbBottom;
-}
-function fbClampBottom(v){
- const max=(typeof window!=="undefined"&&window.innerHeight)?Math.max(88,window.innerHeight-190):600;
- return Math.max(88,Math.min(max,Math.round(v)));
-}
-function closeFeedbackSheet(){ui.fbOpen=false;render()}
-function feedbackSheetHTML(){
- const imgs=ui.fbImages||[];
- return '<div class="todo-sheet-back" onclick="closeFeedbackSheet()"></div>'
-  +'<div class="todo-sheet edit-sheet" role="dialog" aria-label="修正を送る">'
-  +'<div class="todo-sheet-head"><b>修正を送る</b><span class="sp"></span>'
-  +'<button type="button" class="sheet-close" aria-label="閉じる" onclick="closeFeedbackSheet()">✕ 閉じる</button></div>'
-  +'<p class="muted margin-note-10">ページ：<b>'+esc(ui.fbPage||feedbackPageName())+'</b>　バージョン：'+APP_VERSION+'</p>'
-  +'<textarea id="fb-text" rows="6" class="full-box" placeholder="直してほしいことを書いてね" oninput="ui.fbText=this.value;try{localStorage.setItem(KEY+\'-fb-draft\',this.value)}catch(e){}">'+esc(ui.fbText||"")+'</textarea>'
-  +(imgs.length?'<div class="fb-thumbs">'+imgs.map((src,i)=>'<button type="button" class="fb-thumb" aria-label="画像を大きく見る" onclick="feedbackViewImage('+i+')"><img src="'+src+'" alt=""></button>').join("")+'</div>':"")
-  +'<button type="button" class="btn full u-mt12"  onclick="document.getElementById(\'fb-img-file\').click()">画像を追加</button>'
-  +'<input type="file" id="fb-img-file" accept="image/*" multiple class="hidden" onchange="feedbackAddImages(this)">'
-  +'<button type="button" class="btn blue full u-mt10"  onclick="sendFeedbackSheet()">museに送る</button>'
-  +'<button type="button" class="btn full u-mt10"  onclick="savePendingFeedback()">送信保留にする</button>'
-  +'<button type="button" class="btn full u-mt10"  onclick="closeFeedbackSheet()">キャンセル</button>'
-  +'</div>';
-}
-function feedbackViewImage(i){
- const src=(ui.fbImages||[])[i];if(!src)return;
- ui.imgView={src:src,kind:"fb",index:i};render();
-}
-function memoViewImage(el){
- if(!el||!el.src)return;
- ui.imgView={src:el.src,kind:"memo"};render();
-}
-function closeImageViewer(){ui.imgView=null;render()}
-function imageViewerHTML(){
- const v=ui.imgView;if(!v||!v.src)return "";
- return '<div class="photoviewer" role="dialog" aria-label="画像" onclick="closeImageViewer()">'
-  +'<img src="'+v.src+'" alt="添付画像">'
-  +'<div class="imgviewer-btns">'
-  +'<button type="button" class="btn" onclick="event.stopPropagation();closeImageViewer()">✕ 閉じる</button>'
-  +'<button type="button" class="btn danger" onclick="event.stopPropagation();deleteViewedImage()">削除</button>'
-  +'</div></div>';
-}
-function deleteViewedImage(){
- const v=ui.imgView;if(!v)return;
- if(!cfm("この画像を削除しますか？",()=>deleteViewedImage()))return;
- if(v.kind==="fb"){
-  (ui.fbImages||[]).splice(v.index,1);
- }else if(v.kind==="memo"){
-  const n=byId(data.notes,ui.editNoteId);
-  if(n){
-   let removed=false;
-   n.html=String(n.html||"").replace(/<img[^>]*>/g,tag=>{
-    if(!removed&&tag.includes('src="'+v.src+'"')){removed=true;return ""}
-    return tag;
-   }).replace(/<div>\s*<\/div>/g,"");
-   n.body=htmlToText(n.html);touchNote(n);
-  }
- }
- ui.imgView=null;render();toast("画像を削除しました");
-}
-function feedbackAddImages(input){
- const files=[...(input.files||[])];input.value="";
- ui.fbImages=ui.fbImages||[];
- files.forEach(file=>{
-  const img=new Image();const url=URL.createObjectURL(file);
-  img.onload=()=>{
-   const scale=Math.min(1,720/img.width);
-   const cv=document.createElement("canvas");
-   cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);
-   cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
-   URL.revokeObjectURL(url);
-   ui.fbImages.push(cv.toDataURL("image/jpeg",0.72));
-   render();toast("画像を追加しました");
-  };
-  img.onerror=()=>{URL.revokeObjectURL(url);toast("画像を追加できませんでした")};
-  img.src=url;
- });
-}
-function feedbackRemoveImage(i){
- if(!cfm("この画像を削除しますか？",()=>feedbackRemoveImage(i)))return;
- (ui.fbImages||[]).splice(i,1);render();toast("画像を削除しました");
-}
-async function shareFeedbackText(page,text,images){
- const body="マイライフの修正をお願いします。\nページ："+page+"\nバージョン："+APP_VERSION+"\n\n"+text;
- const files=[];
- for(let i=0;i<(images||[]).length;i++){
-  try{const blob=await(await fetch(images[i])).blob();
-  files.push(new File([blob],"fix-"+(i+1)+".jpg",{type:blob.type}));}catch(e){}
- }
- if(navigator.share){
-  try{
-   if(files.length&&navigator.canShare&&navigator.canShare({files}))await navigator.share({title:"マイライフの修正依頼",text:body,files});
-   else await navigator.share({title:"マイライフの修正依頼",text:body});
-   return true;
-  }catch(e){if(e&&e.name==="AbortError")return false}
- }
- copyText(body);toast(files.length?"文をコピーしました。画像は別に貼ってね":"文をコピーしました");
- return true;
-}
-async function sendFeedbackSheet(){
- const text=(ui.fbText||"").trim();
- if(!text){toast("直してほしいことを書いてね");const e=$("fb-text");if(e)e.focus();return}
- const ok=await shareFeedbackText(ui.fbPage||feedbackPageName(),text,ui.fbImages||[]);
- if(ok){ui.fbOpen=false;ui.fbText="";ui.fbImages=[];
-  try{localStorage.removeItem(KEY+"-fb-draft")}catch(e){}
-  render()}
- else cfmAsk("送るのをやめました。\n送信保留に保存しますか？",()=>savePendingFeedback());
-}
-async function sendFeedbackPage(){
- const text=(ui.feedbackText||"").trim();
- if(!text){toast("まだ書かれていません");return}
- await shareFeedbackText(ui.feedbackPage||"その他",text,[]);
-}
 function speechHTML(){
  const items=[["schedule","📅","予定"],["todo","✅","Todo"],["meal","🍚","食事"],["exercise","🏃","運動"],["money","👛","お金"],["water","💧","水"],["weather","☀️","天気"]];
  const sel=ui.speechSel||[];
@@ -11176,188 +11032,6 @@ function memoDeleteImage(el){
  const rich=$("mm-rich");if(rich)memoBodyInput(rich);
  toast("画像を削除しました");
 }
-function pendingSendNotes(){
- return (data.notes||[]).filter(n=>n&&!n.deletedAt&&n.sendPending);
-}
-function dataUrlToFile(src,name){
- try{
-  const m=/^data:([^;,]+)?(;base64)?,(.*)$/s.exec(String(src||""));
-  if(!m)return null;
-  const type=m[1]||"image/jpeg";
-  let bytes;
-  if(m[2]){const bin=atob(m[3]);bytes=new Uint8Array(bin.length);
-   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);}
-  else bytes=new TextEncoder().encode(decodeURIComponent(m[3]));
-  return new File([bytes],name,{type});
- }catch(e){return null}
-}
-function allPendingItems(){
- const items=[];
- for(const n of pendingSendNotes()){
-  items.push({key:"note:"+n.id,kind:"メモ",title:n.title||"無題のメモ",
-   text:htmlToText(n.html||"")||n.body||"",images:noteImageSrcs(n),
-   createdAt:n.sendPendingAt||n.updatedAt||0,version:n.sendPendingVersion||"",noteId:n.id});
- }
- for(const f of data.pendingSends||[]){
-  if(!f||!f.id)continue;
-  items.push({key:"fb:"+f.id,kind:"送るボタン",title:f.page||"その他",
-   text:f.text||"",images:Array.isArray(f.images)?f.images:[],
-   createdAt:f.createdAt||0,version:f.version||"",fbId:f.id});
- }
- return items.sort((a,b)=>a.createdAt-b.createdAt);
-}
-function pendingTotal(){return allPendingItems().length}
-function savePendingFeedback(){
- const text=(ui.fbText||"").trim();
- if(!text&&!(ui.fbImages||[]).length){toast("まだ書かれていません");return false}
- if(!Array.isArray(data.pendingSends))data.pendingSends=[];
- data.pendingSends.push({id:uid(),page:ui.fbPage||feedbackPageName(),version:APP_VERSION,
-  text:text,images:[...(ui.fbImages||[])],createdAt:Date.now()});
- save();
- ui.fbText="";ui.fbImages=[];ui.fbOpen=false;
- try{localStorage.removeItem(KEY+"-fb-draft")}catch(e){}
- render();toast("送信保留に保存しました");
- return true;
-}
-function pendingVersionLabel(item){
- if(!item.version)return "保留時のバージョン：不明　いま："+APP_VERSION;
- if(item.version===APP_VERSION)return "保留時 "+item.version+"　いまも同じ";
- return "保留時 "+item.version+" → いま "+APP_VERSION+"（バージョンが変わってます）";
-}
-function pendingHTML(){
- const items=allPendingItems();
- ui.pendingSel=ui.pendingSel||{};
- const selCount=items.filter(x=>ui.pendingSel[x.key]).length;
- const imgCount=items.reduce((a,x)=>a+x.images.length,0);
- let h=appHeadHTML({title:"送信保留",sub:"送れなかった分を、選んで送れます"});
- h+='<div class="card"><p class="muted u-m0" >送信保留 <b>'+items.length+'件</b>　画像 '+imgCount+'枚　いまのバージョン '+APP_VERSION+'</p>'
-  +'<p class="strong-note">● '+esc(weeklyResetLabel())+'</p>'
-  +'<div class="btns u-mt12" >'
-  +'<button type="button" class="btn" onclick="pendingSelectAll(true)">全部選ぶ</button>'
-  +'<button type="button" class="btn" onclick="pendingSelectAll(false)">全部外す</button></div>'
-  +'<button type="button" class="btn blue full u-mt12"  onclick="sendSelectedPending()"'+(selCount?"":" disabled")+'>選んだ'+selCount+'件をまとめて送る</button></div>';
- if(!items.length)h+='<div class="card"><p class="muted">送信保留はありません。</p></div>';
- for(const item of items){
-  const open=ui.pendingDetail===item.key;
-  const d=item.createdAt?new Date(item.createdAt).toLocaleString("ja-JP"):"";
-  h+='<div class="pend-card"><div class="pend-head">'
-   +'<input type="checkbox" aria-label="送るものを選ぶ" '+(ui.pendingSel[item.key]?"checked":"")
-   +' onchange="ui.pendingSel=ui.pendingSel||{};ui.pendingSel[\''+item.key+'\']=this.checked;render()">'
-   +'<div class="grow-min0"><div class="pend-title"><span class="send-pending-badge">● '+esc(item.kind)+'</span> '+esc(item.title)+'</div>'
-   +'<div class="pend-meta">'+esc(d)+'<br><span class="'+(item.version&&item.version!==APP_VERSION?"pend-ver-changed":"")+'">'
-   +esc(pendingVersionLabel(item))+'</span><br>画像 '+item.images.length+'枚</div></div></div>';
-  h+='<div class="pend-text">'+esc(open?item.text:(item.text.length>120?item.text.slice(0,120)+"…":item.text))+'</div>';
-  if(item.images.length)h+='<div class="fb-thumbs">'
-   +item.images.map((src,i)=>'<button type="button" class="fb-thumb" aria-label="画像を大きく見る" onclick="pendingViewImage(\''+item.key+'\','+i+')"><img src="'+src+'" alt=""></button>').join("")+'</div>';
-  if(open&&item.fbId){
-   h+='<textarea rows="5" class="full-top" aria-label="保留の本文を直す" onchange="pendingEditText(\''+item.fbId+'\',this.value)">'+esc(item.text)+'</textarea>';
-  }
-  h+='<div class="btns u-mt12" >'
-   +'<button type="button" class="btn" onclick="ui.pendingDetail='+(open?"null":"\'"+item.key+"\'")+';render()">'+(open?"閉じる":"詳細")+'</button>'
-   +(item.noteId?'<button type="button" class="btn" onclick="openNote(\''+item.noteId+'\')">メモを開く</button>':"")
-   +'<button type="button" class="btn danger" onclick="deletePendingItem(\''+item.key+'\')">保留を消す</button>'
-   +'</div></div>';
- }
- return h;
-}
-function pendingSelectAll(v){
- ui.pendingSel={};
- if(v)for(const x of allPendingItems())ui.pendingSel[x.key]=true;
- render();
-}
-function pendingViewImage(key,i){
- const item=allPendingItems().find(x=>x.key===key);if(!item||!item.images[i])return;
- ui.imgView={src:item.images[i],kind:"pending"};render();
-}
-function pendingEditText(id,value){
- const f=(data.pendingSends||[]).find(x=>x.id===id);if(!f)return;
- f.text=value;save();toast("直しました");
-}
-function deletePendingItem(key){
- if(!cfm("この送信保留を消しますか？\n送らずに消えます。",()=>deletePendingItem(key)))return;
- if(key.startsWith("note:")){
-  const n=byId(data.notes,key.slice(5));
-  if(n){n.sendPending=false;n.sendPendingAt=null;n.sendPendingVersion="";touchNote(n)}
- }else if(key.startsWith("fb:")){
-  data.pendingSends=(data.pendingSends||[]).filter(x=>x.id!==key.slice(3));save();
- }
- if(ui.pendingSel)delete ui.pendingSel[key];
- render();toast("送信保留を消しました");
-}
-async function sendSelectedPending(){
- const items=allPendingItems().filter(x=>ui.pendingSel&&ui.pendingSel[x.key]);
- if(!items.length){toast("送るものを選んでください");return}
- const lines=["送信保留からまとめて送ります（"+items.length+"件）","いまのバージョン："+APP_VERSION,""];
- items.forEach((item,i)=>{
-  lines.push("──── "+(i+1)+"件目（"+item.kind+"）");
-  lines.push("タイトル・ページ："+item.title);
-  lines.push(pendingVersionLabel(item));
-  if(item.createdAt)lines.push("保留した日時："+new Date(item.createdAt).toLocaleString("ja-JP"));
-  lines.push("");
-  lines.push(item.text||"（本文なし）");
-  lines.push("");
- });
- const text=lines.join("\n");
- const files=[];
- for(const item of items)for(const src of item.images){
-  const f=dataUrlToFile(src,"pending-"+(files.length+1)+".jpg");
-  if(f)files.push(f);
- }
- if(navigator.share){
-  try{
-   if(files.length&&navigator.canShare&&navigator.canShare({files}))await navigator.share({title:"送信保留",text,files});
-   else await navigator.share({title:"送信保留",text});
-  }catch(e){
-   if(e&&e.name!=="AbortError")toast("送れませんでした");
-   return;
-  }
- }else{
-  try{await navigator.clipboard.writeText(text);toast("コピーしました。画像は別に貼ってください")}
-  catch(e){toast("コピーできませんでした")}
-  return;
- }
- for(const item of items){
-  if(item.noteId){const n=byId(data.notes,item.noteId);
-   if(n){n.sendPending=false;n.sendPendingAt=null;n.sendPendingVersion=""}}
-  if(item.fbId)data.pendingSends=(data.pendingSends||[]).filter(x=>x.id!==item.fbId);
-  if(ui.pendingSel)delete ui.pendingSel[item.key];
- }
- save();render();toast("送りました。保留から消しました");
-}
-function folderPendingCount(folderId){
- const ids=new Set([folderId]);let grew=true;
- while(grew){grew=false;
-  for(const f of data.folders||[]){if(f&&!f.deletedAt&&ids.has(f.parentId)&&!ids.has(f.id)){ids.add(f.id);grew=true}}}
- return pendingSendNotes().filter(n=>ids.has(n.folderId)).length;
-}
-function toggleSendPending(){
- const n=byId(data.notes,ui.editNoteId);if(!n)return;
- n.sendPending=!n.sendPending;
- n.sendPendingAt=n.sendPending?Date.now():null;
- n.sendPendingVersion=n.sendPending?APP_VERSION:"";
- touchNote(n);render();
- toast(n.sendPending?"送信保留にしました":"送信保留を解除しました");
-}
-async function memoSendToMuse(){
- const n=byId(data.notes,ui.editNoteId);if(!n)return;
- syncRichFromDOM();
- const text=(n.title||"修正依頼")+"\n"+htmlToText(n.html||n.body||"");
- const files=[];
- const imgs=[...String(n.html||"").matchAll(/src="(data:image\/(?:jpeg|png|webp);base64,[^"]+)"/g)];
- for(let i=0;i<imgs.length;i++){
-  try{const blob=await(await fetch(imgs[i][1])).blob();
-  files.push(new File([blob],"fix-"+(i+1)+".jpg",{type:blob.type}));}catch(e){}
- }
- if(navigator.share){
-  try{
-   if(files.length&&navigator.canShare&&navigator.canShare({files}))await navigator.share({title:n.title||"修正依頼",text,files});
-   else await navigator.share({title:n.title||"修正依頼",text});
-   if(n.sendPending){n.sendPending=false;n.sendPendingAt=null;touchNote(n);render()}
-   return;
-  }catch(e){if(e&&e.name==="AbortError")return}
- }
- copyText(text);toast("文をコピーしました。画像は別に貼ってね");
-}
 function listAddItem(){
  const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
  const el=$("mm-item-new"),v=el?el.value.trim():"";
@@ -13083,6 +12757,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.35","Aグループ：送信まわりの未使用関数を削除し、入口と移行コードを整理。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.34","モコに送るメモと送信保留の入口を削除。直接チャットで伝える形に整理。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.33","食事セット追加時の壊れた項目エラーを修正。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.32","CSSの完全一致した重複を整理し、残りは上書き順として記録。既存の記録はそのまま"],
