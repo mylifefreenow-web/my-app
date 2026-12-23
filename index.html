@@ -59,6 +59,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .top h1{margin:0;font-size:28px;letter-spacing:.04em;line-height:1.15}
 .sub{color:var(--sub);margin:2px 0 0;font-size:15px}
 .ver{margin-left:auto;background:var(--surface);border-radius:999px;padding:4px 14px;box-shadow:0 3px 0 var(--line);font-weight:700}
+.audit-img{max-width:100%}
 .card{background:var(--surface);border-radius:var(--r);box-shadow:0 3px 0 var(--line);margin:0 0 var(--gap);padding:var(--pad);max-width:100%;min-width:0}
 .card.accent{border-left:6px solid var(--blue)}
 .card.red{border-left:6px solid var(--red)}
@@ -3908,7 +3909,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.56";
+const APP_VERSION="v10.37.57";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12638,7 +12639,7 @@ function auditHTML(){
   +'<button type="button" class="btn blue full u-mt8" onclick="auditNext()">次へ</button></div>';
  }else{
   h+='<div class="card"><h2 class="h2">まりお作業</h2><p class="muted">2/2 報告書</p><pre>'+esc(auditReportText())+'</pre>'
-  +(ui.auditImageData?'<img src="'+ui.auditImageData+'" style="max-width:100%">':'')
+  +(ui.auditImageData?'<img src="'+ui.auditImageData+'" class="audit-img">':'')
   +'<button type="button" class="btn blue full u-mt8" onclick="auditCopySimple()">コピー</button>'
   +'<button type="button" class="btn full u-mt8" onclick="auditMakeImage()">画像と報告書を1枚にする</button>'
   +'<button type="button" class="btn full u-mt8" onclick="ui.auditStep=1;render()">戻る</button></div>';
@@ -12843,6 +12844,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.57","インラインstyleを確認し静的な1か所をクラス化。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.56","未使用CSS候補の安全な分を削除。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.55","未使用関数候補8件を削除。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.54","監査室に210件チェックに基づくアドバイスを追加。既存の記録はそのまま"],
