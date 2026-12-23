@@ -3903,7 +3903,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.37.66";
+const APP_VERSION="v10.37.67";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12614,7 +12614,7 @@ function auditHTML(){
  const r=ui.auditResult,step=ui.auditStep||1;
  let h=appHeadHTML({title:"監査室",sub:"一度やったことは忘れない。終わった仕事は繰り返さない"});
  if(step===1){
-  h+='<div class="card"><h2 class="h2">まりお作業</h2><p class="muted">1/2</p><textarea id="audit-request" placeholder="直してほしいことを普通の言葉で">'+esc(ui.auditRequestText||"")+'</textarea>'
+  h+='<div class="card"><h2 class="h2">まりお作業</h2><p class="muted">1/2</p><textarea id="audit-request" maxlength="100" oninput="auditCount(this)" placeholder="直してほしいことを普通の言葉で">'+esc(ui.auditRequestText||"")+'</textarea><p class="muted" id="audit-count">'+(100-(ui.auditRequestText||"").length)+'/100</p>'
   +'<label class="btn full u-mt8">🖼 画像添付<input type="file" accept="image/*" hidden onchange="auditLoadImages(this)"></label>'
   +'<p class="muted">添付画像：'+(ui.auditImages||0)+'枚</p>'
   +'<button type="button" class="btn blue full u-mt8" onclick="auditNext()">次へ</button></div>';
@@ -12633,13 +12633,15 @@ function auditHTML(){
  h+='<details class="acc"><summary>監査室の取説</summary><div class="inner"><ol><li>普通の言葉で書く</li><li>画像を添付する</li><li>次へで報告書を見る</li><li>コピーしてモコに投げる</li><li>最新ファイルを監査にかける</li><li>判定を見る</li></ol></div></details>';
  return h;
 }
+function auditCount(el){ui.auditRequestText=el.value;const n=document.getElementById("audit-count");if(n)n.textContent=(100-el.value.length)+"/100"}
 function auditNext(){
  ui.auditRequestText=($("audit-request")||{}).value||"";
- ui.auditClaimText=($("audit-claim")||{}).value||"";
+ ui.auditClaimText=($("audit-claim2")||{}).value||"";
  ui.auditStep=2;render();
 }
+function auditProof(t){t=(t||"").trim();if(!t)return "";if(!/[。！？]$/.test(t))t+="。";return t.replace(/myos/gi,"My OS").replace(/いらない/g,"不要です。削除してください")}
 function auditReportText(){
- return "監査室へ\nアドバイス："+auditAdvice(ui.auditResult).join(" / ")+"\n修正依頼："+(ui.auditRequestText||"")+"\nモコの申告："+(ui.auditClaimText||"")+"\n判定："+(ui.auditVerdict||"未判定");
+ return "監査室へ\nアドバイス："+auditAdvice(ui.auditResult).join(" / ")+"\n修正依頼："+auditProof(ui.auditRequestText)+"\nモコの申告："+(ui.auditClaimText||"")+"\n判定："+(ui.auditVerdict||"未判定");
 }
 
 function auditAdvice(r){
@@ -12714,25 +12716,25 @@ function auditHistory(){
 
 
 function auditCopySimple(){
- const req=($("audit-request")||{}).value||"",claim=($("audit-claim")||{}).value||"";
+ const req=($("audit-request")||{}).value||"",claim=($("audit-claim2")||{}).value||"";
  ui.auditRequestText=req||ui.auditRequestText||"";ui.auditClaimText=claim||ui.auditClaimText||"";copyText(auditReportText());
  toast("コピーしました");
 }
 function auditMakeImage(){
- const req=($("audit-request")||{}).value||"",claim=($("audit-claim")||{}).value||"";
+ const req=($("audit-request")||{}).value||"",claim=($("audit-claim2")||{}).value||"";
  const c=document.createElement("canvas");c.width=900;c.height=1200;
  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,900,1200);
  x.fillStyle="#000";x.font="28px sans-serif";
  x.fillText("監査報告書",40,60);
  x.font="24px sans-serif";
- x.fillText("修正依頼："+req.slice(0,30),40,120);
- x.fillText("モコの申告："+claim.slice(0,30),40,170);
- x.fillText("判定："+(ui.auditVerdict||"未判定"),40,220);
+ const rt=auditProof(req||ui.auditRequestText||"");for(let i=0;i<rt.length;i+=28)x.fillText(i?"　"+rt.slice(i,i+28):"修正依頼："+rt.slice(i,i+28),40,120+Math.floor(i/28)*34);
+ x.fillText("モコの申告："+(claim||ui.auditClaimText||"").slice(0,100),40,320);
+ x.fillText("判定："+(ui.auditVerdict||"未判定"),40,370);
  const done=()=>{
   ui.auditPreview=c.toDataURL("image/jpeg",0.85);render();
   c.toBlob(async b=>{try{await navigator.clipboard.write([new ClipboardItem({"image/jpeg":b})]);toast("プレビューをコピーしました")}catch(e){toast("プレビューを作りました。長押しでコピーしてください")}});
  };
- if(ui.auditImageData){const img=new Image();img.onload=()=>{x.drawImage(img,40,260,820,820);done()};img.src=ui.auditImageData}
+ if(ui.auditImageData){const img=new Image();img.onload=()=>{const sc=Math.min(820/img.width,760/img.height);x.drawImage(img,40,410,img.width*sc,img.height*sc);done()};img.src=ui.auditImageData}
  else done();
 }
 function kaigishitsuHTML(){
@@ -12832,6 +12834,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月23日","v10.37.67","監査の文字数100、カウントダウン、校正、画像比率を直した。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.66","更新中案内の改行を直した。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.65","更新案内の改行と中央寄りを直した。既存の記録はそのまま"],
  ["2026年12月23日","v10.37.64","設定の記録の書き出しを削除し、監査画像プレビューをコピーできるようにした。既存の記録はそのまま"],
