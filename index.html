@@ -3903,7 +3903,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.20";
+const APP_VERSION="v10.38.21";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4789,13 +4789,20 @@ function badgeHTML(n){
 }
 /* v10.2.0: 下からの編集シート（Todo・予定と同じ方式を他カテゴリにも） */
 function editSheetHTML(title,closeFn,inner,deleteFn,extraClass){
+ const saveRe=/<button type="button" class="savebtn"[^>]*>[^<]*<\/button>/;
+ let body=inner;
+ if(saveRe.test(inner)){
+  body=inner.replace(saveRe,m=>'<div style="display:flex;align-items:center;gap:12px;margin-top:12px">'
+   +(deleteFn?'<button type="button" class="iconbtn" aria-label="削除" onclick="'+deleteFn+'">🗑</button>':'')
+   +m+'</div>');
+ }else if(deleteFn){
+  body=inner+'<div style="display:flex;align-items:center;gap:12px;margin-top:12px">'
+   +'<button type="button" class="iconbtn" aria-label="削除" onclick="'+deleteFn+'">🗑</button></div>';
+ }
  return '<div class="todo-sheet-back" onclick="'+closeFn+'"></div>'
   +'<div class="todo-sheet edit-sheet'+(extraClass?" "+extraClass:"")+'" style="background:var(--bg);opacity:1" role="dialog" aria-label="'+esc(title)+'">'
   +'<div class="todo-sheet-head"><b>'+esc(title)+'</b></div>'
-  +inner.replace(/<button type="button" class="savebtn"[^>]*>[^<]*<\/button>/,m=>'<div style="display:flex;align-items:center;gap:12px;margin-top:12px">'+(deleteFn?'<button type="button" class="iconbtn" aria-label="削除" onclick="'+deleteFn+'">🗑</button>':'')+m+'<button type="button" class="sheet-close" aria-label="閉じる" onclick="'+closeFn+'">✕ 閉じる</button><div style="display:none"><button type="button" class="sheet-close" aria-label="閉じる" onclick="'+closeFn+'">✕ 閉じる</button>'+(deleteFn?'<button type="button" class="sheet-close" aria-label="削除" onclick="'+deleteFn+'">🗑 削除</button>':'')+'</div></div>')
-  +'<div style="display:none">'
-  +(deleteFn?'<button type="button" class="iconbtn" aria-label="削除" onclick="'+deleteFn+'">🗑</button>':'<span></span>')
-  +'<button type="button" class="sheet-close" aria-label="閉じる" onclick="'+closeFn+'">✕ 閉じる</button></div></div>';
+  +body+'</div>';
 }
 function homeRipple(ev){
  try{
@@ -6966,7 +6973,7 @@ function schedSheetHTML(){
  return '<div class="todo-sheet-back" onclick="closeSchedForm()"></div>'
   +'<div class="todo-sheet sched-full" role="dialog" aria-label="'+(f.id?"予定を編集":"予定を追加")+'">'
   +'<div class="todo-sheet-head"><span><b>'+(f.id?"予定を編集":"予定を追加")+'</b><small class="sub-bold-block">本日：'+esc(fullDateLabel(today()))+'</small></span></div>'
-  +schedFormHTML().replace(/<button type="button" class="savebtn"[^>]*>[^<]*<\/button>/,m=>'<div style="display:flex;align-items:center;gap:12px;margin-top:16px">'+(f.id?'<button type="button" class="iconbtn" aria-label="この予定を削除" onclick="deleteSched()">🗑</button>':'')+m+'<button type="button" class="sheet-close" aria-label="閉じる" onclick="closeSchedForm()">✕ 閉じる</button></div>')+"</div>";
+  +schedFormHTML().replace(/<button type="button" class="savebtn"[^>]*>[^<]*<\/button>/,m=>'<div style="display:flex;align-items:center;gap:12px;margin-top:16px">'+(f.id?'<button type="button" class="iconbtn" aria-label="この予定を削除" onclick="deleteSched()">🗑</button>':'')+m+'</div>')+"</div>";
 }
 function openSchedForm(){const dr=getDraft("sched");ui.schedForm=dr?JSON.parse(JSON.stringify(dr.form)):null;ui._draftRestored=dr?"sched":"";ui.schedCalTarget="start";ui.schedCalOpen=false;ensureSchedForm();ui.schedFormOpen=true;ui.schedDetail=null;ui.calMonth=ui.schedForm.date.slice(0,7);ui._focusId="sf-title";render()}
 function closeSchedForm(){markStageSave(16);if(!ui.schedForm||!ui.schedForm.id)clearDraft("sched");ui.schedForm=null;ui.schedFormOpen=false;ui.schedCalOpen=false;render()}
@@ -10675,9 +10682,11 @@ function nextMemoSortOrder(parentId){
 }
 function folderCreateSheetHTML(){
  const f=ui.folderCreate;if(!f)return "";
- const inner='<label class="field"><span>フォルダ名</span><input type="text" id="folder-name" placeholder="例：仕事" onkeydown="if(event.key===\'Enter\')saveFolderCreate()"></label>'
-  +'<div class="btns"><button type="button" class="btn primary" onclick="saveFolderCreate()">作る</button>'
-  +'<button type="button" class="btn" onclick="ui.folderCreate=null;render()">キャンセル</button></div>';
+ let inner='<label class="field"><span>フォルダ名</span><input type="text" id="folder-name" placeholder="例：仕事" onkeydown="if(event.key===\'Enter\')saveFolderCreate()"></label>';
+ inner+=f.scope==="contacts"
+  ?'<button type="button" class="savebtn" onclick="saveFolderCreate()">作る</button>'
+  :'<div class="btns"><button type="button" class="btn primary" onclick="saveFolderCreate()">作る</button>'
+   +'<button type="button" class="btn" onclick="ui.folderCreate=null;render()">キャンセル</button></div>';
  return editSheetHTML("📁 フォルダを作る","ui.folderCreate=null;render()",inner);
 }
 function openFolderCreate(scope,parentId){
@@ -11527,6 +11536,7 @@ function folderEditHTML(){
  if(!e)return "";
  const f=byId(data.folders,e.id);
  if(!f||f.deletedAt)return "";
+ const isContact=folderScope(f)==="contacts";
  const desc=folderDescIds(f.id);
  let h='<div class="mm-overlay" onclick="if(event.target===this)closeFolderEdit()"><div class="mm-sheet" role="dialog" aria-label="フォルダを編集">'
   +"<h3>フォルダを編集</h3>";
@@ -11540,11 +11550,13 @@ function folderEditHTML(){
    +aliveFolders(folderScope(f)).filter(x=>!desc.has(x.id))
      .map(x=>'<option value="'+x.id+'"'+(x.id===e.parentId?" selected":"")+">"+esc(folderPath(x.id))+"</option>").join("")
    +"</select></label>"
-   +'<button type="button" class="btn primary" onclick="saveFolderEdit()">保存</button>'
-   +'<button type="button" class="btn danger u-mt14"  onclick="deleteFolderEdit()">このフォルダを削除（ゴミ箱へ）</button>'
+   +(isContact
+    ?'<div style="display:flex;align-items:center;gap:12px;margin-top:12px"><button type="button" class="iconbtn" aria-label="このフォルダを削除" onclick="deleteFolderEdit()">🗑</button><button type="button" class="savebtn" style="flex:1" onclick="saveFolderEdit()">保存する</button></div>'
+    :'<button type="button" class="btn primary" onclick="saveFolderEdit()">保存</button>'
+     +'<button type="button" class="btn danger u-mt14"  onclick="deleteFolderEdit()">このフォルダを削除（ゴミ箱へ）</button>')
    +'<p class="muted">削除しても中身は消えず、フォルダごとゴミ箱へ移ります。ゴミ箱から戻せます。</p>';
  }
- h+='<button type="button" class="btn" onclick="closeFolderEdit()">閉じる</button></div></div>';
+ h+=(isContact?"":'<button type="button" class="btn" onclick="closeFolderEdit()">閉じる</button>')+'</div></div>';
  return h;
 }
 
@@ -11864,7 +11876,7 @@ function todoHTML(){
    +'<label class="field"><span>リスト（フォルダ）'+helpBtn("contactFolder")+'</span>'+helpBox("contactFolder")+'<select id="td-folder">'
    +folderOptionsHTML(f.folderId||"",true)+"</select></label>"
    +starPickerHTML("todoForm",f.stars||0)
-   +'<div style="display:flex;align-items:center;gap:12px;margin-top:16px">'+(f.id?'<button type="button" class="iconbtn" aria-label="このTodoを削除" onclick="deleteTodo(\''+f.id+'\')">🗑</button>':'')+'<button type="button" class="savebtn" onclick="saveTodo()">'+(f.id?"保存":"追加")+'</button><button type="button" class="sheet-close" aria-label="閉じる" onclick="ui.todoForm=null;ui.todoFormOpen=false;render()">✕ 閉じる</button></div>'
+   +'<div style="display:flex;align-items:center;gap:12px;margin-top:16px">'+(f.id?'<button type="button" class="iconbtn" aria-label="このTodoを削除" onclick="deleteTodo(\''+f.id+'\')">🗑</button>':'')+'<button type="button" class="savebtn" onclick="saveTodo()">'+(f.id?"保存":"追加")+'</button></div>'
    +"</div>";
  }
  /* 本文：丸チェック＋文字だけのシンプルな行 */
@@ -12084,10 +12096,8 @@ function contactsHTML(){
  h+=scoped.length?scoped.map(c=>contactRowHTML(c,!!q||!curId)).join("")
   :emptyHTML(q?"見つかりませんでした。":"まだ連絡先がありません。");
  h+="</div>";
- /* v10.8.0: 食事・運動と同じく、下の＋から何を追加するか選ぶ */
- h+='<div class="todo-bottombar">'
-  +'<button type="button" class="todo-addbtn" aria-label="連絡先・フォルダを追加" onclick="openContactPick()">＋</button>'
-  +"</div>";
+ /* 連絡帳はトップ・フォルダ内・検索中とも同じ＋ボタンだけにする */
+ h+='<button type="button" class="fab" aria-label="連絡先・フォルダを追加" onclick="openContactPick()">＋</button>';
  return h+(ui.contactAddOpen?contactAddSheetHTML():"")+(ui.contactFormOpen?contactSheetHTML():"")+folderEditHTML();
 }
 function openContactFolder(id){
@@ -12766,6 +12776,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.21","連絡帳の全ページを統一し、閉じるボタンと青い＋の重複をなくした。既存の記録はそのまま"],
  ["2026年12月24日","v10.38.20","右下閉じるを削除した。既存の記録はそのまま"],
  ["2026年12月24日","v10.38.19","青い＋ボタンを削除した。既存の記録はそのまま"],
  ["2026年12月24日","v10.38.18","連絡帳に＋ボタンを付けた。既存の記録はそのまま"],
