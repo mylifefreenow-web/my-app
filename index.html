@@ -50,7 +50,7 @@
 :root{--bg:#f5f8fb;--surface:#fff;--ink:#2b3650;--sub:#5f6f88;--line:#e7edf4;--red:#dd6f6a;--red-d:#c05a55;--blue:#5aa7c2;--blue-d:#478aa3;--yellow:#ecc96a;--yellow-d:#d3ae4e;--ok:#2f8a64;--warn:#dfa866;--err:#c44f49;--tint-blue:#eaf3f8;--tint-warm:#faf2e2;--r:20px;--gap:14px;--pad:16px;--fs-h:19px;--fs-body:16px;--fs-sub:16px;--fs-num:32px;--font:"Hiragino Maru Gothic ProN","Hiragino Sans",-apple-system,"Helvetica Neue",sans-serif}
 @media(prefers-color-scheme:dark){:root{--bg:#1d2536;--surface:#263146;--ink:#e4eaf3;--sub:#9dabc0;--line:#35425c;--red:#d98a84;--red-d:#b86a64;--blue:#7fb6cb;--blue-d:#5d97ad;--yellow:#e5c87e;--yellow-d:#bfa05c;--ok:#6cb894;--warn:#dfb47e;--err:#dd948e;--tint-blue:#2a3a4f;--tint-warm:#3a3428}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{background:var(--bg);color:var(--ink);font:var(--fs-body)/1.6 var(--font);margin:0;-webkit-text-size-adjust:100%;overflow-x:hidden;max-width:100%}
+html,body{background:var(--bg);color:var(--ink);font:var(--fs-body)/1.6 var(--font);margin:0;-webkit-text-size-adjust:100%;overflow-x:hidden;overscroll-behavior-x:none;overscroll-behavior-y:none;max-width:100%}
 body{padding:env(safe-area-inset-top) env(safe-area-inset-left) 0 env(safe-area-inset-right)}
 button,input,select,textarea{font:inherit;color:inherit}
 .page{max-width:560px;width:100%;margin:0 auto;padding:12px 16px calc(116px + env(safe-area-inset-bottom));overflow-x:clip}
@@ -1052,7 +1052,7 @@ html[data-theme=dark] .todotap2 .duesmall.due-today{color:#e8c15a}
 .edit-sheet .formactions{bottom:0;margin-left:0;margin-right:0}
 .edit-sheet .livebar{position:sticky;left:auto;right:auto;bottom:6px;margin:10px 0 0;max-width:none;z-index:6}
 .edit-sheet .livebar-spacer{display:none}
-.edit-sheet .todo-sheet-head{position:sticky;top:-14px;background:var(--bg);padding:14px 0 8px;margin:-14px 0 8px;z-index:7}
+.edit-sheet .todo-sheet-head{position:sticky;top:-14px;background:var(--bg);padding:8px 0 6px;margin:-14px 0 6px;z-index:7}
 .rowtap{cursor:pointer}
 .rowtap:active{background:var(--tint-blue)}
 /* v10.2.1: 運動・食事カードの記録表示がはみ出さないよう改行を許可 */
@@ -1118,6 +1118,9 @@ html{scroll-padding-top:150px}
  margin:-10px -16px 12px;padding:8px 16px 10px;
  background:color-mix(in srgb,var(--bg) 93%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
  box-shadow:0 1px 0 var(--line-soft)}
+.fin-head{position:sticky;top:0;z-index:16;background:var(--bg);border-bottom:1px solid var(--line);margin:-10px -16px 10px;padding:0 16px 8px}
+.fin-head .apphead{position:static;margin:0 -16px 6px;box-shadow:none}
+.fin-head .chips{margin:0}
 .apphead-title{flex:1;min-width:0}
 .apphead-title h1,.apphead-title h2{margin:0;font-size:21px;line-height:1.2;letter-spacing:.03em;
  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -4049,7 +4052,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.29";
+const APP_VERSION="v10.38.30";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4157,7 +4160,7 @@ function checkNewVersion(){try{fetch(location.pathname+"?vcheck="+Date.now(),{ca
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 setTimeout(checkNewVersion,3000);setInterval(checkNewVersion,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkNewVersion()});
 function headMenuHTML(){
- const bs="border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px;font-weight:700;padding:8px 14px;border-radius:999px;cursor:pointer";
+ const bs="border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px;font-weight:700;line-height:1.2;padding:4px 12px;border-radius:999px;cursor:pointer";
  return '<div class="col-end"><button type="button" style="'+bs+(ui._newVer?';background:#34c759;color:#fff;border-color:#34c759':'')+'" aria-label="バージョンと更新" onclick="go(&#39;version&#39;)">'+(ui._newVer?"更新してください":APP_VERSION)+'</button>'
   +'<button type="button" style="'+bs+'" onclick="go(&#39;widgetroom&#39;)">ウィジェット</button></div>';
 }
@@ -4939,11 +4942,11 @@ function editSheetHTML(title,closeFn,inner,deleteFn,extraClass){
  const saveRe=/<button type="button" class="savebtn"[^>]*>[^<]*<\/button>/;
  let body=inner;
  if(saveRe.test(inner)){
-  body=inner.replace(saveRe,m=>'<div style="display:flex;align-items:center;gap:12px;margin-top:12px">'
+  body=inner.replace(saveRe,m=>'<div style="display:flex;align-items:center;gap:10px;margin-top:10px">'
    +(deleteFn?'<button type="button" class="iconbtn" aria-label="削除" onclick="'+deleteFn+'">🗑</button>':'')
    +m+'</div>');
  }else if(deleteFn){
-  body=inner+'<div style="display:flex;align-items:center;gap:12px;margin-top:12px">'
+  body=inner+'<div style="display:flex;align-items:center;gap:10px;margin-top:10px">'
    +'<button type="button" class="iconbtn" aria-label="削除" onclick="'+deleteFn+'">🗑</button></div>';
  }
  return '<div class="todo-sheet-back" onclick="'+closeFn+'"></div>'
@@ -8160,9 +8163,9 @@ function budgetTabHTML(){
 /* お金ページ共通ヘッダー：タイトル・日付・タブ列まで。全タブで統一し、タブ追加時もここへ足す */
 const FIN_TABS=[["money","お金"],["budget","予算"],["debt","返済"],["savings","貯金"],["data","データ"]];
 function financeHeaderHTML(finTab){
- return headerHTML("👛 お金")
+ return '<div class="fin-head">'+headerHTML("👛 お金")
   +'<div class="chips">'+FIN_TABS.map(([id,name])=>'<button type="button" class="chip'+(finTab===id?" on":"")
-   +'" onclick="ui.finTab=\''+id+'\';'+(id==="debt"?"markStageSave(72);":"")+'render()">'+name+'</button>').join("")+'</div>';
+   +'" onclick="ui.finTab=\''+id+'\';'+(id==="debt"?"markStageSave(72);":"")+'render()">'+name+'</button>').join("")+'</div></div>';
 }
 function financeDataHTML(ym,ms){
  let h='';
@@ -12924,6 +12927,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.30","お金関連ページの固定ヘッダーをタブバーまで拡大し、不透明背景と区切り線を付けた。バージョン・ウィジェットボタンを薄型化し、横ズレとオーバースクロールを抑えた。編集シートのタイトル上余白と保存・削除の配置を詰めて統一した"],
  ["2026年12月24日","v10.38.29","お金タブから使えるお金の箇所を削除し、予算タブへ移した。お金ページはタイトル・日付・タブ列までを全タブ共通ヘッダーに統一し、今後タブが増えても同じヘッダーを使う形にし、データタブを追加して今月の収支・カテゴリ別・月末の見通し・記録・固定費・引き落とし・集計を集結させた"],
  ["2026年12月24日","v10.38.28","お金の「＋ お金に記録する」ボタンと説明を削除した。予算タブに食費の月予算と生活保護の内訳をまとめ、設定側の食費予算を削除した。生活保護費の内訳ボタンは予算タブへ移動するようにした"],
  ["2026年12月24日","v10.38.27","貯金ページを1画面に収まるようコンパクト化した。シミュレーションを2列×2行のグリッドと極細バーにし、目標額入力と保存を横並びにした。追加ボタンは項目見出しの右端へ移し、カード余白を詰め、貯金タブでは左の戻るボタンが項目に被らないようにした"],
@@ -14663,7 +14667,7 @@ button.btn:has(>br){flex-direction:column}
 .meal-input-sheet .lb-value{flex:none;min-width:0;font-size:26px;padding-right:2px}
 
 /* --- toast-opaque --- */.mm-overlay,.drawer-bg{background:var(--ios-bg);opacity:1}.apphead,.nav{background:var(--ios-bg);backdrop-filter:none;-webkit-backdrop-filter:none}.toast,.celebrate{background:var(--ios-card);color:#111827;opacity:1;z-index:500}html[data-bg-theme="dark"] .toast,html[data-bg-theme="dark"] .celebrate{background:#1c1c1e;color:#FFFFFF}html[data-bg-theme] .toast.toast-error{background:#B42318;color:#FFFFFF}html[data-bg-theme="dark"] .apphead,html[data-bg-theme="dark"] .nav{background:#000;color:#fff}html[data-bg-theme="dark"] .apphead h1,html[data-bg-theme="dark"] .apphead h2{color:#fff}html[data-bg-theme="dark"] .setbtn{background:#1c1c1e;color:#fff}
-/* --- sheet-title-center --- */.todo-sheet-head{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:48px;width:100%;max-width:none}body .todo-sheet-head b{grid-column:2;font-size:20px;font-weight:800;text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.todo-sheet-head .sheet-close{grid-column:3;justify-self:end;flex-shrink:0;white-space:nowrap}.todo-sheet-head .sp{display:none}.formactions{display:grid;grid-template-columns:1.4fr 1fr .7fr;gap:8px}.formactions.nobar{display:flex;flex-direction:column;gap:8px}.formactions.nobar .btn{width:100%;white-space:nowrap;min-height:48px;padding:10px 14px;font-size:16px}.formactions .btn{white-space:nowrap;overflow-wrap:normal;min-width:0;padding-left:6px;padding-right:6px;font-size:16px}select{padding-right:44px;min-width:128px}
+/* --- sheet-title-center --- */.todo-sheet-head{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:40px;width:100%;max-width:none}body .todo-sheet-head b{grid-column:2;font-size:20px;font-weight:800;text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.todo-sheet-head .sheet-close{grid-column:3;justify-self:end;flex-shrink:0;white-space:nowrap}.todo-sheet-head .sp{display:none}.formactions{display:grid;grid-template-columns:1.4fr 1fr .7fr;gap:8px}.formactions.nobar{display:flex;flex-direction:column;gap:8px}.formactions.nobar .btn{width:100%;white-space:nowrap;min-height:48px;padding:10px 14px;font-size:16px}.formactions .btn{white-space:nowrap;overflow-wrap:normal;min-width:0;padding-left:6px;padding-right:6px;font-size:16px}select{padding-right:44px;min-width:128px}
 /* --- sched-full --- */
 /* v10.36.42: 予定の追加・編集を全画面化（背景映り込みなし）＋余白を詰める */
 .todo-sheet.sched-full{top:0;bottom:0;height:100dvh;max-height:100dvh;border-radius:0;background:var(--surface);z-index:60;padding:calc(8px + env(safe-area-inset-top)) 16px calc(10px + env(safe-area-inset-bottom));overflow-y:auto;box-sizing:border-box}
@@ -14753,7 +14757,7 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .font-26-margin{font-size:26px;margin:8px 0}
 .text-18{font-size:18px;line-height:1.7}
 .warn-btn{cursor:pointer;background:#fff7ed;color:#7c2d12;border:1px solid #fed7aa;border-radius:12px;padding:8px 12px;margin:6px 0 0;font-weight:800}
-.col-end{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.col-end{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .pb-safe{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
 .row-gap8{display:flex;gap:8px}
 .full-top10{width:100%;margin-top:10px}
