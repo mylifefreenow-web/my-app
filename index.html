@@ -2427,6 +2427,7 @@ function undoComplete(){
 function backBtnHTML(){
  if(tab==="home"||tab==="quickinput"||tab==="search"||ui.wiz||ui.draft||!(ui.navStack&&ui.navStack.length))return "";
  if(ui.todoListForm||ui.todoFormOpen||ui.schedFormOpen||ui.finFormOpen||ui.mealForm||ui.exFormOpen||ui.contactFormOpen||ui.folderCreate)return "";
+ if(tab==="finance"&&ui.finTab==="savings")return "";
  return '<button type="button" class="back-fab" aria-label="前のページへ戻る" onclick="backNav()">←</button>';
 }
 function backNav(){
@@ -3369,39 +3370,46 @@ function savingsSimulationHTML(){
  const monthsToGoal=remain<=0?0:monthly>0?Math.ceil(remain/monthly):Infinity;
  const forecasts=[3,6,12,24].map(m=>({months:m,amount:savingsForecast(m)}));
  const max=Math.max(1,...forecasts.map(x=>x.amount));
- let h='<div class="card"><h2 class="h2">シミュレーション</h2>'
-  +'<p class="margin-4">毎月の目安合計 <b class="font-20">'+yen(monthly)+'</b></p>'
-  +'<label class="field"><span>目標額（円）</span><input type="text" inputmode="numeric" id="savings-goal" value="'+esc(fmtAmt(d.goal))+'" placeholder="例：50,000" oninput="fmtMoney(this)"></label>'
-  +'<button type="button" class="btn blue full" onclick="saveSavingsGoal()">目標を保存</button>';
+ let h='<div class="card" style="padding:14px;margin-bottom:10px">'
+  +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">'
+  +'<h2 class="h2" style="margin:0">シミュレーション</h2>'
+  +'<span>毎月 <b class="font-20">'+yen(monthly)+'</b></span></div>'
+  +'<div style="display:flex;align-items:center;gap:8px;margin-top:10px">'
+  +'<input type="text" inputmode="numeric" id="savings-goal" aria-label="目標額（円）" value="'+esc(fmtAmt(d.goal))+'" placeholder="目標額（円）" oninput="fmtMoney(this)" style="flex:1;min-width:0">'
+  +'<button type="button" class="btn small blue" onclick="saveSavingsGoal()">保存</button></div>';
  if(d.goal>0){
-  h+='<div class="progress spacer-16"><i style="--p:'+pct+'%;background:#3da97c"></i></div>'
-   +'<p class="margin-4">達成率 <b>'+Math.round(pct)+'%</b>・あと <b>'+yen(remain)+'</b>'
+  h+='<div class="progress" style="height:6px;margin-top:8px"><i style="--p:'+pct+'%;background:#3da97c"></i></div>'
+   +'<p style="margin:4px 0 0">達成率 <b>'+Math.round(pct)+'%</b>・あと <b>'+yen(remain)+'</b>'
    +(remain<=0?"・目標に届いています":
-     monthly>0?"・毎月"+yen(monthly)+"なら約"+monthsToGoal+"ヶ月":"・毎月の目安を入れると期間が出ます")
+     monthly>0?"・約"+monthsToGoal+"ヶ月":"・毎月の目安を入れると期間が出ます")
    +'</p>';
  }
- h+=forecasts.map(x=>'<div class="row"><span class="grow u-tal"><b>'
-   +(x.months===12?"1年後":x.months===24?"2年後":x.months+"ヶ月後")
-   +'</b><span class="progress" style="display:block;margin-top:6px"><i style="--p:'
-   +Math.round(x.amount/max*100)+'%;background:#3da97c"></i></span></span>'
-   +'<b class="font-20">'+yenHTML(x.amount)+'</b></div>').join("");
- h+='<p class="muted u-mt4">現在の合計に、毎月の目安を足した見込みです。</p></div>';
+ h+='<div class="grid2" style="gap:8px;margin-top:10px">'
+  +forecasts.map(x=>'<div style="background:var(--bg);border-radius:12px;padding:8px 10px">'
+   +'<small class="muted">'+(x.months===12?"1年後":x.months===24?"2年後":x.months+"ヶ月後")+'</small>'
+   +'<div><b class="font-20">'+yenHTML(x.amount)+'</b></div>'
+   +'<span class="progress" style="display:block;height:4px;margin-top:4px"><i style="--p:'
+   +Math.round(x.amount/max*100)+'%;background:#3da97c"></i></span></div>').join("")
+  +'</div>'
+  +'<p class="muted" style="font-size:13px;margin:6px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">現在の合計＋毎月の目安の見込みです。</p></div>';
  return h;
 }
 function savingsHTML(){
  const d=savingsData(),items=savingsItems(),total=savingsTotal();
- let h='<div class="card accent"><h2 class="h2">貯金（目安入力）'+helpBtn("savings")+'</h2>'+helpBox("savings")
+ let h='<div class="card accent" style="padding:14px;margin-bottom:10px"><h2 class="h2" style="margin:0">貯金（目安入力）'+helpBtn("savings")+'</h2>'+helpBox("savings")
   +'<p class="margin-4"><span class="bignum">'+num(total)+'<span class="unit">円</span></span>'
   +' <span class="muted">合計</span></p>'
   +'<p class="muted u-mt4">※目安用・他データ非連携</p></div>';
  h+=savingsSimulationHTML();
- h+='<button type="button" class="btn primary full mb-12" onclick="openSavingsAdd()">＋ 項目を追加</button>';
- h+='<div class="card"><h2 class="h2">項目（'+items.length+'件）</h2>'
-  +'<div class="chips"><button type="button" class="chip'+(d.sort==="updated"?" on":"")+'" onclick="setSavingsSort(\'updated\')">更新日順</button>'
+ h+='<div class="card" style="padding:14px;margin-bottom:10px">'
+  +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">'
+  +'<h2 class="h2" style="margin:0">項目（'+items.length+'件）</h2>'
+  +'<button type="button" class="btn small blue" onclick="openSavingsAdd()">＋ 追加</button></div>'
+  +'<div class="chips" style="margin-top:8px"><button type="button" class="chip'+(d.sort==="updated"?" on":"")+'" onclick="setSavingsSort(\'updated\')">更新日順</button>'
   +'<button type="button" class="chip'+(d.sort==="amount"?" on":"")+'" onclick="setSavingsSort(\'amount\')">金額順</button></div>';
  h+=items.length?items.map(item=>{
    const days=Math.floor((Date.parse(today())-Date.parse(item.updatedAt))/86400000);
-   return '<div class="row rowtap" onclick="editSavingsItem(\''+item.id+'\')">'
+   return '<div class="row rowtap" style="padding:8px 2px;min-height:0" onclick="editSavingsItem(\''+item.id+'\')">'
     +'<span class="grow u-tal"><b>'+esc(item.name)+'</b><small>最終更新日 '+dateLabel(item.updatedAt)
     +'・毎月'+yen(item.monthly)
     +(days>=30?'・<span class="muted">更新が古いです（'+days+'日前）</span>':"")
@@ -4041,7 +4049,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.26";
+const APP_VERSION="v10.38.27";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12902,6 +12910,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.27","貯金ページを1画面に収まるようコンパクト化した。シミュレーションを2列×2行のグリッドと極細バーにし、目標額入力と保存を横並びにした。追加ボタンは項目見出しの右端へ移し、カード余白を詰め、貯金タブでは左の戻るボタンが項目に被らないようにした"],
  ["2026年12月24日","v10.38.26","貯金（目安入力）に閉じるボタン、項目ごとの毎月目安、3ヶ月・6ヶ月・1年・2年後のシミュレーションと棒グラフ、目標額・達成率・あと何ヶ月、＋1,000円、更新が古い表示、更新日順・金額順を追加した。取説も更新し、他データとは非連携のまま"],
  ["2026年12月24日","v10.38.25","貯金を目安入力の独立ページに簡潔化した。合計を大きく表示し、項目ごとに名前・現在の金額・メモ・最終更新日だけを上書き保存する。入出金履歴・目標・シミュレーションは持たず、他データとは非連携"],
  ["2026年12月24日","v10.38.24","お金に貯金タブを作り、毎月1,000円の目安で記録・目標・シミュレーションができるようにした。貯金と返済は個人の目安として、家計簿・残高・他のデータへ反映しない形に統一した"],
