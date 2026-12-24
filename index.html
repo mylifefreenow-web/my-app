@@ -4137,7 +4137,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.40";
+const APP_VERSION="v10.40.41";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5524,7 +5524,7 @@ function searchHTML(){
  return appHeadHTML({title:"🔍 横断検索",sub:"メモ・予定・お金・連絡帳・Todo"})
   +'<div class="card"><h2 class="h2">探す言葉'+helpBtn("globalSearch")+"</h2>"+helpBox("globalSearch")
   +'<input type="text" id="global-search" placeholder="例：タバコ、病院、牛乳" value="'+esc(ui.searchQuery||"")+'" oninput="ui.searchQuery=this.value;renderSearchResults()">'
-  +'<label>種類<select onchange="ui.searchKind=this.value;render()">'+[["all","全部"],["memotodo","メモ・Todo"],["schedule","予定"],["meal","食事"],["exercise","運動"],["transaction","お金"],["contact","連絡帳"]].map(([id,name])=>'<option value="'+id+'"'+((ui.searchKind||"all")===id?" selected":"")+'>'+name+"</option>").join("")+"</select></label>"
+  +'<label>種類<select onchange="ui.searchKind=this.value;render()">'+[["all","全部"],["memotodo","メモ"],["schedule","予定"],["meal","食事"],["exercise","運動"],["transaction","お金"],["contact","連絡帳"]].map(([id,name])=>'<option value="'+id+'"'+((ui.searchKind||"all")===id?" selected":"")+'>'+name+"</option>").join("")+"</select></label>"
   +'<label>期間<select onchange="ui.searchPeriod=this.value;render()">'+[["all","期間：全部"],["week","今週"],["month","今月"],["3month","3ヶ月"],["half","半年"],["year","今年"]].map(([id,name])=>'<option value="'+id+'"'+((ui.searchPeriod||"all")===id?" selected":"")+'>'+name+"</option>").join("")+"</select></label></div>"
   +'<div id="search-results">'+searchResultsHTML()+"</div>";
 }
@@ -7604,11 +7604,14 @@ function changeQty(idx,d){
  render();
 }
 function mealSetCardsHTML(handler){
- return '<div class="setgrid">'+sortByUsage(data.mealSets,"mealSets").map(s=>{
+ const allSets=sortByUsage(data.mealSets,"mealSets"),headSets=allSets.slice(0,4),restSets=allSets.slice(4);
+ const card=s=>{
   const total=s.items.reduce((a,i)=>a+i.kcal*(i.qty||1),0);
   return '<button type="button" class="setcard" onclick="'+handler+"('"+s.id+"')\">"
    +'<div class="sethead"><span class="setname">⭐ '+esc(s.name)+'</span><span class="settotal">合計 '+num(total)+"kcal</span></div>"
-   +'<div class="setitems">'+s.items.map(i=>'<span class="setchip">'+esc(i.name)+((i.qty||1)!==1?" ×"+i.qty:"")+" "+num(i.kcal*(i.qty||1))+"kcal</span>").join("")+"</div></button>"}).join("")+"</div>";
+   +'<div class="setitems">'+s.items.map(i=>'<span class="setchip">'+esc(i.name)+((i.qty||1)!==1?" ×"+i.qty:"")+" "+num(i.kcal*(i.qty||1))+"kcal</span>").join("")+"</div></button>"};
+ return '<div class="setgrid">'+headSets.map(card).join("")+"</div>"
+  +(restSets.length?'<details class="acc"><summary>他のセット（'+restSets.length+'件）</summary><div class="inner"><div class="setgrid">'+restSets.map(card).join("")+"</div></div></details>":"");
 }
 /* v10.28.201: セットは上書きではなく追加。ビッグマックセットとダブルチーズバーガーセットを続けて入れられる。同じセットをもう一度押すと数量が増える */
 function addSetItems(base,s,labelSet){
@@ -12867,6 +12870,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.41","先回りUI整理"],
  ["2026年12月25日","v10.40.40","シート下部操作固定・タイル見直し"],
  ["2026年12月25日","v10.40.39","連絡帳カテゴリ・休業欄・フォルダ選択改善"],
  ["2026年12月25日","v10.40.38","シート表示中は操作バーを隠す"],
@@ -13429,8 +13433,7 @@ function settingsHTML(){
   +'<div class="switchrow u-mt12" ><label class="switch"><input type="checkbox" '+(swipeNavOn()?"checked":"")+' onchange="setSwipeNav(this.checked)"><span class="track"></span></label>'
   +'<span>横スライドでページ切替（右で次・左で前）</span><span class="switch-state">'+(swipeNavOn()?"ON":"OFF")+'</span></div>'
   +'<p class="muted">画面の左右のはしの方から軽く横にスライドすると、下のメニューと同じ順番でページが変わります。入力シートの中でも切り替わります。横にスクロールするチップやカレンダーの上では切り替わりません。</p>'
-  +'<p class="muted margin-heading-small">お気に入りピン：選んだ項目がホームの上に固定されます。</p>'
-  +'<div class="chips">'+PIN_ITEMS.map(([id,icon,name])=>'<button type="button" class="chip'+(homePins().includes(id)?" on":"")+' chip-orange" onclick="togglePin(\''+id+'\')">'+name+"</button>").join("")+"</div>"
+  +'<details class="acc"><summary>お気に入りピン</summary><div class="inner"><p class="muted">選んだ項目がホームの上に固定されます。</p><div class="chips">'+PIN_ITEMS.map(([id,icon,name])=>'<button type="button" class="chip'+(homePins().includes(id)?" on":"")+' chip-orange" onclick="togglePin(\''+id+'\')">'+name+"</button>").join("")+"</div>"
   +'<div class="btns u-mt12" ><button type="button" class="btn blue" onclick="speakToday()">今日を読み上げ</button>'
   +'<button type="button" class="btn" onclick="stopSpeech()">止める</button></div>'
   +"</div></details>";
