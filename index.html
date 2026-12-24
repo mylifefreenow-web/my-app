@@ -4060,7 +4060,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.71";
+const APP_VERSION="v10.38.72";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12697,9 +12697,11 @@ function auditHTML(){
  +'<p>対象：'+esc(r?r.name:"未読み込み")+'</p>'
  +(r?'<ul><li>容量：'+r.size+'</li><li>行数：'+r.lines+'</li><li>ug番号：'+r.ug+'件</li><li>!important：'+r.important+'個</li><li>インラインstyle：'+r.inline+'か所</li><li>重複ID候補：'+r.dupIds+'件</li></ul>':'')
  +'<p>'+esc(ui.auditDiff||"")+'</p><h3>アドバイス</h3><ul>'+auditAdvice(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>';
+ h+='<details class="acc"><summary>監査条件の一覧（ジャンル分け・全部コピー）</summary><div class="inner"><button type="button" class="btn blue full u-mt8" onclick="auditCopyAll()">全部コピー</button><h3>見た目</h3><ul>'+auditAdvice(r).filter(x=>x.includes("見た目")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><h3>例外</h3><ul>'+auditAdvice(r).filter(x=>x.includes("例外")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><h3>その他</h3><ul>'+auditAdvice(r).filter(x=>!x.includes("見た目")&&!x.includes("例外")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>';
  h+='<details class="acc"><summary>監査室の取説</summary><div class="inner"><ol><li>普通の言葉で書く</li><li>次へで報告書を見る</li><li>コピーしてモコに投げる</li><li>最新ファイルを監査にかける</li><li>判定を見る</li></ol></div></details>';
  return h;
 }
+function auditCopyAll(){const t=auditAdvice(ui.auditResult).join("\n");if(navigator.clipboard)navigator.clipboard.writeText(t);toast("コピーしました")}
 function auditCount(el){ui.auditRequestText=el.value;const n=document.getElementById("audit-count");if(n)n.textContent=(100-el.value.length)+"/100"}
 function auditNext(){
  ui.auditRequestText=($("audit-request")||{}).value||"";
@@ -12977,6 +12979,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.72","監査室に監査条件の一覧を追加した。ジャンル分けして全部コピーできるようにした"],
  ["2026年12月24日","v10.38.71","予定の期間タブ右端の＋ボタンを削除した。左下の追加ボタンと重複していたため"],
  ["2026年12月24日","v10.38.70","NOWカードをさらにコンパクトにした。文字と余白を下げて時間を1行にした"],
  ["2026年12月24日","v10.38.69","予定ページでNOWカードを一番上にした。今と次が一瞬で見えるようにした"],
