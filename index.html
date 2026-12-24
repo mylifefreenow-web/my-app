@@ -4134,7 +4134,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.79";
+const APP_VERSION="v10.39.80";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -11810,7 +11810,7 @@ function folderEditHTML(){
      +'<button type="button" class="btn danger u-mt14"  onclick="deleteFolderEdit()">このフォルダを削除（ゴミ箱へ）</button>')
    +'<p class="muted">削除しても中身は消えず、フォルダごとゴミ箱へ移ります。ゴミ箱から戻せます。</p>';
  }
- h+=(isContact?"":'<button type="button" class="btn" onclick="closeFolderEdit()">閉じる</button>')+'</div></div>';
+ h+='<div class="mm-editor-actions"><button type="button" class="btn" onclick="closeFolderEdit()">‹ 戻る</button></div></div></div>';
  return h;
 }
 
@@ -12307,7 +12307,7 @@ function contactSheetHTML(){
    +'<label class="field"><span>片道の運賃（円）</span><input type="number" inputmode="numeric" min="0" step="1" id="ct-fare" value="'+esc(f.fareOneWay??"")+'" placeholder="例：210" oninput="updateContactFareRound()"><small class="muted" id="ct-fare-round">'+(contactFareOneWay(f)?"往復 "+yen(contactFareOneWay(f)*2)+"（片道×2）":"往復は片道×2で自動計算します")+'</small></label>'
    +starPickerHTML("contactForm",f.stars||0)
    +'<label class="field"><span>メモ</span><input type="text" id="ct-memo" value="'+esc(f.memo||"")+'" placeholder="例：受付は2階、予約は電話で"></label>'
-   +'<button type="button" class="savebtn" onclick="saveContact()">'+(f.id?"保存する":"追加する")+"</button>";
+   +'<div class="mm-editor-actions"><button type="button" class="btn" onclick="closeContactSheet()">‹ 戻る</button><button type="button" class="savebtn" onclick="saveContact()">'+(f.id?"保存する":"追加する")+"</button></div>";
  }else{
   inner='<p class="muted">連絡先はフォルダの中に作ります。まずフォルダを作ってください。</p>'
    +'<button class="btn yellow full" onclick="addContactFolder()">フォルダを作る</button>';
@@ -13099,6 +13099,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.39.80","連絡帳に戻るボタン"],
  ["2026年12月25日","v10.39.79","連絡帳詳細をメモ帳仕様に"],
  ["2026年12月24日","v10.39.78","連絡帳をメモ帳仕様に"],
  ["2026年12月24日","v10.39.77","連絡帳シート上部化"],
