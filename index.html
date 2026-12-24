@@ -1873,6 +1873,12 @@ body.memo-fixed-screen .mm-wrap{flex:1;min-height:0;height:100%;display:flex;fle
 .todo-sheet.memo-add-top{top:calc(env(safe-area-inset-top) + 12px);bottom:auto;border-radius:24px;max-height:calc(100dvh - env(safe-area-inset-top) - 120px);padding-bottom:18px}
 .mm-overlay.mm-overlay-top{align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 12px)}
 .mm-overlay.mm-overlay-top .mm-sheet{border-radius:24px;max-height:calc(100dvh - env(safe-area-inset-top) - 120px)}
+.mm-editor{background:transparent;border:0;box-shadow:none;padding:0}
+.mm-editor .memo-autosave-note,.mm-editor .mm-duebox{display:none}
+.mm-editor .mm-rich{border:0;background:transparent;border-radius:0;min-height:46dvh}
+.mm-editor .formactions{display:flex;align-items:center;gap:10px}
+.mm-editor .formactions .btn{flex:none;width:auto;background:#0a7cff;color:#fff}
+.mm-editor .mm-savestate{order:2}
 .mm-fixed-bottom .todo-bottombar{position:absolute;left:0;bottom:10px;top:auto}.mm-row{background:transparent}.mm-row{padding:7px 6px;min-height:44px;border-radius:6px;margin:0 4px;gap:4px;background:transparent;box-shadow:none}
 /* v10.28.44: 復元ボタン */
 .restore-file input{font-size:18px;padding:18px;min-height:64px;width:100%}
@@ -4085,7 +4091,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.46";
+const APP_VERSION="v10.39.47";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -11078,11 +11084,11 @@ function noteEditorHTML(){
   +(locked?"readonly":"")+' oninput="memoTitleInput(this)" onfocus="memoTitleFocus(this)">'
   +'<button class="btn danger u-flexnone"  onclick="trashMemoItem(\'note\',\''+n.id+'\')">🗑</button></div>';
  h+='<div class="mm-tools">'+starHTML("notes",n.id,n.stars)
-  +'<button class="btn small" onclick="memoInsertDate()"'+(locked?" disabled":"")+'>日付</button>'
-  +'<button class="btn small" onclick="memoInsertTime()"'+(locked?" disabled":"")+'>時刻</button>'
+  +'<button class="btn small" onclick="memoInsertDate()"'+(locked?" disabled":"")+'>📅 日付</button>'
+  +'<button class="btn small" onclick="memoInsertTime()"'+(locked?" disabled":"")+'>🕐 時刻</button>'
   +'<button class="btn small" onclick="openMemoMenu(\'note\',\''+n.id+'\')">⋯</button>'
-  +'<button class="btn small" onclick="toggleArchiveMemo(\'note\',\''+n.id+'\')" title="アーカイブ">アーカイブ</button>'
-  +'<button class="btn small" onclick="toggleLockMemo(\'note\',\''+n.id+'\')" title="ロック">'+(locked?"ロック解除":"ロック")+"</button>"+helpBtn("memoTools")+"</div>"+helpBox("memoTools")+'<div class="memo-autosave-note">自動保存：入力後すぐに保存　・　下に「保存済み」と表示します</div>';
+  +'<button class="btn small" onclick="toggleArchiveMemo(\'note\',\''+n.id+'\')" title="アーカイブ">📦</button>'
+  +'<button class="btn small" onclick="toggleLockMemo(\'note\',\''+n.id+'\')" title="ロック">'+(locked?"🔒":"🔓")+"</button>"+helpBtn("memoTools")+"</div>"+helpBox("memoTools")+'<div class="memo-autosave-note">自動保存：入力後すぐに保存　・　下に「保存済み」と表示します</div>';
  if(locked)h+='<div class="mm-locked">ロック中です。編集するには「ロック解除」をタップしてください。</div>';
  h+=noteDueBoxHTML(n,locked);
  h+='<div class="mm-duebox mm-urlbox u-mt10" >'
@@ -11135,7 +11141,7 @@ function noteEditorHTML(){
  }
  h+='<div class="formactions nobar"><div class="mm-savestate no-top-border" id="mm-savestate">'+esc(ui.memoSaveState||"保存済み")
   +(n.updatedAt?" ・ 更新 "+new Date(n.updatedAt).toLocaleString("ja-JP"):"")+"</div>"
-  +'<button class="btn primary full" onclick="closeNoteEditor()">‹ 一覧へ戻る'+(saveFailed?"（⚠️ 保存できていません）":"（自動で保存済み）")+'</button></div>';
+  +'<button class="btn primary full" onclick="closeNoteEditor()">‹ 戻る'+(saveFailed?"（⚠️ 保存できていません）":"（自動で保存済み）")+'</button></div>';
  return h+"</div>";
 }
 function memoAddImages(input){
@@ -13012,6 +13018,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.39.47","メモ編集をシンプル化"],
  ["2026年12月24日","v10.39.46","作成シートを上部へ"],
  ["2026年12月24日","v10.39.45","追加シートを上部へ"],
  ["2026年12月24日","v10.39.44","ピン留めセクションを削除"],
