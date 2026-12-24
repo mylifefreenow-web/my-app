@@ -4135,7 +4135,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.3";
+const APP_VERSION="v10.40.4";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12243,6 +12243,10 @@ function moveTodo(id,dir){
 
 /* ----- 連絡帳 ----- */
 function ensureContactCats(){if(!Array.isArray(data.contactCats))data.contactCats=[];const names=['医療・薬局','福祉・行政','買い物・日用品','理容・飲食','SNS・個人','その他'];for(const n of names)if(!data.contactCats.find(c=>c.name===n))data.contactCats.push({id:uid(),name:n,order:data.contactCats.length,templateType:n==="SNS・個人"?"sns":"facility",defaultFolderId:""});for(const c of data.contacts||[]){const cat=data.contactCats.find(x=>x.name===(c.category||"その他"))||data.contactCats.find(x=>x.name==="その他");if(cat)c.categoryId=cat.id}return data.contactCats}
+function addContactCat(name){ensureContactCats();const n=(name||"").trim();if(!n)return;data.contactCats.push({id:uid(),name:n,order:data.contactCats.length,templateType:"facility",defaultFolderId:""});save();toast("保存しました");render()}
+function renameContactCat(id,name){const c=byId(data.contactCats,id);if(!c||!name.trim())return;c.name=name.trim();for(const x of data.contacts||[])if(x.categoryId===id)x.category=c.name;save();toast("保存しました");render()}
+function deleteContactCat(id){ensureContactCats();const other=data.contactCats.find(c=>c.name==="その他");for(const x of data.contacts||[])if(x.categoryId===id){x.categoryId=other?other.id:"";x.category="その他"}data.contactCats=data.contactCats.filter(c=>c.id!==id);save();toast("保存しました");render()}
+function moveContactCat(id,dir){ensureContactCats();const a=[...data.contactCats].sort((x,y)=>x.order-y.order);const i=a.findIndex(c=>c.id===id),j=i+dir;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];a.forEach((c,k)=>c.order=k);data.contactCats=a;save();render()}
 function ensureContactForm(){ensureContactCats();
  if(!ui.contactForm){
   const cur=validFolderId(ui.contactFolderId,"contacts")?ui.contactFolderId:"";
@@ -13106,6 +13110,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.4","連絡帳カテゴリCRUD"],
  ["2026年12月25日","v10.40.3","追加タイルをマスタ連動"],
  ["2026年12月25日","v10.40.2","連絡帳カテゴリ移行"],
  ["2026年12月25日","v10.40.1","連絡帳カテゴリマスタ土台"],
