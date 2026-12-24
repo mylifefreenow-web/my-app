@@ -504,7 +504,7 @@ html[data-font="large"] .muted{font-size:16px}
 .sched-head .bigdate{font-size:34px}
 .sched-head .era{font-size:15px}
 .nowcard .nowlabel{font-size:15px}
-.nowcard .nowtitle{font-size:26px;margin:8px 0 4px;min-width:0;overflow-wrap:anywhere;word-break:keep-all;letter-spacing:0}
+.nowcard .nowtitle{font-size:22px;margin:8px 0 4px;min-width:0;overflow-wrap:anywhere;word-break:keep-all;letter-spacing:0}
 .nowcard .nextbox{margin-top:10px;font-size:16px}
 .nowcard .nextbox b{font-size:19px}
 .seg{margin:0 0 10px;border-radius:16px}
@@ -4060,7 +4060,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.69";
+const APP_VERSION="v10.38.70";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6985,7 +6985,7 @@ function nowCardHTML(){
   const remainMins=Math.max(0,Math.ceil((ongoing.end-now)/60000));
   const remain=remainMins>=1440?Math.floor(remainMins/1440)+"日"+Math.floor(remainMins%1440/60)+"時間":remainMins>=60?Math.floor(remainMins/60)+"時間"+(remainMins%60)+"分":remainMins+"分";
     h+='<div class="row-center-12"><button type="button" class="todocheck" style="--checkc:'+schedColor(ongoing.sched)+'" aria-label="完了にする" onclick="toggleDone(\''+ongoing.sched.id+"','"+ongoing.date+'\')"></button><div class="nowtitle u-flex1" >'+esc(ongoing.sched.title)+'</div><button type="button" class="rowtrash" aria-label="ゴミ箱へ" onclick="deleteSchedById(\''+ongoing.sched.id+'\')">🗑</button></div>' 
-   +'<div class="nextbox">いまの予定です（あと'+remain+'）<br>'
+   +'<div class="nextbox">いまの予定です（あと'+remain+'）　'
    +(ongoing.sched.time||"")+(ongoing.sched.endTime?"〜"+ongoing.sched.endTime:"")+'</div>';
  }else{
   h+='<div class="nowtitle freetime">FREETIME</div>';
@@ -12977,6 +12977,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.70","NOWカードをさらにコンパクトにした。文字と余白を下げて時間を1行にした"],
  ["2026年12月24日","v10.38.69","予定ページでNOWカードを一番上にした。今と次が一瞬で見えるようにした"],
  ["2026年12月24日","v10.38.68","予定のその他ボタンを廃止した。予定の種類とゴミ箱は編集へ吸収した"],
  ["2026年12月24日","v10.38.67","予定の編集とその他の開いている状態が分かるようにして、NOWカードをさらにスリム化した"],
