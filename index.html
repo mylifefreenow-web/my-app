@@ -2464,7 +2464,7 @@ function save(){
  if(window.__LOAD_FAILED){try{alert("記録の読み込みに失敗したため、保存を止めています。設定のバックアップと復元から復元してください。")}catch(e){}return false}
  try{
   if(!Number.isFinite(Number(data.schemaVersion)))data.schemaVersion=DATA_SCHEMA_VERSION;
-  data._savedAt=Date.now();const text=JSON.stringify(data);
+  data._savedAt=Date.now();data._saveSeq=(Number(data._saveSeq)||0)+1;const text=JSON.stringify(data);
   localStorage.setItem(KEY,text);
   if(localStorage.getItem(KEY)!==text)throw new Error("保存内容を確認できませんでした");
   lastPersistedText=text;
@@ -4135,7 +4135,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.21";
+const APP_VERSION="v10.40.22";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4240,7 +4240,7 @@ function menuBtnHTML(){
  return '<button type="button" class="menubtn" aria-label="メニューを開く" onclick="openDrawer()">☰</button>';
 }
 function checkNewVersion(){try{fetch(location.pathname+"?vcheck="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/APP_VERSION="(v[0-9.]+)"/);if(m&&m[1]!==APP_VERSION&&!ui._newVer){ui._newVer=m[1];reloadFresh()}}).catch(()=>{})}catch(e){}}
-try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
 setTimeout(checkNewVersion,3000);setInterval(checkNewVersion,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkNewVersion()});
 function headMenuHTML(){
  const bs="border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px;font-weight:700;line-height:1.15;padding:2px 10px;white-space:nowrap;border-radius:999px;cursor:pointer";
@@ -6219,7 +6219,6 @@ function homeLayout(){
  };
  const cur=(data.homeLayout&&typeof data.homeLayout==="object"&&!Array.isArray(data.homeLayout))?data.homeLayout:{};
  const layout={widgets:norm(cur.widgets,HOME_WIDGETS),apps:norm(cur.apps,HOME_APPS),maxRows:Math.min(6,Math.max(1,parseInt(cur.maxRows)||3))};
- if(!data._homeResetV51){layout.widgets.forEach(x=>x.visible=false);layout.apps.forEach(x=>x.visible=false);data._homeResetV51=true}
  data.homeLayout=layout;
  return layout;
 }
@@ -7659,6 +7658,7 @@ const photoCache={};
 function photoSrc(m){if(!m)return"";if(m.photo&&String(m.photo).indexOf("data:image/")===0)return m.photo;return photoCache[m.id]||""}
 function idbOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open("mylife-photos",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
 async function idbPut(id,val){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction("photos","readwrite");tx.objectStore("photos").put(val,id);tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error)})}
+async function idbPutMany(entries){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction("photos","readwrite");const store=tx.objectStore("photos");for(const [id,val] of entries)store.put(val,id);tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new Error("IndexedDBの保存が中断されました"))})}
 async function idbAll(){const db=await idbOpen();return new Promise((res,rej)=>{const out={};const cur=db.transaction("photos").objectStore("photos").openCursor();cur.onsuccess=()=>{const c=cur.result;if(c){out[c.key]=c.value;c.continue()}else res(out)};cur.onerror=()=>rej(cur.error)})}
 async function idbClear(){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction("photos","readwrite");tx.objectStore("photos").clear();tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error||new Error("IndexedDBの削除に失敗しました"));tx.onabort=()=>rej(tx.error||new Error("IndexedDBの削除が中断されました"))})}
 async function migratePhotosToIDB(){
@@ -7682,29 +7682,47 @@ function dualSaveToIDB(text){
   try{
    const all=await idbAll();
    const prevSeq=(all["__data_meta__"]&&all["__data_meta__"].seq)||0;
-   const seq=Math.max(prevSeq+1,Date.now());
-   await idbPut("__data__",text);
-   await idbPut("__data_meta__",{seq:seq,updatedAt:new Date().toISOString(),version:APP_VERSION});
+   let dataSeq=0;try{dataSeq=Number(JSON.parse(text)._saveSeq)||0}catch(e){}
+   const seq=Math.max(prevSeq+1,dataSeq,Date.now());
+   await idbPutMany([["__data__",text],["__data_meta__",{seq:seq,updatedAt:new Date().toISOString(),version:APP_VERSION}]]);
   }catch(e){try{logAppError("二重保存","IndexedDBへの保存に失敗しました："+((e&&e.message)||e))}catch(_){}}
  });
  return dualSaveQueue;
+}
+function chooseSavedSource(localData,idbData){
+ if(!localData&&!idbData)return"none";
+ if(!localData)return"idb";
+ if(!idbData)return"local";
+ const lt=Number(localData._savedAt)||0,it=Number(idbData._savedAt)||0;
+ if(lt!==it)return lt>it?"local":"idb";
+ const ls=Number(localData._saveSeq)||0,is=Number(idbData._saveSeq)||0;
+ if(ls!==is)return ls>is?"local":"idb";
+ return"local";
 }
 async function initFromIDB(){
  try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
  try{
   const all=await idbAll();
-  if(all["__data__"]){
-   const parsed=normalizeData(JSON.parse(all["__data__"]));
-   const localRaw=localStorage.getItem(KEY);let localData=null;
-   try{localData=localRaw?JSON.parse(localRaw):null}catch(e){}
-   if(localData&&(localData._savedAt||0)>(parsed._savedAt||0)){data=normalizeData(localData);await dualSaveToIDB(localRaw)}
-   else data=parsed;
-   ensureFields();lastPersistedText=all["__data__"];
+  const localRaw=localStorage.getItem(KEY);let localData=null;
+  try{localData=localRaw?JSON.parse(localRaw):null}catch(e){}
+  let idbData=null;
+  try{idbData=all["__data__"]?JSON.parse(all["__data__"]):null}catch(e){try{logAppError("読み込み","IndexedDBの記録を読めなかったため、端末内の控えを使います")}catch(_){}}
+  if(window.__PENDING_SAVE){
+   /* 起動直後の入力を、後から読み込んだ古い記録で上書きしない */
+   ensureFields();
+  }else if(chooseSavedSource(localData,idbData)==="idb"){
+   data=normalizeData(idbData);ensureFields();lastPersistedText=all["__data__"];
+   try{localStorage.setItem(KEY,all["__data__"])}catch(e){}
+  }else if(localData){
+   data=normalizeData(localData);ensureFields();lastPersistedText=localRaw;
+   await dualSaveToIDB(localRaw);
   }else{
-   const raw=localStorage.getItem(KEY);
-   if(raw)await dualSaveToIDB(raw);
+   ensureFields();
   }
- }catch(e){if(typeof indexedDB!=="undefined")window.__LOAD_FAILED=true}
+ }catch(e){
+  /* IndexedDBが使えなくても、localStorageの記録で起動して保存を止めない */
+  try{logAppError("読み込み","IndexedDBを使えなかったため、端末内の控えで起動しました")}catch(_){}
+ }
  window.__IDB_READY=true;
  if(window.__PENDING_SAVE){window.__PENDING_SAVE=false;save()}
  render();
@@ -13152,6 +13170,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.22","保存ずれ対策"],
  ["2026年12月25日","v10.40.21","連絡帳カテゴリ完成"],
  ["2026年12月25日","v10.40.20","監査未使用CSS削除"],
  ["2026年12月25日","v10.40.19","新規フォルダ初期未選択"],
