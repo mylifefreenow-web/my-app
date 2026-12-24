@@ -4062,7 +4062,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.13";
+const APP_VERSION="v10.39.14";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4441,7 +4441,7 @@ function drawerHTML(){
   +'<div class="drawer-head"><div class="logo">M</div><div><b>MY LIFE</b><small>'+APP_VERSION+'</small></div>'
   +'<button type="button" class="drawer-close drawer-pin-btn" aria-label="固定" id="drawer-pin" onclick="toggleDrawerPin()">固定</button><button type="button" class="drawer-close" aria-label="メニューを閉じる" onclick="closeDrawer()">✕</button></div><div class="drawer-drag" onpointerdown="startDrawerDrag(event)"></div>'
   +'<div class="drawer-sec">メニュー</div>';
- for(const[id,icon,name]of TABS){
+ for(const[id,icon,name]of TABS.filter(t=>t[0]!=="settings"&&t[0]!=="settings2")){
   const active=id==="memotodo"?(tab==="memo"||tab==="list"||tab==="todo"):tab===id;
   const badge=id==="memotodo"?bd.todo:bd[id];
   h+=drawerItemHTML(icon,name,subs[id]||"","drawerGo('"+id+"')",active,badge?badgeLabel(badge):"",id==="memotodo"?"memo":id);
@@ -4460,6 +4460,9 @@ function drawerHTML(){
   +drawerItemHTML("🔍","横断検索","メモ・予定・お金・連絡帳・Todo","drawerGo('search')",tab==="search","")
   +drawerItemHTML("✏️","かんたん入力","短い言葉で記録","drawerGo('quickinput')",tab==="quickinput","","quickinput")
   +drawerItemHTML("📒","簡易家計簿","目安の計算・コピー","drawerGo('budget')",tab==="budget","","budget")
+  +'<div class="drawer-sec">プロフィール/設定</div>'
+  +drawerItemHTML("⚙️","プロフィール","体重とプロフィール","drawerGo('settings')",tab==="settings"&&ui.profilePage,"","settings")
+  +drawerItemHTML("⚙️","設定","バックアップ・アプデ記録","drawerGo('settings2')",tab==="settings"&&!ui.profilePage,"","settings2")
   +'<p class="drawer-foot">記録はこの端末の中に保存されます。<br>右のスイッチでホームへの表示を切り替えられます。</p>'
   +'</aside></div>';
  return h;
@@ -12984,6 +12987,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.39.14","ドロワーの並びを整理"],
  ["2026年12月24日","v10.39.13","プロフィール行の見た目を統一"],
  ["2026年12月24日","v10.39.12","サイドメニューの重なりと折り返しを整理"],
  ["2026年12月24日","v10.39.11","設定ページを別に作った"],
