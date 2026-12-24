@@ -504,7 +504,7 @@ html[data-font="large"] .muted{font-size:16px}
 .sched-head .bigdate{font-size:34px}
 .sched-head .era{font-size:15px}
 .nowcard .nowlabel{font-size:15px}
-.nowcard .nowtitle{font-size:28px;margin:8px 0 4px;min-width:0;overflow-wrap:anywhere;word-break:keep-all;letter-spacing:0}
+.nowcard .nowtitle{font-size:26px;margin:8px 0 4px;min-width:0;overflow-wrap:anywhere;word-break:keep-all;letter-spacing:0}
 .nowcard .nextbox{margin-top:10px;font-size:16px}
 .nowcard .nextbox b{font-size:19px}
 .seg{margin:0 0 10px;border-radius:16px}
@@ -4060,7 +4060,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.66";
+const APP_VERSION="v10.38.67";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7054,11 +7054,11 @@ function scheduleHTML(){
  if(ui.schedView==="trash")return h+schedTrashHTML()+(ui.schedFormOpen?schedSheetHTML():"");
  /* 編集／その他 */
  h+='<div class="todo-subbar">'
-  +'<button class="btn small" aria-expanded="'+(!!ui.schedEditList)+'" onclick="ui.schedEditList=!ui.schedEditList;render()">編集</button>'
+  +'<button class="btn small'+(ui.schedEditList?" blue":"")+'" aria-expanded="'+(!!ui.schedEditList)+'" onclick="ui.schedEditList=!ui.schedEditList;render()">編集</button>'
   +'<span class="sp"></span>'
   +'<button class="btn small" onclick="go(\'timeline\')">タイムライン</button>'
   +'<span class="sp"></span>'
-  +'<button class="btn small" aria-expanded="'+(!!ui.schedMenuOpen)+'" onclick="ui.schedMenuOpen=!ui.schedMenuOpen;render()">その他</button></div>';
+  +'<button class="btn small'+(ui.schedMenuOpen?" blue":"")+'" aria-expanded="'+(!!ui.schedMenuOpen)+'" onclick="ui.schedMenuOpen=!ui.schedMenuOpen;render()">その他</button></div>';
  if(ui.schedMenuOpen){
   const cd0=countdownList(),nx=cd0.find(o=>!o.done);
   h+='<div class="todo-menu"><h3>メニュー</h3>'
@@ -12986,6 +12986,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.67","予定の編集とその他の開いている状態が分かるようにして、NOWカードをさらにスリム化した"],
  ["2026年12月24日","v10.38.66","予定のNOWカードをスリム化した。重複タイトルを消して青を薄くした"],
  ["2026年12月24日","v10.38.65","予定のNOWカードのタイトル折り返しを直した。文字を少し下げて自然な折り返しにした"],
  ["2026年12月24日","v10.38.64","監査の残り3つの理由を記録した。!importantは文字と高さと動き軽減、インラインstyleは動的な値、重複IDは同時表示なし"],
