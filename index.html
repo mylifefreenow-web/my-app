@@ -1080,9 +1080,6 @@ html[data-font="large"] .duepill{font-size:14px}
 .nav button[data-tab="memotodo"]{min-width:92px}
 .memotodo-seg{margin:0 0 12px}
 .memotodo-seg button{position:relative;font-size:17px;padding:11px 2px}
-.memotodo-seg .segbadge{display:inline-block;min-width:20px;height:20px;padding:0 6px;margin-left:6px;
- border-radius:999px;background:var(--red);color:#fff;font-size:12px;font-weight:900;line-height:20px;
- text-align:center;vertical-align:2px}
 html[data-font="large"] .memotodo-seg button{font-size:19px;padding:13px 2px}
 /* ---------- v6.3.1: チップを一段小さく（大きすぎるとダサくなるため） ---------- */
 .chips{gap:8px}
@@ -1910,14 +1907,12 @@ body.memo-fixed-screen .back-fab{display:none}
 .hl-btn{flex:none;background:#fff;border:2px solid #0a7cff;color:#0a7cff;border-radius:12px;padding:10px 12px;font-weight:800}
 .hl-wrap{display:flex;background:#fff}.hl-wrap.open{background:#dbeafe}
 .hl-wrap .hl-row{flex:1;min-width:0;background:transparent}
-.hl-detail{flex:1;min-width:0;padding:12px 12px 12px 0}
 .hl-title,.hl-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hl-btn{white-space:nowrap}
 .hl-wrap.open .hl-row{flex-direction:column;align-items:flex-start;justify-content:center;gap:10px}
 .hl-wrap.open .hl-main{max-width:100%}
 .hl-card{background:#f3f4f6;padding:14px;color:#374151;line-height:1.7}
 .mm-rename-row{grid-column:1/-1;display:flex;gap:8px}.mm-rename-row .btn{flex:none}
-.hl-open{display:block;width:100%;margin-top:10px;background:#fff;border:1px solid #d1d5db;border-radius:12px;padding:12px;font-weight:800;color:#111}
 .mm-editor .mm-tools{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:6px 0;scrollbar-width:none}
 .mm-editor .mm-tools .btn{flex:none;min-height:40px;padding:4px 10px}
 .mm-editor .mm-tools .helpbtn{display:none}
@@ -4135,7 +4130,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.73";
+const APP_VERSION="v10.39.74";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -10781,11 +10776,6 @@ function memoBack(){
  ui.noteFolderId=cur?(cur.parentId||""):"";
  render();window.scrollTo(0,0);
 }
-function cycleMemoSort(){
- const order=["manual","name","upd","pri"],s=memoSettings();
- s.sortMode=order[(order.indexOf(s.sortMode)+1)%order.length];
- save();render();
-}
 function setMemoSort(mode){memoSettings().sortMode=mode;save();render()}
 function hlRowHTML(entry){
  const it=entry.item,isF=entry.kind==="folder";
@@ -10851,7 +10841,6 @@ function memoHTML(){
  if(ui.memoMenu)h+=memoMenuHTML();
  if(ui.memoListMenu)h+=memoListMenuHTML();
  if(ui.memoCreate)h+=memoCreateSheetHTML();
- if(ui.renameItem)h+=renameSheetHTML();
  if(ui.hlDetailItem)h+=hlDetailSheetHTML();
  return h+"</div>";
 }
@@ -11355,26 +11344,6 @@ function saveRenameInline(kind,id){
  const item=kind==="folder"?byId(data.folders,id):byId(data.notes,id);if(!item)return;
  const name=($("rename-input")?$("rename-input").value:"").trim();if(!name){alert("名前を入力してください");return}
  if(kind==="folder")item.name=name;else item.title=name;
- item.updatedAt=Date.now();save();toast("保存しました");render();
-}
-function renameMemoItem(kind,id){
- const item=kind==="folder"?byId(data.folders,id):byId(data.notes,id);if(!item)return;
- ui.renameItem={kind,id};render();
-}
-function renameSheetHTML(){
- const r=ui.renameItem;if(!r)return "";
- const item=r.kind==="folder"?byId(data.folders,r.id):byId(data.notes,r.id);if(!item)return "";
- const cur=r.kind==="folder"?item.name:(item.title||"");
- const inner='<div class="btns"><input type="text" id="rename-input" class="flex-2-min" value="'+esc(cur)+'">'
-  +'<button type="button" class="btn blue" onclick="saveRename()">保存</button>'
-  +'<button type="button" class="btn" onclick="ui.renameItem=null;render()">キャンセル</button></div>';
- return editSheetHTML("名前を変更","ui.renameItem=null;render()",inner,null,"memo-add-top");
-}
-function saveRename(){
- const r=ui.renameItem;if(!r)return;
- const item=r.kind==="folder"?byId(data.folders,r.id):byId(data.notes,r.id);if(!item)return;
- const name=($("rename-input")?$("rename-input").value:"").trim();if(!name){alert("名前を入力してください");return}
- if(r.kind==="folder")item.name=name;else item.title=name;
  item.updatedAt=Date.now();save();toast("保存しました");render();
 }
 function setMemoColor(kind,id,color){
@@ -13123,6 +13092,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.39.74","監査候補の掃除"],
  ["2026年12月24日","v10.39.73","監査セットコピー"],
  ["2026年12月24日","v10.39.72","重要詳細を専用シートに"],
  ["2026年12月24日","v10.39.71","重要詳細の左を縦並びに"],
@@ -15279,7 +15249,6 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .flex-2-min{flex:2;min-width:0}
 .mt-9{margin-top:9px}
 .field-flex-200{flex:2 1 200px;min-width:0}
-.no-top-border{border-top:0;padding-top:0;margin-top:0}
 .full-top{width:100%;box-sizing:border-box;margin-top:10px}
 .btn-sub{background:var(--surface);color:var(--sub)}
 .blue-strong{color:var(--blue-d);font-weight:900}
