@@ -977,7 +977,7 @@ html[data-theme=dark] .duepill.due-today{color:#e8c15a}
  border:1.5px solid var(--line-soft);box-shadow:none;font-size:13px}
 .todoacts .btn.small.danger{background:var(--bg);box-shadow:none}
 /* v10.0.0: Todoページ作り直し（リストタブ＋シンプルな行） */
-.todo-tabs{display:flex;gap:6px;overflow-x:hidden;padding:2px 2px 10px}
+.todo-tabs{display:flex;gap:6px;overflow-x:hidden;padding:2px 2px 10px}.todo-tabs.scroll-tabs{overflow-x:auto}.todo-tabs.scroll-tabs .todo-tab{flex:none;padding:7px 14px}
 .todo-tabs::-webkit-scrollbar{display:none}
 .todo-tab{flex:1 1 0;min-width:0;border:1.5px solid var(--line-soft);background:var(--surface);color:var(--sub);border-radius:999px;padding:7px 4px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;min-height:44px;white-space:nowrap}
 .todo-tab b{color:var(--faint,var(--sub));font-weight:800;margin-left:6px}
@@ -4060,7 +4060,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.81";
+const APP_VERSION="v10.38.82";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -11819,7 +11819,7 @@ function todoTabsHTML(curId,all){
  const dueN=open.filter(t=>t.due).length;
  const todayN=open.filter(t=>t.due&&t.due<=today()).length;
  const special=ui.todoView==="list"&&!curId;
- let h='<div class="todo-tabs" role="tablist" aria-label="Todoのリスト">';
+ let h='<div class="todo-tabs scroll-tabs" role="tablist" aria-label="Todoのリスト">';
  h+='<button type="button" class="todo-tab" aria-label="カレンダー" onclick="go(\'timeline\')">カレンダー</button>';
  h+='<button type="button" class="todo-tab'+(special&&ui.todoFilter==="due"?" on":"")+'" onclick="todoShowFilter(\'due\')">期限付き<b>'+dueN+"</b></button>";
  h+='<button type="button" class="todo-tab'+(special&&ui.todoFilter==="today"?" on":"")+'" onclick="todoShowFilter(\'today\')">今日<b>'+todayN+"</b></button>";
@@ -12980,6 +12980,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.82","Todoのフィルタ重なりを直した。横スクロールに戻した"],
  ["2026年12月24日","v10.38.81","自動更新後に直前の画面へ戻るようにした"],
  ["2026年12月24日","v10.38.80","更新完了通知を2秒で消える形にした。閉じるボタンをなくした"],
  ["2026年12月24日","v10.38.79","運動画面の下部余白を増やした。浮きボタンで隠れないようにした"],
