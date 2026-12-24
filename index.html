@@ -1871,6 +1871,8 @@ body.memo-fixed-screen .mm-wrap{flex:1;min-height:0;height:100%;display:flex;fle
 .mm-toolbar-slim{display:flex;gap:8px}
 .mm-toolbar-slim .btn{flex:1;min-height:44px}
 .todo-sheet.memo-add-top{top:calc(env(safe-area-inset-top) + 12px);bottom:auto;border-radius:24px;max-height:calc(100dvh - env(safe-area-inset-top) - 120px);padding-bottom:18px}
+.mm-overlay.mm-overlay-top{align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 12px)}
+.mm-overlay.mm-overlay-top .mm-sheet{border-radius:24px;max-height:calc(100dvh - env(safe-area-inset-top) - 120px)}
 .mm-fixed-bottom .todo-bottombar{position:absolute;left:0;bottom:10px;top:auto}.mm-row{background:transparent}.mm-row{padding:7px 6px;min-height:44px;border-radius:6px;margin:0 4px;gap:4px;background:transparent;box-shadow:none}
 /* v10.28.44: 復元ボタン */
 .restore-file input{font-size:18px;padding:18px;min-height:64px;width:100%}
@@ -4083,7 +4085,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.45";
+const APP_VERSION="v10.39.46";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -10859,7 +10861,7 @@ function folderCreateSheetHTML(){
   ?'<button type="button" class="savebtn" onclick="saveFolderCreate()">作る</button>'
   :'<div class="btns"><button type="button" class="btn primary" onclick="saveFolderCreate()">作る</button>'
    +'<button type="button" class="btn" onclick="ui.folderCreate=null;render()">キャンセル</button></div>';
- return editSheetHTML("📁 フォルダを作る","ui.folderCreate=null;render()",inner);
+ return editSheetHTML("📁 フォルダを作る","ui.folderCreate=null;render()",inner,null,"memo-add-top");
 }
 function openFolderCreate(scope,parentId){
  ui.folderCreate={scope:scope||"memo",parentId:parentId||""};
@@ -10906,7 +10908,7 @@ function createSampleList(i){
 }
 function memoListMenuHTML(){
  const cats=(data.memoCats||[]).filter(c=>(data.memoTpls||[]).some(t=>t.catId===c.id));
- let h='<div class="mm-overlay" onclick="if(event.target===this){ui.memoListMenu=false;render()}"><div class="mm-sheet">'
+ let h='<div class="mm-overlay mm-overlay-top" onclick="if(event.target===this){ui.memoListMenu=false;render()}"><div class="mm-sheet">'
   +"<h3>リストを作成</h3>"
   +'<button class="btn primary" onclick="ui.memoListMenu=false;createNote(\'list\')">空のリスト</button>'
   +'<div class="mm-sec">見本から作る（作った後は自由に編集・削除できます）</div>'
@@ -13010,6 +13012,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.39.46","作成シートを上部へ"],
  ["2026年12月24日","v10.39.45","追加シートを上部へ"],
  ["2026年12月24日","v10.39.44","ピン留めセクションを削除"],
  ["2026年12月24日","v10.39.43","ゴミ箱等を設定へ移管"],
