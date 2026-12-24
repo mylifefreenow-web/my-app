@@ -4134,7 +4134,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.83";
+const APP_VERSION="v10.39.84";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12337,9 +12337,9 @@ function contactsHTML(){
  if(!inFolder){
  h+='<div class="mm-search"><input type="search" id="contact-q" placeholder="名前・電話番号・住所・担当者・URLで検索" value="'+esc(ui.contactQuery||"")+'" '
   +'oninput="ui.contactQuery=this.value;render();const e=document.getElementById(\'contact-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}"><button type="button" class="btn" aria-label="連絡帳の設定" onclick="ui.contactSettings=!ui.contactSettings;render()">⚙️</button></div>';
- if(ui.contactSettings)h+='<label>並び：<select onchange="ui.contactSort=this.value;render()">'
+ if(ui.contactSettings)h+='<div class="card"><label>並び：<select onchange="ui.contactSort=this.value;render()">'
   +[["pri","重要度順"],["name","名前順"]].map(([id,label])=>'<option value="'+id+'"'+((ui.contactSort||"pri")===id?" selected":"")+">"+label+"</option>").join("")
-  +"</select></label>";
+  +"</select></label><p class=\"muted\">ゴミ箱・バックアップは設定ページから。往復運賃は片道×2で自動計算します。</p></div>";
  }
  if(!inFolder&&!q)h+='<div class="mm-highlights"><details class="mm-hl"><summary>⭐ 重要なフォルダ　'+impF.length+'件</summary><div class="inner">'+(impF.length?impF.map(f=>'<div class="hl-row"><span class="hl-main"><span class="hl-title">📁 '+esc(f.name)+'</span></span><button type="button" class="hl-btn" onclick="openContactFolder(\''+f.id+'\')">開く</button></div>').join(""):'<p class="muted">ありません</p>')+'</div></details><details class="mm-hl"><summary>⭐ 重要な連絡先　'+impC.length+'件</summary><div class="inner">'+(impC.length?impC.map(c=>'<div class="hl-row"><span class="hl-main"><span class="hl-title">📇 '+esc(c.name)+'</span></span><button type="button" class="hl-btn" onclick="editContact(\''+c.id+'\')">開く</button></div>').join(""):'<p class="muted">ありません</p>')+'</div></details></div>';
  h+='</div><div class="mm-scroll">';
@@ -13098,6 +13098,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.39.84","連絡帳設定シート"],
  ["2026年12月25日","v10.39.83","連絡帳ヘッダーとカテゴリ"],
  ["2026年12月25日","v10.39.82","連絡帳タブ横並び"],
  ["2026年12月25日","v10.39.81","連絡先編集を整理"],
