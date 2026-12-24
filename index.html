@@ -4103,7 +4103,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.53";
+const APP_VERSION="v10.39.54";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -10813,10 +10813,11 @@ function memoMainHTML(){
  const q=(ui.memoQuery||"").trim();
  const inFolder=!!curId&&!q;
  let h='<div class="mm-screen"><div class="mm-fixed-top">'+memoHeadHTML(q?"🔍 検索":cur?esc(cur.name):isListPage?"📋 リスト":"📒 メモ帳");
- if(inFolder)h+='<div class="mm-crumb"><button class="btn small" onclick="memoBack()">‹ 戻る</button>'
+ if(inFolder)h+='<div class="mm-crumb">'
   +'<span class="path">現在：'+esc(folderPath(curId))+"</span>"
   +'<button class="btn small ml-auto" onclick="ui.noteFolderId=\'\';render()">全体へ</button>'
-  +'<button class="btn small" onclick="openMemoMenu(\'folder\',\''+curId+'\')">⋯</button></div>';
+  +'<button class="btn small" onclick="openMemoMenu(\'folder\',\''+curId+'\')">⋯</button>'
+  +'<button class="btn small" aria-label="設定" onclick="ui.memoView=\'settings\';render()">⚙️</button></div>';
  if(!inFolder){
  h+=memoTodoSegHTML();
  h+='<div class="mm-search"><input type="search" id="memo-q" placeholder="'+(isListPage?"リストを検索（名前・中身・#タグ）":"検索（フォルダ名・タイトル・本文・#タグ）")+'" value="'+esc(ui.memoQuery||"")+'" '
@@ -11283,7 +11284,7 @@ function memoMenuHTML(){
    h+='<p class="muted">ロック中は、名前変更・移動・削除などができません。先にロックを解除してください。</p>';
   }
  }
- h+='<button class="btn" onclick="closeMemoMenu()">閉じる</button></div></div>';
+ h+='</div></div>';
  return h;
 }
 function renameMemoItem(kind,id){
@@ -13035,6 +13036,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.39.54","メモ帳仕様の仕上げ"],
  ["2026年12月24日","v10.39.53","設定を検索横へ"],
  ["2026年12月24日","v10.39.52","メモ画面を圧縮"],
  ["2026年12月24日","v10.39.51","フォルダ作成ボタンを青へ"],
