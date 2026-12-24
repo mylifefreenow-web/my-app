@@ -4060,7 +4060,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.83";
+const APP_VERSION="v10.38.84";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12980,6 +12980,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.84","週間リセットをコピペで置換できるようにした"],
  ["2026年12月24日","v10.38.83","週間リセットにアプリ版とweb版を入れた。日時を編集できるようにした"],
  ["2026年12月24日","v10.38.82","Todoのフィルタ重なりを直した。横スクロールに戻した"],
  ["2026年12月24日","v10.38.81","自動更新後に直前の画面へ戻るようにした"],
@@ -13282,6 +13283,7 @@ function errorLogHTML(){
 /* museの週間リセット：2026年12月22日22:50を基準に、毎週同じ曜日・時刻で自動で進む */
 function weeklyResetBase(kind){try{const v=localStorage.getItem(KEY+"-weekly-"+kind);if(v)return new Date(v).getTime()}catch(e){}return kind==="web"?new Date(2026,11,28,22,36,0).getTime():new Date(2026,11,22,22,50,0).getTime()}
 function editWeeklyReset(kind){const cur=new Date(weeklyResetBase(kind));const v=prompt((kind==="web"?"web版":"アプリ版")+"の週間リセット日時（例 2026-12-28 22:36）",cur.getFullYear()+"-"+String(cur.getMonth()+1).padStart(2,"0")+"-"+String(cur.getDate()).padStart(2,"0")+" "+String(cur.getHours()).padStart(2,"0")+":"+String(cur.getMinutes()).padStart(2,"0"));if(!v)return;const d=new Date(v.replace(" ","T"));if(isNaN(d)){alert("日時を確認してください");return}try{localStorage.setItem(KEY+"-weekly-"+kind,d.toISOString())}catch(e){}render()}
+function pasteWeeklyReset(kind){const v=prompt("週間リセットの文を貼ってね");if(!v)return;const m=v.match(/(\d{1,2})月(\d{1,2})日\s*(\d{1,2}):(\d{2})/);if(!m){alert("日時が見つかりません");return}const d=new Date(new Date().getFullYear(),Number(m[1])-1,Number(m[2]),Number(m[3]),Number(m[4]));try{localStorage.setItem(KEY+"-weekly-"+kind,d.toISOString());const pm=v.match(/(\d+)%使用/);if(pm)localStorage.setItem(KEY+"-weekly-"+kind+"-used",pm[1])}catch(e){}render()}
 function weeklyResetNext(nowMs,kind){
  const base=weeklyResetBase(kind||"app");
  const week=7*24*60*60*1000;
@@ -13338,8 +13340,8 @@ function imageAuditHTML(){let h='<details class="acc"><summary>画像で確認�
 function settingsHTML(){
  let h=headerHTML("設定");
  
- h+='<div class="card"><p class="title-18-strong">● museアプリ版 '+esc(weeklyResetLabel())+'</p><button type="button" class="btn small" onclick="editWeeklyReset(\'app\')">編集</button>'
-  +'<p class="title-18-strong">● web版muse '+esc(weeklyResetLabel(null,"web"))+'</p><button type="button" class="btn small" onclick="editWeeklyReset(\'web\')">編集</button>'
+ h+='<div class="card"><p class="title-18-strong">● museアプリ版 '+esc(weeklyResetLabel())+'</p><button type="button" class="btn small" onclick="editWeeklyReset(\'app\')">編集</button><button type="button" class="btn small" onclick="pasteWeeklyReset(\'app\')">コピペ</button>'
+  +'<p class="title-18-strong">● web版muse '+esc(weeklyResetLabel(null,"web"))+'</p><button type="button" class="btn small" onclick="editWeeklyReset(\'web\')">編集</button><button type="button" class="btn small" onclick="pasteWeeklyReset(\'web\')">コピペ</button>'
   +'<p class="muted note-top">museの週間リセットです。毎週、同じ曜日と時刻に自動で進みます。</p></div>';
  const p=data.profile;
  h+='<div class="set-group">プロフィール</div>';
