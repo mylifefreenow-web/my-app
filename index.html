@@ -4134,7 +4134,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.80";
+const APP_VERSION="v10.39.81";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12296,18 +12296,19 @@ function contactSheetHTML(){
  if(cFolders.length){
   const selCFolder=validFolderId(f.folderId,"contacts")?f.folderId
    :(cFolders.find(x=>x.name==="連絡帳"&&!x.parentId)||cFolders[0]).id;
-  inner='<label class="field"><span>フォルダ（必須）'+helpBtn("contactFolder")+'</span>'+helpBox("contactFolder")+'<select id="ct-folder">'
+  inner='<label class="field"><span>フォルダ（必須）</span><select id="ct-folder">'
    +folderOptionsHTML(selCFolder,false,"","contacts")+"</select></label>"
    +'<label class="field"><span>名前（施設名・お店の名前）</span><input type="text" id="ct-name" value="'+esc(f.name||"")+'" placeholder="例：◯◯病院、◯◯スーパー"></label>'
    +'<label class="field"><span>電話番号</span><input type="tel" inputmode="tel" id="ct-phone" style="width:100%" value="'+esc(f.phone||"")+'" placeholder="090-1234-5678"></label>'
+   +'<details class="acc"'+(ui.contactDetailOpen?' open':'')+' ontoggle="ui.contactDetailOpen=this.open"><summary>詳細を広げる</summary><div class="inner">'
    +'<label class="field"><span>住所</span><input type="text" id="ct-address" value="'+esc(f.address||"")+'" placeholder="例：◯◯市◯◯町1-2-3"></label>'
    +'<div class="grid2"><label class="field"><span>営業時間・受付時間</span><input type="text" id="ct-hours" value="'+esc(f.hours||"")+'" placeholder="例：9:00〜17:00"></label>'
    +'<label class="field"><span>担当者</span><input type="text" id="ct-person" value="'+esc(f.person||"")+'" placeholder="例：◯◯さん"></label></div>'
    +'<label class="field"><span>URL</span><input type="url" inputmode="url" id="ct-url" style="width:100%" value="'+esc(f.url||"")+'" placeholder="例：https://example.com"></label>'
    +'<label class="field"><span>片道の運賃（円）</span><input type="number" inputmode="numeric" min="0" step="1" id="ct-fare" value="'+esc(f.fareOneWay??"")+'" placeholder="例：210" oninput="updateContactFareRound()"><small class="muted" id="ct-fare-round">'+(contactFareOneWay(f)?"往復 "+yen(contactFareOneWay(f)*2)+"（片道×2）":"往復は片道×2で自動計算します")+'</small></label>'
    +starPickerHTML("contactForm",f.stars||0)
-   +'<label class="field"><span>メモ</span><input type="text" id="ct-memo" value="'+esc(f.memo||"")+'" placeholder="例：受付は2階、予約は電話で"></label>'
-   +'<div class="mm-editor-actions"><button type="button" class="btn" onclick="closeContactSheet()">‹ 戻る</button><button type="button" class="savebtn" onclick="saveContact()">'+(f.id?"保存する":"追加する")+"</button></div>";
+   +'<label class="field"><span>メモ</span><input type="text" id="ct-memo" value="'+esc(f.memo||"")+'" placeholder="例：受付は2階、予約は電話で"></label></div></details>'
+   +'<div class="mm-editor-actions"><button type="button" class="btn" onclick="closeContactSheet()">‹ 戻る</button><button type="button" class="btn blue" onclick="saveContact()">'+(f.id?"保存する":"追加する")+"</button></div>";
  }else{
   inner='<p class="muted">連絡先はフォルダの中に作ります。まずフォルダを作ってください。</p>'
    +'<button class="btn yellow full" onclick="addContactFolder()">フォルダを作る</button>';
@@ -13099,6 +13100,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.39.81","連絡先編集を整理"],
  ["2026年12月25日","v10.39.80","連絡帳に戻るボタン"],
  ["2026年12月25日","v10.39.79","連絡帳詳細をメモ帳仕様に"],
  ["2026年12月24日","v10.39.78","連絡帳をメモ帳仕様に"],
