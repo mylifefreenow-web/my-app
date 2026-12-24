@@ -4060,7 +4060,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.88";
+const APP_VERSION="v10.38.89";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4273,13 +4273,13 @@ function widgetRoomHTML(){
  const visW=layout.widgets.filter(x=>x.visible);
  const wSpan={morning:4,weather:2,now:2,water:2,progress:4,quickmemo:4};
  const wRow='<div class="widget-preview-row">'
-  +(visW.length?visW.map(x=>'<div style="flex:none;min-width:'+((wSpan[x.id]||4)*22)+'%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-weight:800;font-size:13px;display:flex;justify-content:space-between;gap:6px;'+(ui._hlId===x.id?'outline:3px solid #ff9500;':'')+'"><span>'+esc((HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)+'</span><small class="widget-preview-note">簡易表示</small></div>').join(""):'<span class="widget-preview-empty">今日の情報なし</span>')
+  +(visW.length?visW.map(x=>'<div style="flex:none;min-width:'+((wSpan[x.id]||4)*22)+'%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-weight:800;font-size:13px;display:flex;justify-content:space-between;gap:6px;'+(ui._hlId===x.id?'outline:3px solid #ff9500;':'')+'"><span>'+esc((HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)+'</span><small class="widget-preview-note">簡易表示</small></div>').join(""):'<span class="widget-preview-empty">ウィジェットなし</span>')
   +'</div>';
  const dockRows=Math.max(1,Math.ceil(visApps.length/4));
  if(wrTab==="widget")h+='<div class="widget-dock-spacer"></div>'
   +'<div id="widgetDock" class="widget-dock-fixed">'+tabBar+wRow+dock+'</div>';
  if(wrTab==="widget"){
- h+=sec("今日の情報",layout.widgets.map(x=>row("widgets",x.id,(HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)).join(""));
+ h+=sec("ウィジェット",layout.widgets.map(x=>row("widgets",x.id,(HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)).join(""));
  for(const[g,ids]of HOME_APP_GROUPS){
   h+=sec(g,layout.apps.filter(x=>ids.includes(x.id)).map(x=>row("apps",x.id,(HOME_APPS.find(a=>a[0]===x.id)||[])[2]||x.id)).join(""));
  }
@@ -12981,6 +12981,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.89","ウィジェットをウィジェットに統一した"],
  ["2026年12月24日","v10.38.88","ウィジェットをカテゴリにまとめた"],
  ["2026年12月24日","v10.38.87","プロフィールを開いた状態で表示するようにした"],
  ["2026年12月24日","v10.38.86","週間リセットのボタンを横並びにした"],
