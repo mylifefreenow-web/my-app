@@ -1910,6 +1910,7 @@ body.memo-fixed-screen .back-fab{display:none}
 .hl-btn{flex:none;background:#fff;border:2px solid #0a7cff;color:#0a7cff;border-radius:12px;padding:10px 12px;font-weight:800}
 .hl-detail{background:#dbeafe;padding:12px}
 .hl-card{background:#f3f4f6;padding:14px;color:#374151;line-height:1.7}
+.mm-rename-row{grid-column:1/-1;display:flex;gap:8px}.mm-rename-row .btn{flex:none}
 .hl-open{display:block;width:100%;margin-top:10px;background:#fff;border:1px solid #d1d5db;border-radius:12px;padding:12px;font-weight:800;color:#111}
 .mm-editor .mm-tools{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:6px 0;scrollbar-width:none}
 .mm-editor .mm-tools .btn{flex:none;min-height:40px;padding:4px 10px}
@@ -4128,7 +4129,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.67";
+const APP_VERSION="v10.39.68";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -11301,7 +11302,8 @@ function memoMenuHTML(){
     +(item.catId===c.id?"✓ ":"")+esc(c.name)+"</button>";
   h+='<button class="btn" onclick="ui.memoMenu.mode=\'\';render()">‹ 戻る</button>';
  }else{
-  if(!locked)h+='<button class="btn" onclick="renameMemoItem(\''+kind+"','"+id+'\')">名前を変更</button>';
+  if(!locked)h+='<div class="btns mm-rename-row"><input type="text" id="rename-input" value="'+esc(kind==="folder"?item.name:(item.title||""))+'">'
+   +'<button class="btn blue" onclick="saveRenameInline(\''+kind+"','"+id+'\')">保存</button></div>';
   h+='<div class="mm-sec">重要度</div><div>'+starHTML(kind==="folder"?"folders":"notes",id,item.stars)+"</div>";
   h+='<button class="btn" onclick="toggleLockMemo(\''+kind+"','"+id+'\')">'
    +(locked?"ロックを解除":"ロックする")+"</button>";
@@ -11336,6 +11338,12 @@ function memoMenuHTML(){
  }
  h+='</div></div>';
  return h;
+}
+function saveRenameInline(kind,id){
+ const item=kind==="folder"?byId(data.folders,id):byId(data.notes,id);if(!item)return;
+ const name=($("rename-input")?$("rename-input").value:"").trim();if(!name){alert("名前を入力してください");return}
+ if(kind==="folder")item.name=name;else item.title=name;
+ item.updatedAt=Date.now();save();toast("保存しました");render();
 }
 function renameMemoItem(kind,id){
  const item=kind==="folder"?byId(data.folders,id):byId(data.notes,id);if(!item)return;
@@ -13097,6 +13105,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.39.68","名前変更を入力欄に"],
  ["2026年12月24日","v10.39.67","重要詳細を旧メモ帳色へ"],
  ["2026年12月24日","v10.39.66","名前変更入力欄の枠線"],
  ["2026年12月24日","v10.39.65","名前変更ダイアログ統一"],
