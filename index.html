@@ -1860,7 +1860,11 @@ body.memo-fixed-screen .mm-wrap{flex:1;min-height:0;height:100%;display:flex;fle
 .mm-fixed-top .apphead .menubtn{background:transparent;color:#fff}
 .mm-addbar{display:flex;gap:8px;margin:8px 0}
 .mm-addbar .btn{flex:1;min-height:48px}
-.mm-fixed-top .mm-hl .inner{max-height:26dvh;overflow-y:auto}
+.mm-highlights{max-height:38dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.mm-fixed-top .mm-hl .inner{max-height:none;overflow:visible}
+.mm-highlights .mm-row{flex-wrap:nowrap}
+.mm-highlights .mm-main{flex:1;min-width:0}
+.mm-highlights .mm-menu-btn,.mm-highlights .mm-stars{flex:none}
 .mm-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 0 12px}
 .mm-fixed-bottom{flex:none;position:relative;padding:8px 0 4px 70px;border-top:1px solid var(--line);background:var(--bg)}
 .mm-fixed-bottom .mm-toolbar{margin:0}
@@ -4076,7 +4080,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.41";
+const APP_VERSION="v10.39.42";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -10797,7 +10801,7 @@ function memoMainHTML(){
  }
  const memoSegAll=!isListPage&&ui.memoSeg==="memo"&&!q;
  if(!inFolder)h+='<div class="mm-addbar"><button class="btn" onclick="addFolder()">＋フォルダ</button><button class="btn" onclick="createNote()">＋メモ</button><button class="btn" onclick="ui.memoListMenu=true;render()">＋リスト</button></div>';
- if(!q&&!curId&&!memoSegAll)h+=highlightsHTML();
+ if(!q&&!curId&&!memoSegAll)h+='<div class="mm-highlights">'+highlightsHTML()+'</div>';
  h+='</div><div class="mm-scroll">';
  /* crumb is emitted right under the header when inside a folder */
  const entries=q?memoSearchResults(q,tab)
@@ -13003,6 +13007,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.39.42","ハイライト展開の高さ上限"],
  ["2026年12月24日","v10.39.41","メモ帳を3分割固定レイアウトへ"],
  ["2026年12月24日","v10.39.40","メモ帳を青バーへ固定"],
  ["2026年12月24日","v10.39.39","Todoタブを削除"],
