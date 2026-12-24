@@ -4060,7 +4060,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.75";
+const APP_VERSION="v10.38.76";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4164,7 +4164,7 @@ function appHeadHTML(o){
 function menuBtnHTML(){
  return '<button type="button" class="menubtn" aria-label="メニューを開く" onclick="openDrawer()">☰</button>';
 }
-function checkNewVersion(){try{fetch(location.pathname+"?vcheck="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/APP_VERSION="(v[0-9.]+)"/);if(m&&m[1]!==APP_VERSION&&!ui._newVer){ui._newVer=m[1];render()}}).catch(()=>{})}catch(e){}}
+function checkNewVersion(){try{fetch(location.pathname+"?vcheck="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/APP_VERSION="(v[0-9.]+)"/);if(m&&m[1]!==APP_VERSION&&!ui._newVer){ui._newVer=m[1];reloadFresh()}}).catch(()=>{})}catch(e){}}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 setTimeout(checkNewVersion,3000);setInterval(checkNewVersion,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkNewVersion()});
 function headMenuHTML(){
@@ -12980,6 +12980,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.76","更新を自動にした。新しい版を見つけたら自動で読み込む"],
  ["2026年12月24日","v10.38.75","有酸素の赤枠を整理した。消費カロリーと登録ボタンの赤を青と線色にした"],
  ["2026年12月24日","v10.38.74","監査条件を細かくジャンル分けした。カテゴリごとに中身とコピーを付けた"],
  ["2026年12月24日","v10.38.73","予定の期間タブを1画面に収めた。横スクロールをやめて等幅にした"],
