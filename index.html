@@ -1913,6 +1913,9 @@ body.memo-fixed-screen .back-fab{display:none}
 .hl-wrap.open .hl-main{max-width:100%}
 .hl-card{background:#f3f4f6;padding:14px;color:#374151;line-height:1.7}
 .field input,.field select,.field textarea{border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 12px}
+.ct-screen .mm-fixed-top .apphead{background:#fbcfe8;color:#831843;margin:0 -14px;padding:10px 14px 8px;position:static}
+.ct-screen .mm-fixed-top .apphead .apptitle,.ct-screen .mm-fixed-top .apphead .appsub,.ct-screen .mm-fixed-top .apphead .menu-btn{color:#831843}
+.ct-screen .fab{background:#0a7cff}
 .mm-rename-row{grid-column:1/-1;display:flex;gap:8px}.mm-rename-row .btn{flex:none}
 .mm-editor .mm-tools{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:6px 0;scrollbar-width:none}
 .mm-editor .mm-tools .btn{flex:none;min-height:40px;padding:4px 10px}
@@ -4131,7 +4134,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.77";
+const APP_VERSION="v10.39.78";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5049,7 +5052,7 @@ function homeRipple(ev){
  }catch(e){}
 }
 function render(){
- if(typeof document!=="undefined"&&document.body&&document.body.classList)document.body.classList.toggle("memo-fixed-screen",(tab==="memo"||tab==="list")&&(!ui.memoView||ui.memoView==="edit"));
+ if(typeof document!=="undefined"&&document.body&&document.body.classList)document.body.classList.toggle("memo-fixed-screen",((tab==="memo"||tab==="list")&&(!ui.memoView||ui.memoView==="edit"))||tab==="contacts");
  applyFontScale();applyNightTheme();applyDisplayPrefs();persistDrafts();
  const bd=navBadges();
  const navBtn=([id,icon,name],cls)=>{
@@ -11709,8 +11712,8 @@ function folderCardsHTML(parentId,kind){
   for(const f of kids){
    const ids=folderDescIds(f.id),count=alive(data.contacts).filter(c=>ids.has(c.folderId)).length;
    h+='<div class="mm-row contact-folder-row" onclick="'+openFn+"('"+f.id+'\')">'
-    +'<span class="mm-ico" style="background:'+(esc(f.color||"#e09a4e"))+'">📁</span><span class="mm-main"><span class="mm-name">'+esc(f.name)+'</span><span class="mm-meta">連絡先 '+count+'件'+((f.stars||0)?'　★'+f.stars:'')+'</span></span>'
-    +'<button type="button" class="btn small" onclick="event.stopPropagation();openFolderEdit(\''+f.id+'\')">編集</button><span class="chev">›</span></div>';
+    +'<span class="mm-ico" style="background:'+(esc(f.color||"#e09a4e"))+'">📁</span><span class="mm-main"><span class="mm-name">'+esc(f.name)+'</span>'+((f.stars||0)?'<span class="mm-meta">'+'★'.repeat(f.stars)+'</span>':'')+'</span>'
+    +'<button type="button" class="btn small" onclick="event.stopPropagation();openFolderEdit(\''+f.id+'\')">…</button><span class="chev">›</span></div>';
   }
   return h+'</div>';
  }
@@ -12328,15 +12331,19 @@ function contactsHTML(){
  });
  const cFolders=aliveFolders("contacts");
  const inFolder=!!curId&&!q;
- let h=pageHeadHTML("📇","連絡帳","フォルダの中に連絡先を作ります");
+ const impF=cFolders.filter(f=>(f.stars||0)>=4),impC=all.filter(c=>(c.stars||0)>=4);
+ let h='<div class="mm-screen ct-screen"><div class="mm-fixed-top">'+pageHeadHTML("📇","連絡帳","フォルダの中に連絡先を作ります");
+ if(!inFolder)h+='<div class="memotodo-seg"><button type="button" class="'+((ui.contactSeg||"folder")==="folder"?"on":"")+'" onclick="ui.contactSeg=\'folder\';render()">フォルダ</button><button type="button" class="'+(ui.contactSeg==="contact"?"on":"")+'" onclick="ui.contactSeg=\'contact\';render()">連絡先</button></div>';
  if(!inFolder){
  h+='<div class="mm-search"><input type="search" id="contact-q" placeholder="名前・電話番号・住所・担当者・URLで検索" value="'+esc(ui.contactQuery||"")+'" '
-  +'oninput="ui.contactQuery=this.value;render();const e=document.getElementById(\'contact-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}"></div>';
- h+='<label>並び：<select onchange="ui.contactSort=this.value;render()">'
+  +'oninput="ui.contactQuery=this.value;render();const e=document.getElementById(\'contact-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}"><button type="button" class="btn" aria-label="連絡帳の設定" onclick="ui.contactSettings=!ui.contactSettings;render()">⚙️</button></div>';
+ if(ui.contactSettings)h+='<label>並び：<select onchange="ui.contactSort=this.value;render()">'
   +[["pri","重要度順"],["name","名前順"]].map(([id,label])=>'<option value="'+id+'"'+((ui.contactSort||"pri")===id?" selected":"")+">"+label+"</option>").join("")
   +"</select></label>";
  }
- if(!q){
+ if(!inFolder&&!q)h+='<div class="mm-highlights"><details class="mm-hl"><summary>⭐ 重要なフォルダ　'+impF.length+'件</summary><div class="inner">'+(impF.length?impF.map(f=>'<div class="hl-row"><span class="hl-main"><span class="hl-title">📁 '+esc(f.name)+'</span></span><button type="button" class="hl-btn" onclick="openContactFolder(\''+f.id+'\')">開く</button></div>').join(""):'<p class="muted">ありません</p>')+'</div></details><details class="mm-hl"><summary>⭐ 重要な連絡先　'+impC.length+'件</summary><div class="inner">'+(impC.length?impC.map(c=>'<div class="hl-row"><span class="hl-main"><span class="hl-title">📇 '+esc(c.name)+'</span></span><button type="button" class="hl-btn" onclick="editContact(\''+c.id+'\')">開く</button></div>').join(""):'<p class="muted">ありません</p>')+'</div></details></div>';
+ h+='</div><div class="mm-scroll">';
+ if(!q&&((ui.contactSeg||"folder")==="folder"||inFolder)){
   h+='<div class="contact-section-label">'+(curId?'このフォルダの連絡先':'フォルダ')+'</div>';
   h+=folderCrumbHTML(curId,"contacts");
   h+=folderCardsHTML(curId,"contacts");
@@ -12348,7 +12355,7 @@ function contactsHTML(){
   :emptyHTML(q?"見つかりませんでした。":"まだ連絡先がありません。");
  h+="</div>";
  /* 連絡帳はトップ・フォルダ内・検索中とも同じ＋ボタンだけにする */
- h+='<button type="button" class="fab" aria-label="連絡先・フォルダを追加" onclick="openContactPick()">＋</button>';
+ h+='</div><div class="mm-fixed-bottom"><div class="todo-bottombar"><button type="button" class="fab" aria-label="連絡先・フォルダを追加" onclick="openContactPick()">＋</button></div><div class="mm-toolbar-slim"><button type="button" class="btn" '+(curId||q?'onclick="contactBack()"':'disabled')+'>‹戻る</button></div></div></div>';
  return h+(ui.contactAddOpen?contactAddSheetHTML():"")+(ui.contactFormOpen?contactSheetHTML():"")+folderEditHTML();
 }
 function openContactFolder(id){
@@ -13093,6 +13100,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.39.78","連絡帳をメモ帳仕様に"],
  ["2026年12月24日","v10.39.77","連絡帳シート上部化"],
  ["2026年12月24日","v10.39.76","会議室記載数を追加"],
  ["2026年12月24日","v10.39.75","過去日付の履歴追加"],
