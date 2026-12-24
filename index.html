@@ -4135,7 +4135,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.33";
+const APP_VERSION="v10.40.34";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4218,8 +4218,8 @@ function tutorialStageTarget(n){
  return "settings";                          /* バックアップ・復元・全部確認 */
 }
 function goTutorialStage(n){go(tutorialStageTarget(n))}
-function tutorialClearHTML(){try{autoStages();const d=deviceChecksData();if(d.tutorialCelebrated)return"";for(let i=1;i<=100;i++)if(!d["stage"+i])return"";return '<div class="mm-overlay"><div class="mm-sheet center-large-pad"><div class="font-44">🎉</div><h3 class="font-26-margin">おめでとう！</h3><p class="text-18">チュートリアル<br>100ステージ全部クリアだよ。<br>MY LIFE、完成だね。</p><button class="btn primary full" onclick="deviceChecksData().tutorialCelebrated=true;save();render()">ありがとう</button></div></div>'}catch(e){return""}}
-function tutorialBannerHTML(){try{autoStages();const d=deviceChecksData();let n=1;while(n<=100&&(d["stage"+n]||!tutorialEnabled(n)))n++;if(n>100)return"";return '<div onclick="goTutorialStage('+n+')" class="warn-btn">❗️ 次はステージ '+n+'：'+esc(TUTORIAL_STAGES[n-1])+'</div>'}catch(e){return""}}
+function tutorialClearHTML(){try{autoStages();const d=deviceChecksData();if(d.tutorialCelebrated)return"";for(let i=1;i<=TUTORIAL_STAGES.length;i++)if(!d["stage"+i])return"";return '<div class="mm-overlay"><div class="mm-sheet center-large-pad"><div class="font-44">🎉</div><h3 class="font-26-margin">おめでとう！</h3><p class="text-18">チュートリアル<br>132ステージ全部クリアだよ。<br>MY LIFE、完成だね。</p><button class="btn primary full" onclick="deviceChecksData().tutorialCelebrated=true;save();render()">ありがとう</button></div></div>'}catch(e){return""}}
+function tutorialBannerHTML(){try{autoStages();const d=deviceChecksData();let n=1;while(n<=TUTORIAL_STAGES.length&&(d["stage"+n]||!tutorialEnabled(n)))n++;if(n>TUTORIAL_STAGES.length)return"";return '<div onclick="goTutorialStage('+n+')" class="warn-btn">❗️ 次はステージ '+n+'：'+esc(TUTORIAL_STAGES[n-1])+'</div>'}catch(e){return""}}
 function appHeadHTML(o){
  o=o||{};
  const t=today();
@@ -12831,8 +12831,8 @@ if(!data.deviceChecks||typeof data.deviceChecks!=="object"||Array.isArray(data.d
 return data.deviceChecks;
 }
 
-const TUTORIAL_STAGES=["プロフィールを入れる", "体重を入れる", "予定を1件作る", "予定を編集する", "予定を完了にする", "予定をゴミ箱から戻す", "予定を完全に削除する", "繰り返し予定を作る", "終日予定を作る", "予定にメモを付ける", "カレンダーで予定を見る", "NOW表示を確認する", "予定の重なり確認を見る", "予定を検索する", "タイムラインで予定を見る", "予定をキャンセルする", "予定の時刻を変更する", "予定のカテゴリを変える", "明日の予定を作る", "予定を全部確認する", "朝食を記録する", "昼食を記録する", "夕食を記録する", "間食を記録する", "食事を編集する", "食事を削除する", "写真を付ける", "写真を消す", "セットを保存する", "セットを使う", "カロリー残りを見る", "食事を検索する", "昨日の食事を見る", "食事をキャンセルする", "食事を確認する", "運動を記録する", "運動を編集する", "運動を削除する", "散歩を記録する", "筋トレを記録する", "水を1杯飲む", "水を減らす", "水の目標を見る", "体重を記録する", "体重を編集する", "運動を検索する", "インサイトで運動を見る", "運動をキャンセルする", "水をキャンセルする", "運動を確認する", "生活保護費を銀行に入れる", "工賃を現金に入れる", "現金で支出する", "銀行から支出する", "PayPayで支出する", "PayPay不足分ちょうどチャージ", "PayPay不足+5,000円チャージ", "お金を編集して残高差額を見る", "お金を削除して残高が戻る", "銀行→PayPay振替", "銀行→現金振替", "現金→銀行振替", "現金→PASMO振替", "現金→業務スーパー振替", "現金→エコス振替", "同額・振替先違いを2件記録", "同じ振替を今回も追加", "同じ振替を既存記録を修正", "家賃・管理費を一括で引く", "引き落とし3件の累積残高を見る", "実質あと使える額を見る", "残高の内訳を見る", "初期残高を入れる", "月を切り替えて集計を見る", "お金を確認する（戻るは左上）", "メモを作る", "メモを編集する", "メモを削除する", "メモをゴミ箱から戻す", "フォルダを作る", "Todoを作る", "Todoを完了にする", "Todoを削除する", "連絡帳を見る", "メモを確認する", "かんたん入力で水と言う", "かんたん入力で予定を作る", "かんたん入力で食事を作る", "かんたん入力でお金を作る（口座が絞られているか）", "かんたん入力をキャンセルする", "インサイトを見る", "昨日の振り返りを見る", "振り返りをコピーする", "検索する", "全体を確認する（確認画面が1画面に収まるか）", "バックアップを保存する", "バックアップをコピーする", "復元する", "再起動して記録を見る", "全部確認する"];
-const TUTORIAL_GROUPS=[["予定",20],["食事",15],["運動・水",15],["お金",25],["メモ・Todo",10],["かんたん入力・インサイト",10],["保存・復元",5]];
+const TUTORIAL_STAGES=["プロフィールを入れる", "体重を入れる", "予定を1件作る", "予定を編集する", "予定を完了にする", "予定をゴミ箱から戻す", "予定を完全に削除する", "繰り返し予定を作る", "終日予定を作る", "予定にメモを付ける", "カレンダーで予定を見る", "NOW表示を確認する", "予定の重なり確認を見る", "予定を検索する", "タイムラインで予定を見る", "予定をキャンセルする", "予定の時刻を変更する", "予定のカテゴリを変える", "明日の予定を作る", "予定を全部確認する", "朝食を記録する", "昼食を記録する", "夕食を記録する", "間食を記録する", "食事を編集する", "食事を削除する", "写真を付ける", "写真を消す", "セットを保存する", "セットを使う", "カロリー残りを見る", "食事を検索する", "昨日の食事を見る", "食事をキャンセルする", "食事を確認する", "運動を記録する", "運動を編集する", "運動を削除する", "散歩を記録する", "筋トレを記録する", "水を1杯飲む", "水を減らす", "水の目標を見る", "体重を記録する", "体重を編集する", "運動を検索する", "インサイトで運動を見る", "運動をキャンセルする", "水をキャンセルする", "運動を確認する", "生活保護費を銀行に入れる", "工賃を現金に入れる", "現金で支出する", "銀行から支出する", "PayPayで支出する", "PayPay不足分ちょうどチャージ", "PayPay不足+5,000円チャージ", "お金を編集して残高差額を見る", "お金を削除して残高が戻る", "銀行→PayPay振替", "銀行→現金振替", "現金→銀行振替", "現金→PASMO振替", "現金→業務スーパー振替", "現金→エコス振替", "同額・振替先違いを2件記録", "同じ振替を今回も追加", "同じ振替を既存記録を修正", "家賃・管理費を一括で引く", "引き落とし3件の累積残高を見る", "実質あと使える額を見る", "残高の内訳を見る", "初期残高を入れる", "月を切り替えて集計を見る", "お金を確認する（戻るは左上）", "メモを作る", "メモを編集する", "メモを削除する", "メモをゴミ箱から戻す", "フォルダを作る", "Todoを作る", "Todoを完了にする", "Todoを削除する", "連絡帳を見る", "メモを確認する", "かんたん入力で水と言う", "かんたん入力で予定を作る", "かんたん入力で食事を作る", "かんたん入力でお金を作る（口座が絞られているか）", "かんたん入力をキャンセルする", "インサイトを見る", "昨日の振り返りを見る", "振り返りをコピーする", "検索する", "全体を確認する（確認画面が1画面に収まるか）", "バックアップを保存する", "バックアップをコピーする", "復元する", "再起動して記録を見る", "全部確認する","実機：連絡帳カテゴリ追加・名前変更・削除・並び替え","実機：連絡先長押しタグ・ピン・アーカイブ・移動・上下・ロック","実機：メモ画像拡大と戻る","実機：連絡先詳細シート電話・地図・URL・編集","実機：予定に連絡先選択と休業メモ警告","実機：連絡帳設定シートと戻る","実機：メモ帳と連絡帳の行の見た目","実機：カテゴリ別フォーム全カテゴリ","実機：フォルダ選択シート連絡先・メモ作成","実機：メモカテゴリ並び替え","実機：自動更新・バックアップ復元・夜モード","実機：ホームウィジェット複数配置と全部ON/OFF","実機：ドック・◯ボタン切替とフォルダ化アイコン","実機：NOWカード・期間タブ・予定追加編集削除完了","実機：繰り返し・終日・祭日非表示","実機：食事記録セット保存・写真","実機：運動記録ヘッダー・保存","実機：体重・水分入力とグラフ","実機：お金収入支出振替と再読み込み後残高","実機：PayPayチャージ・受け取り・重複確認","実機：お金5タブと引き落とし予定","実機：簡易家計簿とスクショ読み取り","実機：残高不足アラート","実機：設定とプロフィール分離・ドロワー","実機：チュートリアルON/OFFと未読バッジ","実機：かんたん入力","実機：自動更新通知・画面復元・下書き復帰","実機：違うアプリのバックアップは止まる","実機：夜モードで文字が読める","実機：保存してすぐ閉じて開き直す","実機：全画面ボタン全部押し","実機：全部確認する"];
+const TUTORIAL_GROUPS=[["予定",20],["食事",15],["運動・水",15],["お金",25],["メモ・Todo",10],["かんたん入力・インサイト",10],["保存・復元",5],["実機テスト",32]];
 function tutorialGroupOf(n){let s=0;for(const [g,c] of TUTORIAL_GROUPS){if(n>s&&n<=s+c)return g;s+=c}return ""}
 function tutorialOff(){
  if(!data.tutorialOff||typeof data.tutorialOff!=="object"||Array.isArray(data.tutorialOff))data.tutorialOff={};
@@ -12849,8 +12849,8 @@ function tutorialOff(){
 function tutorialEnabled(n){const o=tutorialOff();return !o.all&&!o[tutorialGroupOf(n)]}
 function setTutorialOff(key,on){const o=tutorialOff();o[key]=!on;data.tutorialPrefsInitialized=true;ui.openTutorial=true;const y=window.scrollY||0;save();render();requestAnimationFrame(()=>window.scrollTo(0,y))}
 function tutorialSettingsHTML(){
- const o=tutorialOff();let start=1;let h='<details class="acc"'+(ui.openTutorial?" open":"")+' ontoggle="ui.openTutorial=this.open"><summary>チュートリアル（100ステージ）</summary><div class="inner">';
- h+='<div class="switchrow"><label class="switch"><input type="checkbox" '+(!o.all?"checked":"")+' onchange="setTutorialOff(\'all\',this.checked)"><span class="track"></span></label><span>100まとめて</span><span class="switch-state">'+(!o.all?"ON":"OFF")+'</span></div>';
+ const o=tutorialOff();let start=1;let h='<details class="acc"'+(ui.openTutorial?" open":"")+' ontoggle="ui.openTutorial=this.open"><summary>チュートリアル（132ステージ）</summary><div class="inner">';
+ h+='<div class="switchrow"><label class="switch"><input type="checkbox" '+(!o.all?"checked":"")+' onchange="setTutorialOff(\'all\',this.checked)"><span class="track"></span></label><span>132まとめて</span><span class="switch-state">'+(!o.all?"ON":"OFF")+'</span></div>';
  for(const [g,c] of TUTORIAL_GROUPS){
   const stages=TUTORIAL_STAGES.slice(start-1,start-1+c);
   h+='<div class="switchrow u-mt12"><label class="switch"><input type="checkbox" '+(!o[g]?"checked":"")+' onchange="setTutorialOff(\''+g+'\',this.checked)"><span class="track"></span></label><span>'+esc(g)+'（'+start+'〜'+(start+c-1)+'）</span><span class="switch-state">'+(!o[g]?"ON":"OFF")+'</span></div>';
@@ -13277,6 +13277,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.34","実機テスト32件をチュートリアル追加"],
  ["2026年12月25日","v10.40.33","メモカテゴリ同仕様"],
  ["2026年12月25日","v10.40.32","フォルダ選択シート"],
  ["2026年12月25日","v10.40.31","全カテゴリ別フォーム"],
