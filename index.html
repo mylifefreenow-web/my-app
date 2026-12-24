@@ -1428,7 +1428,7 @@ html[data-font="large"] .set-group,html[data-font="large"] .fin-group{font-size:
 html[data-font="large"] .hist-item{font-size:15px}
 html[data-font="large"] .hist-date{font-size:15px}
 /* v10.2.3: NOWカードの色を少し濃く（強すぎない範囲。夜間表示でも暗い色に切り替わる） */
-.nowcard{background:linear-gradient(180deg,color-mix(in srgb,var(--blue) 26%,var(--tint-blue)),color-mix(in srgb,var(--blue) 12%,var(--surface)))}
+.nowcard{background:linear-gradient(180deg,color-mix(in srgb,var(--blue) 14%,var(--tint-blue)),color-mix(in srgb,var(--blue) 6%,var(--surface)))}
 .nowcard .nowlabel{color:var(--blue-d)}
 /* v8.7.3: iOSの日付入力が最小幅で列からはみ出し、隣の欄と重なるのを防ぐ */
 .grid2>*{min-width:0}
@@ -4060,7 +4060,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.65";
+const APP_VERSION="v10.38.66";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6985,7 +6985,7 @@ function nowCardHTML(){
   const remainMins=Math.max(0,Math.ceil((ongoing.end-now)/60000));
   const remain=remainMins>=1440?Math.floor(remainMins/1440)+"日"+Math.floor(remainMins%1440/60)+"時間":remainMins>=60?Math.floor(remainMins/60)+"時間"+(remainMins%60)+"分":remainMins+"分";
     h+='<div class="row-center-12"><button type="button" class="todocheck" style="--checkc:'+schedColor(ongoing.sched)+'" aria-label="完了にする" onclick="toggleDone(\''+ongoing.sched.id+"','"+ongoing.date+'\')"></button><div class="nowtitle u-flex1" >'+esc(ongoing.sched.title)+'</div><button type="button" class="rowtrash" aria-label="ゴミ箱へ" onclick="deleteSchedById(\''+ongoing.sched.id+'\')">🗑</button></div>' 
-   +'<div class="nextbox">いまの予定です（あと'+remain+'）<br><b>'+""+esc(ongoing.sched.title)+'</b><br>'
+   +'<div class="nextbox">いまの予定です（あと'+remain+'）<br>'
    +(ongoing.sched.time||"")+(ongoing.sched.endTime?"〜"+ongoing.sched.endTime:"")+'</div>';
  }else{
   h+='<div class="nowtitle freetime">FREETIME</div>';
@@ -12986,6 +12986,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.66","予定のNOWカードをスリム化した。重複タイトルを消して青を薄くした"],
  ["2026年12月24日","v10.38.65","予定のNOWカードのタイトル折り返しを直した。文字を少し下げて自然な折り返しにした"],
  ["2026年12月24日","v10.38.64","監査の残り3つの理由を記録した。!importantは文字と高さと動き軽減、インラインstyleは動的な値、重複IDは同時表示なし"],
  ["2026年12月24日","v10.38.63","監査に例外項目と理由を追加した。タブ維持・ホームのピン・日付ジャンプ・スライダー円グラフ未採用など、例外の理由を明記した"],
