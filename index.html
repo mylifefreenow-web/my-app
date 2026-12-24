@@ -1901,6 +1901,7 @@ body.memo-fixed-screen .mm-editor .formactions{flex:none;margin:0;padding:8px 0 
 .mm-editor-actions .mm-savestate{display:none}
 .mm-save-badge{display:none;flex:none;white-space:nowrap;background:#e0f2fe;border:1px solid #38bdf8;color:#075985;border-radius:999px;padding:4px 8px;font-size:12px;font-weight:800}
 .mm-save-badge.show{display:block}
+.memo-add-grid .catbtn{min-height:48px;padding:8px 6px}
 .mm-editor .mm-tools{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:6px 0;scrollbar-width:none}
 .mm-editor .mm-tools .btn{flex:none;min-height:40px;padding:4px 10px}
 .mm-editor .mm-tools .helpbtn{display:none}
@@ -4118,7 +4119,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.62";
+const APP_VERSION="v10.39.63";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -10812,6 +10813,7 @@ function memoHTML(){
  else h+=memoMainHTML();
  if(ui.memoMenu)h+=memoMenuHTML();
  if(ui.memoListMenu)h+=memoListMenuHTML();
+ if(ui.memoCreate)h+=memoCreateSheetHTML();
  return h+"</div>";
 }
 function memoMainHTML(){
@@ -10863,7 +10865,19 @@ function pickMemoAdd(kind){
  ui.memoAddOpen=false;
  if(kind==="list"){ui.memoListMenu=true;render();return}
  if(kind==="folder"){render();addFolder();return}
- createNote(null,{draft:true});
+ ui.memoCreate={kind:"note"};render();
+}
+function memoCreateSheetHTML(){
+ const c=ui.memoCreate;if(!c)return "";
+ const inner='<p class="muted u-mb12">ステップ1／2</p><label class="field"><span>'+(c.kind==="list"?"リスト名":"タイトル")+'</span><input type="text" id="memo-create-title" value="'+esc(c.title||"")+'" placeholder="'+(c.kind==="list"?"新しいリスト":"無題のメモ")+'"></label>'
+  +'<div class="btns"><button type="button" class="btn blue" onclick="memoCreateNext()">次へ</button>'
+  +'<button type="button" class="btn" onclick="ui.memoCreate=null;render()">キャンセル</button></div>';
+ return editSheetHTML(c.kind==="list"?"📋 リストを作る":"📒 メモを作る","ui.memoCreate=null;render()",inner,null,"memo-add-top");
+}
+function memoCreateNext(){
+ const c=ui.memoCreate;if(!c)return;
+ const title=($("memo-create-title")?$("memo-create-title").value:"").trim()||(c.kind==="list"?"新しいリスト":"無題のメモ");
+ ui.memoCreate=null;createNote(c.kind==="list"?"list":null,{draft:true,title,items:c.items||[]});ui._noteSnapshot="";
 }
 function memoAddSheetHTML(){
  const cur=validFolderId(ui.noteFolderId,"memo")?byId(data.folders,ui.noteFolderId):null;
@@ -10899,7 +10913,7 @@ function saveFolderCreate(){
  if(!name){alert("フォルダ名を入力してください");ui._focusId="folder-name";render();return}
  const folder={id:uid(),name,parentId:f.parentId||"",scope:f.scope,deletedAt:null,stars:0,archived:false,locked:false,
   tags:[],color:"",sortOrder:nextMemoSortOrder(f.parentId||""),updatedAt:Date.now()};
- data.folders.push(folder);ui.folderCreate=null;markStage(80);save();toast("フォルダを作りました");render();
+ data.folders.push(folder);ui.folderCreate=null;markStage(80);save();toast("作成しました");render();
 }
 function addFolder(){
  openFolderCreate("memo",validFolderId(ui.noteFolderId,"memo")?ui.noteFolderId:"");
@@ -10918,9 +10932,7 @@ function createNote(kind,opts){
 }
 function createListFromTpl(tplId){
  const t=byId(data.memoTpls||[],tplId);if(!t)return;
- ui.memoListMenu=false;
- createNote("list",{title:t.name,catId:t.catId||"",fromTpl:true,
-  items:(t.items||[]).map(i=>({t:i.t,c:false}))});
+ ui.memoListMenu=false;ui.memoCreate={kind:"list",title:t.name,items:(t.items||[]).map(i=>({t:i.t,c:false}))};render();
 }
 const SAMPLE_LISTS=[
  {name:"買い物リスト",items:["牛乳","卵","パン","お米","洗剤"]},
@@ -10929,14 +10941,13 @@ const SAMPLE_LISTS=[
 ];
 function createSampleList(i){
  const t=SAMPLE_LISTS[i];if(!t)return;
- ui.memoListMenu=false;
- createNote("list",{title:t.name,items:t.items.map(x=>({t:x,c:false}))});
+ ui.memoListMenu=false;ui.memoCreate={kind:"list",title:t.name,items:t.items.map(x=>({t:x,c:false}))};render();
 }
 function memoListMenuHTML(){
  const cats=(data.memoCats||[]).filter(c=>(data.memoTpls||[]).some(t=>t.catId===c.id));
  let h='<div class="mm-overlay mm-overlay-top" onclick="if(event.target===this){ui.memoListMenu=false;render()}"><div class="mm-sheet">'
   +"<h3>リストを作成</h3>"
-  +'<button class="btn primary" onclick="ui.memoListMenu=false;createNote(\'list\',{draft:true})">空のリスト</button>'
+  +'<button class="btn blue" onclick="ui.memoListMenu=false;ui.memoCreate={kind:\'list\'};render()">空のリスト</button>'
   +'<div class="mm-sec">見本から作る（作った後は自由に編集・削除できます）</div>'
   +SAMPLE_LISTS.map((t,i)=>'<button class="btn" onclick="createSampleList('+i+')">'+esc(t.name)
    +' <span class="muted">'+t.items.length+"項目</span></button>").join("");
@@ -11171,7 +11182,7 @@ function noteEditorHTML(){
    +'oninput="memoBodyInput(this)" onpaste="memoPaste(event)">'+noteHtml(n)+"</div>"+memoImagesHTML(n);
  }
  h+='<div class="mm-editor-actions">'
-  +'<button class="btn" onclick="closeNoteEditor()">‹ 戻る'+(saveFailed?"（⚠️ 保存できていません）":"")+'</button></div>';
+  +'<button class="btn" onclick="closeNoteEditor()">'+(ui._draftNoteId===n.id?"作成完了":"‹ 戻る")+(saveFailed?"（⚠️ 保存できていません）":"")+'</button></div>';
  return h+"</div>";
 }
 function memoAddImages(input){
@@ -13048,6 +13059,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.39.63","メモ・リスト段階作成"],
  ["2026年12月24日","v10.39.62","保存バッジをタイトル横へ"],
  ["2026年12月24日","v10.39.61","全表示で水を消さない"],
  ["2026年12月24日","v10.39.60","横長ウィジェット複数可"],
