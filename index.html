@@ -4135,7 +4135,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.97";
+const APP_VERSION="v10.39.98";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12246,7 +12246,7 @@ function ensureContactForm(){
  if(!ui.contactForm){
   const cur=validFolderId(ui.contactFolderId,"contacts")?ui.contactFolderId:"";
   const def=cur||(aliveFolders("contacts").find(f=>f.name==="連絡帳"&&!f.parentId)||aliveFolders("contacts")[0]||{}).id||"";
-  ui.contactForm={id:"",name:"",phone:"",address:"",hours:"",person:"",url:"",fareOneWay:"",memo:"",folderId:def,stars:0};
+  ui.contactForm={id:"",name:"",phone:"",address:"",hours:"",person:"",url:"",fareOneWay:"",memo:"",folderId:def,stars:0,category:ui.contactCat||"その他"};
  }
  return ui.contactForm;
 }
@@ -12261,6 +12261,7 @@ function syncContactForm(){
  if($("ct-fare"))ui.contactForm.fareOneWay=$("ct-fare").value;
  if($("ct-memo"))ui.contactForm.memo=$("ct-memo").value;
  if($("ct-folder"))ui.contactForm.folderId=$("ct-folder").value;
+ if($("ct-category"))ui.contactForm.category=$("ct-category").value;
 }
 /* v10.3.14: 片道の運賃だけ保存し、往復は×2で自動計算する */
 function contactFareOneWay(c){const n=Number(c&&c.fareOneWay);return Number.isFinite(n)&&n>0?Math.round(n):0}
@@ -12302,7 +12303,7 @@ function contactSheetHTML(){
  if(cFolders.length){
   const selCFolder=validFolderId(f.folderId,"contacts")?f.folderId
    :(cFolders.find(x=>x.name==="連絡帳"&&!x.parentId)||cFolders[0]).id;
-  inner='<label class="field"><span>フォルダ（必須）</span><select id="ct-folder">'
+  inner='<label class="field"><span>カテゴリ</span><select id="ct-category">'+['医療・薬局','福祉・行政','買い物・日用品','理容・飲食','SNS・個人','その他'].map(c=>'<option value="'+c+'"'+(((f.category||ui.contactCat||'その他')===c)?' selected':'')+'>'+c+'</option>').join('')+'</select></label><label class="field"><span>フォルダ（必須）</span><select id="ct-folder">'
    +folderOptionsHTML(selCFolder,false,"","contacts")+"</select></label>"
    +'<label class="field"><span>名前（施設名・お店の名前）</span><input type="text" id="ct-name" value="'+esc(f.name||"")+'" placeholder="例：◯◯病院、◯◯スーパー"></label>'
    +'<label class="field"><span>'+(ui.contactCat==="SNS・個人"?"電話番号（任意）":"電話番号")+'</span><input type="tel" inputmode="tel" id="ct-phone" style="width:100%" value="'+esc(f.phone||"")+'" placeholder="090-1234-5678"></label>'
@@ -12401,15 +12402,15 @@ function saveContact(){
  }
  if(f.id){
   const c=byId(data.contacts,f.id);
-  if(c)Object.assign(c,{name,phone,address,hours,person,url:url||"",fareOneWay,memo,folderId,stars,updatedAt:Date.now()});
+  if(c)Object.assign(c,{category:f.category||"その他",name,phone,address,hours,person,url:url||"",fareOneWay,memo,folderId,stars,updatedAt:Date.now()});
  }else{
-  data.contacts.push({id:uid(),folderId,name,phone,address,hours,person,url:url||"",fareOneWay,memo,stars,deletedAt:null,updatedAt:Date.now()});
+  data.contacts.push({id:uid(),category:f.category||"その他",folderId,name,phone,address,hours,person,url:url||"",fareOneWay,memo,stars,deletedAt:null,updatedAt:Date.now()});
  }
  ui.contactForm=null;ui.contactFormOpen=false;save();celebrate("連絡先を保存しました");render();
 }
 function editContact(id){
  const c=byId(data.contacts,id);if(!c)return;
- ui.contactForm={id:c.id,name:c.name,phone:c.phone,address:c.address||"",hours:c.hours||"",person:c.person||"",url:c.url||"",fareOneWay:contactFareOneWay(c)||"",memo:c.memo,folderId:c.folderId,stars:c.stars||0};
+ ui.contactForm={id:c.id,name:c.name,phone:c.phone,address:c.address||"",hours:c.hours||"",person:c.person||"",url:c.url||"",fareOneWay:contactFareOneWay(c)||"",memo:c.memo,folderId:c.folderId,stars:c.stars||0,category:c.category||"その他"};
  ui.contactFormOpen=true;
  const jump=tab!=="contacts";
  if(jump){ui.contactFolderId=validFolderId(c.folderId,"contacts")?c.folderId:"";ui.contactQuery=""}
@@ -13104,6 +13105,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.39.98","連絡先カテゴリ保存・変更"],
  ["2026年12月25日","v10.39.97","連絡帳一覧の？追加"],
  ["2026年12月25日","v10.39.96","長押し閉じる削除"],
  ["2026年12月25日","v10.39.95","長押し部品を基準に差し替え"],
