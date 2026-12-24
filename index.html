@@ -4060,7 +4060,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.67";
+const APP_VERSION="v10.38.68";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7057,19 +7057,10 @@ function scheduleHTML(){
   +'<button class="btn small'+(ui.schedEditList?" blue":"")+'" aria-expanded="'+(!!ui.schedEditList)+'" onclick="ui.schedEditList=!ui.schedEditList;render()">編集</button>'
   +'<span class="sp"></span>'
   +'<button class="btn small" onclick="go(\'timeline\')">タイムライン</button>'
-  +'<span class="sp"></span>'
-  +'<button class="btn small'+(ui.schedMenuOpen?" blue":"")+'" aria-expanded="'+(!!ui.schedMenuOpen)+'" onclick="ui.schedMenuOpen=!ui.schedMenuOpen;render()">その他</button></div>';
- if(ui.schedMenuOpen){
-  const cd0=countdownList(),nx=cd0.find(o=>!o.done);
-  h+='<div class="todo-menu"><h3>メニュー</h3>'
-   +'<button type="button" class="mrow" onclick="ui.schedMenuOpen=false;render()">カウントダウン'
-   +'<span class="cnt">'+(nx?esc(nx.sched.title)+" "+relDayLabel(nx.date):"なし")+"</span></button>"
-   +'<button type="button" class="mrow" onclick="goManage(\'schedCats\')">予定の種類<span class="cnt">›</span></button>'
-   +'<button type="button" class="mrow" onclick="ui.schedView=\'trash\';ui.schedMenuOpen=false;render()">ゴミ箱'
-   +'<span class="cnt">'+data.schedules.filter(x=>x.deletedAt).length+"</span></button></div>";
- }
+  +'</div>';
  if(ui.schedEditList){
-  h+='<button class="row card cursor-pointer" onclick="goManage(\'schedCats\')"><span class="grow u-tal" ><b>予定の種類</b><small>追加・名前の変更・カウントダウンの対象</small></span><span class="chev">›</span></button>';
+  h+='<button class="row card cursor-pointer" onclick="goManage(\'schedCats\')"><span class="grow u-tal" ><b>予定の種類</b><small>追加・名前の変更・カウントダウンの対象</small></span><span class="chev">›</span></button>'
+  +'<button class="row card cursor-pointer" onclick="ui.schedView=\'trash\';render()"><span class="grow u-tal" ><b>ゴミ箱</b><small>'+data.schedules.filter(x=>x.deletedAt).length+'件</small></span><span class="chev">›</span></button>';
  }
  /* カウントダウンカード（要約＋開閉で1年先まで） */
  const cd=countdownList();
@@ -12986,6 +12977,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.68","予定のその他ボタンを廃止した。予定の種類とゴミ箱は編集へ吸収した"],
  ["2026年12月24日","v10.38.67","予定の編集とその他の開いている状態が分かるようにして、NOWカードをさらにスリム化した"],
  ["2026年12月24日","v10.38.66","予定のNOWカードをスリム化した。重複タイトルを消して青を薄くした"],
  ["2026年12月24日","v10.38.65","予定のNOWカードのタイトル折り返しを直した。文字を少し下げて自然な折り返しにした"],
