@@ -1879,6 +1879,15 @@ body.memo-fixed-screen .mm-wrap{flex:1;min-height:0;height:100%;display:flex;fle
 .mm-editor .formactions{display:flex;align-items:center;gap:10px}
 .mm-editor .formactions .btn{flex:none;width:auto;background:#0a7cff;color:#fff}
 .mm-editor .mm-savestate{order:2}
+.mm-editor .formactions .btn{background:var(--surface);color:var(--ink);min-height:44px;padding:8px 16px}
+.mm-editor-head .btn.danger{flex:none;width:56px}
+.mm-editor .mm-tools .btn{min-height:40px}
+.mm-editor .mm-rtbar button,.mm-editor .mm-rtbar select{min-height:40px}
+.mm-editor .mm-rich{min-height:34dvh}
+.mm-action-sheet{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mm-action-sheet h3,.mm-action-sheet .mm-sec,.mm-action-sheet .mm-colors,.mm-action-sheet .btns,.mm-action-sheet .muted{grid-column:1/-1}
+.mm-action-sheet .btn{min-height:44px;margin:0;padding:8px 12px}
+.mm-action-sheet .mm-sec{margin:4px 0 0}
 .mm-fixed-bottom .todo-bottombar{position:absolute;left:0;bottom:10px;top:auto}.mm-row{background:transparent}.mm-row{padding:7px 6px;min-height:44px;border-radius:6px;margin:0 4px;gap:4px;background:transparent;box-shadow:none}
 /* v10.28.44: 復元ボタン */
 .restore-file input{font-size:18px;padding:18px;min-height:64px;width:100%}
@@ -4091,7 +4100,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.51";
+const APP_VERSION="v10.39.52";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -10811,7 +10820,6 @@ function memoMainHTML(){
   +'oninput="ui.memoQuery=this.value;render();const e=document.getElementById(\'memo-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}"></div>';
  }
  const memoSegAll=!isListPage&&ui.memoSeg==="memo"&&!q;
- if(!inFolder)h+='<div class="mm-addbar"><button class="btn" onclick="addFolder()">＋フォルダ</button><button class="btn" onclick="createNote(null,{draft:true})">＋メモ</button><button class="btn" onclick="ui.memoListMenu=true;render()">＋リスト</button></div>';
  if(!q&&!curId&&!memoSegAll)h+='<div class="mm-highlights">'+highlightsHTML()+'</div>';
  h+='</div><div class="mm-scroll">';
  /* crumb is emitted right under the header when inside a folder */
@@ -11219,7 +11227,7 @@ function memoMenuHTML(){
  if(!item)return "";
  const isF=kind==="folder",locked=!!item.locked;
  const name=isF?item.name:(item.title||"無題のメモ");
- let h='<div class="mm-overlay mm-overlay-top" onclick="if(event.target===this)closeMemoMenu()"><div class="mm-sheet">'
+ let h='<div class="mm-overlay mm-overlay-top" onclick="if(event.target===this)closeMemoMenu()"><div class="mm-sheet mm-action-sheet">'
   +"<h3>"+esc(name)+"</h3>";
  if(mode==="move"){
   h+='<div class="mm-sec">移動先を選択</div>'
@@ -13026,6 +13034,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.39.52","メモ画面を圧縮"],
  ["2026年12月24日","v10.39.51","フォルダ作成ボタンを青へ"],
  ["2026年12月24日","v10.39.50","追加シート経由も空メモ破棄"],
  ["2026年12月24日","v10.39.49","空メモを破棄"],
