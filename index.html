@@ -4121,7 +4121,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.64";
+const APP_VERSION="v10.39.65";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -10816,6 +10816,7 @@ function memoHTML(){
  if(ui.memoMenu)h+=memoMenuHTML();
  if(ui.memoListMenu)h+=memoListMenuHTML();
  if(ui.memoCreate)h+=memoCreateSheetHTML();
+ if(ui.renameItem)h+=renameSheetHTML();
  return h+"</div>";
 }
 function memoMainHTML(){
@@ -10902,10 +10903,8 @@ function nextMemoSortOrder(parentId){
 function folderCreateSheetHTML(){
  const f=ui.folderCreate;if(!f)return "";
  let inner='<label class="field"><span>フォルダ名</span><input type="text" id="folder-name" placeholder="例：仕事" onkeydown="if(event.key===\'Enter\')saveFolderCreate()"></label>';
- inner+=f.scope==="contacts"
-  ?'<button type="button" class="savebtn" onclick="saveFolderCreate()">作る</button>'
-  :'<div class="btns"><button type="button" class="btn blue" onclick="saveFolderCreate()">作る</button>'
-   +'<button type="button" class="btn" onclick="ui.folderCreate=null;render()">キャンセル</button></div>';
+ inner+='<div class="btns"><button type="button" class="btn blue" onclick="saveFolderCreate()">作る</button>'
+  +'<button type="button" class="btn" onclick="ui.folderCreate=null;render()">キャンセル</button></div>';
  return editSheetHTML("📁 フォルダを作る","ui.folderCreate=null;render()",inner,null,"memo-add-top");
 }
 function openFolderCreate(scope,parentId){
@@ -11316,13 +11315,24 @@ function memoMenuHTML(){
  return h;
 }
 function renameMemoItem(kind,id){
- const item=memoItem(kind,id);if(!item||item.locked)return;
- const cur=kind==="folder"?item.name:(item.title||"");
- const name=prompt("名前を変更",cur);
- if(name===null)return;
- if(kind==="folder")item.name=name.trim()||item.name;
- else item.title=name;
- item.updatedAt=Date.now();ui.memoMenu=null;save();render();
+ const item=kind==="folder"?byId(data.folders,id):byId(data.notes,id);if(!item)return;
+ ui.renameItem={kind,id};render();
+}
+function renameSheetHTML(){
+ const r=ui.renameItem;if(!r)return "";
+ const item=r.kind==="folder"?byId(data.folders,r.id):byId(data.notes,r.id);if(!item)return "";
+ const cur=r.kind==="folder"?item.name:(item.title||"");
+ const inner='<div class="btns"><input type="text" id="rename-input" class="flex-2-min" value="'+esc(cur)+'">'
+  +'<button type="button" class="btn blue" onclick="saveRename()">保存</button>'
+  +'<button type="button" class="btn" onclick="ui.renameItem=null;render()">キャンセル</button></div>';
+ return editSheetHTML("名前を変更","ui.renameItem=null;render()",inner,null,"memo-add-top");
+}
+function saveRename(){
+ const r=ui.renameItem;if(!r)return;
+ const item=r.kind==="folder"?byId(data.folders,r.id):byId(data.notes,r.id);if(!item)return;
+ const name=($("rename-input")?$("rename-input").value:"").trim();if(!name){alert("名前を入力してください");return}
+ if(r.kind==="folder")item.name=name;else item.title=name;
+ item.updatedAt=Date.now();save();toast("保存しました");render();
 }
 function setMemoColor(kind,id,color){
  const item=memoItem(kind,id);if(!item)return;
@@ -13064,6 +13074,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.39.65","名前変更ダイアログ統一"],
  ["2026年12月24日","v10.39.64","作成時フォルダ指定と行修正"],
  ["2026年12月24日","v10.39.63","メモ・リスト段階作成"],
  ["2026年12月24日","v10.39.62","保存バッジをタイトル横へ"],
