@@ -3150,9 +3150,9 @@ function debtAdviceHTML(adv){
 }
 const DEBT_AMOUNTS=[4000,8000,12000,16000,20000,24000,28000,32000];
 function debtAmountScrollHTML(selected,onPick){
- return '<div class="chips" role="group" aria-label="返済額（4,000円単位）">'
-  +DEBT_AMOUNTS.map(v=>'<button type="button" class="chip'+(selected===v?" on":"")+' chip-purple" onclick="'+onPick.replace("{v}",v)+'">'+num(v)+'円</button>').join("")
-  +'</div>';
+ return '<label class="field"><span>返済額</span><select onchange="'+onPick.replace("{v}","Number(this.value)")+'"><option value="">選択してください</option>'
+  +DEBT_AMOUNTS.map(v=>'<option value="'+v+'"'+(selected===v?" selected":"")+'>'+num(v)+'円</option>').join("")
+  +'</select></label>';
 }
 function debtBarHTML(st){
  return '<div class="progress spacer-16"><i style="--p:'+Math.min(100,Math.max(0,st.pct))+'%;background:#8a76d6"></i></div>';
@@ -3418,8 +3418,8 @@ function savingsHTML(){
   +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">'
   +'<h2 class="h2" style="margin:0">項目（'+items.length+'件）</h2>'
   +'<button type="button" class="btn small blue" onclick="openSavingsAdd()">＋ 追加</button></div>'
-  +'<div class="chips" style="margin-top:8px"><button type="button" class="chip'+(d.sort==="updated"?" on":"")+'" onclick="setSavingsSort(\'updated\')">更新日順</button>'
-  +'<button type="button" class="chip'+(d.sort==="amount"?" on":"")+'" onclick="setSavingsSort(\'amount\')">金額順</button></div>';
+  +'<div class="segment"><button type="button" class="'+(d.sort==="updated"?"on":"")+'" onclick="setSavingsSort(\'updated\')">更新日順</button>'
+  +'<button type="button" class="'+(d.sort==="amount"?"on":"")+'" onclick="setSavingsSort(\'amount\')">金額順</button></div>';
  h+=items.length?items.map(item=>{
    const days=Math.floor((Date.parse(today())-Date.parse(item.updatedAt))/86400000);
    return '<div class="row rowtap" style="padding:8px 2px;min-height:0" onclick="editSavingsItem(\''+item.id+'\')">'
@@ -4060,7 +4060,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.45";
+const APP_VERSION="v10.38.46";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5364,13 +5364,13 @@ function timelineHTML(){
  const items=timelineItemsFiltered(date,filter);
  const calMode=!!ui.timelineCalOpen;
  let h=appHeadHTML({title:"記録",sub:"1日のタイムラインと記録カレンダー"});
- h+='<div class="chips u-mb12" >'
-  +'<button type="button" class="chip'+(!calMode?" on":"")+'" onclick="ui.timelineCalOpen=false;render()">🕐 タイムライン</button>'
-  +'<button type="button" class="chip'+(calMode?" on":"")+'" onclick="ui.timelineCalOpen=true;render()">📅 カレンダー</button></div>';
+ h+='<div class="segment">'
+  +'<button type="button" class="'+(!calMode?"on":"")+'" onclick="ui.timelineCalOpen=false;render()">🕐 タイムライン</button>'
+  +'<button type="button" class="'+(calMode?"on":"")+'" onclick="ui.timelineCalOpen=true;render()">📅 カレンダー</button></div>';
  if(!calMode){
- h+='<div class="chips chips-scroll">'
-  +TIMELINE_FILTERS.map(([id,name])=>'<button type="button" class="chip'+(filter===id?" on":"")+' chip-blue" onclick="ui.timelineFilter=\''+id+'\';render()">'+name+'</button>').join("")
-  +'</div>';
+ h+='<label class="field"><span>絞り込み</span><select onchange="ui.timelineFilter=this.value;render()">'
+  +TIMELINE_FILTERS.map(([id,name])=>'<option value="'+id+'"'+(filter===id?" selected":"")+'>'+name+'</option>').join("")
+  +'</select></label>';
  const range=ui.timelineRange||"day";
  h+='<div class="card"><label>期間<select onchange="ui.timelineRange=this.value;render()">'
   +[["day","1日"],["week","1週間"],["month","1ヶ月"]].map(([id,name])=>'<option value="'+id+'"'+(range===id?" selected":"")+">"+name+"</option>").join("")
@@ -8445,8 +8445,8 @@ function finFormHTML(){
 
  if(step==="type"){
   h+='<section class="finsec"><div class="finsec-head">種類を選んでください</div>'
-   +'<div class="chips fin-type">'+[["income","収入","#3da97c"],["expense","支出","#e2605c"],["transfer","振替","#3d9dbd"]]
-    .map(([id,name,color])=>'<button type="button" class="chip'+(f.type===id?" on":"")+'" style="--c:'+color+'" onclick="setFinType(\''+id+"')\">"+name+"</button>").join("")+"</div>"
+   +'<div class="segment fin-type">'+[["income","収入"],["expense","支出"],["transfer","振替"]]
+    .map(([id,name])=>'<button type="button" class="'+(f.type===id?"on":"")+'" onclick="setFinType(\''+id+"')\">"+name+"</button>").join("")+"</div>"
    +'<button type="button" class="btn full u-mt14"  onclick="ui.finFormOpen=false;ui.finToolsOpen=true;render();window.scrollTo(0,0)">レシート・チャージ</button></section>';
  }else if(step==="cat"){
   const rentCatsHidden=["家賃","管理費"].every(n=>{const c=data.expenseCats.find(x=>x.name===n);return !c||c.archived});
@@ -8952,9 +8952,9 @@ function speechHTML(){
   +'<button type="button" class="app-tile tile-pink" onclick="speakKind(\'all\')"><span class="icon-large">🔊</span><b>全部</b></button></div>'
   +'<button type="button" class="btn blue full speech-btn-a" onclick="speakSelected()">選んだものを読み上げ</button>'
   +'<button type="button" class="btn full speech-btn-b" onclick="stopSpeech()">⏹ 止める</button>'
-  +'<div class="card u-mt16" ><h2 class="h2">Yahoo!トピック</h2><div class="chips">'
-  +[["政治","https://news.yahoo.co.jp/topics/domestic"],["スポーツ","https://news.yahoo.co.jp/topics/sports"],["芸能","https://news.yahoo.co.jp/topics/entertainment"],["経済","https://news.yahoo.co.jp/topics/business"],["国際","https://news.yahoo.co.jp/topics/world"],["IT","https://news.yahoo.co.jp/topics/it"],["地域","https://news.yahoo.co.jp/topics/local"],["サイエンス","https://news.yahoo.co.jp/topics/science"]].map(([name,url])=>'<a class="chip link-strong" href="'+url+'" target="_blank" rel="noopener">'+name+'</a>').join("")
-  +'</div><p class="muted">見出しの読み上げは、Yahoo側の仕組みでここではできません。押すとYahoo!ニュースが開きます。</p></div>';
+  +'<div class="card u-mt16" ><h2 class="h2">Yahoo!トピック</h2><label class="field"><span>トピック</span><select onchange="if(this.value)window.open(this.value,\'_blank\',\'noopener\')"><option value="">選択してください</option>'
+  +[["政治","https://news.yahoo.co.jp/topics/domestic"],["スポーツ","https://news.yahoo.co.jp/topics/sports"],["芸能","https://news.yahoo.co.jp/topics/entertainment"],["経済","https://news.yahoo.co.jp/topics/business"],["国際","https://news.yahoo.co.jp/topics/world"],["IT","https://news.yahoo.co.jp/topics/it"],["地域","https://news.yahoo.co.jp/topics/local"],["サイエンス","https://news.yahoo.co.jp/topics/science"]].map(([name,url])=>'<option value="'+url+'">'+name+'</option>').join("")
+  +'</select></label><p class="muted">見出しの読み上げは、Yahoo側の仕組みでここではできません。押すとYahoo!ニュースが開きます。</p></div>';
 }
 function toggleSpeechSel(id){
  ui.speechSel=ui.speechSel||[];
@@ -10250,7 +10250,7 @@ function wizHTML(){
    +'</div>'
       +((ui.wizQueue&&ui.wizQueue.length)?'<button class="btn primary full mt-18" onclick="wizNextQueued()">次は'+(WIZ_CATS.find(c=>c[0]===ui.wizQueue[0])||[])[1]+'を記録 ›</button>':"")
    +'<p class="muted margin-section">他のカテゴリ</p>' 
-   +'<div class="chips">'+WIZ_CATS.filter(c=>c[0]!==w.cat).map(c=>'<button type="button" class="chip" style="--c:'+c[2]+'" onclick="startWizard(\''+c[0]+'\')">'+c[1]+'</button>').join("")+'</div>'
+   +'<label class="field"><span>他のカテゴリ</span><select onchange="if(this.value)startWizard(this.value)"><option value="">選択してください</option>'+WIZ_CATS.filter(c=>c[0]!==w.cat).map(c=>'<option value="'+c[0]+'">'+c[1]+'</option>').join("")+'</select></label>'
    +(ui.wizSuggestSkip?"":'<div class="card card-outline-bg"><b>次はどうする？</b><p class="margin-6">'
      +(w.cat==="exercise"?"一服する時間かな":w.cat==="meal"?"今日の予定を確認する？":w.cat==="schedule"?"Todoも追加する？":"続けて記録する？")
      +'</p><div class="btns"><button class="btn" onclick="ui.wizSuggestSkip=true;render()">スキップ</button></div></div>')
@@ -12692,7 +12692,7 @@ function closeUpdatePopup(){
 
 function auditHTML(){
  const r=ui.auditResult,step=ui.auditStep||1;
- let h=appHeadHTML({title:"監査室",sub:"一度やったことは忘れない。終わった仕事は繰り返さない"});const mode=ui.auditMode||"mario";h+='<div class="chips"><button type="button" class="chip'+(mode==="mario"?" on":"")+'" onclick="ui.auditMode=\'mario\';render()">まりお作業</button><button type="button" class="chip'+(mode==="moko"?" on":"")+'" onclick="ui.auditMode=\'moko\';render()">モコからの報告書</button></div>';
+ let h=appHeadHTML({title:"監査室",sub:"一度やったことは忘れない。終わった仕事は繰り返さない"});const mode=ui.auditMode||"mario";h+='<div class="segment"><button type="button" class="'+(mode==="mario"?"on":"")+'" onclick="ui.auditMode=\'mario\';render()">まりお作業</button><button type="button" class="'+(mode==="moko"?"on":"")+'" onclick="ui.auditMode=\'moko\';render()">モコからの報告書</button></div>';
  if(mode==="mario"&&step===1){
   h+='<div class="card"><h2 class="h2">まりお作業</h2><p class="muted">1/2</p><textarea id="audit-request" maxlength="100" oninput="auditCount(this)" placeholder="直してほしいことを普通の言葉で">'+esc(ui.auditRequestText||"")+'</textarea><p class="muted" id="audit-count">'+(100-(ui.auditRequestText||"").length)+'/100</p>'
   +'<button type="button" class="btn blue full u-mt8" onclick="auditNext()">次へ</button></div>';
@@ -12889,6 +12889,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.46","UI部品の寄せ方として、チップが多い画面をプルダウンへ、2〜3択をセグメントへそろえた。タブ切り替えは表面に維持"],
  ["2026年12月24日","v10.38.45","監査にUI部品候補30個を入れ、ページごとに合う部品をアドバイスできるようにした。実装はまだ始めていない"],
  ["2026年12月24日","v10.38.44","監査で出た安全な未使用関数3件と未使用CSS8件を削除した。ウィジェット変形用CSSなど誤検出は残した"],
  ["2026年12月24日","v10.38.43","アップデート記録の上にも今日・昨日・一昨日などの件数ボタンを付け、タップでその日へ飛べるようにした"],
@@ -14768,6 +14769,7 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .widget-preview-empty{font-size:12px;color:var(--sub);font-weight:700}
 .widget-dock-spacer{height:46vh}
 .widget-dock-fixed{position:fixed;top:0;left:0;right:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.12);max-height:44vh;overflow-y:auto;padding:calc(6px + env(safe-area-inset-top)) 16px 8px}
+.segment{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px;margin:8px 0}.segment button{flex:1;border:0;background:transparent;color:var(--ink);border-radius:999px;padding:8px 6px;font-size:16px;font-weight:800}.segment button.on{background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .dock-preview{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 10px;text-align:center}
 .dock-preview-label{font-size:12px;font-weight:800}
 .dock-select-row{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
