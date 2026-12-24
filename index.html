@@ -1870,6 +1870,7 @@ body.memo-fixed-screen .mm-wrap{flex:1;min-height:0;height:100%;display:flex;fle
 .mm-fixed-bottom .mm-toolbar{margin:0}
 .mm-toolbar-slim{display:flex;gap:8px}
 .mm-toolbar-slim .btn{flex:1;min-height:44px}
+.todo-sheet.memo-add-top{top:calc(env(safe-area-inset-top) + 12px);bottom:auto;border-radius:24px;max-height:calc(100dvh - env(safe-area-inset-top) - 120px);padding-bottom:18px}
 .mm-fixed-bottom .todo-bottombar{position:absolute;left:0;bottom:10px;top:auto}.mm-row{background:transparent}.mm-row{padding:7px 6px;min-height:44px;border-radius:6px;margin:0 4px;gap:4px;background:transparent;box-shadow:none}
 /* v10.28.44: 復元ボタン */
 .restore-file input{font-size:18px;padding:18px;min-height:64px;width:100%}
@@ -4082,7 +4083,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.44";
+const APP_VERSION="v10.39.45";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -10840,11 +10841,11 @@ function memoAddSheetHTML(){
  const cur=validFolderId(ui.noteFolderId,"memo")?byId(data.folders,ui.noteFolderId):null;
  const inner='<p class="muted u-mb12" >何を追加しますか？'+(cur?'（いま「'+esc(cur.name)+'」の中）':"")+"</p>"
   +'<div class="memo-add-grid">'
-  +'<button type="button" class="catbtn mealcard chip-orange" onclick="pickMemoAdd(\'folder\')"><b>フォルダ</b></button>'
-  +'<button type="button" class="catbtn mealcard chip-sky" onclick="pickMemoAdd(\'note\')"><b>メモ</b></button>'
-  +'<button type="button" class="catbtn mealcard chip-leaf" onclick="ui.memoAddOpen=false;go(\'todo\')"><b>Todo</b></button>'
+  +'<button type="button" class="catbtn mealcard chip-orange" onclick="pickMemoAdd(\'folder\')"><b>＋フォルダ</b></button>'
+  +'<button type="button" class="catbtn mealcard chip-sky" onclick="pickMemoAdd(\'note\')"><b>＋メモ</b></button>'
+  +'<button type="button" class="catbtn mealcard chip-leaf" onclick="pickMemoAdd(\'list\')"><b>＋リスト</b></button>'
   +"</div>";
- return editSheetHTML("📒 追加する","closeMemoAdd()",inner);
+ return editSheetHTML("📒 追加する","closeMemoAdd()",inner,null,"memo-add-top");
 }
 /* ---------- 作成・編集 ---------- */
 function nextMemoSortOrder(parentId){
@@ -13009,6 +13010,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.39.45","追加シートを上部へ"],
  ["2026年12月24日","v10.39.44","ピン留めセクションを削除"],
  ["2026年12月24日","v10.39.43","ゴミ箱等を設定へ移管"],
  ["2026年12月24日","v10.39.42","ハイライト展開の高さ上限"],
