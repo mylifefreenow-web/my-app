@@ -4134,7 +4134,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.78";
+const APP_VERSION="v10.39.79";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -11794,19 +11794,18 @@ function folderEditHTML(){
  const isContact=folderScope(f)==="contacts";
  const desc=folderDescIds(f.id);
  let h='<div class="mm-overlay mm-overlay-top" onclick="if(event.target===this)closeFolderEdit()"><div class="mm-sheet" role="dialog" aria-label="フォルダを編集">'
-  +"<h3>フォルダを編集</h3>";
+  +(isContact?"<h3>"+esc(f.name)+"</h3>":"<h3>フォルダを編集</h3>");
  if(f.locked){
   h+='<p class="muted">「'+esc(f.name)+'」はロック中です。名前変更・移動・削除は、メモページでロックを解除してからできます。</p>';
  }else{
-  h+='<label class="field"><span>名前</span><input type="text" id="fe-name" value="'+esc(e.name||"")+'" '
-   +'onkeydown="if(event.key===\'Enter\'&&!event.isComposing)saveFolderEdit()"></label>'
+  h+=(isContact?'<div class="btns mm-rename-row"><input type="text" id="fe-name" value="'+esc(e.name||"")+'"><button type="button" class="btn blue" onclick="saveFolderEdit()">保存</button></div>'+((f.stars||0)?'<p class="muted">重要度 '+'★'.repeat(f.stars)+'</p>':''):'<label class="field"><span>名前</span><input type="text" id="fe-name" value="'+esc(e.name||"")+'" onkeydown="if(event.key===\'Enter\'&&!event.isComposing)saveFolderEdit()"></label>')
    +'<label class="field"><span>入れるフォルダ</span><select id="fe-parent">'
    +'<option value=""'+(!e.parentId?" selected":"")+">なし（トップ）</option>"
    +aliveFolders(folderScope(f)).filter(x=>!desc.has(x.id))
      .map(x=>'<option value="'+x.id+'"'+(x.id===e.parentId?" selected":"")+">"+esc(folderPath(x.id))+"</option>").join("")
    +"</select></label>"
    +(isContact
-    ?'<div style="display:flex;align-items:center;gap:12px;margin-top:12px"><button type="button" class="iconbtn" aria-label="このフォルダを削除" onclick="deleteFolderEdit()">🗑</button><button type="button" class="savebtn" style="flex:1" onclick="saveFolderEdit()">保存する</button></div>'
+    ?'<div class="btns"><button type="button" class="btn" style="color:#dc2626" onclick="deleteFolderEdit()">ゴミ箱へ</button></div>'
     :'<button type="button" class="btn primary" onclick="saveFolderEdit()">保存</button>'
      +'<button type="button" class="btn danger u-mt14"  onclick="deleteFolderEdit()">このフォルダを削除（ゴミ箱へ）</button>')
    +'<p class="muted">削除しても中身は消えず、フォルダごとゴミ箱へ移ります。ゴミ箱から戻せます。</p>';
@@ -13100,6 +13099,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.39.79","連絡帳詳細をメモ帳仕様に"],
  ["2026年12月24日","v10.39.78","連絡帳をメモ帳仕様に"],
  ["2026年12月24日","v10.39.77","連絡帳シート上部化"],
  ["2026年12月24日","v10.39.76","会議室記載数を追加"],
