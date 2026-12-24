@@ -4135,7 +4135,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.8";
+const APP_VERSION="v10.40.9";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12330,6 +12330,7 @@ function contactSheetHTML(){
  return editSheetHTML(f.id?"連絡先を編集":"連絡先を追加","closeContactSheet()",inner,f.id?"deleteContact('"+f.id+"')":"","memo-add-top");
 }
 function contactCatSettingsHTML(){return '<div class="card"><p class="muted">カテゴリ管理</p>'+ensureContactCats().map(c=>'<div class="btns"><input id="cat-'+c.id+'" value="'+esc(c.name)+'"><button class="btn blue" onclick="renameContactCat(\''+c.id+'\',document.getElementById(\'cat-'+c.id+'\').value)">保存</button><button class="btn" onclick="moveContactCat(\''+c.id+'\',-1)">↑</button><button class="btn" onclick="moveContactCat(\''+c.id+'\',1)">↓</button><button class="btn danger" onclick="deleteContactCat(\''+c.id+'\')">削除</button></div>').join("")+'<div class="btns"><input id="cat-new" placeholder="新しいカテゴリ"><button class="btn blue" onclick="addContactCat(document.getElementById(\'cat-new\').value)">保存</button></div></div>'}
+function contactDetailHTML(c){if(!c)return "";return '<div class="card"><h2>'+esc(c.name)+'</h2><p>'+esc(c.category||"その他")+'</p>'+(c.phone?'<a class="btn blue" href="tel:'+esc(c.phone.replace(/[^0-9+]/g,""))+'">電話</a>':"")+(c.address?'<a class="btn" target="_blank" href="https://www.google.com/maps/search/'+encodeURIComponent(c.address)+'">地図</a>':"")+(c.url?'<a class="btn" target="_blank" href="'+esc(c.url)+'">URL</a>':"")+'<p class="muted">休業チェックは要確認です</p></div>'}
 function contactsHTML(){
  const curId=validFolderId(ui.contactFolderId,"contacts")?ui.contactFolderId:"";
  if(ui.contactFolderId&&!curId)ui.contactFolderId="";
@@ -13113,6 +13114,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.9","詳細シート土台"],
  ["2026年12月25日","v10.40.8","フォルダ選択ボタン"],
  ["2026年12月25日","v10.40.7","残りまとめて"],
  ["2026年12月25日","v10.40.6","カテゴリ管理画面"],
