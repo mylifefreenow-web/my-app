@@ -4091,7 +4091,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.48";
+const APP_VERSION="v10.39.49";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -10811,7 +10811,7 @@ function memoMainHTML(){
   +'oninput="ui.memoQuery=this.value;render();const e=document.getElementById(\'memo-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}"></div>';
  }
  const memoSegAll=!isListPage&&ui.memoSeg==="memo"&&!q;
- if(!inFolder)h+='<div class="mm-addbar"><button class="btn" onclick="addFolder()">＋フォルダ</button><button class="btn" onclick="createNote()">＋メモ</button><button class="btn" onclick="ui.memoListMenu=true;render()">＋リスト</button></div>';
+ if(!inFolder)h+='<div class="mm-addbar"><button class="btn" onclick="addFolder()">＋フォルダ</button><button class="btn" onclick="createNote(null,{draft:true})">＋メモ</button><button class="btn" onclick="ui.memoListMenu=true;render()">＋リスト</button></div>';
  if(!q&&!curId&&!memoSegAll)h+='<div class="mm-highlights">'+highlightsHTML()+'</div>';
  h+='</div><div class="mm-scroll">';
  /* crumb is emitted right under the header when inside a folder */
@@ -10891,7 +10891,7 @@ function createNote(kind,opts){
   body:"",html:"",kind:kind||"note",items:opts.items||[],url:opts.url||"",stars:0,pinned:false,archived:false,
   locked:false,tags:[],color:"",catId:opts.catId||"",fromTpl:!!opts.fromTpl,
   sortOrder:nextMemoSortOrder(folderId),updatedAt:Date.now(),deletedAt:null,due:"",dueTime:"",todoDone:false};
- data.notes.push(n);markStage(76);save();
+ data.notes.push(n);markStage(76);ui._draftNoteId=opts.draft?n.id:"";if(!opts.draft)save();
  ui._selectMemoTitle=true;
  openNote(n.id);
  return n;
@@ -10916,7 +10916,7 @@ function memoListMenuHTML(){
  const cats=(data.memoCats||[]).filter(c=>(data.memoTpls||[]).some(t=>t.catId===c.id));
  let h='<div class="mm-overlay mm-overlay-top" onclick="if(event.target===this){ui.memoListMenu=false;render()}"><div class="mm-sheet">'
   +"<h3>リストを作成</h3>"
-  +'<button class="btn primary" onclick="ui.memoListMenu=false;createNote(\'list\')">空のリスト</button>'
+  +'<button class="btn primary" onclick="ui.memoListMenu=false;createNote(\'list\',{draft:true})">空のリスト</button>'
   +'<div class="mm-sec">見本から作る（作った後は自由に編集・削除できます）</div>'
   +SAMPLE_LISTS.map((t,i)=>'<button class="btn" onclick="createSampleList('+i+')">'+esc(t.name)
    +' <span class="muted">'+t.items.length+"項目</span></button>").join("");
@@ -10934,7 +10934,7 @@ function memoListMenuHTML(){
 }
 function openNote(id){
  const n=byId(data.notes,id);if(!n||n.deletedAt)return;
- ui.editNoteId=id;ui.memoView="edit";ui.memoDueOpen=false;ui.memoUrlOpen=false;ui.memoSaveState=saveFailed?"⚠️ 保存できていません":"保存済み";
+ ui.editNoteId=id;ui._noteSnapshot=JSON.stringify({...n,updatedAt:0});ui._noteUpdatedAt=n.updatedAt;ui.memoView="edit";ui.memoDueOpen=false;ui.memoUrlOpen=false;ui.memoSaveState=saveFailed?"⚠️ 保存できていません":"保存済み";
  tab=n.kind==="list"?"list":"memo";rememberMemoTodoSide(tab);render();window.scrollTo(0,0);
  if(ui._selectMemoTitle){ui._selectMemoTitle=false;if(!n.locked){ui._focusId="mm-title";render()}}
 }
@@ -10942,6 +10942,14 @@ function memoTitleFocus(el){
  if(el&&(el.value==="無題のメモ"||el.value==="新しいリスト")&&el.select)setTimeout(()=>{try{el.select()}catch(e){}},0);
 }
 function closeNoteEditor(){
+ const n=byId(data.notes,ui.editNoteId);
+ if(n&&ui._noteSnapshot){
+  const changed=JSON.stringify({...n,updatedAt:0})!==ui._noteSnapshot;
+  if(!changed&&ui._draftNoteId===n.id){data.notes=data.notes.filter(x=>x.id!==n.id);save()}
+  else if(!changed){n.updatedAt=ui._noteUpdatedAt}
+  else if(ui._draftNoteId===n.id){save()}
+ }
+ ui._draftNoteId="";ui._noteSnapshot="";
  ui.memoView="";ui.editNoteId="";render();window.scrollTo(0,0);
 }
 function touchNote(n){
@@ -13018,6 +13026,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.39.49","空メモを破棄"],
  ["2026年12月24日","v10.39.48","メモシート上部統一・文字色黒"],
  ["2026年12月24日","v10.39.47","メモ編集をシンプル化"],
  ["2026年12月24日","v10.39.46","作成シートを上部へ"],
