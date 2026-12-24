@@ -1913,8 +1913,8 @@ body.memo-fixed-screen .back-fab{display:none}
 .hl-wrap.open .hl-main{max-width:100%}
 .hl-card{background:#f3f4f6;padding:14px;color:#374151;line-height:1.7}
 .field input,.field select,.field textarea{border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 12px}
-.ct-screen .mm-fixed-top .apphead{background:#fbcfe8;color:#831843;margin:0 -14px;padding:10px 14px 8px;position:static}
-.ct-screen .mm-fixed-top .apphead .apptitle,.ct-screen .mm-fixed-top .apphead .appsub,.ct-screen .mm-fixed-top .apphead .menu-btn{color:#831843}
+.ct-screen .mm-fixed-top .apphead{background:#0f766e;color:#fff;margin:0 -14px;padding:10px 14px 8px;position:static}
+.ct-screen .mm-fixed-top .apphead .apptitle,.ct-screen .mm-fixed-top .apphead .appsub,.ct-screen .mm-fixed-top .apphead .menu-btn{color:#fff}
 .ct-screen .fab{background:#0a7cff}
 .mm-rename-row{grid-column:1/-1;display:flex;gap:8px}.mm-rename-row .btn{flex:none}
 .mm-editor .mm-tools{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:6px 0;scrollbar-width:none}
@@ -4134,7 +4134,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.82";
+const APP_VERSION="v10.39.83";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12278,7 +12278,7 @@ function contactAddSheetHTML(){
  const cur=validFolderId(ui.contactFolderId,"contacts")?byId(data.folders,ui.contactFolderId):null;
  const inner='<p class="muted u-mb12" >何を追加しますか？'+(cur?'（いま「'+esc(cur.name)+'」の中）':"")+"</p>"
   +'<div class="grid2">'
-  +'<button type="button" class="catbtn mealcard chip-pink" onclick="pickContactAdd(\'contact\')"><b>＋連絡先</b></button>'
+  +['医療・薬局','福祉・行政','買い物・日用品','理容・飲食','SNS・個人','その他'].map(c=>'<button type="button" class="catbtn mealcard" onclick="ui.contactCat=\''+c+'\';pickContactAdd(\'contact\')"><b>＋'+c+'</b></button>').join("")
   +'<button type="button" class="catbtn mealcard chip-orange" onclick="pickContactAdd(\'folder\')"><b>＋フォルダ</b></button>'
   +"</div>";
  return editSheetHTML("📇 追加する","closeContactPick()",inner,null,"memo-add-top");
@@ -13098,6 +13098,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.39.83","連絡帳ヘッダーとカテゴリ"],
  ["2026年12月25日","v10.39.82","連絡帳タブ横並び"],
  ["2026年12月25日","v10.39.81","連絡先編集を整理"],
  ["2026年12月25日","v10.39.80","連絡帳に戻るボタン"],
