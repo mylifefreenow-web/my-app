@@ -4135,7 +4135,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.95";
+const APP_VERSION="v10.39.96";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4763,7 +4763,7 @@ function lpTitle(kind,x){
  if(kind==="todo")return "✅ "+x.text;
  if(kind==="meal")return "🍚 "+mealTypeName(x.type)+" "+num(mealKcalOf(x))+"kcal";
  if(kind==="ex"){const t=byId(data.exTypes,x.typeId);return "🏃 "+(t?t.name:"運動")+" "+num(x.kcal)+"kcal"}
- if(kind==="contact")return "📇 "+x.name;
+ if(kind==="contact")return x.name;
  return "";
 }
 function lpMenuHTML(){
@@ -4777,7 +4777,7 @@ function lpMenuHTML(){
   +'<button type="button" class="btn" onclick="lpAction(\'edit\')">編集する</button>'
   +'<button type="button" class="btn" onclick="lpAction(\'dup\')">複製する</button>'
   +'<button type="button" class="btn danger" onclick="lpAction(\'del\')">削除する（ゴミ箱へ）</button>'
-  +'<button type="button" class="btn" onclick="closeLpMenu()">閉じる</button>'
+  +(ct?'':'<button type="button" class="btn" onclick="closeLpMenu()">閉じる</button>')
   +"</div></div>";
 }
 function setContactColor(id,color){const c=byId(data.contacts,id);if(!c)return;c.color=c.color===color?"":color;c.updatedAt=Date.now();save();render()}
@@ -13104,6 +13104,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.39.96","長押し閉じる削除"],
  ["2026年12月25日","v10.39.95","長押し部品を基準に差し替え"],
  ["2026年12月25日","v10.39.94","連絡帳ロック切替"],
  ["2026年12月25日","v10.39.93","長押しシート最終調整"],
