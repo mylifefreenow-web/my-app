@@ -4135,7 +4135,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.72";
+const APP_VERSION="v10.39.73";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12827,7 +12827,7 @@ function auditHTML(){
   +'<button type="button" class="btn blue full u-mt8" onclick="auditCopySimple()">テキストコピー</button>'
   +'<button type="button" class="btn full u-mt8" onclick="ui.auditStep=1;render()">戻る</button></div>';
  }
- if(mode==="moko")h+='<div class="card"><h2 class="h2">モコからの報告書</h2><p class="muted">1. モコの報告書を貼る</p><textarea id="audit-claim2" placeholder="モコがここを修正したよ、の1文">'+esc(ui.auditClaimText||"")+'</textarea><p class="muted">2. 最新ファイルを選ぶ</p><input type="file" accept=".html,text/html" onchange="auditLoadFile(this)"><p class="muted">3. 判定を見る</p><p>'+esc(ui.auditVerdict||"未判定")+'</p><button type="button" class="btn blue full u-mt8" onclick="auditCopySimple()">コピーしてモコに投げる</button></div>';
+ if(mode==="moko")h+='<div class="card"><h2 class="h2">モコからの報告書</h2><p class="muted">1. モコの報告書を貼る</p><textarea id="audit-claim2" placeholder="モコがここを修正したよ、の1文">'+esc(ui.auditClaimText||"")+'</textarea><p class="muted">2. 最新ファイルを選ぶ</p><input type="file" accept=".html,text/html" onchange="auditLoadFile(this)"><p class="muted">3. 判定を見る</p><p>'+esc(ui.auditVerdict||"未判定")+'</p><button type="button" class="btn blue full u-mt8" onclick="auditCopySimple()">コピーしてモコに投げる</button><button type="button" class="btn full u-mt8" onclick="auditCopySet()">通常＋詳しい監査をセットでコピー</button></div>';
  h+='<details class="acc"><summary>詳しい監査</summary><div class="inner">'
  +'<button type="button" class="btn blue full u-mt8" onclick="auditCopyAll()">コピーしてモコに投げる</button><p>対象：'+esc(r?r.name:"未読み込み")+'</p>'
  +(r?'<ul><li>容量：'+r.size+'</li><li>行数：'+r.lines+'</li><li>ug番号：'+r.ug+'件</li><li>!important：'+r.important+'個</li><li>インラインstyle：'+r.inline+'か所</li><li>重複ID候補：'+r.dupIds+'件</li></ul>':'')
@@ -13015,6 +13015,12 @@ function auditHistory(){
 
 
 
+function auditCopySet(){
+ const req=($("audit-request")||{}).value||"",claim=($("audit-claim2")||{}).value||"";
+ ui.auditRequestText=req||ui.auditRequestText||"";ui.auditClaimText=claim||ui.auditClaimText||"";
+ copyText(auditReportText()+"\n\n【詳しい監査】\n"+auditAdvice(ui.auditResult).join("\n"));
+ toast("セットでコピーしました");
+}
 function auditCopySimple(){
  const req=($("audit-request")||{}).value||"",claim=($("audit-claim2")||{}).value||"";
  ui.auditRequestText=req||ui.auditRequestText||"";ui.auditClaimText=claim||ui.auditClaimText||"";copyText(auditReportText());
@@ -13117,6 +13123,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.39.73","監査セットコピー"],
  ["2026年12月24日","v10.39.72","重要詳細を専用シートに"],
  ["2026年12月24日","v10.39.71","重要詳細の左を縦並びに"],
  ["2026年12月24日","v10.39.70","重要詳細の左を縮める"],
