@@ -4135,7 +4135,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.30";
+const APP_VERSION="v10.40.31";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12418,10 +12418,13 @@ function contactSheetHTML(){
    fare:'<label class="field"><span>片道の運賃（円）</span><input type="number" inputmode="numeric" min="0" step="1" id="ct-fare" value="'+esc(f.fareOneWay??"")+'" placeholder="例：210" oninput="updateContactFareRound()"><small class="muted" id="ct-fare-round">'+(contactFareOneWay(f)?"往復 "+yen(contactFareOneWay(f)*2)+"（片道×2）":"往復は片道×2で自動計算します")+'</small></label>',
    memo:'<label class="field"><span>メモ</span><input type="text" id="ct-memo" value="'+esc(f.memo||"")+'" placeholder="例：受付は2階、予約は電話で"></label>'
   };
-  const basic=isSNS?[fld.url]:isCare?[fld.hours,fld.fare]:[];
+  const catName=curCat?curCat.name:"";
+  const isShop=catName==="買い物・日用品",isFood=catName==="理容・飲食";
+  const basic=isSNS?[fld.url]:isCare?[fld.hours,fld.fare]:isShop?[fld.hours,fld.address]:isFood?[fld.hours,fld.address]:[fld.memo];
   const detail=isSNS?[fld.address,fld.hours,fld.person,fld.fare,fld.memo]
    :isCare?[fld.address,fld.person,fld.url,fld.memo]
-   :[fld.address,'<div class="grid2">'+fld.hours+fld.person+'</div>',fld.url,fld.fare,fld.memo];
+   :(isShop||isFood)?[fld.person,fld.url,fld.fare,fld.memo]
+   :[fld.address,'<div class="grid2">'+fld.hours+fld.person+'</div>',fld.url,fld.fare];
   inner='<label class="field"><span>カテゴリ</span><select id="ct-category" onchange="setContactCategory(this.value)">'+cats.map(c=>'<option value="'+c.id+'"'+(curCat&&curCat.id===c.id?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select></label><label class="field"><span>フォルダ（必須）</span><select id="ct-folder">'
    +(f.id?"":'<option value=""'+(selCFolder?"":" selected")+'>選択してください</option>')+folderOptionsHTML(selCFolder,false,"","contacts")+"</select></label>"
    + '<label class="field"><span>'+(isSNS?"名前":"名前（施設名・お店の名前）")+'</span><input type="text" id="ct-name" value="'+esc(f.name||"")+'" placeholder="'+(isSNS?"例：おばさん":"例：◯◯病院、◯◯スーパー")+'"></label>'
@@ -13252,6 +13255,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.31","全カテゴリ別フォーム"],
  ["2026年12月25日","v10.40.30","カテゴリ別フォーム"],
  ["2026年12月25日","v10.40.29","連絡帳行統一"],
  ["2026年12月25日","v10.40.28","連絡帳設定シート化"],
