@@ -2343,7 +2343,7 @@ function seed(){return{
   {id:"quick-bangohan",kind:"mealSet",setId:"set-bangohan",setName:"晩ごはん",mealType:"dinner",label:"晩ごはん",icon:"🌙"},
   {id:"quick-walk30",kind:"exercise",exTypeId:"walk",minutes:30,label:"散歩30分",icon:"🏃"}],
  water:{},display:{fontScale:"normal",autoNightDark:true,handMode:"left",reduceMotion:false,memoTodoSide:"memo",swipeNav:true},homePins:[],homeLayout:{maxRows:3,widgets:[{id:"weather",visible:true},{id:"progress",visible:true},{id:"quickmemo",visible:true}],apps:[{id:"schedule",visible:true,size:"1x1"},{id:"meal",visible:true},{id:"exercise",visible:true},{id:"memo",visible:true},{id:"trend",visible:true},{id:"finance",visible:true},{id:"budget",visible:true},{id:"contacts",visible:true},{id:"quickinput",visible:true},{id:"settings",visible:true}]},
- fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:0,payments:[]},savings:{items:[],goal:0,sort:"updated"},setupGuide:{skipped:{},doneSteps:[]},deviceChecks:{},morningChecks:{},bentoDismissed:{},debits:[],sleepLogs:[],sleepPending:null,usage:{},drafts:{},weatherCache:null,lastBackupAt:"",backupSkipUntil:"",simpleBudget:{items:[]},lightWorkKcalDone:false,defaultListsDone:true,defaultContactFoldersDone:true,folders:[],notes:[],todos:[],contacts:[],contactCats:[],memoCats:[],memoTpls:[],pendingSends:[]
+ fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:0,payments:[]},savings:{items:[],goal:0,sort:"updated"},setupGuide:{skipped:{},doneSteps:[]},deviceChecks:{},morningChecks:{},bentoDismissed:{},debits:[],sleepLogs:[],sleepPending:null,usage:{},drafts:{},weatherCache:null,lastBackupAt:"",backupSkipUntil:"",simpleBudget:{items:[]},lightWorkKcalDone:false,defaultListsDone:true,defaultContactFoldersDone:true,folders:[],notes:[],todos:[],contacts:[],contactCats:[],contactCatsSeeded:false,memoCats:[],memoTpls:[],pendingSends:[]
 }}
 let storageOK=true;
 /* v10.4.0: 保存データの一部が壊れていても（null・文字列など）起動できるよう、
@@ -4135,7 +4135,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.20";
+const APP_VERSION="v10.40.21";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -10466,6 +10466,7 @@ function syncStarForm(formKey){
   if($("ct-fare"))ui.contactForm.fareOneWay=$("ct-fare").value;
   if($("ct-memo"))ui.contactForm.memo=$("ct-memo").value;
   if($("ct-folder"))ui.contactForm.folderId=$("ct-folder").value;
+  if($("ct-category")){ui.contactForm.categoryId=$("ct-category").value;const cat=byId(data.contactCats,ui.contactForm.categoryId);ui.contactForm.category=cat?cat.name:"未分類"}
  }
 }
 function setStars(kind,id,n){
@@ -12244,16 +12245,55 @@ function moveTodo(id,dir){
 }
 
 /* ----- 連絡帳 ----- */
-function ensureContactCats(){if(!Array.isArray(data.contactCats))data.contactCats=[];const names=['医療・薬局','福祉・行政','買い物・日用品','理容・飲食','SNS・個人','その他'];for(const n of names)if(!data.contactCats.find(c=>c.name===n))data.contactCats.push({id:uid(),name:n,order:data.contactCats.length,templateType:n==="SNS・個人"?"sns":"facility",defaultFolderId:""});for(const c of data.contacts||[]){const cat=data.contactCats.find(x=>x.name===(c.category||"その他"))||data.contactCats.find(x=>x.name==="その他");if(cat)c.categoryId=cat.id}return data.contactCats}
-function addContactCat(name){ensureContactCats();const n=(name||"").trim();if(!n)return;data.contactCats.push({id:uid(),name:n,order:data.contactCats.length,templateType:"facility",defaultFolderId:""});save();toast("保存しました");render()}
-function renameContactCat(id,name){const c=byId(data.contactCats,id);if(!c||!name.trim())return;c.name=name.trim();for(const x of data.contacts||[])if(x.categoryId===id)x.category=c.name;save();toast("保存しました");render()}
-function deleteContactCat(id){ensureContactCats();const other=data.contactCats.find(c=>c.name==="その他");for(const x of data.contacts||[])if(x.categoryId===id){x.categoryId=other?other.id:"";x.category="その他"}data.contactCats=data.contactCats.filter(c=>c.id!==id);save();toast("保存しました");render()}
-function moveContactCat(id,dir){ensureContactCats();const a=[...data.contactCats].sort((x,y)=>x.order-y.order);const i=a.findIndex(c=>c.id===id),j=i+dir;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];a.forEach((c,k)=>c.order=k);data.contactCats=a;save();render()}
+function contactCatsSorted(){return [...(data.contactCats||[])].sort((a,b)=>(a.order||0)-(b.order||0)||String(a.name||"").localeCompare(String(b.name||""),"ja"))}
+function contactCatName(c){ensureContactCats();const cat=byId(data.contactCats,c&&c.categoryId);return cat?cat.name:((c&&c.category)||"未分類")}
+function ensureContactCats(){
+ if(!Array.isArray(data.contactCats))data.contactCats=[];
+ if(data.contactCats.length&&data.contactCatsSeeded!==true)data.contactCatsSeeded=true;
+ if(!data.contactCats.length&&data.contactCatsSeeded!==true){
+  const names=['医療・薬局','福祉・行政','買い物・日用品','理容・飲食','SNS・個人','その他'];
+  names.forEach((n,i)=>data.contactCats.push({id:uid(),name:n,order:i,templateType:n==="SNS・個人"?"sns":"facility",defaultFolderId:""}));
+  data.contactCatsSeeded=true;
+ }
+ data.contactCats.forEach((c,i)=>{if(!c.id)c.id=uid();if(!Number.isFinite(c.order))c.order=i;if(!c.templateType)c.templateType=c.name==="SNS・個人"?"sns":"facility";if(c.defaultFolderId===undefined)c.defaultFolderId=""});
+ for(const c of data.contacts||[]){
+  let cat=byId(data.contactCats,c.categoryId);
+  if(!cat&&c.category)cat=data.contactCats.find(x=>x.name===c.category);
+  if(!cat&&c.category&&c.category!=="未分類"){cat={id:uid(),name:c.category,order:data.contactCats.length,templateType:c.category==="SNS・個人"?"sns":"facility",defaultFolderId:""};data.contactCats.push(cat)}
+  if(!cat)cat=data.contactCats.find(x=>x.name==="その他");
+  if(cat){c.categoryId=cat.id;c.category=cat.name}else{c.categoryId="";c.category="未分類"}
+ }
+ return contactCatsSorted();
+}
+function addContactCat(name){ensureContactCats();const n=(name||"").trim();if(!n){alert("カテゴリ名を入力してください");return}if(data.contactCats.some(c=>c.name===n)){alert("同じ名前のカテゴリがあります");return}data.contactCats.push({id:uid(),name:n,order:data.contactCats.reduce((m,c)=>Math.max(m,c.order||0),-1)+1,templateType:"facility",defaultFolderId:""});save();toast("保存しました");render()}
+function renameContactCat(id,name){ensureContactCats();const c=byId(data.contactCats,id),n=(name||"").trim();if(!c||!n){alert("カテゴリ名を入力してください");return}if(data.contactCats.some(x=>x.id!==id&&x.name===n)){alert("同じ名前のカテゴリがあります");return}c.name=n;for(const x of data.contacts||[])if(x.categoryId===id)x.category=n;save();toast("保存しました");render()}
+function deleteContactCat(id){
+ ensureContactCats();const cat=byId(data.contactCats,id);if(!cat)return;
+ if(data.contactCats.length<=1){alert("最後のカテゴリは削除できません");return}
+ const used=(data.contacts||[]).filter(x=>x.categoryId===id&&!x.deletedAt);
+ const other=data.contactCats.find(c=>c.id!==id&&c.name==="その他");
+ let dest=null;
+ if(used.length&&other){
+  const choice=cfmChoice("「"+cat.name+"」を削除しますか？\n連絡先"+used.length+"件の行き先を選んでください","その他へ移す","未分類で残す",()=>deleteContactCat(id));
+  if(choice===null)return;
+  dest=choice?other:null;
+ }else{
+  const msg="「"+cat.name+"」を削除しますか？"+(used.length?"\n連絡先"+used.length+"件は未分類になります":"");
+  if(!cfm(msg,()=>deleteContactCat(id)))return;
+ }
+ for(const x of data.contacts||[])if(x.categoryId===id){x.categoryId=dest?dest.id:"";x.category=dest?dest.name:"未分類"}
+ data.contactCats=data.contactCats.filter(c=>c.id!==id);
+ contactCatsSorted().forEach((c,i)=>c.order=i);
+ save();toast("削除しました");render();
+}
+function moveContactCat(id,dir){ensureContactCats();const a=contactCatsSorted();const i=a.findIndex(c=>c.id===id),j=i+dir;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];a.forEach((c,k)=>c.order=k);save();render()}
+function pickContactCategory(id){const cat=byId(data.contactCats,id);ui.contactCatId=id;ui.contactCat=cat?cat.name:"";pickContactAdd('contact')}
+function setContactCategory(id){syncContactForm();const cat=byId(data.contactCats,id);if(ui.contactForm&&cat){ui.contactForm.categoryId=cat.id;ui.contactForm.category=cat.name;ui.contactCat=cat.name;ui.contactCatId=cat.id}render()}
 function ensureContactForm(){ensureContactCats();
  if(!ui.contactForm){
   const cur=validFolderId(ui.contactFolderId,"contacts")?ui.contactFolderId:"";
   const def=cur||(aliveFolders("contacts").find(f=>f.name==="連絡帳"&&!f.parentId)||aliveFolders("contacts")[0]||{}).id||"";
-  ui.contactForm={id:"",name:"",phone:"",address:"",hours:"",person:"",url:"",fareOneWay:"",memo:"",folderId:"",stars:0,category:ui.contactCat||"その他"};
+  const cats=ensureContactCats();const cat=byId(data.contactCats,ui.contactCatId)||cats.find(c=>c.name===(ui.contactCat||"その他"))||cats.find(c=>c.name==="その他")||cats[0]||null;ui.contactForm={id:"",name:"",phone:"",address:"",hours:"",person:"",url:"",fareOneWay:"",memo:"",folderId:"",stars:0,categoryId:cat?cat.id:"",category:cat?cat.name:"未分類"};
  }
  return ui.contactForm;
 }
@@ -12268,7 +12308,7 @@ function syncContactForm(){
  if($("ct-fare"))ui.contactForm.fareOneWay=$("ct-fare").value;
  if($("ct-memo"))ui.contactForm.memo=$("ct-memo").value;
  if($("ct-folder"))ui.contactForm.folderId=$("ct-folder").value;
- if($("ct-category"))ui.contactForm.category=$("ct-category").value;
+ if($("ct-category")){ui.contactForm.categoryId=$("ct-category").value;const cat=byId(data.contactCats,ui.contactForm.categoryId);ui.contactForm.category=cat?cat.name:"未分類"}
 }
 /* v10.3.14: 片道の運賃だけ保存し、往復は×2で自動計算する */
 function contactFareOneWay(c){const n=Number(c&&c.fareOneWay);return Number.isFinite(n)&&n>0?Math.round(n):0}
@@ -12292,7 +12332,7 @@ function contactAddSheetHTML(){
  const cur=validFolderId(ui.contactFolderId,"contacts")?byId(data.folders,ui.contactFolderId):null;
  const inner='<p class="muted u-mb12" >何を追加しますか？'+(cur?'（いま「'+esc(cur.name)+'」の中）':"")+"</p>"
   +'<div class="grid2">'
-  +(ensureContactCats().map(x=>x.name)).map(c=>'<button type="button" class="catbtn mealcard" onclick="ui.contactCat=\''+c+'\';pickContactAdd(\'contact\')"><b>＋'+c+'</b></button>').join("")
+  +ensureContactCats().map(c=>'<button type="button" class="catbtn mealcard" onclick="pickContactCategory(\''+c.id+'\')"><b>＋'+esc(c.name)+'</b></button>').join("")
   +'<button type="button" class="catbtn mealcard chip-orange" onclick="pickContactAdd(\'folder\')"><b>＋フォルダ</b></button>'
   +"</div>";
  return editSheetHTML("📇 追加する","closeContactPick()",inner,null,"memo-add-top");
@@ -12309,10 +12349,10 @@ function contactSheetHTML(){
  let inner="";
  if(cFolders.length){
   const selCFolder=f.id?(validFolderId(f.folderId,"contacts")?f.folderId:(cFolders[0]||{}).id):(validFolderId(f.folderId,"contacts")?f.folderId:"");
-  inner='<label class="field"><span>カテゴリ</span><select id="ct-category">'+['医療・薬局','福祉・行政','買い物・日用品','理容・飲食','SNS・個人','その他'].map(c=>'<option value="'+c+'"'+(((f.category||ui.contactCat||'その他')===c)?' selected':'')+'>'+c+'</option>').join('')+'</select></label><label class="field"><span>フォルダ（必須）</span><select id="ct-folder">'
+  const cats=ensureContactCats();const curCat=byId(data.contactCats,f.categoryId)||cats.find(c=>c.name===(f.category||ui.contactCat))||cats[0]||null;if(curCat){f.categoryId=curCat.id;f.category=curCat.name}const isSNS=!!curCat&&(curCat.templateType==="sns"||curCat.name==="SNS・個人");inner='<label class="field"><span>カテゴリ</span><select id="ct-category" onchange="setContactCategory(this.value)">'+cats.map(c=>'<option value="'+c.id+'"'+(curCat&&curCat.id===c.id?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select></label><label class="field"><span>フォルダ（必須）</span><select id="ct-folder">'
    +(f.id?"":'<option value=""'+(selCFolder?"":" selected")+'>選択してください</option>')+folderOptionsHTML(selCFolder,false,"","contacts")+"</select></label>"
-   + '<label class="field"><span>'+((f.category||ui.contactCat)==="SNS・個人"?"名前":"名前（施設名・お店の名前）")+'</span><input type="text" id="ct-name" value="'+esc(f.name||"")+'" placeholder="'+((f.category||ui.contactCat)==="SNS・個人"?"例：おばさん":"例：◯◯病院、◯◯スーパー")+'"></label>'
-   +'<label class="field"><span>'+(ui.contactCat==="SNS・個人"?"電話番号（任意）":"電話番号")+'</span><input type="tel" inputmode="tel" id="ct-phone" style="width:100%" value="'+esc(f.phone||"")+'" placeholder="090-1234-5678"></label>'
+   + '<label class="field"><span>'+(isSNS?"名前":"名前（施設名・お店の名前）")+'</span><input type="text" id="ct-name" value="'+esc(f.name||"")+'" placeholder="'+(isSNS?"例：おばさん":"例：◯◯病院、◯◯スーパー")+'"></label>'
+   +'<label class="field"><span>'+(isSNS?"電話番号（任意）":"電話番号")+'</span><input type="tel" inputmode="tel" id="ct-phone" style="width:100%" value="'+esc(f.phone||"")+'" placeholder="090-1234-5678"></label>'
    +starPickerHTML("contactForm",f.stars||0)
    +'<details class="acc"'+(ui.contactDetailOpen?' open':'')+' ontoggle="ui.contactDetailOpen=this.open"><summary>詳細を広げる</summary><div class="inner">'
    +'<label class="field"><span>住所</span><input type="text" id="ct-address" value="'+esc(f.address||"")+'" placeholder="例：◯◯市◯◯町1-2-3"></label>'
@@ -12335,7 +12375,7 @@ function contactsHTML(){
  const q=(ui.contactQuery||"").trim();
  const all=alive(data.contacts);
  let scoped=all.filter(c=>{
-  if(q)return normJP(c.name+" "+(c.category||"")+" "+(c.phone||"")+" "+(c.address||"")+" "+(c.hours||"")+" "+(c.person||"")+" "+(c.url||"")+" "+(contactFareOneWay(c)?"片道 "+contactFareOneWay(c)+" 往復 "+contactFareOneWay(c)*2:"")+" "+(c.memo||"")+" "+folderPath(c.folderId)).includes(normJP(q));
+  if(q)return normJP(c.name+" "+contactCatName(c)+" "+(c.phone||"")+" "+(c.address||"")+" "+(c.hours||"")+" "+(c.person||"")+" "+(c.url||"")+" "+(contactFareOneWay(c)?"片道 "+contactFareOneWay(c)+" 往復 "+contactFareOneWay(c)*2:"")+" "+(c.memo||"")+" "+folderPath(c.folderId)).includes(normJP(q));
   if(curId)return (c.folderId||"")===curId;
   return true;
  });
@@ -12398,7 +12438,7 @@ function saveContact(){
  const folderId=f.folderId||"";
  if(!validFolderId(folderId,"contacts")){alert("連絡先を入れるフォルダを選んでください");return}
  if(!name){alert("名前を入力してください");return}
- const stars=Math.max(0,Math.min(5,Number(f.stars)||0));
+ const cat=byId(data.contactCats,f.categoryId);if(!cat){alert("カテゴリを選んでください");return}const stars=Math.max(0,Math.min(5,Number(f.stars)||0));
  if(!f.id&&!ui.contactDupOk){
   const dup=(data.contacts||[]).find(c=>c&&!c.deletedAt&&c.name===name&&(c.phone||"")===phone);
   if(dup){
@@ -12409,15 +12449,15 @@ function saveContact(){
  }
  if(f.id){
   const c=byId(data.contacts,f.id);
-  if(c)Object.assign(c,{category:f.category||"その他",name,phone,address,hours,person,url:url||"",fareOneWay,memo,folderId,stars,updatedAt:Date.now()});
+  if(c)Object.assign(c,{categoryId:cat.id,category:cat.name,name,phone,address,hours,person,url:url||"",fareOneWay,memo,folderId,stars,updatedAt:Date.now()});
  }else{
-  data.contacts.push({id:uid(),category:f.category||"その他",folderId,name,phone,address,hours,person,url:url||"",fareOneWay,memo,stars,deletedAt:null,updatedAt:Date.now()});
+  data.contacts.push({id:uid(),categoryId:cat.id,category:cat.name,folderId,name,phone,address,hours,person,url:url||"",fareOneWay,memo,stars,deletedAt:null,updatedAt:Date.now()});
  }
  ui.contactForm=null;ui.contactFormOpen=false;save();celebrate("連絡先を保存しました");render();
 }
 function editContact(id){
  const c=byId(data.contacts,id);if(!c)return;
- ui.contactForm={id:c.id,name:c.name,phone:c.phone,address:c.address||"",hours:c.hours||"",person:c.person||"",url:c.url||"",fareOneWay:contactFareOneWay(c)||"",memo:c.memo,folderId:c.folderId,stars:c.stars||0,category:c.category||"その他"};
+ ui.contactForm={id:c.id,name:c.name,phone:c.phone,address:c.address||"",hours:c.hours||"",person:c.person||"",url:c.url||"",fareOneWay:contactFareOneWay(c)||"",memo:c.memo,folderId:c.folderId,stars:c.stars||0,categoryId:c.categoryId||"",category:contactCatName(c)};
  ui.contactFormOpen=true;
  const jump=tab!=="contacts";
  if(jump){ui.contactFolderId=validFolderId(c.folderId,"contacts")?c.folderId:"";ui.contactQuery=""}
@@ -13112,6 +13152,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.21","連絡帳カテゴリ完成"],
  ["2026年12月25日","v10.40.20","監査未使用CSS削除"],
  ["2026年12月25日","v10.40.19","新規フォルダ初期未選択"],
  ["2026年12月25日","v10.40.18","重要度★保存連動"],
