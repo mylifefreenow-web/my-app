@@ -4091,7 +4091,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.47";
+const APP_VERSION="v10.39.48";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -11127,7 +11127,7 @@ function noteEditorHTML(){
    +'<button type="button" onclick="memoFormat(\'italic\')"'+(locked?" disabled":"")+'><i>I</i></button>'
    +'<button type="button" onclick="memoFormat(\'underline\')"'+(locked?" disabled":"")+'><u>U</u></button>'
    +'<button type="button" onclick="memoFormat(\'strikeThrough\')"'+(locked?" disabled":"")+'><s>S</s></button>'
-   +'<input type="color" value="#2f819e" title="文字色" onchange="memoFormat(\'foreColor\',this.value)"'+(locked?" disabled":"")+">"
+   +'<input type="color" value="#000000" title="文字色" onchange="memoFormat(\'foreColor\',this.value)"'+(locked?" disabled":"")+">"
    +'<select title="見出し" onchange="memoFormat(\'formatBlock\',this.value);this.value=\'p\'"'+(locked?" disabled":"")+'>'
    +'<option value="p">本文</option><option value="h1">見出し1</option><option value="h2">見出し2</option><option value="h3">見出し3</option></select>'
    +'<button type="button" onclick="memoFormat(\'insertUnorderedList\')"'+(locked?" disabled":"")+'>箇条書き</button>'
@@ -11211,7 +11211,7 @@ function memoMenuHTML(){
  if(!item)return "";
  const isF=kind==="folder",locked=!!item.locked;
  const name=isF?item.name:(item.title||"無題のメモ");
- let h='<div class="mm-overlay" onclick="if(event.target===this)closeMemoMenu()"><div class="mm-sheet">'
+ let h='<div class="mm-overlay mm-overlay-top" onclick="if(event.target===this)closeMemoMenu()"><div class="mm-sheet">'
   +"<h3>"+esc(name)+"</h3>";
  if(mode==="move"){
   h+='<div class="mm-sec">移動先を選択</div>'
@@ -11721,7 +11721,7 @@ function folderEditHTML(){
  if(!f||f.deletedAt)return "";
  const isContact=folderScope(f)==="contacts";
  const desc=folderDescIds(f.id);
- let h='<div class="mm-overlay" onclick="if(event.target===this)closeFolderEdit()"><div class="mm-sheet" role="dialog" aria-label="フォルダを編集">'
+ let h='<div class="mm-overlay mm-overlay-top" onclick="if(event.target===this)closeFolderEdit()"><div class="mm-sheet" role="dialog" aria-label="フォルダを編集">'
   +"<h3>フォルダを編集</h3>";
  if(f.locked){
   h+='<p class="muted">「'+esc(f.name)+'」はロック中です。名前変更・移動・削除は、メモページでロックを解除してからできます。</p>';
@@ -13018,6 +13018,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.39.48","メモシート上部統一・文字色黒"],
  ["2026年12月24日","v10.39.47","メモ編集をシンプル化"],
  ["2026年12月24日","v10.39.46","作成シートを上部へ"],
  ["2026年12月24日","v10.39.45","追加シートを上部へ"],
