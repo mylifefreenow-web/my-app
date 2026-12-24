@@ -1858,8 +1858,8 @@ body.memo-fixed-screen .mm-wrap{flex:1;min-height:0;height:100%;display:flex;fle
 .mm-fixed-top .apphead{background:#0a7cff;color:#fff;margin:0 -14px;padding:10px 14px 8px;border-radius:0;position:static}
 .mm-fixed-top .apphead h2,.mm-fixed-top .apphead-sub{color:#fff}
 .mm-fixed-top .apphead .menubtn{background:transparent;color:#fff}
-.mm-addbar{display:flex;gap:8px;margin:8px 0}
-.mm-addbar .btn{flex:1;min-height:48px}
+.mm-addbar{display:flex;gap:6px;margin:4px 0}
+.mm-addbar .btn{flex:1;min-height:40px;padding:4px 2px}
 .mm-highlights{max-height:38dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .mm-fixed-top .mm-hl .inner{max-height:none;overflow:visible}
 .mm-highlights .mm-row{flex-wrap:nowrap}
@@ -1868,6 +1868,8 @@ body.memo-fixed-screen .mm-wrap{flex:1;min-height:0;height:100%;display:flex;fle
 .mm-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 0 12px}
 .mm-fixed-bottom{flex:none;position:relative;padding:8px 0 4px 70px;border-top:1px solid var(--line);background:var(--bg)}
 .mm-fixed-bottom .mm-toolbar{margin:0}
+.mm-toolbar-slim{display:flex;gap:8px}
+.mm-toolbar-slim .btn{flex:1;min-height:44px}
 .mm-fixed-bottom .todo-bottombar{position:absolute;left:0;bottom:10px;top:auto}.mm-row{background:transparent}.mm-row{padding:7px 6px;min-height:44px;border-radius:6px;margin:0 4px;gap:4px;background:transparent;box-shadow:none}
 /* v10.28.44: 復元ボタン */
 .restore-file input{font-size:18px;padding:18px;min-height:64px;width:100%}
@@ -4080,7 +4082,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.42";
+const APP_VERSION="v10.39.43";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -10815,11 +10817,8 @@ function memoMainHTML(){
  const trashCount=memoTrashItems().length;
  h+='<div class="mm-fixed-bottom">';
  if(!inFolder){
- h+='<div class="mm-toolbar">'
+ h+='<div class="mm-toolbar mm-toolbar-slim">'
   +'<button class="btn" onclick="memoBack()"'+(!curId&&!q?" disabled":"")+'>‹戻る</button>'
-  +'<button class="btn" onclick="ui.memoView=\'trash\';render()">🗑 ゴミ箱'+(trashCount?" ("+trashCount+")":"")+"</button>"
-  +'<button class="btn" onclick="ui.memoView=\'archive\';render()">📦 アーカイブ</button>'
-  +'<button class="btn" onclick="cycleMemoSort()">並び: '+MEMO_SORTS[s.sortMode]+"</button>"
   +'<button class="btn" onclick="ui.memoView=\'settings\';render()">⚙️ 設定</button></div>';
  }
  /* v10.8.0: 食事・運動と同じく、下の＋から何を追加するか選ぶ */
@@ -11483,6 +11482,9 @@ function memoSettingsHTML(){
   +[[10,"10件"],[20,"20件"],[30,"30件"],[50,"50件"],[100,"100件"],[0,"全部"]].map(([v,name])=>
    '<option value="'+v+'"'+(s.limit===v?" selected":"")+">"+name+"</option>").join("")
   +"</select></label></div>";
+ h+='<div class="card"><h2 class="h2">整理</h2><div class="btns">'
+  +'<button class="btn" onclick="ui.memoView=\'trash\';render()">🗑 ゴミ箱'+(memoTrashItems().length?" ("+memoTrashItems().length+")":"")+"</button>"
+  +'<button class="btn" onclick="ui.memoView=\'archive\';render()">📦 アーカイブ</button></div></div>';
  /* カテゴリと定番リスト */
  h+='<div class="card"><h2 class="h2">カテゴリと定番リスト</h2>';
  if(!(data.memoCats||[]).length)h+='<p class="muted">カテゴリはまだありません。リスト用のカテゴリ（例：買い物、支払い）を作れます。</p>';
@@ -13007,6 +13009,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.39.43","ゴミ箱等を設定へ移管"],
  ["2026年12月24日","v10.39.42","ハイライト展開の高さ上限"],
  ["2026年12月24日","v10.39.41","メモ帳を3分割固定レイアウトへ"],
  ["2026年12月24日","v10.39.40","メモ帳を青バーへ固定"],
