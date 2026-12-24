@@ -4060,7 +4060,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.38.68";
+const APP_VERSION="v10.38.69";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7052,6 +7052,7 @@ function scheduleHTML(){
    }).join("")
   +'<button type="button" class="todo-tab plus" aria-label="予定を追加" onclick="openSchedForm()">＋</button></div>';
  if(ui.schedView==="trash")return h+schedTrashHTML()+(ui.schedFormOpen?schedSheetHTML():"");
+ h+=nowCardHTML();
  /* 編集／その他 */
  h+='<div class="todo-subbar">'
   +'<button class="btn small'+(ui.schedEditList?" blue":"")+'" aria-expanded="'+(!!ui.schedEditList)+'" onclick="ui.schedEditList=!ui.schedEditList;render()">編集</button>'
@@ -7088,7 +7089,6 @@ function scheduleHTML(){
   first=false;
  }
  h+="</div></details>";
- h+=nowCardHTML();
  const dates=schedRangeDates(ui.schedRange);
  const rangeTitle={today:"今日の予定とTodo",tomorrow:"明日の予定とTodo",week:"1週間の予定とTodo",month:"今月の予定とTodo",nextmonth:"来月の予定とTodo"}[ui.schedRange];
  h+='<div class="todo-donehead"><span>'+rangeTitle+"</span>"+helpBtn("schedRange")+"</div>"+helpBox("schedRange");
@@ -12977,6 +12977,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.38.69","予定ページでNOWカードを一番上にした。今と次が一瞬で見えるようにした"],
  ["2026年12月24日","v10.38.68","予定のその他ボタンを廃止した。予定の種類とゴミ箱は編集へ吸収した"],
  ["2026年12月24日","v10.38.67","予定の編集とその他の開いている状態が分かるようにして、NOWカードをさらにスリム化した"],
  ["2026年12月24日","v10.38.66","予定のNOWカードをスリム化した。重複タイトルを消して青を薄くした"],
