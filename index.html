@@ -1891,6 +1891,10 @@ body.memo-fixed-screen .mm-wrap{flex:1;min-height:0;height:100%;display:flex;fle
 .mm-search{display:flex;gap:6px;align-items:center}
 .mm-search input{flex:1;min-width:0}
 .mm-search .btn{flex:none;min-height:44px}
+body.memo-fixed-screen .mm-editor{display:flex;flex-direction:column;flex:1;min-height:0}
+body.memo-fixed-screen .mm-editor .mm-rich{flex:1;min-height:0;overflow-y:auto}
+body.memo-fixed-screen .mm-editor .formactions{flex:none;margin:0;padding:8px 0 0}
+.mm-editor .formactions .btn{height:44px;border-radius:14px}
 .mm-fixed-bottom .todo-bottombar{position:absolute;left:0;bottom:10px;top:auto}.mm-row{background:transparent}.mm-row{padding:7px 6px;min-height:44px;border-radius:6px;margin:0 4px;gap:4px;background:transparent;box-shadow:none}
 /* v10.28.44: 復元ボタン */
 .restore-file input{font-size:18px;padding:18px;min-height:64px;width:100%}
@@ -4103,7 +4107,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.54";
+const APP_VERSION="v10.39.55";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5021,7 +5025,7 @@ function homeRipple(ev){
  }catch(e){}
 }
 function render(){
- if(typeof document!=="undefined"&&document.body&&document.body.classList)document.body.classList.toggle("memo-fixed-screen",(tab==="memo"||tab==="list")&&!ui.memoView);
+ if(typeof document!=="undefined"&&document.body&&document.body.classList)document.body.classList.toggle("memo-fixed-screen",(tab==="memo"||tab==="list")&&(!ui.memoView||ui.memoView==="edit"));
  applyFontScale();applyNightTheme();applyDisplayPrefs();persistDrafts();
  const bd=navBadges();
  const navBtn=([id,icon,name],cls)=>{
@@ -13036,6 +13040,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.39.55","メモ編集を1枚固定"],
  ["2026年12月24日","v10.39.54","メモ帳仕様の仕上げ"],
  ["2026年12月24日","v10.39.53","設定を検索横へ"],
  ["2026年12月24日","v10.39.52","メモ画面を圧縮"],
