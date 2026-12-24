@@ -110,7 +110,7 @@ textarea{min-height:90px}
 .chev{color:var(--sub);font-size:22px}
 details.acc{background:var(--surface);border-radius:var(--r);box-shadow:0 3px 0 var(--line);margin:0 0 var(--gap);padding:4px var(--pad)}
 details.acc>summary{cursor:pointer;font-weight:800;font-size:17px;padding:13px 0;list-style:none;line-height:1.4;transition:color .15s,background .15s}
-details.acc[open]{box-shadow:0 3px 0 var(--line),inset 5px 0 0 var(--blue)}
+details.acc[open]{box-shadow:0 3px 0 var(--line)}
 details.acc[open]>summary{color:var(--blue-d);font-weight:900;background:linear-gradient(90deg,color-mix(in srgb,var(--blue) 10%,transparent),transparent);padding-left:10px;border-radius:12px}
 details.acc[open]>summary::before{content:""}
 details.acc>summary::-webkit-details-marker{display:none}
@@ -4135,7 +4135,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.4";
+const APP_VERSION="v10.40.5";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4773,13 +4773,15 @@ function lpMenuHTML(){
  const ct=m.kind==="contact";
  return '<div class="mm-overlay lpmenu'+(ct?' mm-overlay-top':'')+'" onclick="if(event.target===this)closeLpMenu()"><div class="mm-sheet'+(ct?' mm-action-sheet':'')+'">'
   +"<h3>"+esc(lpTitle(m.kind,x))+"</h3>"
-  +(ct?'<div class="btns mm-rename-row"><input id="rename-input" value="'+esc(x.name||"")+'"><button class="btn blue" onclick="saveContactRename(\''+x.id+'\')">保存</button></div><div class="mm-sec">重要度</div><div>'+starHTML("contacts",x.id,x.stars)+'</div><button class="btn" onclick="toggleContactLock(\''+x.id+'\')">'+(x.locked?"ロック中":"ロックする")+'</button><div class="mm-sec">色</div><div class="mm-colors">'+MEMO_PALETTE.map(c=>'<button type="button" class="mm-colorbtn" style="background:'+c+'" onclick="setContactColor(\''+x.id+'\',\''+c+'\')">'+(x.color===c?"✓":"")+'</button>').join("")+'<button type="button" class="mm-colorbtn btn-sub" onclick="setContactColor(\''+x.id+'\',\'\')">なし</button></div><button class="btn" disabled>タグ：なし</button><button class="btn" disabled>ピン留め</button><button class="btn" disabled>アーカイブ</button><button class="btn" disabled>移動…</button><button class="btn" disabled>↑ 上へ</button><button class="btn" disabled>↓ 下へ</button><button class="btn" onclick="closeLpMenu();openContactPick()">ここに連絡先を追加</button>':"")
+  +(ct?'<div class="btns mm-rename-row"><input id="rename-input" value="'+esc(x.name||"")+'"><button class="btn blue" onclick="saveContactRename(\''+x.id+'\')">保存</button></div><div class="mm-sec">重要度</div><div>'+starHTML("contacts",x.id,x.stars)+'</div><button class="btn" onclick="toggleContactLock(\''+x.id+'\')">'+(x.locked?"ロック中":"ロックする")+'</button><div class="mm-sec">色</div><div class="mm-colors">'+MEMO_PALETTE.map(c=>'<button type="button" class="mm-colorbtn" style="background:'+c+'" onclick="setContactColor(\''+x.id+'\',\''+c+'\')">'+(x.color===c?"✓":"")+'</button>').join("")+'<button type="button" class="mm-colorbtn btn-sub" onclick="setContactColor(\''+x.id+'\',\'\')">なし</button></div><button class="btn" onclick="toggleContactFlag(\''+x.id+'\',\'pinned\')">タグ：なし</button><button class="btn" onclick="toggleContactFlag(\''+x.id+'\',\'pinned\')">'+(x.pinned?"ピン留めを解除":"ピン留め")+'</button><button class="btn" onclick="toggleContactFlag(\''+x.id+'\',\'archived\')">'+(x.archived?"アーカイブを解除":"アーカイブ")+'</button><button class="btn" onclick="closeLpMenu();editContact(\''+x.id+'\')">移動…</button><button class="btn" onclick="shiftContact(\''+x.id+'\',-1)">↑ 上へ</button><button class="btn" onclick="shiftContact(\''+x.id+'\',1)">↓ 下へ</button><button class="btn" onclick="closeLpMenu();openContactPick()">ここに連絡先を追加</button>':"")
   +'<button type="button" class="btn" onclick="lpAction(\'edit\')">編集する</button>'
   +'<button type="button" class="btn" onclick="lpAction(\'dup\')">複製する</button>'
   +'<button type="button" class="btn danger" onclick="lpAction(\'del\')">削除する（ゴミ箱へ）</button>'
   +(ct?'':'<button type="button" class="btn" onclick="closeLpMenu()">閉じる</button>')
   +"</div></div>";
 }
+function toggleContactFlag(id,key){const c=byId(data.contacts,id);if(!c)return;c[key]=!c[key];save();toast("保存しました");render()}
+function shiftContact(id,dir){const a=alive(data.contacts);const i=a.findIndex(c=>c.id===id),j=i+dir;if(i<0||j<0||j>=a.length)return;[a[i].sortOrder,a[j].sortOrder]=[j,i];save();render()}
 function setContactColor(id,color){const c=byId(data.contacts,id);if(!c)return;c.color=c.color===color?"":color;c.updatedAt=Date.now();save();render()}
 function toggleContactLock(id){const c=byId(data.contacts,id);if(!c)return;c.locked=!c.locked;save();toast(c.locked?"ロック中":"ロック解除");render()}
 function saveContactRename(id){const c=byId(data.contacts,id);const v=(document.getElementById('rename-input')||{}).value||'';if(!c||!v.trim())return;c.name=v.trim();c.updatedAt=Date.now();save();toast('保存しました');render()}
@@ -12351,7 +12353,7 @@ function contactsHTML(){
   +'oninput="ui.contactQuery=this.value;render();const e=document.getElementById(\'contact-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}"><button type="button" class="btn" aria-label="連絡帳の設定" onclick="ui.contactSettings=!ui.contactSettings;render()">⚙️</button></div>';
  if(ui.contactSettings)h+='<div class="card"><label>並び：<select onchange="ui.contactSort=this.value;render()">'
   +[["pri","重要度順"],["name","名前順"]].map(([id,label])=>'<option value="'+id+'"'+((ui.contactSort||"pri")===id?" selected":"")+">"+label+"</option>").join("")
-  +"</select></label><p class=\"muted\">ゴミ箱・バックアップは設定ページから。往復運賃は片道×2で自動計算します。休業チェックは曜日・休業期間との照合で、表記ゆれは要確認止まりです。出発地は任意設定です。カテゴリは医療・薬局／福祉・行政／買い物・日用品／理容・飲食／SNS・個人／その他です。</p></div>";
+  +"</select></label><p class=\"muted\">ゴミ箱・バックアップは設定ページから。往復運賃は片道×2で自動計算します。休業チェックは曜日・休業期間との照合で、表記ゆれは要確認止まりです。出発地は任意設定です。カテゴリは設定から管理できます。</p></div>";
  }
  if(!inFolder&&!q)h+='<div class="mm-highlights"><details class="mm-hl"><summary>⭐ 重要なフォルダ　'+impF.length+'件 ？</summary><div class="inner">'+(impF.length?impF.map(f=>'<div class="hl-row"><span class="hl-main"><span class="hl-title">📁 '+esc(f.name)+'</span></span><button type="button" class="hl-btn" onclick="openContactFolder(\''+f.id+'\')">開く</button></div>').join(""):'<p class="muted">ありません</p>')+'</div></details><details class="mm-hl"><summary>⭐ 重要な連絡先　'+impC.length+'件 ？</summary><div class="inner">'+(impC.length?impC.map(c=>'<div class="hl-row"><span class="hl-main"><span class="hl-title">📇 '+esc(c.name)+'</span></span><button type="button" class="hl-btn" onclick="editContact(\''+c.id+'\')">開く</button></div>').join(""):'<p class="muted">ありません</p>')+'</div></details></div>';
  h+='</div><div class="mm-scroll">';
@@ -13110,6 +13112,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.5","連絡帳まとめて仕上げ"],
  ["2026年12月25日","v10.40.4","連絡帳カテゴリCRUD"],
  ["2026年12月25日","v10.40.3","追加タイルをマスタ連動"],
  ["2026年12月25日","v10.40.2","連絡帳カテゴリ移行"],
