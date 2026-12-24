@@ -4135,7 +4135,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.25";
+const APP_VERSION="v10.40.26";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12354,7 +12354,7 @@ function updateContactFareRound(){const input=$("ct-fare"),out=$("ct-fare-round"
 function contactRowHTML(c,showPath){
  const meta=[c.pinned?"📌 ピン留め":"",c.phone||"電話番号なし",c.person?"担当："+c.person:"",c.hours?"時間："+c.hours:"",(c.tags||[]).map(t=>"#"+t).join(" "),showPath&&c.folderId?"フォルダ："+folderPath(c.folderId):""].filter(Boolean).join("　・　");
  const extra=(c.address?"住所："+c.address:" ")+(c.memo?"　"+c.memo:"");
- return '<div class="mm-row contact-row"'+lpAttrs("contact",c.id)+' onclick="editContact(\''+c.id+'\')"><span class="mm-ico contact-avatar">📇</span><span class="mm-main"><span class="mm-name">'+esc(c.name||"名前なし")+' '+'<span class="stars ro">'+[1,2,3,4,5].map(n=>'<span class="starbtn'+(n<=(c.stars||0)?" on":"")+'">'+(n<=(c.stars||0)?"★":"☆")+'</span>').join("")+'</span>'+'</span><span class="mm-meta">'+esc(meta)+'</span>'+(extra.trim()?'<span class="mm-contact-extra">'+esc(extra.trim())+'</span>':"")+'</span>'
+ return '<div class="mm-row contact-row"'+lpAttrs("contact",c.id)+' onclick="openContactDetail(\''+c.id+'\')"><span class="mm-ico contact-avatar">📇</span><span class="mm-main"><span class="mm-name">'+esc(c.name||"名前なし")+' '+'<span class="stars ro">'+[1,2,3,4,5].map(n=>'<span class="starbtn'+(n<=(c.stars||0)?" on":"")+'">'+(n<=(c.stars||0)?"★":"☆")+'</span>').join("")+'</span>'+'</span><span class="mm-meta">'+esc(meta)+'</span>'+(extra.trim()?'<span class="mm-contact-extra">'+esc(extra.trim())+'</span>':"")+'</span>'
   +(c.phone?'<a class="btn small blue link-center-fixed" onclick="event.stopPropagation()" href="tel:'+esc(c.phone.replace(/[^0-9+]/g,""))+'">電話</a>':'<span class="chev">›</span>')
   +'</div>';
 }
@@ -12435,7 +12435,7 @@ function contactsHTML(){
   +[["pri","重要度順"],["name","名前順"],["manual","手動順"]].map(([id,label])=>'<option value="'+id+'"'+((ui.contactSort||"pri")===id?" selected":"")+">"+label+"</option>").join("")
   +"</select></label><p class=\"muted\">往復運賃は片道×2。</p></div>"+contactArchiveHTML()+contactCatSettingsHTML();
  }
- if(!inFolder&&!q)h+='<div class="mm-highlights"><details class="mm-hl"><summary>⭐ 重要なフォルダ　'+impF.length+'件 <button type="button" class="helpbtn" onclick="event.preventDefault();alert(\'重要度★4以上のフォルダです\')">？</button></summary><div class="inner">'+(impF.length?impF.map(f=>'<div class="hl-row"><span class="hl-main"><span class="hl-title">📁 '+esc(f.name)+'</span></span><button type="button" class="hl-btn" onclick="openContactFolder(\''+f.id+'\')">開く</button></div>').join(""):'<p class="muted">ありません</p>')+'</div></details><details class="mm-hl"><summary>⭐ 重要な連絡先　'+impC.length+'件 <button type="button" class="helpbtn" onclick="event.preventDefault();alert(\'重要度★4以上の連絡先です\')">？</button></summary><div class="inner">'+(impC.length?impC.map(c=>'<div class="hl-row"><span class="hl-main"><span class="hl-title">📇 '+esc(c.name)+'</span></span><button type="button" class="hl-btn" onclick="editContact(\''+c.id+'\')">開く</button></div>').join(""):'<p class="muted">ありません</p>')+'</div></details></div>';
+ if(!inFolder&&!q)h+='<div class="mm-highlights"><details class="mm-hl"><summary>⭐ 重要なフォルダ　'+impF.length+'件 <button type="button" class="helpbtn" onclick="event.preventDefault();alert(\'重要度★4以上のフォルダです\')">？</button></summary><div class="inner">'+(impF.length?impF.map(f=>'<div class="hl-row"><span class="hl-main"><span class="hl-title">📁 '+esc(f.name)+'</span></span><button type="button" class="hl-btn" onclick="openContactFolder(\''+f.id+'\')">開く</button></div>').join(""):'<p class="muted">ありません</p>')+'</div></details><details class="mm-hl"><summary>⭐ 重要な連絡先　'+impC.length+'件 <button type="button" class="helpbtn" onclick="event.preventDefault();alert(\'重要度★4以上の連絡先です\')">？</button></summary><div class="inner">'+(impC.length?impC.map(c=>'<div class="hl-row"><span class="hl-main"><span class="hl-title">📇 '+esc(c.name)+'</span></span><button type="button" class="hl-btn" onclick="openContactDetail(\''+c.id+'\')">開く</button></div>').join(""):'<p class="muted">ありません</p>')+'</div></details></div>';
  h+='</div><div class="mm-scroll">';
  if(!q&&((ui.contactSeg||"folder")==="folder"||inFolder)){
   h+='<div class="contact-section-label">'+(curId?'このフォルダの連絡先':'フォルダ')+'</div>';
@@ -12448,7 +12448,7 @@ function contactsHTML(){
  if(q||inFolder||ui.contactSeg==="contact"){h+=scoped.length?scoped.map(c=>contactRowHTML(c,!!q||!curId)).join(""):emptyHTML(q?"見つかりませんでした。":"まだ連絡先がありません。");h+="</div>"}
  /* 連絡帳はトップ・フォルダ内・検索中とも同じ＋ボタンだけにする */
  h+='</div><div class="mm-fixed-bottom"><div class="todo-bottombar"><button type="button" class="fab" aria-label="連絡先・フォルダを追加" onclick="openContactPick()">＋</button></div><div class="mm-toolbar-slim"><button type="button" class="btn" '+(curId||q?'onclick="contactBack()"':'disabled')+'>‹戻る</button></div></div></div>';
- return h+(ui.contactAddOpen?contactAddSheetHTML():"")+(ui.contactFormOpen?contactSheetHTML():"")+folderEditHTML();
+ return h+(ui.contactDetailId?contactDetailHTML():"")+(ui.contactAddOpen?contactAddSheetHTML():"")+(ui.contactFormOpen?contactSheetHTML():"")+folderEditHTML();
 }
 function openContactFolder(id){
  if(!validFolderId(id,"contacts"))return;
@@ -12494,6 +12494,29 @@ function saveContact(){
   data.contacts.push({id:uid(),categoryId:cat.id,category:cat.name,folderId,name,phone,address,hours,person,url:url||"",fareOneWay,memo,stars,deletedAt:null,updatedAt:Date.now()});
  }
  ui.contactForm=null;ui.contactFormOpen=false;save();celebrate("連絡先を保存しました");render();
+}
+function openContactDetail(id){if(!byId(data.contacts,id))return;ui.contactDetailId=id;tab="contacts";render()}
+function closeContactDetail(){ui.contactDetailId="";render()}
+function contactDetailHTML(){
+ const c=byId(data.contacts,ui.contactDetailId);if(!c)return"";
+ const row=(label,value)=>value?'<div class="row"><span class="grow">'+esc(label)+'</span><b>'+esc(value)+'</b></div>':"";
+ const fare=contactFareOneWay(c);
+ const url=normalizeUrl(c.url||"");
+ const mapQ=encodeURIComponent([c.name,c.address].filter(Boolean).join(" "));
+ const inner='<div class="card">'
+  +row("カテゴリ",contactCatName(c))+row("フォルダ",c.folderId?folderPath(c.folderId):"")
+  +row("電話番号",c.phone)+row("住所",c.address)+row("営業時間・受付時間",c.hours)
+  +row("担当者",c.person)+row("片道運賃",fare?yen(fare)+"（往復 "+yen(fare*2)+"）":"")
+  +row("重要度","★".repeat(c.stars||0)+"☆".repeat(5-(c.stars||0)))
+  +row("タグ",(c.tags||[]).map(t=>"#"+t).join(" "))+row("メモ",c.memo)+"</div>"
+  +'<div class="btns">'
+  +(c.phone?'<a class="btn blue" href="tel:'+esc(c.phone.replace(/[^0-9+]/g,""))+'">電話する</a>':"")
+  +(c.address?'<a class="btn blue" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+mapQ+'">地図を開く</a>':"")
+  +(url?'<a class="btn blue" target="_blank" rel="noopener" href="'+esc(url)+'">URLを開く</a>':"")
+  +"</div>"
+  +'<div class="mm-editor-actions"><button type="button" class="btn" onclick="closeContactDetail()">‹ 戻る</button>'
+  +'<button type="button" class="btn blue" onclick="ui.contactDetailId=\'\';editContact(\''+c.id+'\')">編集する</button></div>';
+ return editSheetHTML("📇 "+(c.name||"名前なし"),"closeContactDetail()",inner,null,"memo-add-top");
 }
 function editContact(id){
  const c=byId(data.contacts,id);if(!c)return;
@@ -13192,6 +13215,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.26","連絡先詳細シート"],
  ["2026年12月25日","v10.40.25","メモ画像拡大修正"],
  ["2026年12月25日","v10.40.24","監査残り整理"],
  ["2026年12月25日","v10.40.23","連絡帳長押し有効化"],
