@@ -4062,7 +4062,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.26";
+const APP_VERSION="v10.39.27";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -10666,9 +10666,7 @@ function memoRowHTML(entry,opts){
  const upd=!isF&&item.updatedAt?(()=>{const d=new Date(item.updatedAt);
   return (d.getMonth()+1)+"月"+d.getDate()+"日 更新"})():"";
  const dueMeta=!isF&&noteDueValid(item)?("期限 "+dateLabel(item.due)+(item.dueTime?" "+item.dueTime:"")+(item.todoDone?"・完了":"")):"";
- const meta=[isF?memoChildren(item.id).filter(e=>e.kind==="folder"||e.item.kind!=="list").length+"件":upd,dueMeta,cat?"["+cat+"]":"",
-  (item.tags&&item.tags.length)?"#"+item.tags.join(" #"):"",
-  opts.showPath?(folderPath(isF?item.parentId:item.folderId)?folderPath(isF?item.parentId:item.folderId)+"の中":"フォルダなし"):""].filter(Boolean).join("　");
+ const meta=[isF?memoChildren(item.id).filter(e=>e.kind==="folder"||e.item.kind!=="list").length+"件":"",dueMeta,cat?"["+cat+"]":"",(item.tags&&item.tags.length)?"#"+item.tags.join(" #"):""].filter(Boolean).join("　");
  const click=isF?"openMemoFolder("+jsArg(item.id)+")":"openNote("+jsArg(item.id)+")";
  let h='<div class="mm-row folderwrap" '+(isF?'data-folder-row="'+item.id+'" data-parent="'+esc(item.parentId||"")+'"':'data-note-row="'+item.id+'" data-parent="'+esc(opts.dragGroup!==undefined?opts.dragGroup:(item.folderId||""))+'"')
   +' onclick="memoRowClick(event,function(){'+click+"})\""
@@ -12987,6 +12985,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.39.27","メモ表面の日付と所属を削除"],
  ["2026年12月24日","v10.39.26","アプデ記録の余白を調整"],
  ["2026年12月24日","v10.39.25","メモ一覧の表記を整理"],
  ["2026年12月24日","v10.39.24","Todoチップの＋を削除"],
