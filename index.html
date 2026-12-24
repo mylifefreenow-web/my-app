@@ -4116,7 +4116,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.60";
+const APP_VERSION="v10.39.61";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4249,7 +4249,7 @@ function saveCondition(score){
 }
 function setAllHomeVisible(on){
  const layout=homeLayout();
- layout.widgets.forEach(x=>x.visible=on);layout.apps.forEach(x=>x.visible=on);if(on){const w=layout.widgets.find(x=>x.id==="water");if(w)w.visible=false;if(!homeLayoutFits(layout)){toast("ここに広げる空きスペースがありません。周りのアイコンを移動してからお試しください。");return}}
+ layout.widgets.forEach(x=>x.visible=on);layout.apps.forEach(x=>x.visible=on);if(on){if(!homeLayoutFits(layout)){toast("ここに広げる空きスペースがありません。周りのアイコンを移動してからお試しください。");return}}
  data.homeLayout=layout;save();render();toast(on?"全てONにしました":"全てOFFにしました");
 }
 const DOCK_OPTIONS=[["homebtn","◯","ホーム"],["home","🏠","今日"],["timeline","🕐","履歴"],["quickadd","＋","追加"],["search","🔍","検索"]];
@@ -13046,6 +13046,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.39.61","全表示で水を消さない"],
  ["2026年12月24日","v10.39.60","横長ウィジェット複数可"],
  ["2026年12月24日","v10.39.59","メモツールバーを2段へ"],
  ["2026年12月24日","v10.39.58","保存通知をトースト化"],
