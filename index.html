@@ -4135,7 +4135,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.22";
+const APP_VERSION="v10.40.23";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4771,20 +4771,29 @@ function lpMenuHTML(){
  const x=lpItem(m.kind,m.id);
  if(!x)return"";
  const ct=m.kind==="contact";
+ if(ct&&m.mode==="move"){
+  let mh='<div class="mm-overlay lpmenu mm-overlay-top" onclick="if(event.target===this)closeLpMenu()"><div class="mm-sheet mm-action-sheet"><h3>'+esc(x.name||"")+'</h3><div class="mm-sec">移動先を選択</div>';
+  const walk=(parentId,depth)=>{for(const f of folderChildren(parentId,"contacts")){mh+='<button class="btn" style="margin-left:'+(depth*18)+'px" onclick="moveContact(\''+x.id+'\',\''+f.id+'\')">'+(x.folderId===f.id?"✓ ":"")+esc(f.name)+"</button>";walk(f.id,depth+1)}};
+  walk("",0);
+  return mh+'<button class="btn" onclick="ui.lpMenu.mode=\'\';render()">‹ 戻る</button></div></div>';
+ }
  return '<div class="mm-overlay lpmenu'+(ct?' mm-overlay-top':'')+'" onclick="if(event.target===this)closeLpMenu()"><div class="mm-sheet'+(ct?' mm-action-sheet':'')+'">'
   +"<h3>"+esc(lpTitle(m.kind,x))+"</h3>"
-  +(ct?'<div class="btns mm-rename-row"><input id="rename-input" value="'+esc(x.name||"")+'"><button class="btn blue" onclick="saveContactRename(\''+x.id+'\')">保存</button></div><div class="mm-sec">重要度</div><div>'+starHTML("contacts",x.id,x.stars)+'</div><button class="btn" onclick="toggleContactLock(\''+x.id+'\')">'+(x.locked?"ロック中":"ロックする")+'</button><div class="mm-sec">色</div><div class="mm-colors">'+MEMO_PALETTE.map(c=>'<button type="button" class="mm-colorbtn" style="background:'+c+'" onclick="setContactColor(\''+x.id+'\',\''+c+'\')">'+(x.color===c?"✓":"")+'</button>').join("")+'<button type="button" class="mm-colorbtn btn-sub" onclick="setContactColor(\''+x.id+'\',\'\')">なし</button></div><button class="btn" onclick="toggleContactFlag(\''+x.id+'\',\'pinned\')">タグ：なし</button><button class="btn" onclick="toggleContactFlag(\''+x.id+'\',\'pinned\')">'+(x.pinned?"ピン留めを解除":"ピン留め")+'</button><button class="btn" onclick="toggleContactFlag(\''+x.id+'\',\'archived\')">'+(x.archived?"アーカイブを解除":"アーカイブ")+'</button><button class="btn" onclick="closeLpMenu();editContact(\''+x.id+'\')">移動…</button><button class="btn" onclick="shiftContact(\''+x.id+'\',-1)">↑ 上へ</button><button class="btn" onclick="shiftContact(\''+x.id+'\',1)">↓ 下へ</button><button class="btn" onclick="closeLpMenu();openContactPick()">ここに連絡先を追加</button>':"")
-  +'<button type="button" class="btn" onclick="lpAction(\'edit\')">編集する</button>'
+  +(ct&&x.locked?'<button class="btn" onclick="toggleContactLock(\''+x.id+'\')">ロックを解除</button><p class="muted">ロック中は、名前変更・移動・削除などができません。先にロックを解除してください。</p>':ct?'<div class="btns mm-rename-row"><input id="rename-input" value="'+esc(x.name||"")+'"><button class="btn blue" onclick="saveContactRename(\''+x.id+'\')">保存</button></div><div class="mm-sec">重要度</div><div>'+starHTML("contacts",x.id,x.stars)+'</div><button class="btn" onclick="toggleContactLock(\''+x.id+'\')">'+(x.locked?"ロック中":"ロックする")+'</button><div class="mm-sec">色</div><div class="mm-colors">'+MEMO_PALETTE.map(c=>'<button type="button" class="mm-colorbtn" style="background:'+c+'" onclick="setContactColor(\''+x.id+'\',\''+c+'\')">'+(x.color===c?"✓":"")+'</button>').join("")+'<button type="button" class="mm-colorbtn btn-sub" onclick="setContactColor(\''+x.id+'\',\'\')">なし</button></div><button class="btn" onclick="editContactTags(\''+x.id+'\')">タグ：'+esc((x.tags||[]).map(t=>"#"+t).join(" ")||"なし")+'</button><button class="btn" onclick="toggleContactFlag(\''+x.id+'\',\'pinned\')">'+(x.pinned?"ピン留めを解除":"ピン留め")+'</button><button class="btn" onclick="toggleContactFlag(\''+x.id+'\',\'archived\')">'+(x.archived?"アーカイブを解除":"アーカイブ")+'</button><button class="btn" onclick="ui.lpMenu.mode=\'move\';render()">移動…</button><div class="btns"><button class="btn" onclick="shiftContact(\''+x.id+'\',-1)">↑ 上へ</button><button class="btn" onclick="shiftContact(\''+x.id+'\',1)">↓ 下へ</button></div><button class="btn" onclick="closeLpMenu();openContactPick()">ここに連絡先を追加</button>':"")
+  +(ct&&x.locked?"":'<button type="button" class="btn" onclick="lpAction(\'edit\')">編集する</button>'
   +'<button type="button" class="btn" onclick="lpAction(\'dup\')">複製する</button>'
-  +'<button type="button" class="btn danger" onclick="lpAction(\'del\')">削除する（ゴミ箱へ）</button>'
+  +'<button type="button" class="btn danger" onclick="lpAction(\'del\')">削除する（ゴミ箱へ）</button>')
   +(ct?'':'<button type="button" class="btn" onclick="closeLpMenu()">閉じる</button>')
   +"</div></div>";
 }
-function toggleContactFlag(id,key){const c=byId(data.contacts,id);if(!c)return;c[key]=!c[key];save();toast("保存しました");render()}
-function shiftContact(id,dir){const a=alive(data.contacts);const i=a.findIndex(c=>c.id===id),j=i+dir;if(i<0||j<0||j>=a.length)return;[a[i].sortOrder,a[j].sortOrder]=[j,i];save();render()}
+function toggleContactFlag(id,key){const c=byId(data.contacts,id);if(!c||c.locked)return;c[key]=!c[key];c.updatedAt=Date.now();ui.lpMenu=null;save();toast(key==="pinned"?(c.pinned?"ピン留めしました":"ピン留めを解除しました"):(c.archived?"アーカイブしました":"アーカイブを解除しました"));render()}
+function editContactTags(id){const c=byId(data.contacts,id);if(!c||c.locked)return;const v=prompt("タグ（スペース区切り。例: 病院 急ぎ）",(c.tags||[]).join(" "));if(v===null)return;c.tags=v.split(/[\s,、　#]+/).filter(Boolean);c.updatedAt=Date.now();ui.lpMenu=null;save();toast("保存しました");render()}
+function moveContact(id,folderId){const c=byId(data.contacts,id);if(!c||c.locked||!validFolderId(folderId,"contacts"))return;c.folderId=folderId;c.sortOrder=Math.max(-1,...alive(data.contacts).filter(x=>x.folderId===folderId).map(x=>Number(x.sortOrder)||0))+1;c.updatedAt=Date.now();ui.lpMenu=null;save();toast("移動しました");render()}
+function shiftContact(id,dir){const c=byId(data.contacts,id);if(!c||c.locked)return;const a=alive(data.contacts).filter(x=>!x.archived&&(x.folderId||"")===(c.folderId||"")).sort((x,y)=>((y.pinned?1:0)-(x.pinned?1:0))||((Number(x.sortOrder)||0)-(Number(y.sortOrder)||0))||normJP(x.name).localeCompare(normJP(y.name),"ja"));const i=a.findIndex(x=>x.id===id),j=i+dir;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];a.forEach((x,k)=>x.sortOrder=k);ui.contactSort="manual";c.updatedAt=Date.now();ui.lpMenu=null;save();render()}
+function contactArchiveHTML(){const a=alive(data.contacts).filter(c=>c.archived);if(!a.length)return"";return '<div class="card"><p class="muted">アーカイブ済み連絡先</p>'+a.map(c=>'<div class="btns"><span class="grow">'+esc(c.name||"名前なし")+'</span><button class="btn small" onclick="toggleContactFlag(\''+c.id+'\',\'archived\')">解除</button></div>').join("")+"</div>"}
 function setContactColor(id,color){const c=byId(data.contacts,id);if(!c)return;c.color=c.color===color?"":color;c.updatedAt=Date.now();save();render()}
-function toggleContactLock(id){const c=byId(data.contacts,id);if(!c)return;c.locked=!c.locked;save();toast(c.locked?"ロック中":"ロック解除");render()}
-function saveContactRename(id){const c=byId(data.contacts,id);const v=(document.getElementById('rename-input')||{}).value||'';if(!c||!v.trim())return;c.name=v.trim();c.updatedAt=Date.now();save();toast('保存しました');render()}
+function toggleContactLock(id){const c=byId(data.contacts,id);if(!c)return;c.locked=!c.locked;c.updatedAt=Date.now();ui.lpMenu=null;save();toast(c.locked?"ロック中":"ロック解除");render()}
+function saveContactRename(id){const c=byId(data.contacts,id);if(c&&c.locked)return;const v=(document.getElementById('rename-input')||{}).value||'';if(!c||!v.trim())return;c.name=v.trim();c.updatedAt=Date.now();save();toast('保存しました');render()}
 function lpAction(action){
  const m=ui.lpMenu;if(!m)return;
  const{kind,id}=m;ui.lpMenu=null;
@@ -12332,7 +12341,7 @@ function syncContactForm(){
 function contactFareOneWay(c){const n=Number(c&&c.fareOneWay);return Number.isFinite(n)&&n>0?Math.round(n):0}
 function updateContactFareRound(){const input=$("ct-fare"),out=$("ct-fare-round");if(!input||!out)return;const one=Number(String(input.value).replace(/[^0-9]/g,""));out.textContent=one>0?"往復 "+yen(one*2)+"（片道×2）":"往復は片道×2で自動計算します"}
 function contactRowHTML(c,showPath){
- const meta=[c.phone||"電話番号なし",c.person?"担当："+c.person:"",c.hours?"時間："+c.hours:"",showPath&&c.folderId?"フォルダ："+folderPath(c.folderId):""].filter(Boolean).join("　・　");
+ const meta=[c.pinned?"📌 ピン留め":"",c.phone||"電話番号なし",c.person?"担当："+c.person:"",c.hours?"時間："+c.hours:"",(c.tags||[]).map(t=>"#"+t).join(" "),showPath&&c.folderId?"フォルダ："+folderPath(c.folderId):""].filter(Boolean).join("　・　");
  const extra=(c.address?"住所："+c.address:" ")+(c.memo?"　"+c.memo:"");
  return '<div class="mm-row contact-row"'+lpAttrs("contact",c.id)+' onclick="editContact(\''+c.id+'\')"><span class="mm-ico contact-avatar">📇</span><span class="mm-main"><span class="mm-name">'+esc(c.name||"名前なし")+' '+'<span class="stars ro">'+[1,2,3,4,5].map(n=>'<span class="starbtn'+(n<=(c.stars||0)?" on":"")+'">'+(n<=(c.stars||0)?"★":"☆")+'</span>').join("")+'</span>'+'</span><span class="mm-meta">'+esc(meta)+'</span>'+(extra.trim()?'<span class="mm-contact-extra">'+esc(extra.trim())+'</span>':"")+'</span>'
   +(c.phone?'<a class="btn small blue link-center-fixed" onclick="event.stopPropagation()" href="tel:'+esc(c.phone.replace(/[^0-9+]/g,""))+'">電話</a>':'<span class="chev">›</span>')
@@ -12391,13 +12400,15 @@ function contactsHTML(){
  const curId=validFolderId(ui.contactFolderId,"contacts")?ui.contactFolderId:"";
  if(ui.contactFolderId&&!curId)ui.contactFolderId="";
  const q=(ui.contactQuery||"").trim();
- const all=alive(data.contacts);
+ const all=alive(data.contacts).filter(c=>!c.archived);
  let scoped=all.filter(c=>{
-  if(q)return normJP(c.name+" "+contactCatName(c)+" "+(c.phone||"")+" "+(c.address||"")+" "+(c.hours||"")+" "+(c.person||"")+" "+(c.url||"")+" "+(contactFareOneWay(c)?"片道 "+contactFareOneWay(c)+" 往復 "+contactFareOneWay(c)*2:"")+" "+(c.memo||"")+" "+folderPath(c.folderId)).includes(normJP(q));
+  if(q)return normJP(c.name+" "+contactCatName(c)+" "+(c.tags||[]).join(" ")+" "+(c.phone||"")+" "+(c.address||"")+" "+(c.hours||"")+" "+(c.person||"")+" "+(c.url||"")+" "+(contactFareOneWay(c)?"片道 "+contactFareOneWay(c)+" 往復 "+contactFareOneWay(c)*2:"")+" "+(c.memo||"")+" "+folderPath(c.folderId)).includes(normJP(q));
   if(curId)return (c.folderId||"")===curId;
   return true;
  });
  scoped=[...scoped].sort((a,b)=>{
+  if((b.pinned?1:0)!==(a.pinned?1:0))return (b.pinned?1:0)-(a.pinned?1:0);
+  if(ui.contactSort==="manual")return ((Number(a.sortOrder)||0)-(Number(b.sortOrder)||0))||normJP(a.name).localeCompare(normJP(b.name),"ja");
   if((ui.contactSort||"pri")==="pri"&&(b.stars||0)!==(a.stars||0))return (b.stars||0)-(a.stars||0);
   return normJP(a.name).localeCompare(normJP(b.name),"ja");
  });
@@ -12410,8 +12421,8 @@ function contactsHTML(){
  h+='<div class="mm-search"><input type="search" id="contact-q" placeholder="名前・電話番号・住所・担当者・URLで検索" value="'+esc(ui.contactQuery||"")+'" '
   +'oninput="ui.contactQuery=this.value;render();const e=document.getElementById(\'contact-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}"><button type="button" class="btn" aria-label="連絡帳の設定" onclick="ui.contactSettings=!ui.contactSettings;render()">⚙️</button></div>';
  if(ui.contactSettings)h+='<div class="card mm-settings-sheet"><label>並び：<select onchange="ui.contactSort=this.value;render()">'
-  +[["pri","重要度順"],["name","名前順"]].map(([id,label])=>'<option value="'+id+'"'+((ui.contactSort||"pri")===id?" selected":"")+">"+label+"</option>").join("")
-  +"</select></label><p class=\"muted\">往復運賃は片道×2。</p></div>"+contactCatSettingsHTML();
+  +[["pri","重要度順"],["name","名前順"],["manual","手動順"]].map(([id,label])=>'<option value="'+id+'"'+((ui.contactSort||"pri")===id?" selected":"")+">"+label+"</option>").join("")
+  +"</select></label><p class=\"muted\">往復運賃は片道×2。</p></div>"+contactArchiveHTML()+contactCatSettingsHTML();
  }
  if(!inFolder&&!q)h+='<div class="mm-highlights"><details class="mm-hl"><summary>⭐ 重要なフォルダ　'+impF.length+'件 <button type="button" class="helpbtn" onclick="event.preventDefault();alert(\'重要度★4以上のフォルダです\')">？</button></summary><div class="inner">'+(impF.length?impF.map(f=>'<div class="hl-row"><span class="hl-main"><span class="hl-title">📁 '+esc(f.name)+'</span></span><button type="button" class="hl-btn" onclick="openContactFolder(\''+f.id+'\')">開く</button></div>').join(""):'<p class="muted">ありません</p>')+'</div></details><details class="mm-hl"><summary>⭐ 重要な連絡先　'+impC.length+'件 <button type="button" class="helpbtn" onclick="event.preventDefault();alert(\'重要度★4以上の連絡先です\')">？</button></summary><div class="inner">'+(impC.length?impC.map(c=>'<div class="hl-row"><span class="hl-main"><span class="hl-title">📇 '+esc(c.name)+'</span></span><button type="button" class="hl-btn" onclick="editContact(\''+c.id+'\')">開く</button></div>').join(""):'<p class="muted">ありません</p>')+'</div></details></div>';
  h+='</div><div class="mm-scroll">';
@@ -13170,6 +13181,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.23","連絡帳長押し有効化"],
  ["2026年12月25日","v10.40.22","保存ずれ対策"],
  ["2026年12月25日","v10.40.21","連絡帳カテゴリ完成"],
  ["2026年12月25日","v10.40.20","監査未使用CSS削除"],
