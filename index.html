@@ -1899,6 +1899,8 @@ body.memo-fixed-screen .mm-editor .formactions{flex:none;margin:0;padding:8px 0 
 .mm-editor-actions .mm-savestate{order:2;border:0;padding:0;margin:0}
 .mm-editor>.mm-editor-actions{order:5}
 .mm-editor-actions .mm-savestate{display:none}
+.mm-save-badge{display:none;flex:none;white-space:nowrap;background:#e0f2fe;border:1px solid #38bdf8;color:#075985;border-radius:999px;padding:4px 8px;font-size:12px;font-weight:800}
+.mm-save-badge.show{display:block}
 .mm-editor .mm-tools{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:6px 0;scrollbar-width:none}
 .mm-editor .mm-tools .btn{flex:none;min-height:40px;padding:4px 10px}
 .mm-editor .mm-tools .helpbtn{display:none}
@@ -4116,7 +4118,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.61";
+const APP_VERSION="v10.39.62";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -10975,9 +10977,9 @@ function touchNote(n){
  n.updatedAt=Date.now();const ok=save();
  ui.memoSaveState=ok?"✓ 保存しました":"⚠️ 保存できていません";
  const el=$("mm-savestate");
- if(el)el.textContent=ui.memoSaveState;
+ if(el){const d=new Date(n.updatedAt);el.textContent=ok?("自動保存完了 "+(d.getMonth()+1)+"/"+d.getDate()+" "+d.toLocaleTimeString("ja-JP")):"⚠️ 保存できていません";el.classList.add("show")}
  clearTimeout(window._memoToastTimer);
- window._memoToastTimer=setTimeout(()=>toast(ok?"✓ 保存しました":"⚠️ 保存できていません"),800);
+ window._memoToastTimer=setTimeout(()=>{const e=$("mm-savestate");if(e)e.classList.remove("show")},1400);
 }
 function memoTitleInput(el){
  const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
@@ -11110,6 +11112,7 @@ function noteEditorHTML(){
  h+='<div class="btns mm-editor-head">'
   +'<input type="text" class="mm-title flex-2-min" id="mm-title" placeholder="タイトル" value="'+esc(n.title||"")+'" '
   +(locked?"readonly":"")+' oninput="memoTitleInput(this)" onfocus="memoTitleFocus(this)">'
+  +'<span class="mm-save-badge" id="mm-savestate"></span>'
   +'<button class="btn danger u-flexnone"  onclick="trashMemoItem(\'note\',\''+n.id+'\')">🗑</button></div>';
  h+='<div class="mm-tools">'+starHTML("notes",n.id,n.stars)
   +'<button class="btn small" onclick="memoInsertDate()"'+(locked?" disabled":"")+'>📅 日付</button>'
@@ -11167,8 +11170,7 @@ function noteEditorHTML(){
   h+='<div class="mm-rich" id="mm-rich" contenteditable="'+(!locked)+'" data-placeholder="ここに入力すると自動で保存されます" '
    +'oninput="memoBodyInput(this)" onpaste="memoPaste(event)">'+noteHtml(n)+"</div>"+memoImagesHTML(n);
  }
- h+='<div class="mm-editor-actions"><div class="mm-savestate no-top-border" id="mm-savestate">'+esc(ui.memoSaveState||"保存済み")
-  +(n.updatedAt?" ・ 更新 "+new Date(n.updatedAt).toLocaleString("ja-JP"):"")+"</div>"
+ h+='<div class="mm-editor-actions">'
   +'<button class="btn" onclick="closeNoteEditor()">‹ 戻る'+(saveFailed?"（⚠️ 保存できていません）":"")+'</button></div>';
  return h+"</div>";
 }
@@ -13046,6 +13048,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.39.62","保存バッジをタイトル横へ"],
  ["2026年12月24日","v10.39.61","全表示で水を消さない"],
  ["2026年12月24日","v10.39.60","横長ウィジェット複数可"],
  ["2026年12月24日","v10.39.59","メモツールバーを2段へ"],
