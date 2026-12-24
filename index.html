@@ -4135,7 +4135,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.14";
+const APP_VERSION="v10.40.15";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12308,10 +12308,9 @@ function contactSheetHTML(){
  const cFolders=aliveFolders("contacts");
  let inner="";
  if(cFolders.length){
-  const selCFolder=validFolderId(f.folderId,"contacts")?f.folderId
-   :(cFolders.find(x=>x.name==="連絡帳"&&!x.parentId)||cFolders[0]).id;
+  const selCFolder=f.id?(validFolderId(f.folderId,"contacts")?f.folderId:(cFolders[0]||{}).id):(validFolderId(f.folderId,"contacts")?f.folderId:"");
   inner='<label class="field"><span>カテゴリ</span><select id="ct-category">'+['医療・薬局','福祉・行政','買い物・日用品','理容・飲食','SNS・個人','その他'].map(c=>'<option value="'+c+'"'+(((f.category||ui.contactCat||'その他')===c)?' selected':'')+'>'+c+'</option>').join('')+'</select></label><label class="field"><span>フォルダ（必須）</span><select id="ct-folder">'
-   +folderOptionsHTML(selCFolder,false,"","contacts")+"</select></label>"
+   +(f.id?"":'<option value=""'+(selCFolder?"":" selected")+'>選択してください</option>')+folderOptionsHTML(selCFolder,false,"","contacts")+"</select></label>"
    + '<label class="field"><span>'+((f.category||ui.contactCat)==="SNS・個人"?"名前":"名前（施設名・お店の名前）")+'</span><input type="text" id="ct-name" value="'+esc(f.name||"")+'" placeholder="'+((f.category||ui.contactCat)==="SNS・個人"?"例：おばさん":"例：◯◯病院、◯◯スーパー")+'"></label>'
    +'<label class="field"><span>'+(ui.contactCat==="SNS・個人"?"電話番号（任意）":"電話番号")+'</span><input type="tel" inputmode="tel" id="ct-phone" style="width:100%" value="'+esc(f.phone||"")+'" placeholder="090-1234-5678"></label>'
    +'<details class="acc"'+(ui.contactDetailOpen?' open':'')+' ontoggle="ui.contactDetailOpen=this.open"><summary>詳細を広げる</summary><div class="inner">'
@@ -13113,6 +13112,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.15","新規フォルダ未選択固定"],
  ["2026年12月25日","v10.40.14","削除ボタン整理2"],
  ["2026年12月25日","v10.40.13","削除ボタン整理"],
  ["2026年12月25日","v10.40.12","連絡先編集の二重UI修正"],
