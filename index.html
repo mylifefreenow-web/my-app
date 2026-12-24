@@ -4136,7 +4136,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.38";
+const APP_VERSION="v10.40.39";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7331,7 +7331,7 @@ function schedFormHTML(){
 function pickSchedCat(id){syncSchedInputs();ensureSchedForm();ui.schedForm.catId=id;render()}
 function contactClosureWarning(c){
  if(!c)return"";
- const text=[c.memo,c.hours].filter(Boolean).join(" ");
+ const text=[c.closure,c.memo,c.hours].filter(Boolean).join(" ");
  return /休業|定休|休み|閉ま|休診|休館/.test(text)?"⚠️ "+c.name+"の休業メモ："+text:"";
 }
 function schedFormError(msg,focusId){
@@ -10504,6 +10504,7 @@ function syncStarForm(formKey){
   if($("ct-url"))ui.contactForm.url=$("ct-url").value;
   if($("ct-fare"))ui.contactForm.fareOneWay=$("ct-fare").value;
   if($("ct-memo"))ui.contactForm.memo=$("ct-memo").value;
+ if($("ct-closure"))ui.contactForm.closure=$("ct-closure").value;
   if($("ct-folder"))ui.contactForm.folderId=$("ct-folder").value;
   if($("ct-category")){ui.contactForm.categoryId=$("ct-category").value;const cat=byId(data.contactCats,ui.contactForm.categoryId);ui.contactForm.category=cat?cat.name:"未分類"}
  }
@@ -10960,15 +10961,15 @@ function pickMemoAdd(kind){
 }
 function folderPickSheetHTML(){
  const pick=ui.folderPick;if(!pick)return "";
- const scope=pick.target==="contact"?"contacts":"memo";
- const cur=pick.target==="contact"?(ui.contactForm?ui.contactForm.folderId:""):(ui.memoCreate?ui.memoCreate.folderId:undefined);
- const rows=(pick.target==="memoCreate"?'<button type="button" class="btn full" onclick="chooseFolderPick(\'\')">なし</button>':"")
-  +aliveFolders(scope).map(f=>'<button type="button" class="btn full" onclick="chooseFolderPick(\''+f.id+'\')">📁 '+esc(folderPath(f.id))+(cur===f.id?"　✓":"")+"</button>").join("");
+ const scope=pick.scope||(pick.target==="contact"?"contacts":"memo");
+ const cur=pick.target==="contact"?(ui.contactForm?ui.contactForm.folderId:""):pick.target==="folderEdit"?(ui.folderEdit?ui.folderEdit.parentId:""):(ui.memoCreate?ui.memoCreate.folderId:undefined);
+ const rows=((pick.target==="memoCreate"||pick.target==="folderEdit")?'<button type="button" class="btn full" onclick="chooseFolderPick(\'\')">なし</button>':"")
+  +aliveFolders(scope).filter(f=>f.id!==pick.exclude).map(f=>'<button type="button" class="btn full" onclick="chooseFolderPick(\''+f.id+'\')">📁 '+esc(folderPath(f.id))+(cur===f.id?"　✓":"")+"</button>").join("");
  return editSheetHTML("フォルダを選ぶ","ui.folderPick=null;render()",rows+'<div class="mm-editor-actions"><button type="button" class="btn" onclick="ui.folderPick=null;render()">‹ 戻る</button></div>',null,"memo-add-top");
 }
 function chooseFolderPick(id){
  const pick=ui.folderPick;if(!pick)return;
- if(pick.target==="contact"){syncContactForm();ui.contactForm.folderId=id}
+ if(pick.target==="contact"){syncContactForm();ui.contactForm.folderId=id}else if(pick.target==="folderEdit"){if(ui.folderEdit)ui.folderEdit.parentId=id}
  else if(ui.memoCreate){ui.memoCreate.title=$("memo-create-title")?$("memo-create-title").value:ui.memoCreate.title;ui.memoCreate.folderId=id}
  ui.folderPick=null;render();
 }
@@ -11882,11 +11883,7 @@ function folderEditHTML(){
   h+='<p class="muted">「'+esc(f.name)+'」はロック中です。名前変更・移動・削除は、メモページでロックを解除してからできます。</p>';
  }else{
   h+=(isContact?'<div class="btns mm-rename-row"><input type="text" id="fe-name-contact" value="'+esc(e.name||"")+'"><button type="button" class="btn blue" onclick="saveFolderEdit()">保存</button></div>'+((f.stars||0)?'<p class="muted">重要度 '+'★'.repeat(f.stars)+'</p>':''):'<label class="field"><span>名前</span><input type="text" id="fe-name" value="'+esc(e.name||"")+'" onkeydown="if(event.key===\'Enter\'&&!event.isComposing)saveFolderEdit()"></label>')
-   +'<label class="field"><span>入れるフォルダ</span><select id="fe-parent">'
-   +'<option value=""'+(!e.parentId?" selected":"")+">なし（トップ）</option>"
-   +aliveFolders(folderScope(f)).filter(x=>!desc.has(x.id))
-     .map(x=>'<option value="'+x.id+'"'+(x.id===e.parentId?" selected":"")+">"+esc(folderPath(x.id))+"</option>").join("")
-   +"</select></label>"
+   +'<div class="field"><span>入れるフォルダ</span><input type="hidden" id="fe-parent" value="'+esc(e.parentId||"")+'"><button type="button" class="btn full" onclick="syncFolderEdit();ui.folderPick={target:\'folderEdit\',scope:\''+folderScope(f)+'\',exclude:\''+f.id+'\'};render()">'+(e.parentId?"📁 "+esc(folderPath(e.parentId)):"なし（トップ）")+'</button></div>'
    +(isContact
     ?'<div class="btns"><button type="button" class="btn" style="color:#dc2626" onclick="deleteFolderEdit()">ゴミ箱へ</button></div>'
     :'<button type="button" class="btn primary" onclick="saveFolderEdit()">保存</button>'
@@ -11894,7 +11891,7 @@ function folderEditHTML(){
    +'<p class="muted">削除しても中身は消えず、フォルダごとゴミ箱へ移ります。ゴミ箱から戻せます。</p>';
  }
  h+='<div class="mm-editor-actions"><button type="button" class="btn" onclick="closeFolderEdit()">‹ 戻る</button></div></div></div>';
- return h;
+ return h+(ui.folderPick&&ui.folderPick.target==="folderEdit"?folderPickSheetHTML():"");
 }
 
 /* Todoは削除済み */
@@ -12017,7 +12014,7 @@ function contactSheetHTML(){
  let inner="";
  if(cFolders.length){
   const selCFolder=f.id?(validFolderId(f.folderId,"contacts")?f.folderId:(cFolders[0]||{}).id):(validFolderId(f.folderId,"contacts")?f.folderId:"");
-  const cats=ensureContactCats();const curCat=byId(data.contactCats,f.categoryId)||cats.find(c=>c.name===(f.category||ui.contactCat))||cats[0]||null;if(curCat){f.categoryId=curCat.id;f.category=curCat.name}
+  const cats=ensureContactCats();const curCat=byId(data.contactCats,f.categoryId)||cats.find(c=>c.name===(f.category||ui.contactCat))||(f.id?null:cats[0])||null;if(curCat){f.categoryId=curCat.id;f.category=curCat.name}else{f.categoryId="";f.category="未分類"}
   const isSNS=!!curCat&&(curCat.templateType==="sns"||curCat.name==="SNS・個人");
   const isCare=!!curCat&&["医療・薬局","福祉・行政"].includes(curCat.name);
   const fld={
@@ -12026,6 +12023,7 @@ function contactSheetHTML(){
    person:'<label class="field"><span>担当者</span><input type="text" id="ct-person" value="'+esc(f.person||"")+'" placeholder="例：◯◯さん"></label>',
    url:'<label class="field"><span>'+(isSNS?"URL・SNS":"URL")+'</span><input type="url" inputmode="url" id="ct-url" style="width:100%" value="'+esc(f.url||"")+'" placeholder="'+(isSNS?"例：@アカウント名、https://…":"例：https://example.com")+'"></label>',
    fare:'<label class="field"><span>片道の運賃（円）</span><input type="number" inputmode="numeric" min="0" step="1" id="ct-fare" value="'+esc(f.fareOneWay??"")+'" placeholder="例：210" oninput="updateContactFareRound()"><small class="muted" id="ct-fare-round">'+(contactFareOneWay(f)?"往復 "+yen(contactFareOneWay(f)*2)+"（片道×2）":"往復は片道×2で自動計算します")+'</small></label>',
+   closure:'<label class="field"><span>休業・定休</span><input type="text" id="ct-closure" value="'+esc(f.closure||"")+'" placeholder="例：日曜定休"></label>',
    memo:'<label class="field"><span>メモ</span><input type="text" id="ct-memo" value="'+esc(f.memo||"")+'" placeholder="例：受付は2階、予約は電話で"></label>'
   };
   const catName=curCat?curCat.name:"";
@@ -12043,7 +12041,7 @@ function contactSheetHTML(){
    +basic.join("")
    +starPickerHTML("contactForm",f.stars||0)
    +'<details class="acc"'+(ui.contactDetailOpen?' open':'')+' ontoggle="ui.contactDetailOpen=this.open"><summary>詳細を広げる</summary><div class="inner">'
-   +detail.join("")+'</div></details>'
+   +detail.join("")+fld.closure+'</div></details>'
    +'<div class="mm-editor-actions"><button type="button" class="btn" onclick="closeContactSheet()">‹ 戻る</button><button type="button" class="btn blue" onclick="saveContact()">'+(f.id?"保存する":"追加する")+"</button></div>";
  }else{
   inner='<p class="muted">連絡先はフォルダの中に作ります。まずフォルダを作ってください。</p>'
@@ -12051,7 +12049,9 @@ function contactSheetHTML(){
  }
  return editSheetHTML(f.id?"連絡先を編集":"連絡先を追加","closeContactSheet()",inner,f.id?"deleteContact('"+f.id+"')":"","memo-add-top")+(ui.folderPick&&ui.folderPick.target==="contact"?folderPickSheetHTML():"");
 }
-function contactCatSettingsHTML(){return '<div class="card"><p class="muted">カテゴリ管理</p><div class="btns"><input id="cat-new" placeholder="新しいカテゴリを追加"><button class="btn blue small" onclick="addContactCat(document.getElementById(\'cat-new\').value)">保存</button></div>'+ensureContactCats().map(c=>'<div class="btns"><input id="cat-'+c.id+'" value="'+esc(c.name)+'"><button class="btn blue small" onclick="renameContactCat(\''+c.id+'\',document.getElementById(\'cat-'+c.id+'\').value)">保存</button><button class="btn small" onclick="moveContactCat(\''+c.id+'\',-1)">↑</button><button class="btn small" onclick="moveContactCat(\''+c.id+'\',1)">↓</button><button class="btn danger small" onclick="deleteContactCat(\''+c.id+'\')">削除</button></div>').join("")+'</div>'}
+function setContactCatTemplate(id,v){const c=byId(data.contactCats,id);if(!c)return;c.templateType=v;save();toast('保存しました');render()}
+function setContactCatFolder(id,v){const c=byId(data.contactCats,id);if(!c)return;c.defaultFolderId=v;save();toast('保存しました');render()}
+function contactCatSettingsHTML(){return '<div class="card"><p class="muted">カテゴリ管理</p><div class="btns"><input id="cat-new" placeholder="新しいカテゴリを追加"><button class="btn blue small" onclick="addContactCat(document.getElementById(\'cat-new\').value)">保存</button></div>'+ensureContactCats().map(c=>'<div class="btns"><input id="cat-'+c.id+'" value="'+esc(c.name)+'"><button class="btn blue small" onclick="renameContactCat(\''+c.id+'\',document.getElementById(\'cat-'+c.id+'\').value)">保存</button><button class="btn small" onclick="moveContactCat(\''+c.id+'\',-1)">↑</button><button class="btn small" onclick="moveContactCat(\''+c.id+'\',1)">↓</button><button class="btn danger small" onclick="deleteContactCat(\''+c.id+'\')">削除</button><select onchange="setContactCatTemplate(\''+c.id+'\',this.value)"><option value="facility"'+(c.templateType!=="sns"?" selected":"")+'>施設・お店</option><option value="sns"'+(c.templateType==="sns"?" selected":"")+'>SNS・個人</option></select><select onchange="setContactCatFolder(\''+c.id+'\',this.value)"><option value="">既定フォルダなし</option>'+aliveFolders("contacts").map(f=>'<option value="'+f.id+'"'+(c.defaultFolderId===f.id?" selected":"")+">"+esc(folderPath(f.id))+"</option>").join("")+'</select></div>').join("")+'</div>'}
 function contactsHTML(){
  const curId=validFolderId(ui.contactFolderId,"contacts")?ui.contactFolderId:"";
  if(ui.contactFolderId&&!curId)ui.contactFolderId="";
@@ -12132,9 +12132,9 @@ function saveContact(){
  }
  if(f.id){
   const c=byId(data.contacts,f.id);
-  if(c)Object.assign(c,{categoryId:cat.id,category:cat.name,name,phone,address,hours,person,url:url||"",fareOneWay,memo,folderId,stars,updatedAt:Date.now()});
+  if(c)Object.assign(c,{categoryId:cat.id,category:cat.name,name,phone,address,hours,person,url:url||"",fareOneWay,memo,closure:(f.closure||"").trim(),folderId,stars,updatedAt:Date.now()});
  }else{
-  data.contacts.push({id:uid(),categoryId:cat.id,category:cat.name,folderId,name,phone,address,hours,person,url:url||"",fareOneWay,memo,stars,deletedAt:null,updatedAt:Date.now()});
+  data.contacts.push({id:uid(),categoryId:cat.id,category:cat.name,folderId,name,phone,address,hours,person,url:url||"",fareOneWay,memo,closure:(f.closure||"").trim(),stars,deletedAt:null,updatedAt:Date.now()});
  }
  ui.contactForm=null;ui.contactFormOpen=false;save();celebrate("連絡先を保存しました");render();
 }
@@ -12171,7 +12171,7 @@ function contactDetailHTML(){
 }
 function editContact(id){
  const c=byId(data.contacts,id);if(!c)return;
- ui.contactForm={id:c.id,name:c.name,phone:c.phone,address:c.address||"",hours:c.hours||"",person:c.person||"",url:c.url||"",fareOneWay:contactFareOneWay(c)||"",memo:c.memo,folderId:c.folderId,stars:c.stars||0,categoryId:c.categoryId||"",category:contactCatName(c)};
+ ui.contactForm={id:c.id,name:c.name,phone:c.phone,address:c.address||"",hours:c.hours||"",person:c.person||"",url:c.url||"",fareOneWay:contactFareOneWay(c)||"",memo:c.memo,closure:c.closure||"",folderId:c.folderId,stars:c.stars||0,categoryId:c.categoryId||"",category:contactCatName(c)};
  ui.contactFormOpen=true;
  const jump=tab!=="contacts";
  if(jump){ui.contactFolderId=validFolderId(c.folderId,"contacts")?c.folderId:"";ui.contactQuery=""}
@@ -12866,6 +12866,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.39","連絡帳カテゴリ・休業欄・フォルダ選択改善"],
  ["2026年12月25日","v10.40.38","シート表示中は操作バーを隠す"],
  ["2026年12月25日","v10.40.37","先回りUI改善"],
  ["2026年12月25日","v10.40.36","監査残り実害確認"],
