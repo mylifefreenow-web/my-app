@@ -4135,7 +4135,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.31";
+const APP_VERSION="v10.40.32";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -10960,15 +10960,29 @@ function pickMemoAdd(kind){
  if(kind==="folder"){render();addFolder();return}
  ui.memoCreate={kind:"note"};render();
 }
+function folderPickSheetHTML(){
+ const pick=ui.folderPick;if(!pick)return "";
+ const scope=pick.target==="contact"?"contacts":"memo";
+ const cur=pick.target==="contact"?(ui.contactForm?ui.contactForm.folderId:""):(ui.memoCreate?ui.memoCreate.folderId:undefined);
+ const rows=(pick.target==="memoCreate"?'<button type="button" class="btn full" onclick="chooseFolderPick(\'\')">なし</button>':"")
+  +aliveFolders(scope).map(f=>'<button type="button" class="btn full" onclick="chooseFolderPick(\''+f.id+'\')">📁 '+esc(folderPath(f.id))+(cur===f.id?"　✓":"")+"</button>").join("");
+ return editSheetHTML("フォルダを選ぶ","ui.folderPick=null;render()",rows+'<div class="mm-editor-actions"><button type="button" class="btn" onclick="ui.folderPick=null;render()">‹ 戻る</button></div>',null,"memo-add-top");
+}
+function chooseFolderPick(id){
+ const pick=ui.folderPick;if(!pick)return;
+ if(pick.target==="contact"){syncContactForm();ui.contactForm.folderId=id}
+ else if(ui.memoCreate){ui.memoCreate.title=$("memo-create-title")?$("memo-create-title").value:ui.memoCreate.title;ui.memoCreate.folderId=id}
+ ui.folderPick=null;render();
+}
 function memoCreateSheetHTML(){
  const c=ui.memoCreate;if(!c)return "";
- const curF=validFolderId(ui.noteFolderId,"memo")?ui.noteFolderId:"";
- const fopts='<option value="">なし</option>'+data.folders.filter(f=>!f.deletedAt&&(f.scope||"memo")==="memo").map(f=>'<option value="'+f.id+'"'+(f.id===curF?" selected":"")+'>'+esc(f.name)+'</option>').join("");
+ const curF=c.folderId!==undefined?c.folderId:(validFolderId(ui.noteFolderId,"memo")?ui.noteFolderId:"");
+ const curFolder=curF?byId(data.folders,curF):null;
  const inner='<p class="muted u-mb12">ステップ1／2</p><label class="field"><span>'+(c.kind==="list"?"リスト名":"タイトル")+'</span><input type="text" id="memo-create-title" value="'+esc(c.title||"")+'" placeholder="'+(c.kind==="list"?"新しいリスト":"無題のメモ")+'"></label>'
-  +'<label class="field"><span>フォルダ</span><select id="memo-create-folder">'+fopts+'</select></label>'
+  +'<div class="field"><span>フォルダ</span><input type="hidden" id="memo-create-folder" value="'+esc(curF)+'"><button type="button" class="btn full" onclick="ui.memoCreate.title=document.getElementById(\'memo-create-title\').value;ui.folderPick={target:\'memoCreate\'};render()">'+(curFolder?"📁 "+esc(folderPath(curF)):"なし")+'</button></div>'
   +'<div class="btns"><button type="button" class="btn blue" onclick="memoCreateNext()">次へ</button>'
   +'<button type="button" class="btn" onclick="ui.memoCreate=null;render()">キャンセル</button></div>';
- return editSheetHTML(c.kind==="list"?"📋 リストを作る":"📒 メモを作る","ui.memoCreate=null;render()",inner,null,"memo-add-top");
+ return editSheetHTML(c.kind==="list"?"📋 リストを作る":"📒 メモを作る","ui.memoCreate=null;render()",inner,null,"memo-add-top")+(ui.folderPick&&ui.folderPick.target==="memoCreate"?folderPickSheetHTML():"");
 }
 function memoCreateNext(){
  const c=ui.memoCreate;if(!c)return;
@@ -12425,8 +12439,9 @@ function contactSheetHTML(){
    :isCare?[fld.address,fld.person,fld.url,fld.memo]
    :(isShop||isFood)?[fld.person,fld.url,fld.fare,fld.memo]
    :[fld.address,'<div class="grid2">'+fld.hours+fld.person+'</div>',fld.url,fld.fare];
-  inner='<label class="field"><span>カテゴリ</span><select id="ct-category" onchange="setContactCategory(this.value)">'+cats.map(c=>'<option value="'+c.id+'"'+(curCat&&curCat.id===c.id?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select></label><label class="field"><span>フォルダ（必須）</span><select id="ct-folder">'
-   +(f.id?"":'<option value=""'+(selCFolder?"":" selected")+'>選択してください</option>')+folderOptionsHTML(selCFolder,false,"","contacts")+"</select></label>"
+  const selFolderObj=selCFolder?byId(data.folders,selCFolder):null;
+  inner='<label class="field"><span>カテゴリ</span><select id="ct-category" onchange="setContactCategory(this.value)">'+cats.map(c=>'<option value="'+c.id+'"'+(curCat&&curCat.id===c.id?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select></label>'
+   +'<div class="field"><span>フォルダ（必須）</span><input type="hidden" id="ct-folder" value="'+esc(selCFolder)+'"><button type="button" class="btn full" onclick="syncContactForm();ui.folderPick={target:\'contact\'};render()">'+(selFolderObj?"📁 "+esc(folderPath(selCFolder)):"選択してください")+'</button></div>' 
    + '<label class="field"><span>'+(isSNS?"名前":"名前（施設名・お店の名前）")+'</span><input type="text" id="ct-name" value="'+esc(f.name||"")+'" placeholder="'+(isSNS?"例：おばさん":"例：◯◯病院、◯◯スーパー")+'"></label>'
    +'<label class="field"><span>'+(isSNS?"電話番号（任意）":"電話番号")+'</span><input type="tel" inputmode="tel" id="ct-phone" style="width:100%" value="'+esc(f.phone||"")+'" placeholder="090-1234-5678"></label>'
    +basic.join("")
@@ -12438,7 +12453,7 @@ function contactSheetHTML(){
   inner='<p class="muted">連絡先はフォルダの中に作ります。まずフォルダを作ってください。</p>'
    +'<button class="btn yellow full" onclick="addContactFolder()">フォルダを作る</button>';
  }
- return editSheetHTML(f.id?"連絡先を編集":"連絡先を追加","closeContactSheet()",inner,f.id?"deleteContact('"+f.id+"')":"","memo-add-top");
+ return editSheetHTML(f.id?"連絡先を編集":"連絡先を追加","closeContactSheet()",inner,f.id?"deleteContact('"+f.id+"')":"","memo-add-top")+(ui.folderPick&&ui.folderPick.target==="contact"?folderPickSheetHTML():"");
 }
 function contactCatSettingsHTML(){return '<div class="card"><p class="muted">カテゴリ管理</p><div class="btns"><input id="cat-new" placeholder="新しいカテゴリを追加"><button class="btn blue small" onclick="addContactCat(document.getElementById(\'cat-new\').value)">保存</button></div>'+ensureContactCats().map(c=>'<div class="btns"><input id="cat-'+c.id+'" value="'+esc(c.name)+'"><button class="btn blue small" onclick="renameContactCat(\''+c.id+'\',document.getElementById(\'cat-'+c.id+'\').value)">保存</button><button class="btn small" onclick="moveContactCat(\''+c.id+'\',-1)">↑</button><button class="btn small" onclick="moveContactCat(\''+c.id+'\',1)">↓</button><button class="btn danger small" onclick="deleteContactCat(\''+c.id+'\')">削除</button></div>').join("")+'</div>'}
 function contactsHTML(){
@@ -13255,6 +13270,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.32","フォルダ選択シート"],
  ["2026年12月25日","v10.40.31","全カテゴリ別フォーム"],
  ["2026年12月25日","v10.40.30","カテゴリ別フォーム"],
  ["2026年12月25日","v10.40.29","連絡帳行統一"],
