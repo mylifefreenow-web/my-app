@@ -1905,6 +1905,12 @@ body.memo-fixed-screen .mm-editor .formactions{flex:none;margin:0;padding:8px 0 
 .mm-toolbar-slim .btn{flex:none;padding:8px 18px}
 body.memo-fixed-screen .back-fab{display:none}
 #rename-input{flex:1;min-width:0;border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 12px;font-size:16px;color:var(--ink)}
+.hl-row{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid #e5e7eb}
+.hl-main{flex:1;min-width:0}.hl-title{font-weight:800;color:#111}.hl-sub{color:#6b7280;font-size:14px}
+.hl-btn{flex:none;background:#fff;border:2px solid #0a7cff;color:#0a7cff;border-radius:12px;padding:10px 12px;font-weight:800}
+.hl-detail{background:#dbeafe;padding:12px}
+.hl-card{background:#f3f4f6;padding:14px;color:#374151;line-height:1.7}
+.hl-open{display:block;width:100%;margin-top:10px;background:#fff;border:1px solid #d1d5db;border-radius:12px;padding:12px;font-weight:800;color:#111}
 .mm-editor .mm-tools{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:6px 0;scrollbar-width:none}
 .mm-editor .mm-tools .btn{flex:none;min-height:40px;padding:4px 10px}
 .mm-editor .mm-tools .helpbtn{display:none}
@@ -4122,7 +4128,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.66";
+const APP_VERSION="v10.39.67";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -10774,6 +10780,22 @@ function cycleMemoSort(){
  save();render();
 }
 function setMemoSort(mode){memoSettings().sortMode=mode;save();render()}
+function hlRowHTML(entry){
+ const it=entry.item,isF=entry.kind==="folder";
+ const title=isF?it.name:(it.title||"無題");
+ const stars=isF?(it.stars||0):noteImportance(it);
+ const open=ui.hlDetail===it.id;
+ let h='<div class="hl-row"><div class="hl-main"><div class="hl-title">'+(isF?"📁 フォルダ：":"📝 ")+esc(title)+'</div>'
+  +'<div class="hl-sub">'+(isF?"フォルダ":"メモ")+'重要度'+stars+'</div></div>'
+  +'<button class="hl-btn" onclick="ui.hlDetail=ui.hlDetail===\''+it.id+'\'?\'\':\''+it.id+'\';render()">'+(open?"詳細を閉じる ▴":"詳細を展開 ▾")+'</button></div>';
+ if(open){
+  const place=isF?(it.parentId?folderPath(it.parentId):"最上位"):(it.folderId?folderPath(it.folderId):"最上位");
+  h+='<div class="hl-detail"><div class="hl-card"><b>タイトル：</b>'+esc(title)+'<br><b>種類：</b>'+(isF?"📁 フォルダ":"📝 メモ")
+   +'<br><b>保存場所：</b>'+esc(place)+'<br><b>理由：</b>'+(isF?"フォルダ":"メモ")+'重要度'+stars
+   +'<button class="hl-open" onclick="'+(isF?("ui.noteFolderId='"+it.id+"';render()"):("openNote('"+it.id+"')"))+'">'+(isF?"このフォルダを開く":"このメモを開く")+'</button></div></div>';
+ }
+ return h;
+}
 function highlightsHTML(){
  const s=memoSettings(),limit=s.limit===0?9999:(s.limit||10);
  const wantList=tab==="list";
@@ -10790,7 +10812,7 @@ function highlightsHTML(){
   let x='<details class="mm-hl" '+(open?"open":"")
    +' ontoggle="ui.memoHlOpen=ui.memoHlOpen||{};ui.memoHlOpen[\''+stateKey+'\']=this.open"><summary>'
    +title+"　"+list.length+"件"+helpBtn(helpKey)+'</summary><div class="inner">'+helpBox(helpKey);
-  x+=list.length?list.slice(0,limit).map(y=>memoRowHTML(entryOf(y),{showPath:true})).join("")
+  x+=list.length?list.slice(0,limit).map(y=>hlRowHTML(entryOf(y))).join("")
    :'<p class="muted">ありません。</p>';
   if(list.length>limit)x+='<p class="muted">ほか '+(list.length-limit)+'件（設定で表示件数を変えられます）</p>';
   return x+"</div></details>";
@@ -13075,6 +13097,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.39.67","重要詳細を旧メモ帳色へ"],
  ["2026年12月24日","v10.39.66","名前変更入力欄の枠線"],
  ["2026年12月24日","v10.39.65","名前変更ダイアログ統一"],
  ["2026年12月24日","v10.39.64","作成時フォルダ指定と行修正"],
