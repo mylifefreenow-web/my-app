@@ -4135,7 +4135,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.17";
+const APP_VERSION="v10.40.18";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12398,7 +12398,7 @@ function saveContact(){
  const folderId=f.folderId||"";
  if(!validFolderId(folderId,"contacts")){alert("連絡先を入れるフォルダを選んでください");return}
  if(!name){alert("名前を入力してください");return}
- const stars=f.stars||0;
+ const stars=Math.max(0,Math.min(5,Number(f.stars)||0));
  if(!f.id&&!ui.contactDupOk){
   const dup=(data.contacts||[]).find(c=>c&&!c.deletedAt&&c.name===name&&(c.phone||"")===phone);
   if(dup){
@@ -13112,6 +13112,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.18","重要度★保存連動"],
  ["2026年12月25日","v10.40.17","連絡帳設定整理"],
  ["2026年12月25日","v10.40.16","重要度★上段へ"],
  ["2026年12月25日","v10.40.15","新規フォルダ未選択固定"],
