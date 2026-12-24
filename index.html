@@ -1902,7 +1902,7 @@ body.memo-fixed-screen .mm-editor .formactions{flex:none;margin:0;padding:8px 0 
 .grid2 .catbtn.mealcard{min-height:48px;padding:8px 6px}
 .mm-toolbar-slim .btn{flex:none;padding:8px 18px}
 body.memo-fixed-screen .back-fab{display:none}
-#rename-input{flex:1;min-width:0;border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 12px;font-size:16px;color:var(--ink)}
+#rename-input,#contact-rename-input{flex:1;min-width:0;border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 12px;font-size:16px;color:var(--ink)}
 .hl-row{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid #e5e7eb}
 .hl-main{flex:1;min-width:0}.hl-title{font-weight:800;color:#111}.hl-sub{color:#6b7280;font-size:14px}
 .hl-btn{flex:none;background:#fff;border:2px solid #0a7cff;color:#0a7cff;border-radius:12px;padding:10px 12px;font-weight:800}
@@ -1915,7 +1915,7 @@ body.memo-fixed-screen .back-fab{display:none}
 .hl-card{background:#f3f4f6;padding:14px;color:#374151;line-height:1.7}
 .field input,.field select,.field textarea{border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 12px}
 .ct-screen .mm-fixed-top .apphead{background:#0f766e;color:#fff;margin:0 -14px;padding:10px 14px 8px;position:static}
-.ct-screen .mm-fixed-top .apphead .apptitle,.ct-screen .mm-fixed-top .apphead .appsub,.ct-screen .mm-fixed-top .apphead .menu-btn{color:#fff}
+.ct-screen .mm-fixed-top .apphead .menu-btn{color:#fff}
 .ct-screen .fab{background:#0a7cff}
 .mm-rename-row{grid-column:1/-1;display:flex;gap:8px}.mm-rename-row .btn{flex:none}
 .mm-editor .mm-tools{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:6px 0;scrollbar-width:none}
@@ -4135,7 +4135,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.23";
+const APP_VERSION="v10.40.24";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4779,7 +4779,7 @@ function lpMenuHTML(){
  }
  return '<div class="mm-overlay lpmenu'+(ct?' mm-overlay-top':'')+'" onclick="if(event.target===this)closeLpMenu()"><div class="mm-sheet'+(ct?' mm-action-sheet':'')+'">'
   +"<h3>"+esc(lpTitle(m.kind,x))+"</h3>"
-  +(ct&&x.locked?'<button class="btn" onclick="toggleContactLock(\''+x.id+'\')">ロックを解除</button><p class="muted">ロック中は、名前変更・移動・削除などができません。先にロックを解除してください。</p>':ct?'<div class="btns mm-rename-row"><input id="rename-input" value="'+esc(x.name||"")+'"><button class="btn blue" onclick="saveContactRename(\''+x.id+'\')">保存</button></div><div class="mm-sec">重要度</div><div>'+starHTML("contacts",x.id,x.stars)+'</div><button class="btn" onclick="toggleContactLock(\''+x.id+'\')">'+(x.locked?"ロック中":"ロックする")+'</button><div class="mm-sec">色</div><div class="mm-colors">'+MEMO_PALETTE.map(c=>'<button type="button" class="mm-colorbtn" style="background:'+c+'" onclick="setContactColor(\''+x.id+'\',\''+c+'\')">'+(x.color===c?"✓":"")+'</button>').join("")+'<button type="button" class="mm-colorbtn btn-sub" onclick="setContactColor(\''+x.id+'\',\'\')">なし</button></div><button class="btn" onclick="editContactTags(\''+x.id+'\')">タグ：'+esc((x.tags||[]).map(t=>"#"+t).join(" ")||"なし")+'</button><button class="btn" onclick="toggleContactFlag(\''+x.id+'\',\'pinned\')">'+(x.pinned?"ピン留めを解除":"ピン留め")+'</button><button class="btn" onclick="toggleContactFlag(\''+x.id+'\',\'archived\')">'+(x.archived?"アーカイブを解除":"アーカイブ")+'</button><button class="btn" onclick="ui.lpMenu.mode=\'move\';render()">移動…</button><div class="btns"><button class="btn" onclick="shiftContact(\''+x.id+'\',-1)">↑ 上へ</button><button class="btn" onclick="shiftContact(\''+x.id+'\',1)">↓ 下へ</button></div><button class="btn" onclick="closeLpMenu();openContactPick()">ここに連絡先を追加</button>':"")
+  +(ct&&x.locked?'<button class="btn" onclick="toggleContactLock(\''+x.id+'\')">ロックを解除</button><p class="muted">ロック中は、名前変更・移動・削除などができません。先にロックを解除してください。</p>':ct?'<div class="btns mm-rename-row"><input id="contact-rename-input" value="'+esc(x.name||"")+'"><button class="btn blue" onclick="saveContactRename(\''+x.id+'\')">保存</button></div><div class="mm-sec">重要度</div><div>'+starHTML("contacts",x.id,x.stars)+'</div><button class="btn" onclick="toggleContactLock(\''+x.id+'\')">'+(x.locked?"ロック中":"ロックする")+'</button><div class="mm-sec">色</div><div class="mm-colors">'+MEMO_PALETTE.map(c=>'<button type="button" class="mm-colorbtn" style="background:'+c+'" onclick="setContactColor(\''+x.id+'\',\''+c+'\')">'+(x.color===c?"✓":"")+'</button>').join("")+'<button type="button" class="mm-colorbtn btn-sub" onclick="setContactColor(\''+x.id+'\',\'\')">なし</button></div><button class="btn" onclick="editContactTags(\''+x.id+'\')">タグ：'+esc((x.tags||[]).map(t=>"#"+t).join(" ")||"なし")+'</button><button class="btn" onclick="toggleContactFlag(\''+x.id+'\',\'pinned\')">'+(x.pinned?"ピン留めを解除":"ピン留め")+'</button><button class="btn" onclick="toggleContactFlag(\''+x.id+'\',\'archived\')">'+(x.archived?"アーカイブを解除":"アーカイブ")+'</button><button class="btn" onclick="ui.lpMenu.mode=\'move\';render()">移動…</button><div class="btns"><button class="btn" onclick="shiftContact(\''+x.id+'\',-1)">↑ 上へ</button><button class="btn" onclick="shiftContact(\''+x.id+'\',1)">↓ 下へ</button></div><button class="btn" onclick="closeLpMenu();openContactPick()">ここに連絡先を追加</button>':"")
   +(ct&&x.locked?"":'<button type="button" class="btn" onclick="lpAction(\'edit\')">編集する</button>'
   +'<button type="button" class="btn" onclick="lpAction(\'dup\')">複製する</button>'
   +'<button type="button" class="btn danger" onclick="lpAction(\'del\')">削除する（ゴミ箱へ）</button>')
@@ -4793,7 +4793,7 @@ function shiftContact(id,dir){const c=byId(data.contacts,id);if(!c||c.locked)ret
 function contactArchiveHTML(){const a=alive(data.contacts).filter(c=>c.archived);if(!a.length)return"";return '<div class="card"><p class="muted">アーカイブ済み連絡先</p>'+a.map(c=>'<div class="btns"><span class="grow">'+esc(c.name||"名前なし")+'</span><button class="btn small" onclick="toggleContactFlag(\''+c.id+'\',\'archived\')">解除</button></div>').join("")+"</div>"}
 function setContactColor(id,color){const c=byId(data.contacts,id);if(!c)return;c.color=c.color===color?"":color;c.updatedAt=Date.now();save();render()}
 function toggleContactLock(id){const c=byId(data.contacts,id);if(!c)return;c.locked=!c.locked;c.updatedAt=Date.now();ui.lpMenu=null;save();toast(c.locked?"ロック中":"ロック解除");render()}
-function saveContactRename(id){const c=byId(data.contacts,id);if(c&&c.locked)return;const v=(document.getElementById('rename-input')||{}).value||'';if(!c||!v.trim())return;c.name=v.trim();c.updatedAt=Date.now();save();toast('保存しました');render()}
+function saveContactRename(id){const c=byId(data.contacts,id);if(c&&c.locked)return;const v=(document.getElementById('contact-rename-input')||{}).value||'';if(!c||!v.trim())return;c.name=v.trim();c.updatedAt=Date.now();save();toast('保存しました');render()}
 function lpAction(action){
  const m=ui.lpMenu;if(!m)return;
  const{kind,id}=m;ui.lpMenu=null;
@@ -10967,19 +10967,19 @@ function nextMemoSortOrder(parentId){
 }
 function folderCreateSheetHTML(){
  const f=ui.folderCreate;if(!f)return "";
- let inner='<label class="field"><span>フォルダ名</span><input type="text" id="folder-name" placeholder="例：仕事" onkeydown="if(event.key===\'Enter\')saveFolderCreate()"></label>';
+ let inner='<label class="field"><span>フォルダ名</span><input type="text" id="folder-create-name" placeholder="例：仕事" onkeydown="if(event.key===\'Enter\')saveFolderCreate()"></label>';
  inner+='<div class="btns"><button type="button" class="btn blue" onclick="saveFolderCreate()">作る</button>'
   +'<button type="button" class="btn" onclick="ui.folderCreate=null;render()">キャンセル</button></div>';
  return editSheetHTML("📁 フォルダを作る","ui.folderCreate=null;render()",inner,null,"memo-add-top");
 }
 function openFolderCreate(scope,parentId){
  ui.folderCreate={scope:scope||"memo",parentId:parentId||""};
- ui._focusId="folder-name";render();
+ ui._focusId="folder-create-name";render();
 }
 function saveFolderCreate(){
  const f=ui.folderCreate;if(!f)return;
- const name=($("folder-name")?$("folder-name").value:"").trim();
- if(!name){alert("フォルダ名を入力してください");ui._focusId="folder-name";render();return}
+ const name=($("folder-create-name")?$("folder-create-name").value:"").trim();
+ if(!name){alert("フォルダ名を入力してください");ui._focusId="folder-create-name";render();return}
  const folder={id:uid(),name,parentId:f.parentId||"",scope:f.scope,deletedAt:null,stars:0,archived:false,locked:false,
   tags:[],color:"",sortOrder:nextMemoSortOrder(f.parentId||""),updatedAt:Date.now()};
  data.folders.push(folder);ui.folderCreate=null;markStage(80);save();toast("作成しました");render();
@@ -11781,7 +11781,7 @@ function openFolderEdit(id){
 function closeFolderEdit(){ui.folderEdit=null;render()}
 function syncFolderEdit(){
  if(!ui.folderEdit)return;
- if($("fe-name"))ui.folderEdit.name=$("fe-name").value;
+ const feName=$("fe-name")||$("fe-name-contact");if(feName)ui.folderEdit.name=feName.value;
  if($("fe-parent"))ui.folderEdit.parentId=$("fe-parent").value;
 }
 function saveFolderEdit(){
@@ -11834,7 +11834,7 @@ function folderEditHTML(){
  if(f.locked){
   h+='<p class="muted">「'+esc(f.name)+'」はロック中です。名前変更・移動・削除は、メモページでロックを解除してからできます。</p>';
  }else{
-  h+=(isContact?'<div class="btns mm-rename-row"><input type="text" id="fe-name" value="'+esc(e.name||"")+'"><button type="button" class="btn blue" onclick="saveFolderEdit()">保存</button></div>'+((f.stars||0)?'<p class="muted">重要度 '+'★'.repeat(f.stars)+'</p>':''):'<label class="field"><span>名前</span><input type="text" id="fe-name" value="'+esc(e.name||"")+'" onkeydown="if(event.key===\'Enter\'&&!event.isComposing)saveFolderEdit()"></label>')
+  h+=(isContact?'<div class="btns mm-rename-row"><input type="text" id="fe-name-contact" value="'+esc(e.name||"")+'"><button type="button" class="btn blue" onclick="saveFolderEdit()">保存</button></div>'+((f.stars||0)?'<p class="muted">重要度 '+'★'.repeat(f.stars)+'</p>':''):'<label class="field"><span>名前</span><input type="text" id="fe-name" value="'+esc(e.name||"")+'" onkeydown="if(event.key===\'Enter\'&&!event.isComposing)saveFolderEdit()"></label>')
    +'<label class="field"><span>入れるフォルダ</span><select id="fe-parent">'
    +'<option value=""'+(!e.parentId?" selected":"")+">なし（トップ）</option>"
    +aliveFolders(folderScope(f)).filter(x=>!desc.has(x.id))
@@ -13022,9 +13022,9 @@ function auditAdvice(r){
  a.push("例外15 未使用CSS候補のsize-1x2とsize-2x2は残す：理由は、ホーム変形で使うため。誤検出");
  a.push("例外16 未使用CSS候補のsize-prevとlines-prevとlength-newは残す：理由は、JSの式の一部でCSSではないため。誤検出");
  a.push("監査残り1 !importantの残す理由：文字16px維持、ボタンの高さ48px維持、動きを軽減する設定、夜モードの色を上書きするため");
- a.push("監査残り2 インラインstyleの理由：進み具合の幅％や色など、その場で変わる動的な値が中心。固定の余白は少しずつクラスへ移す");
+ a.push("監査残り2 インラインstyleの理由：74か所中46か所は進み具合の幅％・色・位置など動的な値、28か所は固定の余白などで実害なし。固定分は少しずつクラスへ移す");
  a.push("注意点：公開版を先に確認、データ構造を勝手に変えない、実機未確認を分ける、条件途中で始めない、まてで止まる、アドバイス小出ししない、お金の内部データ確認、同じ処理の全入口確認、構文チェックしてから公開、残課題まで会議室へ書く");
- a.push("監査残り3 重複ID候補の理由：folder-nameは連絡帳とメモで別画面、mm-url-openはURLありなしの出し分け、paste-backupは設定とバックアップで別画面。同時に表示されない");
+ a.push("監査残り3 重複ID候補の理由：bf-とesc(it.id)は動的ID、mm-url-openは編集画面と表示画面で別画面。同時に表示されない。folder-name・rename-input・fe-name・paste-backupは画面ごとにIDを分けた");
  a.push("UI自動チェック：固定ドック交差、浮きボタン重なり、不要スクロール、シート背面ドック干渉、残留選択枠をDOMで判定し、NG0件まで修正→再計測");
  a.push("実機でしか分からない崩れは未確認と書いてください");
  return a;
@@ -13040,7 +13040,7 @@ async function auditLoadFile(input){
   important:(text.match(/!important/g)||[]).length,
   inline:(text.match(/style=/g)||[]).length,dupIds:dup.size,
   unusedFnNames:[...text.matchAll(/function\s+([A-Za-z_$][\w$]*)\s*\(/g)].map(m=>m[1]).filter(n=>(text.match(new RegExp('\\b'+n+'\\b','g'))||[]).length<=1),
-  hash:[...text].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,0).toString(16),unusedCssNames:(()=>{const styles=[...text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join(' ');return [...new Set([...styles.matchAll(/\.([A-Za-z][\w-]*)/g)].map(m=>m[1]))].filter(c=>(text.match(new RegExp(c,'g'))||[]).length<=1).filter(c=>!['fillRect','jpg','searchParams','fromEntries','recognize','getSeconds','isContentEditable','toUpperCase','getRegistrations','unregister','length','prototype','jsdelivr'].includes(c))})(),dupIdNames:[...dup],sameWords:['お金','戻る','閉じる','保存'].map(w=>w+':'+(text.split(w).length-1)),deadButtons:(text.match(/onclick=""/g)||[]).length,moneyEntrances:['transferSourceId','validateTxBalance','showDupCheck'].map(w=>w+':'+(text.split(w).length-1))};
+  hash:[...text].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,0).toString(16),unusedCssNames:(()=>{const styles=[...text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join(' ');return [...new Set([...styles.matchAll(/\.([A-Za-z][\w-]*)/g)].map(m=>m[1]))].filter(c=>(text.match(new RegExp(c,'g'))||[]).length<=1).filter(c=>!['fillRect','jpg','searchParams','fromEntries','recognize','getSeconds','isContentEditable','toUpperCase','getRegistrations','unregister','length','prototype','jsdelivr'].includes(c))})(),dupIdNames:[...dup],sameWords:['お金','戻る','閉じる','保存'].map(w=>w+':'+(text.split(w).length-1)),deadButtons:(text.match(/<button[^>]*onclick=""/g)||[]).length,moneyEntrances:['transferSourceId','validateTxBalance','showDupCheck'].map(w=>w+':'+(text.split(w).length-1))};
  try{const prev=JSON.parse(localStorage.getItem(KEY+"-audit-prev")||"null");
   ui.auditDiff=prev?("前回との差分：容量 "+(ui.auditResult.size-prev.size)+"バイト、行数 "+(ui.auditResult.lines-prev.lines)):"初回監査です";
   ui.auditVerdict=prev&&prev.hash===ui.auditResult.hash?"前回と変わってないですね":"前回から変わっています";
@@ -13181,6 +13181,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.24","監査残り整理"],
  ["2026年12月25日","v10.40.23","連絡帳長押し有効化"],
  ["2026年12月25日","v10.40.22","保存ずれ対策"],
  ["2026年12月25日","v10.40.21","連絡帳カテゴリ完成"],
@@ -14202,8 +14203,8 @@ return '<h2>バックアップと復元</h2>'+customHolidayHTML()+'<div class="c
 +'<button class="btn primary full" onclick="exportBackup()">バックアップを保存</button>'
 +'<label class="field restore-file u-mt14" ><span>バックアップファイルから復元</span><input type="file" accept=".json,application/json" onchange="importBackup(this)"></label>'
 +'<button class="btn blue full" onclick="copyBackup()">バックアップをコピー</button>'
-+'<label class="field u-mt10" ><span>貼り付けて復元</span><textarea id="paste-backup" placeholder="コピーしたバックアップを貼り付け"></textarea></label>'
-+'<button class="btn yellow full" onclick="pasteImport()">貼り付けから復元</button>'
++'<label class="field u-mt10" ><span>貼り付けて復元</span><textarea id="paste-backup-page" placeholder="コピーしたバックアップを貼り付け"></textarea></label>'
++'<button class="btn yellow full" onclick="pasteImport(\'paste-backup-page\')">貼り付けから復元</button>'
 +beforeRestoreHTML()
 +'<button class="btn full" onclick="go(\'settings\')">設定へ戻る</button>'}
 function backupManualHTML(){return '<div class="card"><h3>バックアップ専用ページ</h3>'
@@ -14309,7 +14310,7 @@ function importBackup(input){
  const file=input.files[0];if(!file)return;
  file.text().then(applyImport).catch(()=>alert("読み込みに失敗しました"));
 }
-function pasteImport(){const v=$("paste-backup").value.trim();if(!v){alert("バックアップを貼り付けてください");return}applyImport(v)}
+function pasteImport(id){const v=($(id||"paste-backup")||{}).value?.trim()||"";if(!v){alert("バックアップを貼り付けてください");return}applyImport(v)}
 /* ---------- 初期化 ---------- */
 function ensureFields(){
  data=normalizeData(data);
