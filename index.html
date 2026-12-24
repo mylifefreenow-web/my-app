@@ -4135,7 +4135,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.34";
+const APP_VERSION="v10.40.35";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5084,7 +5084,7 @@ function render(){
   return '<button class="'+(active?"on":"")+'" onclick="'+act+'"><span class="ico">'+iosSVG(id,22,"currentColor")+'</span>'+esc(o[2])+'</button>'}).join("");
  $("nav").style.cssText=dockTabs().length===1&&dockTabs()[0]==="homebtn"?"background:transparent;border:0;box-shadow:none;bottom:calc(2px + env(safe-area-inset-bottom));padding-top:0;padding-bottom:0":"";
  const warn=saveFailureBannerHTML();
- const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:todoHTML,contacts:contactsHTML,settings:settingsHTML,settings2:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,quickinput:quickInputHTML,apps:appsHTML,budget:budgetHTML,speech:speechHTML,kaigishitsu:kaigishitsuHTML,audit:auditHTML,version:versionHTML,health:healthPageHTML,widgetroom:widgetRoomHTML,backup:backupPageHTML,sleep:healthPageHTML,condition:healthPageHTML};
+ const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:memoHTML,contacts:contactsHTML,settings:settingsHTML,settings2:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,quickinput:quickInputHTML,apps:appsHTML,budget:budgetHTML,speech:speechHTML,kaigishitsu:kaigishitsuHTML,audit:auditHTML,version:versionHTML,health:healthPageHTML,widgetroom:widgetRoomHTML,backup:backupPageHTML,sleep:healthPageHTML,condition:healthPageHTML};
  const appEl=$("app");
  if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
  const prevExSheet=appEl&&appEl.querySelector?appEl.querySelector(".todo-sheet.ex-sheet"):null;
@@ -6999,11 +6999,7 @@ function memoTodoItem(n){
   stars:noteImportance(n),folderId:n.folderId||"",sortOrder:typeof n.sortOrder==="number"?n.sortOrder:1e9,
   updatedAt:n.updatedAt||0};
 }
-function allTodoItems(){
- const normal=alive(data.todos).map(t=>({...t,isMemo:false,dueTime:typeof t.dueTime==="string"?t.dueTime:""}));
- const memos=data.notes.filter(n=>noteVisible(n)&&noteDueValid(n)).map(memoTodoItem);
- return normal.concat(memos);
-}
+function allTodoItems(){return []}
 function findTodoItem(id){return allTodoItems().find(t=>t.id===id)||null}
 function clearMemoDue(id){
  const n=byId(data.notes,id);if(!n)return;
@@ -11899,426 +11895,17 @@ function folderEditHTML(){
  return h;
 }
 
-/* ----- Todo ----- */
-function nextTodoSortOrder(folderId){
- const sibs=data.todos.filter(t=>!t.deletedAt&&(t.folderId||"")===(folderId||""));
- return sibs.length?Math.max(...sibs.map(t=>typeof t.sortOrder==="number"?t.sortOrder:0))+1:1;
-}
-function ensureTodoForm(){
- if(!ui.todoForm)ui.todoForm={id:"",text:"",due:"",dueTime:"",folderId:validFolderId(ui.todoFolderId,"memo")?ui.todoFolderId:"",stars:0,color:"",repeat:"none"};
- return ui.todoForm;
-}
-function syncTodoForm(){
- if(!ui.todoForm)return;
- if($("td-text"))ui.todoForm.text=$("td-text").value;
- if($("td-due"))ui.todoForm.due=$("td-due").value;
- if($("td-folder"))ui.todoForm.folderId=$("td-folder").value;
-}
-function setTodoDueQuick(v){ensureTodoForm();syncTodoForm();ui.todoForm.due=v;if(!v)ui.todoForm.dueTime="";render()}
-function pickTodoTime(t){ensureTodoForm();syncTodoForm();ui.todoForm.dueTime=t;if(t&&!ui.todoForm.due)ui.todoForm.due=today();render()}
-function pickTodoHour(hh){pickTodoTime(fmtTime(hh,0))}
-function pickTodoMinute(mm){ensureTodoForm();const p=parseTimeParts(ui.todoForm.dueTime);pickTodoTime(fmtTime(p?p.h:new Date().getHours(),mm))}
-function moveTodoCal(n){syncTodoForm();const[y,m]=(ui.todoCalMonth||today().slice(0,7)).split("-").map(Number);const d=new Date(y,m-1+n,1);ui.todoCalMonth=dstr(d).slice(0,7);render()}
-function pickTodoDate(ds){ensureTodoForm();syncTodoForm();ui.todoForm.due=ds;ui.todoCalMonth=ds.slice(0,7);render()}
-function todoCalendarHTML(selDate){
- const ym=ui.todoCalMonth||today().slice(0,7);
- const[y,m]=ym.split("-").map(Number);
- const first=new Date(y,m-1,1),last=new Date(y,m,0).getDate();
- let h='<div class="btns align-center"><button type="button" class="btn small" onclick="moveTodoCal(-1)">◀ 前の月</button><b class="month-label">'+y+"年"+m+'月</b><button type="button" class="btn small" onclick="moveTodoCal(1)">次の月 ▶</button></div>';
- h+='<div class="cal">'+[...DOW].map((d,i)=>'<span class="dow '+(i===0?"sun":i===6?"sat":"")+'">'+d+"</span>").join("");
- for(let i=0;i<first.getDay();i++)h+="<span></span>";
- for(let d=1;d<=last;d++){
-  const ds=ym+"-"+String(d).padStart(2,"0");
-  const dow=parseD(ds).getDay(),hol=HOLIDAYS[ds];
-  h+='<button type="button" title="'+(hol||"")+'" class="'+(ds===selDate?"sel":"")+(ds===today()?" today":"")+(hol?" holiday":"")+" "+(dow===0?"sun":dow===6?"sat":"")+'" onclick="pickTodoDate(\''+ds+"')\">"+d+(hol?'<span class="holname">'+esc(hol)+"</span>":"")+"</button>";
- }
- return h+"</div>";
-}
-function nextTodoDue(due,repeat){
- if(repeat==="daily")return addDays(due,1);
- if(repeat==="weekly")return addDays(due,7);
- if(repeat==="monthly"){
-  const[y,m,d]=due.split("-").map(Number);
-  const last=new Date(y,m+1,0).getDate();
-  return dstr(new Date(y,m,Math.min(d,last)));
- }
- return due;
-}
-function sortTodos(arr){
- const mode=ui.todoSort||"due";
- const dueKey=t=>t.due||"9999-12-31";
- return [...arr].sort((a,b)=>{
-  if(mode==="pri"&&(b.stars||0)!==(a.stars||0))return (b.stars||0)-(a.stars||0);
-  if(mode==="manual"){
-   const oa=typeof a.sortOrder==="number"?a.sortOrder:1e9;
-   const ob=typeof b.sortOrder==="number"?b.sortOrder:1e9;
-   if(oa!==ob)return oa-ob;
-   return folderPath(a.folderId).localeCompare(folderPath(b.folderId),"ja");
-  }
-  if(dueKey(a)!==dueKey(b))return dueKey(a)<dueKey(b)?-1:1;
-  const ta=a.dueTime||"99:99",tb=b.dueTime||"99:99";if(ta!==tb)return ta<tb?-1:1;
-  if((b.stars||0)!==(a.stars||0))return (b.stars||0)-(a.stars||0);
-  return (a.updatedAt||0)-(b.updatedAt||0);
- });
-}
-function todoMatchesFilter(t){
- const f=ui.todoFilter||"all";
- if(f==="all")return true;
- if(!t.due)return false;
- const d=diffDays(today(),t.due);
- if(f==="overdue")return d<0;
- if(f==="today")return d===0;
- if(f==="tomorrow")return d===1;
- if(f==="week")return d>=0&&d<=6;
- return true;
-}
-function todoDueSmall(t){
- if(!t.due)return null;
- const d=diffDays(today(),t.due),tm=t.dueTime?" "+t.dueTime:"";
- if(!t.done&&d<0)return{label:"期限切れ "+dateLabel(t.due)+tm,cls:"due-over"};
- if(d===0)return{label:"今日"+tm,cls:t.done?"":"due-today"};
- if(d===1)return{label:"明日"+tm,cls:""};
- if(d===-1)return{label:"昨日"+tm,cls:t.done?"":"due-over"};
- return{label:dateLabel(t.due)+tm,cls:""};
-}
-function todoRowHTML(t,showPath){
- const due=todoDueSmall(t);
- let h='<div class="row todoline2'+(t.done?" done":"")+'"'+(t.isMemo?"":lpAttrs("todo",t.id))+(t.isMemo?"":' ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'todo\',\''+t.id+'\')"')+'>'
-  +'<button type="button" class="todocheck'+(t.done?" done":"")+'"'
-  +(t.color?' style="--checkc:'+esc(t.color)+'"':"")
-  +' aria-label="'+(t.done?"未完了に戻す":"完了にする")+'" '
-  +'onclick="confirmToggleTodo(\''+t.id+'\')">'+(t.done?"✓":"")+"</button>"
-  +'<span class="grow"><button type="button" class="todotap2" onclick="editTodo(\''+t.id+'\')" '
-  +'aria-label="'+(t.isMemo?"メモを開く":"Todoを編集")+'">'
-  +(t.isMemo?'<span class="tagchip memo">メモ</span> ':"")
-  +"<b>"+esc(t.text)+"</b>"
-  +(t.stars?' <span class="stars memo-stars">'+"★".repeat(t.stars)+"</span>":"")
-  +(due?'<span class="duesmall '+due.cls+'">'+esc(due.label)
-    +(t.repeat&&t.repeat!=="none"?"　繰り返し："+({daily:"毎日",weekly:"毎週",monthly:"毎月"}[t.repeat]||""):"")+"</span>":"")
-  +(showPath&&t.folderId?'<span class="duesmall">フォルダ：'+esc(folderPath(t.folderId))+"</span>":"")
-  +"</button></span>";
- if((ui.todoSort||"due")==="manual"&&!t.done&&!t.isMemo)
-  h+='<span class="todoacts">'
-   +'<button class="btn small" aria-label="上へ" onclick="moveTodo(\''+t.id+'\',-1)">↑</button>'
-   +'<button class="btn small" aria-label="下へ" onclick="moveTodo(\''+t.id+'\',1)">↓</button></span>';
- return h+"</div>";
-}
-function todoOpenCountIn(folderId){
- const ids=folderDescIds(folderId);
- return allTodoItems().filter(t=>!t.done&&ids.has(t.folderId)).length;
-}
-function todoTabsHTML(curId,all){
- const open=all.filter(t=>!t.done);
- const dueN=open.filter(t=>t.due).length;
- const todayN=open.filter(t=>t.due&&t.due<=today()).length;
- const special=ui.todoView==="list"&&!curId;
- let h='<div class="todo-tabs scroll-tabs" role="tablist" aria-label="Todoのリスト">';
- h+='<button type="button" class="todo-tab" aria-label="カレンダー" onclick="go(\'timeline\')">カレンダー</button>';
- h+='<button type="button" class="todo-tab'+(special&&ui.todoFilter==="due"?" on":"")+'" onclick="todoShowFilter(\'due\')">期限付き<b>'+dueN+"</b></button>";
- h+='<button type="button" class="todo-tab'+(special&&ui.todoFilter==="today"?" on":"")+'" onclick="todoShowFilter(\'today\')">今日<b>'+todayN+"</b></button>";
- for(const f of aliveFolders("memo")){
-  const label=(f.parentId?"↳ ":"")+f.name;
-  h+='<button type="button" class="todo-tab'+(curId===f.id?" on":"")+'" onclick="openTodoFolder(\''+f.id+'\')">'
-   +esc(label)+"<b>"+todoOpenCountIn(f.id)+"</b></button>";
- }
- return h+"</div>";
-}
-function todoShowFilter(f){
- ui.todoView="list";ui.todoFolderId="";ui.todoQuery="";ui.todoFilter=f;ui.todoMenuOpen=false;render();window.scrollTo(0,0);
-}
-function todoMenuHTML(all){
- if(!ui.todoMenuOpen)return "";
- const open=all.filter(t=>!t.done);
- const dueN=open.filter(t=>t.due).length;
- const todayN=open.filter(t=>t.due&&t.due<=today()).length;
- const trashN=data.todos.filter(t=>t.deletedAt).length;
- let h='<div class="todo-menu"><h3>メニュー</h3>';
- h+='<button type="button" class="mrow" onclick="go(\'timeline\')">カレンダー</button>';
- h+='<button type="button" class="mrow" onclick="todoShowFilter(\'due\')">期限付き<span class="cnt">'+dueN+"</span></button>";
- h+='<button type="button" class="mrow" onclick="todoShowFilter(\'today\')">今日<span class="cnt">'+todayN+"</span></button>";
- h+='<button type="button" class="mrow" onclick="ui.todoView=\'trash\';ui.todoMenuOpen=false;render()">ゴミ箱<span class="cnt">'+trashN+"</span></button>";
- h+="<h3>作成したリスト</h3>";
- const folders=aliveFolders("memo");
- if(!folders.length)h+='<p class="muted margin-6-2">リストはまだありません。下の「リストを追加」から作れます。</p>';
- for(const f of folders){
-  h+='<div class="mrow-wrap"><button type="button" class="mrow" onclick="openTodoFolder(\''+f.id+'\')">☰ '+esc(folderPath(f.id))
-   +'<span class="cnt">'+todoOpenCountIn(f.id)+'</span></button>'
-   +'<button type="button" class="listeditbtn" aria-label="「'+esc(f.name)+'」リストを編集" onclick="openFolderEdit(\''+f.id+'\')">編集</button></div>';
- }
- h+='<button type="button" class="mrow blue-strong" onclick="openTodoListForm()">＋ リストを追加</button>';
- return h+"</div>";
-}
-function openTodoListForm(){
- ui.todoListForm={name:"",parentId:validFolderId(ui.todoFolderId,"memo")?ui.todoFolderId:"",pos:"last",sort:ui.todoSort||"due"};
- ui.todoMenuOpen=false;ui._focusId="tl-name";render();window.scrollTo(0,0);
-}
-function syncTodoListForm(){
- if(!ui.todoListForm)return;
- if($("tl-name"))ui.todoListForm.name=$("tl-name").value;
- if($("tl-parent"))ui.todoListForm.parentId=$("tl-parent").value;
- if($("tl-pos"))ui.todoListForm.pos=$("tl-pos").value;
- if($("tl-sort"))ui.todoListForm.sort=$("tl-sort").value;
-}
-function saveTodoList(){
- syncTodoListForm();
- const f=ui.todoListForm,name=(f.name||"").trim();
- if(!name){alert("リスト名を入力してください");return}
- const parentId=validFolderId(f.parentId,"memo")?f.parentId:"";
- const sibs=folderChildren(parentId);
- let order;
- if(f.pos==="first")order=sibs.length?Math.min(...sibs.map(x=>folderOrderValue(x)))-1:0;
- else order=sibs.length?Math.max(...sibs.map(x=>folderOrderValue(x)))+1:0;
- const folder={id:uid(),name,parentId,scope:"memo",deletedAt:null,stars:0,archived:false,locked:false,tags:[],color:"",
-  sortOrder:order,updatedAt:Date.now()};
- data.folders.push(folder);
- if(["due","pri","manual"].includes(f.sort))ui.todoSort=f.sort;
- ui.todoListForm=null;ui.todoView="list";
- save();toast("リストを作りました");
- openTodoFolder(folder.id);
-}
-function todoListFormHTML(){
- const f=ui.todoListForm;
- let h='<div class="card"><h2 class="h2">リストの追加</h2>'
-  +'<label class="field"><span>リスト名</span><input type="text" id="tl-name" placeholder="例：やること" value="'+esc(f.name||"")+'" '
-  +'onkeydown="if(event.key===\'Enter\'&&!event.isComposing)saveTodoList()"></label>'
-  +'<label class="field"><span>フォルダ</span><select id="tl-parent">'
-  +folderOptionsHTML(f.parentId||"",true,"なし")+"</select></label>"
-  +'<label class="field"><span>リストの挿入位置</span><select id="tl-pos">'
-  +'<option value="last"'+(f.pos!=="first"?" selected":"")+'>最後尾</option>'
-  +'<option value="first"'+(f.pos==="first"?" selected":"")+'>先頭</option></select></label>'
-  +'<label class="field"><span>Todoの並び順</span><select id="tl-sort">'
-  +[["due","期限順"],["pri","重要度順"],["manual","手動"]]
-   .map(([v,l])=>'<option value="'+v+'"'+(f.sort===v?" selected":"")+">"+l+"</option>").join("")
-  +"</select></label>"
-  +'<div class="formactions"><button class="btn primary" onclick="saveTodoList()">保存</button>'
-  +'<button class="btn" onclick="ui.todoListForm=null;render()">戻る</button></div></div>';
- return h;
-}
-function todoTrashHTML(){
- const items=data.todos.filter(t=>t.deletedAt)
-  .sort((a,b)=>String(b.deletedAt).localeCompare(String(a.deletedAt)));
- let h='<div class="todo-subbar"><button class="btn small" onclick="ui.todoView=\'list\';render()">‹ 戻る</button>'
-  +'<b>ゴミ箱 '+items.length+"件</b>"
-  +(items.length?'<button class="btn small danger" onclick="purgeAllTodoTrash()">全部削除</button>':"")+"</div>"
-  +'<p class="muted">削除から30日たつと、自動で完全に削除されます。</p>'
-  +(items.length?trashSelBarHTML("todo",items.length):"")+'<div class="todo-list">';
- if(!items.length)h+=emptyHTML("ゴミ箱は空です。");
- for(const t of items){
-  const selKey="todo:todo:"+t.id;
-  h+='<div class="row todoline2"><input type="checkbox" class="trash-check" aria-label="選ぶ" '+(trashSelData()[selKey]?"checked":"")+' onchange="toggleTrashSel(\''+selKey+'\',this.checked)"><span class="grow u-tal" ><b>'+esc(t.text)+"</b>"
-   +'<span class="duesmall">'+esc(String(t.deletedAt).slice(0,10))+" に削除</span></span>"
-   +'<span class="todoacts"><button class="btn small" onclick="restoreMemoItem(\'todo\',\''+t.id+'\')">戻す</button>'
-   +'<button class="btn small danger" onclick="purgeMemoItem(\'todo\',\''+t.id+'\')">完全に削除</button></span></div>';
- }
- return h+"</div>";
-}
-function purgeAllTodoTrash(){
- const n=data.todos.filter(t=>t.deletedAt).length;
- if(!n){toast("ゴミ箱は空です");return}
- if(!cfm("ゴミ箱のTodo "+n+"件を全部完全に削除しますか？\n元に戻せません。",()=>purgeAllTodoTrash()))return;
- data.todos=data.todos.filter(t=>!t.deletedAt);
- save();toast("ゴミ箱を全部削除しました");render();
-}
-function trashDoneTodos(){
- const done=alive(data.todos).filter(t=>t.done);
- if(!done.length){toast("完了済みのTodoはありません");return}
- if(!cfm("完了済みのTodo "+done.length+"件を削除しますか？",()=>trashDoneTodos()))return;
- const now=new Date().toISOString();
- for(const t of done){t.deletedAt=now;t.updatedAt=Date.now()}
- save();toast("ゴミ箱へ移しました");render();
-}
-/* v10.8.0: 食事・運動と同じく、下の＋から何を追加するか選ぶ */
-function openTodoPick(){ui.todoAddOpen=true;render()}
-function closeTodoPick(){ui.todoAddOpen=false;render()}
-function pickTodoAdd(kind){
- ui.todoAddOpen=false;
- if(kind==="list"){openTodoListForm();return}
- openTodoAdd();
-}
-function todoAddSheetHTML(){
- const cur=validFolderId(ui.todoFolderId,"memo")?byId(data.folders,ui.todoFolderId):null;
- const inner='<p class="muted u-mb12" >何を追加しますか？'+(cur?'（いま「'+esc(cur.name)+'」の中）':"")+"</p>"
-  +'<div class="grid2">'
-  +'<button type="button" class="catbtn mealcard chip-green" onclick="pickTodoAdd(\'todo\')"><b>Todo</b><small>やることを追加</small></button>'
-  +'<button type="button" class="catbtn mealcard chip-orange" onclick="pickTodoAdd(\'list\')"><b>リスト</b></button>'
-  +"</div>";
- return editSheetHTML("✅ 追加する","closeTodoPick()",inner);
-}
-function openTodoAdd(){
- ui.todoView="list";
- ui.todoForm={id:"",text:"",due:"",dueTime:"",folderId:validFolderId(ui.todoFolderId,"memo")?ui.todoFolderId:"",stars:0,color:"",repeat:"none"};
- ui.todoFormOpen=true;ui.todoCalMonth=today().slice(0,7);ui._focusId="td-text";render();
-}
-function todoHTML(){
- const curId=validFolderId(ui.todoFolderId,"memo")?ui.todoFolderId:"";
- if(ui.todoFolderId&&!curId)ui.todoFolderId="";
- const q=(ui.todoQuery||"").trim();
- const filtering=!!q||!["all","due","today"].includes(ui.todoFilter||"all")&&ui.todoFilter!=="all";
- const all=allTodoItems();
- let scoped=all.filter(t=>{
-  if(q&&!normJP(t.text+" "+folderPath(t.folderId)).includes(normJP(q)))return false;
-  if(ui.todoFilter==="due")return !!t.due;
-  if(ui.todoFilter==="today")return !!t.due&&t.due<=today();
-  if(!todoMatchesFilter(t))return false;
-  if(q)return true;
-  if(curId)return folderDescIds(curId).has(t.folderId||"");
-  return true;
- });
- const openList=sortTodos(scoped.filter(t=>!t.done));
- const doneList=scoped.filter(t=>t.done).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
- let h=pageHeadHTML("✅","Todo");
- h+=memoTodoSegHTML();
- h+=todoTabsHTML(curId,all);
- if(ui.todoListForm)return h+todoListFormHTML();
- if(ui.todoView==="trash")return h+todoTrashHTML();
- /* 編集（並び・検索）／その他（メニュー） */
- h+='<div class="todo-subbar">'
-  +'<button class="btn small" aria-expanded="'+(!!ui.todoEditList)+'" onclick="ui.todoEditList=!ui.todoEditList;render()">編集</button>'
-  +(curId?'<button class="btn small" onclick="openFolderEdit(\''+curId+'\')">リスト編集</button>':"")
-  +'<span class="sp"></span>'
-  +'<button class="btn small" aria-expanded="'+(!!ui.todoMenuOpen)+'" onclick="ui.todoMenuOpen=!ui.todoMenuOpen;render()">その他</button></div>';
- h+=todoMenuHTML(all);
- if(ui.todoEditList){
-  h+='<div class="mm-search"><input type="search" id="todo-q" placeholder="Todoを検索" value="'+esc(ui.todoQuery||"")+'" '
-   +'oninput="ui.todoQuery=this.value;render();const e=document.getElementById(\'todo-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}"></div>';
-  h+='<label>並び：<select onchange="ui.todoSort=this.value;render()">'
-   +[["due","期限順"],["pri","重要度順"],["manual","手動"]].map(([id,label])=>'<option value="'+id+'"'+((ui.todoSort||"due")===id?" selected":"")+">"+label+"</option>").join("")
-   +"</select></label>";
-  if(curId)h+='<div class="chips"><button type="button" class="chip" onclick="openTodoListForm()">＋ このリストの中にリストを作る</button></div>';
- }
- if(curId&&!q)h+=folderCrumbHTML(curId,"todo");
- /* 追加・編集シート（＋ボタン／行タップで下から開く） */
- if(ui.todoFormOpen){
-  const f=ensureTodoForm();
-  const palette=["","#5aa7c2","#3da97c","#e09a4e","#dd6f6a","#8a76d6","#d97bb5","#9aa7ba"];
-  h+='<div class="todo-sheet-back" onclick="ui.todoForm=null;ui.todoFormOpen=false;render()"></div>'
-   +'<div class="todo-sheet" role="dialog" aria-label="'+(f.id?"Todoを編集":"Todoを追加")+'">'
-   +'<div class="todo-sheet-head"><b>'+(f.id?"Todoを編集":"Todoを追加")+'</b></div>'
-   +'<label class="field"><span>内容</span><input type="text" id="td-text" placeholder="例：提出する" value="'+esc(f.text||"")+'" '
-   +'onkeydown="if(event.key===\'Enter\'&&!event.isComposing)saveTodo()"></label>'
-   +'<div class="field"><span>色</span><div class="todo-colors">'
-   +palette.map(c=>'<button type="button" class="todo-color'+((f.color||"")===c?" on":"")+'" '
-     +'style="background:'+(c||"var(--surface)")+';'+(c?"":"border-color:var(--line)")+'" '
-     +'aria-label="'+(c?"色を選ぶ":"色なし")+'" onclick="syncTodoForm();ui.todoForm.color=\''+c+'\';render()"></button>').join("")
-   +"</div></div>"
-   +'<div class="field"><span>期限'+helpBtn("todoDue")+'</span>'+helpBox("todoDue")
-   +'<select onchange="setTodoDueQuick(this.value)">'
-   +[["今日",today()],["明日",addDays(today(),1)],["期限なし",""]].map(([label,v])=>'<option value="'+v+'"'+((f.due||"")===v?" selected":"")+">"+label+"</option>").join("")
-   +"</select>"+todoCalendarHTML(f.due||"")+"</div>"
-   +'<label class="field"><span>繰り返し</span><select onchange="syncTodoForm();ui.todoForm.repeat=this.value;render()">'
-   +[["none","繰り返さない"],["daily","毎日"],["weekly","毎週"],["monthly","毎月"]].map(([id,name])=>'<option value="'+id+'"'+((f.repeat||"none")===id?" selected":"")+">"+name+"</option>").join("")
-   +"</select></label>"
-   +'<div class="field"><span>期限の時刻（任意）（'+(f.dueTime||"時刻なし")+'）</span>'
-   +timePickerHTML(f.dueTime||"","pickTodoHour(","pickTodoMinute(","pickTodoTime('')")
-   +'</div>'
-   +'<label class="field"><span>リスト（フォルダ）'+helpBtn("contactFolder")+'</span>'+helpBox("contactFolder")+'<select id="td-folder">'
-   +folderOptionsHTML(f.folderId||"",true)+"</select></label>"
-   +starPickerHTML("todoForm",f.stars||0)
-   +'<div style="display:flex;align-items:center;gap:12px;margin-top:16px">'+(f.id?'<button type="button" class="iconbtn" aria-label="このTodoを削除" onclick="deleteTodo(\''+f.id+'\')">🗑</button>':'')+'<button type="button" class="savebtn" onclick="saveTodo()">'+(f.id?"保存":"追加")+'</button></div>'
-   +"</div>";
- }
- /* 本文：丸チェック＋文字だけのシンプルな行 */
- h+='<div class="todo-list">';
- h+=openList.length?openList.map(t=>todoRowHTML(t,!curId&&!!t.folderId)).join("")
-  :emptyHTML("未完了のTodoはありません。下の＋から追加できます。");
- h+="</div>";
- if(doneList.length){
-  h+='<div class="todo-donehead"><button class="btn small" onclick="ui.todoDoneOpen=!ui.todoDoneOpen;render()">'
-   +(ui.todoDoneOpen?"▾":"▸")+" 完了済み "+doneList.length+"件</button></div>";
-  if(ui.todoDoneOpen)h+='<div class="todo-list">'+doneList.map(t=>todoRowHTML(t,!curId&&!!t.folderId)).join("")+"</div>";
- }
- /* 下部：ゴミ箱（完了済みを移す）と＋（左利き向けに左寄せ） */
- h+='<div class="todo-bottombar">'
-  +'<button type="button" class="todo-addbtn" aria-label="Todo・リストを追加" onclick="openTodoPick()">＋</button>'
-  +'<button type="button" class="todo-trashbtn" aria-label="完了済みをゴミ箱へ" onclick="trashDoneTodos()">🗑</button>'
-  +"</div>";
- if(ui.todoAddOpen)h+=todoAddSheetHTML();
- return h+folderEditHTML();
-}
-function openTodoFolder(id){
- if(!validFolderId(id,"memo"))return;
- ui.todoView="list";ui.todoMenuOpen=false;
- ui.todoFolderId=id;ui.todoQuery="";ui.todoFilter="all";
- if(ui.todoForm&&!ui.todoForm.id)ui.todoForm.folderId=id;
- render();window.scrollTo(0,0);
-}
-function todoBack(){
- const cur=byId(data.folders,ui.todoFolderId);
- ui.todoFolderId=cur?(cur.parentId||""):"";
- render();window.scrollTo(0,0);
-}
-function saveTodo(){
- ensureTodoForm();syncTodoForm();
- const f=ui.todoForm,text=(f.text||"").trim();
- if(!text){alert("Todoを入力してください");return}
- const folderId=validFolderId(f.folderId,"memo")?f.folderId:"";
- if(f.id){
-  const t=byId(data.todos,f.id);
-  if(t)Object.assign(t,{text,due:f.due||"",dueTime:f.due?(f.dueTime||""):"",folderId,stars:f.stars||0,color:f.color||"",repeat:f.due?(f.repeat||"none"):"none",updatedAt:Date.now()});
- }else{
-  data.todos.push({id:uid(),folderId,text,done:false,due:f.due||"",dueTime:f.due?(f.dueTime||""):"",stars:f.stars||0,color:f.color||"",repeat:f.due?(f.repeat||"none"):"none",
-   sortOrder:nextTodoSortOrder(folderId),deletedAt:null,updatedAt:Date.now()});
- }
- ui.todoForm=null;ui.todoFormOpen=false;if(!f.id)markStage(81);save();celebrate("Todoを保存しました");render();
-}
-function toggleTodo(id){
- if(isMemoTodoId(id)){
-  const n=byId(data.notes,id.slice(5));if(!n)return;
-  if(n.locked){toast("ロック中のメモです。メモを開いて解除してください");return}
-  const wasDone=!!n.todoDone;
-  n.todoDone=!n.todoDone;n.updatedAt=Date.now();if(n.todoDone)markStage(82);save();render();
-  if(n.todoDone)undoCompleteToast("完了にしました",{kind:"todo",id,done:wasDone});
-  return;
- }
- const t=byId(data.todos,id);if(!t)return;
- if(!t.done&&t.due&&t.repeat&&t.repeat!=="none"){
-  const prevDue=t.due;
-  t.due=nextTodoDue(t.due,t.repeat);t.updatedAt=Date.now();markStage(82);save();render();
-  undoCompleteToast("完了。次は "+dateLabel(t.due)+" です",{kind:"todo",id,done:false,due:prevDue});
-  return;
- }
- const wasDone=!!t.done,prevDue=t.due;
- t.done=!t.done;t.updatedAt=Date.now();if(t.done)markStage(82);save();render();
- if(t.done)undoCompleteToast("完了にしました",{kind:"todo",id,done:wasDone,due:prevDue});
-}
-function confirmToggleTodo(id){
- /* v10.28.201: 確認のOKが押せない環境があるため、確認ダイアログをやめた。完了にすると「取り消す」付きの通知が出る */
- const x=findTodoItem(id);if(!x)return;
- toggleTodo(id);
-}
-function deleteTodoFromSched(id){
- if(isMemoTodoId(id)){
-  const x=findTodoItem(id);
-  if(!cfm("Todo「"+((x&&x.text)||"")+"」を削除しますか？\nメモ自体は残り、期限だけ外れます。",()=>deleteTodoFromSched(id)))return;
-  clearMemoDue(id.slice(5));return;
- }
- deleteTodo(id);
-}
-function editTodo(id){
- if(isMemoTodoId(id)){openNote(id.slice(5));return}
- const t=byId(data.todos,id);if(!t)return;
- ui.todoForm={id:t.id,text:t.text,due:t.due||"",dueTime:t.dueTime||"",folderId:t.folderId||"",stars:t.stars||0,color:t.color||"",repeat:t.repeat||"none"};
- ui.todoFormOpen=true;ui.todoView="list";ui.todoCalMonth=(t.due||today()).slice(0,7);
- tab="todo";rememberMemoTodoSide("todo");render();window.scrollTo(0,0);
-}
-function deleteTodo(id){
- const t=byId(data.todos,id);if(!t)return;
- if(!confirmDelete("Todo「"+t.text+"」"+(isValidDateString(t.due)?"（期限 "+dateLabel(t.due)+"）":""),"内容と期限が消えます",undefined,()=>deleteTodo(id)))return;
- t.deletedAt=new Date().toISOString();t.updatedAt=Date.now();markStage(83);
- if(ui.todoForm&&ui.todoForm.id===id){ui.todoForm=null;ui.todoFormOpen=false}
- save();render();undoDeleteToast([{coll:"todos",id}]);
-}
-function moveTodo(id,dir){
- const t=byId(data.todos,id);if(!t)return;
- const sibs=sortTodos(alive(data.todos).filter(x=>!x.done&&(x.folderId||"")===(t.folderId||"")));
- /* sortTodosは現在の並び設定に依存するため、手動順で並べ直す */
- sibs.sort((a,b)=>((typeof a.sortOrder==="number"?a.sortOrder:1e9)-(typeof b.sortOrder==="number"?b.sortOrder:1e9)));
- const idx=sibs.findIndex(x=>x.id===id),next=idx+dir;
- if(idx<0||next<0||next>=sibs.length)return;
- const tmp=sibs[idx];sibs[idx]=sibs[next];sibs[next]=tmp;
- sibs.forEach((x,i)=>{x.sortOrder=i+1});
- t.updatedAt=Date.now();save();render();
-}
+/* Todoは削除済み */
+function nextTodoSortOrder(){return 1}
+function sortTodos(a){return a}
+function toggleTodo(){}
+function confirmToggleTodo(){}
+function editTodo(){}
+function deleteTodo(){}
+function deleteTodoFromSched(){}
+function moveTodo(){}
+function openTodoFolder(){}
+function todoBack(){}
 
 /* ----- 連絡帳 ----- */
 function contactCatsSorted(){return [...(data.contactCats||[])].sort((a,b)=>(a.order||0)-(b.order||0)||String(a.name||"").localeCompare(String(b.name||""),"ja"))}
@@ -12831,8 +12418,8 @@ if(!data.deviceChecks||typeof data.deviceChecks!=="object"||Array.isArray(data.d
 return data.deviceChecks;
 }
 
-const TUTORIAL_STAGES=["プロフィールを入れる", "体重を入れる", "予定を1件作る", "予定を編集する", "予定を完了にする", "予定をゴミ箱から戻す", "予定を完全に削除する", "繰り返し予定を作る", "終日予定を作る", "予定にメモを付ける", "カレンダーで予定を見る", "NOW表示を確認する", "予定の重なり確認を見る", "予定を検索する", "タイムラインで予定を見る", "予定をキャンセルする", "予定の時刻を変更する", "予定のカテゴリを変える", "明日の予定を作る", "予定を全部確認する", "朝食を記録する", "昼食を記録する", "夕食を記録する", "間食を記録する", "食事を編集する", "食事を削除する", "写真を付ける", "写真を消す", "セットを保存する", "セットを使う", "カロリー残りを見る", "食事を検索する", "昨日の食事を見る", "食事をキャンセルする", "食事を確認する", "運動を記録する", "運動を編集する", "運動を削除する", "散歩を記録する", "筋トレを記録する", "水を1杯飲む", "水を減らす", "水の目標を見る", "体重を記録する", "体重を編集する", "運動を検索する", "インサイトで運動を見る", "運動をキャンセルする", "水をキャンセルする", "運動を確認する", "生活保護費を銀行に入れる", "工賃を現金に入れる", "現金で支出する", "銀行から支出する", "PayPayで支出する", "PayPay不足分ちょうどチャージ", "PayPay不足+5,000円チャージ", "お金を編集して残高差額を見る", "お金を削除して残高が戻る", "銀行→PayPay振替", "銀行→現金振替", "現金→銀行振替", "現金→PASMO振替", "現金→業務スーパー振替", "現金→エコス振替", "同額・振替先違いを2件記録", "同じ振替を今回も追加", "同じ振替を既存記録を修正", "家賃・管理費を一括で引く", "引き落とし3件の累積残高を見る", "実質あと使える額を見る", "残高の内訳を見る", "初期残高を入れる", "月を切り替えて集計を見る", "お金を確認する（戻るは左上）", "メモを作る", "メモを編集する", "メモを削除する", "メモをゴミ箱から戻す", "フォルダを作る", "Todoを作る", "Todoを完了にする", "Todoを削除する", "連絡帳を見る", "メモを確認する", "かんたん入力で水と言う", "かんたん入力で予定を作る", "かんたん入力で食事を作る", "かんたん入力でお金を作る（口座が絞られているか）", "かんたん入力をキャンセルする", "インサイトを見る", "昨日の振り返りを見る", "振り返りをコピーする", "検索する", "全体を確認する（確認画面が1画面に収まるか）", "バックアップを保存する", "バックアップをコピーする", "復元する", "再起動して記録を見る", "全部確認する","実機：連絡帳カテゴリ追加・名前変更・削除・並び替え","実機：連絡先長押しタグ・ピン・アーカイブ・移動・上下・ロック","実機：メモ画像拡大と戻る","実機：連絡先詳細シート電話・地図・URL・編集","実機：予定に連絡先選択と休業メモ警告","実機：連絡帳設定シートと戻る","実機：メモ帳と連絡帳の行の見た目","実機：カテゴリ別フォーム全カテゴリ","実機：フォルダ選択シート連絡先・メモ作成","実機：メモカテゴリ並び替え","実機：自動更新・バックアップ復元・夜モード","実機：ホームウィジェット複数配置と全部ON/OFF","実機：ドック・◯ボタン切替とフォルダ化アイコン","実機：NOWカード・期間タブ・予定追加編集削除完了","実機：繰り返し・終日・祭日非表示","実機：食事記録セット保存・写真","実機：運動記録ヘッダー・保存","実機：体重・水分入力とグラフ","実機：お金収入支出振替と再読み込み後残高","実機：PayPayチャージ・受け取り・重複確認","実機：お金5タブと引き落とし予定","実機：簡易家計簿とスクショ読み取り","実機：残高不足アラート","実機：設定とプロフィール分離・ドロワー","実機：チュートリアルON/OFFと未読バッジ","実機：かんたん入力","実機：自動更新通知・画面復元・下書き復帰","実機：違うアプリのバックアップは止まる","実機：夜モードで文字が読める","実機：保存してすぐ閉じて開き直す","実機：全画面ボタン全部押し","実機：全部確認する"];
-const TUTORIAL_GROUPS=[["予定",20],["食事",15],["運動・水",15],["お金",25],["メモ・Todo",10],["かんたん入力・インサイト",10],["保存・復元",5],["実機テスト",32]];
+const TUTORIAL_STAGES=["プロフィールを入れる", "体重を入れる", "予定を1件作る", "予定を編集する", "予定を完了にする", "予定をゴミ箱から戻す", "予定を完全に削除する", "繰り返し予定を作る", "終日予定を作る", "予定にメモを付ける", "カレンダーで予定を見る", "NOW表示を確認する", "予定の重なり確認を見る", "予定を検索する", "タイムラインで予定を見る", "予定をキャンセルする", "予定の時刻を変更する", "予定のカテゴリを変える", "明日の予定を作る", "予定を全部確認する", "朝食を記録する", "昼食を記録する", "夕食を記録する", "間食を記録する", "食事を編集する", "食事を削除する", "写真を付ける", "写真を消す", "セットを保存する", "セットを使う", "カロリー残りを見る", "食事を検索する", "昨日の食事を見る", "食事をキャンセルする", "食事を確認する", "運動を記録する", "運動を編集する", "運動を削除する", "散歩を記録する", "筋トレを記録する", "水を1杯飲む", "水を減らす", "水の目標を見る", "体重を記録する", "体重を編集する", "運動を検索する", "インサイトで運動を見る", "運動をキャンセルする", "水をキャンセルする", "運動を確認する", "生活保護費を銀行に入れる", "工賃を現金に入れる", "現金で支出する", "銀行から支出する", "PayPayで支出する", "PayPay不足分ちょうどチャージ", "PayPay不足+5,000円チャージ", "お金を編集して残高差額を見る", "お金を削除して残高が戻る", "銀行→PayPay振替", "銀行→現金振替", "現金→銀行振替", "現金→PASMO振替", "現金→業務スーパー振替", "現金→エコス振替", "同額・振替先違いを2件記録", "同じ振替を今回も追加", "同じ振替を既存記録を修正", "家賃・管理費を一括で引く", "引き落とし3件の累積残高を見る", "実質あと使える額を見る", "残高の内訳を見る", "初期残高を入れる", "月を切り替えて集計を見る", "お金を確認する（戻るは左上）", "メモを作る", "メモを編集する", "メモを削除する", "メモをゴミ箱から戻す", "フォルダを作る", "リストを作る", "リストを完了にする", "リストを削除する", "連絡帳を見る", "メモを確認する", "かんたん入力で水と言う", "かんたん入力で予定を作る", "かんたん入力で食事を作る", "かんたん入力でお金を作る（口座が絞られているか）", "かんたん入力をキャンセルする", "インサイトを見る", "昨日の振り返りを見る", "振り返りをコピーする", "検索する", "全体を確認する（確認画面が1画面に収まるか）", "バックアップを保存する", "バックアップをコピーする", "復元する", "再起動して記録を見る", "全部確認する","実機：連絡帳カテゴリ追加・名前変更・削除・並び替え","実機：連絡先長押しタグ・ピン・アーカイブ・移動・上下・ロック","実機：メモ画像拡大と戻る","実機：連絡先詳細シート電話・地図・URL・編集","実機：予定に連絡先選択と休業メモ警告","実機：連絡帳設定シートと戻る","実機：メモ帳と連絡帳の行の見た目","実機：カテゴリ別フォーム全カテゴリ","実機：フォルダ選択シート連絡先・メモ作成","実機：メモカテゴリ並び替え","実機：自動更新・バックアップ復元・夜モード","実機：ホームウィジェット複数配置と全部ON/OFF","実機：ドック・◯ボタン切替とフォルダ化アイコン","実機：NOWカード・期間タブ・予定追加編集削除完了","実機：繰り返し・終日・祭日非表示","実機：食事記録セット保存・写真","実機：運動記録ヘッダー・保存","実機：体重・水分入力とグラフ","実機：お金収入支出振替と再読み込み後残高","実機：PayPayチャージ・受け取り・重複確認","実機：お金5タブと引き落とし予定","実機：簡易家計簿とスクショ読み取り","実機：残高不足アラート","実機：設定とプロフィール分離・ドロワー","実機：チュートリアルON/OFFと未読バッジ","実機：かんたん入力","実機：自動更新通知・画面復元・下書き復帰","実機：違うアプリのバックアップは止まる","実機：夜モードで文字が読める","実機：保存してすぐ閉じて開き直す","実機：全画面ボタン全部押し","実機：全部確認する"];
+const TUTORIAL_GROUPS=[["予定",20],["食事",15],["運動・水",15],["お金",25],["メモ・リスト",10],["かんたん入力・インサイト",10],["保存・復元",5],["実機テスト",32]];
 function tutorialGroupOf(n){let s=0;for(const [g,c] of TUTORIAL_GROUPS){if(n>s&&n<=s+c)return g;s+=c}return ""}
 function tutorialOff(){
  if(!data.tutorialOff||typeof data.tutorialOff!=="object"||Array.isArray(data.tutorialOff))data.tutorialOff={};
@@ -13277,6 +12864,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.35","Todo内部コード削除"],
  ["2026年12月25日","v10.40.34","実機テスト32件をチュートリアル追加"],
  ["2026年12月25日","v10.40.33","メモカテゴリ同仕様"],
  ["2026年12月25日","v10.40.32","フォルダ選択シート"],
