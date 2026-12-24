@@ -4135,7 +4135,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.36";
+const APP_VERSION="v10.40.37";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7316,7 +7316,7 @@ function schedFormHTML(){
   +'<button type="button" class="colorbtn auto'+(!f.color?" on":"")+'" title="種類の色" onclick="syncSchedInputs();ui.schedForm.color=\'\';render()">色</button>'
   +SCHED_COLORS.map(c=>'<button type="button" class="colorbtn'+(f.color===c?" on":"")+'" style="background:'+c+'" aria-label="色 '+c+'" onclick="syncSchedInputs();ui.schedForm.color=\''+c+"';render()\"></button>").join("")
   +'</div></div>';
- h+='<div class="field"><span>種類</span>'+chips(sortByUsage(data.schedCats.filter(c=>!c.archived),"schedCats"),f.catId,"pickSchedCat")+"</div>";
+ h+='<label class="field"><span>種類</span><select onchange="pickSchedCat(this.value)">'+sortByUsage(data.schedCats.filter(c=>!c.archived),"schedCats").map(c=>'<option value="'+c.id+'"'+(f.catId===c.id?" selected":"")+">"+esc(c.name)+"</option>").join("")+"</select></label>";
  const contact=byId(data.contacts,f.contactId);
  h+='<label class="field"><span>連絡先（任意）</span><select id="sf-contact" onchange="syncSchedInputs();ui.schedForm.contactId=this.value;render()"><option value="">選択してください</option>'
   +alive(data.contacts).filter(c=>!c.archived).sort((a,b)=>normJP(a.name).localeCompare(normJP(b.name),"ja")).map(c=>'<option value="'+c.id+'"'+(f.contactId===c.id?" selected":"")+">"+esc(c.name)+"</option>").join("")
@@ -10391,7 +10391,8 @@ function wizHTML(){
   const items=w.a.items||[];
 
   if(data.mealSets.length)h+='<div class="field"><span>セットから選ぶ（タップで反映）'+helpBtn("mealSet")+'</span>'+helpBox("mealSet")+mealSetCardsHTML("wizApplySet")+"</div>";
-  const foods=data.foods.filter(x=>!x.archived),groups=[];
+  h+='<label class="field"><span>食品を検索</span><input type="search" value="'+esc(ui.foodQ||"")+'" placeholder="名前で絞る" oninput="ui.foodQ=this.value;render()"></label>';
+  const foods=data.foods.filter(x=>!x.archived&&(!(ui.foodQ||"").trim()||(x.name||"").includes((ui.foodQ||"").trim()))),groups=[];
   for(const f of foods){const g=f.group||"食べ物";if(!groups.includes(g))groups.push(g)}
   groups.sort((x,y)=>{const order=["食べ物","飲み物"];const ix=order.indexOf(x),iy=order.indexOf(y);
    return (ix<0?99:ix)-(iy<0?99:iy)||x.localeCompare(y,"ja")});
@@ -12864,6 +12865,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.37","先回りUI改善"],
  ["2026年12月25日","v10.40.36","監査残り実害確認"],
  ["2026年12月25日","v10.40.35","Todo内部コード削除"],
  ["2026年12月25日","v10.40.34","実機テスト32件をチュートリアル追加"],
