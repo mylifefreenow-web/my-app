@@ -1912,6 +1912,7 @@ body.memo-fixed-screen .back-fab{display:none}
 .hl-wrap.open .hl-row{flex-direction:column;align-items:flex-start;justify-content:center;gap:10px}
 .hl-wrap.open .hl-main{max-width:100%}
 .hl-card{background:#f3f4f6;padding:14px;color:#374151;line-height:1.7}
+.field input,.field select,.field textarea{border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 12px}
 .mm-rename-row{grid-column:1/-1;display:flex;gap:8px}.mm-rename-row .btn{flex:none}
 .mm-editor .mm-tools{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:6px 0;scrollbar-width:none}
 .mm-editor .mm-tools .btn{flex:none;min-height:40px;padding:4px 10px}
@@ -4130,7 +4131,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.76";
+const APP_VERSION="v10.39.77";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12275,10 +12276,10 @@ function contactAddSheetHTML(){
  const cur=validFolderId(ui.contactFolderId,"contacts")?byId(data.folders,ui.contactFolderId):null;
  const inner='<p class="muted u-mb12" >何を追加しますか？'+(cur?'（いま「'+esc(cur.name)+'」の中）':"")+"</p>"
   +'<div class="grid2">'
-  +'<button type="button" class="catbtn mealcard chip-pink" onclick="pickContactAdd(\'contact\')"><b>連絡先</b></button>'
-  +'<button type="button" class="catbtn mealcard chip-orange" onclick="pickContactAdd(\'folder\')"><b>フォルダ</b></button>'
+  +'<button type="button" class="catbtn mealcard chip-pink" onclick="pickContactAdd(\'contact\')"><b>＋連絡先</b></button>'
+  +'<button type="button" class="catbtn mealcard chip-orange" onclick="pickContactAdd(\'folder\')"><b>＋フォルダ</b></button>'
   +"</div>";
- return editSheetHTML("📇 追加する","closeContactPick()",inner);
+ return editSheetHTML("📇 追加する","closeContactPick()",inner,null,"memo-add-top");
 }
 function openContactAdd(){
  ui.contactForm=null;ensureContactForm();
@@ -12309,7 +12310,7 @@ function contactSheetHTML(){
   inner='<p class="muted">連絡先はフォルダの中に作ります。まずフォルダを作ってください。</p>'
    +'<button class="btn yellow full" onclick="addContactFolder()">フォルダを作る</button>';
  }
- return editSheetHTML(f.id?"連絡先を編集":"連絡先を追加","closeContactSheet()",inner,f.id?"deleteContact('"+f.id+"')":"");
+ return editSheetHTML(f.id?"連絡先を編集":"連絡先を追加","closeContactSheet()",inner,f.id?"deleteContact('"+f.id+"')":"","memo-add-top");
 }
 function contactsHTML(){
  const curId=validFolderId(ui.contactFolderId,"contacts")?ui.contactFolderId:"";
@@ -13092,6 +13093,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月24日","v10.39.77","連絡帳シート上部化"],
  ["2026年12月24日","v10.39.76","会議室記載数を追加"],
  ["2026年12月24日","v10.39.75","過去日付の履歴追加"],
  ["2026年12月24日","v10.39.74","監査候補の掃除"],
