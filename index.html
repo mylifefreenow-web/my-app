@@ -4135,7 +4135,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.32";
+const APP_VERSION="v10.40.33";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -11656,7 +11656,7 @@ function memoSettingsHTML(){
    :'<p class="muted">定番リストはまだありません。</p>';
   if(ui.tplForm&&ui.tplForm.catId===c.id)h+=memoTplFormHTML();
   else h+='<button class="btn yellow full" onclick="ui.tplForm={id:\'\',catId:\''+c.id+'\',name:\'\',itemsText:\'\'};render()">＋定番リストを追加</button>';
-  h+='<div class="btns u-mt8" ><button class="btn small" onclick="editMemoCat(\''+c.id+'\')">カテゴリ名を変更</button>'
+  h+='<div class="btns u-mt8" ><button class="btn small" onclick="moveMemoCat(\''+c.id+'\',-1)">↑</button><button class="btn small" onclick="moveMemoCat(\''+c.id+'\',1)">↓</button><button class="btn small" onclick="editMemoCat(\''+c.id+'\')">カテゴリ名を変更</button>'
    +'<button class="btn small danger" onclick="deleteMemoCat(\''+c.id+'\')">カテゴリを削除</button></div>';
   h+="</div></details>";
  }
@@ -11688,13 +11688,20 @@ function addMemoCat(){
  const name=prompt("カテゴリ名（例：買い物）");
  if(!name||!name.trim())return;
  data.memoCats=data.memoCats||[];
+ if(data.memoCats.some(c=>c.name===name.trim())){alert("同じ名前のカテゴリがあります");return}
  data.memoCats.push({id:uid(),name:name.trim(),color:MEMO_PALETTE[data.memoCats.length%MEMO_PALETTE.length]});
  save();render();
+}
+function moveMemoCat(id,dir){
+ const cats=data.memoCats||[];const i=cats.findIndex(c=>c.id===id);const j=i+dir;
+ if(i<0||j<0||j>=cats.length)return;
+ [cats[i],cats[j]]=[cats[j],cats[i]];save();render();
 }
 function editMemoCat(id){
  const c=byId(data.memoCats||[],id);if(!c)return;
  const name=prompt("カテゴリ名",c.name);
  if(name===null||!name.trim())return;
+ if((data.memoCats||[]).some(x=>x.id!==id&&x.name===name.trim())){alert("同じ名前のカテゴリがあります");return}
  c.name=name.trim();save();render();
 }
 function deleteMemoCat(id){
@@ -13270,6 +13277,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.33","メモカテゴリ同仕様"],
  ["2026年12月25日","v10.40.32","フォルダ選択シート"],
  ["2026年12月25日","v10.40.31","全カテゴリ別フォーム"],
  ["2026年12月25日","v10.40.30","カテゴリ別フォーム"],
