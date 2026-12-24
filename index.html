@@ -4135,7 +4135,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.39.93";
+const APP_VERSION="v10.39.94";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4773,13 +4773,14 @@ function lpMenuHTML(){
  const ct=m.kind==="contact";
  return '<div class="mm-overlay lpmenu'+(ct?' mm-overlay-top':'')+'" onclick="if(event.target===this)closeLpMenu()"><div class="mm-sheet'+(ct?' mm-action-sheet':'')+'">'
   +"<h3>"+esc(lpTitle(m.kind,x))+"</h3>"
-  +(ct?'<div class="btns mm-rename-row"><input id="rename-input" value="'+esc(x.name||"")+'"><button class="btn blue" onclick="saveContactRename(\''+x.id+'\')">保存</button></div><p class="muted">重要度</p><p>'+"★★★★★".slice(0,x.stars||0)+"☆☆☆☆☆".slice(0,5-(x.stars||0))+'</p><button class="btn" disabled>ロックする</button><p class="muted">色</p><p style="grid-column:1/-1;font-size:24px;letter-spacing:4px">🔴🟠🟢🔵🟣⚪ なし</p><button class="btn" disabled>タグ：なし</button><button class="btn" disabled>ピン留め</button><button class="btn" disabled>アーカイブ</button><button class="btn" disabled>移動…</button><button class="btn" disabled>↑ 上へ</button><button class="btn" disabled>↓ 下へ</button><button class="btn" onclick="closeLpMenu();openContactPick()">ここに連絡先を追加</button>':"")
+  +(ct?'<div class="btns mm-rename-row"><input id="rename-input" value="'+esc(x.name||"")+'"><button class="btn blue" onclick="saveContactRename(\''+x.id+'\')">保存</button></div><p class="muted">重要度</p><p>'+"★★★★★".slice(0,x.stars||0)+"☆☆☆☆☆".slice(0,5-(x.stars||0))+'</p><button class="btn" onclick="toggleContactLock(\''+x.id+'\')">'+(x.locked?"ロック中":"ロックする")+'</button><p class="muted">色</p><p style="grid-column:1/-1;font-size:24px;letter-spacing:4px">🔴🟠🟢🔵🟣⚪ なし</p><button class="btn" disabled>タグ：なし</button><button class="btn" disabled>ピン留め</button><button class="btn" disabled>アーカイブ</button><button class="btn" disabled>移動…</button><button class="btn" disabled>↑ 上へ</button><button class="btn" disabled>↓ 下へ</button><button class="btn" onclick="closeLpMenu();openContactPick()">ここに連絡先を追加</button>':"")
   +'<button type="button" class="btn" onclick="lpAction(\'edit\')">編集する</button>'
   +'<button type="button" class="btn" onclick="lpAction(\'dup\')">複製する</button>'
   +'<button type="button" class="btn danger" onclick="lpAction(\'del\')">削除する（ゴミ箱へ）</button>'
   +'<button type="button" class="btn" onclick="closeLpMenu()">閉じる</button>'
   +"</div></div>";
 }
+function toggleContactLock(id){const c=byId(data.contacts,id);if(!c)return;c.locked=!c.locked;save();toast(c.locked?"ロック中":"ロック解除");render()}
 function saveContactRename(id){const c=byId(data.contacts,id);const v=(document.getElementById('rename-input')||{}).value||'';if(!c||!v.trim())return;c.name=v.trim();c.updatedAt=Date.now();save();toast('保存しました');render()}
 function lpAction(action){
  const m=ui.lpMenu;if(!m)return;
@@ -13102,6 +13103,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.39.94","連絡帳ロック切替"],
  ["2026年12月25日","v10.39.93","長押しシート最終調整"],
  ["2026年12月25日","v10.39.92","長押しシート仕上げ"],
  ["2026年12月25日","v10.39.91","連絡帳長押しシート差し替え"],
