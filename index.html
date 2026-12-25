@@ -4147,7 +4147,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.158";
+const APP_VERSION="v10.40.159";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7441,7 +7441,7 @@ function mealTopHTML(){
  let h=mealHeadHTML("食事","食べたものとカロリー");
  const isToday=ui.mealDate===today();
  h+='<div class="datenav"><button type="button" class="navbtn" aria-label="前の日" onclick="ui.mealDate=addDays(ui.mealDate,-1);render()">‹</button>'
-  +'<div class="datelabel">'+dateLabel(ui.mealDate)+(isToday?"　今日":"")+"</div>"
+  +'<div class="datelabel'+(new Date(ui.mealDate+'T00:00:00').getDay()===0?' sun':'')+'">'+dateLabel(ui.mealDate)+(isToday?"　今日":"")+"</div>"
   +'<button type="button" class="navbtn" aria-label="次の日" onclick="ui.mealDate=addDays(ui.mealDate,1);render()">›</button></div>';
  if(!isToday)h+='<button class="btn full margin-tight" onclick="ui.mealDate=today();render()">今日に戻る</button>';
  const meals=alive(data.meals).filter(m=>m.date===ui.mealDate);
@@ -8067,7 +8067,7 @@ function exerciseHTML(){
  const isToday=ui.exDate===today();
  let h=pageHeadHTML("🏃","運動","有酸素・筋トレ");
  h+='<div class="datenav"><button type="button" class="navbtn" aria-label="前の日" onclick="ui.exDate=addDays(ui.exDate,-1);render()">‹</button>'
-  +'<div class="datelabel">'+dateLabel(ui.exDate)+(isToday?"　今日":"")+"</div>"
+  +'<div class="datelabel'+(new Date(ui.exDate+'T00:00:00').getDay()===0?' sun':'')+'">'+dateLabel(ui.exDate)+(isToday?"　今日":"")+"</div>"
   +'<button type="button" class="navbtn" aria-label="次の日" onclick="ui.exDate=addDays(ui.exDate,1);render()">›</button></div>';
  if(!isToday)h+='<button class="btn full margin-tight" onclick="ui.exDate=today();render()">今日に戻る</button>';
  /* v10.7.0: 食事ページと同じく、下の＋から有酸素・筋トレを選んで入力する */
@@ -12981,6 +12981,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.159","食事・運動の日曜赤文字"],
  ["2026年12月25日","v10.40.158","設定の折りたたみ閉じ忘れ修正"],
  ["2026年12月25日","v10.40.157","ボタン強制統一"],
  ["2026年12月25日","v10.40.156","再発防止チェック追加"],
@@ -15353,5 +15354,5 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .margin-16{margin:16px}
 .update-now-btn{display:block;text-align:center;margin-top:10px}
 </style>
-<style>/* B-3 red abolish */.btn.primary,.btn.red,.btn.save,.btn.submit,.btn.danger,.btn.delete,.todo-addbtn,.savebtn,.btn.primary:hover,.btn.red:hover,.btn.save:hover,.btn.submit:hover,.app-sheet .savebtn{background:var(--ios-bg);color:var(--ios-blue);border:0;box-shadow:none}.fab{background:var(--ios-blue);color:var(--surface);box-shadow:none}.nav button.on,.setbtn.on{color:var(--ios-blue);background:transparent;outline:0}.chip.on{border-color:var(--ios-blue);background:var(--ios-bg);color:var(--ink);box-shadow:none;outline-color:var(--ios-blue)}.wr-tab .btn{background:transparent;color:var(--ink);border:0;box-shadow:none}.wr-tab .btn.primary{background:var(--ios-bg);color:var(--ios-blue);border:1px solid var(--ios-blue)}</style><style>.overline{color:var(--ink)!important}.cal button.sun,.record-day.sun{color:var(--err)!important}.progress.over i{background-color:var(--ink)!important}.btns{align-items:stretch}.btns>.btn{flex:1;min-height:40px;padding:8px}.btn.danger,.btn.delete{border-color:var(--line)!important;align-self:stretch;height:auto}select{border-color:var(--line)!important;outline:none;box-shadow:none}.btns>.btn{height:56px!important;align-self:stretch!important}.btn{min-height:56px;border-radius:14px;padding:8px 12px;line-height:1.2;font-size:16px}.btn.full{width:100%}.btn{min-height:56px!important;border-radius:14px!important;padding:8px 12px!important}</style></body>
+<style>/* B-3 red abolish */.btn.primary,.btn.red,.btn.save,.btn.submit,.btn.danger,.btn.delete,.todo-addbtn,.savebtn,.btn.primary:hover,.btn.red:hover,.btn.save:hover,.btn.submit:hover,.app-sheet .savebtn{background:var(--ios-bg);color:var(--ios-blue);border:0;box-shadow:none}.fab{background:var(--ios-blue);color:var(--surface);box-shadow:none}.nav button.on,.setbtn.on{color:var(--ios-blue);background:transparent;outline:0}.chip.on{border-color:var(--ios-blue);background:var(--ios-bg);color:var(--ink);box-shadow:none;outline-color:var(--ios-blue)}.wr-tab .btn{background:transparent;color:var(--ink);border:0;box-shadow:none}.wr-tab .btn.primary{background:var(--ios-bg);color:var(--ios-blue);border:1px solid var(--ios-blue)}</style><style>.overline{color:var(--ink)!important}.cal button.sun,.record-day.sun{color:var(--err)!important}.progress.over i{background-color:var(--ink)!important}.btns{align-items:stretch}.btns>.btn{flex:1;min-height:40px;padding:8px}.btn.danger,.btn.delete{border-color:var(--line)!important;align-self:stretch;height:auto}select{border-color:var(--line)!important;outline:none;box-shadow:none}.btns>.btn{height:56px!important;align-self:stretch!important}.btn{min-height:56px;border-radius:14px;padding:8px 12px;line-height:1.2;font-size:16px}.btn.full{width:100%}.btn{min-height:56px!important;border-radius:14px!important;padding:8px 12px!important}.datelabel.sun{color:var(--err)}</style></body>
 </html>
