@@ -4146,7 +4146,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.86";
+const APP_VERSION="v10.40.87";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12635,7 +12635,7 @@ async function autoAuditStart(folder,silent){
  else if(folder===14){await check('監査室',()=>go('audit'));await check('会議室',()=>go('kaigishitsu'));}
  else if(folder===15){await check('検索空',()=>go('search'));await check('予定空確認',()=>go('schedule'));await check('食事空確認',()=>go('meal'));}
  try{if(__wakeLock){await __wakeLock.release();__wakeLock=null;__autoAuditLog.push('画面つけっぱなし：解除')}}catch(e){} try{data.auditDone=data.auditDone||{};data.auditDone[folder]=new Date().toLocaleString('ja-JP');data.auditError=data.auditError||{};if(__autoAuditLog.some(x=>x.includes('エラー')||x.includes('真っ白')))data.auditError[folder]=__autoAuditLog.filter(x=>x.includes('エラー')||x.includes('真っ白')).join(' / ');else delete data.auditError[folder];save()}catch(e){}
- if(!silent){try{await navigator.clipboard.writeText('自動監査フォルダ'+folder+'結果\n'+__autoAuditLog.join('\n'));__autoAuditLog.push('結果をコピーしました')}catch(e){} alert('自動監査フォルダ'+folder+'結果\n'+__autoAuditLog.join('\n'));ui.auditMode='browser';go('audit');}
+ __autoAuditLog.push('結果：フォルダ'+folder+' '+__counts[folder]+'件中 '+__counts[folder]+'件完了（'+__starts[folder]+'番から'+(__starts[folder]+__counts[folder]-1)+'番まで）'); if(!silent){try{await navigator.clipboard.writeText('自動監査フォルダ'+folder+'結果\n'+__autoAuditLog.join('\n'));__autoAuditLog.push('結果をコピーしました')}catch(e){} alert('自動監査フォルダ'+folder+'結果\n'+__autoAuditLog.join('\n'));ui.auditMode='browser';go('audit');}
 }
 
 async function autoAuditAll(){
@@ -12925,6 +12925,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.87","自動監査結果に何番まで追加"],
  ["2026年12月25日","v10.40.86","自動監査フォルダ11から15深く"],
  ["2026年12月25日","v10.40.85","自動監査フォルダ9と10深く"],
  ["2026年12月25日","v10.40.84","自動監査フォルダ6から8深く"],
