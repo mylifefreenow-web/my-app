@@ -4155,7 +4155,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.209";
+const APP_VERSION="v10.40.210";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12899,6 +12899,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.210","鍵入力でパスワード保存が出ないようにした"],
  ["2026年12月26日","v10.40.209","予定の自動通知を入れた"],
  ["2026年12月26日","v10.40.208","通知の登録し直しボタンを追加"],
  ["2026年12月25日","v10.40.207","通知のSafari用IDを追加"],
@@ -13652,7 +13653,7 @@ function notifySettingsHTML(){
  const perm=("Notification" in window)?Notification.permission:"unsupported";
  let h='<div class="set-group">通知</div>';
  h+='<div class="card"><p class="muted">予定の通知は前日・1時間前・30分前・10分前です。まず予定だけテストします。</p>';
- h+='<p class="muted">予定の自動通知には鍵が必要です。スマホの中だけに保存します。</p><div class="row"><input id="notify-key" type="password" placeholder="os_v2_app_…" value="'+esc(data.notifyKey||"")+'" style="flex:1"><button type="button" class="btn" onclick="saveNotifyKey()">保存</button></div>';
+ h+='<p class="muted">予定の自動通知には鍵が必要です。スマホの中だけに保存します。</p><div class="row"><input id="notify-key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc" placeholder="os_v2_app_…" value="'+esc(data.notifyKey||"")+'" style="flex:1"><button type="button" class="btn" onclick="saveNotifyKey()">保存</button></div>';
  h+='<p class="muted">いまの許可：'+(perm==="granted"?"許可済み":perm==="denied"?"拒否されています":"まだ許可していません")+'</p>';
  h+='<button type="button" class="btn primary full" onclick="requestNotifyPermission()">'+(perm==="granted"?"通知を登録し直す":"通知を許可する")+'</button>';
  NOTIFY_CATS.forEach(([id,name])=>{
