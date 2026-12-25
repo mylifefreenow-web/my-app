@@ -4147,7 +4147,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.135";
+const APP_VERSION="v10.40.136";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7466,7 +7466,7 @@ function mealTopHTML(){
  if(ui.mealAddOpen)h+=mealAddSheetHTML(meals);
  return h;
 }
-function openMealAdd(){ui.mealAddOpen=true;render()}
+function openMealAdd(){newMealForm("breakfast")}
 function closeMealAdd(){markStageSave(34);ui.mealAddOpen=false;render()}
 function pickMealType(type){ui.mealAddOpen=false;openMealType(type)}
 function mealAddSheetHTML(meals){
@@ -7522,6 +7522,7 @@ function mealSheetHTML(){
  let h=(f.date===today()?"":'<p class="muted mb-8">対象日：'+dateLabel(f.date)+'</p>');
  h+=draftBannerHTML("meal")+'<div class="card">';
  if(data.mealSets.length)h+='<div class="field"><button type="button" class="btn blue full" onclick="ui.mealSetOpen=true;render()">⭐ セットから選ぶ</button></div>';
+ h+='<div class="field"><span>食事</span><div class="grid2">'+MEAL_TYPES.map(([id])=>'<button type="button" class="catbtn mealcard'+(f.type===id?' on':'')+'" onclick="ui.mealForm.type=\''+id+'\';render()"><b>'+(f.type===id?'◉ ':'○ ')+mealTypeName(id)+'</b></button>').join('')+'</div></div>';
  h+='<div class="field"><span>最初に選んでね</span><div class="grid2"><button type="button" class="catbtn mealcard'+(f.inputKind==="food"?" on":"")+' chip-orange" onclick="pickMealInputKind(\'food\')"><b>🍚 食べ物</b><small>食品・料理を追加</small></button><button type="button" class="catbtn mealcard'+(f.inputKind==="drink"?" on":"")+' chip-blue2" onclick="pickMealInputKind(\'drink\')"><b>🥤 飲み物</b><small>飲み物を追加</small></button></div></div>'
 if(f.inputKind)h+='<div class="quickadd-full" role="dialog"><div class="quickadd-head"><button type="button" class="sheet-close" onclick="pickMealInputKind(\'\')">✕ 閉じる</button><b>'+(f.inputKind==="drink"?"飲み物を選ぶ":"食べ物を選ぶ")+'</b><span class="sp"></span></div>'+mealSelectedSummaryHTML(f)+foodGroupsHTML()+'<button type="button" class="btn primary full sticky-bottom" onclick="pickMealInputKind(\'\')">確定して次へ（'+mealPickerItems(f).length+'件）</button></div>';
  else h+='<div class="meal-guide"><b>食べ物か飲み物を選んでください</b><p class="muted u-mt4">選んだあとに品名とカロリーを入力できます。</p></div>';
@@ -7531,9 +7532,8 @@ if(f.inputKind)h+='<div class="quickadd-full" role="dialog"><div class="quickadd
  if(f.inputKind)h+=numPadHTML("mf-manual-kcal",{label:"カロリー"});
  if(f.id)h+=mealPhotoFieldHTML();
  h+='<div class="formactions">'
-  +'<button type="button" class="btn primary full" onclick="saveMeal()">'+(f.id?"保存する":"登録して終わる")+"</button>"
+  +'<button type="button" class="btn '+(f.items.length?'primary ':'')+'full" onclick="saveMeal()">'+(f.id?"保存する":"登録して終わる")+"</button>"
   +(f.id?"":'<button type="button" class="btn full" onclick="saveMeal(true)">続けて入力</button>')
-  +'<button type="button" class="btn full" onclick="closeMealSub()">戻る</button>'
   +(f.id?'<button type="button" class="btn danger sub full" onclick="deleteMeal()">削除</button>':"")
   +(f.items.length>=2?'<button type="button" class="btn yellow wide sub full" onclick="saveMealSet()">セットに保存</button>':"")
   +(f.id?'<button type="button" class="btn wide sub full" onclick="newMealForm(\''+f.type+'\')">もう1件追加</button>':"")
@@ -12982,6 +12982,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.136","食事入力を1画面に合体"],
  ["2026年12月25日","v10.40.135","予定から連絡先詳細へ"],
  ["2026年12月25日","v10.40.134","戻るボタン上下ドラッグ"],
  ["2026年12月25日","v10.40.133","ホーム自動フォルダ解除（原因：保存済みhomeFolders）"],
