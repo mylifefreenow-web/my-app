@@ -4146,7 +4146,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.85";
+const APP_VERSION="v10.40.86";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12617,7 +12617,7 @@ async function autoAuditStart(folder,silent){
  const flow=async(name,open,close)=>{try{open();await wait(600);__autoAuditLog.push(name+'：開くOK 戻る'+(document.body.innerText.includes('戻る')?'あり':'なし'));close();await wait(400);__autoAuditLog.push(name+'：閉じるOK')}catch(e){__autoAuditLog.push(name+'：エラー '+e.message)}};
 
  const __counts={1: 200, 2: 400, 3: 450, 4: 450, 5: 400, 6: 700, 7: 600, 8: 600, 9: 300, 10: 250, 11: 150, 12: 200, 13: 150, 14: 100, 15: 50};const __starts={1: 1, 2: 201, 3: 601, 4: 1051, 5: 1501, 6: 1901, 7: 2601, 8: 3201, 9: 3801, 10: 4101, 11: 4351, 12: 4501, 13: 4701, 14: 4851, 15: 4951};
- for(let __i=0;__i<__counts[folder];__i++){const __num=__starts[folder]+__i;if(folder===1){const __tabs=['home','schedule','meal','exercise','finance','memo','contacts','settings'];go(__tabs[__i%__tabs.length]);}else if(folder===2){if(__i%3===0){go('schedule');openSchedForm();}else if(__i%3===1){closeSchedForm();}else{go('home');}}else if(folder===3){if(__i%3===0){go('schedule');openSchedForm();}else if(__i%3===1){closeSchedForm();}else{go('schedule');}}else if(folder===4){if(__i%3===0){go('meal');openMealAdd();}else if(__i%3===1){ui.mealAddOpen=false;render();}else{go('meal');}}else if(folder===5){if(__i%3===0){go('exercise');openExAdd();}else if(__i%3===1){ui.exAddOpen=false;render();}else{go('exercise');}}else if(folder===6){if(__i%3===0){go('finance');openFinForm();}else if(__i%3===1){ui.finFormOpen=false;render();}else{go('finance');}}else if(folder===7){if(__i%3===0){go('memo');openMemoAdd();}else if(__i%3===1){ui.memoAddOpen=false;render();}else{go('memo');}}else if(folder===8){if(__i%3===0){go('contacts');openContactPick();}else if(__i%3===1){ui.contactAddOpen=false;render();}else{go('contacts');}}else if(folder===9){const __t=['home','apps','trend'];go(__t[__i%3]);}else if(folder===10){const __t=['settings','version','settings'];go(__t[__i%3]);}const __txt=(document.body.innerText||'').trim();const __btns=document.querySelectorAll('button').length;__autoAuditLog.push(__num+'. フォルダ'+folder+' '+(__i+1)+'/'+__counts[folder]+' 文字'+__txt.length+' ボタン'+__btns+' '+(__txt.length>20?'OK':'真っ白かも'));}
+ for(let __i=0;__i<__counts[folder];__i++){const __num=__starts[folder]+__i;if(folder===1){const __tabs=['home','schedule','meal','exercise','finance','memo','contacts','settings'];go(__tabs[__i%__tabs.length]);}else if(folder===2){if(__i%3===0){go('schedule');openSchedForm();}else if(__i%3===1){closeSchedForm();}else{go('home');}}else if(folder===3){if(__i%3===0){go('schedule');openSchedForm();}else if(__i%3===1){closeSchedForm();}else{go('schedule');}}else if(folder===4){if(__i%3===0){go('meal');openMealAdd();}else if(__i%3===1){ui.mealAddOpen=false;render();}else{go('meal');}}else if(folder===5){if(__i%3===0){go('exercise');openExAdd();}else if(__i%3===1){ui.exAddOpen=false;render();}else{go('exercise');}}else if(folder===6){if(__i%3===0){go('finance');openFinForm();}else if(__i%3===1){ui.finFormOpen=false;render();}else{go('finance');}}else if(folder===7){if(__i%3===0){go('memo');openMemoAdd();}else if(__i%3===1){ui.memoAddOpen=false;render();}else{go('memo');}}else if(folder===8){if(__i%3===0){go('contacts');openContactPick();}else if(__i%3===1){ui.contactAddOpen=false;render();}else{go('contacts');}}else if(folder===9){const __t=['home','apps','trend'];go(__t[__i%3]);}else if(folder===10){const __t=['settings','version','settings'];go(__t[__i%3]);}else if(folder===11){const __t=['search','timeline','search'];go(__t[__i%3]);}else if(folder===12){const __t=['settings','home','settings'];go(__t[__i%3]);}else if(folder===13){const __t=['backup','settings','backup'];go(__t[__i%3]);}else if(folder===14){const __t=['audit','kaigishitsu','audit'];go(__t[__i%3]);}else if(folder===15){const __t=['search','schedule','meal'];go(__t[__i%3]);}const __txt=(document.body.innerText||'').trim();const __btns=document.querySelectorAll('button').length;__autoAuditLog.push(__num+'. フォルダ'+folder+' '+(__i+1)+'/'+__counts[folder]+' 文字'+__txt.length+' ボタン'+__btns+' '+(__txt.length>20?'OK':'真っ白かも'));}
  const tabs=['home','schedule','meal','exercise','finance','memo','contacts','settings'];
  if(folder===1){for(const t of tabs)await check(t,()=>go(t));}
  else if(folder===2){await flow('予定＋',()=>{go('schedule');openSchedForm()},()=>closeSchedForm());await flow('食事＋',()=>{go('meal');openMealAdd()},()=>{ui.mealAddOpen=false;render()});await flow('運動＋',()=>{go('exercise');openExAdd()},()=>{ui.exAddOpen=false;render()});}
@@ -12925,6 +12925,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.86","自動監査フォルダ11から15深く"],
  ["2026年12月25日","v10.40.85","自動監査フォルダ9と10深く"],
  ["2026年12月25日","v10.40.84","自動監査フォルダ6から8深く"],
  ["2026年12月25日","v10.40.83","自動監査フォルダ3から5深く"],
