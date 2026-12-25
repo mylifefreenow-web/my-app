@@ -4147,7 +4147,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.196";
+const APP_VERSION="v10.40.197";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4299,9 +4299,10 @@ function dockHomeOnly(){data.dockTabs=["homebtn"];save();render();toast("ドッ�
 function resetDockTabs(){data.dockTabs=["home","timeline","quickadd","search"];save();render();toast("ドックを初期設定に戻しました")}
 function setDockTab(i,id){
  const t=dockTabs();
+ if(!id){t.splice(i,1);data.dockTabs=t.length?t:["homebtn"];save();render();toast("ドックを変更しました");return}
  const j=t.indexOf(id);
- if(j>=0&&j!==i)t[j]=t[i];
- t[i]=id;data.dockTabs=t;save();render();toast("ドックを変更しました");
+ if(j>=0&&j!==i&&t[i])t[j]=t[i];else if(j>=0&&j!==i)t.splice(j,1);
+ t[i]=id;data.dockTabs=t.filter(Boolean);save();render();toast("ドックを変更しました");
 }
 function widgetRoomHTML(){
  const layout=homeLayout();
@@ -4374,8 +4375,8 @@ function widgetRoomHTML(){
  const allOpts=[...DOCK_OPTIONS,...HOME_APPS.map(a=>[a[0],a[1],a[2]])];
  const preview='<div class="dock-preview'+(dt.length===1?" single":"")+'">'
   +dt.map(id=>{const o=dockItem(id);return '<div><div>'+(id==="homebtn"?'<span class="home-circle-ring small"></span>':iosSVG(id,22,"currentColor"))+'</div><div class="dock-preview-label">'+esc(o[2])+'</div></div>'}).join("")+'</div>';
- const selectors=dt.map((id,i)=>'<div class="dock-select-row"><span class="dock-select-label">'+(i+1)+'番目</span><select class="flex-1" onchange="setDockTab('+i+',this.value)">'
-  +allOpts.map(o=>'<option value="'+o[0]+'"'+(o[0]===id?" selected":"")+'>'+o[1]+' '+esc(o[2])+'</option>').join("")+'</select></div>').join("");
+ const selectors=[0,1,2,3].map(i=>{const id=dt[i]||"";return '<div class="dock-select-row"><span class="dock-select-label">'+(i+1)+'番目</span><select class="flex-1" onchange="setDockTab('+i+',this.value)"><option value=""'+(id?"":" selected")+'>なし</option>'
+  +allOpts.map(o=>'<option value="'+o[0]+'"'+(o[0]===id?" selected":"")+'>'+o[1]+' '+esc(o[2])+'</option>').join("")+'</select></div>'}).join("");
  if(wrTab==="dock")h+=sec("下ドック（プレビュー）",preview+selectors+'<button type="button" class="btn full u-mt10"  onclick="resetDockTabs()">初期設定に戻す</button><button type="button" class="btn full u-mt10"  onclick="dockHomeOnly()">◯ボタンだけにする</button>');
  return h+'<div class="widget-room-bottom"><button type="button" class="btn full" onclick="go(&#39;home&#39;)">閉じる</button></div>';
 }
@@ -12807,6 +12808,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.197","ドック選択を常に4つ表示"],
  ["2026年12月25日","v10.40.196","ウィジェット画面の閉じるを中央寄せ"],
  ["2026年12月25日","v10.40.195","ドックプレビューのホームを中央寄せ"],
  ["2026年12月25日","v10.40.194","設定の履歴件数を公開記録で更新"],
