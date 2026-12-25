@@ -2518,11 +2518,12 @@ function undoComplete(){
  }
  save();render();toast("元に戻しました");
 }
+function backFabDrag(ev,el){const y0=ev.clientY,b0=parseFloat(getComputedStyle(el).bottom)||176;let moved=false;const mv=e=>{const dy=y0-e.clientY;if(Math.abs(dy)>8)moved=true;if(moved){el.style.bottom=Math.max(80,Math.min(innerHeight-120,b0+dy))+"px";e.preventDefault()}};const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);ui._backDragged=moved};addEventListener("pointermove",mv);addEventListener("pointerup",up)}
 function backBtnHTML(){
  if(tab==="home"||tab==="quickinput"||tab==="search"||ui.wiz||ui.draft)return "";
  if(ui.todoListForm||ui.todoFormOpen||ui.schedFormOpen||ui.finFormOpen||ui.mealForm||ui.exFormOpen||ui.contactFormOpen||ui.folderCreate)return "";
  if(tab==="finance"||tab==="budget")return "";
- return '<button type="button" class="back-fab" aria-label="前のページへ戻る" onclick="backNav()">←</button>';
+ return '<button type="button" class="back-fab" aria-label="前のページへ戻る" onpointerdown="backFabDrag(event,this)" onclick="if(ui._backDragged){ui._backDragged=false;return}backNav()">←</button>';
 }
 function backNav(){
  const prev=(ui.navStack||[]).pop()||"home";
@@ -4146,7 +4147,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.133";
+const APP_VERSION="v10.40.134";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12981,6 +12982,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.134","戻るボタン上下ドラッグ"],
  ["2026年12月25日","v10.40.133","ホーム自動フォルダ解除（原因：保存済みhomeFolders）"],
  ["2026年12月25日","v10.40.132","ウィジェット仕上げ3点"],
  ["2026年12月25日","v10.40.131","ウィジェットヘッダー統一"],
