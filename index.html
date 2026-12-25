@@ -4146,7 +4146,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.66";
+const APP_VERSION="v10.40.67";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12614,7 +12614,7 @@ async function autoAuditStart(folder){
  try{if('wakeLock' in navigator){__wakeLock=await navigator.wakeLock.request('screen');__autoAuditLog.push('画面つけっぱなし：ON')}}catch(e){__autoAuditLog.push('画面つけっぱなし：使えませんでした')}
  const tabs=['home','sched','meal','ex','fin','memo','contacts','settings'];
  for(const t of tabs){try{go(t);await new Promise(r=>setTimeout(r,600));const txt=(document.body.innerText||'').trim();__autoAuditLog.push(t+'：'+(txt.length>20?'表示OK':'真っ白かも'))}catch(e){__autoAuditLog.push(t+'：エラー '+e.message)}}
- if(folder===1){
+ if(folder>=1){
   const flows=[['予定＋',()=>{go('sched');openSchedForm()},()=>{closeSchedForm()}],['食事＋',()=>{go('meal');openMealAdd()},()=>{ui.mealAddOpen=false;render()}],['運動＋',()=>{go('ex');openExAdd()},()=>{ui.exAddOpen=false;render()}]];
   for(const [name,open,close] of flows){try{open();await new Promise(r=>setTimeout(r,600));const hasBack=document.body.innerText.includes('戻る');__autoAuditLog.push(name+'：開くOK 戻る'+(hasBack?'あり':'なし'));close();await new Promise(r=>setTimeout(r,400));__autoAuditLog.push(name+'：閉じるOK')}catch(e){__autoAuditLog.push(name+'：エラー '+e.message)}}
  }
@@ -12900,6 +12900,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.67","自動監査1の仕様を15まで適用"],
  ["2026年12月25日","v10.40.66","自動監査フォルダ1深く"],
  ["2026年12月25日","v10.40.65","自動監査15フォルダ"],
  ["2026年12月25日","v10.40.64","自動監査結果コピー"],
