@@ -4147,7 +4147,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.164";
+const APP_VERSION="v10.40.165";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -8954,13 +8954,13 @@ function setBgTheme(v){
  save();applyDisplayPrefs();
  toast("背景を「"+(BG_THEMES.find(t=>t[0]===data.display.bgTheme)||[])[1]+"」にしました");render();
 }
-function plusStyle(){const d=data.display||{};return{bg:["#0a84ff","#34c759","#ff9500","#af52de","#ffffff"].includes(d.plusBg)?d.plusBg:"#0a84ff",fg:["#ffffff","#0a84ff","#111111"].includes(d.plusFg)?d.plusFg:"#ffffff",size:[48,60,72].includes(d.plusSize)?d.plusSize:60}}
-function setPlusStyle(k,v){if(!data.display)data.display={};data.display[k]=k==="plusSize"?Number(v):v;save();applyDisplayPrefs();render()}
+function plusStyle(){const d=data.display||{};return{bg:["#0a84ff","#34c759","#ff9500","#af52de","#ffffff"].includes(d.plusBg)?d.plusBg:"#0a84ff",fg:["#ffffff","#0a84ff","#111111"].includes(d.plusFg)?d.plusFg:"#ffffff",size:[48,60,72].includes(d.plusSize)?d.plusSize:60,opacity:[0.5,0.75,1].includes(d.plusOpacity)?d.plusOpacity:1}}
+function setPlusStyle(k,v){if(!data.display)data.display={};data.display[k]=(k==="plusSize"||k==="plusOpacity")?Number(v):v;save();applyDisplayPrefs();render()}
 function applyDisplayPrefs(){
  try{
   const root=document.documentElement;
   if(root&&root.dataset){root.dataset.hand=handMode();
-   root.dataset.bgTheme=bgTheme();const ps=plusStyle();root.style.setProperty("--plus-bg",ps.bg);root.style.setProperty("--plus-fg",ps.fg);root.style.setProperty("--plus-size",ps.size+"px");
+   root.dataset.bgTheme=bgTheme();const ps=plusStyle();root.style.setProperty("--plus-bg",ps.bg);root.style.setProperty("--plus-fg",ps.fg);root.style.setProperty("--plus-size",ps.size+"px");root.style.setProperty("--plus-opacity",ps.opacity);
    if(reduceMotionOn())root.dataset.motion="reduce";else delete root.dataset.motion}
   applyNightTheme();
  }catch(e){}
@@ -12984,6 +12984,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.165","＋ボタンの濃さ設定"],
  ["2026年12月25日","v10.40.164","設定で＋ボタンの色・大きさ変更"],
  ["2026年12月25日","v10.40.163","青＋ボタンを青丸白＋に統一"],
  ["2026年12月25日","v10.40.162","連絡帳の青＋をメモ帳と同高さ"],
@@ -13662,6 +13663,7 @@ function settingsHTML(){
   +'<p class="muted">背景色</p><select onchange="setPlusStyle(\'plusBg\',this.value)">'+[["#0a84ff","青"],["#34c759","緑"],["#ff9500","オレンジ"],["#af52de","紫"],["#ffffff","白"]].map(([v,n])=>'<option value="'+v+'"'+(plusStyle().bg===v?" selected":"")+">"+n+"</option>").join("")+"</select>"
   +'<p class="muted">＋の色</p><select onchange="setPlusStyle(\'plusFg\',this.value)">'+[["#ffffff","白"],["#0a84ff","青"],["#111111","黒"]].map(([v,n])=>'<option value="'+v+'"'+(plusStyle().fg===v?" selected":"")+">"+n+"</option>").join("")+"</select>"
   +'<p class="muted">大きさ</p><select onchange="setPlusStyle(\'plusSize\',this.value)">'+[[48,"小さい"],[60,"普通"],[72,"大きい"]].map(([v,n])=>'<option value="'+v+'"'+(plusStyle().size===v?" selected":"")+">"+n+"</option>").join("")+"</select>"
+  +'<p class="muted">濃さ</p><select onchange="setPlusStyle(\'plusOpacity\',this.value)">'+[[0.5,"薄い"],[0.75,"普通"],[1,"濃い"]].map(([v,n])=>'<option value="'+v+'"'+(plusStyle().opacity===v?" selected":"")+">"+n+"</option>").join("")+"</select>"
   +'</div></details>';
  h+='<details class="acc"><summary>夜の表示（自動で暗く）'+helpBtn("nightDark")+'</summary><div class="inner">'+helpBox("nightDark")
   +'<div class="switchrow"><label class="switch"><input type="checkbox" '+((!data.display||data.display.autoNightDark!==false)?"checked":"")+' onchange="setAutoNightDark(this.checked)"><span class="track"></span></label>'
@@ -15367,5 +15369,5 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .margin-16{margin:16px}
 .update-now-btn{display:block;text-align:center;margin-top:10px}
 </style>
-<style>/* B-3 red abolish */.btn.primary,.btn.red,.btn.save,.btn.submit,.btn.danger,.btn.delete,.todo-addbtn,.savebtn,.btn.primary:hover,.btn.red:hover,.btn.save:hover,.btn.submit:hover,.app-sheet .savebtn{background:var(--ios-bg);color:var(--ios-blue);border:0;box-shadow:none}.fab{background:var(--ios-blue);color:var(--surface);box-shadow:none}.nav button.on,.setbtn.on{color:var(--ios-blue);background:transparent;outline:0}.chip.on{border-color:var(--ios-blue);background:var(--ios-bg);color:var(--ink);box-shadow:none;outline-color:var(--ios-blue)}.wr-tab .btn{background:transparent;color:var(--ink);border:0;box-shadow:none}.wr-tab .btn.primary{background:var(--ios-bg);color:var(--ios-blue);border:1px solid var(--ios-blue)}</style><style>.overline{color:var(--ink)!important}.cal button.sun,.record-day.sun{color:var(--err)!important}.progress.over i{background-color:var(--ink)!important}.btns{align-items:stretch}.btns>.btn{flex:1;min-height:40px;padding:8px}.btn.danger,.btn.delete{border-color:var(--line)!important;align-self:stretch;height:auto}select{border-color:var(--line)!important;outline:none;box-shadow:none}.btns>.btn{height:56px!important;align-self:stretch!important}.btn{min-height:56px;border-radius:14px;padding:8px 12px;line-height:1.2;font-size:16px}.btn.full{width:100%}.btn{min-height:56px!important;border-radius:14px!important;padding:8px 12px!important}.datelabel .sun{color:var(--err)}.todo-addbtn,.fab{width:var(--plus-size,60px);height:var(--plus-size,60px);border-radius:50%;background:var(--plus-bg,#0a84ff)!important;color:var(--plus-fg,#fff)!important;border:0;font-size:34px;font-weight:900}</style></body>
+<style>/* B-3 red abolish */.btn.primary,.btn.red,.btn.save,.btn.submit,.btn.danger,.btn.delete,.todo-addbtn,.savebtn,.btn.primary:hover,.btn.red:hover,.btn.save:hover,.btn.submit:hover,.app-sheet .savebtn{background:var(--ios-bg);color:var(--ios-blue);border:0;box-shadow:none}.fab{background:var(--ios-blue);color:var(--surface);box-shadow:none}.nav button.on,.setbtn.on{color:var(--ios-blue);background:transparent;outline:0}.chip.on{border-color:var(--ios-blue);background:var(--ios-bg);color:var(--ink);box-shadow:none;outline-color:var(--ios-blue)}.wr-tab .btn{background:transparent;color:var(--ink);border:0;box-shadow:none}.wr-tab .btn.primary{background:var(--ios-bg);color:var(--ios-blue);border:1px solid var(--ios-blue)}</style><style>.overline{color:var(--ink)!important}.cal button.sun,.record-day.sun{color:var(--err)!important}.progress.over i{background-color:var(--ink)!important}.btns{align-items:stretch}.btns>.btn{flex:1;min-height:40px;padding:8px}.btn.danger,.btn.delete{border-color:var(--line)!important;align-self:stretch;height:auto}select{border-color:var(--line)!important;outline:none;box-shadow:none}.btns>.btn{height:56px!important;align-self:stretch!important}.btn{min-height:56px;border-radius:14px;padding:8px 12px;line-height:1.2;font-size:16px}.btn.full{width:100%}.btn{min-height:56px!important;border-radius:14px!important;padding:8px 12px!important}.datelabel .sun{color:var(--err)}.todo-addbtn,.fab{width:var(--plus-size,60px);height:var(--plus-size,60px);border-radius:50%;background:var(--plus-bg,#0a84ff)!important;color:var(--plus-fg,#fff)!important;border:0;font-size:34px;font-weight:900;opacity:var(--plus-opacity,1)}</style></body>
 </html>
