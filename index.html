@@ -4155,7 +4155,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.208";
+const APP_VERSION="v10.40.209";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7457,11 +7457,12 @@ function saveSched(){
  else data.schedules.push({...f,id:uid(),doneDates:[],deletedAt:null});
  bumpUsage("schedCats",f.catId);clearDraft("sched");
  ui.schedForm=null;ui.schedFormOpen=false;
+ syncScheduleNotify(f.id?byId(data.schedules,f.id):data.schedules[data.schedules.length-1]);
  markStage(3);if(f.id)markStage(4,17,18);if(f.repeat&&f.repeat!=="none")markStage(8);if(f.allDay)markStage(9);if(f.memo)markStage(10);if(f.date>today())markStage(19);save();celebrate("予定を保存しました");render();
 }
 function editSched(id){const s=byId(data.schedules,id);ui.schedForm={skipHolidays:false,allDay:false,color:"",endDate:s.date,...s};ui.schedCalTarget="start";ui.schedCalOpen=false;ui.schedFormOpen=true;ui.schedDetail=null;ui.calMonth=s.date.slice(0,7);tab="schedule";ui._focusId="sf-title";render()}
-function deleteSched(){const x=ui.schedForm&&byId(data.schedules,ui.schedForm.id);if(!x)return;if(!confirmDelete("予定「"+x.title+"」"+(isValidDateString(x.date)?"（"+dateLabel(x.date)+(x.time?" "+x.time:"")+"）":""),"予定名と日時が消えます",undefined,()=>deleteSched()))return;x.deletedAt=new Date().toISOString();ui.schedForm=null;ui.schedFormOpen=false;ui.schedDetail=null;save();toast("ゴミ箱へ移しました");render()}
-function deleteSchedById(id){const s=byId(data.schedules,id);if(!s||!cfm("「"+s.title+"」をゴミ箱へ移しますか？",()=>deleteSchedById(id)))return;s.deletedAt=new Date().toISOString();if(ui.schedForm&&ui.schedForm.id===id){ui.schedForm=null;ui.schedFormOpen=false}if(ui.schedDetail&&ui.schedDetail.id===id)ui.schedDetail=null;save();render();undoDeleteToast([{coll:"schedules",id}])}
+function deleteSched(){const x=ui.schedForm&&byId(data.schedules,ui.schedForm.id);if(!x)return;if(!confirmDelete("予定「"+x.title+"」"+(isValidDateString(x.date)?"（"+dateLabel(x.date)+(x.time?" "+x.time:"")+"）":""),"予定名と日時が消えます",undefined,()=>deleteSched()))return;x.deletedAt=new Date().toISOString();syncScheduleNotify(x);ui.schedForm=null;ui.schedFormOpen=false;ui.schedDetail=null;save();toast("ゴミ箱へ移しました");render()}
+function deleteSchedById(id){const s=byId(data.schedules,id);if(!s||!cfm("「"+s.title+"」をゴミ箱へ移しますか？",()=>deleteSchedById(id)))return;s.deletedAt=new Date().toISOString();syncScheduleNotify(s);if(ui.schedForm&&ui.schedForm.id===id){ui.schedForm=null;ui.schedFormOpen=false}if(ui.schedDetail&&ui.schedDetail.id===id)ui.schedDetail=null;save();render();undoDeleteToast([{coll:"schedules",id}])}
 
 /* ---------- 食事 ---------- */
 const MEAL_TYPES=[["breakfast","朝ご飯"],["lunch","昼ご飯"],["dinner","夜ご飯"],["snack","間食"]];
@@ -12898,6 +12899,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.209","予定の自動通知を入れた"],
  ["2026年12月26日","v10.40.208","通知の登録し直しボタンを追加"],
  ["2026年12月25日","v10.40.207","通知のSafari用IDを追加"],
  ["2026年12月25日","v10.40.206","通知用のアプリ情報を追加"],
@@ -13620,11 +13622,37 @@ async function requestNotifyPermission(){
  }catch(e){toast("通知の許可でエラーになりました")}
  render();
 }
+function saveNotifyKey(){const el=$("notify-key");if(!el)return;data.notifyKey=el.value.trim();save();toast(data.notifyKey?"鍵を保存しました":"鍵を消しました");render()}
+async function osApi(method,path,payload){
+ const key=(data.notifyKey||"").trim();if(!key)return null;
+ const auth=key.startsWith("Key ")?key:"Key "+key;
+ const r=await fetch("https://api.onesignal.com"+path,{method,headers:{"Content-Type":"application/json","Authorization":auth},body:payload?JSON.stringify(payload):undefined});
+ return r.json().catch(()=>null);
+}
+async function syncScheduleNotify(s){
+ if(!s||!data.notifyKey||notifyPrefs().schedule===false)return;
+ const old=s.notifyIds||[];s.notifyIds=[];
+ for(const id of old){try{await osApi("DELETE","/notifications/"+id+"?app_id=946d77b9-5ad9-4314-823c-bd677681be8a")}catch(e){}}
+ if(s.deletedAt){save();return}
+ const base=new Date(s.date+"T"+(s.time||"09:00")+":00+09:00");
+ const prev=new Date(s.date+"T20:00:00+09:00");prev.setDate(prev.getDate()-1);
+ const points=[[prev,"明日 "+(s.time||"")+" "+s.title],[new Date(base-3600e3),"1時間後 "+s.title],[new Date(base-1800e3),"30分後 "+s.title],[new Date(base-600e3),"10分後 "+s.title]];
+ const now=Date.now();
+ for(const [when,text] of points){
+  if(when.getTime()<=now)continue;
+  try{
+   const r=await osApi("POST","/notifications",{app_id:"946d77b9-5ad9-4314-823c-bd677681be8a",included_segments:["All"],headings:{en:"MY LIFE",ja:"MY LIFE"},contents:{en:text,ja:text},isAnyWeb:true,url:"https://mylifefreenow-web.github.io/my-app/",send_after:when.toISOString()});
+   if(r&&r.id)s.notifyIds.push(r.id);
+  }catch(e){}
+ }
+ save();
+}
 function notifySettingsHTML(){
  const p=notifyPrefs();
  const perm=("Notification" in window)?Notification.permission:"unsupported";
  let h='<div class="set-group">通知</div>';
  h+='<div class="card"><p class="muted">予定の通知は前日・1時間前・30分前・10分前です。まず予定だけテストします。</p>';
+ h+='<p class="muted">予定の自動通知には鍵が必要です。スマホの中だけに保存します。</p><div class="row"><input id="notify-key" type="password" placeholder="os_v2_app_…" value="'+esc(data.notifyKey||"")+'" style="flex:1"><button type="button" class="btn" onclick="saveNotifyKey()">保存</button></div>';
  h+='<p class="muted">いまの許可：'+(perm==="granted"?"許可済み":perm==="denied"?"拒否されています":"まだ許可していません")+'</p>';
  h+='<button type="button" class="btn primary full" onclick="requestNotifyPermission()">'+(perm==="granted"?"通知を登録し直す":"通知を許可する")+'</button>';
  NOTIFY_CATS.forEach(([id,name])=>{
@@ -14148,7 +14176,7 @@ function backupSummary(d){
  const counts=backupCounts(d);
  return {counts,total:backupCountsTotal(counts),hashVersion:1,hash:backupHash(d)};
 }
-function backupJSON(){const d=JSON.parse(JSON.stringify(data));for(const m of d.meals||[]){delete m.photo}return JSON.stringify({format:"mylife-rebuild-backup",version:1,appVersion:APP_VERSION,schemaVersion:DATA_SCHEMA_VERSION,exportedAt:new Date().toISOString(),summary:backupSummary(d),data:d},null,2)}
+function backupJSON(){const d=JSON.parse(JSON.stringify(data));delete d.notifyKey;for(const m of d.meals||[]){delete m.photo}return JSON.stringify({format:"mylife-rebuild-backup",version:1,appVersion:APP_VERSION,schemaVersion:DATA_SCHEMA_VERSION,exportedAt:new Date().toISOString(),summary:backupSummary(d),data:d},null,2)}
 function showBackupCountsPopup(title,counts,note){
  const msg=backupCountsText(counts)+(note?"\n\n"+note:"");
  if(typeof showUpdatePopup==="function")showUpdatePopup(title,msg,false);else toast(title);
