@@ -4147,7 +4147,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.197";
+const APP_VERSION="v10.40.198";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4227,6 +4227,11 @@ function tutorialStageTarget(n){
  if(n>=86&&n<=90)return "quickinput";
  if(n>=91&&n<=93)return "trend";
  if(n===95||n===99)return "home";
+ if(n===134||n===137||n===140)return "memo";
+ if(n===135)return "contacts";
+ if(n===136)return "widgetroom";
+ if(n===138)return "home";
+ if(n===139)return "schedule";
  return "settings";                          /* バックアップ・復元・全部確認 */
 }
 function goTutorialStage(n){go(tutorialStageTarget(n))}
@@ -12246,7 +12251,8 @@ function tutorialSettingsHTML(){
  for(const [g,c] of TUTORIAL_GROUPS){
   const stages=TUTORIAL_STAGES.slice(start-1,start-1+c);
   h+='<div class="switchrow u-mt12"><label class="switch"><input type="checkbox" '+(!o[g]?"checked":"")+' onchange="setTutorialOff(\''+g+'\',this.checked)"><span class="track"></span></label><span>'+esc(g)+'（'+start+'〜'+(start+c-1)+'）</span><span class="switch-state">'+(!o[g]?"ON":"OFF")+'</span></div>';
-  h+='<ol class="error-text" start="'+start+'">'+stages.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol>';
+  const dc=deviceChecksData();
+  h+='<div>'+stages.map((x,i)=>{const n=start+i;const done=!!dc["stage"+n];return '<button type="button" class="tutorial-link" onclick="goTutorialStage('+n+')"><span class="tutorial-check">'+(done?"✓":"○")+'</span><span>'+n+'. '+esc(x)+'</span><span class="tutorial-arrow">›</span></button>'}).join("")+'</div>';
   start+=c;
  }
  return h+'</div></details>';
@@ -12808,6 +12814,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.198","チュートリアル一覧にリンクとチェック"],
  ["2026年12月25日","v10.40.197","ドック選択を常に4つ表示"],
  ["2026年12月25日","v10.40.196","ウィジェット画面の閉じるを中央寄せ"],
  ["2026年12月25日","v10.40.195","ドックプレビューのホームを中央寄せ"],
@@ -15056,7 +15063,7 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 /* UI統一ルール（2026/12/24）：保存・閉じる・戻るは決めた形に統一する。戻る・閉じるは左上、保存は下で同じ大きさにする */
 .segment{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px;margin:8px 0}.segment button{flex:1;border:0;background:transparent;color:var(--ink);border-radius:999px;padding:8px 6px;font-size:16px;font-weight:800}.segment button.on{background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .dock-preview{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 10px;text-align:center}
-.dock-preview-label{font-size:12px;font-weight:800}.dock-preview.single{grid-template-columns:1fr;justify-items:center;align-items:center}
+.dock-preview-label{font-size:12px;font-weight:800}.dock-preview.single{grid-template-columns:1fr;justify-items:center;align-items:center}.tutorial-link{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);padding:10px 4px;font-size:17px;color:var(--ink);cursor:pointer}.tutorial-check{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;color:#34c759}.tutorial-arrow{margin-left:auto;color:var(--muted);font-weight:800}
 .dock-select-row{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
 .dock-select-label{font-weight:800;flex:none}
 .mm-row{content-visibility:auto;contain-intrinsic-size:auto 56px}.card-pad{padding:14px;margin-bottom:10px}.h2-m0{margin:0}.w100{width:100%}.preview-center{display:flex;justify-content:center;padding:16px}
