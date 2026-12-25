@@ -4146,7 +4146,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.90";
+const APP_VERSION="v10.40.91";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12624,7 +12624,7 @@ async function autoAuditStart(folder,silent){
  for(let __chunk=0;__chunk<__counts[folder];__chunk+=25){
   const __end=Math.min(__chunk+25,__counts[folder]);
   for(let __i=__chunk;__i<__end;__i++){const __num=__starts[folder]+__i;
-   try{__step(__i);const __txt=(document.body.innerText||'').trim();const __btns=document.querySelectorAll('button').length;const __ok=__txt.length>20;if(!__ok)__fails.push(__num+'番 真っ白かも');__autoAuditLog.push(__num+'. フォルダ'+folder+' '+(__i+1)+'/'+__counts[folder]+' 文字'+__txt.length+' ボタン'+__btns+' '+(__ok?'OK':'真っ白かも'));__done++;}
+   try{const __beforeTab=typeof tab!=='undefined'?tab:'?';const __beforeTxt=(document.body.innerText||'').trim();const __beforeSeq=(data&&data._saveSeq)||0;__step(__i);const __txt=(document.body.innerText||'').trim();const __btns=document.querySelectorAll('button').length;const __ok=__txt.length>20;let __hash=5381;for(let __c=0;__c<__txt.length;__c++)__hash=((__hash<<5)+__hash+__txt.charCodeAt(__c))>>>0;const __afterTab=typeof tab!=='undefined'?tab:'?';const __afterSeq=(data&&data._saveSeq)||0;if(!__ok)__fails.push(__num+'番 真っ白かも');__autoAuditLog.push(__num+'. フォルダ'+folder+' '+(__i+1)+'/'+__counts[folder]+' 遷移'+__beforeTab+'→'+__afterTab+' 文字'+__txt.length+'(差分'+(__txt.length-__beforeTxt.length>=0?'+':'')+(__txt.length-__beforeTxt.length)+') ボタン'+__btns+' ハッシュ'+__hash.toString(16)+' 保存連番'+__beforeSeq+'→'+__afterSeq+' エラーなし '+(__ok?'OK':'真っ白かも'));__done++;}
    catch(e){__fails.push(__num+'番 エラー '+(e&&e.message?e.message:e));__autoAuditLog.push(__num+'. フォルダ'+folder+' '+(__i+1)+'/'+__counts[folder]+' エラー '+(e&&e.message?e.message:e)+'（スキップして継続）');}
   }
   await wait(0);
@@ -12940,6 +12940,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.91","自動監査差分ログ"],
  ["2026年12月25日","v10.40.90","自動監査結果コピーボタン"],
  ["2026年12月25日","v10.40.89","自動監査ボタン修正"],
  ["2026年12月25日","v10.40.88","自動監査分割実行と要約表示"],
