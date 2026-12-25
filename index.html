@@ -4147,7 +4147,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.194";
+const APP_VERSION="v10.40.195";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4372,7 +4372,7 @@ function widgetRoomHTML(){
  }
  const dt=dockTabs();
  const allOpts=[...DOCK_OPTIONS,...HOME_APPS.map(a=>[a[0],a[1],a[2]])];
- const preview='<div class="dock-preview">'
+ const preview='<div class="dock-preview'+(dt.length===1?" single":"")+'">'
   +dt.map(id=>{const o=dockItem(id);return '<div><div>'+(id==="homebtn"?'<span class="home-circle-ring small"></span>':iosSVG(id,22,"currentColor"))+'</div><div class="dock-preview-label">'+esc(o[2])+'</div></div>'}).join("")+'</div>';
  const selectors=dt.map((id,i)=>'<div class="dock-select-row"><span class="dock-select-label">'+(i+1)+'番目</span><select class="flex-1" onchange="setDockTab('+i+',this.value)">'
   +allOpts.map(o=>'<option value="'+o[0]+'"'+(o[0]===id?" selected":"")+'>'+o[1]+' '+esc(o[2])+'</option>').join("")+'</select></div>').join("");
@@ -12807,6 +12807,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.195","ドックプレビューのホームを中央寄せ"],
  ["2026年12月25日","v10.40.194","設定の履歴件数を公開記録で更新"],
  ["2026年12月25日","v10.40.193","写真ヘルプ削除とインラインstyle整理"],
  ["2026年12月25日","v10.40.192","食事写真の内部を削除"],
@@ -15052,7 +15053,7 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 /* UI統一ルール（2026/12/24）：保存・閉じる・戻るは決めた形に統一する。戻る・閉じるは左上、保存は下で同じ大きさにする */
 .segment{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px;margin:8px 0}.segment button{flex:1;border:0;background:transparent;color:var(--ink);border-radius:999px;padding:8px 6px;font-size:16px;font-weight:800}.segment button.on{background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .dock-preview{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 10px;text-align:center}
-.dock-preview-label{font-size:12px;font-weight:800}
+.dock-preview-label{font-size:12px;font-weight:800}.dock-preview.single{grid-template-columns:1fr;justify-items:center;align-items:center}
 .dock-select-row{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
 .dock-select-label{font-weight:800;flex:none}
 .mm-row{content-visibility:auto;contain-intrinsic-size:auto 56px}.card-pad{padding:14px;margin-bottom:10px}.h2-m0{margin:0}.w100{width:100%}.preview-center{display:flex;justify-content:center;padding:16px}
