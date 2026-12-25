@@ -4147,7 +4147,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.202";
+const APP_VERSION="v10.40.203";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7372,16 +7372,29 @@ function schedFormHTML(){
  h+='<label class="field"><span>連絡先（任意）</span><select id="sf-contact" onchange="syncSchedInputs();ui.schedForm.contactId=this.value;render()"><option value="">選択してください</option>'
   +alive(data.contacts).filter(c=>!c.archived).sort((a,b)=>normJP(a.name).localeCompare(normJP(b.name),"ja")).map(c=>'<option value="'+c.id+'"'+(f.contactId===c.id?" selected":"")+">"+esc(c.name)+"</option>").join("")
   +"</select></label>";
- if(contact)h+='<button type="button" class="banner" style="width:100%;text-align:left" onclick="openContactDetail(\''+contact.id+'\')">'+esc(contactClosureWarning(contact)||("連絡先："+contact.name+(contact.hours?"　時間："+contact.hours:"")))+"</button>";
+ if(contact)h+='<button type="button" class="banner" style="width:100%;text-align:left" onclick="openContactDetail(\''+contact.id+'\')">'+esc(contactClosureWarning(contact,f.date)||("連絡先："+contact.name+(contact.hours?"　時間："+contact.hours:"")))+"</button>";
  h+='<label class="field"><span>メモ（任意）</span><input type="text" id="sf-memo" value="'+esc(f.memo)+'"></label>';
  h+='<div class="formerr" id="sf-error" role="alert"></div>'
   +'<button type="button" class="savebtn" onclick="saveSched()">'+(f.id?"保存":"追加")+"</button>";
  return h+"</div>";
 }
 function pickSchedCat(id){syncSchedInputs();ensureSchedForm();ui.schedForm.catId=id;render()}
-function contactClosureWarning(c){
+function closureWeekdays(c){
+ const text=[c&&c.closure,c&&c.memo].filter(Boolean).join(" ");
+ if(!/休業|定休|休み|閉ま|休診|休館/.test(text))return[];
+ const days=[];const names=["日","月","火","水","木","金","土"];
+ names.forEach((d,i)=>{if(text.includes(d+"曜")||text.includes(d+"・")||text.includes("・"+d)||text.includes(d+"休"))days.push(i)});
+ return days;
+}
+function isClosureDay(c,date){
+ if(!c||!date)return false;
+ const days=closureWeekdays(c);if(!days.length)return false;
+ return days.includes(new Date(date+"T00:00:00").getDay());
+}
+function contactClosureWarning(c,date){
  if(!c)return"";
  const text=[c.closure,c.memo,c.hours].filter(Boolean).join(" ");
+ if(date&&closureWeekdays(c).length&&!isClosureDay(c,date))return"";
  return /休業|定休|休み|閉ま|休診|休館/.test(text)?"⚠️ "+c.name+"の休業メモ："+text:"";
 }
 function schedFormError(msg,focusId){
@@ -7425,7 +7438,13 @@ function saveSched(){
    return;
   }
  }
- if(!schedOverlapConfirm(f.date,f.time,f.endTime,f.id,()=>saveSched()))return;
+ const _contact=byId(data.contacts,f.contactId);
+ if(_contact&&isClosureDay(_contact,f.date)&&!ui.schedClosureOk){
+  if(!confirm("この日は"+_contact.name+"の休みの日です。\nそのまま追加しますか？"))return;
+  ui.schedClosureOk=true;
+ }
+ if(!schedOverlapConfirm(f.date,f.time,f.endTime,f.id,()=>saveSched())){ui.schedClosureOk=false;return}
+ ui.schedClosureOk=false;
  if(f.id){Object.assign(byId(data.schedules,f.id),f)}
  else data.schedules.push({...f,id:uid(),doneDates:[],deletedAt:null});
  bumpUsage("schedCats",f.catId);clearDraft("sched");
@@ -12871,6 +12890,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.203","休みの日の予定は確認して追加"],
  ["2026年12月25日","v10.40.202","チュートリアル5つを今できる内容へ"],
  ["2026年12月25日","v10.40.201","写真とTodoのチュートリアルを削除"],
  ["2026年12月25日","v10.40.200","チュートリアルの光る場所を点検"],
