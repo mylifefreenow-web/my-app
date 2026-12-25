@@ -4146,7 +4146,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.131";
+const APP_VERSION="v10.40.132";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4353,7 +4353,7 @@ function widgetRoomHTML(){
  let h=appHeadHTML({title:"ウィジェット"});
  const wrTab=ui.widgetRoomTab==="dock"?"dock":"widget";
  const tabBar='<div class="flex-row-gap wr-tab"><button type="button" class="btn'+(wrTab==="widget"?" primary":"")+' flex-1" onclick="ui.widgetRoomTab=&#39;widget&#39;;render()">ウィジェット</button><button type="button" class="btn'+(wrTab==="dock"?" primary":"")+' flex-1" onclick="ui.widgetRoomTab=&#39;dock&#39;;render()">ドック</button></div>';
- if(wrTab==="dock")h+=tabBar;
+ h+=tabBar;
  if(wrTab==="widget"){const allOn=[...layout.widgets,...layout.apps].every(x=>x.visible);
   h+='<div class="widget-all-row"><span class="widget-all-label">すべて表示</span>'+homeSwitchHTML("all","all",allOn,"すべて表示")+'</div>';}
  const visW=layout.widgets.filter(x=>x.visible);
@@ -4363,7 +4363,7 @@ function widgetRoomHTML(){
   +'</div>';
  const dockRows=Math.max(1,Math.ceil(visApps.length/4));
  if(wrTab==="widget")h+='<div class="widget-dock-spacer"></div>'
-  +'<div id="widgetDock" class="widget-dock-fixed">'+tabBar+wRow+dock+'</div>';
+  +'<div id="widgetDock" class="widget-dock-fixed">'+wRow+dock+'</div>';
  if(wrTab==="widget"){
  h+=sec("ウィジェット",layout.widgets.map(x=>row("widgets",x.id,(HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)).join(""));
  for(const[g,ids]of HOME_APP_GROUPS){
@@ -12980,6 +12980,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.132","ウィジェット仕上げ3点"],
  ["2026年12月25日","v10.40.131","ウィジェットヘッダー統一"],
  ["2026年12月25日","v10.40.130","ウィジェットタブ復旧"],
  ["2026年12月25日","v10.40.129","ウィジェットタブを戻す"],
@@ -15149,10 +15150,10 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .flex-1{flex:1}
 .widget-all-row{display:flex;align-items:center;gap:8px;padding:6px 4px;margin-bottom:8px}
 .widget-all-label{flex:1;font-weight:800}
-.widget-preview-row{display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;padding-bottom:2px;-webkit-mask-image:linear-gradient(to right,currentColor 92%,transparent);mask-image:linear-gradient(to right,currentColor 92%,transparent)}
+.widget-preview-row{display:flex;gap:6px;overflow-x:hidden;margin-bottom:6px;padding-bottom:2px;-webkit-mask-image:linear-gradient(to right,currentColor 92%,transparent);mask-image:linear-gradient(to right,currentColor 92%,transparent)}
 .widget-preview-note{color:var(--sub)}
 .widget-preview-empty{font-size:12px;color:var(--sub);font-weight:700}
-.widget-dock-spacer{height:150px}
+.widget-dock-spacer{height:96px}.widget-setting-row{padding-left:56px}
 .widget-dock-fixed{position:fixed;top:calc(158px + env(safe-area-inset-top));left:0;right:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.12);max-height:44vh;overflow-y:auto;padding:calc(6px + env(safe-area-inset-top)) 16px 8px}
 /* UI統一ルール（2026/12/24）：保存・閉じる・戻るは決めた形に統一する。戻る・閉じるは左上、保存は下で同じ大きさにする */
 .segment{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px;margin:8px 0}.segment button{flex:1;border:0;background:transparent;color:var(--ink);border-radius:999px;padding:8px 6px;font-size:16px;font-weight:800}.segment button.on{background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.18)}
