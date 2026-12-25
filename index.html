@@ -4146,7 +4146,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.76";
+const APP_VERSION="v10.40.77";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12577,7 +12577,7 @@ function closeUpdatePopup(){
 function auditHTML(){
  const r=ui.auditResult,step=ui.auditStep||1;
  let h=appHeadHTML({title:"監査室",sub:"一度やったことは忘れない。終わった仕事は繰り返さない"});const mode=ui.auditMode||"mario";h+='<div class="segment"><button type="button" class="'+(mode==="mario"?"on":"")+'" onclick="ui.auditMode=\'mario\';render()">まりお作業</button><button type="button" class="'+(mode==="moko"?"on":"")+'" onclick="ui.auditMode=\'moko\';render()">モコからの報告書</button><button type="button" class="'+(mode==="browser"?"on":"")+'" onclick="ui.auditMode=\'browser\';render()">ブラウザチェック</button></div>';
- if(mode==="browser"){h+='<div class="card"><h2 class="h2">ブラウザチェック</h2><button type="button" class="btn blue full u-mt8" onclick="autoAuditAll()">フォルダ1から15 連続自動監査開始</button><p>'+[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].map(i=>'<button type="button" class="btn full u-mt8" onclick="auditDoneToggle('+i+')">'+((data.auditDone&&data.auditDone[i])?'✓ ON':'○ OFF')+' フォルダ'+i+((data.auditDone&&data.auditDone[i])?' '+data.auditDone[i]:'')+'</button>').join('')+'<button type="button" class="btn full u-mt8" onclick="auditDoneReset()">連続用 全部OFFにリセット</button>'+'</p></div>';}else if(mode==="mario"&&step===1){
+ if(mode==="browser"){h+='<div class="card"><h2 class="h2">ブラウザチェック</h2><button type="button" class="btn blue full u-mt8" onclick="autoAuditAll()">フォルダ1から15 連続自動監査開始</button><p>'+[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].map(i=>'<button type="button" class="btn full u-mt8" onclick="auditDoneToggle('+i+')">'+((data.auditError&&data.auditError[i])?'⚠ エラー':(data.auditDone&&data.auditDone[i])?'✓ ON':'○ OFF')+' フォルダ'+i+((data.auditDone&&data.auditDone[i])?' '+data.auditDone[i]:'')+'</button>').join('')+'<button type="button" class="btn full u-mt8" onclick="auditDoneReset()">連続用 全部OFFにリセット</button>'+'</p></div>';}else if(mode==="mario"&&step===1){
   h+='<div class="card"><h2 class="h2">まりお作業</h2><p class="muted">1/2</p><textarea id="audit-request" maxlength="100" oninput="auditCount(this)" placeholder="直してほしいことを普通の言葉で">'+esc(ui.auditRequestText||"")+'</textarea><p class="muted" id="audit-count">'+(100-(ui.auditRequestText||"").length)+'/100</p>'
   +'<button type="button" class="btn blue full u-mt8" onclick="auditNext()">次へ</button></div>';
  }else if(mode==="mario"){
@@ -12631,7 +12631,7 @@ async function autoAuditStart(folder,silent){
  else if(folder===13){await check('保存・復元',()=>go('backup'));await check('設定保存',()=>go('settings'));}
  else if(folder===14){await check('監査室',()=>go('audit'));await check('会議室',()=>go('kaigishitsu'));}
  else if(folder===15){await check('検索空',()=>go('search'));await check('予定空確認',()=>go('schedule'));await check('食事空確認',()=>go('meal'));}
- try{if(__wakeLock){await __wakeLock.release();__wakeLock=null;__autoAuditLog.push('画面つけっぱなし：解除')}}catch(e){} try{data.auditDone=data.auditDone||{};data.auditDone[folder]=new Date().toLocaleString('ja-JP');persist()}catch(e){}
+ try{if(__wakeLock){await __wakeLock.release();__wakeLock=null;__autoAuditLog.push('画面つけっぱなし：解除')}}catch(e){} try{data.auditDone=data.auditDone||{};data.auditDone[folder]=new Date().toLocaleString('ja-JP');data.auditError=data.auditError||{};if(__autoAuditLog.some(x=>x.includes('エラー')||x.includes('真っ白')))data.auditError[folder]=__autoAuditLog.filter(x=>x.includes('エラー')||x.includes('真っ白')).join(' / ');else delete data.auditError[folder];persist()}catch(e){}
  if(!silent){try{await navigator.clipboard.writeText('自動監査フォルダ'+folder+'結果\n'+__autoAuditLog.join('\n'));__autoAuditLog.push('結果をコピーしました')}catch(e){} alert('自動監査フォルダ'+folder+'結果\n'+__autoAuditLog.join('\n'));}
 }
 
@@ -12922,6 +12922,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.77","自動監査エラー表示"],
  ["2026年12月25日","v10.40.76","自動監査チェックオンオフ"],
  ["2026年12月25日","v10.40.75","自動監査済みチェック"],
  ["2026年12月25日","v10.40.74","自動監査日時表示修正"],
