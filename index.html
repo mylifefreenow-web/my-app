@@ -4146,7 +4146,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.93";
+const APP_VERSION="v10.40.94";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12646,10 +12646,10 @@ async function autoAuditStart(folder,silent){
  else if(folder===14){await check('監査室',()=>go('audit'));await check('会議室',()=>go('kaigishitsu'));}
  else if(folder===15){await check('検索空',()=>go('search'));await check('予定空確認',()=>go('schedule'));await check('食事空確認',()=>go('meal'));}
  try{if(__wakeLock){await __wakeLock.release();__wakeLock=null;__autoAuditLog.push('画面つけっぱなし：解除')}}catch(e){} try{data.auditDone=data.auditDone||{};data.auditDone[folder]=new Date().toLocaleString('ja-JP');data.auditError=data.auditError||{};if(__autoAuditLog.some(x=>x.includes('エラー')||x.includes('真っ白')||x.includes('遷移未発生')))data.auditError[folder]=__autoAuditLog.filter(x=>x.includes('エラー')||x.includes('真っ白')||x.includes('遷移未発生')).join(' / ');else delete data.auditError[folder];save()}catch(e){}
- const __summary='結果：フォルダ'+folder+' '+__counts[folder]+'件中 '+__done+'件完了（'+__starts[folder]+'番から'+(__starts[folder]+__counts[folder]-1)+'番まで） 失敗/警告 '+__fails.length+'件';__autoAuditLog.push(__summary);
+ const __summary='結果：フォルダ'+folder+' '+__counts[folder]+'件中 '+__done+'件完了（'+__starts[folder]+'番から'+(__starts[folder]+__counts[folder]-1)+'番まで） 失敗/警告 '+__fails.length+'件';const __agg='集計：実遷移発生 '+__moved+'件／未遷移 '+__notMoved+'件 固有アサーション合格 '+__assertPass+'件 保存操作確認 '+__saveChecks+'件';__autoAuditLog.push(__summary);__autoAuditLog.push(__agg);
  if(!silent){__lastAuditText='自動監査フォルダ'+folder+'結果\n'+__autoAuditLog.join('\n');let __copied=false;try{await navigator.clipboard.writeText(__lastAuditText);__copied=true}catch(e){}
   const __warn=__autoAuditLog.filter(x=>x.includes('エラー')||x.includes('真っ白')||x.includes('遷移未発生'));
-  alert('自動監査フォルダ'+folder+'結果\n'+__autoAuditLog.slice(0,3).join('\n')+'\n'+__summary+'\n'+(__warn.length?('失敗/警告（先頭50件）：\n'+__warn.slice(0,50).join('\n')):'失敗/警告：なし')+'\n全文は'+(__copied?'コピー済みです':'監査室の「直近の自動監査結果をコピー」でコピーできます'));ui.auditMode='browser';go('audit');}
+  alert('自動監査フォルダ'+folder+'結果\n'+__autoAuditLog.slice(0,3).join('\n')+'\n'+__summary+'\n'+(__warn.length?('失敗/警告（先頭50件）：\n'+__warn.slice(0,50).join('\n')):'失敗/警告：なし')+'\n'+__agg+'\n全文は'+(__copied?'コピー済みです':'監査室の「直近の自動監査結果をコピー」でコピーできます'));ui.auditMode='browser';go('audit');}
 }
 
 async function autoAuditAll(){
@@ -12940,6 +12940,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.94","自動監査集計行"],
  ["2026年12月25日","v10.40.93","自動監査固有アサーションと保存確認"],
  ["2026年12月25日","v10.40.92","自動監査実遷移検証"],
  ["2026年12月25日","v10.40.91","自動監査差分ログ"],
