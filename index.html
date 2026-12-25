@@ -4147,7 +4147,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.187";
+const APP_VERSION="v10.40.188";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -11691,43 +11691,6 @@ function deleteMemoTpl(id){
  data.memoTpls=(data.memoTpls||[]).filter(t=>t.id!==id);
  save();render();
 }
-function memoBackupJSON(){
- return JSON.stringify({format:"mylife-memo-backup",version:1,appVersion:APP_VERSION,schemaVersion:DATA_SCHEMA_VERSION,exportedAt:new Date().toISOString(),
-  folders:data.folders,notes:data.notes,todos:data.todos,contacts:data.contacts,
-  memoCats:data.memoCats||[],memoTpls:data.memoTpls||[]},null,2);
-}
-function exportMemoBackup(){
- if(window.__TEMP_MODE){tempModeBlock();return}
- const name="mylife-memo-backup-"+backupFileStamp()+".json";
- const blob=new Blob([memoBackupJSON()],{type:"application/json"});
- const file=new File([blob],name,{type:"application/json"});
- if(navigator.canShare&&navigator.canShare({files:[file]}))
-  navigator.share({files:[file],title:"メモ帳バックアップ"}).catch(()=>{});
- else{
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
- }
- toast("バックアップを保存しました");
-}
-function copyMemoBackup(){if(window.__TEMP_MODE){tempModeBlock();return};copyText(memoBackupJSON())}
-function importMemoBackupText(text){
- let obj;try{obj=JSON.parse(text)}catch(e){alert("読み込めません（JSONではありません）");return}
- if(!obj||obj.format!=="mylife-memo-backup"){
-  alert("メモ帳のバックアップファイルではありません");return;
- }
- const memoBackupErr=validateMemoBackup(obj);
- if(memoBackupErr){alert("バックアップの内容が不正なため、復元を中止しました。\n理由："+memoBackupErr+"\n現在のデータはそのままです。");return}
- if(!cfm("メモ帳のデータをこの内容に置き換えます。よろしいですか？",()=>importMemoBackupText(text)))return;
- data.folders=obj.folders;data.notes=obj.notes;
- data.todos=obj.todos;data.contacts=obj.contacts;
- data.memoCats=obj.memoCats;data.memoTpls=obj.memoTpls;
- ui.noteFolderId="";ui.memoView="";ui.editNoteId="";
- ensureFields();save();toast("復元が完了しました");render();
-}
-function importMemoBackupFile(input){
- const file=input.files&&input.files[0];if(!file)return;
- file.text().then(importMemoBackupText).catch(()=>alert("読み込みに失敗しました"));
-}
 /* ---------- Todo単独ページ＆連絡帳単独ページ（v3.2.1） ---------- */
 function pageHeadHTML(icon,title,sub){
  return appHeadHTML({title:icon+" "+title,sub:sub});
@@ -12960,6 +12923,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.188","メモ単体バックアップ内部を削除"],
  ["2026年12月25日","v10.40.187","旧メモ帳取り込み入口を戻し未使用を削除"],
  ["2026年12月25日","v10.40.186","ボタン再発防止チェックを機械チェックへ"],
  ["2026年12月25日","v10.40.185","ウィジェットプレビューの重なり解消"],
@@ -14044,25 +14008,6 @@ for(const j in d.morningChecks[k])if(typeof d.morningChecks[k][j]!=="boolean")re
 }
 }
 return null;
-}
-function validateMemoBackup(obj){
- const isObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
- if(!isObj(obj))return"データ本体がオブジェクトではありません";
- for(const k of["folders","notes","todos","contacts","memoCats","memoTpls"]){
-  if(!Array.isArray(obj[k]))return"「"+k+"」が配列ではありません";
-  for(const x of obj[k])if(!isObj(x)||typeof x.id!=="string"||!x.id)return"「"+k+"」の中身が不正です";
- }
- for(const f of obj.folders)if(f.scope!==undefined&&!["memo","contacts"].includes(f.scope))return"フォルダの用途データが不正です";
- for(const t of obj.todos)if(t.due!==undefined&&t.due!==""&&!isValidDateString(t.due))return"Todoの期限データが不正です";
- for(const c of obj.contacts)if(c.url!==undefined&&(typeof c.url!=="string"||(c.url&&!normalizeUrl(c.url))))return"連絡先のURLデータが不正です";
- for(const c of obj.contacts)if(c.fareOneWay!==undefined&&c.fareOneWay!==null&&(!Number.isFinite(Number(c.fareOneWay))||Number(c.fareOneWay)<0))return"連絡先の運賃データが不正です";
- for(const n of obj.notes){
-  if(n.due!==undefined&&n.due!==""&&!isValidDateString(n.due))return"メモの期限データが不正です";
-  if(n.dueTime!==undefined&&n.dueTime!==""&&(typeof n.dueTime!=="string"||!/^\d{2}:\d{2}$/.test(n.dueTime)))return"メモの期限データが不正です";
-  if(n.todoDone!==undefined&&typeof n.todoDone!=="boolean")return"メモの完了データが不正です";
-  if(n.url!==undefined&&(typeof n.url!=="string"||(n.url&&!normalizeUrl(n.url))))return"メモのURLデータが不正です";
- }
- return null;
 }
 /* v10.4.1: バックアップ名に時刻まで入れ、同じ日に何度保存しても上書きしにくくする */
 function backupFileStamp(){
