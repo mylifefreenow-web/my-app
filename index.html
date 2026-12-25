@@ -4141,7 +4141,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.51";
+const APP_VERSION="v10.40.52";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7212,7 +7212,7 @@ function schedSheetHTML(){
  ensureSchedForm();const f=ui.schedForm;
  return '<div class="app-sheet-back" onclick="closeSchedForm()"></div>'
   +'<div class="app-sheet sched-full" role="dialog" aria-label="'+(f.id?"予定を編集":"予定を追加")+'">'
-  +'<div class="app-sheet-head"><span><b>'+(f.id?"予定を編集":"予定を追加")+'</b><small class="sub-bold-block">本日：'+esc(fullDateLabel(today()))+'</small></span></div>'
+  +'<div class="app-sheet-head"><button type="button" class="btn sheet-close" onclick="closeSchedForm()">‹ 戻る</button><span><b>'+(f.id?"予定を編集":"予定を追加")+'</b><small class="sub-bold-block">本日：'+esc(fullDateLabel(today()))+'</small></span></div>'
   +schedFormHTML().replace(/<button type="button" class="savebtn"[^>]*>[^<]*<\/button>/,m=>'<div style="display:flex;align-items:center;gap:12px;margin-top:16px">'+(f.id?'<button type="button" class="iconbtn" aria-label="この予定を削除" onclick="deleteSched()">🗑</button>':'')+m+'</div>')+"</div>";
 }
 function openSchedForm(){const dr=getDraft("sched");ui.schedForm=dr?JSON.parse(JSON.stringify(dr.form)):null;ui._draftRestored=dr?"sched":"";ui.schedCalTarget="start";ui.schedCalOpen=false;ensureSchedForm();ui.schedFormOpen=true;ui.schedDetail=null;ui.calMonth=ui.schedForm.date.slice(0,7);ui._focusId="sf-title";render()}
@@ -12879,6 +12879,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.52","予定シートに戻るボタン"],
  ["2026年12月25日","v10.40.51","シートに戻るボタン"],
  ["2026年12月25日","v10.40.50","全シート真っ白修正"],
  ["2026年12月25日","v10.40.49","予定シート真っ白修正"],
