@@ -4147,7 +4147,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.134";
+const APP_VERSION="v10.40.135";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6957,7 +6957,7 @@ function schedRow(o){
   +'<span class="grow"><button type="button" class="todotap2" aria-label="予定を編集" onclick="editSched(\''+s.id+"')\">"
   +"<b>"+esc(s.title)+"</b>"
   +'<span class="duesmall">'+esc(schedTimeText(o))+(cat&&cat.name!=="ふつう"?"　"+esc(cat.name):"")
-  +(()=>{const c=byId(data.contacts,s.contactId);return c?"　📇 "+esc(c.name)+(contactClosureWarning(c)?"　⚠️休業メモあり":""):""})()
+  +(()=>{const c=byId(data.contacts,s.contactId);return c?"　<button type=\"button\" class=\"chip\" onclick=\"event.stopPropagation();openContactDetail(\'"+c.id+"\')\">📇 "+esc(c.name)+"</button>"+(contactClosureWarning(c)?"　⚠️休業メモあり":""):""})()
   +(done?"　✓ 完了":"")+"</span></button></span>"
   +'<button type="button" class="sched-delbtn" aria-label="この予定を削除" onclick="deleteSchedById(\''+s.id+"')\">🗑</button></div>";
 }
@@ -7334,7 +7334,7 @@ function schedFormHTML(){
  h+='<label class="field"><span>連絡先（任意）</span><select id="sf-contact" onchange="syncSchedInputs();ui.schedForm.contactId=this.value;render()"><option value="">選択してください</option>'
   +alive(data.contacts).filter(c=>!c.archived).sort((a,b)=>normJP(a.name).localeCompare(normJP(b.name),"ja")).map(c=>'<option value="'+c.id+'"'+(f.contactId===c.id?" selected":"")+">"+esc(c.name)+"</option>").join("")
   +"</select></label>";
- if(contact)h+='<div class="banner">'+esc(contactClosureWarning(contact)||("連絡先："+contact.name+(contact.hours?"　時間："+contact.hours:"")))+"</div>";
+ if(contact)h+='<button type="button" class="banner" style="width:100%;text-align:left" onclick="openContactDetail(\''+contact.id+'\')">'+esc(contactClosureWarning(contact)||("連絡先："+contact.name+(contact.hours?"　時間："+contact.hours:"")))+"</button>";
  h+='<label class="field"><span>メモ（任意）</span><input type="text" id="sf-memo" value="'+esc(f.memo)+'"></label>';
  h+='<div class="formerr" id="sf-error" role="alert"></div>'
   +'<button type="button" class="savebtn" onclick="saveSched()">'+(f.id?"保存":"追加")+"</button>";
@@ -12982,6 +12982,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.135","予定から連絡先詳細へ"],
  ["2026年12月25日","v10.40.134","戻るボタン上下ドラッグ"],
  ["2026年12月25日","v10.40.133","ホーム自動フォルダ解除（原因：保存済みhomeFolders）"],
  ["2026年12月25日","v10.40.132","ウィジェット仕上げ3点"],
