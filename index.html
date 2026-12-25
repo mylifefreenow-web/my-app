@@ -4147,7 +4147,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.191";
+const APP_VERSION="v10.40.192";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5100,7 +5100,7 @@ function render(){
  if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
  const prevExSheet=appEl&&appEl.querySelector?appEl.querySelector(".app-sheet.ex-sheet"):null;
  const prevExScroll=prevExSheet?prevExSheet.scrollTop:null;
- try{$("app").innerHTML=warn+(ui.dupCheck?dupCheckHTML():"")+(typeof tutorialClearHTML==="function"?tutorialClearHTML():"")+(ui.tutorialPopup?'<div class="tutorial-popup" onclick="ui.tutorialPopup=null;render()">チュートリアル成功！<br><small>'+esc(ui.tutorialPopup)+'</small></div>':"")+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"") +(ui.photoViewId?photoViewerHTML():"")+(ui.folderCreate?folderCreateSheetHTML():"")+quickAddHTML()+backBtnHTML()+(ui.imgView?imageViewerHTML():"");
+ try{$("app").innerHTML=warn+(ui.dupCheck?dupCheckHTML():"")+(typeof tutorialClearHTML==="function"?tutorialClearHTML():"")+(ui.tutorialPopup?'<div class="tutorial-popup" onclick="ui.tutorialPopup=null;render()">チュートリアル成功！<br><small>'+esc(ui.tutorialPopup)+'</small></div>':"")+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"")+(ui.folderCreate?folderCreateSheetHTML():"")+quickAddHTML()+backBtnHTML()+(ui.imgView?imageViewerHTML():"");
   if(prevExScroll!==null&&appEl.querySelector){const ns=appEl.querySelector(".app-sheet.ex-sheet");if(ns){ns.scrollTop=prevExScroll;ns.scrollLeft=0}}}
  catch(err){$("app").innerHTML=warn+'<div class="card"><h2 class="h2">⚠️ 表示エラー</h2><p class="muted">'+esc(err&&err.message||err)+'</p><button type="button" class="btn primary full" onclick="go(\'home\')">ホームへ戻る</button></div>'}
  if(typeof window!=="undefined"&&window.scrollX)window.scrollTo(0,window.scrollY||0);
@@ -7411,8 +7411,7 @@ function mealBandHTML(m){
   +'<span class="mi"><span></span><span onclick="event.stopPropagation();deleteMealById(\''+m.id+'\')">🗑</span></span>'
   +(m.price?'<span class="mi"><small>購入 '+yen(m.price)+'（'+esc(accName(m.accountId))+'）</small><small></small></span>':"")
   +"</button>";
- if(!photoSrc(m))return band;
- return '<div class="mealband-wrap"><button type="button" class="mealband-thumb" aria-label="写真を大きく見る" onclick="viewMealPhoto(\''+m.id+'\')"><img class="mealband-thumb border-none" src="'+photoSrc(m)+'" alt="食事の写真"></button>'+band+"</div>";
+ return band;
 }
 function mealTopHTML(){
  let h=mealHeadHTML("食事","食べたものとカロリー");
@@ -7649,7 +7648,7 @@ function saveMeal(continueInput){
  /* 保存失敗時は save() の共通警告が出て、成功表示は抑止される */
  celebrate(continueInput&&!wasEdit?"食事を登録しました。続けて入力できます":"食事を登録しました");render();
 }
-function editMeal(id){const m=byId(data.meals,id);if(!m)return;ui.mealDate=m.date;ui.mealForm={id:m.id,date:m.date,type:m.type,items:JSON.parse(JSON.stringify(m.items)),photo:photoSrc(m)||"",inputKind:""};ui.mealAddOpen=false;ui.mealView="form";const jump=tab!=="meal";tab="meal";render();if(jump)window.scrollTo(0,0)}
+function editMeal(id){const m=byId(data.meals,id);if(!m)return;ui.mealDate=m.date;ui.mealForm={id:m.id,date:m.date,type:m.type,items:JSON.parse(JSON.stringify(m.items)),photo:"",inputKind:""};ui.mealAddOpen=false;ui.mealView="form";const jump=tab!=="meal";tab="meal";render();if(jump)window.scrollTo(0,0)}
 function deleteMeal(){
  const m=ui.mealForm&&byId(data.meals,ui.mealForm.id);if(!m)return;
  let also=false;
@@ -7665,27 +7664,11 @@ function deleteMeal(){
    まとめて記録できる形にした。食事写真は縮小して端末内に保存する。 */
 
 /* v10.28.39: 写真をIndexedDBへ */
-const photoCache={};
-function photoSrc(m){if(!m)return"";if(m.photo&&String(m.photo).indexOf("data:image/")===0)return m.photo;return photoCache[m.id]||""}
 function idbOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open("mylife-photos",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
 async function idbPut(id,val){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction("photos","readwrite");tx.objectStore("photos").put(val,id);tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error)})}
 async function idbPutMany(entries){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction("photos","readwrite");const store=tx.objectStore("photos");for(const [id,val] of entries)store.put(val,id);tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new Error("IndexedDBの保存が中断されました"))})}
 async function idbAll(){const db=await idbOpen();return new Promise((res,rej)=>{const out={};const cur=db.transaction("photos").objectStore("photos").openCursor();cur.onsuccess=()=>{const c=cur.result;if(c){out[c.key]=c.value;c.continue()}else res(out)};cur.onerror=()=>rej(cur.error)})}
 async function idbClear(){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction("photos","readwrite");tx.objectStore("photos").clear();tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error||new Error("IndexedDBの削除に失敗しました"));tx.onabort=()=>rej(tx.error||new Error("IndexedDBの削除が中断されました"))})}
-async function migratePhotosToIDB(){
- try{
-  const all=await idbAll();Object.assign(photoCache,all);
-  let changed=false;
-  for(const m of data.meals||[]){
-   if(m.photo&&String(m.photo).indexOf("data:image/")===0){
-    await idbPut(m.id,m.photo);photoCache[m.id]=m.photo;m.photo="idb:"+m.id;changed=true;
-   }
-  }
-  if(changed)save();
-  render();
- }catch(e){}
-}
-
 /* v10.28.42: 通常記録の二重保存（直列化） */
 let dualSaveQueue=Promise.resolve();
 function dualSaveToIDB(text){
@@ -7737,88 +7720,6 @@ async function initFromIDB(){
  window.__IDB_READY=true;
  if(window.__PENDING_SAVE){window.__PENDING_SAVE=false;save()}
  render();
-}
-async function ensurePhotosLoaded(){
- try{Object.assign(photoCache,await idbAll())}catch(e){}
- const missing=(data.meals||[]).filter(m=>m.photo&&String(m.photo).indexOf("idb:")===0&&!photoCache[m.id]);
- return missing.length===0;
-}
-async function cleanupOrphanPhotos(){
- try{
-  const keep=new Set((data.meals||[]).map(m=>m.id));
-  const all=await idbAll();
-  const db=await idbOpen();
-  for(const k of Object.keys(all)){
-   if(k==="__data__"||k==="__data_meta__"||keep.has(k))continue;
-   await new Promise(res=>{const tx=db.transaction("photos","readwrite");tx.objectStore("photos").delete(k);tx.oncomplete=res;tx.onerror=res});
-   delete photoCache[k];
-  }
- }catch(e){}
-}
-function mealPhotoStats(){
- let count=0,bytes=0;
- for(const m of alive(data.meals))if(m.photo){count++;bytes+=Math.round(String(m.photo).length*3/4)}
- return{count,bytes};
-}
-function mealPhotoWarnHTML(){
- const st=mealPhotoStats();
- if(st.count<20&&st.bytes<1500000)return"";
- const mb=(st.bytes/1048576).toFixed(1);
- return '<p class="neg strong-margin">⚠️ 食事の写真が'+st.count+'枚（約'+mb+'MB）あります。写真が増えると保存容量を圧迫して、記録が保存できなくなることがあります。古い食事の写真は、編集画面から削除してください。</p>';
-}
-function shrinkMealPhoto(dataUrl,done){
- try{
-  const img=new Image();
-  img.onload=function(){
-   try{
-    const make=function(maxSide,quality){
-     const scale=Math.min(1,maxSide/Math.max(img.width,img.height));
-     const w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));
-     const cv=document.createElement("canvas");cv.width=w;cv.height=h;
-     cv.getContext("2d").drawImage(img,0,0,w,h);
-     return cv.toDataURL("image/jpeg",quality);
-    };
-    /* v10.5.0: 容量超過を防ぐため強めに圧縮する（長辺720px・品質0.68から段階的に） */
-    let out=make(720,0.68);
-    if(out.length>220000)out=make(560,0.58);
-    if(out.length>220000)out=make(420,0.5);
-    if(out.length>220000)out=make(320,0.45);
-    done(out);
-   }catch(e){done("")}
-  };
-  img.onerror=function(){done("")};
-  img.src=dataUrl;
- }catch(e){done("")}
-}
-function handleMealPhoto(input){
- const file=input&&input.files&&input.files[0];
- if(!file)return;
- if(file.type&&file.type.indexOf("image/")!==0){alert("画像ファイルを選んでください");return}
- const reader=new FileReader();
- reader.onload=function(){
-  shrinkMealPhoto(String(reader.result||""),function(out){
-   if(!out){alert("写真を読み込めませんでした。別の写真で試してください");return}
-   ensureMealForm();ui.mealForm.photo=out;render();
-   markStageSave(27);toast("写真を付けました（縮小して保存します）");
-  });
- };
- reader.onerror=function(){alert("写真を読み込めませんでした")};
- reader.readAsDataURL(file);
-}
-function removeMealPhoto(){markStageSave(28);
- ensureMealForm();ui.mealForm.photo="";ui.photoViewId="";render();
- toast("写真を外しました（保存すると反映されます）");
-}
-function viewMealPhoto(id){ui.photoViewId=id;render()}
-function closePhotoViewer(){ui.photoViewId="";render()}
-function photoViewerHTML(){
- let src="";
- if(ui.photoViewId==="form")src=(ui.mealForm&&ui.mealForm.photo)||"";
- else{const m=byId(data.meals,ui.photoViewId);src=m?photoSrc(m):""}
- if(!src)return"";
- return '<div class="photoviewer" role="dialog" aria-label="食事の写真" onclick="closePhotoViewer()">'
-  +'<img src="'+src+'" alt="食事の写真">'
-  +'<button type="button" class="btn" onclick="closePhotoViewer()">閉じる</button></div>';
 }
 /* ----- 貼り付け分解（共通） ----- */
 const normDigits=s=>String(s||"").replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
@@ -12908,6 +12809,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.192","食事写真の内部を削除"],
  ["2026年12月25日","v10.40.191","Todo互換コード整理"],
  ["2026年12月25日","v10.40.190","実機確認9件をチュートリアルへ追加"],
  ["2026年12月25日","v10.40.189","一覧行の描画最適化"],
@@ -14116,7 +14018,7 @@ function backupSummary(d){
  const counts=backupCounts(d);
  return {counts,total:backupCountsTotal(counts),hashVersion:1,hash:backupHash(d)};
 }
-function backupJSON(){const d=JSON.parse(JSON.stringify(data));for(const m of d.meals||[]){if(photoCache[m.id])m.photo=photoCache[m.id]}return JSON.stringify({format:"mylife-rebuild-backup",version:1,appVersion:APP_VERSION,schemaVersion:DATA_SCHEMA_VERSION,exportedAt:new Date().toISOString(),summary:backupSummary(d),data:d},null,2)}
+function backupJSON(){const d=JSON.parse(JSON.stringify(data));for(const m of d.meals||[]){delete m.photo}return JSON.stringify({format:"mylife-rebuild-backup",version:1,appVersion:APP_VERSION,schemaVersion:DATA_SCHEMA_VERSION,exportedAt:new Date().toISOString(),summary:backupSummary(d),data:d},null,2)}
 function showBackupCountsPopup(title,counts,note){
  const msg=backupCountsText(counts)+(note?"\n\n"+note:"");
  if(typeof showUpdatePopup==="function")showUpdatePopup(title,msg,false);else toast(title);
@@ -14125,7 +14027,6 @@ function showBackupCountsPopup(title,counts,note){
 function tempModeBlock(){try{toast("この表示では保存できません。バックアップは公開URLのアプリで行ってください")}catch(e){}}
 async function exportBackup(){
  if(window.__TEMP_MODE){tempModeBlock();return}
- if(!(await ensurePhotosLoaded())){alert("写真を読み込めていないため、バックアップを中止しました。開き直してから試してください。");return}
  const saved=save();
  const counts=backupCounts(data);
  const blob=new Blob([backupJSON()],{type:"application/json"});
@@ -14145,7 +14046,6 @@ async function exportBackup(){
 }
 async function copyBackup(){
  if(window.__TEMP_MODE){tempModeBlock();return}
- if(!(await ensurePhotosLoaded())){alert("写真を読み込めていないため、バックアップを中止しました。開き直してから試してください。");return}
  const saved=save();
  const counts=backupCounts(data);
  copyText(backupJSON(),()=>{data.lastBackupAt=new Date().toISOString();markStage(97);save();render();showBackupCountsPopup("バックアップをコピーしました",counts,"復元したときに、この件数と比べます。")});
@@ -14184,7 +14084,7 @@ async function applyImport(text){
 }
 /* v8.4.0: 復元前の控えはダウンロード画面を出さず、端末の中（localStorage）に残す */
 const BEFORE_RESTORE_KEY=KEY+"-before-restore";
-async function stashBeforeRestore(){if(!(await ensurePhotosLoaded()))return false;try{localStorage.setItem(BEFORE_RESTORE_KEY,backupJSON());return true}catch(e){return false}}
+async function stashBeforeRestore(){try{localStorage.setItem(BEFORE_RESTORE_KEY,backupJSON());return true}catch(e){return false}}
 function beforeRestoreInfo(){
  try{
   const raw=localStorage.getItem(BEFORE_RESTORE_KEY);
@@ -14719,7 +14619,7 @@ if(typeof document!=="undefined"&&document.addEventListener){
 if(typeof window!=="undefined"&&window.setInterval)setInterval(()=>applyNightTheme(),60000);
 applyDeepLink();setTimeout(checkUpdateResult,800);
 
-countOtherAccess();initFromIDB().then(()=>migratePhotosToIDB()).then(()=>cleanupOrphanPhotos());
+countOtherAccess();initFromIDB();
 }catch(e){showBootRecovery(e)}
 </script>
 <script>try{if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{})}catch(e){}try{if(window.caches)caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{})}catch(e){}</script>
