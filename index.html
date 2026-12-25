@@ -4147,7 +4147,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.178";
+const APP_VERSION="v10.40.179";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12860,7 +12860,7 @@ async function auditFetchSelf(){
 function auditStaticSummary(r){
  return ["対象："+r.name+" 取得版："+(r.fetchedVersion||"不明")+" 実行中："+APP_VERSION,
  "容量："+r.size+" 行数："+r.lines+" ug番号："+r.ug+"件",
- "!important："+r.important+"個 インラインstyle："+r.inline+"か所 重複ID候補："+r.dupIds+"件（"+((r.dupIdNames||[]).join("、")||"なし")+"）",
+ "!"+"important："+r.important+"個 インラインstyle："+r.inline+"か所 重複ID候補："+r.dupIds+"件（"+((r.dupIdNames||[]).join("、")||"なし")+"）",
  "未使用関数候補："+((r.unusedFnNames||[]).join("、")||"なし"),
  "未使用CSS候補："+((r.unusedCssNames||[]).slice(0,20).join("、")||"なし"),
  "同じ言葉："+((r.sameWords||[]).join(" / ")),
@@ -12871,7 +12871,7 @@ async function autoAuditCombined(){
  if(ui._auditRunning){toast("自動監査を実行中です");return}
  ui._auditRunning=true;ui.auditMode='browser';render();
  const sections=[],summary=[];let auditR=null;
- try{const r=await auditFetchSelf();sections.push("[1 ファイル監査]\n"+auditStaticSummary(r));summary.push("1 ファイル監査：取得版"+(r.fetchedVersion||"不明")+" 容量"+r.size+" !important"+r.important+" インライン"+r.inline+" 重複ID"+r.dupIds+" "+(ui.auditVerdict||""))}
+ try{const r=await auditFetchSelf();sections.push("[1 ファイル監査]\n"+auditStaticSummary(r));summary.push("1 ファイル監査：取得版"+(r.fetchedVersion||"不明")+" 容量"+r.size+" !"+"important"+r.important+" インライン"+r.inline+" 重複ID"+r.dupIds+" "+(ui.auditVerdict||""))}
  catch(e){const msg=e&&e.message?e.message:String(e);sections.push("[1 ファイル監査]\n失敗："+msg);summary.push("1 ファイル監査：失敗 "+msg)}
  try{const m=await mechCheck(true);sections.push("[2 機械チェック]\n合格画面"+m.uniq+" 操作要素"+m.checked+" FAIL"+m.fails.length+" 警告"+m.warns.length+(m.fails.length?"\nFAIL:\n"+m.fails.join("\n"):"")+(m.warns.length?"\n警告:\n"+m.warns.join("\n"):""));summary.push("2 機械チェック：FAIL"+m.fails.length+" 警告"+m.warns.length)}
  catch(e){const msg=e&&e.message?e.message:String(e);sections.push("[2 機械チェック]\n失敗："+msg);summary.push("2 機械チェック：失敗 "+msg)}
@@ -13015,6 +13015,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.179","まとめて自動監査の集計表示を直した"],
  ["2026年12月25日","v10.40.178","3つの監査をまとめて実行するボタンを追加"],
  ["2026年12月25日","v10.40.177","監査残りの理由を今の数字に合わせた"],
  ["2026年12月25日","v10.40.176","home監査の判定文字を実画面に合わせた"],
