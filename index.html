@@ -2603,7 +2603,7 @@ function trashSelBarHTML(scope,total){
  const n=trashSelKeys(scope).length;
  return '<div class="trash-selbar"><span class="muted u-fw800" >選んだもの '+n+'件</span>'
   +'<button type="button" class="btn" '+(n?"":"disabled")+' onclick="bulkRestoreTrash(\''+scope+'\')">選んだものを戻す</button>'
-  +'<button type="button" class="btn danger" '+(n?"":"disabled")+' onclick="bulkPurgeTrash(\''+scope+'\')">選んだものを完全に削除</button></div>';
+  +'<button type="button" class="btn" '+(n?"":"disabled")+' onclick="bulkPurgeTrash(\''+scope+'\')">選んだものを完全に削除</button></div>';
 }
 function trashCollOf(kind){return {folder:"folders",note:"notes",todo:"todos",contact:"contacts",sched:"schedules"}[kind]||""}
 function bulkRestoreTrash(scope){
@@ -4147,7 +4147,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.152";
+const APP_VERSION="v10.40.153";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4716,7 +4716,7 @@ function discardDraft(kind){
 function draftBannerHTML(kind){
  if(ui._draftRestored!==kind)return"";
  return '<div class="draftbanner"><span class="grow">入力途中の下書きを復元しました。続きから入力できます</span>'
-  +'<button type="button" class="btn danger" onclick="discardDraft(\''+kind+'\')">下書きを消す</button></div>';
+  +'<button type="button" class="btn" onclick="discardDraft(\''+kind+'\')">下書きを消す</button></div>';
 }
 function draftNoticeHTML(){
  const kinds=Object.keys(DRAFT_LABELS).filter(k=>getDraft(k));
@@ -5804,7 +5804,7 @@ function sleepCardHTML(){
    +list.map(x=>'<div class="row"><span class="grow u-tal" ><b>'+sleepDurLabel(x.minutes)+'</b>'
     +'<small>'+dateLabel(x.sleepDate)+" "+esc(x.sleepTime)+" → "+dateLabel(x.wakeDate)+" "+esc(x.wakeTime)+'</small></span>'
     +'<button type="button" class="btn" onclick="editSleepLog(\''+x.id+'\')">編集</button>'
-    +'<button type="button" class="btn danger" aria-label="削除" onclick="deleteSleepLog(\''+x.id+'\')">🗑️</button></div>').join("")
+    +'<button type="button" class="btn" aria-label="削除" onclick="deleteSleepLog(\''+x.id+'\')">🗑️</button></div>').join("")
    +'</div>';
  }
  return h+"</div>";
@@ -7115,7 +7115,7 @@ function schedTrashHTML(){
   .sort((a,b)=>String(b.deletedAt).localeCompare(String(a.deletedAt)));
  let h='<div class="todo-subbar"><button class="btn" onclick="ui.schedView=\'list\';render()">‹ 戻る</button>'
   +'<b>ゴミ箱 '+items.length+"件</b>"
-  +(items.length?'<button class="btn danger" onclick="purgeAllSchedTrash()">全部削除</button>':"")+"</div>"
+  +(items.length?'<button class="btn" onclick="purgeAllSchedTrash()">全部削除</button>':"")+"</div>"
   +'<p class="muted">削除から30日たつと、自動で完全に削除されます。</p>'
   +(items.length?trashSelBarHTML("sched",items.length):"")+'<div class="todo-list">';
  if(!items.length)h+=emptyHTML("ゴミ箱は空です。");
@@ -7124,7 +7124,7 @@ function schedTrashHTML(){
   h+='<div class="row todoline2"><input type="checkbox" class="trash-check" aria-label="選ぶ" '+(trashSelData()[selKey]?"checked":"")+' onchange="toggleTrashSel(\''+selKey+'\',this.checked)"><span class="grow u-tal" ><b>'+esc(x.title)+"</b>"
    +'<span class="duesmall">'+esc(String(x.deletedAt).slice(0,10))+" に削除</span></span>"
    +'<span class="todoacts"><button class="btn" onclick="restoreSched(\''+x.id+'\')">戻す</button>'
-   +'<button class="btn danger" onclick="purgeSched(\''+x.id+'\')">完全に削除</button></span></div>';
+   +'<button class="btn" onclick="purgeSched(\''+x.id+'\')">完全に削除</button></span></div>';
  }
  return h+"</div>";
 }
@@ -8020,7 +8020,7 @@ function mealPasteHTML(){
    h+=mp.items.map((it,i)=>'<div class="pasteitem"><div class="pastegrid">'
     +'<label class="field"><span>品名</span><input type="text" id="mp-name-'+i+'" value="'+esc(it.name||"")+'" placeholder="品名"></label>'
     +'<label class="field"><span>カロリー（kcal）</span><input type="number" inputmode="numeric" id="mp-kcal-'+i+'" value="'+esc(it.kcal||"")+'" oninput="updateMealPasteTotal()"></label></div>'
-    +'<button type="button" class="btn danger" onclick="deleteMealPasteItem('+i+')">この行を削除</button></div>').join("");
+    +'<button type="button" class="btn" onclick="deleteMealPasteItem('+i+')">この行を削除</button></div>').join("");
    h+='<div class="explain"><p>合計 <b id="mp-total">'+num(mealPasteTotal())+'kcal</b>（'+mp.items.length+'品）</p></div>';
    h+='<button type="button" class="btn primary full" onclick="confirmMealPaste()">確認した内容で'+mealTypeName(mp.type)+'に記録する</button>';
   }else h+=emptyHTML("行がありません。文章を貼り直すか、行を追加してください。");
@@ -11208,7 +11208,7 @@ function noteDueBoxHTML(n,locked){
   +[["今日",today()],["明日",addDays(today(),1)],["1週間後",addDays(today(),7)]]
    .map(([label,v])=>'<button type="button" class="chip'+(has&&n.due===v?" on":"")+' chip-gold" onclick="setNoteDueQuick(\''+v+'\')"'+(locked?" disabled":"")+'>'+label+'</button>').join("")
   +(has?'<button type="button" class="btn" onclick="toggleNoteTodoDone()"'+(locked?" disabled":"")+'>'+(n.todoDone?"未完了に戻す":"✓ 完了にする")+'</button>'
-       +'<button type="button" class="btn danger" onclick="clearMemoDue(\''+n.id+'\')"'+(locked?" disabled":"")+'>期限を外す</button>':"")
+       +'<button type="button" class="btn" onclick="clearMemoDue(\''+n.id+'\')"'+(locked?" disabled":"")+'>期限を外す</button>':"")
   +'</div>';
  if(has)h+='<p class="muted u-mt8">期限：'+dateLabel(n.due)+(n.dueTime?" "+esc(n.dueTime):"")
   +'。Todoリスト・予定ページ・ホームにも出ます。</p>';
@@ -11578,7 +11578,7 @@ function memoTrashHTML(){
   const selKey="memo:"+kind+":"+item.id;
   h+='<div class="mm-row"><input type="checkbox" class="trash-check" aria-label="選ぶ" '+(trashSelData()[selKey]?"checked":"")+' onchange="toggleTrashSel(\''+selKey+'\',this.checked)"><span class="mm-name">'+esc(name)+"</span>"
    +'<button class="btn" onclick="restoreMemoItem(\''+kind+"','"+item.id+'\')">復元</button>'
-   +'<button class="btn danger" onclick="purgeMemoItem(\''+kind+"','"+item.id+'\')">完全削除</button></div>';
+   +'<button class="btn" onclick="purgeMemoItem(\''+kind+"','"+item.id+'\')">完全削除</button></div>';
  }
  return h+"</div>";
 }
@@ -11666,12 +11666,12 @@ function memoSettingsHTML(){
   h+=tpls.length?tpls.map(t=>'<div class="row"><span class="grow u-tal" ><b>📌 '+esc(t.name)+"</b><small>"
     +esc((t.items||[]).map(i=>i.t).join("、"))+'</small></span>'
     +'<button class="btn" onclick="editMemoTpl(\''+t.id+'\')">編集</button>'
-    +'<button class="btn danger" onclick="deleteMemoTpl(\''+t.id+'\')">削除</button></div>').join("")
+    +'<button class="btn" onclick="deleteMemoTpl(\''+t.id+'\')">削除</button></div>').join("")
    :'<p class="muted">定番リストはまだありません。</p>';
   if(ui.tplForm&&ui.tplForm.catId===c.id)h+=memoTplFormHTML();
   else h+='<button class="btn full" onclick="ui.tplForm={id:\'\',catId:\''+c.id+'\',name:\'\',itemsText:\'\'};render()">＋定番リストを追加</button>';
   h+='<div class="btns u-mt8" ><button class="btn" onclick="moveMemoCat(\''+c.id+'\',-1)">↑</button><button class="btn" onclick="moveMemoCat(\''+c.id+'\',1)">↓</button><button class="btn" onclick="editMemoCat(\''+c.id+'\')">カテゴリ名を変更</button>'
-   +'<button class="btn danger" onclick="deleteMemoCat(\''+c.id+'\')">カテゴリを削除</button></div>';
+   +'<button class="btn" onclick="deleteMemoCat(\''+c.id+'\')">カテゴリを削除</button></div>';
   h+="</div></details>";
  }
  h+='<button class="btn full" onclick="addMemoCat()">＋カテゴリを追加</button></div>';
@@ -12067,7 +12067,7 @@ function contactSheetHTML(){
 }
 function setContactCatTemplate(id,v){const c=byId(data.contactCats,id);if(!c)return;c.templateType=v;save();toast('保存しました');render()}
 function setContactCatFolder(id,v){const c=byId(data.contactCats,id);if(!c)return;c.defaultFolderId=v;save();toast('保存しました');render()}
-function contactCatSettingsHTML(){return '<div class="card"><p class="muted">カテゴリ管理</p><div class="btns"><input id="cat-new" placeholder="新しいカテゴリを追加"><button class="btn small" onclick="addContactCat(document.getElementById(\'cat-new\').value)">保存</button></div>'+ensureContactCats().map(c=>'<div class="btns"><input id="cat-'+c.id+'" value="'+esc(c.name)+'"><button class="btn small" onclick="renameContactCat(\''+c.id+'\',document.getElementById(\'cat-'+c.id+'\').value)">保存</button><button class="btn" onclick="moveContactCat(\''+c.id+'\',-1)">↑</button><button class="btn" onclick="moveContactCat(\''+c.id+'\',1)">↓</button><button class="btn" onclick="deleteContactCat(\''+c.id+'\')">削除</button><select onchange="setContactCatTemplate(\''+c.id+'\',this.value)"><option value="facility"'+(c.templateType!=="sns"?" selected":"")+'>施設・お店</option><option value="sns"'+(c.templateType==="sns"?" selected":"")+'>SNS・個人</option></select><select onchange="setContactCatFolder(\''+c.id+'\',this.value)"><option value="">既定フォルダなし</option>'+aliveFolders("contacts").map(f=>'<option value="'+f.id+'"'+(c.defaultFolderId===f.id?" selected":"")+">"+esc(folderPath(f.id))+"</option>").join("")+'</select></div>').join("")+'</div>'}
+function contactCatSettingsHTML(){return '<div class="card"><p class="muted">カテゴリ管理</p><div class="btns"><input id="cat-new" placeholder="新しいカテゴリを追加"><button class="btn" onclick="addContactCat(document.getElementById(\'cat-new\').value)">保存</button></div>'+ensureContactCats().map(c=>'<div class="btns"><input id="cat-'+c.id+'" value="'+esc(c.name)+'"><button class="btn" onclick="renameContactCat(\''+c.id+'\',document.getElementById(\'cat-'+c.id+'\').value)">保存</button><button class="btn" onclick="moveContactCat(\''+c.id+'\',-1)">↑</button><button class="btn" onclick="moveContactCat(\''+c.id+'\',1)">↓</button><button class="btn" onclick="deleteContactCat(\''+c.id+'\')">削除</button><select onchange="setContactCatTemplate(\''+c.id+'\',this.value)"><option value="facility"'+(c.templateType!=="sns"?" selected":"")+'>施設・お店</option><option value="sns"'+(c.templateType==="sns"?" selected":"")+'>SNS・個人</option></select><select onchange="setContactCatFolder(\''+c.id+'\',this.value)"><option value="">既定フォルダなし</option>'+aliveFolders("contacts").map(f=>'<option value="'+f.id+'"'+(c.defaultFolderId===f.id?" selected":"")+">"+esc(folderPath(f.id))+"</option>").join("")+'</select></div>').join("")+'</div>'}
 function contactsHTML(){
  const curId=validFolderId(ui.contactFolderId,"contacts")?ui.contactFolderId:"";
  if(ui.contactFolderId&&!curId)ui.contactFolderId="";
@@ -12211,7 +12211,7 @@ function manageListHTML(title,items,kind,plain){
    +(kind==="exTypes"?' <span class="muted">'+(i.kind==="cardio"?"有酸素 "+i.met+"METs":"筋トレ "+esc(i.part))+"</span>":"")
    +'</span><button class="btn" onclick="editMaster(\''+kind+"','"+i.id+'\')">編集</button>'
    +'<button class="btn" onclick="toggleArchive(\''+kind+"','"+i.id+'\')">'+(i.archived?"表示":"非表示")+"</button>"
-   +'<button class="btn danger" onclick="deleteMaster(\''+kind+"','"+i.id+'\')">削除</button></div>').join("")
+   +'<button class="btn" onclick="deleteMaster(\''+kind+"','"+i.id+'\')">削除</button></div>').join("")
  +'<button class="btn full" onclick="addMaster(\''+kind+'\')">'+''+'追加する</button></div></details>';
 }
 function masterArray(kind){return{incomeCats:data.incomeCats,expenseCats:data.expenseCats,foods:data.foods,exTypes:data.exTypes,schedCats:data.schedCats,mealSets:data.mealSets}[kind]}
@@ -12981,6 +12981,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.153","ボタン統一の残件処理"],
  ["2026年12月25日","v10.40.152","別クラスボタン差し替え"],
  ["2026年12月25日","v10.40.151","全画面の別クラスボタン統一"],
  ["2026年12月25日","v10.40.150","削除ボタンの別クラス廃止"],
@@ -13603,7 +13604,7 @@ function csvTestSummary(type){const pack=csvTestFiles[type];if(!pack)return "";c
  return '<div class="csvtest-result"><b>'+esc(pack.name)+'</b><br>'+rows.length+'件／期間 '+esc(dates[dates.length-1]||"不明")+'〜'+esc(dates[0]||"不明")+'<br>入金 '+yen(inc)+'／出金 '+yen(out)+'／差引 '+yen(inc-out)+'<br>重複候補 '+dup+'件'+extra+'</div>'}
 function csvTestHTML(){let h='<details class="acc"><summary>CSV照合テスト（本番データには登録しない）</summary><div class="inner">';h+='<p class="muted">銀行CSVとPayPay CSVを読み込み、件数・入出金・重複候補・残高の連続性を確認します。読み込んだ内容はMY LIFEの口座・IndexedDB・バックアップには保存しません。</p>';
  h+='<label class="field"><span>銀行CSV</span><input type="file" accept=".csv,text/csv" onchange="csvTestRead(this,\'bank\')"></label><label class="field"><span>PayPay CSV</span><input type="file" accept=".csv,text/csv" onchange="csvTestRead(this,\'paypay\')"></label>';
- if(csvTestFiles.bank)h+=csvTestSummary("bank")+'<button type="button" class="btn danger full" onclick="clearCsvTest(\'bank\')">銀行CSVを消す</button>';if(csvTestFiles.paypay)h+=csvTestSummary("paypay")+'<button type="button" class="btn danger full" onclick="clearCsvTest(\'paypay\')">PayPay CSVを消す</button>';
+ if(csvTestFiles.bank)h+=csvTestSummary("bank")+'<button type="button" class="btn full" onclick="clearCsvTest(\'bank\')">銀行CSVを消す</button>';if(csvTestFiles.paypay)h+=csvTestSummary("paypay")+'<button type="button" class="btn full" onclick="clearCsvTest(\'paypay\')">PayPay CSVを消す</button>';
  if(csvTestFiles.bank&&csvTestFiles.paypay)h+='<p class="muted">この結果は照合の参考値です。銀行のPayPay振替とPayPayのチャージを、金額・日付だけで自動結合しません。</p>';
  return h+'</div></details>'}
 const imageAudit={bank:null,paypay:null,candidates:[],busy:false,status:""};
@@ -13611,7 +13612,7 @@ function imageAuditLoad(input,type){const f=input&&input.files&&input.files[0];i
 function imageAuditEnsureOCR(){return new Promise((resolve,reject)=>{if(window.Tesseract)return resolve();const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";sc.onload=()=>resolve();sc.onerror=()=>reject(new Error("OCRエンジンを読み込めませんでした"));document.head.appendChild(sc)})}
 function imageAuditRun(type){const pack=imageAudit[type];if(!pack||imageAudit.busy)return;imageAudit.busy=true;imageAudit.status="画像を認識しています。少しお待ちください。";render();imageAuditEnsureOCR().then(()=>Tesseract.recognize(pack.url,"jpn+eng",{logger:m=>{if(m.status)imageAudit.status=m.status+(m.progress?" "+Math.round(m.progress*100)+"%":"")}})).then(({data})=>{const lines=String(data.text||"").split(/\n/).map(x=>x.trim()).filter(Boolean);const out=[];for(const line of lines){const dm=line.match(/(20\d{2}[\/\-.年]\d{1,2}[\/\-.月]\d{1,2}|\d{1,2}[\/\-.月]\d{1,2})/);const am=[...line.matchAll(/[¥￥]?\s*([0-9０-９][0-9０-９,，]*)\s*円?/g)];if(!dm||!am.length)continue;let ds=dm[1].replace(/[年月]/g,"/").replace(/日/g,"").replace(/\./g,"/");if(/^\d{1,2}[\/\-]/.test(ds))ds=new Date().getFullYear()+"/"+ds;ds=ds.replace(/-/g,"/").replace(/\//g,"-");const amount=Number(am[am.length-1][1].replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[，,]/g,""));if(!amount)continue;const lower=line.toLowerCase();const kind=type==="paypay"&&(lower.includes("受け取")||lower.includes("入金"))?"income":type==="bank"&&(lower.includes("paypay")||lower.includes("フリカエ"))?"transfer":"expense";out.push({date:ds,amount,kind,memo:line,source:type})}imageAudit.candidates=out;imageAudit.busy=false;imageAudit.status="画像を確認しました。候補を確認してください。";render()}).catch(e=>{imageAudit.busy=false;imageAudit.status="認識できませんでした。画像を確認するか手入力してください。";render()})}
 function imageAuditAdd(i){const c=imageAudit.candidates[i];if(!c)return;const date=document.getElementById("ia-date-"+i)?.value||c.date;const amount=parseAmt(document.getElementById("ia-amt-"+i)?.value||c.amount);const kind=document.getElementById("ia-kind-"+i)?.value||c.kind;const source=c.source;if(!amount||amount<0){alert("金額を確認してください");return}const sourceId=source==="bank"?"bank":"paypay";let rec;if(kind==="transfer"){rec={type:"transfer",date,amount,categoryId:"",accountId:source==="bank"?"bank":"paypay",toAccountId:source==="bank"?"paypay":"bank",memo:c.memo||"画像確認による振替",split:null,deletedAt:null}}else{rec={type:kind,date,amount,categoryId:kind==="income"?(data.incomeCats[0]?.id||""):(data.expenseCats[0]?.id||""),accountId:source==="bank"?"bank":"paypay",toAccountId:"",memo:c.memo||"画像確認による取引",split:null,deletedAt:null}};if(!validateTxBalance(rec,"",{ctx:"image"}))return;const exists=alive(data.transactions).some(t=>t.date===rec.date&&Number(t.amount)===amount&&t.accountId===rec.accountId&&t.type===rec.type);if(exists){alert("同じ日付・金額・口座・種別の取引が既にあります。二重登録を防止しました。");return}data.transactions.push({id:uid(),...rec});save();imageAudit.candidates.splice(i,1);imageAudit.status="MY LIFEへ反映しました。";toast("画像確認の取引を登録しました");render()}
-function imageAuditHTML(){let h='<details class="acc"><summary>画像で確認（CSV不要・MY LIFE内照合）</summary><div class="inner"><p class="muted">銀行・PayPayのスクリーンショットを選び、MY LIFEにない取引だけ候補表示します。画像は一時利用で保存せず、登録前に必ず確認します。</p>';h+='<label class="field"><span>銀行のスクリーンショット</span><input type="file" accept="image/*" onchange="imageAuditLoad(this,\'bank\')"></label>';h+=imageAudit.bank?'<img class="image-audit-preview" src="'+imageAudit.bank.url+'" alt="銀行画像プレビュー"><button type="button" class="btn danger full" onclick="clearImageAudit(\'bank\')">銀行画像を消す</button>':'';h+='<label class="field"><span>PayPayのスクリーンショット</span><input type="file" accept="image/*" onchange="imageAuditLoad(this,\'paypay\')"></label>';h+=imageAudit.paypay?'<img class="image-audit-preview" src="'+imageAudit.paypay.url+'" alt="PayPay画像プレビュー"><button type="button" class="btn danger full" onclick="clearImageAudit(\'paypay\')">PayPay画像を消す</button>':'';if(imageAudit.bank)h+='<button class="btn full" onclick="imageAuditRun(\'bank\')">銀行画像を認識</button>';if(imageAudit.paypay)h+='<button class="btn full" onclick="imageAuditRun(\'paypay\')">PayPay画像を認識</button>';if(imageAudit.status)h+='<p class="csvtest-result">'+esc(imageAudit.status)+'</p>';if(imageAudit.candidates.length){h+='<p class="muted">認識候補 '+imageAudit.candidates.length+'件。内容を確認してから登録してください。</p>';h+=imageAudit.candidates.map((c,i)=>'<div class="csvtest-result"><label class="field"><span>日付</span><input type="date" id="ia-date-'+i+'" value="'+esc(c.date)+'"></label><label class="field"><span>金額</span><input type="number" id="ia-amt-'+i+'" value="'+c.amount+'"></label><label class="field"><span>種別</span><select id="ia-kind-'+i+'"><option value="expense"'+(c.kind==="expense"?" selected":"")+'>支出</option><option value="income"'+(c.kind==="income"?" selected":"")+'>収入</option><option value="transfer"'+(c.kind==="transfer"?" selected":"")+'>振替</option></select></label><small>'+esc(c.memo)+'</small><button class="btn primary full" onclick="imageAuditAdd('+i+')">確認してMY LIFEへ反映</button></div>').join("")}return h+'</div></details>'}
+function imageAuditHTML(){let h='<details class="acc"><summary>画像で確認（CSV不要・MY LIFE内照合）</summary><div class="inner"><p class="muted">銀行・PayPayのスクリーンショットを選び、MY LIFEにない取引だけ候補表示します。画像は一時利用で保存せず、登録前に必ず確認します。</p>';h+='<label class="field"><span>銀行のスクリーンショット</span><input type="file" accept="image/*" onchange="imageAuditLoad(this,\'bank\')"></label>';h+=imageAudit.bank?'<img class="image-audit-preview" src="'+imageAudit.bank.url+'" alt="銀行画像プレビュー"><button type="button" class="btn full" onclick="clearImageAudit(\'bank\')">銀行画像を消す</button>':'';h+='<label class="field"><span>PayPayのスクリーンショット</span><input type="file" accept="image/*" onchange="imageAuditLoad(this,\'paypay\')"></label>';h+=imageAudit.paypay?'<img class="image-audit-preview" src="'+imageAudit.paypay.url+'" alt="PayPay画像プレビュー"><button type="button" class="btn full" onclick="clearImageAudit(\'paypay\')">PayPay画像を消す</button>':'';if(imageAudit.bank)h+='<button class="btn full" onclick="imageAuditRun(\'bank\')">銀行画像を認識</button>';if(imageAudit.paypay)h+='<button class="btn full" onclick="imageAuditRun(\'paypay\')">PayPay画像を認識</button>';if(imageAudit.status)h+='<p class="csvtest-result">'+esc(imageAudit.status)+'</p>';if(imageAudit.candidates.length){h+='<p class="muted">認識候補 '+imageAudit.candidates.length+'件。内容を確認してから登録してください。</p>';h+=imageAudit.candidates.map((c,i)=>'<div class="csvtest-result"><label class="field"><span>日付</span><input type="date" id="ia-date-'+i+'" value="'+esc(c.date)+'"></label><label class="field"><span>金額</span><input type="number" id="ia-amt-'+i+'" value="'+c.amount+'"></label><label class="field"><span>種別</span><select id="ia-kind-'+i+'"><option value="expense"'+(c.kind==="expense"?" selected":"")+'>支出</option><option value="income"'+(c.kind==="income"?" selected":"")+'>収入</option><option value="transfer"'+(c.kind==="transfer"?" selected":"")+'>振替</option></select></label><small>'+esc(c.memo)+'</small><button class="btn primary full" onclick="imageAuditAdd('+i+')">確認してMY LIFEへ反映</button></div>').join("")}return h+'</div></details>'}
 function settingsHTML(){
  let h=headerHTML(ui.profilePage?"プロフィール":"設定");
  if(!ui.profilePage)h+='<div class="card"><p class="title-18-strong">● museアプリ版 '+esc(weeklyResetLabel())+'</p><div class="btns"><button type="button" class="btn" onclick="editWeeklyReset(\'app\')">編集</button><button type="button" class="btn" onclick="pasteWeeklyReset(\'app\')">コピペ</button></div>'
@@ -13708,7 +13709,7 @@ function settingsHTML(){
   +(trash.length?'<button class="btn full" onclick="purgeAllTrash()">全部削除（'+trash.length+'件）</button>':"")
   +(trash.length?trash.map(({kind,label,x})=>'<div class="row"><span class="grow u-tal" ><b>'+label+'</b><small>'+esc(x.title||x.name||x.text||x.memo||x.date||"")+"／"+String(x.deletedAt).slice(0,10)+'に削除</small></span>'
     +'<button class="btn" onclick="restoreTrash(\''+kind+"','"+x.id+'\')">元に戻す</button>'
-    +'<button class="btn danger" onclick="purgeTrash(\''+kind+"','"+x.id+'\')">完全に削除</button></div>').join("")
+    +'<button class="btn" onclick="purgeTrash(\''+kind+"','"+x.id+'\')">完全に削除</button></div>').join("")
    :'<p class="muted">ゴミ箱は空です。</p>')
   +"</div></details>";
  /* v10.3.16: 誤タップ防止のため、初期化の項目の中に格納 */
