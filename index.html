@@ -4155,7 +4155,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.207";
+const APP_VERSION="v10.40.208";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12898,6 +12898,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.208","通知の登録し直しボタンを追加"],
  ["2026年12月25日","v10.40.207","通知のSafari用IDを追加"],
  ["2026年12月25日","v10.40.206","通知用のアプリ情報を追加"],
  ["2026年12月25日","v10.40.205","通知の登録先を直した"],
@@ -13613,7 +13614,7 @@ function notifyPrefs(){if(!data.notify)data.notify={schedule:true};return data.n
 function setNotifyPref(id,on){notifyPrefs()[id]=!!on;save();render()}
 async function requestNotifyPermission(){
  try{
-  if(window.OneSignal&&OneSignal.Notifications){await OneSignal.Notifications.requestPermission();toast("通知の許可を確認しました")}
+  if(window.OneSignal&&OneSignal.Notifications){await OneSignal.Notifications.requestPermission();try{await OneSignal.User.PushSubscription.optIn()}catch(e2){}toast("通知を登録しました")}
   else if("Notification" in window){await Notification.requestPermission();toast("通知の許可を確認しました")}
   else toast("この画面では通知を許可できません");
  }catch(e){toast("通知の許可でエラーになりました")}
@@ -13625,7 +13626,7 @@ function notifySettingsHTML(){
  let h='<div class="set-group">通知</div>';
  h+='<div class="card"><p class="muted">予定の通知は前日・1時間前・30分前・10分前です。まず予定だけテストします。</p>';
  h+='<p class="muted">いまの許可：'+(perm==="granted"?"許可済み":perm==="denied"?"拒否されています":"まだ許可していません")+'</p>';
- if(perm!=="granted")h+='<button type="button" class="btn primary full" onclick="requestNotifyPermission()">通知を許可する</button>';
+ h+='<button type="button" class="btn primary full" onclick="requestNotifyPermission()">'+(perm==="granted"?"通知を登録し直す":"通知を許可する")+'</button>';
  NOTIFY_CATS.forEach(([id,name])=>{
   const on=id==="schedule"?p[id]!==false:!!p[id];
   h+='<div class="switchrow u-mt12"><label class="switch"><input type="checkbox" '+(on?"checked":"")+' onchange="setNotifyPref(\''+id+'\',this.checked)"><span class="track"></span></label><span>'+name+'の通知</span><span class="switch-state">'+(on?"ON":"OFF")+'</span></div>';
