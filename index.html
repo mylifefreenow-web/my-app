@@ -4155,7 +4155,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.211";
+const APP_VERSION="v10.40.212";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4447,7 +4447,7 @@ function widgetRoomHTML(){
   +dt.map(id=>{const o=dockItem(id);return '<div><div>'+(id==="homebtn"?'<span class="home-circle-ring small"></span>':iosSVG(id,22,"currentColor"))+'</div><div class="dock-preview-label">'+esc(o[2])+'</div></div>'}).join("")+'</div>';
  const selectors=[0,1,2,3].map(i=>{const id=dt[i]||"";return '<div class="dock-select-row"><span class="dock-select-label">'+(i+1)+'番目</span><select class="flex-1" onchange="setDockTab('+i+',this.value)"><option value=""'+(id?"":" selected")+'>なし</option>'
   +allOpts.map(o=>'<option value="'+o[0]+'"'+(o[0]===id?" selected":"")+'>'+o[1]+' '+esc(o[2])+'</option>').join("")+'</select></div>'}).join("");
- if(wrTab==="dock")h+=sec("下ドック（プレビュー）",preview+selectors+'<button type="button" class="btn full u-mt10"  onclick="resetDockTabs()">初期設定に戻す</button><button type="button" class="btn full u-mt10"  onclick="dockHomeOnly()">◯ボタンだけにする</button>');
+ if(wrTab==="dock")h+=sec("下ドック（プレビュー）",'<div class="dock-preview-sticky">'+preview+'</div>'+selectors+'<button type="button" class="btn full u-mt10"  onclick="resetDockTabs()">初期設定に戻す</button><button type="button" class="btn full u-mt10"  onclick="dockHomeOnly()">◯ボタンだけにする</button>');
  return h+'<div class="widget-room-bottom"><button type="button" class="btn full" onclick="go(&#39;home&#39;)">閉じる</button></div>';
 }
 function startRowDrag(ev,kind,id){
@@ -5177,8 +5177,6 @@ function render(){
  if(ui._focusId){const fid=ui._focusId;ui._focusId="";setTimeout(()=>{const e=$(fid);if(e){e.focus();if(e.select)e.select()}},60)}
  renderDrawer();
  syncSheetScrollLock();
- const oldDock=document.getElementById("widgetDockPortal");if(oldDock)oldDock.remove();
- if(tab==="widgetroom"){const d=document.getElementById("widgetDock");if(d){d.id="widgetDockPortal";document.body.appendChild(d)}}
 }
 
 /* ---------- v4.6.0: 連続記録・週の振り返り・固定費提案・月末見通し・横断検索・バックアップ催促 ---------- */
@@ -12899,6 +12897,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.212","ウィジェットのプレビューを一番上に固定した"],
  ["2026年12月26日","v10.40.211","予定通知にアイコンを付けた"],
  ["2026年12月26日","v10.40.210","鍵入力でパスワード保存が出ないようにした"],
  ["2026年12月26日","v10.40.209","予定の自動通知を入れた"],
@@ -15216,7 +15215,7 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .dock-select-row{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
 .dock-select-label{font-weight:800;flex:none}
 .mm-row{content-visibility:auto;contain-intrinsic-size:auto 56px}.card-pad{padding:14px;margin-bottom:10px}.h2-m0{margin:0}.w100{width:100%}.preview-center{display:flex;justify-content:center;padding:16px}
-.widget-room-bottom{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
+.widget-room-bottom{padding-bottom:calc(160px + env(safe-area-inset-bottom))}.dock-preview-sticky{position:sticky;top:calc(env(safe-area-inset-top) + 4px);z-index:60;background:var(--surface);color:var(--ink);padding:6px 0;margin-bottom:8px}
 .wrap-anywhere{overflow-wrap:anywhere}
 .drawer-pin-btn{width:auto;border-radius:999px;padding:0 12px;white-space:nowrap}
 .stats-2col{grid-template-columns:repeat(2,minmax(0,1fr))}
