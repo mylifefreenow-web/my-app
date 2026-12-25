@@ -4146,7 +4146,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.68";
+const APP_VERSION="v10.40.69";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12624,13 +12624,13 @@ async function autoAuditStart(folder){
  else if(folder===6){await check('お金',()=>go('finance'));await flow('お金＋',()=>openFinForm(),()=>{ui.finFormOpen=false;render()});}
  else if(folder===7){await check('メモ帳',()=>go('memo'));await flow('メモ＋',()=>openMemoAdd(),()=>{ui.memoAddOpen=false;render()});}
  else if(folder===8){await check('連絡帳',()=>go('contacts'));await flow('連絡＋',()=>openContactPick(),()=>{ui.contactAddOpen=false;render()});}
- else if(folder===9){await check('ホーム',()=>go('home'));}
- else if(folder===10){await check('設定',()=>go('settings'));}
- else if(folder===11){await check('検索',()=>go('search'));}
- else if(folder===12){await check('見た目',()=>go('settings'));}
- else if(folder===13){await check('保存・復元',()=>go('backup'));}
+ else if(folder===9){await check('ホーム',()=>go('home'));await check('アプリ一覧',()=>go('apps'));await check('傾向',()=>go('trend'));}
+ else if(folder===10){await check('設定',()=>go('settings'));await check('プロフィール',()=>go('settings'));await check('バージョン',()=>go('version'));}
+ else if(folder===11){await check('検索',()=>go('search'));await check('タイムライン',()=>go('timeline'));}
+ else if(folder===12){await check('見た目設定',()=>go('settings'));await check('ホーム見た目',()=>go('home'));await check('夜確認用設定',()=>go('settings'));}
+ else if(folder===13){await check('保存・復元',()=>go('backup'));await check('設定保存',()=>go('settings'));}
  else if(folder===14){await check('監査室',()=>go('audit'));await check('会議室',()=>go('kaigishitsu'));}
- else if(folder===15){await check('検索空',()=>go('search'));}
+ else if(folder===15){await check('検索空',()=>go('search'));await check('予定空確認',()=>go('schedule'));await check('食事空確認',()=>go('meal'));}
  try{if(__wakeLock){await __wakeLock.release();__wakeLock=null;__autoAuditLog.push('画面つけっぱなし：解除')}}catch(e){}
  try{await navigator.clipboard.writeText('自動監査フォルダ'+folder+'結果\n'+__autoAuditLog.join('\n'));__autoAuditLog.push('結果をコピーしました')}catch(e){}
  alert('自動監査フォルダ'+folder+'結果\n'+__autoAuditLog.join('\n'));
@@ -12914,6 +12914,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.69","自動監査9から15深く"],
  ["2026年12月25日","v10.40.68","自動監査フォルダごとに分ける"],
  ["2026年12月25日","v10.40.67","自動監査1の仕様を15まで適用"],
  ["2026年12月25日","v10.40.66","自動監査フォルダ1深く"],
