@@ -4147,7 +4147,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.143";
+const APP_VERSION="v10.40.144";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7431,6 +7431,7 @@ function mealBandHTML(m){
  const band='<button type="button" class="mealband"'+lpAttrs("meal",m.id)+' onclick="editMeal(\''+m.id+'\')">'
   +(setNames.length?'<span class="setbadge">⭐ '+esc(setNames.join("・"))+'</span>':"")
   +m.items.map(i=>'<span class="mi"><span>'+esc(i.name)+' <small>'+esc(mealItemQtyLabel(i))+'</small></span><span>'+num(i.kcal*i.qty)+'kcal</span></span>').join("")
+  +'<span class="mi"><span></span><span onclick="event.stopPropagation();deleteMealById(\''+m.id+'\')">🗑</span></span>'
   +(m.price?'<span class="mi"><small>購入 '+yen(m.price)+'（'+esc(accName(m.accountId))+'）</small><small></small></span>':"")
   +"</button>";
  if(!photoSrc(m))return band;
@@ -12980,6 +12981,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.144","食事カードにゴミ箱削除追加"],
  ["2026年12月25日","v10.40.143","食事の写真欄を削除"],
  ["2026年12月25日","v10.40.142","食事区分の行間詰め（原因：mealcard min-height）"],
  ["2026年12月25日","v10.40.141","食事記録画面をコンパクトに"],
