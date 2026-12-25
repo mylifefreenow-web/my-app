@@ -4146,7 +4146,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.73";
+const APP_VERSION="v10.40.74";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12608,9 +12608,9 @@ function auditReportText(){
 }
 
 
-let __wakeLock=null,__autoAuditLog=['検査日時：'+new Date().toLocaleString('ja-JP'),'バージョン：'+APP_VERSION];
+let __wakeLock=null,__autoAuditLog=[];
 async function autoAuditStart(folder,silent){
- __autoAuditLog=[];
+ __autoAuditLog=['検査日時：'+new Date().toLocaleString('ja-JP'),'バージョン：'+APP_VERSION];
  try{if('wakeLock' in navigator){__wakeLock=await navigator.wakeLock.request('screen');__autoAuditLog.push('画面つけっぱなし：ON')}}catch(e){__autoAuditLog.push('画面つけっぱなし：使えませんでした')}
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  const check=async(name,fn)=>{try{fn();await wait(600);const txt=(document.body.innerText||'').trim();__autoAuditLog.push(name+'：'+(txt.length>20?'表示OK':'真っ白かも'))}catch(e){__autoAuditLog.push(name+'：エラー '+e.message)}};
@@ -12920,6 +12920,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.74","自動監査日時表示修正"],
  ["2026年12月25日","v10.40.73","自動監査結果に日時とバージョン"],
  ["2026年12月25日","v10.40.72","ブラウザチェックをタブへ移行"],
  ["2026年12月25日","v10.40.71","監査にブラウザチェックタブ"],
