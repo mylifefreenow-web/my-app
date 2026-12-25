@@ -4146,7 +4146,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.67";
+const APP_VERSION="v10.40.68";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12612,14 +12612,28 @@ let __wakeLock=null,__autoAuditLog=[];
 async function autoAuditStart(folder){
  __autoAuditLog=[];
  try{if('wakeLock' in navigator){__wakeLock=await navigator.wakeLock.request('screen');__autoAuditLog.push('画面つけっぱなし：ON')}}catch(e){__autoAuditLog.push('画面つけっぱなし：使えませんでした')}
- const tabs=['home','sched','meal','ex','fin','memo','contacts','settings'];
- for(const t of tabs){try{go(t);await new Promise(r=>setTimeout(r,600));const txt=(document.body.innerText||'').trim();__autoAuditLog.push(t+'：'+(txt.length>20?'表示OK':'真っ白かも'))}catch(e){__autoAuditLog.push(t+'：エラー '+e.message)}}
- if(folder>=1){
-  const flows=[['予定＋',()=>{go('sched');openSchedForm()},()=>{closeSchedForm()}],['食事＋',()=>{go('meal');openMealAdd()},()=>{ui.mealAddOpen=false;render()}],['運動＋',()=>{go('ex');openExAdd()},()=>{ui.exAddOpen=false;render()}]];
-  for(const [name,open,close] of flows){try{open();await new Promise(r=>setTimeout(r,600));const hasBack=document.body.innerText.includes('戻る');__autoAuditLog.push(name+'：開くOK 戻る'+(hasBack?'あり':'なし'));close();await new Promise(r=>setTimeout(r,400));__autoAuditLog.push(name+'：閉じるOK')}catch(e){__autoAuditLog.push(name+'：エラー '+e.message)}}
- }
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const check=async(name,fn)=>{try{fn();await wait(600);const txt=(document.body.innerText||'').trim();__autoAuditLog.push(name+'：'+(txt.length>20?'表示OK':'真っ白かも'))}catch(e){__autoAuditLog.push(name+'：エラー '+e.message)}};
+ const flow=async(name,open,close)=>{try{open();await wait(600);__autoAuditLog.push(name+'：開くOK 戻る'+(document.body.innerText.includes('戻る')?'あり':'なし'));close();await wait(400);__autoAuditLog.push(name+'：閉じるOK')}catch(e){__autoAuditLog.push(name+'：エラー '+e.message)}};
+ const tabs=['home','schedule','meal','exercise','finance','memo','contacts','settings'];
+ if(folder===1){for(const t of tabs)await check(t,()=>go(t));}
+ else if(folder===2){await flow('予定＋',()=>{go('schedule');openSchedForm()},()=>closeSchedForm());await flow('食事＋',()=>{go('meal');openMealAdd()},()=>{ui.mealAddOpen=false;render()});await flow('運動＋',()=>{go('exercise');openExAdd()},()=>{ui.exAddOpen=false;render()});}
+ else if(folder===3){await check('予定',()=>go('schedule'));await flow('予定＋',()=>openSchedForm(),()=>closeSchedForm());}
+ else if(folder===4){await check('食事',()=>go('meal'));await flow('食事＋',()=>openMealAdd(),()=>{ui.mealAddOpen=false;render()});}
+ else if(folder===5){await check('運動',()=>go('exercise'));await flow('運動＋',()=>openExAdd(),()=>{ui.exAddOpen=false;render()});}
+ else if(folder===6){await check('お金',()=>go('finance'));await flow('お金＋',()=>openFinForm(),()=>{ui.finFormOpen=false;render()});}
+ else if(folder===7){await check('メモ帳',()=>go('memo'));await flow('メモ＋',()=>openMemoAdd(),()=>{ui.memoAddOpen=false;render()});}
+ else if(folder===8){await check('連絡帳',()=>go('contacts'));await flow('連絡＋',()=>openContactPick(),()=>{ui.contactAddOpen=false;render()});}
+ else if(folder===9){await check('ホーム',()=>go('home'));}
+ else if(folder===10){await check('設定',()=>go('settings'));}
+ else if(folder===11){await check('検索',()=>go('search'));}
+ else if(folder===12){await check('見た目',()=>go('settings'));}
+ else if(folder===13){await check('保存・復元',()=>go('backup'));}
+ else if(folder===14){await check('監査室',()=>go('audit'));await check('会議室',()=>go('kaigishitsu'));}
+ else if(folder===15){await check('検索空',()=>go('search'));}
  try{if(__wakeLock){await __wakeLock.release();__wakeLock=null;__autoAuditLog.push('画面つけっぱなし：解除')}}catch(e){}
- try{await navigator.clipboard.writeText('自動監査フォルダ'+folder+'結果\n'+__autoAuditLog.join('\n'));__autoAuditLog.push('結果をコピーしました')}catch(e){} alert('自動監査フォルダ'+folder+'結果\n'+__autoAuditLog.join('\n'));
+ try{await navigator.clipboard.writeText('自動監査フォルダ'+folder+'結果\n'+__autoAuditLog.join('\n'));__autoAuditLog.push('結果をコピーしました')}catch(e){}
+ alert('自動監査フォルダ'+folder+'結果\n'+__autoAuditLog.join('\n'));
 }
 function browserCheck5000(){const cats=[["移動・タブ", 200], ["開閉・戻る", 400], ["予定", 450], ["食事", 450], ["運動", 400], ["お金", 700], ["メモ帳", 600], ["連絡帳", 600], ["ホーム", 300], ["設定・プロフィール", 250], ["検索", 150], ["見た目・夜モード", 200], ["保存・復元", 150], ["更新・監査・会議室", 100], ["エラー・空状態", 50]];const acts=["開く","入力","保存","編集","削除","戻る","再読み込み","閉じる","表示","計算"];let n=0;const out=[];cats.forEach(([name,count])=>{for(let i=1;i<=count;i++){n++;out.push(n+".【"+name+"】\n"+acts[(i-1)%acts.length]+"確認"+i)}});return out}
 function auditAdvice(r){
@@ -12900,6 +12914,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.68","自動監査フォルダごとに分ける"],
  ["2026年12月25日","v10.40.67","自動監査1の仕様を15まで適用"],
  ["2026年12月25日","v10.40.66","自動監査フォルダ1深く"],
  ["2026年12月25日","v10.40.65","自動監査15フォルダ"],
