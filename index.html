@@ -4146,7 +4146,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.111";
+const APP_VERSION="v10.40.112";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12629,6 +12629,11 @@ async function mechCheck(){
  }
  const css=[...document.querySelectorAll('style')].map(e=>e.textContent).join('\n');
  const hex=(css.match(/#[0-9a-fA-F]{3,8}\b/g)||[]),z=(css.match(/z-index\s*:/g)||[]).length,fx=(css.match(/position\s*:\s*(fixed|absolute)/g)||[]).length;
+ const __covered=['.btn.primary','.btn.red','.btn.save','.btn.submit','.savebtn','.fab','.nav button.on','.setbtn.on','.chip.on'];
+ (css.match(/[^}]+\{[^}]*\}/g)||[]).forEach(rule=>{const i=rule.indexOf('{');const sel=rule.slice(0,i),decl=rule.slice(i);
+  if(!/(btn|button|nav|chip|setbtn|fab|dock|tab)/i.test(sel))return;
+  if(__covered.some(c=>sel.includes(c)))return;
+  if(/--red|--ios-red|#ff3b30|#dd6f6a|#c05a55|\bred\b/i.test(decl))fails.push('赤ボタン禁止: '+sel.trim().slice(0,60))});
  warns.push('別途修正対象: ウィジェット/ドック実害（赤タブ・青文字・丸←被り・閉じる食い込み）');warns.push('静的Lint: 直書きカラー'+hex.length+'件（ユニーク'+new Set(hex.map(x=>x.toLowerCase())).size+'） z-index'+z+'件 fixed/absolute'+fx+'件（基準382/58/58、差分のみFAIL）');if(hex.length>382)fails.push('静的Lint差分: 直書きカラー+'+(hex.length-382));if(z>58)fails.push('静的Lint差分: z-index+'+(z-58));if(fx>58)fails.push('静的Lint差分: fixed/absolute+'+(fx-58));
  if(__lastAuditLogTag&&!(__lastAuditLogTag.startsWith('<AUDIT_LOG>')&&__lastAuditLogTag.trimEnd().endsWith('</AUDIT_LOG>')))fails.push('ログ形式: AUDIT_LOG前後位置不正');
  const uniqFails=[...new Set(fails)];
@@ -12975,6 +12980,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.112","赤ボタン検知を機械チェックへ追加"],
  ["2026年12月25日","v10.40.111","ボタン赤色廃止・iPhone色統一"],
  ["2026年12月25日","v10.40.110","戻るボタン常時表示"],
  ["2026年12月25日","v10.40.109","戻るボタン左下へ復帰"],
