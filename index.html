@@ -4146,7 +4146,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.99";
+const APP_VERSION="v10.40.100";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12668,7 +12668,7 @@ async function autoAuditAll(){
  alert('自動監査1から15結果\n'+all.slice(0,2).join('\n')+'\n'+__results.join('\n')+'\n'+(__warn.length?('失敗/警告（先頭50件）：\n'+__warn.slice(0,50).join('\n')):'失敗/警告：なし')+'\n全文は'+(__copied?'コピー済みです':'監査室の「直近の自動監査結果をコピー」でコピーできます'));ui.auditMode='browser';go('audit');
 }
 function auditDoneToggle(i){data.auditDone=data.auditDone||{};if(data.auditDone[i])delete data.auditDone[i];else data.auditDone[i]=new Date().toLocaleString('ja-JP');save();render()}
-function auditDoneReset(){data.auditDone={};save();render()}
+function auditDoneReset(){data.auditDone={};data.auditError={};save();render()}
 function browserCheck5000(){const cats=[["移動・タブ", 200], ["開閉・戻る", 400], ["予定", 450], ["食事", 450], ["運動", 400], ["お金", 700], ["メモ帳", 600], ["連絡帳", 600], ["ホーム", 300], ["設定・プロフィール", 250], ["検索", 150], ["見た目・夜モード", 200], ["保存・復元", 150], ["更新・監査・会議室", 100], ["エラー・空状態", 50]];const acts=["開く","入力","保存","編集","削除","戻る","再読み込み","閉じる","表示","計算"];let n=0;const out=[];cats.forEach(([name,count])=>{for(let i=1;i<=count;i++){n++;out.push(n+".【"+name+"】\n"+acts[(i-1)%acts.length]+"確認"+i)}});return out}
 function auditAdvice(r){
  r=r||{};
@@ -12948,6 +12948,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.100","監査リセットでエラーも消去"],
  ["2026年12月25日","v10.40.99","自動監査コピーエラー紐づけ修正"],
  ["2026年12月25日","v10.40.98","自動監査コピー末尾AUDIT_LOG"],
  ["2026年12月25日","v10.40.97","自動監査AUDIT_LOG出力"],
