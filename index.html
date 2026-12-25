@@ -4147,7 +4147,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.198";
+const APP_VERSION="v10.40.199";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4234,7 +4234,32 @@ function tutorialStageTarget(n){
  if(n===139)return "schedule";
  return "settings";                          /* バックアップ・復元・全部確認 */
 }
-function goTutorialStage(n){go(tutorialStageTarget(n))}
+function tutorialGlowWords(n){
+ if(n===133)return["＋と戻る","ボタンの設定"];
+ if(n===134)return["旧メモ帳から取り込む","整理"];
+ if(n===135)return["連絡先を追加","＋"];
+ if(n===136)return["ドック","ウィジェット"];
+ if(n===139)return["予定"];
+ if(n===141)return["週間リセット","リセット"];
+ if(n>=51&&n<=75)return["＋","収入","支出","振替"];
+ if(n>=3&&n<=20)return["＋","予定を追加"];
+ if(n>=21&&n<=35)return["＋","食事を記録","食べ物"];
+ if(n>=36&&n<=50)return["＋","運動"];
+ if(n>=76&&n<=85)return["＋","メモ"];
+ if(n>=86&&n<=90)return["かんたん入力","＋"];
+ return["設定","＋"];
+}
+function goTutorialStage(n){
+ go(tutorialStageTarget(n));
+ const words=tutorialGlowWords(n);
+ setTimeout(()=>{
+  const els=[...document.querySelectorAll("button,a,summary,.card,.switchrow")];
+  let el=null;
+  for(const w of words){el=els.find(e=>e.offsetParent!==null&&(e.textContent||"").includes(w));if(el)break}
+  if(!el)el=document.querySelector("button.btn,button");
+  if(el){el.classList.add("tutorial-glow");el.scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>el.classList.remove("tutorial-glow"),6000)}
+ },350);
+}
 function tutorialClearHTML(){try{autoStages();const d=deviceChecksData();if(d.tutorialCelebrated)return"";for(let i=1;i<=TUTORIAL_STAGES.length;i++)if(!d["stage"+i])return"";return '<div class="mm-overlay"><div class="mm-sheet center-large-pad"><div class="font-44">🎉</div><h3 class="font-26-margin">おめでとう！</h3><p class="text-18">チュートリアル<br>141ステージ全部クリアだよ。<br>MY LIFE、完成だね。</p><button class="btn primary full" onclick="deviceChecksData().tutorialCelebrated=true;save();render()">ありがとう</button></div></div>'}catch(e){return""}}
 function tutorialBannerHTML(){try{autoStages();const d=deviceChecksData();let n=1;while(n<=TUTORIAL_STAGES.length&&(d["stage"+n]||!tutorialEnabled(n)))n++;if(n>TUTORIAL_STAGES.length)return"";return '<div onclick="goTutorialStage('+n+')" class="warn-btn">❗️ 次はステージ '+n+'：'+esc(TUTORIAL_STAGES[n-1])+'</div>'}catch(e){return""}}
 function appHeadHTML(o){
@@ -12814,6 +12839,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.199","チュートリアルで場所を光らせる"],
  ["2026年12月25日","v10.40.198","チュートリアル一覧にリンクとチェック"],
  ["2026年12月25日","v10.40.197","ドック選択を常に4つ表示"],
  ["2026年12月25日","v10.40.196","ウィジェット画面の閉じるを中央寄せ"],
@@ -15063,7 +15089,7 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 /* UI統一ルール（2026/12/24）：保存・閉じる・戻るは決めた形に統一する。戻る・閉じるは左上、保存は下で同じ大きさにする */
 .segment{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px;margin:8px 0}.segment button{flex:1;border:0;background:transparent;color:var(--ink);border-radius:999px;padding:8px 6px;font-size:16px;font-weight:800}.segment button.on{background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .dock-preview{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 10px;text-align:center}
-.dock-preview-label{font-size:12px;font-weight:800}.dock-preview.single{grid-template-columns:1fr;justify-items:center;align-items:center}.tutorial-link{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);padding:10px 4px;font-size:17px;color:var(--ink);cursor:pointer}.tutorial-check{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;color:#34c759}.tutorial-arrow{margin-left:auto;color:var(--muted);font-weight:800}
+.dock-preview-label{font-size:12px;font-weight:800}.dock-preview.single{grid-template-columns:1fr;justify-items:center;align-items:center}.tutorial-link{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);padding:10px 4px;font-size:17px;color:var(--ink);cursor:pointer}.tutorial-check{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;color:#34c759}.tutorial-arrow{margin-left:auto;color:var(--muted);font-weight:800}.tutorial-glow{outline:4px solid #ff9500!important;outline-offset:3px;border-radius:14px;animation:tutorialPulse 1s ease-in-out 6}@keyframes tutorialPulse{0%,100%{outline-color:#ff9500}50%{outline-color:#ffd60a}}
 .dock-select-row{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
 .dock-select-label{font-weight:800;flex:none}
 .mm-row{content-visibility:auto;contain-intrinsic-size:auto 56px}.card-pad{padding:14px;margin-bottom:10px}.h2-m0{margin:0}.w100{width:100%}.preview-center{display:flex;justify-content:center;padding:16px}
