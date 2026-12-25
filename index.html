@@ -4146,7 +4146,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.104";
+const APP_VERSION="v10.40.105";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12623,13 +12623,13 @@ async function mechCheck(){
   const els=[...document.querySelectorAll('button,a,input,select,[role=button]')].filter(e=>{const r=e.getBoundingClientRect(),st=getComputedStyle(e);return r.width>0&&r.height>0&&st.visibility!=='hidden'&&st.display!=='none'});
   checked+=els.length;
   els.forEach(e=>{const r=e.getBoundingClientRect();if(r.right>innerWidth+1||r.left<-1)fails.push(sc+': はみ出し '+(e.innerText||e.tagName).trim().slice(0,20)+' right='+Math.round(r.right)+'/'+innerWidth)});
-  for(let i=0;i<els.length;i++)for(let j=i+1;j<els.length;j++){const a=els[i],b=els[j];if(a.contains(b)||b.contains(a))continue;const __nav=document.querySelector('nav,.bottom-nav,.app-bottombar,.dock');if(__nav&&(__nav.contains(a)||__nav.contains(b)))continue;const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();const ox=Math.min(ra.right,rb.right)-Math.max(ra.left,rb.left),oy=Math.min(ra.bottom,rb.bottom)-Math.max(ra.top,rb.top);if(ox>8&&oy>8)fails.push(sc+': 重なり '+(a.innerText||'').trim().slice(0,16)+' × '+(b.innerText||'').trim().slice(0,16)+' '+Math.round(ox)+'x'+Math.round(oy))}
+  for(let i=0;i<els.length;i++)for(let j=i+1;j<els.length;j++){const a=els[i],b=els[j];if(a.contains(b)||b.contains(a))continue;const __nav=document.querySelector('nav,.bottom-nav,.app-bottombar,.dock');if(__nav&&(__nav.contains(a)!==__nav.contains(b)))continue;const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();const ox=Math.min(ra.right,rb.right)-Math.max(ra.left,rb.left),oy=Math.min(ra.bottom,rb.bottom)-Math.max(ra.top,rb.top);if(ox>8&&oy>8)fails.push(sc+': 重なり '+(a.innerText||'').trim().slice(0,16)+' × '+(b.innerText||'').trim().slice(0,16)+' '+Math.round(ox)+'x'+Math.round(oy))}
   const nav=document.querySelector('nav,.bottom-nav,.app-bottombar,.dock');if(nav){const nr=nav.getBoundingClientRect();els.forEach(e=>{if(nav.contains(e))return;const __pos=getComputedStyle(e).position;if(__pos!=='fixed'&&__pos!=='absolute')return;const r=e.getBoundingClientRect();const ox=Math.min(r.right,nr.right)-Math.max(r.left,nr.left),oy=Math.min(r.bottom,nr.bottom)-Math.max(r.top,nr.top);if(ox>8&&oy>8)fails.push(sc+': ドック被り '+(e.innerText||'').trim().slice(0,16))})}
   els.slice(0,80).forEach(e=>{const t=(e.innerText||'').trim();if(!t)return;const st=getComputedStyle(e);let bg=st.backgroundColor,node=e;while((bg==='rgba(0, 0, 0, 0)'||bg==='transparent')&&node.parentElement){node=node.parentElement;bg=getComputedStyle(node).backgroundColor}const l1=lum(st.color),l2=lum(bg);if(l1!=null&&l2!=null){const ratio=(Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);if(ratio<3)fails.push(sc+': コントラスト'+ratio.toFixed(2)+' '+t.slice(0,16)+' '+st.color+'/'+bg)}});
  }
  const css=[...document.querySelectorAll('style')].map(e=>e.textContent).join('\n');
  const hex=(css.match(/#[0-9a-fA-F]{3,8}\b/g)||[]),z=(css.match(/z-index\s*:/g)||[]).length,fx=(css.match(/position\s*:\s*(fixed|absolute)/g)||[]).length;
- warns.push('静的Lint: 直書きカラー'+hex.length+'件（ユニーク'+new Set(hex.map(x=>x.toLowerCase())).size+'） z-index'+z+'件 fixed/absolute'+fx+'件（基準382/58/58、差分のみFAIL）');if(hex.length>382)fails.push('静的Lint差分: 直書きカラー+'+(hex.length-382));if(z>58)fails.push('静的Lint差分: z-index+'+(z-58));if(fx>58)fails.push('静的Lint差分: fixed/absolute+'+(fx-58));
+ warns.push('別途修正対象: ウィジェット/ドック実害（赤タブ・青文字・丸←被り・閉じる食い込み）');warns.push('静的Lint: 直書きカラー'+hex.length+'件（ユニーク'+new Set(hex.map(x=>x.toLowerCase())).size+'） z-index'+z+'件 fixed/absolute'+fx+'件（基準382/58/58、差分のみFAIL）');if(hex.length>382)fails.push('静的Lint差分: 直書きカラー+'+(hex.length-382));if(z>58)fails.push('静的Lint差分: z-index+'+(z-58));if(fx>58)fails.push('静的Lint差分: fixed/absolute+'+(fx-58));
  if(__lastAuditLogTag&&!(__lastAuditLogTag.startsWith('<AUDIT_LOG>')&&__lastAuditLogTag.trimEnd().endsWith('</AUDIT_LOG>')))fails.push('ログ形式: AUDIT_LOG前後位置不正');
  const uniqFails=[...new Set(fails)];
  ui.mech={at:new Date().toLocaleString('ja-JP'),checked:checked,uniq:uniq.size,fails:uniqFails,warns:warns,filter:ui.mechFilter||'all',q:ui.mechQ||''};
@@ -12975,6 +12975,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.105","機械チェックドック内重なり検知"],
  ["2026年12月25日","v10.40.104","機械チェック誤検知除外"],
  ["2026年12月25日","v10.40.103","機械チェック別枠ゲート"],
  ["2026年12月25日","v10.40.102","自動監査フォルダ9遷移修正"],
