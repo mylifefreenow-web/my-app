@@ -149,7 +149,7 @@ details.acc .inner{padding-bottom:14px}
 .waterbar i{display:block;height:100%;background:linear-gradient(90deg,#7fc4de,#3d9dbd);border-radius:999px;transition:width .3s;min-width:0}
 .waterbar.done i{background:linear-gradient(90deg,#6fc7a5,#3da97c)}
 .waterbar .pace{position:absolute;top:-7px;bottom:-7px;width:4px;background:#e09a4e;border:1px solid var(--surface);border-radius:3px;z-index:2;transform:translateX(-2px);box-shadow:0 1px 3px rgba(0,0,0,.25)}
-.contact-section-label{font-size:13px;font-weight:900;letter-spacing:.06em;color:var(--sub);margin:16px 2px 7px}.contact-folder-list{display:grid;gap:8px;margin:0 0 14px}.contact-folder-row,.contact-row{background:var(--surface);border-radius:16px;box-shadow:0 2px 0 var(--line);padding:12px 10px;min-height:62px;align-items:center}.contact-folder-row .btn{margin-left:auto}body .contact-avatar{background:#f4dceb}.mm-contact-extra{display:block;color:var(--sub);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}.contact-list-card{padding:12px}.contact-list-card .contact-row{box-shadow:none;border-top:1px solid var(--line);border-radius:0;padding-left:2px;padding-right:2px}.contact-list-card .contact-row:first-of-type{border-top:0}.contact-list-card .mm-name{font-size:17px}
+.contact-section-label{font-size:13px;font-weight:900;letter-spacing:.06em;color:var(--sub);margin:16px 2px 7px}.contact-folder-list{display:grid;gap:8px;margin:0 0 14px}.contact-folder-row,.contact-row{background:var(--surface);border-radius:16px;box-shadow:0 2px 0 var(--line);padding:12px 10px;min-height:62px;align-items:center}.contact-folder-row .btn{margin-left:auto}.contact-list-card{padding:12px}.contact-list-card .contact-row{box-shadow:none;border-top:1px solid var(--line);border-radius:0;padding-left:2px;padding-right:2px}.contact-list-card .contact-row:first-of-type{border-top:0}.contact-list-card .mm-name{font-size:17px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;max-width:100%}
 .cal .dow{font-weight:800;padding:4px 0}
 .cal button{border:0;background:none;border-radius:50%;aspect-ratio:1;font-weight:700;cursor:pointer;font-size:16px;color:inherit;min-width:0;width:100%;padding:2px 0;overflow:hidden}
@@ -1042,7 +1042,7 @@ html[data-theme=dark] .todotap2 .duesmall.due-today{color:#e8c15a}
 .app-sheet-head b{font-size:16px}
 .app-sheet-head .sp{flex:1}
 .app-sheet .iconbtn{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line-soft);background:var(--bg);font-size:20px;cursor:pointer;color:inherit}
-.todo-colors{display:flex;gap:12px;flex-wrap:wrap;padding:6px 2px}
+
 .todo-color{width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
 .todo-color.on{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--surface)}
 .app-sheet .savebtn{flex:1;width:auto;min-height:50px;border:0;border-radius:16px;background:var(--blue);color:#fff;font:inherit;font-size:16px;font-weight:900;cursor:pointer;margin-top:12px;box-shadow:0 4px 0 var(--blue-d)}
@@ -4147,7 +4147,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.186";
+const APP_VERSION="v10.40.187";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7005,14 +7005,7 @@ function toggleDone(id,date){
 function memoTodoId(noteId){return "memo:"+noteId}
 function isMemoTodoId(id){return typeof id==="string"&&id.startsWith("memo:")}
 function noteDueValid(n){return !!n&&typeof n.due==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(n.due)}
-function memoTodoItem(n){
- return{id:memoTodoId(n.id),noteId:n.id,isMemo:true,text:n.title||"無題のメモ",
-  due:n.due,dueTime:typeof n.dueTime==="string"?n.dueTime:"",done:!!n.todoDone,
-  stars:noteImportance(n),folderId:n.folderId||"",sortOrder:typeof n.sortOrder==="number"?n.sortOrder:1e9,
-  updatedAt:n.updatedAt||0};
-}
 function allTodoItems(){return []}
-function findTodoItem(id){return allTodoItems().find(t=>t.id===id)||null}
 function clearMemoDue(id){
  const n=byId(data.notes,id);if(!n)return;
  if(n.locked){toast("ロック中のメモです。メモを開いて解除してください");return}
@@ -7842,24 +7835,6 @@ function photoViewerHTML(){
   +'<img src="'+src+'" alt="食事の写真">'
   +'<button type="button" class="btn" onclick="closePhotoViewer()">閉じる</button></div>';
 }
-function mealPhotoFieldHTML(){
- ensureMealForm();const f=ui.mealForm;
- let h='<div class="field"><span>写真（任意）'+helpBtn("mealPhoto")+'</span>'+helpBox("mealPhoto");
- if(f.photo){
-  h+='<div class="mealphoto-row"><img class="mealphoto-thumb" src="'+f.photo+'" alt="食事の写真">'
-   +'<div class="btns u-flex1" ><button type="button" class="btn" onclick="viewMealPhoto(\'form\')">拡大する</button>'
-   +'<button type="button" class="btn" onclick="removeMealPhoto()">写真を削除</button></div></div>'
-   +'<label class="field u-mt8" ><span>別の写真に変える</span>'
-   +'<input type="file" accept="image/*" onchange="handleMealPhoto(this)"></label>';
- }else{
-  h+='<input type="file" accept="image/*" onchange="handleMealPhoto(this)">'
-   +'<p class="muted u-mt4">外食の写真を残せます。写真は縮小してこの端末の中に保存されます。品名とカロリーは下の手動欄や食品タップで入れてください。</p>';
- }
- const st=mealPhotoStats();
- if(st.count)h+='<p class="muted u-mt4">保存中の食事写真：'+st.count+'枚（約'+Math.max(1,Math.round(st.bytes/1024))+'KB）</p>';
- h+=mealPhotoWarnHTML();
- return h+"</div>";
-}
 /* ----- 貼り付け分解（共通） ----- */
 const normDigits=s=>String(s||"").replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
 function pasteLines(text){
@@ -8001,34 +7976,6 @@ function confirmMealPaste(){
  ui.mealPaste={text:"",items:null,type:mp.type};
  save();celebrate(mealTypeName(mp.type)+"に"+num(total)+"kcalを記録しました");render();window.scrollTo(0,0);
 }
-function mealPasteHTML(){
- const mp=ensureMealPaste();
- let h='<details class="acc" ontoggle="ui.mealPasteOpen=this.open" '+(ui.mealPasteOpen?"open":"")
-  +'><summary>貼り付けで記録'+(mp.items&&mp.items.length?"（"+mp.items.length+"品・"+num(mealPasteTotal())+"kcal）":"")
-  +helpBtn("mealPaste")+'</summary><div class="inner">'+helpBox("mealPaste");
- h+='<p class="muted mb-8">外食の写真をモコのチャットに送ると、品名とカロリーを貼れる形で返します。ここに貼って「読み取る」を押すと、1つずつ確認・修正・削除してから記録できます。</p>';
- h+='<label class="field"><span>どの食事？（'+dateLabel(ui.mealDate)+'）</span><select onchange="pickMealPasteType(this.value)">'
-  +MEAL_TYPES.map(([id])=>'<option value="'+id+'"'+(mp.type===id?" selected":"")+">"+MEAL_META[id].name+"</option>").join("")
-  +"</select></label>";
- h+='<label class="field"><span>品名とカロリー（1行に1品目・薄い文字は例です）</span>'
-  +'<textarea id="mp-text" rows="4" placeholder="例）ラーメン 650kcal&#10;例）餃子 300kcal">'+esc(mp.text)+'</textarea></label>';
- h+='<div class="btns"><button type="button" class="btn flex-2" onclick="parseMealPaste()">読み取る</button>'
-  +'<button type="button" class="btn" onclick="fillMealPasteExample()">例を入れる</button></div>';
- if(mp.items){
-  if(mp.items.length){
-   h+=mp.items.map((it,i)=>'<div class="pasteitem"><div class="pastegrid">'
-    +'<label class="field"><span>品名</span><input type="text" id="mp-name-'+i+'" value="'+esc(it.name||"")+'" placeholder="品名"></label>'
-    +'<label class="field"><span>カロリー（kcal）</span><input type="number" inputmode="numeric" id="mp-kcal-'+i+'" value="'+esc(it.kcal||"")+'" oninput="updateMealPasteTotal()"></label></div>'
-    +'<button type="button" class="btn" onclick="deleteMealPasteItem('+i+')">この行を削除</button></div>').join("");
-   h+='<div class="explain"><p>合計 <b id="mp-total">'+num(mealPasteTotal())+'kcal</b>（'+mp.items.length+'品）</p></div>';
-   h+='<button type="button" class="btn primary full" onclick="confirmMealPaste()">確認した内容で'+mealTypeName(mp.type)+'に記録する</button>';
-  }else h+=emptyHTML("行がありません。文章を貼り直すか、行を追加してください。");
-  h+='<div class="btns"><button type="button" class="btn" onclick="addMealPasteItem()">行を追加</button>'
-   +'<button type="button" class="btn" onclick="clearMealPaste()">貼り付けを消す</button></div>';
- }
- return h+"</div></details>";
-}
-
 /* ---------- 運動 ---------- */
 function ensureExForm(){if(!ui.exForm)ui.exForm={id:"",date:ui.exDate,kind:"cardio",typeId:"walk",minutes:20,loadKg:"",sets:3,reps:10}}
 function exFormKcal(){ensureExForm();const f=ui.exForm,t=byId(data.exTypes,f.typeId);if(!t)return 0;
@@ -11659,7 +11606,9 @@ function memoSettingsHTML(){
   +"</select></label></div>";
  h+='<div class="card"><h2 class="h2">整理</h2><div class="btns">'
   +'<button class="btn" onclick="ui.memoView=\'trash\';render()">🗑 ゴミ箱'+(memoTrashItems().length?" ("+memoTrashItems().length+")":"")+"</button>"
-  +'<button class="btn" onclick="ui.memoView=\'archive\';render()">📦 アーカイブ</button></div></div>';
+  +'<button class="btn" onclick="ui.memoView=\'archive\';render()">📦 アーカイブ</button></div>'
+  +'<label class="btn full u-mt8">旧メモ帳から取り込む<input type="file" accept=".json,application/json" hidden onchange="importOldMemoFile(this)"></label>'
+  +'<p class="muted">旧メモ帳のバックアップJSONを選ぶと、今のデータを消さずに追加します。同じものは飛ばします。</p></div>';
  /* カテゴリと定番リスト */
  h+='<div class="card"><h2 class="h2">カテゴリと定番リスト</h2>';
  if(!(data.memoCats||[]).length)h+='<p class="muted">カテゴリはまだありません。リスト用のカテゴリ（例：買い物、支払い）を作れます。</p>';
@@ -11789,11 +11738,6 @@ function folderDescIds(id){
   for(const f of data.folders)if(!out.has(f.id)&&out.has(f.parentId)){out.add(f.id);changed=true}}
  return out;
 }
-function folderOptionsHTML(selected,includeTop,topLabel,scope){
- let h=includeTop?'<option value=""'+(!selected?" selected":"")+">"+esc(topLabel||"トップ（フォルダなし）")+"</option>":"";
- h+=aliveFolders(scope||"memo").map(f=>'<option value="'+f.id+'"'+(f.id===selected?" selected":"")+">"+esc(folderPath(f.id))+"</option>").join("");
- return h;
-}
 function folderCardsHTML(parentId,kind){
  const kids=folderChildren(parentId||"",kind==="contacts"?"contacts":"memo");
  if(!kids.length)return "";
@@ -11912,7 +11856,6 @@ function confirmToggleTodo(){}
 function editTodo(){}
 function deleteTodo(){}
 function deleteTodoFromSched(){}
-function moveTodo(){}
 function openTodoFolder(){}
 function todoBack(){}
 
@@ -13017,6 +12960,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.187","旧メモ帳取り込み入口を戻し未使用を削除"],
  ["2026年12月25日","v10.40.186","ボタン再発防止チェックを機械チェックへ"],
  ["2026年12月25日","v10.40.185","ウィジェットプレビューの重なり解消"],
  ["2026年12月25日","v10.40.184","連絡帳の既定フォルダ・出発・休業表示"],
@@ -15291,7 +15235,7 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .grow-left{flex:1;text-align:left}
 .now-line{border-top:5px solid #d96a63;margin:14px 0 6px;position:relative}
 .now-label{position:absolute;right:0;top:-14px;background:#d96a63;color:#fff;font-weight:900;border-radius:999px;padding:2px 10px}
-.chip-green{--c:#3da97c}
+
 .grow-min{flex:1;min-width:180px}
 .align-end{align-items:flex-end}
 .field-small{flex:1 1 90px;margin:0}
@@ -15419,8 +15363,8 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .field-flex-200{flex:2 1 200px;min-width:0}
 .full-top{width:100%;box-sizing:border-box;margin-top:10px}
 .btn-sub{background:var(--surface);color:var(--sub)}
-.blue-strong{color:var(--blue-d);font-weight:900}
-.link-center-fixed{text-decoration:none;text-align:center;flex:none}
+
+
 
 .wrap{flex-wrap:wrap}
 .width-96{width:96px;flex:none}
@@ -15436,7 +15380,7 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .margin-heading{margin:16px 4px 8px}
 .margin-10{margin:10px 0}
 .title-18-strong{margin:0;font-size:18px;font-weight:900}
-.margin-heading-small{margin:12px 0 6px}
+
 .link-center-text{text-decoration:none;text-align:center}
 .pre-line-text{white-space:pre-line}
 .error-text{color:var(--err)}
