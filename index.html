@@ -4146,7 +4146,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.89";
+const APP_VERSION="v10.40.90";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12577,7 +12577,7 @@ function closeUpdatePopup(){
 function auditHTML(){
  const r=ui.auditResult,step=ui.auditStep||1;
  let h=appHeadHTML({title:"監査室",sub:"一度やったことは忘れない。終わった仕事は繰り返さない"});const mode=ui.auditMode||"mario";h+='<div class="segment"><button type="button" class="'+(mode==="mario"?"on":"")+'" onclick="ui.auditMode=\'mario\';render()">まりお作業</button><button type="button" class="'+(mode==="moko"?"on":"")+'" onclick="ui.auditMode=\'moko\';render()">モコからの報告書</button><button type="button" class="'+(mode==="browser"?"on":"")+'" onclick="ui.auditMode=\'browser\';render()">ブラウザチェック</button></div>';
- if(mode==="browser"){h+='<div class="card"><h2 class="h2">ブラウザチェック</h2><button type="button" class="btn blue full u-mt8" onclick="autoAuditAll()">フォルダ1から15 連続自動監査開始</button><p>'+[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].map(i=>'<button type="button" class="btn full u-mt8" onclick="auditDoneToggle('+i+')">'+((data.auditError&&data.auditError[i])?'⚠ エラー':(data.auditDone&&data.auditDone[i])?'✓ ON':'○ OFF')+' フォルダ'+i+((data.auditDone&&data.auditDone[i])?' '+data.auditDone[i]:'')+'</button>').join('')+'<button type="button" class="btn full u-mt8" onclick="auditDoneReset()">連続用 全部OFFにリセット</button>'+'</p></div>';}else if(mode==="mario"&&step===1){
+ if(mode==="browser"){h+='<div class="card"><h2 class="h2">ブラウザチェック</h2><button type="button" class="btn blue full u-mt8" onclick="autoAuditAll()">フォルダ1から15 連続自動監査開始</button><button type="button" class="btn full u-mt8" onclick="copyLastAudit()">直近の自動監査結果をコピー</button><p>'+[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].map(i=>'<button type="button" class="btn full u-mt8" onclick="auditDoneToggle('+i+')">'+((data.auditError&&data.auditError[i])?'⚠ エラー':(data.auditDone&&data.auditDone[i])?'✓ ON':'○ OFF')+' フォルダ'+i+((data.auditDone&&data.auditDone[i])?' '+data.auditDone[i]:'')+'</button>').join('')+'<button type="button" class="btn full u-mt8" onclick="auditDoneReset()">連続用 全部OFFにリセット</button>'+'</p></div>';}else if(mode==="mario"&&step===1){
   h+='<div class="card"><h2 class="h2">まりお作業</h2><p class="muted">1/2</p><textarea id="audit-request" maxlength="100" oninput="auditCount(this)" placeholder="直してほしいことを普通の言葉で">'+esc(ui.auditRequestText||"")+'</textarea><p class="muted" id="audit-count">'+(100-(ui.auditRequestText||"").length)+'/100</p>'
   +'<button type="button" class="btn blue full u-mt8" onclick="auditNext()">次へ</button></div>';
  }else if(mode==="mario"){
@@ -12608,7 +12608,8 @@ function auditReportText(){
 }
 
 
-let __wakeLock=null,__autoAuditLog=[];
+let __wakeLock=null,__autoAuditLog=[],__lastAuditText='';
+async function copyLastAudit(){if(!__lastAuditText){alert('まだ自動監査結果がありません');return}try{await navigator.clipboard.writeText(__lastAuditText);alert('自動監査結果をコピーしました')}catch(e){const ta=document.createElement('textarea');ta.value=__lastAuditText;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();alert(ok?'自動監査結果をコピーしました':'コピーできませんでした')}}
 async function autoAuditStart(folder,silent){
  __autoAuditLog=['検査日時：'+new Date().toLocaleString('ja-JP'),'バージョン：'+APP_VERSION];
  try{if('wakeLock' in navigator){__wakeLock=await navigator.wakeLock.request('screen');__autoAuditLog.push('画面つけっぱなし：ON')}}catch(e){__autoAuditLog.push('画面つけっぱなし：使えませんでした')}
@@ -12646,17 +12647,17 @@ async function autoAuditStart(folder,silent){
  else if(folder===15){await check('検索空',()=>go('search'));await check('予定空確認',()=>go('schedule'));await check('食事空確認',()=>go('meal'));}
  try{if(__wakeLock){await __wakeLock.release();__wakeLock=null;__autoAuditLog.push('画面つけっぱなし：解除')}}catch(e){} try{data.auditDone=data.auditDone||{};data.auditDone[folder]=new Date().toLocaleString('ja-JP');data.auditError=data.auditError||{};if(__autoAuditLog.some(x=>x.includes('エラー')||x.includes('真っ白')))data.auditError[folder]=__autoAuditLog.filter(x=>x.includes('エラー')||x.includes('真っ白')).join(' / ');else delete data.auditError[folder];save()}catch(e){}
  const __summary='結果：フォルダ'+folder+' '+__counts[folder]+'件中 '+__done+'件完了（'+__starts[folder]+'番から'+(__starts[folder]+__counts[folder]-1)+'番まで） 失敗/警告 '+__fails.length+'件';__autoAuditLog.push(__summary);
- if(!silent){let __copied=false;try{await navigator.clipboard.writeText('自動監査フォルダ'+folder+'結果\n'+__autoAuditLog.join('\n'));__copied=true}catch(e){}
+ if(!silent){__lastAuditText='自動監査フォルダ'+folder+'結果\n'+__autoAuditLog.join('\n');let __copied=false;try{await navigator.clipboard.writeText(__lastAuditText);__copied=true}catch(e){}
   const __warn=__autoAuditLog.filter(x=>x.includes('エラー')||x.includes('真っ白'));
-  alert('自動監査フォルダ'+folder+'結果\n'+__autoAuditLog.slice(0,3).join('\n')+'\n'+__summary+'\n'+(__warn.length?('失敗/警告（先頭50件）：\n'+__warn.slice(0,50).join('\n')):'失敗/警告：なし')+'\n全文は'+(__copied?'コピー済みです':'コピーできませんでした'));ui.auditMode='browser';go('audit');}
+  alert('自動監査フォルダ'+folder+'結果\n'+__autoAuditLog.slice(0,3).join('\n')+'\n'+__summary+'\n'+(__warn.length?('失敗/警告（先頭50件）：\n'+__warn.slice(0,50).join('\n')):'失敗/警告：なし')+'\n全文は'+(__copied?'コピー済みです':'監査室の「直近の自動監査結果をコピー」でコピーできます'));ui.auditMode='browser';go('audit');}
 }
 
 async function autoAuditAll(){
  const all=['検査日時：'+new Date().toLocaleString('ja-JP'),'バージョン：'+APP_VERSION];
  for(let i=1;i<=15;i++){try{await autoAuditStart(i,true);all.push(...__autoAuditLog.map(x=>'['+i+'] '+x));}catch(e){all.push('['+i+'] フォルダ'+i+' エラー '+(e&&e.message?e.message:e)+'（次のフォルダへ継続）');}}
- let __copied=false;try{await navigator.clipboard.writeText('自動監査1から15結果\n'+all.join('\n'));__copied=true}catch(e){}
+ __lastAuditText='自動監査1から15結果\n'+all.join('\n');let __copied=false;try{await navigator.clipboard.writeText(__lastAuditText);__copied=true}catch(e){}
  const __results=all.filter(x=>x.includes('結果：フォルダ'));const __warn=all.filter(x=>x.includes('エラー')||x.includes('真っ白'));
- alert('自動監査1から15結果\n'+all.slice(0,2).join('\n')+'\n'+__results.join('\n')+'\n'+(__warn.length?('失敗/警告（先頭50件）：\n'+__warn.slice(0,50).join('\n')):'失敗/警告：なし')+'\n全文は'+(__copied?'コピー済みです':'コピーできませんでした'));ui.auditMode='browser';go('audit');
+ alert('自動監査1から15結果\n'+all.slice(0,2).join('\n')+'\n'+__results.join('\n')+'\n'+(__warn.length?('失敗/警告（先頭50件）：\n'+__warn.slice(0,50).join('\n')):'失敗/警告：なし')+'\n全文は'+(__copied?'コピー済みです':'監査室の「直近の自動監査結果をコピー」でコピーできます'));ui.auditMode='browser';go('audit');
 }
 function auditDoneToggle(i){data.auditDone=data.auditDone||{};if(data.auditDone[i])delete data.auditDone[i];else data.auditDone[i]=new Date().toLocaleString('ja-JP');save();render()}
 function auditDoneReset(){data.auditDone={};save();render()}
@@ -12939,6 +12940,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.90","自動監査結果コピーボタン"],
  ["2026年12月25日","v10.40.89","自動監査ボタン修正"],
  ["2026年12月25日","v10.40.88","自動監査分割実行と要約表示"],
  ["2026年12月25日","v10.40.87","自動監査結果に何番まで追加"],
