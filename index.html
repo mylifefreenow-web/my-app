@@ -4146,7 +4146,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.132";
+const APP_VERSION="v10.40.133";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6331,6 +6331,7 @@ function homeWidgetHTML(id){
  return "";
 }
 function homeFolders(){
+ if(!data._folderReset132){data.homeFolders=[];data._folderReset132=1}
  if(!Array.isArray(data.homeFolders))data.homeFolders=[];
  data.homeFolders=data.homeFolders.filter(f=>f&&Array.isArray(f.items)&&f.items.length>=2);
  data.homeFolders.forEach(f=>{if(typeof autoFolderName==="function"&&!f._named)if(!f._named&&!f._noname)f.name=autoFolderName(f.items)});
@@ -12980,6 +12981,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.133","ホーム自動フォルダ解除（原因：保存済みhomeFolders）"],
  ["2026年12月25日","v10.40.132","ウィジェット仕上げ3点"],
  ["2026年12月25日","v10.40.131","ウィジェットヘッダー統一"],
  ["2026年12月25日","v10.40.130","ウィジェットタブ復旧"],
