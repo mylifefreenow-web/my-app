@@ -2520,7 +2520,7 @@ function undoComplete(){
 }
 function backFabDrag(ev,el){const y0=ev.clientY,b0=parseFloat(getComputedStyle(el).bottom)||176;let moved=false;const mv=e=>{const dy=y0-e.clientY;if(Math.abs(dy)>8)moved=true;if(moved){el.style.bottom=Math.max(80,Math.min(innerHeight-120,b0+dy))+"px";e.preventDefault()}};const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);ui._backDragged=moved};addEventListener("pointermove",mv);addEventListener("pointerup",up)}
 function backBtnHTML(){
- if(tab==="home"||tab==="quickinput"||tab==="search"||ui.wiz||ui.draft)return "";
+ if(tab==="home"||tab==="quickinput"||tab==="search"||tab==="widgetroom"||ui.wiz||ui.draft)return "";
  if(ui.todoListForm||ui.todoFormOpen||ui.schedFormOpen||ui.finFormOpen||ui.mealForm||ui.exFormOpen||ui.contactFormOpen||ui.folderCreate)return "";
  if(tab==="finance"||tab==="budget")return "";
  return '<button type="button" class="back-fab" aria-label="前のページへ戻る" onpointerdown="backFabDrag(event,this)" onclick="if(ui._backDragged){ui._backDragged=false;return}backNav()">←</button>';
@@ -4147,7 +4147,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.184";
+const APP_VERSION="v10.40.185";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4363,8 +4363,7 @@ function widgetRoomHTML(){
   +(visW.length?visW.map(x=>'<div style="flex:none;min-width:'+((wSpan[x.id]||4)*22)+'%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-weight:800;font-size:13px;display:flex;justify-content:space-between;gap:6px;'+(ui._hlId===x.id?'outline:3px solid #ff9500;':'')+'"><span>'+esc((HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)+'</span><small class="widget-preview-note">簡易表示</small></div>').join(""):'<span class="widget-preview-empty">ウィジェットなし</span>')
   +'</div>';
  const dockRows=Math.max(1,Math.ceil(visApps.length/4));
- if(wrTab==="widget")h+='<div class="widget-dock-spacer"></div>'
-  +'<div id="widgetDock" class="widget-dock-fixed">'+wRow+dock+'</div>';
+ if(wrTab==="widget")h+='<div id="widgetDock" class="widget-dock-fixed">'+wRow+dock+'</div>';
  if(wrTab==="widget"){
  h+=sec("ウィジェット",layout.widgets.map(x=>row("widgets",x.id,(HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)).join(""));
  for(const[g,ids]of HOME_APP_GROUPS){
@@ -13018,6 +13017,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.185","ウィジェットプレビューの重なり解消"],
  ["2026年12月25日","v10.40.184","連絡帳の既定フォルダ・出発・休業表示"],
  ["2026年12月25日","v10.40.183","旧メモ帳取り込みの二重防止"],
  ["2026年12月25日","v10.40.182","＋と戻るボタンの専用設定ページ"],
@@ -15270,7 +15270,7 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .widget-preview-note{color:var(--sub)}
 .widget-preview-empty{font-size:12px;color:var(--sub);font-weight:700}
 .widget-dock-spacer{height:96px}.widget-setting-row{padding-left:56px}
-.widget-dock-fixed{position:fixed;top:calc(158px + env(safe-area-inset-top));left:0;right:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.12);max-height:44vh;overflow-y:auto;padding:calc(6px + env(safe-area-inset-top)) 16px 8px}
+.widget-dock-fixed{position:sticky;top:calc(env(safe-area-inset-top) + 4px);z-index:60;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.12);max-height:44vh;overflow-y:auto;padding:8px 12px;margin-bottom:10px}
 /* UI統一ルール（2026/12/24）：保存・閉じる・戻るは決めた形に統一する。戻る・閉じるは左上、保存は下で同じ大きさにする */
 .segment{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px;margin:8px 0}.segment button{flex:1;border:0;background:transparent;color:var(--ink);border-radius:999px;padding:8px 6px;font-size:16px;font-weight:800}.segment button.on{background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .dock-preview{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 10px;text-align:center}
