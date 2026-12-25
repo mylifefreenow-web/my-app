@@ -4146,7 +4146,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.94";
+const APP_VERSION="v10.40.95";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12608,11 +12608,14 @@ function auditReportText(){
 }
 
 
-let __wakeLock=null,__autoAuditLog=[],__lastAuditText='';
+let __wakeLock=null,__autoAuditLog=[],__lastAuditText='',__lastAggObj=null;
 async function copyLastAudit(){if(!__lastAuditText){alert('まだ自動監査結果がありません');return}try{await navigator.clipboard.writeText(__lastAuditText);alert('自動監査結果をコピーしました')}catch(e){const ta=document.createElement('textarea');ta.value=__lastAuditText;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();alert(ok?'自動監査結果をコピーしました':'コピーできませんでした')}}
 async function autoAuditStart(folder,silent){
  __autoAuditLog=['検査日時：'+new Date().toLocaleString('ja-JP'),'バージョン：'+APP_VERSION];
- try{if('wakeLock' in navigator){__wakeLock=await navigator.wakeLock.request('screen');__autoAuditLog.push('画面つけっぱなし：ON')}}catch(e){__autoAuditLog.push('画面つけっぱなし：使えませんでした')}
+ const __acquireWake=async()=>{try{if('wakeLock' in navigator&&!__wakeLock){__wakeLock=await navigator.wakeLock.request('screen');__wakeLock.addEventListener&&__wakeLock.addEventListener('release',()=>{__wakeLock=null});return true}}catch(e){}return false};
+ const __onVis=async()=>{if(document.visibilityState==='visible'&&await __acquireWake())__autoAuditLog.push('画面つけっぱなし：復帰時に再取得')};
+ document.addEventListener('visibilitychange',__onVis);
+ if(await __acquireWake())__autoAuditLog.push('画面つけっぱなし：ON');else __autoAuditLog.push('画面つけっぱなし：使えませんでした（フォールバック継続）');
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  const check=async(name,fn)=>{try{fn();await wait(600);const txt=(document.body.innerText||'').trim();__autoAuditLog.push(name+'：'+(txt.length>20?'表示OK':'真っ白かも'))}catch(e){__autoAuditLog.push(name+'：エラー '+e.message)}};
  const flow=async(name,open,close)=>{try{open();await wait(600);__autoAuditLog.push(name+'：開くOK 戻る'+(document.body.innerText.includes('戻る')?'あり':'なし'));close();await wait(400);__autoAuditLog.push(name+'：閉じるOK')}catch(e){__autoAuditLog.push(name+'：エラー '+e.message)}};
@@ -12645,8 +12648,8 @@ async function autoAuditStart(folder,silent){
  else if(folder===13){await check('保存・復元',()=>go('backup'));await check('設定保存',()=>go('settings'));}
  else if(folder===14){await check('監査室',()=>go('audit'));await check('会議室',()=>go('kaigishitsu'));}
  else if(folder===15){await check('検索空',()=>go('search'));await check('予定空確認',()=>go('schedule'));await check('食事空確認',()=>go('meal'));}
- try{if(__wakeLock){await __wakeLock.release();__wakeLock=null;__autoAuditLog.push('画面つけっぱなし：解除')}}catch(e){} try{data.auditDone=data.auditDone||{};data.auditDone[folder]=new Date().toLocaleString('ja-JP');data.auditError=data.auditError||{};if(__autoAuditLog.some(x=>x.includes('エラー')||x.includes('真っ白')||x.includes('遷移未発生')))data.auditError[folder]=__autoAuditLog.filter(x=>x.includes('エラー')||x.includes('真っ白')||x.includes('遷移未発生')).join(' / ');else delete data.auditError[folder];save()}catch(e){}
- const __summary='結果：フォルダ'+folder+' '+__counts[folder]+'件中 '+__done+'件完了（'+__starts[folder]+'番から'+(__starts[folder]+__counts[folder]-1)+'番まで） 失敗/警告 '+__fails.length+'件';const __agg='集計：実遷移発生 '+__moved+'件／未遷移 '+__notMoved+'件 固有アサーション合格 '+__assertPass+'件 保存操作確認 '+__saveChecks+'件';__autoAuditLog.push(__summary);__autoAuditLog.push(__agg);
+ document.removeEventListener('visibilitychange',__onVis); try{if(__wakeLock){await __wakeLock.release();__wakeLock=null;__autoAuditLog.push('画面つけっぱなし：解除')}}catch(e){} try{data.auditDone=data.auditDone||{};data.auditDone[folder]=new Date().toLocaleString('ja-JP');data.auditError=data.auditError||{};if(__autoAuditLog.some(x=>x.includes('エラー')||x.includes('真っ白')||x.includes('遷移未発生')))data.auditError[folder]=__autoAuditLog.filter(x=>x.includes('エラー')||x.includes('真っ白')||x.includes('遷移未発生')).join(' / ');else delete data.auditError[folder];save()}catch(e){}
+ const __summary='結果：フォルダ'+folder+' '+__counts[folder]+'件中 '+__done+'件完了（'+__starts[folder]+'番から'+(__starts[folder]+__counts[folder]-1)+'番まで） 失敗/警告 '+__fails.length+'件';const __agg='集計：実遷移発生 '+__moved+'件／未遷移 '+__notMoved+'件 固有アサーション合格 '+__assertPass+'件 保存操作確認 '+__saveChecks+'件';__autoAuditLog.push(__summary);__autoAuditLog.push(__agg);__lastAggObj={done:__done,moved:__moved,notMoved:__notMoved,assertPass:__assertPass,saveChecks:__saveChecks,fails:__fails.length};try{data.auditCheckpoint={folder:folder,nextFolder:folder+1,at:new Date().toLocaleString('ja-JP'),summary:__summary,agg:__agg};save()}catch(e){}
  if(!silent){__lastAuditText='自動監査フォルダ'+folder+'結果\n'+__autoAuditLog.join('\n');let __copied=false;try{await navigator.clipboard.writeText(__lastAuditText);__copied=true}catch(e){}
   const __warn=__autoAuditLog.filter(x=>x.includes('エラー')||x.includes('真っ白')||x.includes('遷移未発生'));
   alert('自動監査フォルダ'+folder+'結果\n'+__autoAuditLog.slice(0,3).join('\n')+'\n'+__summary+'\n'+(__warn.length?('失敗/警告（先頭50件）：\n'+__warn.slice(0,50).join('\n')):'失敗/警告：なし')+'\n'+__agg+'\n全文は'+(__copied?'コピー済みです':'監査室の「直近の自動監査結果をコピー」でコピーできます'));ui.auditMode='browser';go('audit');}
@@ -12654,9 +12657,13 @@ async function autoAuditStart(folder,silent){
 
 async function autoAuditAll(){
  const all=['検査日時：'+new Date().toLocaleString('ja-JP'),'バージョン：'+APP_VERSION];
- for(let i=1;i<=15;i++){try{await autoAuditStart(i,true);all.push(...__autoAuditLog.map(x=>'['+i+'] '+x));}catch(e){all.push('['+i+'] フォルダ'+i+' エラー '+(e&&e.message?e.message:e)+'（次のフォルダへ継続）');}}
+ let __startFolder=1;try{if(data.auditRunActive&&data.auditCheckpoint&&data.auditCheckpoint.nextFolder>1&&data.auditCheckpoint.nextFolder<=15){__startFolder=data.auditCheckpoint.nextFolder;all.push('チェックポイントから再開：フォルダ'+__startFolder+'から')}data.auditRunActive=true;save()}catch(e){}
+ const __tot={done:0,moved:0,notMoved:0,assertPass:0,saveChecks:0,fails:0};
+ for(let i=__startFolder;i<=15;i++){try{await autoAuditStart(i,true);all.push(...__autoAuditLog.map(x=>'['+i+'] '+x));if(__lastAggObj)Object.keys(__tot).forEach(k=>__tot[k]+=__lastAggObj[k]||0);}catch(e){all.push('['+i+'] フォルダ'+i+' エラー '+(e&&e.message?e.message:e)+'（次のフォルダへ継続）');}}
+ try{data.auditRunActive=false;save()}catch(e){}
+ const __totalAgg='集計（連続）：合格 '+__tot.done+'件 実遷移発生 '+__tot.moved+'件／未遷移 '+__tot.notMoved+'件 固有アサーション合格 '+__tot.assertPass+'件 保存操作確認 '+__tot.saveChecks+'件 失敗/警告 '+__tot.fails+'件';all.push(__totalAgg);
  __lastAuditText='自動監査1から15結果\n'+all.join('\n');let __copied=false;try{await navigator.clipboard.writeText(__lastAuditText);__copied=true}catch(e){}
- const __results=all.filter(x=>x.includes('結果：フォルダ'));const __warn=all.filter(x=>x.includes('エラー')||x.includes('真っ白')||x.includes('遷移未発生'));
+ const __results=all.filter(x=>x.includes('結果：フォルダ')||x.includes('集計：')||x.includes('集計（連続）'));const __warn=all.filter(x=>x.includes('エラー')||x.includes('真っ白')||x.includes('遷移未発生'));
  alert('自動監査1から15結果\n'+all.slice(0,2).join('\n')+'\n'+__results.join('\n')+'\n'+(__warn.length?('失敗/警告（先頭50件）：\n'+__warn.slice(0,50).join('\n')):'失敗/警告：なし')+'\n全文は'+(__copied?'コピー済みです':'監査室の「直近の自動監査結果をコピー」でコピーできます'));ui.auditMode='browser';go('audit');
 }
 function auditDoneToggle(i){data.auditDone=data.auditDone||{};if(data.auditDone[i])delete data.auditDone[i];else data.auditDone[i]=new Date().toLocaleString('ja-JP');save();render()}
@@ -12940,6 +12947,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.95","自動監査横展開と夜間安全化"],
  ["2026年12月25日","v10.40.94","自動監査集計行"],
  ["2026年12月25日","v10.40.93","自動監査固有アサーションと保存確認"],
  ["2026年12月25日","v10.40.92","自動監査実遷移検証"],
