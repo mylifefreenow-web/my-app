@@ -2154,6 +2154,13 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue);outl
 .drawer-sec{color:var(--sub);font-size:12px;font-weight:700}
 @media(prefers-reduced-motion:reduce){.home-app:active{transform:none}}
 </style>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred=window.OneSignalDeferred||[];
+OneSignalDeferred.push(async function(OneSignal){
+ try{await OneSignal.init({appId:"946d77b9-5ad9-4314-823c-bd677681be8a",serviceWorkerPath:"OneSignalSDKWorker.js",serviceWorkerParam:{scope:"./"}})}catch(e){}
+});
+</script>
 </head>
 <body>
 <div class="page" id="app"></div>
@@ -4147,7 +4154,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.203";
+const APP_VERSION="v10.40.204";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12890,6 +12897,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.204","通知の仕組みを入れた（予定テスト）"],
  ["2026年12月25日","v10.40.203","休みの日の予定は確認して追加"],
  ["2026年12月25日","v10.40.202","チュートリアル5つを今できる内容へ"],
  ["2026年12月25日","v10.40.201","写真とTodoのチュートリアルを削除"],
@@ -13596,6 +13604,30 @@ function backSettingsHTML(){
 function buttonSettingsHTML(){
  return '<div class="btns"><button type="button" class="btn" onclick="ui.buttonPage=false;render()">‹ 設定に戻る</button></div>'+plusSettingsHTML()+backSettingsHTML();
 }
+const NOTIFY_CATS=[["schedule","予定"],["meal","食事"],["water","水"],["weight","体重"],["exercise","運動"],["money","お金"],["memo","メモ"],["contacts","連絡帳"]];
+function notifyPrefs(){if(!data.notify)data.notify={schedule:true};return data.notify}
+function setNotifyPref(id,on){notifyPrefs()[id]=!!on;save();render()}
+async function requestNotifyPermission(){
+ try{
+  if(window.OneSignal&&OneSignal.Notifications){await OneSignal.Notifications.requestPermission();toast("通知の許可を確認しました")}
+  else if("Notification" in window){await Notification.requestPermission();toast("通知の許可を確認しました")}
+  else toast("この画面では通知を許可できません");
+ }catch(e){toast("通知の許可でエラーになりました")}
+ render();
+}
+function notifySettingsHTML(){
+ const p=notifyPrefs();
+ const perm=("Notification" in window)?Notification.permission:"unsupported";
+ let h='<div class="set-group">通知</div>';
+ h+='<div class="card"><p class="muted">予定の通知は前日・1時間前・30分前・10分前です。まず予定だけテストします。</p>';
+ h+='<p class="muted">いまの許可：'+(perm==="granted"?"許可済み":perm==="denied"?"拒否されています":"まだ許可していません")+'</p>';
+ if(perm!=="granted")h+='<button type="button" class="btn primary full" onclick="requestNotifyPermission()">通知を許可する</button>';
+ NOTIFY_CATS.forEach(([id,name])=>{
+  const on=id==="schedule"?p[id]!==false:!!p[id];
+  h+='<div class="switchrow u-mt12"><label class="switch"><input type="checkbox" '+(on?"checked":"")+' onchange="setNotifyPref(\''+id+'\',this.checked)"><span class="track"></span></label><span>'+name+'の通知</span><span class="switch-state">'+(on?"ON":"OFF")+'</span></div>';
+ });
+ return h+'</div>';
+}
 function settingsHTML(){
  let h=headerHTML(ui.buttonPage?"ボタンの設定":ui.profilePage?"プロフィール":"設定");
  if(ui.buttonPage)return h+buttonSettingsHTML();
@@ -13621,6 +13653,7 @@ function settingsHTML(){
   +weightChart()
   +'<details class="acc card-outline"><summary>体重の記録一覧（編集・削除）</summary><div class="inner">'+weightListHTML(30)+"</div></details></div></details>";
  if(ui.profilePage)return h;
+ h+=notifySettingsHTML();
  h+='<div class="set-group">表示・操作</div>';
  h+='<details class="acc"><summary>文字の大きさ'+helpBtn("fontSize")+'</summary><div class="inner">'+helpBox("fontSize")
   +pulldownHTML("文字の大きさ",normalizeFontScale(data.display&&data.display.fontScale),FONT_SCALE_OPTIONS,"setFontScale(this.value)")
