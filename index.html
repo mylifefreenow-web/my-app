@@ -3470,9 +3470,9 @@ function savingsSimulationHTML(){
  const monthsToGoal=remain<=0?0:monthly>0?Math.ceil(remain/monthly):Infinity;
  const forecasts=[3,6,12,24].map(m=>({months:m,amount:savingsForecast(m)}));
  const max=Math.max(1,...forecasts.map(x=>x.amount));
- let h='<div class="card" style="padding:14px;margin-bottom:10px">'
+ let h='<div class="card card-pad">'
   +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">'
-  +'<h2 class="h2" style="margin:0">シミュレーション</h2>'
+  +'<h2 class="h2 h2-m0">シミュレーション</h2>'
   +'<span>毎月 <b class="font-20">'+yen(monthly)+'</b></span></div>'
   +'<div style="display:flex;align-items:center;gap:8px;margin-top:10px">'
   +'<input type="text" inputmode="numeric" id="savings-goal" aria-label="目標額（円）" value="'+esc(fmtAmt(d.goal))+'" placeholder="目標額（円）" oninput="fmtMoney(this)" style="flex:1;min-width:0">'
@@ -3496,14 +3496,14 @@ function savingsSimulationHTML(){
 }
 function savingsHTML(){
  const d=savingsData(),items=savingsItems(),total=savingsTotal();
- let h='<div class="card accent" style="padding:14px;margin-bottom:10px"><h2 class="h2" style="margin:0">貯金（目安入力）'+helpBtn("savings")+'</h2>'+helpBox("savings")
+ let h='<div class="card accent card-pad"><h2 class="h2 h2-m0">貯金（目安入力）'+helpBtn("savings")+'</h2>'+helpBox("savings")
   +'<p class="margin-4"><span class="bignum">'+num(total)+'<span class="unit">円</span></span>'
   +' <span class="muted">合計</span></p>'
   +'<p class="muted u-mt4">※目安用・他データ非連携</p></div>';
  h+=savingsSimulationHTML();
- h+='<div class="card" style="padding:14px;margin-bottom:10px">'
+ h+='<div class="card card-pad">'
   +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">'
-  +'<h2 class="h2" style="margin:0">項目（'+items.length+'件）</h2>'
+  +'<h2 class="h2 h2-m0">項目（'+items.length+'件）</h2>'
   +'<button type="button" class="btn" onclick="openSavingsAdd()">＋ 追加</button></div>'
   +'<div class="segment"><button type="button" class="'+(d.sort==="updated"?"on":"")+'" onclick="setSavingsSort(\'updated\')">更新日順</button>'
   +'<button type="button" class="'+(d.sort==="amount"?"on":"")+'" onclick="setSavingsSort(\'amount\')">金額順</button></div>';
@@ -4147,7 +4147,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.192";
+const APP_VERSION="v10.40.193";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4478,8 +4478,6 @@ debit:"毎月の引き落とし日を登録しておくと、あと何日かと�
 eve:"明日、種類が注射・病院の予定があると、前日にホームと朝の確認リストでお知らせします。例：「明日は注射の日」。準備や持ち物の確認に使ってください。",
 sleep:"寝た時刻と起きた時刻から睡眠時間を計算します。「今寝る」を押しておくと、起きたときに「今起きた」で1回で記録できます。時刻を直接入れて保存することもでき、記録は編集・削除できます。週の振り返りに平均睡眠時間が出ます。",
 receiptPaste:"「撮影して読み取る」を押すとカメラ画面が開きます。レシート全体を枠に入れて、枠が緑になって「撮影可能です」と出たら撮影してください。枠の色は明るさなどからの目安です。カメラが使えないときは、従来の写真選択に案内します。写真を選ぶ形でも、この端末のブラウザの中で文字を読み取り、この端末のブラウザの中で文字を読み取り、品名・カテゴリ・金額の確認一覧を自動で作ります。最初だけ読み取り部品と言語データを通信で読み込むため、少し時間がかかります。写真は外部に送られません。読み取りは完璧ではないので、1つずつ確認・修正・削除してから、まとめてお金に記録してください。記録ボタンの近くに「支払い方法」を大きく表示します。レシートの「現金」「お預かり」「PayPay」「クレジット」などの文字や店名から支払い方法を推定し、推定した場合はその旨を表示します。分からないときは、記録前に支払い方法を選ぶよう案内します。合計と記録後の残高も出て、残高が足りないときは案内が出ます。うまく読めないときは、明るい場所でレシート全体をまっすぐ大きく撮り直してください。文章を貼る形も予備として残しています。",
-mealPaste:"外食の写真をモコのチャットに送ると、品名とカロリーの目安を、貼れる形で返します。例：「ラーメン 650kcal」「餃子 300kcal」。ここに貼って「読み取る」を押すと、1品ずつ確認・修正・削除してから、選んだ食事（朝・昼・夜・間食）にまとめて記録できます。カロリーは写真からの目安なので、量に合わせて直してください。",
-mealPhoto:"食事の写真を付けられます。写真は小さく縮小して、この端末の中だけに保存されます。記録一覧に小さな写真が出て、タップすると大きく見られます。削除は食事の編集画面からできます。写真が増えると保存容量を圧迫するので、20枚を超えるとお知らせします。写真だけではカロリーは入らないので、品名とカロリーは手動欄・食品タップ・貼り付けで入れてください。外食の写真をモコのチャットに送ると、品名とカロリーの目安を貼れる形で返します。",
 chatgpt:"記録を文章にまとめてコピーします。ChatGPTに貼り付けると、その内容が外部に送られます。金額や体重も含まれるので、送る前に確認してください。"
 };
 function helpBtn(id){
@@ -11824,7 +11822,7 @@ function contactSheetHTML(){
    address:'<label class="field"><span>住所</span><input type="text" id="ct-address" value="'+esc(f.address||"")+'" placeholder="例：◯◯市◯◯町1-2-3"></label>',
    hours:'<label class="field"><span>営業時間・受付時間</span><input type="text" id="ct-hours" value="'+esc(f.hours||"")+'" placeholder="例：9:00〜17:00"></label>',
    person:'<label class="field"><span>担当者</span><input type="text" id="ct-person" value="'+esc(f.person||"")+'" placeholder="例：◯◯さん"></label>',
-   url:'<label class="field"><span>'+(isSNS?"URL・SNS":"URL")+'</span><input type="url" inputmode="url" id="ct-url" style="width:100%" value="'+esc(f.url||"")+'" placeholder="'+(isSNS?"例：@アカウント名、https://…":"例：https://example.com")+'"></label>',
+   url:'<label class="field"><span>'+(isSNS?"URL・SNS":"URL")+'</span><input type="url" inputmode="url" id="ct-url" class="w100" value="'+esc(f.url||"")+'" placeholder="'+(isSNS?"例：@アカウント名、https://…":"例：https://example.com")+'"></label>',
    fare:'<label class="field"><span>片道の運賃（円）</span><input type="number" inputmode="numeric" min="0" step="1" id="ct-fare" value="'+esc(f.fareOneWay??"")+'" placeholder="例：210" oninput="updateContactFareRound()"><small class="muted" id="ct-fare-round">'+(contactFareOneWay(f)?"往復 "+yen(contactFareOneWay(f)*2)+"（片道×2）":"往復は片道×2で自動計算します")+'</small></label>',
    departure:'<label class="field"><span>出発（最寄り駅・バス停）</span><input type="text" id="ct-departure" value="'+esc(f.departure||"")+'" placeholder="例：◯◯駅からバス"></label>',
    closure:'<label class="field"><span>休業・定休</span><input type="text" id="ct-closure" value="'+esc(f.closure||"")+'" placeholder="例：日曜定休"></label>',
@@ -11841,7 +11839,7 @@ function contactSheetHTML(){
   inner='<label class="field"><span>カテゴリ</span><select id="ct-category" onchange="setContactCategory(this.value)">'+cats.map(c=>'<option value="'+c.id+'"'+(curCat&&curCat.id===c.id?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select></label>'
    +'<div class="field"><span>フォルダ（必須）</span><input type="hidden" id="ct-folder" value="'+esc(selCFolder)+'"><button type="button" class="btn full" onclick="syncContactForm();ui.folderPick={target:\'contact\'};render()">'+(selFolderObj?"📁 "+esc(folderPath(selCFolder)):"選択してください")+'</button></div>' 
    + '<label class="field"><span>'+(isSNS?"名前":"名前（施設名・お店の名前）")+'</span><input type="text" id="ct-name" value="'+esc(f.name||"")+'" placeholder="'+(isSNS?"例：おばさん":"例：◯◯病院、◯◯スーパー")+'"></label>'
-   +'<label class="field"><span>'+(isSNS?"電話番号（任意）":"電話番号")+'</span><input type="tel" inputmode="tel" id="ct-phone" style="width:100%" value="'+esc(f.phone||"")+'" placeholder="090-1234-5678"></label>'
+   +'<label class="field"><span>'+(isSNS?"電話番号（任意）":"電話番号")+'</span><input type="tel" inputmode="tel" id="ct-phone" class="w100" value="'+esc(f.phone||"")+'" placeholder="090-1234-5678"></label>'
    +basic.join("")
    +starPickerHTML("contactForm",f.stars||0)
    +'<details class="acc"'+(ui.contactDetailOpen?' open':'')+' ontoggle="ui.contactDetailOpen=this.open"><summary>詳細を広げる</summary><div class="inner">'
@@ -12809,6 +12807,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.193","写真ヘルプ削除とインラインstyle整理"],
  ["2026年12月25日","v10.40.192","食事写真の内部を削除"],
  ["2026年12月25日","v10.40.191","Todo互換コード整理"],
  ["2026年12月25日","v10.40.190","実機確認9件をチュートリアルへ追加"],
@@ -13483,7 +13482,7 @@ function imageAuditHTML(){let h='<details class="acc"><summary>画像で確認�
 
 function plusSettingsHTML(){
  const st=plusStyle();
- let h='<div class="card"><p class="title-18-strong">＋ボタン</p><p class="muted">プレビュー</p><div style="display:flex;justify-content:center;padding:16px"><button type="button" class="todo-addbtn" aria-label="プレビュー">＋</button></div>';
+ let h='<div class="card"><p class="title-18-strong">＋ボタン</p><p class="muted">プレビュー</p><div class="preview-center"><button type="button" class="todo-addbtn" aria-label="プレビュー">＋</button></div>';
  if(st.bg===st.fg)h+='<p class="muted">背景と＋が同じ色で見えなくなっています</p>';
  h+='<p class="muted">背景色</p><select onchange="setPlusStyle(\'plusBg\',this.value)">'+[["#0a84ff","青"],["#34c759","緑"],["#ff9500","オレンジ"],["#af52de","紫"],["#ffffff","白"]].map(([v,n])=>'<option value="'+v+'"'+(st.bg===v?" selected":"")+">"+n+"</option>").join("")+"</select>";
  h+='<p class="muted">＋の色</p><select onchange="setPlusStyle(\'plusFg\',this.value)">'+[["#ffffff","白"],["#0a84ff","青"],["#111111","黒"]].map(([v,n])=>'<option value="'+v+'"'+(st.fg===v?" selected":"")+">"+n+"</option>").join("")+"</select>";
@@ -13493,7 +13492,7 @@ function plusSettingsHTML(){
 }
 function backSettingsHTML(){
  const st=backStyle();
- let h='<div class="card"><p class="title-18-strong">戻る浮遊ボタン</p><p class="muted">プレビュー</p><div style="display:flex;justify-content:center;padding:16px"><button type="button" class="back-fab" style="position:static" aria-label="プレビュー">←</button></div>';
+ let h='<div class="card"><p class="title-18-strong">戻る浮遊ボタン</p><p class="muted">プレビュー</p><div class="preview-center"><button type="button" class="back-fab" style="position:static" aria-label="プレビュー">←</button></div>';
  if(st.bg===st.fg)h+='<p class="muted">背景と←が同じ色で見えなくなっています</p>';
  h+='<p class="muted">背景色</p><select onchange="setBackStyle(\'backBg\',this.value)">'+[["#ffffff","白"],["#0a84ff","青"],["#34c759","緑"],["#ff9500","オレンジ"]].map(([v,n])=>'<option value="'+v+'"'+(st.bg===v?" selected":"")+">"+n+"</option>").join("")+"</select>";
  h+='<p class="muted">←の色</p><select onchange="setBackStyle(\'backFg\',this.value)">'+[["#111111","黒"],["#ffffff","白"],["#0a84ff","青"]].map(([v,n])=>'<option value="'+v+'"'+(st.fg===v?" selected":"")+">"+n+"</option>").join("")+"</select>";
@@ -15055,7 +15054,7 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .dock-preview-label{font-size:12px;font-weight:800}
 .dock-select-row{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
 .dock-select-label{font-weight:800;flex:none}
-.mm-row{content-visibility:auto;contain-intrinsic-size:auto 56px}
+.mm-row{content-visibility:auto;contain-intrinsic-size:auto 56px}.card-pad{padding:14px;margin-bottom:10px}.h2-m0{margin:0}.w100{width:100%}.preview-center{display:flex;justify-content:center;padding:16px}
 .widget-room-bottom{padding-left:68px;padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 .wrap-anywhere{overflow-wrap:anywhere}
 .drawer-pin-btn{width:auto;border-radius:999px;padding:0 12px;white-space:nowrap}
