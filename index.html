@@ -4147,7 +4147,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.149";
+const APP_VERSION="v10.40.150";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4794,7 +4794,7 @@ function lpMenuHTML(){
   +(ct&&x.locked?'<button class="btn" onclick="toggleContactLock(\''+x.id+'\')">ロックを解除</button><p class="muted">ロック中は、名前変更・移動・削除などができません。先にロックを解除してください。</p>':ct?'<div class="btns mm-rename-row"><input id="contact-rename-input" value="'+esc(x.name||"")+'"><button class="btn blue" onclick="saveContactRename(\''+x.id+'\')">保存</button></div><div class="mm-sec">重要度</div><div>'+starHTML("contacts",x.id,x.stars)+'</div><button class="btn" onclick="toggleContactLock(\''+x.id+'\')">'+(x.locked?"ロック中":"ロックする")+'</button><div class="mm-sec">色</div><div class="mm-colors">'+MEMO_PALETTE.map(c=>'<button type="button" class="mm-colorbtn" style="background:'+c+'" onclick="setContactColor(\''+x.id+'\',\''+c+'\')">'+(x.color===c?"✓":"")+'</button>').join("")+'<button type="button" class="mm-colorbtn btn-sub" onclick="setContactColor(\''+x.id+'\',\'\')">なし</button></div><button class="btn" onclick="editContactTags(\''+x.id+'\')">タグ：'+esc((x.tags||[]).map(t=>"#"+t).join(" ")||"なし")+'</button><button class="btn" onclick="toggleContactFlag(\''+x.id+'\',\'pinned\')">'+(x.pinned?"ピン留めを解除":"ピン留め")+'</button><button class="btn" onclick="toggleContactFlag(\''+x.id+'\',\'archived\')">'+(x.archived?"アーカイブを解除":"アーカイブ")+'</button><button class="btn" onclick="ui.lpMenu.mode=\'move\';render()">移動…</button><div class="btns"><button class="btn" onclick="shiftContact(\''+x.id+'\',-1)">↑ 上へ</button><button class="btn" onclick="shiftContact(\''+x.id+'\',1)">↓ 下へ</button></div><button class="btn" onclick="closeLpMenu();openContactPick()">ここに連絡先を追加</button>':"")
   +(ct&&x.locked?"":'<button type="button" class="btn" onclick="lpAction(\'edit\')">編集する</button>'
   +'<button type="button" class="btn" onclick="lpAction(\'dup\')">複製する</button>'
-  +'<button type="button" class="btn danger" onclick="lpAction(\'del\')">削除する（ゴミ箱へ）</button>')
+  +'<button type="button" class="btn" onclick="lpAction(\'del\')">削除する（ゴミ箱へ）</button>')
   +(ct?'':'<button type="button" class="btn" onclick="closeLpMenu()">閉じる</button>')
   +"</div></div>";
 }
@@ -5057,11 +5057,11 @@ function editSheetHTML(title,closeFn,inner,deleteFn,extraClass){
  let body=inner;
  if(saveRe.test(inner)){
   body=inner.replace(saveRe,m=>'<div style="display:flex;align-items:center;gap:10px;margin-top:10px">'
-   +(deleteFn?'<button type="button" class="btn danger" onclick="'+deleteFn+'">削除する</button>':'')
+   +(deleteFn?'<button type="button" class="btn" onclick="'+deleteFn+'">削除する</button>':'')
    +m+'</div>');
  }else if(deleteFn){
   body=inner+'<div style="display:flex;align-items:center;gap:10px;margin-top:10px">'
-   +'<button type="button" class="btn danger" onclick="'+deleteFn+'">削除する</button></div>';
+   +'<button type="button" class="btn" onclick="'+deleteFn+'">削除する</button></div>';
  }
  return '<div class="app-sheet-back" onclick="'+closeFn+'"></div>'
   +'<div class="app-sheet edit-sheet'+(extraClass?" "+extraClass:"")+'" style="background:var(--bg);opacity:1" role="dialog" aria-label="'+esc(title)+'">'
@@ -6991,7 +6991,7 @@ function schedDetailScreenHTML(){
  h+="</div>";
  h+='<button type="button" class="btn primary full" onclick="toggleDone(\''+s.id+"','"+d.date+"')\">"+(done?"✓ 完了を取り消す":"✓ 完了にする")+"</button>";
  h+='<button type="button" class="btn blue full" onclick="editSched(\''+s.id+"')\">編集する</button>";
- h+='<button type="button" class="btn danger full" onclick="deleteSchedById(\''+s.id+"')\">削除</button>";
+ h+='<button type="button" class="btn full" onclick="deleteSchedById(\''+s.id+"')\">削除</button>";
  return h;
 }
 function toggleDone(id,date){
@@ -7533,7 +7533,7 @@ if(f.inputKind)h+='<div class="quickadd-full" role="dialog"><div class="quickadd
  h+='<div class="formactions">'
   +'<button type="button" class="btn '+(f.items.length?'primary ':'')+'full" onclick="saveMeal()">'+(f.id?"保存する":"登録して終わる")+"</button>"
   +(f.id?"":'<button type="button" class="btn full" onclick="saveMeal(true)">続けて入力</button>')
-  +(f.id?'<button type="button" class="btn danger sub full" onclick="deleteMeal()">削除</button>':"")
+  +(f.id?'<button type="button" class="btn sub full" onclick="deleteMeal()">削除</button>':"")
   +(f.items.length>=2?'<button type="button" class="btn yellow wide sub full" onclick="saveMealSet()">セットに保存</button>':"")
   +(f.id?'<button type="button" class="btn wide sub full" onclick="newMealForm(\''+f.type+'\')">もう1件追加</button>':"")
   +'</div>';
@@ -7849,7 +7849,7 @@ function mealPhotoFieldHTML(){
  if(f.photo){
   h+='<div class="mealphoto-row"><img class="mealphoto-thumb" src="'+f.photo+'" alt="食事の写真">'
    +'<div class="btns u-flex1" ><button type="button" class="btn" onclick="viewMealPhoto(\'form\')">拡大する</button>'
-   +'<button type="button" class="btn danger" onclick="removeMealPhoto()">写真を削除</button></div></div>'
+   +'<button type="button" class="btn" onclick="removeMealPhoto()">写真を削除</button></div></div>'
    +'<label class="field u-mt8" ><span>別の写真に変える</span>'
    +'<input type="file" accept="image/*" onchange="handleMealPhoto(this)"></label>';
  }else{
@@ -8174,7 +8174,7 @@ function exSheetHTML(){
  h+='<div class="formactions"><button type="button" class="btn primary full" onclick="saveEx()">'+(f.id?"保存する":"登録して終わる")+"</button>"
   +(f.id?"":'<button type="button" class="btn full" onclick="saveEx(true)">続けて入力</button>')
   +'<button type="button" class="btn full" onclick="closeExForm()">戻る</button>'
-  +(f.id?'<button type="button" class="btn danger sub full" onclick="deleteEx()">削除</button>':"")+'</div>';
+  +(f.id?'<button type="button" class="btn sub full" onclick="deleteEx()">削除</button>':"")+'</div>';
  h+="</div>";
  return editSheetHTML(title,"closeExForm()",h,null,"full-select");
 }
@@ -8636,9 +8636,9 @@ function finFormHTML(){
   /* 残高不足中は警告パネルだけを表示し、背後の登録操作を押せないようにする */
   if(!finShort)h+='<div class="formactions"><button type="button" class="btn primary full" onclick="saveFin()">'+(f.id?"保存する":"登録して終わる")+"</button>"
    +(f.id?"":'<button type="button" class="btn small" onclick="saveFin(true)">続けて入力</button>')
-   +(f.id?'<button type="button" class="btn danger sub full mt-18" onclick="deleteFin()">削除</button>':"")+"</div>";
+   +(f.id?'<button type="button" class="btn sub full mt-18" onclick="deleteFin()">削除</button>':"")+"</div>";
   /* v10.28.200: 残高不足の記録でも消せるよう、編集中は「削除」だけ出す（保存は従来どおり止める） */
-  else if(f.id)h+='<div class="formactions"><button type="button" class="btn danger sub full mt-6" onclick="deleteFin()">この記録を削除</button></div>';
+  else if(f.id)h+='<div class="formactions"><button type="button" class="btn sub full mt-6" onclick="deleteFin()">この記録を削除</button></div>';
  }
  /* 戻るは左上に1つだけ */
  return h+"</div>";
@@ -10442,7 +10442,7 @@ function wizHTML(){
    +partial.map(l=>"<p class='wiz-line'>・"+esc(l)+"</p>").join("")+"</div>";
  h+='<div class="wiz-nav wiz-nav-bottom">'
   +(w.i>0?'<button class="btn" onclick="wizBack()">◀ 戻る</button>':'<span></span>')
-  +'<button class="btn danger" onclick="wizCancel()">キャンセル</button>'
+  +'<button class="btn" onclick="wizCancel()">キャンセル</button>'
   +(wizNextBtn||(step.optional?'<button class="btn" onclick="wizSkip()">スキップ</button>':'<span></span>'))
   +'</div>'
   +(step.optional&&wizNextBtn?'<button class="btn full u-mt8"  onclick="wizSkip()">スキップ</button>':"");
@@ -11245,7 +11245,7 @@ function noteEditorHTML(){
   +'<input type="text" class="mm-title flex-2-min" id="mm-title" placeholder="タイトル" value="'+esc(n.title||"")+'" '
   +(locked?"readonly":"")+' oninput="memoTitleInput(this)" onfocus="memoTitleFocus(this)">'
   +'<span class="mm-save-badge" id="mm-savestate"></span>'
-  +'<button class="btn danger u-flexnone"  onclick="trashMemoItem(\'note\',\''+n.id+'\')">🗑</button></div>';
+  +'<button class="btn u-flexnone"  onclick="trashMemoItem(\'note\',\''+n.id+'\')">🗑</button></div>';
  h+='<div class="mm-tools">'+starHTML("notes",n.id,n.stars)
   +'<button class="btn small" onclick="memoInsertDate()"'+(locked?" disabled":"")+'>📅 日付</button>'
   +'<button class="btn small" onclick="memoInsertTime()"'+(locked?" disabled":"")+'>🕐 時刻</button>'
@@ -11424,7 +11424,7 @@ function memoMenuHTML(){
     h+='<button class="btn" onclick="ui.memoMenu=null;ui.noteFolderId=\''+id+'\';addFolder()">ここにフォルダを作成</button>';
    }
    if(!isF)h+='<button class="btn" onclick="duplicateNote(\''+id+'\')">複製する</button>';
-   h+='<button class="btn danger" onclick="trashMemoItem(\''+kind+"','"+id+'\')">ゴミ箱へ</button>';
+   h+='<button class="btn" onclick="trashMemoItem(\''+kind+"','"+id+'\')">ゴミ箱へ</button>';
   }else{
    h+='<p class="muted">ロック中は、名前変更・移動・削除などができません。先にロックを解除してください。</p>';
   }
@@ -11567,7 +11567,7 @@ function memoTrashHTML(){
  const items=memoTrashItems();
  let h=memoHeadHTML("🗑 ゴミ箱");
  h+='<div class="mm-bar"><button class="btn" onclick="memoBack()">‹戻る</button>'
-  +(items.length?'<button class="btn danger" onclick="emptyMemoTrash()">ゴミ箱を空にする</button>':"")+"</div>"
+  +(items.length?'<button class="btn" onclick="emptyMemoTrash()">ゴミ箱を空にする</button>':"")+"</div>"
   +'<p class="muted">削除から30日たつと、自動で完全に削除されます。</p>';
  if(items.length)h+=trashSelBarHTML("memo",items.length);
  h+='<div class="mm-list">';
@@ -11903,7 +11903,7 @@ function folderEditHTML(){
    +(isContact
     ?'<div class="btns"><button type="button" class="btn" style="color:#dc2626" onclick="deleteFolderEdit()">ゴミ箱へ</button></div>'
     :'<button type="button" class="btn primary" onclick="saveFolderEdit()">保存</button>'
-     +'<button type="button" class="btn danger u-mt14"  onclick="deleteFolderEdit()">このフォルダを削除（ゴミ箱へ）</button>')
+     +'<button type="button" class="btn u-mt14"  onclick="deleteFolderEdit()">このフォルダを削除（ゴミ箱へ）</button>')
    +'<p class="muted">削除しても中身は消えず、フォルダごとゴミ箱へ移ります。ゴミ箱から戻せます。</p>';
  }
  h+='<div class="mm-editor-actions"><button type="button" class="btn" onclick="closeFolderEdit()">‹ 戻る</button></div></div></div>';
@@ -12067,7 +12067,7 @@ function contactSheetHTML(){
 }
 function setContactCatTemplate(id,v){const c=byId(data.contactCats,id);if(!c)return;c.templateType=v;save();toast('保存しました');render()}
 function setContactCatFolder(id,v){const c=byId(data.contactCats,id);if(!c)return;c.defaultFolderId=v;save();toast('保存しました');render()}
-function contactCatSettingsHTML(){return '<div class="card"><p class="muted">カテゴリ管理</p><div class="btns"><input id="cat-new" placeholder="新しいカテゴリを追加"><button class="btn blue small" onclick="addContactCat(document.getElementById(\'cat-new\').value)">保存</button></div>'+ensureContactCats().map(c=>'<div class="btns"><input id="cat-'+c.id+'" value="'+esc(c.name)+'"><button class="btn blue small" onclick="renameContactCat(\''+c.id+'\',document.getElementById(\'cat-'+c.id+'\').value)">保存</button><button class="btn small" onclick="moveContactCat(\''+c.id+'\',-1)">↑</button><button class="btn small" onclick="moveContactCat(\''+c.id+'\',1)">↓</button><button class="btn danger small" onclick="deleteContactCat(\''+c.id+'\')">削除</button><select onchange="setContactCatTemplate(\''+c.id+'\',this.value)"><option value="facility"'+(c.templateType!=="sns"?" selected":"")+'>施設・お店</option><option value="sns"'+(c.templateType==="sns"?" selected":"")+'>SNS・個人</option></select><select onchange="setContactCatFolder(\''+c.id+'\',this.value)"><option value="">既定フォルダなし</option>'+aliveFolders("contacts").map(f=>'<option value="'+f.id+'"'+(c.defaultFolderId===f.id?" selected":"")+">"+esc(folderPath(f.id))+"</option>").join("")+'</select></div>').join("")+'</div>'}
+function contactCatSettingsHTML(){return '<div class="card"><p class="muted">カテゴリ管理</p><div class="btns"><input id="cat-new" placeholder="新しいカテゴリを追加"><button class="btn blue small" onclick="addContactCat(document.getElementById(\'cat-new\').value)">保存</button></div>'+ensureContactCats().map(c=>'<div class="btns"><input id="cat-'+c.id+'" value="'+esc(c.name)+'"><button class="btn blue small" onclick="renameContactCat(\''+c.id+'\',document.getElementById(\'cat-'+c.id+'\').value)">保存</button><button class="btn small" onclick="moveContactCat(\''+c.id+'\',-1)">↑</button><button class="btn small" onclick="moveContactCat(\''+c.id+'\',1)">↓</button><button class="btn small" onclick="deleteContactCat(\''+c.id+'\')">削除</button><select onchange="setContactCatTemplate(\''+c.id+'\',this.value)"><option value="facility"'+(c.templateType!=="sns"?" selected":"")+'>施設・お店</option><option value="sns"'+(c.templateType==="sns"?" selected":"")+'>SNS・個人</option></select><select onchange="setContactCatFolder(\''+c.id+'\',this.value)"><option value="">既定フォルダなし</option>'+aliveFolders("contacts").map(f=>'<option value="'+f.id+'"'+(c.defaultFolderId===f.id?" selected":"")+">"+esc(folderPath(f.id))+"</option>").join("")+'</select></div>').join("")+'</div>'}
 function contactsHTML(){
  const curId=validFolderId(ui.contactFolderId,"contacts")?ui.contactFolderId:"";
  if(ui.contactFolderId&&!curId)ui.contactFolderId="";
@@ -12981,6 +12981,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月25日","v10.40.150","削除ボタンの別クラス廃止"],
  ["2026年12月25日","v10.40.149","下部ボタン高さ統一"],
  ["2026年12月25日","v10.40.148","数字セレクトの赤枠除去"],
  ["2026年12月25日","v10.40.147","削除ボタンの赤枠除去・高さ統一"],
@@ -13548,7 +13549,7 @@ function errorLogHTML(){
    +'（'+esc(e.kind)+'）'+(e.count>1?" ×"+e.count:"")+'</div>'
    +'<div class="err-msg">'+esc(e.msg)+(e.src?'<br><span class="muted">'+esc(e.src)+'</span>':"")+'</div></div>').join("");
   h+='<div class="btns u-mt10" ><button type="button" class="btn blue" onclick="copyErrorLog()">コピーする</button>'
-   +'<button type="button" class="btn danger" onclick="clearErrorLog()">記録を消す</button></div>';
+   +'<button type="button" class="btn" onclick="clearErrorLog()">記録を消す</button></div>';
  }
  return h+"</div></details>";
 }
@@ -13702,7 +13703,7 @@ function settingsHTML(){
  for(const[kind,label]of[["transactions","お金"],["meals","食事"],["exLogs","運動"],["schedules","予定"],["notes","メモ"],["todos","Todo"],["contacts","連絡帳"],["folders","フォルダ"]])
   for(const x of data[kind]||[])if(x.deletedAt)trash.push({kind,label,x});
  h+='<details class="acc"><summary>ゴミ箱（'+trash.length+'件）'+helpBtn("trash")+'</summary><div class="inner">'+helpBox("trash")+'<p class="muted">削除した記録はゴミ箱へ移動します。30日後に自動削除されます。今すぐ完全削除すると元に戻せません。</p>'
-  +(trash.length?'<button class="btn danger full" onclick="purgeAllTrash()">全部削除（'+trash.length+'件）</button>':"")
+  +(trash.length?'<button class="btn full" onclick="purgeAllTrash()">全部削除（'+trash.length+'件）</button>':"")
   +(trash.length?trash.map(({kind,label,x})=>'<div class="row"><span class="grow u-tal" ><b>'+label+'</b><small>'+esc(x.title||x.name||x.text||x.memo||x.date||"")+"／"+String(x.deletedAt).slice(0,10)+'に削除</small></span>'
     +'<button class="btn small blue" onclick="restoreTrash(\''+kind+"','"+x.id+'\')">元に戻す</button>'
     +'<button class="btn small danger" onclick="purgeTrash(\''+kind+"','"+x.id+'\')">完全に削除</button></div>').join("")
@@ -13711,7 +13712,7 @@ function settingsHTML(){
  /* v10.3.16: 誤タップ防止のため、初期化の項目の中に格納 */
  h+='<details class="acc"><summary>初期化</summary><div class="inner">'
   +'<p class="muted">すべての記録を削除して、最初の状態に戻します。ゴミ箱にも残らず、元に戻せません。する前にバックアップをおすすめします。</p>'
-  +'<button class="btn full" onclick="restoreFromIDB()">IndexedDBから復旧する</button><button class="btn danger full" onclick="deleteAll()">すべての記録を削除</button>'
+  +'<button class="btn full" onclick="restoreFromIDB()">IndexedDBから復旧する</button><button class="btn full" onclick="deleteAll()">すべての記録を削除</button>'
   +"</div></details>";
  h+='<div class="set-group">このアプリについて</div>';
  h+=aboutAppHTML();
