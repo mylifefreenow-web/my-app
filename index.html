@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.272";
+const APP_VERSION="v10.40.273";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4611,9 +4611,9 @@ function drawerHTML(){
  for(const[id,icon,name]of TABS.filter(t=>t[0]!=="settings"&&t[0]!=="settings2")){
   const active=id==="memotodo"?(tab==="memo"||tab==="list"||tab==="todo"):tab===id;
   const badge=id==="memotodo"?bd.todo:bd[id];
+  if(id==="home"){h+='<div class="drawer-item'+(active?" on":"")+'"><button type="button" class="drawer-main" onclick="drawerGo(\'home\')">'+iosBadge("home",29)+'<span class="grow">一言<small>ホームの一言</small></span>'+(badge?'<span class="drawer-badge">'+badgeLabel(badge)+'</span>':"")+'<span class="chev">›</span></button><label class="switch"><input type="checkbox" '+((data.display&&data.display.showOneWord===true)?"checked":"")+' onchange="data.display=data.display||{};data.display.showOneWord=this.checked;save();render()"><span class="track"></span></label></div>';continue}
   h+=drawerItemHTML(icon,name,subs[id]||"","drawerGo('"+id+"')",active,badge?badgeLabel(badge):"",id==="memotodo"?"memo":id);
  }
- h+='<div class="drawer-item"><button type="button" class="drawer-main" onclick="drawerGo(\'home\')"><span class="grow">一言<small>ホームの一言</small></span><span class="chev">›</span></button><label class="switch"><input type="checkbox" '+((data.display&&data.display.showOneWord===true)?"checked":"")+' onchange="data.display=data.display||{};data.display.showOneWord=this.checked;save();render()"><span class="track"></span></label></div>';
  h+='<div class="drawer-sec">ウィジェット</div>'
   +drawerItemHTML("🌅","朝の確認リスト","あと"+morningRemaining()+"件（体重・水・予定・Todo）","openMorning()",tab==="home"&&ui.homeOpen==="morning",badgeLabel(morningRemaining()),"morning","widgets")
   +drawerItemHTML("🌤️","天気","1時間ごとの天気","drawerWeather()",false,"","weather","widgets")
@@ -12939,6 +12939,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.273","ホームを一言にした"],
  ["2026年12月26日","v10.40.272","一言トグルに直した"],
  ["2026年12月26日","v10.40.271","直近20版監査を付けた"],
  ["2026年12月26日","v10.40.270","監査ボタン名を変えた"],
