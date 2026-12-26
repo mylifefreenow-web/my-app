@@ -2176,6 +2176,7 @@ function addDays(s,n){const d=parseD(s);d.setDate(d.getDate()+n);return dstr(d)}
 function diffDays(a,b){return Math.round((parseD(b)-parseD(a))/864e5)}
 const DOW="日月火水木金土";
 function dateLabel(s){if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(String(s)))return "";const d=parseD(s);if(isNaN(d))return "";return (d.getMonth()+1)+"月"+d.getDate()+"日（"+DOW[d.getDay()]+"）"}
+function dateTimeLabel(v){const m=String(v||"").match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/);if(!m)return "";return m[1]+"年"+(+m[2])+"月"+(+m[3])+"日"+(m[4]?" "+m[4]+":"+m[5]:"")}
 /* 祝日データ（2030年まで）。2031年以降は年ごとのブロックを追加するだけでよい。 */
 const HOLIDAYS_BY_YEAR={
  "2026":{"2026-01-01":"元日","2026-01-12":"成人の日","2026-02-11":"建国記念の日","2026-02-23":"天皇誕生日","2026-03-20":"春分の日","2026-04-29":"昭和の日","2026-05-03":"憲法記念日","2026-05-04":"みどりの日","2026-05-05":"こどもの日","2026-05-06":"振替休日","2026-07-20":"海の日","2026-08-11":"山の日","2026-09-21":"敬老の日","2026-09-22":"国民の休日","2026-09-23":"秋分の日","2026-10-12":"スポーツの日","2026-11-03":"文化の日","2026-11-23":"勤労感謝の日"},
@@ -4042,7 +4043,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.347";
+const APP_VERSION="v10.40.348";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6523,7 +6524,7 @@ function dissolveFolder(id){
 }
 function homeLayoutHTML(){
  const layout=homeLayout();
- let h=(auditAccounts()?'<div class="banner">口座が見つからない記録が'+auditAccounts()+'件あります。お金で確認してください。</div>':'')+holidayExpiryNoticeHTML()+backupReminderHTML()+'<p class="muted caption-small">最終バックアップ：'+(data.lastBackupAt?String(data.lastBackupAt).slice(0,10):"まだありません")+'</p>';
+ let h=(auditAccounts()?'<div class="banner">口座が見つからない記録が'+auditAccounts()+'件あります。お金で確認してください。</div>':'')+holidayExpiryNoticeHTML()+backupReminderHTML()+'<p class="muted caption-small">最終バックアップ：'+(data.lastBackupAt?dateTimeLabel(data.lastBackupAt):"まだありません")+'</p>';
  for(const x of layout.widgets)if(x.visible)h+=homeWidgetHTML(x.id);
  h+=homeAppGridHTML(layout);
  return h;
@@ -13692,6 +13693,17 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    const __actionBtns=sheetRoot?__btns:__btns.filter(e=>e.closest('#app'));
    if(/まだ[^。]{0,24}ありません|何もありません/.test(scope.innerText||'')&&!__actionBtns.length)fails.push(label+': ルール15 空画面に次の行動がない');
    [...scope.querySelectorAll('.navbadge,.drawer-badge,.ios-badge,.menubadge,.progbadge,.setbadge')].filter(__vis).forEach(e=>{const t=(e.innerText||'').trim();if(t.length>3)fails.push(label+': ルール20 バッジ表示が長い「'+t.slice(0,8)+'」')});
+   /* ルール判定追加（v10.40.348）: 余白・シート高さ・バッジ白記号・選択1つ・空画面・金額・バッジ中身・読み込み・日付 */
+   if(!sheetRoot){const __page=document.querySelector('.page');if(__page&&__vis(__page)){const __ps=getComputedStyle(__page),__pl=parseFloat(__ps.paddingLeft)||0,__pr=parseFloat(__ps.paddingRight)||0;if(__pl>0&&(__pl<12||__pl>20||Math.abs(__pl-__pr)>2))fails.push(label+': ルール3 余白16px基準でない 左右'+Math.round(__pl)+'/'+Math.round(__pr)+'px')}}
+   if(sheetRoot){const __sr2=sheetRoot.getBoundingClientRect();if(__sr2.height>0&&innerHeight>0&&(__sr2.height>innerHeight+2||__sr2.top<-2))fails.push(label+': ルール7 シート高さが画面を超える '+Math.round(__sr2.height)+'/'+innerHeight)}
+   [...scope.querySelectorAll('.ios-badge,.qa-badge,.home-app-ico')].filter(__vis).forEach(e=>{const __svg=e.querySelector('svg');if(__svg){const __stroke=(__svg.getAttribute('stroke')||'').toLowerCase();if(__stroke&&!['#fff','#ffffff','white','rgb(255, 255, 255)'].includes(__stroke))fails.push(label+': ルール9 バッジ記号が白でない stroke='+__stroke)}if(/gradient/.test(getComputedStyle(e).backgroundImage||''))fails.push(label+': ルール9 バッジ背景が単色でない ['+e.className+']')});
+   [...scope.querySelectorAll('.segment,.seg')].filter(__vis).forEach(g=>{const __on=[...g.querySelectorAll('button.on,[aria-pressed="true"]')].filter(__vis);if(__on.length>1)fails.push(label+': ルール13 選択が'+__on.length+'つ（'+__on.map(e=>(e.innerText||'').trim().slice(0,10)).join('／')+'）')});
+   [...scope.querySelectorAll('p,div,span')].filter(e=>__vis(e)&&![...e.children].some(c=>/まだ[^。]{0,24}ありません|何もありません/.test(c.innerText||''))).forEach(e=>{const t=(e.innerText||'').trim();if(!/まだ[^。]{0,24}ありません|何もありません/.test(t))return;const __card=e.closest('.card')||scope;if(!__card.querySelector('button,a,[onclick]')&&!/＋|タップして|右上|下の|から追加|から作れます|から記録|更新してください/.test(t))fails.push(label+': ルール15 空画面に次の行動がない「'+t.slice(0,24)+'」')});
+   [...scope.querySelectorAll('[class*="amt"]')].filter(__vis).forEach(e=>{const __ta=getComputedStyle(e).textAlign;/* 金額列（bud-amt等）だけが右揃え対象。見出しや大きな残高表示は対象外 */if(__ta&&!['right','end'].includes(__ta)&&(e.innerText||'').trim())fails.push(label+': ルール17 金額が右揃えでない align='+__ta+' ['+e.className+']')});
+   [...scope.querySelectorAll('span,b,strong,div,p,small,td')].filter(e=>__vis(e)&&!e.children.length).forEach(e=>{const t=(e.innerText||'').trim();const m=t.match(/^[+\-−]?(?:[¥￥]\s*([0-9][0-9,]{3,})|([0-9][0-9,]{3,})\s*円)$/);const __num=m&&(m[1]||m[2]);if(__num&&!__num.includes(','))fails.push(label+': ルール17 金額にカンマがない「'+t.slice(0,20)+'」')});
+   [...scope.querySelectorAll('.navbadge,.drawer-badge,.menubadge')].filter(__vis).forEach(e=>{const t=(e.innerText||'').trim();if(t&&!/^[1-9][0-9]*\+?$/.test(t))fails.push(label+': ルール20 件数バッジの中身が数字でない「'+t.slice(0,12)+'」')});
+   [...scope.querySelectorAll('span,b,strong,div,p,small,button')].filter(e=>__vis(e)&&!e.children.length).forEach(e=>{const t=(e.innerText||'').trim();if(!/取得しています|読み込み中|保存中|更新中…/.test(t))return;const r=e.getBoundingClientRect();if(r.width>innerWidth*0.9&&r.height>innerHeight*0.5)fails.push(label+': ルール16 読み込み表示が画面全体を止めている「'+t.slice(0,16)+'」')});
+   [...scope.querySelectorAll('span,b,strong,div,p,small,td,li')].filter(e=>__vis(e)&&!e.children.length&&!e.closest('#auditResult,.audit-result,details')).forEach(e=>{const t=(e.innerText||'').trim();if(/\b20\d{2}[-\/]\d{1,2}[-\/]\d{1,2}\b/.test(t))fails.push(label+': ルール18 日付がiPhone形式でない「'+t.slice(0,28)+'」')});
    /* アイコンのみ要素のコントラスト（非文字は基準3。色見本ボタンは色そのものが意味のため対象外） */
    els.forEach(e=>{const t=(e.innerText||'').trim();if(t&&!/^[←→↑↓✕×＋+−\-？?☰≡…🗑️↻🔍›‹]$/.test(t))return;
     if(e.matches('.colorbtn,.mm-colorbtn,.todo-color,input,select,textarea'))return;
@@ -13762,9 +13774,13 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   const __anim=[...css.matchAll(/animation\s*:[^;}]+/g)].map(m=>m[0]).filter(a=>!/infinite/.test(a));const __aover=__anim.map(a=>{const m=a.match(/([\d.]+)(ms|s)/);return m?(m[2]==='s'?+m[1]*1000:+m[1]):0}).filter(x=>x>1000);if(__aover.length)fails.push('ルール19 動きが長い animation '+Math.max(...__aover)+'ms（基準1000ms以下、無限回転は除く）');
   if(!/done\?1000:/.test(String(toast)))fails.push('ルール23 完了トースト1秒でない');
   if(!/3000/.test(String(undoDeleteToast)))fails.push('ルール14 取り消し3秒でない')}
- warns.push('ルール判定範囲: 判定済 1・2・3（角丸）・4（背景とカードの明るさ、テーマ色は許容）・5・6（ボタン）・7（背景不透明・タイトル中央太字・幅）・8・9（線の太さ）・10・11・12・14（取り消し3秒）・17（等幅）・19・21・22・24〜28（実動作）・23（トースト1秒）');
- warns.push('ルール一部判定・残り未確認: 3余白16px、7シート高さ、9バッジ白記号、13選択1つ（出口と文言は判定済）、14削除確認文の短さ、15空画面（次の行動の有無のみ）、17金額右揃えとカンマ、20バッジ（数字の長さのみ）');
- warns.push('ルール未確認（機械判定なし）: 16読み込み表示、18日付形式、29・30運用ルール');
+ {const __src=[...document.querySelectorAll('script')].map(e=>e.textContent).join('\n');
+  [...__src.matchAll(/cfm\("([^"]*(?:削除|ゴミ箱)[^"]*)"/g)].forEach(m=>{const t=m[1];if(t.length>60||(t.match(/\\n/g)||[]).length>1)fails.push('ルール14 削除確認文が長い（'+t.length+'文字）「'+t.slice(0,28)+'」')});
+  if(!/function confirmDelete\(label,detail,recoverable,retry\)\{\s*return cfm\("「"\+label\+"」を削除しますか？",retry\);/.test(__src))fails.push('ルール14 削除確認の共通文が短い1行でない');
+  if(/class="[^"]*(loading-overlay|fullscreen-loading|spinner-overlay)/.test(__src))fails.push('ルール16 全画面の読み込み表示がある')}
+ warns.push('ルール判定範囲: 判定済 1・2・3（角丸・左右余白）・4（背景とカードの明るさ、テーマ色は許容）・5・6（ボタン）・7（背景不透明・タイトル中央太字・幅・高さ）・8・9（線の太さ・バッジ白記号と単色）・10・11・12・13（選択1つ）・14（削除確認文の長さ・取り消し3秒）・15（空画面の次の行動）・16（読み込み表示が全体を止めない）・17（等幅・金額列の右揃え・カンマ）・18（日付形式）・19・20（バッジ中身）・21・22・24〜28（実動作）・23（トースト1秒）');
+ warns.push('ルール一部判定・残り未確認: 3余白は左右のみ（上下・部品間は未確認）、15空画面の文言の短さ、20バッジが必要かどうかの要否');
+ warns.push('ルール未確認（機械判定なし）: 29・30運用ルール（人の運用のため機械判定できない）');
  warns.push('未測定の確認項目: ウィジェット/ドックの見た目（赤タブ・青文字・丸←被り・閉じる食い込み）は機械チェックでは判定していないため実機で確認すること（固定の注意書きで、実測FAILではない）');warns.push('ボタン再発防止: 基準外クラス・高さ上書き検知'+btnBad+'件');warns.push('静的Lint: 直書きカラー'+hex.length+'件（ユニーク'+new Set(hex.map(x=>x.toLowerCase())).size+'） z-index'+z+'件 fixed/absolute'+fx+'件（基準'+AUDIT_LINT_BASELINE.cssColor+'/61/58、差分のみFAIL）');if(hex.length>AUDIT_LINT_BASELINE.cssColor)fails.push('静的Lint差分: 直書きカラー+'+(hex.length-AUDIT_LINT_BASELINE.cssColor));if(z>61)fails.push('静的Lint差分: z-index+'+(z-61));if(fx>58)fails.push('静的Lint差分: fixed/absolute+'+(fx-58));
  if(__lastAuditLogTag&&!(__lastAuditLogTag.startsWith('<AUDIT_LOG>')&&__lastAuditLogTag.trimEnd().endsWith('</AUDIT_LOG>')))fails.push('ログ形式: AUDIT_LOG前後位置不正');
  const uniqFails=[...new Set(fails)];
@@ -14254,6 +14270,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.348","ルール判定の未確認分を機械チェックに追加（左右余白・シート高さ・バッジ白記号と単色・選択1つ・削除確認文の長さ・空画面の次の行動・金額の右揃えとカンマ・件数バッジの中身・読み込み表示・日付形式）。最終バックアップや削除日などの日付表示を2026年12月27日形式に直した。判定できない運用ルール29・30は理由を監査結果に明記"],
 ["2026年12月27日","v10.40.347","実機監査の機械チェックFAIL24件（メモ・連絡先の長押しメニュー）を修正。見出しと重要度の星が2列の片側に押し込まれて閉じるが縦折れし星がロックボタンに重なっていたため全幅にし、閉じるは横書きで76px以上、星と色ボタンは44×44px、星の色は明暗ともコントラスト4.5以上にした。機械チェックはシート表示アニメーション終了後に測るようにした"],
 ["2026年12月27日","v10.40.346","監査直後に「復元しましたが、件数が違います」が出る問題を修正。監査が実際の復元経路を通ったときの結果ポップアップを監査中は画面に出さず記録だけにし、終了後の残存検査にも追加。初期フォルダ追加などの移行で増える分は件数違いの警告にしない。監査中の復元で通知同期も止める"],
 ["2026年12月27日","v10.40.345","監査室の推定残り秒数をリアルタイムでカウントダウンし、進み具合バーも時間経過に合わせて伸ばすようにした。推定を超えたら「まもなく完了（推定を超えています）」と表示する"],
@@ -15388,7 +15405,7 @@ function settingsHTML(){
  h+='<details class="acc" id="backup-section"'+(ui.openBackup?" open":"")+'><summary>バックアップと復元'+helpBtn("backup")+'</summary><div class="inner">'+helpBox("backup")
   +'<button class="btn full" onclick="go(\'backup\')">バックアップと復元の専用ページ</button>'
   +'<p class="muted">保存容量：約 '+(bytes>=1048576?(bytes/1048576).toFixed(2)+"MB":Math.max(1,Math.round(bytes/1024))+"KB")
-  +'／最終バックアップ：'+(data.lastBackupAt?String(data.lastBackupAt).slice(0,10):"まだありません")+'／自動バックアップ：'+(data.lastAutoBackupAt?String(data.lastAutoBackupAt).slice(0,16).replace("T"," "):"まだありません")+'／復元確認：'+(data.lastRestoreAt?String(data.lastRestoreAt).slice(0,16).replace("T"," "):"まだありません")+'</p>'
+  +'／最終バックアップ：'+(data.lastBackupAt?dateTimeLabel(data.lastBackupAt):"まだありません")+'／自動バックアップ：'+(data.lastAutoBackupAt?dateTimeLabel(data.lastAutoBackupAt):"まだありません")+'／復元確認：'+(data.lastRestoreAt?dateTimeLabel(data.lastRestoreAt):"まだありません")+'</p>'
   +backupManualHTML()+'<p class="muted pre-line-text">今の記録\n'+esc(backupCountsText(backupCounts(data)))+'</p>'
   +'<button class="btn full" onclick="checkBackup()">バックアップ確認チェック</button>'
   +'<button class="btn full" onclick="exportBackup()">バックアップを保存</button>'
@@ -15806,9 +15823,9 @@ function fillStorageEstimate(){
 function backupPageHTML(){const bytes=new Blob([JSON.stringify(data)]).size;const c=backupCounts(data);
 setTimeout(fillStorageEstimate,0);
 return '<h2>バックアップと復元</h2>'+customHolidayHTML()+'<div class="card"><h3>健康状態</h3><p>IndexedDB：'+(window.__LOAD_FAILED?"エラー":"正常")+'<br>データ容量：約 '+(bytes/1048576).toFixed(2)+'MB<br>ストレージ：<span id="storage-estimate">確認中…</span><br>記録合計：'+backupCountsTotal(c)+'件</p><p class="muted pre-line-text">'+esc(backupCountsText(c))+'</p></div>'+backupManualHTML()
-+'<p class="muted">最終バックアップ：'+(data.lastBackupAt?String(data.lastBackupAt).slice(0,10):"まだありません")
-+'／自動バックアップ：'+(data.lastAutoBackupAt?String(data.lastAutoBackupAt).slice(0,16).replace("T"," "):"まだありません")
-+'／復元確認：'+(data.lastRestoreAt?String(data.lastRestoreAt).slice(0,16).replace("T"," "):"まだありません")+'</p>'
++'<p class="muted">最終バックアップ：'+(data.lastBackupAt?dateTimeLabel(data.lastBackupAt):"まだありません")
++'／自動バックアップ：'+(data.lastAutoBackupAt?dateTimeLabel(data.lastAutoBackupAt):"まだありません")
++'／復元確認：'+(data.lastRestoreAt?dateTimeLabel(data.lastRestoreAt):"まだありません")+'</p>'
 +'<button class="btn full" onclick="checkBackup()">バックアップ確認チェック</button>'
 +'<button class="btn primary full" onclick="exportBackup()">バックアップを保存</button>'
 +'<label class="field restore-file u-mt14" ><span>バックアップファイルから復元</span><input type="file" accept=".json,application/json" onchange="importBackup(this)"></label>'
@@ -15920,7 +15937,7 @@ function beforeRestoreInfo(){
 function beforeRestoreHTML(){
  const info=beforeRestoreInfo();
  if(!info)return "";
- const when=info.exportedAt?String(info.exportedAt).slice(0,10):"";
+ const when=info.exportedAt?dateTimeLabel(info.exportedAt):"";
  return '<p class="muted u-mt12" >復元前の控えが端末の中にあります'+(when?"（"+esc(when)+"）":"")+'。復元を間違えたら、ここから戻せます。</p>'
   +'<button class="btn full" onclick="restoreBeforeRestore()">復元前の控えに戻す</button>';
 }
