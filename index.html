@@ -1984,6 +1984,7 @@ html.full-sheet-open .nav .home-circle-btn{visibility:hidden;pointer-events:none
 .mm-menu-btn{min-width:44px;min-height:44px}
 .todoacts .btn.small,.schedacts .btn.small{min-height:44px}
 .starbtn{padding:8px 3px}
+.mm-sheet .starbtn{min-width:44px;min-height:44px}
 .qty button,.qtyctl button{width:44px;height:44px}
 .todocheck,.sched-delbtn{width:44px;height:44px}
 .foldereditbtn{min-width:44px;min-height:44px}
@@ -4039,7 +4040,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.343";
+const APP_VERSION="v10.40.344";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -13539,6 +13540,15 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
  /* views定義の全キー（render内のviewsと一致させること） */
  const screens=['home','schedule','meal','exercise','finance','memo','list','todo','contacts','settings','settings2','trend','search','timeline','quickinput','apps','budget','speech','kaigishitsu','audit','version','health','widgetroom','backup','sleep','condition'];
  const expect={apps:'home',settings2:'settings'}; /* go()が集約する画面 */
+ /* 未測定だったメモ長押し・連絡先詳細・連絡先長押しは、監査用の一時メモ・連絡先を
+    監査中だけ用意して測る。本物データは触らず、保存を止めて一時データが残らないようにし、
+    終了後に一時データを消して元へ戻す */
+ const __mechTempNote={id:'__audit-mech-note',folderId:'',title:'監査用メモ',body:'監査用本文',html:'',kind:'note',items:[],tags:[],stars:0,pinned:false,archived:false,locked:false,color:'',deletedAt:null,createdAt:Date.now(),updatedAt:Date.now()};
+ const __mechTempContact={id:'__audit-mech-contact',folderId:'',name:'監査用連絡先',phone:'09000000000',address:'監査用住所',hours:'9時から17時',person:'',url:'https://example.com',fareOneWay:null,departure:'',memo:'監査用メモ',closure:'',stars:0,tags:[],deletedAt:null,updatedAt:Date.now()};
+ const __mechOrigSave=save;save=()=>{};
+ if(!data.notes.some(n=>n.id===__mechTempNote.id))data.notes.push(__mechTempNote);
+ if(!data.contacts.some(c=>c.id===__mechTempContact.id))data.contacts.push(__mechTempContact);
+ const __mechCleanup=()=>{data.notes=data.notes.filter(n=>n.id!==__mechTempNote.id);data.contacts=data.contacts.filter(c=>c.id!==__mechTempContact.id);save=__mechOrigSave;ui.memoMenu=null;ui.lpMenu=null;ui.contactDetailId=''};
  /* シートは既存の開く関数で開き、閉じる時は下書きを消す閉じる関数を使わずフラグだけ戻す（本物データを壊さない） */
  const sheets=[
   ['予定追加シート','schedule',()=>openSchedForm(),()=>{ui.schedFormOpen=false;ui.schedForm=null;ui.schedCalOpen=false;render()}],
@@ -13551,9 +13561,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   ['リスト作成シート','memo',()=>{ui.memoListMenu=true;render()},()=>{ui.memoListMenu=false;render()}],
   ['残高パネル','finance',()=>{openFinForm();ui.finBalanceOpen=true;render()},()=>{ui.finBalanceOpen=false;ui.finFormOpen=false;ui.finForm=null;render()}],
   ['食べ物選択シート','meal',()=>{openMealAdd();if(ui.mealForm)ui.mealForm.inputKind='food';render()},()=>{ui.mealView='';ui.mealForm=null;ui.mealAddOpen=false;render()}],
-  ['メモ長押しメニュー','memo',()=>{const n=alive(data.notes)[0];if(!n)return 'skip';openMemoMenu('note',n.id)},()=>{ui.memoMenu=null;render()}],
-  ['連絡先詳細シート','contacts',()=>{const c=alive(data.contacts)[0];if(!c)return 'skip';openContactDetail(c.id)},()=>{ui.contactDetailId='';render()}],
-  ['連絡先長押しメニュー','contacts',()=>{const c=alive(data.contacts)[0];if(!c)return 'skip';ui.lpMenu={kind:'contact',id:c.id};render()},()=>{ui.lpMenu=null;render()}]
+  ['メモ長押しメニュー','memo',()=>openMemoMenu('note',__mechTempNote.id),()=>{ui.memoMenu=null;render()}],
+  ['連絡先詳細シート','contacts',()=>openContactDetail(__mechTempContact.id),()=>{ui.contactDetailId='';render()}],
+  ['連絡先長押しメニュー','contacts',()=>{ui.lpMenu={kind:'contact',id:__mechTempContact.id};render()},()=>{ui.lpMenu=null;render()}]
  ];
  const tapExceptions=[['input[type=checkbox],input[type=radio]','チェック/ラジオはラベル行で押す前提'],['input[type=range]','スライダーはつまみ操作']];
  const fontExceptions=[['.navbadge,.drawer-badge,.ios-badge,.menubadge,.progbadge,.setbadge,.mm-save-badge','バッジ数字は読む文字の例外']];
@@ -13687,6 +13697,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   }
  };
  const root=document.documentElement;
+ try{
  const wasDark=!!(root.dataset&&root.dataset.theme==='dark');
  await runPass('通常');
  const _applyNightTheme=applyNightTheme,_applyDisplayPrefs=applyDisplayPrefs;
@@ -13733,6 +13744,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
  if(__lastAuditLogTag&&!(__lastAuditLogTag.startsWith('<AUDIT_LOG>')&&__lastAuditLogTag.trimEnd().endsWith('</AUDIT_LOG>')))fails.push('ログ形式: AUDIT_LOG前後位置不正');
  const uniqFails=[...new Set(fails)];
  ui.mech={at:new Date().toLocaleString('ja-JP'),checked:checked,uniq:uniq.size,screens:screens.length,sheets:sheets.length,fails:uniqFails,warns:warns,filter:ui.mechFilter||'all',q:ui.mechQ||''};
+ }finally{__mechCleanup()}
  go('audit');return ui.mech;
 }
 
@@ -14193,6 +14205,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.344","機械チェックの未測定6件（メモ長押し・連絡先詳細・連絡先長押しの通常／夜）を、監査用の一時メモ・連絡先を監査中だけ用意して測るようにした。本物データは触らず保存も止め、終了後に一時データを消す。シート内の星ボタンのタップ領域を44pxにした"],
 ["2026年12月27日","v10.40.343","監査室の検査中表示に横の進み具合バーと、あと何段階・推定残り秒数（前回の実行時間からの目安）を追加。実機監査で画面非表示判定により自動更新検査がFAILしたため、非表示では更新しない検査と表示状態を固定した安全画面検査に切り分けた"],
 ["2026年12月27日","v10.40.342","実機監査FAIL修正: トグルを右端へ、シートタイトルを太字700へ、監査開始前に通知同期キューを空にして実データの予約を数えないようにした"],
  ["2026年12月27日","v10.40.341","通知の予約整理を直した。予定通知をOFFにしたら既存の予約も消す、繰り返し予定は直近7日分を予約し完了した回は除く、複製・かんたん入力・復元・取り消しでも通知を同期する、通知同期を直列化して二重予約を防ぐ。長押し・スワイプのキャンセル漏れも直した。実機への到達は未確認"],
