@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.294";
+const APP_VERSION="v10.40.295";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12939,6 +12939,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.295","通知の再登録で予約整理"],
  ["2026年12月26日","v10.40.294","連絡帳の通知"],
  ["2026年12月26日","v10.40.293","メモの通知"],
  ["2026年12月26日","v10.40.292","お金の通知"],
@@ -13739,13 +13740,17 @@ function buttonSettingsHTML(){
 const NOTIFY_CATS=[["schedule","予定"],["meal","食事"],["water","水"],["weight","体重"],["exercise","運動"],["money","お金"],["memo","メモ"],["contacts","連絡帳"]];
 function notifyPrefs(){if(!data.notify)data.notify={schedule:true};return data.notify}
 function setNotifyPref(id,on){notifyPrefs()[id]=!!on;save();render();if(id==="water")syncWaterNotify();if(id==="weight"||id==="meal"||id==="exercise"||id==="memo"||id==="contacts")syncDailyNotify();if(id==="money")syncMoneyNotify()}
-async function requestNotifyPermission(){
+async function requestNotifyPermission(btn){
+ if(window._notifyBusy)return;window._notifyBusy=true;
+ if(btn){btn.disabled=true;btn.textContent="登録し直しています…"}
  try{
-  if(window.OneSignal&&OneSignal.Notifications){await OneSignal.Notifications.requestPermission();try{await OneSignal.User.PushSubscription.optIn()}catch(e2){}toast("通知を登録しました")}
-  else if("Notification" in window){await Notification.requestPermission();toast("通知の許可を確認しました")}
-  else toast("この画面では通知を許可できません");
+  if(window.OneSignal&&OneSignal.Notifications){await OneSignal.Notifications.requestPermission();try{await OneSignal.User.PushSubscription.optIn()}catch(e2){}}
+  else if("Notification" in window){await Notification.requestPermission()}
+  for(const x of alive(data.schedules))await syncScheduleNotify(x);
+  await syncWaterNotify();await syncDailyNotify();await syncMoneyNotify();
+  toast("通知を登録し直しました");
  }catch(e){toast("通知の許可でエラーになりました")}
- render();
+ window._notifyBusy=false;render();
 }
 function saveNotifyKey(){const el=$("notify-key");if(!el)return;if(data.notifyKey&&el.value.trim()!==data.notifyKey){toast("保存済みの鍵は上書きできません");render();return}data.notifyKey=el.value.trim();try{localStorage.setItem("mylife-notify-key",data.notifyKey)}catch(e){}save();if(data.notifyKey){alive(data.schedules).forEach(x=>syncScheduleNotify(x))}toast(data.notifyKey?"鍵を保存しました":"鍵を消しました");render()}
 async function osApi(method,path,payload){
@@ -13887,7 +13892,7 @@ function notifySettingsHTML(){
  const row=(name,on,fn)=>'<div class="switchrow u-mt12"><span style="flex:1">'+name+'</span>'+sw(on,fn)+'</div>';
  let h='<div class="card">';
  h+='<p class="muted">いまの許可：'+(perm==="granted"?"許可済み":perm==="denied"?"拒否されています":"まだ許可していません")+'</p>';
- h+='<button type="button" class="btn primary full" onclick="requestNotifyPermission()">'+(perm==="granted"?"通知を登録し直す":"通知を許可する")+'</button>';
+ h+='<button type="button" class="btn primary full" onclick="requestNotifyPermission(this)">'+(perm==="granted"?"通知を登録し直す":"通知を許可する")+'</button>';
  NOTIFY_CATS.forEach(([id,name])=>{
   const on=id==="schedule"?p[id]!==false:!!p[id];
   h+=row(name+'の通知',on,"setNotifyPref('"+id+"',this.checked)");
