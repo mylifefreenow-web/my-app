@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.296";
+const APP_VERSION="v10.40.297";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5801,7 +5801,7 @@ function saveDebit(){
   if(d)Object.assign(d,{name,day,amount,accountId});
  }else list.push({id:uid(),name,day,amount,accountId});
  ui.debitForm=null;ui.debitFormOpen=false;
- markStage(61);save();toast("引き落とし日を保存しました");render();
+ markStage(61);save();syncMoneyNotify();toast("引き落とし日を保存しました");render();
 }
 function editDebit(id){
  const d=byId(debitsData(),id);if(!d)return;
@@ -5815,7 +5815,7 @@ function deleteDebit(id){
  if(!confirmDelete(d?("引き落とし「"+d.name+"」毎月"+d.day+"日・目安"+yen(d.amount||0)):"引き落とし日の登録","項目名・日・金額の目安が消えます",false,()=>deleteDebit(id)))return;
  data.debits=debitsData().filter(d=>d.id!==id);
  if(ui.debitForm&&ui.debitForm.id===id){ui.debitForm=null;ui.debitFormOpen=false}
- save();toast("削除しました");render();
+ save();syncMoneyNotify();toast("削除しました");render();
 }
 function debitHomeLineHTML(){
  const list=debitsSorted();
@@ -12939,6 +12939,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.297","お金編集で通知再予約"],
  ["2026年12月26日","v10.40.296","通知を全カテゴリ統一"],
  ["2026年12月26日","v10.40.295","通知の再登録で予約整理"],
  ["2026年12月26日","v10.40.294","連絡帳の通知"],
