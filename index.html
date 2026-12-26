@@ -4043,7 +4043,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.352";
+const APP_VERSION="v10.40.353";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4296,7 +4296,8 @@ setTimeout(checkNewVersion,1500);setInterval(checkNewVersion,15000);document.add
 document.addEventListener("focusout",()=>{if(ui._newVer)setTimeout(maybeAutoUpdate,0)});
 function headMenuHTML(){
  return '<div class="col-end"><button type="button" class="head-menu-btn'+(ui._newVer?' update-ready':'')+'" aria-label="バージョンと更新" onclick="go(&#39;version&#39;)">'+(ui._newVer?"更新してください":APP_VERSION)+'</button>'
-  +'<button type="button" class="head-menu-btn'+((typeof tab!=="undefined"&&tab==="home"&&homeEmpty()&&!ui._emptyGuideOff)?" tutorial-glow":"")+'" onclick="go(&#39;widgetroom&#39;)">ウィジェット</button>'+'</div>';
+  +'<button type="button" class="head-menu-btn'+((typeof tab!=="undefined"&&tab==="home"&&homeEmpty()&&!ui._emptyGuideOff)?" tutorial-glow":"")+'" onclick="go(&#39;widgetroom&#39;)">ウィジェット</button>'
+  +'<button type="button" class="head-menu-btn" aria-label="監査室を開く" onclick="go(&#39;audit&#39;)">監査</button>'+'</div>';
 }
 function healthPageHTML(){
  return appHeadHTML({title:"体調・睡眠"})+'<div class="pb-safe">'+conditionCardHTML()+sleepCardHTML()+'</div>';
@@ -14470,6 +14471,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.353","ヘッダーの右上ピルに監査ボタンを追加し、どの画面からでも監査室へ行けるようにした（版・ウィジェットと同じピル、タップ44px・文字16px）"],
 ["2026年12月27日","v10.40.352","CSS重複統合の続き。重複する固定色をパレット変数へ集約し、競合しない重要指定と固定のインライン指定を共通クラス・詳細度へ移した（Lint基準 直書き219→143・重要指定146→100・インライン68→41、機械チェック画面83→89。直書きは静的検査がJS文字列をCSSと誤って数えていた分も是正）。ウィジェット/ドックの赤タブ・青文字・丸←被り・閉じる食い込みを機械判定に入れ、ドックタブも通常/夜で測るようにした。口座（現金等）とカテゴリの履歴は期間選択を1つ（先週/月ごと/3ヶ月）に整理し、月送りは矢印と年月表示にした（お金データの記録の月送りも同じ形）。履歴シートも機械チェックで測り、期間の二重選択はFAILにする"],
 ["2026年12月27日","v10.40.351","実機監査のiPhoneっぽさFAIL14件を修正。カード間隔は間に見出し・水ウィジェット・セグメント等の見える要素がある箇所まで測っていたため、隣り合うカード同士だけを判定するよう是正（基準7.5〜32pxは不変）。予定追加シートのタイトルは包むspanと中のbを二重に測っていたためbだけを判定。食事入力の副題はopacityで薄くしている分を監査が数えていなかったため実効色で判定し、夜は後段CSSが副題色を上書きして薄くなっていたため明るい色に修正。監査の保険として基準値を1か所に集約し指紋を結果に出し、前回と違う・想定と違う場合は分かるようにした。故意に壊した基準を検出する監査自体の検査も追加"],
 ["2026年12月27日","v10.40.350","自動更新を準備ができたら可能な限り早く開始するようにした（ホームに戻るのを待たず、入力・シート・監査・確認が終わったら1秒ごとの再判定ですぐ更新。新版検知も15秒ごとに軽い確認へ。監査結果は更新後もコピーできるよう保存）。iPhoneっぽさ監査1〜6（文字の階層・余白のリズム・区切り線・押した感触・セーフエリア・ダークモード）を機械チェックに追加し、区切り線の二重・ダークのcolor-scheme・タップのズーム待ちを直した"],
