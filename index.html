@@ -4173,7 +4173,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.337";
+const APP_VERSION="v10.40.338";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4358,7 +4358,44 @@ function appHeadHTML(o){
 function menuBtnHTML(){
  return '<button type="button" class="menubtn'+((typeof tab!=="undefined"&&tab==="home"&&typeof homeEmpty==="function"&&homeEmpty()&&!ui._emptyGuideOff)?" tutorial-glow":"")+'" aria-label="メニューを開く" onclick="openDrawer()">☰</button>';
 }
-function checkNewVersion(){try{fetch(location.pathname+"?vcheck="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/APP_VERSION="(v[0-9.]+)"/);if(m&&m[1]!==APP_VERSION&&!ui._newVer){ui._newVer=m[1];reloadFresh()}}).catch(()=>{})}catch(e){}}
+/* 自動更新の安全化: 入力中・シート表示中・監査中はリロードしない。
+   右上に「更新してください」と表示だけし、ホーム（安全な画面）に戻ってから自動更新する。
+   更新ボタン（右上→バージョン画面の「今すぐ更新」）は手動更新として残す。 */
+function updateInputFocused(){try{const a=document.activeElement;return !!(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName||"")))}catch(e){return false}}
+function updateReloadBlockedReason(){
+ if(ui._auditRunning)return "監査中";
+ if(ui._updateReloading)return "更新中";
+ try{if(document.hidden)return "画面非表示"}catch(e){}
+ if(updateInputFocused())return "入力中";
+ if(ui.wiz||ui.draft||ui.setupGuide||ui.finFormOpen||ui.schedFormOpen||ui.exFormOpen||ui.contactFormOpen||ui.todoFormOpen||ui.folderCreate||ui.memoCreate||ui.memoAddOpen||ui.contactAddOpen||ui.exAddOpen||ui.mealAddOpen||ui.todoAddOpen||ui.drawerOpen||ui.lpMenu||ui.memoMenu||ui.memoListMenu||ui.quickAdd||ui.finBalanceOpen||ui.folderOpen||ui.folderPick||ui.dupCheck||ui.balanceFix||ui.debtFormOpen||ui.savingsFormOpen||ui.debitFormOpen||ui.weightForm||ui.folderEdit||ui.photoViewId||ui.imgView||ui.morningOpen)return "入力・シート表示中";
+ if(ui.mealView==="form"||ui.memoView==="edit"||ui.schedDetail||ui.contactDetailId)return "入力・シート表示中";
+ try{
+  const app=document.getElementById("app");
+  if(app&&app.querySelector&&app.querySelector(".app-sheet,.mm-overlay,.fullscreen-panel,.fullscreen-scroll,.quickadd-full,.photoviewer,.receipt-camera"))return "シート表示中";
+  if(document.getElementById("cfm-overlay"))return "確認表示中";
+ }catch(e){}
+ return "";
+}
+function updateSafeToAutoReload(){return !updateReloadBlockedReason()&&tab==="home"}
+function showUpdatePending(){
+ try{const b=document.querySelector('button[aria-label="バージョンと更新"]');if(b){b.textContent="更新してください";b.style.background="#34c759";b.style.color="#fff";b.style.borderColor="#34c759"}}catch(e){}
+}
+function maybeAutoUpdate(){
+ if(!ui._newVer||ui._updateReloading)return false;
+ showUpdatePending();
+ if(!updateSafeToAutoReload())return false;
+ reloadFresh();return true;
+}
+function onNewVersionFound(v){
+ if(!v||v===APP_VERSION)return false;
+ const first=!ui._newVer;ui._newVer=v;showUpdatePending();
+ if(first&&ui._auditRunning)ui._updateNoticeAfterAudit=true;
+ maybeAutoUpdate();return true;
+}
+function checkNewVersion(){
+ if(ui._newVer){maybeAutoUpdate();return}
+ try{fetch(location.pathname+"?vcheck="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/APP_VERSION="(v[0-9.]+)"/);if(m)onNewVersionFound(m[1])}).catch(()=>{})}catch(e){}
+}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
 setTimeout(checkNewVersion,3000);setInterval(checkNewVersion,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkNewVersion()});
 function headMenuHTML(){
@@ -4754,8 +4791,8 @@ function setAutoNightDark(v){
  data.display.autoNightDark=!!v;save();applyNightTheme();
  toast(v?"夜は自動で暗くします（22時〜朝6時）":"夜の自動ダークをオフにしました");render();
 }
-/* 入力途中の下書き（家計簿・予定・食事・運動。新規入力のみ） */
-const DRAFT_LABELS={fin:"お金",sched:"予定",meal:"食事",ex:"運動"};
+/* 入力途中の下書き（家計簿・予定・食事・運動・連絡帳・メモ。新規も編集途中も対象） */
+const DRAFT_LABELS={fin:"お金",sched:"予定",meal:"食事",ex:"運動",contact:"連絡帳",memo:"メモ",memoEdit:"メモ（編集中）"};
 function draftsData(){
  if(!data.drafts||typeof data.drafts!=="object"||Array.isArray(data.drafts))data.drafts={};
  return data.drafts;
@@ -4768,9 +4805,20 @@ function clearDraft(kind){
  const d=draftsData();
  if(d[kind]){delete d[kind];save()}
  if(ui._draftRestored===kind)ui._draftRestored="";
+ if(ui._draftSnap)for(const k of Object.keys(ui._draftSnap))if(k.indexOf(kind+":")===0)delete ui._draftSnap[k];
+}
+function draftSnapSet(kind,form){
+ try{ui._draftSnap=ui._draftSnap||{};if(form&&form.id)ui._draftSnap[kind+":"+form.id]=JSON.stringify(form)}catch(e){}
+}
+function draftForEdit(kind,id){
+ const dr=getDraft(kind);
+ return dr&&dr.form.id===id?JSON.parse(JSON.stringify(dr.form)):null;
 }
 function draftDirty(kind,f){
- if(!f||f.id)return false;
+ if(!f)return false;
+ if(kind==="contact")return !!(String(f.name||"").trim()||String(f.phone||"").trim()||String(f.address||"").trim()||String(f.hours||"").trim()||String(f.person||"").trim()||String(f.url||"").trim()||String(f.memo||"").trim()||String(f.closure||"").trim()||String(f.departure||"").trim()||String(f.fareOneWay??"").trim()||f.stars);
+ if(kind==="memo")return !!(String(f.title||"").trim()||(f.items&&f.items.length));
+ if(kind==="memoEdit")return !!f.id;
  if(kind==="fin")return !!(String(f.amount||"").trim()||String(f.rent||"").trim()||String(f.kanri||"").trim()||String(f.memo||"").trim()||f.categoryId||f.accountId||!!f.type);
  if(kind==="sched")return !!(String(f.title||"").trim()||String(f.memo||"").trim()||f.time||f.endTime||f.allDay||(f.repeat&&f.repeat!=="none")||f.skipHolidays||f.color||f.date!==today());
  if(kind==="meal")return !!(f.items&&f.items.length);
@@ -4785,16 +4833,29 @@ function persistDrafts(){
   if(ui.finFormOpen&&ui.finForm)syncFinForm();
   if(ui.schedFormOpen&&ui.schedForm)syncSchedInputs();
   if(ui.exFormOpen&&ui.exForm)syncExForm();
+  if(ui.contactFormOpen&&ui.contactForm&&typeof syncContactForm==="function")syncContactForm();
+  if(ui.memoCreate&&typeof document!=="undefined"){const el=document.getElementById("memo-create-title");if(el)ui.memoCreate.title=el.value}
  }catch(e){}
  const d=draftsData();let changed=false;
  const forms={fin:ui.finFormOpen?ui.finForm:null,sched:ui.schedFormOpen?ui.schedForm:null,
-  meal:ui.mealView==="form"?ui.mealForm:null,ex:ui.exFormOpen?ui.exForm:null};
+  meal:ui.mealView==="form"?ui.mealForm:null,ex:ui.exFormOpen?ui.exForm:null,
+  contact:ui.contactFormOpen?ui.contactForm:null,memo:ui.memoCreate||null,
+  memoEdit:(ui.memoView==="edit"&&ui.editNoteId)?{id:ui.editNoteId}:null};
  for(const kind in forms){
   const f=forms[kind];
-  if(!f||f.id)continue;
-  if(draftDirty(kind,f)){
-   const copy=JSON.parse(JSON.stringify(f));if(kind==="meal")delete copy.photo; /* 写真は容量のため下書きに入れない */
-   const prev=d[kind]&&JSON.stringify(d[kind].form);
+  if(!f)continue;
+  const copy=JSON.parse(JSON.stringify(f));if(kind==="meal")delete copy.photo; /* 写真は容量のため下書きに入れない */
+  let dirty;
+  if(f.id&&kind!=="memoEdit"){
+   /* 編集途中: 開いた時点のスナップショットと比べて変わった時だけ下書きにする */
+   const key=kind+":"+f.id;ui._draftSnap=ui._draftSnap||{};
+   if(!(key in ui._draftSnap))ui._draftSnap[key]=JSON.stringify(copy);
+   dirty=JSON.stringify(copy)!==ui._draftSnap[key];
+  }else dirty=draftDirty(kind,f);
+  const existing=d[kind]&&d[kind].form;
+  if(!dirty&&existing&&existing.id&&existing.id!==f.id)continue; /* 別の編集下書きを空フォームで消さない */
+  if(dirty){
+   const prev=existing&&JSON.stringify(existing);
    if(prev!==JSON.stringify(copy)){d[kind]={form:copy,savedAt:new Date().toISOString()};changed=true}
   }else if(d[kind]){delete d[kind];changed=true}
  }
@@ -4802,10 +4863,13 @@ function persistDrafts(){
 }
 function resumeDraft(kind){
  const dr=getDraft(kind);if(!dr)return;
- if(kind==="fin")openFinForm();
- else if(kind==="sched")openSchedForm();
- else if(kind==="meal"){ui.mealDate=dr.form.date||today();newMealForm(dr.form.type||"lunch")}
- else if(kind==="ex"){ui.exDate=dr.form.date||today();openExForm(dr.form.kind||"cardio")}
+ if(kind==="fin"){if(dr.form.id)editFin(dr.form.id);else openFinForm()}
+ else if(kind==="sched"){if(dr.form.id)editSched(dr.form.id);else openSchedForm()}
+ else if(kind==="meal"){if(dr.form.id)editMeal(dr.form.id);else{ui.mealDate=dr.form.date||today();newMealForm(dr.form.type||"lunch")}}
+ else if(kind==="ex"){if(dr.form.id)editEx(dr.form.id);else{ui.exDate=dr.form.date||today();openExForm(dr.form.kind||"cardio")}}
+ else if(kind==="contact"){if(dr.form.id)editContact(dr.form.id);else openContactAdd()}
+ else if(kind==="memo"){ui.memoCreate=JSON.parse(JSON.stringify(dr.form));ui._draftRestored="memo";tab=ui.memoCreate.kind==="list"?"list":"memo";render()}
+ else if(kind==="memoEdit"){openNote(dr.form.id)}
 }
 function discardDraft(kind){
  clearDraft(kind);
@@ -4816,6 +4880,9 @@ function discardDraft(kind){
   const kindEx=ui.exForm.kind,first=data.exTypes.find(t=>!t.archived&&t.kind===kindEx);
   ui.exForm={id:"",date:ui.exForm.date,kind:kindEx,typeId:first?first.id:"",minutes:20,loadKg:"",sets:3,reps:10};
  }
+ else if(kind==="contact"){ui.contactForm=null;ensureContactForm()}
+ else if(kind==="memo"){ui.memoCreate=null}
+ else if(kind==="memoEdit"){/* 本文は自動保存済み。下書き案内だけ消す */}
  toast("下書きを消しました");render();
 }
 function draftBannerHTML(kind){
@@ -5214,6 +5281,7 @@ function render(){
  if(ui._focusId){const fid=ui._focusId;ui._focusId="";setTimeout(()=>{const e=$(fid);if(e){e.focus();if(e.select)e.select()}},60)}
  renderDrawer();
  syncSheetScrollLock();
+ try{maybeAutoUpdate()}catch(e){}
 }
 
 /* ---------- v4.6.0: 連続記録・週の振り返り・固定費提案・月末見通し・横断検索・バックアップ催促 ---------- */
@@ -7307,8 +7375,8 @@ function schedSheetHTML(){
   +'<div class="app-sheet-head"><button type="button" class="btn sheet-close" onclick="closeSchedForm()">‹ 戻る</button><span><b>'+(f.id?"予定を編集":"予定を追加")+'</b><small class="sub-bold-block">本日：'+esc(fullDateLabel(today()))+'</small></span></div>'
   +schedFormHTML().replace(/<button type="button" class="savebtn"[^>]*>[^<]*<\/button>/,m=>'<div style="display:flex;align-items:center;gap:12px;margin-top:16px">'+(f.id?'<button type="button" class="iconbtn" aria-label="この予定を削除" onclick="deleteSched()">🗑</button>':'')+m+'</div>')+"</div>";
 }
-function openSchedForm(){const dr=getDraft("sched");ui.schedForm=dr?JSON.parse(JSON.stringify(dr.form)):null;ui._draftRestored=dr?"sched":"";ui.schedCalTarget="start";ui.schedCalOpen=false;ensureSchedForm();ui.schedFormOpen=true;ui.schedDetail=null;ui.calMonth=ui.schedForm.date.slice(0,7);ui._focusId="sf-title";render()}
-function closeSchedForm(){markStageSave(16);if(!ui.schedForm||!ui.schedForm.id)clearDraft("sched");ui.schedForm=null;ui.schedFormOpen=false;ui.schedCalOpen=false;render()}
+function openSchedForm(){const _dr=getDraft("sched");const dr=_dr&&!_dr.form.id?_dr:null;ui.schedForm=dr?JSON.parse(JSON.stringify(dr.form)):null;ui._draftRestored=dr?"sched":"";ui.schedCalTarget="start";ui.schedCalOpen=false;ensureSchedForm();ui.schedFormOpen=true;ui.schedDetail=null;ui.calMonth=ui.schedForm.date.slice(0,7);ui._focusId="sf-title";render()}
+function closeSchedForm(){markStageSave(16);clearDraft("sched");ui.schedForm=null;ui.schedFormOpen=false;ui.schedCalOpen=false;render()}
 function calendarHTML(selDate){
  const[y,m]=ui.calMonth.split("-").map(Number);
  const first=new Date(y,m-1,1),last=new Date(y,m,0).getDate();
@@ -7499,7 +7567,7 @@ function saveSched(){
  syncScheduleNotify(f.id?byId(data.schedules,f.id):data.schedules[data.schedules.length-1]);
  markStage(3);if(f.id)markStage(4,17,18);if(f.repeat&&f.repeat!=="none")markStage(8);if(f.allDay)markStage(9);if(f.memo)markStage(10);if(f.date>today())markStage(19);save();celebrate("予定を保存しました");render();
 }
-function editSched(id){const s=byId(data.schedules,id);ui.schedForm={skipHolidays:false,allDay:false,color:"",endDate:s.date,...s};ui.schedCalTarget="start";ui.schedCalOpen=false;ui.schedFormOpen=true;ui.schedDetail=null;ui.calMonth=s.date.slice(0,7);tab="schedule";ui._focusId="sf-title";render()}
+function editSched(id){const s=byId(data.schedules,id);if(!s)return;ui.schedForm={skipHolidays:false,allDay:false,color:"",endDate:s.date,...s};draftSnapSet("sched",ui.schedForm);const _dr=draftForEdit("sched",id);if(_dr){ui.schedForm=_dr;ui._draftRestored="sched"}ui.schedCalTarget="start";ui.schedCalOpen=false;ui.schedFormOpen=true;ui.schedDetail=null;ui.calMonth=s.date.slice(0,7);tab="schedule";ui._focusId="sf-title";render()}
 function deleteSched(){const x=ui.schedForm&&byId(data.schedules,ui.schedForm.id);if(!x)return;if(!confirmDelete("予定「"+x.title+"」"+(isValidDateString(x.date)?"（"+dateLabel(x.date)+(x.time?" "+x.time:"")+"）":""),"予定名と日時が消えます",undefined,()=>deleteSched()))return;x.deletedAt=new Date().toISOString();syncScheduleNotify(x);ui.schedForm=null;ui.schedFormOpen=false;ui.schedDetail=null;save();toast("ゴミ箱へ移しました");render()}
 function deleteSchedById(id){const s=byId(data.schedules,id);if(!s||!cfm("「"+s.title+"」をゴミ箱へ移しますか？",()=>deleteSchedById(id)))return;s.deletedAt=new Date().toISOString();syncScheduleNotify(s);if(ui.schedForm&&ui.schedForm.id===id){ui.schedForm=null;ui.schedFormOpen=false}if(ui.schedDetail&&ui.schedDetail.id===id)ui.schedDetail=null;save();render();undoDeleteToast([{coll:"schedules",id}])}
 
@@ -7524,7 +7592,7 @@ function mealHeadHTML(title,sub){
 function mealSubHeadHTML(title,sub){
  return appHeadHTML({title:title,sub:sub,back:"closeMealSub()"});
 }
-function closeMealSub(){if(ui.mealView==="form"&&(!ui.mealForm||!ui.mealForm.id))clearDraft("meal");ui.mealView="";ui.mealForm=null;ui.mealAddOpen=false;render()}
+function closeMealSub(){if(ui.mealView==="form")clearDraft("meal");ui.mealView="";ui.mealForm=null;ui.mealAddOpen=false;render()}
 function mealItemQtyLabel(i){
  if(i.per100)return Math.round(i.qty*100)+"g";
  const food=i.foodId?byId(data.foods,i.foodId):null;
@@ -7591,7 +7659,7 @@ function openMealType(type){
 }
 function newMealForm(type){
  const dr=getDraft("meal");
- if(dr&&dr.form.type===type&&dr.form.date===ui.mealDate){
+ if(dr&&!dr.form.id&&dr.form.type===type&&dr.form.date===ui.mealDate){
   ui.mealForm=JSON.parse(JSON.stringify(dr.form));ui._draftRestored="meal";
  }else{
   ui.mealForm={id:"",date:ui.mealDate,type,items:[],photo:"",inputKind:""};ui._draftRestored="";
@@ -7778,7 +7846,7 @@ function saveMeal(continueInput){ensureMealForm();const __f=ui.mealForm;if(__f.i
  /* 保存失敗時は save() の共通警告が出て、成功表示は抑止される */
  celebrate(continueInput&&!wasEdit?"食事を登録しました。続けて入力できます":"食事を登録しました");render();
 }
-function editMeal(id){const m=byId(data.meals,id);if(!m)return;ui.mealDate=m.date;ui.mealForm={id:m.id,date:m.date,type:m.type,items:JSON.parse(JSON.stringify(m.items)),photo:"",inputKind:""};ui.mealAddOpen=false;ui.mealView="form";const jump=tab!=="meal";tab="meal";render();if(jump)window.scrollTo(0,0)}
+function editMeal(id){const m=byId(data.meals,id);if(!m)return;ui.mealDate=m.date;ui.mealForm={id:m.id,date:m.date,type:m.type,items:JSON.parse(JSON.stringify(m.items)),photo:"",inputKind:""};draftSnapSet("meal",ui.mealForm);const _dr=draftForEdit("meal",id);if(_dr){ui.mealForm=_dr;ui.mealDate=_dr.date||m.date;ui._draftRestored="meal"}ui.mealAddOpen=false;ui.mealView="form";const jump=tab!=="meal";tab="meal";render();if(jump)window.scrollTo(0,0)}
 function deleteMeal(){
  const m=ui.mealForm&&byId(data.meals,ui.mealForm.id);if(!m)return;
  let also=false;
@@ -7922,7 +7990,7 @@ function exFormKcal(){ensureExForm();const f=ui.exForm,t=byId(data.exTypes,f.typ
  return exerciseKcal(t,Number(f.minutes)||0,Number(f.loadKg)||0,Number(f.sets)||0,Number(f.reps)||0)}
 function openExForm(kind){
  const dr=getDraft("ex");
- if(dr&&dr.form.kind===kind&&dr.form.date===ui.exDate){
+ if(dr&&!dr.form.id&&dr.form.kind===kind&&dr.form.date===ui.exDate){
   ui.exForm=JSON.parse(JSON.stringify(dr.form));ui._draftRestored="ex";
  }else{
   const first=data.exTypes.find(t=>!t.archived&&t.kind===kind);
@@ -7947,7 +8015,7 @@ function exAddSheetHTML(logs){
   +'<button type="button" class="btn full u-mt8" onclick="closeExAdd()">閉じる</button>';
  return editSheetHTML("🏃 運動を記録","closeExAdd()",inner,null,"full-select");
 }
-function closeExForm(){markStageSave(48);if(!ui.exForm||!ui.exForm.id)clearDraft("ex");ui.exForm=null;ui.exFormOpen=false;render()}
+function closeExForm(){markStageSave(48);clearDraft("ex");ui.exForm=null;ui.exFormOpen=false;render()}
 /* ===== 画面: 運動・水 ===== */
 function exerciseHTML(){
  const logs=alive(data.exLogs).filter(e=>e.date===ui.exDate&&validExLog(e));
@@ -8116,7 +8184,7 @@ function saveEx(continueInput){
  }else{ui.exForm=null;ui.exFormOpen=false}
  save();celebrate(continueInput&&!wasEdit?"運動を登録しました。続けて入力できます":"運動を登録しました（"+num(kcal)+"kcal消費）");render();
 }
-function editEx(id){const e=byId(data.exLogs,id);if(!e)return;ui.exDate=e.date;ui.exForm={id:e.id,date:e.date,kind:e.kind,typeId:e.typeId,minutes:e.minutes,loadKg:e.loadKg||"",sets:e.sets||3,reps:e.reps||10};ui.exAddOpen=false;ui.exFormOpen=true;const jump=tab!=="exercise";tab="exercise";render();if(jump)window.scrollTo(0,0)}
+function editEx(id){const e=byId(data.exLogs,id);if(!e)return;ui.exDate=e.date;ui.exForm={id:e.id,date:e.date,kind:e.kind,typeId:e.typeId,minutes:e.minutes,loadKg:e.loadKg||"",sets:e.sets||3,reps:e.reps||10};draftSnapSet("ex",ui.exForm);const _dr=draftForEdit("ex",id);if(_dr){ui.exForm=_dr;ui.exDate=_dr.date||e.date;ui._draftRestored="ex"}ui.exAddOpen=false;ui.exFormOpen=true;const jump=tab!=="exercise";tab="exercise";render();if(jump)window.scrollTo(0,0)}
 function deleteEx(){const e=ui.exForm&&byId(data.exLogs,ui.exForm.id);if(!e)return;if(!confirmDelete(exDeleteLabel(e),"種目と消費カロリーの記録が消えます",undefined,()=>deleteEx()))return;e.deletedAt=new Date().toISOString();ui.exForm=null;ui.exFormOpen=false;markStage(38);save();render();undoDeleteToast([{coll:"exLogs",id:e.id}])}
 
 /* ---------- 家計簿 ---------- */
@@ -8372,8 +8440,8 @@ function categoryHistoryHTML(cid,type){
   +'<button type="button" class="btn primary full u-mt16"  onclick="ui.finCatId=null;render()">閉じる</button>';
  return editSheetHTML(esc(c.name)+"の履歴","ui.finCatId=null;render()",body,null,"fin-full");
 }
-function openFinForm(){const dr=getDraft("fin");ui.finForm=dr?JSON.parse(JSON.stringify(dr.form)):null;ui._draftRestored=dr?"fin":"";ensureFinForm();ui.finFromConfirm=false;ui.finBalanceOpen=false;ui.finStep=finInitialStep(ui.finForm);ui.finFormOpen=true;tab="finance";render()}
-function closeFinForm(){if(!ui.finForm||!ui.finForm.id)clearDraft("fin");ui.finForm=null;ui.finFormOpen=false;ui.finBalanceOpen=false;render()}
+function openFinForm(){const _dr=getDraft("fin");const dr=_dr&&!_dr.form.id?_dr:null;ui.finForm=dr?JSON.parse(JSON.stringify(dr.form)):null;ui._draftRestored=dr?"fin":"";ensureFinForm();ui.finFromConfirm=false;ui.finBalanceOpen=false;ui.finStep=finInitialStep(ui.finForm);ui.finFormOpen=true;tab="finance";render()}
+function closeFinForm(){clearDraft("fin");ui.finForm=null;ui.finFormOpen=false;ui.finBalanceOpen=false;render()}
 function finSheetHTML(){
  ensureFinForm();const f=ui.finForm;
  const steps=finSteps(f),step=steps[Math.min(ui.finStep||0,steps.length-1)];
@@ -8666,6 +8734,7 @@ function editFin(id){
  ui.finForm={id:t.id,type:t.type,date:t.date,amount:t.amount,categoryId:t.split?"__rent":t.categoryId,accountId:t.accountId,toAccountId:t.toAccountId||"paypay",memo:t.memo||"",
   rent:t.split?(t.split.find(s=>(byId(data.expenseCats,s.categoryId)||{}).name==="家賃")||{}).amount||"":"",
   kanri:t.split?(t.split.find(s=>(byId(data.expenseCats,s.categoryId)||{}).name==="管理費")||{}).amount||"":""};
+ draftSnapSet("fin",ui.finForm);const _dr=draftForEdit("fin",id);if(_dr){ui.finForm=_dr;ui._draftRestored="fin"}
  ui.finFromConfirm=false;ui.finStep=finSteps(ui.finForm).length-1;ui.finFormOpen=true;const jump=tab!=="finance";tab="finance";render();if(jump)window.scrollTo(0,0);
 }
 function deleteFin(){const t=ui.finForm&&byId(data.transactions,ui.finForm.id);if(!t)return;if(!confirmDelete(txDeleteLabel(t),"金額・カテゴリ・口座の記録が消えます",undefined,()=>deleteFin()))return;t.deletedAt=new Date().toISOString();ui.finForm=null;ui.finFormOpen=false;markStage(59,68);save();render();undoDeleteToast([{coll:"transactions",id:t.id}])}
@@ -10896,16 +10965,17 @@ function memoCreateSheetHTML(){
  const c=ui.memoCreate;if(!c)return "";
  const curF=c.folderId!==undefined?c.folderId:(validFolderId(ui.noteFolderId,"memo")?ui.noteFolderId:"");
  const curFolder=curF?byId(data.folders,curF):null;
- const inner='<p class="muted u-mb12">ステップ1／2</p><label class="field"><span>'+(c.kind==="list"?"リスト名":"タイトル")+'</span><input type="text" id="memo-create-title" value="'+esc(c.title||"")+'" placeholder="'+(c.kind==="list"?"新しいリスト":"無題のメモ")+'"></label>'
+ const inner=draftBannerHTML("memo")+'<p class="muted u-mb12">ステップ1／2</p><label class="field"><span>'+(c.kind==="list"?"リスト名":"タイトル")+'</span><input type="text" id="memo-create-title" value="'+esc(c.title||"")+'" placeholder="'+(c.kind==="list"?"新しいリスト":"無題のメモ")+'"></label>'
   +'<div class="field"><span>フォルダ</span><input type="hidden" id="memo-create-folder" value="'+esc(curF)+'"><button type="button" class="btn full" onclick="ui.memoCreate.title=document.getElementById(\'memo-create-title\').value;ui.folderPick={target:\'memoCreate\'};render()">'+(curFolder?"📁 "+esc(folderPath(curF)):"なし")+'</button></div>'
   +'<div class="btns"><button type="button" class="btn" onclick="memoCreateNext()">次へ</button>'
-  +'<button type="button" class="btn" onclick="ui.memoCreate=null;render()">キャンセル</button></div>';
- return editSheetHTML(c.kind==="list"?"📋 リストを作る":"📒 メモを作る","ui.memoCreate=null;render()",inner,null,"memo-add-top")+(ui.folderPick&&ui.folderPick.target==="memoCreate"?folderPickSheetHTML():"");
+  +'<button type="button" class="btn" onclick="closeMemoCreate()">キャンセル</button></div>';
+ return editSheetHTML(c.kind==="list"?"📋 リストを作る":"📒 メモを作る","closeMemoCreate()",inner,null,"memo-add-top")+(ui.folderPick&&ui.folderPick.target==="memoCreate"?folderPickSheetHTML():"");
 }
+function closeMemoCreate(){clearDraft("memo");ui.memoCreate=null;render()}
 function memoCreateNext(){
  const c=ui.memoCreate;if(!c)return;
  const title=($("memo-create-title")?$("memo-create-title").value:"").trim()||(c.kind==="list"?"新しいリスト":"無題のメモ");
- const fid=$("memo-create-folder")?$("memo-create-folder").value:"";ui.memoCreate=null;createNote(c.kind==="list"?"list":null,{draft:true,title,items:c.items||[],folderId:fid});ui._noteSnapshot="";
+ const fid=$("memo-create-folder")?$("memo-create-folder").value:"";clearDraft("memo");ui.memoCreate=null;createNote(c.kind==="list"?"list":null,{draft:true,title,items:c.items||[],folderId:fid});ui._noteSnapshot="";
 }
 function memoAddSheetHTML(){
  const cur=validFolderId(ui.noteFolderId,"memo")?byId(data.folders,ui.noteFolderId):null;
@@ -10999,6 +11069,7 @@ function memoTitleFocus(el){
  if(el&&(el.value==="無題のメモ"||el.value==="新しいリスト")&&el.select)setTimeout(()=>{try{el.select()}catch(e){}},0);
 }
 function closeNoteEditor(){
+ clearDraft("memoEdit");
  const n=byId(data.notes,ui.editNoteId);
  if(n&&ui._noteSnapshot){
   const changed=JSON.stringify({...n,updatedAt:0})!==ui._noteSnapshot;
@@ -11873,11 +11944,13 @@ function contactAddSheetHTML(){
  return editSheetHTML("📇 追加する","closeContactPick()",inner,null,"memo-add-top");
 }
 function openContactAdd(){
- ui.contactForm=null;ensureContactForm();
+ const _dr=getDraft("contact");
+ if(_dr&&!_dr.form.id){ui.contactForm=JSON.parse(JSON.stringify(_dr.form));ui._draftRestored="contact"}
+ else{ui.contactForm=null;ensureContactForm()}
  if(validFolderId(ui.contactFolderId,"contacts"))ui.contactForm.folderId=ui.contactFolderId;
  ui.contactFormOpen=true;ui._focusId="ct-name";render();
 }
-function closeContactSheet(){ui.contactForm=null;ui.contactFormOpen=false;render()}
+function closeContactSheet(){clearDraft("contact");ui.contactForm=null;ui.contactFormOpen=false;render()}
 function contactSheetHTML(){
  const f=ensureContactForm();
  const cFolders=aliveFolders("contacts");
@@ -11905,7 +11978,7 @@ function contactSheetHTML(){
    :(isShop||isFood)?[fld.person,fld.url,fld.fare,fld.departure,fld.memo]
    :[fld.address,'<div class="grid2">'+fld.hours+fld.person+'</div>',fld.url,fld.fare,fld.departure];
   const selFolderObj=selCFolder?byId(data.folders,selCFolder):null;
-  inner='<label class="field"><span>カテゴリ</span><select id="ct-category" onchange="setContactCategory(this.value)">'+cats.map(c=>'<option value="'+c.id+'"'+(curCat&&curCat.id===c.id?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select></label>'
+  inner=draftBannerHTML("contact")+'<label class="field"><span>カテゴリ</span><select id="ct-category" onchange="setContactCategory(this.value)">'+cats.map(c=>'<option value="'+c.id+'"'+(curCat&&curCat.id===c.id?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select></label>'
    +'<div class="field"><span>フォルダ（必須）</span><input type="hidden" id="ct-folder" value="'+esc(selCFolder)+'"><button type="button" class="btn full" onclick="syncContactForm();ui.folderPick={target:\'contact\'};render()">'+(selFolderObj?"📁 "+esc(folderPath(selCFolder)):"選択してください")+'</button></div>' 
    + '<label class="field"><span>'+(isSNS?"名前":"名前（施設名・お店の名前）")+'</span><input type="text" id="ct-name" value="'+esc(f.name||"")+'" placeholder="'+(isSNS?"例：おばさん":"例：◯◯病院、◯◯スーパー")+'"></label>'
    +'<label class="field"><span>'+(isSNS?"電話番号（任意）":"電話番号")+'</span><input type="tel" inputmode="tel" id="ct-phone" class="w100" value="'+esc(f.phone||"")+'" placeholder="090-1234-5678"></label>'
@@ -12007,7 +12080,7 @@ function saveContact(){
  }else{
   data.contacts.push({id:uid(),categoryId:cat.id,category:cat.name,folderId,name,phone,address,hours,person,url:url||"",fareOneWay,departure:(f.departure||"").trim(),memo,closure:(f.closure||"").trim(),stars,deletedAt:null,updatedAt:Date.now()});
  }
- ui.contactForm=null;ui.contactFormOpen=false;save();celebrate("連絡先を保存しました");render();
+ clearDraft("contact");ui.contactForm=null;ui.contactFormOpen=false;save();celebrate("連絡先を保存しました");render();
 }
 function contactSettingsSheetHTML(){
  const inner='<div class="card"><label>並び：<select onchange="ui.contactSort=this.value;render()">'
@@ -12043,6 +12116,7 @@ function contactDetailHTML(){
 function editContact(id){
  const c=byId(data.contacts,id);if(!c)return;
  ui.contactForm={id:c.id,name:c.name,phone:c.phone,address:c.address||"",hours:c.hours||"",person:c.person||"",url:c.url||"",fareOneWay:contactFareOneWay(c)||"",departure:c.departure||"",memo:c.memo,closure:c.closure||"",folderId:c.folderId,stars:c.stars||0,categoryId:c.categoryId||"",category:contactCatName(c)};
+ draftSnapSet("contact",ui.contactForm);const _dr=draftForEdit("contact",id);if(_dr){ui.contactForm=_dr;ui._draftRestored="contact"}
  ui.contactFormOpen=true;
  const jump=tab!=="contacts";
  if(jump){ui.contactFolderId=validFolderId(c.folderId,"contacts")?c.folderId:"";ui.contactQuery=""}
@@ -13159,6 +13233,76 @@ async function auditReal200Check(){
   closeFinForm();openFinForm();
   add("保存","閉じた下書きが次回に残らない",ui.finForm&&!ui.finForm.amount&&!test.drafts.fin,"");
   closeFinForm();
+  /* 自動更新の安全化と下書き拡張（編集途中・メモ・連絡帳） */
+  {
+   const __origReload=reloadFresh;let __reloadCount=0;
+   const __saveUI={tab:tab,newVer:ui._newVer,auditRunning:ui._auditRunning,notice:ui._updateNoticeAfterAudit};
+   const __clearFlags=()=>{ui.wiz=null;ui.draft=null;ui.setupGuide=null;ui.finFormOpen=false;ui.schedFormOpen=false;ui.exFormOpen=false;ui.contactFormOpen=false;ui.todoFormOpen=false;ui.folderCreate=null;ui.memoCreate=null;ui.memoAddOpen=false;ui.contactAddOpen=false;ui.exAddOpen=false;ui.mealAddOpen=false;ui.todoAddOpen=false;ui.drawerOpen=false;ui.lpMenu=null;ui.memoMenu=null;ui.memoListMenu=false;ui.quickAdd=false;ui.finBalanceOpen=false;ui.folderOpen=null;ui.folderPick=null;ui.dupCheck=null;ui.balanceFix=null;ui.debtFormOpen=false;ui.savingsFormOpen=false;ui.debitFormOpen=false;ui.weightForm=null;ui.folderEdit=null;ui.photoViewId="";ui.imgView=null;ui.morningOpen=false;ui.mealView="";ui.memoView="";ui.schedDetail=null;ui.contactDetailId=""};
+   try{
+    reloadFresh=()=>{__reloadCount++};
+    reset(10000);__clearFlags();ui._auditRunning=false;ui._newVer="";ui._updateReloading=false;tab="finance";ui.finFormOpen=true;
+    onNewVersionFound("v9.9.9");
+    add("保存","入力中に新版検知してもリロードしない",__reloadCount===0&&ui._newVer==="v9.9.9"&&updateReloadBlockedReason()!=="",updateReloadBlockedReason());
+    __clearFlags();tab="finance";
+    const __app=document.getElementById("app");const __prevHTML=__app?__app.innerHTML:"";
+    if(__app)__app.innerHTML='<div class="app-sheet">シート</div>';
+    const __sheetBlocked=maybeAutoUpdate()===false&&__reloadCount===0;
+    add("保存","シート表示中は自動更新しない",__sheetBlocked,updateReloadBlockedReason());
+    if(__app)__app.innerHTML="<div>ホーム</div>";
+    __clearFlags();tab="home";ui._auditRunning=true;
+    add("保存","監査中はホームでも自動更新しない",maybeAutoUpdate()===false&&__reloadCount===0,updateReloadBlockedReason());
+    ui._auditRunning=false;const __ov=document.getElementById("cfm-overlay");if(__ov)__ov.remove();
+    add("保存","安全な画面（ホーム）に戻ると自動更新する",maybeAutoUpdate()===true&&__reloadCount===1,updateReloadBlockedReason()+" tab="+tab+" focus="+((document.activeElement&&document.activeElement.tagName)||""));
+    if(__app)__app.innerHTML=__prevHTML;
+    ui._newVer="";
+    /* 編集途中の下書き（お金） */
+    reset(10000);__clearFlags();
+    test.transactions=[{id:"tx-edit",type:"expense",date:D,amount:1000,categoryId:"exp5",accountId:"cash",toAccountId:"",memo:"編集前",deletedAt:null}];
+    editFin("tx-edit");ui.finForm.amount="7777";ui.finForm.memo="編集途中";persistDrafts();
+    add("保存","お金の編集途中が下書きに残る",!!(test.drafts.fin&&test.drafts.fin.form.id==="tx-edit"&&String(test.drafts.fin.form.amount)==="7777"),"");
+    ui.finForm=null;ui.finFormOpen=false;resumeDraft("fin");
+    add("保存","お金の編集下書きが復元できる",ui.finForm&&ui.finForm.id==="tx-edit"&&String(ui.finForm.amount)==="7777"&&ui.finForm.memo==="編集途中","");
+    closeFinForm();
+    add("保存","編集を閉じたら下書きは消える",!test.drafts.fin,"");
+    /* 編集途中の下書き（予定） */
+    reset(10000);__clearFlags();
+    test.schedules=[{id:"sc-edit",title:"編集前予定",date:D,endDate:D,time:"10:00",endTime:"11:00",allDay:false,catId:"sc0",repeat:"none",memo:"",contactId:"",skipHolidays:false,color:"",deletedAt:null}];
+    editSched("sc-edit");ui.schedForm.title="編集途中予定";persistDrafts();
+    ui.schedForm=null;ui.schedFormOpen=false;resumeDraft("sched");
+    add("保存","予定の編集下書きが復元できる",ui.schedForm&&ui.schedForm.id==="sc-edit"&&ui.schedForm.title==="編集途中予定","");
+    closeSchedForm();
+    /* 連絡帳の新規・編集下書き */
+    reset(10000);__clearFlags();
+    test.folders=[{id:"cf1",name:"連絡帳",parentId:"",scope:"contacts",deletedAt:null,stars:0,archived:false,locked:false,tags:[],color:"",sortOrder:0,updatedAt:Date.now()}];
+    openContactAdd();ui.contactForm.name="監査連絡先";ui.contactForm.phone="090-0000-0000";persistDrafts();
+    add("保存","連絡帳の入力途中が下書きに残る",!!(test.drafts.contact&&test.drafts.contact.form.name==="監査連絡先"),"");
+    ui.contactForm=null;ui.contactFormOpen=false;resumeDraft("contact");
+    add("保存","連絡帳の下書きが復元できる",ui.contactForm&&ui.contactForm.name==="監査連絡先"&&ui.contactForm.phone==="090-0000-0000","");
+    closeContactSheet();
+    test.contacts=[{id:"ct-edit",name:"編集前連絡先",phone:"",address:"",hours:"",person:"",url:"",memo:"",folderId:"cf1",stars:0,categoryId:"",category:"その他",deletedAt:null,updatedAt:Date.now()}];
+    editContact("ct-edit");ui.contactForm.name="編集途中連絡先";persistDrafts();
+    ui.contactForm=null;ui.contactFormOpen=false;resumeDraft("contact");
+    add("保存","連絡帳の編集下書きが復元できる",ui.contactForm&&ui.contactForm.id==="ct-edit"&&ui.contactForm.name==="編集途中連絡先","");
+    closeContactSheet();
+    /* メモ作成・メモ編集（期限付き＝Todo）の下書き */
+    reset(10000);__clearFlags();
+    ui.memoCreate={kind:"note",title:"監査メモ下書き",folderId:""};persistDrafts();
+    add("保存","メモ作成の入力途中が下書きに残る",!!(test.drafts.memo&&test.drafts.memo.form.title==="監査メモ下書き"),"");
+    ui.memoCreate=null;resumeDraft("memo");
+    add("保存","メモ作成の下書きが復元できる",ui.memoCreate&&ui.memoCreate.title==="監査メモ下書き","");
+    discardDraft("memo");
+    test.notes=[{id:"note-edit",title:"期限メモ",body:"本文",html:"本文",kind:"note",items:[],folderId:"",stars:0,pinned:false,archived:false,locked:false,tags:[],color:"",due:D,dueTime:"",todoDone:false,deletedAt:null,updatedAt:Date.now()}];
+    openNote("note-edit");persistDrafts();
+    add("保存","メモ・Todo編集中が下書き案内に残る",!!(test.drafts.memoEdit&&test.drafts.memoEdit.form.id==="note-edit"),"");
+    ui.memoView="";ui.editNoteId="";resumeDraft("memoEdit");
+    add("保存","メモ・Todo編集へ戻れる",ui.editNoteId==="note-edit"&&ui.memoView==="edit","");
+    closeNoteEditor();
+    add("保存","メモ編集を閉じたら下書き案内は消える",!test.drafts.memoEdit,"");
+   }finally{
+    reloadFresh=__origReload;tab=__saveUI.tab;ui._newVer=__saveUI.newVer;ui._auditRunning=__saveUI.auditRunning;ui._updateNoticeAfterAudit=__saveUI.notice;ui._updateReloading=false;
+    __clearFlags();
+   }
+  }
   const corruptCases=[
    ["null",null],["文字列","壊れた"],["配列",[]],["記録が文字列",{transactions:"壊れた"}],["口座がnull",{accounts:null}],
    ["食事品目なし",{meals:[{id:"x",date:D,type:"lunch"}]}],["設定が文字列",{display:"壊れた"}],["水が配列",{water:[]} ]];
@@ -13956,6 +14100,7 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
  let copied=false;try{await navigator.clipboard.writeText(__lastAuditText);copied=true}catch(e){}
  alert("自動監査結果\n公開前ゲート："+gate.verdict+(gate.stopReasons.length?"\n停止理由: "+gate.stopReasons.join("\n"):"")+"\n"+summary.join("\n")+"\n全文"+__lastAuditText.length+"文字は"+(copied?"コピー済みです":"監査室の「直近の自動監査結果をコピー」でコピーできます"));
  go('audit');
+ if(ui._newVer){showUpdatePending();toast("新しい版があります。右上の「更新してください」から更新できます");ui._updateNoticeAfterAudit=false}
  return gate;
 }
 
@@ -14007,13 +14152,16 @@ function copySpecSheet(){
  copyText(txt,()=>toast("仕様書をコピーしました"));
 }
 function reloadFresh(btn){
+ if(ui._updateReloading)return;ui._updateReloading=true;
+ try{persistDrafts()}catch(e){}
+ try{const _t=document.getElementById("mm-title");if(_t&&ui.memoView==="edit")memoTitleInput(_t);if(typeof syncRichFromDOM==="function")syncRichFromDOM()}catch(e){}
  if(btn){btn.disabled=true;btn.textContent="更新中…"}
  try{sessionStorage.setItem(UPDATE_PENDING_KEY,JSON.stringify({from:APP_VERSION,at:Date.now(),tab:tab}))}catch(e){}
  try{localStorage.setItem(UPDATE_PENDING_KEY,JSON.stringify({from:APP_VERSION,at:Date.now(),tab:tab}))}catch(e){}
  try{const bj=backupJSON();const o=JSON.parse(bj);
   if(!o.data||backupHash(o.data)!==o.summary.hash)throw new Error("check");
   localStorage.setItem(KEY+"-before-update",bj);data.lastAutoBackupAt=new Date().toISOString();save();
- }catch(e){alert("更新前の自動バックアップ確認に失敗しました。更新を中止します。");if(btn){btn.disabled=false;btn.textContent="今すぐ更新"}return}
+ }catch(e){ui._updateReloading=false;alert("更新前の自動バックアップ確認に失敗しました。更新を中止します。");if(btn){btn.disabled=false;btn.textContent="今すぐ更新"}return}
  showUpdatePopup("更新しています","少しだけ待ってね…",true);
  setTimeout(()=>{
   try{
@@ -14075,7 +14223,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月27日","v10.40.337","監査中に確認ダイアログやトーストが実機画面に出ないよう止め、終了後に残っていないか検査するようにした"],["2026年12月27日","v10.40.336","監査室を自動監査フルと結果コピーのみに整理し、進み具合・色分け・FAIL絞り込み・前回差分・要約表示を追加した"], ["2026年12月27日","v10.40.335","現実パターン監査を追加し、月末・うるう年の繰り返し予定のずれを直した"], ["2026年12月27日","v10.40.334","チュートリアル141ステージの行き先・光る場所と複雑な流れを監査する検査を追加した"],["2026年12月27日","v10.40.333","監査室をブラウザチェックのみに整理した（まりお作業・モコからの報告書タブを削除）"],["2026年12月27日","v10.40.332","実機監査FAIL12件を修正（食事行の副題短縮と半端な改行判定を文字ブロック単位に是正、残高パネルをシートより上の重なり順に）"],["2026年12月27日","v10.40.331","実機監査FAIL54件を修正（半端な改行・運動シート出口左上・文字サイズ・夜のシート背景、背景レイヤーの誤検知を監査で是正）"],["2026年12月27日","v10.40.330","保存永続化の誤りを直し、全入口・復元経路・鍵保護の実動作検査とカテゴリ色の変数化を追加した"],["2026年12月27日","v10.40.329","監査にシート中身・キャンセル不変・古い選択残存・文字切れ/縦折れ/二重表示/半端な改行・アイコンコントラスト・動的遷移の実行時照合を追加した"],["2026年12月27日","v10.40.328","タイトルとボタンの重なりを修正し、機械チェックにタイトル重なり・固定要素が隠す検査を追加した"],["2026年12月27日","v10.40.327","戻る・閉じるのない画面で出られなくなる問題を修正し、機械チェックに出口検査を追加した"], ["2026年12月27日","v10.40.326","予定追加シートの色ボタンが楕円に伸びる問題を直し、機械チェックに丸ボタンの縦横比検査を追加した"],["2026年12月27日","v10.40.325","未使用関数を削除し、機械チェックの未測定警告の文言を実態に合わせた"],["2026年12月27日","v10.40.324","機械チェック残り（単位文字・select高さ・chip幅・夜の色）を修正"],["2026年12月27日","v10.40.323","機械チェックFAIL共通部品を修正"],["2026年12月27日","v10.40.322","？ボタンのコントラストを直した"],["2026年12月27日","v10.40.321","監査に静的検査と公開前ゲートを追加し、実動作・機械チェック・静的検査を1つに統合した"],
+ ["2026年12月27日","v10.40.338","入力中・シート表示中・監査中は自動更新せず「更新してください」表示だけにし、ホームに戻ってから自動更新するようにした。編集途中・メモ・連絡帳も下書き保存の対象にした"],["2026年12月27日","v10.40.337","監査中に確認ダイアログやトーストが実機画面に出ないよう止め、終了後に残っていないか検査するようにした"],["2026年12月27日","v10.40.336","監査室を自動監査フルと結果コピーのみに整理し、進み具合・色分け・FAIL絞り込み・前回差分・要約表示を追加した"], ["2026年12月27日","v10.40.335","現実パターン監査を追加し、月末・うるう年の繰り返し予定のずれを直した"], ["2026年12月27日","v10.40.334","チュートリアル141ステージの行き先・光る場所と複雑な流れを監査する検査を追加した"],["2026年12月27日","v10.40.333","監査室をブラウザチェックのみに整理した（まりお作業・モコからの報告書タブを削除）"],["2026年12月27日","v10.40.332","実機監査FAIL12件を修正（食事行の副題短縮と半端な改行判定を文字ブロック単位に是正、残高パネルをシートより上の重なり順に）"],["2026年12月27日","v10.40.331","実機監査FAIL54件を修正（半端な改行・運動シート出口左上・文字サイズ・夜のシート背景、背景レイヤーの誤検知を監査で是正）"],["2026年12月27日","v10.40.330","保存永続化の誤りを直し、全入口・復元経路・鍵保護の実動作検査とカテゴリ色の変数化を追加した"],["2026年12月27日","v10.40.329","監査にシート中身・キャンセル不変・古い選択残存・文字切れ/縦折れ/二重表示/半端な改行・アイコンコントラスト・動的遷移の実行時照合を追加した"],["2026年12月27日","v10.40.328","タイトルとボタンの重なりを修正し、機械チェックにタイトル重なり・固定要素が隠す検査を追加した"],["2026年12月27日","v10.40.327","戻る・閉じるのない画面で出られなくなる問題を修正し、機械チェックに出口検査を追加した"], ["2026年12月27日","v10.40.326","予定追加シートの色ボタンが楕円に伸びる問題を直し、機械チェックに丸ボタンの縦横比検査を追加した"],["2026年12月27日","v10.40.325","未使用関数を削除し、機械チェックの未測定警告の文言を実態に合わせた"],["2026年12月27日","v10.40.324","機械チェック残り（単位文字・select高さ・chip幅・夜の色）を修正"],["2026年12月27日","v10.40.323","機械チェックFAIL共通部品を修正"],["2026年12月27日","v10.40.322","？ボタンのコントラストを直した"],["2026年12月27日","v10.40.321","監査に静的検査と公開前ゲートを追加し、実動作・機械チェック・静的検査を1つに統合した"],
  ["2026年12月27日","v10.40.320","機械チェックを全画面・シート・夜モードへ広げ、コントラスト4.5・タップ44px・文字16pxを測るようにした"],
  ["2026年12月27日","v10.40.319","監査の実動作チェックを予定・食事・運動・メモ・連絡帳と保存復元へ広げた"],
  ["2026年12月27日","v10.40.318","監査室にお金の実動作チェック試作を追加した"],
