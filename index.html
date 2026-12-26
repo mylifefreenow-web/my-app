@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.299";
+const APP_VERSION="v10.40.300";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12939,6 +12939,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.300","通知設定の見出し整理"],
  ["2026年12月26日","v10.40.299","通知設定を縦に詰めた"],
  ["2026年12月26日","v10.40.298","食事通知を朝昼夜順に"],
  ["2026年12月26日","v10.40.297","お金編集で通知再予約"],
@@ -13899,10 +13900,10 @@ function notifySettingsHTML(){
  h+='<button type="button" class="btn primary full" onclick="requestNotifyPermission(this)">'+(perm==="granted"?"通知を登録し直す":"通知を許可する")+'</button>';
  NOTIFY_CATS.forEach(([id,name])=>{
   const on=id==="schedule"?p[id]!==false:!!p[id];
-  h+=row(name+'の通知',on,"setNotifyPref('"+id+"',this.checked)");
+  h+=row(name,on,"setNotifyPref('"+id+"',this.checked)");
   if(!on)return;
   if(id==="schedule")h+=[['schedPrev','前日20時'],['sched60','1時間前'],['sched30','30分前'],['sched10','10分前']].map(([k,n])=>row('　'+n,p[k]!==false,"notifyPrefs()['"+k+"']=this.checked;save();render()")).join('');
-  if(id==="memo")h+=row('　前日',p.memoPrev!==false,"notifyPrefs().memoPrev=this.checked;save();syncDailyNotify();render()")+'<select onchange="notifyPrefs().memoHour=+this.value;save();syncDailyNotify();render()">'+[12,19,20,21].map(x=>'<option value="'+x+'"'+((p.memoHour??20)===x?' selected':'')+'>'+x+'時</option>').join('')+'</select>';
+  if(id==="memo")h+=row('　毎日',p.memoPrev!==false,"notifyPrefs().memoPrev=this.checked;save();syncDailyNotify();render()")+'<select onchange="notifyPrefs().memoHour=+this.value;save();syncDailyNotify();render()">'+[12,19,20,21].map(x=>'<option value="'+x+'"'+((p.memoHour??20)===x?' selected':'')+'>'+x+'時</option>').join('')+'</select>';
   if(id==="weight")h+='<select onchange="notifyPrefs().weightHour=+this.value;save();syncDailyNotify();render()">'+[7,8,9,10,21].map(x=>'<option value="'+x+'"'+((p.weightHour??9)===x?' selected':'')+'>'+x+'時</option>').join('')+'</select>';
   if(id==="meal")h+='<div class="row"><select onchange="notifyPrefs().mealHour0=+this.value;save();syncDailyNotify();render()">'+[7,8,9].map(x=>'<option value="'+x+'"'+((p.mealHour0??8)===x?' selected':'')+'>朝 '+x+'時</option>').join('')+'</select><select onchange="notifyPrefs().mealHour1=+this.value;save();syncDailyNotify();render()">'+[11,12,13,14].map(x=>'<option value="'+x+'"'+((p.mealHour1??12)===x?' selected':'')+'>昼 '+x+'時</option>').join('')+'</select></div><select onchange="notifyPrefs().mealHour2=+this.value;save();syncDailyNotify();render()">'+[18,19,20].map(x=>'<option value="'+x+'"'+((p.mealHour2??18)===x?' selected':'')+'>夜 '+x+'時</option>').join('')+'</select>';
   if(id==="contacts")h+='<select onchange="notifyPrefs().contactsHour=+this.value;save();syncDailyNotify();render()">'+[12,19,20].map(x=>'<option value="'+x+'"'+((p.contactsHour??19)===x?' selected':'')+'>'+x+'時</option>').join('')+'</select>';
