@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.292";
+const APP_VERSION="v10.40.293";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12939,6 +12939,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.293","メモの通知"],
  ["2026年12月26日","v10.40.292","お金の通知"],
  ["2026年12月26日","v10.40.291","運動の通知"],
  ["2026年12月26日","v10.40.290","通知設定を見やすくした"],
@@ -13736,7 +13737,7 @@ function buttonSettingsHTML(){
 }
 const NOTIFY_CATS=[["schedule","予定"],["meal","食事"],["water","水"],["weight","体重"],["exercise","運動"],["money","お金"],["memo","メモ"],["contacts","連絡帳"]];
 function notifyPrefs(){if(!data.notify)data.notify={schedule:true};return data.notify}
-function setNotifyPref(id,on){notifyPrefs()[id]=!!on;save();render();if(id==="water")syncWaterNotify();if(id==="weight"||id==="meal"||id==="exercise")syncDailyNotify();if(id==="money")syncMoneyNotify()}
+function setNotifyPref(id,on){notifyPrefs()[id]=!!on;save();render();if(id==="water")syncWaterNotify();if(id==="weight"||id==="meal"||id==="exercise"||id==="memo")syncDailyNotify();if(id==="money")syncMoneyNotify()}
 async function requestNotifyPermission(){
  try{
   if(window.OneSignal&&OneSignal.Notifications){await OneSignal.Notifications.requestPermission();try{await OneSignal.User.PushSubscription.optIn()}catch(e2){}toast("通知を登録しました")}
@@ -13794,6 +13795,7 @@ async function syncDailyNotify(){
  if(notifyPrefs().weight)pts.push([notifyPrefs().weightHour??9,"体重を記録しよう"]);
  if(notifyPrefs().meal){pts.push([notifyPrefs().mealHour1??12,"食事を記録しよう"]);pts.push([notifyPrefs().mealHour2??18,"食事を記録しよう"])}
  if(notifyPrefs().exercise)pts.push([notifyPrefs().exerciseHour??17,"運動を記録しよう"]);
+ if(notifyPrefs().memo&&notifyPrefs().memoPrev!==false)pts.push([20,"メモを見直そう"]);
  for(let d=0;d<7;d++)for(const [hh,text] of pts){
   const when=new Date();when.setDate(when.getDate()+d);when.setHours(hh,0,0,0);
   if(when.getTime()<=now)continue;
