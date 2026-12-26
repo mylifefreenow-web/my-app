@@ -4041,7 +4041,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.345";
+const APP_VERSION="v10.40.346";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12368,6 +12368,9 @@ function fmtErrWhen(iso){
 const UPDATE_PENDING_KEY=KEY+"-update-pending";
 const LAST_VERSION_KEY=KEY+"-last-version";
 function showUpdatePopup(title,msg,waiting){
+ /* 監査中は画面に出さない。監査が実際の復元経路を通ると
+    「復元しましたが、件数が違います」等の結果ポップアップが実機に残ってしまうため */
+ if(typeof __auditSuppressDialogs!=="undefined"&&__auditSuppressDialogs>0){__auditDialogSeen.push("updatePopup:"+String(title));return}
  try{
   let wrap=document.getElementById("update-popup");
   if(!wrap){wrap=document.createElement("div");wrap.id="update-popup";document.body.appendChild(wrap)}
@@ -12428,6 +12431,7 @@ function auditDialogGuardStart(){
  window.confirm=()=>true;
  window.prompt=()=>null;
  const ov=document.getElementById("cfm-overlay");if(ov)ov.remove();
+ const up=document.getElementById("update-popup");if(up)up.innerHTML="";
 }
 function auditDialogGuardEnd(force){
  if(__auditSuppressDialogs>1&&!force){__auditSuppressDialogs--;return null}
@@ -12436,12 +12440,15 @@ function auditDialogGuardEnd(force){
  if(saved){window.alert=saved.alert;window.confirm=saved.confirm;window.prompt=saved.prompt;__modalsBlocked=saved.modalsBlocked}
  const ov=document.getElementById("cfm-overlay");
  const toastEl=document.getElementById("toast");
+ const upEl=document.getElementById("update-popup");
  const residual=[];
+ if(upEl&&(upEl.innerHTML||"").trim())residual.push("結果ポップアップが残っている");
  if(ov)residual.push("cfm-overlayが残っている");
  if(toastEl&&(toastEl.innerHTML||"").trim())residual.push("トーストが残っている");
  if(saved&&(window.alert!==saved.alert||window.confirm!==saved.confirm||window.prompt!==saved.prompt))residual.push("alert/confirm/promptが復元されていない");
  if(ov)ov.remove();
  if(toastEl)toastEl.innerHTML="";
+ if(upEl)upEl.innerHTML="";
  cfmClear();
  return {seen:__auditDialogSeen.slice(),residual:residual};
 }
@@ -12510,6 +12517,7 @@ async function auditRealCheck(){
   add(label+" 取り消しで戻る",listFn().some(x=>x.id===rec.id),"");
   return rec;
  };
+ auditDialogGuardStart();
  try{
   data=test;
   crud("予定","schedules",{id:"audit-s1",title:"監査予定",date:D,time:"10:00",endTime:"",catId:"sc0",repeat:"none",memo:"",doneDates:[],deletedAt:null},
@@ -12587,13 +12595,14 @@ async function auditRealCheck(){
   /* 全入口で同じ結果／実際の復元経路／鍵の保護。
      save/render/toast/alert/confirm/celebrate等は監査中だけ止め、本物データ・保存領域を触らない。
      復元前の控え(stashBeforeRestore)とIndexedDB削除(idbClear)も止める。 */
-  const __orig2={save,render,toast,markStage,markStageSave,celebrate,stashBeforeRestore,idbClear};
+  const __orig2={save,render,toast,markStage,markStageSave,celebrate,stashBeforeRestore,idbClear,syncAllScheduleNotify,syncWaterNotify,syncDailyNotify,syncMoneyNotify};
   const __alerts=[];const __origAlert=window.alert,__origConfirm=window.confirm;
   const __uiSave2={finForm:ui.finForm,finFormOpen:ui.finFormOpen,mealForm:ui.mealForm,mealView:ui.mealView,wiz:ui.wiz,tab:tab};
   const __candSave=imageAudit.candidates;
   try{
    save=()=>true;render=()=>{};toast=()=>{};markStage=()=>{};markStageSave=()=>{};celebrate=()=>{};
    stashBeforeRestore=async()=>true;idbClear=async()=>true;
+   syncAllScheduleNotify=async()=>{};syncWaterNotify=()=>{};syncDailyNotify=()=>{};syncMoneyNotify=()=>{};
    window.alert=m=>{__alerts.push(String(m))};window.confirm=()=>true;
    for(const a of test.accounts)a.initial=100000;
    const __core=t=>t?[t.type,t.date,t.amount,t.accountId,t.toAccountId||""].join("|"):"なし";
@@ -12665,6 +12674,7 @@ async function auditRealCheck(){
   }finally{
    save=__orig2.save;render=__orig2.render;toast=__orig2.toast;markStage=__orig2.markStage;markStageSave=__orig2.markStageSave;
    celebrate=__orig2.celebrate;stashBeforeRestore=__orig2.stashBeforeRestore;idbClear=__orig2.idbClear;
+   syncAllScheduleNotify=__orig2.syncAllScheduleNotify;syncWaterNotify=__orig2.syncWaterNotify;syncDailyNotify=__orig2.syncDailyNotify;syncMoneyNotify=__orig2.syncMoneyNotify;
    window.alert=__origAlert;window.confirm=__origConfirm;
    ui.finForm=__uiSave2.finForm;ui.finFormOpen=__uiSave2.finFormOpen;ui.mealForm=__uiSave2.mealForm;ui.mealView=__uiSave2.mealView;
    ui.wiz=__uiSave2.wiz;tab=__uiSave2.tab;imageAudit.candidates=__candSave;
@@ -12681,7 +12691,7 @@ async function auditRealCheck(){
   add("監査自体 カロリー改変を検出",mealKcalOn(D)!==300,"kcal="+mealKcalOn(D));
   data=test;
  }catch(e){add("実行エラー",false,e&&e.message?e.message:e)}
- finally{data=real}
+ finally{data=real;auditDialogGuardEnd()}
  const hashAfter=auditDataHash(real);
  add("本物データ不変",hashBefore===hashAfter&&data===real,"hash "+hashBefore+" -> "+hashAfter);
  const pass=results.filter(x=>x.ok).length;
@@ -13264,6 +13274,19 @@ async function auditReal200Check(){
   const beforeUpdate=backupJSON();
   const afterUpdate=normalizeData(JSON.parse(beforeUpdate).data);
   add("保存","更新前バックアップから記録が戻る",afterUpdate.transactions.length===1&&afterUpdate.transactions[0].memo==="更新前","");
+  /* 監査が実際の復元経路を通っても、結果ポップアップを画面に残さない。
+     旧形式復元で初期フォルダが増えて「件数が違います」が出ていた再発防止 */
+  {
+   const __seenBefore=__auditDialogSeen.length;
+   auditDialogGuardStart();
+   showBackupCountsPopup("復元しましたが、件数が違います",backupCounts(test),"監査中の表示検査");
+   const __up=document.getElementById("update-popup");
+   const __shown=!!(__up&&(__up.innerHTML||"").trim());
+   const __recorded=__auditDialogSeen.slice(__seenBefore).some(x=>x.includes("updatePopup:"));
+   auditDialogGuardEnd();
+   const __upAfter=document.getElementById("update-popup");
+   add("保存","監査中の復元結果ポップアップを画面に残さない",!__shown&&__recorded&&!(__upAfter&&(__upAfter.innerHTML||"").trim()),"表示"+__shown+" 記録"+__recorded);
+  }
 
   /* ---------- かんたん入力・検索 16件 ---------- */
   reset(100000);
@@ -14230,6 +14253,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.346","監査直後に「復元しましたが、件数が違います」が出る問題を修正。監査が実際の復元経路を通ったときの結果ポップアップを監査中は画面に出さず記録だけにし、終了後の残存検査にも追加。初期フォルダ追加などの移行で増える分は件数違いの警告にしない。監査中の復元で通知同期も止める"],
 ["2026年12月27日","v10.40.345","監査室の推定残り秒数をリアルタイムでカウントダウンし、進み具合バーも時間経過に合わせて伸ばすようにした。推定を超えたら「まもなく完了（推定を超えています）」と表示する"],
 ["2026年12月27日","v10.40.344","機械チェックの未測定6件（メモ長押し・連絡先詳細・連絡先長押しの通常／夜）を、監査用の一時メモ・連絡先を監査中だけ用意して測るようにした。本物データは触らず保存も止め、終了後に一時データを消す。シート内の星ボタンのタップ領域を44pxにした"],
 ["2026年12月27日","v10.40.343","監査室の検査中表示に横の進み具合バーと、あと何段階・推定残り秒数（前回の実行時間からの目安）を追加。実機監査で画面非表示判定により自動更新検査がFAILしたため、非表示では更新しない検査と表示状態を固定した安全画面検査に切り分けた"],
@@ -15859,8 +15883,13 @@ async function applyImport(text){
  ensureFields();
  const saved=save();
  const actual=backupCounts(data);
+ /* 初期フォルダ追加などの移行で増える分は「件数が違う」警告にしない。
+    復元前データに同じ正規化・移行を掛けた複製の件数を期待値にする。
+    ファイル自体の壊れは summary 件数・照合番号の検査で先に止めている */
+ let __expectedAfter=expected;
+ {const __cur=data;try{data=JSON.parse(JSON.stringify(obj.data));ensureFields();__expectedAfter=backupCounts(data)}catch(e){__expectedAfter=expected}data=__cur}
  const diffs=Object.keys(BACKUP_COUNT_LABELS)
-  .filter(k=>(Number(expected[k])||0)!==(Number(actual[k])||0))
+  .filter(k=>(Number(__expectedAfter[k])||0)!==(Number(actual[k])||0))
   .map(k=>BACKUP_COUNT_LABELS[k]+"：バックアップ "+(Number(expected[k])||0)+"件 → 復元後 "+(Number(actual[k])||0)+"件");
  if(saved){data.lastRestoreAt=new Date().toISOString();markStage(98);save();syncAllScheduleNotify();syncWaterNotify();syncDailyNotify();syncMoneyNotify()}
  render();
