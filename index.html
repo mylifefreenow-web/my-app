@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.302";
+const APP_VERSION="v10.40.303";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7026,7 +7026,7 @@ function schedColor(s){const cat=byId(data.schedCats,s.catId);return s.color||(c
 function schedTimeText(o){
  const s=o.sched,endD=s.endDate&&s.endDate>s.date?addDays(o.date,diffDays(s.date,s.endDate)):"";
  let t=s.allDay?"終日":s.time?s.time+(s.endTime?"-"+s.endTime:""):"時刻なし";
- if(endD)t+="（〜"+dateLabel(endD)+"）";
+ if(endD)t+="（〜"+(+endD.slice(5,7))+"/"+(+endD.slice(8,10))+"）";
  return t;
 }
 function schedRow(o){
@@ -12938,6 +12938,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.303","日付跨ぎを短くした"],
  ["2026年12月26日","v10.40.302","バッジをアイコン右上へ"],
  ["2026年12月26日","v10.40.301","メニューの説明を短くした"],
  ["2026年12月26日","v10.40.300","通知設定の見出し整理"],
