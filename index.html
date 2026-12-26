@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.275";
+const APP_VERSION="v10.40.276";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12939,6 +12939,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.276","鍵を初期化で消えないようにした"],
  ["2026年12月26日","v10.40.275","プレビューをメニューの下にした"],
  ["2026年12月26日","v10.40.274","楕円の文字を見えるようにした"],
  ["2026年12月26日","v10.40.273","ホームを一言にした"],
@@ -13728,15 +13729,15 @@ async function requestNotifyPermission(){
  }catch(e){toast("通知の許可でエラーになりました")}
  render();
 }
-function saveNotifyKey(){const el=$("notify-key");if(!el)return;if(data.notifyKey&&el.value.trim()!==data.notifyKey){toast("保存済みの鍵は上書きできません");render();return}data.notifyKey=el.value.trim();save();toast(data.notifyKey?"鍵を保存しました":"鍵を消しました");render()}
+function saveNotifyKey(){const el=$("notify-key");if(!el)return;if(data.notifyKey&&el.value.trim()!==data.notifyKey){toast("保存済みの鍵は上書きできません");render();return}data.notifyKey=el.value.trim();try{localStorage.setItem("mylife-notify-key",data.notifyKey)}catch(e){}save();if(data.notifyKey){alive(data.schedules).forEach(x=>syncScheduleNotify(x))}toast(data.notifyKey?"鍵を保存しました":"鍵を消しました");render()}
 async function osApi(method,path,payload){
- const key=(data.notifyKey||"").trim();if(!key)return null;
+ if(!data.notifyKey){try{data.notifyKey=localStorage.getItem("mylife-notify-key")||""}catch(e){}}const key=(data.notifyKey||"").trim();if(!key)return null;
  const auth=key.startsWith("Key ")?key:"Key "+key;
  const r=await fetch("https://api.onesignal.com"+path,{method,headers:{"Content-Type":"application/json","Authorization":auth},body:payload?JSON.stringify(payload):undefined});
  return r.json().catch(()=>null);
 }
 async function syncScheduleNotify(s){
- if(!s||!data.notifyKey||notifyPrefs().schedule===false)return;
+ if(!data.notifyKey){try{data.notifyKey=localStorage.getItem("mylife-notify-key")||""}catch(e){}}if(!s||!data.notifyKey||notifyPrefs().schedule===false)return;
  const old=s.notifyIds||[];s.notifyIds=[];
  for(const id of old){try{await osApi("DELETE","/notifications/"+id+"?app_id=946d77b9-5ad9-4314-823c-bd677681be8a")}catch(e){}}
  if(s.deletedAt){save();return}
@@ -13755,9 +13756,9 @@ async function syncScheduleNotify(s){
 }
 
 /* 買い物メモ連携: 非公開repo my-data の link/queue.json と link/balances.json */
-function saveLinkKey(){const el=$("link-key");if(!el)return;if(data.linkKey&&el.value.trim()!==data.linkKey){toast("保存済みの鍵は上書きできません");render();return}data.linkKey=el.value.trim();save();toast(data.linkKey?"鍵を保存しました":"鍵を消しました");render()}
+function saveLinkKey(){const el=$("link-key");if(!el)return;if(data.linkKey&&el.value.trim()!==data.linkKey){toast("保存済みの鍵は上書きできません");render();return}data.linkKey=el.value.trim();try{localStorage.setItem("mylife-link-key",data.linkKey)}catch(e){}save();toast(data.linkKey?"鍵を保存しました":"鍵を消しました");render()}
 async function ghLink(method,path,obj){
- const key=(data.linkKey||"").trim();if(!key)return null;
+ if(!data.linkKey){try{data.linkKey=localStorage.getItem("mylife-link-key")||""}catch(e){}}const key=(data.linkKey||"").trim();if(!key)return null;
  const r=await fetch("https://api.github.com/repos/mylifefreenow-web/my-data/contents/"+path,{method,headers:{Authorization:"Bearer "+key,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:obj?JSON.stringify(obj):undefined});
  if(r.status===404)return{missing:true};
  const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||r.status);return j;
