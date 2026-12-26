@@ -1558,7 +1558,7 @@ details.acc.fin-tint-b{background:color-mix(in srgb,var(--surface) 92%,#3da97c)}
 details.acc.fin-page[open]{position:fixed;inset:0;z-index:42;margin:0;border-radius:0;overflow-y:auto;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom))}
 details.acc.fin-page[open]>summary{position:sticky;top:0;background:var(--bg);z-index:5;padding:18px 4px 18px 150px;border-bottom:2px solid var(--line);font-size:20px}
 details.acc.fin-page[open]>summary::after{content:"✕ 閉じる";position:absolute;left:4px;top:50%;transform:translateY(-50%);width:auto;white-space:nowrap;word-break:keep-all;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:8px 18px;font-size:16px;font-weight:900}
-.tutorial-popup{position:fixed;left:16px;right:16px;top:calc(70px + env(safe-area-inset-top));z-index:500;background:#f6d9d6;color:#7a2e28;border-radius:18px;padding:16px;font-weight:900;font-size:18px;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.18)}.tutorial-popup small{color:#7a2e28;font-size:16px}.dow-sat{color:#007aff}.dow-sun{color:#d64545}.empty-guide{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:400;background:var(--surface);color:var(--ink);border:2px solid #ff9500;border-radius:18px;padding:20px 24px;font-size:18px;font-weight:800;text-align:center;line-height:1.6;box-shadow:0 12px 32px rgba(0,0,0,.22);cursor:pointer}.empty-guide small{color:var(--muted);font-size:16px}
+.tutorial-popup{position:fixed;left:16px;right:16px;top:calc(70px + env(safe-area-inset-top));z-index:500;background:#f6d9d6;color:#7a2e28;border-radius:18px;padding:16px;font-weight:900;font-size:18px;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.18)}.tutorial-popup small{color:#7a2e28;font-size:16px}.dow-sat{color:#007aff}.dow-sun{color:#d64545}.empty-guide{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:400;width:max-content;max-width:86vw;background:var(--surface);color:var(--ink);border:2px solid #ff9500;border-radius:18px;padding:20px 24px;font-size:18px;font-weight:800;text-align:center;line-height:1.6;box-shadow:0 12px 32px rgba(0,0,0,.22);cursor:pointer}.empty-guide small{color:var(--muted);font-size:16px}
 details.acc>summary .muted{font-size:17px}
 .row small{font-size:15px}
 .sheet-close{flex:none;white-space:nowrap;background:#d96a63;color:#fff;border:0;border-radius:999px;padding:10px 22px;font-size:18px;font-weight:900;cursor:pointer}
@@ -4155,7 +4155,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.219";
+const APP_VERSION="v10.40.220";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6567,7 +6567,7 @@ function homeHTML(){
  let h=headerHTML();
  /* お知らせはあるときだけ、メニューの上に小さく */
  h+='<div class="home-top">';
- if(homeEmpty()&&!ui._emptyGuideOff)h+='<div class="empty-guide" onclick="ui._emptyGuideOff=true;render()">アイコンがまだありません。<br>右上の「ウィジェット」から<br>ここに置くものを選べます。<br><small>タップで閉じる</small></div>';
+ if(homeEmpty()&&!ui._emptyGuideOff)h+='<button type="button" class="empty-guide" onclick="ui._emptyGuideOff=true;this.remove();render()">「ウィジェット」から<br>アイコンを選べます。<br><small>タップで閉じる</small></button>';
  h+=balanceGuideHTML();
  h+=fixedHomeLinkHTML();
  h+=draftNoticeHTML();
@@ -12899,6 +12899,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.220","空ホーム案内を短くタップで消えるようにした"],
  ["2026年12月26日","v10.40.219","空のホームにウィジェット案内を出した"],
  ["2026年12月26日","v10.40.218","ヘッダーの曜日を土青・日祝赤にした"],
  ["2026年12月26日","v10.40.217","チュートリアル成功を薄く読みやすくした"],
