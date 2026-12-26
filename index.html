@@ -4155,7 +4155,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.224";
+const APP_VERSION="v10.40.225";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4319,7 +4319,7 @@ function appHeadHTML(o){
   +tutorialBannerHTML()+'</div>'+(o.back?"":pageGuideHTML());
 }
 function menuBtnHTML(){
- return '<button type="button" class="menubtn" aria-label="メニューを開く" onclick="openDrawer()">☰</button>';
+ return '<button type="button" class="menubtn'+((typeof tab!=="undefined"&&tab==="home"&&typeof homeEmpty==="function"&&homeEmpty()&&!ui._emptyGuideOff)?" tutorial-glow":"")+'" aria-label="メニューを開く" onclick="openDrawer()">☰</button>';
 }
 function checkNewVersion(){try{fetch(location.pathname+"?vcheck="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/APP_VERSION="(v[0-9.]+)"/);if(m&&m[1]!==APP_VERSION&&!ui._newVer){ui._newVer=m[1];reloadFresh()}}).catch(()=>{})}catch(e){}}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.save().catch(()=>{})}catch(e){}
@@ -4327,7 +4327,7 @@ setTimeout(checkNewVersion,3000);setInterval(checkNewVersion,60000);document.add
 function headMenuHTML(){
  const bs="border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px;font-weight:700;line-height:1.15;padding:2px 10px;white-space:nowrap;border-radius:999px;cursor:pointer";
  return '<div class="col-end"><button type="button" style="'+bs+(ui._newVer?';background:#34c759;color:#fff;border-color:#34c759':'')+'" aria-label="バージョンと更新" onclick="go(&#39;version&#39;)">'+(ui._newVer?"更新してください":APP_VERSION)+'</button>'
-  +'<button type="button" class="'+((typeof tab!=="undefined"&&tab==="home"&&homeEmpty()&&!ui._emptyGuideOff)?"tutorial-glow":"")+'" style="'+bs+'" onclick="go(&#39;widgetroom&#39;)">ウィジェット</button>'+((typeof tab!=="undefined"&&tab==="home"&&homeEmpty()&&!ui._emptyGuideOff)?'<button type="button" class="tutorial-glow" style="'+bs+'" onclick="go(&#39;settings&#39;)">設定</button>':"")+'</div>';
+  +'<button type="button" class="'+((typeof tab!=="undefined"&&tab==="home"&&homeEmpty()&&!ui._emptyGuideOff)?"tutorial-glow":"")+'" style="'+bs+'" onclick="go(&#39;widgetroom&#39;)">ウィジェット</button>'+'</div>';
 }
 function healthPageHTML(){
  return appHeadHTML({title:"体調・睡眠"})+'<div class="pb-safe">'+conditionCardHTML()+sleepCardHTML()+'</div>';
@@ -12899,6 +12899,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.225","空ホームで左上とウィジェットを光らせた"],
  ["2026年12月26日","v10.40.224","空ホームで設定とウィジェットを光らせた"],
  ["2026年12月26日","v10.40.223","初期化時はドック以外OFFにした"],
  ["2026年12月26日","v10.40.222","空ホーム案内がタップで動かないようにした"],
