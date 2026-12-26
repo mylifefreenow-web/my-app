@@ -1706,7 +1706,7 @@ html[data-theme=dark] .nav{background:rgba(28,28,30,.85)}
 .homewater-track{flex:0 1 42%;height:12px;background:#e3e8f0;border-radius:99px;}
 .homewater-track i{display:block;height:100%;width:var(--p,0%);background:#4aa3c7;}
 .homewater-btn{flex:1;min-width:44px;min-height:44px;border:0;border-radius:999px;background:#eef1f6;color:#263146;font-size:22px;font-weight:700}
-.homewater-btn.plus{background:#e5736b;color:var(--pal-ffffff)}
+.homewater-btn.plus{background:var(--ios-bg);color:var(--ios-blue)}
 /* v10.28.31: 水ノルマ線 */
 .homewater-track{position:relative;overflow:visible}
 .homewater-track i{border-radius:99px}
@@ -3190,7 +3190,7 @@ function debtHTML(){
   +'<div><small>返済済み</small><b class="pos u-fs20" >'+yenHTML(st.paid)+'</b></div>'
   +'<div><small>残り</small><b class="'+(st.remain>0? "neg u-fs20":"pos u-fs20")+'">'+yenHTML(st.remain)+'</b></div></div>'
   +(st.remain<=0&&st.principal>0?'<p class="weight-800">完済しています</p>':"")
-  +'<div class="btns"><input type="text" inputmode="numeric" id="debt-principal" value="'+esc(fmtAmt(st.principal))+'" placeholder="元金（円）" class="field-flex-160 debt-input" oninput="fmtMoney(this)">'
+  +'<div class="btns"><input type="text" inputmode="numeric" id="debt-principal" aria-label="元金（円）" value="'+esc(fmtAmt(st.principal))+'" placeholder="元金（円）" class="field-flex-160 debt-input" oninput="fmtMoney(this)">'
   +'<button type="button" class="btn" onclick="saveDebtPrincipal()">元金を保存</button></div>'
   +'<p class="muted u-mt4">利息はなしで計算しています。</p></div>';
  /* かんたん入力のアドバイス */
@@ -3199,13 +3199,13 @@ function debtHTML(){
  h+='<details class="acc"'+(st.remain>0?" open":"")+'><summary>返済シミュレーション</summary><div class="inner">'
   +'<div class="field"><span>毎月いくら返す？</span>'
   +debtAmountScrollHTML(simMonthly,"setDebtSimMonthly({v})")
-  +'<input type="text" inputmode="numeric" id="debt-sim-monthly" class="debt-input" value="'+esc(fmtAmt(simMonthly||""))+'" placeholder="毎月の返済額（円）" oninput="fmtMoney(this)" onchange="setDebtSimMonthly(Math.round(parseAmt(this.value))||0)"></div>'
+  +'<input type="text" inputmode="numeric" id="debt-sim-monthly" aria-label="毎月の返済額（円）" class="debt-input" value="'+esc(fmtAmt(simMonthly||""))+'" placeholder="毎月の返済額（円）" oninput="fmtMoney(this)" onchange="setDebtSimMonthly(Math.round(parseAmt(this.value))||0)"></div>'
   +(st.remain<=0?'<p class="weight-800">残りはないので、返済は完了しています。</p>'
     :simMonthly>0?'<p class="margin-6">毎月 <b>'+yen(simMonthly)+'</b> 返すと、<b>'+debtDurationLabel(monthsForMonthly)+'</b>（'+monthsForMonthly+'回）で完済、'+debtPayoffLabel(monthsForMonthly)+'の見込みです。</p>'
     :'<p class="muted">毎月の返済額を入れると、完済までの期間が出ます。</p>')
   +'<div class="field"><span>何ヶ月で返したい？</span>'
   +'<select onchange="setDebtSimMonths(Number(this.value))">'+[12,24,36,60].map(v=>'<option value="'+v+'"'+(simMonthsInput===v?" selected":"")+">"+debtDurationLabel(v)+"</option>").join("")+"</select>"
-  +'<input type="text" inputmode="numeric" id="debt-sim-months" class="debt-input" value="'+esc(simMonthsInput||"")+'" placeholder="期間（ヶ月）" onchange="setDebtSimMonths(Math.round(parseAmt(this.value))||0)"></div>'
+  +'<input type="text" inputmode="numeric" id="debt-sim-months" aria-label="期間（ヶ月）" class="debt-input" value="'+esc(simMonthsInput||"")+'" placeholder="期間（ヶ月）" onchange="setDebtSimMonths(Math.round(parseAmt(this.value))||0)"></div>'
   +(st.remain>0&&simMonthsInput>0?'<p class="margin-6">'+debtDurationLabel(simMonthsInput)+'で返すなら、毎月 <b>'+yen(monthlyForMonths)+'</b> くらいです。</p>':"")
   +'</div></details>';
  h+='<button type="button" class="btn primary full mb-12" onclick="openDebtAdd()">＋ 返済を記録する</button>';
@@ -4007,7 +4007,7 @@ function accessCounterHTML(){
  h+='<p class="muted">公開URLを、記録のない端末が開いた回数の目安です。1つの端末では1日1回だけ数えます。</p>';
  h+='<p class="muted">数えるのは回数だけで、予定・お金・メモなどの記録は送りません。botなどで増えることもあります。</p>';
  h+='<p class="muted">'+(owner?"この端末は自分として数えていません。":"この端末は、まだ自分として登録されていません。")+'</p>';
- h+='<button type="button" class="btn primary full" onclick="loadAccessCounts()">アクセス数を見る</button>';
+ h+='<button type="button" class="btn full" onclick="loadAccessCounts()">アクセス数を見る</button>';
  if(!owner)h+='<button type="button" class="btn full u-mt10"  onclick="markOwnerDevice()">この端末は自分として数えない</button>';
  h+='<p class="muted pre-line-top" id="access-count-result"></p>';
  return h+"</div></details>";
@@ -4028,7 +4028,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.339";
+const APP_VERSION="v10.40.340";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4266,7 +4266,7 @@ function conditionCardHTML(){
  const score=todayRec?todayRec.score:0;
  return '<div class="card"><p>今日の体調スコア</p><div class="row-gap8">'
   +[1,2,3,4,5].map(n=>'<button type="button" class="chip'+(score===n?" on":"")+'" onclick="saveCondition('+n+')">'+n+'</button>').join("")
-  +'</div><textarea id="cond-memo" rows="3" class="full-top10" placeholder="一言メモ">'+esc(todayRec?todayRec.memo||"":"")+'</textarea>'
+  +'</div><textarea id="cond-memo" aria-label="一言メモ" rows="3" class="full-top10" placeholder="一言メモ">'+esc(todayRec?todayRec.memo||"":"")+'</textarea>'
   +'<button type="button" class="btn primary full" onclick="saveCondition()">保存</button></div>';
 }
 function saveCondition(score){
@@ -5559,7 +5559,7 @@ function timelineHTML(){
 function searchHTML(){
  return appHeadHTML({title:"🔍 横断検索",sub:"メモ・予定・お金・連絡帳・Todo"})
   +'<div class="card"><h2 class="h2">探す言葉'+helpBtn("globalSearch")+"</h2>"+helpBox("globalSearch")
-  +'<input type="text" id="global-search" placeholder="例：タバコ、病院、牛乳" value="'+esc(ui.searchQuery||"")+'" oninput="ui.searchQuery=this.value;renderSearchResults()">'
+  +'<input type="text" id="global-search" aria-label="探す言葉" placeholder="例：タバコ、病院、牛乳" value="'+esc(ui.searchQuery||"")+'" oninput="ui.searchQuery=this.value;renderSearchResults()">'
   +'<label>種類<select onchange="ui.searchKind=this.value;render()">'+[["all","全部"],["memotodo","メモ"],["schedule","予定"],["meal","食事"],["exercise","運動"],["transaction","お金"],["contact","連絡帳"]].map(([id,name])=>'<option value="'+id+'"'+((ui.searchKind||"all")===id?" selected":"")+'>'+name+"</option>").join("")+"</select></label>"
   +'<label>期間<select onchange="ui.searchPeriod=this.value;render()">'+[["all","期間：全部"],["week","今週"],["month","今月"],["3month","3ヶ月"],["half","半年"],["year","今年"]].map(([id,name])=>'<option value="'+id+'"'+((ui.searchPeriod||"all")===id?" selected":"")+'>'+name+"</option>").join("")+"</select></label></div>"
   +'<div id="search-results">'+searchResultsHTML()+"</div>";
@@ -5821,7 +5821,7 @@ function sleepCardHTML(){
   +'<div class="btns align-end">'
   +'<label class="field field-wide"><span>起きた日</span><input type="date" id="wake-date" value="'+esc(d.wakeDate)+'"></label>'
   +'<label class="field field-time"><span>起きた時刻</span><input type="time" id="wake-time" value="'+esc(d.wakeTime)+'"></label></div>'
-  +'<div class="btns"><button type="button" class="btn primary" onclick="saveSleepLog()">'+(d.id?"保存する":"記録する")+'</button>'
+  +'<div class="btns"><button type="button" class="btn" onclick="saveSleepLog()">'+(d.id?"保存する":"記録する")+'</button>'
   +(d.id?'<button type="button" class="btn" onclick="cancelSleepEdit()">キャンセル</button>':"")
   +'</div></div>';
  const list=sleepLogsData().slice().sort((a,b)=>(b.wakeDate+b.wakeTime).localeCompare(a.wakeDate+a.wakeTime)).slice(0,7);
@@ -6415,7 +6415,7 @@ function homeAppGridHTML(layout){
  if(ui.folderOpen){
   const f=homeFolders().find(v=>v.id===ui.folderOpen);
   if(f)sheet='<div class="fullscreen-panel"><h3>'+esc(f.name||"フォルダ")+'</h3>'
-   +'<input id="folder-name" value="'+esc(f.name||"")+'" placeholder="フォルダ名" class="input-full">'
+   +'<input id="folder-name" aria-label="フォルダ名" value="'+esc(f.name||"")+'" placeholder="フォルダ名" class="input-full">'
    +'<div class="flex-row-gap"><button type="button" class="btn u-flex1"  onclick="saveFolderName(&#39;'+f.id+'&#39;)">名前を保存</button>'
    +'<button type="button" class="btn u-flex1"  onclick="saveFolderName(&#39;'+f.id+'&#39;,true)">名前を削除</button></div>'
    +'<div class="home-app-grid">'
@@ -7556,7 +7556,7 @@ if(f.inputKind)h+='<div class="quickadd-full" role="dialog"><div class="quickadd
  else h+='<div class="meal-guide"><b>食べ物か飲み物を選んでください</b><p class="muted u-mt4">選んだあとに品名とカロリーを入力できます。</p></div>';
  if(f.items.length)h+=mealItemsGroupedHTML(f);
  else h+=emptyHTML("まだ何も入っていません。");
- if(f.inputKind)h+='<div class="btns"><input type="text" id="mf-manual-name" list="food-name-list" placeholder="手動：品名" class="field-flex-wide">'+datalistHTML("food-name-list",foodNameSuggestions())+'<input type="number" inputmode="numeric" id="mf-manual-kcal" placeholder="kcal" class="field-flex-small"><button class="btn" onclick="addManualItem()">追加</button></div>';
+ if(f.inputKind)h+='<div class="btns"><input type="text" id="mf-manual-name" aria-label="品名" list="food-name-list" placeholder="手動：品名" class="field-flex-wide">'+datalistHTML("food-name-list",foodNameSuggestions())+'<input type="number" inputmode="numeric" id="mf-manual-kcal" aria-label="カロリー" placeholder="kcal" class="field-flex-small"><button class="btn" onclick="addManualItem()">追加</button></div>';
  if(f.inputKind)h+=numPadHTML("mf-manual-kcal",{label:"カロリー"});
  h+='<div class="formactions">'
   +'<button type="button" class="btn '+(f.items.length?'primary ':'')+'full" onclick="saveMeal()">'+(f.id?"保存する":"登録して終わる")+"</button>"
@@ -8174,7 +8174,7 @@ function financeDataHTML(ym,ms){
    +(foodUsed>data.budgetFood?'<p class="error-margin">⚠️ 食費予算を '+yen(foodUsed-data.budgetFood)+' 超えています</p>':"")
    +(cartFood?'<p class="muted">買い物カートの食費 '+yen(cartFood)+' を確定すると、残りは '+yen(data.budgetFood-foodUsed-cartFood)+' になります。</p>':"");
  }else h+='<p class="muted">今月の食費は '+yen(foodUsed)+' です。月予算を設定すると残りが分かります。</p>';
- h+='<div class="btns"><input type="text" inputmode="numeric" id="fin-budget-food" value="'+esc(fmtAmt(data.budgetFood||""))+'" placeholder="食費の月予算（円）" class="field-flex-160" oninput="fmtMoney(this)">'
+ h+='<div class="btns"><input type="text" inputmode="numeric" id="fin-budget-food" aria-label="食費の月予算（円）" value="'+esc(fmtAmt(data.budgetFood||""))+'" placeholder="食費の月予算（円）" class="field-flex-160" oninput="fmtMoney(this)">'
   +'<button class="btn" onclick="saveFoodBudget()">予算を保存</button></div></div>';
  h+="</div></details></div></div></details>";
  const txs=alive(data.transactions).filter(t=>t.date.startsWith(ym))
@@ -8420,7 +8420,7 @@ function finFormHTML(){
    h+='<div class="grid2"><label class="field"><span>家賃（円）</span><input type="text" inputmode="numeric" id="ff-rent" value="'+esc(fmtAmt(f.rent))+'" oninput="ui.finForm.rent=fmtMoney(this);updateFinBar()"></label>'
     +'<label class="field"><span>管理費（円）</span><input type="text" inputmode="numeric" id="ff-kanri" value="'+esc(fmtAmt(f.kanri))+'" oninput="ui.finForm.kanri=fmtMoney(this);updateFinBar()"></label></div>';
   }else{
-   h+='<input type="text" inputmode="numeric" id="ff-amount" value="'+esc(fmtAmt(f.amount))+'" placeholder="金額" oninput="ui.finForm.amount=fmtMoney(this);updateFinBar()">';
+   h+='<input type="text" inputmode="numeric" id="ff-amount" aria-label="金額" value="'+esc(fmtAmt(f.amount))+'" placeholder="金額" oninput="ui.finForm.amount=fmtMoney(this);updateFinBar()">';
    h+=numPadHTML("ff-amount",{money:true,label:"テンキー",tenkey:true});
   }
   
@@ -10252,7 +10252,7 @@ function wizHTML(){
  if(step.type==="text"||step.type==="number"){
   if(step.options&&step.options.length)h+='<div class="'+(step.scroll?"scrollrow":"chips")+' mt-10">'
    +step.options.map(o=>'<button type="button" class="chip" style="--c:'+(o.color||"#e09a4e")+'" onclick="wizPick('+o.id+')">'+esc(o.label)+"</button>").join("")+"</div>";
-  h+='<div class="btns u-mt8" ><input type="'+(step.unit==="円"?"text":step.type==="number"?"number":"text")+'"'+(step.unit==="円"?' inputmode="numeric"':"")+' id="wiz-input" placeholder="'+esc(step.placeholder||(step.unit?"例：850":""))+'" class="field-flex-150" oninput="ui.wizTyping='+(step.unit==="円"?"fmtMoney(this)":"this.value")+';updateWizBar()">'
+  h+='<div class="btns u-mt8" ><input type="'+(step.unit==="円"?"text":step.type==="number"?"number":"text")+'"'+(step.unit==="円"?' inputmode="numeric"':"")+' id="wiz-input" aria-label="入力" placeholder="'+esc(step.placeholder||(step.unit?"例：850":""))+'" class="field-flex-150" oninput="ui.wizTyping='+(step.unit==="円"?"fmtMoney(this)":"this.value")+';updateWizBar()">'
    +'</div>';
   wizNextBtn='<button class="btn primary" onclick="wizNextText()">次へ ›</button>';
 
@@ -10767,7 +10767,7 @@ function memoMainHTML(){
   +'<button class="btn" aria-label="設定" onclick="ui.memoView=\'settings\';render()">⚙️</button></div>';
  if(!inFolder){
  h+=memoTodoSegHTML();
- h+='<div class="mm-search"><input type="search" id="memo-q" placeholder="'+(isListPage?"リストを検索（名前・中身・#タグ）":"検索（フォルダ名・タイトル・本文・#タグ）")+'" value="'+esc(ui.memoQuery||"")+'" '
+ h+='<div class="mm-search"><input type="search" id="memo-q" aria-label="検索" placeholder="'+(isListPage?"リストを検索（名前・中身・#タグ）":"検索（フォルダ名・タイトル・本文・#タグ）")+'" value="'+esc(ui.memoQuery||"")+'" '
    +'oninput="ui.memoQuery=this.value;render();const e=document.getElementById(\'memo-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}">'
   +'<button class="btn" aria-label="設定" onclick="ui.memoView=\'settings\';render()">⚙️</button></div>';
  }
@@ -11073,7 +11073,7 @@ function noteEditorHTML(){
  let h=appHeadHTML({title:isList?"📋 リスト":"📒 メモ",back:"closeNoteEditor()"});
  h+='<div class="mm-editor">';
  h+='<div class="btns mm-editor-head">'
-  +'<input type="text" class="mm-title flex-2-min" id="mm-title" placeholder="タイトル" value="'+esc(n.title||"")+'" '
+  +'<input type="text" class="mm-title flex-2-min" id="mm-title" aria-label="タイトル" placeholder="タイトル" value="'+esc(n.title||"")+'" '
   +(locked?"readonly":"")+' oninput="memoTitleInput(this)" onfocus="memoTitleFocus(this)">'
   +'<span class="mm-save-badge" id="mm-savestate"></span>'
   +'<button class="btn u-flexnone"  onclick="trashMemoItem(\'note\',\''+n.id+'\')">🗑</button></div>';
@@ -11100,7 +11100,7 @@ function noteEditorHTML(){
  if(isList){
   const cat=(byId(data.memoCats||[],n.catId)||{}).name;
   if(cat)h+='<p class="muted">カテゴリ：'+esc(cat)+(n.fromTpl?"（定番リストから作成）":"")+"</p>";
-  h+='<div class="btns"><input type="text" id="mm-item-new" placeholder="項目を追加" class="field-flex-160" '
+  h+='<div class="btns"><input type="text" id="mm-item-new" aria-label="項目を追加" placeholder="項目を追加" class="field-flex-160" '
    +(locked?"disabled":"")+' onkeydown="if(event.key===\'Enter\'&&!event.isComposing)listAddItem()">'
    +'<button class="btn primary" onclick="listAddItem()"'+(locked?" disabled":"")+'>追加</button></div>';
   const items=[...(n.items||[]).map((it,i)=>({it,i})).filter(x=>!x.it.c),
@@ -11850,7 +11850,7 @@ function contactSheetHTML(){
 }
 function setContactCatTemplate(id,v){const c=byId(data.contactCats,id);if(!c)return;c.templateType=v;save();toast('保存しました');render()}
 function setContactCatFolder(id,v){const c=byId(data.contactCats,id);if(!c)return;c.defaultFolderId=v;save();toast('保存しました');render()}
-function contactCatSettingsHTML(){return '<div class="card"><p class="muted">カテゴリ管理</p><div class="btns"><input id="cat-new" placeholder="新しいカテゴリを追加"><button class="btn" onclick="addContactCat(document.getElementById(\'cat-new\').value)">保存</button></div>'+ensureContactCats().map(c=>'<div class="btns"><input id="cat-'+c.id+'" value="'+esc(c.name)+'"><button class="btn" onclick="renameContactCat(\''+c.id+'\',document.getElementById(\'cat-'+c.id+'\').value)">保存</button><button class="btn" onclick="moveContactCat(\''+c.id+'\',-1)">↑</button><button class="btn" onclick="moveContactCat(\''+c.id+'\',1)">↓</button><button class="btn" onclick="deleteContactCat(\''+c.id+'\')">削除</button><select onchange="setContactCatTemplate(\''+c.id+'\',this.value)"><option value="facility"'+(c.templateType!=="sns"?" selected":"")+'>施設・お店</option><option value="sns"'+(c.templateType==="sns"?" selected":"")+'>SNS・個人</option></select><select onchange="setContactCatFolder(\''+c.id+'\',this.value)"><option value="">既定フォルダなし</option>'+aliveFolders("contacts").map(f=>'<option value="'+f.id+'"'+(c.defaultFolderId===f.id?" selected":"")+">"+esc(folderPath(f.id))+"</option>").join("")+'</select></div>').join("")+'</div>'}
+function contactCatSettingsHTML(){return '<div class="card"><p class="muted">カテゴリ管理</p><div class="btns"><input id="cat-new" aria-label="新しいカテゴリ" placeholder="新しいカテゴリを追加"><button class="btn" onclick="addContactCat(document.getElementById(\'cat-new\').value)">保存</button></div>'+ensureContactCats().map(c=>'<div class="btns"><input id="cat-'+c.id+'" value="'+esc(c.name)+'"><button class="btn" onclick="renameContactCat(\''+c.id+'\',document.getElementById(\'cat-'+c.id+'\').value)">保存</button><button class="btn" onclick="moveContactCat(\''+c.id+'\',-1)">↑</button><button class="btn" onclick="moveContactCat(\''+c.id+'\',1)">↓</button><button class="btn" onclick="deleteContactCat(\''+c.id+'\')">削除</button><select onchange="setContactCatTemplate(\''+c.id+'\',this.value)"><option value="facility"'+(c.templateType!=="sns"?" selected":"")+'>施設・お店</option><option value="sns"'+(c.templateType==="sns"?" selected":"")+'>SNS・個人</option></select><select onchange="setContactCatFolder(\''+c.id+'\',this.value)"><option value="">既定フォルダなし</option>'+aliveFolders("contacts").map(f=>'<option value="'+f.id+'"'+(c.defaultFolderId===f.id?" selected":"")+">"+esc(folderPath(f.id))+"</option>").join("")+'</select></div>').join("")+'</div>'}
 function contactsHTML(){
  const curId=validFolderId(ui.contactFolderId,"contacts")?ui.contactFolderId:"";
  if(ui.contactFolderId&&!curId)ui.contactFolderId="";
@@ -11873,7 +11873,7 @@ function contactsHTML(){
  let h='<div class="mm-screen ct-screen"><div class="mm-fixed-top">'+pageHeadHTML("📇","連絡帳","フォルダの中に連絡先を作ります");
  if(!inFolder)h+='<div class="seg memotodo-seg" role="tablist"><button type="button" class="'+((ui.contactSeg||"folder")==="folder"?"on":"")+'" onclick="ui.contactSeg=\'folder\';render()">フォルダ</button><button type="button" class="'+(ui.contactSeg==="contact"?"on":"")+'" onclick="ui.contactSeg=\'contact\';render()">連絡先</button></div>';
  if(!inFolder){
- h+='<div class="mm-search"><input type="search" id="contact-q" placeholder="名前・電話番号・住所・担当者・URLで検索" value="'+esc(ui.contactQuery||"")+'" '
+ h+='<div class="mm-search"><input type="search" id="contact-q" aria-label="連絡先を検索" placeholder="名前・電話番号・住所・担当者・URLで検索" value="'+esc(ui.contactQuery||"")+'" '
   +'oninput="ui.contactQuery=this.value;render();const e=document.getElementById(\'contact-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}"><button type="button" class="btn" aria-label="連絡帳の設定" onclick="ui.contactSettings=!ui.contactSettings;render()">⚙️</button></div>';
 
  }
@@ -12377,9 +12377,9 @@ function auditCopyGenre(k){const t=auditAdvice(ui.auditResult).filter(x=>x.inclu
 function auditCopyAll(){const t=auditAdvice(ui.auditResult).join("\n");if(navigator.clipboard)navigator.clipboard.writeText(t);toast("コピーしました")}
 function auditFilterSet(v){if(ui._auditRunning)return;ui.auditFilter=v;render()}
 let __wakeLock=null,__autoAuditLog=[],__lastAuditText='',__lastAggObj=null,__lastAuditResult=null,__lastAuditLogTag='',__lastAuditResults=[];
-/* 静的Lint基準値（v10.40.339時点の現在の数）。増えたらFAIL。直したら基準も下げること。
+/* 静的Lint基準値（v10.40.340時点の現在の数）。増えたらFAIL。直したら基準も下げること。
    cssColor=style内の直書きカラー件数、important=全体の件数、inline=インライン指定の件数 */
-const AUDIT_LINT_BASELINE={cssColor:220,important:146,inline:68};
+const AUDIT_LINT_BASELINE={cssColor:219,important:146,inline:68};
 /* 重複IDの既知例外（理由付き）。ここにない静的重複IDはFAIL */
 const AUDIT_DUP_ID_EXCEPTIONS={"mm-url-open":"編集画面と表示画面で別画面・条件分岐のため同時表示なし"};
 function formatAuditLog(results){const lines=['<AUDIT_LOG>','注記: save範囲はフォルダ完了保存まで含む（ステップ最終行より+1になる）'];let prevEnd=null;for(const r of results){const start=(r.saveSeq&&r.saveSeq[0]!=null)?r.saveSeq[0]:'-',end=(r.saveSeq&&r.saveSeq.length&&r.saveSeq[r.saveSeq.length-1]!=null)?r.saveSeq[r.saveSeq.length-1]:'-';const gap=(prevEnd!==null&&typeof start==='number'&&start-prevEnd!==1)?('prev+'+(start-prevEnd)):'none';const st=r.stopped?'STOP':(r.errors&&r.errors.length)?'FAIL':(r.warnings&&r.warnings.length)?'WARN':'OK';lines.push('['+r.folder+'] '+st+' '+r.done+'/'+r.total+' err='+((r.errors||[]).length)+' warn='+((r.warnings||[]).length)+' save='+start+'..'+end+' gap='+gap+' last='+(r.lastTransition||'-'));if(gap!=='none')lines.push('  GAP: '+start+' vs '+prevEnd);(r.errors||[]).forEach(e=>lines.push('  ERR: '+e));(r.warnings||[]).forEach(w=>lines.push('  WARN: '+w));if(typeof end==='number')prevEnd=end;}lines.push('</AUDIT_LOG>');return lines.join('\n')}
@@ -13552,6 +13552,42 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    });
    const __heads=[...scope.querySelectorAll('h1,h2,.app-sheet-head b')].map(e=>(e.innerText||'').trim()).filter(Boolean);
    __heads.forEach((t,i)=>{if(__heads.indexOf(t)!==i)fails.push(label+': 二重表示 タイトル「'+t.slice(0,16)+'」')});
+   /* ルール50判定追加（v10.40.340）: 角丸・色・シート・主役・共通クラス・アイコン・ドック・ラベル・金額・トグル・矢印・空画面・バッジ */
+   const __vis=e=>{let n=e;while(n&&n!==document.body){const st=getComputedStyle(n);if(st.display==='none'||st.visibility==='hidden')return false;n=n.parentElement}return true};
+   const __rgb=c=>{const m=String(c).match(/[\d.]+/g);return m?m.map(Number):null};
+   const __isBlue=c=>{const v=__rgb(c);return v&&v[2]>120&&v[2]>v[0]+40&&v[2]>v[1]+20};
+   const __isRed=c=>{const v=__rgb(c);return v&&v[0]>150&&v[0]>v[1]+60&&v[0]>v[2]+60};
+   const __isGreen=c=>{const v=__rgb(c);return v&&v[1]>110&&v[1]>v[0]+40&&v[1]>v[2]+30};
+   const __night=label.startsWith('夜/');
+   textEls.forEach(e=>{if(![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))return;const ff=getComputedStyle(e).fontFamily;if(ff&&!/-apple-system|BlinkMacSystemFont/.test(ff))fails.push(label+': ルール1 フォント未統一 '+ff.slice(0,40)+' '+(e.innerText||'').trim().slice(0,12))});
+   [...scope.querySelectorAll('.card')].filter(__vis).forEach(e=>{if(sheetRoot&&(e===sheetRoot||e.parentElement===sheetRoot))return;/* シート直下の.cardはシート本体（全画面）でカードではない */const st=getComputedStyle(e);const r=parseFloat(st.borderRadius);if(!isNaN(r)&&(r<10||r>16))fails.push(label+': ルール3 カード角丸'+st.borderRadius+' ['+e.className+']');
+    if(!__night&&!e.classList.contains('yellow')){const v=__rgb(st.backgroundColor);if(v&&(v[0]<245||v[1]<245||v[2]<245))fails.push(label+': ルール4 カードが白でない '+st.backgroundColor+' ['+e.className+']')}});
+   if(!__night&&!sheetRoot){const v=__rgb(getComputedStyle(document.body).backgroundColor);if(v&&!(v[0]>=225&&v[1]>=225&&v[2]>=225))fails.push(label+': ルール4 背景が薄くない '+getComputedStyle(document.body).backgroundColor)}
+   [...scope.querySelectorAll('.row')].filter(__vis).forEach(e=>{const st=getComputedStyle(e);const bw=parseFloat(st.borderBottomWidth);if(bw>1)fails.push(label+': ルール4 区切り線が太い '+st.borderBottomWidth+'「'+(e.innerText||'').trim().slice(0,12)+'」')});
+   const __btns=[...scope.querySelectorAll('button')].filter(__vis);
+   const __prim=__btns.filter(e=>e.classList.contains('primary'));
+   if(__prim.length>1)fails.push(label+': ルール8 主役が'+__prim.length+'つ（'+__prim.map(e=>(e.innerText||'').trim().slice(0,12)).join('／')+'）');
+   __btns.forEach(e=>{const t=(e.innerText||e.getAttribute('aria-label')||'').trim();const st=getComputedStyle(e);const r=e.getBoundingClientRect();
+    if(!String(e.className).trim()&&!e.closest('#nav,.seg,.segment,.col-end'))fails.push(label+': ルール8 共通クラスなしボタン「'+t.slice(0,12)+'」');
+    if(__isBlue(st.backgroundColor)&&r.width>=160&&r.height>=44&&!e.classList.contains('on'))fails.push(label+': ルール5 青の大きな塗りつぶし「'+t.slice(0,12)+'」'+Math.round(r.width)+'x'+Math.round(r.height));
+    if(e.matches('.colorbtn,.mm-colorbtn,.todo-color'))return;
+    const redOk=/削除|ゴミ箱|警告|中止|エラー|不足|期限切れ|危険/.test(t)||e.classList.contains('danger')||e.classList.contains('delete');
+    if((__isRed(st.backgroundColor)||__isRed(st.color))&&!redOk)fails.push(label+': ルール6 赤の用途外「'+t.slice(0,12)+'」['+e.className+']');
+    const greenOk=e.closest('.switch,.toggle')||e.classList.contains('on')||/完了|済|成功|達成/.test(t);
+    if((__isGreen(st.backgroundColor)||__isGreen(st.color))&&!greenOk)fails.push(label+': ルール6 緑の用途外「'+t.slice(0,12)+'」['+e.className+']')});
+   if(sheetRoot){const st=getComputedStyle(sheetRoot);const v=__rgb(st.backgroundColor);if(v&&v.length>3&&v[3]<1)fails.push(label+': ルール7 シート背景が不透明でない '+st.backgroundColor);
+    const sr=sheetRoot.getBoundingClientRect();if(sr.width>0&&sr.width<innerWidth*0.9)fails.push(label+': ルール7 シート幅が全画面でない '+Math.round(sr.width)+'/'+innerWidth);
+    [...sheetRoot.querySelectorAll('.app-sheet-head b,.quickadd-head b,.formhead h2')].filter(e=>__vis(e)&&(e.innerText||'').trim()).forEach(t=>{const ts=getComputedStyle(t);if((parseInt(ts.fontWeight,10)||400)<700)fails.push(label+': ルール7 シートタイトルが太字でない「'+(t.innerText||'').trim().slice(0,12)+'」');if(ts.textAlign!=='center')fails.push(label+': ルール7 シートタイトルが中央でない「'+(t.innerText||'').trim().slice(0,12)+'」 align='+ts.textAlign)})}
+   const __strokes=new Set();[...scope.querySelectorAll('svg')].filter(__vis).forEach(e=>{[e,...e.querySelectorAll('[stroke-width]')].forEach(n=>{const v=n.getAttribute&&n.getAttribute('stroke-width');if(v)__strokes.add(v)})});
+   if(__strokes.size>1)fails.push(label+': ルール9 アイコン線の太さが複数 '+[...__strokes].join('/'));
+   if(!sheetRoot){const nav=document.getElementById('nav');if(nav&&__vis(nav)&&getComputedStyle(nav).position!=='fixed')fails.push(label+': ルール10 ドックが固定でない position='+getComputedStyle(nav).position)}
+   [...scope.querySelectorAll('input,textarea')].filter(__vis).forEach(e=>{if(!e.placeholder)return;if(e.getAttribute('aria-label')||e.closest('label')||(e.id&&document.querySelector('label[for="'+e.id+'"]')))return;fails.push(label+': ルール12 ラベルなし入力「'+e.placeholder.slice(0,16)+'」')});
+   [...scope.querySelectorAll('[class*="amt"],[class*="amount"]')].filter(__vis).forEach(e=>{const fvn=getComputedStyle(e).fontVariantNumeric;if(!fvn||!/tabular-nums/.test(fvn))fails.push(label+': ルール17 金額が等幅でない ['+e.className+']')});
+   [...scope.querySelectorAll('.switchrow')].filter(__vis).forEach(row=>{const sw=row.querySelector('.switch,input[type=checkbox]');if(!sw)return;const rr=row.getBoundingClientRect(),sr2=sw.getBoundingClientRect();if(rr.width>0&&sr2.width>0&&rr.right-sr2.right>24)fails.push(label+': ルール21 トグルが右端でない「'+(row.innerText||'').trim().slice(0,12)+'」')});
+   [...scope.querySelectorAll('.chev')].filter(__vis).forEach(e=>{if(!e.closest('button,a,[onclick]'))fails.push(label+': ルール21 矢印が遷移行以外にある「'+((e.parentElement&&e.parentElement.innerText)||'').trim().slice(0,12)+'」')});
+   const __actionBtns=sheetRoot?__btns:__btns.filter(e=>e.closest('#app'));
+   if(/まだ[^。]{0,24}ありません|何もありません/.test(scope.innerText||'')&&!__actionBtns.length)fails.push(label+': ルール15 空画面に次の行動がない');
+   [...scope.querySelectorAll('.navbadge,.drawer-badge,.ios-badge,.menubadge,.progbadge,.setbadge')].filter(__vis).forEach(e=>{const t=(e.innerText||'').trim();if(t.length>3)fails.push(label+': ルール20 バッジ表示が長い「'+t.slice(0,8)+'」')});
    /* アイコンのみ要素のコントラスト（非文字は基準3。色見本ボタンは色そのものが意味のため対象外） */
    els.forEach(e=>{const t=(e.innerText||'').trim();if(t&&!/^[←→↑↓✕×＋+−\-？?☰≡…🗑️↻🔍›‹]$/.test(t))return;
     if(e.matches('.colorbtn,.mm-colorbtn,.todo-color,input,select,textarea'))return;
@@ -13617,6 +13653,13 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   if(!/(btn|button|nav|chip|setbtn|fab|dock|tab)/i.test(sel))return;
   if(__covered.some(c=>sel.includes(c)))return;
   if(/--red|--ios-red|--ml-red|#ff3b30|#dd6f6a|#c05a55|\bred\b/i.test(decl.replace(/var\(--cat-[\w-]+\)/g,'')))fails.push('赤ボタン禁止: '+sel.trim().slice(0,60))});
+ {const __trans=[...css.matchAll(/transition[^;}]*?([\d.]+)(ms|s)/g)].map(m=>m[2]==='s'?+m[1]*1000:+m[1]);const __over=__trans.filter(x=>x>400);if(__over.length)fails.push('ルール19 動きが長い transition '+Math.max(...__over)+'ms（基準400ms以下）');
+  const __anim=[...css.matchAll(/animation\s*:[^;}]+/g)].map(m=>m[0]).filter(a=>!/infinite/.test(a));const __aover=__anim.map(a=>{const m=a.match(/([\d.]+)(ms|s)/);return m?(m[2]==='s'?+m[1]*1000:+m[1]):0}).filter(x=>x>1000);if(__aover.length)fails.push('ルール19 動きが長い animation '+Math.max(...__aover)+'ms（基準1000ms以下、無限回転は除く）');
+  if(!/done\?1000:/.test(String(toast)))fails.push('ルール23 完了トースト1秒でない');
+  if(!/3000/.test(String(undoDeleteToast)))fails.push('ルール14 取り消し3秒でない')}
+ warns.push('ルール判定範囲: 判定済 1・2・3（角丸）・4（背景とカードの明るさ、テーマ色は許容）・5・6（ボタン）・7（背景不透明・タイトル中央太字・幅）・8・9（線の太さ）・10・11・12・14（取り消し3秒）・17（等幅）・19・21・22・24〜28（実動作）・23（トースト1秒）');
+ warns.push('ルール一部判定・残り未確認: 3余白16px、7シート高さ、9バッジ白記号、13選択1つ（出口と文言は判定済）、14削除確認文の短さ、15空画面（次の行動の有無のみ）、17金額右揃えとカンマ、20バッジ（数字の長さのみ）');
+ warns.push('ルール未確認（機械判定なし）: 16読み込み表示、18日付形式、29・30運用ルール');
  warns.push('未測定の確認項目: ウィジェット/ドックの見た目（赤タブ・青文字・丸←被り・閉じる食い込み）は機械チェックでは判定していないため実機で確認すること（固定の注意書きで、実測FAILではない）');warns.push('ボタン再発防止: 基準外クラス・高さ上書き検知'+btnBad+'件');warns.push('静的Lint: 直書きカラー'+hex.length+'件（ユニーク'+new Set(hex.map(x=>x.toLowerCase())).size+'） z-index'+z+'件 fixed/absolute'+fx+'件（基準'+AUDIT_LINT_BASELINE.cssColor+'/61/58、差分のみFAIL）');if(hex.length>AUDIT_LINT_BASELINE.cssColor)fails.push('静的Lint差分: 直書きカラー+'+(hex.length-AUDIT_LINT_BASELINE.cssColor));if(z>61)fails.push('静的Lint差分: z-index+'+(z-61));if(fx>58)fails.push('静的Lint差分: fixed/absolute+'+(fx-58));
  if(__lastAuditLogTag&&!(__lastAuditLogTag.startsWith('<AUDIT_LOG>')&&__lastAuditLogTag.trimEnd().endsWith('</AUDIT_LOG>')))fails.push('ログ形式: AUDIT_LOG前後位置不正');
  const uniqFails=[...new Set(fails)];
@@ -13831,7 +13874,7 @@ function auditStaticSummaryText(s){
  return ["onclick "+s.onclickCount+"件・呼び出し先"+s.callKinds+"種 未定義"+s.undef.length+"件",
  "go()遷移先欠け "+s.goMissing.length+"件（views "+s.viewKeys.length+"画面、動的遷移"+s.goDynamic+"件は対象外）",
  "重複ID 静的"+s.dupStatic.length+"件 動的除外"+s.dupDynamic.length+"件 既知例外"+s.dupExcepted.length+"件",
- "静的Lint 直書きカラー"+s.lint.cssColor+"/"+s.baseline.cssColor+" !"+"important"+s.lint.important+"/"+s.baseline.important+" インラインstyle"+s.lint.inline+"/"+s.baseline.inline+"（基準はv10.40.339時点、増えたらFAIL・直したら基準も下げる）",
+ "静的Lint 直書きカラー"+s.lint.cssColor+"/"+s.baseline.cssColor+" !"+"important"+s.lint.important+"/"+s.baseline.important+" インラインstyle"+s.lint.inline+"/"+s.baseline.inline+"（基準はv10.40.340時点、増えたらFAIL・直したら基準も下げる）",
  (s.fails.length?"FAIL:\n"+s.fails.join("\n"):"FAIL: なし"),
  (s.warnings.length?"警告:\n"+s.warnings.join("\n"):"警告: なし")].join("\n");
 }
@@ -13985,7 +14028,7 @@ function kaigishitsuHTML(){
   +'<div class="card"><h3>Gemini会議室へ投稿</h3><button type="button" class="btn full mb-10b" onclick="window.open(diaryURL(),&#39;_blank&#39;)">過去の投稿を見る（大会議室）</button>'
   +'<div class="row-wrap-gap">'
   +tags.map(t=>'<button type="button" class="chip" onclick="ui.kTag='+jsArg(t)+';render()">'+t+'</button>').join("")+'</div>'
-  +'<textarea id="k-memo" rows="4" class="width-full" placeholder="要望・気づきメモ" oninput="ui.kMemo=this.value">'+esc(ui.kMemo||"")+'</textarea>'
+  +'<textarea id="k-memo" aria-label="要望・気づきメモ" rows="4" class="width-full" placeholder="要望・気づきメモ" oninput="ui.kMemo=this.value">'+esc(ui.kMemo||"")+'</textarea>'
   +'<button type="button" class="btn primary full" onclick="copyGeminiRequest()">依頼文をコピー（Gemini会議室用）</button>'
   +'<a class="btn full block-center-top" href="https://gemini.google.com/" target="_blank" rel="noopener">Geminiを開く</a></div>'
   +'<h3 class="margin-heading">Muse会議室（最新アプデ報告）</h3>'+notes;
@@ -14078,6 +14121,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月27日","v10.40.340","ルール50の未判定項目に機械判定を追加（角丸・背景とカード色・青の大きな塗りつぶし・赤緑の用途・シート背景とタイトル・主役1つと共通クラス・アイコン線の太さ・ドック固定・入力ラベル・金額の等幅・動きの長さ・トグル右端・矢印・空画面・バッジ）。判定できないルールは監査結果に未確認と明示。見つかった違反（主役の複数、青塗り更新ボタン、水＋の赤、ラベルなし入力）を修正"],
  ["2026年12月27日","v10.40.339","CSSの重複を統合し、後段に上書きされ切ったルールと宣言を削除。頻出する固定色をパレット変数に集約し、静的なインライン指定を共通クラスへ移した。見た目は変えていない"],
  ["2026年12月27日","v10.40.338","入力中・シート表示中・監査中は自動更新せず「更新してください」表示だけにし、ホームに戻ってから自動更新するようにした。編集途中・メモ・連絡帳も下書き保存の対象にした"],["2026年12月27日","v10.40.337","監査中に確認ダイアログやトーストが実機画面に出ないよう止め、終了後に残っていないか検査するようにした"],["2026年12月27日","v10.40.336","監査室を自動監査フルと結果コピーのみに整理し、進み具合・色分け・FAIL絞り込み・前回差分・要約表示を追加した"], ["2026年12月27日","v10.40.335","現実パターン監査を追加し、月末・うるう年の繰り返し予定のずれを直した"], ["2026年12月27日","v10.40.334","チュートリアル141ステージの行き先・光る場所と複雑な流れを監査する検査を追加した"],["2026年12月27日","v10.40.333","監査室をブラウザチェックのみに整理した（まりお作業・モコからの報告書タブを削除）"],["2026年12月27日","v10.40.332","実機監査FAIL12件を修正（食事行の副題短縮と半端な改行判定を文字ブロック単位に是正、残高パネルをシートより上の重なり順に）"],["2026年12月27日","v10.40.331","実機監査FAIL54件を修正（半端な改行・運動シート出口左上・文字サイズ・夜のシート背景、背景レイヤーの誤検知を監査で是正）"],["2026年12月27日","v10.40.330","保存永続化の誤りを直し、全入口・復元経路・鍵保護の実動作検査とカテゴリ色の変数化を追加した"],["2026年12月27日","v10.40.329","監査にシート中身・キャンセル不変・古い選択残存・文字切れ/縦折れ/二重表示/半端な改行・アイコンコントラスト・動的遷移の実行時照合を追加した"],["2026年12月27日","v10.40.328","タイトルとボタンの重なりを修正し、機械チェックにタイトル重なり・固定要素が隠す検査を追加した"],["2026年12月27日","v10.40.327","戻る・閉じるのない画面で出られなくなる問題を修正し、機械チェックに出口検査を追加した"], ["2026年12月27日","v10.40.326","予定追加シートの色ボタンが楕円に伸びる問題を直し、機械チェックに丸ボタンの縦横比検査を追加した"],["2026年12月27日","v10.40.325","未使用関数を削除し、機械チェックの未測定警告の文言を実態に合わせた"],["2026年12月27日","v10.40.324","機械チェック残り（単位文字・select高さ・chip幅・夜の色）を修正"],["2026年12月27日","v10.40.323","機械チェックFAIL共通部品を修正"],["2026年12月27日","v10.40.322","？ボタンのコントラストを直した"],["2026年12月27日","v10.40.321","監査に静的検査と公開前ゲートを追加し、実動作・機械チェック・静的検査を1つに統合した"],
  ["2026年12月27日","v10.40.320","機械チェックを全画面・シート・夜モードへ広げ、コントラスト4.5・タップ44px・文字16pxを測るようにした"],
@@ -15084,8 +15128,8 @@ function notifySettingsHTML(){
  });
  h+='<details class="acc"><summary>詳細設定・連携キー</summary><div class="inner">';
  h+='<button type="button" class="btn primary full" onclick="requestNotifyPermission(this)">通知を登録し直す</button>';
- h+='<p class="muted">予定の自動通知の鍵（スマホの中だけ）</p><div class="row"><input id="notify-key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc;flex:1" placeholder="os_v2_app_…" value="'+esc(data.notifyKey||"")+'"><button type="button" class="btn" onclick="saveNotifyKey()">保存</button></div>';
- h+='<p class="muted">買い物メモ連携の鍵（スマホの中だけ）</p><div class="row"><input id="link-key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc;flex:1" placeholder="github_pat_…" value="'+esc(data.linkKey||"")+'"><button type="button" class="btn" onclick="saveLinkKey()">保存</button></div>';
+ h+='<p class="muted">予定の自動通知の鍵（スマホの中だけ）</p><div class="row"><input id="notify-key" aria-label="通知キー" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc;flex:1" placeholder="os_v2_app_…" value="'+esc(data.notifyKey||"")+'"><button type="button" class="btn" onclick="saveNotifyKey()">保存</button></div>';
+ h+='<p class="muted">買い物メモ連携の鍵（スマホの中だけ）</p><div class="row"><input id="link-key" aria-label="連携キー" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc;flex:1" placeholder="github_pat_…" value="'+esc(data.linkKey||"")+'"><button type="button" class="btn" onclick="saveLinkKey()">保存</button></div>';
  h+='<div class="btns"><button type="button" class="btn" onclick="testLink()">接続テスト</button><button type="button" class="btn" onclick="importShoppingQueue(true)">買い物を取り込む</button></div>';
  h+='</div></details>';
  return h+'</div>';
@@ -15170,12 +15214,12 @@ function settingsHTML(){
  h+='<div class="set-group">バックアップ・データ</div>';
  const bytes=new Blob([JSON.stringify(data)]).size;
  h+='<details class="acc" id="backup-section"'+(ui.openBackup?" open":"")+'><summary>バックアップと復元'+helpBtn("backup")+'</summary><div class="inner">'+helpBox("backup")
-  +'<button class="btn primary full" onclick="go(\'backup\')">バックアップと復元の専用ページ</button>'
+  +'<button class="btn full" onclick="go(\'backup\')">バックアップと復元の専用ページ</button>'
   +'<p class="muted">保存容量：約 '+(bytes>=1048576?(bytes/1048576).toFixed(2)+"MB":Math.max(1,Math.round(bytes/1024))+"KB")
   +'／最終バックアップ：'+(data.lastBackupAt?String(data.lastBackupAt).slice(0,10):"まだありません")+'／自動バックアップ：'+(data.lastAutoBackupAt?String(data.lastAutoBackupAt).slice(0,16).replace("T"," "):"まだありません")+'／復元確認：'+(data.lastRestoreAt?String(data.lastRestoreAt).slice(0,16).replace("T"," "):"まだありません")+'</p>'
   +backupManualHTML()+'<p class="muted pre-line-text">今の記録\n'+esc(backupCountsText(backupCounts(data)))+'</p>'
   +'<button class="btn full" onclick="checkBackup()">バックアップ確認チェック</button>'
-  +'<button class="btn primary full" onclick="exportBackup()">バックアップを保存</button>'
+  +'<button class="btn full" onclick="exportBackup()">バックアップを保存</button>'
   +'<label class="field restore-file u-mt14" ><span>バックアップファイルから復元</span><input type="file" accept=".json,application/json" onchange="importBackup(this)"></label>'
   +'<button class="btn full" onclick="copyBackup()">バックアップをコピー</button>'
   +'<label class="field u-mt10" ><span>貼り付けて復元</span><textarea id="paste-backup" placeholder="コピーしたバックアップを貼り付け"></textarea></label>'
@@ -15568,7 +15612,7 @@ function customHolidayHTML(){const dec=new Date().getMonth()===11;
  +'<label class="field"><span>日付</span><input type="date" id="ch-date"></label>'
  +'<label class="field"><span>祝日名</span><input id="ch-name"></label>'
  +'<label><input type="checkbox" id="ch-repeat"> 毎年同じ日</label>'
- +'<button class="btn primary full" onclick="addCustomHoliday()">追加</button>'
+ +'<button class="btn full" onclick="addCustomHoliday()">追加</button>'
  +(data.customHolidays||[]).map((c,i)=>'<div class="row"><span class="grow">'+esc(c.date)+' '+esc(c.name)+(c.repeat?"（毎年）":"")+'</span><button class="btn" onclick="delCustomHoliday('+i+')">削除</button></div>').join("")
  +'</div>'}
 function fillStorageEstimate(){
@@ -16569,7 +16613,7 @@ body .sched-full .savebtn{min-height:48px;margin-top:6px}
 input,textarea,select{border-radius:var(--ios-radius-input)}
 .qa-badge{width:var(--ios-badge);height:var(--ios-badge);border-radius:var(--ios-badge-radius)}
 
-.error-text{line-height:1.9;padding-left:28px}body .btn.update-now-btn{background:var(--ios-blue-fill);color:var(--ios-card);font-weight:700}
+.error-text{line-height:1.9;padding-left:28px}body .btn.update-now-btn{background:var(--ios-bg);color:var(--ios-blue);font-weight:700}
 /* --- ios-utils-generated: ug番号は静的styleのクラス化。意味は各ルールの宣言そのもの --- */
 .error-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:2px solid var(--err)}
 .grow-220{flex:1;min-width:220px}
