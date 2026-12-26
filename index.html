@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.265";
+const APP_VERSION="v10.40.266";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4174,15 +4174,26 @@ const PAGE_GUIDES={
  trend:"食事・運動・体重の流れを見て、次に直すところを決めるページです",
  search:"メモ・予定・お金・連絡帳・Todoをまとめて探せます"
 };
+fetch("hitokoto.json").then(r=>r.json()).then(j=>{window._hitokoto=j;if(tab==="home")render()}).catch(()=>{});
 function pageGuideHTML(){
  if(tab!=="home")return "";
  if(!(data.display&&data.display.showOneWord===true))return "";
  const bd=navBadges();
- const advice=bd.water?"水をもう少し飲むと合格だよ。":
-  bd.schedule?"今日の予定が残ってるよ。":
-  bd.meal?"食事の記録がまだあるよ。":
-  "今日も記録できてるね。";
- const dest=bd.water?"exercise":bd.schedule?"schedule":bd.meal?"meal":"home";
+ const H=window._hitokoto||{};
+ const pick=a=>a&&a.length?a[(new Date().getDate()+new Date().getHours())%a.length]:null;
+ const titles=alive(data.schedules).filter(e=>e.date===today()).map(e=>e.title||"").join(" ");
+ const hr=new Date().getHours();
+ let advice=null,dest="home";
+ if(/作業所/.test(titles)){advice=pick(H.work);dest="schedule"}
+ else if(/病院|医院|クリニック/.test(titles)){advice=pick(H.hospital);dest="schedule"}
+ else if(bd.water){advice=pick(H.water);dest="exercise"}
+ else if(bd.schedule){advice=pick(H.schedule);dest="schedule"}
+ else if(bd.meal){advice=pick(H.meal);dest="meal"}
+ else if(hr<11)advice=pick(H.morning);
+ else if(hr<16)advice=pick(H.day);
+ else if(hr<20)advice=pick(H.evening);
+ else advice=pick(H.night);
+ if(!advice)advice=bd.water?"水をもう少し飲むと合格だよ。":bd.schedule?"今日の予定が残ってるよ。":bd.meal?"食事の記録がまだあるよ。":"今日も記録できてるね。";
  return '<button type="button" class="page-guide btn-left-full" onclick="go(&#39;'+dest+'&#39;)" aria-label="一言：'+esc(advice)+' タップで記録画面へ"><b>一言</b><span class="guide-lines"><span class="guide-line">'+esc(advice)+'</span></span>'
   +'</button>';
 }
@@ -12908,6 +12919,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.266","一言をGitHubファイルにした"],
  ["2026年12月26日","v10.40.265","一言は最初OFFにした"],
  ["2026年12月26日","v10.40.264","一言をON/OFFできるようにした"],
  ["2026年12月26日","v10.40.263","メモ追加を等間隔にした"],
