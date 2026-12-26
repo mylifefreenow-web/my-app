@@ -163,7 +163,7 @@ details.acc[open]>summary::after{transform:rotate(90deg)}
 .seg button.on{color:var(--ink);}
 .fab{position:fixed;right:18px;border-radius:50%;border:0;font-weight:700;line-height:1;cursor:pointer;z-index:20}
 .fab:active{transform:translateY(2px);box-shadow:0 1px 0 var(--red-d)}
-.switchrow{display:flex;align-items:center;gap:12px;font-weight:700}
+.switchrow{display:flex;align-items:center;gap:12px;font-weight:700}.switchrow>.switch{order:3;margin-left:auto}.switchrow>.switch-state{order:2}
 .switch{position:relative;width:58px;height:34px;flex:none}
 .switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
 .switch .track{position:absolute;inset:0;border-radius:999px;transition:.15s}
@@ -444,7 +444,7 @@ html[data-font="large"] .muted{font-size:16px}
 .menubtn,.setbtn{width:44px;height:44px;font-size:21px}
 .formhead{margin:0 -14px;padding:8px 14px 10px}
 .formhead .backbtn{width:44px;height:44px;font-size:22px}
-.formhead h2{font-size:22px}
+.formhead h2{font-size:22px;font-weight:700}
 .datenav{margin:0 0 12px}
 .datenav .navbtn{width:46px;height:46px;font-size:24px;border-radius:14px}
 .datenav .datelabel{font-size:22px}
@@ -4031,7 +4031,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.341";
+const APP_VERSION="v10.40.342";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12686,6 +12686,8 @@ async function auditRealCheck(){
    同じ検査の名前替えはしない。各件は入力・経路・結果確認のいずれかが違う。
    本物データは触らず、前後でハッシュ不変を確認する。保存・通知・連携の外部送信は止める。 */
 async function auditReal200Check(){
+ /* 実データの通知同期がキューに残っていると、監査用モックで数えてしまう。開始前に空にする */
+ try{await _notifyQueue}catch(e){}
  const results=[];const add=(cat,name,ok,reason)=>results.push({cat:cat,name:cat+" "+name,ok:!!ok,reason:String(reason||"")});
  const real=data;const hashBefore=auditDataHash(real);
  let test=seed();
@@ -14175,6 +14177,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.342","実機監査FAIL修正: トグルを右端へ、シートタイトルを太字700へ、監査開始前に通知同期キューを空にして実データの予約を数えないようにした"],
  ["2026年12月27日","v10.40.341","通知の予約整理を直した。予定通知をOFFにしたら既存の予約も消す、繰り返し予定は直近7日分を予約し完了した回は除く、複製・かんたん入力・復元・取り消しでも通知を同期する、通知同期を直列化して二重予約を防ぐ。長押し・スワイプのキャンセル漏れも直した。実機への到達は未確認"],
  ["2026年12月27日","v10.40.340","ルール50の未判定項目に機械判定を追加（角丸・背景とカード色・青の大きな塗りつぶし・赤緑の用途・シート背景とタイトル・主役1つと共通クラス・アイコン線の太さ・ドック固定・入力ラベル・金額の等幅・動きの長さ・トグル右端・矢印・空画面・バッジ）。判定できないルールは監査結果に未確認と明示。見つかった違反（主役の複数、青塗り更新ボタン、水＋の赤、ラベルなし入力）を修正"],
  ["2026年12月27日","v10.40.339","CSSの重複を統合し、後段に上書きされ切ったルールと宣言を削除。頻出する固定色をパレット変数に集約し、静的なインライン指定を共通クラスへ移した。見た目は変えていない"],
@@ -16563,7 +16566,7 @@ html[data-bg-theme="dark"] .mm-sheet,html[data-bg-theme="dark"] .app-sheet,html[
 .quickadd-full .quick-tile small{font-size:16px;}
 .quickadd-full .quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .quickadd-full .quick-list{grid-template-columns:1fr}
-.quickadd-head b{font-size:20px}
+.quickadd-head b{font-size:20px;font-weight:700}
 
 /* --- my-life-v10-3514 --- */
 .record-cal{margin-bottom:76px}
