@@ -2391,11 +2391,11 @@ function undoComplete(){
   else{const t=byId(data.todos,st.id);if(t){t.done=st.done;t.due=st.due;t.updatedAt=Date.now()}}
  }else if(st.kind==="sched"){
   const sc=byId(data.schedules,st.id);
-  if(sc){sc.doneDates=(sc.doneDates||[]).filter(d=>d!==st.date)}
+  if(sc){sc.doneDates=(sc.doneDates||[]).filter(d=>d!==st.date);syncScheduleNotify(sc)}
  }
  save();render();toast("元に戻しました");
 }
-function backFabDrag(ev,el){const y0=ev.clientY,b0=parseFloat(getComputedStyle(el).bottom)||176;let moved=false;const mv=e=>{const dy=y0-e.clientY;if(Math.abs(dy)>8)moved=true;if(moved){el.style.bottom=Math.max(80,Math.min(innerHeight-120,b0+dy))+"px";e.preventDefault()}};const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);ui._backDragged=moved};addEventListener("pointermove",mv);addEventListener("pointerup",up)}
+function backFabDrag(ev,el){const y0=ev.clientY,b0=parseFloat(getComputedStyle(el).bottom)||176;let moved=false;const mv=e=>{const dy=y0-e.clientY;if(Math.abs(dy)>8)moved=true;if(moved){el.style.bottom=Math.max(80,Math.min(innerHeight-120,b0+dy))+"px";e.preventDefault()}};const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);ui._backDragged=moved};addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up)}
 function backBtnHTML(){
  if(tab==="home"||tab==="widgetroom"||ui.wiz||ui.draft)return "";
  if(ui.todoListForm||ui.todoFormOpen||ui.schedFormOpen||ui.finFormOpen||ui.mealForm||ui.exFormOpen||ui.contactFormOpen||ui.folderCreate)return "";
@@ -2442,7 +2442,7 @@ function undoDelete(){
  let restored=0;
  for(const it of items){
   const arr=data[it.coll];if(!Array.isArray(arr))continue;
-  const rec=byId(arr,it.id);if(rec&&rec.deletedAt){rec.deletedAt=null;restored++}
+  const rec=byId(arr,it.id);if(rec&&rec.deletedAt){rec.deletedAt=null;restored++;if(it.coll==="schedules")syncScheduleNotify(rec)}
  }
  save();render();toast(restored?"元に戻しました":"戻せる記録がありませんでした");
 }
@@ -2456,6 +2456,7 @@ function rowSwipeMove(ev){
   st.el.style.transform="translateX("+Math.max(-90,Math.min(90,dx))+"px)";
  }
 }
+function rowSwipeCancel(){const st=rowSwipeStartPos;rowSwipeStartPos=null;if(st&&st.el){st.el.style.transition="transform .18s";st.el.style.transform=""}}
 function rowSwipeEnd(ev,kind,id,date){
  const st=rowSwipeStartPos;rowSwipeStartPos=null;
  const t=ev.changedTouches&&ev.changedTouches[0];if(!st||!t)return;
@@ -2490,7 +2491,7 @@ function bulkRestoreTrash(scope){
  let n=0;
  for(const key of keys){
   const[kind,id]=key.split(":").slice(1);const coll=trashCollOf(kind);if(!coll)continue;
-  const item=byId(data[coll],id);if(item&&item.deletedAt){item.deletedAt=null;n++}
+  const item=byId(data[coll],id);if(item&&item.deletedAt){item.deletedAt=null;n++;if(coll==="schedules")syncScheduleNotify(item)}
  }
  ui.trashSel={};save();toast(n+"件を戻しました");render();
 }
@@ -2499,7 +2500,9 @@ function bulkPurgeTrash(scope){
  if(!cfm("選んだ "+keys.length+"件を完全に削除しますか？\n元に戻せません。",()=>bulkPurgeTrash(scope)))return;
  for(const key of keys){
   const[kind,id]=key.split(":").slice(1);const coll=trashCollOf(kind);if(!coll)continue;
+  const _gone=data[coll].filter(x=>x.id===id);
   data[coll]=data[coll].filter(x=>x.id!==id);
+  if(coll==="schedules")_gone.forEach(x=>syncScheduleNotify(x));
  }
  ui.trashSel={};save();toast(keys.length+"件を完全に削除しました");render();
 }
@@ -4028,7 +4031,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.340";
+const APP_VERSION="v10.40.341";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4863,8 +4866,9 @@ function lpAction(action){
 }
 function duplicateSched(id){
  const s=byId(data.schedules,id);if(!s)return;
- data.schedules.push({...JSON.parse(JSON.stringify(s)),id:uid(),doneDates:[],deletedAt:null});
- save();toast("予定を複製しました");render();
+ const copy={...JSON.parse(JSON.stringify(s)),id:uid(),doneDates:[],deletedAt:null,notifyIds:[]};
+ data.schedules.push(copy);
+ save();syncScheduleNotify(copy);toast("予定を複製しました");render();
 }
 function duplicateTx(id){
  const t=byId(data.transactions,id);if(!t)return;
@@ -6378,7 +6382,7 @@ function homeAppGridHTML(layout){
    const minis=f.items.slice(0,4).map(id=>{const a=HOME_APPS.find(v=>v[0]===id)||[];return iosBadge(id,24)}).join("");
    return '<button type="button" class="home-app home-app-touch" onclick="if(ui._lpFired){ui._lpFired=false;return}ui.folderOpen=&#39;'+f.id+'&#39;;render()"'
     +''
-   +' onpointerdown="startFolderLongPress(&#39;'+f.id+'&#39;)" onpointerup="cancelIconLongPress()" onpointerleave="cancelIconLongPress()" onpointercancel="cancelIconLongPress()" ontouchstart="startFolderLongPress(&#39;'+f.id+'&#39;)" ontouchend="cancelIconLongPress()" ontouchcancel="cancelIconLongPress()" oncontextmenu="event.preventDefault();return false" aria-label="フォルダ">'
+   +' onpointerdown="startFolderLongPress(&#39;'+f.id+'&#39;,event)" onpointermove="iconLongPressMove(event)" onpointerup="cancelIconLongPress()" onpointerleave="cancelIconLongPress()" onpointercancel="cancelIconLongPress()" ontouchend="cancelIconLongPress()" ontouchcancel="cancelIconLongPress()" oncontextmenu="event.preventDefault();return false" aria-label="フォルダ">'
     +'<span class="home-app-ico grid-2-center">'+minis
     +'</span>'
     +'<span class="home-app-label">'+esc(f.name||"フォルダ")+'</span></button>';
@@ -6388,8 +6392,8 @@ function homeAppGridHTML(layout){
   const pl=placement[x.id]||{row:1,col:1,size:"1x1"};const wide=pl.size!=="1x1";
   return '<button type="button" class="home-app home-app-touch size-'+pl.size+(wide?" wide-card":"")+'" style="grid-row:'+pl.row+" / span "+pl.h+';grid-column:'+pl.col+" / span "+pl.w+'" onclick="if(ui._lpFired){ui._lpFired=false;return}go('+jsArg(x.id)+')"'
    +''
-   +' onpointerdown="startIconLongPress(&#39;'+x.id+'&#39;)" onpointerup="cancelIconLongPress()" onpointerleave="cancelIconLongPress()" onpointercancel="cancelIconLongPress()"'
-   +' ontouchstart="startIconLongPress(&#39;'+x.id+'&#39;)" ontouchend="cancelIconLongPress()" ontouchcancel="cancelIconLongPress()"'
+   +' onpointerdown="startIconLongPress(&#39;'+x.id+'&#39;,event)" onpointermove="iconLongPressMove(event)" onpointerup="cancelIconLongPress()" onpointerleave="cancelIconLongPress()" onpointercancel="cancelIconLongPress()"'
+   +' ontouchend="cancelIconLongPress()" ontouchcancel="cancelIconLongPress()"'
    +' oncontextmenu="event.preventDefault();return false" aria-label="'+esc(app[2])+'">'
    +'<span class="home-app-ico" style="background:'+(IOS_ICON_COLORS[x.id]||"#8E8E93")+';border:0">'+iosSVG(x.id,34)+badge+'</span>'
    +'<span class="home-app-label">'+esc(app[2])+'</span>'+(wide?'<span class="home-app-info">タップで開く</span>':"")+'</button>';
@@ -6430,15 +6434,22 @@ function homeAppGridHTML(layout){
  }
  return '<div class="home-app-grid" aria-label="アプリ">'+cells+'</div>'+sheet;
 }
-function startFolderLongPress(id){
+function startFolderLongPress(id,ev){
  cancelIconLongPress();
+ ui._lpPos=ev?{x:ev.clientX||0,y:ev.clientY||0}:null;
  ui._lpTimer=setTimeout(()=>{ui._lpFired=true;ui.folderOpen=id;if(navigator.vibrate)navigator.vibrate(10);render()},450);
 }
-function startIconLongPress(id){
+function startIconLongPress(id,ev){
  cancelIconLongPress();
+ ui._lpPos=ev?{x:ev.clientX||0,y:ev.clientY||0}:null;
  ui._lpTimer=setTimeout(()=>{ui._lpFired=true;ui.folderPick=id;if(navigator.vibrate)navigator.vibrate(10);render()},450);
 }
-function cancelIconLongPress(){if(ui._lpTimer){clearTimeout(ui._lpTimer);ui._lpTimer=null}}
+function iconLongPressMove(ev){
+ if(!ui._lpTimer||!ui._lpPos||!ev)return;
+ const dx=(ev.clientX||0)-ui._lpPos.x,dy=(ev.clientY||0)-ui._lpPos.y;
+ if(dx*dx+dy*dy>144)cancelIconLongPress();
+}
+function cancelIconLongPress(){if(ui._lpTimer){clearTimeout(ui._lpTimer);ui._lpTimer=null}ui._lpPos=null}
 function autoFolderName(items){
  const has=id=>items.includes(id);
  const n=items.length;
@@ -6981,7 +6992,7 @@ function schedRow(o){
  const s=o.sched;
  const done=(s.doneDates||[]).includes(o.date);
  const cat=byId(data.schedCats,s.catId);
- return '<div class="row todoline2'+(done?" done scheddone":"")+'"'+lpAttrs("sched",s.id)+' ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'sched\',\''+s.id+'\',\''+o.date+'\')">'
+ return '<div class="row todoline2'+(done?" done scheddone":"")+'"'+lpAttrs("sched",s.id)+' ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'sched\',\''+s.id+'\',\''+o.date+'\')" ontouchcancel="rowSwipeCancel()">'
   +'<button type="button" class="todocheck'+(done?" done":"")+'" style="--checkc:'+schedColor(s)+'" aria-label="'+(done?"完了を取り消す":"完了にする")+'" '
   +'onclick="toggleDone(\''+s.id+"','"+o.date+"')\">"+(done?"✓":"")+"</button>"
   +'<span class="grow"><button type="button" class="todotap2" aria-label="予定を編集" onclick="editSched(\''+s.id+"')\">"
@@ -7028,7 +7039,7 @@ function toggleDone(id,date){
  const s=byId(data.schedules,id);if(!s)return;s.doneDates=s.doneDates||[];
  const i=s.doneDates.indexOf(date);
  if(i>=0)s.doneDates.splice(i,1);else{s.doneDates.push(date);markStage(5)}
- save();render();
+ save();syncScheduleNotify(s);render();
  if(i<0)undoCompleteToast("完了にしました",{kind:"sched",id,date});
 }
 /* ---------- v5.5.0: Todoと予定の相互連動 ---------- */
@@ -7136,18 +7147,21 @@ function schedTrashHTML(){
  }
  return h+"</div>";
 }
-function restoreSched(id){const x=byId(data.schedules,id);if(!x)return;x.deletedAt=null;markStage(6);save();toast("復元しました");render()}
+function restoreSched(id){const x=byId(data.schedules,id);if(!x)return;x.deletedAt=null;markStage(6);save();syncScheduleNotify(x);toast("復元しました");render()}
 function purgeAllSchedTrash(){
  const n=data.schedules.filter(x=>x.deletedAt).length;
  if(!n){toast("ゴミ箱は空です");return}
  if(!cfm("ゴミ箱の予定 "+n+"件を全部完全に削除しますか？\n元に戻せません。",()=>purgeAllSchedTrash()))return;
+ const _purged=data.schedules.filter(x=>x.deletedAt);
  data.schedules=data.schedules.filter(x=>!x.deletedAt);
+ _purged.forEach(x=>syncScheduleNotify(x));
  save();toast("ゴミ箱を全部削除しました");render();
 }
 function purgeSched(id){
  const x=byId(data.schedules,id);if(!x)return;
  if(!cfm("「"+x.title+"」を完全に削除しますか？元に戻せません。",()=>purgeSched(id)))return;
- data.schedules=data.schedules.filter(y=>y.id!==id);markStage(7);save();render();
+ const _px=byId(data.schedules,id);
+ data.schedules=data.schedules.filter(y=>y.id!==id);markStage(7);save();if(_px)syncScheduleNotify(_px);render();
 }
 /* ===== 画面: 予定 ===== */
 function scheduleHTML(){
@@ -9693,7 +9707,7 @@ function saveDraft(){
  else if(d.kind==="exercise"){data.exLogs.push({id:uid(),...d.data,deletedAt:null});if(d.data.kind==="strength")rememberStrengthLoad(d.data.typeId,d.data.loadKg);bumpUsage("exTypes",d.data.typeId)}
  else if(d.kind==="meal"){markStage(88);data.meals.push({id:uid(),...d.data,price:0,accountId:"",txId:"",deletedAt:null});
   for(const i of d.data.items||[])if(i.foodId)bumpUsage("foods",i.foodId)}
- else if(d.kind==="schedule"){markStage(87);data.schedules.push({id:uid(),...d.data,endTime:"",endDate:"",allDay:false,color:"",repeat:"none",skipHolidays:false,memo:"",doneDates:[],deletedAt:null});bumpUsage("schedCats",d.data.catId)}
+ else if(d.kind==="schedule"){markStage(87);const _ns={id:uid(),...d.data,endTime:"",endDate:"",allDay:false,color:"",repeat:"none",skipHolidays:false,memo:"",doneDates:[],deletedAt:null,notifyIds:[]};data.schedules.push(_ns);syncScheduleNotify(_ns);bumpUsage("schedCats",d.data.catId)}
  ui.draft=null;save();celebrate("記録しました");render();
 }
 
@@ -10027,7 +10041,8 @@ function wizSave(){
  const w=ui.wiz,a=w.a;markStage({schedule:87,meal:88,finance:89}[w.cat]||0);
  if(w.cat==="schedule"){
   if(!schedOverlapConfirm(a.date,a.time,a.endTime,"",()=>wizSave()))return;
-  data.schedules.push({id:uid(),title:a.title,date:a.date,time:a.time||"",endTime:a.endTime||"",catId:a.catId,repeat:a.repeat||"none",memo:a.memo||"",doneDates:[],deletedAt:null});
+  const _ws={id:uid(),title:a.title,date:a.date,time:a.time||"",endTime:a.endTime||"",catId:a.catId,repeat:a.repeat||"none",memo:a.memo||"",doneDates:[],deletedAt:null,notifyIds:[]};
+  data.schedules.push(_ws);syncScheduleNotify(_ws);
   bumpUsage("schedCats",a.catId);
  }
  if(w.cat==="meal"){
@@ -10642,8 +10657,8 @@ function memoRowHTML(entry,opts){
  let h='<div class="mm-row folderwrap" '+(isF?'data-folder-row="'+item.id+'" data-parent="'+esc(item.parentId||"")+'"':'data-note-row="'+item.id+'" data-parent="'+esc(opts.dragGroup!==undefined?opts.dragGroup:(item.folderId||""))+'"')
   +' onclick="memoRowClick(event,function(){'+click+"})\""
   +' onpointerdown="memoPressStart(event,'+jsArg(kind)+','+jsArg(item.id)+')"'
-  +' onpointerup="memoPressCancel()" onpointermove="memoPressCancel()" onpointerleave="memoPressCancel()"'
-  +' ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,'+jsArg("memo")+','+jsArg(item.id)+','+jsArg(kind)+')"'
+  +' onpointerup="memoPressCancel()" onpointermove="memoPressCancel()" onpointerleave="memoPressCancel()" onpointercancel="memoPressCancel()"'
+  +' ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,'+jsArg("memo")+','+jsArg(item.id)+','+jsArg(kind)+')" ontouchcancel="rowSwipeCancel()"'
   +' oncontextmenu="event.preventDefault();openMemoMenu('+jsArg(kind)+','+jsArg(item.id)+')">';
  if(isF)h+='<span class="draghandle" title="ドラッグで並び替え" onpointerdown="folderDragStart(event,'+jsArg(item.id)+')" onclick="event.preventDefault();event.stopPropagation()">☰</span>';
  else if(opts.drag)h+='<span class="draghandle" title="ドラッグで並び替え" onpointerdown="noteDragStart(event,'+jsArg(item.id)+')" onclick="event.preventDefault();event.stopPropagation()">☰</span>';
@@ -13032,6 +13047,45 @@ async function auditReal200Check(){
   add("アラート","引き落とし通知が予約される",osCalls.filter(c=>c.method==="POST").length>=1,"予約"+osCalls.filter(c=>c.method==="POST").length);
   test.notify.money=false;osCalls.length=0;await syncMoneyNotify();
   add("アラート","お金通知OFFでは新規予約されない",osCalls.filter(c=>c.method==="POST").length===0,"");
+  /* 通知の予約整理: OFF・繰り返し・完了・複製・並行同期 */
+  reset(10000);test.notifyKey="audit-notify";test.notify={schedule:false};
+  const offSched={id:"ns3",title:"OFF予定",date:addDays(today(),2),time:"10:00",repeat:"none",doneDates:[],deletedAt:null,notifyIds:["old-1","old-2"]};
+  test.schedules=[offSched];osCalls.length=0;
+  await orig.syncScheduleNotify(offSched);
+  add("アラート","予定通知OFFで既存の予約も消える",osCalls.filter(c=>c.method==="DELETE").length===2&&osCalls.filter(c=>c.method==="POST").length===0&&offSched.notifyIds.length===0,"削除"+osCalls.filter(c=>c.method==="DELETE").length);
+  reset(10000);test.notifyKey="audit-notify";test.notify={schedule:true};
+  const dailySched={id:"ns4",title:"毎日予定",date:addDays(today(),1),time:"10:00",repeat:"daily",doneDates:[addDays(today(),2)],deletedAt:null,notifyIds:[]};
+  test.schedules=[dailySched];osCalls.length=0;
+  await orig.syncScheduleNotify(dailySched);
+  const dailyPosts=osCalls.filter(c=>c.method==="POST");
+  add("アラート","繰り返し予定は直近の回まで予約される",dailyPosts.length>4&&dailySched.notifyIds.length===dailyPosts.length,"予約"+dailyPosts.length);
+  const doneSched={id:"ns4b",title:"完了予定",date:addDays(today(),2),time:"10:00",repeat:"none",doneDates:[addDays(today(),2)],deletedAt:null,notifyIds:["done-1"]};
+  test.schedules.push(doneSched);osCalls.length=0;
+  await orig.syncScheduleNotify(doneSched);
+  add("アラート","完了した予定の通知は消えて再予約されない",osCalls.filter(c=>c.method==="DELETE").length===1&&osCalls.filter(c=>c.method==="POST").length===0&&doneSched.notifyIds.length===0,"呼出"+osCalls.length);
+  reset(10000);test.notifyKey="audit-notify";test.notify={schedule:true};
+  const concSched={id:"ns5",title:"並行予定",date:addDays(today(),2),time:"10:00",repeat:"none",doneDates:[],deletedAt:null,notifyIds:[]};
+  test.schedules=[concSched];osCalls.length=0;
+  await Promise.all([orig.syncScheduleNotify(concSched),orig.syncScheduleNotify(concSched),orig.syncScheduleNotify(concSched)]);
+  const concPosts=osCalls.filter(c=>c.method==="POST").length,concDels=osCalls.filter(c=>c.method==="DELETE").length;
+  add("アラート","通知同期を並行実行しても予約が二重に残らない",concSched.notifyIds.length>0&&concSched.notifyIds.length<=4&&new Set(concSched.notifyIds).size===concSched.notifyIds.length&&concDels===concPosts-concSched.notifyIds.length,"予約"+concPosts+" 削除"+concDels+" 残"+concSched.notifyIds.length);
+  reset(10000);test.notifyKey="audit-notify";test.notify={schedule:true};
+  test.schedules=[{id:"ns6",title:"複製元",date:addDays(today(),2),time:"10:00",repeat:"none",doneDates:[],deletedAt:null,notifyIds:["orig-1"]}];
+  syncScheduleNotify=orig.syncScheduleNotify;osCalls.length=0;
+  duplicateSched("ns6");
+  await notifyQueued(()=>{});
+  syncScheduleNotify=async()=>{};
+  const copySched=test.schedules.find(x=>x.id!=="ns6");
+  add("アラート","予定の複製は予約IDを共有せず別に予約される",!!copySched&&!copySched.notifyIds.includes("orig-1")&&copySched.notifyIds.length>0&&byId(test.schedules,"ns6").notifyIds.join()==="orig-1","複製側"+(copySched?copySched.notifyIds.length:-1));
+  reset(10000);test.notifyKey="audit-notify";test.notify={schedule:true};
+  const togSched={id:"ns7",title:"切替予定",date:addDays(today(),2),time:"10:00",repeat:"none",doneDates:[],deletedAt:null,notifyIds:["tog-1"]};
+  test.schedules=[togSched];
+  syncScheduleNotify=orig.syncScheduleNotify;osCalls.length=0;
+  setNotifyPref("schedule",false);
+  await notifyQueued(()=>{});
+  syncScheduleNotify=async()=>{};
+  add("アラート","通知設定をOFFにすると予約が消える",osCalls.some(c=>c.method==="DELETE"&&c.path.includes("tog-1"))&&togSched.notifyIds.length===0,"呼出"+osCalls.length);
+  add("アラート","長押し・スワイプのキャンセル関数がある",typeof rowSwipeCancel==="function"&&typeof iconLongPressMove==="function"&&typeof memoPressCancel==="function","");
 
   /* ---------- ホーム・設定 16件 ---------- */
   reset(10000);
@@ -14121,6 +14175,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月27日","v10.40.341","通知の予約整理を直した。予定通知をOFFにしたら既存の予約も消す、繰り返し予定は直近7日分を予約し完了した回は除く、複製・かんたん入力・復元・取り消しでも通知を同期する、通知同期を直列化して二重予約を防ぐ。長押し・スワイプのキャンセル漏れも直した。実機への到達は未確認"],
  ["2026年12月27日","v10.40.340","ルール50の未判定項目に機械判定を追加（角丸・背景とカード色・青の大きな塗りつぶし・赤緑の用途・シート背景とタイトル・主役1つと共通クラス・アイコン線の太さ・ドック固定・入力ラベル・金額の等幅・動きの長さ・トグル右端・矢印・空画面・バッジ）。判定できないルールは監査結果に未確認と明示。見つかった違反（主役の複数、青塗り更新ボタン、水＋の赤、ラベルなし入力）を修正"],
  ["2026年12月27日","v10.40.339","CSSの重複を統合し、後段に上書きされ切ったルールと宣言を削除。頻出する固定色をパレット変数に集約し、静的なインライン指定を共通クラスへ移した。見た目は変えていない"],
  ["2026年12月27日","v10.40.338","入力中・シート表示中・監査中は自動更新せず「更新してください」表示だけにし、ホームに戻ってから自動更新するようにした。編集途中・メモ・連絡帳も下書き保存の対象にした"],["2026年12月27日","v10.40.337","監査中に確認ダイアログやトーストが実機画面に出ないよう止め、終了後に残っていないか検査するようにした"],["2026年12月27日","v10.40.336","監査室を自動監査フルと結果コピーのみに整理し、進み具合・色分け・FAIL絞り込み・前回差分・要約表示を追加した"], ["2026年12月27日","v10.40.335","現実パターン監査を追加し、月末・うるう年の繰り返し予定のずれを直した"], ["2026年12月27日","v10.40.334","チュートリアル141ステージの行き先・光る場所と複雑な流れを監査する検査を追加した"],["2026年12月27日","v10.40.333","監査室をブラウザチェックのみに整理した（まりお作業・モコからの報告書タブを削除）"],["2026年12月27日","v10.40.332","実機監査FAIL12件を修正（食事行の副題短縮と半端な改行判定を文字ブロック単位に是正、残高パネルをシートより上の重なり順に）"],["2026年12月27日","v10.40.331","実機監査FAIL54件を修正（半端な改行・運動シート出口左上・文字サイズ・夜のシート背景、背景レイヤーの誤検知を監査で是正）"],["2026年12月27日","v10.40.330","保存永続化の誤りを直し、全入口・復元経路・鍵保護の実動作検査とカテゴリ色の変数化を追加した"],["2026年12月27日","v10.40.329","監査にシート中身・キャンセル不変・古い選択残存・文字切れ/縦折れ/二重表示/半端な改行・アイコンコントラスト・動的遷移の実行時照合を追加した"],["2026年12月27日","v10.40.328","タイトルとボタンの重なりを修正し、機械チェックにタイトル重なり・固定要素が隠す検査を追加した"],["2026年12月27日","v10.40.327","戻る・閉じるのない画面で出られなくなる問題を修正し、機械チェックに出口検査を追加した"], ["2026年12月27日","v10.40.326","予定追加シートの色ボタンが楕円に伸びる問題を直し、機械チェックに丸ボタンの縦横比検査を追加した"],["2026年12月27日","v10.40.325","未使用関数を削除し、機械チェックの未測定警告の文言を実態に合わせた"],["2026年12月27日","v10.40.324","機械チェック残り（単位文字・select高さ・chip幅・夜の色）を修正"],["2026年12月27日","v10.40.323","機械チェックFAIL共通部品を修正"],["2026年12月27日","v10.40.322","？ボタンのコントラストを直した"],["2026年12月27日","v10.40.321","監査に静的検査と公開前ゲートを追加し、実動作・機械チェック・静的検査を1つに統合した"],
@@ -14943,13 +14998,16 @@ function buttonSettingsHTML(){
 }
 const NOTIFY_CATS=[["schedule","予定"],["meal","食事"],["water","水"],["weight","体重"],["exercise","運動"],["money","お金"],["memo","メモ"],["contacts","連絡帳"]];
 function notifyPrefs(){if(!data.notify)data.notify={};["schedule","meal","water","weight","exercise","money","memo","contacts"].forEach(k=>{if(data.notify[k]===undefined)data.notify[k]=true});return data.notify}
-function setNotifyPref(id,on){notifyPrefs()[id]=!!on;save();render();if(id==="water")syncWaterNotify();if(id==="weight"||id==="meal"||id==="exercise"||id==="memo"||id==="contacts")syncDailyNotify();if(id==="money")syncMoneyNotify()}
+function setNotifyPref(id,on){notifyPrefs()[id]=!!on;save();render();if(id==="schedule")syncAllScheduleNotify();if(id==="water")syncWaterNotify();if(id==="weight"||id==="meal"||id==="exercise"||id==="memo"||id==="contacts")syncDailyNotify();if(id==="money")syncMoneyNotify()}
+async function syncAllScheduleNotify(){for(const x of (data.schedules||[]))if(!x.deletedAt||(x.notifyIds||[]).length)await syncScheduleNotify(x)}
 async function requestNotifyPermission(btn){
  if(window._notifyBusy)return;window._notifyBusy=true;
  if(btn){btn.disabled=true;btn.textContent="登録し直しています…"}
  try{
-  if(window.OneSignal&&OneSignal.Notifications){await OneSignal.Notifications.requestPermission();try{await OneSignal.User.PushSubscription.optIn()}catch(e2){}}
-  else if("Notification" in window){await Notification.requestPermission()}
+  let _perm="";
+  if(window.OneSignal&&OneSignal.Notifications){const _r=await OneSignal.Notifications.requestPermission();_perm=_r===true?"granted":(("Notification" in window)?Notification.permission:"");try{await OneSignal.User.PushSubscription.optIn()}catch(e2){}}
+  else if("Notification" in window){_perm=await Notification.requestPermission()}
+  if(_perm==="denied"){toast("通知が許可されていません。設定で許可してください");window._notifyBusy=false;render();return}
   for(const x of alive(data.schedules))await syncScheduleNotify(x);
   await syncWaterNotify();await syncDailyNotify();await syncMoneyNotify();
   toast("通知を登録し直しました");
@@ -14962,6 +15020,7 @@ async function autoNotifyOnLaunch(){
   if(!("Notification" in window)||Notification.permission!=="granted")return;
   if(!data.notifyKey){try{data.notifyKey=localStorage.getItem("mylife-notify-key")||""}catch(e){}}
   if(!data.notifyKey)return;
+  if(typeof navigator!=="undefined"&&navigator.onLine===false)return;
   try{if(localStorage.getItem(KEY+"-notify-auto")===today())return}catch(e){}
   window._notifyBusy=true;
   if(window.OneSignal&&OneSignal.User&&OneSignal.User.PushSubscription){try{await OneSignal.User.PushSubscription.optIn()}catch(e){}}
@@ -14972,37 +15031,63 @@ async function autoNotifyOnLaunch(){
  window._notifyBusy=false;
 }
 setTimeout(autoNotifyOnLaunch,4000);
-function saveNotifyKey(){const el=$("notify-key");if(!el)return;if(data.notifyKey&&el.value.trim()!==data.notifyKey){toast("保存済みの鍵は上書きできません");render();return}data.notifyKey=el.value.trim();try{localStorage.setItem("mylife-notify-key",data.notifyKey)}catch(e){}save();if(data.notifyKey){alive(data.schedules).forEach(x=>syncScheduleNotify(x))}toast(data.notifyKey?"鍵を保存しました":"鍵を消しました");render()}
+function saveNotifyKey(){const el=$("notify-key");if(!el)return;if(data.notifyKey&&el.value.trim()!==data.notifyKey){toast("保存済みの鍵は上書きできません");render();return}data.notifyKey=el.value.trim();try{localStorage.setItem("mylife-notify-key",data.notifyKey)}catch(e){}save();if(data.notifyKey){syncAllScheduleNotify();syncWaterNotify();syncDailyNotify();syncMoneyNotify()}toast(data.notifyKey?"鍵を保存しました":"鍵を消しました");render()}
 async function osApi(method,path,payload){
  if(!data.notifyKey){try{data.notifyKey=localStorage.getItem("mylife-notify-key")||""}catch(e){}}const key=(data.notifyKey||"").trim();if(!key)return null;
  const auth=key.startsWith("Key ")?key:"Key "+key;
  const r=await fetch("https://api.onesignal.com"+path,{method,headers:{"Content-Type":"application/json","Authorization":auth},body:payload?JSON.stringify(payload):undefined});
+ if(!r.ok)return null;
  return r.json().catch(()=>null);
 }
-async function syncScheduleNotify(s){
- if(!data.notifyKey){try{data.notifyKey=localStorage.getItem("mylife-notify-key")||""}catch(e){}}if(!s||!data.notifyKey||notifyPrefs().schedule===false)return;
+/* 通知同期は直列化する。並行実行すると古い予約の削除と新規予約が交錯して二重予約になり、
+   予約IDも上書きされて消せなくなるため。 */
+let _notifyQueue=Promise.resolve();
+function notifyQueued(fn){const run=_notifyQueue.then(fn,fn);_notifyQueue=run.catch(()=>{});return run}
+function syncScheduleNotify(s){return notifyQueued(()=>syncScheduleNotifyInner(s))}
+async function cancelNotifyIds(ids){
+ const failed=[];
+ for(const id of (ids||[])){
+  try{await osApi("DELETE","/notifications/"+id+"?app_id=946d77b9-5ad9-4314-823c-bd677681be8a")}
+  catch(e){failed.push(id)} /* 通信失敗分はIDを残し、次回同期で消し直す */
+ }
+ return failed;
+}
+async function syncScheduleNotifyInner(s){
+ if(!data.notifyKey){try{data.notifyKey=localStorage.getItem("mylife-notify-key")||""}catch(e){}}if(!s||!data.notifyKey)return;
  const old=s.notifyIds||[];s.notifyIds=[];
- for(const id of old){try{await osApi("DELETE","/notifications/"+id+"?app_id=946d77b9-5ad9-4314-823c-bd677681be8a")}catch(e){}}
- if(s.deletedAt){save();return}
- const base=new Date(s.date+"T"+(s.time||"09:00")+":00+09:00");
- const prev=new Date(s.date+"T20:00:00+09:00");prev.setDate(prev.getDate()-1);
- const _np=notifyPrefs();const points=[[_np.schedPrev!==false?prev:null,"明日 "+(s.time||"")+" "+s.title],[_np.sched60!==false?new Date(base-3600e3):null,"1時間後 "+s.title],[_np.sched30!==false?new Date(base-1800e3):null,"30分後 "+s.title],[_np.sched10!==false?new Date(base-600e3):null,"10分後 "+s.title]].filter(x=>x[0]);
- const now=Date.now();
- for(const [when,text] of points){
-  if(when.getTime()<=now)continue;
-  try{
-   const r=await osApi("POST","/notifications",{app_id:"946d77b9-5ad9-4314-823c-bd677681be8a",included_segments:["All"],headings:{en:"MY LIFE",ja:"MY LIFE"},contents:{en:text,ja:text},isAnyWeb:true,url:"https://mylifefreenow-web.github.io/my-app/",chrome_web_icon:"https://mylifefreenow-web.github.io/my-app/icon-m-180.png",chrome_web_badge:"https://mylifefreenow-web.github.io/my-app/icon-m-180.png",send_after:when.toISOString()});
-   if(r&&r.id)s.notifyIds.push(r.id);
-  }catch(e){}
+ s.notifyIds.push(...await cancelNotifyIds(old));
+ /* OFF・削除済みでも、既存の予約は上で消してから終わる */
+ if(s.deletedAt||notifyPrefs().schedule===false){save();return}
+ const _np=notifyPrefs();
+ const now=Date.now(),horizon=now+8*86400e3;
+ /* 繰り返しは直近7日分の回を予約する（起動時の再同期で先へ延びる）。完了した回は除く */
+ const dates=[];let d=nextOccurrence(s,addDays(today(),-1));
+ for(let i=0;i<40&&d;i++){
+  if(new Date(d+"T00:00:00+09:00").getTime()>horizon)break;
+  if(!(s.doneDates||[]).includes(d))dates.push(d);
+  if(!s.repeat||s.repeat==="none")break;
+  d=stepOccurrence(s,d);
+ }
+ for(const date of dates){
+  const base=new Date(date+"T"+(s.time||"09:00")+":00+09:00");
+  const prev=new Date(date+"T20:00:00+09:00");prev.setDate(prev.getDate()-1);
+  const points=[[_np.schedPrev!==false?prev:null,"明日 "+(s.time||"")+" "+s.title],[_np.sched60!==false?new Date(base-3600e3):null,"1時間後 "+s.title],[_np.sched30!==false?new Date(base-1800e3):null,"30分後 "+s.title],[_np.sched10!==false?new Date(base-600e3):null,"10分後 "+s.title]].filter(x=>x[0]);
+  for(const [when,text] of points){
+   if(when.getTime()<=now||when.getTime()>horizon)continue;
+   try{
+    const r=await osApi("POST","/notifications",{app_id:"946d77b9-5ad9-4314-823c-bd677681be8a",included_segments:["All"],headings:{en:"MY LIFE",ja:"MY LIFE"},contents:{en:text,ja:text},isAnyWeb:true,url:"https://mylifefreenow-web.github.io/my-app/",chrome_web_icon:"https://mylifefreenow-web.github.io/my-app/icon-m-180.png",chrome_web_badge:"https://mylifefreenow-web.github.io/my-app/icon-m-180.png",send_after:when.toISOString()});
+    if(r&&r.id)s.notifyIds.push(r.id);
+   }catch(e){}
+  }
  }
  save();
 }
-
-async function syncWaterNotify(){
+function syncWaterNotify(){return notifyQueued(()=>syncWaterNotifyInner())}
+async function syncWaterNotifyInner(){
  if(!data.notifyKey){try{data.notifyKey=localStorage.getItem("mylife-notify-key")||""}catch(e){}}
  if(!data.notifyKey)return;
  const old=data.waterNotifyIds||[];data.waterNotifyIds=[];
- for(const id of old){try{await osApi("DELETE","/notifications/"+id+"?app_id=946d77b9-5ad9-4314-823c-bd677681be8a")}catch(e){}}
+ data.waterNotifyIds.push(...await cancelNotifyIds(old));
  if(notifyPrefs().water){const now=Date.now();
   const _ws=notifyPrefs().waterStart??9,_we=notifyPrefs().waterEnd??21,_wi=notifyPrefs().waterEvery??2;for(let d=0;d<7;d++)for(let hh=_ws;hh<=_we;hh+=_wi){
    const when=new Date();when.setDate(when.getDate()+d);when.setHours(hh,0,0,0);
@@ -15012,11 +15097,12 @@ async function syncWaterNotify(){
   }}
  save();
 }
-async function syncDailyNotify(){
+function syncDailyNotify(){return notifyQueued(()=>syncDailyNotifyInner())}
+async function syncDailyNotifyInner(){
  if(!data.notifyKey){try{data.notifyKey=localStorage.getItem("mylife-notify-key")||""}catch(e){}}
  if(!data.notifyKey)return;
  const old=data.dailyNotifyIds||[];data.dailyNotifyIds=[];
- for(const id of old){try{await osApi("DELETE","/notifications/"+id+"?app_id=946d77b9-5ad9-4314-823c-bd677681be8a")}catch(e){}}
+ data.dailyNotifyIds.push(...await cancelNotifyIds(old));
  const now=Date.now(),pts=[];
  if(notifyPrefs().weight)pts.push([notifyPrefs().weightHour??9,"体重を記録しよう"]);
  if(notifyPrefs().meal){pts.push([notifyPrefs().mealHour0??8,"食事を記録しよう"]);pts.push([notifyPrefs().mealHour1??12,"食事を記録しよう"]);pts.push([notifyPrefs().mealHour2??18,"食事を記録しよう"])}
@@ -15031,11 +15117,12 @@ async function syncDailyNotify(){
  }
  save();
 }
-async function syncMoneyNotify(){
+function syncMoneyNotify(){return notifyQueued(()=>syncMoneyNotifyInner())}
+async function syncMoneyNotifyInner(){
  if(!data.notifyKey){try{data.notifyKey=localStorage.getItem("mylife-notify-key")||""}catch(e){}}
  if(!data.notifyKey)return;
  const old=data.moneyNotifyIds||[];data.moneyNotifyIds=[];
- for(const id of old){try{await osApi("DELETE","/notifications/"+id+"?app_id=946d77b9-5ad9-4314-823c-bd677681be8a")}catch(e){}}
+ data.moneyNotifyIds.push(...await cancelNotifyIds(old));
  if(!notifyPrefs().money){save();return}
  const now=Date.now();
  for(const d of (data.debits||[])){
@@ -15117,7 +15204,7 @@ function notifySettingsHTML(){
   const on=p[id]!==false;
   h+=row(name,on,"setNotifyPref('"+id+"',this.checked)");
   if(!on)return;
-  if(id==="schedule")h+=[['schedPrev','前日20時'],['sched60','1時間前'],['sched30','30分前'],['sched10','10分前']].map(([k,n])=>row('　'+n,p[k]!==false,"notifyPrefs()['"+k+"']=this.checked;save();render()")).join('');
+  if(id==="schedule")h+=[['schedPrev','前日20時'],['sched60','1時間前'],['sched30','30分前'],['sched10','10分前']].map(([k,n])=>row('　'+n,p[k]!==false,"notifyPrefs()['"+k+"']=this.checked;save();syncAllScheduleNotify();render()")).join('');
   if(id==="memo")h+=row('　毎日',p.memoPrev!==false,"notifyPrefs().memoPrev=this.checked;save();syncDailyNotify();render()")+'<select onchange="notifyPrefs().memoHour=+this.value;save();syncDailyNotify();render()">'+[12,19,20,21].map(x=>'<option value="'+x+'"'+((p.memoHour??20)===x?' selected':'')+'>'+x+'時</option>').join('')+'</select>';
   if(id==="weight")h+='<select onchange="notifyPrefs().weightHour=+this.value;save();syncDailyNotify();render()">'+[7,8,9,10,21].map(x=>'<option value="'+x+'"'+((p.weightHour??9)===x?' selected':'')+'>'+x+'時</option>').join('')+'</select>';
   if(id==="meal")h+='<div class="row"><select onchange="notifyPrefs().mealHour0=+this.value;save();syncDailyNotify();render()">'+[7,8,9].map(x=>'<option value="'+x+'"'+((p.mealHour0??8)===x?' selected':'')+'>朝 '+x+'時</option>').join('')+'</select><select onchange="notifyPrefs().mealHour1=+this.value;save();syncDailyNotify();render()">'+[11,12,13,14].map(x=>'<option value="'+x+'"'+((p.mealHour1??12)===x?' selected':'')+'>昼 '+x+'時</option>').join('')+'</select></div><select onchange="notifyPrefs().mealHour2=+this.value;save();syncDailyNotify();render()">'+[18,19,20].map(x=>'<option value="'+x+'"'+((p.mealHour2??18)===x?' selected':'')+'>夜 '+x+'時</option>').join('')+'</select>';
@@ -15312,7 +15399,11 @@ async function restoreFromIDB(){
 }
 async function deleteAll(){const n=alive(data.transactions).length+alive(data.meals).length+alive(data.exLogs).length+alive(data.schedules).length+alive(data.notes).length+alive(data.todos).length+alive(data.contacts).length+alive(data.weights).length+Object.keys(data.water||{}).length+alive(data.sleepLogs).length+alive(data.debt.payments).length+alive(data.savings.items).length+alive(data.debits).length;if(!cfm("すべての記録（約"+n+"件）を完全に削除しますか？元に戻せません。",()=>deleteAll()))return;
  if(!cfm("最終確認です。本当に削除してよいですか？\nこの操作は取り消せません。",()=>deleteAll()))return;
- const keep={display:data.display,notifyKey:data.notifyKey||"",linkKey:data.linkKey||""};try{if(!keep.notifyKey)keep.notifyKey=localStorage.getItem("mylife-notify-key")||"";if(!keep.linkKey)keep.linkKey=localStorage.getItem("mylife-link-key")||""}catch(e){}data=seed();if(keep.display)data.display=keep.display;if(keep.notifyKey)data.notifyKey=keep.notifyKey;if(keep.linkKey)data.linkKey=keep.linkKey;ensureFields();ui._emptyGuideOff=false;
+ const keep={display:data.display,notifyKey:data.notifyKey||"",linkKey:data.linkKey||""};try{if(!keep.notifyKey)keep.notifyKey=localStorage.getItem("mylife-notify-key")||"";if(!keep.linkKey)keep.linkKey=localStorage.getItem("mylife-link-key")||""}catch(e){}
+ /* 初期化で記録が消えても予約が残って届かないよう、先に全予約を消す */
+ const _allIds=[...(data.schedules||[]).flatMap(x=>x.notifyIds||[]),...(data.waterNotifyIds||[]),...(data.dailyNotifyIds||[]),...(data.moneyNotifyIds||[])];
+ if(keep.notifyKey&&_allIds.length){data.notifyKey=keep.notifyKey;await notifyQueued(()=>cancelNotifyIds(_allIds))}
+ data=seed();if(keep.display)data.display=keep.display;if(keep.notifyKey)data.notifyKey=keep.notifyKey;if(keep.linkKey)data.linkKey=keep.linkKey;ensureFields();ui._emptyGuideOff=false;
  if(save()===false){render();return}
  try{
   /* 保存中の二重保存が終わってから消す。同じ列に並べるので、
@@ -15712,7 +15803,7 @@ async function applyImport(text){
  const diffs=Object.keys(BACKUP_COUNT_LABELS)
   .filter(k=>(Number(expected[k])||0)!==(Number(actual[k])||0))
   .map(k=>BACKUP_COUNT_LABELS[k]+"：バックアップ "+(Number(expected[k])||0)+"件 → 復元後 "+(Number(actual[k])||0)+"件");
- if(saved){data.lastRestoreAt=new Date().toISOString();markStage(98);save()}
+ if(saved){data.lastRestoreAt=new Date().toISOString();markStage(98);save();syncAllScheduleNotify();syncWaterNotify();syncDailyNotify();syncMoneyNotify()}
  render();
  if(!saved){
   showBackupCountsPopup("復元を保存できませんでした",actual,"保存に失敗したため、変更は取り消されています。もう一度試してください。");
