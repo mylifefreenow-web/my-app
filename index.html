@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.324";
+const APP_VERSION="v10.40.325";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7770,7 +7770,6 @@ function deleteMeal(){
 
 /* v10.28.39: 写真をIndexedDBへ */
 function idbOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open("mylife-photos",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
-async function idbPut(id,val){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction("photos","readwrite");tx.objectStore("photos").put(val,id);tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error)})}
 async function idbPutMany(entries){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction("photos","readwrite");const store=tx.objectStore("photos");for(const [id,val] of entries)store.put(val,id);tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new Error("IndexedDBの保存が中断されました"))})}
 async function idbAll(){const db=await idbOpen();return new Promise((res,rej)=>{const out={};const cur=db.transaction("photos").objectStore("photos").openCursor();cur.onsuccess=()=>{const c=cur.result;if(c){out[c.key]=c.value;c.continue()}else res(out)};cur.onerror=()=>rej(cur.error)})}
 async function idbClear(){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction("photos","readwrite");tx.objectStore("photos").clear();tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error||new Error("IndexedDBの削除に失敗しました"));tx.onabort=()=>rej(tx.error||new Error("IndexedDBの削除が中断されました"))})}
@@ -7841,23 +7840,6 @@ let receiptOcrLibPromise=null;
 
 /* ----- v7.3.0: レシート撮影画面（緑枠ガイド） ----- */
 let receiptCameraState={open:false,stream:null,timer:null,ready:false,candidate:null,streak:0,busy:false,overlay:null};
-function parseMealPasteText(text){
- const items=[];
- for(const raw of pasteLines(text)){
-  const line=normDigits(raw);
-  if(/^(合計|総計)/.test(line))continue;
-  let kcal=null,name="";
-  let m=line.match(/^(.*?)[\s　]*([0-9][0-9,]*)\s*(kcal|カロリー|キロカロリー)?\s*$/i);
-  if(m&&m[1].trim()){name=m[1].trim();kcal=Math.round(Number(m[2].replace(/,/g,"")))}
-  else{
-   m=line.match(/^([0-9][0-9,]*)\s*(kcal|カロリー|キロカロリー)[\s　]*(.+)$/i);
-   if(m){kcal=Math.round(Number(m[1].replace(/,/g,"")));name=m[3].trim()}
-  }
-  if(!name||!kcal||kcal<=0)continue;
-  items.push({name:name,kcal:kcal});
- }
- return items;
-}
 /* ----- レシート貼り付け ----- */
 function ensureReceiptPaste(){
  if(!ui.receiptPaste)ui.receiptPaste={text:"",items:null,accountId:"",accountInferred:false,accountSource:"",date:today(),ocr:null,ocrPreview:"",ocrBusy:false};
@@ -7911,61 +7893,6 @@ function confirmReceiptPaste(){
  try{if(rp.ocrPreview&&URL.revokeObjectURL)URL.revokeObjectURL(rp.ocrPreview)}catch(e){}
  ui.receiptPaste={text:"",items:null,accountId:"",accountInferred:false,accountSource:"",date:rp.date,ocr:null,ocrPreview:"",ocrBusy:false};
  save();celebrate("レシート"+n+"件・"+yen(total)+"をお金に記録しました");render();
-}
-/* ----- 食事の貼り付け ----- */
-function ensureMealPaste(){
- if(!ui.mealPaste)ui.mealPaste={text:"",items:null,type:"lunch"};
- return ui.mealPaste;
-}
-function mealPasteTotal(){
- return (ensureMealPaste().items||[]).reduce((s,i)=>s+(Number(i.kcal)||0),0);
-}
-function syncMealPaste(){
- const mp=ensureMealPaste();
- if($("mp-text"))mp.text=$("mp-text").value;
- if(mp.items)mp.items.forEach((it,i)=>{
-  if($("mp-name-"+i))it.name=$("mp-name-"+i).value.trim();
-  if($("mp-kcal-"+i))it.kcal=Math.round(Number($("mp-kcal-"+i).value))||0;
- });
- return mp;
-}
-function updateMealPasteTotal(){
- syncMealPaste();
- const el=$("mp-total");if(el)el.textContent=num(mealPasteTotal())+"kcal";
-}
-function fillMealPasteExample(){
- const mp=ensureMealPaste();
- mp.text="ラーメン 650kcal\n餃子 300kcal";
- ui.mealPasteOpen=true;render();
- toast("例を入れました。「読み取る」を押してみてね");
-}
-function parseMealPaste(){
- const mp=syncMealPaste();
- if(!mp.text||!mp.text.trim()){alert("品名とカロリーの文章を貼ってね。\n薄い文字は例です。試すときは「例を入れる」を押してください");return}
- const items=parseMealPasteText(mp.text);
- if(!items.length){alert("読み取れる行がありませんでした。\n例：「ラーメン 650kcal」のように、品名とカロリーの行を貼ってください");return}
- mp.items=items;ui.mealPasteOpen=true;render();
- toast(items.length+"品を読み取りました。1つずつ確認してね");
-}
-function pickMealPasteType(type){syncMealPaste();ensureMealPaste().type=type;ui.mealPasteOpen=true;render()}
-function deleteMealPasteItem(idx){syncMealPaste();ensureMealPaste().items.splice(idx,1);ui.mealPasteOpen=true;render()}
-function addMealPasteItem(){
- syncMealPaste();const mp=ensureMealPaste();
- if(!mp.items)mp.items=[];
- mp.items.push({name:"",kcal:0});ui.mealPasteOpen=true;render();
-}
-function clearMealPaste(){ui.mealPaste={text:"",items:null,type:ensureMealPaste().type};ui.mealPasteOpen=true;render()}
-function confirmMealPaste(){
- const mp=syncMealPaste();
- if(!mp.items||!mp.items.length){alert("先に品名とカロリーの文章を貼って「読み取る」を押してください");return}
- for(const it of mp.items)
-  if(!it.name||!it.kcal||it.kcal<=0){alert("品名とカロリーが入っていない行があります。直すか、その行を削除してください");return}
- const total=mealPasteTotal();
- data.meals.push({id:uid(),date:ui.mealDate,type:mp.type,
-  items:mp.items.map(it=>({foodId:"",name:it.name,kcal:Math.round(it.kcal),qty:1})),
-  photo:"",price:0,accountId:"",txId:"",deletedAt:null});
- ui.mealPaste={text:"",items:null,type:mp.type};
- save();celebrate(mealTypeName(mp.type)+"に"+num(total)+"kcalを記録しました");render();window.scrollTo(0,0);
 }
 /* ---------- 運動 ---------- */
 function ensureExForm(){if(!ui.exForm)ui.exForm={id:"",date:ui.exDate,kind:"cardio",typeId:"walk",minutes:20,loadKg:"",sets:3,reps:10}}
@@ -11812,7 +11739,6 @@ function toggleTodo(){}
 function confirmToggleTodo(){}
 function editTodo(){}
 function deleteTodo(){}
-function deleteTodoFromSched(){}
 function openTodoFolder(){}
 function todoBack(){}
 
@@ -12514,7 +12440,6 @@ const AUDIT_LINT_BASELINE={cssColor:413,important:155,inline:79};
 const AUDIT_DUP_ID_EXCEPTIONS={"mm-url-open":"編集画面と表示画面で別画面・条件分岐のため同時表示なし"};
 function formatAuditLog(results){const lines=['<AUDIT_LOG>','注記: save範囲はフォルダ完了保存まで含む（ステップ最終行より+1になる）'];let prevEnd=null;for(const r of results){const start=(r.saveSeq&&r.saveSeq[0]!=null)?r.saveSeq[0]:'-',end=(r.saveSeq&&r.saveSeq.length&&r.saveSeq[r.saveSeq.length-1]!=null)?r.saveSeq[r.saveSeq.length-1]:'-';const gap=(prevEnd!==null&&typeof start==='number'&&start-prevEnd!==1)?('prev+'+(start-prevEnd)):'none';const st=r.stopped?'STOP':(r.errors&&r.errors.length)?'FAIL':(r.warnings&&r.warnings.length)?'WARN':'OK';lines.push('['+r.folder+'] '+st+' '+r.done+'/'+r.total+' err='+((r.errors||[]).length)+' warn='+((r.warnings||[]).length)+' save='+start+'..'+end+' gap='+gap+' last='+(r.lastTransition||'-'));if(gap!=='none')lines.push('  GAP: '+start+' vs '+prevEnd);(r.errors||[]).forEach(e=>lines.push('  ERR: '+e));(r.warnings||[]).forEach(w=>lines.push('  WARN: '+w));if(typeof end==='number')prevEnd=end;}lines.push('</AUDIT_LOG>');return lines.join('\n')}
 function auditReasonLines(results,limit){const lines=[];(results||[]).forEach(r=>{const e=[...(r.errors||[]),...(r.warnings||[])];if(e.length)lines.push('フォルダ'+r.folder+' ⚠ エラー理由（'+e.length+'件）：'+e.join(' / ').slice(0,limit||300))});return lines}
-function auditReasonPopup(results){const lines=auditReasonLines(results,160);return lines.length?('失敗/警告の理由：\n'+lines.join('\n')):'失敗/警告：なし'}
 async function auditLast20(){
  toast("直近20版を調べています…");
  try{
@@ -12732,7 +12657,7 @@ async function mechCheck(silent){/* 全画面+シート+夜モード。コント
   if(!/(btn|button|nav|chip|setbtn|fab|dock|tab)/i.test(sel))return;
   if(__covered.some(c=>sel.includes(c)))return;
   if(/--red|--ios-red|--ml-red|#ff3b30|#dd6f6a|#c05a55|\bred\b/i.test(decl))fails.push('赤ボタン禁止: '+sel.trim().slice(0,60))});
- warns.push('別途修正対象: ウィジェット/ドック実害（赤タブ・青文字・丸←被り・閉じる食い込み）');warns.push('ボタン再発防止: 基準外クラス・高さ上書き検知'+btnBad+'件');warns.push('静的Lint: 直書きカラー'+hex.length+'件（ユニーク'+new Set(hex.map(x=>x.toLowerCase())).size+'） z-index'+z+'件 fixed/absolute'+fx+'件（基準'+AUDIT_LINT_BASELINE.cssColor+'/61/58、差分のみFAIL）');if(hex.length>AUDIT_LINT_BASELINE.cssColor)fails.push('静的Lint差分: 直書きカラー+'+(hex.length-AUDIT_LINT_BASELINE.cssColor));if(z>61)fails.push('静的Lint差分: z-index+'+(z-61));if(fx>58)fails.push('静的Lint差分: fixed/absolute+'+(fx-58));
+ warns.push('未測定の確認項目: ウィジェット/ドックの見た目（赤タブ・青文字・丸←被り・閉じる食い込み）は機械チェックでは判定していないため実機で確認すること（固定の注意書きで、実測FAILではない）');warns.push('ボタン再発防止: 基準外クラス・高さ上書き検知'+btnBad+'件');warns.push('静的Lint: 直書きカラー'+hex.length+'件（ユニーク'+new Set(hex.map(x=>x.toLowerCase())).size+'） z-index'+z+'件 fixed/absolute'+fx+'件（基準'+AUDIT_LINT_BASELINE.cssColor+'/61/58、差分のみFAIL）');if(hex.length>AUDIT_LINT_BASELINE.cssColor)fails.push('静的Lint差分: 直書きカラー+'+(hex.length-AUDIT_LINT_BASELINE.cssColor));if(z>61)fails.push('静的Lint差分: z-index+'+(z-61));if(fx>58)fails.push('静的Lint差分: fixed/absolute+'+(fx-58));
  if(__lastAuditLogTag&&!(__lastAuditLogTag.startsWith('<AUDIT_LOG>')&&__lastAuditLogTag.trimEnd().endsWith('</AUDIT_LOG>')))fails.push('ログ形式: AUDIT_LOG前後位置不正');
  const uniqFails=[...new Set(fails)];
  ui.mech={at:new Date().toLocaleString('ja-JP'),checked:checked,uniq:uniq.size,screens:screens.length,sheets:sheets.length,fails:uniqFails,warns:warns,filter:ui.mechFilter||'all',q:ui.mechQ||''};
@@ -13196,7 +13121,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月27日","v10.40.324","機械チェック残り（単位文字・select高さ・chip幅・夜の色）を修正"],["2026年12月27日","v10.40.323","機械チェックFAIL共通部品を修正"],["2026年12月27日","v10.40.322","？ボタンのコントラストを直した"],["2026年12月27日","v10.40.321","監査に静的検査と公開前ゲートを追加し、実動作・機械チェック・静的検査を1つに統合した"],
+ ["2026年12月27日","v10.40.325","未使用関数を削除し、機械チェックの未測定警告の文言を実態に合わせた"],["2026年12月27日","v10.40.324","機械チェック残り（単位文字・select高さ・chip幅・夜の色）を修正"],["2026年12月27日","v10.40.323","機械チェックFAIL共通部品を修正"],["2026年12月27日","v10.40.322","？ボタンのコントラストを直した"],["2026年12月27日","v10.40.321","監査に静的検査と公開前ゲートを追加し、実動作・機械チェック・静的検査を1つに統合した"],
  ["2026年12月27日","v10.40.320","機械チェックを全画面・シート・夜モードへ広げ、コントラスト4.5・タップ44px・文字16pxを測るようにした"],
  ["2026年12月27日","v10.40.319","監査の実動作チェックを予定・食事・運動・メモ・連絡帳と保存復元へ広げた"],
  ["2026年12月27日","v10.40.318","監査室にお金の実動作チェック試作を追加した"],
