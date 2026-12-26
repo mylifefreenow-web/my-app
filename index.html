@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.290";
+const APP_VERSION="v10.40.291";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12939,6 +12939,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.291","運動の通知"],
  ["2026年12月26日","v10.40.290","通知設定を見やすくした"],
  ["2026年12月26日","v10.40.289","通知設定を開いたまま"],
  ["2026年12月26日","v10.40.288","通知設定の専用部屋"],
@@ -13734,7 +13735,7 @@ function buttonSettingsHTML(){
 }
 const NOTIFY_CATS=[["schedule","予定"],["meal","食事"],["water","水"],["weight","体重"],["exercise","運動"],["money","お金"],["memo","メモ"],["contacts","連絡帳"]];
 function notifyPrefs(){if(!data.notify)data.notify={schedule:true};return data.notify}
-function setNotifyPref(id,on){notifyPrefs()[id]=!!on;save();render();if(id==="water")syncWaterNotify();if(id==="weight"||id==="meal")syncDailyNotify()}
+function setNotifyPref(id,on){notifyPrefs()[id]=!!on;save();render();if(id==="water")syncWaterNotify();if(id==="weight"||id==="meal"||id==="exercise")syncDailyNotify()}
 async function requestNotifyPermission(){
  try{
   if(window.OneSignal&&OneSignal.Notifications){await OneSignal.Notifications.requestPermission();try{await OneSignal.User.PushSubscription.optIn()}catch(e2){}toast("通知を登録しました")}
@@ -13791,6 +13792,7 @@ async function syncDailyNotify(){
  const now=Date.now(),pts=[];
  if(notifyPrefs().weight)pts.push([notifyPrefs().weightHour??9,"体重を記録しよう"]);
  if(notifyPrefs().meal){pts.push([notifyPrefs().mealHour1??12,"食事を記録しよう"]);pts.push([notifyPrefs().mealHour2??18,"食事を記録しよう"])}
+ if(notifyPrefs().exercise)pts.push([notifyPrefs().exerciseHour??17,"運動を記録しよう"]);
  for(let d=0;d<7;d++)for(const [hh,text] of pts){
   const when=new Date();when.setDate(when.getDate()+d);when.setHours(hh,0,0,0);
   if(when.getTime()<=now)continue;
@@ -13869,6 +13871,7 @@ function notifySettingsHTML(){
   if(id==="memo")h+=row('　前日20時',p.memoPrev!==false,"notifyPrefs().memoPrev=this.checked;save();render()");
   if(id==="weight")h+='<select onchange="notifyPrefs().weightHour=+this.value;save();syncDailyNotify();render()">'+[7,8,9,10,21].map(x=>'<option value="'+x+'"'+((p.weightHour??9)===x?' selected':'')+'>'+x+'時</option>').join('')+'</select>';
   if(id==="meal")h+='<div class="row"><select onchange="notifyPrefs().mealHour1=+this.value;save();syncDailyNotify();render()">'+[8,12,13].map(x=>'<option value="'+x+'"'+((p.mealHour1??12)===x?' selected':'')+'>'+x+'時</option>').join('')+'</select><select onchange="notifyPrefs().mealHour2=+this.value;save();syncDailyNotify();render()">'+[18,19,20].map(x=>'<option value="'+x+'"'+((p.mealHour2??18)===x?' selected':'')+'>'+x+'時</option>').join('')+'</select></div>';
+  if(id==="exercise")h+='<select onchange="notifyPrefs().exerciseHour=+this.value;save();syncDailyNotify();render()">'+[10,15,17,19].map(x=>'<option value="'+x+'"'+((p.exerciseHour??17)===x?' selected':'')+'>'+x+'時</option>').join('')+'</select>';
   if(id==="water")h+='<div class="row"><select onchange="notifyPrefs().waterStart=+this.value;save();syncWaterNotify();render()">'+[7,8,9,10].map(x=>'<option value="'+x+'"'+((p.waterStart??9)===x?' selected':'')+'>'+x+'時から</option>').join('')+'</select><select onchange="notifyPrefs().waterEnd=+this.value;save();syncWaterNotify();render()">'+[19,20,21,22].map(x=>'<option value="'+x+'"'+((p.waterEnd??21)===x?' selected':'')+'>'+x+'時まで</option>').join('')+'</select></div><select onchange="notifyPrefs().waterEvery=+this.value;save();syncWaterNotify();render()">'+[1,2,3].map(x=>'<option value="'+x+'"'+((p.waterEvery??2)===x?' selected':'')+'>'+x+'時間ごと</option>').join('')+'</select>';
  });
  h+='<details class="acc"><summary>詳細設定・連携キー</summary><div class="inner">';
