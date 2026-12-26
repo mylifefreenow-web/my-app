@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.300";
+const APP_VERSION="v10.40.301";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4598,8 +4598,8 @@ function drawerItemHTML(icon,name,sub,onclick,active,badge,homeId,homeKind){
 function drawerHTML(){
  const bd=navBadges();
  const overdue=allTodoItems().filter(t=>!t.done&&t.due&&t.due<today()).length;
- const subs={home:"今日のバランス",schedule:"予定とカウントダウン",meal:"朝・昼・夜・間食",
-  exercise:bd.water?"有酸素・筋トレ・水不足":"有酸素・筋トレ",finance:"残高・引き落とし",
+ const subs={home:"今日のバランス",schedule:"予定・カウントダウン",meal:"朝・昼・夜・間食",
+  exercise:bd.water?"有酸素・筋トレ・水分":"有酸素・筋トレ",finance:"残高・引き落とし",
   memotodo:overdue?"メモ帳・Todo（期限切れ "+overdue+"件）":"メモ帳・やることと期限",
   contacts:"電話番号とフォルダ",settings:"体重とプロフィール"};
  let h='<div class="drawer-wrap'+(ui._drawerShown?" open":"")+'" id="drawer-wrap">'
@@ -4624,7 +4624,7 @@ function drawerHTML(){
   +'<div class="drawer-sec">その他</div>'
   +drawerItemHTML("🌡️","体調・睡眠","体調スコアと睡眠","drawerGo('health')",tab==="health","","health")
   +drawerItemHTML("📈","傾向と対策","食事・運動・体重の判定","drawerGo('trend')",tab==="trend","","trend")
-  +drawerItemHTML("🕐","1日のタイムライン","予定・食事・運動・お金・Todoと記録カレンダー","drawerGo('timeline')",tab==="timeline","")
+  +drawerItemHTML("🕐","1日のタイムライン","予定・食事・運動・お金","drawerGo('timeline')",tab==="timeline","")
   +drawerItemHTML("🔍","横断検索","メモ・予定・お金・連絡帳・Todo","drawerGo('search')",tab==="search","")
   +drawerItemHTML("✏️","かんたん入力","短い言葉で記録","drawerGo('quickinput')",tab==="quickinput","","quickinput")
   +drawerItemHTML("📒","簡易家計簿","目安の計算・コピー","drawerGo('budget')",tab==="budget","","budget")
@@ -12939,6 +12939,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.301","メニューの説明を短くした"],
  ["2026年12月26日","v10.40.300","通知設定の見出し整理"],
  ["2026年12月26日","v10.40.299","通知設定を縦に詰めた"],
  ["2026年12月26日","v10.40.298","食事通知を朝昼夜順に"],
