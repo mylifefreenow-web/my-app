@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.263";
+const APP_VERSION="v10.40.264";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4176,6 +4176,7 @@ const PAGE_GUIDES={
 };
 function pageGuideHTML(){
  if(tab!=="home")return "";
+ if(data.display&&data.display.showOneWord===false)return "";
  const bd=navBadges();
  const advice=bd.water?"水をもう少し飲むと合格だよ。":
   bd.schedule?"今日の予定が残ってるよ。":
@@ -4428,6 +4429,7 @@ function widgetRoomHTML(){
  const wrTab=ui.widgetRoomTab==="dock"?"dock":"widget";
  const tabBar='<div class="flex-row-gap wr-tab"><button type="button" class="btn'+(wrTab==="widget"?" primary":"")+' flex-1" onclick="ui.widgetRoomTab=&#39;widget&#39;;render()">ウィジェット</button><button type="button" class="btn'+(wrTab==="dock"?" primary":"")+' flex-1" onclick="ui.widgetRoomTab=&#39;dock&#39;;render()">ドック</button></div>';
  h+=tabBar;
+ h+='<div class="card"><div class="widget-setting-row"><span class="widget-setting-name">一言</span><button type="button" class="chip'+(!(data.display&&data.display.showOneWord===false)?" on":"")+'" onclick="data.display=data.display||{};data.display.showOneWord=data.display.showOneWord===false;save();render()">'+(!(data.display&&data.display.showOneWord===false)?"ON":"OFF")+'</button></div></div>';
  if(wrTab==="widget"){const allOn=[...layout.widgets,...layout.apps].every(x=>x.visible);
   h+='<div class="widget-all-row"><span class="widget-all-label">すべて表示</span>'+homeSwitchHTML("all","all",allOn,"すべて表示")+'</div>';}
  const visW=layout.widgets.filter(x=>x.visible);
@@ -12906,6 +12908,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.264","一言をON/OFFできるようにした"],
  ["2026年12月26日","v10.40.263","メモ追加を等間隔にした"],
  ["2026年12月26日","v10.40.262","メモ追加に閉じるを付けた"],
  ["2026年12月26日","v10.40.261","メモ追加を白背景にした"],
