@@ -2484,6 +2484,7 @@ function saveFailureBannerHTML(){
   +'<button type="button" class="btn u-flexnone"  onclick="goBackup()">バックアップへ</button></div>';
 }
 function showSaveFailureToast(){
+ if(__auditSuppressDialogs>0){__auditDialogSeen.push("showSaveFailureToast");return}
  const el=$("toast");if(!el)return;
  if(celebrateTimer)clearTimeout(celebrateTimer);
  el.innerHTML='<div class="toast toast-error" role="alert">'+esc(SAVE_FAIL_TEXT)+"</div>";
@@ -2519,6 +2520,7 @@ function save(){
 }
 let celebrateTimer=null;
 function undoCompleteToast(label,state){
+ if(__auditSuppressDialogs>0){__auditDialogSeen.push("undoCompleteToast");return}
  if(saveFailed)return;
  ui._undoComplete=state;
  if(celebrateTimer)clearTimeout(celebrateTimer);
@@ -2549,6 +2551,7 @@ function backNav(){
  ui._backNav=true;go(prev);ui._backNav=false;
 }
 function toast(msg,opts){
+ if(__auditSuppressDialogs>0){__auditDialogSeen.push("toast:"+String(msg));return}
  /* 保存失敗中は成功メッセージを出さず、警告に差し替える */
  if(saveFailed&&!(opts&&opts.force)
   &&/しました|できました|完了|終わった|達成|記録済み|保存済み|登録済み|おやすみなさい/.test(String(msg))){
@@ -2557,6 +2560,7 @@ function toast(msg,opts){
  if(celebrateTimer)clearTimeout(celebrateTimer);$("toast").innerHTML='<div class="toast">'+esc(msg)+"</div>";const done=/しました|できました|完了|終わった|達成|記録済み|保存済み|登録済み/.test(String(msg));celebrateTimer=setTimeout(()=>$("toast").innerHTML="",done?1000:2600)}
 /* v4.0.0: 登録完了の小さなご褒美表示（かんたん入力の一言＋星。取り消しボタン付きも可） */
 function celebrate(msg,opts){
+ if(__auditSuppressDialogs>0){__auditDialogSeen.push("celebrate:"+String(msg));return}
  opts=opts||{};
  /* 保存失敗中はお祝い（成功表示）を出さず、警告に差し替える */
  if(saveFailed){showSaveFailureToast();return}
@@ -2571,6 +2575,7 @@ function celebrate(msg,opts){
  celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";if(typeof ui!=="undefined")ui.lastQuick=null},opts.undo?3000:1000);
 }
 function undoDeleteToast(items){
+ if(__auditSuppressDialogs>0){__auditDialogSeen.push("undoDeleteToast");return}
  if(saveFailed||!items||!items.length)return;
  ui.lastDeleted=items;
  $("toast").innerHTML='<div class="toast undo-toast" role="status"><span>ゴミ箱へ移しました</span><button type="button" onclick="undoDelete()">取り消す</button></div>';
@@ -3866,10 +3871,11 @@ function budgetDel(id){
 budgetSyncFromDOM();
 const list=budgetData().items,i=list.findIndex(x=>x.id===id);if(i<0)return;
 const it=list.splice(i,1)[0];save();ui._budgetUndo={it,i};render();
+if(__auditSuppressDialogs>0){__auditDialogSeen.push("budgetDelToast")}else{
 if(celebrateTimer)clearTimeout(celebrateTimer);
 $("toast").innerHTML='<div class="toast undo-toast"><span>項目を削除しました</span><button type="button" class="toast-undo" onclick="budgetUndo()">取り消す</button></div>';
 celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";ui._budgetUndo=null},3000);
-}
+}}
 function budgetUndo(){
 const u=ui._budgetUndo;ui._budgetUndo=null;if($("toast"))$("toast").innerHTML="";if(!u)return;
 const list=budgetData().items;list.splice(Math.min(u.i,list.length),0,u.it);save();render();toast("元に戻しました");
@@ -4167,7 +4173,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.336";
+const APP_VERSION="v10.40.337";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -9090,9 +9096,15 @@ function memoTrashLabel(kind,item){
    OKを押すと、その操作をもう一度実行し、同じ確認は通す（8秒間だけ有効）。 */
 const __cfmOK={};
 let __modalsBlocked=false;
+/* 監査中は確認ダイアログ・トーストを画面に出さない。監査が実際の登録経路を通るため、
+   残高不足や同一口座振替の alert が実機画面に残ってしまう問題への対策。
+   止めたダイアログは __auditDialogSeen に記録だけする。 */
+let __auditSuppressDialogs=0;
+const __auditDialogSeen=[];
 function cfmApproved(msg){const a=__cfmOK[msg];return a&&Date.now()-a.t<8000?a:null}
 function cfmClear(){for(const k in __cfmOK)delete __cfmOK[k]}
 function cfmOverlay(msg,buttons){
+ if(__auditSuppressDialogs>0){__auditDialogSeen.push("cfmOverlay:"+String(msg));return}
  const old=document.getElementById("cfm-overlay");if(old)old.remove();
  const ov=document.createElement("div");ov.id="cfm-overlay";
  ov.style.cssText="position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483646;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px";
@@ -9114,6 +9126,10 @@ function cfmOverlay(msg,buttons){
 }
 /* 標準のダイアログを試す。true=OK／false=キャンセル／null=ダイアログが出ない環境 */
 function cfmNative(msg){
+ /* 監査中は画面に出さず、監査側が差し替えた window.confirm の返事をそのまま使う。
+    差し替えていない監査ではガードの控え（常にOK）が返るため、実機ダイアログは出ない。
+    キャンセルを試す監査は window.confirm を差し替えて false を返せる。 */
+ if(__auditSuppressDialogs>0){try{return !!window.confirm(msg)}catch(e){return false}}
  if(__modalsBlocked)return null;
  const t0=Date.now();let r=false;
  try{r=window.confirm(msg)}catch(e){r=false}
@@ -12446,10 +12462,40 @@ async function copyLastAudit(){if(!__lastAuditText&&!__lastAuditResult){alert('�
    同期実行の間だけdata参照を監査専用データへ切り替え、save/renderを呼ばず、finallyで必ず戻す。
    前後で本物dataのハッシュ不変を確認する。 */
 function auditDataHash(d){const t=JSON.stringify(d);let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(16)+":"+t.length}
+/* 監査ダイアログガード: 入れ子でも最外側だけが差し替え・復元する。
+   終了時に残存（cfm-overlay・トースト・復元漏れ）を調べて返し、残っていれば掃除する。 */
+let __auditDialogSaved=null;
+function auditDialogGuardStart(){
+ if(__auditSuppressDialogs>0){__auditSuppressDialogs++;return}
+ __auditSuppressDialogs=1;__auditDialogSeen.length=0;
+ __auditDialogSaved={alert:window.alert,confirm:window.confirm,prompt:window.prompt,modalsBlocked:__modalsBlocked};
+ __modalsBlocked=false;
+ window.alert=m=>{__auditDialogSeen.push("alert:"+String(m))};
+ window.confirm=()=>true;
+ window.prompt=()=>null;
+ const ov=document.getElementById("cfm-overlay");if(ov)ov.remove();
+}
+function auditDialogGuardEnd(force){
+ if(__auditSuppressDialogs>1&&!force){__auditSuppressDialogs--;return null}
+ __auditSuppressDialogs=0;
+ const saved=__auditDialogSaved;__auditDialogSaved=null;
+ if(saved){window.alert=saved.alert;window.confirm=saved.confirm;window.prompt=saved.prompt;__modalsBlocked=saved.modalsBlocked}
+ const ov=document.getElementById("cfm-overlay");
+ const toastEl=document.getElementById("toast");
+ const residual=[];
+ if(ov)residual.push("cfm-overlayが残っている");
+ if(toastEl&&(toastEl.innerHTML||"").trim())residual.push("トーストが残っている");
+ if(saved&&(window.alert!==saved.alert||window.confirm!==saved.confirm||window.prompt!==saved.prompt))residual.push("alert/confirm/promptが復元されていない");
+ if(ov)ov.remove();
+ if(toastEl)toastEl.innerHTML="";
+ cfmClear();
+ return {seen:__auditDialogSeen.slice(),residual:residual};
+}
 function auditMoneyCheck(){
  const results=[];const add=(name,ok,reason)=>results.push({name,ok:!!ok,reason:String(reason||"")});
  const real=data;const hashBefore=auditDataHash(real);
  const test={accounts:[{id:"audit-bank",name:"監査銀行",initial:10000},{id:"audit-cash",name:"監査現金",initial:5000}],transactions:[]};
+ auditDialogGuardStart();
  try{
   data=test;
   const reg=rec=>{
@@ -12479,7 +12525,7 @@ function auditMoneyCheck(){
   r=reg({id:"a6",type:"expense",date:"2026-01-05",amount:"",accountId:"audit-bank",toAccountId:"",categoryId:"",memo:"",deletedAt:null});
   add("異常入力で登録されない",!r.ok&&test.transactions.length===cntBefore,r.reason);
  }catch(e){add("実行エラー",false,e&&e.message?e.message:e)}
- finally{data=real}
+ finally{data=real;auditDialogGuardEnd()}
  const hashAfter=auditDataHash(real);
  add("本物データ不変",hashBefore===hashAfter&&data===real,"hash "+hashBefore+" -> "+hashAfter);
  const pass=results.filter(x=>x.ok).length;
@@ -13249,6 +13295,7 @@ async function auditTutorialCheck(){
  const __orig={save,toast,markStage,markStageSave,celebrate};
  const __origConfirm=window.confirm;
  const __tabSave=tab;
+ auditDialogGuardStart();
  try{
   data=test;save=()=>true;toast=()=>{};markStage=()=>{};markStageSave=()=>{};celebrate=()=>{};
   window.confirm=()=>true;
@@ -13405,7 +13452,7 @@ async function auditTutorialCheck(){
  }catch(e){add("実行エラー",false,e&&e.message?e.message:e)}
  finally{
   save=__orig.save;toast=__orig.toast;markStage=__orig.markStage;markStageSave=__orig.markStageSave;celebrate=__orig.celebrate;
-  window.confirm=__origConfirm;data=real;tab=__tabSave;
+  window.confirm=__origConfirm;data=real;tab=__tabSave;auditDialogGuardEnd();
  }
  const hashAfter=auditDataHash(real);
  add("本物データ不変",hashBefore===hashAfter&&data===real,"hash "+hashBefore+" -> "+hashAfter);
@@ -13416,7 +13463,8 @@ async function auditTutorialCheck(){
 }
 
 
-async function mechCheck(silent){/* 全画面+シート+夜モード。コントラスト通常4.5/大きな文字3、タップ44px、文字16px。既知警告: ウィジェット文言・静的Lintは運用記録として残す */
+async function mechCheck(silent){auditDialogGuardStart();try{return await mechCheckInner(silent)}finally{auditDialogGuardEnd()}}
+async function mechCheckInner(silent){/* 全画面+シート+夜モード。コントラスト通常4.5/大きな文字3、タップ44px、文字16px。既知警告: ウィジェット文言・静的Lintは運用記録として残す */
  const fails=[],warns=[];let checked=0,btnBad=0,tapExempt=0,fontExempt=0;const uniq=new Set();
  const lum=c=>{const srgb=String(c).includes('srgb');const m=String(c).match(/[\d.]+/g);if(!m)return null;const v=m.slice(0,3).map(x=>{x=srgb?+x:+x/255;return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4)});return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]};
  const wait=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)));
@@ -13849,6 +13897,7 @@ function auditStaticSummary(r){
 async function autoAuditCombined(){/* 実動作（お金＋その他）→機械チェック→静的検査。既知: 長時間実行後の自動コピーは権限切れで失敗することがある。再コピーボタンで回収する */
  if(ui._auditRunning){toast("自動監査を実行中です");return}
  ui._auditRunning=true;ui._auditProgress={step:0,total:6,label:"開始しています"};render();
+ auditDialogGuardStart();
  const _prog=async(n,label)=>{ui._auditProgress={step:n,total:6,label:label};render();await new Promise(r=>setTimeout(r,30))};
  const sections=[],summary=[];let money=null,real=null,mech=null,staticCheck=null,tutorial=null,real200=null,fetched=null,fetchError="";
  const realSummary=(label,res)=>label+" 合格"+res.pass+" FAIL"+res.fail+(res.fail?"\n"+res.results.filter(x=>!x.ok).map(x=>"FAIL "+x.name+"："+x.reason).join("\n"):"");
@@ -13880,6 +13929,10 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
  await _prog(6,"現実パターン監査");
  try{real200=await auditReal200Check();sections.push("[6 現実パターン監査]\n内訳 "+real200.breakdown+" 合計"+(real200.pass+real200.fail)+"件\n"+realSummary("現実パターン",real200));summary.push("6 現実パターン監査：合格"+real200.pass+" FAIL"+real200.fail)}
  catch(e){const msg=e&&e.message?e.message:String(e);sections.push("[6 現実パターン監査]\n失敗："+msg);summary.push("6 現実パターン監査：失敗 "+msg);real200={pass:0,fail:1,results:[{name:"実行エラー",ok:false,reason:msg}]}}
+ const __dialogCheck=auditDialogGuardEnd(true);
+ const __dialogOk=!__dialogCheck||__dialogCheck.residual.length===0;
+ sections.push("[7 ダイアログ残存]\n"+(__dialogOk?"監査中に止めたダイアログ"+(__dialogCheck?__dialogCheck.seen.length:0)+"件、終了後に残存なし":"FAIL "+__dialogCheck.residual.join(" / ")));
+ summary.push("7 ダイアログ残存："+(__dialogOk?"なし":"FAIL"+__dialogCheck.residual.length));
  const gate=auditGateJudge({money:money,real:real,mech:mech,staticCheck:staticCheck,tutorial:tutorial,real200:real200,fetchedVersion:fetched?fetched.fetchedVersion:"",fetchError:fetchError,startupOk:startupOk,startupReason:startupOk?"":"#appに表示がない"});
  ui.auditGate=gate;
  const _failTotal=(money?money.fail:0)+(real?real.fail:0)+(mech?mech.fails.length:0)+(staticCheck?staticCheck.fails.length:0)+(tutorial?tutorial.fail:0)+(real200?real200.fail:0);
@@ -14022,7 +14075,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月27日","v10.40.336","監査室を自動監査フルと結果コピーのみに整理し、進み具合・色分け・FAIL絞り込み・前回差分・要約表示を追加した"], ["2026年12月27日","v10.40.335","現実パターン監査を追加し、月末・うるう年の繰り返し予定のずれを直した"], ["2026年12月27日","v10.40.334","チュートリアル141ステージの行き先・光る場所と複雑な流れを監査する検査を追加した"],["2026年12月27日","v10.40.333","監査室をブラウザチェックのみに整理した（まりお作業・モコからの報告書タブを削除）"],["2026年12月27日","v10.40.332","実機監査FAIL12件を修正（食事行の副題短縮と半端な改行判定を文字ブロック単位に是正、残高パネルをシートより上の重なり順に）"],["2026年12月27日","v10.40.331","実機監査FAIL54件を修正（半端な改行・運動シート出口左上・文字サイズ・夜のシート背景、背景レイヤーの誤検知を監査で是正）"],["2026年12月27日","v10.40.330","保存永続化の誤りを直し、全入口・復元経路・鍵保護の実動作検査とカテゴリ色の変数化を追加した"],["2026年12月27日","v10.40.329","監査にシート中身・キャンセル不変・古い選択残存・文字切れ/縦折れ/二重表示/半端な改行・アイコンコントラスト・動的遷移の実行時照合を追加した"],["2026年12月27日","v10.40.328","タイトルとボタンの重なりを修正し、機械チェックにタイトル重なり・固定要素が隠す検査を追加した"],["2026年12月27日","v10.40.327","戻る・閉じるのない画面で出られなくなる問題を修正し、機械チェックに出口検査を追加した"], ["2026年12月27日","v10.40.326","予定追加シートの色ボタンが楕円に伸びる問題を直し、機械チェックに丸ボタンの縦横比検査を追加した"],["2026年12月27日","v10.40.325","未使用関数を削除し、機械チェックの未測定警告の文言を実態に合わせた"],["2026年12月27日","v10.40.324","機械チェック残り（単位文字・select高さ・chip幅・夜の色）を修正"],["2026年12月27日","v10.40.323","機械チェックFAIL共通部品を修正"],["2026年12月27日","v10.40.322","？ボタンのコントラストを直した"],["2026年12月27日","v10.40.321","監査に静的検査と公開前ゲートを追加し、実動作・機械チェック・静的検査を1つに統合した"],
+ ["2026年12月27日","v10.40.337","監査中に確認ダイアログやトーストが実機画面に出ないよう止め、終了後に残っていないか検査するようにした"],["2026年12月27日","v10.40.336","監査室を自動監査フルと結果コピーのみに整理し、進み具合・色分け・FAIL絞り込み・前回差分・要約表示を追加した"], ["2026年12月27日","v10.40.335","現実パターン監査を追加し、月末・うるう年の繰り返し予定のずれを直した"], ["2026年12月27日","v10.40.334","チュートリアル141ステージの行き先・光る場所と複雑な流れを監査する検査を追加した"],["2026年12月27日","v10.40.333","監査室をブラウザチェックのみに整理した（まりお作業・モコからの報告書タブを削除）"],["2026年12月27日","v10.40.332","実機監査FAIL12件を修正（食事行の副題短縮と半端な改行判定を文字ブロック単位に是正、残高パネルをシートより上の重なり順に）"],["2026年12月27日","v10.40.331","実機監査FAIL54件を修正（半端な改行・運動シート出口左上・文字サイズ・夜のシート背景、背景レイヤーの誤検知を監査で是正）"],["2026年12月27日","v10.40.330","保存永続化の誤りを直し、全入口・復元経路・鍵保護の実動作検査とカテゴリ色の変数化を追加した"],["2026年12月27日","v10.40.329","監査にシート中身・キャンセル不変・古い選択残存・文字切れ/縦折れ/二重表示/半端な改行・アイコンコントラスト・動的遷移の実行時照合を追加した"],["2026年12月27日","v10.40.328","タイトルとボタンの重なりを修正し、機械チェックにタイトル重なり・固定要素が隠す検査を追加した"],["2026年12月27日","v10.40.327","戻る・閉じるのない画面で出られなくなる問題を修正し、機械チェックに出口検査を追加した"], ["2026年12月27日","v10.40.326","予定追加シートの色ボタンが楕円に伸びる問題を直し、機械チェックに丸ボタンの縦横比検査を追加した"],["2026年12月27日","v10.40.325","未使用関数を削除し、機械チェックの未測定警告の文言を実態に合わせた"],["2026年12月27日","v10.40.324","機械チェック残り（単位文字・select高さ・chip幅・夜の色）を修正"],["2026年12月27日","v10.40.323","機械チェックFAIL共通部品を修正"],["2026年12月27日","v10.40.322","？ボタンのコントラストを直した"],["2026年12月27日","v10.40.321","監査に静的検査と公開前ゲートを追加し、実動作・機械チェック・静的検査を1つに統合した"],
  ["2026年12月27日","v10.40.320","機械チェックを全画面・シート・夜モードへ広げ、コントラスト4.5・タップ44px・文字16pxを測るようにした"],
  ["2026年12月27日","v10.40.319","監査の実動作チェックを予定・食事・運動・メモ・連絡帳と保存復元へ広げた"],
  ["2026年12月27日","v10.40.318","監査室にお金の実動作チェック試作を追加した"],
