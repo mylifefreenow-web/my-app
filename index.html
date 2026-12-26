@@ -3878,7 +3878,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.359";
+const APP_VERSION="v10.40.360";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -13755,8 +13755,15 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
  const root=document.documentElement;
  try{
  const wasDark=!!(root.dataset&&root.dataset.theme==='dark');
- await runPass('通常');
  const _applyNightTheme=applyNightTheme,_applyDisplayPrefs=applyDisplayPrefs;
+ try{
+  applyNightTheme=()=>{};applyDisplayPrefs=()=>{}; /* 夜間自動ダーク中でも通常表示を明るく固定して測る */
+  delete root.dataset.theme;root.dataset.bgTheme=(typeof bgTheme==='function'&&bgTheme()!=='dark')?bgTheme():'standard';
+  await runPass('通常');
+ }finally{
+  applyNightTheme=_applyNightTheme;applyDisplayPrefs=_applyDisplayPrefs;
+  applyNightTheme();applyDisplayPrefs(); /* 元の表示に戻す */
+ }
  try{
   applyNightTheme=()=>{};applyDisplayPrefs=()=>{}; /* render時の自動切替を止めて夜表示を固定する */
   root.dataset.theme='dark';root.dataset.bgTheme='dark';
@@ -13770,6 +13777,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
  const _applyFontScale=applyFontScale;
  try{
   applyNightTheme=()=>{};applyDisplayPrefs=()=>{};applyFontScale=()=>{};
+  delete root.dataset.theme;root.dataset.bgTheme=(typeof bgTheme==='function'&&bgTheme()!=='dark')?bgTheme():'standard';
   root.dataset.font='large';root.dataset.fontLevel='large2';
   for(const sc of ['home','schedule','finance','settings','audit']){go(sc);await wait();measure('文字大/'+sc,null)}
  }finally{
@@ -13778,7 +13786,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   root.dataset.font=_fontScale==='normal'?'normal':'large';root.dataset.fontLevel=_fontScale;
   applyNightTheme();applyDisplayPrefs();applyFontScale();
  }
- if(wasDark)warns.push('現在表示が既に夜モードのため、通常表示（明るい表示）は未測定です');
+ if(wasDark)warns.push('監査開始時は夜モードでしたが、通常表示は明るく固定して測定しました');
  warns.push('コントラスト基準: 通常文字4.5、大きな文字（24px以上、または太字18.66px以上）3、アイコンのみ3（色見本ボタンは対象外）');
  {const __valid=new Set([...screens,'apps','settings2','memotodo']);const __seen=[...(window.__goSeen||[])];const __bad=__seen.filter(x=>!__valid.has(x));if(__bad.length)fails.push('動的遷移先が存在しない: '+__bad.join('、'));warns.push('動的遷移の実行時照合: 実行中に記録した遷移先'+__seen.length+'種を照合（未実行の入口は未確認）')}
  warns.push('タップ領域の例外 '+tapExempt+'件（チェック/ラジオ・スライダー）、文字サイズの例外 '+fontExempt+'件（バッジ数字）。文字サイズは現在の設定＋文字大の主要5画面で測定');
@@ -14332,6 +14340,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.360","毎朝点検で見つけた監査の不具合を修正。夜間自動ダーク中（22時〜朝6時）に自動監査フルを実行すると、通常表示の機械チェックが暗い表示のまま測られ、ルール4（背景・カードの明るさ）でFAIL56件になっていた。通常表示と文字大の測定時は明るい表示に固定し、夜表示は従来どおり暗く固定して測るようにした。測定後は元の表示に戻す。監査基準・基準指紋は不変"],
 ["2026年12月27日","v10.40.359","CSS整理の続き。使われていないCSS（86クラス分のルールと、必須クラスが未使用で当たらないセレクタ）と、後段に上書きされて効いていない宣言、未使用のCSS変数を削除。引落ページと買物メモappボタンの重要指定は詳細度で置き換え、色見本ボタンと運動のキロ数プルダウンのインラインstyleはクラス化した。直書きカラー143→124、重要指定100→61、インラインstyle41→37、z-index61→47、fixed/absolute58→49にLint基準を下げ、基準指紋は0a640bae-278→6a9a9a66-277（理由はLint基準低下のみで、他の基準値は不変）。単一HTML形式・機能・データ構造は変更なし"],
 ["2026年12月27日","v10.40.358","更新完了ポップアップを3アプリ共通で小さくした（余白10×16px・角丸16px・文字16px太さ600・最大幅280px）"],
 ["2026年12月27日","v10.40.357","実機監査の夜モード機械チェックFAIL8件を修正。予定の期間タブは夜の青文字色（白文字でコントラスト2.83）が塗りにも使われていたため、白文字が乗る塗り専用の濃い青に変えた。読み上げタイルは淡い背景に夜の白文字が乗っていたため濃い文字に変えた。同種の白文字の塗り（タグ・バッジ・検索チップ・編集トグル・＋・メモ画面の見出し・確認ダイアログ）と淡い背景の文字（Todoタグ・ロゴ・テンキー演算子）も全て点検し、明暗ともコントラスト4.5以上にした。監査の共通スタイル判定に夜の白文字塗りの検査を追加（基準指紋は不変）"],
