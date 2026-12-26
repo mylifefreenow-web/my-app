@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.317";
+const APP_VERSION="v10.40.318";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12475,7 +12475,7 @@ function closeUpdatePopup(){
 function auditHTML(){
  const r=ui.auditResult,step=ui.auditStep||1;
  let h=appHeadHTML({title:"監査室",sub:"一度やったことは忘れない。終わった仕事は繰り返さない"});const mode=ui.auditMode||"mario";h+='<div class="segment"><button type="button" class="'+(mode==="mario"?"on":"")+'" onclick="ui.auditMode=\'mario\';render()">まりお作業</button><button type="button" class="'+(mode==="moko"?"on":"")+'" onclick="ui.auditMode=\'moko\';render()">モコからの報告書</button><button type="button" class="'+(mode==="browser"?"on":"")+'" onclick="ui.auditMode=\'browser\';render()">ブラウザチェック</button></div>';
- if(mode==="browser"){h+='<div class="card"><h2 class="h2">ブラウザチェック</h2><button type="button" class="btn primary full u-mt8" '+(ui._auditRunning?'disabled':'')+' onclick="autoAuditCombined()">'+(ui._auditRunning?'自動監査実行中…':'2つの自動監査フル開始')+'</button><p class="muted">ファイル監査→機械チェックを順に実行します</p><button type="button" class="btn full u-mt8" onclick="copyLastAudit()">直近の自動監査結果をコピー</button><button type="button" class="btn full u-mt8" onclick="auditLast20()">直近20版フル監査開始</button><details class="acc"><summary>個別に回す</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="mechCheck()">機械チェック（別枠）開始</button></div></details>'+(ui.mech?('<p>機械チェック '+esc(ui.mech.at)+' 合格画面'+ui.mech.uniq+' 操作要素'+ui.mech.checked+' FAIL'+ui.mech.fails.length+' 警告'+ui.mech.warns.length+'</p><select onchange="mechFilterSet(this.value)"><option value="all">全部</option><option value="重なり">重なり</option><option value="ドック">ドック被り</option><option value="はみ出し">はみ出し</option><option value="コントラスト">コントラスト</option><option value="遷移">遷移</option></select><input placeholder="検索" value="'+esc(ui.mech.q||'')+'" oninput="mechSearchSet(this.value)"><ul>'+ui.mech.fails.filter(x=>(ui.mech.filter==='all'||x.includes(ui.mech.filter))&&(!ui.mech.q||x.includes(ui.mech.q))).slice(0,20).map(x=>'<li>FAIL '+esc(x)+'</li>').join('')+ui.mech.warns.map(x=>'<li>警告 '+esc(x)+'</li>').join('')+'</ul><p>表示上限20件（FAIL・警告のみ）</p>'):'')+'</div>';}else if(mode==="mario"&&step===1){
+ if(mode==="browser"){h+='<div class="card"><h2 class="h2">ブラウザチェック</h2><button type="button" class="btn primary full u-mt8" '+(ui._auditRunning?'disabled':'')+' onclick="autoAuditCombined()">'+(ui._auditRunning?'自動監査実行中…':'2つの自動監査フル開始')+'</button><p class="muted">ファイル監査→機械チェックを順に実行します</p><button type="button" class="btn full u-mt8" onclick="copyLastAudit()">直近の自動監査結果をコピー</button><button type="button" class="btn full u-mt8" onclick="auditLast20()">直近20版フル監査開始</button><button type="button" class="btn full u-mt8" onclick="auditMoneyCheck()">実動作チェック（お金）開始</button><p class="muted">本物データは触りません。監査専用データで支出・収入・振替・残高不足・二重・編集・削除・異常入力を確認します</p>'+(ui.auditMoney?('<p>実動作チェック（お金） '+esc(ui.auditMoney.at)+' 合格'+ui.auditMoney.pass+' FAIL'+ui.auditMoney.fail+'</p><ul>'+ui.auditMoney.results.map(x=>'<li>'+(x.ok?'合格 ':'FAIL ')+esc(x.name)+'：'+esc(x.reason)+'</li>').join('')+'</ul>'):'')+'<details class="acc"><summary>個別に回す</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="mechCheck()">機械チェック（別枠）開始</button></div></details>'+(ui.mech?('<p>機械チェック '+esc(ui.mech.at)+' 合格画面'+ui.mech.uniq+' 操作要素'+ui.mech.checked+' FAIL'+ui.mech.fails.length+' 警告'+ui.mech.warns.length+'</p><select onchange="mechFilterSet(this.value)"><option value="all">全部</option><option value="重なり">重なり</option><option value="ドック">ドック被り</option><option value="はみ出し">はみ出し</option><option value="コントラスト">コントラスト</option><option value="遷移">遷移</option></select><input placeholder="検索" value="'+esc(ui.mech.q||'')+'" oninput="mechSearchSet(this.value)"><ul>'+ui.mech.fails.filter(x=>(ui.mech.filter==='all'||x.includes(ui.mech.filter))&&(!ui.mech.q||x.includes(ui.mech.q))).slice(0,20).map(x=>'<li>FAIL '+esc(x)+'</li>').join('')+ui.mech.warns.map(x=>'<li>警告 '+esc(x)+'</li>').join('')+'</ul><p>表示上限20件（FAIL・警告のみ）</p>'):'')+'</div>';}else if(mode==="mario"&&step===1){
   h+='<div class="card"><h2 class="h2">まりお作業</h2><p class="muted">1/2</p><textarea id="audit-request" maxlength="100" oninput="auditCount(this)" placeholder="直してほしいことを普通の言葉で">'+esc(ui.auditRequestText||"")+'</textarea><p class="muted" id="audit-count">'+(100-(ui.auditRequestText||"").length)+'/100</p>'
   +'<button type="button" class="btn full u-mt8" onclick="auditNext()">次へ</button></div>';
  }else if(mode==="mario"){
@@ -12532,6 +12532,52 @@ async function auditLast20(){
 }
 async function copyLastAudit(){if(!__lastAuditText&&!__lastAuditResult){alert('まだ自動監査結果がありません');return}let __text=__lastAuditText||'自動監査結果';const __errLines=auditReasonLines(__lastAuditResults.length?__lastAuditResults:(__lastAuditResult?[__lastAuditResult]:[]));if(__errLines.length&&!__text.includes('エラー理由')){if(__text.includes('<AUDIT_LOG>'))__text=__text.replace('<AUDIT_LOG>',__errLines.join('\n')+'\n<AUDIT_LOG>');else __text+='\n'+__errLines.join('\n')}if(!__text.includes('<AUDIT_LOG>'))__text+='\n'+(__lastAuditLogTag||formatAuditLog(__lastAuditResult?[__lastAuditResult]:[]));__lastAuditText=__text;try{await navigator.clipboard.writeText(__text);alert('自動監査結果をコピーしました（全文'+__text.length+'文字）')}catch(e){const ta=document.createElement('textarea');ta.value=__lastAuditText;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();alert(ok?'自動監査結果をコピーしました（全文'+__text.length+'文字）':'コピーできませんでした（全文'+__text.length+'文字）')}}
 
+
+/* 実動作チェック（お金）試作: 本物dataを差し替えずに計算関数へ渡す方法がないため、
+   同期実行の間だけdata参照を監査専用データへ切り替え、save/renderを呼ばず、finallyで必ず戻す。
+   前後で本物dataのハッシュ不変を確認する。 */
+function auditDataHash(d){const t=JSON.stringify(d);let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(16)+":"+t.length}
+function auditMoneyCheck(){
+ const results=[];const add=(name,ok,reason)=>results.push({name,ok:!!ok,reason:String(reason||"")});
+ const real=data;const hashBefore=auditDataHash(real);
+ const test={accounts:[{id:"audit-bank",name:"監査銀行",initial:10000},{id:"audit-cash",name:"監査現金",initial:5000}],transactions:[]};
+ try{
+  data=test;
+  const reg=rec=>{
+   if(!validAmount(rec.amount))return{ok:false,reason:"金額が不正"};
+   if(isDuplicateTx(rec))return{ok:false,reason:"二重登録"};
+   const err=txBalanceError([rec],"");if(err)return{ok:false,reason:err.message};
+   test.transactions.push(rec);return{ok:true};
+  };
+  let r=reg({id:"a1",type:"expense",date:"2026-01-01",amount:3000,accountId:"audit-bank",toAccountId:"",categoryId:"",memo:"監査支出",deletedAt:null});
+  add("支出で残高が減る",r.ok&&balanceOf("audit-bank")===7000,"残高="+balanceOf("audit-bank")+" 期待7000");
+  r=reg({id:"a2",type:"income",date:"2026-01-02",amount:2000,accountId:"audit-bank",toAccountId:"",categoryId:"",memo:"監査収入",deletedAt:null});
+  add("収入で残高が増える",r.ok&&balanceOf("audit-bank")===9000,"残高="+balanceOf("audit-bank")+" 期待9000");
+  const totalBefore=balanceOf("audit-bank")+balanceOf("audit-cash");
+  r=reg({id:"a3",type:"transfer",date:"2026-01-03",amount:4000,accountId:"audit-bank",toAccountId:"audit-cash",categoryId:"",memo:"監査振替",deletedAt:null});
+  add("振替で合計不変",r.ok&&balanceOf("audit-bank")===5000&&balanceOf("audit-cash")===9000&&(balanceOf("audit-bank")+balanceOf("audit-cash"))===totalBefore,"銀行="+balanceOf("audit-bank")+" 現金="+balanceOf("audit-cash"));
+  const cntBefore=test.transactions.length;
+  r=reg({id:"a4",type:"expense",date:"2026-01-04",amount:99999,accountId:"audit-bank",toAccountId:"",categoryId:"",memo:"監査不足",deletedAt:null});
+  add("残高不足で登録不可",!r.ok&&test.transactions.length===cntBefore&&balanceOf("audit-bank")===5000,r.reason);
+  r=reg({id:"a5",type:"expense",date:"2026-01-01",amount:3000,accountId:"audit-bank",toAccountId:"",categoryId:"",memo:"監査二重",deletedAt:null});
+  add("二重登録防止",!r.ok&&test.transactions.length===cntBefore,r.reason);
+  const t1=test.transactions.find(t=>t.id==="a1");t1.amount=1000;
+  add("編集で残高が戻る",balanceOf("audit-bank")===7000,"残高="+balanceOf("audit-bank")+" 期待7000");
+  t1.deletedAt=new Date().toISOString();
+  add("削除で残高が戻る",balanceOf("audit-bank")===8000,"残高="+balanceOf("audit-bank")+" 期待8000");
+  const bad=["",0,-100,"あ".repeat(1000),"1.5",null];
+  add("異常入力を弾く",bad.every(v=>!validAmount(v)),"空/0/負/長文/小数/null");
+  r=reg({id:"a6",type:"expense",date:"2026-01-05",amount:"",accountId:"audit-bank",toAccountId:"",categoryId:"",memo:"",deletedAt:null});
+  add("異常入力で登録されない",!r.ok&&test.transactions.length===cntBefore,r.reason);
+ }catch(e){add("実行エラー",false,e&&e.message?e.message:e)}
+ finally{data=real}
+ const hashAfter=auditDataHash(real);
+ add("本物データ不変",hashBefore===hashAfter&&data===real,"hash "+hashBefore+" -> "+hashAfter);
+ const pass=results.filter(x=>x.ok).length;
+ ui.auditMoney={at:new Date().toLocaleString("ja-JP"),results:results,pass:pass,fail:results.length-pass};
+ render();
+ return ui.auditMoney;
+}
 async function mechCheck(silent){/* btn-inline-height-check 既知警告: ウィジェット文言・静的Lintは運用記録として残す */
  const fails=[],warns=[];let checked=0,btnBad=0;const uniq=new Set();
  const lum=c=>{const srgb=String(c).includes('srgb');const m=String(c).match(/[\d.]+/g);if(!m)return null;const v=m.slice(0,3).map(x=>{x=srgb?+x:+x/255;return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4)});return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]};
@@ -12878,6 +12924,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月27日","v10.40.318","監査室にお金の実動作チェック試作を追加した"],
  ["2026年12月27日","v10.40.317","ルール上限50を監査条件の先頭に入れ、5000回遷移のフォルダを削除した"],
  ["2026年12月26日","v10.40.309","登録し直すを詳細設定へ移した"],
  ["2026年12月26日","v10.40.308","通知カテゴリ初期値をONにした"],
@@ -13665,7 +13712,8 @@ const imageAudit={bank:null,paypay:null,candidates:[],busy:false,status:""};
 function imageAuditLoad(input,type){const f=input&&input.files&&input.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{imageAudit[type]={name:f.name,url:reader.result};imageAudit.candidates=[];imageAudit.status="画像を受け取りました。認識準備中です。";render()};reader.readAsDataURL(f)}
 function imageAuditEnsureOCR(){return new Promise((resolve,reject)=>{if(window.Tesseract)return resolve();const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";sc.onload=()=>resolve();sc.onerror=()=>reject(new Error("OCRエンジンを読み込めませんでした"));document.head.appendChild(sc)})}
 function imageAuditRun(type){const pack=imageAudit[type];if(!pack||imageAudit.busy)return;imageAudit.busy=true;imageAudit.status="画像を認識しています。少しお待ちください。";render();imageAuditEnsureOCR().then(()=>Tesseract.recognize(pack.url,"jpn+eng",{logger:m=>{if(m.status)imageAudit.status=m.status+(m.progress?" "+Math.round(m.progress*100)+"%":"")}})).then(({data})=>{const lines=String(data.text||"").split(/\n/).map(x=>x.trim()).filter(Boolean);const out=[];for(const line of lines){const dm=line.match(/(20\d{2}[\/\-.年]\d{1,2}[\/\-.月]\d{1,2}|\d{1,2}[\/\-.月]\d{1,2})/);const am=[...line.matchAll(/[¥￥]?\s*([0-9０-９][0-9０-９,，]*)\s*円?/g)];if(!dm||!am.length)continue;let ds=dm[1].replace(/[年月]/g,"/").replace(/日/g,"").replace(/\./g,"/");if(/^\d{1,2}[\/\-]/.test(ds))ds=new Date().getFullYear()+"/"+ds;ds=ds.replace(/-/g,"/").replace(/\//g,"-");const amount=Number(am[am.length-1][1].replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[，,]/g,""));if(!amount)continue;const lower=line.toLowerCase();const kind=type==="paypay"&&(lower.includes("受け取")||lower.includes("入金"))?"income":type==="bank"&&(lower.includes("paypay")||lower.includes("フリカエ"))?"transfer":"expense";out.push({date:ds,amount,kind,memo:line,source:type})}imageAudit.candidates=out;imageAudit.busy=false;imageAudit.status="画像を確認しました。候補を確認してください。";render()}).catch(e=>{imageAudit.busy=false;imageAudit.status="認識できませんでした。画像を確認するか手入力してください。";render()})}
-function imageAuditAdd(i){const c=imageAudit.candidates[i];if(!c)return;const date=document.getElementById("ia-date-"+i)?.value||c.date;const amount=parseAmt(document.getElementById("ia-amt-"+i)?.value||c.amount);const kind=document.getElementById("ia-kind-"+i)?.value||c.kind;const source=c.source;if(!amount||amount<0){alert("金額を確認してください");return}const sourceId=source==="bank"?"bank":"paypay";let rec;if(kind==="transfer"){rec={type:"transfer",date,amount,categoryId:"",accountId:source==="bank"?"bank":"paypay",toAccountId:source==="bank"?"paypay":"bank",memo:c.memo||"画像確認による振替",split:null,deletedAt:null}}else{rec={type:kind,date,amount,categoryId:kind==="income"?(data.incomeCats[0]?.id||""):(data.expenseCats[0]?.id||""),accountId:source==="bank"?"bank":"paypay",toAccountId:"",memo:c.memo||"画像確認による取引",split:null,deletedAt:null}};if(!validateTxBalance(rec,"",{ctx:"image"}))return;const exists=alive(data.transactions).some(t=>t.date===rec.date&&Number(t.amount)===amount&&t.accountId===rec.accountId&&t.type===rec.type);if(exists){alert("同じ日付・金額・口座・種別の取引が既にあります。二重登録を防止しました。");return}data.transactions.push({id:uid(),...rec});save();imageAudit.candidates.splice(i,1);imageAudit.status="MY LIFEへ反映しました。";toast("画像確認の取引を登録しました");render()}
+function isDuplicateTx(rec){return alive(data.transactions).some(t=>t.date===rec.date&&Number(t.amount)===Number(rec.amount)&&t.accountId===rec.accountId&&t.type===rec.type)}
+function imageAuditAdd(i){const c=imageAudit.candidates[i];if(!c)return;const date=document.getElementById("ia-date-"+i)?.value||c.date;const amount=parseAmt(document.getElementById("ia-amt-"+i)?.value||c.amount);const kind=document.getElementById("ia-kind-"+i)?.value||c.kind;const source=c.source;if(!amount||amount<0){alert("金額を確認してください");return}const sourceId=source==="bank"?"bank":"paypay";let rec;if(kind==="transfer"){rec={type:"transfer",date,amount,categoryId:"",accountId:source==="bank"?"bank":"paypay",toAccountId:source==="bank"?"paypay":"bank",memo:c.memo||"画像確認による振替",split:null,deletedAt:null}}else{rec={type:kind,date,amount,categoryId:kind==="income"?(data.incomeCats[0]?.id||""):(data.expenseCats[0]?.id||""),accountId:source==="bank"?"bank":"paypay",toAccountId:"",memo:c.memo||"画像確認による取引",split:null,deletedAt:null}};if(!validateTxBalance(rec,"",{ctx:"image"}))return;const exists=isDuplicateTx(rec);if(exists){alert("同じ日付・金額・口座・種別の取引が既にあります。二重登録を防止しました。");return}data.transactions.push({id:uid(),...rec});save();imageAudit.candidates.splice(i,1);imageAudit.status="MY LIFEへ反映しました。";toast("画像確認の取引を登録しました");render()}
 function imageAuditHTML(){let h='<details class="acc"><summary>画像で確認（CSV不要・MY LIFE内照合）</summary><div class="inner"><p class="muted">銀行・PayPayのスクリーンショットを選び、MY LIFEにない取引だけ候補表示します。画像は一時利用で保存せず、登録前に必ず確認します。</p>';h+='<label class="field"><span>銀行のスクリーンショット</span><input type="file" accept="image/*" onchange="imageAuditLoad(this,\'bank\')"></label>';h+=imageAudit.bank?'<img class="image-audit-preview" src="'+imageAudit.bank.url+'" alt="銀行画像プレビュー"><button type="button" class="btn full" onclick="clearImageAudit(\'bank\')">銀行画像を消す</button>':'';h+='<label class="field"><span>PayPayのスクリーンショット</span><input type="file" accept="image/*" onchange="imageAuditLoad(this,\'paypay\')"></label>';h+=imageAudit.paypay?'<img class="image-audit-preview" src="'+imageAudit.paypay.url+'" alt="PayPay画像プレビュー"><button type="button" class="btn full" onclick="clearImageAudit(\'paypay\')">PayPay画像を消す</button>':'';if(imageAudit.bank)h+='<button class="btn full" onclick="imageAuditRun(\'bank\')">銀行画像を認識</button>';if(imageAudit.paypay)h+='<button class="btn full" onclick="imageAuditRun(\'paypay\')">PayPay画像を認識</button>';if(imageAudit.status)h+='<p class="csvtest-result">'+esc(imageAudit.status)+'</p>';if(imageAudit.candidates.length){h+='<p class="muted">認識候補 '+imageAudit.candidates.length+'件。内容を確認してから登録してください。</p>';h+=imageAudit.candidates.map((c,i)=>'<div class="csvtest-result"><label class="field"><span>日付</span><input type="date" id="ia-date-'+i+'" value="'+esc(c.date)+'"></label><label class="field"><span>金額</span><input type="number" id="ia-amt-'+i+'" value="'+c.amount+'"></label><label class="field"><span>種別</span><select id="ia-kind-'+i+'"><option value="expense"'+(c.kind==="expense"?" selected":"")+'>支出</option><option value="income"'+(c.kind==="income"?" selected":"")+'>収入</option><option value="transfer"'+(c.kind==="transfer"?" selected":"")+'>振替</option></select></label><small>'+esc(c.memo)+'</small><button class="btn primary full" onclick="imageAuditAdd('+i+')">確認してMY LIFEへ反映</button></div>').join("")}return h+'</div></details>'}
 
 function plusSettingsHTML(){
