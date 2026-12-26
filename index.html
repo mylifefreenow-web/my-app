@@ -1169,7 +1169,7 @@ textarea{min-height:78px;padding:10px 12px;font-size:16px;line-height:1.55}
 .mm-rtbar input[type=color]{height:40px}
 html[data-font="large"] input[type=text],html[data-font="large"] input[type=number],
 html[data-font="large"] input[type=date],html[data-font="large"] input[type=time],
-html[data-font="large"] input[type=search],html[data-font="large"] select{min-height:48px;font-size:18px}
+html[data-font="large"] input[type=search],html[data-font="large"] select{min-height:48px;height:48px;font-size:18px}
 html[data-font="large"] textarea{font-size:18px}
 /* 3. 選択カーソルの強化: 選んでいる/開いている/触れている項目に同じ青枠 */
 .menutile.open,.drawer-item.on,.nav button.on,.sumcard.on,.prog.on{
@@ -1220,7 +1220,7 @@ button:focus-visible,[tabindex]:focus-visible,summary:focus-visible,a:focus-visi
 .stats b,.sumcard b,.live b{font-size:29px;letter-spacing:-.01em;line-height:1.15}
 .lb-value{font-size:30px;letter-spacing:-.01em}
 .stats small,.sumcard small,.live small,.lb-label,.lb-sub{font-size:16px;color:var(--sub);font-weight:700}
-.unit{font-size:max(11px,.38em);color:var(--faint)}
+.unit{font-size:max(16px,.38em);color:var(--faint)}
 html[data-font="large"] .bignum,html[data-font="large"] .bigtotal{font-size:42px}
 /* 9. 下部メニューの選択印: 丸印＋アイコン少し拡大 */
 .nav button .ico{transition:transform .15s ease-out}
@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.323";
+const APP_VERSION="v10.40.324";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -9017,7 +9017,7 @@ function speechHTML(){
  const items=[["schedule","📅","予定"],["todo","✅","Todo"],["meal","🍚","食事"],["exercise","🏃","運動"],["money","👛","お金"],["water","💧","水"],["weather","☀️","天気"]];
  const sel=ui.speechSel||[];
  return appHeadHTML({title:"読み上げ",sub:"聞きたいものを選んでください"})
-  +'<div class="quick-grid">'+items.map(([id,icon,name])=>'<button type="button" class="app-tile" style="background:'+["#dff3e6","#ffe4cf","#dbeafe","#ffe1e1","#fff0c2","#e6defc","#d7f0f5"][items.findIndex(x=>x[0]===id)%7]+';'+(sel.includes(id)?"outline:3px solid var(--blue)":"")+'" onclick="toggleSpeechSel(\''+id+'\')"><span class="icon-large">'+icon+'</span><b>'+(sel.includes(id)?"✓ ":"")+name+'</b></button>').join("")
+  +'<div class="quick-grid">'+items.map(([id,icon,name])=>'<button type="button" class="app-tile" style="color:var(--ios-ink);background:'+["#dff3e6","#ffe4cf","#dbeafe","#ffe1e1","#fff0c2","#e6defc","#d7f0f5"][items.findIndex(x=>x[0]===id)%7]+';'+(sel.includes(id)?"outline:3px solid var(--blue)":"")+'" onclick="toggleSpeechSel(\''+id+'\')"><span class="icon-large">'+icon+'</span><b>'+(sel.includes(id)?"✓ ":"")+name+'</b></button>').join("")
   +'<button type="button" class="app-tile tile-pink" onclick="speakKind(\'all\')"><span class="icon-large">🔊</span><b>全部</b></button></div>'
   +'<button type="button" class="btn full speech-btn-a" onclick="speakSelected()">選んだものを読み上げ</button>'
   +'<button type="button" class="btn full speech-btn-b" onclick="stopSpeech()">⏹ 止める</button>'
@@ -12509,7 +12509,7 @@ function auditReportText(){
 let __wakeLock=null,__autoAuditLog=[],__lastAuditText='',__lastAggObj=null,__lastAuditResult=null,__lastAuditLogTag='',__lastAuditResults=[];
 /* 静的Lint基準値（v10.40.321時点の現在の数）。増えたらFAIL。直したら基準も下げること。
    cssColor=style内の直書きカラー件数、important=全体の件数、inline=インライン指定の件数 */
-const AUDIT_LINT_BASELINE={cssColor:416,important:155,inline:79};
+const AUDIT_LINT_BASELINE={cssColor:413,important:155,inline:79};
 /* 重複IDの既知例外（理由付き）。ここにない静的重複IDはFAIL */
 const AUDIT_DUP_ID_EXCEPTIONS={"mm-url-open":"編集画面と表示画面で別画面・条件分岐のため同時表示なし"};
 function formatAuditLog(results){const lines=['<AUDIT_LOG>','注記: save範囲はフォルダ完了保存まで含む（ステップ最終行より+1になる）'];let prevEnd=null;for(const r of results){const start=(r.saveSeq&&r.saveSeq[0]!=null)?r.saveSeq[0]:'-',end=(r.saveSeq&&r.saveSeq.length&&r.saveSeq[r.saveSeq.length-1]!=null)?r.saveSeq[r.saveSeq.length-1]:'-';const gap=(prevEnd!==null&&typeof start==='number'&&start-prevEnd!==1)?('prev+'+(start-prevEnd)):'none';const st=r.stopped?'STOP':(r.errors&&r.errors.length)?'FAIL':(r.warnings&&r.warnings.length)?'WARN':'OK';lines.push('['+r.folder+'] '+st+' '+r.done+'/'+r.total+' err='+((r.errors||[]).length)+' warn='+((r.warnings||[]).length)+' save='+start+'..'+end+' gap='+gap+' last='+(r.lastTransition||'-'));if(gap!=='none')lines.push('  GAP: '+start+' vs '+prevEnd);(r.errors||[]).forEach(e=>lines.push('  ERR: '+e));(r.warnings||[]).forEach(w=>lines.push('  WARN: '+w));if(typeof end==='number')prevEnd=end;}lines.push('</AUDIT_LOG>');return lines.join('\n')}
@@ -13196,7 +13196,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月27日","v10.40.323","機械チェックFAIL共通部品を修正"],["2026年12月27日","v10.40.322","？ボタンのコントラストを直した"],["2026年12月27日","v10.40.321","監査に静的検査と公開前ゲートを追加し、実動作・機械チェック・静的検査を1つに統合した"],
+ ["2026年12月27日","v10.40.324","機械チェック残り（単位文字・select高さ・chip幅・夜の色）を修正"],["2026年12月27日","v10.40.323","機械チェックFAIL共通部品を修正"],["2026年12月27日","v10.40.322","？ボタンのコントラストを直した"],["2026年12月27日","v10.40.321","監査に静的検査と公開前ゲートを追加し、実動作・機械チェック・静的検査を1つに統合した"],
  ["2026年12月27日","v10.40.320","機械チェックを全画面・シート・夜モードへ広げ、コントラスト4.5・タップ44px・文字16pxを測るようにした"],
  ["2026年12月27日","v10.40.319","監査の実動作チェックを予定・食事・運動・メモ・連絡帳と保存復元へ広げた"],
  ["2026年12月27日","v10.40.318","監査室にお金の実動作チェック試作を追加した"],
@@ -15391,7 +15391,7 @@ body{background:var(--bg)}
 .home-top{background:transparent;border-radius:0;padding:0;margin-bottom:10px}
 html[data-theme=dark] .home-top{background:transparent}
 /* 背景テーマ */
-html[data-bg-theme="dark"]{--ios-blue:#0A84FF;--blue:#0066D6;--blue-d:#8ec9e8;--bg:#000;--surface:#1c1c1e;--ink:#fff;--sub:#98989f;--line:#38383a;--tint-blue:#2c2c2e;--tint-warm:#2c2c2e;color-scheme:dark}
+html[data-bg-theme="dark"]{--ios-blue:#0A84FF;--ios-bg:#1c1c1e;--ios-red:#FF453A;--blue:#0066D6;--blue-d:#8ec9e8;--bg:#000;--surface:#1c1c1e;--ink:#fff;--sub:#98989f;--line:#38383a;--tint-blue:#2c2c2e;--tint-warm:#2c2c2e;color-scheme:dark}
 html[data-bg-theme="warm"]{--bg:#f7f2ea;--surface:#fffdf8;--ink:#2b2620;--sub:#8a7f70;--line:#e8ded0;--tint-blue:#f3ead9;--tint-warm:#f6ecdc}
 html[data-bg-theme="mint"]{--bg:#eef6f1;--surface:#ffffff;--ink:#1d2b24;--sub:#6f8578;--line:#d9e8de;--tint-blue:#e2f0e7;--tint-warm:#eef3e4}
 html[data-bg-theme="blue"]{--bg:#e8eff7;--surface:#ffffff;--ink:#1c2a3a;--sub:#6b7f95;--line:#d3e0ee;--tint-blue:#dbe8f5;--tint-warm:#e9eef2}
@@ -15557,19 +15557,19 @@ html[data-bg-theme="dark"] .mm-sheet,html[data-bg-theme="dark"] .app-sheet,html[
 .qa-badge{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;font-size:17px}
 .quickadd-toggle{background:#E5E5EA;border-radius:10px;padding:2px}
 .quickadd-toggle .chip{border:0;background:transparent;box-shadow:none}
-.quickadd-toggle .chip{color:var(--ink)}.quickadd-toggle .chip.on{background:#FFFFFF;color:#111;box-shadow:0 1px 4px rgba(0,0,0,.12);border:0}
+.quickadd-toggle .chip{color:var(--ink)}.quickadd-toggle .chip.on{background:var(--ios-card);color:var(--ios-ink);box-shadow:0 1px 4px rgba(0,0,0,.12);border:0}
 
 /* --- ios-global --- */
-:root{--ios-bg:#F2F2F7;--ios-card:#FFFFFF;--ios-ink:#000000;--ios-sub:#5A5A5E;--ios-line:#E5E5EA;--ios-blue:#0066D6;--ios-red:#FF3B30;--ios-fill:#E5E5EA;--ios-radius-card:14px;--ios-radius-btn:14px;--ios-radius-input:10px;--ios-pad:16px;--ios-gap:12px;--bg:var(--ios-bg);--card:var(--ios-card);--surface:var(--ios-card);--ink:var(--ios-ink);--sub:var(--ios-sub);--line:var(--ios-line);--blue:var(--ios-blue);--red:var(--ios-red)}
+:root{--ios-bg:#F2F2F7;--ios-card:#FFFFFF;--ios-ink:#000000;--ios-sub:#5A5A5E;--ios-line:#E5E5EA;--ios-blue:#0066D6;--ios-blue-fill:#0066D6;--ios-red:#D70015;--ios-fill:#E5E5EA;--ios-radius-card:14px;--ios-radius-btn:14px;--ios-radius-input:10px;--ios-pad:16px;--ios-gap:12px;--bg:var(--ios-bg);--card:var(--ios-card);--surface:var(--ios-card);--ink:var(--ios-ink);--sub:var(--ios-sub);--line:var(--ios-line);--blue:var(--ios-blue);--red:var(--ios-red)}
 body{background:var(--ios-bg);color:#000}
 .card,details.acc,.setcard,.sumcard,.foldercard,.app-tile,.quick-tile,.catbtn,.homelink{background:#FFFFFF;border:0;box-shadow:none;border-radius:14px}
 .muted,.sub,small{color:#5A5A5E;font-weight:400;font-size:16px}
 h1,h2,h3,b{font-weight:600}
 .btn.primary{background:var(--ios-blue);color:var(--ios-card);border:0}
-.btn.danger{background:var(--ios-red);color:#fff;border:0}
+.btn.danger{background:var(--ios-red);color:var(--ios-card);border:0}
 .chip{border:0;background:#E5E5EA}
 .chip.on{background:#FFFFFF;box-shadow:0 1px 4px rgba(0,0,0,.12);border:0;color:#000}
-input,textarea,select{background:#FFFFFF;border:1px solid #E5E5EA;color:#000;min-height:44px}
+input,textarea,select{background:var(--ios-card);border:1px solid var(--ios-line);color:var(--ios-ink);min-height:44px}select{height:44px}
 
 /* --- ios-quiet --- */
 .btn.primary,.btn.blue{background:var(--ios-bg);color:var(--ios-blue);border:0;box-shadow:none;font-weight:600}
@@ -15627,7 +15627,7 @@ button.btn:has(>br){flex-direction:column}
 /* --- meal-actions-fix --- */
 .meal-input-sheet .formactions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .meal-input-sheet .formactions .btn{width:auto;min-width:0;min-height:52px;margin:0;box-sizing:border-box}
-.meal-input-sheet .formactions .btn.primary{order:1;background:var(--ios-blue);color:var(--ios-card)}
+.meal-input-sheet .formactions .btn.primary{order:1;background:var(--ios-blue-fill);color:var(--ios-card)}
 .meal-input-sheet .formactions .btn.wide:not(.yellow){order:2}
 .meal-input-sheet .formactions .btn:not(.primary):not(.danger):not(.wide){order:3}
 .meal-input-sheet .formactions .btn.danger{order:4;background:#fff;color:var(--ios-red);border:2px solid var(--ios-red)}
@@ -15678,11 +15678,11 @@ body .sched-full .savebtn{min-height:48px;margin-top:6px}
 :root{--ios-space-1:4px;--ios-space-2:8px;--ios-space-3:12px;--ios-space-4:16px;--ios-space-5:20px;--ios-icon:60px;--ios-icon-radius:13.5px;--ios-badge:30px;--ios-badge-radius:8px;--ios-font-body:17px;--ios-font-sub:15px;--ios-font-caption:13px;--ios-font-title:20px;--ios-btn-min-h:44px;--ios-chip-min-h:44px;--ios-card-pad:16px}
 .card,details.acc,.setcard,.sumcard,.foldercard,.app-tile,.quick-tile,.catbtn,.homelink{border-radius:var(--ios-radius-card)}
 
-.chip{border-radius:999px;min-height:var(--ios-chip-min-h)}
+.chip{border-radius:999px;min-height:var(--ios-chip-min-h);min-width:44px}
 input,textarea,select{border-radius:var(--ios-radius-input)}
 .qa-badge{width:var(--ios-badge);height:var(--ios-badge);border-radius:var(--ios-badge-radius)}
 
-.error-text{line-height:1.9;padding-left:28px}body .btn.update-now-btn{background:var(--ios-blue);color:var(--ios-card);font-weight:700}
+.error-text{line-height:1.9;padding-left:28px}body .btn.update-now-btn{background:var(--ios-blue-fill);color:var(--ios-card);font-weight:700}
 /* --- ios-utils-generated: ug番号は静的styleのクラス化。意味は各ルールの宣言そのもの --- */
 .error-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:2px solid var(--err)}
 .grow-220{flex:1;min-width:220px}
