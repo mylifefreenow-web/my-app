@@ -274,8 +274,9 @@ table{width:100%;max-width:100%;border-collapse:collapse}td,th{word-break:break-
 .folderwrap.dragging{opacity:.45}
 .folderwrap.dragover{outline:3px dashed var(--blue);outline-offset:2px;border-radius:var(--r)}
 .stars{display:inline-flex;flex-direction:row;gap:1px;vertical-align:middle}
-.starbtn{border:0;background:none;cursor:pointer;font-size:20px;line-height:1;color:#c9d4e4}
-.starbtn.on{color:var(--pal-e8b34b);text-shadow:0 1px 0 rgba(0,0,0,.15)}
+.starbtn{border:0;background:none;cursor:pointer;font-size:20px;line-height:1;color:var(--sub)}
+.starbtn.on{color:var(--pal-8a6d2f);text-shadow:0 1px 0 rgba(0,0,0,.15)}
+html[data-theme=dark] .starbtn.on,html[data-bg-theme="dark"] .starbtn.on{color:var(--pal-e8b34b)}
 .stars.ro .starbtn{cursor:default;font-size:16px}
 .finding{border-left:5px solid var(--blue);background:var(--tint-blue);border-radius:14px;}
 .finding.good{border-left-color:var(--ok)}
@@ -358,7 +359,7 @@ body .due-today{color:#c47b12;font-weight:700}
 .mm-sheet .btn{width:100%;display:block;margin:0 0 8px;text-align:left}
 .mm-sheet .mm-sec{color:var(--sub);font-weight:700;font-size:max(16px,.85em);margin:12px 0 6px}
 .mm-colors{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}
-.mm-colorbtn{flex:none;width:44px;height:44px;aspect-ratio:1;border-radius:50%;border:3px solid rgba(0,0,0,.08);cursor:pointer;padding:0;color:var(--pal-ffffff);font-weight:700}
+.mm-colorbtn{flex:none;width:44px;height:44px;min-width:44px;min-height:44px;aspect-ratio:1;border-radius:50%;border:3px solid rgba(0,0,0,.08);cursor:pointer;padding:0;color:var(--pal-ffffff);font-weight:700}
 .mm-title{font-weight:700;}
 .mm-tools{display:flex;flex-wrap:wrap;align-items:center;}
 .mm-tools .btn{min-height:44px;padding:6px 12px}
@@ -861,7 +862,7 @@ html[data-font="large"] .mm-search input[type=search]{font-size:18px;padding-top
 .row.todoline .grow b{font-size:17px;font-weight:700;letter-spacing:.01em;line-height:1.4}
 .row.todoline.done .grow{opacity:.55}
 .row.todoline .stars .starbtn{font-size:16px;padding:1px 0}
-.row.todoline .stars .starbtn:not(.on){color:color-mix(in srgb,var(--faint) 55%,transparent)}
+.row.todoline .stars .starbtn:not(.on){color:var(--sub)}
 .todocheck{width:40px;height:40px;color:var(--faint);
  transition:transform .08s}
 .todocheck.done{border-color:var(--ok);}
@@ -1762,7 +1763,7 @@ body.memo-fixed-screen .mm-wrap{flex:1;min-height:0;height:100%;display:flex;fle
 .mm-editor .mm-rtbar button,.mm-editor .mm-rtbar select{min-height:40px}
 .mm-editor .mm-rich{min-height:34dvh}
 .mm-action-sheet{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.mm-action-sheet h3,.mm-action-sheet .mm-sec,.mm-action-sheet .mm-colors,.mm-action-sheet .btns,.mm-action-sheet .muted{grid-column:1/-1}
+.mm-action-sheet h3,.mm-action-sheet .mm-sec,.mm-action-sheet .mm-colors,.mm-action-sheet .btns,.mm-action-sheet .muted,.mm-action-sheet>.app-sheet-head,.mm-action-sheet>div{grid-column:1/-1}
 .mm-action-sheet .btn{min-height:44px;margin:0;padding:8px 12px}
 .mm-action-sheet .mm-sec{margin:4px 0 0}
 .mm-search{display:flex;gap:6px;align-items:center}
@@ -1985,7 +1986,7 @@ html.full-sheet-open .nav .home-circle-btn{visibility:hidden;pointer-events:none
 .mm-menu-btn{min-width:44px;min-height:44px}
 .todoacts .btn.small,.schedacts .btn.small{min-height:44px}
 .starbtn{padding:8px 3px}
-.mm-sheet .starbtn{min-width:44px;min-height:44px}
+.mm-sheet .starbtn{flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:0}
 .qty button,.qtyctl button{width:44px;height:44px}
 .todocheck,.sched-delbtn{width:44px;height:44px}
 .foldereditbtn{min-width:44px;min-height:44px}
@@ -4041,7 +4042,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.346";
+const APP_VERSION="v10.40.347";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -13711,7 +13712,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    go(base);await wait();
    let __opened;try{__opened=open()}catch(e){fails.push(mode+'/'+name+': シートを開けない '+(e&&e.message||e));continue}
     if(__opened==='skip'){warns.push(mode+'/'+name+': 対象データがないため未測定（実機に記録がある状態で再実行）');continue}
-   await wait();
+   await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,260))); /* シートのpopアニメーション(.2s拡大)終了後に測る。途中で測ると44px部品が42pxに見える */
    const sheetEls=document.querySelectorAll('.app-sheet,.quickadd-full,.mm-sheet,.fullscreen-scroll,.fullscreen-top,.fullscreen-panel');
    const sheetRoot=sheetEls.length?sheetEls[sheetEls.length-1]:null;
    if(!sheetRoot&&name!=='食事入力')fails.push(mode+'/'+name+': シートが表示されていない');
@@ -14253,6 +14254,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.347","実機監査の機械チェックFAIL24件（メモ・連絡先の長押しメニュー）を修正。見出しと重要度の星が2列の片側に押し込まれて閉じるが縦折れし星がロックボタンに重なっていたため全幅にし、閉じるは横書きで76px以上、星と色ボタンは44×44px、星の色は明暗ともコントラスト4.5以上にした。機械チェックはシート表示アニメーション終了後に測るようにした"],
 ["2026年12月27日","v10.40.346","監査直後に「復元しましたが、件数が違います」が出る問題を修正。監査が実際の復元経路を通ったときの結果ポップアップを監査中は画面に出さず記録だけにし、終了後の残存検査にも追加。初期フォルダ追加などの移行で増える分は件数違いの警告にしない。監査中の復元で通知同期も止める"],
 ["2026年12月27日","v10.40.345","監査室の推定残り秒数をリアルタイムでカウントダウンし、進み具合バーも時間経過に合わせて伸ばすようにした。推定を超えたら「まもなく完了（推定を超えています）」と表示する"],
 ["2026年12月27日","v10.40.344","機械チェックの未測定6件（メモ長押し・連絡先詳細・連絡先長押しの通常／夜）を、監査用の一時メモ・連絡先を監査中だけ用意して測るようにした。本物データは触らず保存も止め、終了後に一時データを消す。シート内の星ボタンのタップ領域を44pxにした"],
@@ -16749,7 +16751,7 @@ button.btn:has(>br){flex-direction:column}
 .meal-input-sheet .lb-value{flex:none;min-width:0;font-size:26px;padding-right:2px}
 
 /* --- toast-opaque --- */.mm-overlay,.drawer-bg{background:var(--ios-bg);opacity:1}.apphead,.nav{background:var(--ios-bg);backdrop-filter:none;-webkit-backdrop-filter:none}.toast,.celebrate{background:var(--ios-card);color:var(--pal-111827);opacity:1;z-index:500}html[data-bg-theme="dark"] .toast,html[data-bg-theme="dark"] .celebrate{background:var(--pal-1c1c1e);color:var(--pal-ffffff)}html[data-bg-theme] .toast.toast-error{background:#B42318;color:var(--pal-ffffff)}html[data-bg-theme="dark"] .apphead,html[data-bg-theme="dark"] .nav{background:var(--pal-000000);color:var(--pal-ffffff)}html[data-bg-theme="dark"] .apphead h1,html[data-bg-theme="dark"] .apphead h2{color:var(--pal-ffffff)}html[data-bg-theme="dark"] .setbtn{background:var(--pal-1c1c1e);color:var(--pal-ffffff)}
-/* --- sheet-title-center --- */.app-sheet-head{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;min-height:44px;width:100%;max-width:none}body .app-sheet-head b{grid-column:2;font-size:20px;font-weight:700;text-align:center;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.app-sheet-head .sheet-close{grid-column:1;justify-self:start;flex-shrink:0;white-space:nowrap}.app-sheet-head .sp{display:none}.formactions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.formactions.nobar{display:flex;flex-direction:column;gap:8px}.formactions.nobar .btn{width:100%;white-space:nowrap;min-height:48px;padding:10px 14px;font-size:16px}.formactions .btn{white-space:nowrap;overflow-wrap:normal;min-width:0;padding-left:6px;padding-right:6px;font-size:16px}select{padding-right:44px;min-width:128px}
+/* --- sheet-title-center --- */.app-sheet-head{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;min-height:44px;width:100%;max-width:none}body .app-sheet-head b{grid-column:2;font-size:20px;font-weight:700;text-align:center;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.app-sheet-head .sheet-close{grid-column:1;justify-self:start;flex-shrink:0;white-space:nowrap;word-break:keep-all;width:auto;min-width:76px;min-height:44px}.app-sheet-head .sp{display:none}.formactions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.formactions.nobar{display:flex;flex-direction:column;gap:8px}.formactions.nobar .btn{width:100%;white-space:nowrap;min-height:48px;padding:10px 14px;font-size:16px}.formactions .btn{white-space:nowrap;overflow-wrap:normal;min-width:0;padding-left:6px;padding-right:6px;font-size:16px}select{padding-right:44px;min-width:128px}
 /* --- sched-full --- */
 /* v10.36.42: 予定の追加・編集を全画面化（背景映り込みなし）＋余白を詰める */
 .app-sheet.sched-full{top:0;bottom:0;height:100dvh;max-height:100dvh;border-radius:0;background:var(--surface);z-index:60;padding:calc(8px + env(safe-area-inset-top)) 16px calc(10px + env(safe-area-inset-bottom));overflow-y:auto;box-sizing:border-box}
