@@ -3573,7 +3573,7 @@ function mealRemainingText(date,formKcal,excludeId){
  if(r===null)return "目安は未設定";
  return r>=0?"あと "+num(r)+" kcal 食べられます":num(-r)+" kcal オーバー";
 }
-function exKcalOn(date){return alive(data.exLogs).filter(e=>e.date===date).reduce((s,e)=>s+e.kcal,0)}
+function exKcalOn(date){return alive(data.exLogs).filter(e=>e.date===date&&validExLog(e)).reduce((s,e)=>s+e.kcal,0)}
 function exerciseKcal(type,minutes,loadKg,sets,reps){
  const w=latestWeight()||65;
  /* v10.28.199: 軽作業は体重によらず1時間75kcal（2時間150・3時間225・4時間300） */
@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.255";
+const APP_VERSION="v10.40.256";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7988,7 +7988,7 @@ function exAddSheetHTML(logs){
 function closeExForm(){markStageSave(48);if(!ui.exForm||!ui.exForm.id)clearDraft("ex");ui.exForm=null;ui.exFormOpen=false;render()}
 /* ===== 画面: 運動・水 ===== */
 function exerciseHTML(){
- const logs=alive(data.exLogs).filter(e=>e.date===ui.exDate);
+ const logs=alive(data.exLogs).filter(e=>e.date===ui.exDate&&validExLog(e));
  const isToday=ui.exDate===today();
  let h=pageHeadHTML("🏃","運動","有酸素・筋トレ");
  h+='<div class="datenav"><button type="button" class="navbtn" aria-label="前の日" onclick="ui.exDate=addDays(ui.exDate,-1);render()">‹</button>'
@@ -8007,7 +8007,7 @@ function exerciseHTML(){
  h+="</div>";
  h+=homeWaterHTML(ui.exDate,true); /* v10.28.201: ホームと同じ水ウィジェット（同じ記録なので連動） */
  const avg7=Math.round([...Array(7)].map((_,i)=>exKcalOn(addDays(today(),-i))).reduce((a,b)=>a+b,0)/7);
- const st7=alive(data.exLogs).filter(e=>e.kind==="strength"&&e.date>addDays(today(),-7)&&e.date<=today());
+ const st7=alive(data.exLogs).filter(e=>e.kind==="strength"&&validExLog(e)&&e.date>addDays(today(),-7)&&e.date<=today());
  const stReps=st7.reduce((sum,e)=>sum+(Number(e.reps)||0)*(Number(e.sets)||0),0);
  h+='<details class="acc"><summary>運動の統計'+helpBtn("exStats")+'</summary><div class="inner">'+helpBox("exStats")
   +'<p>直近7日の1日平均消費：<b>'+num(avg7)+'kcal</b></p>'
@@ -8117,11 +8117,13 @@ function sameExRecord(a,b){
   &&Number(a.minutes||0)===Number(b.minutes||0)&&Number(a.loadKg||0)===Number(b.loadKg||0)
   &&Number(a.sets||0)===Number(b.sets||0)&&Number(a.reps||0)===Number(b.reps||0);
 }
+function validExLog(e){if(e.kind!=="strength")return true;const t=byId(data.exTypes,e.typeId);return t&&t.requiresWeight===false?true:Number(e.loadKg)>0}
 function saveEx(continueInput){
  ensureExForm();syncExForm();const f=ui.exForm;
  const kcal=exFormKcal();
  if(f.kind==="cardio"&&!(Number(f.minutes)>0)){alert("時間を入力してください");return}
  if(f.kind==="strength"&&(!(Number(f.reps)>0)||!(Number(f.sets)>0))){alert("回数とセット数を入力してください");return}
+ if(f.kind==="strength"){const _t=byId(data.exTypes,f.typeId);if(!(_t&&_t.requiresWeight===false)&&!(Number(f.loadKg)>0)){alert("重量（kg）を入力してください");return}}
  const rec={date:f.date,kind:f.kind,typeId:f.typeId,minutes:f.kind==="strength"?0:Number(f.minutes)||0,loadKg:Number(f.loadKg)||0,sets:Number(f.sets)||0,reps:Number(f.reps)||0,kcal};
  /* v10.28.199: 軽作業（平日の仕事）は警告の対象外。有酸素・筋トレの警告の目安もゆるめた */
  if(!f.id&&f.date===today()&&!isLightWorkType(byId(data.exTypes,f.typeId))){
@@ -12903,6 +12905,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.256","重量なし筋トレを保存・集計しない"],
  ["2026年12月26日","v10.40.255","筋トレのカロリーを回数ベースにした"],
  ["2026年12月26日","v10.40.254","0入力の運動は0kcalにした"],
  ["2026年12月26日","v10.40.253","監査の基準を更新した"],
