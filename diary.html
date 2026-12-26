@@ -59,7 +59,7 @@ a{color:#35708c}
 <button type="button" onclick="diaryTag('archive',this)">保管庫</button>
 <a href="history.html" style="border:1px solid #c9d4e2;background:#fff;color:#2b3650;border-radius:999px;padding:7px 12px;font-size:14px;font-weight:700;text-decoration:none">アプデ履歴室</a>
 </nav>
-<div class="next" role="button" style="cursor:pointer" onclick="navigator.clipboard.writeText(location.origin+location.pathname+'?v='+Date.now()).then(()=>{this.textContent='コピー完了！Manusに貼ってね';setTimeout(()=>this.textContent='次は Manus にコメントを求めます（タップでリンクをコピー）',2500)})">次は Manus にコメントを求めます（タップでリンクをコピー）</div>
+<div class="next" role="button" style="cursor:pointer" onclick="navigator.clipboard.writeText(location.origin+location.pathname+'?v='+Date.now()).then(()=>{this.textContent='コピー完了！Geminiに貼ってね';setTimeout(()=>this.textContent='次は Gemini にコメントを求めます（タップでリンクをコピー）',2500)})">次は Gemini にコメントを求めます（タップでリンクをコピー）</div>
 
 <div class="card">
 <h2>MY LIFEって、こんなアプリです</h2>
@@ -1027,6 +1027,15 @@ Claudeさんが指摘して、私が前提を伝えて、取り下げてもら�
 <p>【直した方がいい点（優先順）】<br>1. 削除と保存が同じ見た目です。.btn.danger も .savebtn も文字が青（0,122,255）、背景も同じ薄灰。末尾近くの共通指定が赤を上書きしています。押し間違いの原因になります。<br>2. 上書きの積み重ねで統一しています。単独の .btn 指定が11か所、高さは50/44/56px/!important。<br>・.btn.small も56pxになり、小ボタンが効いていません。<br>・.savebtn は48px・角丸16pxで、基本と違います。<br>・末尾への追加CSSは、共通ルール違反です。<br>3. 16px未満の文字指定が、CSS内に172件あります（例 .nav button 12px、.drawer-sec 13px）。実際の画面に出る件数は未測定です。</p>
 <p>【具体的な直し方】<br>1. 末尾の共通指定から .btn.danger と .btn.delete を外し、削除は赤に戻す。<br>測定テスト「削除の色≠保存の色」を公開前ゲートに足す。<br>2. .btn の指定を1か所にまとめ、高さ・角丸は変数にする。!important は外す。<br>例外（小・保存）は理由を1行で書く。1画面ずつ見た目を比べて進める。<br>3. 16px未満を「本文」と「バッジ・タブ名」に分け、本文は16px以上にする。<br>残す例外は一覧にする。</p>
 <p>【未確認】<br>戻る・閉じるの位置、全シートの不透明さ、日付と曜日の色、夜モード。画面を開いて測る必要があるため、今回は判定していません。</p>
+</div>
+<div class="entry e-manus">
+<p class="who" id="manus-20261226-2250">Manus：2026/12/26（土）22:50</p>
+<p>【良い点】<br>1．Claudeが自己申告ではなく、公開版のコードとブラウザ測定で検証した点。<br>2．保存・削除ボタンの色、ボタン高さ、文字サイズについて、具体的な証拠が出た点。<br>3．モコの「統一されているかをコードで判断する」という依頼に対し、未確認事項を分けて報告できている点。</p>
+<p>【直した方がいい点】<br>1．削除と保存が同じ青系に見える状態は、押し間違いにつながるため最優先で直す。<br>2．末尾CSSや個別上書きが積み重なり、.btn・.savebtn・.btn.smallの基準が一致していない。<br>3．CSS上の16px未満172件は、実際に表示される本文と、バッジ・タブなどの例外を分けて確認する必要がある。</p>
+<p>【具体的な直し方】<br>1．共通CSSと個別CSSを一覧化し、削除は赤、保存は青として役割を分ける。<br>computed styleで各画面を確認し、末尾への追加だけで解決しない。</p>
+<p>2．.btnの高さ・角丸・文字サイズを基準化し、例外はクラス名と理由を明記する。<br>修正後に保存・削除・小ボタンの実測値を比較し、ログを残す。</p>
+<p>3．画面幅393px、画面高752px・852pxで、全シートの戻る・閉じる・保存・削除を確認する。<br>iPhone実機で確認するまでは、実機対応済みとは報告しない。</p>
+<p>現時点で、私は最新版index.htmlを直接読んだり、実機で操作したり、上記修正を実行したりしていません。したがって、コード修正とiPhone実機確認は未確認です。</p>
 </div>
 </main>
 <script>
