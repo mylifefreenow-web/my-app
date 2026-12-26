@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.287";
+const APP_VERSION="v10.40.288";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12939,6 +12939,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.288","通知設定の専用部屋"],
  ["2026年12月26日","v10.40.287","体重と食事の通知設定"],
  ["2026年12月26日","v10.40.286","予定とメモの通知設定"],
  ["2026年12月26日","v10.40.285","通知設定ページを作った"],
@@ -13872,8 +13873,9 @@ function notifySettingsHTML(){
  return h+'</div></div></details>';
 }
 function settingsHTML(){
- let h=headerHTML(ui.buttonPage?"ボタンの設定":ui.profilePage?"プロフィール":"設定");
+ let h=headerHTML(ui.buttonPage?"ボタンの設定":ui.notifyPage?"通知設定":ui.profilePage?"プロフィール":"設定");
  if(ui.buttonPage)return h+buttonSettingsHTML();
+ if(ui.notifyPage)return h+'<div class="btns"><button type="button" class="btn" onclick="ui.notifyPage=false;render()">‹ 設定に戻る</button></div>'+notifySettingsHTML();
  if(!ui.profilePage)h+='<div class="card"><p class="title-18-strong">● museアプリ版 '+esc(weeklyResetLabel())+'</p>'
   +'<p class="title-18-strong">● web版muse '+esc(weeklyResetLabel(null,"web"))+'</p><div class="btns"><button type="button" class="btn" onclick="editWeeklyReset(\'app\')">編集</button><button type="button" class="btn" onclick="pasteWeeklyReset(\'app\')">コピペ</button><button type="button" class="btn" onclick="editWeeklyReset(\'web\')">編集</button><button type="button" class="btn" onclick="pasteWeeklyReset(\'web\')">コピペ</button></div>'
   +'<p class="muted note-top">museの週間リセットです。毎週、同じ曜日と時刻に自動で進みます。</p></div>';
@@ -13896,7 +13898,7 @@ function settingsHTML(){
   +weightChart()
   +'<details class="acc card-outline"><summary>体重の記録一覧（編集・削除）</summary><div class="inner">'+weightListHTML(30)+"</div></details></div></details>";
  if(ui.profilePage)return h;
- h+=notifySettingsHTML();
+ h+='<details class="acc"><summary onclick="event.preventDefault();ui.notifyPage=true;render()">通知設定ページへ</summary></details>';
  h+='<div class="set-group">表示・操作</div>';
  h+='<details class="acc"><summary>文字の大きさ'+helpBtn("fontSize")+'</summary><div class="inner">'+helpBox("fontSize")
   +pulldownHTML("文字の大きさ",normalizeFontScale(data.display&&data.display.fontScale),FONT_SCALE_OPTIONS,"setFontScale(this.value)")
