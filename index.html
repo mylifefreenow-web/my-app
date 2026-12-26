@@ -3579,8 +3579,8 @@ function exerciseKcal(type,minutes,loadKg,sets,reps){
  /* v10.28.199: 軽作業は体重によらず1時間75kcal（2時間150・3時間225・4時間300） */
  if(isLightWorkType(type))return Math.round((Number(minutes)||0)/60*75);
  if(type.kind==="cardio")return (Number(minutes)||0)>0?Math.round(1.05*type.met*(minutes/60)*w):0;
- if(!(loadKg>0)||!(sets>0)||!(reps>0))return 0; const estMins=Math.max(5,(sets||0)*(reps||0)*0.05);
- return Math.round(1.05*(type.met||6)*(estMins/60)*w+(loadKg||0)*(sets||0)*(reps||0)*0.0012);
+ if(!(loadKg>0)||!(sets>0)||!(reps>0))return 0;
+ return Math.round((type.met||6)/6*sets*reps*w*0.017+loadKg*sets*reps*0.0012);
 }
 /* v6.4.0: 軽作業（座っての箱折り・チラシ数えなど）。時間は2時間／4時間の2択 */
 function strengthLabel(loadKg,reps,sets){return (loadKg||"--")+"kg × "+(reps||0)+"回 × "+(sets||0)+"セット"}
@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.254";
+const APP_VERSION="v10.40.255";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12903,6 +12903,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.255","筋トレのカロリーを回数ベースにした"],
  ["2026年12月26日","v10.40.254","0入力の運動は0kcalにした"],
  ["2026年12月26日","v10.40.253","監査の基準を更新した"],
  ["2026年12月26日","v10.40.252","食事ヘッダーを運動記録に統一した"],
