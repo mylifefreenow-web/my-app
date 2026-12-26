@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.333";
+const APP_VERSION="v10.40.334";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4235,13 +4235,14 @@ function markStageSave(){if(markStage.apply(null,arguments)){try{save()}catch(e)
 function tutorialStageTarget(n){
  if(n===1||n===2)return "settings";          /* プロフィール・体重は設定 */
  if(n===14||n===32||n===46||n===94)return "search";
- if(n===15)return "timeline";
+ if(n===11||n===15)return "timeline";
+ if(n===12)return "home";
  if(n>=3&&n<=20)return "schedule";
  if(n>=21&&n<=35)return "meal";
  if(n===44||n===45)return "settings";        /* 体重の記録・編集は設定 */
  if(n===47)return "trend";
  if(n>=36&&n<=50)return "exercise";
- if(n===67)return "settings";                /* 初期残高は設定 */
+ if(n===73)return "settings2";               /* 初期残高は設定の管理ページ */
  if(n>=51&&n<=75)return "finance";
  if(n>=81&&n<=83)return "todo";
  if(n===84)return "contacts";
@@ -4262,20 +4263,20 @@ function tutorialStageTarget(n){
  if([117,118].includes(n))return "exercise";
  if(n>=119&&n<=123)return "finance";
  if(n===126)return "quickinput";
- if([111,124,125,127,128,129,130,131,132,133,141].includes(n))return "settings";
- return "settings";                          /* バックアップ・復元・全部確認 */
+ if([111,124,125,127,128,129,130,131,132,133,141].includes(n))return "settings2";
+ return "settings2";                         /* バックアップ・復元・全部確認は設定の管理ページ */
 }
 function tutorialGlowWords(n){
  if(n===1)return["プロフィール"];
  if(n===2||n===44||n===45)return["体重"];
- if(n===6||n===7||n===79)return["ゴミ箱"];
- if(n===11)return["カレンダー"];
- if(n===12)return["NOW"];
+ if(n===6||n===7)return["ゴミ箱"];
+ if(n===11)return["カレンダー","タイムライン"];
+ if(n===12)return["NOW","ウィジェット"];
  if(n===14||n===32||n===46||n===94)return["検索"];
  if(n===15)return["タイムライン"];
  if(n===27||n===28)return["食事を記録","＋"];
- if(n===29||n===30)return["セット"];
- if(n>=41&&n<=43||n===49)return["水"];
+ if(n===29||n===30)return["セット","＋"];
+ if(n>=41&&n<=43||n===49)return["水","＋"];
  if(n===47||n===91)return["インサイト"];
  if(n===51||n===52)return["収入","＋"];
  if(n>=53&&n<=55)return["支出","＋"];
@@ -4290,17 +4291,21 @@ function tutorialGlowWords(n){
  if(n===125)return["チュートリアル"];
  if(n===129)return["夜","表示"];
  if(n===133)return["＋と戻る","ボタンの設定"];
- if(n===134)return["旧メモ帳から取り込む","整理"];
+ if(n===79||n===134)return["⚙","ゴミ箱"];
  if(n===135)return["連絡先を追加","＋"];
  if(n===136)return["ドック","ウィジェット"];
  if(n===139)return["予定"];
  if(n===141)return["週間リセット","リセット"];
+ if(n===92)return["昨日の振り返り"];
+ if(n===93)return["コピーする"];
+ if(n===95||n===99||n===138)return["ウィジェット"];
  if(n>=51&&n<=75)return["＋","収入","支出","振替"];
  if(n>=3&&n<=20)return["＋","予定を追加"];
  if(n>=21&&n<=35)return["＋","食事を記録","食べ物"];
  if(n>=36&&n<=50)return["＋","運動"];
  if(n>=76&&n<=85)return["＋","メモ"];
- if(n>=86&&n<=90)return["かんたん入力","＋"];
+ if(n===86)return["水 1杯","送る"];
+ if(n>=87&&n<=90||n===126)return["質問に答えて入力する","送る"];
  return["設定","＋"];
 }
 function goTutorialStage(n){
@@ -4309,9 +4314,11 @@ function goTutorialStage(n){
  setTimeout(()=>{
   const els=[...document.querySelectorAll("button,a,summary,.card,.switchrow")];
   let el=null;
-  for(const w of words){el=els.find(e=>e.offsetParent!==null&&(e.textContent||"").includes(w));if(el)break}
-  if(!el)el=document.querySelector("button.btn,button");
-  if(el){el.classList.add("tutorial-glow");el.scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>el.classList.remove("tutorial-glow"),6000)}
+  for(const w of words){el=els.find(e=>e.offsetParent!==null&&((e.textContent||"")+(e.getAttribute("aria-label")||"")).includes(w));if(el)break}
+  if(!el)for(const w of words){el=els.find(e=>((e.textContent||"")+(e.getAttribute("aria-label")||"")).includes(w));if(el)break}
+  /* 折りたたみ(details)の中にある場合は開いてから光らせる。見つからない時に別のボタンを光らせない */
+  if(el){let d=el.closest("details");while(d){d.open=true;d=d.parentElement?d.parentElement.closest("details"):null}
+   el.classList.add("tutorial-glow");if(el.scrollIntoView)el.scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>el.classList.remove("tutorial-glow"),6000)}
  },350);
 }
 function tutorialClearHTML(){try{autoStages();const d=deviceChecksData();if(d.tutorialCelebrated)return"";for(let i=1;i<=TUTORIAL_STAGES.length;i++)if(!d["stage"+i])return"";return '<div class="mm-overlay"><div class="mm-sheet center-large-pad"><div class="font-44">🎉</div><h3 class="font-26-margin">おめでとう！</h3><p class="text-18">チュートリアル<br>141ステージ全部クリアだよ。<br>MY LIFE、完成だね。</p><button class="btn primary full" onclick="deviceChecksData().tutorialCelebrated=true;save();render()">ありがとう</button></div></div>'}catch(e){return""}}
@@ -8588,6 +8595,7 @@ function saveFin(continueInput){
  }else{
   const amount=Math.round(Number(f.amount));
   if(!validAmount(amount)){alert("金額は1円以上の整数で入力してください");return}
+  if(f.type==="transfer"&&f.accountId&&f.accountId===f.toAccountId){alert("振替元と振替先が同じです。別の口座を選んでください。登録を中止しました。");return}
   const sourceId=f.type==="transfer"?transferSourceId(f.accountId,f.toAccountId):f.accountId;
   if(f.type==="transfer"&&sourceId===f.toAccountId){alert("振替元と振替先が同じです。別の口座を選んでください。登録を中止しました。");return}
   rec={type:f.type,date:f.date,amount,categoryId:f.type==="transfer"?"":f.categoryId,accountId:sourceId,toAccountId:f.type==="transfer"?f.toAccountId:"",memo:f.memo,split:null};
@@ -12398,7 +12406,7 @@ function closeUpdatePopup(){
 function auditHTML(){
  const r=ui.auditResult;
  let h=appHeadHTML({title:"監査室",sub:"一度やったことは忘れない。終わった仕事は繰り返さない"});
- h+='<div class="card"><h2 class="h2">ブラウザチェック</h2><button type="button" class="btn primary full u-mt8" '+(ui._auditRunning?'disabled':'')+' onclick="autoAuditCombined()">'+(ui._auditRunning?'自動監査実行中…':'自動監査フル開始')+'</button><p class="muted">実動作（お金＋その他）→機械チェック→静的検査を順に実行し、公開前ゲート判定を出します</p>'+(ui.auditGate?('<p>公開前ゲート：<b>'+esc(ui.auditGate.verdict)+'</b>'+(ui.auditGate.stopReasons.length?' 停止理由：'+esc(ui.auditGate.stopReasons.join(' / ')):'')+(ui.auditGate.warnings.length?' 警告'+ui.auditGate.warnings.length+'件':'')+'</p>'):'')+(ui.auditStatic?('<p>静的検査 '+esc(ui.auditStatic.at)+' FAIL'+ui.auditStatic.fails.length+' 警告'+ui.auditStatic.warnings.length+'</p><ul>'+ui.auditStatic.fails.map(x=>'<li>FAIL '+esc(x)+'</li>').join('')+ui.auditStatic.warnings.map(x=>'<li>警告 '+esc(x)+'</li>').join('')+'</ul>'):'')+'<button type="button" class="btn full u-mt8" onclick="copyLastAudit()">直近の自動監査結果をコピー</button><button type="button" class="btn full u-mt8" onclick="auditLast20()">直近20版フル監査開始</button><button type="button" class="btn full u-mt8" onclick="auditMoneyCheck()">実動作チェック（お金）開始</button><p class="muted">本物データは触りません。監査専用データで支出・収入・振替・残高不足・二重・編集・削除・異常入力を確認します</p>'+'<button type="button" class="btn full u-mt8" onclick="auditRealCheck()">実動作チェック（予定・食事・運動・メモ・連絡帳・保存復元）開始</button><p class="muted">本物データは触りません。登録・編集・削除・取り消し・バックアップ復元・異常入力を確認します</p>'+(ui.auditReal?('<p>実動作チェック '+esc(ui.auditReal.at)+' 合格'+ui.auditReal.pass+' FAIL'+ui.auditReal.fail+'</p><ul>'+ui.auditReal.results.map(x=>'<li>'+(x.ok?'合格 ':'FAIL ')+esc(x.name)+'：'+esc(x.reason)+'</li>').join('')+'</ul>'):'')+(ui.auditMoney?('<p>実動作チェック（お金） '+esc(ui.auditMoney.at)+' 合格'+ui.auditMoney.pass+' FAIL'+ui.auditMoney.fail+'</p><ul>'+ui.auditMoney.results.map(x=>'<li>'+(x.ok?'合格 ':'FAIL ')+esc(x.name)+'：'+esc(x.reason)+'</li>').join('')+'</ul>'):'')+'<details class="acc"><summary>個別に回す</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="mechCheck()">機械チェック（別枠）開始</button><button type="button" class="btn full u-mt8" onclick="auditStaticCheckUI()">静的検査（別枠）開始</button></div></details>'+(ui.mech?('<p>機械チェック '+esc(ui.mech.at)+' 合格画面'+ui.mech.uniq+' 操作要素'+ui.mech.checked+' FAIL'+ui.mech.fails.length+' 警告'+ui.mech.warns.length+'</p><select onchange="mechFilterSet(this.value)"><option value="all">全部</option><option value="重なり">重なり</option><option value="タイトル重なり">タイトル重なり</option><option value="固定要素">固定要素が隠す</option><option value="ドック">ドック被り</option><option value="はみ出し">はみ出し</option><option value="コントラスト">コントラスト</option><option value="遷移">遷移</option><option value="タップ領域">タップ領域</option><option value="文字サイズ">文字サイズ</option><option value="丸ボタン">丸ボタンの縦横比</option><option value="出口">出口</option><option value="文字の太さ">文字の太さ</option><option value="シート中身">シート中身</option><option value="半端な改行">半端な改行</option><option value="文字切れ">文字切れ・縦折れ</option><option value="二重表示">二重表示</option><option value="アイコンコントラスト">アイコンコントラスト</option></select><input placeholder="検索" value="'+esc(ui.mech.q||'')+'" oninput="mechSearchSet(this.value)"><ul>'+ui.mech.fails.filter(x=>(ui.mech.filter==='all'||x.includes(ui.mech.filter))&&(!ui.mech.q||x.includes(ui.mech.q))).slice(0,20).map(x=>'<li>FAIL '+esc(x)+'</li>').join('')+ui.mech.warns.map(x=>'<li>警告 '+esc(x)+'</li>').join('')+'</ul><p>表示上限20件（FAIL・警告のみ）</p>'):'')+'</div>';
+ h+='<div class="card"><h2 class="h2">ブラウザチェック</h2><button type="button" class="btn primary full u-mt8" '+(ui._auditRunning?'disabled':'')+' onclick="autoAuditCombined()">'+(ui._auditRunning?'自動監査実行中…':'自動監査フル開始')+'</button><p class="muted">実動作（お金＋その他）→機械チェック→静的検査を順に実行し、公開前ゲート判定を出します</p>'+(ui.auditGate?('<p>公開前ゲート：<b>'+esc(ui.auditGate.verdict)+'</b>'+(ui.auditGate.stopReasons.length?' 停止理由：'+esc(ui.auditGate.stopReasons.join(' / ')):'')+(ui.auditGate.warnings.length?' 警告'+ui.auditGate.warnings.length+'件':'')+'</p>'):'')+(ui.auditStatic?('<p>静的検査 '+esc(ui.auditStatic.at)+' FAIL'+ui.auditStatic.fails.length+' 警告'+ui.auditStatic.warnings.length+'</p><ul>'+ui.auditStatic.fails.map(x=>'<li>FAIL '+esc(x)+'</li>').join('')+ui.auditStatic.warnings.map(x=>'<li>警告 '+esc(x)+'</li>').join('')+'</ul>'):'')+'<button type="button" class="btn full u-mt8" onclick="copyLastAudit()">直近の自動監査結果をコピー</button><button type="button" class="btn full u-mt8" onclick="auditLast20()">直近20版フル監査開始</button><button type="button" class="btn full u-mt8" onclick="auditMoneyCheck()">実動作チェック（お金）開始</button><p class="muted">本物データは触りません。監査専用データで支出・収入・振替・残高不足・二重・編集・削除・異常入力を確認します</p>'+'<button type="button" class="btn full u-mt8" onclick="auditRealCheck()">実動作チェック（予定・食事・運動・メモ・連絡帳・保存復元）開始</button><p class="muted">本物データは触りません。登録・編集・削除・取り消し・バックアップ復元・異常入力を確認します</p>'+(ui.auditReal?('<p>実動作チェック '+esc(ui.auditReal.at)+' 合格'+ui.auditReal.pass+' FAIL'+ui.auditReal.fail+'</p><ul>'+ui.auditReal.results.map(x=>'<li>'+(x.ok?'合格 ':'FAIL ')+esc(x.name)+'：'+esc(x.reason)+'</li>').join('')+'</ul>'):'')+(ui.auditMoney?('<p>実動作チェック（お金） '+esc(ui.auditMoney.at)+' 合格'+ui.auditMoney.pass+' FAIL'+ui.auditMoney.fail+'</p><ul>'+ui.auditMoney.results.map(x=>'<li>'+(x.ok?'合格 ':'FAIL ')+esc(x.name)+'：'+esc(x.reason)+'</li>').join('')+'</ul>'):'')+'<button type="button" class="btn full u-mt8" onclick="auditTutorialCheck()">チュートリアル監査（141ステージ＋複雑な流れ）開始</button><p class="muted">本物データは触りません。全ステージの行き先・光る場所と、登録→編集→削除→取り消し・残高不足・バックアップ復元の流れを確認します</p>'+(ui.auditTutorial?('<p>チュートリアル監査 '+esc(ui.auditTutorial.at)+' 合格'+ui.auditTutorial.pass+' FAIL'+ui.auditTutorial.fail+'</p><ul>'+ui.auditTutorial.results.map(x=>'<li>'+(x.ok?'合格 ':'FAIL ')+esc(x.name)+'：'+esc(x.reason)+'</li>').join('')+'</ul>'):'')+'<details class="acc"><summary>個別に回す</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="mechCheck()">機械チェック（別枠）開始</button><button type="button" class="btn full u-mt8" onclick="auditStaticCheckUI()">静的検査（別枠）開始</button></div></details>'+(ui.mech?('<p>機械チェック '+esc(ui.mech.at)+' 合格画面'+ui.mech.uniq+' 操作要素'+ui.mech.checked+' FAIL'+ui.mech.fails.length+' 警告'+ui.mech.warns.length+'</p><select onchange="mechFilterSet(this.value)"><option value="all">全部</option><option value="重なり">重なり</option><option value="タイトル重なり">タイトル重なり</option><option value="固定要素">固定要素が隠す</option><option value="ドック">ドック被り</option><option value="はみ出し">はみ出し</option><option value="コントラスト">コントラスト</option><option value="遷移">遷移</option><option value="タップ領域">タップ領域</option><option value="文字サイズ">文字サイズ</option><option value="丸ボタン">丸ボタンの縦横比</option><option value="出口">出口</option><option value="文字の太さ">文字の太さ</option><option value="シート中身">シート中身</option><option value="半端な改行">半端な改行</option><option value="文字切れ">文字切れ・縦折れ</option><option value="二重表示">二重表示</option><option value="アイコンコントラスト">アイコンコントラスト</option></select><input placeholder="検索" value="'+esc(ui.mech.q||'')+'" oninput="mechSearchSet(this.value)"><ul>'+ui.mech.fails.filter(x=>(ui.mech.filter==='all'||x.includes(ui.mech.filter))&&(!ui.mech.q||x.includes(ui.mech.q))).slice(0,20).map(x=>'<li>FAIL '+esc(x)+'</li>').join('')+ui.mech.warns.map(x=>'<li>警告 '+esc(x)+'</li>').join('')+'</ul><p>表示上限20件（FAIL・警告のみ）</p>'):'')+'</div>';
  h+='<details class="acc"><summary>監査条件の一覧（ジャンル分け・全部コピー）</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyAll()">詳しい検査をコピーしてモコに投げる</button>'+'<details class="acc"><summary>見た目</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'見た目\')">見た目をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("見た目")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>例外</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'例外\')">例外をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("例外")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>内部掃除</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'important\')">内部掃除をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("important")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>内部掃除2</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'インライン\')">内部掃除2をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("インライン")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>重複</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'重複\')">重複をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("重複")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>お金</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'お金\')">お金をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("お金")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>報告</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'報告\')">報告をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("報告")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>進め方</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'進め方\')">進め方をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("進め方")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>UI部品</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'UI\')">UI部品をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("UI")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>監査残り</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'監査残り\')">監査残りをコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("監査残り")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>';
  h+='<details class="acc"><summary>監査室の取説</summary><div class="inner"><ol><li>自動監査フル開始を押す</li><li>公開前ゲート判定を見る</li><li>直近の自動監査結果をコピーしてモコに投げる</li></ol></div></details>';
  return h;
@@ -12683,6 +12691,184 @@ async function auditRealCheck(){
  render();
  return ui.auditReal;
 }
+
+/* チュートリアル監査: 141ステージの行き先・光る場所が実在するかと、
+   現実的で複雑な流れ（登録→編集→削除→取り消し、残高不足、バックアップ復元）を
+   監査専用データで実行する。本物データは触らず、前後でハッシュ不変を確認する。
+   光る場所は対象画面を実際に描画して文字で照合する（レイアウト無し環境では表示位置は未測定）。 */
+async function auditTutorialCheck(){
+ const results=[];const add=(name,ok,reason)=>results.push({name,ok:!!ok,reason:String(reason||"")});
+ const real=data;const hashBefore=auditDataHash(real);
+ const test=seed();test.tutorialPrefsInitialized=true;test.tutorialOff={all:false};
+ const __orig={save,toast,markStage,markStageSave,celebrate};
+ const __origConfirm=window.confirm;
+ const __tabSave=tab;
+ try{
+  data=test;save=()=>true;toast=()=>{};markStage=()=>{};markStageSave=()=>{};celebrate=()=>{};
+  window.confirm=()=>true;
+  const total=TUTORIAL_GROUPS.reduce((a,g)=>a+g[1],0);
+  add("チュートリアル ステージ数とグループ合計",TUTORIAL_STAGES.length===141&&total===141,"ステージ"+TUTORIAL_STAGES.length+"件 グループ合計"+total);
+  const names=TUTORIAL_STAGES.map(x=>String(x||"").trim());
+  add("チュートリアル ステージ名が空・重複なし",names.every(Boolean)&&new Set(names).size===names.length,"空"+names.filter(x=>!x).length+"件 重複"+(names.length-new Set(names).size)+"件");
+  const validViews=['home','schedule','meal','exercise','finance','memo','list','todo','contacts','settings','settings2','trend','search','timeline','quickinput','apps','budget','speech','kaigishitsu','audit','version','health','widgetroom','backup','sleep','condition'];
+  const badTarget=[];
+  for(let n=1;n<=141;n++){const t=tutorialStageTarget(n);if(!validViews.includes(t))badTarget.push(n+":"+t)}
+  add("チュートリアル 全ステージの行き先が実在する画面",badTarget.length===0,badTarget.length?badTarget.join("、"):"141件すべて実在");
+  /* 行き先ごとに1回描画し、光る場所の文字がその画面にあるか照合 */
+  const byTarget={};
+  for(let n=1;n<=141;n++){const t=tutorialStageTarget(n);(byTarget[t]=byTarget[t]||[]).push(n)}
+  const missingGlow=[];
+  for(const t of Object.keys(byTarget)){
+   go(t);
+   const texts=[...document.querySelectorAll("button,a,summary,.card,.switchrow")].map(e=>(e.textContent||"")+(e.getAttribute("aria-label")||""));
+   for(const n of byTarget[t]){
+    const words=tutorialGlowWords(n);
+    if(!words.length||!words.some(w=>texts.some(x=>x.includes(w))))missingGlow.push(n+"「"+TUTORIAL_STAGES[n-1]+"」→"+t+" 光る場所["+words.join("/")+"なし]");
+   }
+  }
+  add("チュートリアル 光る場所が行き先画面にある",missingGlow.length===0,missingGlow.length?missingGlow.slice(0,10).join(" / ")+(missingGlow.length>10?" ほか"+(missingGlow.length-10)+"件":""):"141件すべて照合");
+  /* 代表ステージへ実際に飛んで、画面が切り替わるか */
+  const repStages=[3,21,36,51,76,86,96,101,125];
+  const badJump=[];
+  for(const n of repStages){goTutorialStage(n);await new Promise(r=>setTimeout(r,400));
+   const exp=tutorialStageTarget(n)==="apps"?"home":tutorialStageTarget(n)==="settings2"?"settings":tutorialStageTarget(n);
+   if(tab!==exp)badJump.push(n+":"+tab+"≠"+exp);
+   document.querySelectorAll(".tutorial-glow").forEach(e=>e.classList.remove("tutorial-glow"));
+  }
+  add("チュートリアル 代表ステージへ飛べる",badJump.length===0,badJump.length?badJump.join("、"):repStages.length+"件（予定/食事/運動/お金/メモ/かんたん入力/保存/実機/設定）");
+  /* 複雑な流れ1: 予定 登録→編集→完了→削除→ゴミ箱から戻す→完全削除 */
+  const D=today();
+  const sc={id:"tut-s1",title:"監査予定",date:D,time:"10:00",endTime:"11:00",catId:"sc0",repeat:"none",memo:"",doneDates:[],deletedAt:null};
+  test.schedules.push(sc);
+  sc.title="監査予定・改";sc.time="11:00";sc.doneDates.push(D);
+  const schedOk1=alive(test.schedules).some(x=>x.id==="tut-s1"&&x.title==="監査予定・改"&&x.doneDates.includes(D));
+  const __msg="「監査予定・改」をゴミ箱へ移しますか？";__cfmOK[__msg]={v:true,t:Date.now()};
+  deleteSchedById("tut-s1");cfmClear();
+  const schedOk2=!!byId(test.schedules,"tut-s1").deletedAt&&!alive(test.schedules).some(x=>x.id==="tut-s1");
+  byId(test.schedules,"tut-s1").deletedAt=null;
+  const schedOk3=alive(test.schedules).some(x=>x.id==="tut-s1");
+  test.schedules=test.schedules.filter(x=>x.id!=="tut-s1");
+  add("流れ 予定 登録→編集→完了→削除→戻す→完全削除",schedOk1&&schedOk2&&schedOk3&&!byId(test.schedules,"tut-s1"),"");
+  /* 複雑な流れ2: お金 収入→支出→PayPay不足で止まる→不足分チャージ→支出→編集→削除で残高が戻る→二重防止 */
+  for(const a of test.accounts)a.initial=0;
+  byId(test.accounts,"bank").initial=100000;byId(test.accounts,"cash").initial=5000;byId(test.accounts,"paypay").initial=1000;
+  const reg=rec=>{
+   if(!validAmount(rec.amount))return{ok:false,reason:"金額が不正"};
+   if(isDuplicateTx(rec))return{ok:false,reason:"二重登録"};
+   const err=txBalanceError([rec],"");if(err)return{ok:false,reason:err.message};
+   test.transactions.push(rec);return{ok:true};
+  };
+  let r=reg({id:"tut-t1",type:"income",date:D,amount:20000,accountId:"bank",toAccountId:"",categoryId:"inc0",memo:"監査収入",deletedAt:null});
+  const moneyOk1=r.ok&&balanceOf("bank")===120000;
+  r=reg({id:"tut-t2",type:"expense",date:D,amount:3000,accountId:"paypay",toAccountId:"",categoryId:"exp5",memo:"監査PayPay支出",deletedAt:null});
+  const moneyOk2=!r.ok&&balanceOf("paypay")===1000; /* 残高不足で登録されない */
+  r=reg({id:"tut-t3",type:"transfer",date:D,amount:2000,accountId:"bank",toAccountId:"paypay",categoryId:"",memo:"不足分チャージ",deletedAt:null});
+  const moneyOk3=r.ok&&balanceOf("paypay")===3000&&balanceOf("bank")===118000;
+  r=reg({id:"tut-t2",type:"expense",date:D,amount:3000,accountId:"paypay",toAccountId:"",categoryId:"exp5",memo:"監査PayPay支出",deletedAt:null});
+  const moneyOk4=r.ok&&balanceOf("paypay")===0;
+  const t2=byId(test.transactions,"tut-t2");t2.amount=1000;
+  const moneyOk5=balanceOf("paypay")===2000; /* 編集で残高差額 */
+  t2.deletedAt=new Date().toISOString();
+  const moneyOk6=balanceOf("paypay")===3000; /* 削除で残高が戻る */
+  r=reg({id:"tut-t4",type:"income",date:D,amount:20000,accountId:"bank",toAccountId:"",categoryId:"inc0",memo:"監査二重",deletedAt:null});
+  add("流れ お金 収入→不足で止まる→チャージ→支出→編集→削除→二重防止",
+   moneyOk1&&moneyOk2&&moneyOk3&&moneyOk4&&moneyOk5&&moneyOk6&&!r.ok,
+   "銀行"+balanceOf("bank")+" PayPay"+balanceOf("paypay"));
+  /* できてはいけないことができてしまうケース（実際の登録経路 saveFin で確認） */
+  const __tryFin=(form)=>{const before=test.transactions.length;
+   ui.finForm={id:"",date:D,categoryId:"exp5",toAccountId:"",memo:"",rent:"",kanri:"",...form};
+   ui.finFormOpen=true;ui.finDupOk=false;saveFin();
+   return test.transactions.length===before};
+  add("できてはいけない 残高なしでスーパー買い物",
+   __tryFin({type:"expense",amount:"2000",accountId:"gyomu",memo:"業務スーパー買い物"})&&balanceOf("gyomu")===0,
+   "業務スーパー残高"+balanceOf("gyomu")+"円で支出2000円は登録されない");
+  add("できてはいけない 残高なしでエコス買い物",
+   __tryFin({type:"expense",amount:"1500",accountId:"ecos",memo:"エコス買い物"})&&balanceOf("ecos")===0,
+   "エコス残高"+balanceOf("ecos")+"円で支出1500円は登録されない");
+  add("できてはいけない 銀行残高不足でPayPayチャージ",
+   __tryFin({type:"transfer",amount:"999999",accountId:"bank",toAccountId:"paypay",categoryId:"",memo:"PayPayチャージ"})&&balanceOf("paypay")===3000,
+   "銀行"+balanceOf("bank")+"円から999999円チャージは登録されない");
+  add("できてはいけない 残高不足のまま振替",
+   __tryFin({type:"transfer",amount:"99999",accountId:"cash",toAccountId:"pasmo",categoryId:"",memo:"PASMO振替"})&&balanceOf("pasmo")===0,
+   "現金"+balanceOf("cash")+"円から99999円振替は登録されない");
+  add("できてはいけない 同じ口座への振替",
+   __tryFin({type:"transfer",amount:"1000",accountId:"bank",toAccountId:"bank",categoryId:"",memo:"同口座振替"}),
+   "振替元と振替先が同じなら登録されない");
+  add("できてはいけない 残高不足のまま返済",
+   __tryFin({type:"expense",amount:"999999",accountId:"bank",categoryId:"exp10",memo:"返済"})&&balanceOf("bank")===118000,
+   "銀行"+balanceOf("bank")+"円で返済999999円は登録されない");
+  /* 引き落とし予定が残高を超えたら警告として出る（勝手に引き落とさない） */
+  const __nextYm=(()=>{const d=new Date();d.setMonth(d.getMonth()+1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")})();
+  test.debits=[{id:"tut-debit1",name:"電気料金",day:27,amount:999999,accountId:"bank"}];
+  const __up=upcomingDebits(__nextYm,0);
+  add("できてはいけない 引き落とし予定が残高超過で警告",
+   __up.accountWarnings.some(w=>w.accountId==="bank"&&w.short>0)&&balanceOf("bank")===118000,
+   "警告"+JSON.stringify(__up.accountWarnings));
+  test.debits=[];
+  /* キャンセルしたのに登録される／二重登録（実際の登録経路） */
+  const __txBeforeCancel=test.transactions.length;
+  ui.finForm={id:"",type:"expense",date:D,amount:"500",categoryId:"exp5",accountId:"cash",toAccountId:"",memo:"キャンセル予定",rent:"",kanri:""};
+  ui.finFormOpen=true;closeFinForm();
+  add("できてはいけない キャンセルしたのに登録される",
+   test.transactions.length===__txBeforeCancel&&!ui.finForm,"件数"+test.transactions.length);
+  ui.finForm={id:"",type:"income",date:D,amount:"20000",categoryId:"inc0",accountId:"bank",toAccountId:"",memo:"監査収入",rent:"",kanri:""};
+  ui.finFormOpen=true;ui.finDupOk=false;ui.dupCheck=null;saveFin();
+  const __dupShown=!!ui.dupCheck;ui.dupCheck=null;
+  add("できてはいけない 同じ内容の二重登録",
+   __dupShown&&test.transactions.length===__txBeforeCancel,"重複確認が出て、勝手には登録されない");
+  ui.finForm=null;ui.finFormOpen=false;
+  /* 複雑な流れ3: 食事 セット→保存→編集→削除→取り消し */
+  ui.mealForm={id:"",date:D,type:"breakfast",items:[],photo:"",inputKind:""};ui.mealView="form";
+  applyMealSet("set-asagohan");saveMeal();
+  const meal=test.meals[test.meals.length-1];
+  const kcal1=meal?Math.round(meal.items.reduce((a,i)=>a+i.kcal*i.qty,0)):0;
+  if(meal){meal.items[0].qty=2}
+  const kcal2=meal?Math.round(meal.items.reduce((a,i)=>a+i.kcal*i.qty,0)):0;
+  if(meal)meal.deletedAt=new Date().toISOString();
+  const mealGone=meal&&!alive(test.meals).some(x=>x.id===meal.id);
+  if(meal)meal.deletedAt=null;
+  add("流れ 食事 セット→保存→編集→削除→取り消し",
+   !!meal&&kcal1>0&&kcal2===kcal1+156&&mealGone&&alive(test.meals).some(x=>x.id===meal.id),
+   "kcal "+kcal1+"→"+kcal2);
+  /* 複雑な流れ4: メモ・連絡帳 登録→編集→ピン/アーカイブ→削除→戻す */
+  const note={id:"tut-n1",folderId:"",title:"監査メモ",body:"本文",html:"",kind:"note",items:[],pinned:false,archived:false,deletedAt:null};
+  const contact={id:"tut-c1",folderId:"",name:"監査連絡先",phone:"090-0000-0000",address:"",hours:"",person:"",url:"",memo:"",deletedAt:null,updatedAt:Date.now()};
+  test.notes.push(note);test.contacts.push(contact);
+  note.body="本文・改";note.pinned=true;contact.phone="080-0000-0000";
+  note.deletedAt=new Date().toISOString();contact.deletedAt=new Date().toISOString();
+  const goneOk=!alive(test.notes).some(x=>x.id==="tut-n1")&&!alive(test.contacts).some(x=>x.id==="tut-c1");
+  note.deletedAt=null;contact.deletedAt=null;
+  add("流れ メモ・連絡帳 登録→編集→削除→戻す",
+   goneOk&&alive(test.notes).some(x=>x.id==="tut-n1"&&x.pinned)&&alive(test.contacts).some(x=>x.id==="tut-c1"&&x.phone==="080-0000-0000"),"");
+  /* 複雑な流れ5: バックアップ→新しいデータへ復元相当で件数・残高一致、鍵は含まれない */
+  test.notifyKey="tut-notify-key";test.linkKey="tut-link-key";
+  const json=backupJSON();const obj=JSON.parse(json);
+  const restored=normalizeData(JSON.parse(JSON.stringify(obj.data)));
+  const c1=backupCounts(test),c2=backupCounts(restored);
+  const diffs=Object.keys(c1).filter(k=>c1[k]!==c2[k]);
+  const balBefore=balanceOf("bank");data=restored;const balAfter=balanceOf("bank");data=test;
+  add("流れ バックアップ→復元で件数・残高一致",
+   diffs.length===0&&balBefore===balAfter&&!json.includes("tut-notify-key")&&!json.includes("tut-link-key"),
+   "件数差"+diffs.length+" 銀行残高"+balBefore+"→"+balAfter);
+  /* 自動完了: 記録がある状態で autoStages が該当ステージを済みにする */
+  test.deviceChecks={};autoStages();
+  const dc=test.deviceChecks;
+  add("チュートリアル 自動完了が記録に連動する",
+   !!(dc.stage51&&dc.stage60&&dc.stage76&&dc.stage21),
+   "お金収入51="+!!dc.stage51+" 振替60="+!!dc.stage60+" メモ76="+!!dc.stage76+" 朝食21="+!!dc.stage21);
+ }catch(e){add("実行エラー",false,e&&e.message?e.message:e)}
+ finally{
+  save=__orig.save;toast=__orig.toast;markStage=__orig.markStage;markStageSave=__orig.markStageSave;celebrate=__orig.celebrate;
+  window.confirm=__origConfirm;data=real;tab=__tabSave;
+ }
+ const hashAfter=auditDataHash(real);
+ add("本物データ不変",hashBefore===hashAfter&&data===real,"hash "+hashBefore+" -> "+hashAfter);
+ const pass=results.filter(x=>x.ok).length;
+ ui.auditTutorial={at:new Date().toLocaleString("ja-JP"),results:results,pass:pass,fail:results.length-pass};
+ render();
+ return ui.auditTutorial;
+}
+
 
 async function mechCheck(silent){/* 全画面+シート+夜モード。コントラスト通常4.5/大きな文字3、タップ44px、文字16px。既知警告: ウィジェット文言・静的Lintは運用記録として残す */
  const fails=[],warns=[];let checked=0,btnBad=0,tapExempt=0,fontExempt=0;const uniq=new Set();
@@ -13061,6 +13247,7 @@ function auditGateJudge(parts){
  };
  checkReal("実動作（お金）",parts.money,true);
  checkReal("実動作（その他）",parts.real,false);
+ checkReal("チュートリアル監査",parts.tutorial,false);
  if(parts.startupOk===false)stop.push("起動不可: "+(parts.startupReason||"画面が表示されていない"));
  if(parts.fetchError)stop.push("起動確認不可: 本体取得失敗 "+parts.fetchError);
  if(parts.mech){
@@ -13114,7 +13301,7 @@ function auditStaticSummary(r){
 async function autoAuditCombined(){/* 実動作（お金＋その他）→機械チェック→静的検査。既知: 長時間実行後の自動コピーは権限切れで失敗することがある。再コピーボタンで回収する */
  if(ui._auditRunning){toast("自動監査を実行中です");return}
  ui._auditRunning=true;render();
- const sections=[],summary=[];let money=null,real=null,mech=null,staticCheck=null,fetched=null,fetchError="";
+ const sections=[],summary=[];let money=null,real=null,mech=null,staticCheck=null,tutorial=null,fetched=null,fetchError="";
  const realSummary=(label,res)=>label+" 合格"+res.pass+" FAIL"+res.fail+(res.fail?"\n"+res.results.filter(x=>!x.ok).map(x=>"FAIL "+x.name+"："+x.reason).join("\n"):"");
  try{money=auditMoneyCheck();sections.push("[1 実動作チェック（お金）]\n"+realSummary("お金",money));summary.push("1 実動作（お金）：合格"+money.pass+" FAIL"+money.fail)}
  catch(e){const msg=e&&e.message?e.message:String(e);sections.push("[1 実動作チェック（お金）]\n失敗："+msg);summary.push("1 実動作（お金）：失敗 "+msg);money={pass:0,fail:1,results:[{name:"実行エラー",ok:false,reason:msg}]}}
@@ -13134,7 +13321,9 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
  }catch(e){fetchError=e&&e.message?e.message:String(e);sections.push("[4 静的検査]\n失敗："+fetchError);summary.push("4 静的検査：失敗 "+fetchError)}
  const appEl=document.getElementById("app");
  const startupOk=!!appEl&&((appEl.innerText||appEl.textContent||"").trim().length>20);
- const gate=auditGateJudge({money:money,real:real,mech:mech,staticCheck:staticCheck,fetchedVersion:fetched?fetched.fetchedVersion:"",fetchError:fetchError,startupOk:startupOk,startupReason:startupOk?"":"#appに表示がない"});
+ try{tutorial=await auditTutorialCheck();sections.push("[5 チュートリアル監査]\n"+realSummary("チュートリアル",tutorial));summary.push("5 チュートリアル監査：合格"+tutorial.pass+" FAIL"+tutorial.fail)}
+ catch(e){const msg=e&&e.message?e.message:String(e);sections.push("[5 チュートリアル監査]\n失敗："+msg);summary.push("5 チュートリアル監査：失敗 "+msg);tutorial={pass:0,fail:1,results:[{name:"実行エラー",ok:false,reason:msg}]}}
+ const gate=auditGateJudge({money:money,real:real,mech:mech,staticCheck:staticCheck,tutorial:tutorial,fetchedVersion:fetched?fetched.fetchedVersion:"",fetchError:fetchError,startupOk:startupOk,startupReason:startupOk?"":"#appに表示がない"});
  ui.auditGate=gate;
  ui._auditRunning=false;
  const head=["自動監査結果",
@@ -13269,7 +13458,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月27日","v10.40.333","監査室をブラウザチェックのみに整理した（まりお作業・モコからの報告書タブを削除）"],["2026年12月27日","v10.40.332","実機監査FAIL12件を修正（食事行の副題短縮と半端な改行判定を文字ブロック単位に是正、残高パネルをシートより上の重なり順に）"],["2026年12月27日","v10.40.331","実機監査FAIL54件を修正（半端な改行・運動シート出口左上・文字サイズ・夜のシート背景、背景レイヤーの誤検知を監査で是正）"],["2026年12月27日","v10.40.330","保存永続化の誤りを直し、全入口・復元経路・鍵保護の実動作検査とカテゴリ色の変数化を追加した"],["2026年12月27日","v10.40.329","監査にシート中身・キャンセル不変・古い選択残存・文字切れ/縦折れ/二重表示/半端な改行・アイコンコントラスト・動的遷移の実行時照合を追加した"],["2026年12月27日","v10.40.328","タイトルとボタンの重なりを修正し、機械チェックにタイトル重なり・固定要素が隠す検査を追加した"],["2026年12月27日","v10.40.327","戻る・閉じるのない画面で出られなくなる問題を修正し、機械チェックに出口検査を追加した"], ["2026年12月27日","v10.40.326","予定追加シートの色ボタンが楕円に伸びる問題を直し、機械チェックに丸ボタンの縦横比検査を追加した"],["2026年12月27日","v10.40.325","未使用関数を削除し、機械チェックの未測定警告の文言を実態に合わせた"],["2026年12月27日","v10.40.324","機械チェック残り（単位文字・select高さ・chip幅・夜の色）を修正"],["2026年12月27日","v10.40.323","機械チェックFAIL共通部品を修正"],["2026年12月27日","v10.40.322","？ボタンのコントラストを直した"],["2026年12月27日","v10.40.321","監査に静的検査と公開前ゲートを追加し、実動作・機械チェック・静的検査を1つに統合した"],
+ ["2026年12月27日","v10.40.334","チュートリアル141ステージの行き先・光る場所と複雑な流れを監査する検査を追加した"],["2026年12月27日","v10.40.333","監査室をブラウザチェックのみに整理した（まりお作業・モコからの報告書タブを削除）"],["2026年12月27日","v10.40.332","実機監査FAIL12件を修正（食事行の副題短縮と半端な改行判定を文字ブロック単位に是正、残高パネルをシートより上の重なり順に）"],["2026年12月27日","v10.40.331","実機監査FAIL54件を修正（半端な改行・運動シート出口左上・文字サイズ・夜のシート背景、背景レイヤーの誤検知を監査で是正）"],["2026年12月27日","v10.40.330","保存永続化の誤りを直し、全入口・復元経路・鍵保護の実動作検査とカテゴリ色の変数化を追加した"],["2026年12月27日","v10.40.329","監査にシート中身・キャンセル不変・古い選択残存・文字切れ/縦折れ/二重表示/半端な改行・アイコンコントラスト・動的遷移の実行時照合を追加した"],["2026年12月27日","v10.40.328","タイトルとボタンの重なりを修正し、機械チェックにタイトル重なり・固定要素が隠す検査を追加した"],["2026年12月27日","v10.40.327","戻る・閉じるのない画面で出られなくなる問題を修正し、機械チェックに出口検査を追加した"], ["2026年12月27日","v10.40.326","予定追加シートの色ボタンが楕円に伸びる問題を直し、機械チェックに丸ボタンの縦横比検査を追加した"],["2026年12月27日","v10.40.325","未使用関数を削除し、機械チェックの未測定警告の文言を実態に合わせた"],["2026年12月27日","v10.40.324","機械チェック残り（単位文字・select高さ・chip幅・夜の色）を修正"],["2026年12月27日","v10.40.323","機械チェックFAIL共通部品を修正"],["2026年12月27日","v10.40.322","？ボタンのコントラストを直した"],["2026年12月27日","v10.40.321","監査に静的検査と公開前ゲートを追加し、実動作・機械チェック・静的検査を1つに統合した"],
  ["2026年12月27日","v10.40.320","機械チェックを全画面・シート・夜モードへ広げ、コントラスト4.5・タップ44px・文字16pxを測るようにした"],
  ["2026年12月27日","v10.40.319","監査の実動作チェックを予定・食事・運動・メモ・連絡帳と保存復元へ広げた"],
  ["2026年12月27日","v10.40.318","監査室にお金の実動作チェック試作を追加した"],
