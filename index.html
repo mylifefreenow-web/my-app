@@ -3945,6 +3945,7 @@ function quickAddHTML(){
 }
 
 function go(t){
+ try{(window.__goSeen=window.__goSeen||new Set()).add(String(t))}catch(e){} /* 動的遷移の実行時照合用 */
  ui.headMenu=false;
  if(t==="apps")t="home"; /* v10.30.0: 旧「アプリ」タブはホームへ集約 */
  if(t==="memotodo")t=memoTodoSide();
@@ -4156,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.328";
+const APP_VERSION="v10.40.329";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12400,7 +12401,7 @@ function closeUpdatePopup(){
 function auditHTML(){
  const r=ui.auditResult,step=ui.auditStep||1;
  let h=appHeadHTML({title:"監査室",sub:"一度やったことは忘れない。終わった仕事は繰り返さない"});const mode=ui.auditMode||"mario";h+='<div class="segment"><button type="button" class="'+(mode==="mario"?"on":"")+'" onclick="ui.auditMode=\'mario\';render()">まりお作業</button><button type="button" class="'+(mode==="moko"?"on":"")+'" onclick="ui.auditMode=\'moko\';render()">モコからの報告書</button><button type="button" class="'+(mode==="browser"?"on":"")+'" onclick="ui.auditMode=\'browser\';render()">ブラウザチェック</button></div>';
- if(mode==="browser"){h+='<div class="card"><h2 class="h2">ブラウザチェック</h2><button type="button" class="btn primary full u-mt8" '+(ui._auditRunning?'disabled':'')+' onclick="autoAuditCombined()">'+(ui._auditRunning?'自動監査実行中…':'自動監査フル開始')+'</button><p class="muted">実動作（お金＋その他）→機械チェック→静的検査を順に実行し、公開前ゲート判定を出します</p>'+(ui.auditGate?('<p>公開前ゲート：<b>'+esc(ui.auditGate.verdict)+'</b>'+(ui.auditGate.stopReasons.length?' 停止理由：'+esc(ui.auditGate.stopReasons.join(' / ')):'')+(ui.auditGate.warnings.length?' 警告'+ui.auditGate.warnings.length+'件':'')+'</p>'):'')+(ui.auditStatic?('<p>静的検査 '+esc(ui.auditStatic.at)+' FAIL'+ui.auditStatic.fails.length+' 警告'+ui.auditStatic.warnings.length+'</p><ul>'+ui.auditStatic.fails.map(x=>'<li>FAIL '+esc(x)+'</li>').join('')+ui.auditStatic.warnings.map(x=>'<li>警告 '+esc(x)+'</li>').join('')+'</ul>'):'')+'<button type="button" class="btn full u-mt8" onclick="copyLastAudit()">直近の自動監査結果をコピー</button><button type="button" class="btn full u-mt8" onclick="auditLast20()">直近20版フル監査開始</button><button type="button" class="btn full u-mt8" onclick="auditMoneyCheck()">実動作チェック（お金）開始</button><p class="muted">本物データは触りません。監査専用データで支出・収入・振替・残高不足・二重・編集・削除・異常入力を確認します</p>'+'<button type="button" class="btn full u-mt8" onclick="auditRealCheck()">実動作チェック（予定・食事・運動・メモ・連絡帳・保存復元）開始</button><p class="muted">本物データは触りません。登録・編集・削除・取り消し・バックアップ復元・異常入力を確認します</p>'+(ui.auditReal?('<p>実動作チェック '+esc(ui.auditReal.at)+' 合格'+ui.auditReal.pass+' FAIL'+ui.auditReal.fail+'</p><ul>'+ui.auditReal.results.map(x=>'<li>'+(x.ok?'合格 ':'FAIL ')+esc(x.name)+'：'+esc(x.reason)+'</li>').join('')+'</ul>'):'')+(ui.auditMoney?('<p>実動作チェック（お金） '+esc(ui.auditMoney.at)+' 合格'+ui.auditMoney.pass+' FAIL'+ui.auditMoney.fail+'</p><ul>'+ui.auditMoney.results.map(x=>'<li>'+(x.ok?'合格 ':'FAIL ')+esc(x.name)+'：'+esc(x.reason)+'</li>').join('')+'</ul>'):'')+'<details class="acc"><summary>個別に回す</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="mechCheck()">機械チェック（別枠）開始</button><button type="button" class="btn full u-mt8" onclick="auditStaticCheckUI()">静的検査（別枠）開始</button></div></details>'+(ui.mech?('<p>機械チェック '+esc(ui.mech.at)+' 合格画面'+ui.mech.uniq+' 操作要素'+ui.mech.checked+' FAIL'+ui.mech.fails.length+' 警告'+ui.mech.warns.length+'</p><select onchange="mechFilterSet(this.value)"><option value="all">全部</option><option value="重なり">重なり</option><option value="タイトル重なり">タイトル重なり</option><option value="固定要素">固定要素が隠す</option><option value="ドック">ドック被り</option><option value="はみ出し">はみ出し</option><option value="コントラスト">コントラスト</option><option value="遷移">遷移</option><option value="タップ領域">タップ領域</option><option value="文字サイズ">文字サイズ</option><option value="丸ボタン">丸ボタンの縦横比</option><option value="出口">出口</option><option value="文字の太さ">文字の太さ</option></select><input placeholder="検索" value="'+esc(ui.mech.q||'')+'" oninput="mechSearchSet(this.value)"><ul>'+ui.mech.fails.filter(x=>(ui.mech.filter==='all'||x.includes(ui.mech.filter))&&(!ui.mech.q||x.includes(ui.mech.q))).slice(0,20).map(x=>'<li>FAIL '+esc(x)+'</li>').join('')+ui.mech.warns.map(x=>'<li>警告 '+esc(x)+'</li>').join('')+'</ul><p>表示上限20件（FAIL・警告のみ）</p>'):'')+'</div>';}else if(mode==="mario"&&step===1){
+ if(mode==="browser"){h+='<div class="card"><h2 class="h2">ブラウザチェック</h2><button type="button" class="btn primary full u-mt8" '+(ui._auditRunning?'disabled':'')+' onclick="autoAuditCombined()">'+(ui._auditRunning?'自動監査実行中…':'自動監査フル開始')+'</button><p class="muted">実動作（お金＋その他）→機械チェック→静的検査を順に実行し、公開前ゲート判定を出します</p>'+(ui.auditGate?('<p>公開前ゲート：<b>'+esc(ui.auditGate.verdict)+'</b>'+(ui.auditGate.stopReasons.length?' 停止理由：'+esc(ui.auditGate.stopReasons.join(' / ')):'')+(ui.auditGate.warnings.length?' 警告'+ui.auditGate.warnings.length+'件':'')+'</p>'):'')+(ui.auditStatic?('<p>静的検査 '+esc(ui.auditStatic.at)+' FAIL'+ui.auditStatic.fails.length+' 警告'+ui.auditStatic.warnings.length+'</p><ul>'+ui.auditStatic.fails.map(x=>'<li>FAIL '+esc(x)+'</li>').join('')+ui.auditStatic.warnings.map(x=>'<li>警告 '+esc(x)+'</li>').join('')+'</ul>'):'')+'<button type="button" class="btn full u-mt8" onclick="copyLastAudit()">直近の自動監査結果をコピー</button><button type="button" class="btn full u-mt8" onclick="auditLast20()">直近20版フル監査開始</button><button type="button" class="btn full u-mt8" onclick="auditMoneyCheck()">実動作チェック（お金）開始</button><p class="muted">本物データは触りません。監査専用データで支出・収入・振替・残高不足・二重・編集・削除・異常入力を確認します</p>'+'<button type="button" class="btn full u-mt8" onclick="auditRealCheck()">実動作チェック（予定・食事・運動・メモ・連絡帳・保存復元）開始</button><p class="muted">本物データは触りません。登録・編集・削除・取り消し・バックアップ復元・異常入力を確認します</p>'+(ui.auditReal?('<p>実動作チェック '+esc(ui.auditReal.at)+' 合格'+ui.auditReal.pass+' FAIL'+ui.auditReal.fail+'</p><ul>'+ui.auditReal.results.map(x=>'<li>'+(x.ok?'合格 ':'FAIL ')+esc(x.name)+'：'+esc(x.reason)+'</li>').join('')+'</ul>'):'')+(ui.auditMoney?('<p>実動作チェック（お金） '+esc(ui.auditMoney.at)+' 合格'+ui.auditMoney.pass+' FAIL'+ui.auditMoney.fail+'</p><ul>'+ui.auditMoney.results.map(x=>'<li>'+(x.ok?'合格 ':'FAIL ')+esc(x.name)+'：'+esc(x.reason)+'</li>').join('')+'</ul>'):'')+'<details class="acc"><summary>個別に回す</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="mechCheck()">機械チェック（別枠）開始</button><button type="button" class="btn full u-mt8" onclick="auditStaticCheckUI()">静的検査（別枠）開始</button></div></details>'+(ui.mech?('<p>機械チェック '+esc(ui.mech.at)+' 合格画面'+ui.mech.uniq+' 操作要素'+ui.mech.checked+' FAIL'+ui.mech.fails.length+' 警告'+ui.mech.warns.length+'</p><select onchange="mechFilterSet(this.value)"><option value="all">全部</option><option value="重なり">重なり</option><option value="タイトル重なり">タイトル重なり</option><option value="固定要素">固定要素が隠す</option><option value="ドック">ドック被り</option><option value="はみ出し">はみ出し</option><option value="コントラスト">コントラスト</option><option value="遷移">遷移</option><option value="タップ領域">タップ領域</option><option value="文字サイズ">文字サイズ</option><option value="丸ボタン">丸ボタンの縦横比</option><option value="出口">出口</option><option value="文字の太さ">文字の太さ</option><option value="シート中身">シート中身</option><option value="半端な改行">半端な改行</option><option value="文字切れ">文字切れ・縦折れ</option><option value="二重表示">二重表示</option><option value="アイコンコントラスト">アイコンコントラスト</option></select><input placeholder="検索" value="'+esc(ui.mech.q||'')+'" oninput="mechSearchSet(this.value)"><ul>'+ui.mech.fails.filter(x=>(ui.mech.filter==='all'||x.includes(ui.mech.filter))&&(!ui.mech.q||x.includes(ui.mech.q))).slice(0,20).map(x=>'<li>FAIL '+esc(x)+'</li>').join('')+ui.mech.warns.map(x=>'<li>警告 '+esc(x)+'</li>').join('')+'</ul><p>表示上限20件（FAIL・警告のみ）</p>'):'')+'</div>';}else if(mode==="mario"&&step===1){
   h+='<div class="card"><h2 class="h2">まりお作業</h2><p class="muted">1/2</p><textarea id="audit-request" maxlength="100" oninput="auditCount(this)" placeholder="直してほしいことを普通の言葉で">'+esc(ui.auditRequestText||"")+'</textarea><p class="muted" id="audit-count">'+(100-(ui.auditRequestText||"").length)+'/100</p>'
   +'<button type="button" class="btn full u-mt8" onclick="auditNext()">次へ</button></div>';
  }else if(mode==="mario"){
@@ -12513,7 +12514,7 @@ function auditMoneyCheck(){
    save/renderを呼ばず、finallyで必ず戻す。前後で本物dataのハッシュ不変を確認。
    一覧反映は alive()/mealKcalOn() 等の既存集計で確認する。画面描画経路は未確認。
    削除→取り消しは deletedAt の付け外し（既存のゴミ箱方式）で確認する。 */
-function auditRealCheck(){
+async function auditRealCheck(){
  const results=[];const add=(name,ok,reason)=>results.push({name,ok:!!ok,reason:String(reason||"")});
  const real=data;const hashBefore=auditDataHash(real);
  const test=seed();
@@ -12563,6 +12564,47 @@ function auditRealCheck(){
   const old={schedules:[{id:"old1",title:"旧予定",date:D,deletedAt:null}],meals:[],notes:[{id:"old2",title:"旧メモ",body:"x",deletedAt:null}]};
   const oldNorm=normalizeData(JSON.parse(JSON.stringify(old)));
   add("旧形式バックアップ読込",Array.isArray(oldNorm.schedules)&&oldNorm.schedules.length===1&&Array.isArray(oldNorm.contacts),"欠けキーは初期値補完");
+  /* キャンセル後に何も変わらない／古い選択・下書きが残らない。
+     save/render/toastは監査中だけ止める（本物データを保存しないため）。 */
+  const __orig={save,render,toast,markStage,markStageSave};
+  const __uiSave={finForm:ui.finForm,finFormOpen:ui.finFormOpen,schedForm:ui.schedForm,schedFormOpen:ui.schedFormOpen,mealForm:ui.mealForm,mealView:ui.mealView,wiz:ui.wiz,tab:tab};
+  try{
+   save=()=>true;render=()=>{};toast=()=>{};markStage=()=>{};markStageSave=()=>{};
+   test.lastBackupAt="2026-01-01T00:00:00.000Z";test.drafts={};
+   const snap=()=>JSON.stringify({c:backupCounts(test),b:test.accounts.map(a=>balanceOf(a.id)),lb:test.lastBackupAt});
+   const before=snap();
+   ui.finForm={id:"",type:"expense",date:D,amount:"999",categoryId:"exp0",accountId:"cash",toAccountId:"",memo:"監査キャンセル"};ui.finFormOpen=true;closeFinForm();
+   add("キャンセル 登録（お金）で変わらない",snap()===before&&!ui.finForm,"件数・残高・最終バックアップ日");
+   ui.schedForm={id:"audit-s1",title:"変えた題名",date:D};ui.schedFormOpen=true;closeSchedForm();
+   add("キャンセル 編集（予定）で変わらない",snap()===before&&byId(test.schedules,"audit-s1").title!=="変えた題名","");
+   const __msg="「予定「"+byId(test.schedules,"audit-s1").title+"」」を削除しますか？";
+   __cfmOK[__msg]={v:false,t:Date.now()};deleteSchedById("audit-s1");cfmClear();
+   add("キャンセル 削除で変わらない",snap()===before&&!byId(test.schedules,"audit-s1").deletedAt,"");
+   let shareStub=false;
+   try{Object.defineProperty(navigator,"canShare",{configurable:true,value:()=>true});Object.defineProperty(navigator,"share",{configurable:true,value:()=>Promise.reject(new Error("cancel"))});shareStub=true}catch(e){}
+   if(shareStub){await exportBackup();await new Promise(r=>setTimeout(r,30));
+    add("キャンセル バックアップで最終日が変わらない",test.lastBackupAt==="2026-01-01T00:00:00.000Z",test.lastBackupAt);
+    try{delete navigator.canShare;delete navigator.share}catch(e){}
+   }else add("キャンセル バックアップで最終日が変わらない",false,"share差し替え不可のため未確認");
+   /* 古い選択・下書き: 下書き復元→閉じるで消え、次回は空 */
+   test.drafts={fin:{form:{id:"",type:"expense",date:D,amount:"123",categoryId:"exp0",accountId:"bank",toAccountId:"",memo:"旧"},savedAt:new Date().toISOString()}};
+   openFinForm();const restored=ui.finForm&&ui.finForm.accountId==="bank";closeFinForm();openFinForm();
+   add("古い選択 お金は次回に残らない",restored&&ui.finForm&&!ui.finForm.accountId&&!ui.finForm.categoryId&&!ui.finForm.amount&&!test.drafts.fin,"口座・カテゴリ・金額");
+   closeFinForm();
+   test.drafts={sched:{form:{id:"",title:"旧予定題",date:D,time:"10:00",memo:"旧"},savedAt:new Date().toISOString()}};
+   openSchedForm();const sRestored=ui.schedForm&&ui.schedForm.title==="旧予定題";closeSchedForm();openSchedForm();
+   add("古い下書き 予定は次回に残らない",sRestored&&ui.schedForm&&ui.schedForm.title!=="旧予定題"&&!test.drafts.sched,"題名・時刻");
+   closeSchedForm();
+   ui.mealForm={id:"",date:D,type:"lunch",items:[{name:"旧食",kcal:100,qty:1}],inputKind:"food"};ui.mealView="form";closeMealSub();ensureMealForm();
+   add("古い選択 食事は次回に残らない",ui.mealForm&&ui.mealForm.items.length===0,"品目");
+   startWizard("finance");ui.wiz.a={kind:"expense",accountId:"bank",categoryId:"exp0",amount:500};wizCancel();startWizard("finance");
+   add("古い選択 かんたん入力は次回に残らない",ui.wiz&&Object.keys(ui.wiz.a).length===0,"口座・カテゴリ・金額");
+   ui.wiz=null;
+  }finally{
+   save=__orig.save;render=__orig.render;toast=__orig.toast;markStage=__orig.markStage;markStageSave=__orig.markStageSave;
+   ui.finForm=__uiSave.finForm;ui.finFormOpen=__uiSave.finFormOpen;ui.schedForm=__uiSave.schedForm;ui.schedFormOpen=__uiSave.schedFormOpen;
+   ui.mealForm=__uiSave.mealForm;ui.mealView=__uiSave.mealView;ui.wiz=__uiSave.wiz;tab=__uiSave.tab;
+  }
   /* 監査自体の検査: 故意に壊した複製では件数不一致を検出できるか */
   const broken=JSON.parse(JSON.stringify(obj.data));
   broken.schedules=broken.schedules.filter(x=>x.id!=="audit-s1");
@@ -12598,7 +12640,13 @@ async function mechCheck(silent){/* 全画面+シート+夜モード。コント
   ['お金入力シート','finance',()=>openFinForm(),()=>{ui.finFormOpen=false;ui.finForm=null;render()}],
   ['メモ追加シート','memo',()=>openMemoAdd(),()=>{ui.memoAddOpen=false;render()}],
   ['連絡帳追加シート','contacts',()=>openContactPick(),()=>{ui.contactAddOpen=false;render()}],
-  ['何を記録しますかシート','home',()=>{ui.quickAdd=true;render()},()=>{ui.quickAdd=false;render()}]
+  ['何を記録しますかシート','home',()=>{ui.quickAdd=true;render()},()=>{ui.quickAdd=false;render()}],
+  ['リスト作成シート','memo',()=>{ui.memoListMenu=true;render()},()=>{ui.memoListMenu=false;render()}],
+  ['残高パネル','finance',()=>{openFinForm();ui.finBalanceOpen=true;render()},()=>{ui.finBalanceOpen=false;ui.finFormOpen=false;ui.finForm=null;render()}],
+  ['食べ物選択シート','meal',()=>{openMealAdd();if(ui.mealForm)ui.mealForm.inputKind='food';render()},()=>{ui.mealView='';ui.mealForm=null;ui.mealAddOpen=false;render()}],
+  ['メモ長押しメニュー','memo',()=>{const n=alive(data.notes)[0];if(!n)return 'skip';openMemoMenu('note',n.id)},()=>{ui.memoMenu=null;render()}],
+  ['連絡先詳細シート','contacts',()=>{const c=alive(data.contacts)[0];if(!c)return 'skip';openContactDetail(c.id)},()=>{ui.contactDetailId='';render()}],
+  ['連絡先長押しメニュー','contacts',()=>{const c=alive(data.contacts)[0];if(!c)return 'skip';ui.lpMenu={kind:'contact',id:c.id};render()},()=>{ui.lpMenu=null;render()}]
  ];
  const tapExceptions=[['input[type=checkbox],input[type=radio]','チェック/ラジオはラベル行で押す前提'],['input[type=range]','スライダーはつまみ操作']];
  const fontExceptions=[['.navbadge,.drawer-badge,.ios-badge,.menubadge,.progbadge,.setbadge,.mm-save-badge','バッジ数字は読む文字の例外']];
@@ -12627,6 +12675,48 @@ async function mechCheck(silent){/* 全画面+シート+夜モード。コント
   els.forEach(e=>{const txt=(e.innerText||'').trim();if(!txt)return;const st=getComputedStyle(e);let bg=st.backgroundColor,node=e;while((bg==='rgba(0, 0, 0, 0)'||bg==='transparent')&&node.parentElement){node=node.parentElement;bg=getComputedStyle(node).backgroundColor}const l1=lum(st.color),l2=lum(bg);if(l1==null||l2==null)return;const ratio=(Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);const fs=parseFloat(st.fontSize)||0;const bold=(parseInt(st.fontWeight,10)||400)>=700;const large=fs>=24||(bold&&fs>=18.66);const need=large?3:4.5;if(ratio<need)fails.push(label+': コントラスト'+ratio.toFixed(2)+'(基準'+need+') '+txt.slice(0,16)+' '+st.color+'/'+bg)});
   const textEls=sheetRoot?[...sheetRoot.querySelectorAll('*')]:[...document.querySelectorAll('#app *,#nav *')];
   textEls.forEach(e=>{if(!e.childNodes||![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))return;const r=e.getBoundingClientRect(),st=getComputedStyle(e);if(!(r.width>0&&r.height>0)||st.visibility==='hidden'||st.display==='none')return;const fs=parseFloat(st.fontSize);const fw=parseInt(st.fontWeight,10)||400;if(![400,600,700].includes(fw))fails.push(label+': 文字の太さ'+fw+' '+(e.innerText||'').trim().slice(0,16)+'['+e.className+']（統一は400/600/700）');if(!(fs<16))return;if(fontExceptions.some(([sel])=>e.closest(sel))){fontExempt++;return}fails.push(label+': 文字サイズ'+fs+'px '+(e.innerText||'').trim().slice(0,16)+'['+e.className+']')});
+   /* シート中身が見えているか（真っ白・同化・他要素の下） */
+   if(sheetRoot){const __sr=sheetRoot.getBoundingClientRect(),__sst=getComputedStyle(sheetRoot);
+    const __txt=(sheetRoot.innerText||'').trim();
+    const __btns=[...sheetRoot.querySelectorAll('button,a,input,select,textarea')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0});
+    if(__sr.width>0&&__sr.height>0){
+     if(__txt.length<2)fails.push(label+': シート中身が見えない（文字なし）');
+     if(!__btns.length)fails.push(label+': シート中身が見えない（操作要素なし）');
+     if(parseFloat(__sst.opacity)===0||__sst.visibility==='hidden')fails.push(label+': シート中身が見えない（透明・非表示）');
+     const __l1=lum(__sst.color),__l2=lum(__sst.backgroundColor);
+     if(__l1!=null&&__l2!=null){const __cr=(Math.max(__l1,__l2)+0.05)/(Math.min(__l1,__l2)+0.05);if(__cr<4.5)fails.push(label+': シート中身が背景と同化 コントラスト'+__cr.toFixed(2))}
+     const __cx=Math.min(innerWidth-2,Math.max(2,__sr.left+__sr.width/2)),__cy=Math.min(innerHeight-2,Math.max(2,__sr.top+Math.min(80,__sr.height/2)));
+     const __top=document.elementFromPoint(__cx,__cy);
+     if(__top&&!sheetRoot.contains(__top)&&__top!==sheetRoot&&!__top.closest('.mm-overlay,.app-sheet-back'))fails.push(label+': シートが他要素の下に隠れている（最前面='+(__top.className||__top.tagName)+'）');
+    }else if(document.body&&document.body.getBoundingClientRect().width>0)fails.push(label+': シート中身が見えない（高さ・幅0）'); /* レイアウト無し環境では未測定 */
+   }
+   /* 文字切れ・縦折れ・半端な改行・二重表示。長い本文の自然な改行は対象外（短い文字だけ測る） */
+   const __short=[...scope.querySelectorAll('button,a,summary,label,h1,h2,h3,.chip,.seg button,.app-sheet-head b')].filter(e=>{const r=e.getBoundingClientRect(),st=getComputedStyle(e);const t=(e.innerText||'').trim();return r.width>0&&r.height>0&&t.length>=2&&t.length<=30&&st.visibility!=='hidden'&&st.display!=='none'&&!e.closest('.scrollrow')});
+   __short.forEach(e=>{const t=(e.innerText||'').trim(),st=getComputedStyle(e),fs=parseFloat(st.fontSize)||16;
+    if(e.scrollWidth>e.clientWidth+2&&st.overflowX==='hidden'&&st.textOverflow!=='ellipsis'&&st.whiteSpace==='nowrap')fails.push(label+': 文字切れ 「'+t.slice(0,16)+'」');
+    const r=e.getBoundingClientRect();
+    if(t.length>=3&&r.width<fs*1.6&&r.height>r.width*2)fails.push(label+': 縦折れ 「'+t.slice(0,16)+'」 '+Math.round(r.width)+'x'+Math.round(r.height));
+    if(!e.querySelector('br')&&st.whiteSpace!=='nowrap'){
+     try{const range=document.createRange();range.selectNodeContents(e);
+      const rects=[...range.getClientRects()].filter(x=>x.width>0&&x.height>0);
+      const lines=[];rects.forEach(x=>{const ln=lines.find(l=>Math.abs(l.top-x.top)<4);if(ln){ln.left=Math.min(ln.left,x.left);ln.right=Math.max(ln.right,x.right)}else lines.push({top:x.top,left:x.left,right:x.right})});
+      if(lines.length>=2){const last=lines[lines.length-1];const lastW=last.right-last.left;
+       if(lastW<fs*1.2)fails.push(label+': 半端な改行 「'+t.slice(0,16)+'」 最終行が1文字程度');
+       else if(lines.length>=3&&t.length<=12)fails.push(label+': 半端な改行 「'+t.slice(0,16)+'」 '+lines.length+'行')}
+     }catch(_){}
+    }
+   });
+   const __heads=[...scope.querySelectorAll('h1,h2,.app-sheet-head b')].map(e=>(e.innerText||'').trim()).filter(Boolean);
+   __heads.forEach((t,i)=>{if(__heads.indexOf(t)!==i)fails.push(label+': 二重表示 タイトル「'+t.slice(0,16)+'」')});
+   /* アイコンのみ要素のコントラスト（非文字は基準3。色見本ボタンは色そのものが意味のため対象外） */
+   els.forEach(e=>{const t=(e.innerText||'').trim();if(t&&!/^[←→↑↓✕×＋+−\-？?☰≡…🗑️↻🔍›‹]$/.test(t))return;
+    if(e.matches('.colorbtn,.mm-colorbtn,.todo-color,input,select,textarea'))return;
+    if(!e.querySelector('svg')&&!e.getAttribute('aria-label')&&!t)return;
+    const st=getComputedStyle(e);let bg=st.backgroundColor,node=e;
+    while((bg==='rgba(0, 0, 0, 0)'||bg==='transparent')&&node.parentElement){node=node.parentElement;bg=getComputedStyle(node).backgroundColor}
+    const l1=lum(st.color),l2=lum(bg);if(l1==null||l2==null)return;
+    const ratio=(Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);
+    if(ratio<3)fails.push(label+': アイコンコントラスト'+ratio.toFixed(2)+'(基準3) '+(e.getAttribute('aria-label')||t||e.className)+' '+st.color+'/'+bg)});
  };
  const runPass=async(mode)=>{
   for(const sc of screens){
@@ -12636,9 +12726,10 @@ async function mechCheck(silent){/* 全画面+シート+夜モード。コント
   }
   for(const [name,base,open,close] of sheets){
    go(base);await wait();
-   try{open()}catch(e){fails.push(mode+'/'+name+': シートを開けない '+(e&&e.message||e));continue}
+   let __opened;try{__opened=open()}catch(e){fails.push(mode+'/'+name+': シートを開けない '+(e&&e.message||e));continue}
+    if(__opened==='skip'){warns.push(mode+'/'+name+': 対象データがないため未測定（実機に記録がある状態で再実行）');continue}
    await wait();
-   const sheetEls=document.querySelectorAll('.app-sheet,.quickadd-full,.mm-sheet');
+   const sheetEls=document.querySelectorAll('.app-sheet,.quickadd-full,.mm-sheet,.fullscreen-scroll,.fullscreen-top,.fullscreen-panel');
    const sheetRoot=sheetEls.length?sheetEls[sheetEls.length-1]:null;
    if(!sheetRoot&&name!=='食事入力')fails.push(mode+'/'+name+': シートが表示されていない');
    measure(mode+'/'+name,sheetRoot);
@@ -12659,7 +12750,8 @@ async function mechCheck(silent){/* 全画面+シート+夜モード。コント
   applyNightTheme();applyDisplayPrefs(); /* 元の表示に戻す */
  }
  if(wasDark)warns.push('現在表示が既に夜モードのため、通常表示（明るい表示）は未測定です');
- warns.push('コントラスト基準: 通常文字4.5、大きな文字（24px以上、または太字18.66px以上）3。アイコンのみの要素は文字がないためコントラスト未測定');
+ warns.push('コントラスト基準: 通常文字4.5、大きな文字（24px以上、または太字18.66px以上）3、アイコンのみ3（色見本ボタンは対象外）');
+ {const __valid=new Set([...screens,'apps','settings2','memotodo']);const __seen=[...(window.__goSeen||[])];const __bad=__seen.filter(x=>!__valid.has(x));if(__bad.length)fails.push('動的遷移先が存在しない: '+__bad.join('、'));warns.push('動的遷移の実行時照合: 実行中に記録した遷移先'+__seen.length+'種を照合（未実行の入口は未確認）')}
  warns.push('タップ領域の例外 '+tapExempt+'件（チェック/ラジオ・スライダー）、文字サイズの例外 '+fontExempt+'件（バッジ数字）。文字サイズは現在の文字サイズ設定で測定');
  const css=[...document.querySelectorAll('style')].map(e=>e.textContent).join('\n');
  const hex=(css.match(/#[0-9a-fA-F]{3,8}\b/g)||[]),z=(css.match(/z-index\s*:/g)||[]).length,fx=(css.match(/position\s*:\s*(fixed|absolute)/g)||[]).length;
@@ -12966,7 +13058,7 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
  const realSummary=(label,res)=>label+" 合格"+res.pass+" FAIL"+res.fail+(res.fail?"\n"+res.results.filter(x=>!x.ok).map(x=>"FAIL "+x.name+"："+x.reason).join("\n"):"");
  try{money=auditMoneyCheck();sections.push("[1 実動作チェック（お金）]\n"+realSummary("お金",money));summary.push("1 実動作（お金）：合格"+money.pass+" FAIL"+money.fail)}
  catch(e){const msg=e&&e.message?e.message:String(e);sections.push("[1 実動作チェック（お金）]\n失敗："+msg);summary.push("1 実動作（お金）：失敗 "+msg);money={pass:0,fail:1,results:[{name:"実行エラー",ok:false,reason:msg}]}}
- try{real=auditRealCheck();sections.push("[2 実動作チェック（その他）]\n"+realSummary("その他",real));summary.push("2 実動作（その他）：合格"+real.pass+" FAIL"+real.fail)}
+ try{real=await auditRealCheck();sections.push("[2 実動作チェック（その他）]\n"+realSummary("その他",real));summary.push("2 実動作（その他）：合格"+real.pass+" FAIL"+real.fail)}
  catch(e){const msg=e&&e.message?e.message:String(e);sections.push("[2 実動作チェック（その他）]\n失敗："+msg);summary.push("2 実動作（その他）：失敗 "+msg);real={pass:0,fail:1,results:[{name:"実行エラー",ok:false,reason:msg}]}}
  try{mech=await mechCheck(true);sections.push("[3 機械チェック]\n合格画面"+mech.uniq+" 操作要素"+mech.checked+" FAIL"+mech.fails.length+" 警告"+mech.warns.length+(mech.fails.length?"\nFAIL:\n"+mech.fails.join("\n"):"")+(mech.warns.length?"\n警告:\n"+mech.warns.join("\n"):""));summary.push("3 機械チェック：FAIL"+mech.fails.length+" 警告"+mech.warns.length)}
  catch(e){const msg=e&&e.message?e.message:String(e);sections.push("[3 機械チェック]\n失敗："+msg);summary.push("3 機械チェック：失敗 "+msg)}
@@ -13132,7 +13224,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月27日","v10.40.328","タイトルとボタンの重なりを修正し、機械チェックにタイトル重なり・固定要素が隠す検査を追加した"],["2026年12月27日","v10.40.327","戻る・閉じるのない画面で出られなくなる問題を修正し、機械チェックに出口検査を追加した"], ["2026年12月27日","v10.40.326","予定追加シートの色ボタンが楕円に伸びる問題を直し、機械チェックに丸ボタンの縦横比検査を追加した"],["2026年12月27日","v10.40.325","未使用関数を削除し、機械チェックの未測定警告の文言を実態に合わせた"],["2026年12月27日","v10.40.324","機械チェック残り（単位文字・select高さ・chip幅・夜の色）を修正"],["2026年12月27日","v10.40.323","機械チェックFAIL共通部品を修正"],["2026年12月27日","v10.40.322","？ボタンのコントラストを直した"],["2026年12月27日","v10.40.321","監査に静的検査と公開前ゲートを追加し、実動作・機械チェック・静的検査を1つに統合した"],
+ ["2026年12月27日","v10.40.329","監査にシート中身・キャンセル不変・古い選択残存・文字切れ/縦折れ/二重表示/半端な改行・アイコンコントラスト・動的遷移の実行時照合を追加した"],["2026年12月27日","v10.40.328","タイトルとボタンの重なりを修正し、機械チェックにタイトル重なり・固定要素が隠す検査を追加した"],["2026年12月27日","v10.40.327","戻る・閉じるのない画面で出られなくなる問題を修正し、機械チェックに出口検査を追加した"], ["2026年12月27日","v10.40.326","予定追加シートの色ボタンが楕円に伸びる問題を直し、機械チェックに丸ボタンの縦横比検査を追加した"],["2026年12月27日","v10.40.325","未使用関数を削除し、機械チェックの未測定警告の文言を実態に合わせた"],["2026年12月27日","v10.40.324","機械チェック残り（単位文字・select高さ・chip幅・夜の色）を修正"],["2026年12月27日","v10.40.323","機械チェックFAIL共通部品を修正"],["2026年12月27日","v10.40.322","？ボタンのコントラストを直した"],["2026年12月27日","v10.40.321","監査に静的検査と公開前ゲートを追加し、実動作・機械チェック・静的検査を1つに統合した"],
  ["2026年12月27日","v10.40.320","機械チェックを全画面・シート・夜モードへ広げ、コントラスト4.5・タップ44px・文字16pxを測るようにした"],
  ["2026年12月27日","v10.40.319","監査の実動作チェックを予定・食事・運動・メモ・連絡帳と保存復元へ広げた"],
  ["2026年12月27日","v10.40.318","監査室にお金の実動作チェック試作を追加した"],
@@ -15861,5 +15953,5 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .margin-16{margin:16px}
 .update-now-btn{display:block;text-align:center;margin-top:10px}
 </style>
-<style>/* B-3 red abolish */.btn.primary,.btn.red,.btn.save,.btn.submit,.todo-addbtn,.savebtn,.btn.primary:hover,.btn.red:hover,.btn.save:hover,.btn.submit:hover,.app-sheet .savebtn{background:var(--ios-bg);color:var(--ios-blue);border:0;box-shadow:none}.fab{background:var(--ios-blue);color:var(--surface);box-shadow:none}.nav button.on,.setbtn.on{color:var(--ios-blue);background:transparent;outline:0}.chip.on{border-color:var(--ios-blue);background:var(--ios-bg);color:var(--ink);box-shadow:none;outline-color:var(--ios-blue)}.wr-tab .btn{background:transparent;color:var(--ink);border:0;box-shadow:none}.wr-tab .btn.primary{background:var(--ios-bg);color:var(--ios-blue);border:1px solid var(--ios-blue)}</style><style>.overline{color:var(--ink)!important}.cal button.sun,.record-day.sun{color:var(--err)!important}.progress.over i{background-color:var(--ink)!important}.btns{align-items:stretch}.btns>.btn{flex:1;min-height:40px;padding:8px}.btn.danger,.btn.delete{align-self:stretch;height:auto}select{border-color:var(--line)!important;outline:none;box-shadow:none}.btns>.btn{height:56px!important;align-self:stretch!important}.btn.full{width:100%}.btn{touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:pointer;background:var(--bg);border:1px solid var(--ml-border);box-shadow:none;transition:filter .15s,transform .05s;font-weight:700;line-height:1.2;font-size:16px;min-height:56px!important;border-radius:14px!important;padding:8px 12px!important}.datelabel .sun{color:var(--err)}.todo-addbtn,.fab{width:var(--plus-size,60px);height:var(--plus-size,60px);border-radius:50%;background:var(--plus-bg,#0a84ff)!important;color:var(--plus-fg,#fff)!important;border:0;font-size:34px;font-weight:700;opacity:var(--plus-opacity,1)}.back-fab{width:var(--back-size,44px)!important;height:var(--back-size,44px)!important;background:var(--back-bg,#fff)!important;color:var(--back-fg,#111)!important;opacity:var(--back-opacity,1)!important}.back-fab{min-height:0!important;padding:0!important;border-radius:50%!important}.no-head-back .sheet-close{display:none}</style></body>
+<style>/* B-3 red abolish */.btn.primary,.btn.red,.btn.save,.btn.submit,.todo-addbtn,.savebtn,.btn.primary:hover,.btn.red:hover,.btn.save:hover,.btn.submit:hover,.app-sheet .savebtn{background:var(--ios-bg);color:var(--ios-blue);border:0;box-shadow:none}.fab{background:var(--ios-blue);color:var(--surface);box-shadow:none}.nav button.on,.setbtn.on{color:var(--ios-blue);background:transparent;outline:0}.chip.on{border-color:var(--ios-blue);background:var(--ios-bg);color:var(--ink);box-shadow:none;outline-color:var(--ios-blue)}.wr-tab .btn{background:transparent;color:var(--ink);border:0;box-shadow:none}.wr-tab .btn.primary{background:var(--ios-bg);color:var(--ios-blue);border:1px solid var(--ios-blue)}</style><style>.overline{color:var(--ink)!important}.cal button.sun,.record-day.sun{color:var(--err)!important}.progress.over i{background-color:var(--ink)!important}.btns{align-items:stretch}.btns>.btn{flex:1;min-height:40px;padding:8px}.btn.danger,.btn.delete{align-self:stretch;height:auto}select{border-color:var(--line)!important;outline:none;box-shadow:none}.btns>.btn{height:56px!important;align-self:stretch!important}.btn.full{width:100%}.btn{text-wrap:balance;line-break:strict;touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:pointer;background:var(--bg);border:1px solid var(--ml-border);box-shadow:none;transition:filter .15s,transform .05s;font-weight:700;line-height:1.2;font-size:16px;min-height:56px!important;border-radius:14px!important;padding:8px 12px!important}.datelabel .sun{color:var(--err)}.todo-addbtn,.fab{width:var(--plus-size,60px);height:var(--plus-size,60px);border-radius:50%;background:var(--plus-bg,#0a84ff)!important;color:var(--plus-fg,#fff)!important;border:0;font-size:34px;font-weight:700;opacity:var(--plus-opacity,1)}.back-fab{width:var(--back-size,44px)!important;height:var(--back-size,44px)!important;background:var(--back-bg,#fff)!important;color:var(--back-fg,#111)!important;opacity:var(--back-opacity,1)!important}.back-fab{min-height:0!important;padding:0!important;border-radius:50%!important}.no-head-back .sheet-close{display:none}</style></body>
 </html>
