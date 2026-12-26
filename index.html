@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.266";
+const APP_VERSION="v10.40.267";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12919,6 +12919,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.267","設定にも一言ON/OFFを付けた"],
  ["2026年12月26日","v10.40.266","一言をGitHubファイルにした"],
  ["2026年12月26日","v10.40.265","一言は最初OFFにした"],
  ["2026年12月26日","v10.40.264","一言をON/OFFできるようにした"],
@@ -13821,6 +13822,7 @@ function settingsHTML(){
  if(ui.profilePage)return h;
  h+=notifySettingsHTML();
  h+='<div class="set-group">表示・操作</div>';
+ h+='<div class="card"><div class="widget-setting-row"><span class="widget-setting-name">一言</span><button type="button" class="chip'+((data.display&&data.display.showOneWord===true)?" on":"")+'" onclick="data.display=data.display||{};data.display.showOneWord=!(data.display.showOneWord===true);save();render()">'+((data.display&&data.display.showOneWord===true)?"ON":"OFF")+'</button></div></div>';
  h+='<details class="acc"><summary>文字の大きさ'+helpBtn("fontSize")+'</summary><div class="inner">'+helpBox("fontSize")
   +pulldownHTML("文字の大きさ",normalizeFontScale(data.display&&data.display.fontScale),FONT_SCALE_OPTIONS,"setFontScale(this.value)")
   +'<p class="muted">「普通」を真ん中に5段階です。全ページの文字に反映され、次に開いたときもそのままです。</p></div></details>';
