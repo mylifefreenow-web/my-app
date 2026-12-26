@@ -2480,6 +2480,7 @@ function showSaveFailureToast(){
  celebrateTimer=setTimeout(()=>{el.innerHTML=""},6000);
 }
 function save(){
+ try{scheduleLinkBalances()}catch(e){}
  if(!window.__IDB_READY){window.__PENDING_SAVE=true;return true}
  if(window.__LOAD_FAILED){try{alert("記録の読み込みに失敗したため、保存を止めています。設定のバックアップと復元から復元してください。")}catch(e){}return false}
  try{
@@ -4156,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.227";
+const APP_VERSION="v10.40.228";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12900,6 +12901,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.228","買い物メモ連携（取り込み・残高共有）を入れた"],
  ["2026年12月26日","v10.40.227","お金の残高カードを圧縮した"],
  ["2026年12月26日","v10.40.226","初期化後に空ホーム案内が出るようにした"],
  ["2026年12月26日","v10.40.225","空ホームで左上とウィジェットを光らせた"],
@@ -13666,6 +13668,60 @@ async function syncScheduleNotify(s){
  }
  save();
 }
+
+/* 買い物メモ連携: 非公開repo my-data の link/queue.json と link/balances.json */
+function saveLinkKey(){const el=$("link-key");if(!el)return;data.linkKey=el.value.trim();save();toast(data.linkKey?"鍵を保存しました":"鍵を消しました");render()}
+async function ghLink(method,path,obj){
+ const key=(data.linkKey||"").trim();if(!key)return null;
+ const r=await fetch("https://api.github.com/repos/mylifefreenow-web/my-data/contents/"+path,{method,headers:{Authorization:"Bearer "+key,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:obj?JSON.stringify(obj):undefined});
+ if(r.status===404)return{missing:true};
+ const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||r.status);return j;
+}
+function b64enc(t){return btoa(unescape(encodeURIComponent(t)))}
+function b64dec(t){return decodeURIComponent(escape(atob(String(t||"").replace(/\n/g,""))))}
+async function ghGetJSON(path){const j=await ghLink("GET",path);if(!j||j.missing)return{data:null,sha:null};return{data:JSON.parse(b64dec(j.content)),sha:j.sha}}
+async function ghPutJSON(path,obj,sha,msg){const body={message:msg,content:b64enc(JSON.stringify(obj,null,2))};if(sha)body.sha=sha;return ghLink("PUT",path,body)}
+async function testLink(){try{const j=await ghLink("GET","link/queue.json");toast(j?"接続できました":"鍵がありません")}catch(e){toast("接続できません: "+e.message)}}
+let _linkBalTimer=null;
+function scheduleLinkBalances(){if(!data||!data.linkKey)return;clearTimeout(_linkBalTimer);_linkBalTimer=setTimeout(()=>{writeLinkBalances().catch(()=>{})},4000)}
+async function writeLinkBalances(){
+ if(!data.linkKey)return;
+ const balances={};for(const a of data.accounts.filter(a=>!a.archived))balances[a.id]=balanceOf(a.id);
+ const cur=await ghGetJSON("link/balances.json");
+ await ghPutJSON("link/balances.json",{updatedAt:new Date().toISOString(),balances},cur.sha,"balances");
+}
+let _linkImporting=false;
+async function importShoppingQueue(manual){
+ if(!data.linkKey||_linkImporting)return;_linkImporting=true;
+ try{
+  const q=await ghGetJSON("link/queue.json");
+  const list=Array.isArray(q.data)?q.data:[];
+  if(!list.length){if(manual)toast("取り込む買い物はありません");await writeLinkBalances();return}
+  const keep=[];let done=0;const reasons=[];
+  for(const b of list){
+   if(alive(data.transactions).some(t=>t.source==="shopping-memo"&&t.sourceId===b.batchId)){done++;continue}
+   const acc=data.accounts.find(a=>a.id===b.payment&&!a.archived);
+   if(!acc){keep.push(b);reasons.push("口座が見つかりません: "+b.payment);continue}
+   const recs=[];let bad="";
+   for(const r of (b.recs||[])){
+    const cat=data.expenseCats.find(c=>c.name===r.catName&&!c.archived);
+    if(!cat){bad="カテゴリが見つかりません: "+r.catName;break}
+    recs.push({id:uid(),type:"expense",date:b.date||today(),amount:Number(r.amount)||0,categoryId:cat.id,accountId:b.payment,toAccountId:"",memo:r.memo||"",split:null,deletedAt:null,source:"shopping-memo",sourceId:b.batchId});
+   }
+   if(bad){keep.push(b);reasons.push(bad);continue}
+   const total=recs.reduce((x,r)=>x+r.amount,0);
+   if(b.payment!=="credit"&&balanceOf(b.payment)<total){keep.push(b);reasons.push(acc.name+"の残高が足りません");continue}
+   data.transactions.push(...recs);done++;
+  }
+  if(done){save();toast("買い物メモから"+done+"件取り込みました");render()}
+  if(keep.length!==list.length)await ghPutJSON("link/queue.json",keep,q.sha,"imported");
+  if(reasons.length)toast("取り込めない分があります: "+reasons[0]);
+  else if(manual&&!done)toast("取り込む買い物はありません");
+  await writeLinkBalances();
+ }catch(e){if(manual)toast("連携エラー: "+e.message)}
+ finally{_linkImporting=false}
+}
+setTimeout(()=>{try{importShoppingQueue(false)}catch(e){}},3000);
 function notifySettingsHTML(){
  const p=notifyPrefs();
  const perm=("Notification" in window)?Notification.permission:"unsupported";
@@ -13678,6 +13734,8 @@ function notifySettingsHTML(){
   const on=id==="schedule"?p[id]!==false:!!p[id];
   h+='<div class="switchrow u-mt12"><label class="switch"><input type="checkbox" '+(on?"checked":"")+' onchange="setNotifyPref(\''+id+'\',this.checked)"><span class="track"></span></label><span>'+name+'の通知</span><span class="switch-state">'+(on?"ON":"OFF")+'</span></div>';
  });
+ h+='<p class="muted">買い物メモ連携の鍵（スマホの中だけに保存します）</p><div class="row"><input id="link-key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc;flex:1" placeholder="github_pat_…" value="'+esc(data.linkKey||"")+'"><button type="button" class="btn" onclick="saveLinkKey()">保存</button></div>';
+ h+='<div class="btns"><button type="button" class="btn" onclick="testLink()">接続テスト</button><button type="button" class="btn" onclick="importShoppingQueue(true)">買い物を取り込む</button></div>';
  return h+'</div>';
 }
 function settingsHTML(){
@@ -14195,7 +14253,7 @@ function backupSummary(d){
  const counts=backupCounts(d);
  return {counts,total:backupCountsTotal(counts),hashVersion:1,hash:backupHash(d)};
 }
-function backupJSON(){const d=JSON.parse(JSON.stringify(data));delete d.notifyKey;for(const m of d.meals||[]){delete m.photo}return JSON.stringify({format:"mylife-rebuild-backup",version:1,appVersion:APP_VERSION,schemaVersion:DATA_SCHEMA_VERSION,exportedAt:new Date().toISOString(),summary:backupSummary(d),data:d},null,2)}
+function backupJSON(){const d=JSON.parse(JSON.stringify(data));delete d.notifyKey;delete d.linkKey;for(const m of d.meals||[]){delete m.photo}return JSON.stringify({format:"mylife-rebuild-backup",version:1,appVersion:APP_VERSION,schemaVersion:DATA_SCHEMA_VERSION,exportedAt:new Date().toISOString(),summary:backupSummary(d),data:d},null,2)}
 function showBackupCountsPopup(title,counts,note){
  const msg=backupCountsText(counts)+(note?"\n\n"+note:"");
  if(typeof showUpdatePopup==="function")showUpdatePopup(title,msg,false);else toast(title);
