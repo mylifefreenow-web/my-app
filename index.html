@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.280";
+const APP_VERSION="v10.40.281";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12939,6 +12939,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.281","水の通知を作った"],
  ["2026年12月26日","v10.40.280","ボタンの行を揃えた"],
  ["2026年12月26日","v10.40.279","設定の一言を消した"],
  ["2026年12月26日","v10.40.278","通知を開閉にした"],
@@ -13724,7 +13725,7 @@ function buttonSettingsHTML(){
 }
 const NOTIFY_CATS=[["schedule","予定"],["meal","食事"],["water","水"],["weight","体重"],["exercise","運動"],["money","お金"],["memo","メモ"],["contacts","連絡帳"]];
 function notifyPrefs(){if(!data.notify)data.notify={schedule:true};return data.notify}
-function setNotifyPref(id,on){notifyPrefs()[id]=!!on;save();render()}
+function setNotifyPref(id,on){notifyPrefs()[id]=!!on;save();render();if(id==="water")syncWaterNotify()}
 async function requestNotifyPermission(){
  try{
   if(window.OneSignal&&OneSignal.Notifications){await OneSignal.Notifications.requestPermission();try{await OneSignal.User.PushSubscription.optIn()}catch(e2){}toast("通知を登録しました")}
@@ -13759,6 +13760,20 @@ async function syncScheduleNotify(s){
  save();
 }
 
+async function syncWaterNotify(){
+ if(!data.notifyKey){try{data.notifyKey=localStorage.getItem("mylife-notify-key")||""}catch(e){}}
+ if(!data.notifyKey)return;
+ const old=data.waterNotifyIds||[];data.waterNotifyIds=[];
+ for(const id of old){try{await osApi("DELETE","/notifications/"+id+"?app_id=946d77b9-5ad9-4314-823c-bd677681be8a")}catch(e){}}
+ if(notifyPrefs().water){const now=Date.now();
+  for(let d=0;d<7;d++)for(const hh of [9,11,13,15,17,19,21]){
+   const when=new Date();when.setDate(when.getDate()+d);when.setHours(hh,0,0,0);
+   if(when.getTime()<=now)continue;
+   try{const r=await osApi("POST","/notifications",{app_id:"946d77b9-5ad9-4314-823c-bd677681be8a",included_segments:["All"],headings:{en:"MY LIFE",ja:"MY LIFE"},contents:{en:"水を飲もう",ja:"水を飲もう"},isAnyWeb:true,url:"https://mylifefreenow-web.github.io/my-app/",send_after:when.toISOString()});
+   if(r&&r.id)data.waterNotifyIds.push(r.id)}catch(e){}
+  }}
+ save();
+}
 /* 買い物メモ連携: 非公開repo my-data の link/queue.json と link/balances.json */
 function saveLinkKey(){const el=$("link-key");if(!el)return;if(data.linkKey&&el.value.trim()!==data.linkKey){toast("保存済みの鍵は上書きできません");render();return}data.linkKey=el.value.trim();try{localStorage.setItem("mylife-link-key",data.linkKey)}catch(e){}save();toast(data.linkKey?"鍵を保存しました":"鍵を消しました");render()}
 async function ghLink(method,path,obj){
