@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.285";
+const APP_VERSION="v10.40.286";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12939,6 +12939,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.286","予定とメモの通知設定"],
  ["2026年12月26日","v10.40.285","通知設定ページを作った"],
  ["2026年12月26日","v10.40.284","更新表示の余白を減らした"],
  ["2026年12月26日","v10.40.283","更新表示を小さくした"],
@@ -13752,7 +13753,7 @@ async function syncScheduleNotify(s){
  if(s.deletedAt){save();return}
  const base=new Date(s.date+"T"+(s.time||"09:00")+":00+09:00");
  const prev=new Date(s.date+"T20:00:00+09:00");prev.setDate(prev.getDate()-1);
- const points=[[prev,"明日 "+(s.time||"")+" "+s.title],[new Date(base-3600e3),"1時間後 "+s.title],[new Date(base-1800e3),"30分後 "+s.title],[new Date(base-600e3),"10分後 "+s.title]];
+ const _np=notifyPrefs();const points=[[_np.schedPrev!==false?prev:null,"明日 "+(s.time||"")+" "+s.title],[_np.sched60!==false?new Date(base-3600e3):null,"1時間後 "+s.title],[_np.sched30!==false?new Date(base-1800e3):null,"30分後 "+s.title],[_np.sched10!==false?new Date(base-600e3):null,"10分後 "+s.title]].filter(x=>x[0]);
  const now=Date.now();
  for(const [when,text] of points){
   if(when.getTime()<=now)continue;
@@ -13844,6 +13845,8 @@ function notifySettingsHTML(){
   const on=id==="schedule"?p[id]!==false:!!p[id];
   h+='<div class="switchrow u-mt12"><label class="switch"><input type="checkbox" '+(on?"checked":"")+' onchange="setNotifyPref(\''+id+'\',this.checked)"><span class="track"></span></label><span>'+name+'の通知</span><span class="switch-state">'+(on?"ON":"OFF")+'</span></div>';
  });
+ h+='<p class="muted">予定の通知</p>'+[['schedPrev','前日20時'],['sched60','1時間前'],['sched30','30分前'],['sched10','10分前']].map(([k,n])=>'<div class="switchrow u-mt12"><label class="switch"><input type="checkbox" '+(notifyPrefs()[k]!==false?'checked':'')+' onchange="notifyPrefs()[\''+k+'\']=this.checked;save();render()"><span class="track"></span></label><span>'+n+'</span></div>').join('');
+ h+='<p class="muted">メモの通知</p><div class="switchrow u-mt12"><label class="switch"><input type="checkbox" '+(notifyPrefs().memoPrev!==false?'checked':'')+' onchange="notifyPrefs().memoPrev=this.checked;save();render()"><span class="track"></span></label><span>前日20時</span></div>';
  h+='<p class="muted">水の通知時刻</p><div class="row"><select onchange="notifyPrefs().waterStart=+this.value;save();syncWaterNotify();render()">'+[7,8,9,10].map(x=>'<option value="'+x+'"'+((notifyPrefs().waterStart??9)===x?' selected':'')+'>'+x+'時から</option>').join('')+'</select><select onchange="notifyPrefs().waterEnd=+this.value;save();syncWaterNotify();render()">'+[19,20,21,22].map(x=>'<option value="'+x+'"'+((notifyPrefs().waterEnd??21)===x?' selected':'')+'>'+x+'時まで</option>').join('')+'</select><select onchange="notifyPrefs().waterEvery=+this.value;save();syncWaterNotify();render()">'+[1,2,3].map(x=>'<option value="'+x+'"'+((notifyPrefs().waterEvery??2)===x?' selected':'')+'>'+x+'時間ごと</option>').join('')+'</select></div>';
  h+='<p class="muted">買い物メモ連携の鍵（スマホの中だけに保存します）</p><div class="row"><input id="link-key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc;flex:1" placeholder="github_pat_…" value="'+esc(data.linkKey||"")+'"><button type="button" class="btn" onclick="saveLinkKey()">保存</button></div>';
  h+='<div class="btns"><button type="button" class="btn" onclick="testLink()">接続テスト</button><button type="button" class="btn" onclick="importShoppingQueue(true)">買い物を取り込む</button></div>';
