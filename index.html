@@ -4043,7 +4043,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.348";
+const APP_VERSION="v10.40.349";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -8568,7 +8568,6 @@ function saveFin(continueInput){
   rec={type:f.type,date:f.date,amount,categoryId:f.type==="transfer"?"":f.categoryId,accountId:sourceId,toAccountId:f.type==="transfer"?f.toAccountId:"",memo:f.memo,split:null};
  }
  if(!f.id&&!ui.finDupOk){
-  console.log("[TRANSFER CHECK]",{id:rec.id||"",fromId:rec.accountId,toId:rec.toAccountId||"",amount:rec.amount,memo:rec.memo||""});
   const dup=(data.transactions||[]).find(t=>t&&!t.deletedAt&&t.id!==(rec.id||"")&&t.date===rec.date&&t.type===rec.type&&t.amount===rec.amount&&t.categoryId===rec.categoryId&&t.accountId===rec.accountId&&(t.toAccountId||"")===(rec.toAccountId||"")&&(t.memo||"")===(rec.memo||""));
   if(dup){
    const label=r=>dateLabel(r.date)+"\n"+yen(r.amount)+"\n"+accName(r.accountId)+(r.toAccountId?" → "+accName(r.toAccountId):"")+(r.memo?"\n"+r.memo:"");
@@ -10536,7 +10535,7 @@ function sanitizeHTML(html){
   }
   if(tag==="img"){
    const src2=((m[3].match(/src\s*=\s*"([^"]*)"/i)||m[3].match(/src\s*=\s*'([^']*)'/i)||[])[1]||"").trim();
-   if(/^data:image\/(jpeg|png|webp);base64,/.test(src2))out+='<img class="mm-thumb" src="'+src2+'" onclick="memoViewImage(this)" title="タップで大きく見る">';
+   if(/^data:image\/(jpeg|png|webp);base64,/.test(src2))out+='<img class="mm-thumb" src="'+src2+'" alt="メモの画像" onclick="memoViewImage(this)" title="タップで大きく見る">';
    continue;
   }
   if(tag==="span"||tag==="font"){
@@ -10987,7 +10986,7 @@ function memoBodyInput(el){
  const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
  const srcs=noteImageSrcs(n);
  n.html=sanitizeHTML(el.innerHTML).replace(/<img[^>]*>/g,"")
-  +srcs.map(src=>'<div><img src="'+src+'"></div>').join("");
+  +srcs.map(src=>'<div><img src="'+src+'" alt="メモの画像"></div>').join("");
  n.body=htmlToText(n.html);
  touchNote(n);
 }
@@ -11179,7 +11178,7 @@ function memoAddImages(input){
    URL.revokeObjectURL(url);
    const n=byId(data.notes,ui.editNoteId);if(!n){done();return}
    syncRichFromDOM();
-   n.html=String(n.html||"")+'<div><img src="'+cv.toDataURL("image/jpeg",0.72)+'"></div>';
+   n.html=String(n.html||"")+'<div><img src="'+cv.toDataURL("image/jpeg",0.72)+'" alt="メモの画像"></div>';
    n.body=htmlToText(n.html);touchNote(n);added++;done();
   };
   img.onerror=()=>{URL.revokeObjectURL(url);done()};
@@ -14270,6 +14269,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.349","毎朝点検で見つけた、家計簿登録時に金額とメモをコンソールへ出すデバッグログを削除し、メモ画像3か所に代替テキストを追加した"],
 ["2026年12月27日","v10.40.348","ルール判定の未確認分を機械チェックに追加（左右余白・シート高さ・バッジ白記号と単色・選択1つ・削除確認文の長さ・空画面の次の行動・金額の右揃えとカンマ・件数バッジの中身・読み込み表示・日付形式）。最終バックアップや削除日などの日付表示を2026年12月27日形式に直した。判定できない運用ルール29・30は理由を監査結果に明記"],
 ["2026年12月27日","v10.40.347","実機監査の機械チェックFAIL24件（メモ・連絡先の長押しメニュー）を修正。見出しと重要度の星が2列の片側に押し込まれて閉じるが縦折れし星がロックボタンに重なっていたため全幅にし、閉じるは横書きで76px以上、星と色ボタンは44×44px、星の色は明暗ともコントラスト4.5以上にした。機械チェックはシート表示アニメーション終了後に測るようにした"],
 ["2026年12月27日","v10.40.346","監査直後に「復元しましたが、件数が違います」が出る問題を修正。監査が実際の復元経路を通ったときの結果ポップアップを監査中は画面に出さず記録だけにし、終了後の残存検査にも追加。初期フォルダ追加などの移行で増える分は件数違いの警告にしない。監査中の復元で通知同期も止める"],
