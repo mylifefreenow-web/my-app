@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.308";
+const APP_VERSION="v10.40.309";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12938,6 +12938,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.309","登録し直すを詳細設定へ移した"],
  ["2026年12月26日","v10.40.308","通知カテゴリ初期値をONにした"],
  ["2026年12月26日","v10.40.307","通知を起動時に自動登録"],
  ["2026年12月26日","v10.40.306","監査FAIL2を直した"],
@@ -13920,7 +13921,7 @@ function notifySettingsHTML(){
  const row=(name,on,fn)=>'<div class="switchrow" style="margin-top:6px;min-height:44px"><span style="flex:1">'+name+'</span>'+sw(on,fn)+'</div>';
  let h='<div class="card" style="padding:10px 14px">';
  h+='<p class="muted">いまの許可：'+(perm==="granted"?"許可済み":perm==="denied"?"拒否されています":"まだ許可していません")+'</p>';
- h+='<button type="button" class="btn primary full" onclick="requestNotifyPermission(this)">'+(perm==="granted"?"通知を登録し直す":"通知を許可する")+'</button>';
+ if(perm!=="granted")h+='<button type="button" class="btn primary full" onclick="requestNotifyPermission(this)">通知を許可する</button>';
  NOTIFY_CATS.forEach(([id,name])=>{
   const on=p[id]!==false;
   h+=row(name,on,"setNotifyPref('"+id+"',this.checked)");
@@ -13935,6 +13936,7 @@ function notifySettingsHTML(){
   if(id==="water")h+='<div class="row"><select onchange="notifyPrefs().waterStart=+this.value;save();syncWaterNotify();render()">'+[7,8,9,10].map(x=>'<option value="'+x+'"'+((p.waterStart??9)===x?' selected':'')+'>'+x+'時から</option>').join('')+'</select><select onchange="notifyPrefs().waterEnd=+this.value;save();syncWaterNotify();render()">'+[19,20,21,22].map(x=>'<option value="'+x+'"'+((p.waterEnd??21)===x?' selected':'')+'>'+x+'時まで</option>').join('')+'</select></div><select onchange="notifyPrefs().waterEvery=+this.value;save();syncWaterNotify();render()">'+[1,2,3].map(x=>'<option value="'+x+'"'+((p.waterEvery??2)===x?' selected':'')+'>'+x+'時間ごと</option>').join('')+'</select>';
  });
  h+='<details class="acc"><summary>詳細設定・連携キー</summary><div class="inner">';
+ h+='<button type="button" class="btn primary full" onclick="requestNotifyPermission(this)">通知を登録し直す</button>';
  h+='<p class="muted">予定の自動通知の鍵（スマホの中だけ）</p><div class="row"><input id="notify-key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc;flex:1" placeholder="os_v2_app_…" value="'+esc(data.notifyKey||"")+'"><button type="button" class="btn" onclick="saveNotifyKey()">保存</button></div>';
  h+='<p class="muted">買い物メモ連携の鍵（スマホの中だけ）</p><div class="row"><input id="link-key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc;flex:1" placeholder="github_pat_…" value="'+esc(data.linkKey||"")+'"><button type="button" class="btn" onclick="saveLinkKey()">保存</button></div>';
  h+='<div class="btns"><button type="button" class="btn" onclick="testLink()">接続テスト</button><button type="button" class="btn" onclick="importShoppingQueue(true)">買い物を取り込む</button></div>';
