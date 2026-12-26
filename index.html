@@ -4043,7 +4043,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.354";
+const APP_VERSION="v10.40.355";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -14476,6 +14476,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.355","文字大（かなり大きい）でヘッダー右列が拡大されて97pxになり機械チェックFAIL5件だったため、その設定のときだけピルの高さを調整し、実寸タップ44px以上を保ったまま2段で92px以内に収めた"],
 ["2026年12月27日","v10.40.354","ヘッダーが監査ボタンで縦3段に伸びたため、2段目にウィジェットと監査を横並びにして元の2段の高さに戻した。機械チェックにヘッダーの段数・高さ判定を追加"],
 ["2026年12月27日","v10.40.353","ヘッダーの右上ピルに監査ボタンを追加し、どの画面からでも監査室へ行けるようにした（版・ウィジェットと同じピル、タップ44px・文字16px）"],
 ["2026年12月27日","v10.40.352","CSS重複統合の続き。重複する固定色をパレット変数へ集約し、競合しない重要指定と固定のインライン指定を共通クラス・詳細度へ移した（Lint基準 直書き219→143・重要指定146→100・インライン68→41、機械チェック画面83→89。直書きは静的検査がJS文字列をCSSと誤って数えていた分も是正）。ウィジェット/ドックの赤タブ・青文字・丸←被り・閉じる食い込みを機械判定に入れ、ドックタブも通常/夜で測るようにした。口座（現金等）とカテゴリの履歴は期間選択を1つ（先週/月ごと/3ヶ月）に整理し、月送りは矢印と年月表示にした（お金データの記録の月送りも同じ形）。履歴シートも機械チェックで測り、期間の二重選択はFAILにする"],
@@ -17288,6 +17289,8 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .row.rowtap.row-compact{padding:8px 2px;min-height:0}
 .head-menu-btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px;font-weight:700;line-height:1.15;padding:2px 8px;min-height:44px;min-width:44px;white-space:nowrap;border-radius:999px;cursor:pointer}
 .head-menu-row{display:flex;gap:4px;justify-content:flex-end}
+/* 文字かなり大きい（全体zoom1.08）でもヘッダー2段が92px以内。実寸は41*1.08=44.3pxでタップ44px以上、列は(41+2+41)*1.08=90.7px */
+html[data-font-level="large2"] .head-menu-btn{min-height:41px}
 .head-menu-btn.update-ready{background:var(--pal-34c759);color:var(--pal-ffffff);border-color:var(--pal-34c759)}
 .widget-preview-cell.cell-hl{outline:4px solid var(--pal-ff9500);outline-offset:2px;border-radius:14px;background:rgba(255,149,0,.15)}
 .widget-preview-item{flex:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-weight:700;font-size:13px;display:flex;justify-content:space-between;gap:6px}
