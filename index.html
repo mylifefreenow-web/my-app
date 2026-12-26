@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.332";
+const APP_VERSION="v10.40.333";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12396,43 +12396,19 @@ function closeUpdatePopup(){
 }
 
 function auditHTML(){
- const r=ui.auditResult,step=ui.auditStep||1;
- let h=appHeadHTML({title:"監査室",sub:"一度やったことは忘れない。終わった仕事は繰り返さない"});const mode=ui.auditMode||"mario";h+='<div class="segment"><button type="button" class="'+(mode==="mario"?"on":"")+'" onclick="ui.auditMode=\'mario\';render()">まりお作業</button><button type="button" class="'+(mode==="moko"?"on":"")+'" onclick="ui.auditMode=\'moko\';render()">モコからの報告書</button><button type="button" class="'+(mode==="browser"?"on":"")+'" onclick="ui.auditMode=\'browser\';render()">ブラウザチェック</button></div>';
- if(mode==="browser"){h+='<div class="card"><h2 class="h2">ブラウザチェック</h2><button type="button" class="btn primary full u-mt8" '+(ui._auditRunning?'disabled':'')+' onclick="autoAuditCombined()">'+(ui._auditRunning?'自動監査実行中…':'自動監査フル開始')+'</button><p class="muted">実動作（お金＋その他）→機械チェック→静的検査を順に実行し、公開前ゲート判定を出します</p>'+(ui.auditGate?('<p>公開前ゲート：<b>'+esc(ui.auditGate.verdict)+'</b>'+(ui.auditGate.stopReasons.length?' 停止理由：'+esc(ui.auditGate.stopReasons.join(' / ')):'')+(ui.auditGate.warnings.length?' 警告'+ui.auditGate.warnings.length+'件':'')+'</p>'):'')+(ui.auditStatic?('<p>静的検査 '+esc(ui.auditStatic.at)+' FAIL'+ui.auditStatic.fails.length+' 警告'+ui.auditStatic.warnings.length+'</p><ul>'+ui.auditStatic.fails.map(x=>'<li>FAIL '+esc(x)+'</li>').join('')+ui.auditStatic.warnings.map(x=>'<li>警告 '+esc(x)+'</li>').join('')+'</ul>'):'')+'<button type="button" class="btn full u-mt8" onclick="copyLastAudit()">直近の自動監査結果をコピー</button><button type="button" class="btn full u-mt8" onclick="auditLast20()">直近20版フル監査開始</button><button type="button" class="btn full u-mt8" onclick="auditMoneyCheck()">実動作チェック（お金）開始</button><p class="muted">本物データは触りません。監査専用データで支出・収入・振替・残高不足・二重・編集・削除・異常入力を確認します</p>'+'<button type="button" class="btn full u-mt8" onclick="auditRealCheck()">実動作チェック（予定・食事・運動・メモ・連絡帳・保存復元）開始</button><p class="muted">本物データは触りません。登録・編集・削除・取り消し・バックアップ復元・異常入力を確認します</p>'+(ui.auditReal?('<p>実動作チェック '+esc(ui.auditReal.at)+' 合格'+ui.auditReal.pass+' FAIL'+ui.auditReal.fail+'</p><ul>'+ui.auditReal.results.map(x=>'<li>'+(x.ok?'合格 ':'FAIL ')+esc(x.name)+'：'+esc(x.reason)+'</li>').join('')+'</ul>'):'')+(ui.auditMoney?('<p>実動作チェック（お金） '+esc(ui.auditMoney.at)+' 合格'+ui.auditMoney.pass+' FAIL'+ui.auditMoney.fail+'</p><ul>'+ui.auditMoney.results.map(x=>'<li>'+(x.ok?'合格 ':'FAIL ')+esc(x.name)+'：'+esc(x.reason)+'</li>').join('')+'</ul>'):'')+'<details class="acc"><summary>個別に回す</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="mechCheck()">機械チェック（別枠）開始</button><button type="button" class="btn full u-mt8" onclick="auditStaticCheckUI()">静的検査（別枠）開始</button></div></details>'+(ui.mech?('<p>機械チェック '+esc(ui.mech.at)+' 合格画面'+ui.mech.uniq+' 操作要素'+ui.mech.checked+' FAIL'+ui.mech.fails.length+' 警告'+ui.mech.warns.length+'</p><select onchange="mechFilterSet(this.value)"><option value="all">全部</option><option value="重なり">重なり</option><option value="タイトル重なり">タイトル重なり</option><option value="固定要素">固定要素が隠す</option><option value="ドック">ドック被り</option><option value="はみ出し">はみ出し</option><option value="コントラスト">コントラスト</option><option value="遷移">遷移</option><option value="タップ領域">タップ領域</option><option value="文字サイズ">文字サイズ</option><option value="丸ボタン">丸ボタンの縦横比</option><option value="出口">出口</option><option value="文字の太さ">文字の太さ</option><option value="シート中身">シート中身</option><option value="半端な改行">半端な改行</option><option value="文字切れ">文字切れ・縦折れ</option><option value="二重表示">二重表示</option><option value="アイコンコントラスト">アイコンコントラスト</option></select><input placeholder="検索" value="'+esc(ui.mech.q||'')+'" oninput="mechSearchSet(this.value)"><ul>'+ui.mech.fails.filter(x=>(ui.mech.filter==='all'||x.includes(ui.mech.filter))&&(!ui.mech.q||x.includes(ui.mech.q))).slice(0,20).map(x=>'<li>FAIL '+esc(x)+'</li>').join('')+ui.mech.warns.map(x=>'<li>警告 '+esc(x)+'</li>').join('')+'</ul><p>表示上限20件（FAIL・警告のみ）</p>'):'')+'</div>';}else if(mode==="mario"&&step===1){
-  h+='<div class="card"><h2 class="h2">まりお作業</h2><p class="muted">1/2</p><textarea id="audit-request" maxlength="100" oninput="auditCount(this)" placeholder="直してほしいことを普通の言葉で">'+esc(ui.auditRequestText||"")+'</textarea><p class="muted" id="audit-count">'+(100-(ui.auditRequestText||"").length)+'/100</p>'
-  +'<button type="button" class="btn full u-mt8" onclick="auditNext()">次へ</button></div>';
- }else if(mode==="mario"){
-  h+='<div class="card"><h2 class="h2">まりお作業</h2><p class="muted">2/2 報告書</p><pre>'+esc(auditReportText())+'</pre>'
-  +'<button type="button" class="btn full u-mt8" onclick="auditCopySimple()">テキストコピー</button>'
-  +'<button type="button" class="btn full u-mt8" onclick="ui.auditStep=1;render()">‹ 戻る</button></div>';
- }
- if(mode==="moko")h+='<div class="card"><h2 class="h2">モコからの報告書</h2><p class="muted">1. モコの報告書を貼る</p><textarea id="audit-claim2" placeholder="モコがここを修正したよ、の1文">'+esc(ui.auditClaimText||"")+'</textarea><p class="muted">2. 最新ファイルを選ぶ</p><input type="file" accept=".html,text/html" onchange="auditLoadFile(this)"><p class="muted">3. 判定を見る</p><p>'+esc(ui.auditVerdict||"未判定")+'</p><button type="button" class="btn full u-mt8" onclick="auditCopySimple()">コピーしてモコに投げる</button><button type="button" class="btn full u-mt8" onclick="auditCopySet()">通常＋詳しい監査をセットでコピー</button></div>';
- if(mode!=="browser")h+='<details class="acc"><summary>詳しい監査</summary><div class="inner">'
- +'<button type="button" class="btn full u-mt8" onclick="auditCopyAll()">コピーしてモコに投げる</button><p>対象：'+esc(r?r.name:"未読み込み")+'</p>'
- +(r?'<ul><li>容量：'+r.size+'</li><li>行数：'+r.lines+'</li><li>ug番号：'+r.ug+'件</li><li>!important：'+r.important+'個</li><li>インラインstyle：'+r.inline+'か所</li><li>重複ID候補：'+r.dupIds+'件</li></ul>':'')
- +'<p>'+esc(ui.auditDiff||"")+'</p><h3>アドバイス</h3><ul>'+auditAdvice(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>';
- if(mode==="browser")h+='<details class="acc"><summary>監査条件の一覧（ジャンル分け・全部コピー）</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyAll()">詳しい検査をコピーしてモコに投げる</button>'+'<details class="acc"><summary>見た目</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'見た目\')">見た目をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("見た目")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>例外</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'例外\')">例外をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("例外")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>内部掃除</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'important\')">内部掃除をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("important")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>内部掃除2</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'インライン\')">内部掃除2をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("インライン")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>重複</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'重複\')">重複をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("重複")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>お金</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'お金\')">お金をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("お金")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>報告</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'報告\')">報告をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("報告")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>進め方</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'進め方\')">進め方をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("進め方")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>UI部品</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'UI\')">UI部品をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("UI")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>監査残り</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'監査残り\')">監査残りをコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("監査残り")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>';
- h+='<details class="acc"><summary>監査室の取説</summary><div class="inner"><ol><li>普通の言葉で書く</li><li>次へで報告書を見る</li><li>コピーしてモコに投げる</li><li>最新ファイルを監査にかける</li><li>判定を見る</li></ol></div></details>';
+ const r=ui.auditResult;
+ let h=appHeadHTML({title:"監査室",sub:"一度やったことは忘れない。終わった仕事は繰り返さない"});
+ h+='<div class="card"><h2 class="h2">ブラウザチェック</h2><button type="button" class="btn primary full u-mt8" '+(ui._auditRunning?'disabled':'')+' onclick="autoAuditCombined()">'+(ui._auditRunning?'自動監査実行中…':'自動監査フル開始')+'</button><p class="muted">実動作（お金＋その他）→機械チェック→静的検査を順に実行し、公開前ゲート判定を出します</p>'+(ui.auditGate?('<p>公開前ゲート：<b>'+esc(ui.auditGate.verdict)+'</b>'+(ui.auditGate.stopReasons.length?' 停止理由：'+esc(ui.auditGate.stopReasons.join(' / ')):'')+(ui.auditGate.warnings.length?' 警告'+ui.auditGate.warnings.length+'件':'')+'</p>'):'')+(ui.auditStatic?('<p>静的検査 '+esc(ui.auditStatic.at)+' FAIL'+ui.auditStatic.fails.length+' 警告'+ui.auditStatic.warnings.length+'</p><ul>'+ui.auditStatic.fails.map(x=>'<li>FAIL '+esc(x)+'</li>').join('')+ui.auditStatic.warnings.map(x=>'<li>警告 '+esc(x)+'</li>').join('')+'</ul>'):'')+'<button type="button" class="btn full u-mt8" onclick="copyLastAudit()">直近の自動監査結果をコピー</button><button type="button" class="btn full u-mt8" onclick="auditLast20()">直近20版フル監査開始</button><button type="button" class="btn full u-mt8" onclick="auditMoneyCheck()">実動作チェック（お金）開始</button><p class="muted">本物データは触りません。監査専用データで支出・収入・振替・残高不足・二重・編集・削除・異常入力を確認します</p>'+'<button type="button" class="btn full u-mt8" onclick="auditRealCheck()">実動作チェック（予定・食事・運動・メモ・連絡帳・保存復元）開始</button><p class="muted">本物データは触りません。登録・編集・削除・取り消し・バックアップ復元・異常入力を確認します</p>'+(ui.auditReal?('<p>実動作チェック '+esc(ui.auditReal.at)+' 合格'+ui.auditReal.pass+' FAIL'+ui.auditReal.fail+'</p><ul>'+ui.auditReal.results.map(x=>'<li>'+(x.ok?'合格 ':'FAIL ')+esc(x.name)+'：'+esc(x.reason)+'</li>').join('')+'</ul>'):'')+(ui.auditMoney?('<p>実動作チェック（お金） '+esc(ui.auditMoney.at)+' 合格'+ui.auditMoney.pass+' FAIL'+ui.auditMoney.fail+'</p><ul>'+ui.auditMoney.results.map(x=>'<li>'+(x.ok?'合格 ':'FAIL ')+esc(x.name)+'：'+esc(x.reason)+'</li>').join('')+'</ul>'):'')+'<details class="acc"><summary>個別に回す</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="mechCheck()">機械チェック（別枠）開始</button><button type="button" class="btn full u-mt8" onclick="auditStaticCheckUI()">静的検査（別枠）開始</button></div></details>'+(ui.mech?('<p>機械チェック '+esc(ui.mech.at)+' 合格画面'+ui.mech.uniq+' 操作要素'+ui.mech.checked+' FAIL'+ui.mech.fails.length+' 警告'+ui.mech.warns.length+'</p><select onchange="mechFilterSet(this.value)"><option value="all">全部</option><option value="重なり">重なり</option><option value="タイトル重なり">タイトル重なり</option><option value="固定要素">固定要素が隠す</option><option value="ドック">ドック被り</option><option value="はみ出し">はみ出し</option><option value="コントラスト">コントラスト</option><option value="遷移">遷移</option><option value="タップ領域">タップ領域</option><option value="文字サイズ">文字サイズ</option><option value="丸ボタン">丸ボタンの縦横比</option><option value="出口">出口</option><option value="文字の太さ">文字の太さ</option><option value="シート中身">シート中身</option><option value="半端な改行">半端な改行</option><option value="文字切れ">文字切れ・縦折れ</option><option value="二重表示">二重表示</option><option value="アイコンコントラスト">アイコンコントラスト</option></select><input placeholder="検索" value="'+esc(ui.mech.q||'')+'" oninput="mechSearchSet(this.value)"><ul>'+ui.mech.fails.filter(x=>(ui.mech.filter==='all'||x.includes(ui.mech.filter))&&(!ui.mech.q||x.includes(ui.mech.q))).slice(0,20).map(x=>'<li>FAIL '+esc(x)+'</li>').join('')+ui.mech.warns.map(x=>'<li>警告 '+esc(x)+'</li>').join('')+'</ul><p>表示上限20件（FAIL・警告のみ）</p>'):'')+'</div>';
+ h+='<details class="acc"><summary>監査条件の一覧（ジャンル分け・全部コピー）</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyAll()">詳しい検査をコピーしてモコに投げる</button>'+'<details class="acc"><summary>見た目</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'見た目\')">見た目をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("見た目")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>例外</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'例外\')">例外をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("例外")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>内部掃除</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'important\')">内部掃除をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("important")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>内部掃除2</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'インライン\')">内部掃除2をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("インライン")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>重複</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'重複\')">重複をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("重複")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>お金</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'お金\')">お金をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("お金")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>報告</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'報告\')">報告をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("報告")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>進め方</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'進め方\')">進め方をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("進め方")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>UI部品</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'UI\')">UI部品をコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("UI")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'+'<details class="acc"><summary>監査残り</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\'監査残り\')">監査残りをコピー</button><ul>'+auditAdvice(r).filter(x=>x.includes("監査残り")).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>';
+ h+='<details class="acc"><summary>監査室の取説</summary><div class="inner"><ol><li>自動監査フル開始を押す</li><li>公開前ゲート判定を見る</li><li>直近の自動監査結果をコピーしてモコに投げる</li></ol></div></details>';
  return h;
 }
 function auditCopyGenre(k){const t=auditAdvice(ui.auditResult).filter(x=>x.includes(k)).join("\n");if(navigator.clipboard)navigator.clipboard.writeText(t);toast("コピーしました")}
 function auditCopyAll(){const t=auditAdvice(ui.auditResult).join("\n");if(navigator.clipboard)navigator.clipboard.writeText(t);toast("コピーしました")}
-function auditCount(el){ui.auditRequestText=el.value;const n=document.getElementById("audit-count");if(n)n.textContent=(100-el.value.length)+"/100"}
-function auditNext(){
- ui.auditRequestText=($("audit-request")||{}).value||"";
- ui.auditClaimText=($("audit-claim2")||{}).value||"";
- ui.auditStep=2;render();
-}
-function auditProof(t){t=(t||"").trim();if(!t)return "";if(!/[。！？]$/.test(t))t+="。";return t.replace(/myos/gi,"My OS").replace(/いらない/g,"不要です。削除してください")}
-function auditReportText(){
- return "監査室へ\nアドバイス："+auditAdvice(ui.auditResult).join(" / ")+"\n修正依頼："+auditProof(ui.auditRequestText)+"\nモコの申告："+(ui.auditClaimText||"")+"\n判定："+(ui.auditVerdict||"未判定");
-}
-
-
 let __wakeLock=null,__autoAuditLog=[],__lastAuditText='',__lastAggObj=null,__lastAuditResult=null,__lastAuditLogTag='',__lastAuditResults=[];
 /* 静的Lint基準値（v10.40.321時点の現在の数）。増えたらFAIL。直したら基準も下げること。
    cssColor=style内の直書きカラー件数、important=全体の件数、inline=インライン指定の件数 */
-const AUDIT_LINT_BASELINE={cssColor:380,important:155,inline:79};
+const AUDIT_LINT_BASELINE={cssColor:380,important:154,inline:79};
 /* 重複IDの既知例外（理由付き）。ここにない静的重複IDはFAIL */
 const AUDIT_DUP_ID_EXCEPTIONS={"mm-url-open":"編集画面と表示画面で別画面・条件分岐のため同時表示なし"};
 function formatAuditLog(results){const lines=['<AUDIT_LOG>','注記: save範囲はフォルダ完了保存まで含む（ステップ最終行より+1になる）'];let prevEnd=null;for(const r of results){const start=(r.saveSeq&&r.saveSeq[0]!=null)?r.saveSeq[0]:'-',end=(r.saveSeq&&r.saveSeq.length&&r.saveSeq[r.saveSeq.length-1]!=null)?r.saveSeq[r.saveSeq.length-1]:'-';const gap=(prevEnd!==null&&typeof start==='number'&&start-prevEnd!==1)?('prev+'+(start-prevEnd)):'none';const st=r.stopped?'STOP':(r.errors&&r.errors.length)?'FAIL':(r.warnings&&r.warnings.length)?'WARN':'OK';lines.push('['+r.folder+'] '+st+' '+r.done+'/'+r.total+' err='+((r.errors||[]).length)+' warn='+((r.warnings||[]).length)+' save='+start+'..'+end+' gap='+gap+' last='+(r.lastTransition||'-'));if(gap!=='none')lines.push('  GAP: '+start+' vs '+prevEnd);(r.errors||[]).forEach(e=>lines.push('  ERR: '+e));(r.warnings||[]).forEach(w=>lines.push('  WARN: '+w));if(typeof end==='number')prevEnd=end;}lines.push('</AUDIT_LOG>');return lines.join('\n')}
@@ -12853,7 +12829,7 @@ async function mechCheck(silent){/* 全画面+シート+夜モード。コント
  if(__lastAuditLogTag&&!(__lastAuditLogTag.startsWith('<AUDIT_LOG>')&&__lastAuditLogTag.trimEnd().endsWith('</AUDIT_LOG>')))fails.push('ログ形式: AUDIT_LOG前後位置不正');
  const uniqFails=[...new Set(fails)];
  ui.mech={at:new Date().toLocaleString('ja-JP'),checked:checked,uniq:uniq.size,screens:screens.length,sheets:sheets.length,fails:uniqFails,warns:warns,filter:ui.mechFilter||'all',q:ui.mechQ||''};
- ui.auditMode='browser';go('audit');return ui.mech;
+ go('audit');return ui.mech;
 }
 function mechFilterSet(v){ui.mechFilter=v;if(ui.mech)ui.mech.filter=v;render()}
 function mechSearchSet(v){ui.mechQ=v;if(ui.mech)ui.mech.q=v;render()}
@@ -13002,11 +12978,6 @@ function auditAnalyzeText(text,name){
   try{localStorage.setItem(KEY+"-audit-prev-source",text)}catch(e){}localStorage.setItem(KEY+"-audit-history",JSON.stringify(hist.slice(0,20)))}catch(e){}
  return ui.auditResult;
 }
-async function auditLoadFile(input){
- const f=input.files&&input.files[0];if(!f)return;
- auditAnalyzeText(await f.text(),f.name);
- render();toast("監査しました");
-}
 /* 静的検査: 取得した本体テキストだけを見る（本物データは触らない）。
    保証する: onclick先の関数定義があること、go()の文字指定遷移先がviewsにあること、
    静的重複IDがないこと、Lint件数が基準以下であること。
@@ -13116,7 +13087,7 @@ async function auditStaticCheckUI(){
   ui.auditStatic=s;
   alert("静的検査結果\n"+auditStaticSummaryText(s));
  }catch(e){alert("静的検査失敗: "+(e&&e.message?e.message:e))}
- ui.auditMode='browser';go('audit');
+ go('audit');
 }
 
 async function auditFetchSelf(){
@@ -13142,7 +13113,7 @@ function auditStaticSummary(r){
 }
 async function autoAuditCombined(){/* 実動作（お金＋その他）→機械チェック→静的検査。既知: 長時間実行後の自動コピーは権限切れで失敗することがある。再コピーボタンで回収する */
  if(ui._auditRunning){toast("自動監査を実行中です");return}
- ui._auditRunning=true;ui.auditMode='browser';render();
+ ui._auditRunning=true;render();
  const sections=[],summary=[];let money=null,real=null,mech=null,staticCheck=null,fetched=null,fetchError="";
  const realSummary=(label,res)=>label+" 合格"+res.pass+" FAIL"+res.fail+(res.fail?"\n"+res.results.filter(x=>!x.ok).map(x=>"FAIL "+x.name+"："+x.reason).join("\n"):"");
  try{money=auditMoneyCheck();sections.push("[1 実動作チェック（お金）]\n"+realSummary("お金",money));summary.push("1 実動作（お金）：合格"+money.pass+" FAIL"+money.fail)}
@@ -13178,16 +13149,12 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
  const __base=head+"\n\n"+sections.join("\n\n");let __len=__base.length;while(true){const __t=__base.replace("__LEN__",String(__len));if(__t.length===__len){__lastAuditText=__t;break}__len=__t.length}
  let copied=false;try{await navigator.clipboard.writeText(__lastAuditText);copied=true}catch(e){}
  alert("自動監査結果\n公開前ゲート："+gate.verdict+(gate.stopReasons.length?"\n停止理由: "+gate.stopReasons.join("\n"):"")+"\n"+summary.join("\n")+"\n全文"+__lastAuditText.length+"文字は"+(copied?"コピー済みです":"監査室の「直近の自動監査結果をコピー」でコピーできます"));
- ui.auditMode='browser';go('audit');
+ go('audit');
  return gate;
 }
 
 
 
-
-function auditJudge(i,v){
- ui.auditJudge=ui.auditJudge||{};ui.auditJudge[i]=v;render();toast("審査を記録しました");
-}
 
 function auditHistory(){
  try{return JSON.parse(localStorage.getItem(KEY+"-audit-history")||"[]")}catch(e){return[]}
@@ -13205,17 +13172,6 @@ function auditHistory(){
 
 
 
-function auditCopySet(){
- const req=($("audit-request")||{}).value||"",claim=($("audit-claim2")||{}).value||"";
- ui.auditRequestText=req||ui.auditRequestText||"";ui.auditClaimText=claim||ui.auditClaimText||"";
- copyText(auditReportText()+"\n\n【詳しい監査】\n"+auditAdvice(ui.auditResult).join("\n"));
- toast("セットでコピーしました");
-}
-function auditCopySimple(){
- const req=($("audit-request")||{}).value||"",claim=($("audit-claim2")||{}).value||"";
- ui.auditRequestText=req||ui.auditRequestText||"";ui.auditClaimText=claim||ui.auditClaimText||"";copyText(auditReportText());
- toast("コピーしました");
-}
 function kaigishitsuHTML(){
  const tags=["アイコン追加","レイアウト調整","不具合報告","使い勝手改善"];
  const notes=UPDATE_HISTORY.slice(0,3).map(u=>'<div class="card"><b>'+esc(u[1])+'</b> <small>'+esc(u[0])+'</small><p>'+esc(u[2])+'</p></div>').join("");
@@ -13313,7 +13269,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月27日","v10.40.332","実機監査FAIL12件を修正（食事行の副題短縮と半端な改行判定を文字ブロック単位に是正、残高パネルをシートより上の重なり順に）"],["2026年12月27日","v10.40.331","実機監査FAIL54件を修正（半端な改行・運動シート出口左上・文字サイズ・夜のシート背景、背景レイヤーの誤検知を監査で是正）"],["2026年12月27日","v10.40.330","保存永続化の誤りを直し、全入口・復元経路・鍵保護の実動作検査とカテゴリ色の変数化を追加した"],["2026年12月27日","v10.40.329","監査にシート中身・キャンセル不変・古い選択残存・文字切れ/縦折れ/二重表示/半端な改行・アイコンコントラスト・動的遷移の実行時照合を追加した"],["2026年12月27日","v10.40.328","タイトルとボタンの重なりを修正し、機械チェックにタイトル重なり・固定要素が隠す検査を追加した"],["2026年12月27日","v10.40.327","戻る・閉じるのない画面で出られなくなる問題を修正し、機械チェックに出口検査を追加した"], ["2026年12月27日","v10.40.326","予定追加シートの色ボタンが楕円に伸びる問題を直し、機械チェックに丸ボタンの縦横比検査を追加した"],["2026年12月27日","v10.40.325","未使用関数を削除し、機械チェックの未測定警告の文言を実態に合わせた"],["2026年12月27日","v10.40.324","機械チェック残り（単位文字・select高さ・chip幅・夜の色）を修正"],["2026年12月27日","v10.40.323","機械チェックFAIL共通部品を修正"],["2026年12月27日","v10.40.322","？ボタンのコントラストを直した"],["2026年12月27日","v10.40.321","監査に静的検査と公開前ゲートを追加し、実動作・機械チェック・静的検査を1つに統合した"],
+ ["2026年12月27日","v10.40.333","監査室をブラウザチェックのみに整理した（まりお作業・モコからの報告書タブを削除）"],["2026年12月27日","v10.40.332","実機監査FAIL12件を修正（食事行の副題短縮と半端な改行判定を文字ブロック単位に是正、残高パネルをシートより上の重なり順に）"],["2026年12月27日","v10.40.331","実機監査FAIL54件を修正（半端な改行・運動シート出口左上・文字サイズ・夜のシート背景、背景レイヤーの誤検知を監査で是正）"],["2026年12月27日","v10.40.330","保存永続化の誤りを直し、全入口・復元経路・鍵保護の実動作検査とカテゴリ色の変数化を追加した"],["2026年12月27日","v10.40.329","監査にシート中身・キャンセル不変・古い選択残存・文字切れ/縦折れ/二重表示/半端な改行・アイコンコントラスト・動的遷移の実行時照合を追加した"],["2026年12月27日","v10.40.328","タイトルとボタンの重なりを修正し、機械チェックにタイトル重なり・固定要素が隠す検査を追加した"],["2026年12月27日","v10.40.327","戻る・閉じるのない画面で出られなくなる問題を修正し、機械チェックに出口検査を追加した"], ["2026年12月27日","v10.40.326","予定追加シートの色ボタンが楕円に伸びる問題を直し、機械チェックに丸ボタンの縦横比検査を追加した"],["2026年12月27日","v10.40.325","未使用関数を削除し、機械チェックの未測定警告の文言を実態に合わせた"],["2026年12月27日","v10.40.324","機械チェック残り（単位文字・select高さ・chip幅・夜の色）を修正"],["2026年12月27日","v10.40.323","機械チェックFAIL共通部品を修正"],["2026年12月27日","v10.40.322","？ボタンのコントラストを直した"],["2026年12月27日","v10.40.321","監査に静的検査と公開前ゲートを追加し、実動作・機械チェック・静的検査を1つに統合した"],
  ["2026年12月27日","v10.40.320","機械チェックを全画面・シート・夜モードへ広げ、コントラスト4.5・タップ44px・文字16pxを測るようにした"],
  ["2026年12月27日","v10.40.319","監査の実動作チェックを予定・食事・運動・メモ・連絡帳と保存復元へ広げた"],
  ["2026年12月27日","v10.40.318","監査室にお金の実動作チェック試作を追加した"],
