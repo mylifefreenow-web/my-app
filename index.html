@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.277";
+const APP_VERSION="v10.40.278";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12939,6 +12939,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.278","通知を開閉にした"],
  ["2026年12月26日","v10.40.277","鍵表示を直した"],
  ["2026年12月26日","v10.40.276","鍵を初期化で消えないようにした"],
  ["2026年12月26日","v10.40.275","プレビューをメニューの下にした"],
@@ -13812,7 +13813,7 @@ setTimeout(()=>{try{importShoppingQueue(false)}catch(e){}},3000);
 function notifySettingsHTML(){
  const p=notifyPrefs();
  const perm=("Notification" in window)?Notification.permission:"unsupported";
- let h='<div class="set-group">通知</div>';
+ let h='<details class="acc set-acc"><summary>通知</summary><div class="inner">';
  h+='<div class="card"><p class="muted">予定の通知は前日・1時間前・30分前・10分前です。まず予定だけテストします。</p>';
  try{if(!data.notifyKey)data.notifyKey=localStorage.getItem("mylife-notify-key")||"";if(!data.linkKey)data.linkKey=localStorage.getItem("mylife-link-key")||""}catch(e){}
  h+='<p class="muted">予定の自動通知には鍵が必要です。スマホの中だけに保存します。</p><div class="row"><input id="notify-key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc;flex:1" placeholder="os_v2_app_…" value="'+esc(data.notifyKey||"")+'"><button type="button" class="btn" onclick="saveNotifyKey()">保存</button></div>';
@@ -13824,7 +13825,7 @@ function notifySettingsHTML(){
  });
  h+='<p class="muted">買い物メモ連携の鍵（スマホの中だけに保存します）</p><div class="row"><input id="link-key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc;flex:1" placeholder="github_pat_…" value="'+esc(data.linkKey||"")+'"><button type="button" class="btn" onclick="saveLinkKey()">保存</button></div>';
  h+='<div class="btns"><button type="button" class="btn" onclick="testLink()">接続テスト</button><button type="button" class="btn" onclick="importShoppingQueue(true)">買い物を取り込む</button></div>';
- return h+'</div>';
+ return h+'</div></div></details>';
 }
 function settingsHTML(){
  let h=headerHTML(ui.buttonPage?"ボタンの設定":ui.profilePage?"プロフィール":"設定");
