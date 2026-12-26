@@ -4155,7 +4155,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.225";
+const APP_VERSION="v10.40.226";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12899,6 +12899,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.226","初期化後に空ホーム案内が出るようにした"],
  ["2026年12月26日","v10.40.225","空ホームで左上とウィジェットを光らせた"],
  ["2026年12月26日","v10.40.224","空ホームで設定とウィジェットを光らせた"],
  ["2026年12月26日","v10.40.223","初期化時はドック以外OFFにした"],
@@ -13854,7 +13855,7 @@ async function restoreFromIDB(){
 }
 async function deleteAll(){const n=alive(data.transactions).length+alive(data.meals).length+alive(data.exLogs).length+alive(data.schedules).length+alive(data.notes).length+alive(data.todos).length+alive(data.contacts).length+alive(data.weights).length+Object.keys(data.water||{}).length+alive(data.sleepLogs).length+alive(data.debt.payments).length+alive(data.savings.items).length+alive(data.debits).length;if(!cfm("すべての記録（約"+n+"件）を完全に削除しますか？元に戻せません。",()=>deleteAll()))return;
  if(!cfm("最終確認です。本当に削除してよいですか？\nこの操作は取り消せません。",()=>deleteAll()))return;
- const keep={display:data.display};data=seed();if(keep.display)data.display=keep.display;ensureFields();
+ const keep={display:data.display};data=seed();if(keep.display)data.display=keep.display;ensureFields();ui._emptyGuideOff=false;
  if(save()===false){render();return}
  try{
   /* 保存中の二重保存が終わってから消す。同じ列に並べるので、
