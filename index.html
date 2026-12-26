@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.281";
+const APP_VERSION="v10.40.282";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -8019,7 +8019,7 @@ function exerciseHTML(){
     +'</small></span><b>'+num(e.kcal)+'kcal</b><span class="chev">›</span></div>'}).join("")
   :emptyHTML("まだ運動の記録がありません。下の＋から記録できます。");
  h+="</div>";
- h+=homeWaterHTML(ui.exDate,true); /* v10.28.201: ホームと同じ水ウィジェット（同じ記録なので連動） */
+ h+=homeWaterHTML(ui.exDate,true)+'<p class="muted">通知は9・11・13・15・17・19・21時</p>'; /* v10.28.201: ホームと同じ水ウィジェット（同じ記録なので連動） */
  const avg7=Math.round([...Array(7)].map((_,i)=>exKcalOn(addDays(today(),-i))).reduce((a,b)=>a+b,0)/7);
  const st7=alive(data.exLogs).filter(e=>e.kind==="strength"&&validExLog(e)&&e.date>addDays(today(),-7)&&e.date<=today());
  const stReps=st7.reduce((sum,e)=>sum+(Number(e.reps)||0)*(Number(e.sets)||0),0);
@@ -12939,6 +12939,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.282","水バー下に通知時刻"],
  ["2026年12月26日","v10.40.281","水の通知を作った"],
  ["2026年12月26日","v10.40.280","ボタンの行を揃えた"],
  ["2026年12月26日","v10.40.279","設定の一言を消した"],
