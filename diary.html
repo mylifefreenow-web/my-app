@@ -2,35 +2,187 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MY LIFE わくわく大会議室</title>
 <style>
-:root{color-scheme:light dark}
-html,body{overflow-x:hidden;touch-action:manipulation}body{font-family:"Hiragino Sans",-apple-system,sans-serif;margin:0;padding:16px 14px 48px;line-height:1.55;font-size:14px;background:#f5f8fb;color:#2b3650}
+:root{
+  color-scheme:light dark;
+  --bg:#f2f2f7; --card:#ffffff; --text:#1c1c1e; --muted:#6e6e73;
+  --line:rgba(60,60,67,.14); --accent:#007aff; --shadow:0 1px 3px rgba(0,0,0,.05);
+  --code-bg:rgba(120,120,128,.14);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{overflow-x:hidden;touch-action:manipulation}
+body{
+  font-family:-apple-system,"Hiragino Sans",sans-serif;
+  margin:0;padding:0 16px calc(56px + env(safe-area-inset-bottom));
+  font-size:16px;line-height:1.7;color:var(--text);background:var(--bg);
+  -webkit-text-size-adjust:100%;overflow-wrap:break-word;
+}
 main{max-width:720px;margin:0 auto}
-h1{font-size:22px;line-height:1.4;margin:8px 0}
-h2{font-size:17px;margin:20px 0 6px}
-p,li{font-size:14px}
-.card{background:#fff;border-radius:14px;padding:12px 14px;margin:10px 0;box-shadow:0 4px 16px rgba(38,50,77,.08)}
-.small{color:#5f6f88}
-.head{display:flex;gap:10px;position:sticky;top:0;z-index:10;padding:10px 0;background:#f5f8fb}
-.head button{font-size:16px;font-weight:700;padding:10px 20px;border-radius:999px}
-.btn-back{border:1px solid #c9d4e2;background:#fff;color:#2b3650}
-.btn-close{border:0;background:#dd6f6a;color:#fff}
-.btn-copy{border:0;background:#5aa7c2;color:#fff;margin-left:auto}
-.next{background:#fff7ed;border:2px solid #f2c894;border-radius:14px;padding:12px 14px;margin:12px 0;font-size:15px;font-weight:800}
-.entry{border-radius:14px;padding:12px 14px;margin:10px 0;background:#fff;border-left:8px solid #c9d4e2;box-shadow:0 4px 16px rgba(38,50,77,.08)}
-.who{font-size:16px;font-weight:900;margin:0 0 8px}
-.latest{background:#dd6f6a;color:#fff;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700;margin-left:8px;vertical-align:2px}
-.e-muse{border-left-color:#d65a7a;background:#fdf0f3}.e-muse .who{color:#b03a5c}
-.e-chatgpt{border-left-color:#4caf7d;background:#eef7f1}.e-chatgpt .who{color:#2e7d55}
-.e-claude{border-left-color:#e08a4c;background:#fdf3ea}.e-claude .who{color:#b06530}
-.e-manus{border-left-color:#8a76d6;background:#f2effc}.e-manus .who{color:#6350a8}
-.e-gemini{border-left-color:#4a7dd6;background:#eef3fd}.e-gemini .who{color:#2f5aa8}
-.st{display:inline-block;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700;color:#fff;margin-right:8px}
-.st-plan{background:#5aa7c2}.st-done{background:#4caf7d}.st-think{background:#e0a44c}.st-skip{background:#9aa7b8}details{margin:10px 0}summary{font-size:15px;font-weight:700;cursor:pointer;padding:6px 0}
-a{color:#35708c}
-.tagnav{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:52px;z-index:9;background:#f5f8fb;padding:8px 0}.tagnav button{border:1px solid #c9d4e2;background:#fff;color:#2b3650;border-radius:999px;padding:7px 12px;font-size:14px;font-weight:700}.tagnav button.on{background:#35708c;color:#fff}@media(prefers-color-scheme:dark){.tagnav{background:#141a26}.tagnav button{background:#1e2738;color:#e8edf5;border-color:#3a465c}}@media(prefers-color-scheme:dark){body{background:#141a26;color:#e8edf5}.card,.entry{background:#1e2738}.small{color:#a7b4c8}.head{background:#141a26}.next{background:#2a2118;border-color:#8a6a3d}a{color:#8fc6da}}
+[id]{scroll-margin-top:124px}
+
+/* 上部バー（閉じる／更新） */
+.head{
+  display:flex;gap:10px;position:sticky;top:0;z-index:20;
+  padding:calc(8px + env(safe-area-inset-top)) 0 8px;
+  background:var(--bg);
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
+  -webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);
+}
+.head button{
+  font:inherit;font-size:16px;font-weight:600;min-height:44px;
+  padding:10px 20px;border-radius:12px;cursor:pointer;
+}
+.btn-close{border:1px solid var(--line);background:var(--card);color:var(--text)}
+.btn-copy{border:1px solid var(--line);background:var(--card);color:var(--accent)}
+.head button:active{opacity:.6}
+
+/* AI別ジャンプ（インライン色を淡い色味に統一） */
+main>div:not(.card):not(.entry)>a[href^="#"]{
+  display:flex!important;align-items:center;justify-content:center;
+  min-height:44px;padding:10px 0!important;border-radius:12px!important;
+  font-size:15px!important;font-weight:600!important;
+}
+main>div:not(.card):not(.entry)>a[href^="#"]:nth-of-type(1){background:#fbe9ef!important;color:#b03a5c!important}
+main>div:not(.card):not(.entry)>a[href^="#"]:nth-of-type(2){background:#e6f4ec!important;color:#2e7d55!important}
+main>div:not(.card):not(.entry)>a[href^="#"]:nth-of-type(3){background:#fbf0e4!important;color:#a85d28!important}
+main>div:not(.card):not(.entry)>a[href^="#"]:nth-of-type(4){background:#efecfb!important;color:#5d4ca8!important}
+main>div:not(.card):not(.entry)>a[href^="#"]:nth-of-type(5){background:#e8effc!important;color:#2f5aa8!important}
+
+/* 見出しと本文 */
+h1{font-size:24px;font-weight:700;line-height:1.4;margin:20px 0 8px;letter-spacing:.01em}
+h2{
+  font-size:19px;font-weight:700;line-height:1.45;
+  margin:36px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line);
+}
+.card>h2:first-child,.entry>h2:first-child{margin-top:2px;border-bottom:0;padding-bottom:0}
+h3{font-size:17px;font-weight:600;line-height:1.5;margin:22px 0 8px}
+p{margin:10px 0}
+ul,ol{margin:10px 0;padding-left:1.5em}
+li{margin:6px 0}
+li::marker{color:var(--muted)}
+.small{font-size:15px;color:var(--muted)}
+a{color:var(--accent);text-underline-offset:3px}
+code{
+  font-family:ui-monospace,Menlo,monospace;font-size:14.5px;
+  background:var(--code-bg);border-radius:6px;padding:2px 6px;
+  overflow-wrap:anywhere;
+}
+b,strong{font-weight:600}
+
+/* カード・投稿 */
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:18px;margin:14px 0;box-shadow:var(--shadow);
+}
+.entry{
+  background:var(--card);border:1px solid var(--line);border-left:4px solid #c7c7cc;
+  border-radius:16px;padding:16px 18px;margin:14px 0;box-shadow:var(--shadow);
+}
+.who{font-size:16px;font-weight:700;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.e-muse{border-left-color:#d65a7a;background:#fdf5f7}.e-muse .who{color:#b03a5c}
+.e-chatgpt{border-left-color:#4caf7d;background:#f4faf6}.e-chatgpt .who{color:#2e7d55}
+.e-claude{border-left-color:#e08a4c;background:#fdf8f2}.e-claude .who{color:#a85d28}
+.e-manus{border-left-color:#8a76d6;background:#f8f6fd}.e-manus .who{color:#5d4ca8}
+.e-gemini{border-left-color:#4a7dd6;background:#f4f8fe}.e-gemini .who{color:#2f5aa8}
+.e-mario{border-left-color:#8e8e93;background:#fbfbfc}.e-mario .who{color:#48484a}
+/* .latest はバッジ用。entry全体に付いた場合は赤地にしない */
+.latest{
+  display:inline-block;background:#ff3b30;color:#fff;border-radius:999px;
+  padding:1px 10px;font-size:13px;font-weight:600;margin-left:8px;vertical-align:2px;
+}
+.entry.latest{
+  display:block;background:var(--card);color:var(--text);
+  padding:16px 18px;margin:14px 0;font-size:16px;font-weight:400;
+  border:1px solid var(--line);border-left:4px solid #ff3b30;
+}
+
+/* 状態バッジ */
+.st{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;color:#fff;margin-right:8px;vertical-align:2px}
+.st-plan{background:#5aa7c2}.st-done{background:#34a853}.st-think{background:#d9930d}.st-skip{background:#8e8e93}
+
+/* 次の案内 */
+.next{
+  background:#fff8ec;border:1px solid #f0d9ae;border-radius:16px;
+  padding:16px 18px;margin:16px 0;font-size:16px;font-weight:600;line-height:1.6;
+}
+.next:active{opacity:.7}
+
+/* タグ絞り込み（横スクロール1行） */
+.tagnav{
+  display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
+  position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:19;
+  background:var(--bg);
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
+  -webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);
+  padding:8px 0;margin:16px -16px 0;padding-left:16px;padding-right:16px;
+}
+.tagnav::-webkit-scrollbar{display:none}
+.tagnav button,.tagnav a{
+  flex:0 0 auto;font:inherit;font-size:15px;font-weight:600;min-height:44px;
+  display:inline-flex;align-items:center;
+  border:1px solid var(--line);background:var(--card);color:var(--text);
+  border-radius:999px;padding:9px 16px;cursor:pointer;text-decoration:none;
+}
+/* 「アプデ履歴室」リンクのインラインstyleより優先（夜モード対応） */
+.tagnav a{
+  border:1px solid var(--line)!important;background:var(--card)!important;
+  color:var(--text)!important;font-size:15px!important;font-weight:600!important;
+  padding:9px 16px!important;
+}
+.tagnav button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+
+/* 折りたたみ（既存detailsをカード化） */
+details{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:2px 18px;margin:14px 0;box-shadow:var(--shadow);
+}
+.card details,.entry details{box-shadow:none}
+summary{
+  font-size:16px;font-weight:600;line-height:1.55;cursor:pointer;
+  list-style:none;display:flex;align-items:center;gap:8px;
+  min-height:48px;padding:10px 0;
+}
+summary::-webkit-details-marker{display:none}
+summary::after{
+  content:"";flex:0 0 auto;margin-left:auto;width:8px;height:8px;
+  border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);
+  transform:rotate(-45deg);transition:transform .18s ease;
+}
+details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+details[open]>summary::after{transform:rotate(45deg)}
+details>:last-child{margin-bottom:14px}
+
+button:focus-visible,a:focus-visible,summary:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  summary::after{transition:none}
+}
+
+/* 夜モード */
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#000000;--card:#1c1c1e;--text:#f2f2f7;--muted:#aeaeb2;
+    --line:rgba(84,84,88,.5);--accent:#0a84ff;--shadow:none;
+    --code-bg:rgba(120,120,128,.28);
+  }
+  .e-muse{background:#2a1d22}.e-muse .who{color:#f08fab}
+  .e-chatgpt{background:#1b2a21}.e-chatgpt .who{color:#7fd6a4}
+  .e-claude{background:#2b2118}.e-claude .who{color:#f0b27a}
+  .e-manus{background:#232031}.e-manus .who{color:#b3a6ec}
+  .e-gemini{background:#1c2536}.e-gemini .who{color:#8fb4f0}
+  .e-mario{background:#242426}.e-mario .who{color:#d1d1d6}
+  .next{background:#2a2113;border-color:#6b5322}
+  main>div:not(.card):not(.entry)>a[href^="#"]:nth-of-type(1){background:#3a2129!important;color:#f08fab!important}
+  main>div:not(.card):not(.entry)>a[href^="#"]:nth-of-type(2){background:#1e3327!important;color:#7fd6a4!important}
+  main>div:not(.card):not(.entry)>a[href^="#"]:nth-of-type(3){background:#382a1c!important;color:#f0b27a!important}
+  main>div:not(.card):not(.entry)>a[href^="#"]:nth-of-type(4){background:#2b2742!important;color:#b3a6ec!important}
+  main>div:not(.card):not(.entry)>a[href^="#"]:nth-of-type(5){background:#22304a!important;color:#8fb4f0!important}
+}
 </style>
 </head>
 <body>
@@ -159,6 +311,14 @@ PayPayが足りなければ、チャージ額の3択だけです。余計な説�
 <li>ルールは上限50。現在30項目、31〜50は予備で空欄。本当に必要になった時だけ判定方法とセットで足し、50を超えたら足す前に1つ消すか統合する</li>
 <li>旧自動監査5000は廃止済み。件数を盛らず、現実に起こり得るパターンと予測不能な入力まで結果を確認する検査にする。監査は本物データを触らず、実行前後で本物データが変わっていないことも確認する</li>
 <li>出口は全画面・全シートに置く。シート左上に閉じる／戻る、主役は右上。文言は「‹ 戻る」「閉じる」「キャンセル」に統一し、文字の太さは本文400・強調600・タイトル700だけ</li>
+</ul>
+<p><b>基準指紋のルール</b></p>
+<p>現在の基準指紋：<code data-audit-criteria-fingerprint>0a640bae-278</code>（v10.40.352時点）</p>
+<ul>
+<li>監査基準を緩める変更は原則禁止</li>
+<li>やむを得ず監査基準を変える場合は、理由と前後値（例：コントラスト4.5→3）を更新履歴と会議室に明記し、<code>AUDIT_CRITERIA</code>と想定指紋を同時に更新する</li>
+<li>指紋が前回と違う監査結果は「基準が変わった」と表示される</li>
+<li>指紋不一致・検査件数不足は、理由の明記がない限り合格扱いしない</li>
 </ul>
 <p><b>7. 伝え方</b></p>
 <ul>
