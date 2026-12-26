@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.298";
+const APP_VERSION="v10.40.299";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12939,6 +12939,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.299","通知設定を縦に詰めた"],
  ["2026年12月26日","v10.40.298","食事通知を朝昼夜順に"],
  ["2026年12月26日","v10.40.297","お金編集で通知再予約"],
  ["2026年12月26日","v10.40.296","通知を全カテゴリ統一"],
@@ -13892,8 +13893,8 @@ function notifySettingsHTML(){
  const perm=("Notification" in window)?Notification.permission:"unsupported";
  try{if(!data.notifyKey)data.notifyKey=localStorage.getItem("mylife-notify-key")||"";if(!data.linkKey)data.linkKey=localStorage.getItem("mylife-link-key")||""}catch(e){}
  const sw=(on,fn)=>'<label class="switch"><input type="checkbox" '+(on?"checked":"")+' onchange="'+fn+'"><span class="track"></span></label>';
- const row=(name,on,fn)=>'<div class="switchrow u-mt12"><span style="flex:1">'+name+'</span>'+sw(on,fn)+'</div>';
- let h='<div class="card">';
+ const row=(name,on,fn)=>'<div class="switchrow" style="margin-top:6px;min-height:44px"><span style="flex:1">'+name+'</span>'+sw(on,fn)+'</div>';
+ let h='<div class="card" style="padding:10px 14px">';
  h+='<p class="muted">いまの許可：'+(perm==="granted"?"許可済み":perm==="denied"?"拒否されています":"まだ許可していません")+'</p>';
  h+='<button type="button" class="btn primary full" onclick="requestNotifyPermission(this)">'+(perm==="granted"?"通知を登録し直す":"通知を許可する")+'</button>';
  NOTIFY_CATS.forEach(([id,name])=>{
