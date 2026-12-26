@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.304";
+const APP_VERSION="v10.40.305";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12938,6 +12938,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.305","週間リセット表示を見やすくした"],
  ["2026年12月26日","v10.40.304","app週間リセット基準を直した"],
  ["2026年12月26日","v10.40.303","日付跨ぎを短くした"],
  ["2026年12月26日","v10.40.302","バッジをアイコン右上へ"],
@@ -13683,8 +13684,8 @@ function weeklyResetLabel(nowMs,kind){
  const hours=Math.floor((diff%(24*60*60*1000))/(60*60*1000));
  const mins=Math.floor((diff%(60*60*1000))/(60*1000));
  const remain=days>0?"あと"+days+"日"+hours+"時間":hours>0?"あと"+hours+"時間"+mins+"分":"あと"+mins+"分";
- return "週間リセットは"+(d.getMonth()+1)+"月"+d.getDate()+"日（"+youbi+"）"
-  +String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")
+ return (d.getMonth()+1)+"月"+d.getDate()+"日（"+youbi+"）"
+  +d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")
   +"（"+remain+"）";
 }
 const csvTestFiles={bank:null,paypay:null};
@@ -13925,9 +13926,9 @@ function settingsHTML(){
  let h=headerHTML(ui.buttonPage?"ボタンの設定":ui.notifyPage?"通知設定":ui.profilePage?"プロフィール":"設定");
  if(ui.buttonPage)return h+buttonSettingsHTML();
  if(ui.notifyPage)return h+'<div class="btns"><button type="button" class="btn" onclick="ui.notifyPage=false;render()">‹ 設定に戻る</button></div>'+notifySettingsHTML();
- if(!ui.profilePage)h+='<div class="card"><p class="title-18-strong">● museアプリ版 '+esc(weeklyResetLabel())+'</p>'
-  +'<p class="title-18-strong">● web版muse '+esc(weeklyResetLabel(null,"web"))+'</p><div class="btns"><button type="button" class="btn" onclick="editWeeklyReset(\'app\')">編集</button><button type="button" class="btn" onclick="pasteWeeklyReset(\'app\')">コピペ</button><button type="button" class="btn" onclick="editWeeklyReset(\'web\')">編集</button><button type="button" class="btn" onclick="pasteWeeklyReset(\'web\')">コピペ</button></div>'
-  +'<p class="muted note-top">museの週間リセットです。毎週、同じ曜日と時刻に自動で進みます。</p></div>';
+ if(!ui.profilePage)h+='<div class="card"><p class="title-18-strong">モコ（app）<br>'+esc(weeklyResetLabel())+'</p>'
+  +'<p class="title-18-strong">モコ（web）<br>'+esc(weeklyResetLabel(null,"web"))+'</p><div class="btns"><button type="button" class="btn" onclick="editWeeklyReset(\'app\')">編集</button><button type="button" class="btn" onclick="pasteWeeklyReset(\'app\')">コピペ</button><button type="button" class="btn" onclick="editWeeklyReset(\'web\')">編集</button><button type="button" class="btn" onclick="pasteWeeklyReset(\'web\')">コピペ</button></div>'
+  +'<p class="muted note-top">週間リセットです。時刻はずれることがあります。</p></div>';
  const p=data.profile;
 
  if(ui.profilePage)h+='<details class="acc" open><summary>プロフィールと体重'+helpBtn("settingsProfile")+'</summary><div class="inner">'+helpBox("settingsProfile")
