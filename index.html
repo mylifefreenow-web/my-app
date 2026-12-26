@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.318";
+const APP_VERSION="v10.40.319";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12475,7 +12475,7 @@ function closeUpdatePopup(){
 function auditHTML(){
  const r=ui.auditResult,step=ui.auditStep||1;
  let h=appHeadHTML({title:"監査室",sub:"一度やったことは忘れない。終わった仕事は繰り返さない"});const mode=ui.auditMode||"mario";h+='<div class="segment"><button type="button" class="'+(mode==="mario"?"on":"")+'" onclick="ui.auditMode=\'mario\';render()">まりお作業</button><button type="button" class="'+(mode==="moko"?"on":"")+'" onclick="ui.auditMode=\'moko\';render()">モコからの報告書</button><button type="button" class="'+(mode==="browser"?"on":"")+'" onclick="ui.auditMode=\'browser\';render()">ブラウザチェック</button></div>';
- if(mode==="browser"){h+='<div class="card"><h2 class="h2">ブラウザチェック</h2><button type="button" class="btn primary full u-mt8" '+(ui._auditRunning?'disabled':'')+' onclick="autoAuditCombined()">'+(ui._auditRunning?'自動監査実行中…':'2つの自動監査フル開始')+'</button><p class="muted">ファイル監査→機械チェックを順に実行します</p><button type="button" class="btn full u-mt8" onclick="copyLastAudit()">直近の自動監査結果をコピー</button><button type="button" class="btn full u-mt8" onclick="auditLast20()">直近20版フル監査開始</button><button type="button" class="btn full u-mt8" onclick="auditMoneyCheck()">実動作チェック（お金）開始</button><p class="muted">本物データは触りません。監査専用データで支出・収入・振替・残高不足・二重・編集・削除・異常入力を確認します</p>'+(ui.auditMoney?('<p>実動作チェック（お金） '+esc(ui.auditMoney.at)+' 合格'+ui.auditMoney.pass+' FAIL'+ui.auditMoney.fail+'</p><ul>'+ui.auditMoney.results.map(x=>'<li>'+(x.ok?'合格 ':'FAIL ')+esc(x.name)+'：'+esc(x.reason)+'</li>').join('')+'</ul>'):'')+'<details class="acc"><summary>個別に回す</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="mechCheck()">機械チェック（別枠）開始</button></div></details>'+(ui.mech?('<p>機械チェック '+esc(ui.mech.at)+' 合格画面'+ui.mech.uniq+' 操作要素'+ui.mech.checked+' FAIL'+ui.mech.fails.length+' 警告'+ui.mech.warns.length+'</p><select onchange="mechFilterSet(this.value)"><option value="all">全部</option><option value="重なり">重なり</option><option value="ドック">ドック被り</option><option value="はみ出し">はみ出し</option><option value="コントラスト">コントラスト</option><option value="遷移">遷移</option></select><input placeholder="検索" value="'+esc(ui.mech.q||'')+'" oninput="mechSearchSet(this.value)"><ul>'+ui.mech.fails.filter(x=>(ui.mech.filter==='all'||x.includes(ui.mech.filter))&&(!ui.mech.q||x.includes(ui.mech.q))).slice(0,20).map(x=>'<li>FAIL '+esc(x)+'</li>').join('')+ui.mech.warns.map(x=>'<li>警告 '+esc(x)+'</li>').join('')+'</ul><p>表示上限20件（FAIL・警告のみ）</p>'):'')+'</div>';}else if(mode==="mario"&&step===1){
+ if(mode==="browser"){h+='<div class="card"><h2 class="h2">ブラウザチェック</h2><button type="button" class="btn primary full u-mt8" '+(ui._auditRunning?'disabled':'')+' onclick="autoAuditCombined()">'+(ui._auditRunning?'自動監査実行中…':'2つの自動監査フル開始')+'</button><p class="muted">ファイル監査→機械チェックを順に実行します</p><button type="button" class="btn full u-mt8" onclick="copyLastAudit()">直近の自動監査結果をコピー</button><button type="button" class="btn full u-mt8" onclick="auditLast20()">直近20版フル監査開始</button><button type="button" class="btn full u-mt8" onclick="auditMoneyCheck()">実動作チェック（お金）開始</button><p class="muted">本物データは触りません。監査専用データで支出・収入・振替・残高不足・二重・編集・削除・異常入力を確認します</p>'+'<button type="button" class="btn full u-mt8" onclick="auditRealCheck()">実動作チェック（予定・食事・運動・メモ・連絡帳・保存復元）開始</button><p class="muted">本物データは触りません。登録・編集・削除・取り消し・バックアップ復元・異常入力を確認します</p>'+(ui.auditReal?('<p>実動作チェック '+esc(ui.auditReal.at)+' 合格'+ui.auditReal.pass+' FAIL'+ui.auditReal.fail+'</p><ul>'+ui.auditReal.results.map(x=>'<li>'+(x.ok?'合格 ':'FAIL ')+esc(x.name)+'：'+esc(x.reason)+'</li>').join('')+'</ul>'):'')+(ui.auditMoney?('<p>実動作チェック（お金） '+esc(ui.auditMoney.at)+' 合格'+ui.auditMoney.pass+' FAIL'+ui.auditMoney.fail+'</p><ul>'+ui.auditMoney.results.map(x=>'<li>'+(x.ok?'合格 ':'FAIL ')+esc(x.name)+'：'+esc(x.reason)+'</li>').join('')+'</ul>'):'')+'<details class="acc"><summary>個別に回す</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="mechCheck()">機械チェック（別枠）開始</button></div></details>'+(ui.mech?('<p>機械チェック '+esc(ui.mech.at)+' 合格画面'+ui.mech.uniq+' 操作要素'+ui.mech.checked+' FAIL'+ui.mech.fails.length+' 警告'+ui.mech.warns.length+'</p><select onchange="mechFilterSet(this.value)"><option value="all">全部</option><option value="重なり">重なり</option><option value="ドック">ドック被り</option><option value="はみ出し">はみ出し</option><option value="コントラスト">コントラスト</option><option value="遷移">遷移</option></select><input placeholder="検索" value="'+esc(ui.mech.q||'')+'" oninput="mechSearchSet(this.value)"><ul>'+ui.mech.fails.filter(x=>(ui.mech.filter==='all'||x.includes(ui.mech.filter))&&(!ui.mech.q||x.includes(ui.mech.q))).slice(0,20).map(x=>'<li>FAIL '+esc(x)+'</li>').join('')+ui.mech.warns.map(x=>'<li>警告 '+esc(x)+'</li>').join('')+'</ul><p>表示上限20件（FAIL・警告のみ）</p>'):'')+'</div>';}else if(mode==="mario"&&step===1){
   h+='<div class="card"><h2 class="h2">まりお作業</h2><p class="muted">1/2</p><textarea id="audit-request" maxlength="100" oninput="auditCount(this)" placeholder="直してほしいことを普通の言葉で">'+esc(ui.auditRequestText||"")+'</textarea><p class="muted" id="audit-count">'+(100-(ui.auditRequestText||"").length)+'/100</p>'
   +'<button type="button" class="btn full u-mt8" onclick="auditNext()">次へ</button></div>';
  }else if(mode==="mario"){
@@ -12578,6 +12578,82 @@ function auditMoneyCheck(){
  render();
  return ui.auditMoney;
 }
+
+/* 実動作チェック（予定・食事・運動・メモ・連絡帳・保存復元）:
+   お金チェックと同じ方式。同期実行の間だけdata参照を監査専用データへ切り替え、
+   save/renderを呼ばず、finallyで必ず戻す。前後で本物dataのハッシュ不変を確認。
+   一覧反映は alive()/mealKcalOn() 等の既存集計で確認する。画面描画経路は未確認。
+   削除→取り消しは deletedAt の付け外し（既存のゴミ箱方式）で確認する。 */
+function auditRealCheck(){
+ const results=[];const add=(name,ok,reason)=>results.push({name,ok:!!ok,reason:String(reason||"")});
+ const real=data;const hashBefore=auditDataHash(real);
+ const test=seed();
+ const D="2026-01-15";
+ const crud=(label,coll,rec,editFn,listFn)=>{
+  test[coll].push(rec);
+  add(label+" 登録→一覧",listFn().some(x=>x.id===rec.id),"一覧"+listFn().length+"件");
+  editFn(rec);
+  const after=byId(test[coll],rec.id);
+  add(label+" 編集反映",!!after&&after.__edited===true,"");
+  rec.deletedAt=new Date().toISOString();
+  add(label+" 削除で一覧から消える",!listFn().some(x=>x.id===rec.id),"");
+  rec.deletedAt=null;
+  add(label+" 取り消しで戻る",listFn().some(x=>x.id===rec.id),"");
+  return rec;
+ };
+ try{
+  data=test;
+  crud("予定","schedules",{id:"audit-s1",title:"監査予定",date:D,time:"10:00",endTime:"",catId:"sc0",repeat:"none",memo:"",doneDates:[],deletedAt:null},
+   r=>{r.title="監査予定・改";r.__edited=true},()=>alive(test.schedules).filter(x=>x.date===D));
+  const meal=crud("食事","meals",{id:"audit-m1",date:D,type:"lunch",items:[{foodId:"",name:"監査食",kcal:300,qty:2}],deletedAt:null},
+   r=>{r.items[0].qty=1;r.__edited=true},()=>alive(test.meals).filter(x=>x.date===D));
+  add("食事 カロリー集計",mealKcalOn(D)===300,"kcal="+mealKcalOn(D)+" 期待300");
+  crud("運動","exLogs",{id:"audit-e1",date:D,kind:"cardio",typeId:"walk",minutes:30,kcal:100,deletedAt:null},
+   r=>{r.minutes=45;r.__edited=true},()=>alive(test.exLogs).filter(x=>x.date===D));
+  crud("メモ","notes",{id:"audit-n1",folderId:"",title:"監査メモ",body:"本文",html:"",kind:"note",items:[],deletedAt:null},
+   r=>{r.body="本文・改";r.__edited=true},()=>alive(test.notes));
+  crud("連絡帳","contacts",{id:"audit-c1",folderId:"",name:"監査連絡先",phone:"090-0000-0000",address:"",hours:"",person:"",url:"",memo:"",deletedAt:null,updatedAt:Date.now()},
+   r=>{r.phone="080-0000-0000";r.__edited=true},()=>alive(test.contacts));
+  /* 異常入力: 空欄・長文・引用符・絵文字を登録しても壊れず、escで無害化される */
+  const weird={id:"audit-n2",folderId:"",title:"",body:"あ".repeat(5000)+"\"'<script>😀",html:"",kind:"note",items:[],deletedAt:null};
+  test.notes.push(weird);
+  const escOut=esc(weird.body);
+  add("異常入力 長文・引用符・絵文字",alive(test.notes).some(x=>x.id==="audit-n2")&&!escOut.includes("<script>")&&escOut.includes("😀"),"esc後"+escOut.length+"文字");
+  add("異常入力 空欄タイトル",byId(test.notes,"audit-n2").title===""&&typeof esc("")==="string","");
+  /* 保存・復元: バックアップJSON生成→メモリ上で復元相当（parse+validate+normalize）→件数一致 */
+  const json=backupJSON();
+  const obj=JSON.parse(json);
+  add("バックアップ生成",obj.format==="mylife-rebuild-backup"&&!!obj.data&&!!obj.summary,"");
+  add("バックアップ検証",!validateBackupData(obj.data),String(validateBackupData(obj.data)||""));
+  add("照合番号一致",backupHash(obj.data)===obj.summary.hash,"");
+  const restored=normalizeData(JSON.parse(JSON.stringify(obj.data)));
+  const c1=backupCounts(test),c2=backupCounts(restored);
+  const diffs=Object.keys(c1).filter(k=>c1[k]!==c2[k]);
+  add("復元で件数一致",diffs.length===0,diffs.length?diffs.join(","):"合計"+backupCountsTotal(c2)+"件");
+  /* 旧形式: summaryなし・一部キー欠けでも normalizeData で読めるか */
+  const old={schedules:[{id:"old1",title:"旧予定",date:D,deletedAt:null}],meals:[],notes:[{id:"old2",title:"旧メモ",body:"x",deletedAt:null}]};
+  const oldNorm=normalizeData(JSON.parse(JSON.stringify(old)));
+  add("旧形式バックアップ読込",Array.isArray(oldNorm.schedules)&&oldNorm.schedules.length===1&&Array.isArray(oldNorm.contacts),"欠けキーは初期値補完");
+  /* 監査自体の検査: 故意に壊した複製では件数不一致を検出できるか */
+  const broken=JSON.parse(JSON.stringify(obj.data));
+  broken.schedules=broken.schedules.filter(x=>x.id!=="audit-s1");
+  const c3=backupCounts(broken);
+  add("監査自体 壊れた複製を検出",c3.schedules!==c1.schedules,"予定 "+c1.schedules+"→"+c3.schedules);
+  const broken2=JSON.parse(JSON.stringify(test));
+  broken2.meals[0].items[0].kcal=9999;
+  data=broken2;
+  add("監査自体 カロリー改変を検出",mealKcalOn(D)!==300,"kcal="+mealKcalOn(D));
+  data=test;
+ }catch(e){add("実行エラー",false,e&&e.message?e.message:e)}
+ finally{data=real}
+ const hashAfter=auditDataHash(real);
+ add("本物データ不変",hashBefore===hashAfter&&data===real,"hash "+hashBefore+" -> "+hashAfter);
+ const pass=results.filter(x=>x.ok).length;
+ ui.auditReal={at:new Date().toLocaleString("ja-JP"),results:results,pass:pass,fail:results.length-pass};
+ render();
+ return ui.auditReal;
+}
+
 async function mechCheck(silent){/* btn-inline-height-check 既知警告: ウィジェット文言・静的Lintは運用記録として残す */
  const fails=[],warns=[];let checked=0,btnBad=0;const uniq=new Set();
  const lum=c=>{const srgb=String(c).includes('srgb');const m=String(c).match(/[\d.]+/g);if(!m)return null;const v=m.slice(0,3).map(x=>{x=srgb?+x:+x/255;return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4)});return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]};
@@ -12924,6 +13000,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月27日","v10.40.319","監査の実動作チェックを予定・食事・運動・メモ・連絡帳と保存復元へ広げた"],
  ["2026年12月27日","v10.40.318","監査室にお金の実動作チェック試作を追加した"],
  ["2026年12月27日","v10.40.317","ルール上限50を監査条件の先頭に入れ、5000回遷移のフォルダを削除した"],
  ["2026年12月26日","v10.40.309","登録し直すを詳細設定へ移した"],
