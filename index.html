@@ -4043,7 +4043,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.350";
+const APP_VERSION="v10.40.351";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12434,7 +12434,12 @@ function auditFilterSet(v){if(ui._auditRunning)return;ui.auditFilter=v;render()}
 let __wakeLock=null,__autoAuditLog=[],__lastAuditText=(()=>{try{return localStorage.getItem(KEY+'-audit-last-text')||''}catch(e){return ''}})(),__lastAggObj=null,__lastAuditResult=null,__lastAuditLogTag='',__lastAuditResults=[];
 /* 静的Lint基準値（v10.40.340時点の現在の数）。増えたらFAIL。直したら基準も下げること。
    cssColor=style内の直書きカラー件数、important=全体の件数、inline=インライン指定の件数 */
-const AUDIT_LINT_BASELINE={cssColor:219,important:146,inline:68};
+/* 監査基準値の集約（保険）: ここ以外で基準を変えない。変える場合は理由と前後値を更新履歴・会議室に明記し、
+   下の想定指紋も更新すること。指紋が想定と違えば静的検査FAIL、前回実行と違えば結果冒頭に「基準が変わった」と出る */
+const AUDIT_CRITERIA=Object.freeze({contrastText:4.5,contrastLarge:3,contrastIcon:3,tapMin:44,fontMin:16,cardGapMin:7.5,cardGapMax:32,lint:Object.freeze({cssColor:219,important:146,inline:68,zIndex:61,fixedAbsolute:58}),counts:Object.freeze({money:10,real:53,mechScreens:83,tutorial:21,realPatterns:248})});
+const AUDIT_CRITERIA_FINGERPRINT_EXPECTED="d6da35f3-278";
+function auditCriteriaFingerprint(c){const t=JSON.stringify(c||AUDIT_CRITERIA);let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")+"-"+t.length}
+const AUDIT_LINT_BASELINE=AUDIT_CRITERIA.lint;
 /* 重複IDの既知例外（理由付き）。ここにない静的重複IDはFAIL */
 const AUDIT_DUP_ID_EXCEPTIONS={"mm-url-open":"編集画面と表示画面で別画面・条件分岐のため同時表示なし"};
 function formatAuditLog(results){const lines=['<AUDIT_LOG>','注記: save範囲はフォルダ完了保存まで含む（ステップ最終行より+1になる）'];let prevEnd=null;for(const r of results){const start=(r.saveSeq&&r.saveSeq[0]!=null)?r.saveSeq[0]:'-',end=(r.saveSeq&&r.saveSeq.length&&r.saveSeq[r.saveSeq.length-1]!=null)?r.saveSeq[r.saveSeq.length-1]:'-';const gap=(prevEnd!==null&&typeof start==='number'&&start-prevEnd!==1)?('prev+'+(start-prevEnd)):'none';const st=r.stopped?'STOP':(r.errors&&r.errors.length)?'FAIL':(r.warnings&&r.warnings.length)?'WARN':'OK';lines.push('['+r.folder+'] '+st+' '+r.done+'/'+r.total+' err='+((r.errors||[]).length)+' warn='+((r.warnings||[]).length)+' save='+start+'..'+end+' gap='+gap+' last='+(r.lastTransition||'-'));if(gap!=='none')lines.push('  GAP: '+start+' vs '+prevEnd);(r.errors||[]).forEach(e=>lines.push('  ERR: '+e));(r.warnings||[]).forEach(w=>lines.push('  WARN: '+w));if(typeof end==='number')prevEnd=end;}lines.push('</AUDIT_LOG>');return lines.join('\n')}
@@ -12716,6 +12721,11 @@ async function auditRealCheck(){
   broken2.meals[0].items[0].kcal=9999;
   data=broken2;
   add("監査自体 カロリー改変を検出",mealKcalOn(D)!==300,"kcal="+mealKcalOn(D));
+  add("監査自体 基準指紋が想定と一致",auditCriteriaFingerprint()===AUDIT_CRITERIA_FINGERPRINT_EXPECTED,"指紋 "+auditCriteriaFingerprint());
+  const __brokenCrit=JSON.parse(JSON.stringify(AUDIT_CRITERIA));__brokenCrit.contrastText=3;__brokenCrit.tapMin=32;
+  add("監査自体 緩めた基準を検出",auditCriteriaFingerprint(__brokenCrit)!==AUDIT_CRITERIA_FINGERPRINT_EXPECTED,"緩めた複製の指紋 "+auditCriteriaFingerprint(__brokenCrit));
+  const __brokenCrit2=JSON.parse(JSON.stringify(AUDIT_CRITERIA));__brokenCrit2.counts.realPatterns=100;__brokenCrit2.lint.cssColor=999;
+  add("監査自体 件数・Lint基準の改変を検出",auditCriteriaFingerprint(__brokenCrit2)!==AUDIT_CRITERIA_FINGERPRINT_EXPECTED,"改変した複製の指紋 "+auditCriteriaFingerprint(__brokenCrit2));
   data=test;
  }catch(e){add("実行エラー",false,e&&e.message?e.message:e)}
  finally{data=real;auditDialogGuardEnd()}
@@ -13649,7 +13659,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   els.forEach(e=>{const r=e.getBoundingClientRect();if(e.closest('.scrollrow'))return; /* 横スクロール容器内はスクロールで到達できるため、はみ出し対象外 */ if(r.right>innerWidth+1||r.left<-1)fails.push(label+': はみ出し '+(e.innerText||e.tagName).trim().slice(0,20)+' right='+Math.round(r.right)+'/'+innerWidth)});
   for(let i=0;i<els.length;i++)for(let j=i+1;j<els.length;j++){const a=els[i],b=els[j];if(a.contains(b)||b.contains(a))continue;const __nav=document.getElementById('nav');if(__nav&&(__nav.contains(a)!==__nav.contains(b)))continue;if(a.classList.contains('back-fab')||b.classList.contains('back-fab')||a.classList.contains('todo-addbtn')||b.classList.contains('todo-addbtn')||a.classList.contains('todo-trashbtn')||b.classList.contains('todo-trashbtn'))continue;const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();const ox=Math.min(ra.right,rb.right)-Math.max(ra.left,rb.left),oy=Math.min(ra.bottom,rb.bottom)-Math.max(ra.top,rb.top);if(ox>8&&oy>8)fails.push(label+': 重なり '+(a.innerText||'').trim().slice(0,16)+'['+a.className+'] × '+(b.innerText||'').trim().slice(0,16)+'['+b.tagName+'.'+b.className+' '+(b.getAttribute('onclick')||'').slice(0,40)+']'+' '+Math.round(ox)+'x'+Math.round(oy))}
   const nav=document.querySelector('nav,.bottom-nav,.app-bottombar,.dock');if(nav){const nr=nav.getBoundingClientRect();els.forEach(e=>{if(nav.contains(e)||e.classList.contains('back-fab'))return;const __pos=getComputedStyle(e).position;if(__pos!=='fixed'&&__pos!=='absolute')return;const r=e.getBoundingClientRect();const ox=Math.min(r.right,nr.right)-Math.max(r.left,nr.left),oy=Math.min(r.bottom,nr.bottom)-Math.max(r.top,nr.top);if(ox>8&&oy>8)fails.push(label+': ドック被り '+(e.innerText||'').trim().slice(0,16))})}
-  const __titles=[...(sheetRoot||document).querySelectorAll('.app-sheet-head b,.app-sheet-head>span:not(.sp),.quickadd-head b,.apphead-title h1,.apphead-title h2,.formhead h2')].filter(e=>{const r=e.getBoundingClientRect(),st=getComputedStyle(e);return r.width>0&&r.height>0&&st.visibility!=='hidden'&&st.display!=='none'});
+  const __titles=[...(sheetRoot||document).querySelectorAll('.app-sheet-head b,.app-sheet-head>span:not(.sp),.quickadd-head b,.apphead-title h1,.apphead-title h2,.formhead h2')].filter(e=>!(e.tagName==='SPAN'&&e.querySelector('b'))).filter(e=>{const r=e.getBoundingClientRect(),st=getComputedStyle(e);return r.width>0&&r.height>0&&st.visibility!=='hidden'&&st.display!=='none'});
   __titles.forEach(t=>{const rt=t.getBoundingClientRect();els.forEach(e=>{if(t.contains(e)||e.contains(t))return;const r=e.getBoundingClientRect();const ox=Math.min(rt.right,r.right)-Math.max(rt.left,r.left),oy=Math.min(rt.bottom,r.bottom)-Math.max(rt.top,r.top);if(ox>4&&oy>4)fails.push(label+': タイトル重なり 「'+(t.innerText||'').trim().slice(0,16)+'」×「'+(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,16)+'」 '+Math.round(ox)+'x'+Math.round(oy))})});
   const __fixed=[...document.querySelectorAll('body *')].filter(e=>{const st=getComputedStyle(e);if(st.position!=='fixed'||st.display==='none'||st.visibility==='hidden'||st.pointerEvents==='none')return false;if(e.closest('.nav,.toast,.celebrate,.tutorial-popup,.empty-guide,.drawer-wrap,.mm-overlay,.app-sheet,.quickadd-full,.fullscreen-top,.fullscreen-panel,.fullscreen-scroll,.photoviewer,.receipt-camera,.update-popup-wrap'))return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0});
   __fixed.forEach(f=>{/* 背景レイヤー(app-sheet-back z-index:69)はシート(z-index:70)の下にあるため隠していない。シートより上にある場合だけFAILにする */ if(f.classList.contains('app-sheet-back')&&sheetRoot&&(parseInt(getComputedStyle(sheetRoot).zIndex,10)||0)>(parseInt(getComputedStyle(f).zIndex,10)||0))return;const rf=f.getBoundingClientRect();[...__titles,...__exitBtns(document)].forEach(t=>{if(f.contains(t)||t.contains(f))return;const rt=t.getBoundingClientRect();if(!(rt.width>0&&rt.height>0))return;const ox=Math.min(rf.right,rt.right)-Math.max(rf.left,rt.left),oy=Math.min(rf.bottom,rt.bottom)-Math.max(rf.top,rt.top);if(ox>4&&oy>4)fails.push(label+': 固定要素が隠す 「'+(f.innerText||f.className||'').toString().trim().slice(0,16)+'」×「'+(t.innerText||'').trim().slice(0,16)+'」 '+Math.round(ox)+'x'+Math.round(oy))})});
@@ -13753,9 +13763,12 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    __titles.filter(e=>__vis(e)&&(e.innerText||'').trim()).forEach(t=>{const ts=getComputedStyle(t),fs=parseFloat(ts.fontSize)||0;
     if(fs<__bodyFs+4)fails.push(label+': iPhone1 タイトルが本文と階層差がない '+fs+'px/本文'+__bodyFs+'px「'+(t.innerText||'').trim().slice(0,12)+'」');
     if((parseInt(ts.fontWeight,10)||400)<700)fails.push(label+': iPhone1 タイトルが太字でない「'+(t.innerText||'').trim().slice(0,12)+'」')});
-   [...scope.querySelectorAll('.muted,.sub,.row small')].filter(e=>__vis(e)&&(e.innerText||'').trim()).slice(0,40).forEach(e=>{const st=getComputedStyle(e);
-    if(st.color===getComputedStyle(document.body).color)fails.push(label+': iPhone1 副題が本文と同じ濃さ「'+(e.innerText||'').trim().slice(0,16)+'」');
-    const cr=__cr(st.color,__bgOf(e));if(cr!=null&&cr<4.5)fails.push(label+': iPhone1 副題が薄すぎる コントラスト'+cr.toFixed(2)+'「'+(e.innerText||'').trim().slice(0,16)+'」')});
+   [...scope.querySelectorAll('.muted,.sub,.row small')].filter(e=>__vis(e)&&(e.innerText||'').trim()).slice(0,40).forEach(e=>{const st=getComputedStyle(e),op=parseFloat(st.opacity);
+    /* opacityで薄くしている副題は実効色で判定する（色が同じでも薄ければ階層差あり） */
+    if(st.color===getComputedStyle(document.body).color&&!(op<0.95))fails.push(label+': iPhone1 副題が本文と同じ濃さ「'+(e.innerText||'').trim().slice(0,16)+'」');
+    const bg=__bgOf(e);let fg=st.color;const fv=__rgb(fg),bv=__rgb(bg);
+    if(op<1&&fv&&bv)fg='rgb('+fv.slice(0,3).map((v,i)=>Math.round(v*op+bv[i]*(1-op))).join(',')+')';
+    const cr=__cr(fg,bg);if(cr!=null&&cr<4.5)fails.push(label+': iPhone1 副題が薄すぎる コントラスト'+cr.toFixed(2)+'「'+(e.innerText||'').trim().slice(0,16)+'」')});
    [...scope.querySelectorAll('p,li,.muted,.sub')].filter(e=>__vis(e)&&(e.innerText||'').trim().length>=8).slice(0,40).forEach(e=>{const st=getComputedStyle(e),fs=parseFloat(st.fontSize)||0,lh=parseFloat(st.lineHeight)||0;
     if(fs>0&&lh>0&&(lh/fs<1.2||lh/fs>1.85))fails.push(label+': iPhone1 行間がiPhoneらしくない '+(lh/fs).toFixed(2)+'「'+(e.innerText||'').trim().slice(0,16)+'」')});
    /* 2 余白のリズム: カード内余白は16px前後、カード同士の間隔は詰めすぎ・空けすぎず、左端は揃う */
@@ -13765,6 +13778,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
     if(pt>0&&(pt<10||pt>24))fails.push(label+': iPhone2 カード上余白がリズム外 '+Math.round(pt)+'px ['+e.className+']')});
    {const __cards=[...scope.querySelectorAll('.card,details.acc')].filter(e=>__vis(e)&&e.getBoundingClientRect().height>0&&e.getBoundingClientRect().width>innerWidth*0.7&&!(e.parentElement&&e.parentElement.closest('.card,details.acc')));
     for(let i=1;i<__cards.length;i++){const a=__cards[i-1],b=__cards[i];if(a.parentElement!==b.parentElement)continue;
+     /* 間に見出し・ボタン・水ウィジェット等の見える要素がある場合は、その高さが間隔に入るためカード間隔として測らない。隣り合うカード同士だけ判定 */
+     let between=false;for(let n=a.nextElementSibling;n&&n!==b;n=n.nextElementSibling){if(__vis(n)&&n.getBoundingClientRect().height>0){between=true;break}}
+     if(between)continue;
      const gap=b.getBoundingClientRect().top-a.getBoundingClientRect().bottom;
      if(gap>0.5&&(gap<7.5||gap>32))fails.push(label+': iPhone2 カード間隔がリズム外 '+Math.round(gap)+'px')}
     const __lefts=__cards.map(e=>e.getBoundingClientRect().left).filter(x=>x>0);
@@ -14088,6 +14104,8 @@ function auditStaticCheck(text){
  for(const k of Object.keys(lint)){
   if(lint[k]>AUDIT_LINT_BASELINE[k])fails.push("静的Lint増加: "+lintLabels[k]+" "+lint[k]+"件（基準"+AUDIT_LINT_BASELINE[k]+"、+"+(lint[k]-AUDIT_LINT_BASELINE[k])+"）");
  }
+ const __fp=auditCriteriaFingerprint();
+ if(__fp!==AUDIT_CRITERIA_FINGERPRINT_EXPECTED)fails.push("監査基準が想定と違う: 指紋 "+__fp+"（想定 "+AUDIT_CRITERIA_FINGERPRINT_EXPECTED+"）。基準を変えた場合は理由と前後値の明記と想定指紋の更新が必要");
  return {at:new Date().toLocaleString("ja-JP"),fails:fails,warnings:warnings,undef:undef,goMissing:goMissing,goDynamic:goDynamic,viewKeys:viewKeys,onclickCount:onclickCount,callKinds:callNames.size,dupStatic:dupStatic,dupDynamic:dupDynamic,dupExcepted:dupExcepted,lint:lint,baseline:Object.assign({},AUDIT_LINT_BASELINE)};
 }
 function auditStaticSummaryText(s){
@@ -14125,6 +14143,9 @@ function auditGateJudge(parts){
   if(parts.staticCheck.fails.length)warn.push("静的検査FAIL "+parts.staticCheck.fails.length+"件（公開停止条件ではない）: "+parts.staticCheck.fails.join(" / "));
   for(const w of (parts.staticCheck.warnings||[]))warn.push("静的検査警告: "+w);
  }else warn.push("静的検査: 未実行");
+ const __cnt=(label,res,min)=>{if(res&&(res.pass+res.fail)<min)warn.push("検査件数が基準より少ない: "+label+" "+(res.pass+res.fail)+"件（基準"+min+"件）。検査を減らしていないか確認")};
+ __cnt("実動作（お金）",parts.money,AUDIT_CRITERIA.counts.money);__cnt("実動作（その他）",parts.real,AUDIT_CRITERIA.counts.real);__cnt("チュートリアル監査",parts.tutorial,AUDIT_CRITERIA.counts.tutorial);__cnt("現実パターン監査",parts.real200,AUDIT_CRITERIA.counts.realPatterns);
+ if(parts.mech&&parts.mech.uniq<AUDIT_CRITERIA.counts.mechScreens)warn.push("検査件数が基準より少ない: 機械チェック "+parts.mech.uniq+"画面（基準"+AUDIT_CRITERIA.counts.mechScreens+"画面）。検査を減らしていないか確認");
  if(parts.fetchedVersion&&parts.fetchedVersion!==APP_VERSION)warn.push("取得版 "+parts.fetchedVersion+" と実行中 "+APP_VERSION+" が不一致。監査対象と公開ファイルが同じか未確認");
  return {at:new Date().toLocaleString("ja-JP"),verdict:stop.length?"公開停止":"公開可",stopReasons:stop,warnings:warn};
 }
@@ -14230,12 +14251,17 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
  auditProgressTimerStop();
  ui._auditProgress=null;
  ui._auditRunning=false;
+ const __fpNow=auditCriteriaFingerprint();let __fpPrev=null;try{__fpPrev=localStorage.getItem(KEY+"-audit-criteria-fingerprint")}catch(e){}
+ const __fpChanged=__fpPrev&&__fpPrev!==__fpNow;
+ try{localStorage.setItem(KEY+"-audit-criteria-fingerprint",__fpNow)}catch(e){}
  const head=["自動監査結果",
   "検査日時："+new Date().toLocaleString('ja-JP'),
   "バージョン（実行中）："+APP_VERSION,
   "取得版："+(fetched?(fetched.fetchedVersion||"不明"):"取得失敗"),
   "行数："+(fetched?fetched.lines:"不明")+" 容量："+(byteSize!=null?byteSize+"バイト":(fetched?fetched.size+"文字（バイト数未計算）":"不明")),
   "SHA256："+sha,
+  "監査基準指紋："+__fpNow+"（想定 "+AUDIT_CRITERIA_FINGERPRINT_EXPECTED+"）"+(__fpChanged?" ※基準が変わった（前回 "+__fpPrev+" → 今回 "+__fpNow+"）。理由と前後値の明記が必要":""),
+  "監査基準：コントラスト"+AUDIT_CRITERIA.contrastText+"/"+AUDIT_CRITERIA.contrastLarge+"・タップ"+AUDIT_CRITERIA.tapMin+"px・文字"+AUDIT_CRITERIA.fontMin+"px・カード間隔"+AUDIT_CRITERIA.cardGapMin+"〜"+AUDIT_CRITERIA.cardGapMax+"px・Lint直書き"+AUDIT_CRITERIA.lint.cssColor+"/important"+AUDIT_CRITERIA.lint.important+"/inline"+AUDIT_CRITERIA.lint.inline+"・件数基準 お金"+AUDIT_CRITERIA.counts.money+"/その他"+AUDIT_CRITERIA.counts.real+"/機械"+AUDIT_CRITERIA.counts.mechScreens+"画面/チュートリアル"+AUDIT_CRITERIA.counts.tutorial+"/現実"+AUDIT_CRITERIA.counts.realPatterns,
   "公開前ゲート："+gate.verdict+(gate.stopReasons.length?"（停止理由: "+gate.stopReasons.join(" / ")+"）":""),
   "ゲート警告："+(gate.warnings.length?gate.warnings.length+"件\n"+gate.warnings.join("\n"):"なし"),
   "全文文字数：__LEN__"].join("\n");
@@ -14369,6 +14395,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.351","実機監査のiPhoneっぽさFAIL14件を修正。カード間隔は間に見出し・水ウィジェット・セグメント等の見える要素がある箇所まで測っていたため、隣り合うカード同士だけを判定するよう是正（基準7.5〜32pxは不変）。予定追加シートのタイトルは包むspanと中のbを二重に測っていたためbだけを判定。食事入力の副題はopacityで薄くしている分を監査が数えていなかったため実効色で判定し、夜は後段CSSが副題色を上書きして薄くなっていたため明るい色に修正。監査の保険として基準値を1か所に集約し指紋を結果に出し、前回と違う・想定と違う場合は分かるようにした。故意に壊した基準を検出する監査自体の検査も追加"],
 ["2026年12月27日","v10.40.350","自動更新を準備ができたら可能な限り早く開始するようにした（ホームに戻るのを待たず、入力・シート・監査・確認が終わったら1秒ごとの再判定ですぐ更新。新版検知も15秒ごとに軽い確認へ。監査結果は更新後もコピーできるよう保存）。iPhoneっぽさ監査1〜6（文字の階層・余白のリズム・区切り線・押した感触・セーフエリア・ダークモード）を機械チェックに追加し、区切り線の二重・ダークのcolor-scheme・タップのズーム待ちを直した"],
 ["2026年12月27日","v10.40.349","毎朝点検で見つけた、家計簿登録時に金額とメモをコンソールへ出すデバッグログを削除し、メモ画像3か所に代替テキストを追加した"],
 ["2026年12月27日","v10.40.348","ルール判定の未確認分を機械チェックに追加（左右余白・シート高さ・バッジ白記号と単色・選択1つ・削除確認文の長さ・空画面の次の行動・金額の右揃えとカンマ・件数バッジの中身・読み込み表示・日付形式）。最終バックアップや削除日などの日付表示を2026年12月27日形式に直した。判定できない運用ルール29・30は理由を監査結果に明記"],
@@ -16672,7 +16699,7 @@ html[data-font-level="small"] .home-app-label,html[data-font-level="small2"] .ho
 .banner,.helpbox,.notice-bubble,.empty,.explain,.meal-guide{color:var(--ink)}
 .banner .muted,.helpbox .muted,.notice-bubble .muted,.meal-guide .muted{color:inherit;opacity:.82}
 .meal-guide{background:var(--tint-warm);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 0}
-html[data-theme=dark] .meal-guide,html[data-bg-theme="dark"] .meal-guide{background:var(--pal-3a3428);color:#f5eedd}
+html[data-theme=dark] .meal-guide,html[data-bg-theme="dark"] .meal-guide{background:var(--pal-3a3428);color:#f5eedd}html[data-theme=dark] .meal-guide .muted,html[data-bg-theme="dark"] .meal-guide .muted{color:#d8d0bf;opacity:1}
 html[data-theme=dark] .banner,html[data-bg-theme="dark"] .banner{background:var(--pal-3a3428);color:var(--pal-f0d9a0)}
 /* いまの合計（livebar）と操作ボタンの重なり整理 */
 .edit-sheet .formactions{bottom:calc(84px + env(safe-area-inset-bottom))}
