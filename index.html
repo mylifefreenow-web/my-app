@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.282";
+const APP_VERSION="v10.40.283";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12461,7 +12461,7 @@ function showUpdatePopup(title,msg,waiting){
   if(!wrap){wrap=document.createElement("div");wrap.id="update-popup";document.body.appendChild(wrap)}
   wrap.innerHTML='<div class="update-popup-wrap'+(!waiting&&!msg?" version-only-wrap":"")+'" role="alertdialog" aria-label="'+esc(title)+'">'
       +'<div class="update-popup'+(!waiting&&!msg?" version-only":"")+'">' 
-   +(waiting?'<span class="update-spin" aria-hidden="true">⟳</span>':"")
+   
    +'<b>'+esc(title)+'</b><p>'+esc(msg)+'</p>'
    
    +'</div></div>';
@@ -12878,7 +12878,7 @@ function reloadFresh(btn){
   if(!o.data||backupHash(o.data)!==o.summary.hash)throw new Error("check");
   localStorage.setItem(KEY+"-before-update",bj);data.lastAutoBackupAt=new Date().toISOString();save();
  }catch(e){alert("更新前の自動バックアップ確認に失敗しました。更新を中止します。");if(btn){btn.disabled=false;btn.textContent="今すぐ更新"}return}
- showUpdatePopup("更新しています","新しい版を読み込んでいます。\n少しだけ待ってね…",true);
+ showUpdatePopup("更新しています","少しだけ待ってね…",true);
  setTimeout(()=>{
   try{
    const u=new URL(location.href);
@@ -12939,6 +12939,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.283","更新表示を小さくした"],
  ["2026年12月26日","v10.40.282","水バー下に通知時刻"],
  ["2026年12月26日","v10.40.281","水の通知を作った"],
  ["2026年12月26日","v10.40.280","ボタンの行を揃えた"],
