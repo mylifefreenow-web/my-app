@@ -1558,7 +1558,7 @@ details.acc.fin-tint-b{background:color-mix(in srgb,var(--surface) 92%,#3da97c)}
 details.acc.fin-page[open]{position:fixed;inset:0;z-index:42;margin:0;border-radius:0;overflow-y:auto;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom))}
 details.acc.fin-page[open]>summary{position:sticky;top:0;background:var(--bg);z-index:5;padding:18px 4px 18px 150px;border-bottom:2px solid var(--line);font-size:20px}
 details.acc.fin-page[open]>summary::after{content:"✕ 閉じる";position:absolute;left:4px;top:50%;transform:translateY(-50%);width:auto;white-space:nowrap;word-break:keep-all;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:8px 18px;font-size:16px;font-weight:900}
-.tutorial-popup{position:fixed;left:16px;right:16px;top:calc(70px + env(safe-area-inset-top));z-index:500;background:#f6d9d6;color:#7a2e28;border-radius:18px;padding:16px;font-weight:900;font-size:18px;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.18)}.tutorial-popup small{color:#7a2e28;font-size:16px}
+.tutorial-popup{position:fixed;left:16px;right:16px;top:calc(70px + env(safe-area-inset-top));z-index:500;background:#f6d9d6;color:#7a2e28;border-radius:18px;padding:16px;font-weight:900;font-size:18px;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.18)}.tutorial-popup small{color:#7a2e28;font-size:16px}.dow-sat{color:#007aff}.dow-sun{color:#d64545}
 details.acc>summary .muted{font-size:17px}
 .row small{font-size:15px}
 .sheet-close{flex:none;white-space:nowrap;background:#d96a63;color:#fff;border:0;border-radius:999px;padding:10px 22px;font-size:18px;font-weight:900;cursor:pointer}
@@ -4155,7 +4155,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.217";
+const APP_VERSION="v10.40.218";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4305,7 +4305,7 @@ function tutorialBannerHTML(){try{autoStages();const d=deviceChecksData();let n=
 function appHeadHTML(o){
  o=o||{};
  const t=today();
- const sub=t.slice(0,4)+"年"+dateLabel(t)+"・"+eraLabel(t)+(HOLIDAYS[t]?"・🎌 "+HOLIDAYS[t]:"");
+ const __dow=parseD(t).getDay();const __dowCls=HOLIDAYS[t]||__dow===0?"dow-sun":__dow===6?"dow-sat":"";const sub=t.slice(0,4)+"年"+(parseD(t).getMonth()+1)+"月"+parseD(t).getDate()+"日（"+(__dowCls?'<span class="'+__dowCls+'">'+DOW[__dow]+"</span>":DOW[__dow])+"）・"+eraLabel(t)+(HOLIDAYS[t]?"・🎌 "+HOLIDAYS[t]:"");
  const left=o.back?'<button type="button" class="backbtn" aria-label="戻る" onclick="'+o.back+'">←</button>'
   :menuBtnHTML()+(o.search?searchBtnHTML():"");
  const formOpen=!!(ui.wiz||ui.draft||ui.finFormOpen||ui.schedFormOpen||ui.mealForm||ui.exFormOpen||ui.contactFormOpen||ui.todoFormOpen||ui.folderCreate);
@@ -12897,6 +12897,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.218","ヘッダーの曜日を土青・日祝赤にした"],
  ["2026年12月26日","v10.40.217","チュートリアル成功を薄く読みやすくした"],
  ["2026年12月26日","v10.40.216","監査条件の一覧を最初は閉じた"],
  ["2026年12月26日","v10.40.215","監査ボタンを3つまとめて中心に整理した"],
