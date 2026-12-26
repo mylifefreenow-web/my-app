@@ -106,7 +106,7 @@ textarea{min-height:90px}
 .row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:2px solid var(--line);padding:12px 2px;cursor:pointer;color:inherit}
 .row:last-child{border-bottom:0}
 .row .grow{flex:1;min-width:0}
-.row small{color:var(--sub);display:block;text-wrap:balance}
+.row small{color:var(--sub);display:block;text-wrap:balance;word-break:keep-all}
 .ico{font-size:26px;flex:none}
 .chev{color:var(--sub);font-size:22px}
 details.acc{background:var(--surface);border-radius:var(--r);box-shadow:0 3px 0 var(--line);margin:0 0 var(--gap);padding:4px var(--pad)}
@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.331";
+const APP_VERSION="v10.40.332";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7535,8 +7535,8 @@ function mealTopHTML(){
    +ms.map(m=>mealBandHTML(m)).join("")+"</div>";
  }
  h+='<div class="card">'
-  +'<button type="button" class="row" onclick="openMealStats()"><span class="grow u-tal" ><b>食事の統計</b><small>週・月の平均、食事別、食品別</small></span><span class="chev">›</span></button>'
-  +'<button type="button" class="row" onclick="openMealFoods()"><span class="grow u-tal" ><b>食品の登録</b><small>食品とカロリーの一覧</small></span><span class="chev">›</span></button>'
+  +'<button type="button" class="row" onclick="openMealStats()"><span class="grow u-tal" ><b>食事の統計</b><small>週・月の平均と内訳</small></span><span class="chev">›</span></button>'
+  +'<button type="button" class="row" onclick="openMealFoods()"><span class="grow u-tal" ><b>食品の登録</b><small>食品とカロリー一覧</small></span><span class="chev">›</span></button>'
   +"</div>";
  /* v10.6.0: 予定ページと同じく、下の＋から食事の種類を選んで入力する */
  h+='<div class="app-bottombar">'
@@ -7629,7 +7629,7 @@ function mealStatsHTML(){
  const ms=alive(data.meals).filter(m=>m.date>=from&&m.date<=today());
  const days=[...new Set(ms.map(m=>m.date))].length;
  const total=ms.reduce((s,m)=>s+mealKcalOf(m),0);
- let h=mealSubHeadHTML("📊 食事の統計","週・月の平均、食事別、食品別");
+ let h=mealSubHeadHTML("📊 食事の統計","週・月の平均と内訳");
  h+='<div class="seg">'
   +'<button type="button" class="'+(n===7?"on":"")+'" onclick="ui.mealStatsDays=7;render()">直近7日</button>'
   +'<button type="button" class="'+(n===30?"on":"")+'" onclick="ui.mealStatsDays=30;render()">直近30日</button></div>';
@@ -7656,7 +7656,7 @@ function mealStatsHTML(){
 }
 function openMealFoods(){ui.openManage="foods";ui.mealView="foods";render();window.scrollTo(0,0)}
 function mealFoodsHTML(){
- let h=mealSubHeadHTML("🥗 食品の登録","食品とカロリーの一覧");
+ let h=mealSubHeadHTML("🥗 食品の登録","食品とカロリー一覧");
  h+=manageListHTML("食品",data.foods,"foods",true);
  h+=manageListHTML("食事セット",data.mealSets.map(s=>({id:s.id,name:s.name,icon:"⭐"})),"mealSets",true);
  h+='<button class="btn full" onclick="closeMealSub()">食事トップに戻る</button>';
@@ -12780,12 +12780,18 @@ async function mechCheck(silent){/* 全画面+シート+夜モード。コント
     const r=e.getBoundingClientRect();
     if(t.length>=3&&r.width<fs*1.6&&r.height>r.width*2)fails.push(label+': 縦折れ 「'+t.slice(0,16)+'」 '+Math.round(r.width)+'x'+Math.round(r.height));
     if(!e.querySelector('br')&&st.whiteSpace!=='nowrap'){
-     try{const range=document.createRange();range.selectNodeContents(e);
-      const rects=[...range.getClientRects()].filter(x=>x.width>0&&x.height>0);
-      const lines=[];rects.forEach(x=>{const ln=lines.find(l=>Math.abs(l.top-x.top)<4);if(ln){ln.left=Math.min(ln.left,x.left);ln.right=Math.max(ln.right,x.right)}else lines.push({top:x.top,left:x.left,right:x.right})});
-      if(lines.length>=2){const last=lines[lines.length-1];const lastW=last.right-last.left;
-       if(lastW<fs*1.2)fails.push(label+': 半端な改行 「'+t.slice(0,16)+'」 最終行が1文字程度');
-       else if(lines.length>=3&&t.length<=12)fails.push(label+': 半端な改行 「'+t.slice(0,16)+'」 '+lines.length+'行')}
+     /* 改行は文字ブロック（b/small等）ごとに測る。行全体で測ると装飾の›や題名+副題の2行構成を
+        最終行1文字と誤判定するため。装飾要素(.chev)は文字ではないので除外する */
+     try{const walker=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);const groups=new Map();let node;
+      while(node=walker.nextNode()){const nt=node.textContent.trim();if(!nt)continue;const par=node.parentElement;if(!par||par.closest('.chev'))continue;
+       const key=par.closest('b,small,span,div,p')||par;if(!groups.has(key))groups.set(key,{text:'',rects:[]});
+       const g=groups.get(key);g.text+=nt;const range=document.createRange();range.selectNode(node);
+       g.rects.push(...[...range.getClientRects()].filter(x=>x.width>0&&x.height>0))}
+      groups.forEach(g=>{const lines=[];g.rects.forEach(x=>{const ln=lines.find(l=>Math.abs(l.top-x.top)<4);if(ln){ln.left=Math.min(ln.left,x.left);ln.right=Math.max(ln.right,x.right)}else lines.push({top:x.top,left:x.left,right:x.right})});
+       lines.sort((a,b)=>a.top-b.top);
+       if(lines.length>=2){const last=lines[lines.length-1];const lastW=last.right-last.left;
+        if(lastW<fs*1.2)fails.push(label+': 半端な改行 「'+g.text.slice(0,16)+'」 最終行が1文字程度');
+        else if(lines.length>=3&&g.text.length<=12)fails.push(label+': 半端な改行 「'+g.text.slice(0,16)+'」 '+lines.length+'行')}});
      }catch(_){}
     }
    });
@@ -13307,7 +13313,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月27日","v10.40.331","実機監査FAIL54件を修正（半端な改行・運動シート出口左上・文字サイズ・夜のシート背景、背景レイヤーの誤検知を監査で是正）"],["2026年12月27日","v10.40.330","保存永続化の誤りを直し、全入口・復元経路・鍵保護の実動作検査とカテゴリ色の変数化を追加した"],["2026年12月27日","v10.40.329","監査にシート中身・キャンセル不変・古い選択残存・文字切れ/縦折れ/二重表示/半端な改行・アイコンコントラスト・動的遷移の実行時照合を追加した"],["2026年12月27日","v10.40.328","タイトルとボタンの重なりを修正し、機械チェックにタイトル重なり・固定要素が隠す検査を追加した"],["2026年12月27日","v10.40.327","戻る・閉じるのない画面で出られなくなる問題を修正し、機械チェックに出口検査を追加した"], ["2026年12月27日","v10.40.326","予定追加シートの色ボタンが楕円に伸びる問題を直し、機械チェックに丸ボタンの縦横比検査を追加した"],["2026年12月27日","v10.40.325","未使用関数を削除し、機械チェックの未測定警告の文言を実態に合わせた"],["2026年12月27日","v10.40.324","機械チェック残り（単位文字・select高さ・chip幅・夜の色）を修正"],["2026年12月27日","v10.40.323","機械チェックFAIL共通部品を修正"],["2026年12月27日","v10.40.322","？ボタンのコントラストを直した"],["2026年12月27日","v10.40.321","監査に静的検査と公開前ゲートを追加し、実動作・機械チェック・静的検査を1つに統合した"],
+ ["2026年12月27日","v10.40.332","実機監査FAIL12件を修正（食事行の副題短縮と半端な改行判定を文字ブロック単位に是正、残高パネルをシートより上の重なり順に）"],["2026年12月27日","v10.40.331","実機監査FAIL54件を修正（半端な改行・運動シート出口左上・文字サイズ・夜のシート背景、背景レイヤーの誤検知を監査で是正）"],["2026年12月27日","v10.40.330","保存永続化の誤りを直し、全入口・復元経路・鍵保護の実動作検査とカテゴリ色の変数化を追加した"],["2026年12月27日","v10.40.329","監査にシート中身・キャンセル不変・古い選択残存・文字切れ/縦折れ/二重表示/半端な改行・アイコンコントラスト・動的遷移の実行時照合を追加した"],["2026年12月27日","v10.40.328","タイトルとボタンの重なりを修正し、機械チェックにタイトル重なり・固定要素が隠す検査を追加した"],["2026年12月27日","v10.40.327","戻る・閉じるのない画面で出られなくなる問題を修正し、機械チェックに出口検査を追加した"], ["2026年12月27日","v10.40.326","予定追加シートの色ボタンが楕円に伸びる問題を直し、機械チェックに丸ボタンの縦横比検査を追加した"],["2026年12月27日","v10.40.325","未使用関数を削除し、機械チェックの未測定警告の文言を実態に合わせた"],["2026年12月27日","v10.40.324","機械チェック残り（単位文字・select高さ・chip幅・夜の色）を修正"],["2026年12月27日","v10.40.323","機械チェックFAIL共通部品を修正"],["2026年12月27日","v10.40.322","？ボタンのコントラストを直した"],["2026年12月27日","v10.40.321","監査に静的検査と公開前ゲートを追加し、実動作・機械チェック・静的検査を1つに統合した"],
  ["2026年12月27日","v10.40.320","機械チェックを全画面・シート・夜モードへ広げ、コントラスト4.5・タップ44px・文字16pxを測るようにした"],
  ["2026年12月27日","v10.40.319","監査の実動作チェックを予定・食事・運動・メモ・連絡帳と保存復元へ広げた"],
  ["2026年12月27日","v10.40.318","監査室にお金の実動作チェック試作を追加した"],
@@ -15980,7 +15986,7 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .grow-order{flex:1;order:0}
 .height-76{height:76px}
 .card-outline-2{box-shadow:none;border:2px solid var(--line)}
-.fullscreen-scroll{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
+.fullscreen-scroll{position:fixed;inset:0;z-index:95;background:var(--bg);overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
 .grow-no-margin{flex:1;margin:0}
 .fin-step-row{display:flex;align-items:center;gap:10px;margin:0 0 6px;background:var(--surface);padding:6px 0}
 .grow-strong{margin:0;font-weight:700;flex:1}
