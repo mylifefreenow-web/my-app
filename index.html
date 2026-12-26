@@ -106,7 +106,7 @@ textarea{min-height:90px}
 .row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:2px solid var(--line);padding:12px 2px;cursor:pointer;color:inherit}
 .row:last-child{border-bottom:0}
 .row .grow{flex:1;min-width:0}
-.row small{color:var(--sub);display:block}
+.row small{color:var(--sub);display:block;text-wrap:balance}
 .ico{font-size:26px;flex:none}
 .chev{color:var(--sub);font-size:22px}
 details.acc{background:var(--surface);border-radius:var(--r);box-shadow:0 3px 0 var(--line);margin:0 0 var(--gap);padding:4px var(--pad)}
@@ -386,7 +386,7 @@ body .due-today{color:#c47b12;font-weight:700}
 .mm-sheet{background:var(--surface);color:var(--ink);border-radius:24px 24px 0 0;width:100%;max-width:560px;max-height:86vh;overflow:auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:pop .2s}
 .mm-sheet h3{margin:0 0 12px;font-size:1.2em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mm-sheet .btn{width:100%;display:block;margin:0 0 8px;text-align:left}
-.mm-sheet .mm-sec{color:var(--sub);font-weight:700;font-size:.85em;margin:12px 0 6px}
+.mm-sheet .mm-sec{color:var(--sub);font-weight:700;font-size:max(16px,.85em);margin:12px 0 6px}
 .mm-colors{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}
 .mm-colorbtn{flex:none;width:44px;height:44px;aspect-ratio:1;border-radius:50%;border:3px solid rgba(0,0,0,.08);cursor:pointer;padding:0;color:#fff;font-weight:700}
 .mm-editor{background:var(--surface);border-radius:var(--r);box-shadow:0 3px 0 var(--line);padding:16px;margin:0 0 14px}
@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.330";
+const APP_VERSION="v10.40.331";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7827,9 +7827,6 @@ async function initFromIDB(){
 }
 /* ----- 貼り付け分解（共通） ----- */
 const normDigits=s=>String(s||"").replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
-function pasteLines(text){
- return String(text||"").split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
-}
 const RECEIPT_STORE_WORDS=["自販機","コンビニ","業務スーパー","エコス","スーパー","ドラッグストア","100円ショップ","イオン","マックスバリュ","西友","ライフ","サミット","OKストア","業務用スーパー"];
 const RECEIPT_CAT_ALIAS={"食材":"食費","食品":"食費","飲み物":"食費","お菓子":"食費","洗剤":"雑費","日用品":"雑費","タバコ":"雑費","たばこ":"雑費","電気代":"電気","ガス代":"ガス","水道代":"水道","電話代":"通信費","携帯代":"通信費","電車代":"交通費","バス代":"交通費"};
 /* v7.2.1: レシート文字・店名から支払い方法を推定する。
@@ -7923,7 +7920,7 @@ function exAddSheetHTML(logs){
      +(ks.length?'<small class="done">記録あり ✓　'+ks.length+"件・"+num(kcal)+"kcal</small>":'<small>タップして記録</small>')
      +"</button>"}).join("")+"</div>"
   +'<button type="button" class="btn full u-mt8" onclick="closeExAdd()">閉じる</button>';
- return editSheetHTML("🏃 運動を記録","closeExAdd()",inner,null,"full-select no-head-back");
+ return editSheetHTML("🏃 運動を記録","closeExAdd()",inner,null,"full-select");
 }
 function closeExForm(){markStageSave(48);if(!ui.exForm||!ui.exForm.id)clearDraft("ex");ui.exForm=null;ui.exFormOpen=false;render()}
 /* ===== 画面: 運動・水 ===== */
@@ -8041,7 +8038,7 @@ function exSheetHTML(){
   +'<button type="button" class="btn full" onclick="closeExForm()">‹ 戻る</button>'
   +(f.id?'<button type="button" class="btn sub full" onclick="deleteEx()">削除</button>':"")+'</div>';
  h+="</div>";
- return editSheetHTML(title,"closeExForm()",h,null,"full-select no-head-back");
+ return editSheetHTML(title,"closeExForm()",h,null,"full-select");
 }
 function syncExForm(){const f=ui.exForm;if(!f)return;
  /* 軽作業は2時間／4時間の2択で分数入力欄がない。種目切替直後の再描画で
@@ -12435,7 +12432,7 @@ function auditReportText(){
 let __wakeLock=null,__autoAuditLog=[],__lastAuditText='',__lastAggObj=null,__lastAuditResult=null,__lastAuditLogTag='',__lastAuditResults=[];
 /* 静的Lint基準値（v10.40.321時点の現在の数）。増えたらFAIL。直したら基準も下げること。
    cssColor=style内の直書きカラー件数、important=全体の件数、inline=インライン指定の件数 */
-const AUDIT_LINT_BASELINE={cssColor:384,important:155,inline:79};
+const AUDIT_LINT_BASELINE={cssColor:380,important:155,inline:79};
 /* 重複IDの既知例外（理由付き）。ここにない静的重複IDはFAIL */
 const AUDIT_DUP_ID_EXCEPTIONS={"mm-url-open":"編集画面と表示画面で別画面・条件分岐のため同時表示なし"};
 function formatAuditLog(results){const lines=['<AUDIT_LOG>','注記: save範囲はフォルダ完了保存まで含む（ステップ最終行より+1になる）'];let prevEnd=null;for(const r of results){const start=(r.saveSeq&&r.saveSeq[0]!=null)?r.saveSeq[0]:'-',end=(r.saveSeq&&r.saveSeq.length&&r.saveSeq[r.saveSeq.length-1]!=null)?r.saveSeq[r.saveSeq.length-1]:'-';const gap=(prevEnd!==null&&typeof start==='number'&&start-prevEnd!==1)?('prev+'+(start-prevEnd)):'none';const st=r.stopped?'STOP':(r.errors&&r.errors.length)?'FAIL':(r.warnings&&r.warnings.length)?'WARN':'OK';lines.push('['+r.folder+'] '+st+' '+r.done+'/'+r.total+' err='+((r.errors||[]).length)+' warn='+((r.warnings||[]).length)+' save='+start+'..'+end+' gap='+gap+' last='+(r.lastTransition||'-'));if(gap!=='none')lines.push('  GAP: '+start+' vs '+prevEnd);(r.errors||[]).forEach(e=>lines.push('  ERR: '+e));(r.warnings||[]).forEach(w=>lines.push('  WARN: '+w));if(typeof end==='number')prevEnd=end;}lines.push('</AUDIT_LOG>');return lines.join('\n')}
@@ -12754,7 +12751,7 @@ async function mechCheck(silent){/* 全画面+シート+夜モード。コント
   const __titles=[...(sheetRoot||document).querySelectorAll('.app-sheet-head b,.app-sheet-head>span:not(.sp),.quickadd-head b,.apphead-title h1,.apphead-title h2,.formhead h2')].filter(e=>{const r=e.getBoundingClientRect(),st=getComputedStyle(e);return r.width>0&&r.height>0&&st.visibility!=='hidden'&&st.display!=='none'});
   __titles.forEach(t=>{const rt=t.getBoundingClientRect();els.forEach(e=>{if(t.contains(e)||e.contains(t))return;const r=e.getBoundingClientRect();const ox=Math.min(rt.right,r.right)-Math.max(rt.left,r.left),oy=Math.min(rt.bottom,r.bottom)-Math.max(rt.top,r.top);if(ox>4&&oy>4)fails.push(label+': タイトル重なり 「'+(t.innerText||'').trim().slice(0,16)+'」×「'+(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,16)+'」 '+Math.round(ox)+'x'+Math.round(oy))})});
   const __fixed=[...document.querySelectorAll('body *')].filter(e=>{const st=getComputedStyle(e);if(st.position!=='fixed'||st.display==='none'||st.visibility==='hidden'||st.pointerEvents==='none')return false;if(e.closest('.nav,.toast,.celebrate,.tutorial-popup,.empty-guide,.drawer-wrap,.mm-overlay,.app-sheet,.quickadd-full,.fullscreen-top,.fullscreen-panel,.fullscreen-scroll,.photoviewer,.receipt-camera,.update-popup-wrap'))return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0});
-  __fixed.forEach(f=>{const rf=f.getBoundingClientRect();[...__titles,...__exitBtns(document)].forEach(t=>{if(f.contains(t)||t.contains(f))return;const rt=t.getBoundingClientRect();if(!(rt.width>0&&rt.height>0))return;const ox=Math.min(rf.right,rt.right)-Math.max(rf.left,rt.left),oy=Math.min(rf.bottom,rt.bottom)-Math.max(rf.top,rt.top);if(ox>4&&oy>4)fails.push(label+': 固定要素が隠す 「'+(f.innerText||f.className||'').toString().trim().slice(0,16)+'」×「'+(t.innerText||'').trim().slice(0,16)+'」 '+Math.round(ox)+'x'+Math.round(oy))})});
+  __fixed.forEach(f=>{/* 背景レイヤー(app-sheet-back z-index:69)はシート(z-index:70)の下にあるため隠していない。シートより上にある場合だけFAILにする */ if(f.classList.contains('app-sheet-back')&&sheetRoot&&(parseInt(getComputedStyle(sheetRoot).zIndex,10)||0)>(parseInt(getComputedStyle(f).zIndex,10)||0))return;const rf=f.getBoundingClientRect();[...__titles,...__exitBtns(document)].forEach(t=>{if(f.contains(t)||t.contains(f))return;const rt=t.getBoundingClientRect();if(!(rt.width>0&&rt.height>0))return;const ox=Math.min(rf.right,rt.right)-Math.max(rf.left,rt.left),oy=Math.min(rf.bottom,rt.bottom)-Math.max(rf.top,rt.top);if(ox>4&&oy>4)fails.push(label+': 固定要素が隠す 「'+(f.innerText||f.className||'').toString().trim().slice(0,16)+'」×「'+(t.innerText||'').trim().slice(0,16)+'」 '+Math.round(ox)+'x'+Math.round(oy))})});
   const __navEl=document.getElementById('nav');if(__navEl&&!sheetRoot){const __nr=__navEl.getBoundingClientRect();const __main=document.querySelector('main,.page');const __pad=__main?parseFloat(getComputedStyle(__main).paddingBottom)||0:0;if(__nr.height>0&&__pad<__nr.height)fails.push(label+': 固定要素がコンテンツを隠す（下余白'+Math.round(__pad)+'px<ドック'+Math.round(__nr.height)+'px）')}
   els.forEach(e=>{const r=e.getBoundingClientRect();if(r.width>=44&&r.height>=44)return;if(tapExceptions.some(([sel])=>e.matches(sel))){tapExempt++;return}fails.push(label+': タップ領域 '+Math.round(r.width)+'x'+Math.round(r.height)+' '+(e.innerText||e.getAttribute('aria-label')||e.tagName).trim().slice(0,16)+'['+e.className+']')});
   els.forEach(e=>{if(!e.matches('.colorbtn,.mm-colorbtn,.todo-color,.helpbtn'))return;const r=e.getBoundingClientRect();const ratio=Math.max(r.width,r.height)/Math.max(1,Math.min(r.width,r.height));if(ratio>1.15)fails.push(label+': 丸ボタンの縦横比 '+Math.round(r.width)+'x'+Math.round(r.height)+' 比率'+ratio.toFixed(2)+' '+(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,16)+'['+e.className+']')});
@@ -13310,7 +13307,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
- ["2026年12月27日","v10.40.330","保存永続化の誤りを直し、全入口・復元経路・鍵保護の実動作検査とカテゴリ色の変数化を追加した"],["2026年12月27日","v10.40.329","監査にシート中身・キャンセル不変・古い選択残存・文字切れ/縦折れ/二重表示/半端な改行・アイコンコントラスト・動的遷移の実行時照合を追加した"],["2026年12月27日","v10.40.328","タイトルとボタンの重なりを修正し、機械チェックにタイトル重なり・固定要素が隠す検査を追加した"],["2026年12月27日","v10.40.327","戻る・閉じるのない画面で出られなくなる問題を修正し、機械チェックに出口検査を追加した"], ["2026年12月27日","v10.40.326","予定追加シートの色ボタンが楕円に伸びる問題を直し、機械チェックに丸ボタンの縦横比検査を追加した"],["2026年12月27日","v10.40.325","未使用関数を削除し、機械チェックの未測定警告の文言を実態に合わせた"],["2026年12月27日","v10.40.324","機械チェック残り（単位文字・select高さ・chip幅・夜の色）を修正"],["2026年12月27日","v10.40.323","機械チェックFAIL共通部品を修正"],["2026年12月27日","v10.40.322","？ボタンのコントラストを直した"],["2026年12月27日","v10.40.321","監査に静的検査と公開前ゲートを追加し、実動作・機械チェック・静的検査を1つに統合した"],
+ ["2026年12月27日","v10.40.331","実機監査FAIL54件を修正（半端な改行・運動シート出口左上・文字サイズ・夜のシート背景、背景レイヤーの誤検知を監査で是正）"],["2026年12月27日","v10.40.330","保存永続化の誤りを直し、全入口・復元経路・鍵保護の実動作検査とカテゴリ色の変数化を追加した"],["2026年12月27日","v10.40.329","監査にシート中身・キャンセル不変・古い選択残存・文字切れ/縦折れ/二重表示/半端な改行・アイコンコントラスト・動的遷移の実行時照合を追加した"],["2026年12月27日","v10.40.328","タイトルとボタンの重なりを修正し、機械チェックにタイトル重なり・固定要素が隠す検査を追加した"],["2026年12月27日","v10.40.327","戻る・閉じるのない画面で出られなくなる問題を修正し、機械チェックに出口検査を追加した"], ["2026年12月27日","v10.40.326","予定追加シートの色ボタンが楕円に伸びる問題を直し、機械チェックに丸ボタンの縦横比検査を追加した"],["2026年12月27日","v10.40.325","未使用関数を削除し、機械チェックの未測定警告の文言を実態に合わせた"],["2026年12月27日","v10.40.324","機械チェック残り（単位文字・select高さ・chip幅・夜の色）を修正"],["2026年12月27日","v10.40.323","機械チェックFAIL共通部品を修正"],["2026年12月27日","v10.40.322","？ボタンのコントラストを直した"],["2026年12月27日","v10.40.321","監査に静的検査と公開前ゲートを追加し、実動作・機械チェック・静的検査を1つに統合した"],
  ["2026年12月27日","v10.40.320","機械チェックを全画面・シート・夜モードへ広げ、コントラスト4.5・タップ44px・文字16pxを測るようにした"],
  ["2026年12月27日","v10.40.319","監査の実動作チェックを予定・食事・運動・メモ・連絡帳と保存復元へ広げた"],
  ["2026年12月27日","v10.40.318","監査室にお金の実動作チェック試作を追加した"],
@@ -15674,10 +15671,10 @@ html[data-bg-theme="dark"] .mm-sheet,html[data-bg-theme="dark"] .app-sheet,html[
 .record-day.on{box-shadow:inset 0 0 0 3px var(--blue)}
 
 /* --- qa-ios --- */
-.quickadd-full{background:#F2F2F7}
-.quickadd-full .quick-tile{background:#FFFFFF;border:0;box-shadow:none}
-.quickadd-full .quick-tile b{color:#000;font-weight:600}
-.quickadd-full .quick-tile small{color:#8E8E93;font-weight:400}
+.quickadd-full{background:var(--bg);color:var(--ink)}
+.quickadd-full .quick-tile{background:var(--surface);border:0;box-shadow:none}
+.quickadd-full .quick-tile b{color:var(--ink);font-weight:600}
+.quickadd-full .quick-tile small{color:var(--sub);font-weight:400}
 .qa-badge{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;font-size:17px}
 .quickadd-toggle{background:#E5E5EA;border-radius:10px;padding:2px}
 .quickadd-toggle .chip{border:0;background:transparent;box-shadow:none}
@@ -15878,7 +15875,7 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .widget-dock-spacer{height:96px}.widget-setting-row{padding-left:56px}
 .widget-dock-fixed{position:sticky;top:calc(env(safe-area-inset-top) + 4px);z-index:40;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.12);max-height:44vh;overflow-y:auto;padding:8px 12px;margin-bottom:10px}
 /* UI統一ルール（2026/12/24）：保存・閉じる・戻るは決めた形に統一する。戻る・閉じるは左上、保存は下で同じ大きさにする */
-.segment{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px;margin:8px 0}.segment button{flex:1;border:0;background:transparent;color:var(--ink);border-radius:999px;padding:8px 6px;min-height:44px;font-size:16px;font-weight:700}.segment button.on{background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.segment{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px;margin:8px 0}.segment button{flex:1;border:0;background:transparent;color:var(--ink);border-radius:999px;padding:8px 6px;min-height:44px;font-size:16px;font-weight:700;text-wrap:balance;word-break:keep-all}.segment button.on{background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .dock-preview{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 10px;text-align:center}
 .dock-preview-label{font-size:16px;font-weight:700}.dock-preview.single{grid-template-columns:1fr;justify-items:center;align-items:center}.tutorial-link{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);padding:10px 4px;font-size:17px;color:var(--ink);cursor:pointer}.tutorial-check{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;color:#34c759}.tutorial-arrow{margin-left:auto;color:var(--muted);font-weight:700}.tutorial-glow{outline:4px solid #ff9500!important;outline-offset:3px;border-radius:14px;animation:tutorialPulse 1s ease-in-out 6}@keyframes tutorialPulse{0%,100%{outline-color:#ff9500}50%{outline-color:#ffd60a}}
 .dock-select-row{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
