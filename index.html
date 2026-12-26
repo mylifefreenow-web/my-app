@@ -4157,7 +4157,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.228";
+const APP_VERSION="v10.40.229";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12901,6 +12901,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+ ["2026年12月26日","v10.40.229","保存済みの鍵を上書きできないようにした"],
  ["2026年12月26日","v10.40.228","買い物メモ連携（取り込み・残高共有）を入れた"],
  ["2026年12月26日","v10.40.227","お金の残高カードを圧縮した"],
  ["2026年12月26日","v10.40.226","初期化後に空ホーム案内が出るようにした"],
@@ -13643,7 +13644,7 @@ async function requestNotifyPermission(){
  }catch(e){toast("通知の許可でエラーになりました")}
  render();
 }
-function saveNotifyKey(){const el=$("notify-key");if(!el)return;data.notifyKey=el.value.trim();save();toast(data.notifyKey?"鍵を保存しました":"鍵を消しました");render()}
+function saveNotifyKey(){const el=$("notify-key");if(!el)return;if(data.notifyKey&&el.value.trim()!==data.notifyKey){toast("保存済みの鍵は上書きできません");render();return}data.notifyKey=el.value.trim();save();toast(data.notifyKey?"鍵を保存しました":"鍵を消しました");render()}
 async function osApi(method,path,payload){
  const key=(data.notifyKey||"").trim();if(!key)return null;
  const auth=key.startsWith("Key ")?key:"Key "+key;
@@ -13670,7 +13671,7 @@ async function syncScheduleNotify(s){
 }
 
 /* 買い物メモ連携: 非公開repo my-data の link/queue.json と link/balances.json */
-function saveLinkKey(){const el=$("link-key");if(!el)return;data.linkKey=el.value.trim();save();toast(data.linkKey?"鍵を保存しました":"鍵を消しました");render()}
+function saveLinkKey(){const el=$("link-key");if(!el)return;if(data.linkKey&&el.value.trim()!==data.linkKey){toast("保存済みの鍵は上書きできません");render();return}data.linkKey=el.value.trim();save();toast(data.linkKey?"鍵を保存しました":"鍵を消しました");render()}
 async function ghLink(method,path,obj){
  const key=(data.linkKey||"").trim();if(!key)return null;
  const r=await fetch("https://api.github.com/repos/mylifefreenow-web/my-data/contents/"+path,{method,headers:{Authorization:"Bearer "+key,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:obj?JSON.stringify(obj):undefined});
