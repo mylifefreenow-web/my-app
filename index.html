@@ -3880,7 +3880,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.371";
+const APP_VERSION="v10.40.372";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5251,10 +5251,7 @@ function skipBackupReminder(){
  const d=new Date();d.setDate(d.getDate()+7);
  data.backupSkipUntil=dstr(d);save();toast("7日間、バックアップのお知らせを出しません");render();
 }
-function goBackup(){
- ui.openBackup=true;tab="settings";render();
- try{const el=document.getElementById("backup-section");if(el)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"})}catch(e){}
-}
+function goBackup(){go("backup")}
 function globalSearch(q){
  const s=normJP(String(q||"").trim());if(s)markStageSave(14,32,46,94);
  if(!s)return{notes:[],schedules:[],transactions:[],contacts:[],todos:[],meals:[],exercises:[]};
@@ -8731,7 +8728,7 @@ function openPin(id){
  if(id==="fininput"){openFinForm();return}
  if(id==="quickinput"){startWizard();return}
  if(id==="trend"){go("trend");return}
- if(id==="backup"){ui.openBackup=true;go("settings");return}
+ if(id==="backup"){go("backup");return}
  go("home");
 }
 function homePinsHTML(){
@@ -13947,6 +13944,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['ヘッダー1行・版下3桁・監査のみ・ウィジェットは左メニュー上部',String(appHeadHTML).includes("</div>'+headMenuHTML()+'</div>'")&&String(headMenuHTML).includes('APP_VERSION.split(".").pop()')&&!String(headMenuHTML).includes('widgetroom')&&String(drawerHTML).indexOf("drawerGo('widgetroom')")>=0&&String(drawerHTML).indexOf("drawerGo('widgetroom')")<String(drawerHTML).indexOf('drawer-sec">メニュー')],
    ['鍵の上書き・消去は確認後',__srcAll.includes('function saveKeyField')&&__srcAll.includes('clearLinkKey()')&&__srcAll.includes('clearNotifyKey()')&&!__srcAll.includes('保存済みの鍵は上書きでき'+'ません')],
    ['my-data鍵未設定では動かない',String(cloudBackupDue).includes('if(!cloudBackupKey())return false')&&String(cloudBackupHTML).includes('鍵が未設定のため動きません')&&String(cloudBackupHTML).includes('hasKey')&&__srcAll.includes('連携の鍵が未設定のため自動バックアップは動きません')],
+   ['設定整理・バックアップ一本化',!String(settingsHTML).includes('cloudBackupHTML()')&&!String(settingsHTML).includes('backupManualHTML()')&&String(settingsHTML).includes('通知・バックアップ')&&String(settingsHTML).includes('カテゴリ・食品・運動の管理')&&String(settingsHTML).includes('customHolidayHTML()')&&String(backupPageHTML).includes('linkKeyHTML()')&&String(backupPageHTML).includes('cloudBackupHTML()')&&!String(backupPageHTML).includes('customHolidayHTML()')&&!String(notifySettingsHTML).includes('id="link-'+'key"')&&String(goBackup).includes('backup')],
    ['my-dataバックアップ容量表示',String(cloudBackupNow).includes('data.lastCloudBackupBytes=bytes')&&String(cloudBackupNow).includes('cloudBackupSizeLabel(bytes)')&&String(cloudBackupHTML).includes('lastCloudBackupBytes')&&String(cloudBackupHTML).includes('lastLine')],
    ['待ち受けの日付時刻・ヘッダーに日付なし',css.includes('.home-datetime{')&&String(homeHTML).includes('homeDateTimeHTML()')&&!String(appHeadHTML).includes('eraLabel')&&__srcAll.includes('function updateHomeDateTime')]
   ];
@@ -14444,6 +14442,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.372","設定まわりを整理した。設定の中にあったバックアップと復元の操作（専用ページと重複）をなくし、設定からは通知設定とバックアップと復元の入口だけにした。バックアップの操作は専用ページに一本化し、連携の鍵（買い物メモ・my-data用）も通知設定の詳細設定からバックアップと復元ページへ移した（接続テスト・買い物を取り込むも同じ場所）。バックアップページにあったカスタム祝日は設定の予定・祝日へ移し、カテゴリ管理6件は1つの項目にまとめた。バックアップのお知らせとお気に入りからは専用ページへ直接行く。機能・データ構造・保存形式は変更なし。静的検査に設定整理の判定を追加した（件数基準・基準指紋は不変）。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.371","my-dataバックアップの容量表示を追加した。バックアップが終わった時の表示に容量（約24KBの形）を出し、設定のバックアップと復元（専用ページも同じ）では最終送信日時の後ろに前回の容量も出す。容量は送信した本文のバイト数で、失敗した時は最終送信日時も容量も変わらない。監査は既存のmy-data検査に容量の記録・表示・失敗時不変の判定を足し、静的検査にも容量表示の判定を追加した（件数基準・基準指紋は不変）。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.370","my-data自動バックアップを、この端末に連携の鍵を保存した人だけが使える形にした。鍵が未設定の端末では期限判定自体が動かず、自動送信・今すぐバックアップ・my-dataから復元のいずれも通信しない。設定のバックアップと復元（専用ページも同じ）では、鍵が未設定の時は「鍵が未設定のため動きません」と出して周期・時刻・送信・復元の操作自体を出さない。鍵を保存した端末では従来どおり周期と時刻を選んで送れる。現実パターン監査に鍵未設定では期限にならず通信もしない検査を1件追加し263件から264件になったため基準指紋が変わった（他の基準値は不変）。静的検査にも鍵未設定ガードの判定を追加した。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.369","保存済みの鍵を上書き・消去できるようにした。従来は保存済みと違う値（空欄も含む）を保存すると止められて、鍵の入れ替えも消去もできなかった。連携の鍵と予定の自動通知の鍵の両方で、新しい鍵を貼って保存すると確認ダイアログが出て、OKした時だけ上書きする。キャンセル時は貼った鍵を入力欄に残す。保存済みの鍵がある時は「消す」ボタンも出し、確認してから消す（空欄で保存しても確認後に消える）。監査の鍵検査を、取消では変わらず確認後だけ上書き・消去できる内容に更新し、静的検査にも鍵の確認経路の判定を追加した（件数基準・基準指紋は不変）。実機の見た目は未確認"],
@@ -15547,7 +15546,7 @@ async function cloudBackupNow(manual){
  if(_cloudBackupBusy)return false;
  if(window.__TEMP_MODE||window.__LOAD_FAILED){if(manual)toast("この表示ではバックアップできません");return false}
  const key=cloudBackupKey();
- if(!key){if(manual)toast("連携の鍵が未設定のため自動バックアップは動きません。通知設定の詳細設定で保存してください");return false}
+ if(!key){if(manual)toast("連携の鍵が未設定のため自動バックアップは動きません。バックアップと復元ページの「連携の鍵」で保存してください");return false}
  _cloudBackupBusy=true;
  try{
   const text=backupJSON();const bytes=cloudBackupBytes(text);
@@ -15566,7 +15565,7 @@ async function cloudBackupNow(manual){
 }
 async function cloudRestore(){
  if(_cloudBackupBusy)return;
- if(!cloudBackupKey()){toast("連携の鍵が未設定のためmy-dataから復元できません。通知設定の詳細設定で保存してください");return}
+ if(!cloudBackupKey()){toast("連携の鍵が未設定のためmy-dataから復元できません。バックアップと復元ページの「連携の鍵」で保存してください");return}
  _cloudBackupBusy=true;
  try{
   const j=await ghLink("GET",CLOUD_BACKUP_PATH);
@@ -15577,11 +15576,18 @@ async function cloudRestore(){
  }catch(e){toast("復元できませんでした: "+(e&&e.message||e))}
  finally{_cloudBackupBusy=false}
 }
+function linkKeyHTML(){
+ try{if(!data.linkKey)data.linkKey=localStorage.getItem("mylife-link-key")||""}catch(e){}
+ return '<div class="card"><h3>連携の鍵</h3>'
+ +'<p class="muted">買い物メモ・my-data自動バックアップ用（スマホの中だけ）。保存済みの鍵は、確認してから上書き・消去できます。</p>'
+ +'<div class="row key-row"><input id="link-key" aria-label="連携キー" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" class="secret-input" placeholder="github_pat_…" value="'+esc(data.linkKey||"")+'"><button type="button" class="btn" onclick="saveLinkKey()">保存</button>'+(data.linkKey?'<button type="button" class="btn danger" onclick="clearLinkKey()">消す</button>':"")+'</div>'
+ +'<div class="btns"><button type="button" class="btn" onclick="testLink()">接続テスト</button><button type="button" class="btn" onclick="importShoppingQueue(true)">買い物を取り込む</button></div></div>';
+}
 function cloudBackupHTML(){
  const last=data.lastCloudBackupAt?dateTimeLabel(data.lastCloudBackupAt):"まだありません";
  const sizeLabel=cloudBackupSizeLabel(data.lastCloudBackupBytes);const lastLine="最終送信："+last+(sizeLabel?"（"+sizeLabel+"）":"");
  const hasKey=!!cloudBackupKey();
- if(!hasKey)return '<p class="muted u-mt12">my-data自動バックアップは鍵が未設定のため動きません（この端末に連携の鍵を保存した人だけが使えます。通知設定の詳細設定で保存してください）<br>'+esc(lastLine)+'</p>';
+ if(!hasKey)return '<p class="muted u-mt12">my-data自動バックアップは鍵が未設定のため動きません（この端末に連携の鍵を保存した人だけが使えます。下の「連携の鍵」で保存してください）<br>'+esc(lastLine)+'</p>';
  const cycle=cloudBackupCycleDays(),hour=cloudBackupHour();
  const cycleOpt=(v,label)=>'<option value="'+v+'"'+(cycle===v?' selected':'')+'>'+label+'</option>';
  let hourOpts="";for(let i=0;i<24;i++)hourOpts+='<option value="'+i+'"'+(hour===i?' selected':'')+'>'+i+'時</option>';
@@ -15616,11 +15622,9 @@ function notifySettingsHTML(){
   if(id==="exercise")h+='<select onchange="notifyPrefs().exerciseHour=+this.value;save();syncDailyNotify();render()">'+[10,15,17,19].map(x=>'<option value="'+x+'"'+((p.exerciseHour??17)===x?' selected':'')+'>'+x+'時</option>').join('')+'</select>';
   if(id==="water")h+='<div class="row"><select onchange="notifyPrefs().waterStart=+this.value;save();syncWaterNotify();render()">'+[7,8,9,10].map(x=>'<option value="'+x+'"'+((p.waterStart??9)===x?' selected':'')+'>'+x+'時から</option>').join('')+'</select><select onchange="notifyPrefs().waterEnd=+this.value;save();syncWaterNotify();render()">'+[19,20,21,22].map(x=>'<option value="'+x+'"'+((p.waterEnd??21)===x?' selected':'')+'>'+x+'時まで</option>').join('')+'</select></div><select onchange="notifyPrefs().waterEvery=+this.value;save();syncWaterNotify();render()">'+[1,2,3].map(x=>'<option value="'+x+'"'+((p.waterEvery??2)===x?' selected':'')+'>'+x+'時間ごと</option>').join('')+'</select>';
  });
- h+='<details class="acc"><summary>詳細設定・連携キー</summary><div class="inner">';
+ h+='<details class="acc"><summary>詳細設定（通知の鍵）</summary><div class="inner">';
  h+='<button type="button" class="btn primary full" onclick="requestNotifyPermission(this)">通知を登録し直す</button>';
  h+='<p class="muted">予定の自動通知の鍵（スマホの中だけ）</p><div class="row key-row"><input id="notify-key" aria-label="通知キー" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" class="secret-input" placeholder="os_v2_app_…" value="'+esc(data.notifyKey||"")+'"><button type="button" class="btn" onclick="saveNotifyKey()">保存</button>'+(data.notifyKey?'<button type="button" class="btn danger" onclick="clearNotifyKey()">消す</button>':"")+'</div>';
- h+='<p class="muted">連携の鍵（買い物メモ・my-dataバックアップ用、スマホの中だけ）</p><div class="row key-row"><input id="link-key" aria-label="連携キー" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" class="secret-input" placeholder="github_pat_…" value="'+esc(data.linkKey||"")+'"><button type="button" class="btn" onclick="saveLinkKey()">保存</button>'+(data.linkKey?'<button type="button" class="btn danger" onclick="clearLinkKey()">消す</button>':"")+'</div>';
- h+='<div class="btns"><button type="button" class="btn" onclick="testLink()">接続テスト</button><button type="button" class="btn" onclick="importShoppingQueue(true)">買い物を取り込む</button></div>';
  h+='</div></details>';
  return h+'</div>';
 }
@@ -15650,7 +15654,9 @@ function settingsHTML(){
   +weightChart()
   +'<details class="acc card-outline"><summary>体重の記録一覧（編集・削除）</summary><div class="inner">'+weightListHTML(30)+"</div></details></div></details>";
  if(ui.profilePage)return h;
- h+='<details class="acc"><summary onclick="event.preventDefault();ui.notifyPage=true;render()">通知設定ページへ</summary></details>';
+ h+='<div class="set-group">通知・バックアップ</div>';
+ h+='<details class="acc"><summary onclick="event.preventDefault();ui.notifyPage=true;render()">通知設定</summary></details>';
+ h+='<details class="acc" id="backup-section"><summary onclick="event.preventDefault();go(\'backup\')">バックアップと復元</summary></details>';
  h+='<div class="set-group">表示・操作</div>';
  h+='<details class="acc"><summary>文字の大きさ'+helpBtn("fontSize")+'</summary><div class="inner">'+helpBox("fontSize")
   +pulldownHTML("文字の大きさ",normalizeFontScale(data.display&&data.display.fontScale),FONT_SCALE_OPTIONS,"setFontScale(this.value)")
@@ -15675,17 +15681,21 @@ function settingsHTML(){
   +'<div class="btns u-mt12" ><button type="button" class="btn" onclick="speakToday()">今日を読み上げ</button>'
   +'<button type="button" class="btn" onclick="stopSpeech()">止める</button></div>'
   +"</div></details></div></details>";
- h+='<div class="set-group">照合</div>';
+ h+='<div class="set-group">お金の照合</div>';
  h+=csvTestHTML();
  h+=imageAuditHTML();
  const hg=hogoSettings();
  h+='<div class="set-group">カテゴリ管理</div>';
- h+=manageListHTML("収入カテゴリ",data.incomeCats,"incomeCats",true);
- h+=manageListHTML("支出カテゴリ",data.expenseCats,"expenseCats",true);
- h+=manageListHTML("予定の種類",data.schedCats,"schedCats",true);
- h+=manageListHTML("食品",data.foods,"foods",true);
- h+=manageListHTML("食事セット",data.mealSets.map(s=>({id:s.id,name:s.name,icon:"⭐"})),"mealSets",true);
- h+=manageListHTML("運動の種目",data.exTypes,"exTypes",true);
+ h+='<details class="acc"><summary>カテゴリ・食品・運動の管理</summary><div class="inner">'
+  +manageListHTML("収入カテゴリ",data.incomeCats,"incomeCats",true)
+  +manageListHTML("支出カテゴリ",data.expenseCats,"expenseCats",true)
+  +manageListHTML("予定の種類",data.schedCats,"schedCats",true)
+  +manageListHTML("食品",data.foods,"foods",true)
+  +manageListHTML("食事セット",data.mealSets.map(s=>({id:s.id,name:s.name,icon:"⭐"})),"mealSets",true)
+  +manageListHTML("運動の種目",data.exTypes,"exTypes",true)
+  +'</div></details>';
+ h+='<div class="set-group">予定・祝日</div>';
+ h+=customHolidayHTML();
  h+='<div class="set-group">使い方・確認</div>';
  h+=tutorialSettingsHTML();
  /* v10.28.201: 設定の中の初期設定ガイドを削除 */
@@ -15700,23 +15710,7 @@ function settingsHTML(){
   +'<textarea id="chatgpt-text" readonly>'+esc(chatgptSummary())+'</textarea>'
   +'<div class="btns"><button class="btn" onclick="copyText(document.getElementById(\'chatgpt-text\').value)">コピーする</button>'
   +'<a class="btn link-center-text" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPTを開く</a></div></div></details>';
- /* バックアップ */
- h+='<div class="set-group">バックアップ・データ</div>';
- const bytes=new Blob([JSON.stringify(data)]).size;
- h+='<details class="acc" id="backup-section"'+(ui.openBackup?" open":"")+'><summary>バックアップと復元'+helpBtn("backup")+'</summary><div class="inner">'+helpBox("backup")
-  +'<button class="btn full" onclick="go(\'backup\')">バックアップと復元の専用ページ</button>'
-  +'<p class="muted">保存容量：約 '+(bytes>=1048576?(bytes/1048576).toFixed(2)+"MB":Math.max(1,Math.round(bytes/1024))+"KB")
-  +'／最終バックアップ：'+(data.lastBackupAt?dateTimeLabel(data.lastBackupAt):"まだありません")+'／自動バックアップ：'+(data.lastAutoBackupAt?dateTimeLabel(data.lastAutoBackupAt):"まだありません")+'／復元確認：'+(data.lastRestoreAt?dateTimeLabel(data.lastRestoreAt):"まだありません")+'</p>'
-  +backupManualHTML()+'<p class="muted pre-line-text">今の記録\n'+esc(backupCountsText(backupCounts(data)))+'</p>'
-  +'<button class="btn full" onclick="checkBackup()">バックアップ確認チェック</button>'
-  +'<button class="btn full" onclick="exportBackup()">バックアップを保存</button>'
-  +'<label class="field restore-file u-mt14" ><span>バックアップファイルから復元</span><input type="file" accept=".json,application/json" onchange="importBackup(this)"></label>'
-  +'<button class="btn full" onclick="copyBackup()">バックアップをコピー</button>'
-  +cloudBackupHTML()
-  +'<label class="field u-mt10" ><span>貼り付けて復元</span><textarea id="paste-backup" placeholder="コピーしたバックアップを貼り付け"></textarea></label>'
-  +'<button class="btn full" onclick="pasteImport()">貼り付けから復元</button>'
-  +beforeRestoreHTML()
-  +'</div></details>';
+ h+='<div class="set-group">データ</div>';
  /* ゴミ箱 */
  const trash=[];
  for(const[kind,label]of[["transactions","お金"],["meals","食事"],["exLogs","運動"],["schedules","予定"],["notes","メモ"],["todos","Todo"],["contacts","連絡帳"],["folders","フォルダ"]])
@@ -16124,7 +16118,11 @@ function fillStorageEstimate(){
 }
 function backupPageHTML(){const bytes=new Blob([JSON.stringify(data)]).size;const c=backupCounts(data);
 setTimeout(fillStorageEstimate,0);
-return '<h2>バックアップと復元</h2>'+customHolidayHTML()+'<div class="card"><h3>健康状態</h3><p>IndexedDB：'+(window.__LOAD_FAILED?"エラー":"正常")+'<br>データ容量：約 '+(bytes/1048576).toFixed(2)+'MB<br>ストレージ：<span id="storage-estimate">確認中…</span><br>記録合計：'+backupCountsTotal(c)+'件</p><p class="muted pre-line-text">'+esc(backupCountsText(c))+'</p></div>'+backupManualHTML()
+return '<h2>バックアップと復元</h2>'
++'<div class="card"><h3>健康状態</h3><p>IndexedDB：'+(window.__LOAD_FAILED?"エラー":"正常")+'<br>データ容量：約 '+(bytes/1048576).toFixed(2)+'MB<br>ストレージ：<span id="storage-estimate">確認中…</span><br>記録合計：'+backupCountsTotal(c)+'件</p><p class="muted pre-line-text">'+esc(backupCountsText(c))+'</p></div>'
++linkKeyHTML()
++'<div class="card"><h3>自動バックアップ（my-data）</h3>'+cloudBackupHTML()+'</div>'
++'<div class="card"><h3>手動バックアップ・復元</h3>'
 +'<p class="muted">最終バックアップ：'+(data.lastBackupAt?dateTimeLabel(data.lastBackupAt):"まだありません")
 +'／自動バックアップ：'+(data.lastAutoBackupAt?dateTimeLabel(data.lastAutoBackupAt):"まだありません")
 +'／復元確認：'+(data.lastRestoreAt?dateTimeLabel(data.lastRestoreAt):"まだありません")+'</p>'
@@ -16132,13 +16130,13 @@ return '<h2>バックアップと復元</h2>'+customHolidayHTML()+'<div class="c
 +'<button class="btn primary full" onclick="exportBackup()">バックアップを保存</button>'
 +'<label class="field restore-file u-mt14" ><span>バックアップファイルから復元</span><input type="file" accept=".json,application/json" onchange="importBackup(this)"></label>'
 +'<button class="btn full" onclick="copyBackup()">バックアップをコピー</button>'
-+cloudBackupHTML()
 +'<label class="field u-mt10" ><span>貼り付けて復元</span><textarea id="paste-backup-page" placeholder="コピーしたバックアップを貼り付け"></textarea></label>'
 +'<button class="btn full" onclick="pasteImport(\'paste-backup-page\')">貼り付けから復元</button>'
-+beforeRestoreHTML()
++beforeRestoreHTML()+'</div>'
++backupManualHTML()
 +'<button class="btn full" onclick="go(\'settings\')">‹ 戻る</button>'}
-function backupManualHTML(){return '<div class="card"><h3>バックアップ専用ページ</h3>'
-+'<p>連携の鍵をこの端末に保存した人だけ、非公開リポジトリmy-dataへ選んだ周期と時刻に自動でフルバックアップを送れます。鍵が未設定の端末では自動バックアップは動きません。端末のファイルに残すには手動保存が必要です。</p>'
+function backupManualHTML(){return '<div class="card"><h3>手動バックアップの手順</h3>'
++'<p>端末のファイルに残すには手動保存が必要です。自動バックアップは、連携の鍵をこの端末に保存した人だけが使えます。</p>'
 +'<p>1. 設定を開く<br>2. バックアップと復元を開く<br>3. バックアップを保存を押す<br>4. 共有画面で「ファイルに保存」を選ぶ<br>5. 保存先を選んで保存</p>'
 +'<p>自動バックアップ日時も同じ場所で確認できます。</p></div>'}
 function checkBackup(){const c=backupCounts(data);showBackupCountsPopup("バックアップ確認",c,"照合番号："+backupHash(data)+"\nこの件数で保存・復元できます。")}
