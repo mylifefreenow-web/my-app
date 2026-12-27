@@ -958,7 +958,6 @@ function folderEditHTML(){
 function nextTodoSortOrder(){return 1}
 function sortTodos(a){return a}
 function toggleTodo(){}
-function confirmToggleTodo(){}
 function editTodo(){}
 function deleteTodo(){}
 function openTodoFolder(){}
