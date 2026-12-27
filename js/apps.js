@@ -147,7 +147,7 @@ function swipeTouchStart(ev){
  if(swipeNavBlocked())return;
  if(!ev||!ev.touches||ev.touches.length!==1)return; /* 2本指は対象外 */
  const t=ev.touches[0],target=ev.target;
- if(target&&target.closest&&target.closest("input,select,textarea,[contenteditable],.scrollrow,.nav,.draghandle,.mm-overlay,.drawer,.receipt-camera,.cal,.todo-tabs,.mm-rtbar,.weather-hourly-scroll"))return;
+ if(target&&target.closest&&target.closest("input,select,textarea,[contenteditable],.scrollrow,.nav,.draghandle,.mm-overlay,.drawer,.receipt-camera,.cal,.todo-tabs,.mm-rtbar,.weather-hourly-scroll,.swipe-wrap,.mm-row"))return;
  const width=(typeof window!=="undefined"&&window.innerWidth)||0;
  if(!(t.clientX<=SWIPE_EDGE||t.clientX>=width-SWIPE_EDGE))return;
  swipeStart={x:t.clientX,y:t.clientY,t:Date.now()};
@@ -281,7 +281,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.488";
+const APP_VERSION="v10.40.489";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
