@@ -930,7 +930,7 @@ html[data-font="large"] .excard{min-height:100px}
 .fin-head .apphead{position:static;margin:0 -16px 2px;box-shadow:none}
 .fin-head .chips{margin:0}
 .apphead-title h1,.apphead-title h2{margin:0;line-height:1.2;}
-.apphead-right{display:flex;justify-content:flex-end;margin-top:2px}
+.apphead-right{display:flex;justify-content:flex-end;margin-top:0}
 
 .apphead .ver{margin:0;padding:0 6px;background:none;box-shadow:none;white-space:nowrap}
 .apphead .menubtn,.apphead .setbtn{width:42px;height:42px;font-size:20px}
@@ -3876,7 +3876,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.362";
+const APP_VERSION="v10.40.363";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -13866,7 +13866,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['主ボタン薄グレー+青文字',css.includes('body .btn.primary{background:var(--ios-fill);color:var(--ios-blue)')],
    ['カード角丸16px',css.includes('--ios-radius-card:16px')],
    ['ヘッダータイトル28px太字',/\.apphead-title h1,\.apphead-title h2\{font-size:28px;font-weight:700;white-space:nowrap\}/.test(css)],
-   ['ヘッダーボタン白ピル青文字nowrap',/\.head-menu-btn\{border:0;background:var\(--surface\);color:var\(--ios-blue\);font-size:16px;[^}]*min-height:44px;[^}]*white-space:nowrap;writing-mode:horizontal-tb;border-radius:999px/.test(css)],
+   ['ヘッダーボタン白ピル青文字nowrap・スリム余白',/\.head-menu-btn\{border:0;background:var\(--surface\);color:var\(--ios-blue\);font-size:16px;font-weight:600;line-height:1\.15;padding:0 6px;min-height:44px;min-width:44px;white-space:nowrap;writing-mode:horizontal-tb;border-radius:999px/.test(css)&&css.includes('.head-menu-row{display:flex;gap:2px;justify-content:flex-end}')&&css.includes('.apphead .head-menu-btn{padding-left:4px;padding-right:4px}')],
    ['シート角丸20px+掴みバー',css.includes('.app-sheet{position:fixed;bottom:0;backdrop-filter:none;border-radius:20px 20px 0 0')&&css.includes('.app-sheet,.mm-sheet{left:0;right:0;')&&css.includes('.mm-sheet::before{content:"";position:absolute;top:6px')],
    ['区切り線1px字下げ',css.includes('.row::after{content:"";position:absolute;left:46px;right:0;bottom:0;height:1px;background:var(--line)}')],
    ['トースト黒ピル',css.includes('.toast,.celebrate{background:var(--pal-000000);color:var(--pal-ffffff);border-radius:999px')],
@@ -14381,6 +14381,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.363","ヘッダーのピル（版・ウィジェット・監査）をスリムにした。タップ44px・文字16pxは維持し、横余白8px→6px（狭い幅では4px。従来は後段CSSに上書きされて効いていなかった）、ピル同士の間隔4px→2px、文字の太さ700→600、ピル行の上余白2px→0にした。高さはタップ基準44pxが下限のため44pxのまま。監査の共通スタイル判定にスリムな余白・間隔の照合を追加（基準指紋は不変）"],
 ["2026年12月27日","v10.40.362","日付表示をヘッダーから待ち受け（ホーム画面）へ移した。ホーム最上部に「2026年（令和8年）12月27日（日）」の形（曜日だけ色付け、日曜・祝日は赤、土曜は青）と24時間表記の現在時刻を2列で表示し、分が変わったら更新する。祝日名も従来どおり出す。ヘッダーからは日付を外して低くし、機械チェックに待ち受けの日付・時刻の形式と現在時刻、ヘッダーに日付が残っていないこと、ヘッダー高さ104pxまでの判定を追加した（基準指紋は不変）"],
 ["2026年12月27日","v10.40.361","ヘッダーの版ピルをウィジェット・監査と同じ行へ移し、ピルを2段から1段にした。タイトルと重ならないよう日付はタイトル行の右で2行に折る形にし、西暦・曜日・和暦は省略していない。機械チェックのヘッダー判定もピル1段・高さ46pxまでに厳しくした（基準指紋は不変）"],
 ["2026年12月27日","v10.40.360","毎朝点検で見つけた監査の不具合を修正。夜間自動ダーク中（22時〜朝6時）に自動監査フルを実行すると、通常表示の機械チェックが暗い表示のまま測られ、ルール4（背景・カードの明るさ）でFAIL56件になっていた。通常表示と文字大の測定時は明るい表示に固定し、夜表示は従来どおり暗く固定して測るようにした。測定後は元の表示に戻す。監査基準・基準指紋は不変"],
@@ -16632,7 +16633,7 @@ countOtherAccess();initFromIDB();
 .btn,.chip,.seg button,.nav button,.setbtn{writing-mode:horizontal-tb;word-break:keep-all}
 @media(max-width:380px){
  .apphead{gap:6px;padding-left:10px;padding-right:10px}
- .head-menu-btn{padding-left:6px;padding-right:6px}
+ .apphead .head-menu-btn{padding-left:4px;padding-right:4px}
 
 
 }
@@ -17182,8 +17183,8 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .home-date-main,.home-holiday{white-space:nowrap}
 .home-time{margin:0;font-size:44px;font-weight:700;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
 html[data-font="large"] .home-date{font-size:18px}
-.head-menu-btn{border:0;background:var(--surface);color:var(--ios-blue);font-size:16px;font-weight:700;line-height:1.15;padding:2px 8px;min-height:44px;min-width:44px;white-space:nowrap;writing-mode:horizontal-tb;border-radius:999px;cursor:pointer}
-.head-menu-row{display:flex;gap:4px;justify-content:flex-end}
+.head-menu-btn{border:0;background:var(--surface);color:var(--ios-blue);font-size:16px;font-weight:600;line-height:1.15;padding:0 6px;min-height:44px;min-width:44px;white-space:nowrap;writing-mode:horizontal-tb;border-radius:999px;cursor:pointer}
+.head-menu-row{display:flex;gap:2px;justify-content:flex-end}
 /* 文字かなり大きい（全体zoom1.08）でもピル1段が46px以内。実寸は41*1.08=44.3pxでタップ44px以上 */
 html[data-font-level="large2"] .head-menu-btn{min-height:41px}
 .head-menu-btn.update-ready{background:var(--ios-fill);color:var(--ios-blue)}
