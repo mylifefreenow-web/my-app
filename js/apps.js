@@ -281,7 +281,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.583";
+const APP_VERSION="v10.40.584";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -411,13 +411,12 @@ function tutorialGlowWords(n){
  if(n===80)return["フォルダ"];
  if(n===84||n===101||n===102||n===104)return["連絡帳","＋"];
  if(n===96||n===97||n===98||n===128)return["バックアップ"];
- if(n===112||n===113||n===136)return["MY LIFE"];
+ if(n===112||n===113||n===136)return["メニュー"];
  if(n===125)return["チュートリアル"];
  if(n===129)return["夜","表示"];
  if(n===133)return["＋と戻る","ボタンの設定"];
  if(n===79||n===134)return["⚙","ゴミ箱"];
  if(n===135)return["連絡先を追加","＋"];
- if(n===136)return["ドック","ウィジェット"];
  if(n===139)return["予定"];
  if(n===141)return["週間リセット","リセット"];
  if(n===92)return["昨日の振り返り"];

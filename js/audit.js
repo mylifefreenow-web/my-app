@@ -3,7 +3,7 @@ function auditHTML(){
  const r=ui.auditResult;
  let h=appHeadHTML({title:"監査室",sub:"一度やったことは忘れない。終わった仕事は繰り返さない"});
  const _sum=ui.auditSummary,_flt=ui.auditFilter||'all',_dis=ui._auditRunning?'disabled':'';
- h+='<div class="card"><h2 class="h2">自動監査</h2><p class="muted">基準指紋 '+auditCriteriaFingerprint()+'（想定 '+AUDIT_CRITERIA_FINGERPRINT_EXPECTED+'）</p><button type="button" class="btn primary full u-mt8" '+_dis+' onclick="autoAuditCombined()">'+(ui._auditRunning?'自動監査実行中…':'自動監査フル開始')+'</button><p class="muted">全検査を実行し、公開前ゲート判定を出します。本物データは触りません</p><p class="muted">CSS整理の進捗：未使用CSS 0件／直書きカラー上限86／important上限54／インラインstyle上限34。ファイル分割：index・css2・js24ファイル（分割完了）。ゴールは増やさず、減らしたら上限も下げること</p>'
+ h+='<div class="card"><h2 class="h2">自動監査</h2><p class="muted">基準指紋 '+auditCriteriaFingerprint()+'（想定 '+AUDIT_CRITERIA_FINGERPRINT_EXPECTED+'）</p><button type="button" class="btn primary full u-mt8" '+_dis+' onclick="autoAuditCombined()">'+(ui._auditRunning?'自動監査実行中…':'自動監査フル開始')+'</button><p class="muted">全検査を実行し、公開前ゲート判定を出します。本物データは触りません</p><p class="muted">CSS整理の進捗：未使用CSS 0件／直書きカラー上限98／important上限54／インラインstyle上限34。ファイル分割：index・css2・js29ファイル（分割完了）。ゴールは増やさず、減らしたら上限も下げること</p>'
  +(ui._auditRunning&&ui._auditProgress?(()=>{const _ap=ui._auditProgress,_rem=Math.max(0,_ap.total-_ap.step+(_ap.step>0?1:0)),_el=_ap.startedAt?Date.now()-_ap.startedAt:0,_est=(_ap.prevMs&&_ap.startedAt)?(_ap.prevMs-_el>0?'推定残り約'+Math.ceil((_ap.prevMs-_el)/1000)+'秒（前回の実行時間からの目安）':'まもなく完了（推定を超えています）'):'前回記録がないため残り秒数は未推定（目安なし）・経過'+Math.floor(_el/1000)+'秒',_pct=_ap.prevMs?Math.min(99,Math.max(0,_el/_ap.prevMs*100)):(_ap.step>0?(_ap.step-0.5)/_ap.total*100:0);return '<p class="audit-line warn" role="status">検査中（'+_ap.step+'/'+_ap.total+'）：'+esc(_ap.label)+'<br>あと'+_rem+'段階（実行中を含む）・<span id="audit-est-text">'+_est+'</span></p><div class="audit-progress-track" id="audit-progress-track" role="progressbar" aria-label="監査の進み具合" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(_pct)+'"><div class="audit-progress-fill" id="audit-progress-fill" data-step="'+_ap.step+'"></div></div>'})():'')
  +(ui.auditGate?('<p>公開前ゲート：<b>'+esc(ui.auditGate.verdict)+'</b>'+(ui.auditGate.stopReasons.length?' 停止理由：'+esc(ui.auditGate.stopReasons.join(' / ')):'')+(ui.auditGate.warnings.length?' 警告'+ui.auditGate.warnings.length+'件':'')+'</p>'):'')
  +(_sum?('<h3 class="h3">結果の要約（コピー前）</h3><p>'+esc(_sum.at)+'／'+esc(_sum.version)+'／全文'+_sum.chars+'文字</p><p>FAIL合計'+_sum.fail+'件／警告'+_sum.warn+'件／前回との差分：'+(_sum.prevFail==null?'前回なし':('FAIL '+_sum.prevFail+'→'+_sum.fail+'（'+(_sum.diff>0?'+':'')+_sum.diff+'）'))+'</p><div><button type="button" class="btn u-mt8" '+_dis+' onclick="auditFilterSet(\'all\')">全部</button> <button type="button" class="btn u-mt8" '+_dis+' onclick="auditFilterSet(\'fail\')">FAILのみ</button></div>'+_sum.lines.filter(x=>_flt!=='fail'||x.kind==='fail').map(x=>'<p class="audit-line '+x.kind+'">'+(x.kind==='fail'?'FAIL ':x.kind==='warn'?'警告 ':'合格 ')+esc(x.text)+'</p>').join('')+(_flt==='fail'&&!_sum.lines.some(x=>x.kind==='fail')?'<p class="audit-line pass">FAILはありません</p>':'')):'')
@@ -1575,7 +1575,6 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    if(tab!==(expect[sc]||sc))fails.push(mode+'/'+sc+': 遷移先不一致 '+before+'→'+tab+'（期待'+(expect[sc]||sc)+'）');
    measure(mode+'/'+sc,null);
   }
-  {const __prevWrTab=ui.widgetRoomTab;ui.widgetRoomTab='dock';go('widgetroom');await wait();measure(mode+'/widgetroom-dock',null);ui.widgetRoomTab=__prevWrTab||'widget'}
   for(const [name,base,open,close] of sheets){
    go(base);await wait();
    let __opened;try{__opened=open()}catch(e){fails.push(mode+'/'+name+': シートを開けない '+(e&&e.message||e));continue}
@@ -1617,7 +1616,6 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   delete root.dataset.theme;root.dataset.bgTheme=(typeof bgTheme==='function'&&bgTheme()!=='dark')?bgTheme():'standard';
   root.dataset.font='large';root.dataset.fontLevel='large2';
   for(const sc of screens){go(sc);await wait();measure('文字大/'+sc,null)}
-  {const __prevWrTab2=ui.widgetRoomTab;ui.widgetRoomTab='dock';go('widgetroom');await wait();measure('文字大/widgetroom-dock',null);ui.widgetRoomTab=__prevWrTab2||'widget'}
  }finally{
   applyNightTheme=_applyNightTheme;applyDisplayPrefs=_applyDisplayPrefs;applyFontScale=_applyFontScale;
   if(data.display)data.display.fontScale=_fontScale;
@@ -1672,7 +1670,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['更新表示文言',__srcAll.includes('showUpdatePopup("アップデート中です"')&&__srcAll.includes('showUpdatePopup("更新完了",APP_VERSION')],
    ['夜の白文字塗りは濃色',css.includes('.todo-tab.on{background:var(--ios-blue-fill)')&&css.includes('.tagchip.sched{background:var(--ios-blue-fill)')&&!css.includes('.todo-tab.on{background:var(--blue)')],
    ['監査室指紋と結果コピー',__srcAll.includes('基準指紋 ')&&__srcAll.includes('>結果コピー</button>')&&__srcAll.includes("'自動監査フル開始'")],
-   ['ヘッダー1行・版下3桁・監査のみ・ウィジェットは左メニュー上部',String(appHeadHTML).includes("</div>'+headMenuHTML()+'</div>'")&&String(headMenuHTML).includes('APP_VERSION.split(".").pop()')&&!String(headMenuHTML).includes('widgetroom')&&String(drawerHTML).indexOf("drawerGo('widgetroom')")>=0&&String(drawerHTML).indexOf("drawerGo('widgetroom')")<String(drawerHTML).indexOf('drawer-sec">メニュー')],
+   ['ヘッダー1行・版下3桁・監査のみ・widgetroom入口なし',String(appHeadHTML).includes("</div>'+headMenuHTML()+'</div>'")&&String(headMenuHTML).includes('APP_VERSION.split(".").pop()')&&!String(headMenuHTML).includes('widgetroom')&&!String(drawerHTML).includes("drawerGo('widgetroom')")],
    ['鍵の上書き・消去は確認後',__srcAll.includes('function saveKeyField')&&__srcAll.includes('clearLinkKey()')&&__srcAll.includes('clearNotifyKey()')&&!__srcAll.includes('保存済みの鍵は上書きでき'+'ません')],
    ['my-data鍵未設定では動かない',String(cloudBackupDue).includes('if(!cloudBackupKey())return false')&&String(cloudBackupHTML).includes('鍵が未設定のため動きません')&&String(cloudBackupHTML).includes('hasKey')&&__srcAll.includes('連携の鍵が未設定のため自動バックアップは動きません')],
    ['設定整理・バックアップ一本化',!String(settingsHTML).includes('cloudBackupHTML()')&&!String(settingsHTML).includes('backupManualHTML()')&&String(settingsHTML).includes('通知・バックアップ')&&String(settingsHTML).includes('カテゴリ・食品・運動の管理')&&String(settingsHTML).includes('customHolidayHTML()')&&String(backupPageHTML).includes('linkKeyHTML()')&&String(backupPageHTML).includes('cloudBackupHTML()')&&!String(backupPageHTML).includes('customHolidayHTML()')&&!String(notifySettingsHTML).includes('id="link-'+'key"')&&String(goBackup).includes('backup')],
@@ -1687,7 +1685,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
  warns.push('ルール一部判定・残り未確認: 3余白は左右のみ（上下・部品間は未確認）、15空画面の文言の短さ、20バッジが必要かどうかの要否');
  warns.push('ルール29・30判定: 29は監査結果に未確認・警告を明記する仕組みがあるか、30はルールが30件＋予備31〜50の形で上限を超えていないかを静的検査で判定');
  warns.push('iPhoneっぽさ判定範囲: 1文字の階層（タイトル・副題の濃さ・行間）・2余白のリズム（カード内余白・間隔・左端）・3区切り線（細さ・薄さ・二重・最後の行）・4押した感触（:active・タップハイライト・ズーム待ち）・5セーフエリア（viewport-fit・env()・ドック/シート位置）・6ダークモード（夜の背景/カード/文字の階層・color-scheme・OS追従）。感触そのものは実機未確認');
- warns.push('ウィジェット/ドック見た目: 赤タブ・青文字（未選択/プレビュー/閉じる）・丸←被り・閉じる食い込みを機械判定済み（通常/夜、ウィジェット/ドック両タブ）。感触そのものは実機未確認');warns.push('ボタン再発防止: 基準外クラス・高さ上書き検知'+btnBad+'件');warns.push('静的Lint: 直書きカラー'+hex.length+'件（ユニーク'+new Set(hex.map(x=>x.toLowerCase())).size+'） z-index'+z+'件 fixed/absolute'+fx+'件（基準'+AUDIT_LINT_BASELINE.cssColor+'/47/49、差分のみFAIL）');if(hex.length>AUDIT_LINT_BASELINE.cssColor)fails.push('静的Lint差分: 直書きカラー+'+(hex.length-AUDIT_LINT_BASELINE.cssColor));if(z>47)fails.push('静的Lint差分: z-index+'+(z-47));if(fx>49)fails.push('静的Lint差分: fixed/absolute+'+(fx-49));
+ warns.push('ドック見た目: 赤タブ・青文字・丸←被りを機械判定済み（通常/夜）。感触そのものは実機未確認');warns.push('ボタン再発防止: 基準外クラス・高さ上書き検知'+btnBad+'件');warns.push('静的Lint: 直書きカラー'+hex.length+'件（ユニーク'+new Set(hex.map(x=>x.toLowerCase())).size+'） z-index'+z+'件 fixed/absolute'+fx+'件（基準'+AUDIT_LINT_BASELINE.cssColor+'/47/49、差分のみFAIL）');if(hex.length>AUDIT_LINT_BASELINE.cssColor)fails.push('静的Lint差分: 直書きカラー+'+(hex.length-AUDIT_LINT_BASELINE.cssColor));if(z>47)fails.push('静的Lint差分: z-index+'+(z-47));if(fx>49)fails.push('静的Lint差分: fixed/absolute+'+(fx-49));
  if(__lastAuditLogTag&&!(__lastAuditLogTag.startsWith('<AUDIT_LOG>')&&__lastAuditLogTag.trimEnd().endsWith('</AUDIT_LOG>')))fails.push('ログ形式: AUDIT_LOG前後位置不正');
  const uniqFails=[...new Set(fails)];
  ui.mech={at:new Date().toLocaleString('ja-JP'),checked:checked,uniq:uniq.size,screens:screens.length,sheets:sheets.length,fails:uniqFails,warns:warns,filter:ui.mechFilter||'all',q:ui.mechQ||''};

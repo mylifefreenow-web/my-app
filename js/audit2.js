@@ -141,7 +141,7 @@ function auditStaticCheck(text){
  const __dupKnown={"bf-'+ctx+'":"残高不足パネルはctxごとに1つ。2か所はPayPay分岐と通常分岐で同時に出ない","'+esc(it.id)+'":"予算項目のdata-bud-idは項目ごとに一意（id属性ではない）","mm-url-open":"メモ編集のURL開くは条件分岐と置き換えのみで同時表示なし"};
  const __dupUnknown=[...dupDynamic,...dupExcepted.map(x=>x.split("（")[0])].filter(id=>!__dupKnown[id]);
  if(__dupUnknown.length)fails.push("重複ID 未分類 "+__dupUnknown.length+"件: "+__dupUnknown.join("、")+"（同時表示がない理由を決めて分類すること）");
- const cssText=[...text.matchAll(new RegExp("<"+"style[^>]*>([\\s\\S]*?)</"+"style>","g"))].map(m=>m[1]).join("\n");
+ const cssText=[...text.matchAll(new RegExp("<"+"style[^>]*>([\\s\\S]*?)</"+"style>","g"))].map(m=>m[1]).join("\n")+"\n"+[...text.matchAll(/\/\* css\/[^ ]+ \*\/\n([\s\S]*?)(?=\n\/\* (?:css|js)\/|$)/g)].map(m=>m[1]).join("\n"); /* 分割後のcssファイルも数える（styleだけ見ると0件になる） */
  const lint={
   cssColor:(cssText.match(/#[0-9a-fA-F]{3,8}\b/g)||[]).length,
   important:(text.match(new RegExp("!"+"important","g"))||[]).length,
