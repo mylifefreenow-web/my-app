@@ -364,7 +364,8 @@ function memoBack(){
  if(ui.memoView){ui.memoView="";ui.editNoteId="";render();window.scrollTo(0,0);return}
  if(ui.memoQuery){ui.memoQuery="";render();return}
  const cur=byId(data.folders,ui.noteFolderId);
- ui.noteFolderId=cur?(cur.parentId||""):"";
+ if(!cur){go("home");return}
+ ui.noteFolderId=cur.parentId||"";
  render();window.scrollTo(0,0);
 }
 function setMemoSort(mode){memoSettings().sortMode=mode;save();render()}
