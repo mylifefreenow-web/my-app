@@ -4175,7 +4175,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.398";
+const APP_VERSION="v10.40.399";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4552,7 +4552,7 @@ function widgetRoomHTML(){
  if(wrTab==="widget"){const allOn=[...layout.widgets,...layout.apps].every(x=>x.visible);
   h+='<div class="widget-all-row"><span class="widget-all-label">すべて表示</span>'+homeSwitchHTML("all","all",allOn,"すべて表示")+'</div>';}
  const visW=layout.widgets.filter(x=>x.visible);
- const wSpan={morning:4,weather:2,now:2,water:2,progress:4,quickmemo:4};
+ const wSpan={datetime:4,morning:4,weather:2,now:2,water:2,progress:4,quickmemo:4};
  const wRow='<div class="widget-preview-row">'
   +(visW.length?visW.map(x=>'<div class="widget-preview-item'+((wSpan[x.id]||4)===2?' span2':' span4')+(ui._hlId===x.id?' cell-hl':'')+'"><span>'+esc((HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)+'</span><small class="widget-preview-note">簡易表示</small></div>').join(""):'<span class="widget-preview-empty">ウィジェットなし</span>')
   +'</div>';
@@ -6414,7 +6414,7 @@ function weightCardHTML(){
 }
 /* ---------- v10.30.0: HOMEウィジェット＋4列アプリアイコン ---------- */
 const HOME_WIDGET_LAYOUT={now:"wide",water:"wide"};
-const HOME_WIDGETS=[["morning","朝の確認"],["weather","天気"],["now","NOW"],["water","水"],["progress","今日の進み具合"],["quickmemo","クイックメモ"]];
+const HOME_WIDGETS=[["datetime","日付・時刻"],["morning","朝の確認"],["weather","天気"],["now","NOW"],["water","水"],["progress","今日の進み具合"],["quickmemo","クイックメモ"]];
 const HOME_APPS=[["schedule","📅","予定","#ffe1e1"],["meal","🍚","食事","#ffe4cf"],["exercise","🏃","運動","#dff3e6"],
  ["memo","📝","メモ","#fff0c2"],["trend","✨","インサイト","#e6defc"],["finance","👛","お金","#dbeafe"],
  ["budget","📒","簡易家計簿","#dff3e6"],["hesokuri","🐷","小口現金","#e6defc"],["contacts","📇","連絡帳","#ffe1e1"],["quickinput","✏️","かんたん入力","#fff0c2"],
@@ -6466,6 +6466,8 @@ function homeLayout(){
  if(!data._iconSizeReset376){layout.apps.forEach(x=>x.size="1x1");data._iconSizeReset376=1}
  /* v10.40.379: へそくり独立に伴い、初回だけホームに専用アイコンを出す */
  if(!data._hesokuriHome379){const hx=layout.apps.find(x=>x.id==="hesokuri");if(hx){hx.visible=true;hx.size="1x1";while(!homeLayoutFits(layout)&&layout.maxRows<6)layout.maxRows++}data._hesokuriHome379=1}
+ /* v10.40.399: 日付・時刻をウィジェット化。初回は今までと同じ一番上に表示する */
+ if(!data._datetimeWidget399){const dx=layout.widgets.find(x=>x.id==="datetime");if(dx){dx.visible=true;layout.widgets=[dx,...layout.widgets.filter(x=>x.id!=="datetime")]}data._datetimeWidget399=1}
  data.homeLayout=layout;
  return layout;
 }
@@ -6523,6 +6525,9 @@ const memoTitle=titleInput||firstLine.slice(0,40)||("クイックメモ "+dateLa
  ui.homeQuickMemoDraft="";ui.homeQuickMemoTitle="";markStage(76);save();toast("メモに保存しました");render();
 }
 function homeWidgetHTML(id){
+ if(id==="datetime"){
+  return '<section class="home-widget" aria-label="日付・時刻">'+homeDateTimeHTML()+'</section>';
+ }
  if(id==="morning"){
   return '<section class="home-widget" aria-label="朝の確認">'+morningEntryHTML()+speechRowHTML()+'</section>';
  }
@@ -6734,7 +6739,6 @@ function homeHTML(){
  let h=headerHTML();
  /* お知らせはあるときだけ、メニューの上に小さく */
  h+='<div class="home-top">';
- h+=homeDateTimeHTML();
  if(homeEmpty()&&!ui._emptyGuideOff)h+='<div class="empty-guide"><span>左メニューの</span><span>「ウィジェット・ドック」</span><span>からアイコン追加できます</span><button type="button" class="btn primary full u-mt8" onclick="ui._emptyGuideOff=true;render()">閉じる</button></div>';
  h+=balanceGuideHTML();
  h+=fixedHomeLinkHTML();
@@ -13944,8 +13948,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    if(__head&&__head.querySelector('.home-date,.home-time'))fails.push(label+': ヘッダーに日付・時刻が残っている（待ち受けへ移した）');
    const __dts=[...document.querySelectorAll('.home-datetime')];
    if(/\/(home|apps)$/.test(label)){
-    if(__dts.length!==1)fails.push(label+': 待ち受けの日付・時刻が'+__dts.length+'件（1件のはず）');
-    else{const __date=__dts[0].querySelector('.home-date'),__time=__dts[0].querySelector('.home-time');
+    if(__dts.length>1)fails.push(label+': 待ち受けの日付・時刻が'+__dts.length+'件（1件まで）');
+    else if(__dts.length===1){const __date=__dts[0].querySelector('.home-date'),__time=__dts[0].querySelector('.home-time');
      const __dtxt=__date?(__date.innerText||__date.textContent||'').trim():'';
      if(!/^\d{4}年（(令和|平成|昭和)\d+年）\d{1,2}月\d{1,2}日（[日月火水木金土]）(・🎌 .+)?$/.test(__dtxt))fails.push(label+': 待ち受けの日付形式「'+__dtxt.slice(0,28)+'」');
      const __ttxt=__time?(__time.innerText||__time.textContent||'').trim():'';
@@ -14267,7 +14271,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['my-data鍵未設定では動かない',String(cloudBackupDue).includes('if(!cloudBackupKey())return false')&&String(cloudBackupHTML).includes('鍵が未設定のため動きません')&&String(cloudBackupHTML).includes('hasKey')&&__srcAll.includes('連携の鍵が未設定のため自動バックアップは動きません')],
    ['設定整理・バックアップ一本化',!String(settingsHTML).includes('cloudBackupHTML()')&&!String(settingsHTML).includes('backupManualHTML()')&&String(settingsHTML).includes('通知・バックアップ')&&String(settingsHTML).includes('カテゴリ・食品・運動の管理')&&String(settingsHTML).includes('customHolidayHTML()')&&String(backupPageHTML).includes('linkKeyHTML()')&&String(backupPageHTML).includes('cloudBackupHTML()')&&!String(backupPageHTML).includes('customHolidayHTML()')&&!String(notifySettingsHTML).includes('id="link-'+'key"')&&String(goBackup).includes('backup')],
    ['my-dataバックアップ容量表示',String(cloudBackupNow).includes('data.lastCloudBackupBytes=bytes')&&String(cloudBackupNow).includes('cloudBackupSizeLabel(bytes)')&&String(cloudBackupHTML).includes('lastCloudBackupBytes')&&String(cloudBackupHTML).includes('lastLine')],
-   ['待ち受けの日付時刻・ヘッダーに日付なし',css.includes('.home-datetime{')&&String(homeHTML).includes('homeDateTimeHTML()')&&!String(appHeadHTML).includes('eraLabel')&&__srcAll.includes('function updateHomeDateTime')],
+   ['待ち受けの日付時刻・ヘッダーに日付なし',css.includes('.home-datetime{')&&String(homeWidgetHTML).includes('homeDateTimeHTML()')&&HOME_WIDGETS[0][0]==='datetime'&&!String(appHeadHTML).includes('eraLabel')&&__srcAll.includes('function updateHomeDateTime')],
    ['ホームアイコンは初回全て1×1にそろう',String(homeLayout).includes('_iconSizeReset376')&&String(homeLayout).includes('x.size="1x1"')],
    ['小口現金は独立ページでホームアイコンあり',!String(budgetHTML).includes('hesokuriHTML()')&&String(hesokuriPageHTML).includes('hesokuriHTML()')&&HOME_APPS.some(a=>a[0]==='hesokuri')&&GO_VALID_DESTS.includes('hesokuri')&&String(hesokuriHTML).includes('>残高</p>')&&String(hesokuriHTML).includes('商品名')&&String(hesokuriHTML).includes('今月使った')&&String(hesokuriHTML).includes('今週使った')&&String(hesokuriHTML).includes('今年使った')&&String(hesokuriHTML).includes('先週比')&&String(hesokuriHTML).includes('先月比')&&String(hesokuriHTML).includes('1日平均')&&String(hesokuriHTML).includes('使わなかった日')&&String(hesokuriHTML).includes('品名別合計ランキング')&&!String(hesokuriHTML).includes('目標金額')&&String(hesokuriHTML).includes('heso-date')&&String(hesokuriHTML).includes('1タップ記録')&&String(hesokuriHTML).includes('heso-tiles')&&String(hesokuriAddSheetHTML).includes('現金追加')&&String(hesokuriHTML).includes('購入履歴')&&String(hesokuriHTML).includes('heso-day')&&String(hesokuriHTML).includes('heso-detail')&&String(hesokuriHTML).includes('heso-group')&&String(hesokuriHTML).includes('heso-more')&&!String(hesokuriHTML).includes('🗑')&&String(hesokuriToggleDetail).includes('_hesoOpenId')&&String(hesokuriHTML).includes('場所')&&String(hesokuriHTML).includes('heso-place')&&String(hesokuriHTML).includes('heso-bal-actions')&&String(hesokuriHTML).includes('hesokuriOpenAdd')&&String(hesokuriHTML).includes('hesokuriReset')&&String(hesokuriHTML).indexOf('heso-tabs')<String(hesokuriHTML).indexOf('>残高</p>')&&String(hesokuriAddSheetHTML).includes('小口現金追加')&&String(hesokuriAddSheetHTML).includes('heso-add-pills')&&String(hesokuriAddSheetHTML).includes('heso-add-confirm')&&String(hesokuriReset).includes('cfm(')&&String(hesokuriReset).includes('リセット')&&String(hesokuriHTML).includes('heso-tile-main')&&String(hesokuriAddSheetHTML).includes('円を追加')&&String(hesokuriToggleAddAmt).includes('ui._hesoAddAmts=[n]')&&css.includes('.heso-pick-val.is-empty{color:var(--ink);font-weight:700;text-align:right}')&&css.includes('.heso-cal .cal button{aspect-ratio:auto;height:44px;min-height:44px')&&css.includes('.heso-cal .cal-nav-btn{flex:none;min-height:44px')&&String(hesokuriHTML).includes('>保存</button>')&&String(hesokuriHTML).includes('heso-save-btn')&&!String(hesokuriHTML).includes('現金だけの独立記録')&&css.includes('.heso-field{display:flex;align-items:center;gap:12px;min-height:48px')&&css.includes('.swipe-act.red{background:var(--pal-d70015)}')&&css.includes('.swipe-act.gray{background:var(--pal-636366)}')&&css.includes('.swipe-wrap:has(.swipe-open) .swipe-actions{visibility:visible}')&&String(rowSwipeEnd).includes('_swipeOpenKey')&&String(hesokuriSwipeEnd).includes('_swipeOpenKey')&&css.includes('body.heso-fixed-screen .heso-quick{flex:1 1 auto;min-height:0;overflow-y:auto')&&css.includes('body.heso-fixed-screen .heso-form{flex:none;overflow:visible}')&&css.includes('.heso-amt-wrap input::placeholder{color:var(--ink);font-weight:700;opacity:1}')&&String(hesokuriCalSheetHTML).includes('日付を選ぶ')&&String(hesokuriHTML).includes('placeholder="入力"')&&String(schedRow).includes('swipe-act red')&&String(contactRowHTML).includes('swipe-act gray')&&String(financeDataHTML).includes('deleteTxById')&&__srcAll.includes('heso-fixed-screen",tab==="hesokuri"')&&!String(hesokuriHTML).includes('heso-in')&&String(calendarHTML).includes('compact')&&!String(hesokuriAddSheetHTML).includes('複数選択')&&String(hesokuriHTML).includes('hesokuriSetTab')&&String(hesokuriHTML).includes('記録')&&String(hesokuriHTML).includes('履歴')&&String(hesokuriHTML).includes('集計')&&String(hesokuriAdd).includes('place')&&String(hesokuriHTML).includes('今日使った')&&String(hesokuriHTML).includes('週末')&&String(hesokuriAddCash).includes('現金追加')&&!String(hesokuriAddCash).includes('transactions')&&String(hesokuriTapUse).includes('小口現金が足りません')&&!String(hesokuriTapUse).includes('transactions')&&String(hesokuriAdd).includes('商品名を入れてください')&&String(hesokuriAdd).includes('小口現金が足りません')&&!String(hesokuriAdd).includes('transactions')&&!String(hesokuriBalance).includes('balanceOf')&&String(hesokuriHTML).includes('hesokuriOpenPick')&&String(hesokuriHTML).includes('リストから選ぶ')&&String(hesokuriPickSheetHTML).includes('自由入力')&&String(hesokuriPickSheetHTML).includes('heso-pick-list')&&String(hesokuriPickSheetHTML).includes('編集')&&typeof hesokuriPickAdd==='function'&&typeof hesokuriPickRename==='function'&&typeof hesokuriPickDelete==='function'&&!String(hesokuriPickSheetHTML).includes('transactions')]
   ];
@@ -14765,6 +14769,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.399","日付・時刻の待ち受け表示をウィジェット化した。今までと同じ大きさ・同じ見た目のまま、左メニューの「ウィジェット・ドック」で並び替えと表示・非表示ができる。初回は今までと同じ一番上に表示する。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.398","実機監査v10.40.397の機械チェックFAIL8件を修正した。完了した予定の丸とゴミ箱のタップ領域を44pxに戻し（見た目の丸は小さいまま）、完了チェックの白い✓は色付きの丸の上で判定するよう監査のコントラスト測定を是正した（基準は緩めていない）。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機再監査は未確認"],
 ["2026年12月27日","v10.40.397","実機監査v10.40.396の機械チェックFAIL46件を修正した。スワイプのボタンは開くまで隠し夜でも読める濃い色にし、予定の丸のコントラスト、金額の右揃え、1タップ記録の日付形式、文字大のヘッダータイトル切れを直した。監査はスクロール容器で切り取られた部分とウィジェット画面の内部スクロールを誤判定しないよう精度を是正した（基準は緩めていない）。未使用CSSも1件削除。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機再監査は未確認"],
 ["2026年12月27日","v10.40.396","左スワイプ操作を予定・連絡帳・家計簿の記録にも広げた。予定は編集と削除、連絡帳は非表示と削除、家計簿の記録は編集と削除の大きなボタンが出る。今までの予定の左スワイプ即削除はやめ、削除は確認と取り消し付きのまま。CSSの空ルール5件と重複ルールを整理した。監査の静的判定にも追加した。既存の記録はそのまま引き継ぐ。基準・件数は変更なし。実機の感触は未確認"],
