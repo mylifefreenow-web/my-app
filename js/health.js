@@ -90,7 +90,7 @@ function widgetRoomHTML(){
      if(f){const minis=f.items.slice(0,4).map(id=>{const aa=HOME_APPS.find(v=>v[0]===id)||[];return iosBadge(id,18)}).join("");
       return '<div class="widget-grid-cell"><div class="widget-folder-minis">'+minis+'</div><div class="widget-grid-label">'+esc(f.name||"フォルダ")+' ('+f.items.length+')</div></div>'}
      const a=HOME_APPS.find(v=>v[0]===x.id)||[];
-     return '<div class="widget-preview-cell'+(ui._hlId===x.id?' cell-hl':'')+'"><div>'+iosBadge(x.id,30)+'</div>'+esc(a[2]||x.id)+'</div>'}).join("")
+     return '<div onclick="ui._hlId=\''+x.id+'\';render()" class="widget-preview-cell'+(ui._hlId===x.id?' cell-hl':'')+'"><div>'+iosBadge(x.id,30)+'</div>'+esc(a[2]||x.id)+'</div>'}).join("")
    +'</div></div>';
  }
  let h='<div class="widget-room">'+appHeadHTML({title:"ウィジェット"});
