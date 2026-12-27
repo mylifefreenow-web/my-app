@@ -287,8 +287,8 @@ html[data-theme=dark] .starbtn.on,html[data-bg-theme="dark"] .starbtn.on{color:v
 .todocheck{flex:none;align-self:center;display:grid;place-items:center;padding:0;border-radius:50%;font-weight:700;cursor:pointer;line-height:1}
 
 body .due-over{color:var(--err);font-weight:700}
-body .due-today{color:#c47b12;font-weight:700}
-@media(prefers-color-scheme:dark){.due-today{color:var(--pal-e8b34b)!important}}
+body .due-today{color:var(--pal-b07a1e);font-weight:700}
+@media(prefers-color-scheme:dark){body .due-today{color:var(--pal-e8b34b)}}
 .drawer-wrap{position:fixed;inset:0;z-index:50;pointer-events:none}
 .drawer-bg{position:absolute;inset:0;transition:opacity .25s}
 .drawer{position:absolute;left:0;top:0;bottom:0;background:var(--surface);color:var(--ink);box-shadow:8px 0 28px rgba(38,50,77,.25);transform:translateX(-105%);transition:transform .25s ease;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(14px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom))}
@@ -498,7 +498,7 @@ html[data-theme=dark] .daysec.todo{color:var(--pal-e8c15a)}
 
 html[data-theme=dark] .btn.yellow{color:var(--pal-e5c87e)}
 html[data-theme=dark] .qty button{background:var(--pal-4a3f28);color:var(--pal-f0d9a0)}
-html[data-theme=dark] .due-today{color:var(--pal-e8b34b)!important}
+html[data-theme=dark] body .due-today{color:var(--pal-e8b34b)}
 /* ---------- v5.8.0: アイコンの統一感（大きさと左端を揃える） ---------- */
 .ico{display:inline-block;}
 
@@ -787,7 +787,6 @@ html[data-font="large"] .mm-search input[type=search]{font-size:18px;padding-top
 .todocheck.done{border-color:var(--ok);}
 html[data-motion=reduce] .todocheck{transition:none}
 
-@media(prefers-color-scheme:dark){}
 
 .todoacts{display:flex;flex-direction:column;gap:6px;flex:none}
 .todoacts .btn.small{padding:2px 11px;border-radius:10px;background:var(--bg);
@@ -4175,7 +4174,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.399";
+const APP_VERSION="v10.40.400";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -14769,6 +14768,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.400","CSS整理の続き。期限が今日の文字色を直書きカラーから色変数へ変え、夜モードの上書き2件から!importantを外して詳細度で効く形にした。空のメディアクエリも削除した。見た目・動作・既存の記録はそのまま。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし"],
 ["2026年12月27日","v10.40.399","日付・時刻の待ち受け表示をウィジェット化した。今までと同じ大きさ・同じ見た目のまま、左メニューの「ウィジェット・ドック」で並び替えと表示・非表示ができる。初回は今までと同じ一番上に表示する。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.398","実機監査v10.40.397の機械チェックFAIL8件を修正した。完了した予定の丸とゴミ箱のタップ領域を44pxに戻し（見た目の丸は小さいまま）、完了チェックの白い✓は色付きの丸の上で判定するよう監査のコントラスト測定を是正した（基準は緩めていない）。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機再監査は未確認"],
 ["2026年12月27日","v10.40.397","実機監査v10.40.396の機械チェックFAIL46件を修正した。スワイプのボタンは開くまで隠し夜でも読める濃い色にし、予定の丸のコントラスト、金額の右揃え、1タップ記録の日付形式、文字大のヘッダータイトル切れを直した。監査はスクロール容器で切り取られた部分とウィジェット画面の内部スクロールを誤判定しないよう精度を是正した（基準は緩めていない）。未使用CSSも1件削除。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機再監査は未確認"],
