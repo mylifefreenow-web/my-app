@@ -281,7 +281,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.576";
+const APP_VERSION="v10.40.577";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -376,13 +376,13 @@ function tutorialStageTarget(n){
  if(n===95||n===99)return "home";
  if(n===134||n===137||n===140)return "memo";
  if(n===135)return "contacts";
- if(n===136)return "widgetroom";
+ if(n===136)return "home";
  if(n===138)return "home";
  if(n===139)return "schedule";
  if([101,102,104,106,108,135].includes(n))return "contacts";
  if([103,107,109,110,137,140].includes(n))return "memo";
  if([105,114,115].includes(n))return "schedule";
- if([112,113,136].includes(n))return "widgetroom";
+ if([112,113,136].includes(n))return "home";
  if(n===116)return "meal";
  if([117,118].includes(n))return "exercise";
  if(n>=119&&n<=123)return "finance";
@@ -411,7 +411,7 @@ function tutorialGlowWords(n){
  if(n===80)return["フォルダ"];
  if(n===84||n===101||n===102||n===104)return["連絡帳","＋"];
  if(n===96||n===97||n===98||n===128)return["バックアップ"];
- if(n===112||n===113||n===136)return["ウィジェット","ドック"];
+ if(n===112||n===113||n===136)return["MY LIFE"];
  if(n===125)return["チュートリアル"];
  if(n===129)return["夜","表示"];
  if(n===133)return["＋と戻る","ボタンの設定"];
