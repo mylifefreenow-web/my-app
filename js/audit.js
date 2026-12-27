@@ -1939,7 +1939,7 @@ async function auditFetchSelf(){
  if(!res.ok)throw new Error("本体取得失敗 "+res.status);
  let text=await res.text();
  const refs=[...text.matchAll(/(?:src|href)="((?:css|js)\/[^"?]+)(?:\?v=[^"]*)?"/g)].map(m=>m[1]);
- window.__auditCssText='';window.__auditJsText='';for(const ref of refs){try{const r2=await fetch(ref+"?audit="+Date.now(),{cache:"no-store"});if(r2.ok){const t2=await r2.text();text+="\n/* "+ref+" */\n"+t2;if(ref.endsWith('.css'))window.__auditCssText+=t2+'\n';else if(!ref.endsWith('audit.js'))window.__auditJsText+=t2+'\n'}}catch(e){}}
+ window.__auditCssText='';window.__auditJsText='';for(const ref of refs){try{const r2=await fetch(ref+"?audit="+Date.now(),{cache:"no-store"});if(r2.ok){const t2=await r2.text();text+="\n/* "+ref+" */\n"+t2;if(ref.endsWith('.css'))window.__auditCssText+=t2+'\n';else window.__auditJsText+=t2+'\n'}}catch(e){}}
  if(!text.includes("MY LIFE")||!text.includes("APP_VERSION"))throw new Error("本体らしくない内容を取得");
  const m=text.match(/APP_VERSION="(v[0-9.]+)"/);
  const r=auditAnalyzeText(text,"index.html（自動取得）");
