@@ -3880,7 +3880,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.372";
+const APP_VERSION="v10.40.373";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -13639,7 +13639,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
     if(__pt.length!==2)fails.push(label+': ヘッダーボタンが'+__pt.length+'個（版と監査の2個のはず）');
     if(__pt.length===2&&!/^v\d{3}$|^更新$/.test(__pt[0]))fails.push(label+': ヘッダーの版表示「'+__pt[0]+'」（下3桁のはず）');
     if(__pt.length===2&&__pt[1]!=='監査')fails.push(label+': ヘッダーの2つ目が監査でない「'+__pt[1]+'」');
-    if((__head.innerText||'').includes('ウィジェット'))fails.push(label+': ヘッダーにウィジェット入口が残っている（左メニューへ移した）');
+    if(__pt.some(t=>t.includes('ウィジェット')))fails.push(label+': ヘッダーにウィジェット入口が残っている（左メニューへ移した）'); /* 画面タイトル「ウィジェット」は入口ではないためボタンだけを見る */
     const __titleEl=__head.querySelector('.apphead-title h2');
     if(__titleEl&&__pills.length){const __tr=__titleEl.getBoundingClientRect(),__pr0=__pills[0].getBoundingClientRect();
      if(__tr.height>0&&__pr0.height>0&&Math.abs((__tr.top+__tr.height/2)-(__pr0.top+__pr0.height/2))>12)fails.push(label+': ヘッダーが1行でない（タイトルとボタンの中心がずれている）');
@@ -13827,7 +13827,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
       const __cssW2=[...document.querySelectorAll('style')].map(e=>e.textContent).join('\n');
       const __roomOk=/\.widget-room\{display:flex;flex-direction:column;min-height:calc\(100dvh - env\(safe-area-inset-top\) - (\d+)px - env\(safe-area-inset-bottom\)\)\}/.exec(__cssW2);
       if(!__roomOk||+__roomOk[1]<122)fails.push(label+': 閉じる食い込み 最小高さの控除'+(__roomOk?__roomOk[1]:'なし')+'px（ページ上下余白分122px以上必要）');
-      if(!/\.widget-room-bottom\{margin-top:auto\}/.test(__cssW2))fails.push(label+': 閉じる食い込み 閉じるが下寄せ（margin-top:auto）でない');
+      if(!/\.widget-room-bottom\{margin-top:auto;position:sticky;bottom:calc\(88px \+ env\(safe-area-inset-bottom\)\)/.test(__cssW2))fails.push(label+': 閉じる食い込み 閉じるが下寄せ＋ドック直上固定（sticky 88px）でない');
       if(__navW&&__overlap(__close,__navW)>4)fails.push(label+': 閉じる食い込み ドックと重なる')}}}
    /* アイコンのみ要素のコントラスト（非文字は基準3。色見本ボタンは色そのものが意味のため対象外） */
    els.forEach(e=>{const t=(e.innerText||'').trim();if(t&&!/^[←→↑↓✕×＋+−\-？?☰≡…🗑️↻🔍›‹]$/.test(t))return;
@@ -14350,7 +14350,7 @@ function kaigishitsuHTML(){
   +'<div class="row-wrap-gap">'
   +tags.map(t=>'<button type="button" class="chip" onclick="ui.kTag='+jsArg(t)+';render()">'+t+'</button>').join("")+'</div>'
   +'<textarea id="k-memo" aria-label="要望・気づきメモ" rows="4" class="width-full" placeholder="要望・気づきメモ" oninput="ui.kMemo=this.value">'+esc(ui.kMemo||"")+'</textarea>'
-  +'<button type="button" class="btn primary full" onclick="copyGeminiRequest()">依頼文をコピー（Gemini会議室用）</button>'
+  +'<button type="button" class="btn primary full" onclick="copyGeminiRequest()">依頼文をコピー（Gemini用）</button>'
   +'<a class="btn full block-center-top" href="https://gemini.google.com/" target="_blank" rel="noopener">Geminiを開く</a></div>'
   +'<h3 class="margin-heading">Muse会議室（最新アプデ報告）</h3>'+notes;
 }
@@ -14442,6 +14442,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.373","実機自動監査フルの機械チェックFAIL13件を直した。ウィジェット画面では画面タイトル「ウィジェット」をヘッダーの入口と誤判定していたため、入口判定はヘッダーのボタンだけを見る形に是正した（ボタン2個・版下3桁・監査のみの判定は従来どおり）。ドックタブで閉じるが下ドックと重なっていたため、閉じるをドック直上に吸着（sticky）させ、監査でもその指定を判定するようにした。バックアップ画面の「消す」は赤文字と薄グレーの組み合わせでコントラスト4.29だったため、削除ボタンの背景を白（夜はカード色）にした。文字大の半端な改行3件は、ボタン行が狭い時は折り返して2段にする形にし、接続テストと買い物を取り込むは縦に並べ、依頼文コピーの文言を短くした。基準は緩めておらず、件数基準・基準指紋は不変。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.372","設定まわりを整理した。設定の中にあったバックアップと復元の操作（専用ページと重複）をなくし、設定からは通知設定とバックアップと復元の入口だけにした。バックアップの操作は専用ページに一本化し、連携の鍵（買い物メモ・my-data用）も通知設定の詳細設定からバックアップと復元ページへ移した（接続テスト・買い物を取り込むも同じ場所）。バックアップページにあったカスタム祝日は設定の予定・祝日へ移し、カテゴリ管理6件は1つの項目にまとめた。バックアップのお知らせとお気に入りからは専用ページへ直接行く。機能・データ構造・保存形式は変更なし。静的検査に設定整理の判定を追加した（件数基準・基準指紋は不変）。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.371","my-dataバックアップの容量表示を追加した。バックアップが終わった時の表示に容量（約24KBの形）を出し、設定のバックアップと復元（専用ページも同じ）では最終送信日時の後ろに前回の容量も出す。容量は送信した本文のバイト数で、失敗した時は最終送信日時も容量も変わらない。監査は既存のmy-data検査に容量の記録・表示・失敗時不変の判定を足し、静的検査にも容量表示の判定を追加した（件数基準・基準指紋は不変）。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.370","my-data自動バックアップを、この端末に連携の鍵を保存した人だけが使える形にした。鍵が未設定の端末では期限判定自体が動かず、自動送信・今すぐバックアップ・my-dataから復元のいずれも通信しない。設定のバックアップと復元（専用ページも同じ）では、鍵が未設定の時は「鍵が未設定のため動きません」と出して周期・時刻・送信・復元の操作自体を出さない。鍵を保存した端末では従来どおり周期と時刻を選んで送れる。現実パターン監査に鍵未設定では期限にならず通信もしない検査を1件追加し263件から264件になったため基準指紋が変わった（他の基準値は不変）。静的検査にも鍵未設定ガードの判定を追加した。実機の見た目は未確認"],
@@ -15581,7 +15582,7 @@ function linkKeyHTML(){
  return '<div class="card"><h3>連携の鍵</h3>'
  +'<p class="muted">買い物メモ・my-data自動バックアップ用（スマホの中だけ）。保存済みの鍵は、確認してから上書き・消去できます。</p>'
  +'<div class="row key-row"><input id="link-key" aria-label="連携キー" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" class="secret-input" placeholder="github_pat_…" value="'+esc(data.linkKey||"")+'"><button type="button" class="btn" onclick="saveLinkKey()">保存</button>'+(data.linkKey?'<button type="button" class="btn danger" onclick="clearLinkKey()">消す</button>':"")+'</div>'
- +'<div class="btns"><button type="button" class="btn" onclick="testLink()">接続テスト</button><button type="button" class="btn" onclick="importShoppingQueue(true)">買い物を取り込む</button></div></div>';
+ +'<button type="button" class="btn full u-mt10" onclick="testLink()">接続テスト</button><button type="button" class="btn full u-mt8" onclick="importShoppingQueue(true)">買い物を取り込む</button></div>';
 }
 function cloudBackupHTML(){
  const last=data.lastCloudBackupAt?dateTimeLabel(data.lastCloudBackupAt):"まだありません";
@@ -16987,7 +16988,7 @@ input,textarea,select{background:var(--ios-card);border:1px solid var(--ios-line
 
 /* --- ios-quiet --- */
 .btn.primary,.btn.blue{background:var(--ios-fill);color:var(--ios-blue);border:0;box-shadow:none;font-weight:600}
-.btn.danger{background:var(--ios-fill);color:var(--ios-red);border:0;box-shadow:none}
+.btn.danger{background:var(--surface);color:var(--ios-red);border:0;box-shadow:none}
 .nav button{border:0;box-shadow:none;background:transparent}
 
 /* --- ios-icons-fix --- */
@@ -17043,7 +17044,7 @@ button.btn:has(>br){flex-direction:column}
 .meal-input-sheet .formactions .btn.primary{order:1;background:var(--ios-fill);color:var(--ios-blue)}
 .meal-input-sheet .formactions .btn.wide:not(.yellow){order:2}
 .meal-input-sheet .formactions .btn:not(.primary):not(.danger):not(.wide){order:3}
-.meal-input-sheet .formactions .btn.danger{order:4;background:var(--ios-fill);color:var(--ios-red);border:0}
+.meal-input-sheet .formactions .btn.danger{order:4;background:var(--surface);color:var(--ios-red);border:0}
 .meal-input-sheet .formactions .btn.yellow{order:5;grid-column:1/-1}
 .meal-input-sheet .livebar{box-sizing:border-box;max-width:100%;overflow:hidden}
 .meal-input-sheet .livebar>div:first-child{min-width:0;flex:1}
@@ -17172,7 +17173,7 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .dock-select-row{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
 .dock-select-label{font-weight:700;flex:none}
 .mm-row{content-visibility:auto;contain-intrinsic-size:auto 56px}.card-pad{padding:14px;margin-bottom:10px}.h2-m0{margin:0}.w100{width:100%}.preview-center{display:flex;justify-content:center;padding:16px}
-/* ドックタブは内容が短く、閉じるが初期表示で下ドックの帯に入って重なっていた（実機FAIL）。画面高さ分の最小高さ＋margin-top:autoで、短い時は閉じるをドック直上（下余白112px分）へ寄せ、長い時は従来どおり流す。文字拡大のzoomでは100dvhが倍率分ずれるため倍率の逆数を掛けたdvhにする */.widget-room{display:flex;flex-direction:column;min-height:calc(100dvh - env(safe-area-inset-top) - 122px - env(safe-area-inset-bottom))}html[data-font-level="small2"] .widget-room{min-height:calc(116.28dvh - env(safe-area-inset-top) - 122px - env(safe-area-inset-bottom))}html[data-font-level="small"] .widget-room{min-height:calc(107.53dvh - env(safe-area-inset-top) - 122px - env(safe-area-inset-bottom))}html[data-font-level="large2"] .widget-room{min-height:calc(92.59dvh - env(safe-area-inset-top) - 122px - env(safe-area-inset-bottom))}.widget-room-bottom{margin-top:auto}.dock-preview-sticky{position:sticky;top:calc(env(safe-area-inset-top) + 4px);z-index:60;background:var(--surface);color:var(--ink);padding:6px 0;margin-bottom:8px}
+/* ドックタブは内容が短く、閉じるが初期表示で下ドックの帯に入って重なっていた（実機FAIL）。画面高さ分の最小高さ＋margin-top:autoで、短い時は閉じるをドック直上（下余白112px分）へ寄せ、長い時は従来どおり流す。文字拡大のzoomでは100dvhが倍率分ずれるため倍率の逆数を掛けたdvhにする */.widget-room{display:flex;flex-direction:column;min-height:calc(100dvh - env(safe-area-inset-top) - 122px - env(safe-area-inset-bottom))}html[data-font-level="small2"] .widget-room{min-height:calc(116.28dvh - env(safe-area-inset-top) - 122px - env(safe-area-inset-bottom))}html[data-font-level="small"] .widget-room{min-height:calc(107.53dvh - env(safe-area-inset-top) - 122px - env(safe-area-inset-bottom))}html[data-font-level="large2"] .widget-room{min-height:calc(92.59dvh - env(safe-area-inset-top) - 122px - env(safe-area-inset-bottom))}.widget-room-bottom{margin-top:auto;position:sticky;bottom:calc(88px + env(safe-area-inset-bottom));background:var(--bg);padding:8px 0}.dock-preview-sticky{position:sticky;top:calc(env(safe-area-inset-top) + 4px);z-index:60;background:var(--surface);color:var(--ink);padding:6px 0;margin-bottom:8px}
 .wrap-anywhere{overflow-wrap:anywhere}
 .drawer-pin-btn{width:auto;border-radius:999px;padding:0 12px;white-space:nowrap}
 .stats-2col{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -17335,7 +17336,7 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .update-now-btn{display:block;text-align:center;margin-top:10px}
 
 /* B-3 red abolish */.btn.primary,.btn.red,.btn.save,.btn.submit,.todo-addbtn,.savebtn,.btn.primary:hover,.btn.red:hover,.btn.save:hover,.btn.submit:hover,.app-sheet .savebtn{background:var(--ios-fill);color:var(--ios-blue);border:0;box-shadow:none}.fab{box-shadow:none}.nav button.on,.setbtn.on{color:var(--ios-blue);background:transparent;outline:0}.chip.on{border-color:transparent;background:var(--ios-fill);color:var(--ios-blue);box-shadow:none;outline-color:transparent}.wr-tab .btn{background:transparent;color:var(--ink);border:0;box-shadow:none}.wr-tab .btn.primary{background:var(--ios-bg);color:var(--ios-blue);border:1px solid var(--ios-blue)}
-.overline{color:var(--ink)}.cal button.sun,.record-day.sun{color:var(--err)}.progress.over i{background-color:var(--ink)}.btns{align-items:stretch}.btns>.btn{flex:1;min-height:40px;padding:8px}.btn.danger,.btn.delete{align-self:stretch;height:auto}select{border-color:var(--line)!important;outline:none;box-shadow:none}.btns>.btn{height:56px!important;align-self:stretch}.btn.full{width:100%}.btn{text-wrap:balance;line-break:strict;touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:pointer;background:var(--bg);border:0;box-shadow:none;transition:filter .15s,transform .05s;font-weight:700;line-height:1.2;font-size:16px;min-height:56px!important;border-radius:14px!important;padding:8px 12px!important}.datelabel .sun{color:var(--err)}.todo-addbtn,.fab{width:var(--plus-size,60px);height:var(--plus-size,60px);border-radius:50%;border:0;font-size:34px;font-weight:700;opacity:var(--plus-opacity,1)}.todo-addbtn{background:var(--plus-bg,var(--pal-0a84ff));color:var(--plus-fg,var(--pal-ffffff))}body .back-fab{width:var(--back-size,44px);height:var(--back-size,44px);background:var(--back-bg,var(--pal-ffffff));color:var(--back-fg,var(--pal-111111));opacity:var(--back-opacity,1);min-height:0;padding:0;border-radius:50%}
+.overline{color:var(--ink)}.cal button.sun,.record-day.sun{color:var(--err)}.progress.over i{background-color:var(--ink)}.btns{align-items:stretch}.btns>.btn{flex:1 1 110px;min-height:40px;padding:8px}.btn.danger,.btn.delete{align-self:stretch;height:auto}select{border-color:var(--line)!important;outline:none;box-shadow:none}.btns>.btn{height:56px!important;align-self:stretch}.btn.full{width:100%}.btn{text-wrap:balance;line-break:strict;touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:pointer;background:var(--bg);border:0;box-shadow:none;transition:filter .15s,transform .05s;font-weight:700;line-height:1.2;font-size:16px;min-height:56px!important;border-radius:14px!important;padding:8px 12px!important}.datelabel .sun{color:var(--err)}.todo-addbtn,.fab{width:var(--plus-size,60px);height:var(--plus-size,60px);border-radius:50%;border:0;font-size:34px;font-weight:700;opacity:var(--plus-opacity,1)}.todo-addbtn{background:var(--plus-bg,var(--pal-0a84ff));color:var(--plus-fg,var(--pal-ffffff))}body .back-fab{width:var(--back-size,44px);height:var(--back-size,44px);background:var(--back-bg,var(--pal-ffffff));color:var(--back-fg,var(--pal-111111));opacity:var(--back-opacity,1);min-height:0;padding:0;border-radius:50%}
 /* インライン指定から移した共通クラス */.row-between-10{display:flex;align-items:center;justify-content:space-between;gap:10px}.sheet-actions-row{display:flex;align-items:center;gap:10px;margin-top:10px}.sheet-actions-row-16{display:flex;align-items:center;gap:12px;margin-top:16px}.switchrow.switchrow-compact{margin-top:6px;min-height:44px}.progress.progress-slim{height:6px;margin-top:8px}.card.card-pad-sm{padding:10px 14px}
 /* インライン指定から移した共通クラス（v10.40.352） */
 .flex-center-gap8-mt10{display:flex;align-items:center;gap:8px;margin-top:10px}
