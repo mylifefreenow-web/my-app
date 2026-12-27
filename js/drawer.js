@@ -237,7 +237,7 @@ function render(){
   const badge=id==="memotodo"?bd.todo:bd[id];
   return '<button data-tab="'+id+'" class="'+(cls||"")+(active?"on":"")+'" onclick="go(\''+id+'\')"><span class="ico">'+icon+"</span>"+name+badgeHTML(badge)+"</button>";
  };
- $("nav").innerHTML=(function(){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(a&&a.slotA)return ["A","B","C","D"].map(function(L){return '<button class="'+(a.active==="slot"+L?"on":"")+'" onclick="setArrangeSlot(\''+L+'\')"><span class="ico">⇄</span>'+((a.names&&a.names[L])||L)+"</button>"}).join("")}catch(e){}return ""})()+dockTabs().map(id=>{const o=dockItem(id);
+ $("nav").innerHTML=(function(){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(a&&a.slotA)return ["A","B","C","D"].map(function(L){return '<button class="'+(a.active==="slot"+L?"on":"")+'" onclick="setArrangeSlot(\''+L+'\')"><span class="ico">⇄</span>'+((a.names&&a.names[L])||({A:"Main",B:"Normal",C:"Focus",D:"Record"}[L]))+"</button>"}).join("")}catch(e){}return ""})()+dockTabs().map(id=>{const o=dockItem(id);
   const active=id==="quickadd"?ui.quickAdd:id==="homebtn"?tab==="home":tab===id;
   const act=id==="quickadd"?"ui.quickAdd=true;render()":"go('"+(id==="homebtn"?"home":id)+"')";
   if(id==="homebtn")return '<button class="home-circle-btn" onclick="homeRipple(event);'+act+'" aria-label="ホーム"><span class="home-circle-ring"></span></button>';
@@ -610,4 +610,4 @@ function timelineDayTap(date){
 
 function toggleArrangeAB(){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null")||{slotA:"standard",slotB:"simple",active:"slotA"};var o=["slotA","slotB","slotC","slotD"];a.active=o[(o.indexOf(a.active)+1)%4];localStorage.setItem("mylife-arrange-lab",JSON.stringify(a));toast("配置 "+a.active.slice(-1)+" に切り替えました");render()}catch(e){}}
 
-function setArrangeSlot(L){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null")||{};a.active="slot"+L;localStorage.setItem("mylife-arrange-lab",JSON.stringify(a));toast("配置 "+((a.names&&a.names[L])||L)+" に切り替えました");render()}catch(e){}}
+function setArrangeSlot(L){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null")||{};a.active="slot"+L;localStorage.setItem("mylife-arrange-lab",JSON.stringify(a));toast("配置 "+((a.names&&a.names[L])||({A:"Main",B:"Normal",C:"Focus",D:"Record"}[L]))+" に切り替えました");render()}catch(e){}}
