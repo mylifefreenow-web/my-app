@@ -1781,7 +1781,7 @@ details.acc.usable-acc .usable-label{font-size:20px;font-weight:700}
 .swipe-act{width:76px;min-height:44px;border:0;border-radius:14px;color:var(--pal-ffffff);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 .swipe-act.gray{background:var(--pal-636366)}.swipe-act.red{background:var(--pal-d70015)}
 .swipe-front{grid-area:1/1;position:relative;transition:transform .3s cubic-bezier(.22,1,.36,1);background:var(--bg);will-change:transform}.swipe-front.swipe-open{transform:translateX(-164px)}
-.heso-list .swipe-front{background:var(--surface)}.todoline2.swipe-front,.rowtap.swipe-front,.mealband.swipe-front{background:var(--surface)}.food-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px}.food-tab{flex:none;min-height:44px;padding:8px 16px;border:0;border-radius:999px;background:var(--ios-fill);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}.food-tab.on{background:var(--ios-blue);color:var(--pal-ffffff)}.food-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:2px 0 10px}.food-card{position:relative;min-height:92px;border:0;border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;padding:10px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 1px 0 var(--line)}.food-card:active{transform:scale(.97)}.food-card b{font-size:16px;line-height:1.25}.food-card small{color:var(--sub)}.food-qty{position:absolute;top:6px;right:8px;font-size:28px;font-weight:800;color:var(--ios-red);line-height:1}.meal-confirm-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.heso-list .swipe-front{background:var(--surface)}.todoline2.swipe-front,.rowtap.swipe-front,.mealband.swipe-front{background:var(--surface)}.food-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px}.food-tab{flex:none;min-height:44px;padding:8px 16px;border:0;border-radius:999px;background:var(--ios-fill);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}.food-tab.on{background:var(--ios-blue);color:var(--pal-ffffff)}.food-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:2px 0 10px}.food-card{min-height:92px;border:0;border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;padding:10px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 1px 0 var(--line)}.food-card:active{transform:scale(.97)}.food-card b{font-size:16px;line-height:1.25}.food-card small{color:var(--sub)}.food-qty{align-self:flex-end;font-size:28px;font-weight:800;color:var(--ios-red);line-height:1}.meal-confirm-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
 body.heso-fixed-screen{overflow:hidden;height:100dvh}
 body.heso-fixed-screen .page{height:100dvh;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;padding:10px 16px calc(84px + env(safe-area-inset-bottom))}
 body.heso-fixed-screen .page>*{flex:none}
@@ -4183,7 +4183,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.409";
+const APP_VERSION="v10.40.410";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4533,7 +4533,7 @@ function widgetRoomHTML(){
   }
   return '<div class="widget-setting-row">'
    +'<span aria-label="ドラッグで並べ替え" class="widget-drag-handle" onpointerdown="startRowDrag(event,&#39;'+kind+'&#39;,&#39;'+id+'&#39;)">≡</span>'
-   +'<span class="widget-move-btns"><button type="button" aria-label="'+esc(name)+'を上へ" onclick="moveHomeLayoutItem(\''+kind+'\',\''+id+'\',-1)">↑</button><button type="button" aria-label="'+esc(name)+'を下へ" onclick="moveHomeLayoutItem(\''+kind+'\',\''+id+'\',1)">↓</button></span>'
+   +'<span class="widget-move-btns"><button type="button" class="btn widget-move-btn" aria-label="'+esc(name)+'を上へ" onclick="moveHomeLayoutItem(\''+kind+'\',\''+id+'\',-1)">↑</button><button type="button" class="btn widget-move-btn" aria-label="'+esc(name)+'を下へ" onclick="moveHomeLayoutItem(\''+kind+'\',\''+id+'\',1)">↓</button></span>'
    +'<span class="widget-setting-name">'+esc(name)+'</span>'+badge+homeSwitchHTML(kind,id,it.visible,name)+'</div>'+menu;
  };
  const sec=(title,rows)=>'<div class="card"><h3>'+title+'</h3>'+rows+'</div>';
@@ -7939,7 +7939,7 @@ function mealConfirmSheetHTML(){
   +'<button type="button" class="btn full" onclick="ui.mealConfirmOpen=false;render()">キャンセル</button></div>';
  return editSheetHTML("この内容で保存しますか？","ui.mealConfirmOpen=false;render()",inner,null,"full-select");
 }
-function saveMeal(continueInput){ensureMealForm();const __f=ui.mealForm;if(__f.items.length&&!ui._mealConfirmOk){ui._mealConfirmContinue=!!continueInput;ui.mealConfirmOpen=true;render();return}
+function saveMeal(continueInput){ensureMealForm();const __f=ui.mealForm;if(__f.items.length&&!ui._mealConfirmOk&&!ui._auditRunning){ui._mealConfirmContinue=!!continueInput;ui.mealConfirmOpen=true;render();return}
  ensureMealForm();const f=ui.mealForm;
  if(!f.items.length){alert("食品を1つ以上追加してください");return}
  if(f.id){const meal=byId(data.meals,f.id);Object.assign(meal,{date:f.date,type:f.type,items:f.items,photo:f.photo||""})}
@@ -14809,6 +14809,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.410","監査で見つかったFAILを直した。並び替えボタンに共通クラスを付け、食事の確認シートが監査の保存を止めないようにし、個数バッジの配置を整理した。CSSの空ルールも削除した。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.409","ドックのアイコンをホームと同じ色付きバッジにした。プレビューも同じ見た目。選択リストの中の絵文字はiPhoneの仕様で変えられない。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.408","すべて表示に一言も含めた。全てONで一言と日付・時刻もホームに出る。日付・時刻は一番上にそろえる。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.407","食品の登録など管理リストの「追加する」を一番上に移した。下までスクロールしなくて済む。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の見た目は未確認"],
