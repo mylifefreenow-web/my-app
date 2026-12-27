@@ -268,7 +268,7 @@ function finInitialStep(f){
 function finBalancePanelHTML(){
  const total=data.accounts.filter(a=>!a.archived).reduce((sum,a)=>sum+balanceOf(a.id),0);
  return '<div id="fin-balance-panel" class="fullscreen-scroll">'
-  +'<div class="row-center-gap"><button type="button" class="sheet-close" onclick="ui.finBalanceOpen=false;render()">✕ 閉じる</button><h2 class="h2 grow-no-margin">残高</h2></div>'
+  +'<div class="row-center-gap"><button type="button" class="btn sheet-close" onclick="ui.finBalanceOpen=false;render()">✕ 閉じる</button><h2 class="h2 grow-no-margin">残高</h2></div>'
   +'<p class="muted u-m6" >合計 '+yen(total)+'</p>'
   +data.accounts.filter(a=>!a.archived).map(a=>'<div class="row"><span class="grow u-tal" ><b>'+esc(a.name)+'</b></span><b>'+yen(balanceOf(a.id))+'</b></div>').join("")
   +(finBalanceRowsHTML()?'<div class="fin-balance u-mt14" >'+finBalanceRowsHTML()+'</div>':"")

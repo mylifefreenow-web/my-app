@@ -70,7 +70,7 @@ function mealAddSheetHTML(meals){
   +'<div class="grid2">'+MEAL_TYPES.map(([id])=>{
    const meta=MEAL_META[id],ms=meals.filter(m=>m.type===id);
    const total=ms.reduce((s,m)=>s+mealKcalOf(m),0);
-   return '<button type="button" class="catbtn mealcard" style="--c:'+meta.color+'" onclick="pickMealType(\''+id+'\')">'
+   return '<button type="button" class="btn catbtn mealcard" style="--c:'+meta.color+'" onclick="pickMealType(\''+id+'\')">'
     +'<b>'+meta.name+'</b>'
     +(ms.length?'<small class="done">記録あり ✓　'+num(total)+'kcal</small>':'<small>タップして記録</small>')
     +"</button>"}).join("")+"</div>";
@@ -119,9 +119,9 @@ function mealSheetHTML(){
  h+=draftBannerHTML("meal")+'<div class="card">';
  h+='<div class="field"><button type="button" class="btn full" onclick="applyLastMeal()">いつもの（前回と同じ）</button></div>';
  if(data.mealSets.length)h+='<div class="field"><button type="button" class="btn full" onclick="ui.mealSetOpen=true;render()">⭐ セットから選ぶ</button></div>';
- h+='<div class="meal-type-grid"><div>'+MEAL_TYPES.map(([id])=>'<button type="button" class="catbtn mealcard'+(f.type===id?' on':'')+' meal-type-btn" onclick="ui.mealForm.type=\''+id+'\';render()"><b>'+(f.type===id?'◉ ':'○ ')+mealTypeName(id)+'</b></button>').join('')+'</div><div>';
- h+='<button type="button" class="catbtn mealcard'+(f.inputKind==="food"?" on":"")+' chip-orange width-full mb6" onclick="pickMealInputKind(\'food\')"><b>🍚 食べ物</b></button><button type="button" class="catbtn mealcard'+(f.inputKind==="drink"?" on":"")+' chip-blue2 width-full" onclick="pickMealInputKind(\'drink\')"><b>🥤 飲み物</b></button></div></div>'
-if(f.inputKind)h+='<div class="quickadd-full" role="dialog"><div class="quickadd-head"><button type="button" class="sheet-close" onclick="pickMealInputKind(\'\')">✕ 閉じる</button><b>'+(f.inputKind==="drink"?"飲み物を選ぶ":"食べ物を選ぶ")+'</b><span class="sp"></span></div>'+mealSelectedSummaryHTML(f)+foodGroupsHTML()+'<button type="button" class="btn primary full sticky-bottom" onclick="pickMealInputKind(\'\')">確定して次へ（'+mealPickerItems(f).length+'件・合計 '+num(Math.round(mealPickerItems(f).reduce((a,{i})=>a+i.kcal*i.qty,0)))+'kcal）</button></div>';
+ h+='<div class="meal-type-grid"><div>'+MEAL_TYPES.map(([id])=>'<button type="button" class="btn catbtn mealcard'+(f.type===id?' on':'')+' meal-type-btn" onclick="ui.mealForm.type=\''+id+'\';render()"><b>'+(f.type===id?'◉ ':'○ ')+mealTypeName(id)+'</b></button>').join('')+'</div><div>';
+ h+='<button type="button" class="btn catbtn mealcard'+(f.inputKind==="food"?" on":"")+' chip-orange width-full mb6" onclick="pickMealInputKind(\'food\')"><b>🍚 食べ物</b></button><button type="button" class="btn catbtn mealcard'+(f.inputKind==="drink"?" on":"")+' chip-blue2 width-full" onclick="pickMealInputKind(\'drink\')"><b>🥤 飲み物</b></button></div></div>'
+if(f.inputKind)h+='<div class="quickadd-full" role="dialog"><div class="quickadd-head"><button type="button" class="btn sheet-close" onclick="pickMealInputKind(\'\')">✕ 閉じる</button><b>'+(f.inputKind==="drink"?"飲み物を選ぶ":"食べ物を選ぶ")+'</b><span class="sp"></span></div>'+mealSelectedSummaryHTML(f)+foodGroupsHTML()+'<button type="button" class="btn primary full sticky-bottom" onclick="pickMealInputKind(\'\')">確定して次へ（'+mealPickerItems(f).length+'件・合計 '+num(Math.round(mealPickerItems(f).reduce((a,{i})=>a+i.kcal*i.qty,0)))+'kcal）</button></div>';
  else h+='<div class="meal-guide"><b>食べ物か飲み物を選んでください</b><p class="muted u-mt4">選んだあとに品名とカロリーを入力できます。</p></div>';
  if(f.items.length)h+=mealItemsGroupedHTML(f);
  else h+=emptyHTML("まだ何も入っていません。");
@@ -218,7 +218,7 @@ function mealSetCardsHTML(handler){
  const allSets=sortByUsage(data.mealSets,"mealSets"),headSets=allSets.slice(0,4),restSets=allSets.slice(4);
  const card=s=>{
   const total=s.items.reduce((a,i)=>a+i.kcal*(i.qty||1),0);
-  return '<button type="button" class="setcard" onclick="'+handler+"('"+s.id+"')\">"
+  return '<button type="button" class="card setcard" onclick="'+handler+"('"+s.id+"')\">"
    +'<div class="sethead"><span class="setname">⭐ '+esc(s.name)+'</span><span class="settotal">合計 '+num(total)+"kcal</span></div>"
    +'<div class="setitems">'+s.items.map(i=>'<span class="setchip">'+esc(i.name)+((i.qty||1)!==1?" ×"+i.qty:"")+" "+num(i.kcal*(i.qty||1))+"kcal</span>").join("")+"</div></button>"};
  return '<div class="setgrid">'+headSets.map(card).join("")+"</div>"
@@ -446,7 +446,7 @@ function exAddSheetHTML(logs){
    .map(([kind,icon,name,color])=>{
     const ks=logs.filter(e=>e.kind===kind);
     const kcal=ks.reduce((sum,e)=>sum+(e.kcal||0),0);
-    return '<button type="button" class="catbtn excard" style="--c:'+color+'" onclick="pickExKind(\''+kind+'\')">'
+    return '<button type="button" class="btn catbtn excard" style="--c:'+color+'" onclick="pickExKind(\''+kind+'\')">'
      +'<b>'+name+'</b>'
      +(ks.length?'<small class="done">記録あり ✓　'+ks.length+"件・"+num(kcal)+"kcal</small>":'<small>タップして記録</small>')
      +"</button>"}).join("")+"</div>"

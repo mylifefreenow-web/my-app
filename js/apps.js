@@ -54,7 +54,7 @@ function quickAddHTML(){
  const layout=quickAddLayout();
  const tile=([id,icon,name,sub])=>'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;startWizard(\''+id+'\')"><span class="qa-badge" style="background:'+(IOS_ICON_COLORS[id]||"#8E8E93")+'">'+iosSVG(id,18)+'</span><b>'+name+'</b><small>'+sub+'</small></button>';
  return '<div class="quickadd-full" role="dialog" aria-label="何を記録しますか？">'
-  +'<div class="quickadd-head"><button type="button" class="sheet-close" onclick="ui.quickAdd=false;render()">✕ 閉じる</button><b>何を記録しますか？</b><span class="sp"></span></div>'
+  +'<div class="quickadd-head"><button type="button" class="btn sheet-close" onclick="ui.quickAdd=false;render()">✕ 閉じる</button><b>何を記録しますか？</b><span class="sp"></span></div>'
   +'<div class="quickadd-toggle" role="group" aria-label="表示の切り替え">'
   +'<button type="button" class="chip'+(layout==="grid"?" on":"")+'" aria-pressed="'+(layout==="grid")+'" onclick="setQuickAddLayout(\'grid\')">2列</button>'
   +'<button type="button" class="chip'+(layout==="list"?" on":"")+'" aria-pressed="'+(layout==="list")+'" onclick="setQuickAddLayout(\'list\')">縦1列</button></div>'
@@ -281,7 +281,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.465";
+const APP_VERSION="v10.40.466";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={

@@ -213,7 +213,7 @@ function homeWidgetHTML(id){
   return '<section class="home-widget card home-quickmemo" aria-label="クイックメモ">'
    +'<h2 class="h2">📝 クイックメモ</h2>'
    +'<input type="text" id="home-quick-memo-title" placeholder="タイトル（空でもOK）" aria-label="クイックメモのタイトル" value="'+esc(ui.homeQuickMemoTitle||"")+'"'
-   +' oninput="ui.homeQuickMemoTitle=this.value" onfocus="homeQuickMemoFocus(this)" class="input-full">'
+   +' oninput="ui.homeQuickMemoTitle=this.value" onfocus="homeQuickMemoFocus(this)" class="field input-full">'
    +'<textarea id="home-quick-memo" rows="3" placeholder="本文を書いて保存すると、メモに入ります" aria-label="クイックメモの本文"'
    +' oninput="ui.homeQuickMemoDraft=this.value" onfocus="homeQuickMemoFocus(this)">'+esc(ui.homeQuickMemoDraft||"")+'</textarea>'
    +'<button type="button" class="btn primary full u-mt8"  onclick="saveHomeQuickMemo()">保存</button></section>';
@@ -278,7 +278,7 @@ function homeAppGridHTML(layout){
  if(ui.folderOpen){
   const f=homeFolders().find(v=>v.id===ui.folderOpen);
   if(f)sheet='<div class="fullscreen-panel"><h3>'+esc(f.name||"フォルダ")+'</h3>'
-   +'<input id="folder-name" aria-label="フォルダ名" value="'+esc(f.name||"")+'" placeholder="フォルダ名" class="input-full">'
+   +'<input id="folder-name" aria-label="フォルダ名" value="'+esc(f.name||"")+'" placeholder="フォルダ名" class="field input-full">'
    +'<div class="flex-row-gap"><button type="button" class="btn u-flex1"  onclick="saveFolderName(&#39;'+f.id+'&#39;)">名前を保存</button>'
    +'<button type="button" class="btn u-flex1"  onclick="saveFolderName(&#39;'+f.id+'&#39;,true)">名前を削除</button></div>'
    +'<div class="home-app-grid">'

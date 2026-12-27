@@ -280,13 +280,13 @@ function debtHTML(){
  h+='<details class="acc"'+(st.remain>0?" open":"")+'><summary>返済シミュレーション</summary><div class="inner">'
   +'<div class="field"><span>毎月いくら返す？</span>'
   +debtAmountScrollHTML(simMonthly,"setDebtSimMonthly({v})")
-  +'<input type="text" inputmode="numeric" id="debt-sim-monthly" aria-label="毎月の返済額（円）" class="debt-input" value="'+esc(fmtAmt(simMonthly||""))+'" placeholder="毎月の返済額（円）" oninput="fmtMoney(this)" onchange="setDebtSimMonthly(Math.round(parseAmt(this.value))||0)"></div>'
+  +'<input type="text" inputmode="numeric" id="debt-sim-monthly" aria-label="毎月の返済額（円）" class="field debt-input" value="'+esc(fmtAmt(simMonthly||""))+'" placeholder="毎月の返済額（円）" oninput="fmtMoney(this)" onchange="setDebtSimMonthly(Math.round(parseAmt(this.value))||0)"></div>'
   +(st.remain<=0?'<p class="weight-800">残りはないので、返済は完了しています。</p>'
     :simMonthly>0?'<p class="margin-6">毎月 <b>'+yen(simMonthly)+'</b> 返すと、<b>'+debtDurationLabel(monthsForMonthly)+'</b>（'+monthsForMonthly+'回）で完済、'+debtPayoffLabel(monthsForMonthly)+'の見込みです。</p>'
     :'<p class="muted">毎月の返済額を入れると、完済までの期間が出ます。</p>')
   +'<div class="field"><span>何ヶ月で返したい？</span>'
   +'<select onchange="setDebtSimMonths(Number(this.value))">'+[12,24,36,60].map(v=>'<option value="'+v+'"'+(simMonthsInput===v?" selected":"")+">"+debtDurationLabel(v)+"</option>").join("")+"</select>"
-  +'<input type="text" inputmode="numeric" id="debt-sim-months" aria-label="期間（ヶ月）" class="debt-input" value="'+esc(simMonthsInput||"")+'" placeholder="期間（ヶ月）" onchange="setDebtSimMonths(Math.round(parseAmt(this.value))||0)"></div>'
+  +'<input type="text" inputmode="numeric" id="debt-sim-months" aria-label="期間（ヶ月）" class="field debt-input" value="'+esc(simMonthsInput||"")+'" placeholder="期間（ヶ月）" onchange="setDebtSimMonths(Math.round(parseAmt(this.value))||0)"></div>'
   +(st.remain>0&&simMonthsInput>0?'<p class="margin-6">'+debtDurationLabel(simMonthsInput)+'で返すなら、毎月 <b>'+yen(monthlyForMonths)+'</b> くらいです。</p>':"")
   +'</div></details>';
  h+='<button type="button" class="btn primary full mb-12" onclick="openDebtAdd()">＋ 返済を記録する</button>';

@@ -97,9 +97,9 @@ function memoAddSheetHTML(){
  const cur=validFolderId(ui.noteFolderId,"memo")?byId(data.folders,ui.noteFolderId):null;
  const inner='<p class="muted u-mb12" >何を追加しますか？'+(cur?'（いま「'+esc(cur.name)+'」の中）':"")+"</p>"
   +'<div class="memo-add-grid">'
-  +'<button type="button" class="catbtn mealcard chip-orange" onclick="pickMemoAdd(\'folder\')"><b>＋フォルダ</b></button>'
-  +'<button type="button" class="catbtn mealcard chip-sky" onclick="pickMemoAdd(\'note\')"><b>＋メモ</b></button>'
-  +'<button type="button" class="catbtn mealcard chip-leaf" onclick="pickMemoAdd(\'list\')"><b>＋リスト</b></button>'
+  +'<button type="button" class="btn catbtn mealcard chip-orange" onclick="pickMemoAdd(\'folder\')"><b>＋フォルダ</b></button>'
+  +'<button type="button" class="btn catbtn mealcard chip-sky" onclick="pickMemoAdd(\'note\')"><b>＋メモ</b></button>'
+  +'<button type="button" class="btn catbtn mealcard chip-leaf" onclick="pickMemoAdd(\'list\')"><b>＋リスト</b></button>'
   +"</div>";
  return '<div class="mm-overlay mm-overlay-top memo-add-full" onclick="if(event.target===this)closeMemoAdd()"><div class="mm-sheet"><div class="app-sheet-head"><button type="button" class="btn sheet-close" onclick="event.stopPropagation();closeMemoAdd()">閉じる</button><b>📒 追加する</b></div>'+inner+'<button type="button" class="btn full u-mt8 memo-add-close" onclick="event.stopPropagation();closeMemoAdd()">閉じる</button></div></div>';
 }
@@ -1057,8 +1057,8 @@ function contactAddSheetHTML(){
  const cur=validFolderId(ui.contactFolderId,"contacts")?byId(data.folders,ui.contactFolderId):null;
  const inner='<p class="muted u-mb12" >何を追加しますか？'+(cur?'（いま「'+esc(cur.name)+'」の中）':"")+"</p>"
   +'<div class="grid2">'
-  +ensureContactCats().map(c=>'<button type="button" class="catbtn mealcard" onclick="pickContactCategory(\''+c.id+'\')"><b>＋'+esc(c.name)+'</b></button>').join("")
-  +'<button type="button" class="catbtn mealcard chip-orange" onclick="pickContactAdd(\'folder\')"><b>＋フォルダ</b></button>'
+  +ensureContactCats().map(c=>'<button type="button" class="btn catbtn mealcard" onclick="pickContactCategory(\''+c.id+'\')"><b>＋'+esc(c.name)+'</b></button>').join("")
+  +'<button type="button" class="btn catbtn mealcard chip-orange" onclick="pickContactAdd(\'folder\')"><b>＋フォルダ</b></button>'
   +"</div>";
  return editSheetHTML("📇 追加する","closeContactPick()",inner,null,"memo-add-top");
 }
