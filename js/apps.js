@@ -281,7 +281,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.454";
+const APP_VERSION="v10.40.455";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -457,15 +457,24 @@ function homeDateHTML(now){
   +(cls?'<span class="'+cls+'">'+DOW[dow]+"</span>":DOW[dow])+"）</span>"
   +(HOLIDAYS[t]?'<span class="home-holiday">・🎌 '+esc(HOLIDAYS[t])+"</span>":"");
 }
+function analogClockSVG(now){
+ const h=now.getHours()%12,m=now.getMinutes();
+ const ha=(h+m/60)*30,ma=m*6;
+ let ticks="";
+ for(let i=0;i<12;i++)ticks+='<line x1="50" y1="6" x2="50" y2="'+(i%3===0?16:12)+'" transform="rotate('+(i*30)+' 50 50)" stroke="currentColor" stroke-width="'+(i%3===0?3:2)+'" stroke-linecap="round"/>';
+ return '<svg class="analog-clock" viewBox="0 0 100 100" aria-hidden="true">'+ticks
+  +'<line x1="50" y1="50" x2="50" y2="28" transform="rotate('+ha+' 50 50)" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>'
+  +'<line x1="50" y1="50" x2="50" y2="14" transform="rotate('+ma+' 50 50)" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+}
 function homeDateTimeHTML(){
  const now=new Date();
- return '<div class="home-datetime"><p class="home-date">'+homeDateHTML(now)+'</p><p class="home-time">'+homeClockText(now)+"</p></div>";
+ return '<div class="home-datetime"><div class="home-clock-row">'+analogClockSVG(now)+'<p class="home-time">'+homeClockText(now)+'</p></div><p class="home-date">'+homeDateHTML(now)+"</p></div>";
 }
 function updateHomeDateTime(){
  try{
   const now=new Date();
   document.querySelectorAll(".home-date").forEach(e=>{const h=homeDateHTML(now);if(e.innerHTML!==h)e.innerHTML=h});
-  document.querySelectorAll(".home-time").forEach(e=>{const t=homeClockText(now);if(e.textContent!==t)e.textContent=t});
+  document.querySelectorAll(".home-time").forEach(e=>{const t=homeClockText(now);if(e.textContent!==t)e.textContent=t});document.querySelectorAll(".analog-clock").forEach(e=>{e.outerHTML=analogClockSVG(now)});
  }catch(e){}
 }
 /* 分が変わったら待ち受けの時刻（日付も）を更新する。画面に戻った時も合わせる */
