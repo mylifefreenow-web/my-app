@@ -1,5 +1,6 @@
 function toggleArchiveMemo(kind,id){
  const item=memoItem(kind,id);if(!item)return;
+ if(!item.archived&&!cfm("非表示にしますか？",()=>toggleArchiveMemo(kind,id)))return;
  if(item.locked&&!item.archived){alert("ロックを解除してください。");return}
  if(item.archived){
   item.archived=false;
