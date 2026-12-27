@@ -192,6 +192,7 @@ function auditStaticCheck(text){
  if(!text.includes("savebtn"))fails.push("保存ボタン判定がない");
  if(!text.includes("go("))fails.push("押した先判定がない");
  if(!text.includes("toggle"))fails.push("トグル判定がない");
+ if(!text.includes("safe-area"))fails.push("セーフエリア判定がない");
  const __fp=auditCriteriaFingerprint();
  if(__fp!==AUDIT_CRITERIA_FINGERPRINT_EXPECTED)fails.push("監査基準が想定と違う: 指紋 "+__fp+"（想定 "+AUDIT_CRITERIA_FINGERPRINT_EXPECTED+"）。基準を変えた場合は理由と前後値の明記と想定指紋の更新が必要");
  return {at:new Date().toLocaleString("ja-JP"),fails:fails,warnings:warnings,undef:undef,goMissing:goMissing,goDynamic:goDynamic,viewKeys:viewKeys,onclickCount:onclickCount,callKinds:callNames.size,dupStatic:dupStatic,dupDynamic:dupDynamic,dupExcepted:dupExcepted,lint:lint,baseline:Object.assign({},AUDIT_LINT_BASELINE)};
