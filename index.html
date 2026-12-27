@@ -1781,7 +1781,7 @@ details.acc.usable-acc .usable-label{font-size:20px;font-weight:700}
 .swipe-act{width:76px;min-height:44px;border:0;border-radius:14px;color:var(--pal-ffffff);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 .swipe-act.gray{background:var(--pal-636366)}.swipe-act.red{background:var(--pal-d70015)}
 .swipe-front{grid-area:1/1;position:relative;transition:transform .3s cubic-bezier(.22,1,.36,1);background:var(--bg);will-change:transform}.swipe-front.swipe-open{transform:translateX(-164px)}
-.heso-list .swipe-front{background:var(--surface)}.todoline2.swipe-front,.rowtap.swipe-front,.mealband.swipe-front{background:var(--surface)}
+.heso-list .swipe-front{background:var(--surface)}.todoline2.swipe-front,.rowtap.swipe-front,.mealband.swipe-front{background:var(--surface)}.food-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px}.food-tab{flex:none;min-height:44px;padding:8px 16px;border:0;border-radius:999px;background:var(--ios-fill);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}.food-tab.on{background:var(--ios-blue);color:var(--pal-ffffff)}.food-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:2px 0 10px}.food-card{position:relative;min-height:92px;border:0;border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;padding:10px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 1px 0 var(--line)}.food-card:active{transform:scale(.97)}.food-card b{font-size:16px;line-height:1.25}.food-card small{color:var(--sub)}.food-qty{position:absolute;top:6px;right:8px;font-size:28px;font-weight:800;color:var(--ios-red);line-height:1}.meal-confirm-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
 body.heso-fixed-screen{overflow:hidden;height:100dvh}
 body.heso-fixed-screen .page{height:100dvh;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;padding:10px 16px calc(84px + env(safe-area-inset-bottom))}
 body.heso-fixed-screen .page>*{flex:none}
@@ -4183,7 +4183,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.403";
+const APP_VERSION="v10.40.404";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7722,7 +7722,10 @@ function mealTopHTML(){
   +"</div>";
  /* v10.6.0: 予定ページと同じく、下の＋から食事の種類を選んで入力する */
  h+='<div class="app-bottombar">'
+  +'<button type="button" class="btn" onclick="openMealStats()">📊 統計</button>'
+  +'<button type="button" class="btn" onclick="openMealFoods()">🥗 食品</button>'
   +'<button type="button" class="todo-addbtn" aria-label="食事を記録" onclick="openMealAdd()">＋</button>'
+  +'<span class="muted">合計 '+num(mealKcalOn(ui.mealDate))+'kcal</span>'
   +"</div>";
  if(ui.mealAddOpen)h+=mealAddSheetHTML(meals);
  return h;
@@ -7786,7 +7789,7 @@ function mealSheetHTML(){
  if(data.mealSets.length)h+='<div class="field"><button type="button" class="btn full" onclick="ui.mealSetOpen=true;render()">⭐ セットから選ぶ</button></div>';
  h+='<div class="meal-type-grid"><div>'+MEAL_TYPES.map(([id])=>'<button type="button" class="catbtn mealcard'+(f.type===id?' on':'')+' meal-type-btn" onclick="ui.mealForm.type=\''+id+'\';render()"><b>'+(f.type===id?'◉ ':'○ ')+mealTypeName(id)+'</b></button>').join('')+'</div><div>';
  h+='<button type="button" class="catbtn mealcard'+(f.inputKind==="food"?" on":"")+' chip-orange width-full mb6" onclick="pickMealInputKind(\'food\')"><b>🍚 食べ物</b></button><button type="button" class="catbtn mealcard'+(f.inputKind==="drink"?" on":"")+' chip-blue2 width-full" onclick="pickMealInputKind(\'drink\')"><b>🥤 飲み物</b></button></div></div>'
-if(f.inputKind)h+='<div class="quickadd-full" role="dialog"><div class="quickadd-head"><button type="button" class="sheet-close" onclick="pickMealInputKind(\'\')">✕ 閉じる</button><b>'+(f.inputKind==="drink"?"飲み物を選ぶ":"食べ物を選ぶ")+'</b><span class="sp"></span></div>'+mealSelectedSummaryHTML(f)+foodGroupsHTML()+'<button type="button" class="btn primary full sticky-bottom" onclick="pickMealInputKind(\'\')">確定して次へ（'+mealPickerItems(f).length+'件）</button></div>';
+if(f.inputKind)h+='<div class="quickadd-full" role="dialog"><div class="quickadd-head"><button type="button" class="sheet-close" onclick="pickMealInputKind(\'\')">✕ 閉じる</button><b>'+(f.inputKind==="drink"?"飲み物を選ぶ":"食べ物を選ぶ")+'</b><span class="sp"></span></div>'+mealSelectedSummaryHTML(f)+foodGroupsHTML()+'<button type="button" class="btn primary full sticky-bottom" onclick="pickMealInputKind(\'\')">確定して次へ（'+mealPickerItems(f).length+'件・合計 '+num(Math.round(mealPickerItems(f).reduce((a,{i})=>a+i.kcal*i.qty,0)))+'kcal）</button></div>';
  else h+='<div class="meal-guide"><b>食べ物か飲み物を選んでください</b><p class="muted u-mt4">選んだあとに品名とカロリーを入力できます。</p></div>';
  if(f.items.length)h+=mealItemsGroupedHTML(f);
  else h+=emptyHTML("まだ何も入っていません。");
@@ -7802,7 +7805,7 @@ if(f.inputKind)h+='<div class="quickadd-full" role="dialog"><div class="quickadd
  h+="</div>";
  if(ui.mealSetOpen)h+=editSheetHTML("⭐ セットから選ぶ","ui.mealSetOpen=false;render()",
    '<p class="muted mb-10">タップすると食事入力に反映されます。</p>'+mealSetCardsHTML("applyMealSet"),null,"full-select");
- return editSheetHTML(title,"closeMealSub()",h+mealBarHTML(),null,"full-select meal-input-sheet");
+ return editSheetHTML(title,"closeMealSub()",h+mealBarHTML(),null,"full-select meal-input-sheet")+(ui.mealConfirmOpen?mealConfirmSheetHTML():"");
 }
 function openMealStats(){ui.mealView="stats";render();window.scrollTo(0,0)}
 function mealStatsHTML(){
@@ -7851,12 +7854,16 @@ function foodGroupsHTML(){
  for(const f of foods){const g=f.group||"食べ物";if(!groups.includes(g))groups.push(g)}
  groups.sort((a,b)=>{const order=["食べ物","飲み物"];const ia=order.indexOf(a),ib=order.indexOf(b);
   return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b,"ja")});
- return groups.map((g,gi)=>{
-  const items=sortByUsage(foods.filter(f=>(f.group||"食べ物")===g),"foods");
-  return '<details open class="acc card-outline-center"><summary>'
-   +(g==="飲み物"?"🥤 ":g==="食べ物"?"🍚 ":"📦 ")+esc(g)+"（"+items.length+'件）</summary><div class="inner">'
-   +'<label>食品<select onchange="if(this.value)addMealItem(this.value)"><option value="">選択してください</option>'+items.map(food=>{const sel=(ui.mealForm.items||[]).find(i=>i.foodId===food.id);return '<option value="'+food.id+'">'+(sel?"✓ ":"")+esc(food.name)+" "+food.kcal+"kcal"+(sel?" ×"+sel.qty:"")+"</option>"}).join("")+"</select></label>"
-   +"</div></details>"}).join("");
+ if(!groups.length)return emptyHTML("登録された食品がありません。");
+ const cur=groups.includes(ui.mealFoodGroup)?ui.mealFoodGroup:groups[0];
+ const items=sortByUsage(foods.filter(f=>(f.group||"食べ物")===cur),"foods");
+ let h='<div class="food-tabs" role="tablist">'+groups.map(g=>'<button type="button" role="tab" aria-selected="'+(g===cur)+'" class="food-tab'+(g===cur?" on":"")+'" onclick="ui.mealFoodGroup='+jsArg(g)+';render()">'+(g==="飲み物"?"🥤 ":g==="食べ物"?"🍚 ":"📦 ")+esc(g)+'</button>').join("")+"</div>";
+ h+='<div class="food-grid">'+items.map(food=>{
+  const sel=(ui.mealForm.items||[]).find(i=>i.foodId===food.id);
+  return '<button type="button" class="food-card" aria-label="'+esc(food.name)+'を追加" onclick="addMealItem(\''+food.id+'\')">'
+   +(sel?'<span class="food-qty">'+sel.qty+'</span>':"")
+   +'<b>'+esc(food.name)+'</b><small>'+food.kcal+'kcal'+(food.unit?"／"+esc(food.unit):"")+'</small></button>'}).join("")+"</div>";
+ return h;
 }
 function addMealItem(foodId){
  ensureMealForm();const food=byId(data.foods,foodId);
@@ -7920,7 +7927,16 @@ function saveMealSet(){
  markStage(29);save();toast("セットに保存しました");render();
 }
 function applyLastMeal(){ensureMealForm();const f=ui.mealForm;const last=alive(data.meals).filter(m=>m.type===f.type&&m.id!==f.id).sort((a,b)=>b.date.localeCompare(a.date))[0];if(!last){toast("前回の記録がありません");return}f.items=JSON.parse(JSON.stringify(last.items));render();toast("前回と同じ内容を入れました")}
-function saveMeal(continueInput){ensureMealForm();const __f=ui.mealForm;if(__f.items.length&&!ui._mealConfirmOk){const __t=Math.round(__f.items.reduce((a,i)=>a+i.kcal*i.qty,0));if(!confirm(__f.items.map(i=>i.name).join("・")+"\n合計 "+__t+"kcal\nこの内容で保存しますか？"))return;ui._mealConfirmOk=true;setTimeout(()=>{ui._mealConfirmOk=false},1000)}
+function mealConfirmSheetHTML(){
+ ensureMealForm();const f=ui.mealForm;
+ const total=Math.round(f.items.reduce((a,i)=>a+i.kcal*i.qty,0));
+ const inner=f.items.map((i,idx)=>'<div class="meal-confirm-row"><span class="grow u-tal"><b>'+esc(i.name)+'</b><small> '+num(Math.round(i.kcal*i.qty))+'kcal</small></span><span class="qty"><button type="button" aria-label="'+esc(i.name)+'を減らす" onclick="changeQty('+idx+',-1)">−</button><b>'+i.qty+'</b><button type="button" aria-label="'+esc(i.name)+'を増やす" onclick="changeQty('+idx+',1)">＋</button></span></div>').join("")
+  +'<p class="muted">合計 '+num(total)+'kcal</p>'
+  +'<div class="formactions"><button type="button" class="btn primary full" onclick="ui.mealConfirmOpen=false;ui._mealConfirmOk=true;saveMeal(ui._mealConfirmContinue);ui._mealConfirmOk=false">この内容で保存する</button>'
+  +'<button type="button" class="btn full" onclick="ui.mealConfirmOpen=false;render()">キャンセル</button></div>';
+ return editSheetHTML("この内容で保存しますか？","ui.mealConfirmOpen=false;render()",inner,null,"full-select");
+}
+function saveMeal(continueInput){ensureMealForm();const __f=ui.mealForm;if(__f.items.length&&!ui._mealConfirmOk){ui._mealConfirmContinue=!!continueInput;ui.mealConfirmOpen=true;render();return}
  ensureMealForm();const f=ui.mealForm;
  if(!f.items.length){alert("食品を1つ以上追加してください");return}
  if(f.id){const meal=byId(data.meals,f.id);Object.assign(meal,{date:f.date,type:f.type,items:f.items,photo:f.photo||""})}
@@ -14789,6 +14805,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.404","食事ページをタッチパネル風に作り直した。食品はカテゴリのタブとカードのグリッドで選び、選んだ個数はカードに大きく出る。選択リストは−／個数／＋でその場で増減でき、確定ボタンに合計kcalが出る。保存前は確認シートで内容を見てから保存する。食事トップの下に統計・食品・追加・合計の固定メニューを置いた。画像は使っていない。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.403","左スワイプを体重の記録とゴミ箱（予定・メモ）にも広げた。体重は編集と削除、ゴミ箱は戻す／復元と削除の大きなボタンが出る。アラートは一覧画面がないため対象外。CSSの空ルールも削除した。長押しメニューとゴミ箱ボタンは今までどおり。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の感触は未確認"],
 ["2026年12月27日","v10.40.402","左スワイプを食事・運動・引き落としの記録にも広げた。どれも編集と削除の大きなボタンが出る。長押しメニューとゴミ箱ボタンは今までどおり残した。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の感触は未確認"],
 ["2026年12月27日","v10.40.401","左スワイプをLINEくらい滑らかにした。指に1対1でついてきて、開き切った先は少しだけ引っ張れる抵抗感、離すと速さで開閉が決まり、ボタンはふわっと出る。買い物メモ・smokeも同じ感触にそろえた。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の感触は未確認"],
