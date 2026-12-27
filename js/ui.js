@@ -122,7 +122,7 @@ function rowSwipeMove(ev){
  if(Math.abs(dx)>4&&Math.abs(dx)>Math.abs(dy)){
   st.el.style.transition="none";
   const raw=(st.base||0)+dx;
-  const resisted=raw<-164?-164+(raw+164)*.35:raw>0?raw*.45:raw;
+  const resisted=raw<-164?-164+(raw+164)*.35:raw>0?0:raw;
   st.el.style.transform="translateX("+resisted+"px)";
   const act=st.el.parentElement&&st.el.parentElement.querySelector(".swipe-actions");
   if(act){const p=Math.min(1,Math.max(0,-resisted/164));act.style.visibility=p>0?"visible":"hidden";act.style.opacity=p;act.style.transform="translateX("+(24*(1-p))+"px) scale("+(.92+.08*p)+")"}
