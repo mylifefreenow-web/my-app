@@ -1781,7 +1781,7 @@ details.acc.usable-acc .usable-label{font-size:20px;font-weight:700}
 .swipe-act{width:76px;min-height:44px;border:0;border-radius:14px;color:var(--pal-ffffff);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 .swipe-act.gray{background:var(--pal-636366)}.swipe-act.red{background:var(--pal-d70015)}
 .swipe-front{grid-area:1/1;position:relative;transition:transform .3s cubic-bezier(.22,1,.36,1);background:var(--bg);will-change:transform}.swipe-front.swipe-open{transform:translateX(-164px)}
-.heso-list .swipe-front{background:var(--surface)}.todoline2.swipe-front,.rowtap.swipe-front{background:var(--surface)}
+.heso-list .swipe-front{background:var(--surface)}.todoline2.swipe-front,.rowtap.swipe-front,.mealband.swipe-front{background:var(--surface)}
 body.heso-fixed-screen{overflow:hidden;height:100dvh}
 body.heso-fixed-screen .page{height:100dvh;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;padding:10px 16px calc(84px + env(safe-area-inset-bottom))}
 body.heso-fixed-screen .page>*{flex:none}
@@ -2390,6 +2390,8 @@ function rowSwipeEnd(ev,kind,id,date){
   if(dx<0){ui._swipeOpenKey="contact:"+id;setTimeout(render,300)}
  }else if(kind==="tx"){
   if(dx<0){ui._swipeOpenKey="tx:"+id;setTimeout(render,300)}
+ }else if(kind==="meal"||kind==="ex"||kind==="debit"){
+  if(dx<0){ui._swipeOpenKey=kind+":"+id;setTimeout(render,300)}
  }else if(kind==="memo"){
   if(dx>0){
    const item=memoItem(date,id);
@@ -4181,7 +4183,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.401";
+const APP_VERSION="v10.40.402";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -5859,10 +5861,12 @@ function debitLineHTML(debit,projBalance){
   :enough
    ?'<span class="okline">引き落とし可 ✓</span>'
    :'<span class="overline">残高不足（あと'+yen(info.amount-before)+'）⚠️</span>';
- return '<div class="row debit-row rowtap" onclick="editDebit(\''+debit.id+'\')"><span class="grow">'
+ const swipeKey="debit:"+debit.id;
+ return '<div class="swipe-wrap"><div class="swipe-actions"><button type="button" class="swipe-act gray" aria-label="引き落としを編集" onclick="ui._swipeOpenKey=null;editDebit(\''+debit.id+'\')">編集</button><button type="button" class="swipe-act red" aria-label="この引き落としを削除" onclick="ui._swipeOpenKey=null;deleteDebit(\''+debit.id+'\')">削除</button></div>'
+ +'<div class="row debit-row rowtap swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'" onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}editDebit(\''+debit.id+'\')" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'debit\',\''+debit.id+'\')" ontouchcancel="rowSwipeCancel()"><span class="grow">'
   +'<span class="debit-title"><b>'+esc(debit.name)+'</b><span class="debit-when">'+when+'</span></span>'
   +'<small>毎月'+(Number(debit.day)||1)+'日・次は'+dateLabel(info.date)+'・目安 '+yen(info.amount)+'</small>'
-  +'<small>'+(info.isCredit?"":esc(accName(debit.accountId))+' 引き落とし後 '+yen(after)+'・')+judge+'</small></span><span class="chev">›</span></div>';
+  +'<small>'+(info.isCredit?"":esc(accName(debit.accountId))+' 引き落とし後 '+yen(after)+'・')+judge+'</small></span><span class="chev">›</span></div></div>';
 }
 function debitLinesHTML(list){
  const running={};
@@ -7680,12 +7684,14 @@ function mealItemQtyLabel(i){
 }
 function mealBandHTML(m){
  const setNames=[...new Set(m.items.map(i=>i.sourceSetName).filter(Boolean))];
- const band='<button type="button" class="mealband"'+lpAttrs("meal",m.id)+' onclick="editMeal(\''+m.id+'\')">'
+ const swipeKey="meal:"+m.id;
+ const band='<div class="swipe-wrap"><div class="swipe-actions"><button type="button" class="swipe-act gray" aria-label="食事を編集" onclick="ui._swipeOpenKey=null;editMeal(\''+m.id+'\')">編集</button><button type="button" class="swipe-act red" aria-label="この食事を削除" onclick="ui._swipeOpenKey=null;deleteMealById(\''+m.id+'\')">削除</button></div>'
+ +'<button type="button" class="mealband swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'"'+lpAttrs("meal",m.id)+' onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}editMeal(\''+m.id+'\')" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'meal\',\''+m.id+'\')" ontouchcancel="rowSwipeCancel()">'
   +(setNames.length?'<span class="setbadge">⭐ '+esc(setNames.join("・"))+'</span>':"")
   +m.items.map(i=>'<span class="mi"><span>'+esc(i.name)+' <small>'+esc(mealItemQtyLabel(i))+'</small></span><span>'+num(i.kcal*i.qty)+'kcal</span></span>').join("")
   +'<span class="mi"><span></span><span onclick="event.stopPropagation();deleteMealById(\''+m.id+'\')">🗑</span></span>'
   +(m.price?'<span class="mi"><small>購入 '+yen(m.price)+'（'+esc(accName(m.accountId))+'）</small><small></small></span>':"")
-  +"</button>";
+  +"</button></div>";
  return band;
 }
 function mealTopHTML(){
@@ -8110,9 +8116,11 @@ function exerciseHTML(){
   +'<div class="bigtotal">'+kcalHTML(exKcalOn(ui.exDate))+'</div></div>';
  h+='<div class="card"><h2 class="h2">この日の記録</h2>';
  h+=logs.length?logs.map(e=>{const t=byId(data.exTypes,e.typeId);
-   return '<div class="row rowtap"'+lpAttrs("ex",e.id)+' onclick="editEx(\''+e.id+'\')"><span class="grow u-tal" ><b>'+esc(t?t.name:"（不明）")+'</b><small>'
+   const swipeKey="ex:"+e.id;
+   return '<div class="swipe-wrap"><div class="swipe-actions"><button type="button" class="swipe-act gray" aria-label="運動を編集" onclick="ui._swipeOpenKey=null;editEx(\''+e.id+'\')">編集</button><button type="button" class="swipe-act red" aria-label="この運動を削除" onclick="ui._swipeOpenKey=null;deleteExById(\''+e.id+'\')">削除</button></div>'
+   +'<div class="row rowtap swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'"'+lpAttrs("ex",e.id)+' onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}editEx(\''+e.id+'\')" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'ex\',\''+e.id+'\')" ontouchcancel="rowSwipeCancel()"><span class="grow u-tal" ><b>'+esc(t?t.name:"（不明）")+'</b><small>'
     +(e.kind==="strength"?strengthLabel(e.loadKg,e.reps,e.sets):exMinutesLabel(e.minutes))
-    +'</small></span><b>'+num(e.kcal)+'kcal</b><span class="chev">›</span></div>'}).join("")
+    +'</small></span><b>'+num(e.kcal)+'kcal</b><span class="chev">›</span></div></div>'}).join("")
   :emptyHTML("まだ運動の記録がありません。下の＋から記録できます。");
  h+="</div>";
  h+=homeWaterHTML(ui.exDate,true)+'<p class="muted">通知は9・11・13・15・17・19・21時</p>'; /* v10.28.201: ホームと同じ水ウィジェット（同じ記録なので連動） */
@@ -14775,6 +14783,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.402","左スワイプを食事・運動・引き落としの記録にも広げた。どれも編集と削除の大きなボタンが出る。長押しメニューとゴミ箱ボタンは今までどおり残した。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の感触は未確認"],
 ["2026年12月27日","v10.40.401","左スワイプをLINEくらい滑らかにした。指に1対1でついてきて、開き切った先は少しだけ引っ張れる抵抗感、離すと速さで開閉が決まり、ボタンはふわっと出る。買い物メモ・smokeも同じ感触にそろえた。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の感触は未確認"],
 ["2026年12月27日","v10.40.400","CSS整理の続き。期限が今日の文字色を直書きカラーから色変数へ変え、夜モードの上書き2件から!importantを外して詳細度で効く形にした。空のメディアクエリも削除した。見た目・動作・既存の記録はそのまま。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし"],
 ["2026年12月27日","v10.40.399","日付・時刻の待ち受け表示をウィジェット化した。今までと同じ大きさ・同じ見た目のまま、左メニューの「ウィジェット・ドック」で並び替えと表示・非表示ができる。初回は今までと同じ一番上に表示する。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機の見た目は未確認"],
