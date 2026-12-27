@@ -136,6 +136,7 @@ function rowSwipeEnd(ev,kind,id,date){
  const vel=dx/Math.max(1,Date.now()-st.at);
  const willOpen=dx<0&&(Math.abs(dx)>=40||vel<-.35)&&Math.abs(dy)<60;
  if(st.el){st.el.style.transition="";st.el.style.transform=willOpen?"translateX(-164px)":""}
+ if(dx>0){ui._swipeOpenKey=null;if(st.el)setTimeout(()=>{if(st.el.isConnected)render()},300);return}
  if(Date.now()-st.at>1200||Math.abs(dx)<40&&Math.abs(vel)<.35||Math.abs(dy)>60){if(st.el)setTimeout(()=>{if(st.el.isConnected)render()},300);return}
  ui._rowSwipeAt=Date.now();
  if(!window.__swipeClickGuard){window.__swipeClickGuard=true;document.addEventListener("click",e=>{if(ui._rowSwipeAt&&Date.now()-ui._rowSwipeAt<500){e.preventDefault();e.stopPropagation()}},true)}
