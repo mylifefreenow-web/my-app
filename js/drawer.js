@@ -237,7 +237,7 @@ function render(){
   const badge=id==="memotodo"?bd.todo:bd[id];
   return '<button data-tab="'+id+'" class="'+(cls||"")+(active?"on":"")+'" onclick="go(\''+id+'\')"><span class="ico">'+icon+"</span>"+name+badgeHTML(badge)+"</button>";
  };
- $("nav").innerHTML=dockTabs().map(id=>{const o=dockItem(id);
+ $("nav").innerHTML=(function(){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(a&&a.slotA)return '<button onclick="toggleArrangeAB()"><span class="ico">⇄</span>'+(a.active==="slotB"?"B":"A")+'</button>'}catch(e){}return ""})()+dockTabs().map(id=>{const o=dockItem(id);
   const active=id==="quickadd"?ui.quickAdd:id==="homebtn"?tab==="home":tab===id;
   const act=id==="quickadd"?"ui.quickAdd=true;render()":"go('"+(id==="homebtn"?"home":id)+"')";
   if(id==="homebtn")return '<button class="home-circle-btn" onclick="homeRipple(event);'+act+'" aria-label="ホーム"><span class="home-circle-ring"></span></button>';
@@ -607,3 +607,5 @@ function timelineDayTap(date){
  if(!timelineItems(date).length){openSchedFormOn(date);return}
  render();
 }
+
+function toggleArrangeAB(){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null")||{slotA:"standard",slotB:"simple",active:"slotA"};a.active=a.active==="slotB"?"slotA":"slotB";localStorage.setItem("mylife-arrange-lab",JSON.stringify(a));toast("配置 "+(a.active==="slotB"?"B":"A")+" に切り替えました");render()}catch(e){}}
