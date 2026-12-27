@@ -1,0 +1,600 @@
+function saveFailureBannerHTML(){
+ if(storageOK&&!saveFailed)return "";
+ return '<div class="banner error-row" role="alert">'
+  +'<span class="grow-220">'+SAVE_FAIL_TEXT
+  +'容量不足（写真が多い等）や、この開き方で保存できないことが原因かもしれません。'
+  +'まずバックアップをコピーして残し、古い食事写真の削除なども試してください。</span>'
+  +'<button type="button" class="btn u-flexnone"  onclick="goBackup()">バックアップへ</button></div>';
+}
+function showSaveFailureToast(){
+ if(__auditSuppressDialogs>0){__auditDialogSeen.push("showSaveFailureToast");return}
+ const el=$("toast");if(!el)return;
+ if(celebrateTimer)clearTimeout(celebrateTimer);
+ el.innerHTML='<div class="toast toast-error" role="alert">'+esc(SAVE_FAIL_TEXT)+"</div>";
+ celebrateTimer=setTimeout(()=>{el.innerHTML=""},6000);
+}
+function save(){
+ try{scheduleLinkBalances()}catch(e){}
+ if(!window.__IDB_READY){window.__PENDING_SAVE=true;return true}
+ if(window.__LOAD_FAILED){try{alert("記録の読み込みに失敗したため、保存を止めています。設定のバックアップと復元から復元してください。")}catch(e){}return false}
+ try{
+  if(!Number.isFinite(Number(data.schemaVersion)))data.schemaVersion=DATA_SCHEMA_VERSION;
+  data._savedAt=Date.now();data._saveSeq=(Number(data._saveSeq)||0)+1;const text=JSON.stringify(data);
+  localStorage.setItem(KEY,text);
+  if(localStorage.getItem(KEY)!==text)throw new Error("保存内容を確認できませんでした");
+  lastPersistedText=text;
+  try{dualSaveToIDB(text)}catch(e){}
+  storageOK=true;saveFailed=false;
+  lastSavedAt=new Date().toISOString();
+  try{localStorage.setItem(LAST_SAVED_KEY,lastSavedAt)}catch(e){}
+  try{if(ui&&ui.memoSaveState&&ui.memoSaveState.includes("保存できていません"))ui.memoSaveState="✓ 保存しました"}catch(_){}
+  return true;
+ }catch(e){
+  const first=!saveFailed;
+  storageOK=false;saveFailed=true;
+  rollbackToPersisted();
+  logAppError("保存","記録を保存できませんでした："+((e&&e.message)||e));
+  showSaveFailureToast();
+  if(first){
+   try{alert(SAVE_FAIL_TEXT+"\nもう一度入力し直してください。成功した表示は出していません。\nまず設定の「バックアップと復元」でバックアップをコピーして残してください。容量不足の場合は古い食事写真の削除なども試してください。")}catch(_){}
+  }
+  return false;
+ }
+}
+let celebrateTimer=null;
+function undoCompleteToast(label,state){
+ if(__auditSuppressDialogs>0){__auditDialogSeen.push("undoCompleteToast");return}
+ if(saveFailed)return;
+ ui._undoComplete=state;
+ if(celebrateTimer)clearTimeout(celebrateTimer);
+ $("toast").innerHTML='<div class="toast undo-toast"><span>'+esc(label)+'</span><button type="button" class="toast-undo" onclick="undoComplete()">取り消す</button></div>';
+ celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";ui._undoComplete=null},3000);
+}
+function undoComplete(){
+ const st=ui._undoComplete;ui._undoComplete=null;
+ if($("toast"))$("toast").innerHTML="";
+ if(!st)return;
+ if(st.kind==="todo"){
+  if(isMemoTodoId(st.id)){const n=byId(data.notes,st.id.slice(5));if(n){n.todoDone=st.done;n.updatedAt=Date.now()}}
+  else{const t=byId(data.todos,st.id);if(t){t.done=st.done;t.due=st.due;t.updatedAt=Date.now()}}
+ }else if(st.kind==="sched"){
+  const sc=byId(data.schedules,st.id);
+  if(sc){sc.doneDates=(sc.doneDates||[]).filter(d=>d!==st.date);syncScheduleNotify(sc)}
+ }
+ save();render();toast("元に戻しました");
+}
+function backFabDrag(ev,el){const y0=ev.clientY,b0=parseFloat(getComputedStyle(el).bottom)||176;let moved=false;const mv=e=>{const dy=y0-e.clientY;if(Math.abs(dy)>8)moved=true;if(moved){el.style.bottom=Math.max(80,Math.min(innerHeight-120,b0+dy))+"px";e.preventDefault()}};const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);ui._backDragged=moved};addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up)}
+function backBtnHTML(){
+ if(tab==="home"||tab==="widgetroom"||ui.wiz||ui.draft)return "";
+ if(ui.todoListForm||ui.todoFormOpen||ui.schedFormOpen||ui.finFormOpen||ui.mealForm||ui.exFormOpen||ui.contactFormOpen||ui.folderCreate)return "";
+ return '<button type="button" class="back-fab" aria-label="前のページへ戻る" onpointerdown="backFabDrag(event,this)" onclick="if(ui._backDragged){ui._backDragged=false;return}backNav()">←</button>';
+}
+function backNav(){
+ const prev=(ui.navStack||[]).pop()||"home";
+ ui._backNav=true;go(prev);ui._backNav=false;
+}
+function toast(msg,opts){
+ if(__auditSuppressDialogs>0){__auditDialogSeen.push("toast:"+String(msg));return}
+ /* 保存失敗中は成功メッセージを出さず、警告に差し替える */
+ if(saveFailed&&!(opts&&opts.force)
+  &&/しました|できました|完了|終わった|達成|記録済み|保存済み|登録済み|おやすみなさい/.test(String(msg))){
+  showSaveFailureToast();return;
+ }
+ if(celebrateTimer)clearTimeout(celebrateTimer);$("toast").innerHTML='<div class="toast">'+(/しました|できました|完了|記録済み|保存済み|登録済み/.test(String(msg))?"✓ ":"")+esc(msg)+"</div>";const done=/しました|できました|完了|終わった|達成|記録済み|保存済み|登録済み/.test(String(msg));celebrateTimer=setTimeout(()=>$("toast").innerHTML="",done?1000:2600)}
+/* v4.0.0: 登録完了の小さなご褒美表示（かんたん入力の一言＋星。取り消しボタン付きも可） */
+function celebrate(msg,opts){
+ if(__auditSuppressDialogs>0){__auditDialogSeen.push("celebrate:"+String(msg));return}
+ opts=opts||{};
+ /* 保存失敗中はお祝い（成功表示）を出さず、警告に差し替える */
+ if(saveFailed){showSaveFailureToast();return}
+ const lines=["やったね！","いい調子⭐","記録できたね！","おつかれさま⭐"];
+ const line=lines[Math.floor(Math.random()*lines.length)];
+ $("toast").innerHTML='<div class="celebrate" role="status">'
+  +'<div class="grow-min0"><b>'+line+'</b><div class="weight-700">'+esc(msg)+'</div><span class="saved-mark">保存しました ✓</span></div>'
+  +'<span class="star">⭐</span>'
+  +(opts.undo?'<button type="button" class="btn u-flexnone"  onclick="undoQuick()">取り消す</button>':"")
+  +"</div>";
+ if(celebrateTimer)clearTimeout(celebrateTimer);
+ celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";if(typeof ui!=="undefined")ui.lastQuick=null},opts.undo?3000:1000);
+}
+function undoDeleteToast(items){
+ if(__auditSuppressDialogs>0){__auditDialogSeen.push("undoDeleteToast");return}
+ if(saveFailed||!items||!items.length)return;
+ ui.lastDeleted=items;
+ $("toast").innerHTML='<div class="toast undo-toast" role="status"><span>ゴミ箱へ移しました</span><button type="button" onclick="undoDelete()">取り消す</button></div>';
+ if(celebrateTimer)clearTimeout(celebrateTimer);
+ celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";ui.lastDeleted=null},3000);
+}
+function undoDelete(){
+ const items=ui.lastDeleted||[];ui.lastDeleted=null;
+ let restored=0;
+ for(const it of items){
+  const arr=data[it.coll];if(!Array.isArray(arr))continue;
+  const rec=byId(arr,it.id);if(rec&&rec.deletedAt){rec.deletedAt=null;restored++;if(it.coll==="schedules")syncScheduleNotify(rec)}
+ }
+ save();render();toast(restored?"元に戻しました":"戻せる記録がありませんでした");
+}
+let rowSwipeStartPos=null;
+function rowSwipeStart(ev){const t=ev.touches&&ev.touches[0];if(t)rowSwipeStartPos={x:t.clientX,y:t.clientY,at:Date.now(),el:ev.currentTarget,base:ev.currentTarget&&ev.currentTarget.classList.contains("swipe-open")?-164:0}}
+function rowSwipeMove(ev){
+ const st=rowSwipeStartPos,t=ev.touches&&ev.touches[0];if(!st||!t||!st.el)return;
+ const dx=t.clientX-st.x,dy=t.clientY-st.y;
+ if(Math.abs(dx)>4&&Math.abs(dx)>Math.abs(dy)){
+  st.el.style.transition="none";
+  const raw=(st.base||0)+dx;
+  const resisted=raw<-164?-164+(raw+164)*.35:raw>0?raw*.45:raw;
+  st.el.style.transform="translateX("+resisted+"px)";
+  const act=st.el.parentElement&&st.el.parentElement.querySelector(".swipe-actions");
+  if(act){const p=Math.min(1,Math.max(0,-resisted/164));act.style.visibility=p>0?"visible":"hidden";act.style.opacity=p;act.style.transform="translateX("+(24*(1-p))+"px) scale("+(.92+.08*p)+")"}
+ }
+}
+function rowSwipeCancel(){const st=rowSwipeStartPos;rowSwipeStartPos=null;if(st&&st.el){st.el.style.transition="";st.el.style.transform=""}}
+function rowSwipeEnd(ev,kind,id,date){
+ const st=rowSwipeStartPos;rowSwipeStartPos=null;
+ const t=ev.changedTouches&&ev.changedTouches[0];if(!st||!t)return;
+ const dx=t.clientX-st.x,dy=t.clientY-st.y;
+ const vel=dx/Math.max(1,Date.now()-st.at);
+ const willOpen=dx<0&&(Math.abs(dx)>=40||vel<-.35)&&Math.abs(dy)<60;
+ if(st.el){st.el.style.transition="";st.el.style.transform=willOpen?"translateX(-164px)":""}
+ if(Date.now()-st.at>1200||Math.abs(dx)<40&&Math.abs(vel)<.35||Math.abs(dy)>60){if(st.el)setTimeout(()=>{if(st.el.isConnected)render()},300);return}
+ ui._rowSwipeAt=Date.now();
+ if(!window.__swipeClickGuard){window.__swipeClickGuard=true;document.addEventListener("click",e=>{if(ui._rowSwipeAt&&Date.now()-ui._rowSwipeAt<500){e.preventDefault();e.stopPropagation()}},true)}
+ if(ev.preventDefault)ev.preventDefault();
+ if(kind==="todo"){
+  if(dx<0)deleteTodo(id);
+ }else if(kind==="sched"){
+  if(dx<0){ui._swipeOpenKey="sched:"+id+":"+date;setTimeout(render,300)}
+ }else if(kind==="contact"){
+  if(dx<0){ui._swipeOpenKey="contact:"+id;setTimeout(render,300)}
+ }else if(kind==="tx"){
+  if(dx<0){ui._swipeOpenKey="tx:"+id;setTimeout(render,300)}
+ }else if(kind==="meal"||kind==="ex"||kind==="debit"||kind==="weight"||kind==="strash"||kind==="mtrash"){
+  if(dx<0){ui._swipeOpenKey=kind+":"+id;setTimeout(render,300)}
+ }else if(kind==="memo"){
+  if(dx<0){ui._swipeOpenKey="memo:"+date+":"+id;setTimeout(render,300)}
+ }
+}
+function trashSelData(){if(!ui.trashSel||typeof ui.trashSel!=="object")ui.trashSel={};return ui.trashSel}
+function toggleTrashSel(key,checked){const d=trashSelData();if(checked)d[key]=true;else delete d[key];render()}
+function trashSelKeys(scope){return Object.keys(trashSelData()).filter(k=>k.startsWith(scope+":"))}
+function trashSelBarHTML(scope,total){
+ const n=trashSelKeys(scope).length;
+ return '<div class="trash-selbar"><span class="muted u-fw800" >選んだもの '+n+'件</span>'
+  +'<button type="button" class="btn" '+(n?"":"disabled")+' onclick="bulkRestoreTrash(\''+scope+'\')">選んだものを戻す</button>'
+  +'<button type="button" class="btn" '+(n?"":"disabled")+' onclick="bulkPurgeTrash(\''+scope+'\')">選んだものを完全に削除</button></div>';
+}
+function trashCollOf(kind){return {folder:"folders",note:"notes",todo:"todos",contact:"contacts",sched:"schedules"}[kind]||""}
+function bulkRestoreTrash(scope){
+ const keys=trashSelKeys(scope);if(!keys.length)return;
+ let n=0;
+ for(const key of keys){
+  const[kind,id]=key.split(":").slice(1);const coll=trashCollOf(kind);if(!coll)continue;
+  const item=byId(data[coll],id);if(item&&item.deletedAt){item.deletedAt=null;n++;if(coll==="schedules")syncScheduleNotify(item)}
+ }
+ ui.trashSel={};save();toast(n+"件を戻しました");render();
+}
+function bulkPurgeTrash(scope){
+ const keys=trashSelKeys(scope);if(!keys.length)return;
+ if(!cfm("選んだ "+keys.length+"件を完全に削除しますか？\n元に戻せません。",()=>bulkPurgeTrash(scope)))return;
+ for(const key of keys){
+  const[kind,id]=key.split(":").slice(1);const coll=trashCollOf(kind);if(!coll)continue;
+  const _gone=data[coll].filter(x=>x.id===id);
+  data[coll]=data[coll].filter(x=>x.id!==id);
+  if(coll==="schedules")_gone.forEach(x=>syncScheduleNotify(x));
+ }
+ ui.trashSel={};save();toast(keys.length+"件を完全に削除しました");render();
+}
+const alive=a=>a.filter(x=>!x.deletedAt);
+const byId=(a,id)=>a.find(x=>x.id===id);
+const accName=id=>byId(data.accounts,id)?.name||"（不明）";
+/* v6.5.2: 業務スーパー・エコスは現金のみのチャージ */
+const CASH_ONLY_CHARGE_IDS=["gyomu","ecos","pasmo"];
+const isCashOnlyChargeAccount=id=>CASH_ONLY_CHARGE_IDS.includes(id);
+const chargeSourceId=(fromId,toId)=>isCashOnlyChargeAccount(toId)?"cash":fromId;
+/* 振替元は振替先で決まる。選ばせない */
+const TRANSFER_SOURCE={paypay:"bank",gyomu:"cash",ecos:"cash",pasmo:"cash",cash:"bank",bank:"cash"};
+const TRANSFER_DEST_IDS=Object.keys(TRANSFER_SOURCE);
+const transferSourceId=(fromId,toId)=>TRANSFER_SOURCE[toId]||chargeSourceId(fromId,toId);
+function auditAccounts(){const ids=new Set(data.accounts.map(a=>a.id));let bad=0;
+ for(const t of alive(data.transactions)){if(t.accountId&&!ids.has(t.accountId))bad++;if(t.type==="transfer"&&t.toAccountId&&!ids.has(t.toAccountId))bad++}
+ return bad}
+function balanceOf(accountId,excludeId){
+ const acc=byId(data.accounts,accountId);let bal=acc?Number(acc.initial)||0:0;
+ for(const t of alive(data.transactions)){
+  if(excludeId&&t.id===excludeId)continue;
+  const amount=Number.isFinite(Number(t.amount))?Math.round(Math.abs(Number(t.amount))):0;
+  if(t.type==="income"&&t.accountId===accountId)bal+=amount;
+  else if(t.type==="expense"&&t.accountId===accountId)bal-=amount;
+  else if(t.type==="transfer"){if(t.accountId===accountId)bal-=amount;if(t.toAccountId===accountId)bal+=amount}
+ }
+ return bal;
+}
+/* v3.2.1: 家計簿の残高不足チェック（全登録経路共通）。
+   支出は支払い口座、振替は振替元の残高を確認する。
+   クレジットカードは残高がマイナスになる前提の口座のため対象外。
+   編集時は excludeId の既存取引を残高計算から除外して二重計算を防ぐ。 */
+function txBalanceError(recs,excludeId){
+ const need={};
+ for(const rec of recs){
+  if(!rec||(rec.type!=="expense"&&rec.type!=="transfer"))continue;
+  const amount=Math.round(Number(rec.amount))||0;
+  if(amount<=0)continue;
+  if(rec.type==="transfer"&&rec.accountId&&rec.accountId===rec.toAccountId)
+   return{message:"振替元と振替先が同じです。別の口座を選んでください。登録を中止しました。"};
+  if(!rec.accountId||!byId(data.accounts,rec.accountId))
+   return{message:"支払い口座が見つかりません。登録を中止しました。"};
+  if(rec.accountId==="credit")continue;
+  need[rec.accountId]=(need[rec.accountId]||0)+amount;
+ }
+ for(const accountId in need){
+  const bal=balanceOf(accountId,excludeId);
+  if(need[accountId]>bal)
+   return{accountId,balance:bal,amount:need[accountId],shortage:need[accountId]-bal,
+    message:"残高が不足しています。\n口座："+accName(accountId)
+     +"\n残高："+yen(bal)+"\n登録金額："+yen(need[accountId])
+     +"\n不足金額："+yen(need[accountId]-bal)+"\n登録を中止しました。"};
+ }
+ return null;
+}
+/* v5.1.1: 残高不足で詰まらないための案内。
+   理由を大きく表示し、その場で今の残高を入力／残高のある口座へ切り替えできる。
+   残高不足チェック自体は維持し、勝手にマイナス記録はしない。 */
+function allInitialZero(){
+ return data.accounts.filter(a=>!a.archived).every(a=>!(Number(a.initial)||0));
+}
+function shortageOf(accountId,amount,excludeId){
+ amount=Math.round(Number(amount))||0;
+ if(!accountId||accountId==="credit"||amount<=0||!byId(data.accounts,accountId))return null;
+ const bal=balanceOf(accountId,excludeId);
+ return amount>bal?{accountId,balance:bal,amount,shortage:amount-bal}:null;
+}
+/* v6.8.0: PayPay不足分チャージ一括記録。
+   PayPay残高が足りない支出では、銀行口座から不足分を手動チャージしてから
+   支払う実態に合わせ、チャージ（振替）と支出をまとめて記録できる。
+   チャージ額は不足分ぴったりが初期値で、500円単位の切り上げも選べる。 */
+function paypayTopupInfo(amount,excludeId){
+ const sh=shortageOf("paypay",amount,excludeId);
+ if(!sh)return null;
+ return{...sh,rounded:Math.ceil(sh.shortage/500)*500,bankBalance:balanceOf("bank")};
+}
+function setPaypayTopup(ctx,val){
+ const el=document.getElementById("ppt-input-"+ctx);
+ if(el){el.value=fmtAmt(val);el.focus()}
+}
+function paypayTopupSave(ctx,selectedAmount){
+ ui.paypayTopupCtx=ctx;
+ ui.paypayTopupAmount=selectedAmount?Math.round(Number(selectedAmount)):null;
+ try{
+  if(ctx==="fin")saveFin();
+  else if(ctx==="shop")confirmShop();
+  else if(ctx==="receipt")confirmReceiptPaste();
+  else if(ctx==="draft")saveDraft();
+  else if(ctx==="wiz")wizSave();
+ }finally{ui.paypayTopupCtx=null}
+}
+/* 一括記録の準備。戻り値 {rec}（不足なしなら rec:null）、中止時は null を返す */
+function preparePaypayTopup(ctx,amount,excludeId,date){
+ const info=paypayTopupInfo(amount,excludeId);
+ if(!info)return{rec:null};
+ const el=document.getElementById("ppt-input-"+ctx);
+ const direct=ui.paypayTopupCtx===ctx&&Number(ui.paypayTopupAmount)>0?Math.round(Number(ui.paypayTopupAmount)):0;
+ const charge=direct||(el?Math.round(parseAmt(el.value)):info.shortage);
+ if(!charge||charge<info.shortage){
+  alert("チャージ額は不足分の"+yen(info.shortage)+"以上にしてください。登録を中止しました。");
+  if(el)el.focus();
+  return null;
+ }
+ if(info.bankBalance<charge){
+  alert("銀行口座の残高が足りません。\n銀行口座残高："+yen(info.bankBalance)
+   +"\nチャージ額："+yen(charge)+"\n不足金額："+yen(charge-info.bankBalance)
+   +"\nチャージ額を減らすか、銀行口座の今の残高を合わせてから記録してください。登録を中止しました。");
+  return null;
+ }
+ return{rec:{type:"transfer",date:date||today(),amount:charge,categoryId:"",accountId:"bank",
+  toAccountId:"paypay",memo:"PayPay手動チャージ（不足分）",split:null}};
+}
+function paypayChargeOptions(info){
+ /* 不足分ちょうど／+5,000円／+10,000円の3択（家計簿・かんたん入力共通） */
+ return [info.shortage,info.shortage+5000,info.shortage+10000]
+  .filter(v=>v<=info.bankBalance);
+}
+function paypayTopupHTML(ctx,amount,excludeId){
+ const info=paypayTopupInfo(amount,excludeId);
+ if(!info)return"";
+ const opts=paypayChargeOptions(info);
+ const line=(label,value)=>'<div class="row-between-pad"><span>'+label+'</span><b>'+value+'</b></div>';
+ let h='<div class="box-line">'
+  +line("支払い",yen(info.amount))
+  +line("不足分",'<span class="neg">'+yen(info.shortage)+'</span>')
+  +line("口座残高",yen(info.bankBalance));
+ if(!opts.length){
+  h+='<p class="neg strong-top8">銀行口座の残高も足りません。取引は中止します。</p></div>';
+  return h;
+ }
+ h+='<p class="margin-10-6"><b>口座からチャージする金額</b></p>'
+  +'<input type="hidden" id="ppt-input-'+ctx+'" value="'+info.shortage+'">'
+  +opts.map((v,i)=>'<button type="button" class="btn full u-mt6 paypay-topup-'+(i%3)+'"  onclick="setPaypayTopup(\''+ctx+'\','+v+');paypayTopupSave(\''+ctx+'\','+v+')">'+yen(v)+'チャージ（'+["不足分ぴったり","余裕あり","余裕あり"][i%3]+'）<br><small>PayPay残り：'+yen(info.balance+v-info.amount)+'</small></button>').join("")
+  +'</div>';
+ return h;
+}
+/* 「今の残高」に合わせて初期残高を調整する（記録の前にある金額として扱う） */
+function syncBeforeBalanceFix(){
+ try{if(typeof syncFinForm==="function")syncFinForm()}catch(e){}
+ try{if(typeof syncShopForm==="function")syncShopForm()}catch(e){}
+ try{if(typeof syncReceiptPaste==="function")syncReceiptPaste()}catch(e){}
+}
+function closeBalanceFix(ctx,accountId,amount){ui.balanceFix=null;ui.balanceFixDismissed=null;ui.finForm=null;ui.finFormOpen=false;ui.finBalanceOpen=false;ui.draft=null;ui.wiz=null;ui.finTab="money";tab="finance";render();window.scrollTo(0,0)}
+/* 残高不足の案内ボックス。switchFn は残高のある口座へ切り替える関数名（任意） */
+function balanceFixHTML(ctx,accountId,amount,excludeId,switchFn,opts){
+ opts=opts||{};
+ const sh=shortageOf(accountId,amount,excludeId);
+ if(!sh)return"";
+ if(ui.balanceFixDismissed===[ctx,accountId,amount].join("|"))return"";
+ const open=ui.balanceFix&&ui.balanceFix.ctx===ctx&&ui.balanceFix.accountId===accountId;
+ /* PayPay不足は「チャージするか、やめるか」の2択だけ見せる */
+ if(opts.paypayTopup&&accountId==="paypay"){
+  const info=paypayTopupInfo(amount,excludeId);
+  if(info&&paypayChargeOptions(info).length)
+   return '<div class="balancefix" id="bf-'+ctx+'" role="alert"><p class="bf-title">⚠️ PayPay残高が足りません</p>'+paypayTopupHTML(ctx,amount,excludeId)
+    +'<button type="button" class="btn full u-mt10" onclick="closeBalanceFix(\''+ctx+'\',\''+accountId+'\','+amount+')">閉じる</button></div>';
+ }
+ /* 通常の残高不足は、警告・現在残高・必要額・閉じるだけにする */
+ let h='<div class="balancefix" id="bf-'+ctx+'" role="alert">'
+  +'<p class="bf-title">⚠️ '+esc(accName(accountId))+'が足りません</p>'
+  +'<div class="row"><span class="grow">現在残高</span><b>'+yen(sh.balance)+'</b></div>'
+  +'<div class="row"><span class="grow">必要額</span><b>'+yen(sh.amount)+'</b></div>'
+  +'<p>取引は中止します</p><button type="button" class="btn full u-mt10" onclick="closeBalanceFix(\''+ctx+'\',\''+accountId+'\','+amount+')">閉じる</button>';
+ return h+'</div>';
+}
+/* 初期残高が全部0のまま使い始めたときの一度だけの案内 */
+function balanceGuideHTML(){
+ if(data.balanceGuideDone||!allInitialZero()||setupRemainingSteps().length)return"";
+ return '<div class="banner row-wrap-10">'
+  +'<span class="grow-200">まず今の残高を入れてね。現金・銀行・PayPayなど、今ある金額を入れると支出を記録できるよ。</span>'
+  +'<button type="button" class="btn u-flexnone"  onclick="goInitials()">残高を入れる</button>'
+  +'<button type="button" class="btn u-flexnone"  onclick="dismissBalanceGuide()">あとで</button></div>';
+}
+function dismissBalanceGuide(){data.balanceGuideDone=true;save();render()}
+function goInitials(){
+ ui.openInitials=true;ui.drawerOpen=false;tab="settings";render();
+ const el=document.getElementById("initials-section");
+ if(el)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"});
+}
+function validateTxBalance(recs,excludeId,opts){
+ opts=opts||{};
+ const list=Array.isArray(recs)?recs:[recs];
+ const err=txBalanceError(list,excludeId);
+ if(!err)return true;
+ if(err.accountId&&opts.ctx){
+  /* 入力画面の中に案内ボックスがある場面：残高入力フォームを開いて止める。
+     PayPayの支出不足は、不足分チャージの導線を優先して案内する（v6.8.0） */
+  syncBeforeBalanceFix();
+  const paypayExpense=err.accountId==="paypay"&&list.some(r=>r&&r.type==="expense"&&r.accountId==="paypay");
+  ui.balanceFixDismissed=null;
+  ui.balanceFix=paypayExpense?null:{ctx:opts.ctx,accountId:err.accountId};
+  render();
+  toast(accName(err.accountId)+"の残高があと"+yen(err.shortage)+"足りません。"+(paypayExpense?"不足分チャージもできます":"今の残高を入れてね"));
+  const el=document.getElementById("bf-input-"+opts.ctx);
+  if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.focus()}
+  return false;
+ }
+ if(err.accountId){
+  alert(err.message+"\n\n先に収入やチャージを記録してから、もう一度やってください。不足解消のために収入は自動で作りません。");
+  return false;
+ }
+ alert(err.message);
+ return false;
+}
+function monthSummary(ym){
+ let income=0,expense=0;const byCat={},byIncomeCat={};
+ for(const t of alive(data.transactions).filter(t=>t.date.startsWith(ym))){
+  if(t.type==="income"){income+=t.amount;byIncomeCat[t.categoryId]=(byIncomeCat[t.categoryId]||0)+t.amount}
+  else if(t.type==="expense"){expense+=t.amount;
+   if(t.split&&t.split.length)for(const s of t.split)byCat[s.categoryId]=(byCat[s.categoryId]||0)+s.amount;
+   else byCat[t.categoryId]=(byCat[t.categoryId]||0)+t.amount;}
+ }
+ return{income,expense,balance:income-expense,byCat,byIncomeCat};
+}
+/* ---------- v5.8.0: カテゴリ別月平均と年間の見通し ----------
+   電気代・ガス代・食費などを毎月入力すると、表示月より前の直近6か月のうち
+   記録のある月だけで月平均を出す。年間見込みは月平均×12、
+   翌年の月予算の目安は月平均を少し切り上げて丸めた額。 */
+function shiftYm(ym,n){const[y,m]=ym.split("-").map(Number);return dstr(new Date(y,m-1+n,1)).slice(0,7)}
+function catMonthTotals(){
+ const exp={},inc={};
+ for(const t of alive(data.transactions)){
+  const ym=String(t.date).slice(0,7);
+  if(t.type==="income"){(inc[ym]=inc[ym]||{});inc[ym][t.categoryId]=(inc[ym][t.categoryId]||0)+t.amount}
+  else if(t.type==="expense"){(exp[ym]=exp[ym]||{});
+   if(t.split&&t.split.length)for(const sp of t.split)exp[ym][sp.categoryId]=(exp[ym][sp.categoryId]||0)+sp.amount;
+   else exp[ym][t.categoryId]=(exp[ym][t.categoryId]||0)+t.amount}
+ }
+ return{exp,inc};
+}
+function catAverage(totals,cid,ym){
+ let sum=0,months=0;
+ for(let i=1;i<=6;i++){const amt=(totals[shiftYm(ym,-i)]||{})[cid]||0;
+  if(amt>0){sum+=amt;months++}}
+ if(!months)return null;
+ return{avg:sum/months,months,annual:sum/months*12};
+}
+/* ---------- v5.3.0: 生活保護費の内訳と「使えるお金」 ----------
+   生活保護費は家賃扶助＋生活扶助が合わせて口座振込され、家賃（家賃扶助から）と
+   管理費（生活扶助から）は一緒に引き落とされる。使えるお金＝今月の収入−家賃−管理費。
+   作業所B工賃などの現金収入も使えるお金に加算される。
+   家賃・管理費や生活保護費が未記録の月は、設定の内訳を使った「見込み」として表示する。 */
+function hogoSettings(){
+ if(!data.hogo||typeof data.hogo!=="object"||Array.isArray(data.hogo))data.hogo={rentAid:0,livingAid:0,kanriEstimate:0};
+ for(const k of["rentAid","livingAid","kanriEstimate"]){
+  const v=Math.round(Number(data.hogo[k]));
+  data.hogo[k]=Number.isFinite(v)&&v>0?v:0;
+ }
+ return data.hogo;
+}
+function hogoTotal(){const h=hogoSettings();return h.rentAid+h.livingAid}
+/* ---------- v8.5.0: これからの引き落とし予定と食費予算の残りを確保 ----------
+   「あと残る額」だけだと、電話・ガス・ネット・サブスク等の引き落としが
+   これから来る分まで使ってしまう心配があるため、登録済み引き落とし日を
+   全部対象に、今月これから来る分を差し引いて「実質あと使える額」を出す。
+   ・家賃・管理費は使えるお金側で既に引いているので、目安がその額を超える
+     分だけを不足分として引く（二重計上しない）。
+   ・既に支出として記録済みの分は、記録済み額を差し引いて残りだけ引く。
+   ・食費予算の残り（予算−今月の食費）も、あと食費に使う分として確保する。
+     使った食費は支出として既に引いているので、未使用分だけを引く。
+     食費の引き落とし予定と重なる分は二重に引かない。 */
+function debitDateInMonth(debit,ym){
+ const[y,m]=String(ym).split("-").map(Number);
+ if(!y||!m)return "";
+ const last=new Date(y,m,0).getDate();
+ return dstr(new Date(y,m-1,Math.min(Math.max(1,Number(debit.day)||1),last)));
+}
+function normalizeMoneyName(s){
+ return String(s||"").toLowerCase().replace(/[\s　・･\-_()（）\[\]【】]/g,"")
+  .replace(/引き落とし|引落|口座振替|自動振替|支払い|支払|料金|代金/g,"");
+}
+function debitCategoryName(debit){
+ const name=String(debit&&debit.name||"");
+ const exact=data.expenseCats.filter(c=>c.name&&name.includes(c.name))
+  .sort((a,b)=>b.name.length-a.name.length)[0];
+ if(exact)return exact.name;
+ const rules=[
+  [/家賃/,"家賃"],[/管理費/,"管理費"],
+  [/電気|電力/,"電気"],[/ガス/,"ガス"],[/水道|上下水道/,"水道"],
+  [/電話|携帯|スマホ|通信|ネット|インターネット|光回線|wi-?fi|ドコモ|ソフトバンク|楽天モバイル|ワイモバイル/i,"通信費"],
+  [/サブスク|netflix|amazon|prime|spotify|youtube|hulu|disney|apple|google|icloud/i,"サブスク"],
+  [/pasmo|suica|交通|電車|バス|定期/i,"交通費"],
+  [/返済|ローン|借入/,"返済"],
+  [/食費|食品|スーパー|コンビニ|弁当|宅配|ミール/,"食費"],
+  [/タバコ|煙草|日用品|洗剤|雑費/,"雑費"]
+ ];
+ for(const[re,cat]of rules)if(re.test(name))return cat;
+ return "";
+}
+function upcomingDebits(ym,housingTotal){
+ const currentYm=today().slice(0,7);
+ if(ym<currentYm)return{items:[],total:0,accountWarnings:[]};
+ const from=ym===currentYm?today():ym+"-01";
+ const debits=(Array.isArray(data.debits)?data.debits:[])
+  .filter(d=>d&&typeof d==="object"&&String(d.name||"").trim()&&Number(d.amount)>0)
+  .map(d=>({debit:d,date:debitDateInMonth(d,ym),amount:Math.round(Number(d.amount))||0,
+   categoryName:debitCategoryName(d)}))
+  .filter(x=>x.date&&x.date>=from)
+  .sort((a,b)=>a.date.localeCompare(b.date)||b.amount-a.amount);
+ /* 記録済み支出のプール（家賃・管理費は使えるお金側で処理するので除く） */
+ const pool=[];
+ for(const t of alive(data.transactions)){
+  if(t.type!=="expense"||!String(t.date).startsWith(ym))continue;
+  const parts=t.split&&t.split.length?t.split:[{categoryId:t.categoryId,amount:t.amount}];
+  for(const p of parts){
+   const cat=byId(data.expenseCats,p.categoryId);
+   if(cat&&isHousingCatName(cat.name))continue;
+   pool.push({date:t.date,accountId:t.accountId,categoryName:cat?cat.name:"",
+    memo:String(t.memo||""),remaining:Math.round(Number(p.amount))||0});
+  }
+ }
+ const housingDebits=debits.filter(x=>isHousingCatName(x.categoryName)
+  ||/家賃|管理費/.test(String(x.debit.name||"")));
+ const housingEstimate=housingDebits.reduce((s,x)=>s+x.amount,0);
+ let housingCoverLeft=Math.max(0,Math.round(Number(housingTotal)||0));
+ const items=[];
+ for(const x of debits){
+  const d=x.debit;
+  let covered=0,recorded=0;
+  if(housingDebits.includes(x)){
+   covered=Math.min(x.amount,housingCoverLeft);
+   housingCoverLeft-=covered;
+  }else{
+   const debitKey=normalizeMoneyName(d.name);
+   const scored=pool.filter(p=>p.remaining>0).map(p=>{
+    const memoKey=normalizeMoneyName(p.memo);
+    const memoHit=debitKey.length>=2&&memoKey.length>=2
+     &&(memoKey.includes(debitKey)||debitKey.includes(memoKey));
+    const catHit=!!x.categoryName&&p.categoryName===x.categoryName;
+    const accHit=p.accountId===d.accountId;
+    const amtClose=Math.abs(p.remaining-x.amount)<=Math.max(1000,x.amount*0.2);
+    const genericCat=["食費","雑費","その他",""].includes(x.categoryName);
+    let score=0;
+    if(memoHit)score=100;
+    else if(catHit&&accHit&&!genericCat)score=80;
+    else if(catHit&&amtClose&&!genericCat)score=70;
+    else if(accHit&&p.remaining===x.amount)score=60;
+    else if(catHit&&accHit&&amtClose)score=50;
+    return{p,score};
+   }).filter(s=>s.score>0).sort((a,b)=>b.score-a.score||b.p.date.localeCompare(a.p.date));
+   let need=x.amount;
+   for(const s of scored){
+    if(need<=0)break;
+    const use=Math.min(need,s.p.remaining);
+    s.p.remaining-=use;recorded+=use;need-=use;
+   }
+   covered=recorded;
+  }
+  const reserveAmount=Math.max(0,x.amount-covered);
+  items.push({id:d.id,name:String(d.name),date:x.date,day:Number(d.day)||1,
+   accountId:d.accountId,categoryName:x.categoryName,amount:x.amount,
+   coveredAmount:covered,recordedAmount:recorded,reserveAmount,
+   housing:housingDebits.includes(x)});
+ }
+ const total=items.reduce((s,x)=>s+x.reserveAmount,0);
+ /* 口座ごとに、これからの引き落とし合計が今の残高を超えていないか */
+ const byAccount={};
+ for(const x of items){
+  if(x.reserveAmount<=0||x.accountId==="credit")continue;
+  byAccount[x.accountId]=(byAccount[x.accountId]||0)+x.reserveAmount;
+ }
+ const accountWarnings=Object.keys(byAccount).map(accountId=>{
+  const balance=balanceOf(accountId),amount=byAccount[accountId];
+  return{accountId,amount,balance,short:Math.max(0,amount-balance)};
+ }).filter(w=>w.short>0);
+ return{items,total,housingEstimate,accountWarnings};
+}
+function usableMoney(ym){
+ const ms=monthSummary(ym),h=hogoSettings();
+ const rentCat=data.expenseCats.find(c=>c.name==="家賃");
+ const kanriCat=data.expenseCats.find(c=>c.name==="管理費");
+ const hogoCat=data.incomeCats.find(c=>c.name==="生活保護費");
+ const kochinCat=data.incomeCats.find(c=>c.name==="作業所B工賃");
+ let hogoIncome=0,kochin=0;
+ for(const t of alive(data.transactions)){
+  if(t.type!=="income"||!String(t.date).startsWith(ym))continue;
+  if(hogoCat&&t.categoryId===hogoCat.id)hogoIncome+=t.amount;
+  if(kochinCat&&t.categoryId===kochinCat.id)kochin+=t.amount;
+ }
+ const otherIncome=ms.income-hogoIncome;
+ const incomeEstimated=hogoIncome===0&&hogoTotal()>0;
+ const incomeBase=(incomeEstimated?hogoTotal():hogoIncome)+otherIncome;
+ const ykCat=data.expenseCats.find(c=>c.name==="家賃管理費");
+ const ykRecorded=ykCat?(ms.byCat[ykCat.id]||0):0;
+ const rentRecorded=rentCat?(ms.byCat[rentCat.id]||0):0;
+ const kanriRecorded=kanriCat?(ms.byCat[kanriCat.id]||0):0;
+ let rentDed=rentRecorded>0?rentRecorded:h.rentAid;
+ let kanriDed=kanriRecorded>0?kanriRecorded:h.kanriEstimate;
+ if(ykRecorded>0){rentDed=rentRecorded+ykRecorded;kanriDed=kanriRecorded}
+ const housingEstimated=ykRecorded>0?false:((rentRecorded===0&&h.rentAid>0)||(kanriRecorded===0&&h.kanriEstimate>0));
+ const usable=incomeBase-rentDed-kanriDed;
+ const otherExpense=ms.expense-rentRecorded-kanriRecorded-ykRecorded;
+ const remainingBeforeDebits=usable-otherExpense;
+ const upcoming=upcomingDebits(ym,rentDed+kanriDed);
+ /* 食費予算の残りは、あと食費に使う分として確保する。
+    使った食費は otherExpense で既に引いているので、未使用分だけ。
+    食費の引き落とし予定と重なる分は二重に引かない。 */
+ const foodCat=data.expenseCats.find(c=>c.name==="食費");
+ const foodUsed=foodCat?(ms.byCat[foodCat.id]||0):0;
+ const foodBudget=Math.max(0,Math.round(Number(data.budgetFood))||0);
+ const foodBudgetRemaining=foodBudget>0?foodBudget-foodUsed:0;
+ const foodReserveGross=ym<today().slice(0,7)?0:Math.max(0,foodBudgetRemaining);
+ const foodDebitReserve=upcoming.items
+  .filter(x=>x.categoryName==="食費").reduce((s,x)=>s+x.reserveAmount,0);
+ const foodOverlap=Math.min(foodReserveGross,foodDebitReserve);
+ const foodReserve=foodReserveGross-foodOverlap;
+ const remaining=remainingBeforeDebits-upcoming.total-foodReserve;
+ return{ym,configured:hogoTotal()>0||hogoIncome>0,
+  hogoIncome,kochin,otherIncome,incomeBase,incomeEstimated,
+  rentRecorded,kanriRecorded,rentDed,kanriDed,housingEstimated,
+  housingTotal:rentDed+kanriDed,usable,otherExpense,
+  remainingBeforeDebits,upcomingDebits:upcoming.items,
+  upcomingDebitTotal:upcoming.total,debitAccountWarnings:upcoming.accountWarnings,
+  foodBudget,foodUsed,foodBudgetRemaining,foodReserveGross,foodOverlap,foodReserve,
+  remaining,practicalRemaining:remaining,
+  estimate:incomeEstimated||housingEstimated};
+}
