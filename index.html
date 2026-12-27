@@ -4183,7 +4183,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.407";
+const APP_VERSION="v10.40.408";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4483,7 +4483,9 @@ function saveCondition(score){
 function setAllHomeVisible(on){
  const layout=homeLayout();
  layout.widgets.forEach(x=>x.visible=on);layout.apps.forEach(x=>x.visible=on);if(on){if(!homeLayoutFits(layout)){toast("ここに広げる空きスペースがありません。周りのアイコンを移動してからお試しください。");return}}
- data.homeLayout=layout;save();render();toast(on?"全てONにしました":"全てOFFにしました");
+ data.display=data.display||{};data.display.showOneWord=on;
+ if(on){const dx=layout.widgets.find(x=>x.id==="datetime");if(dx)layout.widgets=[dx,...layout.widgets.filter(x=>x.id!=="datetime")]}
+ data.homeLayout=layout;save();render();toast(on?"全てONにしました（一言・日付時刻含む）":"全てOFFにしました");
 }
 const DOCK_OPTIONS=[["homebtn","◯","ホーム"],["home","🏠","今日"],["timeline","🕐","履歴"],["quickadd","＋","追加"],["search","🔍","検索"]];
 function dockTabs(){
@@ -4558,7 +4560,7 @@ function widgetRoomHTML(){
  const wrTab=ui.widgetRoomTab==="dock"?"dock":"widget";
  const tabBar='<div class="flex-row-gap wr-tab"><button type="button" class="btn'+(wrTab==="widget"?" primary":"")+' flex-1" onclick="ui.widgetRoomTab=&#39;widget&#39;;render()">ウィジェット</button><button type="button" class="btn'+(wrTab==="dock"?" primary":"")+' flex-1" onclick="ui.widgetRoomTab=&#39;dock&#39;;render()">ドック</button></div>';
  h+=tabBar+'<div class="widget-room-scroll">';
- if(wrTab==="widget"){const allOn=[...layout.widgets,...layout.apps].every(x=>x.visible);
+ if(wrTab==="widget"){const allOn=[...layout.widgets,...layout.apps].every(x=>x.visible)&&(data.display&&data.display.showOneWord===true);
   h+='<div class="widget-all-row"><span class="widget-all-label">すべて表示</span>'+homeSwitchHTML("all","all",allOn,"すべて表示")+'</div>';}
  const visW=layout.widgets.filter(x=>x.visible);
  const wSpan={datetime:4,morning:4,weather:2,now:2,water:2,progress:4,quickmemo:4};
@@ -6483,7 +6485,7 @@ function homeLayout(){
  return layout;
 }
 function toggleHomeLayoutItem(kind,id,el){
- if(kind==="all"){const l=homeLayout();setAllHomeVisible(![...l.widgets,...l.apps].every(x=>x.visible));return}
+ if(kind==="all"){const l=homeLayout();setAllHomeVisible(!([...l.widgets,...l.apps].every(x=>x.visible)&&(data.display&&data.display.showOneWord===true)));return}
  const layout=homeLayout(),list=layout[kind];
  const it=list.find(x=>x.id===id);if(!it)return;
  it.visible=!it.visible;
@@ -14807,6 +14809,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.408","すべて表示に一言も含めた。全てONで一言と日付・時刻もホームに出る。日付・時刻は一番上にそろえる。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.407","食品の登録など管理リストの「追加する」を一番上に移した。下までスクロールしなくて済む。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.406","ウィジェットとアプリの並び替えに↑↓ボタンを付けた。三本線のドラッグも反応を速くした。一言の行は固定で動かせない。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の感触は未確認"],
 ["2026年12月27日","v10.40.405","ウィジェット画面が横に揺れて右側が切れる問題を直した。横方向のはみ出しを止め、行の左の大きな余白をなくし、トグルが画面内に収まるようにした。日付・時刻はウィジェット化済みで、ここで並び替えと表示・非表示ができる。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の見た目は未確認"],
