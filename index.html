@@ -3880,7 +3880,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.367";
+const APP_VERSION="v10.40.368";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12307,8 +12307,8 @@ let __wakeLock=null,__autoAuditLog=[],__lastAuditText=(()=>{try{return localStor
    買い物メモ連携の不正入力検査9件追加で現実パターン248→257（負金額・0円・小数・不正日付・存在しない日付・明細なし・batchIdなし・null混入・同一batchId）
    v10.40.365で文字大の測定を主要5画面から全26画面＋ドックタブへ拡大し、機械チェック89→111画面。
    基準指紋はこの件数変更のみで変わる（緩める変更ではない） */
-const AUDIT_CRITERIA=Object.freeze({contrastText:4.5,contrastLarge:3,contrastIcon:3,tapMin:44,fontMin:16,cardGapMin:7.5,cardGapMax:32,lint:Object.freeze({cssColor:124,important:61,inline:37,zIndex:47,fixedAbsolute:49}),counts:Object.freeze({money:10,real:53,mechScreens:111,tutorial:21,realPatterns:257})});
-const AUDIT_CRITERIA_FINGERPRINT_EXPECTED="d5dc8866-278"; /* v10.40.365: 機械111画面への拡大のみで変更（旧6a9a9a66-277） */
+const AUDIT_CRITERIA=Object.freeze({contrastText:4.5,contrastLarge:3,contrastIcon:3,tapMin:44,fontMin:16,cardGapMin:7.5,cardGapMax:32,lint:Object.freeze({cssColor:124,important:61,inline:37,zIndex:47,fixedAbsolute:49}),counts:Object.freeze({money:10,real:53,mechScreens:111,tutorial:21,realPatterns:263})});
+const AUDIT_CRITERIA_FINGERPRINT_EXPECTED="56a28c55-278"; /* v10.40.368: 現実パターン257→263（my-data自動バックアップ検査6件追加）のみで変更（旧d5dc8866-278）。他の基準値は不変 */
 function auditCriteriaFingerprint(c){const t=JSON.stringify(c||AUDIT_CRITERIA);let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")+"-"+t.length}
 const AUDIT_LINT_BASELINE=AUDIT_CRITERIA.lint;
 /* 重複IDの既知例外（理由付き）。ここにない静的重複IDはFAIL */
@@ -13243,6 +13243,36 @@ async function auditReal200Check(){
    auditDialogGuardEnd();
    const __upAfter=document.getElementById("update-popup");
    add("保存","監査中の復元結果ポップアップを画面に残さない",!__shown&&__recorded&&!(__upAfter&&(__upAfter.innerHTML||"").trim()),"表示"+__shown+" 記録"+__recorded);
+  }
+
+  /* my-data自動バックアップ: ghLink差し替えで送信内容・失敗時・期限・復元拒否を確認（実送信はしない） */
+  {
+   reset(10000);test.linkKey="audit-cloud-key";test.lastCloudBackupAt="";
+   const __calls=[];const __origGh=ghLink;
+   ghLink=async(method,path,obj)=>{__calls.push({method,path,obj});return method==="GET"?{missing:true}:{content:{sha:"x"}}};
+   const __okSend=await cloudBackupNow(false);
+   const __put=__calls.find(c=>c.method==="PUT");
+   const __sent=__put?b64dec(__put.obj.content):"";
+   add("保存","my-dataへフルバックアップを送り鍵を含めない",__okSend&&__put&&__put.path==="backup/mylife/latest.json"&&__sent.includes("mylife-rebuild-backup")&&!__sent.includes("audit-cloud-key")&&!!test.lastCloudBackupAt,"path="+(__put&&__put.path));
+   const __beforeFail=JSON.stringify(test.transactions);const __lastBefore=test.lastCloudBackupAt;
+   ghLink=async()=>{throw new Error("audit offline")};
+   const __okFail=await cloudBackupNow(false);
+   add("保存","my-data送信失敗でも記録と最終送信日時が壊れない",__okFail===false&&JSON.stringify(test.transactions)===__beforeFail&&test.lastCloudBackupAt===__lastBefore,"");
+   test.cloudBackupCycleDays=1;test.cloudBackupHour=0;
+   test.lastCloudBackupAt=new Date(Date.now()-25*3600*1000).toISOString();
+   const __dueOld=cloudBackupDue();
+   test.lastCloudBackupAt=new Date().toISOString();
+   add("保存","my-data自動バックアップは周期を過ぎると期限になる",__dueOld===true&&cloudBackupDue()===false,"");
+   test.cloudBackupCycleDays=0;test.lastCloudBackupAt="";
+   add("保存","my-data自動バックアップは手動のみでは期限にならない",cloudBackupDue()===false,"");
+   test.cloudBackupCycleDays=1;test.cloudBackupHour=9;test.lastCloudBackupAt="2026-01-14T10:00:00";
+   add("保存","my-data自動バックアップは選んだ時刻前は送らず時刻で期限になる",cloudBackupDue(new Date("2026-01-15T08:59:00").getTime())===false&&cloudBackupDue(new Date("2026-01-15T09:00:00").getTime())===true,"");
+   const __beforeRestore=JSON.stringify(test.transactions);
+   ghLink=async()=>({content:b64enc(JSON.stringify({format:"other-app-backup",data:{}})),sha:"y"});
+   alerts=[];
+   await cloudRestore();
+   add("保存","my-data復元で別アプリの内容は止まり記録が変わらない",JSON.stringify(test.transactions)===__beforeRestore&&alerts.some(m=>m.includes("バックアップファイルではありません")),alerts[0]||"");
+   ghLink=__origGh;
   }
 
   /* ---------- かんたん入力・検索 16件 ---------- */
@@ -14387,6 +14417,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.368","my-data自動フルバックアップを追加した。連携の鍵があると、非公開リポジトリmy-dataのbackup/mylife/latest.jsonへ、選んだ周期と時刻に自動でフルバックアップを送る（過去分はGitHub側の履歴に残る）。設定のバックアップと復元と専用ページに「my-dataへ今すぐバックアップ」「my-dataから復元」と最終送信日時を追加し、復元は通常の復元経路（件数・照合番号の検査と確認）を通す。鍵は端末の中だけに保存しバックアップ本体には含めず、送信失敗でも記録は壊れない。自動バックアップの周期（毎日・3日ごと・毎週・手動のみ）と時刻も設定で選べる。現実パターン監査にmy-data検査6件を追加し257件から263件になったため基準指紋が変わった（他の基準値は不変）。実機での実送信・復元は未確認"],
 ["2026年12月27日","v10.40.367","ヘッダーを1行にした。ウィジェット入口はヘッダーから左メニュー（ドロワー）の上の方「ウィジェット・ドック」へ移し、ヘッダーの版表示は下3桁だけ（v367の形、内部の版は従来どおり）にして、タイトルと同じ行に版と監査の2ボタンだけを置いた。更新待ちの表示も「更新」に短くした。メモ編集ヘッダーの固定位置とスクロール余白を新しいヘッダー高さに合わせた。機械チェックにヘッダー1行・ボタン2個・版下3桁・ウィジェット入口なし・タイトル切れ・ヘッダー高さ62pxまでの判定を追加し、静的検査でも左メニュー上部への移設を照合する（基準指紋は不変）。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.366","監査室のルール・監査条件フォルダを整理した。フォルダ10個を5つ（ルール／見た目・UI／例外／内部掃除・重複／お金・運用）にまとめ、キーワード絞り込みを項目ごとの分類指定に変え、どのフォルダにも出ていなかったルール本体31件が見えるようにした。自動監査フルで判定済みの見た目項目は判定済みとして短くまとめ、実機でしか分からないものだけ実機目視に残した。古い記述（件数の合わない旧チェック名、ヘッダーの日付、現状と食い違う例外、古い数値、未採用部品を含むUI部品一覧など）を削除・修正した。フォルダ由来の判定を静的検査に追加した（分類が5つか、項目ごとの分類か、古い記述が戻っていないか、未採用のスライダー・ドラッグが入っていないか、押せないボタンがないか）。項目は145件から78件（監査前）に整理。基準指紋は不変。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.365","ヘッダーの3ピル（版・ウィジェット・監査）を1つのカプセルにまとめ、区切り線で分ける形にしてスリムにした（タップ44px・文字16pxは維持、横余白と間隔の合計で約4px減）。監査警告3件を解消した。動的遷移先は全件分類し、分類にない形が増えたら静的検査FAILにし、go入口でも行き先を検証して未知の行き先はホームへ戻すようにした。重複IDは理由付きで全件分類し、分類にないものはFAIL、実DOMに同時に出る重複は機械チェックで判定するようにした。ルール29・30を機械判定化した（29は監査結果に警告・未確認を明記する仕組みの有無、30はルールが30件＋予備31〜50の形か）。文字大の測定を主要5画面から全26画面＋ドックタブへ拡大し、機械チェックは89→111画面になった。基準指紋は6a9a9a66-277→d5dc8866-278で、この件数変更のみによるもので、緩める変更ではない。実機の見た目と文字大の実測は未確認"],
@@ -15437,6 +15468,73 @@ async function importShoppingQueue(manual){
  finally{_linkImporting=false}
 }
 setTimeout(()=>{try{importShoppingQueue(false)}catch(e){}},3000);
+/* my-data自動フルバックアップ: 非公開repo my-data の backup/mylife/latest.json へ上書き保存する。
+   過去分はGitHub側の履歴に残る。鍵は端末内だけに保存し、バックアップ本体には含めない。
+   開いた時に前回送信から24時間以上たっていたら自動で送る。失敗しても本体データは壊さない。 */
+const CLOUD_BACKUP_PATH="backup/mylife/latest.json";
+/* 周期は data.cloudBackupCycleDays（1=毎日/3=3日ごと/7=毎週/0=手動のみ、既定1）、
+   時刻は data.cloudBackupHour（0〜23時、既定9時）。設定はバックアップにも含まれる */
+function cloudBackupCycleDays(){const v=Number(data.cloudBackupCycleDays);return [0,1,3,7].includes(v)?v:1}
+function cloudBackupHour(){const v=Number(data.cloudBackupHour);return Number.isInteger(v)&&v>=0&&v<=23?v:9}
+let _cloudBackupBusy=false;
+function cloudBackupKey(){if(!data.linkKey){try{data.linkKey=localStorage.getItem("mylife-link-key")||""}catch(e){}}return (data.linkKey||"").trim()}
+function cloudBackupDue(now){
+ const cycle=cloudBackupCycleDays();if(!cycle)return false;
+ const t=new Date(now||Date.now());const hour=cloudBackupHour();
+ const last=Date.parse(data.lastCloudBackupAt||"");
+ if(!last||isNaN(last)){const at=new Date(t);at.setHours(hour,0,0,0);return t>=at}
+ const next=new Date(last);next.setDate(next.getDate()+cycle);next.setHours(hour,0,0,0);
+ return t>=next;
+}
+function setCloudBackupCycle(v){data.cloudBackupCycleDays=[0,1,3,7].includes(Number(v))?Number(v):1;save();toast(data.cloudBackupCycleDays?"自動バックアップの周期を保存しました":"自動バックアップは手動のみにしました");render();if(cloudBackupKey()&&cloudBackupDue())cloudBackupNow(false)}
+function setCloudBackupHour(v){const n=Number(v);data.cloudBackupHour=Number.isInteger(n)&&n>=0&&n<=23?n:9;save();toast("自動バックアップの時刻を保存しました");render();if(cloudBackupKey()&&cloudBackupDue())cloudBackupNow(false)}
+async function cloudBackupNow(manual){
+ if(_cloudBackupBusy)return false;
+ if(window.__TEMP_MODE||window.__LOAD_FAILED){if(manual)toast("この表示ではバックアップできません");return false}
+ const key=cloudBackupKey();
+ if(!key){if(manual)toast("連携の鍵がありません。通知設定の詳細設定で保存してください");return false}
+ _cloudBackupBusy=true;
+ try{
+  const text=backupJSON();
+  if(text.includes(key))throw new Error("鍵が含まれているため中止しました");
+  const put=async()=>{const cur=await ghLink("GET",CLOUD_BACKUP_PATH);const body={message:"MY LIFE backup "+new Date().toISOString(),content:b64enc(text)};if(cur&&!cur.missing&&cur.sha)body.sha=cur.sha;return ghLink("PUT",CLOUD_BACKUP_PATH,body)};
+  try{await put()}catch(e){await put()} /* sha競合などの時は取り直して1回だけ再試行 */
+  data.lastCloudBackupAt=new Date().toISOString();data.lastBackupAt=data.lastCloudBackupAt;save();
+  if(manual){toast("my-dataへバックアップしました");render()}
+  return true;
+ }catch(e){
+  try{localStorage.setItem("mylife-cloud-backup-error",new Date().toISOString()+" "+(e&&e.message||e))}catch(_){}
+  if(manual)toast("バックアップできませんでした: "+(e&&e.message||e));
+  return false;
+ }finally{_cloudBackupBusy=false}
+}
+async function cloudRestore(){
+ if(_cloudBackupBusy)return;
+ if(!cloudBackupKey()){toast("連携の鍵がありません。通知設定の詳細設定で保存してください");return}
+ _cloudBackupBusy=true;
+ try{
+  const j=await ghLink("GET",CLOUD_BACKUP_PATH);
+  if(!j||j.missing){toast("my-dataにバックアップがありません");return}
+  const text=b64dec(j.content);
+  _cloudBackupBusy=false;
+  await applyImport(text); /* 件数・照合番号の検査と確認は通常の復元経路を通す */
+ }catch(e){toast("復元できませんでした: "+(e&&e.message||e))}
+ finally{_cloudBackupBusy=false}
+}
+function cloudBackupHTML(){
+ const last=data.lastCloudBackupAt?dateTimeLabel(data.lastCloudBackupAt):"まだありません";
+ const cycle=cloudBackupCycleDays(),hour=cloudBackupHour();
+ const cycleOpt=(v,label)=>'<option value="'+v+'"'+(cycle===v?' selected':'')+'>'+label+'</option>';
+ let hourOpts="";for(let i=0;i<24;i++)hourOpts+='<option value="'+i+'"'+(hour===i?' selected':'')+'>'+i+'時</option>';
+ return '<p class="muted u-mt12">my-data自動バックアップ（非公開リポジトリへ、選んだ周期と時刻に自動で送ります。鍵は端末の中だけです）<br>最終送信：'+esc(last)+'</p>'
+ +'<div class="row"><label class="field grow"><span>周期</span><select aria-label="自動バックアップの周期" onchange="setCloudBackupCycle(this.value)">'+cycleOpt(1,"毎日")+cycleOpt(3,"3日ごと")+cycleOpt(7,"毎週")+cycleOpt(0,"手動のみ")+'</select></label>'
+ +'<label class="field grow"><span>時刻</span><select aria-label="自動バックアップの時刻" onchange="setCloudBackupHour(this.value)">'+hourOpts+'</select></label></div>'
+ +'<button class="btn full" onclick="cloudBackupNow(true)">my-dataへ今すぐバックアップ</button>'
+ +'<button class="btn full" onclick="cloudRestore()">my-dataから復元</button>';
+}
+setTimeout(()=>{try{if(!ui._auditRunning&&cloudBackupKey()&&cloudBackupDue())cloudBackupNow(false)}catch(e){}},8000);
+setInterval(()=>{try{if(!ui._auditRunning&&cloudBackupKey()&&cloudBackupDue())cloudBackupNow(false)}catch(e){}},60000); /* 開いたまま時刻が来ても送る */
+
 function notifySettingsHTML(){
  const p=notifyPrefs();
  const perm=("Notification" in window)?Notification.permission:"unsupported";
@@ -15462,7 +15560,7 @@ function notifySettingsHTML(){
  h+='<details class="acc"><summary>詳細設定・連携キー</summary><div class="inner">';
  h+='<button type="button" class="btn primary full" onclick="requestNotifyPermission(this)">通知を登録し直す</button>';
  h+='<p class="muted">予定の自動通知の鍵（スマホの中だけ）</p><div class="row"><input id="notify-key" aria-label="通知キー" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" class="secret-input" placeholder="os_v2_app_…" value="'+esc(data.notifyKey||"")+'"><button type="button" class="btn" onclick="saveNotifyKey()">保存</button></div>';
- h+='<p class="muted">買い物メモ連携の鍵（スマホの中だけ）</p><div class="row"><input id="link-key" aria-label="連携キー" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" class="secret-input" placeholder="github_pat_…" value="'+esc(data.linkKey||"")+'"><button type="button" class="btn" onclick="saveLinkKey()">保存</button></div>';
+ h+='<p class="muted">連携の鍵（買い物メモ・my-dataバックアップ用、スマホの中だけ）</p><div class="row"><input id="link-key" aria-label="連携キー" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" class="secret-input" placeholder="github_pat_…" value="'+esc(data.linkKey||"")+'"><button type="button" class="btn" onclick="saveLinkKey()">保存</button></div>';
  h+='<div class="btns"><button type="button" class="btn" onclick="testLink()">接続テスト</button><button type="button" class="btn" onclick="importShoppingQueue(true)">買い物を取り込む</button></div>';
  h+='</div></details>';
  return h+'</div>';
@@ -15555,6 +15653,7 @@ function settingsHTML(){
   +'<button class="btn full" onclick="exportBackup()">バックアップを保存</button>'
   +'<label class="field restore-file u-mt14" ><span>バックアップファイルから復元</span><input type="file" accept=".json,application/json" onchange="importBackup(this)"></label>'
   +'<button class="btn full" onclick="copyBackup()">バックアップをコピー</button>'
+  +cloudBackupHTML()
   +'<label class="field u-mt10" ><span>貼り付けて復元</span><textarea id="paste-backup" placeholder="コピーしたバックアップを貼り付け"></textarea></label>'
   +'<button class="btn full" onclick="pasteImport()">貼り付けから復元</button>'
   +beforeRestoreHTML()
@@ -15974,12 +16073,13 @@ return '<h2>バックアップと復元</h2>'+customHolidayHTML()+'<div class="c
 +'<button class="btn primary full" onclick="exportBackup()">バックアップを保存</button>'
 +'<label class="field restore-file u-mt14" ><span>バックアップファイルから復元</span><input type="file" accept=".json,application/json" onchange="importBackup(this)"></label>'
 +'<button class="btn full" onclick="copyBackup()">バックアップをコピー</button>'
++cloudBackupHTML()
 +'<label class="field u-mt10" ><span>貼り付けて復元</span><textarea id="paste-backup-page" placeholder="コピーしたバックアップを貼り付け"></textarea></label>'
 +'<button class="btn full" onclick="pasteImport(\'paste-backup-page\')">貼り付けから復元</button>'
 +beforeRestoreHTML()
 +'<button class="btn full" onclick="go(\'settings\')">‹ 戻る</button>'}
 function backupManualHTML(){return '<div class="card"><h3>バックアップ専用ページ</h3>'
-+'<p>自動バックアップはアプリの中に1つだけ保存されます。端末のファイルに残すには手動保存が必要です。</p>'
++'<p>連携の鍵があると、非公開リポジトリmy-dataへ選んだ周期と時刻に自動でフルバックアップを送ります。端末のファイルに残すには手動保存が必要です。</p>'
 +'<p>1. 設定を開く<br>2. バックアップと復元を開く<br>3. バックアップを保存を押す<br>4. 共有画面で「ファイルに保存」を選ぶ<br>5. 保存先を選んで保存</p>'
 +'<p>自動バックアップ日時も同じ場所で確認できます。</p></div>'}
 function checkBackup(){const c=backupCounts(data);showBackupCountsPopup("バックアップ確認",c,"照合番号："+backupHash(data)+"\nこの件数で保存・復元できます。")}
