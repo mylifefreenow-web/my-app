@@ -3880,7 +3880,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.368";
+const APP_VERSION="v10.40.369";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12541,11 +12541,23 @@ async function auditRealCheck(){
    test.notifyKey="audit-notify-key";test.linkKey="audit-link-key";
    const __backupText=backupJSON();
    add("鍵 バックアップに含まれない",!__backupText.includes("audit-notify-key")&&!__backupText.includes("audit-link-key"),"notifyKey/linkKeyとも除外");
-   const __keyInput=document.createElement("input");__keyInput.setAttribute("i"+"d","notify-key");__keyInput.value="audit-other-key";document.body.appendChild(__keyInput);
-   const __lsBefore=(()=>{try{return localStorage.getItem("mylife-notify-key")}catch(e){return null}})();
-   saveNotifyKey();__keyInput.remove();
-   const __lsAfter=(()=>{try{return localStorage.getItem("mylife-notify-key")}catch(e){return null}})();
-   add("鍵 保存済みは上書きできない",test.notifyKey==="audit-notify-key"&&__lsBefore===__lsAfter,"");
+   const __lsSave={notify:(()=>{try{return localStorage.getItem("mylife-notify-key")}catch(e){return null}})(),link:(()=>{try{return localStorage.getItem("mylife-link-key")}catch(e){return null}})()};
+   const __mkKeyInput=(id,v)=>{const e=document.createElement("input");e.setAttribute("i"+"d",id);e.value=v;document.body.appendChild(e);return e};
+   let __ki=__mkKeyInput("link-key","audit-new-link-key");
+   window.confirm=()=>false;saveLinkKey();
+   const __cancelKeep=test.linkKey==="audit-link-key"&&__ki.value==="audit-new-link-key";
+   window.confirm=()=>true;saveLinkKey();__ki.remove();
+   const __overwrite=test.linkKey==="audit-new-link-key"&&(()=>{try{return localStorage.getItem("mylife-link-key")==="audit-new-link-key"}catch(e){return false}})();
+   window.confirm=()=>false;clearLinkKey();
+   const __clearCancel=test.linkKey==="audit-new-link-key";
+   window.confirm=()=>true;clearLinkKey();
+   const __clearOk=test.linkKey===""&&(()=>{try{return localStorage.getItem("mylife-link-key")===null}catch(e){return false}})();
+   __ki=__mkKeyInput("notify-key","");window.confirm=()=>true;saveNotifyKey();__ki.remove();
+   const __emptyClear=test.notifyKey==="";
+   try{if(__lsSave.notify===null)localStorage.removeItem("mylife-notify-key");else localStorage.setItem("mylife-notify-key",__lsSave.notify);
+       if(__lsSave.link===null)localStorage.removeItem("mylife-link-key");else localStorage.setItem("mylife-link-key",__lsSave.link)}catch(e){}
+   test.notifyKey="audit-notify-key";test.linkKey="audit-link-key";window.confirm=()=>true;
+   add("鍵 上書き・消去は確認後だけ",__cancelKeep&&__overwrite&&__clearCancel&&__clearOk&&__emptyClear,"取消で保持し入力も残る/確認で上書き/消す取消/消す確認/空欄保存で消去");
    /* 実際の復元経路 applyImport */
    __alerts.length=0;
    await applyImport("{壊れたJSON");
@@ -13921,6 +13933,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['夜の白文字塗りは濃色',css.includes('.todo-tab.on{background:var(--ios-blue-fill)')&&css.includes('.tagchip.sched{background:var(--ios-blue-fill)')&&!css.includes('.todo-tab.on{background:var(--blue)')],
    ['監査室指紋と結果コピー',__srcAll.includes('基準指紋 ')&&__srcAll.includes('>結果コピー</button>')&&__srcAll.includes("'自動監査フル開始'")],
    ['ヘッダー1行・版下3桁・監査のみ・ウィジェットは左メニュー上部',String(appHeadHTML).includes("</div>'+headMenuHTML()+'</div>'")&&String(headMenuHTML).includes('APP_VERSION.split(".").pop()')&&!String(headMenuHTML).includes('widgetroom')&&String(drawerHTML).indexOf("drawerGo('widgetroom')")>=0&&String(drawerHTML).indexOf("drawerGo('widgetroom')")<String(drawerHTML).indexOf('drawer-sec">メニュー')],
+   ['鍵の上書き・消去は確認後',__srcAll.includes('function saveKeyField')&&__srcAll.includes('clearLinkKey()')&&__srcAll.includes('clearNotifyKey()')&&!__srcAll.includes('保存済みの鍵は上書きでき'+'ません')],
    ['待ち受けの日付時刻・ヘッダーに日付なし',css.includes('.home-datetime{')&&String(homeHTML).includes('homeDateTimeHTML()')&&!String(appHeadHTML).includes('eraLabel')&&__srcAll.includes('function updateHomeDateTime')]
   ];
   __common.forEach(([label,ok])=>{if(!ok)fails.push('共通スタイル: '+label+'が基準と違う')});
@@ -14417,6 +14430,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.369","保存済みの鍵を上書き・消去できるようにした。従来は保存済みと違う値（空欄も含む）を保存すると止められて、鍵の入れ替えも消去もできなかった。連携の鍵と予定の自動通知の鍵の両方で、新しい鍵を貼って保存すると確認ダイアログが出て、OKした時だけ上書きする。キャンセル時は貼った鍵を入力欄に残す。保存済みの鍵がある時は「消す」ボタンも出し、確認してから消す（空欄で保存しても確認後に消える）。監査の鍵検査を、取消では変わらず確認後だけ上書き・消去できる内容に更新し、静的検査にも鍵の確認経路の判定を追加した（件数基準・基準指紋は不変）。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.368","my-data自動フルバックアップを追加した。連携の鍵があると、非公開リポジトリmy-dataのbackup/mylife/latest.jsonへ、選んだ周期と時刻に自動でフルバックアップを送る（過去分はGitHub側の履歴に残る）。設定のバックアップと復元と専用ページに「my-dataへ今すぐバックアップ」「my-dataから復元」と最終送信日時を追加し、復元は通常の復元経路（件数・照合番号の検査と確認）を通す。鍵は端末の中だけに保存しバックアップ本体には含めず、送信失敗でも記録は壊れない。自動バックアップの周期（毎日・3日ごと・毎週・手動のみ）と時刻も設定で選べる。現実パターン監査にmy-data検査6件を追加し257件から263件になったため基準指紋が変わった（他の基準値は不変）。実機での実送信・復元は未確認"],
 ["2026年12月27日","v10.40.367","ヘッダーを1行にした。ウィジェット入口はヘッダーから左メニュー（ドロワー）の上の方「ウィジェット・ドック」へ移し、ヘッダーの版表示は下3桁だけ（v367の形、内部の版は従来どおり）にして、タイトルと同じ行に版と監査の2ボタンだけを置いた。更新待ちの表示も「更新」に短くした。メモ編集ヘッダーの固定位置とスクロール余白を新しいヘッダー高さに合わせた。機械チェックにヘッダー1行・ボタン2個・版下3桁・ウィジェット入口なし・タイトル切れ・ヘッダー高さ62pxまでの判定を追加し、静的検査でも左メニュー上部への移設を照合する（基準指紋は不変）。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.366","監査室のルール・監査条件フォルダを整理した。フォルダ10個を5つ（ルール／見た目・UI／例外／内部掃除・重複／お金・運用）にまとめ、キーワード絞り込みを項目ごとの分類指定に変え、どのフォルダにも出ていなかったルール本体31件が見えるようにした。自動監査フルで判定済みの見た目項目は判定済みとして短くまとめ、実機でしか分からないものだけ実機目視に残した。古い記述（件数の合わない旧チェック名、ヘッダーの日付、現状と食い違う例外、古い数値、未採用部品を含むUI部品一覧など）を削除・修正した。フォルダ由来の判定を静的検査に追加した（分類が5つか、項目ごとの分類か、古い記述が戻っていないか、未採用のスライダー・ドラッグが入っていないか、押せないボタンがないか）。項目は145件から78件（監査前）に整理。基準指紋は不変。実機の見た目は未確認"],
@@ -15300,7 +15314,27 @@ async function autoNotifyOnLaunch(){
  window._notifyBusy=false;
 }
 setTimeout(autoNotifyOnLaunch,4000);
-function saveNotifyKey(){const el=$("notify-key");if(!el)return;if(data.notifyKey&&el.value.trim()!==data.notifyKey){toast("保存済みの鍵は上書きできません");render();return}data.notifyKey=el.value.trim();try{localStorage.setItem("mylife-notify-key",data.notifyKey)}catch(e){}save();if(data.notifyKey){syncAllScheduleNotify();syncWaterNotify();syncDailyNotify();syncMoneyNotify()}toast(data.notifyKey?"鍵を保存しました":"鍵を消しました");render()}
+/* 鍵の保存: 保存済みと違う値（空欄含む）は確認ダイアログでOKした時だけ上書き・消去する。
+   キャンセル時はrenderせず、貼った鍵を入力欄に残す。 */
+function saveKeyField(inputId,field,lsKey,label,after){
+ const el=$(inputId);if(!el)return;
+ const next=el.value.trim(),cur=(data[field]||"").trim();
+ if(cur&&next!==cur){
+  const msg=next?"保存済みの"+label+"を新しい鍵に上書きしますか？":"保存済みの"+label+"を消しますか？";
+  if(!cfm(msg,()=>saveKeyField(inputId,field,lsKey,label,after)))return;
+ }
+ data[field]=next;
+ try{if(next)localStorage.setItem(lsKey,next);else localStorage.removeItem(lsKey)}catch(e){}
+ save();if(after)after(next);
+ toast(next?"鍵を保存しました":cur?"鍵を消しました":"鍵が入っていません");render();
+}
+function clearKeyField(field,lsKey,label){
+ if(!(data[field]||"").trim()){toast("保存済みの鍵はありません");return}
+ if(!cfm("保存済みの"+label+"を消しますか？",()=>clearKeyField(field,lsKey,label)))return;
+ data[field]="";try{localStorage.removeItem(lsKey)}catch(e){}save();toast("鍵を消しました");render();
+}
+function saveNotifyKey(){saveKeyField("notify-key","notifyKey","mylife-notify-key","予定の自動通知の鍵",v=>{if(v){syncAllScheduleNotify();syncWaterNotify();syncDailyNotify();syncMoneyNotify()}})}
+function clearNotifyKey(){clearKeyField("notifyKey","mylife-notify-key","予定の自動通知の鍵")}
 async function osApi(method,path,payload){
  if(!data.notifyKey){try{data.notifyKey=localStorage.getItem("mylife-notify-key")||""}catch(e){}}const key=(data.notifyKey||"").trim();if(!key)return null;
  const auth=key.startsWith("Key ")?key:"Key "+key;
@@ -15408,7 +15442,8 @@ async function syncMoneyNotifyInner(){
  save();
 }
 /* 買い物メモ連携: 非公開repo my-data の link/queue.json と link/balances.json */
-function saveLinkKey(){const el=$("link-key");if(!el)return;if(data.linkKey&&el.value.trim()!==data.linkKey){toast("保存済みの鍵は上書きできません");render();return}data.linkKey=el.value.trim();try{localStorage.setItem("mylife-link-key",data.linkKey)}catch(e){}save();toast(data.linkKey?"鍵を保存しました":"鍵を消しました");render()}
+function saveLinkKey(){saveKeyField("link-key","linkKey","mylife-link-key","連携の鍵")}
+function clearLinkKey(){clearKeyField("linkKey","mylife-link-key","連携の鍵")}
 async function ghLink(method,path,obj){
  if(!data.linkKey){try{data.linkKey=localStorage.getItem("mylife-link-key")||""}catch(e){}}const key=(data.linkKey||"").trim();if(!key)return null;
  const r=await fetch("https://api.github.com/repos/mylifefreenow-web/my-data/contents/"+path,{method,headers:{Authorization:"Bearer "+key,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:obj?JSON.stringify(obj):undefined});
@@ -15559,8 +15594,8 @@ function notifySettingsHTML(){
  });
  h+='<details class="acc"><summary>詳細設定・連携キー</summary><div class="inner">';
  h+='<button type="button" class="btn primary full" onclick="requestNotifyPermission(this)">通知を登録し直す</button>';
- h+='<p class="muted">予定の自動通知の鍵（スマホの中だけ）</p><div class="row"><input id="notify-key" aria-label="通知キー" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" class="secret-input" placeholder="os_v2_app_…" value="'+esc(data.notifyKey||"")+'"><button type="button" class="btn" onclick="saveNotifyKey()">保存</button></div>';
- h+='<p class="muted">連携の鍵（買い物メモ・my-dataバックアップ用、スマホの中だけ）</p><div class="row"><input id="link-key" aria-label="連携キー" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" class="secret-input" placeholder="github_pat_…" value="'+esc(data.linkKey||"")+'"><button type="button" class="btn" onclick="saveLinkKey()">保存</button></div>';
+ h+='<p class="muted">予定の自動通知の鍵（スマホの中だけ）</p><div class="row key-row"><input id="notify-key" aria-label="通知キー" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" class="secret-input" placeholder="os_v2_app_…" value="'+esc(data.notifyKey||"")+'"><button type="button" class="btn" onclick="saveNotifyKey()">保存</button>'+(data.notifyKey?'<button type="button" class="btn danger" onclick="clearNotifyKey()">消す</button>':"")+'</div>';
+ h+='<p class="muted">連携の鍵（買い物メモ・my-dataバックアップ用、スマホの中だけ）</p><div class="row key-row"><input id="link-key" aria-label="連携キー" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" class="secret-input" placeholder="github_pat_…" value="'+esc(data.linkKey||"")+'"><button type="button" class="btn" onclick="saveLinkKey()">保存</button>'+(data.linkKey?'<button type="button" class="btn danger" onclick="clearLinkKey()">消す</button>':"")+'</div>';
  h+='<div class="btns"><button type="button" class="btn" onclick="testLink()">接続テスト</button><button type="button" class="btn" onclick="importShoppingQueue(true)">買い物を取り込む</button></div>';
  h+='</div></details>';
  return h+'</div>';
@@ -17315,6 +17350,6 @@ html[data-font-level="large2"] .head-menu-btn{min-height:41px}
 .mb6{margin-bottom:6px}
 .btn.btn-redtext{color:var(--pal-dc2626)}
 .back-fab.back-fab-static{position:static}
-.secret-input{-webkit-text-security:disc;flex:1}
+.secret-input{-webkit-text-security:disc;flex:1;min-width:0}.key-row{gap:8px}
 </style></body>
 </html>
