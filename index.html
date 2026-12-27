@@ -500,7 +500,7 @@ html[data-theme=dark] .btn.yellow{color:var(--pal-e5c87e)}
 html[data-theme=dark] .qty button{background:var(--pal-4a3f28);color:var(--pal-f0d9a0)}
 html[data-theme=dark] body .due-today{color:var(--pal-e8b34b)}
 /* ---------- v5.8.0: アイコンの統一感（大きさと左端を揃える） ---------- */
-.ico{display:inline-block;}.u-mt6{margin-top:6px}
+.ico{display:inline-block;}.u-mt6{margin-top:6px}.paypay-topup-0{background:var(--tint-blue);color:var(--pal-000000)}.paypay-topup-1{background:var(--tint-warm);color:var(--pal-000000)}.paypay-topup-2{background:var(--bg);color:var(--pal-000000)}
 
 .mm-row .mm-ico{display:inline-block;}
 .catbtn .ico{display:block;}
@@ -2556,7 +2556,7 @@ function paypayTopupHTML(ctx,amount,excludeId){
  }
  h+='<p class="margin-10-6"><b>口座からチャージする金額</b></p>'
   +'<input type="hidden" id="ppt-input-'+ctx+'" value="'+info.shortage+'">'
-  +opts.map((v,i)=>'<button type="button" class="btn full u-mt6" style="background:'+["#E3F0FF","#FFF6D6","#E2F5E7"][i%3]+';color:#000" onclick="setPaypayTopup(\''+ctx+'\','+v+');paypayTopupSave(\''+ctx+'\','+v+')">'+yen(v)+'チャージ（'+["不足分ぴったり","余裕あり","余裕あり"][i%3]+'）<br><small>PayPay残り：'+yen(info.balance+v-info.amount)+'</small></button>').join("")
+  +opts.map((v,i)=>'<button type="button" class="btn full u-mt6 paypay-topup-'+(i%3)+'"  onclick="setPaypayTopup(\''+ctx+'\','+v+');paypayTopupSave(\''+ctx+'\','+v+')">'+yen(v)+'チャージ（'+["不足分ぴったり","余裕あり","余裕あり"][i%3]+'）<br><small>PayPay残り：'+yen(info.balance+v-info.amount)+'</small></button>').join("")
   +'</div>';
  return h;
 }
@@ -4181,7 +4181,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.425";
+const APP_VERSION="v10.40.426";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -14807,6 +14807,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.426","CSS整理の続き。インラインstyleをクラス化して上限36に収めた。基準指紋44cd456d-278のまま。既存の記録はそのまま引き継ぐ。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.425","CSS整理の続き。インラインstyleを1件クラス化し上限37→36に下げた。基準指紋はc9bd4fde-278→44cd456d-278（緩める変更ではない）。既存の記録はそのまま引き継ぐ。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.424","監査室にCSS整理の進捗とゴールを表示した。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.423","CSS整理のゴールを明確化し、実数に合わせてLint上限を直書きカラー122→121、important57→56に下げた。基準指紋はacba871e-278→44cd456d-278（緩める変更ではない）。既存の記録はそのまま引き継ぐ。実機の見た目は未確認"],
