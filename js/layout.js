@@ -213,9 +213,9 @@ function homeWidgetHTML(id){
   return '<section class="home-widget card home-quickmemo" aria-label="クイックメモ">'
    +'<h2 class="h2">📝 クイックメモ</h2>'
    +'<input type="text" id="home-quick-memo-title" placeholder="タイトル（空でもOK）" aria-label="クイックメモのタイトル" value="'+esc(ui.homeQuickMemoTitle||"")+'"'
-   +' oninput="ui.homeQuickMemoTitle=this.value" onfocus="homeQuickMemoFocus(this)" class="field input-full">'
+   +' oninput="ui.homeQuickMemoTitle=this.value" onchange="ui.homeQuickMemoTitle=this.value" onblur="ui.homeQuickMemoTitle=this.value" onfocus="homeQuickMemoFocus(this)" class="field input-full">'
    +'<textarea id="home-quick-memo" rows="3" placeholder="本文を書いて保存すると、メモに入ります" aria-label="クイックメモの本文"'
-   +' oninput="ui.homeQuickMemoDraft=this.value" onfocus="homeQuickMemoFocus(this)">'+esc(ui.homeQuickMemoDraft||"")+'</textarea>'
+   +' oninput="ui.homeQuickMemoDraft=this.value" onchange="ui.homeQuickMemoDraft=this.value" onblur="ui.homeQuickMemoDraft=this.value" onfocus="homeQuickMemoFocus(this)">'+esc(ui.homeQuickMemoDraft||"")+'</textarea>'
    +'<button type="button" class="btn primary full u-mt8"  onclick="saveHomeQuickMemo()">保存</button></section>';
  }
  return "";
