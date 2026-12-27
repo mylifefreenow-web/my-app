@@ -264,6 +264,7 @@ function drawerHTML(){
   +'<aside class="drawer" aria-label="メニュー">'
   +'<div class="drawer-head"><div class="logo">M</div><div><b>MY LIFE</b><small>'+APP_VERSION+'</small></div>'
   +'<button type="button" class="drawer-close drawer-pin-btn" aria-label="固定" id="drawer-pin" onclick="toggleDrawerPin()">固定</button><button type="button" class="drawer-close" aria-label="メニューを閉じる" onclick="closeDrawer()">✕</button></div><div class="drawer-drag" onpointerdown="startDrawerDrag(event)"></div>'
+  +'<div class="drawer-item"><button type="button" class="drawer-main" onclick="location.href=\'arrange-lab.html\'"><span class="rel-flexnone">'+iosBadge("widgetroom",29)+'</span><span class="grow">ウィジェット2<small>配置プリセットのテスト</small></span><span class="chev">›</span></button><label class="switch"><input type="checkbox" '+((!data.display||data.display.showWidget2!==false)?"checked":"")+' onchange="data.display=data.display||{};data.display.showWidget2=this.checked;save();render()"><span class="track"></span></label></div>'
   +drawerItemHTML("🧩","ウィジェット・ドック","ホームの表示と並び","drawerGo('widgetroom')",tab==="widgetroom","","widgetroom")
   +'<div class="drawer-item"><span class="rel-flexnone">'+iosBadge("now",29)+'</span><span class="grow">日付・時刻<small>壁時計風ウィジェット</small></span><label class="switch"><input type="checkbox" '+((!data.display||data.display.showDateTime!==false)?"checked":"")+' onchange="data.display=data.display||{};data.display.showDateTime=this.checked;save();render()"><span class="track"></span></label></div>'
   +'<div class="drawer-sec">メニュー</div>';
@@ -287,7 +288,6 @@ function drawerHTML(){
   +drawerItemHTML("🔍","横断検索","メモ・予定・お金・連絡帳・Todo","drawerGo('search')",tab==="search","")
   +drawerItemHTML("✏️","かんたん入力","短い言葉で記録","drawerGo('quickinput')",tab==="quickinput","","quickinput")
   +drawerItemHTML("📒","簡易家計簿","目安の計算・コピー","drawerGo('budget')",tab==="budget","","budget")
-  +drawerItemHTML("🧪","ウィジェット2","配置プリセットのテスト","location.href='arrange-lab.html'",false,"","")
   +drawerItemHTML("🐷","小口現金","現金の使いすぎ管理","drawerGo('hesokuri')",tab==="hesokuri","","hesokuri")
   +'<div class="drawer-sec">プロフィール/設定</div>'
   +drawerItemHTML("⚙️","プロフィール","体重とプロフィール","drawerGo('settings')",tab==="settings"&&ui.profilePage,"","settings")
