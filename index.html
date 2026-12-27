@@ -2381,11 +2381,12 @@ function rowSwipeEnd(ev,kind,id,date){
  if(st.el){st.el.style.transition="";st.el.style.transform=willOpen?"translateX(-164px)":""}
  if(Date.now()-st.at>1200||Math.abs(dx)<40&&Math.abs(vel)<.35||Math.abs(dy)>60){if(st.el)setTimeout(()=>{if(st.el.isConnected)render()},300);return}
  ui._rowSwipeAt=Date.now();
+ if(!window.__swipeClickGuard){window.__swipeClickGuard=true;document.addEventListener("click",e=>{if(ui._rowSwipeAt&&Date.now()-ui._rowSwipeAt<500){e.preventDefault();e.stopPropagation()}},true)}
  if(ev.preventDefault)ev.preventDefault();
  if(kind==="todo"){
   if(dx>0)confirmToggleTodo(id);else deleteTodo(id);
  }else if(kind==="sched"){
-  if(dx>0)toggleDone(id,date);else{ui._swipeOpenKey="sched:"+id+":"+date;setTimeout(render,300)}
+  if(dx<0){ui._swipeOpenKey="sched:"+id+":"+date;setTimeout(render,300)}
  }else if(kind==="contact"){
   if(dx<0){ui._swipeOpenKey="contact:"+id;setTimeout(render,300)}
  }else if(kind==="tx"){
@@ -4183,7 +4184,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.411";
+const APP_VERSION="v10.40.412";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -14809,6 +14810,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.412","予定の右スワイプで完了になる動きをやめた。スワイプは左だけに統一し、スワイプ直後のタップ判定で別のボタンが押されることも防いだ。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機の感触は未確認"],
 ["2026年12月27日","v10.40.411","実機監査のFAIL9件を直した。完了チェックの色を濃くし、食べ物選択で確定ボタンとカードが重ならないよう余白を増やし、カテゴリタブの色を濃くし、食品名の半端な改行を抑えた。小口現金の静的判定の文字列も現行CSSに合わせた。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.410","監査で見つかったFAILを直した。並び替えボタンに共通クラスを付け、食事の確認シートが監査の保存を止めないようにし、個数バッジの配置を整理した。CSSの空ルールも削除した。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.409","ドックのアイコンをホームと同じ色付きバッジにした。プレビューも同じ見た目。選択リストの中の絵文字はiPhoneの仕様で変えられない。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の見た目は未確認"],
