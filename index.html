@@ -930,7 +930,7 @@ html[data-font="large"] .excard{min-height:100px}
 .fin-head .apphead{position:static;margin:0 -16px 2px;box-shadow:none}
 .fin-head .chips{margin:0}
 .apphead-title h1,.apphead-title h2{margin:0;line-height:1.2;}
-.apphead-right{display:flex;flex-direction:column;align-items:center;gap:1px}
+.apphead-right{display:flex;justify-content:flex-end;margin-top:2px}
 
 .apphead .ver{margin:0;padding:0 6px;background:none;box-shadow:none;white-space:nowrap}
 .apphead .menubtn,.apphead .setbtn{width:42px;height:42px;font-size:20px}
@@ -1056,12 +1056,12 @@ input[type=file]{width:100%;padding:8px 0}
 /* v7.0.2: ヘッダー日付に西暦・和暦（全幅で省略なし）＋バージョン太字 */
 html{scroll-padding-top:108px}
 .apphead{display:block}
-.apphead-row{display:flex;}
-.apphead-sub{margin:2px 0 0;}
+.apphead-row{display:flex;align-items:center;}
+.apphead-sub{margin:0;flex:0 1 auto;min-width:96px;max-width:132px;text-align:right;}
 .apphead .ver{font-weight:700;color:var(--ink);line-height:1.15;letter-spacing:.02em}
 @media(max-width:380px){.apphead .ver{font-size:17px}}
 .drawer-head small{font-weight:700}
-.mm-editor-head{top:calc(124px + env(safe-area-inset-top))}
+.mm-editor-head{top:calc(102px + env(safe-area-inset-top))}
 
 /* v10.5.3: 導線（各ページの「次の一手」と朝の確認への入口） */
 .page-guide{display:flex;gap:8px;margin:0 0 10px;padding:8px 12px;
@@ -3878,7 +3878,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.360";
+const APP_VERSION="v10.40.361";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4047,7 +4047,7 @@ function tutorialBannerHTML(){try{autoStages();const d=deviceChecksData();let n=
 function appHeadHTML(o){
  o=o||{};
  const t=today();
- const __dow=parseD(t).getDay();const __dowCls=HOLIDAYS[t]||__dow===0?"dow-sun":__dow===6?"dow-sat":"";const sub=t.slice(0,4)+"年"+(parseD(t).getMonth()+1)+"月"+parseD(t).getDate()+"日（"+(__dowCls?'<span class="'+__dowCls+'">'+DOW[__dow]+"</span>":DOW[__dow])+"）・"+eraLabel(t)+(HOLIDAYS[t]?"・🎌 "+HOLIDAYS[t]:"");
+ const __dow=parseD(t).getDay();const __dowCls=HOLIDAYS[t]||__dow===0?"dow-sun":__dow===6?"dow-sat":"";const sub=t.slice(0,4)+"年"+(parseD(t).getMonth()+1)+"月"+parseD(t).getDate()+"日<wbr>（"+(__dowCls?'<span class="'+__dowCls+'">'+DOW[__dow]+"</span>":DOW[__dow])+"）<wbr>・"+eraLabel(t)+(HOLIDAYS[t]?"<wbr>・🎌 "+HOLIDAYS[t]:"");
  const left=o.back?'<button type="button" class="backbtn" aria-label="戻る" onclick="'+o.back+'">←</button>'
   :menuBtnHTML()+(o.search?searchBtnHTML():"");
  const formOpen=!!(ui.wiz||ui.draft||ui.finFormOpen||ui.schedFormOpen||ui.mealForm||ui.exFormOpen||ui.contactFormOpen||ui.todoFormOpen||ui.folderCreate);
@@ -4056,8 +4056,8 @@ function appHeadHTML(o){
  return '<div class="apphead"><div class="apphead-row">'+left
   +(o.logo?'<div class="logo">'+o.logo+'</div>':"")
   +'<div class="apphead-title"><h2>'+o.title+'</h2></div>'
-  +'<div class="apphead-right">'+headMenuHTML()+'</div></div>'
-  +(sub?'<p class="apphead-sub">'+sub+'</p>':"")
+  +(sub?'<p class="apphead-sub">'+sub+'</p>':"")+'</div>'
+  +'<div class="apphead-right">'+headMenuHTML()+'</div>'
   +tutorialBannerHTML()+'</div>'+(o.back?"":pageGuideHTML());
 }
 function menuBtnHTML(){
@@ -4130,9 +4130,9 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().
 setTimeout(checkNewVersion,1500);setInterval(checkNewVersion,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkNewVersion()});
 document.addEventListener("focusout",()=>{if(ui._newVer)setTimeout(maybeAutoUpdate,0)});
 function headMenuHTML(){
- return '<div class="col-end"><button type="button" class="head-menu-btn'+(ui._newVer?' update-ready':'')+'" aria-label="バージョンと更新" onclick="go(&#39;version&#39;)">'+(ui._newVer?"更新してください":APP_VERSION)+'</button>'
-  +'<div class="head-menu-row"><button type="button" class="head-menu-btn'+((typeof tab!=="undefined"&&tab==="home"&&homeEmpty()&&!ui._emptyGuideOff)?" tutorial-glow":"")+'" onclick="go(&#39;widgetroom&#39;)">ウィジェット</button>'
-  +'<button type="button" class="head-menu-btn" aria-label="監査室を開く" onclick="go(&#39;audit&#39;)">監査</button></div></div>';
+ return '<div class="head-menu-row"><button type="button" class="head-menu-btn'+(ui._newVer?' update-ready':'')+'" aria-label="バージョンと更新" onclick="go(&#39;version&#39;)">'+(ui._newVer?"更新してください":APP_VERSION)+'</button>'
+  +'<button type="button" class="head-menu-btn'+((typeof tab!=="undefined"&&tab==="home"&&homeEmpty()&&!ui._emptyGuideOff)?" tutorial-glow":"")+'" onclick="go(&#39;widgetroom&#39;)">ウィジェット</button>'
+  +'<button type="button" class="head-menu-btn" aria-label="監査室を開く" onclick="go(&#39;audit&#39;)">監査</button></div>';
 }
 function healthPageHTML(){
  return appHeadHTML({title:"体調・睡眠"})+'<div class="pb-safe">'+conditionCardHTML()+sleepCardHTML()+'</div>';
@@ -13541,9 +13541,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   __titles.forEach(t=>{const rt=t.getBoundingClientRect();els.forEach(e=>{if(t.contains(e)||e.contains(t))return;const r=e.getBoundingClientRect();const ox=Math.min(rt.right,r.right)-Math.max(rt.left,r.left),oy=Math.min(rt.bottom,r.bottom)-Math.max(rt.top,r.top);if(ox>4&&oy>4)fails.push(label+': タイトル重なり 「'+(t.innerText||'').trim().slice(0,16)+'」×「'+(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,16)+'」 '+Math.round(ox)+'x'+Math.round(oy))})});
   if(!sheetRoot){const __pills=[...document.querySelectorAll('.apphead .head-menu-btn')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0});
    if(__pills.length){const __tops=[...new Set(__pills.map(e=>Math.round(e.getBoundingClientRect().top)))];
-    if(__tops.length>2)fails.push(label+': ヘッダーが'+__tops.length+'段（ピルは2段まで）');
-    const __col=document.querySelector('.apphead .col-end');const __ch=__col?__col.getBoundingClientRect().height:0;
-    if(__ch>92)fails.push(label+': ヘッダー高さ'+Math.round(__ch)+'px（元の2段分92pxまで）')}}
+    if(__tops.length>1)fails.push(label+': ヘッダーが'+__tops.length+'段（ピルは1段まで）');
+    const __col=document.querySelector('.apphead .head-menu-row');const __ch=__col?__col.getBoundingClientRect().height:0;
+    if(__ch>46)fails.push(label+': ヘッダー高さ'+Math.round(__ch)+'px（ピル1段分46pxまで）')}}
   const __fixed=[...document.querySelectorAll('body *')].filter(e=>{const st=getComputedStyle(e);if(st.position!=='fixed'||st.display==='none'||st.visibility==='hidden'||st.pointerEvents==='none')return false;if(e.closest('.nav,.toast,.celebrate,.tutorial-popup,.empty-guide,.drawer-wrap,.mm-overlay,.app-sheet,.quickadd-full,.fullscreen-top,.fullscreen-panel,.fullscreen-scroll,.photoviewer,.receipt-camera,.update-popup-wrap'))return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0});
   __fixed.forEach(f=>{/* 背景レイヤー(app-sheet-back z-index:69)はシート(z-index:70)の下にあるため隠していない。シートより上にある場合だけFAILにする */ if(f.classList.contains('app-sheet-back')&&sheetRoot&&(parseInt(getComputedStyle(sheetRoot).zIndex,10)||0)>(parseInt(getComputedStyle(f).zIndex,10)||0))return;const rf=f.getBoundingClientRect();[...__titles,...__exitBtns(document)].forEach(t=>{if(f.contains(t)||t.contains(f))return;const rt=t.getBoundingClientRect();if(!(rt.width>0&&rt.height>0))return;const ox=Math.min(rf.right,rt.right)-Math.max(rf.left,rt.left),oy=Math.min(rf.bottom,rt.bottom)-Math.max(rf.top,rt.top);if(ox>4&&oy>4)fails.push(label+': 固定要素が隠す 「'+(f.innerText||f.className||'').toString().trim().slice(0,16)+'」×「'+(t.innerText||'').trim().slice(0,16)+'」 '+Math.round(ox)+'x'+Math.round(oy))})});
   const __navEl=document.getElementById('nav');if(__navEl&&!sheetRoot){const __nr=__navEl.getBoundingClientRect();const __main=document.querySelector('main,.page');const __pad=__main?parseFloat(getComputedStyle(__main).paddingBottom)||0:0;if(__nr.height>0&&__pad<__nr.height)fails.push(label+': 固定要素がコンテンツを隠す（下余白'+Math.round(__pad)+'px<ドック'+Math.round(__nr.height)+'px）')}
@@ -13607,7 +13607,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    const __prim=__btns.filter(e=>e.classList.contains('primary'));
    if(__prim.length>1)fails.push(label+': ルール8 主役が'+__prim.length+'つ（'+__prim.map(e=>(e.innerText||'').trim().slice(0,12)).join('／')+'）');
    __btns.forEach(e=>{const t=(e.innerText||e.getAttribute('aria-label')||'').trim();const st=getComputedStyle(e);const r=e.getBoundingClientRect();
-    if(!String(e.className).trim()&&!e.closest('#nav,.seg,.segment,.col-end'))fails.push(label+': ルール8 共通クラスなしボタン「'+t.slice(0,12)+'」');
+    if(!String(e.className).trim()&&!e.closest('#nav,.seg,.segment,.head-menu-row'))fails.push(label+': ルール8 共通クラスなしボタン「'+t.slice(0,12)+'」');
     if(__isBlue(st.backgroundColor)&&r.width>=160&&r.height>=44&&!e.classList.contains('on'))fails.push(label+': ルール5 青の大きな塗りつぶし「'+t.slice(0,12)+'」'+Math.round(r.width)+'x'+Math.round(r.height));
     if(e.matches('.colorbtn,.mm-colorbtn,.todo-color'))return;
     const redOk=/削除|ゴミ箱|警告|中止|エラー|不足|期限切れ|危険/.test(t)||e.classList.contains('danger')||e.classList.contains('delete');
@@ -14340,6 +14340,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.361","ヘッダーの版ピルをウィジェット・監査と同じ行へ移し、ピルを2段から1段にした。タイトルと重ならないよう日付はタイトル行の右で2行に折る形にし、西暦・曜日・和暦は省略していない。機械チェックのヘッダー判定もピル1段・高さ46pxまでに厳しくした（基準指紋は不変）"],
 ["2026年12月27日","v10.40.360","毎朝点検で見つけた監査の不具合を修正。夜間自動ダーク中（22時〜朝6時）に自動監査フルを実行すると、通常表示の機械チェックが暗い表示のまま測られ、ルール4（背景・カードの明るさ）でFAIL56件になっていた。通常表示と文字大の測定時は明るい表示に固定し、夜表示は従来どおり暗く固定して測るようにした。測定後は元の表示に戻す。監査基準・基準指紋は不変"],
 ["2026年12月27日","v10.40.359","CSS整理の続き。使われていないCSS（86クラス分のルールと、必須クラスが未使用で当たらないセレクタ）と、後段に上書きされて効いていない宣言、未使用のCSS変数を削除。引落ページと買物メモappボタンの重要指定は詳細度で置き換え、色見本ボタンと運動のキロ数プルダウンのインラインstyleはクラス化した。直書きカラー143→124、重要指定100→61、インラインstyle41→37、z-index61→47、fixed/absolute58→49にLint基準を下げ、基準指紋は0a640bae-278→6a9a9a66-277（理由はLint基準低下のみで、他の基準値は不変）。単一HTML形式・機能・データ構造は変更なし"],
 ["2026年12月27日","v10.40.358","更新完了ポップアップを3アプリ共通で小さくした（余白10×16px・角丸16px・文字16px太さ600・最大幅280px）"],
@@ -16583,13 +16584,14 @@ countOtherAccess();initFromIDB();
 .apphead-row{align-items:center;min-width:0}
 .apphead-title{flex:1 1 auto;overflow:hidden}
 .apphead-title h1,.apphead-title h2{overflow:hidden;text-overflow:ellipsis;word-break:keep-all}
-.apphead-right{flex:0 0 auto;min-width:0}
+.apphead-right{min-width:0}
 
-.apphead-sub{white-space:nowrap;line-height:1.2;width:100%}
+.apphead-sub{white-space:normal;line-height:1.2}
 .card,.inner,.helpbox,.page-guide,p,li{line-break:strict;word-break:normal;overflow-wrap:anywhere}
 .btn,.chip,.seg button,.nav button,.setbtn{writing-mode:horizontal-tb;word-break:keep-all}
 @media(max-width:380px){
  .apphead{gap:6px;padding-left:10px;padding-right:10px}
+ .head-menu-btn{padding-left:6px;padding-right:6px}
 
 
 }
@@ -16929,7 +16931,6 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .font-26-margin{font-size:26px;margin:8px 0}
 .text-18{font-size:18px;line-height:1.7}
 .warn-btn{cursor:pointer;background:#fff7ed;color:#7c2d12;border:1px solid #fed7aa;border-radius:12px;padding:8px 12px;margin:6px 0 0;font-weight:700}
-.col-end{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 .pb-safe{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
 .row-gap8{display:flex;gap:8px}
 .full-top10{width:100%;margin-top:10px}
@@ -17137,7 +17138,7 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .row.rowtap.row-compact{padding:8px 2px;min-height:0}
 .head-menu-btn{border:0;background:var(--surface);color:var(--ios-blue);font-size:16px;font-weight:700;line-height:1.15;padding:2px 8px;min-height:44px;min-width:44px;white-space:nowrap;writing-mode:horizontal-tb;border-radius:999px;cursor:pointer}
 .head-menu-row{display:flex;gap:4px;justify-content:flex-end}
-/* 文字かなり大きい（全体zoom1.08）でもヘッダー2段が92px以内。実寸は41*1.08=44.3pxでタップ44px以上、列は(41+2+41)*1.08=90.7px */
+/* 文字かなり大きい（全体zoom1.08）でもピル1段が46px以内。実寸は41*1.08=44.3pxでタップ44px以上 */
 html[data-font-level="large2"] .head-menu-btn{min-height:41px}
 .head-menu-btn.update-ready{background:var(--ios-fill);color:var(--ios-blue)}
 .widget-preview-cell.cell-hl{outline:4px solid var(--pal-ff9500);outline-offset:2px;border-radius:14px;background:rgba(255,149,0,.15)}
