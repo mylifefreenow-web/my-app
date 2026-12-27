@@ -371,7 +371,7 @@ function dissolveFolder(id){
 }
 function homeLayoutHTML(){
  const layout=homeLayout();
- let h=(auditAccounts()?'<div class="banner">口座が見つからない記録が'+auditAccounts()+'件あります。お金で確認してください。</div>':'')+holidayExpiryNoticeHTML()+backupReminderHTML()+'<p class="muted caption-small">最終バックアップ：'+(data.lastBackupAt?dateTimeLabel(data.lastBackupAt):"まだありません")+'</p>';
+ let h=(auditAccounts()?'<div class="banner">口座が見つからない記録が'+auditAccounts()+'件あります。お金で確認してください。</div>':'')+holidayExpiryNoticeHTML()+backupReminderHTML();
  for(const x of layout.widgets)if(x.visible)h+=homeWidgetHTML(x.id);
  h+=homeAppGridHTML(layout);
  return h;
