@@ -3880,7 +3880,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.373";
+const APP_VERSION="v10.40.374";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4253,7 +4253,7 @@ function widgetRoomHTML(){
  let h='<div class="widget-room">'+appHeadHTML({title:"ウィジェット"});
  const wrTab=ui.widgetRoomTab==="dock"?"dock":"widget";
  const tabBar='<div class="flex-row-gap wr-tab"><button type="button" class="btn'+(wrTab==="widget"?" primary":"")+' flex-1" onclick="ui.widgetRoomTab=&#39;widget&#39;;render()">ウィジェット</button><button type="button" class="btn'+(wrTab==="dock"?" primary":"")+' flex-1" onclick="ui.widgetRoomTab=&#39;dock&#39;;render()">ドック</button></div>';
- h+=tabBar;
+ h+=tabBar+'<div class="widget-room-scroll">';
  if(wrTab==="widget"){const allOn=[...layout.widgets,...layout.apps].every(x=>x.visible);
   h+='<div class="widget-all-row"><span class="widget-all-label">すべて表示</span>'+homeSwitchHTML("all","all",allOn,"すべて表示")+'</div>';}
  const visW=layout.widgets.filter(x=>x.visible);
@@ -4276,7 +4276,7 @@ function widgetRoomHTML(){
  const selectors=[0,1,2,3].map(i=>{const id=dt[i]||"";return '<div class="dock-select-row"><span class="dock-select-label">'+(i+1)+'番目</span><select class="flex-1" onchange="setDockTab('+i+',this.value)"><option value=""'+(id?"":" selected")+'>なし</option>'
   +allOpts.map(o=>'<option value="'+o[0]+'"'+(o[0]===id?" selected":"")+'>'+o[1]+' '+esc(o[2])+'</option>').join("")+'</select></div>'}).join("");
  if(wrTab==="dock")h+=sec("下ドック（プレビュー）",'<div class="dock-preview-sticky">'+preview+'</div>'+selectors+'<button type="button" class="btn full u-mt10"  onclick="resetDockTabs()">初期設定に戻す</button><button type="button" class="btn full u-mt10"  onclick="dockHomeOnly()">◯ボタンだけにする</button>');
- return h+'<div class="widget-room-bottom"><button type="button" class="btn full" onclick="go(&#39;home&#39;)">閉じる</button></div></div>';
+ return h+'</div><div class="widget-room-bottom"><button type="button" class="btn full" onclick="go(&#39;home&#39;)">閉じる</button></div></div>';
 }
 function startRowDrag(ev,kind,id){
  ev.preventDefault();
@@ -13825,9 +13825,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
       if(__isRed(st.backgroundColor))fails.push(label+': ウィジェット赤タブ 閉じる '+st.backgroundColor);
       if(st.position==='fixed'||st.position==='absolute')fails.push(label+': 閉じる食い込み 閉じるが固定配置 '+st.position);
       const __cssW2=[...document.querySelectorAll('style')].map(e=>e.textContent).join('\n');
-      const __roomOk=/\.widget-room\{display:flex;flex-direction:column;min-height:calc\(100dvh - env\(safe-area-inset-top\) - (\d+)px - env\(safe-area-inset-bottom\)\)\}/.exec(__cssW2);
-      if(!__roomOk||+__roomOk[1]<122)fails.push(label+': 閉じる食い込み 最小高さの控除'+(__roomOk?__roomOk[1]:'なし')+'px（ページ上下余白分122px以上必要）');
-      if(!/\.widget-room-bottom\{margin-top:auto;position:sticky;bottom:calc\(88px \+ env\(safe-area-inset-bottom\)\)/.test(__cssW2))fails.push(label+': 閉じる食い込み 閉じるが下寄せ＋ドック直上固定（sticky 88px）でない');
+      const __roomOk=/\.widget-room\{display:flex;flex-direction:column;height:calc\(100dvh - env\(safe-area-inset-top\) - (\d+)px - env\(safe-area-inset-bottom\)\)\}/.exec(__cssW2);
+      if(!__roomOk||+__roomOk[1]<96)fails.push(label+': 閉じる食い込み 高さの控除'+(__roomOk?__roomOk[1]:'なし')+'px（上余白10＋ドック78＋間隔8=96px以上必要）');
+      if(!/\.widget-room-scroll\{flex:1;min-height:0;overflow-y:auto/.test(__cssW2)||/\.widget-room-bottom\{[^}]*position:(sticky|fixed|absolute)/.test(__cssW2))fails.push(label+': 閉じる食い込み 内容スクロール分離＋閉じる通常配置でない');
       if(__navW&&__overlap(__close,__navW)>4)fails.push(label+': 閉じる食い込み ドックと重なる')}}}
    /* アイコンのみ要素のコントラスト（非文字は基準3。色見本ボタンは色そのものが意味のため対象外） */
    els.forEach(e=>{const t=(e.innerText||'').trim();if(t&&!/^[←→↑↓✕×＋+−\-？?☰≡…🗑️↻🔍›‹]$/.test(t))return;
@@ -14442,6 +14442,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.374","実機自動監査フルの機械チェックFAIL3件を直した。ウィジェット画面の閉じるをsticky吸着にしたことで、ドックタブの内容の最後のボタン（◯ボタンだけにする／初期設定に戻す）と重なっていた。吸着をやめ、画面高さ固定の縦並びにして内容だけを内部スクロールさせる形にし、閉じるは通常配置で下ドック直上に置いた。監査の判定も、sticky指定の確認から、内容スクロール分離と閉じる通常配置・高さ控除96px以上の確認へ置き換えた。基準は緩めておらず、件数基準・基準指紋は不変。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.373","実機自動監査フルの機械チェックFAIL13件を直した。ウィジェット画面では画面タイトル「ウィジェット」をヘッダーの入口と誤判定していたため、入口判定はヘッダーのボタンだけを見る形に是正した（ボタン2個・版下3桁・監査のみの判定は従来どおり）。ドックタブで閉じるが下ドックと重なっていたため、閉じるをドック直上に吸着（sticky）させ、監査でもその指定を判定するようにした。バックアップ画面の「消す」は赤文字と薄グレーの組み合わせでコントラスト4.29だったため、削除ボタンの背景を白（夜はカード色）にした。文字大の半端な改行3件は、ボタン行が狭い時は折り返して2段にする形にし、接続テストと買い物を取り込むは縦に並べ、依頼文コピーの文言を短くした。基準は緩めておらず、件数基準・基準指紋は不変。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.372","設定まわりを整理した。設定の中にあったバックアップと復元の操作（専用ページと重複）をなくし、設定からは通知設定とバックアップと復元の入口だけにした。バックアップの操作は専用ページに一本化し、連携の鍵（買い物メモ・my-data用）も通知設定の詳細設定からバックアップと復元ページへ移した（接続テスト・買い物を取り込むも同じ場所）。バックアップページにあったカスタム祝日は設定の予定・祝日へ移し、カテゴリ管理6件は1つの項目にまとめた。バックアップのお知らせとお気に入りからは専用ページへ直接行く。機能・データ構造・保存形式は変更なし。静的検査に設定整理の判定を追加した（件数基準・基準指紋は不変）。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.371","my-dataバックアップの容量表示を追加した。バックアップが終わった時の表示に容量（約24KBの形）を出し、設定のバックアップと復元（専用ページも同じ）では最終送信日時の後ろに前回の容量も出す。容量は送信した本文のバイト数で、失敗した時は最終送信日時も容量も変わらない。監査は既存のmy-data検査に容量の記録・表示・失敗時不変の判定を足し、静的検査にも容量表示の判定を追加した（件数基準・基準指紋は不変）。実機の見た目は未確認"],
@@ -17173,7 +17174,7 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .dock-select-row{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
 .dock-select-label{font-weight:700;flex:none}
 .mm-row{content-visibility:auto;contain-intrinsic-size:auto 56px}.card-pad{padding:14px;margin-bottom:10px}.h2-m0{margin:0}.w100{width:100%}.preview-center{display:flex;justify-content:center;padding:16px}
-/* ドックタブは内容が短く、閉じるが初期表示で下ドックの帯に入って重なっていた（実機FAIL）。画面高さ分の最小高さ＋margin-top:autoで、短い時は閉じるをドック直上（下余白112px分）へ寄せ、長い時は従来どおり流す。文字拡大のzoomでは100dvhが倍率分ずれるため倍率の逆数を掛けたdvhにする */.widget-room{display:flex;flex-direction:column;min-height:calc(100dvh - env(safe-area-inset-top) - 122px - env(safe-area-inset-bottom))}html[data-font-level="small2"] .widget-room{min-height:calc(116.28dvh - env(safe-area-inset-top) - 122px - env(safe-area-inset-bottom))}html[data-font-level="small"] .widget-room{min-height:calc(107.53dvh - env(safe-area-inset-top) - 122px - env(safe-area-inset-bottom))}html[data-font-level="large2"] .widget-room{min-height:calc(92.59dvh - env(safe-area-inset-top) - 122px - env(safe-area-inset-bottom))}.widget-room-bottom{margin-top:auto;position:sticky;bottom:calc(88px + env(safe-area-inset-bottom));background:var(--bg);padding:8px 0}.dock-preview-sticky{position:sticky;top:calc(env(safe-area-inset-top) + 4px);z-index:60;background:var(--surface);color:var(--ink);padding:6px 0;margin-bottom:8px}
+/* ウィジェット画面は画面高さ固定の縦並びにし、内容だけを内部スクロールさせる。閉じるは通常配置でドック直上に置き、内容の最後のボタンとも下ドックとも重ならない（sticky吸着は内容に重なったため廃止、実機FAIL）。高さ控除96px=ページ上余白10＋ドック78（ボタン56＋余白12＋下10）＋間隔8。文字拡大のzoomでは100dvhが倍率分ずれるため倍率の逆数を掛けたdvhにする */.page:has(>.widget-room){padding-bottom:0}.widget-room{display:flex;flex-direction:column;height:calc(100dvh - env(safe-area-inset-top) - 96px - env(safe-area-inset-bottom))}html[data-font-level="small2"] .widget-room{height:calc(116.28dvh - env(safe-area-inset-top) - 96px - env(safe-area-inset-bottom))}html[data-font-level="small"] .widget-room{height:calc(107.53dvh - env(safe-area-inset-top) - 96px - env(safe-area-inset-bottom))}html[data-font-level="large2"] .widget-room{height:calc(92.59dvh - env(safe-area-inset-top) - 96px - env(safe-area-inset-bottom))}.widget-room-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px}.widget-room-bottom{background:var(--bg);padding:8px 0 0}.dock-preview-sticky{position:sticky;top:calc(env(safe-area-inset-top) + 4px);z-index:60;background:var(--surface);color:var(--ink);padding:6px 0;margin-bottom:8px}
 .wrap-anywhere{overflow-wrap:anywhere}
 .drawer-pin-btn{width:auto;border-radius:999px;padding:0 12px;white-space:nowrap}
 .stats-2col{grid-template-columns:repeat(2,minmax(0,1fr))}
