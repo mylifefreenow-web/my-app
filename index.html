@@ -24,7 +24,7 @@
   };
   var done=false;
   try{Object.defineProperty(window,"localStorage",{get:function(){return fake},configurable:true});done=true}catch(e){}
-  if(!done){try{delete window.localStorage;Object.defineProperty(window,"localStorage",{,configurable:true});done=true}catch(e){}}
+  if(!done){try{delete window.localStorage;Object.defineProperty(window,"localStorage",{get:function(){return fake},configurable:true});done=true}catch(e){}}
   window.__TEMP_MODE=true;
   document.addEventListener("DOMContentLoaded",function(){
     try{
@@ -985,10 +985,10 @@ button:focus-visible,[tabindex]:focus-visible,summary:focus-visible,a:focus-visi
 .btn:active,.chip:active,.catbtn:active,.setcard:active,.mealband:active,.pinbtn:active,.prog:active,.foldercard:active,.menutile:active,.drawer-item:active,.nav button:active,.seg button:active,.numpadkey:active,.datenav .navbtn:active,.menubtn:active,.setbtn:active,.backbtn:active,.fab:active,.qty button:active,.todocheck:active,.mm-menu-btn:active,.drawer-close:active{
  transform:translateY(2px)}
 /* 5. 画面切替の動き: 短い横スライド（タブ切替時だけ） */
-@keyframes pagein{from{opacity:0;transform:translateX(18px)}}
+@keyframes pagein{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
 .page-in{animation:pagein .2s ease-out}
 /* v6.7.0: スライド切替の方向に合わせた入り（右スライド=次は右から、左スライド=前は左から） */
-@keyframes pageinprev{from{opacity:0;transform:translateX(-18px)}}
+@keyframes pageinprev{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
 .page-in-prev{animation:pageinprev .2s ease-out}
 /* 6. アイコンの大きさ統一: 一覧は38px角・左端一直線（下部メニューと大カードは一段違い） */
 .ico,.schedrow .ico,.drawer-item .ico,.mm-row .mm-ico,.menutile .mico{
@@ -4181,7 +4181,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.421";
+const APP_VERSION="v10.40.422";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -14807,6 +14807,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.422","v421のCSS重複削除で壊れた箇所を戻した。＋ボタンの左端統一はそのまま。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.421","全ページの青い＋ボタンを左端にそろえ、CSS整理の続きで重複ルールを削除した。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.420","CSS整理の続き。使われていないCSSと空のルールを削除した。見た目と機能は変えていない。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.419","食事ページの青い＋ボタンを予定ページと同じ左端の位置にした。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機の見た目は未確認"],
