@@ -371,6 +371,7 @@ function dissolveFolder(id){
 }
 function homeLayoutHTML(){
  const layout=homeLayout();
+ try{const a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(a){const names=a.active==="slotB"?a.iconsB:a.iconsA;if(Array.isArray(names)&&names.length){const map={"予定":"schedule","食事":"meal","運動":"exercise","お金":"finance","メモ帳":"memo","連絡帳":"contacts"};const ids=names.map(n=>map[n]).filter(Boolean);layout.apps.forEach(x=>x.visible=ids.includes(x.id));layout.maxRows=Math.max(3,Math.ceil(ids.length/4))}}}catch(e){}
  let h=(auditAccounts()?'<div class="banner">口座が見つからない記録が'+auditAccounts()+'件あります。お金で確認してください。</div>':'')+holidayExpiryNoticeHTML()+backupReminderHTML();
  for(const x of layout.widgets)if(x.visible)h+=homeWidgetHTML(x.id);
  h+=homeAppGridHTML(layout);
