@@ -4181,7 +4181,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.430";
+const APP_VERSION="v10.40.431";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -13786,7 +13786,7 @@ async function auditTutorialCheck(){
   /* 代表ステージへ実際に飛んで、画面が切り替わるか */
   const repStages=[3,21,36,51,76,86,96,101,125];
   const badJump=[];
-  for(const n of repStages){goTutorialStage(n);await new Promise(r=>setTimeout(r,400));
+  for(const n of repStages){goTutorialStage(n);await new Promise(r=>setTimeout(r,150));
    const exp=tutorialStageTarget(n)==="apps"?"home":tutorialStageTarget(n)==="settings2"?"settings":tutorialStageTarget(n);
    if(tab!==exp)badJump.push(n+":"+tab+"≠"+exp);
    document.querySelectorAll(".tutorial-glow").forEach(e=>e.classList.remove("tutorial-glow"));
@@ -14212,7 +14212,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    go(base);await wait();
    let __opened;try{__opened=open()}catch(e){fails.push(mode+'/'+name+': シートを開けない '+(e&&e.message||e));continue}
     if(__opened==='skip'){warns.push(mode+'/'+name+': 対象データがないため未測定（実機に記録がある状態で再実行）');continue}
-   await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,260))); /* シートのpopアニメーション(.2s拡大)終了後に測る。途中で測ると44px部品が42pxに見える */
+   await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,220))); /* シートのpopアニメーション(.2s拡大)終了後に測る。途中で測ると44px部品が42pxに見える */
    const sheetEls=document.querySelectorAll('.app-sheet,.quickadd-full,.mm-sheet,.fullscreen-scroll,.fullscreen-top,.fullscreen-panel');
    const sheetRoot=sheetEls.length?sheetEls[sheetEls.length-1]:null;
    if(!sheetRoot&&name!=='食事入力')fails.push(mode+'/'+name+': シートが表示されていない');
@@ -14807,6 +14807,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.431","検査方法を最適化した。チュートリアル監査とシート測定の待ち時間を短くし、監査フルを速くした。検査件数と基準は変更なし。既存の記録はそのまま引き継ぐ。実機の所要時間は未確認"],
 ["2026年12月27日","v10.40.430","CSS整理の続き。似た色を既存の色に寄せて直書きカラーの種類を減らし上限119に収めた。基準指紋32314914-278のまま。既存の記録はそのまま引き継ぐ。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.429","CSS整理の続き。直書きカラーを変数に置き換えて上限119に収めた。基準指紋32314914-278のまま。既存の記録はそのまま引き継ぐ。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.428","CSS整理をまとめて実施。直書きカラー120→119、important55→54に上限を下げた。インラインstyle34件は動的な値のため維持。基準指紋は9fce65f3-278から更新（緩める変更ではない）。既存の記録はそのまま引き継ぐ。実機の見た目は未確認"],
