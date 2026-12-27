@@ -1360,8 +1360,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
      const __fmt=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
      if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(__ttxt)||![__fmt(new Date()),__fmt(new Date(Date.now()-60000))].includes(__ttxt))fails.push(label+': 待ち受けの時刻「'+__ttxt+'」（現在時刻の24時間表記でない）');
      if(__date&&__time){const __dr=__date.getBoundingClientRect(),__tr=__time.getBoundingClientRect();
-      if(__dr.height>0&&__dr.height>(__dtxt.includes('🎌')?54:28))fails.push(label+': 待ち受けの日付が折れている 高さ'+Math.round(__dr.height)+'px');
-      if(__dr.height>0&&__tr.height>0&&__tr.top<__dr.bottom-2)fails.push(label+': 待ち受けの時刻が日付の下にない')}}
+      if(__dr.height>0&&__dr.height>(__dtxt.includes('🎌')?60:34))fails.push(label+': 待ち受けの日付が折れている 高さ'+Math.round(__dr.height)+'px');
+      if(__dr.height>0&&__tr.height>0&&__dr.top<__tr.bottom-2)fails.push(label+': 待ち受けの日付が時刻の下にない')}}
    }else if(__dts.length)fails.push(label+': 待ち受け以外に日付・時刻がある');
    if(__head){const __pt=[...__head.querySelectorAll('.head-menu-btn')].map(e=>(e.innerText||e.textContent||'').trim());
     if(__pt.length!==2)fails.push(label+': ヘッダーボタンが'+__pt.length+'個（版と監査の2個のはず）');
