@@ -95,7 +95,7 @@ function widgetRoomHTML(){
  }
  let h='<div class="widget-room">'+appHeadHTML({title:"ウィジェット"});
  const wrTab=ui.widgetRoomTab==="dock"?"dock":"widget";
- const tabBar='<div class="flex-row-gap wr-tab"><button type="button" class="btn'+(wrTab==="widget"?" primary":"")+' flex-1" onclick="ui.widgetRoomTab=&#39;widget&#39;;render()">ウィジェット</button><button type="button" class="btn'+(wrTab==="dock"?" primary":"")+' flex-1" onclick="ui.widgetRoomTab=&#39;dock&#39;;render()">ドック</button><button type="button" class="btn flex-1" onclick="ui.widgetRoomTab=&#39;arrange&#39;;render()">arrange-lab</button></div>';
+ const tabBar='<div class="flex-row-gap wr-tab"><button type="button" class="btn'+(wrTab==="widget"?" primary":"")+' flex-1" onclick="ui.widgetRoomTab=&#39;widget&#39;;render()">ウィジェット</button><button type="button" class="btn'+(wrTab==="dock"?" primary":"")+' flex-1" onclick="ui.widgetRoomTab=&#39;dock&#39;;render()">ドック</button></div>';
  h+=tabBar+'<button type="button" class="btn full" onclick="ui._editMode=!ui._editMode;render()">'+(ui._editMode?'保存':'編集')+'</button><div class="widget-room-scroll">';
  if(wrTab==="widget"){const allOn=[...layout.widgets,...layout.apps].every(x=>x.visible)&&(data.display&&data.display.showOneWord===true);
   h+='<div class="widget-all-row"><span class="widget-all-label">すべて表示</span>'+homeSwitchHTML("all","all",allOn,"すべて表示")+'</div>';}
@@ -287,7 +287,7 @@ function drawerHTML(){
   +drawerItemHTML("🔍","横断検索","メモ・予定・お金・連絡帳・Todo","drawerGo('search')",tab==="search","")
   +drawerItemHTML("✏️","かんたん入力","短い言葉で記録","drawerGo('quickinput')",tab==="quickinput","","quickinput")
   +drawerItemHTML("📒","簡易家計簿","目安の計算・コピー","drawerGo('budget')",tab==="budget","","budget")
-  +drawerItemHTML("🧪","arrange-lab","配置プリセットのテスト","location.href='arrange-lab.html'",false,"","")
+  +drawerItemHTML("🧪","ウィジェット2","配置プリセットのテスト","location.href='arrange-lab.html'",false,"","")
   +drawerItemHTML("🐷","小口現金","現金の使いすぎ管理","drawerGo('hesokuri')",tab==="hesokuri","","hesokuri")
   +'<div class="drawer-sec">プロフィール/設定</div>'
   +drawerItemHTML("⚙️","プロフィール","体重とプロフィール","drawerGo('settings')",tab==="settings"&&ui.profilePage,"","settings")
