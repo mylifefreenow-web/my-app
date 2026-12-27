@@ -2390,7 +2390,7 @@ function rowSwipeEnd(ev,kind,id,date){
   if(dx<0){ui._swipeOpenKey="contact:"+id;setTimeout(render,300)}
  }else if(kind==="tx"){
   if(dx<0){ui._swipeOpenKey="tx:"+id;setTimeout(render,300)}
- }else if(kind==="meal"||kind==="ex"||kind==="debit"){
+ }else if(kind==="meal"||kind==="ex"||kind==="debit"||kind==="weight"||kind==="strash"||kind==="mtrash"){
   if(dx<0){ui._swipeOpenKey=kind+":"+id;setTimeout(render,300)}
  }else if(kind==="memo"){
   if(dx>0){
@@ -4183,7 +4183,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.402";
+const APP_VERSION="v10.40.403";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7092,7 +7092,9 @@ function addWeight(inputId){
 function weightListHTML(limit){
  const w=[...data.weights].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,limit||14);
  if(!w.length)return '<p class="muted">体重の記録はまだありません。毎日入力するとグラフになります。</p>';
- return w.map(x=>'<div class="row rowtap" onclick="editWeight(\''+x.id+'\')"><span class="grow u-tal" ><b>'+x.kg+'kg</b><small>'+dateLabel(x.date)+'</small></span><span class="chev">›</span></div>').join("");
+ return w.map(x=>{const swipeKey="weight:"+x.id;
+  return '<div class="swipe-wrap"><div class="swipe-actions"><button type="button" class="swipe-act gray" aria-label="体重を編集" onclick="ui._swipeOpenKey=null;editWeight(\''+x.id+'\')">編集</button><button type="button" class="swipe-act red" aria-label="この体重記録を削除" onclick="ui._swipeOpenKey=null;deleteWeight(\''+x.id+'\')">削除</button></div>'
+  +'<div class="row rowtap swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'" onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}editWeight(\''+x.id+'\')" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'weight\',\''+x.id+'\')" ontouchcancel="rowSwipeCancel()"><span class="grow u-tal" ><b>'+x.kg+'kg</b><small>'+dateLabel(x.date)+'</small></span><span class="chev">›</span></div></div>'}).join("");
 }
 function editWeight(id){
  const x=byId(data.weights,id);if(!x)return;
@@ -7353,10 +7355,12 @@ function schedTrashHTML(){
  if(!items.length)h+=emptyHTML("ゴミ箱は空です。");
  for(const x of items){
   const selKey="sched:sched:"+x.id;
-  h+='<div class="row todoline2"><input type="checkbox" class="trash-check" aria-label="選ぶ" '+(trashSelData()[selKey]?"checked":"")+' onchange="toggleTrashSel(\''+selKey+'\',this.checked)"><span class="grow u-tal" ><b>'+esc(x.title)+"</b>"
+  const swipeKey="strash:"+x.id;
+  h+='<div class="swipe-wrap"><div class="swipe-actions"><button type="button" class="swipe-act gray" aria-label="戻す" onclick="ui._swipeOpenKey=null;restoreSched(\''+x.id+'\')">戻す</button><button type="button" class="swipe-act red" aria-label="完全に削除" onclick="ui._swipeOpenKey=null;purgeSched(\''+x.id+'\')">削除</button></div>'
+   +'<div class="row todoline2 swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'strash\',\''+x.id+'\')" ontouchcancel="rowSwipeCancel()"><input type="checkbox" class="trash-check" aria-label="選ぶ" '+(trashSelData()[selKey]?"checked":"")+' onchange="toggleTrashSel(\''+selKey+'\',this.checked)"><span class="grow u-tal" ><b>'+esc(x.title)+"</b>"
    +'<span class="duesmall">'+esc(String(x.deletedAt).slice(0,10))+" に削除</span></span>"
    +'<span class="todoacts"><button class="btn" onclick="restoreSched(\''+x.id+'\')">戻す</button>'
-   +'<button class="btn" onclick="purgeSched(\''+x.id+'\')">完全に削除</button></span></div>';
+   +'<button class="btn" onclick="purgeSched(\''+x.id+'\')">完全に削除</button></span></div></div>';
  }
  return h+"</div>";
 }
@@ -11649,9 +11653,11 @@ function memoTrashHTML(){
   const icon="";
   const name=kind==="folder"?item.name:kind==="note"?(item.title||"無題のメモ"):kind==="todo"?item.text:item.name;
   const selKey="memo:"+kind+":"+item.id;
-  h+='<div class="mm-row"><input type="checkbox" class="trash-check" aria-label="選ぶ" '+(trashSelData()[selKey]?"checked":"")+' onchange="toggleTrashSel(\''+selKey+'\',this.checked)"><span class="mm-name">'+esc(name)+"</span>"
+  const swipeKey="mtrash:"+kind+":"+item.id;
+  h+='<div class="swipe-wrap"><div class="swipe-actions"><button type="button" class="swipe-act gray" aria-label="復元" onclick="ui._swipeOpenKey=null;restoreMemoItem(\''+kind+"','"+item.id+'\')">復元</button><button type="button" class="swipe-act red" aria-label="完全削除" onclick="ui._swipeOpenKey=null;purgeMemoItem(\''+kind+"','"+item.id+'\')">削除</button></div>'
+   +'<div class="mm-row swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'mtrash\',\''+kind+":"+item.id+'\')" ontouchcancel="rowSwipeCancel()"><input type="checkbox" class="trash-check" aria-label="選ぶ" '+(trashSelData()[selKey]?"checked":"")+' onchange="toggleTrashSel(\''+selKey+'\',this.checked)"><span class="mm-name">'+esc(name)+"</span>"
    +'<button class="btn" onclick="restoreMemoItem(\''+kind+"','"+item.id+'\')">復元</button>'
-   +'<button class="btn" onclick="purgeMemoItem(\''+kind+"','"+item.id+'\')">完全削除</button></div>';
+   +'<button class="btn" onclick="purgeMemoItem(\''+kind+"','"+item.id+'\')">完全削除</button></div></div>';
  }
  return h+"</div>";
 }
@@ -14783,6 +14789,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.403","左スワイプを体重の記録とゴミ箱（予定・メモ）にも広げた。体重は編集と削除、ゴミ箱は戻す／復元と削除の大きなボタンが出る。アラートは一覧画面がないため対象外。CSSの空ルールも削除した。長押しメニューとゴミ箱ボタンは今までどおり。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の感触は未確認"],
 ["2026年12月27日","v10.40.402","左スワイプを食事・運動・引き落としの記録にも広げた。どれも編集と削除の大きなボタンが出る。長押しメニューとゴミ箱ボタンは今までどおり残した。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の感触は未確認"],
 ["2026年12月27日","v10.40.401","左スワイプをLINEくらい滑らかにした。指に1対1でついてきて、開き切った先は少しだけ引っ張れる抵抗感、離すと速さで開閉が決まり、ボタンはふわっと出る。買い物メモ・smokeも同じ感触にそろえた。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の感触は未確認"],
 ["2026年12月27日","v10.40.400","CSS整理の続き。期限が今日の文字色を直書きカラーから色変数へ変え、夜モードの上書き2件から!importantを外して詳細度で効く形にした。空のメディアクエリも削除した。見た目・動作・既存の記録はそのまま。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし"],
