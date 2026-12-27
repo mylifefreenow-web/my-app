@@ -439,8 +439,8 @@ function setBgTheme(v){
  save();applyDisplayPrefs();
  toast("背景を「"+(BG_THEMES.find(t=>t[0]===data.display.bgTheme)||[])[1]+"」にしました");render();
 }
-function plusStyle(){const d=data.display||{};return{bg:["#0a84ff","#34c759","#ff9500","#af52de","#ffffff"].includes(d.plusBg)?d.plusBg:"#0a84ff",fg:["#ffffff","#0a84ff","#111111"].includes(d.plusFg)?d.plusFg:"#ffffff",size:[48,60,72].includes(d.plusSize)?d.plusSize:60,opacity:[0.5,0.75,1].includes(d.plusOpacity)?d.plusOpacity:1}}
-function backStyle(){const d=data.display||{};return{bg:["#ffffff","#0a84ff","#34c759","#ff9500"].includes(d.backBg)?d.backBg:"#ffffff",fg:["#111111","#ffffff","#0a84ff"].includes(d.backFg)?d.backFg:"#111111",size:[36,44,56].includes(d.backSize)?d.backSize:44,opacity:[0.5,0.75,1].includes(d.backOpacity)?d.backOpacity:1}}
+function plusStyle(){const d=data.display||{};return{bg:["#0a84ff","#34c759","#ff9500","#af52de","#ffffff"].includes(d.plusBg)?d.plusBg:"#0a84ff",fg:["#ffffff","#0a84ff","#000000"].includes(d.plusFg)?d.plusFg:"#ffffff",size:[48,60,72].includes(d.plusSize)?d.plusSize:60,opacity:[0.5,0.75,1].includes(d.plusOpacity)?d.plusOpacity:1}}
+function backStyle(){const d=data.display||{};return{bg:["#ffffff","#0a84ff","#34c759","#ff9500"].includes(d.backBg)?d.backBg:"#ffffff",fg:["#000000","#ffffff","#0a84ff"].includes(d.backFg)?d.backFg:"#000000",size:[36,44,56].includes(d.backSize)?d.backSize:44,opacity:[0.5,0.75,1].includes(d.backOpacity)?d.backOpacity:1}}
 function setBackStyle(k,v){if(!data.display)data.display={};data.display[k]=(k==="backSize"||k==="backOpacity")?Number(v):v;save();applyDisplayPrefs();render()}
 function setPlusStyle(k,v){if(!data.display)data.display={};data.display[k]=(k==="plusSize"||k==="plusOpacity")?Number(v):v;save();applyDisplayPrefs();render()}
 function applyDisplayPrefs(){
