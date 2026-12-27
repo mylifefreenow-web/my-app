@@ -204,6 +204,7 @@ function hesokuriDel(id){
 const bal=hesokuriBalance();
 const list=hesokuriItems(),i=list.findIndex(x=>x.id===id);if(i<0)return;
 if(bal-(list[i].kind==="out"?-list[i].amount:list[i].amount)<0){toast("残高がマイナスになるため削除できません");return}
+if(!cfm("この履歴を削除しますか？",()=>hesokuriDel(id)))return;
 const it=list.splice(i,1)[0];save();ui._hesoUndo={it,i};ui._hesoOpenId=null;render();
 if(__auditSuppressDialogs>0){__auditDialogSeen.push("hesokuriDelToast")}else{
 if(celebrateTimer)clearTimeout(celebrateTimer);
