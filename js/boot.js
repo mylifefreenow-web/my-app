@@ -29,3 +29,8 @@ applyDeepLink();setTimeout(checkUpdateResult,800);
 countOtherAccess();initFromIDB();
 }catch(e){showBootRecovery(e)}
 
+
+/* ＋ボタン上下ドラッグ */
+document.addEventListener('touchstart',e=>{const b=e.target.closest&&e.target.closest('.todo-addbtn');if(!b)return;b._dragY=e.touches[0].clientY;b._dragTop=b.getBoundingClientRect().top},{passive:true});
+document.addEventListener('touchmove',e=>{const b=e.target.closest&&e.target.closest('.todo-addbtn');if(!b||b._dragY==null)return;const dy=e.touches[0].clientY-b._dragY;if(Math.abs(dy)>8){b.style.transform='translateY('+dy+'px)';b._dragged=true}},{passive:true});
+document.addEventListener('touchend',e=>{const b=e.target.closest&&e.target.closest('.todo-addbtn');if(b&&b._dragged){e.preventDefault();b._dragged=false}if(b)b._dragY=null},{passive:false});
