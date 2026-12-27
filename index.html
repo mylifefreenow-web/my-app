@@ -1741,11 +1741,8 @@ details.acc.usable-acc .usable-label{font-size:20px;font-weight:700}
 body.sheet-open .nav{display:none}.mm-overlay{z-index:80}
 .mm-sheet .mm-editor-actions{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:5}.catbtn.mealcard{min-height:64px}
 .app-bottombar{z-index:65;pointer-events:auto}.todo-addbtn,.fab{pointer-events:auto;position:relative;z-index:66}
-.app-sheet.memo-add-top{z-index:90!important;background:var(--surface)!important;color:var(--ink);opacity:1;visibility:visible}
-.app-sheet.sched-full{z-index:90!important;background:var(--surface)!important;color:var(--ink);opacity:1;visibility:visible}
 .app-sheet{z-index:90!important;background:var(--surface)!important;color:var(--ink);opacity:1;visibility:visible}
-.acc ul{line-height:1.7}.acc li{word-break:keep-all;overflow-wrap:anywhere;background:var(--surface);border-radius:12px;list-style:none}.acc ul{padding-left:0}
-.acc li{white-space:pre-line;;border-bottom:1px solid var(--border);margin:0;padding:2px 12px;line-height:1.35}.acc ul{margin:0;padding:0}
+.acc ul{line-height:1.7}.acc li{word-break:keep-all;overflow-wrap:anywhere;background:var(--surface);border-radius:12px;list-style:none}.acc li{white-space:pre-line;;border-bottom:1px solid var(--border);margin:0;padding:2px 12px;line-height:1.35}.acc ul{margin:0;padding:0}
 
 /* v10.29.0: iPhone標準アプリ風デザイン統一（最終レイヤー）
    トークン集約。!important は追加しない。影はFAB・モーダル・トーストのみ。 */
@@ -1937,8 +1934,7 @@ function logAppError(kind,msg,src,line){
   if(file)entry.src=file+(line?":"+line:"");
   const list=errorLogRead();
   const last=list[0];
-  if(last&&last.kind===entry.kind&&last.msg===entry.msg
-   &&Date.now()-Date.parse(last.at)<60000){
+  if(last&&last.kind===entry.kind&&last.msg===entry.msg){
    last.count=(last.count||1)+1;last.at=entry.at;
   }else list.unshift(entry);
   errorLogWrite(list);
@@ -2079,7 +2075,7 @@ let storageOK=true;
    読み込み時に型を正規化する。壊れた項目だけ初期値・空に戻し、正常な記録はそのまま残す。 */
 let normalizeExcludedCount=0;
 let normalizeExcludedByKey={};
-function normalizeData(d){
+function normalizeData(d,quiet){
  const isObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
  const excluded={};
  const drop=(k,n)=>{if(n>0)excluded[k]=(excluded[k]||0)+n};
@@ -2111,7 +2107,7 @@ function normalizeData(d){
  if(typeof d.lastBackupAt!=="string")d.lastBackupAt="";
  if(!Number.isFinite(Number(d.schemaVersion))||Number(d.schemaVersion)<0)d.schemaVersion=0;
  const total=Object.values(excluded).reduce((a,b)=>a+b,0);
- if(total>0){
+ if(total>0&&!quiet){
   normalizeExcludedCount=total;normalizeExcludedByKey=excluded;
   try{logAppError("読み込み","壊れた項目を"+total+"件除外して起動しました（"+Object.keys(excluded).join("・")+"）")}catch(e){}
  }
@@ -3646,12 +3642,11 @@ IOS_ICON_PATHS.widgetroom='<rect x="4" y="4" width="7" height="7" rx="2"/><rect 
 IOS_ICON_PATHS.memotodo=IOS_ICON_PATHS.memo;IOS_ICON_PATHS.contact=IOS_ICON_PATHS.contacts;
 function iosSVG(id,size,color){const p=IOS_ICON_PATHS[id]||IOS_ICON_PATHS.quickadd;return '<svg width="'+(size||18)+'" height="'+(size||18)+'" viewBox="0 0 24 24" fill="none" stroke="'+(color||"#fff")+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'}
 function iosBadge(id,px){const c=IOS_ICON_COLORS[id]||"#8E8E93";const r=Math.round((px||29)*0.28);return '<span class="ios-badge" style="display:inline-flex;align-items:center;justify-content:center;width:'+(px||29)+'px;height:'+(px||29)+'px;border-radius:'+r+'px;background:'+c+';flex:none">'+iosSVG(id,Math.round((px||29)*0.62))+'</span>'}
-const QA_COLORS={schedule:"#FF3B30",meal:"#FF9500",exercise:"#34C759",finance:"#FF2D55",memo:"#FFCC00",contact:"#8E8E93",water:"#007AFF"};
 function quickAddHTML(){
  if(!ui.quickAdd)return "";
  const items=[["schedule","📅","予定","日時を決める"],["meal","🍚","食事","食べたもの"],["exercise","🏃","運動","有酸素・筋トレ"],["finance","👛","お金","収入か支出"],["memo","📝","メモ","一文・文章"],["contact","📇","連絡帳","病院・お店など"]];
  const layout=quickAddLayout();
- const tile=([id,icon,name,sub])=>'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;startWizard(\''+id+'\')"><span class="qa-badge" style="background:'+(QA_COLORS[id]||"#8E8E93")+'">'+iosSVG(id,18)+'</span><b>'+name+'</b><small>'+sub+'</small></button>';
+ const tile=([id,icon,name,sub])=>'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;startWizard(\''+id+'\')"><span class="qa-badge" style="background:'+(IOS_ICON_COLORS[id]||"#8E8E93")+'">'+iosSVG(id,18)+'</span><b>'+name+'</b><small>'+sub+'</small></button>';
  return '<div class="quickadd-full" role="dialog" aria-label="何を記録しますか？">'
   +'<div class="quickadd-head"><button type="button" class="sheet-close" onclick="ui.quickAdd=false;render()">✕ 閉じる</button><b>何を記録しますか？</b><span class="sp"></span></div>'
   +'<div class="quickadd-toggle" role="group" aria-label="表示の切り替え">'
@@ -3880,7 +3875,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.374";
+const APP_VERSION="v10.40.375";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7680,6 +7675,7 @@ async function initFromIDB(){
  }
  window.__IDB_READY=true;
  if(window.__PENDING_SAVE){window.__PENDING_SAVE=false;save()}
+ else if(normalizeExcludedCount>0&&!window.__LOAD_FAILED)save(); /* 修復済みを保存し、次回起動で同じ除外を繰り返さない */
  render();
 }
 /* ----- 貼り付け分解（共通） ----- */
@@ -12304,8 +12300,8 @@ let __wakeLock=null,__autoAuditLog=[],__lastAuditText=(()=>{try{return localStor
    買い物メモ連携の不正入力検査9件追加で現実パターン248→257（負金額・0円・小数・不正日付・存在しない日付・明細なし・batchIdなし・null混入・同一batchId）
    v10.40.365で文字大の測定を主要5画面から全26画面＋ドックタブへ拡大し、機械チェック89→111画面。
    基準指紋はこの件数変更のみで変わる（緩める変更ではない） */
-const AUDIT_CRITERIA=Object.freeze({contrastText:4.5,contrastLarge:3,contrastIcon:3,tapMin:44,fontMin:16,cardGapMin:7.5,cardGapMax:32,lint:Object.freeze({cssColor:124,important:61,inline:37,zIndex:47,fixedAbsolute:49}),counts:Object.freeze({money:10,real:53,mechScreens:111,tutorial:21,realPatterns:264})});
-const AUDIT_CRITERIA_FINGERPRINT_EXPECTED="73c62b80-278"; /* v10.40.370: 現実パターン263→264（my-data鍵未設定では動かない検査1件追加）のみで変更（旧56a28c55-278）。他の基準値は不変 */
+const AUDIT_CRITERIA=Object.freeze({contrastText:4.5,contrastLarge:3,contrastIcon:3,tapMin:44,fontMin:16,cardGapMin:7.5,cardGapMax:32,lint:Object.freeze({cssColor:123,important:57,inline:37,zIndex:47,fixedAbsolute:49}),counts:Object.freeze({money:10,real:53,mechScreens:111,tutorial:21,realPatterns:264})});
+const AUDIT_CRITERIA_FINGERPRINT_EXPECTED="0d8602ba-278"; /* v10.40.375: Lint上限を下げたのみで変更（直書き124→123・important61→57、旧73c62b80-278）。緩める変更ではない。他の基準値は不変 */
 function auditCriteriaFingerprint(c){const t=JSON.stringify(c||AUDIT_CRITERIA);let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")+"-"+t.length}
 const AUDIT_LINT_BASELINE=AUDIT_CRITERIA.lint;
 /* 重複IDの既知例外（理由付き）。ここにない静的重複IDはFAIL */
@@ -12443,13 +12439,13 @@ async function auditRealCheck(){
   add("バックアップ生成",obj.format==="mylife-rebuild-backup"&&!!obj.data&&!!obj.summary,"");
   add("バックアップ検証",!validateBackupData(obj.data),String(validateBackupData(obj.data)||""));
   add("照合番号一致",backupHash(obj.data)===obj.summary.hash,"");
-  const restored=normalizeData(JSON.parse(JSON.stringify(obj.data)));
+  const restored=normalizeData(JSON.parse(JSON.stringify(obj.data)),true);
   const c1=backupCounts(test),c2=backupCounts(restored);
   const diffs=Object.keys(c1).filter(k=>c1[k]!==c2[k]);
   add("復元で件数一致",diffs.length===0,diffs.length?diffs.join(","):"合計"+backupCountsTotal(c2)+"件");
   /* 旧形式: summaryなし・一部キー欠けでも normalizeData で読めるか */
   const old={schedules:[{id:"old1",title:"旧予定",date:D,deletedAt:null}],meals:[],notes:[{id:"old2",title:"旧メモ",body:"x",deletedAt:null}]};
-  const oldNorm=normalizeData(JSON.parse(JSON.stringify(old)));
+  const oldNorm=normalizeData(JSON.parse(JSON.stringify(old)),true);
   add("旧形式バックアップ読込",Array.isArray(oldNorm.schedules)&&oldNorm.schedules.length===1&&Array.isArray(oldNorm.contacts),"欠けキーは初期値補完");
   /* キャンセル後に何も変わらない／古い選択・下書きが残らない。
      save/render/toastは監査中だけ止める（本物データを保存しないため）。 */
@@ -12922,10 +12918,10 @@ async function auditReal200Check(){
   escCases.forEach(([v,ng])=>add("連絡帳","危険文字列の無害化 "+v.slice(0,12),!esc(v).includes(ng),"esc後"+esc(v).slice(0,24)));
   reset(10000);
   const oldImport={notes:[{id:"old-n1",title:"旧メモ",body:"旧本文",deletedAt:null}]};
-  const norm1=normalizeData(JSON.parse(JSON.stringify(oldImport)));
-  const norm2=normalizeData(JSON.parse(JSON.stringify(oldImport)));
+  const norm1=normalizeData(JSON.parse(JSON.stringify(oldImport)),true);
+  const norm2=normalizeData(JSON.parse(JSON.stringify(oldImport)),true);
   add("メモ","旧メモ取り込み相当を2回読んでも件数が増えない",norm1.notes.length===1&&norm2.notes.length===1,"件数"+norm1.notes.length+"/"+norm2.notes.length);
-  const brokenNorm=normalizeData({notes:[null,"文字列",{id:"ok",title:"正常",body:"x"}],contacts:"壊れた型",schedules:[null]});
+  const brokenNorm=normalizeData({notes:[null,"文字列",{id:"ok",title:"正常",body:"x"}],contacts:"壊れた型",schedules:[null]},true);
   add("メモ","壊れた項目が混ざっても正常な記録は残る",brokenNorm.notes.length===1&&Array.isArray(brokenNorm.contacts)&&brokenNorm.schedules.length===0,"メモ"+brokenNorm.notes.length);
   reset(10000);
   test.notes=[{id:"n9",folderId:"存在しないフォルダ",title:"孤立メモ",body:"x",kind:"note",items:[],deletedAt:null}];
@@ -12947,7 +12943,7 @@ async function auditReal200Check(){
   reset(10000);
   test.shoppingCart={items:[{name:"牛乳",amount:200,categoryId:"exp5",checked:true},{name:"卵",amount:300,categoryId:"exp5",checked:false}],accountId:"cash",store:""};
   const cartJson=JSON.stringify(test.shoppingCart);
-  const cartRestored=normalizeData(JSON.parse(JSON.stringify(test))).shoppingCart;
+  const cartRestored=normalizeData(JSON.parse(JSON.stringify(test)),true).shoppingCart;
   add("買い物","チェック状態が保存・復元相当で保持される",JSON.stringify(cartRestored)===cartJson,"");
   add("買い物","買い物合計が品目合計と合う",shopTotals().total===500,"合計"+shopTotals().total);
   ui.shopDraft=[{name:"牛乳",qty:2,amount:"200"},{name:"卵",qty:99,amount:"300"},{name:"不正",qty:1,amount:"-100"}];
@@ -13099,7 +13095,7 @@ async function auditReal200Check(){
   reset(10000);
   test.transactions=[{id:"bk1",type:"expense",date:D,amount:1000,accountId:"cash",categoryId:"exp5",memo:"保存確認",deletedAt:null}];
   const savedText=JSON.stringify(test);
-  const reloaded=normalizeData(JSON.parse(savedText));
+  const reloaded=normalizeData(JSON.parse(savedText),true);
   add("保存","保存直後リロード相当で記録と残高が残る",reloaded.transactions.length===1&&reloaded.accounts.length===test.accounts.length,"件数"+reloaded.transactions.length);
   add("保存","新しい保存ほど優先される判定",chooseSavedSource({_savedAt:200,_saveSeq:1},{_savedAt:100,_saveSeq:99})==="local","");
   add("保存","保存時刻が同じなら連番が大きい方を優先",chooseSavedSource({_savedAt:100,_saveSeq:1},{_savedAt:100,_saveSeq:2})==="idb","");
@@ -13209,7 +13205,7 @@ async function auditReal200Check(){
    ["null",null],["文字列","壊れた"],["配列",[]],["記録が文字列",{transactions:"壊れた"}],["口座がnull",{accounts:null}],
    ["食事品目なし",{meals:[{id:"x",date:D,type:"lunch"}]}],["設定が文字列",{display:"壊れた"}],["水が配列",{water:[]} ]];
   corruptCases.forEach(([label,obj])=>{
-   let ok=false;try{const n=normalizeData(JSON.parse(JSON.stringify(obj)));ok=!!n&&Array.isArray(n.accounts)&&Array.isArray(n.transactions)}catch(e){ok=false}
+   let ok=false;try{const n=normalizeData(JSON.parse(JSON.stringify(obj)),true);ok=!!n&&Array.isArray(n.accounts)&&Array.isArray(n.transactions)}catch(e){ok=false}
    add("保存","壊れたデータ（"+label+"）でも起動相当で壊れない",ok,"");
   });
   reset(10000);
@@ -13238,7 +13234,7 @@ async function auditReal200Check(){
   reset(10000);
   test.transactions=[{id:"up1",type:"income",date:D,amount:5000,accountId:"bank",categoryId:"inc0",memo:"更新前",deletedAt:null}];
   const beforeUpdate=backupJSON();
-  const afterUpdate=normalizeData(JSON.parse(beforeUpdate).data);
+  const afterUpdate=normalizeData(JSON.parse(beforeUpdate).data,true);
   add("保存","更新前バックアップから記録が戻る",afterUpdate.transactions.length===1&&afterUpdate.transactions[0].memo==="更新前","");
   /* 監査が実際の復元経路を通っても、結果ポップアップを画面に残さない。
      旧形式復元で初期フォルダが増えて「件数が違います」が出ていた再発防止 */
@@ -13280,7 +13276,13 @@ async function auditReal200Check(){
    ghLink=async()=>({content:b64enc(JSON.stringify({format:"other-app-backup",data:{}})),sha:"y"});
    alerts=[];
    await cloudRestore();
-   add("保存","my-data復元で別アプリの内容は止まり記録が変わらない",JSON.stringify(test.transactions)===__beforeRestore&&alerts.some(m=>m.includes("バックアップファイルではありません")),alerts[0]||"");
+   const __restoreReject=JSON.stringify(test.transactions)===__beforeRestore&&alerts.some(m=>m.includes("バックアップファイルではありません"));
+   const __goodBackup=backupJSON();
+   ghLink=async()=>({content:b64enc(__goodBackup),sha:"z"});
+   alerts=[];const __origConfirm2=window.confirm;window.confirm=()=>true;await cloudRestore();window.confirm=__origConfirm2;
+   const __restoreOk=data!==test&&JSON.stringify(data.transactions)===__beforeRestore&&data.linkKey==="audit-cloud-key";
+   data=test;
+   add("保存","my-data復元で別アプリの内容は止まり記録が変わらない",__restoreReject&&__restoreOk,"拒否と正常復元の両方（鍵は端末のものを保持）");
    const __lsLinkSave=(()=>{try{return localStorage.getItem("mylife-link-key")}catch(e){return null}})();
    try{localStorage.removeItem("mylife-link-key")}catch(e){}
    test.linkKey="";test.cloudBackupCycleDays=1;test.cloudBackupHour=0;test.lastCloudBackupAt="";
@@ -14442,6 +14444,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.375","残り5件をまとめて進めた。1.エラー記録50件の原因対策：監査のテスト用壊れたデータが本物のエラー記録に混ざっていたため、監査・テスト経路の正規化では記録しない形にし、起動時に修復した記録は保存して次回同じ除外を繰り返さないようにし、同じ内容のエラーは件数でまとめるようにした。2.復元の実地確認：my-data復元の正常経路（取得→件数・照合番号検査→確認→置き換え→鍵は端末のものを保持）を監査の既存検査の中で実動作確認する形にした（実機での復元は未確認）。3.CSS整理：重複していたシート指定2件と一覧指定1件を削除し、important61→57、直書きカラーの上限も実数に合わせて124→123に下げた。基準指紋は73c62b80-278→0d8602ba-278で、Lint上限を下げるのみの変更で緩めていない。4.コード整理：アイコン色の重複表を1つに統一した。5.例外9・10・12は理由が今も成り立つため据え置き。機能・データ構造・保存形式は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.374","実機自動監査フルの機械チェックFAIL3件を直した。ウィジェット画面の閉じるをsticky吸着にしたことで、ドックタブの内容の最後のボタン（◯ボタンだけにする／初期設定に戻す）と重なっていた。吸着をやめ、画面高さ固定の縦並びにして内容だけを内部スクロールさせる形にし、閉じるは通常配置で下ドック直上に置いた。監査の判定も、sticky指定の確認から、内容スクロール分離と閉じる通常配置・高さ控除96px以上の確認へ置き換えた。基準は緩めておらず、件数基準・基準指紋は不変。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.373","実機自動監査フルの機械チェックFAIL13件を直した。ウィジェット画面では画面タイトル「ウィジェット」をヘッダーの入口と誤判定していたため、入口判定はヘッダーのボタンだけを見る形に是正した（ボタン2個・版下3桁・監査のみの判定は従来どおり）。ドックタブで閉じるが下ドックと重なっていたため、閉じるをドック直上に吸着（sticky）させ、監査でもその指定を判定するようにした。バックアップ画面の「消す」は赤文字と薄グレーの組み合わせでコントラスト4.29だったため、削除ボタンの背景を白（夜はカード色）にした。文字大の半端な改行3件は、ボタン行が狭い時は折り返して2段にする形にし、接続テストと買い物を取り込むは縦に並べ、依頼文コピーの文言を短くした。基準は緩めておらず、件数基準・基準指紋は不変。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.372","設定まわりを整理した。設定の中にあったバックアップと復元の操作（専用ページと重複）をなくし、設定からは通知設定とバックアップと復元の入口だけにした。バックアップの操作は専用ページに一本化し、連携の鍵（買い物メモ・my-data用）も通知設定の詳細設定からバックアップと復元ページへ移した（接続テスト・買い物を取り込むも同じ場所）。バックアップページにあったカスタム祝日は設定の予定・祝日へ移し、カテゴリ管理6件は1つの項目にまとめた。バックアップのお知らせとお気に入りからは専用ページへ直接行く。機能・データ構造・保存形式は変更なし。静的検査に設定整理の判定を追加した（件数基準・基準指紋は不変）。実機の見た目は未確認"],
