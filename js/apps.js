@@ -139,7 +139,7 @@ function swipeJudge(s,e,width){
  if(Math.abs(dx)<SWIPE_MIN_X)return 0;
  if(Math.abs(dx)<Math.abs(dy)*1.6)return 0; /* 縦スクロール寄り */
  if(e.t-s.t>SWIPE_MAX_MS)return 0;
- return dx>0?1:-1;
+ return dx>0?0:-1;
 }
 let swipeStart=null;
 function swipeTouchStart(ev){
@@ -281,7 +281,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.489";
+const APP_VERSION="v10.40.490";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
