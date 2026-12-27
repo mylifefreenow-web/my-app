@@ -176,7 +176,7 @@ if(!text&&!titleInput){toast("メモの内容を入力してください");if(ti
 const firstLine=text.split(/\n/)[0].trim();
 const memoTitle=titleInput||firstLine.slice(0,40)||("クイックメモ "+dateLabel(today()));
  const fid=defaultNoteFolderId();
- data.notes.push({id:uid(),folderId:fid,title:memoTitle.slice(0,80),body:text,html:"",kind:"note",items:[],
+ data.notes.push({id:uid(),folderId:fid,title:memoTitle.slice(0,80),body:text,html:esc(text).replace(/\n/g,"<br>"),kind:"note",items:[],
   stars:0,pinned:false,archived:false,locked:false,tags:[],color:"",catId:"",
   sortOrder:nextMemoSortOrder(fid),updatedAt:Date.now(),deletedAt:null,due:"",dueTime:"",todoDone:false});
  ui.homeQuickMemoDraft="";ui.homeQuickMemoTitle="";markStage(76);save();toast("メモに保存しました");render();
