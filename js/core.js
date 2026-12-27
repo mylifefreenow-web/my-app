@@ -1,3 +1,4 @@
+const SWIPE_W=164;
 "use strict";
 /* MY LIFE 作り直し版 — 単一ファイル / 基本データはlocalStorageに保存。
    天気機能を使う場合のみ、設定した都道府県・市区町村を外部の天気サービス（Open-Meteo）へ送る。 */
