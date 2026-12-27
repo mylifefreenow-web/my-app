@@ -47,7 +47,7 @@ function memoMainHTML(){
  const trashCount=memoTrashItems().length;
  h+='<div class="mm-fixed-bottom">';
  h+='<div class="mm-toolbar mm-toolbar-slim">'
-  +'<button class="btn" onclick="memoBack()"'+(!curId&&!q?" disabled":"")+'>‹ 戻る</button></div>';
+  +'<button class="btn" onclick="memoBack()">‹ 戻る</button></div>';
  /* v10.8.0: 食事・運動と同じく、下の＋から何を追加するか選ぶ */
  h+='<div class="app-bottombar">'
   +'<button type="button" class="btn todo-addbtn" aria-label="'+(isListPage?"リストを追加":"メモ・リスト・フォルダを追加")+'" onclick="openMemoAdd()">＋</button>'
