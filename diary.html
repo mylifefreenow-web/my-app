@@ -263,6 +263,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible{
 ・版番号とSHA256は全ファイル分を一覧にし、更新判定と監査もそれを見る。
 ・「モコappへ」の「単一index.htmlを維持」は、分割を決めた時点で書き換える。</pre>
 </div>
+<div class="card" id="split-opinion-deepseek">
+<h2>分割仕様書への意見：DeepSeek（2026/12/27）</h2>
+<p>memo.jsをmemo/todo/contactsに分ける、SHA256比較対象を明記、監査は静的＋jsdom動的の両方、版番号の正本と?v=統一、screens.css肥大化対策、旧版は/legacy/へ退避。全文はまりおさんの中継文を仕様書の「みんなの意見」に要約反映済み。</p>
+</div>
 <div class="card" id="split-spec">
 <h2>MY LIFE ファイル分割 仕様書（2026/12/27）</h2>
 <pre style="white-space:pre-wrap"># MY LIFE ファイル分割 仕様書
@@ -283,7 +287,9 @@ button:focus-visible,a:focus-visible,summary:focus-visible{
 - js/schedule.js：予定・カレンダー・祝日
 - js/meal.js：食事・運動・体重・睡眠
 - js/money.js：家計簿・小口現金・返済・引き落とし
-- js/memo.js：メモ・Todo・連絡帳・ゴミ箱
+- js/memo.js：メモ・ゴミ箱
+- js/todo.js：Todo
+- js/contacts.js：連絡帳
 - js/settings.js：設定・バックアップ・通知・連携
 - js/audit.js：自動監査・基準指紋・監査室
 - js/history.js：更新履歴
@@ -312,19 +318,22 @@ button:focus-visible,a:focus-visible,summary:focus-visible{
 2. 現在の公開版を取り直してベースラインにする
 3. 中身を変えずに分類どおり分割する
 4. jsdom実動作＋自動監査フルでFAIL0を確認する
-5. GitHubへ公開し、取り直してSHA256一致を確認する
+5. GitHubへ公開し、公開後の取得ファイルと手元ファイルのSHA256が一致するか確認する
 6. ZIPを添付して完了報告する。実機確認は未確認と明記する
 7. 分割後にファイルごとの内部掃除（未使用削除・共通化）を進める
 
 ## 注意
 - 読み込み順を間違えると起動しない。順序は core → 各画面 → audit の順を基本とする
 - インラインハンドラ（onclick等）はグローバル関数のまま維持する
-- 監査の静的検査は全ファイルを対象にするよう追随させる
-- 旧版（単一HTML）は戻せるよう残す
+- 監査は静的検査＋jsdom動的検査の両方を全ファイル対象に追随させ、&lt;script src&gt; 読み込み対応を確認する
+- 旧版（単一HTML）は /legacy/ に退避し公開対象外にする
+- 版番号の正本は index.html 内の定数とし、更新時は全ファイルの ?v= を同じ値に揃える
+- css/screens.css は肥大化したら画面ごとに分ける。まず2分割で始める理由は、元の並び順を保つため
 - 会議室（diary.html）は対象外。MY LIFEのみ
 
 ## みんなの意見
 - Claude（2026/12/27）：boot.jsを最後に読む、元の並び順のまま切り分けて一致比較、復元はGitHubへ戻す形に書き直し復元テスト追加、全ファイル1コミット公開、SHA256一覧、会議室の「単一index.htmlを維持」を分割決定時に書き換える。
+- DeepSeek（2026/12/27）：memo.jsをmemo/todo/contactsに分割、SHA256比較対象を明記、監査は静的＋動的両方、版番号の正本と?v=統一、screens.css肥大化対策、旧版は/legacy/へ。
 </pre>
 </div>
 <h2 data-tag="past">過去の記録（冒頭の旧説明）</h2>
