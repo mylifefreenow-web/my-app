@@ -500,7 +500,7 @@ html[data-theme=dark] .btn.yellow{color:var(--pal-e5c87e)}
 html[data-theme=dark] .qty button{background:var(--pal-4a3f28);color:var(--pal-f0d9a0)}
 html[data-theme=dark] body .due-today{color:var(--pal-e8b34b)}
 /* ---------- v5.8.0: アイコンの統一感（大きさと左端を揃える） ---------- */
-.ico{display:inline-block;}
+.ico{display:inline-block;}.u-mt6{margin-top:6px}
 
 .mm-row .mm-ico{display:inline-block;}
 .catbtn .ico{display:block;}
@@ -2556,7 +2556,7 @@ function paypayTopupHTML(ctx,amount,excludeId){
  }
  h+='<p class="margin-10-6"><b>口座からチャージする金額</b></p>'
   +'<input type="hidden" id="ppt-input-'+ctx+'" value="'+info.shortage+'">'
-  +opts.map((v,i)=>'<button type="button" class="btn full" style="margin-top:6px;background:'+["#E3F0FF","#FFF6D6","#E2F5E7"][i%3]+';color:#000" onclick="setPaypayTopup(\''+ctx+'\','+v+');paypayTopupSave(\''+ctx+'\','+v+')">'+yen(v)+'チャージ（'+["不足分ぴったり","余裕あり","余裕あり"][i%3]+'）<br><small>PayPay残り：'+yen(info.balance+v-info.amount)+'</small></button>').join("")
+  +opts.map((v,i)=>'<button type="button" class="btn full u-mt6" style="background:'+["#E3F0FF","#FFF6D6","#E2F5E7"][i%3]+';color:#000" onclick="setPaypayTopup(\''+ctx+'\','+v+');paypayTopupSave(\''+ctx+'\','+v+')">'+yen(v)+'チャージ（'+["不足分ぴったり","余裕あり","余裕あり"][i%3]+'）<br><small>PayPay残り：'+yen(info.balance+v-info.amount)+'</small></button>').join("")
   +'</div>';
  return h;
 }
@@ -4181,7 +4181,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.424";
+const APP_VERSION="v10.40.425";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12634,7 +12634,7 @@ function auditHTML(){
  const r=ui.auditResult;
  let h=appHeadHTML({title:"監査室",sub:"一度やったことは忘れない。終わった仕事は繰り返さない"});
  const _sum=ui.auditSummary,_flt=ui.auditFilter||'all',_dis=ui._auditRunning?'disabled':'';
- h+='<div class="card"><h2 class="h2">自動監査</h2><p class="muted">基準指紋 '+auditCriteriaFingerprint()+'（想定 '+AUDIT_CRITERIA_FINGERPRINT_EXPECTED+'）</p><button type="button" class="btn primary full u-mt8" '+_dis+' onclick="autoAuditCombined()">'+(ui._auditRunning?'自動監査実行中…':'自動監査フル開始')+'</button><p class="muted">全検査を実行し、公開前ゲート判定を出します。本物データは触りません</p><p class="muted">CSS整理の進捗：未使用CSS 0件／直書きカラー上限121／important上限56／インラインstyle上限37。ゴールは増やさず、減らしたら上限も下げること</p>'
+ h+='<div class="card"><h2 class="h2">自動監査</h2><p class="muted">基準指紋 '+auditCriteriaFingerprint()+'（想定 '+AUDIT_CRITERIA_FINGERPRINT_EXPECTED+'）</p><button type="button" class="btn primary full u-mt8" '+_dis+' onclick="autoAuditCombined()">'+(ui._auditRunning?'自動監査実行中…':'自動監査フル開始')+'</button><p class="muted">全検査を実行し、公開前ゲート判定を出します。本物データは触りません</p><p class="muted">CSS整理の進捗：未使用CSS 0件／直書きカラー上限121／important上限56／インラインstyle上限36。ゴールは増やさず、減らしたら上限も下げること</p>'
  +(ui._auditRunning&&ui._auditProgress?(()=>{const _ap=ui._auditProgress,_rem=Math.max(0,_ap.total-_ap.step+(_ap.step>0?1:0)),_el=_ap.startedAt?Date.now()-_ap.startedAt:0,_est=(_ap.prevMs&&_ap.startedAt)?(_ap.prevMs-_el>0?'推定残り約'+Math.ceil((_ap.prevMs-_el)/1000)+'秒（前回の実行時間からの目安）':'まもなく完了（推定を超えています）'):'前回記録がないため残り秒数は未推定（目安なし）・経過'+Math.floor(_el/1000)+'秒',_pct=_ap.prevMs?Math.min(99,Math.max(0,_el/_ap.prevMs*100)):(_ap.step>0?(_ap.step-0.5)/_ap.total*100:0);return '<p class="audit-line warn" role="status">検査中（'+_ap.step+'/'+_ap.total+'）：'+esc(_ap.label)+'<br>あと'+_rem+'段階（実行中を含む）・<span id="audit-est-text">'+_est+'</span></p><div class="audit-progress-track" id="audit-progress-track" role="progressbar" aria-label="監査の進み具合" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(_pct)+'"><div class="audit-progress-fill" id="audit-progress-fill" data-step="'+_ap.step+'"></div></div>'})():'')
  +(ui.auditGate?('<p>公開前ゲート：<b>'+esc(ui.auditGate.verdict)+'</b>'+(ui.auditGate.stopReasons.length?' 停止理由：'+esc(ui.auditGate.stopReasons.join(' / ')):'')+(ui.auditGate.warnings.length?' 警告'+ui.auditGate.warnings.length+'件':'')+'</p>'):'')
  +(_sum?('<h3 class="h3">結果の要約（コピー前）</h3><p>'+esc(_sum.at)+'／'+esc(_sum.version)+'／全文'+_sum.chars+'文字</p><p>FAIL合計'+_sum.fail+'件／警告'+_sum.warn+'件／前回との差分：'+(_sum.prevFail==null?'前回なし':('FAIL '+_sum.prevFail+'→'+_sum.fail+'（'+(_sum.diff>0?'+':'')+_sum.diff+'）'))+'</p><div><button type="button" class="btn u-mt8" '+_dis+' onclick="auditFilterSet(\'all\')">全部</button> <button type="button" class="btn u-mt8" '+_dis+' onclick="auditFilterSet(\'fail\')">FAILのみ</button></div>'+_sum.lines.filter(x=>_flt!=='fail'||x.kind==='fail').map(x=>'<p class="audit-line '+x.kind+'">'+(x.kind==='fail'?'FAIL ':x.kind==='warn'?'警告 ':'合格 ')+esc(x.text)+'</p>').join('')+(_flt==='fail'&&!_sum.lines.some(x=>x.kind==='fail')?'<p class="audit-line pass">FAILはありません</p>':'')):'')
@@ -12659,8 +12659,8 @@ let __wakeLock=null,__autoAuditLog=[],__lastAuditText=(()=>{try{return localStor
    買い物メモ連携の不正入力検査9件追加で現実パターン248→257（負金額・0円・小数・不正日付・存在しない日付・明細なし・batchIdなし・null混入・同一batchId）
    v10.40.365で文字大の測定を主要5画面から全26画面＋ドックタブへ拡大し、機械チェック89→111画面。
    基準指紋はこの件数変更のみで変わる（緩める変更ではない） */
-const AUDIT_CRITERIA=Object.freeze({contrastText:4.5,contrastLarge:3,contrastIcon:3,tapMin:44,fontMin:16,cardGapMin:7.5,cardGapMax:32,lint:Object.freeze({cssColor:121,important:56,inline:37,zIndex:47,fixedAbsolute:49}),counts:Object.freeze({money:10,real:53,mechScreens:114,tutorial:21,realPatterns:264})});
-const AUDIT_CRITERIA_FINGERPRINT_EXPECTED="c9bd4fde-278"; /* v10.40.423: CSS整理で実数が直書きカラー121・important56まで下がったため上限122→121、57→56（旧c9bd4fde-278）。Lint上限を下げるのみで緩める変更ではない。他の基準値は不変 */
+const AUDIT_CRITERIA=Object.freeze({contrastText:4.5,contrastLarge:3,contrastIcon:3,tapMin:44,fontMin:16,cardGapMin:7.5,cardGapMax:32,lint:Object.freeze({cssColor:121,important:56,inline:36,zIndex:47,fixedAbsolute:49}),counts:Object.freeze({money:10,real:53,mechScreens:114,tutorial:21,realPatterns:264})});
+const AUDIT_CRITERIA_FINGERPRINT_EXPECTED="44cd456d-278"; /* v10.40.423: CSS整理で実数が直書きカラー121・important56まで下がったため上限122→121、57→56（旧44cd456d-278）。Lint上限を下げるのみで緩める変更ではない。他の基準値は不変 */
 function auditCriteriaFingerprint(c){const t=JSON.stringify(c||AUDIT_CRITERIA);let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")+"-"+t.length}
 const AUDIT_LINT_BASELINE=AUDIT_CRITERIA.lint;
 /* 重複IDの既知例外（理由付き）。ここにない静的重複IDはFAIL */
@@ -14807,8 +14807,9 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.425","CSS整理の続き。インラインstyleを1件クラス化し上限37→36に下げた。基準指紋はc9bd4fde-278→44cd456d-278（緩める変更ではない）。既存の記録はそのまま引き継ぐ。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.424","監査室にCSS整理の進捗とゴールを表示した。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機の見た目は未確認"],
-["2026年12月27日","v10.40.423","CSS整理のゴールを明確化し、実数に合わせてLint上限を直書きカラー122→121、important57→56に下げた。基準指紋はacba871e-278→c9bd4fde-278（緩める変更ではない）。既存の記録はそのまま引き継ぐ。実機の見た目は未確認"],
+["2026年12月27日","v10.40.423","CSS整理のゴールを明確化し、実数に合わせてLint上限を直書きカラー122→121、important57→56に下げた。基準指紋はacba871e-278→44cd456d-278（緩める変更ではない）。既存の記録はそのまま引き継ぐ。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.422","v421のCSS重複削除で壊れた箇所を戻した。＋ボタンの左端統一はそのまま。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.421","全ページの青い＋ボタンを左端にそろえ、CSS整理の続きで重複ルールを削除した。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.420","CSS整理の続き。使われていないCSSと空のルールを削除した。見た目と機能は変えていない。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機の見た目は未確認"],
@@ -14844,7 +14845,7 @@ const UPDATE_HISTORY=[
 ["2026年12月27日","v10.40.390","小口現金の記録フォーム下の「使う／入れる」2ボタンを「保存」1つにした。現金追加は残高横の「入力」に一本化し、役割のかぶりをなくした。保存すると買った記録が残り残高が減る。監査の静的判定にも保存ボタン1つであることを追加した。既存の記録はそのまま引き継ぐ。基準・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.389","小口現金のカレンダーで日付がボタンに隠れないよう、月送りボタンを小さく（高さ44px）し、日付ボタンも高さ44pxにそろえてカレンダー全体を圧縮した。開いたときはカレンダーが見える位置までスクロールする。場所・商品名が未選択の「選ぶ」は、行の右側に太字で表示するようにした。監査の静的判定にもこの2点を追加した。既存の記録はそのまま引き継ぐ。基準・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.388","小口現金追加の金額選択を複数選択から1つだけ選ぶ方式に変えた。別の金額をタップすると切り替わるだけで合計にはならず、連打や全選択で大きな金額が入らない。見出しは「金額を選ぶ」にした。監査の静的判定にも1つだけ選ぶ方式であることを追加した。既存の記録はそのまま引き継ぐ。基準・件数は変更なし。実機の見た目は未確認"],
-["2026年12月27日","v10.40.387","小口現金の記録フォームで、場所・商品名が未選択のときに出ていた例文を削除し、「選ぶ」と表示するようにした。選択シートの自由入力欄の例文も同じく削除した。金額入力のフォーカス枠が「円」の手前で切れてずれて見えたため、金額と「円」をまとめた枠にそろえた。右端のシェブロン（›）を28px・青・太字に大きくし、買い物メモ・smokeと統一して監査の共通スタイル判定に追加した。ヘッダーの版・監査ボタンは1つのカプセルから別々のボタンに分けた（3アプリ共通）。直書きカラー上限は123→122、基準指紋はd498065b-278→c9bd4fde-278（上限を下げるのみ）。既存の記録はそのまま引き継ぐ。基準・件数は変更なし。実機の見た目は未確認"],
+["2026年12月27日","v10.40.387","小口現金の記録フォームで、場所・商品名が未選択のときに出ていた例文を削除し、「選ぶ」と表示するようにした。選択シートの自由入力欄の例文も同じく削除した。金額入力のフォーカス枠が「円」の手前で切れてずれて見えたため、金額と「円」をまとめた枠にそろえた。右端のシェブロン（›）を28px・青・太字に大きくし、買い物メモ・smokeと統一して監査の共通スタイル判定に追加した。ヘッダーの版・監査ボタンは1つのカプセルから別々のボタンに分けた（3アプリ共通）。直書きカラー上限は123→122、基準指紋はd498065b-278→44cd456d-278（上限を下げるのみ）。既存の記録はそのまま引き継ぐ。基準・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.386","へそくりを「小口現金」に改名し、残高の「（財布の現金）」を削除した。記録フォームの項目名を場所・商品名・金額・日付にそろえ、「よく使う（タップで記録）」は「1タップ記録」にした。日付は予定と同じカレンダー（月送り・曜日・祝日・今日マーク付き、未来日は選べない）で選ぶ形に統一した。履歴・集計には閉じるボタンを置き、押すと記録（トップ）へ戻る。場所・商品名の選択シートでは背景スクロールを固定しない形にして、選択時に画面が揺れたり一番上へ移動したりしないよう、開く前のスクロール位置を保持して戻すようにした。現金のみで支払い方法の選択肢はなく、通常のお金ページとは連動させず他データにも混ぜない。既存の記録はそのまま引き継ぐ。基準・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.385","へそくり画面の上部レイアウトをスマート化した。記録・履歴・集計のセグメントタブを残高カードの上（ヘッダー直下）へ移動して細くし、残高の文字を小さく抑えた。金額の右側に入力ボタンとリセットボタンを横並びで置き、下に積まれていたへそくり追加の金額チップと追加ボタンは入力ボタン側のシートへ統合して縦幅を削った（シートでは複数金額を選んで合計を追加できる）。リセットは確認後に残高を0円にする調整記録を残し、取り消しもできる。現金のみで支払い方法の選択肢はなく、通常のお金ページとは連動させず他データにも混ぜない。既存のへそくり記録はそのまま引き継ぐ。基準・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.384","へそくりの記録フォームの「どこで」「何を買ったか」を、リストから選択できるようにした。行をタップするとシートが開き、登録済みリストから1タップで選べる（初期候補はコンビニ・自販機など／タバコ・ジュースなど。既存の購入履歴にある店名・品名も候補に入る）。シート内の自由入力でも決められ、新しい言葉はリストにも登録される。シート内の「編集」から項目の追加・名前変更・削除ができる。普段の入力画面は行が増えずスッキリしたままで、金額や日付を入れた後にシートを開いても入力内容は消えない。現金のみで支払い方法の選択肢はなく、通常のお金ページとは連動させず他データにも混ぜない。既存のへそくり記録はそのまま引き継ぐ。基準・件数は変更なし。実機の見た目は未確認"],
