@@ -442,7 +442,7 @@ function closeExAdd(){ui.exAddOpen=false;render()}
 function pickExKind(kind){ui.exAddOpen=false;openExForm(kind)}
 function exAddSheetHTML(logs){
  const inner='<p class="muted u-mb12" >どの運動を記録しますか？'+helpBtn("exerciseKind")+"</p>"+helpBox("exerciseKind")
-  +'<div class="grid2">'+[["cardio","🏃","有酸素","#3da97c"],["strength","🏋️","筋トレ","#d96a63"]]
+  +'<div class="grid2">'+[["cardio","🏃","有酸素","#3da97c"],["strength","🏋️","筋トレ","#c05a55"]]
    .map(([kind,icon,name,color])=>{
     const ks=logs.filter(e=>e.kind===kind);
     const kcal=ks.reduce((sum,e)=>sum+(e.kcal||0),0);

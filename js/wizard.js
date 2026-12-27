@@ -92,7 +92,7 @@ function saveDraft(){
 }
 
 /* ---------- かんたん入力段階フォーム ---------- */
-const WIZ_CATS=[["schedule","予定","#8a76d6"],["meal","食事","#3da97c"],["exercise","運動","#d96a63"],["finance","お金","#d3ae4e"],["memo","メモ","#3d9dbd"],["todo","Todo","#d3ae4e"],["contact","連絡帳","#d97bb5"]];
+const WIZ_CATS=[["schedule","予定","#8a76d6"],["meal","食事","#3da97c"],["exercise","運動","#c05a55"],["finance","お金","#d3ae4e"],["memo","メモ","#3d9dbd"],["todo","Todo","#d3ae4e"],["contact","連絡帳","#d97bb5"]];
 function wizCatFromText(text){
  const t=String(text||"").replace(/[\s　、。！!？?]/g,"");
  const map={schedule:["予定","スケジュール"],meal:["食事","ご飯","ごはん","ランチ"],exercise:["運動","筋トレ","有酸素","軽作業"],finance:["家計簿","銀行","お金","収入","支出","レシート","引き落とし","返済"],memo:["メモ"],todo:["todo","Todo","TODO","やること"],contact:["連絡帳","連絡先"]};
@@ -121,7 +121,7 @@ function wizSteps(){
    .concat(aliveFolders("memo").map(f=>({id:f.id,label:folderPath(f.id),color:"#d3ae4e"})));
  if(w.cat==="schedule"){
   steps.push({key:"date",q:"いつの予定？",type:"date",options:[
-    {id:today(),label:"今日",color:"#d96a63"},{id:addDays(today(),1),label:"明日",color:"#d3ae4e"},
+    {id:today(),label:"今日",color:"#c05a55"},{id:addDays(today(),1),label:"明日",color:"#d3ae4e"},
     {id:addDays(today(),2),label:"明後日",color:"#d3ae4e"},{id:addDays(today(),7),label:"来週",color:"#3da97c"}]});
   steps.push({key:"time",q:"何時から？時を選んでね（分は+15分などで足せるよ。なしでもOK）",type:"time"});
   if(a.time)steps.push({key:"endTime",q:"何時まで？終わりの時を選んでね（なしでもOK）",type:"time",optional:true});
@@ -136,17 +136,17 @@ function wizSteps(){
  }
  if(w.cat==="meal"){
   steps.push({key:"date",q:"いつの食事？",type:"choice",options:[
-    {id:today(),label:"今日",color:"#d96a63"},{id:addDays(today(),-1),label:"昨日",color:"#d3ae4e"}]});
+    {id:today(),label:"今日",color:"#c05a55"},{id:addDays(today(),-1),label:"昨日",color:"#d3ae4e"}]});
   steps.push({key:"type",q:"どの食事？",type:"choice",
     options:MEAL_TYPES.map(([id,label])=>({id,label,color:"#3da97c"}))});
   steps.push({key:"items",q:"食べたものをタップしてね。セットも使えるよ。",type:"multiFood"});
  }
  if(w.cat==="exercise"){
   steps.push({key:"kind",q:"有酸素と筋トレ、どっち？",type:"choice",options:[
-    {id:"cardio",label:"有酸素",color:"#3da97c"},{id:"strength",label:"筋トレ",color:"#d96a63"}]});
+    {id:"cardio",label:"有酸素",color:"#3da97c"},{id:"strength",label:"筋トレ",color:"#c05a55"}]});
   if(a.kind)steps.push({key:"typeId",q:"種目はどれ？",type:"choice",
     options:sortByUsage(data.exTypes.filter(t=>!t.archived&&t.kind===a.kind),"exTypes")
-      .map(t=>({id:t.id,label:t.name+(t.part?"（"+t.part+"）":"")+(a.kind==="strength"?"　"+strengthLoadLabel(t):""),color:a.kind==="cardio"?"#3da97c":"#d96a63"}))});
+      .map(t=>({id:t.id,label:t.name+(t.part?"（"+t.part+"）":"")+(a.kind==="strength"?"　"+strengthLoadLabel(t):""),color:a.kind==="cardio"?"#3da97c":"#c05a55"}))});
   if(a.kind==="cardio"&&isLightWorkType(byId(data.exTypes,a.typeId)))
    steps.push({key:"minutes",q:"軽作業は何時間やった？",type:"choice",
     options:LIGHT_WORK_MINUTES.map(m=>({id:m,label:exMinutesLabel(m),color:"#3da97c"}))});
@@ -157,17 +157,17 @@ function wizSteps(){
    const loadOpts=EX_LOAD_OPTIONS.slice();
    if(prevLoad>0&&!loadOpts.includes(prevLoad))loadOpts.unshift(prevLoad);
    steps.push({key:"loadKg",q:"重量は何kg？"+(prevLoad>0?"（前回は"+prevLoad+"kg）":""),type:"number",unit:"kg",
-     options:loadOpts.map(m=>({id:m,label:(m===prevLoad?"前回 ":"")+m+"kg",color:"#d96a63"}))});
+     options:loadOpts.map(m=>({id:m,label:(m===prevLoad?"前回 ":"")+m+"kg",color:"#c05a55"}))});
    steps.push({key:"reps",q:"何回やった？（1セットの回数）",type:"choice",
-     options:[10,20,30,40,50].map(n=>({id:n,label:n+"回",color:"#d96a63"}))});
+     options:[10,20,30,40,50].map(n=>({id:n,label:n+"回",color:"#c05a55"}))});
    steps.push({key:"sets",q:"何セット？",type:"choice",
-     options:[1,2,3,4,5].map(n=>({id:n,label:n+"セット",color:"#d96a63"}))});
+     options:[1,2,3,4,5].map(n=>({id:n,label:n+"セット",color:"#c05a55"}))});
   }
  }
  if(w.cat==="finance"){
   steps.push({key:"kind",q:"お金のどれを記録する？",type:"choice",options:[
-    {id:"income",label:"収入",color:"#3da97c"},{id:"expense",label:"支出",color:"#d96a63"},
-    {id:"transfer",label:"振替",color:"#3d9dbd"},{id:"paypay",label:"PayPay",color:"#d96a63"},{id:"pasmo",label:"PASMOチャージ",color:"#3da97c"},
+    {id:"income",label:"収入",color:"#3da97c"},{id:"expense",label:"支出",color:"#c05a55"},
+    {id:"transfer",label:"振替",color:"#3d9dbd"},{id:"paypay",label:"PayPay",color:"#c05a55"},{id:"pasmo",label:"PASMOチャージ",color:"#3da97c"},
     {id:"shopping",label:"買い物カート",color:"#3da97c"},
     
     {id:"debit",label:"引き落とし日の登録",color:"#8a76d6"},
@@ -201,7 +201,7 @@ function wizSteps(){
   }
   if(a.kind==="paypay"){
    steps.push({key:"paypayKind",q:"PayPayのどれを記録する？",type:"choice",options:[
-    {id:"charge",label:"チャージを記録",color:"#d96a63"},
+    {id:"charge",label:"チャージを記録",color:"#c05a55"},
     {id:"friendOut",label:"友達に送った",color:"#8a76d6"},
     {id:"friendIn",label:"友達から受け取った",color:"#d97bb5"}]});
    if(a.paypayKind==="charge")steps.push({key:"amount",q:"PayPayにいくらチャージした？（銀行口座から）",type:"number",unit:"円",options:amtOpts});
@@ -244,13 +244,13 @@ function wizSteps(){
   steps.push({key:"title",q:"メモのタイトルは？",type:"text",placeholder:"タイトル"});
   steps.push({key:"body",q:"本文は？（任意）",type:"text",optional:true,placeholder:"本文"});
   steps.push({key:"due",q:"期限を付ける？付けるとTodoリストにも出るよ。",type:"date",optional:true,options:[
-    {id:today(),label:"今日",color:"#d96a63"},{id:addDays(today(),1),label:"明日",color:"#d3ae4e"},
+    {id:today(),label:"今日",color:"#c05a55"},{id:addDays(today(),1),label:"明日",color:"#d3ae4e"},
     {id:"",label:"期限なし",color:"#8a99b0"}]});
  }
  if(w.cat==="todo"){
   steps.push({key:"text",q:"やることは何？",type:"text",placeholder:"例：提出する"});
   steps.push({key:"due",q:"期限は？",type:"date",optional:true,options:[
-    {id:today(),label:"今日",color:"#d96a63"},{id:addDays(today(),1),label:"明日",color:"#d3ae4e"},
+    {id:today(),label:"今日",color:"#c05a55"},{id:addDays(today(),1),label:"明日",color:"#d3ae4e"},
     {id:"",label:"期限なし",color:"#8a99b0"}]});
   if(a.due)steps.push({key:"dueTime",q:"期限の時刻は？（なしでもOK）",type:"time",optional:true});
   steps.push({key:"folderId",q:"どのフォルダに入れる？",type:"choice",options:folderOpts});
@@ -612,7 +612,7 @@ function wizHTML(){
  if(step.type==="choice"||step.type==="date"){
   const opts=step.options||[];
   h+='<div class="'+(step.scroll?"scrollrow":"chips")+' mt-10">'
-   +opts.map(o=>'<button type="button" class="chip" style="--c:'+(o.color||"#d96a63")+'" onclick="wizPick(\''+o.id+'\')">'+esc(o.label)+"</button>").join("")+"</div>";
+   +opts.map(o=>'<button type="button" class="chip" style="--c:'+(o.color||"#c05a55")+'" onclick="wizPick(\''+o.id+'\')">'+esc(o.label)+"</button>").join("")+"</div>";
   if(step.type==="date"){
    h+='<div class="btns u-mt8" ><input type="date" id="wiz-date" class="field-flex-160">'
      +'</div>';
@@ -685,7 +685,7 @@ function memoSettings(){
  return s;
 }
 const MEMO_SORTS={manual:"手動",name:"あいうえお",upd:"更新順",pri:"重要度"};
-const MEMO_PALETTE=["#d96a63","#d3ae4e","#3da97c","#3d9dbd","#8a76d6","#8a99b0"];
+const MEMO_PALETTE=["#c05a55","#d3ae4e","#3da97c","#3d9dbd","#8a76d6","#8a99b0"];
 function normJP(s){return String(s||"").normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96))}
 function folderChain(id){const a=[];let cur=byId(data.folders,id),guard=0;while(cur&&guard++<50){a.unshift(cur);cur=byId(data.folders,cur.parentId)}return a}
 function inTrashFolder(id){return folderChain(id).some(f=>f.deletedAt)}

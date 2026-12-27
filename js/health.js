@@ -345,7 +345,7 @@ function finCatLabel(cat,memo){
 function chips(items,sel,fn,cls,highlightFin){
  return '<div class="chips'+(cls?" "+cls:"")+'">'+items.map(i=>{
   const e=highlightFin?finHighlightEmoji(i.name,""):"";
-  return '<button type="button" class="chip'+(sel===i.id?" on":"")+'" style="--c:'+(i.color||"#d96a63")+'" onclick="'+fn+"('"+i.id+"')\">"+(e?e+" ":"")+esc(i.name)+"</button>";
+  return '<button type="button" class="chip'+(sel===i.id?" on":"")+'" style="--c:'+(i.color||"#c05a55")+'" onclick="'+fn+"('"+i.id+"')\">"+(e?e+" ":"")+esc(i.name)+"</button>";
  }).join("")+"</div>";
 }
 /* ---------- v5.8.0: よく使う順・夜の自動ダーク・入力途中の下書き・長押しメニュー ---------- */
@@ -383,7 +383,7 @@ function applyNightTheme(now){
   if(dark){root.dataset.theme="dark";root.dataset.bgTheme="dark"}
   else if(root.dataset){delete root.dataset.theme;root.dataset.bgTheme=theme}
   const meta=document.querySelector&&document.querySelector('meta[name="theme-color"]');
-  if(meta)meta.setAttribute("content",dark?"#000000":"#eef3e4");
+  if(meta)meta.setAttribute("content",dark?"#000000":"#d3e0ee");
  }catch(e){}
 }
 function setAutoNightDark(v){

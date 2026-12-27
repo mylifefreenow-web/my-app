@@ -151,7 +151,7 @@ function timePickerHTML(curTime,hourFn,minFn,noneCall,pendingHour){
 function pickSchedTime(which,t){syncSchedInputs();ensureSchedForm();if(which==="start")ui.schedForm.time=t;else ui.schedForm.endTime=t;render()}
 function pickSchedHour(which,hh){ensureSchedForm();pickSchedTime(which,fmtTime(hh,0))}
 function pickSchedMinute(which,mm){ensureSchedForm();const cur=which==="end"?ui.schedForm.endTime:ui.schedForm.time;const p=parseTimeParts(cur);pickSchedTime(which,fmtTime(p?p.h:new Date().getHours(),mm))}
-const SCHED_COLORS=["#d96a63","#d3ae4e","#d3ae4e","#e8c15a","#3da97c","#3d9dbd","#5b9bd5","#8a76d6","#d97bb5","#8a99b0"];
+const SCHED_COLORS=["#c05a55","#d3ae4e","#d3ae4e","#d3ae4e","#3da97c","#3d9dbd","#3d9dbd","#8a76d6","#d97bb5","#8a99b0"];
 function schedFormHTML(){
  ensureSchedForm();const f=ui.schedForm;
  if(!f.endDate)f.endDate=f.date;
@@ -277,7 +277,7 @@ function deleteSchedById(id){const s=byId(data.schedules,id);if(!s||!cfm("「"+s
 
 /* ---------- 食事 ---------- */
 const MEAL_TYPES=[["breakfast","朝ご飯"],["lunch","昼ご飯"],["dinner","夜ご飯"],["snack","間食"]];
-const MEAL_META={breakfast:{icon:"🌅",short:"朝",name:"朝ごはん",color:"#e8c15a"},lunch:{icon:"🍱",short:"昼",name:"昼ごはん",color:"#d3ae4e"},dinner:{icon:"🌙",short:"夜",name:"夜ごはん",color:"#8a76d6"},snack:{icon:"🍪",short:"間食",name:"間食",color:"#3da97c"}};
+const MEAL_META={breakfast:{icon:"🌅",short:"朝",name:"朝ごはん",color:"#d3ae4e"},lunch:{icon:"🍱",short:"昼",name:"昼ごはん",color:"#d3ae4e"},dinner:{icon:"🌙",short:"夜",name:"夜ごはん",color:"#8a76d6"},snack:{icon:"🍪",short:"間食",name:"間食",color:"#3da97c"}};
 const mealTypeName=t=>(MEAL_TYPES.find(x=>x[0]===t)||[])[1]||t;
 const mealKcalOf=m=>Math.round(m.items.reduce((s,i)=>s+i.kcal*i.qty,0));
 function ensureMealForm(){if(!ui.mealForm)ui.mealForm={id:"",date:ui.mealDate,type:"lunch",items:[],photo:""}}
