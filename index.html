@@ -3876,7 +3876,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.363";
+const APP_VERSION="v10.40.364";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4248,7 +4248,7 @@ function widgetRoomHTML(){
      return '<div class="widget-preview-cell'+(ui._hlId===x.id?' cell-hl':'')+'"><div>'+iosBadge(x.id,30)+'</div>'+esc(a[2]||x.id)+'</div>'}).join("")
    +'</div></div>';
  }
- let h=appHeadHTML({title:"ウィジェット"});
+ let h='<div class="widget-room">'+appHeadHTML({title:"ウィジェット"});
  const wrTab=ui.widgetRoomTab==="dock"?"dock":"widget";
  const tabBar='<div class="flex-row-gap wr-tab"><button type="button" class="btn'+(wrTab==="widget"?" primary":"")+' flex-1" onclick="ui.widgetRoomTab=&#39;widget&#39;;render()">ウィジェット</button><button type="button" class="btn'+(wrTab==="dock"?" primary":"")+' flex-1" onclick="ui.widgetRoomTab=&#39;dock&#39;;render()">ドック</button></div>';
  h+=tabBar;
@@ -4274,7 +4274,7 @@ function widgetRoomHTML(){
  const selectors=[0,1,2,3].map(i=>{const id=dt[i]||"";return '<div class="dock-select-row"><span class="dock-select-label">'+(i+1)+'番目</span><select class="flex-1" onchange="setDockTab('+i+',this.value)"><option value=""'+(id?"":" selected")+'>なし</option>'
   +allOpts.map(o=>'<option value="'+o[0]+'"'+(o[0]===id?" selected":"")+'>'+o[1]+' '+esc(o[2])+'</option>').join("")+'</select></div>'}).join("");
  if(wrTab==="dock")h+=sec("下ドック（プレビュー）",'<div class="dock-preview-sticky">'+preview+'</div>'+selectors+'<button type="button" class="btn full u-mt10"  onclick="resetDockTabs()">初期設定に戻す</button><button type="button" class="btn full u-mt10"  onclick="dockHomeOnly()">◯ボタンだけにする</button>');
- return h+'<div class="widget-room-bottom"><button type="button" class="btn full" onclick="go(&#39;home&#39;)">閉じる</button></div>';
+ return h+'<div class="widget-room-bottom"><button type="button" class="btn full" onclick="go(&#39;home&#39;)">閉じる</button></div></div>';
 }
 function startRowDrag(ev,kind,id){
  ev.preventDefault();
@@ -13759,8 +13759,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
       if(__isRed(st.backgroundColor))fails.push(label+': ウィジェット赤タブ 閉じる '+st.backgroundColor);
       if(st.position==='fixed'||st.position==='absolute')fails.push(label+': 閉じる食い込み 閉じるが固定配置 '+st.position);
       const __cssW2=[...document.querySelectorAll('style')].map(e=>e.textContent).join('\n');
-      const __padM=__cssW2.match(/\.widget-room-bottom\{[^}]*padding-bottom:calc\((\d+)px/);
-      if(!__padM||+__padM[1]<100)fails.push(label+': 閉じる食い込み 下余白'+(__padM?__padM[1]:'なし')+'px（ドック分100px以上必要）');
+      const __roomOk=/\.widget-room\{display:flex;flex-direction:column;min-height:calc\(100dvh - env\(safe-area-inset-top\) - (\d+)px - env\(safe-area-inset-bottom\)\)\}/.exec(__cssW2);
+      if(!__roomOk||+__roomOk[1]<122)fails.push(label+': 閉じる食い込み 最小高さの控除'+(__roomOk?__roomOk[1]:'なし')+'px（ページ上下余白分122px以上必要）');
+      if(!/\.widget-room-bottom\{margin-top:auto\}/.test(__cssW2))fails.push(label+': 閉じる食い込み 閉じるが下寄せ（margin-top:auto）でない');
       if(__navW&&__overlap(__close,__navW)>4)fails.push(label+': 閉じる食い込み ドックと重なる')}}}
    /* アイコンのみ要素のコントラスト（非文字は基準3。色見本ボタンは色そのものが意味のため対象外） */
    els.forEach(e=>{const t=(e.innerText||'').trim();if(t&&!/^[←→↑↓✕×＋+−\-？?☰≡…🗑️↻🔍›‹]$/.test(t))return;
@@ -14381,6 +14382,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.364","実機監査の機械チェックFAIL2件（通常・夜のウィジェット画面ドックタブで閉じるボタンが下ドックと重なる）を修正。ドックタブは内容が短く、ヘッダーを低くしたことで閉じるが初期表示でドックの帯に入っていた。ウィジェット画面を画面高さ分の最小高さの縦並びにし、短い時は閉じるをドック直上へ寄せ、長い時は従来どおり流れる形にした（文字拡大の倍率でもずれないよう倍率の逆数を掛けた）。監査の静的判定も新しい形の照合に置き換え、重なり自体の判定は従来どおり。基準指紋は不変"],
 ["2026年12月27日","v10.40.363","ヘッダーのピル（版・ウィジェット・監査）をスリムにした。タップ44px・文字16pxは維持し、横余白8px→6px（狭い幅では4px。従来は後段CSSに上書きされて効いていなかった）、ピル同士の間隔4px→2px、文字の太さ700→600、ピル行の上余白2px→0にした。高さはタップ基準44pxが下限のため44pxのまま。監査の共通スタイル判定にスリムな余白・間隔の照合を追加（基準指紋は不変）"],
 ["2026年12月27日","v10.40.362","日付表示をヘッダーから待ち受け（ホーム画面）へ移した。ホーム最上部に「2026年（令和8年）12月27日（日）」の形（曜日だけ色付け、日曜・祝日は赤、土曜は青）と24時間表記の現在時刻を2列で表示し、分が変わったら更新する。祝日名も従来どおり出す。ヘッダーからは日付を外して低くし、機械チェックに待ち受けの日付・時刻の形式と現在時刻、ヘッダーに日付が残っていないこと、ヘッダー高さ104pxまでの判定を追加した（基準指紋は不変）"],
 ["2026年12月27日","v10.40.361","ヘッダーの版ピルをウィジェット・監査と同じ行へ移し、ピルを2段から1段にした。タイトルと重ならないよう日付はタイトル行の右で2行に折る形にし、西暦・曜日・和暦は省略していない。機械チェックのヘッダー判定もピル1段・高さ46pxまでに厳しくした（基準指紋は不変）"],
@@ -17005,7 +17007,7 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .dock-select-row{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
 .dock-select-label{font-weight:700;flex:none}
 .mm-row{content-visibility:auto;contain-intrinsic-size:auto 56px}.card-pad{padding:14px;margin-bottom:10px}.h2-m0{margin:0}.w100{width:100%}.preview-center{display:flex;justify-content:center;padding:16px}
-.widget-room-bottom{padding-bottom:calc(160px + env(safe-area-inset-bottom))}.dock-preview-sticky{position:sticky;top:calc(env(safe-area-inset-top) + 4px);z-index:60;background:var(--surface);color:var(--ink);padding:6px 0;margin-bottom:8px}
+/* ドックタブは内容が短く、閉じるが初期表示で下ドックの帯に入って重なっていた（実機FAIL）。画面高さ分の最小高さ＋margin-top:autoで、短い時は閉じるをドック直上（下余白112px分）へ寄せ、長い時は従来どおり流す。文字拡大のzoomでは100dvhが倍率分ずれるため倍率の逆数を掛けたdvhにする */.widget-room{display:flex;flex-direction:column;min-height:calc(100dvh - env(safe-area-inset-top) - 122px - env(safe-area-inset-bottom))}html[data-font-level="small2"] .widget-room{min-height:calc(116.28dvh - env(safe-area-inset-top) - 122px - env(safe-area-inset-bottom))}html[data-font-level="small"] .widget-room{min-height:calc(107.53dvh - env(safe-area-inset-top) - 122px - env(safe-area-inset-bottom))}html[data-font-level="large2"] .widget-room{min-height:calc(92.59dvh - env(safe-area-inset-top) - 122px - env(safe-area-inset-bottom))}.widget-room-bottom{margin-top:auto}.dock-preview-sticky{position:sticky;top:calc(env(safe-area-inset-top) + 4px);z-index:60;background:var(--surface);color:var(--ink);padding:6px 0;margin-bottom:8px}
 .wrap-anywhere{overflow-wrap:anywhere}
 .drawer-pin-btn{width:auto;border-radius:999px;padding:0 12px;white-space:nowrap}
 .stats-2col{grid-template-columns:repeat(2,minmax(0,1fr))}
