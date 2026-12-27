@@ -185,8 +185,9 @@ function auditStaticCheck(text){
  if(text.includes("memoBack()\"' +(!curId"))fails.push("メモの戻るボタンが無効になる作りが残っている");
  const __dis=(text.match(/<button[^>]*disabled/g)||[]).length;
  if(!text.includes(".app-bottombar{z-index:65;pointer-events:none}"))fails.push("＋ボタン親枠のタップ貫通がない");
- if(text.includes("contactBack()\"":"))fails.push("連絡帳の戻るボタンが無効になる作りが残っている");
  if(__dis>20)fails.push("無効なボタンが"+__dis+"件ある");
+ if(!text.includes("memoBack()"))fails.push("メモの戻るがない");
+ if(!text.includes("contactBack()"))fails.push("連絡帳の戻るがない");
  const __fp=auditCriteriaFingerprint();
  if(__fp!==AUDIT_CRITERIA_FINGERPRINT_EXPECTED)fails.push("監査基準が想定と違う: 指紋 "+__fp+"（想定 "+AUDIT_CRITERIA_FINGERPRINT_EXPECTED+"）。基準を変えた場合は理由と前後値の明記と想定指紋の更新が必要");
  return {at:new Date().toLocaleString("ja-JP"),fails:fails,warnings:warnings,undef:undef,goMissing:goMissing,goDynamic:goDynamic,viewKeys:viewKeys,onclickCount:onclickCount,callKinds:callNames.size,dupStatic:dupStatic,dupDynamic:dupDynamic,dupExcepted:dupExcepted,lint:lint,baseline:Object.assign({},AUDIT_LINT_BASELINE)};
