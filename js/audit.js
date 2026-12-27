@@ -1543,7 +1543,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
      if(r.width>0&&r.height>0&&Math.abs(r.width-r.height)>2)fails.push(label+': 丸←が丸くない '+Math.round(r.width)+'x'+Math.round(r.height));
      if(st.position==='fixed'&&__navW&&__overlap(__back,__navW)>4)fails.push(label+': 丸←被り ドックと重なる');
      [...document.querySelectorAll('.widget-room-bottom .btn')].forEach(e=>{if(__overlap(__back,e)>4)fails.push(label+': 丸←被り 閉じると重なる')});
-     const __cssW=[...document.querySelectorAll('style')].map(e=>e.textContent).join('\n');
+     const __cssW=(window.__auditCssText||'')+[...document.querySelectorAll('style')].map(e=>e.textContent).join('\n');
      const __bb=[...__cssW.matchAll(/\.back-fab\{[^}]*bottom:calc\((\d+)px/g)].map(m=>+m[1]);
      if(__bb.length&&__bb[__bb.length-1]<120)fails.push(label+': 丸←被り 下位置'+__bb[__bb.length-1]+'px（ドックと重なる恐れ、120px以上必要）')}
     if(__isWidgetRoom){const __close=document.querySelector('.widget-room-bottom .btn');
@@ -1552,7 +1552,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
       if(__isBlue(st.color))fails.push(label+': ウィジェット青文字 閉じる '+st.color);
       if(__isRed(st.backgroundColor))fails.push(label+': ウィジェット赤タブ 閉じる '+st.backgroundColor);
       if(st.position==='fixed'||st.position==='absolute')fails.push(label+': 閉じる食い込み 閉じるが固定配置 '+st.position);
-      const __cssW2=[...document.querySelectorAll('style')].map(e=>e.textContent).join('\n');
+      const __cssW2=(window.__auditCssText||'')+[...document.querySelectorAll('style')].map(e=>e.textContent).join('\n');
       const __roomOk=/\.widget-room\{display:flex;flex-direction:column;height:calc\(100dvh - env\(safe-area-inset-top\) - (\d+)px - env\(safe-area-inset-bottom\)\)\}/.exec(__cssW2);
       if(!__roomOk||+__roomOk[1]<96)fails.push(label+': 閉じる食い込み 高さの控除'+(__roomOk?__roomOk[1]:'なし')+'px（上余白10＋ドック78＋間隔8=96px以上必要）');
       if(!/\.widget-room-scroll\{flex:1;min-height:0;overflow-y:auto/.test(__cssW2)||/\.widget-room-bottom\{[^}]*position:(sticky|fixed|absolute)/.test(__cssW2))fails.push(label+': 閉じる食い込み 内容スクロール分離＋閉じる通常配置でない');
