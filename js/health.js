@@ -105,7 +105,7 @@ function widgetRoomHTML(){
   +(visW.length?visW.map(x=>'<div class="widget-preview-item'+((wSpan[x.id]||4)===2?' span2':' span4')+(ui._hlId===x.id?' cell-hl':'')+'"><span>'+esc((HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)+'</span><small class="widget-preview-note">簡易表示</small></div>').join(""):'<span class="widget-preview-empty">ウィジェットなし</span>')
   +'</div>';
  const dockRows=Math.max(1,Math.ceil(visApps.length/4));
- if(wrTab==="widget"&&ui._hlId)h+=sec('選択中',row('apps',ui._hlId,(HOME_APPS.find(a=>a[0]===ui._hlId)||[])[2]||ui._hlId));
+ if(wrTab==="widget"&&ui._hlId)h+=sec('選択中（十字キー）',row('apps',ui._hlId,(HOME_APPS.find(a=>a[0]===ui._hlId)||[])[2]||ui._hlId));
  if(wrTab==="widget")h+='<div id="widgetDock" class="widget-dock-fixed">'+wRow+dock+'</div>';
  if(wrTab==="widget"){
  h+=sec("ウィジェット",'<div class="widget-setting-row"><span class="widget-drag-handle">≡</span><span class="widget-setting-name">一言</span><label class="switch"><input type="checkbox" '+((data.display&&data.display.showOneWord===true)?"checked":"")+' onchange="data.display=data.display||{};data.display.showOneWord=this.checked;save();render()"><span class="track"></span></label></div>'+layout.widgets.map(x=>row("widgets",x.id,(HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)).join(""));
