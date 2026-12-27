@@ -239,7 +239,7 @@ body .todorow{background:color-mix(in srgb,var(--cat-gold) 8%,var(--surface));bo
 .qty{display:inline-flex;align-items:center;gap:8px}
 .qty button{border-radius:50%;border:0;background:var(--tint-warm);color:var(--pal-8a6d2f);font-weight:700;font-size:20px;box-shadow:0 3px 0 var(--yellow-d);cursor:pointer}
 table{width:100%;max-width:100%;border-collapse:collapse}td,th{word-break:break-word}th,td{border-bottom:1.5px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
-.toast{pointer-events:none;position:fixed;left:16px;right:16px;bottom:calc(57px + env(safe-area-inset-bottom));height:58px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0 12px;font-weight:700;text-align:center;animation:pop .2s}
+.toast{pointer-events:none;position:fixed;left:16px;right:16px;bottom:calc(57px + env(safe-area-inset-bottom));min-height:58px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:10px 16px;font-size:17px;font-weight:700;text-align:center;animation:pop .2s;border-radius:16px}
 .livebar{left:12px;right:12px;max-width:532px;z-index:15;background:var(--surface);color:var(--ink);border:2px solid var(--line);display:flex;align-items:center;gap:12px;box-shadow:0 6px 18px rgba(38,50,77,.16);animation:pop .2s}
 .livebar.kcal{border-left:6px solid var(--blue)}
 .livebar.money{border-left:6px solid var(--ok)}
@@ -2323,7 +2323,7 @@ function toast(msg,opts){
   &&/しました|できました|完了|終わった|達成|記録済み|保存済み|登録済み|おやすみなさい/.test(String(msg))){
   showSaveFailureToast();return;
  }
- if(celebrateTimer)clearTimeout(celebrateTimer);$("toast").innerHTML='<div class="toast">'+esc(msg)+"</div>";const done=/しました|できました|完了|終わった|達成|記録済み|保存済み|登録済み/.test(String(msg));celebrateTimer=setTimeout(()=>$("toast").innerHTML="",done?1000:2600)}
+ if(celebrateTimer)clearTimeout(celebrateTimer);$("toast").innerHTML='<div class="toast">'+(/しました|できました|完了|記録済み|保存済み|登録済み/.test(String(msg))?"✓ ":"")+esc(msg)+"</div>";const done=/しました|できました|完了|終わった|達成|記録済み|保存済み|登録済み/.test(String(msg));celebrateTimer=setTimeout(()=>$("toast").innerHTML="",done?1000:2600)}
 /* v4.0.0: 登録完了の小さなご褒美表示（かんたん入力の一言＋星。取り消しボタン付きも可） */
 function celebrate(msg,opts){
  if(__auditSuppressDialogs>0){__auditDialogSeen.push("celebrate:"+String(msg));return}
@@ -4181,7 +4181,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.413";
+const APP_VERSION="v10.40.414";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -14807,6 +14807,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.414","登録時のポップアップを見やすくした。文字を少し大きくし、完了メッセージに✓を付け、角丸と余白を整えた。表示時間は完了1秒・取り消し3秒のまま。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.413","スワイプをLINEと同じ左向きだけに統一した。右スワイプの完了・ピン留めは廃止。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機の感触は未確認"],
 ["2026年12月27日","v10.40.412","予定の右スワイプで完了になる動きをやめた。スワイプは左だけに統一し、スワイプ直後のタップ判定で別のボタンが押されることも防いだ。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機の感触は未確認"],
 ["2026年12月27日","v10.40.411","実機監査のFAIL9件を直した。完了チェックの色を濃くし、食べ物選択で確定ボタンとカードが重ならないよう余白を増やし、カテゴリタブの色を濃くし、食品名の半端な改行を抑えた。小口現金の静的判定の文字列も現行CSSに合わせた。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機の見た目は未確認"],
