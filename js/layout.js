@@ -183,6 +183,7 @@ const memoTitle=titleInput||firstLine.slice(0,40)||("クイックメモ "+dateLa
 }
 function homeWidgetHTML(id){
  if(id==="datetime"){
+  if(data.display&&data.display.showDateTime===false)return "";
   return '<section class="home-widget" aria-label="日付・時刻">'+homeDateTimeHTML()+'</section>';
  }
  if(id==="morning"){
