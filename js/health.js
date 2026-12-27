@@ -60,8 +60,8 @@ function widgetRoomHTML(){
      +'<button type="button" class="chip'+(idx===vis.length-1?" chip-disabled":"")+'" '+(idx===vis.length-1?"disabled":"")+' onclick="moveHomeLayoutItem(&#39;apps&#39;,&#39;'+id+'&#39;,1)">右</button></span>'
     :'<span class="chip">非表示</span>';
   }
-  let menu="";
-  if(kind==="apps"&&it.visible&&!(typeof folderOf==="function"&&folderOf(id))){
+  let menu="";/*1x1のみ*/
+  if(false&&kind==="apps"&&it.visible&&!(typeof folderOf==="function"&&folderOf(id))){
    menu='<div class="home-size-row">'+["1x1","1x2","2x2"].map(sz=>{
     const trial=JSON.parse(JSON.stringify(layout));trial.apps.find(v=>v.id===id).size=sz;
     const ok=homeLayoutFits(trial);
