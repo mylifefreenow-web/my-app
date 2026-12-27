@@ -1,3 +1,4 @@
+const AUDIT_CANON={rules:30,max:50,cats:["ルール","見た目・UI","例外","内部掃除・重複","お金・運用"],implemented:[1,3,4,5,6,7,8,9,10,12,13,14,15,16,17,18,19,20,21,23],separate:[2,11,22,24,25,26,27,28,29,30],exceptions:["調査用←ボタン"]};
 function auditHTML(){
  const r=ui.auditResult;
  let h=appHeadHTML({title:"監査室",sub:"一度やったことは忘れない。終わった仕事は繰り返さない"});
