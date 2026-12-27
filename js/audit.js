@@ -1937,7 +1937,9 @@ async function auditSha256(text){
 async function auditFetchSelf(){
  const res=await fetch(location.pathname+"?audit="+Date.now(),{cache:"no-store"});
  if(!res.ok)throw new Error("本体取得失敗 "+res.status);
- const text=await res.text();
+ let text=await res.text();
+ const refs=[...text.matchAll(/(?:src|href)="((?:css|js)\/[^"?]+)(?:\?v=[^"]*)?"/g)].map(m=>m[1]);
+ for(const ref of refs){try{const r2=await fetch(ref+"?audit="+Date.now(),{cache:"no-store"});if(r2.ok)text+="\n/* "+ref+" */\n"+await r2.text()}catch(e){}}
  if(!text.includes("MY LIFE")||!text.includes("APP_VERSION"))throw new Error("本体らしくない内容を取得");
  const m=text.match(/APP_VERSION="(v[0-9.]+)"/);
  const r=auditAnalyzeText(text,"index.html（自動取得）");
