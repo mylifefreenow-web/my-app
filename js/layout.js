@@ -268,11 +268,11 @@ function homeAppGridHTML(layout){
     return true;
   });
   sheet='<div class="card"><h3>'+esc(src[2]||"")+'とフォルダにする相手</h3>'
-   +(cands.length?cands.map(x=>{const a=HOME_APPS.find(v=>v[0]===x.id)||[];const f=folderOf(x.id);
+   +'<div class="folder-pick-grid">'+(cands.length?cands.map(x=>{const a=HOME_APPS.find(v=>v[0]===x.id)||[];const f=folderOf(x.id);
      const label=f?esc(f.name||"フォルダ")+'に追加（中身：'+f.items.map(id=>esc((HOME_APPS.find(v=>v[0]===id)||[])[2]||id)).join("・")+'）'
                   :(a[1]||"")+' '+esc(a[2]||x.id);
      return '<button type="button" class="btn full u-m4"  onclick="makeFolder(&#39;'+ui.folderPick+'&#39;,&#39;'+x.id+'&#39;)">'+label+'</button>'}).join("")
-    :'<p class="muted">選べるアイコンがありません。</p>')
+    :'<p class="muted">選べるアイコンがありません。</p>')+'</div>'
    +'<button type="button" class="btn full" onclick="ui.folderPick=null;render()">キャンセル</button></div>';
  }
  if(ui.folderOpen){
