@@ -4183,7 +4183,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.406";
+const APP_VERSION="v10.40.407";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -12254,6 +12254,7 @@ function deleteContact(id){
 /* ---------- 設定 ---------- */
 function manageListHTML(title,items,kind,plain){
  return '<details class="acc" id="manage-'+kind+'"'+(ui.openManage===kind?" open":"")+'><summary>'+title+helpBtn("categories--"+kind)+'</summary><div class="inner">'+helpBox("categories--"+kind)
+ +'<button class="btn full" onclick="addMaster(\''+kind+'\')">追加する</button>'
  +items.map(i=>'<div class="row"><span class="grow">'+'<b>'+esc(i.name)+'</b>'
    +(i.archived?' <span class="muted">（非表示）</span>':"")
    +(kind==="schedCats"&&i.countdown?' <span class="muted">'+''+'カウントダウン</span>':"")
@@ -12262,7 +12263,7 @@ function manageListHTML(title,items,kind,plain){
    +'</span><button class="btn" onclick="editMaster(\''+kind+"','"+i.id+'\')">編集</button>'
    +'<button class="btn" onclick="toggleArchive(\''+kind+"','"+i.id+'\')">'+(i.archived?"表示":"非表示")+"</button>"
    +'<button class="btn" onclick="deleteMaster(\''+kind+"','"+i.id+'\')">削除</button></div>').join("")
- +'<button class="btn full" onclick="addMaster(\''+kind+'\')">'+''+'追加する</button></div></details>';
+ +"</div></details>";
 }
 function masterArray(kind){return{incomeCats:data.incomeCats,expenseCats:data.expenseCats,foods:data.foods,exTypes:data.exTypes,schedCats:data.schedCats,mealSets:data.mealSets}[kind]}
 function masterUsed(kind,id){
@@ -14806,6 +14807,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.407","食品の登録など管理リストの「追加する」を一番上に移した。下までスクロールしなくて済む。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.406","ウィジェットとアプリの並び替えに↑↓ボタンを付けた。三本線のドラッグも反応を速くした。一言の行は固定で動かせない。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の感触は未確認"],
 ["2026年12月27日","v10.40.405","ウィジェット画面が横に揺れて右側が切れる問題を直した。横方向のはみ出しを止め、行の左の大きな余白をなくし、トグルが画面内に収まるようにした。日付・時刻はウィジェット化済みで、ここで並び替えと表示・非表示ができる。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.404","食事ページをタッチパネル風に作り直した。食品はカテゴリのタブとカードのグリッドで選び、選んだ個数はカードに大きく出る。選択リストは−／個数／＋でその場で増減でき、確定ボタンに合計kcalが出る。保存前は確認シートで内容を見てから保存する。食事トップの下に統計・食品・追加・合計の固定メニューを置いた。画像は使っていない。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の見た目は未確認"],
