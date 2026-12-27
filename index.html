@@ -3875,7 +3875,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.375";
+const APP_VERSION="v10.40.376";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -6159,6 +6159,10 @@ function homeLayout(){
  };
  const cur=(data.homeLayout&&typeof data.homeLayout==="object"&&!Array.isArray(data.homeLayout))?data.homeLayout:{};
  const layout={widgets:norm(cur.widgets,HOME_WIDGETS),apps:norm(cur.apps,HOME_APPS),maxRows:Math.min(6,Math.max(1,parseInt(cur.maxRows)||3))};
+ /* v10.40.376: 保存されていた横長サイズ（1x2/2x2）で1つだけ大きな白カードに
+    見える状態を解消するため、初回だけ全アイコンを1x1にそろえる。
+    以後にウィジェット画面で意図的に変えたサイズはそのまま残る。 */
+ if(!data._iconSizeReset376){layout.apps.forEach(x=>x.size="1x1");data._iconSizeReset376=1}
  data.homeLayout=layout;
  return layout;
 }
@@ -13948,7 +13952,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['my-data鍵未設定では動かない',String(cloudBackupDue).includes('if(!cloudBackupKey())return false')&&String(cloudBackupHTML).includes('鍵が未設定のため動きません')&&String(cloudBackupHTML).includes('hasKey')&&__srcAll.includes('連携の鍵が未設定のため自動バックアップは動きません')],
    ['設定整理・バックアップ一本化',!String(settingsHTML).includes('cloudBackupHTML()')&&!String(settingsHTML).includes('backupManualHTML()')&&String(settingsHTML).includes('通知・バックアップ')&&String(settingsHTML).includes('カテゴリ・食品・運動の管理')&&String(settingsHTML).includes('customHolidayHTML()')&&String(backupPageHTML).includes('linkKeyHTML()')&&String(backupPageHTML).includes('cloudBackupHTML()')&&!String(backupPageHTML).includes('customHolidayHTML()')&&!String(notifySettingsHTML).includes('id="link-'+'key"')&&String(goBackup).includes('backup')],
    ['my-dataバックアップ容量表示',String(cloudBackupNow).includes('data.lastCloudBackupBytes=bytes')&&String(cloudBackupNow).includes('cloudBackupSizeLabel(bytes)')&&String(cloudBackupHTML).includes('lastCloudBackupBytes')&&String(cloudBackupHTML).includes('lastLine')],
-   ['待ち受けの日付時刻・ヘッダーに日付なし',css.includes('.home-datetime{')&&String(homeHTML).includes('homeDateTimeHTML()')&&!String(appHeadHTML).includes('eraLabel')&&__srcAll.includes('function updateHomeDateTime')]
+   ['待ち受けの日付時刻・ヘッダーに日付なし',css.includes('.home-datetime{')&&String(homeHTML).includes('homeDateTimeHTML()')&&!String(appHeadHTML).includes('eraLabel')&&__srcAll.includes('function updateHomeDateTime')],
+   ['ホームアイコンは初回全て1×1にそろう',String(homeLayout).includes('_iconSizeReset376')&&String(homeLayout).includes('x.size="1x1"')]
   ];
   __common.forEach(([label,ok])=>{if(!ok)fails.push('共通スタイル: '+label+'が基準と違う')});
   warns.push('共通スタイル判定: 配色変数・主ボタン・カード角丸・ヘッダータイトル/ボタンnowrap・シート角丸/掴みバー・区切り線・トースト黒ピル・更新表示文言・監査室指紋/結果コピー・待ち受けの日付時刻とヘッダーに日付なしを静的判定（実機の見た目は未確認）')}
@@ -14444,6 +14449,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.376","ホームのアイコンを全部ONにしたとき、運動だけ大きな白カード（タップで開く）になっていたのを直した。フォルダではなく、運動のアイコンサイズに横長（1×2）が保存されていたためで、初回だけ全アイコンを1×1にそろえるようにした。以後にウィジェット画面で意図的に変えたサイズはそのまま残る。監査の静的検査にこの判定を追加した。基準・件数は変更なし。機能・データ構造・保存形式は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.375","残り5件をまとめて進めた。1.エラー記録50件の原因対策：監査のテスト用壊れたデータが本物のエラー記録に混ざっていたため、監査・テスト経路の正規化では記録しない形にし、起動時に修復した記録は保存して次回同じ除外を繰り返さないようにし、同じ内容のエラーは件数でまとめるようにした。2.復元の実地確認：my-data復元の正常経路（取得→件数・照合番号検査→確認→置き換え→鍵は端末のものを保持）を監査の既存検査の中で実動作確認する形にした（実機での復元は未確認）。3.CSS整理：重複していたシート指定2件と一覧指定1件を削除し、important61→57、直書きカラーの上限も実数に合わせて124→123に下げた。基準指紋は73c62b80-278→0d8602ba-278で、Lint上限を下げるのみの変更で緩めていない。4.コード整理：アイコン色の重複表を1つに統一した。5.例外9・10・12は理由が今も成り立つため据え置き。機能・データ構造・保存形式は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.374","実機自動監査フルの機械チェックFAIL3件を直した。ウィジェット画面の閉じるをsticky吸着にしたことで、ドックタブの内容の最後のボタン（◯ボタンだけにする／初期設定に戻す）と重なっていた。吸着をやめ、画面高さ固定の縦並びにして内容だけを内部スクロールさせる形にし、閉じるは通常配置で下ドック直上に置いた。監査の判定も、sticky指定の確認から、内容スクロール分離と閉じる通常配置・高さ控除96px以上の確認へ置き換えた。基準は緩めておらず、件数基準・基準指紋は不変。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.373","実機自動監査フルの機械チェックFAIL13件を直した。ウィジェット画面では画面タイトル「ウィジェット」をヘッダーの入口と誤判定していたため、入口判定はヘッダーのボタンだけを見る形に是正した（ボタン2個・版下3桁・監査のみの判定は従来どおり）。ドックタブで閉じるが下ドックと重なっていたため、閉じるをドック直上に吸着（sticky）させ、監査でもその指定を判定するようにした。バックアップ画面の「消す」は赤文字と薄グレーの組み合わせでコントラスト4.29だったため、削除ボタンの背景を白（夜はカード色）にした。文字大の半端な改行3件は、ボタン行が狭い時は折り返して2段にする形にし、接続テストと買い物を取り込むは縦に並べ、依頼文コピーの文言を短くした。基準は緩めておらず、件数基準・基準指紋は不変。実機の見た目は未確認"],
