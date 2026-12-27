@@ -1781,7 +1781,7 @@ details.acc.usable-acc .usable-label{font-size:20px;font-weight:700}
 .swipe-act{width:76px;min-height:44px;border:0;border-radius:14px;color:var(--pal-ffffff);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 .swipe-act.gray{background:var(--pal-636366)}.swipe-act.red{background:var(--pal-d70015)}
 .swipe-front{grid-area:1/1;position:relative;transition:transform .3s cubic-bezier(.22,1,.36,1);background:var(--bg);will-change:transform}.swipe-front.swipe-open{transform:translateX(-164px)}
-.heso-list .swipe-front{background:var(--surface)}.todoline2.swipe-front,.rowtap.swipe-front,.mealband.swipe-front{background:var(--surface)}.food-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px}.food-tab{flex:none;min-height:44px;padding:8px 16px;border:0;border-radius:999px;background:var(--ios-fill);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}.food-tab.on{background:var(--pal-0062cc);color:var(--pal-ffffff)}.food-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:2px 0 10px}.food-card{min-height:92px;border:0;border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;padding:10px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 1px 0 var(--line)}.food-card:active{transform:scale(.97)}.food-card b{font-size:16px;line-height:1.25;text-wrap:balance;overflow-wrap:anywhere}.food-card small{color:var(--sub)}.food-qty{align-self:flex-end;font-size:28px;font-weight:800;color:var(--ios-red);line-height:1}.meal-confirm-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.heso-list .swipe-front{background:var(--surface)}.todoline2.swipe-front,.rowtap.swipe-front,.mealband.swipe-front{background:var(--surface)}.food-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px}.food-tab{flex:none;min-height:44px;padding:8px 16px;border:0;border-radius:999px;background:var(--ios-fill);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}.food-tab.on{background:var(--pal-0062cc);color:var(--pal-ffffff)}.food-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:2px 0 10px}.food-card{min-height:92px;border:0;border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;padding:10px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 1px 0 var(--line)}.food-card:active{transform:scale(.97)}.food-card b{font-size:16px;line-height:1.25;text-wrap:balance;overflow-wrap:anywhere}.food-card small{color:var(--sub)}.food-qty{align-self:flex-end;font-size:28px;font-weight:800;color:var(--ios-red);line-height:1}.meal-confirm-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}.meal-confirm-row .qty{display:flex;align-items:center;gap:8px;flex:none}.meal-confirm-row .qty button{width:44px;height:44px;min-width:44px;min-height:44px;max-width:44px;max-height:44px;padding:0;flex:none;border-radius:50%;background:var(--bg);color:var(--blue);box-shadow:none;font-size:20px}.meal-confirm-row .qty b{min-width:24px;text-align:center}.meal-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.meal-confirm-actions .btn{width:100%;min-height:52px}
 body.heso-fixed-screen{overflow:hidden;height:100dvh}
 body.heso-fixed-screen .page{height:100dvh;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;padding:10px 16px calc(84px + env(safe-area-inset-bottom))}
 body.heso-fixed-screen .page>*{flex:none}
@@ -4181,7 +4181,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.415";
+const APP_VERSION="v10.40.416";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7933,7 +7933,7 @@ function mealConfirmSheetHTML(){
  const total=Math.round(f.items.reduce((a,i)=>a+i.kcal*i.qty,0));
  const inner=f.items.map((i,idx)=>'<div class="meal-confirm-row"><span class="grow u-tal"><b>'+esc(i.name)+'</b><small> '+num(Math.round(i.kcal*i.qty))+'kcal</small></span><span class="qty"><button type="button" aria-label="'+esc(i.name)+'を減らす" onclick="changeQty('+idx+',-1)">−</button><b>'+i.qty+'</b><button type="button" aria-label="'+esc(i.name)+'を増やす" onclick="changeQty('+idx+',1)">＋</button></span></div>').join("")
   +'<p class="muted">合計 '+num(total)+'kcal</p>'
-  +'<div class="formactions"><button type="button" class="btn primary full" onclick="ui.mealConfirmOpen=false;ui._mealConfirmOk=true;saveMeal(ui._mealConfirmContinue);ui._mealConfirmOk=false">この内容で保存する</button>'
+  +'<div class="formactions meal-confirm-actions"><button type="button" class="btn primary" onclick="ui.mealConfirmOpen=false;ui._mealConfirmOk=true;saveMeal(ui._mealConfirmContinue);ui._mealConfirmOk=false">この内容で保存する</button>'
   +'<button type="button" class="btn full" onclick="ui.mealConfirmOpen=false;render()">キャンセル</button></div>';
  return editSheetHTML("この内容で保存しますか？","ui.mealConfirmOpen=false;render()",inner,null,"full-select");
 }
@@ -14807,6 +14807,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.416","食事の保存確認画面のボタンを直した。−／＋を44pxの小さい丸にし、保存とキャンセルを同じ大きさで横並びにした。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.415","登録時のポップアップを小さくした。画面中央下の小さい丸い表示で、文字は16pxのまま。表示時間は完了1秒・取り消し3秒のまま。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.414","登録時のポップアップを見やすくした。文字を少し大きくし、完了メッセージに✓を付け、角丸と余白を整えた。表示時間は完了1秒・取り消し3秒のまま。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.413","スワイプをLINEと同じ左向きだけに統一した。右スワイプの完了・ピン留めは廃止。既存の記録はそのまま引き継ぐ。基準指紋・件数は変更なし。実機の感触は未確認"],
