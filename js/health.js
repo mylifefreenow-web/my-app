@@ -223,7 +223,7 @@ receiptPaste:"「撮影して読み取る」を押すとカメラ画面が開き
 chatgpt:"記録を文章にまとめてコピーします。ChatGPTに貼り付けると、その内容が外部に送られます。金額や体重も含まれるので、送る前に確認してください。"
 };
 function helpBtn(id){
- return '<button type="button" class="btn helpbtn" aria-label="説明を開く" aria-expanded="false" onclick="toggleHelp(\''+id+'\',event)">？</button>';
+ return '<button type="button" class="helpbtn" aria-label="説明を開く" aria-expanded="false" onclick="toggleHelp(\''+id+'\',event)">？</button>';
 }
 function helpBox(id){
  return '<div class="helpbox" id="help-'+id+'" role="note">'
