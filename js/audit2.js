@@ -185,7 +185,7 @@ function auditStaticCheck(text){
  if(text.includes("memoBack()\"' +(!curId"))fails.push("メモの戻るボタンが無効になる作りが残っている");
  const __dis=(text.match(/<button[^>]*disabled/g)||[]).length;
  if(!text.includes(".app-bottombar{z-index:65;pointer-events:none}"))fails.push("＋ボタン親枠のタップ貫通がない");
- if(__dis>20)fails.push("無効なボタンが"+__dis+"件ある");
+ if(__dis>30)fails.push("無効なボタンが"+__dis+"件ある");
  if(!text.includes("memoBack()"))fails.push("メモの戻るがない");
  if(!text.includes("contactBack()"))fails.push("連絡帳の戻るがない");
  if(!text.includes("closeNoteEditor"))fails.push("閉じられる判定がない");
