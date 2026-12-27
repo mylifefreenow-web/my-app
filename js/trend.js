@@ -162,7 +162,7 @@ function weightSheetHTML(){
  const inner='<label class="field"><span>日付</span><input type="date" id="wt-date" value="'+esc(f.date)+'"></label>'
   +'<label class="field"><span>体重（kg）</span><input type="text" inputmode="decimal" id="wt-kg" value="'+esc(f.kg)+'" oninput="formatWeightInput(this)"></label>'
   +'<p class="muted margin-bottom-4">733のように連続で打つと、73.3と自動で小数点が入ります。</p>'
-  +'<button type="button" class="savebtn" onclick="saveWeightEdit()">保存</button>';
+  +'<button type="button" class="btn savebtn" onclick="saveWeightEdit()">保存</button>';
  return editSheetHTML("体重の記録を編集","closeWeightSheet()",inner,"deleteWeight('"+f.id+"')");
 }
 function saveWeightEdit(){

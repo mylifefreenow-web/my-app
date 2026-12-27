@@ -65,7 +65,7 @@ function scheduleHTML(){
  h+='<div class="todo-list">'+body+"</div>";
  /* 下部：＋（左利き向けに左寄せ）とゴミ箱 */
  h+='<div class="app-bottombar">'
-  +'<button type="button" class="todo-addbtn" aria-label="予定を追加" onclick="openSchedForm()">＋</button>'
+  +'<button type="button" class="btn todo-addbtn" aria-label="予定を追加" onclick="openSchedForm()">＋</button>'
   +'<button type="button" class="todo-trashbtn" aria-label="ゴミ箱" onclick="ui.schedView=\'trash\';render()">🗑</button>'
   +"</div>";
  if(ui.schedFormOpen)h+=schedSheetHTML();
@@ -76,7 +76,7 @@ function schedSheetHTML(){
  return '<div class="app-sheet-back" onclick="closeSchedForm()"></div>'
   +'<div class="app-sheet sched-full" role="dialog" aria-label="'+(f.id?"予定を編集":"予定を追加")+'">'
   +'<div class="app-sheet-head"><button type="button" class="btn sheet-close" onclick="closeSchedForm()">‹ 戻る</button><span><b>'+(f.id?"予定を編集":"予定を追加")+'</b><small class="sub-bold-block">本日：'+esc(fullDateLabel(today()))+'</small></span></div>'
-  +schedFormHTML().replace(/<button type="button" class="savebtn"[^>]*>[^<]*<\/button>/,m=>'<div class="sheet-actions-row-16">'+(f.id?'<button type="button" class="iconbtn" aria-label="この予定を削除" onclick="deleteSched()">🗑</button>':'')+m+'</div>')+"</div>";
+  +schedFormHTML().replace(/<button type="button" class="btn savebtn"[^>]*>[^<]*<\/button>/,m=>'<div class="sheet-actions-row-16">'+(f.id?'<button type="button" class="iconbtn" aria-label="この予定を削除" onclick="deleteSched()">🗑</button>':'')+m+'</div>')+"</div>";
 }
 function openSchedForm(){const _dr=getDraft("sched");const dr=_dr&&!_dr.form.id?_dr:null;ui.schedForm=dr?JSON.parse(JSON.stringify(dr.form)):null;ui._draftRestored=dr?"sched":"";ui.schedCalTarget="start";ui.schedCalOpen=false;ensureSchedForm();ui.schedFormOpen=true;ui.schedDetail=null;ui.calMonth=ui.schedForm.date.slice(0,7);ui._focusId="sf-title";render()}
 function closeSchedForm(){markStageSave(16);clearDraft("sched");ui.schedForm=null;ui.schedFormOpen=false;ui.schedCalOpen=false;render()}
@@ -194,7 +194,7 @@ function schedFormHTML(){
  if(contact)h+='<button type="button" class="banner banner-left" onclick="openContactDetail(\''+contact.id+'\')">'+esc(contactClosureWarning(contact,f.date)||("連絡先："+contact.name+(contact.hours?"　時間："+contact.hours:"")))+"</button>";
  h+='<label class="field"><span>メモ（任意）</span><input type="text" id="sf-memo" value="'+esc(f.memo)+'"></label>';
  h+='<div class="formerr" id="sf-error" role="alert"></div>'
-  +'<button type="button" class="savebtn" onclick="saveSched()">'+(f.id?"保存":"追加")+"</button>";
+  +'<button type="button" class="btn savebtn" onclick="saveSched()">'+(f.id?"保存":"追加")+"</button>";
  return h+"</div>";
 }
 function pickSchedCat(id){syncSchedInputs();ensureSchedForm();ui.schedForm.catId=id;render()}

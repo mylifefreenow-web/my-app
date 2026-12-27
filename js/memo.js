@@ -50,7 +50,7 @@ function memoMainHTML(){
   +'<button class="btn" onclick="memoBack()"'+(!curId&&!q?" disabled":"")+'>‹ 戻る</button></div>';
  /* v10.8.0: 食事・運動と同じく、下の＋から何を追加するか選ぶ */
  h+='<div class="app-bottombar">'
-  +'<button type="button" class="todo-addbtn" aria-label="'+(isListPage?"リストを追加":"メモ・リスト・フォルダを追加")+'" onclick="openMemoAdd()">＋</button>'
+  +'<button type="button" class="btn todo-addbtn" aria-label="'+(isListPage?"リストを追加":"メモ・リスト・フォルダを追加")+'" onclick="openMemoAdd()">＋</button>'
   +"</div></div></div>";
  if(ui.memoAddOpen)h+=memoAddSheetHTML();
  return h;
@@ -371,7 +371,7 @@ function noteEditorHTML(){
    +(locked?" disabled":"")+' onchange="listToggleItem('+i+')">'
    +'<input type="text" value="'+esc(it.t)+'" '+(locked?"readonly":"")
    +' oninput="listEditItem('+i+',this.value)">'
-   +'<button class="mm-menu-btn" aria-label="削除" onclick="listDeleteItem('+i+')"'+(locked?" disabled":"")+'>✕</button></div>').join("")
+   +'<button class="btn mm-menu-btn" aria-label="削除" onclick="listDeleteItem('+i+')"'+(locked?" disabled":"")+'>✕</button></div>').join("")
    :emptyHTML("項目はまだありません。");
   h+='<div class="btns u-mt10" ><button class="btn" onclick="listUncheckAll()"'+(locked?" disabled":"")+'>すべて外す</button>'
    +'<button class="btn" onclick="listDeleteChecked()"'+(locked?" disabled":"")+'>チェック済みを削除</button></div>';
@@ -688,11 +688,11 @@ function memoArchiveHTML(){
  for(const f of folders)
   h+='<div class="mm-row"><span class="mm-name">'+esc(f.name)+"</span>"
    +'<button class="btn" onclick="toggleArchiveMemo(\'folder\',\''+f.id+'\')">解除</button>'
-   +'<button class="mm-menu-btn" onclick="openMemoMenu(\'folder\',\''+f.id+'\')">⋯</button></div>';
+   +'<button class="btn mm-menu-btn" onclick="openMemoMenu(\'folder\',\''+f.id+'\')">⋯</button></div>';
  for(const n of notes)
   h+='<div class="mm-row" onclick="openNote(\''+n.id+'\')"><span class="mm-name">'+esc(n.title||"無題のメモ")+"</span>"
    +'<button class="btn" onclick="event.stopPropagation();toggleArchiveMemo(\'note\',\''+n.id+'\')">解除</button>'
-   +'<button class="mm-menu-btn" onclick="event.stopPropagation();openMemoMenu(\'note\',\''+n.id+'\')">⋯</button></div>';
+   +'<button class="btn mm-menu-btn" onclick="event.stopPropagation();openMemoMenu(\'note\',\''+n.id+'\')">⋯</button></div>';
  return h+"</div>";
 }
 /* ---------- メモ帳の設定・カテゴリ・定番リスト・バックアップ ---------- */
@@ -857,7 +857,7 @@ function folderCardsHTML(parentId,kind){
     +(f.color?'<span class="mm-dot" style="background:'+esc(f.color)+'"></span>':"")
     +'<span class="mm-main"><span class="mm-name">'+esc(f.name)+'</span></span>'
     +((f.stars||0)?'<span class="mm-stars">'+'★'.repeat(f.stars)+'</span>':"")
-    +'<button type="button" class="mm-menu-btn" aria-label="メニュー" onclick="event.stopPropagation();openFolderEdit(\''+f.id+'\')">…</button></div>';
+    +'<button type="button" class="btn mm-menu-btn" aria-label="メニュー" onclick="event.stopPropagation();openFolderEdit(\''+f.id+'\')">…</button></div>';
   }
   return h+'</div>';
  }
@@ -1042,8 +1042,8 @@ function contactRowHTML(c,showPath){
   +(c.color?'<span class="mm-dot" style="background:'+esc(c.color)+'"></span>':"")
   +'<span class="mm-main"><span class="mm-name">'+esc((c.locked?"［ロック中］":"")+(c.name||"名前なし"))+'</span><span class="mm-meta">'+esc(meta)+'</span></span>'
   +((c.stars||0)?'<span class="mm-stars">'+"★".repeat(c.stars)+"</span>":"")
-  +(c.phone?'<a class="mm-menu-btn link-center" aria-label="電話する" title="電話する" onclick="event.stopPropagation()" href="tel:'+esc(c.phone.replace(/[^0-9+]/g,""))+'">電話</a>':"")
-  +'<button type="button" class="mm-menu-btn" aria-label="メニュー" onclick="event.stopPropagation();ui.lpMenu={kind:\'contact\',id:\''+c.id+'\'};render()">…</button></div></div>';
+  +(c.phone?'<a class="btn mm-menu-btn link-center" aria-label="電話する" title="電話する" onclick="event.stopPropagation()" href="tel:'+esc(c.phone.replace(/[^0-9+]/g,""))+'">電話</a>':"")
+  +'<button type="button" class="btn mm-menu-btn" aria-label="メニュー" onclick="event.stopPropagation();ui.lpMenu={kind:\'contact\',id:\''+c.id+'\'};render()">…</button></div></div>';
 }
 /* v10.8.0: 食事・運動と同じく、下の＋から何を追加するか選ぶ */
 function openContactPick(){ui.contactAddOpen=true;render()}

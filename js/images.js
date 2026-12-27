@@ -339,8 +339,8 @@ function memoRowHTML(entry,opts){
   +(meta?'<span class="mm-meta">'+esc(meta)+"</span>":"")+"</span>";
  const imp=isF?(item.stars||0):noteImportance(item);
  if(imp)h+='<span class="mm-stars">'+"★".repeat(imp)+"</span>";
- if(!isF&&normalizeUrl(item.url))h+='<a class="mm-menu-btn link-center" aria-label="URLを開く" title="URLを開く" href="'+esc(normalizeUrl(item.url))+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">URL</a>';
- h+='<button type="button" class="mm-menu-btn" aria-label="メニュー" onclick="event.stopPropagation();openMemoMenu('+jsArg(kind)+','+jsArg(item.id)+')">…</button></div></div>';
+ if(!isF&&normalizeUrl(item.url))h+='<a class="btn mm-menu-btn link-center" aria-label="URLを開く" title="URLを開く" href="'+esc(normalizeUrl(item.url))+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">URL</a>';
+ h+='<button type="button" class="btn mm-menu-btn" aria-label="メニュー" onclick="event.stopPropagation();openMemoMenu('+jsArg(kind)+','+jsArg(item.id)+')">…</button></div></div>';
  return h;
 }
 let memoPressTimer=null;
@@ -374,7 +374,7 @@ function hlRowHTML(entry){
  const stars=isF?(it.stars||0):noteImportance(it);
  return '<div class="hl-row"><div class="hl-main"><div class="hl-title">'+(isF?"📁 フォルダ：":"📝 ")+esc(title)+'</div>'
   +'<div class="hl-sub">'+(isF?"フォルダ":"メモ")+'重要度'+stars+'</div></div>'
-  +'<button class="hl-btn" onclick="ui.hlDetailItem={kind:\''+entry.kind+'\',id:\''+it.id+'\'};render()">詳細を見る</button></div>';
+  +'<button class="btn hl-btn" onclick="ui.hlDetailItem={kind:\''+entry.kind+'\',id:\''+it.id+'\'};render()">詳細を見る</button></div>';
 }
 function hlDetailSheetHTML(){
  const d=ui.hlDetailItem;if(!d)return "";

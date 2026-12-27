@@ -33,9 +33,9 @@ function mealBandHTML(m){
 function mealTopHTML(){
  let h=mealHeadHTML("食事","食べたものとカロリー");
  const isToday=ui.mealDate===today();
- h+='<div class="datenav"><button type="button" class="navbtn" aria-label="前の日" onclick="ui.mealDate=addDays(ui.mealDate,-1);render()">‹</button>'
+ h+='<div class="datenav"><button type="button" class="btn navbtn" aria-label="前の日" onclick="ui.mealDate=addDays(ui.mealDate,-1);render()">‹</button>'
   +'<div class="datelabel">'+dateLabel(ui.mealDate).replace('（日）','<span class="sun">（日）</span>')+(isToday?"　今日":"")+"</div>"
-  +'<button type="button" class="navbtn" aria-label="次の日" onclick="ui.mealDate=addDays(ui.mealDate,1);render()">›</button></div>';
+  +'<button type="button" class="btn navbtn" aria-label="次の日" onclick="ui.mealDate=addDays(ui.mealDate,1);render()">›</button></div>';
  if(!isToday)h+='<button class="btn full margin-tight" onclick="ui.mealDate=today();render()">今日に戻る</button>';
  const meals=alive(data.meals).filter(m=>m.date===ui.mealDate);
  const mealRemain=mealRemainingKcal(ui.mealDate,0,"");
@@ -54,7 +54,7 @@ function mealTopHTML(){
   +"</div>";
  /* v10.6.0: 予定ページと同じく、下の＋から食事の種類を選んで入力する */
  h+='<div class="app-bottombar">'
-  +'<button type="button" class="todo-addbtn" aria-label="食事を記録" onclick="openMealAdd()">＋</button>'
+  +'<button type="button" class="btn todo-addbtn" aria-label="食事を記録" onclick="openMealAdd()">＋</button>'
   +'<button type="button" class="btn" onclick="openMealStats()">📊 統計</button>'
   +'<button type="button" class="btn" onclick="openMealFoods()">🥗 食品</button>'
   +'<span class="muted">合計 '+num(mealKcalOn(ui.mealDate))+'kcal</span>'
@@ -459,9 +459,9 @@ function exerciseHTML(){
  const logs=alive(data.exLogs).filter(e=>e.date===ui.exDate&&validExLog(e));
  const isToday=ui.exDate===today();
  let h=pageHeadHTML("🏃","運動","有酸素・筋トレ");
- h+='<div class="datenav"><button type="button" class="navbtn" aria-label="前の日" onclick="ui.exDate=addDays(ui.exDate,-1);render()">‹</button>'
+ h+='<div class="datenav"><button type="button" class="btn navbtn" aria-label="前の日" onclick="ui.exDate=addDays(ui.exDate,-1);render()">‹</button>'
   +'<div class="datelabel">'+dateLabel(ui.exDate).replace('（日）','<span class="sun">（日）</span>')+(isToday?"　今日":"")+"</div>"
-  +'<button type="button" class="navbtn" aria-label="次の日" onclick="ui.exDate=addDays(ui.exDate,1);render()">›</button></div>';
+  +'<button type="button" class="btn navbtn" aria-label="次の日" onclick="ui.exDate=addDays(ui.exDate,1);render()">›</button></div>';
  if(!isToday)h+='<button class="btn full margin-tight" onclick="ui.exDate=today();render()">今日に戻る</button>';
  /* v10.7.0: 食事ページと同じく、下の＋から有酸素・筋トレを選んで入力する */
  h+='<div class="card red"><p class="muted u-m0" >この日の消費</p>'
@@ -483,7 +483,7 @@ function exerciseHTML(){
   +'<p>直近7日の1日平均消費：<b>'+num(avg7)+'kcal</b></p>'
   +'<p>直近7日の筋トレ：<b>'+st7.length+'件・合計'+num(stReps)+'回</b></p></div></details>';
  h+='<div class="app-bottombar">'
-  +'<button type="button" class="todo-addbtn" aria-label="運動を記録" onclick="openExAdd()">＋</button>'
+  +'<button type="button" class="btn todo-addbtn" aria-label="運動を記録" onclick="openExAdd()">＋</button>'
   +"</div>";
  if(ui.exAddOpen)h+=exAddSheetHTML(logs);
  return h+(ui.exFormOpen&&ui.exForm?exSheetHTML():"");

@@ -379,7 +379,7 @@ function debitSheetHTML(){
   +data.accounts.filter(a=>DEBIT_ACCOUNT_IDS.includes(a.id)&&(!a.archived||f.accountId===a.id)).map(a=>'<option value="'+a.id+'"'+(f.accountId===a.id?" selected":"")+'>'+esc(a.name)+'</option>').join("")
   +'</select></label></div>'
   +(f0.id&&f0.accountId!==f.accountId?'<p class="muted">元の口座（'+esc(accName(f0.accountId))+'）は引き落としでは選べないため、銀行口座に寄せています。保存すると銀行口座になります。</p>':"")
-  +'<button type="button" class="savebtn" onclick="saveDebit()">'+(f.id?"保存する":"登録する")+'</button>';
+  +'<button type="button" class="btn savebtn" onclick="saveDebit()">'+(f.id?"保存する":"登録する")+'</button>';
  return editSheetHTML(f.id?"引き落としを編集":"引き落としを登録","cancelDebitEdit()",inner,f.id?"deleteDebit('"+f.id+"')":"", "fin-full");
 }
 function saveDebit(){

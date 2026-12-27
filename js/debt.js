@@ -307,7 +307,7 @@ function debtSheetHTML(){
   +'<label class="field"><span>日付</span><input type="date" id="debt-date" value="'+esc(f.date)+'"></label>'
   +'<p class="muted">個人の目安です。家計簿・残高・他のデータには反映されません。</p>'
  h+='<label class="field"><span>メモ（任意）</span><input type="text" id="debt-memo" value="'+esc(f.memo)+'" placeholder="例：今月分"></label>'
-  +'<button type="button" class="savebtn" onclick="saveDebtPayment()">'+(f.id?"保存する":"返済を記録する")+'</button>';
+  +'<button type="button" class="btn savebtn" onclick="saveDebtPayment()">'+(f.id?"保存する":"返済を記録する")+'</button>';
  return editSheetHTML(f.id?"返済の記録を編集":"返済を記録する","cancelDebtEdit()",h,f.id?"deleteDebtPayment('"+f.id+"')":"", "fin-full");
 }
 
@@ -489,7 +489,7 @@ function savingsSheetHTML(){
   +'<label class="field"><span>現在の金額（円）</span><input type="text" inputmode="numeric" id="savings-amount" value="'+esc(fmtAmt(f.amount))+'" placeholder="例：1,000" oninput="ui.savingsForm.amount=fmtMoney(this)"></label>'
   +'<label class="field"><span>毎月の目安（円）</span><input type="text" inputmode="numeric" id="savings-monthly" value="'+esc(fmtAmt(f.monthly))+'" placeholder="例：1,000" oninput="ui.savingsForm.monthly=fmtMoney(this)"></label>'
   +'<label class="field"><span>メモ（任意）</span><input type="text" id="savings-memo" value="'+esc(f.memo)+'" placeholder="メモ" oninput="ui.savingsForm.memo=this.value"></label>'
-  +'<button type="button" class="savebtn" onclick="saveSavingsItem()">保存する</button>';
+  +'<button type="button" class="btn savebtn" onclick="saveSavingsItem()">保存する</button>';
  return editSheetHTML(f.id?"項目を編集":"項目を追加","cancelSavingsEdit()",h,
   f.id?"deleteSavingsItem('"+f.id+"')":"", "fin-full");
 }
