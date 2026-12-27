@@ -4183,7 +4183,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.405";
+const APP_VERSION="v10.40.406";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4531,6 +4531,7 @@ function widgetRoomHTML(){
   }
   return '<div class="widget-setting-row">'
    +'<span aria-label="ドラッグで並べ替え" class="widget-drag-handle" onpointerdown="startRowDrag(event,&#39;'+kind+'&#39;,&#39;'+id+'&#39;)">≡</span>'
+   +'<span class="widget-move-btns"><button type="button" aria-label="'+esc(name)+'を上へ" onclick="moveHomeLayoutItem(\''+kind+'\',\''+id+'\',-1)">↑</button><button type="button" aria-label="'+esc(name)+'を下へ" onclick="moveHomeLayoutItem(\''+kind+'\',\''+id+'\',1)">↓</button></span>'
    +'<span class="widget-setting-name">'+esc(name)+'</span>'+badge+homeSwitchHTML(kind,id,it.visible,name)+'</div>'+menu;
  };
  const sec=(title,rows)=>'<div class="card"><h3>'+title+'</h3>'+rows+'</div>';
@@ -4586,7 +4587,7 @@ function startRowDrag(ev,kind,id){
  let lastY=ev.clientY;
  const move=e=>{const cy=e.touches?e.touches[0].clientY:e.clientY;if(e.cancelable)e.preventDefault();
   const dy=cy-lastY;
-  if(Math.abs(dy)>30){moveHomeLayoutItem(kind,id,dy>0?1:-1);lastY=cy}
+  if(Math.abs(dy)>18){moveHomeLayoutItem(kind,id,dy>0?1:-1);lastY=cy}
  };
  const up=()=>{window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",up);window.removeEventListener("touchmove",move);window.removeEventListener("touchend",up)};
  window.addEventListener("pointermove",move);window.addEventListener("pointerup",up);window.addEventListener("touchmove",move,{passive:false});window.addEventListener("touchend",up);
@@ -14805,6 +14806,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.406","ウィジェットとアプリの並び替えに↑↓ボタンを付けた。三本線のドラッグも反応を速くした。一言の行は固定で動かせない。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の感触は未確認"],
 ["2026年12月27日","v10.40.405","ウィジェット画面が横に揺れて右側が切れる問題を直した。横方向のはみ出しを止め、行の左の大きな余白をなくし、トグルが画面内に収まるようにした。日付・時刻はウィジェット化済みで、ここで並び替えと表示・非表示ができる。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.404","食事ページをタッチパネル風に作り直した。食品はカテゴリのタブとカードのグリッドで選び、選んだ個数はカードに大きく出る。選択リストは−／個数／＋でその場で増減でき、確定ボタンに合計kcalが出る。保存前は確認シートで内容を見てから保存する。食事トップの下に統計・食品・追加・合計の固定メニューを置いた。画像は使っていない。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.403","左スワイプを体重の記録とゴミ箱（予定・メモ）にも広げた。体重は編集と削除、ゴミ箱は戻す／復元と削除の大きなボタンが出る。アラートは一覧画面がないため対象外。CSSの空ルールも削除した。長押しメニューとゴミ箱ボタンは今までどおり。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の感触は未確認"],
@@ -17542,7 +17544,7 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .inline-row{display:inline-flex;align-items:center;gap:4px}
 .min-width-34{min-width:34px;text-align:center}
 .widget-setting-row{display:flex;align-items:center;gap:6px;padding:10px 4px;border-bottom:1px solid var(--line)}
-.widget-drag-handle{cursor:grab;padding:14px 8px;color:var(--sub);touch-action:none;font-size:20px;flex:none}
+.widget-drag-handle{cursor:grab;padding:14px 8px;color:var(--sub);touch-action:none;font-size:20px;flex:none}.widget-move-btns{display:flex;gap:2px;flex:none}.widget-move-btns button{min-width:44px;min-height:44px;border:0;border-radius:10px;background:var(--ios-fill);color:var(--ios-blue);font:inherit;font-weight:700;cursor:pointer}
 .widget-setting-name{flex:1;font-weight:700;white-space:nowrap;min-width:64px}
 .widget-grid-row{display:flex;align-items:center;gap:6px}
 .widget-grid-corner{flex:none;width:34px}
