@@ -226,7 +226,7 @@ function auditGateJudge(parts){
  if(parts.startupOk===false)stop.push("起動不可: "+(parts.startupReason||"画面が表示されていない"));
  if(parts.fetchError)stop.push("起動確認不可: 本体取得失敗 "+parts.fetchError);
  if(parts.mech){
-  if(parts.mech.fails.length)warn.push("機械チェックFAIL "+parts.mech.fails.length+"件（公開停止条件ではない）: "+parts.mech.fails.slice(0,5).join(" / ")+(parts.mech.fails.length>5?" ほか"+(parts.mech.fails.length-5)+"件":""));
+  const __tap=parts.mech.fails.filter(f=>f.includes("タップ判定")||f.includes("重なり"));if(__tap.length)stop.push("主要導線の押下不能・重なりFAIL "+__tap.length+"件: "+__tap.slice(0,5).join(" / "));if(parts.mech.fails.length)warn.push("機械チェックFAIL "+parts.mech.fails.length+"件（公開停止条件ではない）: "+parts.mech.fails.slice(0,5).join(" / ")+(parts.mech.fails.length>5?" ほか"+(parts.mech.fails.length-5)+"件":""));
  }else warn.push("機械チェック: 未実行");
  if(parts.staticCheck){
   if(parts.staticCheck.fails.length)warn.push("静的検査FAIL "+parts.staticCheck.fails.length+"件（公開停止条件ではない）: "+parts.staticCheck.fails.join(" / "));
