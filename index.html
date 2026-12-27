@@ -4183,7 +4183,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.404";
+const APP_VERSION="v10.40.405";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -14805,6 +14805,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.405","ウィジェット画面が横に揺れて右側が切れる問題を直した。横方向のはみ出しを止め、行の左の大きな余白をなくし、トグルが画面内に収まるようにした。日付・時刻はウィジェット化済みで、ここで並び替えと表示・非表示ができる。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.404","食事ページをタッチパネル風に作り直した。食品はカテゴリのタブとカードのグリッドで選び、選んだ個数はカードに大きく出る。選択リストは−／個数／＋でその場で増減でき、確定ボタンに合計kcalが出る。保存前は確認シートで内容を見てから保存する。食事トップの下に統計・食品・追加・合計の固定メニューを置いた。画像は使っていない。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.403","左スワイプを体重の記録とゴミ箱（予定・メモ）にも広げた。体重は編集と削除、ゴミ箱は戻す／復元と削除の大きなボタンが出る。アラートは一覧画面がないため対象外。CSSの空ルールも削除した。長押しメニューとゴミ箱ボタンは今までどおり。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の感触は未確認"],
 ["2026年12月27日","v10.40.402","左スワイプを食事・運動・引き落としの記録にも広げた。どれも編集と削除の大きなボタンが出る。長押しメニューとゴミ箱ボタンは今までどおり残した。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の感触は未確認"],
@@ -17547,7 +17548,7 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .widget-grid-corner{flex:none;width:34px}
 .widget-grid-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:1;text-align:center;font-size:16px;color:var(--sub);font-weight:700}
 .widget-grid-rownum{font-size:16px;color:var(--sub);font-weight:700;flex:none;width:34px}
-.widget-grid-cells{display:grid;grid-template-columns:repeat(4,1fr);gap:0;flex:1;border-top:1px solid rgba(120,130,150,.18);border-left:1px solid rgba(120,130,150,.18)}
+.widget-grid-cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;flex:1;min-width:0;border-top:1px solid rgba(120,130,150,.18);border-left:1px solid rgba(120,130,150,.18)}
 .widget-grid-cell{text-align:center;font-size:16px;font-weight:700;padding:3px 2px;border-right:1px solid rgba(120,130,150,.18);border-bottom:1px solid rgba(120,130,150,.18);min-width:0}
 .widget-folder-minis{display:grid;grid-template-columns:1fr 1fr;place-items:center;height:40px}
 .widget-grid-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -17556,9 +17557,9 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .widget-all-row{display:flex;align-items:center;gap:8px;padding:6px 4px;margin-bottom:8px}
 .widget-all-label{flex:1;font-weight:700}
 .widget-preview-row{display:flex;gap:6px;overflow-x:hidden;margin-bottom:6px;padding-bottom:2px;-webkit-mask-image:linear-gradient(to right,currentColor 92%,transparent);mask-image:linear-gradient(to right,currentColor 92%,transparent)}
-.widget-preview-note{color:var(--sub)}
+.widget-preview-note{color:var(--sub)}.widget-room{overflow-x:hidden;max-width:100%}.widget-room .card{max-width:100%;box-sizing:border-box}.widget-setting-name{flex:1;min-width:0}.widget-setting-row .switch{flex:none}.widget-dock-fixed{max-width:100%;box-sizing:border-box;overflow-x:hidden}
 .widget-preview-empty{font-size:16px;color:var(--sub);font-weight:700}
-.widget-setting-row{padding-left:56px}
+.widget-setting-row{padding-left:4px}
 .widget-dock-fixed{position:sticky;top:calc(env(safe-area-inset-top) + 4px);z-index:40;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.12);max-height:44vh;overflow-y:auto;padding:8px 12px;margin-bottom:10px}
 /* UI統一ルール（2026/12/24）：保存・閉じる・戻るは決めた形に統一する。戻る・閉じるは左上、保存は下で同じ大きさにする */
 .segment{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px;margin:8px 0}.segment button{flex:1;border:0;background:transparent;color:var(--ink);border-radius:999px;padding:8px 6px;min-height:44px;font-size:16px;font-weight:700;text-wrap:balance;word-break:keep-all}.segment button.on{background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.18)}
@@ -17567,7 +17568,7 @@ input,textarea,select{border-radius:var(--ios-radius-input)}
 .dock-select-row{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
 .dock-select-label{font-weight:700;flex:none}
 .mm-row{content-visibility:auto;contain-intrinsic-size:auto 56px}.card-pad{padding:14px;margin-bottom:10px}.h2-m0{margin:0}.w100{width:100%}.preview-center{display:flex;justify-content:center;padding:16px}
-/* ウィジェット画面は画面高さ固定の縦並びにし、内容だけを内部スクロールさせる。閉じるは通常配置でドック直上に置き、内容の最後のボタンとも下ドックとも重ならない（sticky吸着は内容に重なったため廃止、実機FAIL）。高さ控除96px=ページ上余白10＋ドック78（ボタン56＋余白12＋下10）＋間隔8。文字拡大のzoomでは100dvhが倍率分ずれるため倍率の逆数を掛けたdvhにする */.page:has(>.widget-room){padding-bottom:0}.widget-room{display:flex;flex-direction:column;height:calc(100dvh - env(safe-area-inset-top) - 96px - env(safe-area-inset-bottom))}html[data-font-level="small2"] .widget-room{height:calc(116.28dvh - env(safe-area-inset-top) - 96px - env(safe-area-inset-bottom))}html[data-font-level="small"] .widget-room{height:calc(107.53dvh - env(safe-area-inset-top) - 96px - env(safe-area-inset-bottom))}html[data-font-level="large2"] .widget-room{height:calc(92.59dvh - env(safe-area-inset-top) - 96px - env(safe-area-inset-bottom))}.widget-room-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px}.widget-room-bottom{background:var(--bg);padding:8px 0 0}.dock-preview-sticky{position:sticky;top:calc(env(safe-area-inset-top) + 4px);z-index:60;background:var(--surface);color:var(--ink);padding:6px 0;margin-bottom:8px}
+/* ウィジェット画面は画面高さ固定の縦並びにし、内容だけを内部スクロールさせる。閉じるは通常配置でドック直上に置き、内容の最後のボタンとも下ドックとも重ならない（sticky吸着は内容に重なったため廃止、実機FAIL）。高さ控除96px=ページ上余白10＋ドック78（ボタン56＋余白12＋下10）＋間隔8。文字拡大のzoomでは100dvhが倍率分ずれるため倍率の逆数を掛けたdvhにする */.page:has(>.widget-room){padding-bottom:0}.widget-room{display:flex;flex-direction:column;height:calc(100dvh - env(safe-area-inset-top) - 96px - env(safe-area-inset-bottom))}html[data-font-level="small2"] .widget-room{height:calc(116.28dvh - env(safe-area-inset-top) - 96px - env(safe-area-inset-bottom))}html[data-font-level="small"] .widget-room{height:calc(107.53dvh - env(safe-area-inset-top) - 96px - env(safe-area-inset-bottom))}html[data-font-level="large2"] .widget-room{height:calc(92.59dvh - env(safe-area-inset-top) - 96px - env(safe-area-inset-bottom))}.widget-room-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:8px;max-width:100%;box-sizing:border-box}.widget-room-bottom{background:var(--bg);padding:8px 0 0}.dock-preview-sticky{position:sticky;top:calc(env(safe-area-inset-top) + 4px);z-index:60;background:var(--surface);color:var(--ink);padding:6px 0;margin-bottom:8px}
 .wrap-anywhere{overflow-wrap:anywhere}
 .drawer-pin-btn{width:auto;border-radius:999px;padding:0 12px;white-space:nowrap}
 .stats-2col{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -17754,7 +17755,7 @@ html[data-font-level="large2"] .head-menu-btn{min-height:41px}
 .widget-preview-cell.cell-hl{outline:4px solid var(--pal-ff9500);outline-offset:2px;border-radius:14px;background:rgba(255,149,0,.15)}
 .widget-preview-item{flex:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-weight:700;font-size:13px;display:flex;justify-content:space-between;gap:6px}
 .widget-preview-item.span2{min-width:44%}
-.widget-preview-item.span4{min-width:88%}
+.widget-preview-item.span4{min-width:88%;max-width:100%;box-sizing:border-box}
 .widget-preview-item.cell-hl{outline:3px solid var(--pal-ff9500)}
 .rel-flexnone{position:relative;flex:none}
 .banner.banner-left{width:100%;text-align:left}
