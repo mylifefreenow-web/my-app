@@ -1626,7 +1626,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
  warns.push('コントラスト基準: 通常文字4.5、大きな文字（24px以上、または太字18.66px以上）3、アイコンのみ3（色見本ボタンは対象外）');
  {const __valid=new Set([...screens,'apps','settings2','memotodo']);const __seen=[...(window.__goSeen||[])];const __bad=__seen.filter(x=>!__valid.has(x));if(__bad.length)fails.push('動的遷移先が存在しない: '+__bad.join('、'));warns.push('動的遷移の実行時照合: 実行中に記録した遷移先'+__seen.length+'種を照合（動的遷移先は静的検査で全件分類済み、go入口でも行き先を検証）')}
  warns.push('タップ領域の例外 '+tapExempt+'件（チェック/ラジオ・スライダー）、文字サイズの例外 '+fontExempt+'件（バッジ数字）。文字サイズは現在の設定＋文字大の全27画面とドックタブで測定');
- const css=(window.__auditSourceText||'')+[...document.querySelectorAll('style')].map(e=>e.textContent).join('\n');
+ const css=(window.__auditCssText||window.__auditSourceText||'')+[...document.querySelectorAll('style')].map(e=>e.textContent).join('\n');
  const hex=(css.match(/#[0-9a-fA-F]{3,8}\b/g)||[]),z=(css.match(/z-index\s*:/g)||[]).length,fx=(css.match(/position\s*:\s*(fixed|absolute)/g)||[]).length;
  const __covered=['.btn.primary','.btn.red','.btn.save','.btn.submit','.savebtn','.fab','.nav button.on','.setbtn.on','.chip.on','.btn.danger','.btn.delete','.navbadge','.todo-addbtn'];
  (css.match(/[^}]+\{[^}]*\}/g)||[]).forEach(rule=>{const i=rule.indexOf('{');const sel=rule.slice(0,i),decl=rule.slice(i);
@@ -1637,7 +1637,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   const __anim=[...css.matchAll(/animation\s*:[^;}]+/g)].map(m=>m[0]).filter(a=>!/infinite/.test(a));const __aover=__anim.map(a=>{const m=a.match(/([\d.]+)(ms|s)/);return m?(m[2]==='s'?+m[1]*1000:+m[1]):0}).filter(x=>x>1000);if(__aover.length)fails.push('ルール19 動きが長い animation '+Math.max(...__aover)+'ms（基準1000ms以下、無限回転は除く）');
   if(!/done\?1000:/.test(String(toast)))fails.push('ルール23 完了トースト1秒でない');
   if(!/3000/.test(String(undoDeleteToast)))fails.push('ルール14 取り消し3秒でない')}
- {const __src=(window.__auditSourceText||'')+[...document.querySelectorAll('script')].map(e=>e.textContent).join('\n');
+ {const __src=(window.__auditJsText||window.__auditSourceText||'')+[...document.querySelectorAll('script')].map(e=>e.textContent).join('\n');
   [...__src.matchAll(/cfm\("([^"]*(?:削除|ゴミ箱)[^"]*)"/g)].forEach(m=>{const t=m[1];if(t.length>60||(t.match(/\\n/g)||[]).length>1)fails.push('ルール14 削除確認文が長い（'+t.length+'文字）「'+t.slice(0,28)+'」')});
   if(!/function confirmDelete\(label,detail,recoverable,retry\)\{\s*return cfm\("「"\+label\+"」を削除しますか？",retry\);/.test(__src))fails.push('ルール14 削除確認の共通文が短い1行でない');
   if(/class="[^"]*(loading-overlay|fullscreen-loading|spinner-overlay)/.test(__src))fails.push('ルール16 全画面の読み込み表示がある')}
@@ -1653,7 +1653,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   if(!/html\[data-theme=dark\][^{}]*\{[^}]*--bg:/.test(css))fails.push('iPhone6 ダークの背景変数がない');
   if(!/html\[data-theme=dark\][^{}]*\{[^}]*color-scheme\s*:\s*dark/.test(css)&&!/html\[data-bg-theme="dark"\][^{}]*\{[^}]*color-scheme\s*:\s*dark/.test(css))fails.push('iPhone6 color-scheme:darkがない');
   if(!/@media\(prefers-color-scheme:dark\)/.test(css))fails.push('iPhone6 OSのダーク設定に追従していない')}
- {const __srcAll=(window.__auditSourceText||'')+[...document.querySelectorAll('script')].map(e=>e.textContent).join('\n');
+ {const __srcAll=(window.__auditJsText||window.__auditSourceText||'')+[...document.querySelectorAll('script')].map(e=>e.textContent).join('\n');
   const __common=[
    ['背景/カード色',css.includes('--ios-bg:var(--pal-f2f2f7)')&&css.includes('--ios-card:var(--pal-ffffff)')&&css.includes('--bg:var(--pal-000000)')&&css.includes('--surface:var(--pal-1c1c1e)')],
    ['青文字色',css.includes('--ios-blue:var(--pal-0062cc)')&&css.includes('--ios-blue:var(--pal-409cff)')],
@@ -1939,7 +1939,7 @@ async function auditFetchSelf(){
  if(!res.ok)throw new Error("本体取得失敗 "+res.status);
  let text=await res.text();
  const refs=[...text.matchAll(/(?:src|href)="((?:css|js)\/[^"?]+)(?:\?v=[^"]*)?"/g)].map(m=>m[1]);
- for(const ref of refs){try{const r2=await fetch(ref+"?audit="+Date.now(),{cache:"no-store"});if(r2.ok)text+="\n/* "+ref+" */\n"+await r2.text()}catch(e){}}
+ window.__auditCssText='';window.__auditJsText='';for(const ref of refs){try{const r2=await fetch(ref+"?audit="+Date.now(),{cache:"no-store"});if(r2.ok){const t2=await r2.text();text+="\n/* "+ref+" */\n"+t2;if(ref.endsWith('.css'))window.__auditCssText+=t2+'\n';else if(!ref.endsWith('audit.js'))window.__auditJsText+=t2+'\n'}}catch(e){}}
  if(!text.includes("MY LIFE")||!text.includes("APP_VERSION"))throw new Error("本体らしくない内容を取得");
  const m=text.match(/APP_VERSION="(v[0-9.]+)"/);
  const r=auditAnalyzeText(text,"index.html（自動取得）");
