@@ -461,9 +461,9 @@ function analogClockSVG(now){
  const h=now.getHours()%12,m=now.getMinutes();
  const ha=(h+m/60)*30,ma=m*6;
  let ticks="";
- for(let i=0;i<12;i++)ticks+='<line x1="50" y1="6" x2="50" y2="'+(i%3===0?16:12)+'" transform="rotate('+(i*30)+' 50 50)" stroke="currentColor" stroke-width="'+(i%3===0?3:2)+'" stroke-linecap="round"/>';
+ for(let i=0;i<12;i++)ticks+='<line x1="50" y1="6" x2="50" y2="'+(i%3===0?16:12)+'" transform="rotate('+(i*30)+' 50 50)" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>';
  return '<svg class="analog-clock" viewBox="0 0 100 100" aria-hidden="true">'+ticks
-  +'<line x1="50" y1="50" x2="50" y2="28" transform="rotate('+ha+' 50 50)" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>'
+  +'<line x1="50" y1="50" x2="50" y2="28" transform="rotate('+ha+' 50 50)" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'
   +'<line x1="50" y1="50" x2="50" y2="14" transform="rotate('+ma+' 50 50)" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
 }
 function homeDateTimeHTML(){
