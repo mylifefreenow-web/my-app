@@ -473,7 +473,6 @@ details.acc>summary{letter-spacing:.02em}
 .row:active{background:color-mix(in srgb,var(--cursor) 10%,transparent);}
 .drawer-item.on{outline:0;background:color-mix(in srgb,var(--cursor) 12%,transparent)}
 
-@media(prefers-reduced-motion:reduce){}
 
 /* ---------- v5.3.0: レイアウト崩れ対策（横並びで入力欄・ボタンが潰れない） ---------- */
 .btns .btn{flex:1 1 0;min-width:fit-content}
@@ -602,7 +601,6 @@ details.acc{padding:2px var(--pad)}
 .datenav .navbtn,.menubtn,.setbtn,.backbtn{border-radius:14px}
 /* 13. 押したときの沈み込み統一（動きを減らす設定では無効） */
 
-@media(prefers-reduced-motion:reduce){}
 /* 7. 下部メニューの選択印（小さな丸印） */
 .nav button{position:relative;padding-bottom:10px}
 .nav button.on::after{content:"";position:absolute;left:50%;border-radius:50%;transform:translateX(-50%)}
@@ -678,7 +676,6 @@ html[data-font="large"] .menutile{min-height:84px}
 
 @keyframes updatespin{to{transform:rotate(360deg)}}
 
-@media(prefers-reduced-motion:reduce){}
 .progbadge.water{background:var(--cat-teal);font-size:12px}
 .water-note{margin:8px 2px 2px;color:var(--sub);font-weight:700;line-height:1.55}
 /* v8.2.3: 開いた詳細の閉じるボタン／かんたん入力タイルのMマーク */
@@ -939,7 +936,6 @@ html[data-font="large"] .excard{min-height:100px}
 .apphead .logo{width:42px;height:42px;flex:none;font-size:24px;border-radius:14px}
 html[data-font="large"] .apphead-title h1,html[data-font="large"] .apphead-title h2{font-size:28px}
 
-@media(max-width:380px){}
 /* キーボード表示中は固定を外し、入力欄の見える範囲を狭めない（v5.8.5の挙動維持） */
 /* キーボード表示中もヘッダーは固定（チュートリアルまで） */
 .mm-editor-head{top:64px}
@@ -1531,7 +1527,6 @@ html[data-theme=dark] .nav{background:rgba(28,28,30,.85)}
 /* v10.28.6: かんたん入力のトークを下まで */
 /* v10.28.9: ページタイトルを大きく太く */
 .apphead-title h1,.apphead-title h2{letter-spacing:0}
-@media(max-width:380px){}
 /* v10.28.10: タイトル/サブタイトル再確認 */
 .app-tile b{font-size:21px;font-weight:700}
 .app-tile small{font-weight:400;color:#5b6b82}
@@ -1787,7 +1782,7 @@ details.acc.usable-acc .usable-label{font-size:20px;font-weight:700}
 .swipe-act{width:76px;min-height:44px;border:0;border-radius:14px;color:var(--pal-ffffff);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 .swipe-act.gray{background:var(--ios-sub)}.swipe-act.red{background:var(--ios-red)}
 .swipe-front{grid-area:1/1;position:relative;transition:transform .18s;background:var(--bg)}.swipe-front.swipe-open{transform:translateX(-164px)}
-.heso-list .swipe-front{background:var(--surface)}
+.heso-list .swipe-front{background:var(--surface)}.todoline2.swipe-front,.rowtap.swipe-front{background:var(--surface)}
 body.heso-fixed-screen{overflow:hidden;height:100dvh}
 body.heso-fixed-screen .page{height:100dvh;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;padding:10px 16px calc(84px + env(safe-area-inset-bottom))}
 body.heso-fixed-screen .page>*{flex:none}
@@ -1820,7 +1815,7 @@ body.sheet-open .nav{display:none}.mm-overlay{z-index:80}
 .mm-sheet .mm-editor-actions{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:5}.catbtn.mealcard{min-height:64px}
 .app-bottombar{z-index:65;pointer-events:auto}.todo-addbtn,.fab{pointer-events:auto;position:relative;z-index:66}
 .app-sheet{z-index:90!important;background:var(--surface)!important;color:var(--ink);opacity:1;visibility:visible}
-.acc ul{line-height:1.7}.acc li{word-break:keep-all;overflow-wrap:anywhere;background:var(--surface);border-radius:12px;list-style:none}.acc li{white-space:pre-line;;border-bottom:1px solid var(--border);margin:0;padding:2px 12px;line-height:1.35}.acc ul{margin:0;padding:0}
+.acc ul{line-height:1.7;margin:0;padding:0}.acc li{word-break:keep-all;overflow-wrap:anywhere;background:var(--surface);border-radius:12px;list-style:none;white-space:pre-line;border-bottom:1px solid var(--border);margin:0;padding:2px 12px;line-height:1.35}
 
 /* v10.29.0: iPhone標準アプリ風デザイン統一（最終レイヤー）
    トークン集約。!important は追加しない。影はFAB・モーダル・トーストのみ。 */
@@ -2386,7 +2381,11 @@ function rowSwipeEnd(ev,kind,id,date){
  if(kind==="todo"){
   if(dx>0)confirmToggleTodo(id);else deleteTodo(id);
  }else if(kind==="sched"){
-  if(dx>0)toggleDone(id,date);else deleteSchedById(id);
+  if(dx>0)toggleDone(id,date);else{ui._swipeOpenKey="sched:"+id+":"+date;render()}
+ }else if(kind==="contact"){
+  if(dx<0){ui._swipeOpenKey="contact:"+id;render()}
+ }else if(kind==="tx"){
+  if(dx<0){ui._swipeOpenKey="tx:"+id;render()}
  }else if(kind==="memo"){
   if(dx>0){
    const item=memoItem(date,id);
@@ -4177,7 +4176,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.395";
+const APP_VERSION="v10.40.396";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -7191,7 +7190,9 @@ function schedRow(o){
  const s=o.sched;
  const done=(s.doneDates||[]).includes(o.date);
  const cat=byId(data.schedCats,s.catId);
- return '<div class="row todoline2'+(done?" done scheddone":"")+'"'+lpAttrs("sched",s.id)+' ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'sched\',\''+s.id+'\',\''+o.date+'\')" ontouchcancel="rowSwipeCancel()">'
+ const swipeKey="sched:"+s.id+":"+o.date;
+ return '<div class="swipe-wrap"><div class="swipe-actions"><button type="button" class="swipe-act gray" aria-label="予定を編集" onclick="ui._swipeOpenKey=null;editSched(\''+s.id+'\')">編集</button><button type="button" class="swipe-act red" aria-label="この予定を削除" onclick="ui._swipeOpenKey=null;deleteSchedById(\''+s.id+'\')">削除</button></div>'
+ +'<div class="row todoline2 swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+(done?" done scheddone":"")+'"'+lpAttrs("sched",s.id)+' ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'sched\',\''+s.id+'\',\''+o.date+'\')" ontouchcancel="rowSwipeCancel()">'
   +'<button type="button" class="todocheck'+(done?" done":"")+'" style="--checkc:'+schedColor(s)+'" aria-label="'+(done?"完了を取り消す":"完了にする")+'" '
   +'onclick="toggleDone(\''+s.id+"','"+o.date+"')\">"+(done?"✓":"")+"</button>"
   +'<span class="grow"><button type="button" class="todotap2" aria-label="予定を編集" onclick="editSched(\''+s.id+"')\">"
@@ -7199,7 +7200,7 @@ function schedRow(o){
   +'<span class="duesmall">'+esc(schedTimeText(o))+(cat&&cat.name!=="ふつう"?"　"+esc(cat.name):"")
   +(()=>{const c=byId(data.contacts,s.contactId);return c?"　<button type=\"button\" class=\"chip\" onclick=\"event.stopPropagation();openContactDetail(\'"+c.id+"\')\">📇 "+esc(c.name)+"</button>"+(contactClosureWarning(c)?"　⚠️休業メモあり":""):""})()
   +(done?"　✓ 完了":"")+"</span></button></span>"
-  +'<button type="button" class="sched-delbtn" aria-label="この予定を削除" onclick="deleteSchedById(\''+s.id+"')\">🗑</button></div>";
+  +'<button type="button" class="sched-delbtn" aria-label="この予定を削除" onclick="deleteSchedById(\''+s.id+"')\">🗑</button></div></div>";
 }
 function openSchedDetail(id,date){
  const s=byId(data.schedules,id);if(!s||s.deletedAt)return;
@@ -8400,8 +8401,10 @@ function financeDataHTML(ym,ms){
    const title=t.type==="transfer"?"振替 "+accName(t.accountId)+" → "+accName(t.toAccountId)
      :(hl?hl+" ":"")+(cat?esc(cat.name):"その他")+(t.split?"（家賃・管理費）":"");
    const sub=dateLabel(t.date)+"・"+(t.type==="transfer"?"":accName(t.accountId))+(t.split?"／内訳："+t.split.map(s=>esc((byId(data.expenseCats,s.categoryId)||{}).name||"")+" "+yen(s.amount)).join("＋"):"")+(t.memo?"／"+esc(t.memo):"");
-   return '<div class="row rowtap"'+lpAttrs("tx",t.id)+' onclick="editFin(\''+t.id+'\')"><span class="grow u-tal" ><b>'+title+'</b><small>'+sub+'</small></span><b class="'+(t.type==="income"?"pos":t.type==="expense"?"neg":"")+'">'
-    +(t.type==="income"?"+":t.type==="expense"?"−":"")+yen(t.amount)+'</b><span class="chev">›</span></div>'};
+   const swipeKey="tx:"+t.id;
+   return '<div class="swipe-wrap"><div class="swipe-actions"><button type="button" class="swipe-act gray" aria-label="記録を編集" onclick="ui._swipeOpenKey=null;editFin(\''+t.id+'\')">編集</button><button type="button" class="swipe-act red" aria-label="この記録を削除" onclick="ui._swipeOpenKey=null;deleteTxById(\''+t.id+'\')">削除</button></div>'
+   +'<div class="row rowtap swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'"'+lpAttrs("tx",t.id)+' onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}editFin(\''+t.id+'\')" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'tx\',\''+t.id+'\')" ontouchcancel="rowSwipeCancel()"><span class="grow u-tal" ><b>'+title+'</b><small>'+sub+'</small></span><b class="'+(t.type==="income"?"pos":t.type==="expense"?"neg":"")+'">'
+    +(t.type==="income"?"+":t.type==="expense"?"−":"")+yen(t.amount)+'</b><span class="chev">›</span></div></div>'};
  /* 記録はデフォルトで閉じる。開くと1ヶ月分、新着が上 */
  h+='<details class="acc fin-tint-b fin-page u-mt10"  ontoggle="ui.finRecordsOpen=this.open"'+(ui.finRecordsOpen?" open":"")
   +'><summary>記録<span class="muted">　'+ym.replace("-","年")+'月・'+txs.length+'件</span></summary><div class="inner">'+helpBox("financeRecord")
@@ -11994,13 +11997,15 @@ function contactFareOneWay(c){const n=Number(c&&c.fareOneWay);return Number.isFi
 function updateContactFareRound(){const input=$("ct-fare"),out=$("ct-fare-round");if(!input||!out)return;const one=Number(String(input.value).replace(/[^0-9]/g,""));out.textContent=one>0?"往復 "+yen(one*2)+"（片道×2）":"往復は片道×2で自動計算します"}
 function contactRowHTML(c,showPath){
  const meta=[c.pinned?"［ピン留め］":"",c.phone||"電話番号なし",c.person?"担当："+c.person:"",c.hours?"時間："+c.hours:"",(c.tags||[]).map(t=>"#"+t).join(" "),showPath&&c.folderId?"フォルダ："+folderPath(c.folderId):""].filter(Boolean).join("　");
- return '<div class="mm-row contact-row"'+lpAttrs("contact",c.id)+' onclick="openContactDetail(\''+c.id+'\')">'
+ const swipeKey="contact:"+c.id;
+ return '<div class="swipe-wrap"><div class="swipe-actions"><button type="button" class="swipe-act gray" aria-label="非表示にする" onclick="event.stopPropagation();ui._swipeOpenKey=null;toggleContactFlag(\''+c.id+'\',\'archived\')">非表示</button><button type="button" class="swipe-act red" aria-label="削除する" onclick="event.stopPropagation();ui._swipeOpenKey=null;deleteContact(\''+c.id+'\')">削除</button></div>'
+ +'<div class="mm-row contact-row swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'"'+lpAttrs("contact",c.id)+' onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}openContactDetail(\''+c.id+'\')" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'contact\',\''+c.id+'\')" ontouchcancel="rowSwipeCancel()">'
   +'<span class="mm-chev" aria-hidden="true"></span><span class="mm-ico" role="img" aria-label="連絡先" title="連絡先">📇</span>'
   +(c.color?'<span class="mm-dot" style="background:'+esc(c.color)+'"></span>':"")
   +'<span class="mm-main"><span class="mm-name">'+esc((c.locked?"［ロック中］":"")+(c.name||"名前なし"))+'</span><span class="mm-meta">'+esc(meta)+'</span></span>'
   +((c.stars||0)?'<span class="mm-stars">'+"★".repeat(c.stars)+"</span>":"")
   +(c.phone?'<a class="mm-menu-btn link-center" aria-label="電話する" title="電話する" onclick="event.stopPropagation()" href="tel:'+esc(c.phone.replace(/[^0-9+]/g,""))+'">電話</a>':"")
-  +'<button type="button" class="mm-menu-btn" aria-label="メニュー" onclick="event.stopPropagation();ui.lpMenu={kind:\'contact\',id:\''+c.id+'\'};render()">…</button></div>';
+  +'<button type="button" class="mm-menu-btn" aria-label="メニュー" onclick="event.stopPropagation();ui.lpMenu={kind:\'contact\',id:\''+c.id+'\'};render()">…</button></div></div>';
 }
 /* v10.8.0: 食事・運動と同じく、下の＋から何を追加するか選ぶ */
 function openContactPick(){ui.contactAddOpen=true;render()}
@@ -14265,7 +14270,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['my-dataバックアップ容量表示',String(cloudBackupNow).includes('data.lastCloudBackupBytes=bytes')&&String(cloudBackupNow).includes('cloudBackupSizeLabel(bytes)')&&String(cloudBackupHTML).includes('lastCloudBackupBytes')&&String(cloudBackupHTML).includes('lastLine')],
    ['待ち受けの日付時刻・ヘッダーに日付なし',css.includes('.home-datetime{')&&String(homeHTML).includes('homeDateTimeHTML()')&&!String(appHeadHTML).includes('eraLabel')&&__srcAll.includes('function updateHomeDateTime')],
    ['ホームアイコンは初回全て1×1にそろう',String(homeLayout).includes('_iconSizeReset376')&&String(homeLayout).includes('x.size="1x1"')],
-   ['小口現金は独立ページでホームアイコンあり',!String(budgetHTML).includes('hesokuriHTML()')&&String(hesokuriPageHTML).includes('hesokuriHTML()')&&HOME_APPS.some(a=>a[0]==='hesokuri')&&GO_VALID_DESTS.includes('hesokuri')&&String(hesokuriHTML).includes('>残高</p>')&&String(hesokuriHTML).includes('商品名')&&String(hesokuriHTML).includes('今月使った')&&String(hesokuriHTML).includes('今週使った')&&String(hesokuriHTML).includes('今年使った')&&String(hesokuriHTML).includes('先週比')&&String(hesokuriHTML).includes('先月比')&&String(hesokuriHTML).includes('1日平均')&&String(hesokuriHTML).includes('使わなかった日')&&String(hesokuriHTML).includes('品名別合計ランキング')&&!String(hesokuriHTML).includes('目標金額')&&String(hesokuriHTML).includes('heso-date')&&String(hesokuriHTML).includes('1タップ記録')&&String(hesokuriHTML).includes('heso-tiles')&&String(hesokuriAddSheetHTML).includes('現金追加')&&String(hesokuriHTML).includes('購入履歴')&&String(hesokuriHTML).includes('heso-day')&&String(hesokuriHTML).includes('heso-detail')&&String(hesokuriHTML).includes('heso-group')&&String(hesokuriHTML).includes('heso-more')&&!String(hesokuriHTML).includes('🗑')&&String(hesokuriToggleDetail).includes('_hesoOpenId')&&String(hesokuriHTML).includes('場所')&&String(hesokuriHTML).includes('heso-place')&&String(hesokuriHTML).includes('heso-bal-actions')&&String(hesokuriHTML).includes('hesokuriOpenAdd')&&String(hesokuriHTML).includes('hesokuriReset')&&String(hesokuriHTML).indexOf('heso-tabs')<String(hesokuriHTML).indexOf('>残高</p>')&&String(hesokuriAddSheetHTML).includes('小口現金追加')&&String(hesokuriAddSheetHTML).includes('heso-add-pills')&&String(hesokuriAddSheetHTML).includes('heso-add-confirm')&&String(hesokuriReset).includes('cfm(')&&String(hesokuriReset).includes('リセット')&&String(hesokuriHTML).includes('heso-tile-main')&&String(hesokuriAddSheetHTML).includes('円を追加')&&String(hesokuriToggleAddAmt).includes('ui._hesoAddAmts=[n]')&&css.includes('.heso-pick-val.is-empty{color:var(--ink);font-weight:700;text-align:right}')&&css.includes('.heso-cal .cal button{aspect-ratio:auto;height:44px;min-height:44px')&&css.includes('.heso-cal .cal-nav-btn{flex:none;min-height:44px')&&String(hesokuriHTML).includes('>保存</button>')&&String(hesokuriHTML).includes('heso-save-btn')&&!String(hesokuriHTML).includes('現金だけの独立記録')&&css.includes('.heso-field{display:flex;align-items:center;gap:12px;min-height:48px')&&css.includes('.swipe-act.red{background:var(--ios-red)}')&&css.includes('.swipe-act.gray{background:var(--ios-sub)}')&&String(rowSwipeEnd).includes('_swipeOpenKey')&&String(hesokuriSwipeEnd).includes('_swipeOpenKey')&&css.includes('body.heso-fixed-screen .heso-quick{flex:1 1 auto;min-height:0;overflow-y:auto')&&css.includes('body.heso-fixed-screen .heso-form{flex:none;overflow:visible}')&&css.includes('.heso-amt-wrap input::placeholder{color:var(--ink);font-weight:700;opacity:1}')&&String(hesokuriCalSheetHTML).includes('日付を選ぶ')&&String(hesokuriHTML).includes('placeholder="入力"')&&__srcAll.includes('heso-fixed-screen",tab==="hesokuri"')&&!String(hesokuriHTML).includes('heso-in')&&String(calendarHTML).includes('compact')&&!String(hesokuriAddSheetHTML).includes('複数選択')&&String(hesokuriHTML).includes('hesokuriSetTab')&&String(hesokuriHTML).includes('記録')&&String(hesokuriHTML).includes('履歴')&&String(hesokuriHTML).includes('集計')&&String(hesokuriAdd).includes('place')&&String(hesokuriHTML).includes('今日使った')&&String(hesokuriHTML).includes('週末')&&String(hesokuriAddCash).includes('現金追加')&&!String(hesokuriAddCash).includes('transactions')&&String(hesokuriTapUse).includes('小口現金が足りません')&&!String(hesokuriTapUse).includes('transactions')&&String(hesokuriAdd).includes('商品名を入れてください')&&String(hesokuriAdd).includes('小口現金が足りません')&&!String(hesokuriAdd).includes('transactions')&&!String(hesokuriBalance).includes('balanceOf')&&String(hesokuriHTML).includes('hesokuriOpenPick')&&String(hesokuriHTML).includes('リストから選ぶ')&&String(hesokuriPickSheetHTML).includes('自由入力')&&String(hesokuriPickSheetHTML).includes('heso-pick-list')&&String(hesokuriPickSheetHTML).includes('編集')&&typeof hesokuriPickAdd==='function'&&typeof hesokuriPickRename==='function'&&typeof hesokuriPickDelete==='function'&&!String(hesokuriPickSheetHTML).includes('transactions')]
+   ['小口現金は独立ページでホームアイコンあり',!String(budgetHTML).includes('hesokuriHTML()')&&String(hesokuriPageHTML).includes('hesokuriHTML()')&&HOME_APPS.some(a=>a[0]==='hesokuri')&&GO_VALID_DESTS.includes('hesokuri')&&String(hesokuriHTML).includes('>残高</p>')&&String(hesokuriHTML).includes('商品名')&&String(hesokuriHTML).includes('今月使った')&&String(hesokuriHTML).includes('今週使った')&&String(hesokuriHTML).includes('今年使った')&&String(hesokuriHTML).includes('先週比')&&String(hesokuriHTML).includes('先月比')&&String(hesokuriHTML).includes('1日平均')&&String(hesokuriHTML).includes('使わなかった日')&&String(hesokuriHTML).includes('品名別合計ランキング')&&!String(hesokuriHTML).includes('目標金額')&&String(hesokuriHTML).includes('heso-date')&&String(hesokuriHTML).includes('1タップ記録')&&String(hesokuriHTML).includes('heso-tiles')&&String(hesokuriAddSheetHTML).includes('現金追加')&&String(hesokuriHTML).includes('購入履歴')&&String(hesokuriHTML).includes('heso-day')&&String(hesokuriHTML).includes('heso-detail')&&String(hesokuriHTML).includes('heso-group')&&String(hesokuriHTML).includes('heso-more')&&!String(hesokuriHTML).includes('🗑')&&String(hesokuriToggleDetail).includes('_hesoOpenId')&&String(hesokuriHTML).includes('場所')&&String(hesokuriHTML).includes('heso-place')&&String(hesokuriHTML).includes('heso-bal-actions')&&String(hesokuriHTML).includes('hesokuriOpenAdd')&&String(hesokuriHTML).includes('hesokuriReset')&&String(hesokuriHTML).indexOf('heso-tabs')<String(hesokuriHTML).indexOf('>残高</p>')&&String(hesokuriAddSheetHTML).includes('小口現金追加')&&String(hesokuriAddSheetHTML).includes('heso-add-pills')&&String(hesokuriAddSheetHTML).includes('heso-add-confirm')&&String(hesokuriReset).includes('cfm(')&&String(hesokuriReset).includes('リセット')&&String(hesokuriHTML).includes('heso-tile-main')&&String(hesokuriAddSheetHTML).includes('円を追加')&&String(hesokuriToggleAddAmt).includes('ui._hesoAddAmts=[n]')&&css.includes('.heso-pick-val.is-empty{color:var(--ink);font-weight:700;text-align:right}')&&css.includes('.heso-cal .cal button{aspect-ratio:auto;height:44px;min-height:44px')&&css.includes('.heso-cal .cal-nav-btn{flex:none;min-height:44px')&&String(hesokuriHTML).includes('>保存</button>')&&String(hesokuriHTML).includes('heso-save-btn')&&!String(hesokuriHTML).includes('現金だけの独立記録')&&css.includes('.heso-field{display:flex;align-items:center;gap:12px;min-height:48px')&&css.includes('.swipe-act.red{background:var(--ios-red)}')&&css.includes('.swipe-act.gray{background:var(--ios-sub)}')&&String(rowSwipeEnd).includes('_swipeOpenKey')&&String(hesokuriSwipeEnd).includes('_swipeOpenKey')&&css.includes('body.heso-fixed-screen .heso-quick{flex:1 1 auto;min-height:0;overflow-y:auto')&&css.includes('body.heso-fixed-screen .heso-form{flex:none;overflow:visible}')&&css.includes('.heso-amt-wrap input::placeholder{color:var(--ink);font-weight:700;opacity:1}')&&String(hesokuriCalSheetHTML).includes('日付を選ぶ')&&String(hesokuriHTML).includes('placeholder="入力"')&&String(schedRow).includes('swipe-act red')&&String(contactRowHTML).includes('swipe-act gray')&&String(financeDataHTML).includes('deleteTxById')&&__srcAll.includes('heso-fixed-screen",tab==="hesokuri"')&&!String(hesokuriHTML).includes('heso-in')&&String(calendarHTML).includes('compact')&&!String(hesokuriAddSheetHTML).includes('複数選択')&&String(hesokuriHTML).includes('hesokuriSetTab')&&String(hesokuriHTML).includes('記録')&&String(hesokuriHTML).includes('履歴')&&String(hesokuriHTML).includes('集計')&&String(hesokuriAdd).includes('place')&&String(hesokuriHTML).includes('今日使った')&&String(hesokuriHTML).includes('週末')&&String(hesokuriAddCash).includes('現金追加')&&!String(hesokuriAddCash).includes('transactions')&&String(hesokuriTapUse).includes('小口現金が足りません')&&!String(hesokuriTapUse).includes('transactions')&&String(hesokuriAdd).includes('商品名を入れてください')&&String(hesokuriAdd).includes('小口現金が足りません')&&!String(hesokuriAdd).includes('transactions')&&!String(hesokuriBalance).includes('balanceOf')&&String(hesokuriHTML).includes('hesokuriOpenPick')&&String(hesokuriHTML).includes('リストから選ぶ')&&String(hesokuriPickSheetHTML).includes('自由入力')&&String(hesokuriPickSheetHTML).includes('heso-pick-list')&&String(hesokuriPickSheetHTML).includes('編集')&&typeof hesokuriPickAdd==='function'&&typeof hesokuriPickRename==='function'&&typeof hesokuriPickDelete==='function'&&!String(hesokuriPickSheetHTML).includes('transactions')]
   ];
   __common.forEach(([label,ok])=>{if(!ok)fails.push('共通スタイル: '+label+'が基準と違う')});
   warns.push('共通スタイル判定: 配色変数・主ボタン・カード角丸・ヘッダータイトル/ボタンnowrap・シート角丸/掴みバー・区切り線・トースト黒ピル・更新表示文言・監査室指紋/結果コピー・待ち受けの日付時刻とヘッダーに日付なしを静的判定（実機の見た目は未確認）')}
@@ -14761,6 +14766,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.396","左スワイプ操作を予定・連絡帳・家計簿の記録にも広げた。予定は編集と削除、連絡帳は非表示と削除、家計簿の記録は編集と削除の大きなボタンが出る。今までの予定の左スワイプ即削除はやめ、削除は確認と取り消し付きのまま。CSSの空ルール5件と重複ルールを整理した。監査の静的判定にも追加した。既存の記録はそのまま引き継ぐ。基準・件数は変更なし。実機の感触は未確認"],
 ["2026年12月27日","v10.40.395","小口現金の金額欄の表示を0から入力に変えた。場所・商品名の選ぶと並びがそろい、入力済みに見えなくなった。タップで数字キーボードが出る形は同じ。監査の静的判定にも追加した。既存の記録はそのまま引き継ぐ。基準・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.394","小口現金の記録タブで入力欄の中がスクロールして日付が切れていた問題を直した。入力フォームは固定の高さでスクロールさせず、残高カードは見出しを残高にして金額と横並びの1行に圧縮した。金額の薄い0は選ぶと同じ濃さと太さにそろえた。カレンダーは日付をタップすると下からシートで開き、選んだら閉じる形にした。監査の静的判定にも追加した。既存の記録はそのまま引き継ぐ。基準・件数は変更なし。実機の収まりは未確認"],
 ["2026年12月27日","v10.40.393","LINE風の左スワイプ操作をまずメモと小口現金の履歴で試せるようにした。左へスワイプすると灰色と赤の大きなボタンが出て、メモは非表示（アーカイブ）と削除、小口現金の履歴は詳細と削除を選べる。今までの左スワイプ即削除はやめ、削除は確認と取り消し付きのまま。行をタップすると開いたボタンは閉じる。監査の静的判定にも追加した。既存の記録はそのまま引き継ぐ。基準・件数は変更なし。実機のスワイプの感触は未確認"],
