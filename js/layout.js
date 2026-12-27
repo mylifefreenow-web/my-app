@@ -254,7 +254,7 @@ function homeAppGridHTML(layout){
    +' onpointerdown="startIconLongPress(&#39;'+x.id+'&#39;,event)" onpointermove="iconLongPressMove(event)" onpointerup="cancelIconLongPress()" onpointerleave="cancelIconLongPress()" onpointercancel="cancelIconLongPress()"'
    +' ontouchend="cancelIconLongPress()" ontouchcancel="cancelIconLongPress()"'
    +' oncontextmenu="event.preventDefault();return false" aria-label="'+esc(app[2])+'">'
-   +'<span class="home-app-ico" style="background:'+(IOS_ICON_COLORS[x.id]||"#8E8E93")+';border:0">'+iosSVG(x.id,34)+badge+'</span>'
+   +'<span class="home-app-ico" style="background:'+(IOS_ICON_COLORS[x.id]||"#8E8E93")+'">'+iosSVG(x.id,34)+badge+'</span>'
    +'<span class="home-app-label">'+esc(app[2])+'</span>'+(wide?'<span class="home-app-info">タップで開く</span>':"")+'</button>';
  }).join("");
  let sheet="";
@@ -283,7 +283,7 @@ function homeAppGridHTML(layout){
    +'<button type="button" class="btn u-flex1"  onclick="saveFolderName(&#39;'+f.id+'&#39;,true)">名前を削除</button></div>'
    +'<div class="home-app-grid">'
    +f.items.map(id=>{const a=HOME_APPS.find(v=>v[0]===id)||[];
-     return '<button type="button" class="home-app" onclick="ui.folderOpen=null;go(&#39;'+id+'&#39;)"><span class="home-app-ico" style="background:'+(IOS_ICON_COLORS[id]||"#8E8E93")+';border:0">'+iosSVG(id,34)+'</span><span class="home-app-label">'+esc(a[2]||id)+'</span></button>'}).join("")
+     return '<button type="button" class="home-app" onclick="ui.folderOpen=null;go(&#39;'+id+'&#39;)"><span class="home-app-ico" style="background:'+(IOS_ICON_COLORS[id]||"#8E8E93")+'">'+iosSVG(id,34)+'</span><span class="home-app-label">'+esc(a[2]||id)+'</span></button>'}).join("")
    +'</div>'
    +f.items.map(id=>{const a=HOME_APPS.find(v=>v[0]===id)||[];
      return '<button type="button" class="btn full text-small-wrap" onclick="removeFromFolder(&#39;'+f.id+'&#39;,&#39;'+id+'&#39;)">'+esc(a[2]||id)+'をフォルダから外す</button>'}).join("")
@@ -562,7 +562,7 @@ function speechHTML(){
  const items=[["schedule","📅","予定"],["todo","✅","Todo"],["meal","🍚","食事"],["exercise","🏃","運動"],["money","👛","お金"],["water","💧","水"],["weather","☀️","天気"]];
  const sel=ui.speechSel||[];
  return appHeadHTML({title:"読み上げ",sub:"聞きたいものを選んでください"})
-  +'<div class="quick-grid">'+items.map(([id,icon,name])=>'<button type="button" class="app-tile" style="color:#111827;background:'+["#dff3e6","#ffe4cf","#dbeafe","#ffe1e1","#fff0c2","#e6defc","#d7f0f5"][items.findIndex(x=>x[0]===id)%7]+';'+(sel.includes(id)?"outline:3px solid var(--blue)":"")+'" onclick="toggleSpeechSel(\''+id+'\')"><span class="icon-large">'+icon+'</span><b>'+(sel.includes(id)?"✓ ":"")+name+'</b></button>').join("")
+  +'<div class="quick-grid">'+items.map(([id,icon,name])=>'<button type="button" class="app-tile" style="background:'+["#dff3e6","#ffe4cf","#dbeafe","#ffe1e1","#fff0c2","#e6defc","#d7f0f5"][items.findIndex(x=>x[0]===id)%7]+';'+(sel.includes(id)?"outline:3px solid var(--blue)":"")+'" onclick="toggleSpeechSel(\''+id+'\')"><span class="icon-large">'+icon+'</span><b>'+(sel.includes(id)?"✓ ":"")+name+'</b></button>').join("")
   +'<button type="button" class="app-tile tile-pink" onclick="speakKind(\'all\')"><span class="icon-large">🔊</span><b>全部</b></button></div>'
   +'<button type="button" class="btn full speech-btn-a" onclick="speakSelected()">選んだものを読み上げ</button>'
   +'<button type="button" class="btn full speech-btn-b" onclick="stopSpeech()">⏹ 止める</button>'

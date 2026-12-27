@@ -758,7 +758,7 @@ function memoSettingsHTML(){
  for(const c of data.memoCats||[]){
   const tpls=(data.memoTpls||[]).filter(t=>t.catId===c.id);
   h+='<details class="acc card-outline"><summary>'
-   +(c.color?'<span class="mm-dot" style="background:'+esc(c.color)+';display:inline-block"></span> ':"")
+   +(c.color?'<span class="mm-dot" style="background:'+esc(c.color)+'"></span> ':"")
    +esc(c.name)+' <span class="muted">定番'+tpls.length+"件</span></summary><div class=\"inner\">";
   h+=tpls.length?tpls.map(t=>'<div class="row"><span class="grow u-tal" ><b>📌 '+esc(t.name)+"</b><small>"
     +esc((t.items||[]).map(i=>i.t).join("、"))+'</small></span>'

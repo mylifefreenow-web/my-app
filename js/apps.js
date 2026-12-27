@@ -7,7 +7,7 @@ function appsHTML(){
  let h=appHeadHTML({title:"アプリ"}),i=0;
  for(const [g,tiles] of groups){
   h+='<p class="group-label">'+g+'</p><div class="app-tiles">'
-   +tiles.map(([id,icon,name,sub])=>'<button type="button" class="app-tile" style="color:#111827;background:'+["#dff3e6","#ffe4cf","#dbeafe","#ffe1e1","#fff0c2","#e6defc"][(i++)%6]+'" onclick="go(\''+id+'\')"><span class="app-ico">'+icon+'</span>'
+   +tiles.map(([id,icon,name,sub])=>'<button type="button" class="app-tile" style="background:'+["#dff3e6","#ffe4cf","#dbeafe","#ffe1e1","#fff0c2","#e6defc"][(i++)%6]+'" onclick="go(\''+id+'\')"><span class="app-ico">'+icon+'</span>'
     +'<b>'+name+'</b><small>'+sub+'</small></button>').join("")
    +'</div>';
  }
@@ -281,7 +281,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.466";
+const APP_VERSION="v10.40.467";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
