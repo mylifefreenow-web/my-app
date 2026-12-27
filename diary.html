@@ -267,12 +267,19 @@ button:focus-visible,a:focus-visible,summary:focus-visible{
 <h2>分割仕様書への意見：DeepSeek（2026/12/27）</h2>
 <p>memo.jsをmemo/todo/contactsに分ける、SHA256比較対象を明記、監査は静的＋jsdom動的の両方、版番号の正本と?v=統一、screens.css肥大化対策、旧版は/legacy/へ退避。全文はまりおさんの中継文を仕様書の「みんなの意見」に要約反映済み。</p>
 </div>
+<div class="card" id="split-opinion-manus">
+<h2>分割仕様書への意見：Manus（2026/12/27）</h2>
+<p>依存関係の一覧化と循環参照禁止、CSS→core→機能別JSの段階分割、仕様書冒頭に「現行の正」を固定、ZIP前に相対パス・公開対象・読み込み順・キャッシュ確認。分割は大きな構造変更として、機能追加・内部掃除・見た目変更と同時に行わない。全文はまりおさんの中継文を仕様書の「みんなの意見」に要約反映済み。</p>
+</div>
 <div class="card" id="split-spec">
 <h2>MY LIFE ファイル分割 仕様書（2026/12/27）</h2>
 <pre style="white-space:pre-wrap"># MY LIFE ファイル分割 仕様書
 
 作成：2026-12-27
 対象：MY LIFE v10.40.435（17,763行／1,431,170バイト）
+
+## 現行の正
+最新版 v10.40.435／指紋 fe0b4eb8-277／機械114画面・現実264件／公開停止条件は監査FAILで公開しない／実機確認は未確認。過去の値は「過去記録」と明記する。
 
 ## 目的
 単一HTML（index.html 1ファイル）から卒業し、機能ごとに細かく分類する。
@@ -314,9 +321,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible{
 - 記録データは my-data から復元する（アプリ本体と分離）
 
 ## 進め方
-1. 公開用ヘルパーを css/js も公開できる形に直す（今は index.html／diary.html のみ）
+1. 分割前に、関数名・定数・保存キー・DOM参照・外部依存を一覧化し、各ファイルの「提供するもの／使用するもの」を表にする。循環参照は禁止
+2. 公開用ヘルパーを css/js も公開できる形に直す（今は index.html／diary.html のみ）
 2. 現在の公開版を取り直してベースラインにする
-3. 中身を変えずに分類どおり分割する
+3. 最初はCSSだけ、次にcore.js、最後に機能別JSの段階で分割する。各段階で起動・保存・再読み込み・監査結果を比較する
 4. jsdom実動作＋自動監査フルでFAIL0を確認する
 5. GitHubへ公開し、公開後の取得ファイルと手元ファイルのSHA256が一致するか確認する
 6. ZIPを添付して完了報告する。実機確認は未確認と明記する
@@ -334,6 +342,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{
 ## みんなの意見
 - Claude（2026/12/27）：boot.jsを最後に読む、元の並び順のまま切り分けて一致比較、復元はGitHubへ戻す形に書き直し復元テスト追加、全ファイル1コミット公開、SHA256一覧、会議室の「単一index.htmlを維持」を分割決定時に書き換える。
 - DeepSeek（2026/12/27）：memo.jsをmemo/todo/contactsに分割、SHA256比較対象を明記、監査は静的＋動的両方、版番号の正本と?v=統一、screens.css肥大化対策、旧版は/legacy/へ。
+- Manus（2026/12/27）：依存関係の一覧化と循環参照禁止、CSS→core→機能別JSの段階分割、仕様書冒頭に「現行の正」を固定、ZIP前に相対パス・公開対象・読み込み順・キャッシュ確認、分割は大きな構造変更として機能追加・掃除・見た目変更と同時に行わない。
 </pre>
 </div>
 <h2 data-tag="past">過去の記録（冒頭の旧説明）</h2>
