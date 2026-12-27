@@ -4183,7 +4183,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.408";
+const APP_VERSION="v10.40.409";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -4578,7 +4578,7 @@ function widgetRoomHTML(){
  const dt=dockTabs();
  const allOpts=[...DOCK_OPTIONS,...HOME_APPS.map(a=>[a[0],a[1],a[2]])];
  const preview='<div class="dock-preview'+(dt.length===1?" single":"")+'">'
-  +dt.map(id=>{const o=dockItem(id);return '<div><div>'+(id==="homebtn"?'<span class="home-circle-ring small"></span>':iosSVG(id,22,"currentColor"))+'</div><div class="dock-preview-label">'+esc(o[2])+'</div></div>'}).join("")+'</div>';
+  +dt.map(id=>{const o=dockItem(id);return '<div><div>'+(id==="homebtn"?'<span class="home-circle-ring small"></span>':iosBadge(id,30))+'</div><div class="dock-preview-label">'+esc(o[2])+'</div></div>'}).join("")+'</div>';
  const selectors=[0,1,2,3].map(i=>{const id=dt[i]||"";return '<div class="dock-select-row"><span class="dock-select-label">'+(i+1)+'番目</span><select class="flex-1" onchange="setDockTab('+i+',this.value)"><option value=""'+(id?"":" selected")+'>なし</option>'
   +allOpts.map(o=>'<option value="'+o[0]+'"'+(o[0]===id?" selected":"")+'>'+o[1]+' '+esc(o[2])+'</option>').join("")+'</select></div>'}).join("");
  if(wrTab==="dock")h+=sec("下ドック（プレビュー）",'<div class="dock-preview-sticky">'+preview+'</div>'+selectors+'<button type="button" class="btn full u-mt10"  onclick="resetDockTabs()">初期設定に戻す</button><button type="button" class="btn full u-mt10"  onclick="dockHomeOnly()">◯ボタンだけにする</button>');
@@ -5328,7 +5328,7 @@ function render(){
   const active=id==="quickadd"?ui.quickAdd:id==="homebtn"?tab==="home":tab===id;
   const act=id==="quickadd"?"ui.quickAdd=true;render()":"go('"+(id==="homebtn"?"home":id)+"')";
   if(id==="homebtn")return '<button class="home-circle-btn" onclick="homeRipple(event);'+act+'" aria-label="ホーム"><span class="home-circle-ring"></span></button>';
-  return '<button class="'+(active?"on":"")+'" onclick="'+act+'"><span class="ico">'+iosSVG(id,22,"currentColor")+'</span>'+esc(o[2])+'</button>'}).join("");
+  return '<button class="'+(active?"on":"")+'" onclick="'+act+'"><span class="ico">'+iosBadge(id,30)+'</span>'+esc(o[2])+'</button>'}).join("");
  $("nav").style.cssText=dockTabs().length===1&&dockTabs()[0]==="homebtn"?"background:transparent;border:0;box-shadow:none;bottom:calc(2px + env(safe-area-inset-bottom));padding-top:0;padding-bottom:0":"";
  const warn=saveFailureBannerHTML();
  const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:memoHTML,contacts:contactsHTML,settings:settingsHTML,settings2:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,quickinput:quickInputHTML,apps:appsHTML,budget:budgetHTML,hesokuri:hesokuriPageHTML,speech:speechHTML,kaigishitsu:kaigishitsuHTML,audit:auditHTML,version:versionHTML,health:healthPageHTML,widgetroom:widgetRoomHTML,backup:backupPageHTML,sleep:healthPageHTML,condition:healthPageHTML};
@@ -14809,6 +14809,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.409","ドックのアイコンをホームと同じ色付きバッジにした。プレビューも同じ見た目。選択リストの中の絵文字はiPhoneの仕様で変えられない。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.408","すべて表示に一言も含めた。全てONで一言と日付・時刻もホームに出る。日付・時刻は一番上にそろえる。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.407","食品の登録など管理リストの「追加する」を一番上に移した。下までスクロールしなくて済む。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.406","ウィジェットとアプリの並び替えに↑↓ボタンを付けた。三本線のドラッグも反応を速くした。一言の行は固定で動かせない。既存の記録はそのまま引き継ぐ。監査は後回しのため未実行（まりおさん指示）。基準指紋・件数は変更なし。実機の感触は未確認"],
