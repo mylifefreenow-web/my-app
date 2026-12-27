@@ -930,7 +930,6 @@ html[data-font="large"] .excard{min-height:100px}
 .fin-head .apphead{position:static;margin:0 -16px 2px;box-shadow:none}
 .fin-head .chips{margin:0}
 .apphead-title h1,.apphead-title h2{margin:0;line-height:1.2;}
-.apphead-right{display:flex;justify-content:flex-end;margin-top:0}
 
 .apphead .ver{margin:0;padding:0 6px;background:none;box-shadow:none;white-space:nowrap}
 .apphead .menubtn,.apphead .setbtn{width:42px;height:42px;font-size:20px}
@@ -1054,13 +1053,13 @@ input[type=file]{width:100%;padding:8px 0}
 
 @media (prefers-reduced-motion:reduce){}
 /* v7.0.2: ヘッダー日付に西暦・和暦（全幅で省略なし）＋バージョン太字 */
-html{scroll-padding-top:108px}
+html{scroll-padding-top:62px}
 .apphead{display:block}
 .apphead-row{display:flex;align-items:center;}
 .apphead .ver{font-weight:700;color:var(--ink);line-height:1.15;letter-spacing:.02em}
 @media(max-width:380px){.apphead .ver{font-size:17px}}
 .drawer-head small{font-weight:700}
-.mm-editor-head{top:calc(102px + env(safe-area-inset-top))}
+.mm-editor-head{top:calc(56px + env(safe-area-inset-top))}
 
 /* v10.5.3: 導線（各ページの「次の一手」と朝の確認への入口） */
 .page-guide{display:flex;gap:8px;margin:0 0 10px;padding:8px 12px;
@@ -3643,6 +3642,7 @@ const IOS_ICON_PATHS={
  home:'<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/>',
  quickadd:'<path d="M12 5v14M5 12h14"/>'
 };
+IOS_ICON_PATHS.widgetroom='<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>';
 IOS_ICON_PATHS.memotodo=IOS_ICON_PATHS.memo;IOS_ICON_PATHS.contact=IOS_ICON_PATHS.contacts;
 function iosSVG(id,size,color){const p=IOS_ICON_PATHS[id]||IOS_ICON_PATHS.quickadd;return '<svg width="'+(size||18)+'" height="'+(size||18)+'" viewBox="0 0 24 24" fill="none" stroke="'+(color||"#fff")+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'}
 function iosBadge(id,px){const c=IOS_ICON_COLORS[id]||"#8E8E93";const r=Math.round((px||29)*0.28);return '<span class="ios-badge" style="display:inline-flex;align-items:center;justify-content:center;width:'+(px||29)+'px;height:'+(px||29)+'px;border-radius:'+r+'px;background:'+c+';flex:none">'+iosSVG(id,Math.round((px||29)*0.62))+'</span>'}
@@ -3880,7 +3880,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.366";
+const APP_VERSION="v10.40.367";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -3994,7 +3994,7 @@ function tutorialGlowWords(n){
  if(n===2||n===44||n===45)return["体重"];
  if(n===6||n===7)return["ゴミ箱"];
  if(n===11)return["カレンダー","タイムライン"];
- if(n===12)return["NOW","ウィジェット"];
+ if(n===12)return["NOW","メニュー"];
  if(n===14||n===32||n===46||n===94)return["検索"];
  if(n===15)return["タイムライン"];
  if(n===27||n===28)return["食事を記録","＋"];
@@ -4021,7 +4021,7 @@ function tutorialGlowWords(n){
  if(n===141)return["週間リセット","リセット"];
  if(n===92)return["昨日の振り返り"];
  if(n===93)return["コピーする"];
- if(n===95||n===99||n===138)return["ウィジェット"];
+ if(n===95||n===99||n===138)return["メニュー"];
  if(n>=51&&n<=75)return["＋","収入","支出","振替"];
  if(n>=3&&n<=20)return["＋","予定を追加"];
  if(n>=21&&n<=35)return["＋","食事を記録","食べ物"];
@@ -4082,8 +4082,7 @@ function appHeadHTML(o){
   ?"":""; /* v10.33.0: 謎の丸ボタン（◯）を撤去 */
  return '<div class="apphead"><div class="apphead-row">'+left
   +(o.logo?'<div class="logo">'+o.logo+'</div>':"")
-  +'<div class="apphead-title"><h2>'+o.title+'</h2></div></div>'
-  +'<div class="apphead-right">'+headMenuHTML()+'</div>'
+  +'<div class="apphead-title"><h2>'+o.title+'</h2></div>'+headMenuHTML()+'</div>'
   +tutorialBannerHTML()+'</div>'+(o.back?"":pageGuideHTML());
 }
 function menuBtnHTML(){
@@ -4111,7 +4110,7 @@ function updateReloadBlockedReason(){
 }
 function updateSafeToAutoReload(){return !updateReloadBlockedReason()}
 function showUpdatePending(){
- try{const b=document.querySelector('button[aria-label="バージョンと更新"]');if(b){b.textContent="更新してください";b.classList.add("update-ready")}}catch(e){}
+ try{const b=document.querySelector('button[aria-label="バージョンと更新"]');if(b){b.textContent="更新";b.classList.add("update-ready")}}catch(e){}
 }
 function clearAutoUpdateRetry(){if(ui._updateRetryTimer){clearTimeout(ui._updateRetryTimer);ui._updateRetryTimer=null}}
 function scheduleAutoUpdateRetry(){
@@ -4156,8 +4155,7 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().
 setTimeout(checkNewVersion,1500);setInterval(checkNewVersion,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkNewVersion()});
 document.addEventListener("focusout",()=>{if(ui._newVer)setTimeout(maybeAutoUpdate,0)});
 function headMenuHTML(){
- return '<div class="head-menu-row"><button type="button" class="head-menu-btn'+(ui._newVer?' update-ready':'')+'" aria-label="バージョンと更新" onclick="go(&#39;version&#39;)">'+(ui._newVer?"更新してください":APP_VERSION)+'</button>'
-  +'<button type="button" class="head-menu-btn'+((typeof tab!=="undefined"&&tab==="home"&&homeEmpty()&&!ui._emptyGuideOff)?" tutorial-glow":"")+'" onclick="go(&#39;widgetroom&#39;)">ウィジェット</button>'
+ return '<div class="head-menu-row"><button type="button" class="head-menu-btn'+(ui._newVer?' update-ready':'')+'" aria-label="バージョンと更新" onclick="go(&#39;version&#39;)">'+(ui._newVer?"更新":"v"+APP_VERSION.split(".").pop())+'</button>'
   +'<button type="button" class="head-menu-btn" aria-label="監査室を開く" onclick="go(&#39;audit&#39;)">監査</button></div>';
 }
 function healthPageHTML(){
@@ -4422,6 +4420,7 @@ function drawerHTML(){
   +'<aside class="drawer" aria-label="メニュー">'
   +'<div class="drawer-head"><div class="logo">M</div><div><b>MY LIFE</b><small>'+APP_VERSION+'</small></div>'
   +'<button type="button" class="drawer-close drawer-pin-btn" aria-label="固定" id="drawer-pin" onclick="toggleDrawerPin()">固定</button><button type="button" class="drawer-close" aria-label="メニューを閉じる" onclick="closeDrawer()">✕</button></div><div class="drawer-drag" onpointerdown="startDrawerDrag(event)"></div>'
+  +drawerItemHTML("🧩","ウィジェット・ドック","ホームの表示と並び","drawerGo('widgetroom')",tab==="widgetroom","","widgetroom")
   +'<div class="drawer-sec">メニュー</div>';
  for(const[id,icon,name]of TABS.filter(t=>t[0]!=="settings"&&t[0]!=="settings2")){
   const active=id==="memotodo"?(tab==="memo"||tab==="list"||tab==="todo"):tab===id;
@@ -6437,7 +6436,7 @@ function homeHTML(){
  /* お知らせはあるときだけ、メニューの上に小さく */
  h+='<div class="home-top">';
  h+=homeDateTimeHTML();
- if(homeEmpty()&&!ui._emptyGuideOff)h+='<div class="empty-guide"><span>「設定」</span><span>「ウィジェット」</span><span>からアイコン追加できます</span><button type="button" class="btn primary full u-mt8" onclick="ui._emptyGuideOff=true;render()">閉じる</button></div>';
+ if(homeEmpty()&&!ui._emptyGuideOff)h+='<div class="empty-guide"><span>左メニューの</span><span>「ウィジェット・ドック」</span><span>からアイコン追加できます</span><button type="button" class="btn primary full u-mt8" onclick="ui._emptyGuideOff=true;render()">閉じる</button></div>';
  h+=balanceGuideHTML();
  h+=fixedHomeLinkHTML();
  h+=draftNoticeHTML();
@@ -13585,12 +13584,21 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
       if(__dr.height>0&&__dr.height>(__dtxt.includes('🎌')?54:28))fails.push(label+': 待ち受けの日付が折れている 高さ'+Math.round(__dr.height)+'px');
       if(__dr.height>0&&__tr.height>0&&__tr.top<__dr.bottom-2)fails.push(label+': 待ち受けの時刻が日付の下にない')}}
    }else if(__dts.length)fails.push(label+': 待ち受け以外に日付・時刻がある');
+   if(__head){const __pt=[...__head.querySelectorAll('.head-menu-btn')].map(e=>(e.innerText||e.textContent||'').trim());
+    if(__pt.length!==2)fails.push(label+': ヘッダーボタンが'+__pt.length+'個（版と監査の2個のはず）');
+    if(__pt.length===2&&!/^v\d{3}$|^更新$/.test(__pt[0]))fails.push(label+': ヘッダーの版表示「'+__pt[0]+'」（下3桁のはず）');
+    if(__pt.length===2&&__pt[1]!=='監査')fails.push(label+': ヘッダーの2つ目が監査でない「'+__pt[1]+'」');
+    if((__head.innerText||'').includes('ウィジェット'))fails.push(label+': ヘッダーにウィジェット入口が残っている（左メニューへ移した）');
+    const __titleEl=__head.querySelector('.apphead-title h2');
+    if(__titleEl&&__pills.length){const __tr=__titleEl.getBoundingClientRect(),__pr0=__pills[0].getBoundingClientRect();
+     if(__tr.height>0&&__pr0.height>0&&Math.abs((__tr.top+__tr.height/2)-(__pr0.top+__pr0.height/2))>12)fails.push(label+': ヘッダーが1行でない（タイトルとボタンの中心がずれている）');
+     if(__titleEl.scrollWidth>__titleEl.clientWidth+2)fails.push(label+': ヘッダータイトルが切れている「'+(__titleEl.innerText||'').trim().slice(0,16)+'」')}}
    if(__pills.length){const __tops=[...new Set(__pills.map(e=>Math.round(e.getBoundingClientRect().top)))];
     if(__tops.length>1)fails.push(label+': ヘッダーが'+__tops.length+'段（ピルは1段まで）');
     const __col=document.querySelector('.apphead .head-menu-row');const __ch=__col?__col.getBoundingClientRect().height:0;
     if(__ch>46)fails.push(label+': ヘッダー高さ'+Math.round(__ch)+'px（ピル1段分46pxまで）');
     if(__head&&__col){const __hr=__head.getBoundingClientRect(),__pr=__col.getBoundingClientRect();
-     if(__hr.height>0&&__pr.height>0&&__pr.bottom-__hr.top>104)fails.push(label+': ヘッダー高さ'+Math.round(__pr.bottom-__hr.top)+'px（タイトル+ピルで104pxまで）')}}}
+     if(__hr.height>0&&__pr.height>0&&__pr.bottom-__hr.top>62)fails.push(label+': ヘッダー高さ'+Math.round(__pr.bottom-__hr.top)+'px（タイトルと同じ行で62pxまで）')}}}
   const __fixed=[...document.querySelectorAll('body *')].filter(e=>{const st=getComputedStyle(e);if(st.position!=='fixed'||st.display==='none'||st.visibility==='hidden'||st.pointerEvents==='none')return false;if(e.closest('.nav,.toast,.celebrate,.tutorial-popup,.empty-guide,.drawer-wrap,.mm-overlay,.app-sheet,.quickadd-full,.fullscreen-top,.fullscreen-panel,.fullscreen-scroll,.photoviewer,.receipt-camera,.update-popup-wrap'))return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0});
   __fixed.forEach(f=>{/* 背景レイヤー(app-sheet-back z-index:69)はシート(z-index:70)の下にあるため隠していない。シートより上にある場合だけFAILにする */ if(f.classList.contains('app-sheet-back')&&sheetRoot&&(parseInt(getComputedStyle(sheetRoot).zIndex,10)||0)>(parseInt(getComputedStyle(f).zIndex,10)||0))return;const rf=f.getBoundingClientRect();[...__titles,...__exitBtns(document)].forEach(t=>{if(f.contains(t)||t.contains(f))return;const rt=t.getBoundingClientRect();if(!(rt.width>0&&rt.height>0))return;const ox=Math.min(rf.right,rt.right)-Math.max(rf.left,rt.left),oy=Math.min(rf.bottom,rt.bottom)-Math.max(rf.top,rt.top);if(ox>4&&oy>4)fails.push(label+': 固定要素が隠す 「'+(f.innerText||f.className||'').toString().trim().slice(0,16)+'」×「'+(t.innerText||'').trim().slice(0,16)+'」 '+Math.round(ox)+'x'+Math.round(oy))})});
   const __navEl=document.getElementById('nav');if(__navEl&&!sheetRoot){const __nr=__navEl.getBoundingClientRect();const __main=document.querySelector('main,.page');const __pad=__main?parseFloat(getComputedStyle(__main).paddingBottom)||0:0;if(__nr.height>0&&__pad<__nr.height)fails.push(label+': 固定要素がコンテンツを隠す（下余白'+Math.round(__pad)+'px<ドック'+Math.round(__nr.height)+'px）')}
@@ -13875,13 +13883,14 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['主ボタン薄グレー+青文字',css.includes('body .btn.primary{background:var(--ios-fill);color:var(--ios-blue)')],
    ['カード角丸16px',css.includes('--ios-radius-card:16px')],
    ['ヘッダータイトル28px太字',/\.apphead-title h1,\.apphead-title h2\{font-size:28px;font-weight:700;white-space:nowrap\}/.test(css)],
-   ['ヘッダーボタン1カプセル青文字nowrap・スリム余白',/\.head-menu-btn\{border:0;background:transparent;color:var\(--ios-blue\);font-size:16px;font-weight:600;line-height:1\.15;padding:0 5px;min-height:44px;min-width:44px;white-space:nowrap;writing-mode:horizontal-tb;border-radius:999px/.test(css)&&css.includes('.head-menu-row{display:flex;gap:0;justify-content:flex-end;background:var(--surface);border-radius:999px;padding:0 3px;box-shadow:0 1px 0 var(--line)}')&&css.includes('.head-menu-btn+.head-menu-btn{background-image:linear-gradient(var(--line),var(--line));background-size:1px 20px')&&css.includes('.apphead .head-menu-btn{padding-left:4px;padding-right:4px}')],
+   ['ヘッダーボタン1カプセル青文字nowrap・スリム余白',/\.head-menu-btn\{border:0;background:transparent;color:var\(--ios-blue\);font-size:16px;font-weight:600;line-height:1\.15;padding:0 5px;min-height:44px;min-width:44px;white-space:nowrap;writing-mode:horizontal-tb;border-radius:999px/.test(css)&&css.includes('.head-menu-row{display:flex;flex:none;gap:0;justify-content:flex-end;background:var(--surface);border-radius:999px;padding:0 3px;box-shadow:0 1px 0 var(--line)}')&&css.includes('.head-menu-btn+.head-menu-btn{background-image:linear-gradient(var(--line),var(--line));background-size:1px 20px')&&css.includes('.apphead .head-menu-btn{padding-left:4px;padding-right:4px}')],
    ['シート角丸20px+掴みバー',css.includes('.app-sheet{position:fixed;bottom:0;backdrop-filter:none;border-radius:20px 20px 0 0')&&css.includes('.app-sheet,.mm-sheet{left:0;right:0;')&&css.includes('.mm-sheet::before{content:"";position:absolute;top:6px')],
    ['区切り線1px字下げ',css.includes('.row::after{content:"";position:absolute;left:46px;right:0;bottom:0;height:1px;background:var(--line)}')],
    ['トースト黒ピル',css.includes('.toast,.celebrate{background:var(--pal-000000);color:var(--pal-ffffff);border-radius:999px')],
    ['更新表示文言',__srcAll.includes('showUpdatePopup("アップデート中です"')&&__srcAll.includes('showUpdatePopup("更新完了",APP_VERSION')],
    ['夜の白文字塗りは濃色',css.includes('.todo-tab.on{background:var(--ios-blue-fill)')&&css.includes('.tagchip.sched{background:var(--ios-blue-fill)')&&!css.includes('.todo-tab.on{background:var(--blue)')],
    ['監査室指紋と結果コピー',__srcAll.includes('基準指紋 ')&&__srcAll.includes('>結果コピー</button>')&&__srcAll.includes("'自動監査フル開始'")],
+   ['ヘッダー1行・版下3桁・監査のみ・ウィジェットは左メニュー上部',String(appHeadHTML).includes("</div>'+headMenuHTML()+'</div>'")&&String(headMenuHTML).includes('APP_VERSION.split(".").pop()')&&!String(headMenuHTML).includes('widgetroom')&&String(drawerHTML).indexOf("drawerGo('widgetroom')")>=0&&String(drawerHTML).indexOf("drawerGo('widgetroom')")<String(drawerHTML).indexOf('drawer-sec">メニュー')],
    ['待ち受けの日付時刻・ヘッダーに日付なし',css.includes('.home-datetime{')&&String(homeHTML).includes('homeDateTimeHTML()')&&!String(appHeadHTML).includes('eraLabel')&&__srcAll.includes('function updateHomeDateTime')]
   ];
   __common.forEach(([label,ok])=>{if(!ok)fails.push('共通スタイル: '+label+'が基準と違う')});
@@ -14378,6 +14387,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.367","ヘッダーを1行にした。ウィジェット入口はヘッダーから左メニュー（ドロワー）の上の方「ウィジェット・ドック」へ移し、ヘッダーの版表示は下3桁だけ（v367の形、内部の版は従来どおり）にして、タイトルと同じ行に版と監査の2ボタンだけを置いた。更新待ちの表示も「更新」に短くした。メモ編集ヘッダーの固定位置とスクロール余白を新しいヘッダー高さに合わせた。機械チェックにヘッダー1行・ボタン2個・版下3桁・ウィジェット入口なし・タイトル切れ・ヘッダー高さ62pxまでの判定を追加し、静的検査でも左メニュー上部への移設を照合する（基準指紋は不変）。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.366","監査室のルール・監査条件フォルダを整理した。フォルダ10個を5つ（ルール／見た目・UI／例外／内部掃除・重複／お金・運用）にまとめ、キーワード絞り込みを項目ごとの分類指定に変え、どのフォルダにも出ていなかったルール本体31件が見えるようにした。自動監査フルで判定済みの見た目項目は判定済みとして短くまとめ、実機でしか分からないものだけ実機目視に残した。古い記述（件数の合わない旧チェック名、ヘッダーの日付、現状と食い違う例外、古い数値、未採用部品を含むUI部品一覧など）を削除・修正した。フォルダ由来の判定を静的検査に追加した（分類が5つか、項目ごとの分類か、古い記述が戻っていないか、未採用のスライダー・ドラッグが入っていないか、押せないボタンがないか）。項目は145件から78件（監査前）に整理。基準指紋は不変。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.365","ヘッダーの3ピル（版・ウィジェット・監査）を1つのカプセルにまとめ、区切り線で分ける形にしてスリムにした（タップ44px・文字16pxは維持、横余白と間隔の合計で約4px減）。監査警告3件を解消した。動的遷移先は全件分類し、分類にない形が増えたら静的検査FAILにし、go入口でも行き先を検証して未知の行き先はホームへ戻すようにした。重複IDは理由付きで全件分類し、分類にないものはFAIL、実DOMに同時に出る重複は機械チェックで判定するようにした。ルール29・30を機械判定化した（29は監査結果に警告・未確認を明記する仕組みの有無、30はルールが30件＋予備31〜50の形か）。文字大の測定を主要5画面から全26画面＋ドックタブへ拡大し、機械チェックは89→111画面になった。基準指紋は6a9a9a66-277→d5dc8866-278で、この件数変更のみによるもので、緩める変更ではない。実機の見た目と文字大の実測は未確認"],
 ["2026年12月27日","v10.40.364","実機監査の機械チェックFAIL2件（通常・夜のウィジェット画面ドックタブで閉じるボタンが下ドックと重なる）を修正。ドックタブは内容が短く、ヘッダーを低くしたことで閉じるが初期表示でドックの帯に入っていた。ウィジェット画面を画面高さ分の最小高さの縦並びにし、短い時は閉じるをドック直上へ寄せ、長い時は従来どおり流れる形にした（文字拡大の倍率でもずれないよう倍率の逆数を掛けた）。監査の静的判定も新しい形の照合に置き換え、重なり自体の判定は従来どおり。基準指紋は不変"],
@@ -16627,7 +16637,6 @@ countOtherAccess();initFromIDB();
 .apphead-row{align-items:center;min-width:0}
 .apphead-title{flex:1 1 auto;overflow:hidden}
 .apphead-title h1,.apphead-title h2{overflow:hidden;text-overflow:ellipsis;word-break:keep-all}
-.apphead-right{min-width:0}
 
 .card,.inner,.helpbox,.page-guide,p,li{line-break:strict;word-break:normal;overflow-wrap:anywhere}
 .btn,.chip,.seg button,.nav button,.setbtn{writing-mode:horizontal-tb;word-break:keep-all}
@@ -17187,7 +17196,7 @@ html[data-font="large"] .home-date{font-size:18px}
 .head-menu-btn{border:0;background:transparent;color:var(--ios-blue);font-size:16px;font-weight:600;line-height:1.15;padding:0 5px;min-height:44px;min-width:44px;white-space:nowrap;writing-mode:horizontal-tb;border-radius:999px;cursor:pointer;font-variant-numeric:tabular-nums}
 .head-menu-btn+.head-menu-btn{background-image:linear-gradient(var(--line),var(--line));background-size:1px 20px;background-repeat:no-repeat;background-position:left center}
 .head-menu-btn:active{background:var(--ios-fill)}
-.head-menu-row{display:flex;gap:0;justify-content:flex-end;background:var(--surface);border-radius:999px;padding:0 3px;box-shadow:0 1px 0 var(--line)}
+.head-menu-row{display:flex;flex:none;gap:0;justify-content:flex-end;background:var(--surface);border-radius:999px;padding:0 3px;box-shadow:0 1px 0 var(--line)}
 /* 文字かなり大きい（全体zoom1.08）でもピル1段が46px以内。実寸は41*1.08=44.3pxでタップ44px以上 */
 html[data-font-level="large2"] .head-menu-btn{min-height:41px}
 .head-menu-btn.update-ready{background:var(--ios-fill);color:var(--ios-blue)}
