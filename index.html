@@ -1738,7 +1738,7 @@ details.acc.usable-acc .usable-label{font-size:20px;font-weight:700}
 .budrow .bud-amt{width:7.5em;flex:none;text-align:right}
 .budrow .bud-del{flex:none;min-width:40px;min-height:40px}
 .bud-total{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:18px;margin:6px 0}
-.heso-bal{font-size:28px;font-weight:700;text-align:left;font-variant-numeric:tabular-nums;margin:2px 0;line-height:1.15}
+.heso-bal{font-size:22px;font-weight:700;text-align:left;font-variant-numeric:tabular-nums;margin:2px 0;line-height:1.15}
 .heso-amt{font-variant-numeric:tabular-nums;text-align:right;flex:none;font-weight:600}
 .heso-btns{display:flex;gap:10px;margin-top:12px}.heso-btns>.btn{flex:1;min-height:52px;border-radius:14px;font-weight:700}
 .heso-btns>.heso-in{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ios-line)}
@@ -1770,16 +1770,23 @@ details.acc.usable-acc .usable-label{font-size:20px;font-weight:700}
 .heso-cash>.chip:active{opacity:.55;transform:scale(.97)}
 .heso-more{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;margin-top:10px;padding:10px 2px 2px;border:0;border-top:1px solid var(--ios-line);background:none;color:var(--ios-blue);font-weight:600;cursor:pointer;text-align:left}
 .heso-more:active{opacity:.55}
-.heso-top{display:block}
+.heso-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .heso-balbox{min-width:0}
-.heso-addbox{margin-top:12px;min-width:0}
+.heso-bal-actions{display:flex;gap:8px;flex:none}
+.heso-bal-btn{min-height:44px;padding:6px 12px;border:0;border-radius:999px;background:var(--ios-fill);color:var(--ios-blue);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+.heso-bal-btn:active{opacity:.55}
+.heso-reset-btn{color:var(--ios-sub)}
 .heso-add-pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .heso-add-pills>.chip{width:100%;min-width:0;min-height:48px;padding:6px 2px;border-radius:999px;background:var(--ios-fill);color:var(--ios-blue);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;box-sizing:border-box}
 .heso-add-pills>.chip::before,.heso-add-pills>.chip.on::before{content:""}
 .heso-add-pills>.chip.on{background:var(--ios-blue);color:var(--ios-card);outline-offset:-2px}
 .heso-add-confirm{margin-top:10px}
 .heso-add-btn{display:block;width:100%;min-height:52px;border-radius:14px;font-weight:700;padding:10px 16px;background:var(--ios-fill);color:var(--ios-blue);box-shadow:inset 0 0 0 1px var(--ios-line);text-align:center;font-variant-numeric:tabular-nums;box-sizing:border-box}
-.heso-tabs{margin:0 0 10px}
+.heso-tabs{margin:0 0 6px;padding:2px}
+.heso-note{margin:0 0 4px}
+.app-sheet.heso-sheet{background:var(--surface);opacity:1}
+
+.heso-tabs button{min-height:44px;padding:4px 2px}
 .heso-pick-field{width:100%;border:0;background:transparent;font:inherit;color:inherit;cursor:pointer;text-align:left;box-sizing:border-box}
 .heso-pick-field:active{opacity:.55}
 .heso-pick-val{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
@@ -3554,7 +3561,7 @@ data.simpleBudget.hesokuri.items=data.simpleBudget.hesokuri.items.filter(x=>x&&t
 for(const x of data.simpleBudget.hesokuri.items){if(x.kind!=="out")x.kind="in";x.amount=Math.max(0,Math.round(Number(x.amount)||0));x.memo=String(x.memo||"").trim().slice(0,40);x.place=String(x.place||"").trim().slice(0,40);x.date=String(x.date||"").slice(0,10)}
 const hesoCleanList=(v,defaults,field)=>{const src=Array.isArray(v)?v:[...defaults,...data.simpleBudget.hesokuri.items.map(x=>x[field])];const seen=new Set(),out=[];for(const raw of src){const t=String(raw||"").trim().slice(0,40);if(t&&!seen.has(t)){seen.add(t);out.push(t);if(out.length>=50)break}}return out};
 data.simpleBudget.hesokuri.places=hesoCleanList(data.simpleBudget.hesokuri.places,["コンビニ","自販機","スーパー","ドラッグストア","100円ショップ"],"place");
-data.simpleBudget.hesokuri.names=hesoCleanList(data.simpleBudget.hesokuri.names,["タバコ","ジュース","缶コーヒー","お菓子","パン"],"memo");
+data.simpleBudget.hesokuri.names=hesoCleanList(data.simpleBudget.hesokuri.names,["タバコ","ジュース","缶コーヒー","お菓子","パン"],"memo").filter(x=>x!=="現金追加");
 return data.simpleBudget;
 }
 function budgetDebitsTotal(){return (Array.isArray(data.debits)?data.debits:[]).reduce((a,d)=>a+(Number(d.amount)||0),0)}
@@ -3672,7 +3679,7 @@ const sun=new Date(mon);sun.setDate(mon.getDate()+6);
 const pSun=new Date(pMon);pSun.setDate(pMon.getDate()+6);
 const ym=t.slice(0,7),y=t.slice(0,4);
 const pmDate=new Date(d.getFullYear(),d.getMonth()-1,1),pym=iso(pmDate).slice(0,7);
-const out=hesokuriItems().filter(x=>x.kind==="out"&&x.date);
+const out=hesokuriItems().filter(x=>x.kind==="out"&&x.date&&x.memo!=="リセット");
 const sum=f=>out.filter(f).reduce((a,x)=>a+x.amount,0);
 const week=sum(x=>x.date>=iso(mon)&&x.date<=iso(sun));
 const prevWeek=sum(x=>x.date>=iso(pMon)&&x.date<=iso(pSun));
@@ -3694,7 +3701,7 @@ return{week,prevWeek,month,prevMonth,year,avg,lasts,noSpend,rank,weekend,todayUs
 function hesokuriDiff(cur,prev,label){const d=cur-prev;return label+(d===0?"同じ":(d<0?"−":"＋")+yen(Math.abs(d)))}
 function hesokuriFrequent(){
 const map=new Map();
-hesokuriItems().forEach((x,i)=>{if(x.kind!=="out"||!x.memo||!x.amount)return;const k=x.memo+"|"+x.amount+"|"+(x.place||"");const g=map.get(k)||{memo:x.memo,place:x.place||"",amount:x.amount,count:0,todayCount:0,last:"",i:-1};g.count++;if(x.date===today())g.todayCount++;if(String(x.date||"")>=g.last){g.last=String(x.date||"");g.i=i}map.set(k,g)});
+hesokuriItems().forEach((x,i)=>{if(x.kind!=="out"||!x.memo||x.memo==="リセット"||!x.amount)return;const k=x.memo+"|"+x.amount+"|"+(x.place||"");const g=map.get(k)||{memo:x.memo,place:x.place||"",amount:x.amount,count:0,todayCount:0,last:"",i:-1};g.count++;if(x.date===today())g.todayCount++;if(String(x.date||"")>=g.last){g.last=String(x.date||"");g.i=i}map.set(k,g)});
 return [...map.values()].sort((a,b)=>b.count-a.count||b.last.localeCompare(a.last)||b.i-a.i).slice(0,8);
 }
 function hesokuriTapUse(memo,amount,place){
@@ -3727,22 +3734,47 @@ celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";ui._hesoTapUndo=null},300
 return true;
 }
 function hesokuriSetTab(v){ui._hesoTab=["record","history","stats"].includes(v)?v:"record";render()}
-function hesokuriSelectAdd(n){ui._hesoAddAmt=Math.max(0,Math.round(Number(n)||0))||1000;render()}
-function hesokuriAddSelected(){return hesokuriAddCash(ui._hesoAddAmt||1000)}
+function hesokuriAddAmts(){const a=Array.isArray(ui._hesoAddAmts)?ui._hesoAddAmts.filter(n=>[500,1000,3000,5000,10000].includes(n)):[];return a.length?a:[1000]}
+function hesokuriOpenAdd(){hesokuriSyncForm();ui._hesoAddOpen=true;render()}
+function hesokuriCloseAdd(){ui._hesoAddOpen=false;render()}
+function hesokuriToggleAddAmt(n){const a=hesokuriAddAmts().slice(),i=a.indexOf(n);if(i>=0)a.splice(i,1);else a.push(n);ui._hesoAddAmts=a;render()}
+function hesokuriAddSelected(){const total=hesokuriAddAmts().reduce((x,n)=>x+n,0);ui._hesoAddOpen=false;return hesokuriAddCash(total)}
+function hesokuriAddSheetHTML(){
+if(!ui._hesoAddOpen)return"";
+const sel=hesokuriAddAmts(),total=sel.reduce((x,n)=>x+n,0);
+let inner='<p class="group-label mt-0">へそくり追加（現金追加・複数選択可）</p><div class="heso-add-pills" role="group" aria-label="へそくり追加の金額選択">'
++[500,1000,3000,5000,10000].map(n=>'<button type="button" aria-pressed="'+sel.includes(n)+'" class="chip'+(sel.includes(n)?" on":"")+'" aria-label="追加金額'+num(n)+'円を選択" onclick="hesokuriToggleAddAmt('+n+')">'+num(n)+'円</button>').join("")
++'</div><div class="heso-add-confirm"><button type="button" class="btn heso-add-btn" aria-label="選択した合計'+num(total)+'円をへそくりへ追加" onclick="hesokuriAddSelected()">＋ '+num(total)+'円を追加</button></div>';
+return editSheetHTML("へそくり追加","hesokuriCloseAdd()",inner,null,"heso-sheet");
+}
+function hesokuriReset(){
+const bal=hesokuriBalance();
+if(!bal){toast("へそくり残高はすでに0円です");return false}
+if(!cfm("へそくり残高を0円にリセットしますか？",()=>hesokuriReset()))return false;
+const it={id:uid(),kind:bal>0?"out":"in",amount:Math.abs(bal),memo:"リセット",place:"",date:today()};
+hesokuriItems().push(it);save();ui._hesoTapUndo=it.id;render();
+if(__auditSuppressDialogs>0){__auditDialogSeen.push("hesokuriResetToast")}else{
+if(celebrateTimer)clearTimeout(celebrateTimer);
+$("toast").innerHTML='<div class="toast undo-toast"><span>残高を0円にリセットしました</span><button type="button" class="toast-undo" onclick="hesokuriTapUndo()">取り消す</button></div>';
+celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";ui._hesoTapUndo=null},3000);
+}
+return true;
+}
 function hesokuriToggleAll(){ui._hesoAll=!ui._hesoAll;render()}
 function hesokuriToggleDetail(id){if(ui._hesoSwipeId===id&&Date.now()-(ui._hesoSwipeAt||0)<500)return;ui._hesoOpenId=ui._hesoOpenId===id?null:id;render()}
 function hesokuriSwipeStart(ev,id){const t=ev.touches&&ev.touches[0];ui._hesoSwipe=t?{id:id,x:t.clientX,y:t.clientY}:null}
 function hesokuriSwipeEnd(ev,id){const st=ui._hesoSwipe;ui._hesoSwipe=null;const t=ev.changedTouches&&ev.changedTouches[0];if(!st||!t||st.id!==id)return;if(t.clientX-st.x<-56&&Math.abs(t.clientY-st.y)<48){ui._hesoSwipeId=id;ui._hesoSwipeAt=Date.now();ui._hesoOpenId=id;render()}}
 
 function hesokuriChoiceList(kind){const h=budgetData().hesokuri;return kind==="place"?h.places:h.names}
+function hesokuriChoiceSorted(kind){const field=kind==="place"?"place":"memo",stat=new Map();hesokuriItems().forEach(x=>{if(x.kind!=="out")return;const v=String(x[field]||"").trim();if(!v||v==="現金追加")return;const g=stat.get(v)||{count:0,last:""};g.count++;if(String(x.date||"")>=g.last)g.last=String(x.date||"");stat.set(v,g)});return hesokuriChoiceList(kind).map((v,i)=>({v:v,i:i,count:(stat.get(v)||{}).count||0,last:(stat.get(v)||{}).last||""})).sort((a,b)=>b.count-a.count||b.last.localeCompare(a.last)||a.i-b.i)}
 function hesokuriSyncForm(){const a=document.getElementById("heso-amt"),d=document.getElementById("heso-date");if(a)ui._hesoAmt=a.value;if(d&&d.value)ui._hesoDate=d.value}
 function hesokuriOpenPick(kind){hesokuriSyncForm();ui._hesoPick=kind==="place"?"place":"memo";ui._hesoPickEdit=false;render()}
 function hesokuriClosePick(){ui._hesoPick=null;ui._hesoPickEdit=false;render()}
 function hesokuriPickValue(kind,value){value=String(value||"").trim().slice(0,40);if(kind==="place")ui._hesoPlace=value;else ui._hesoMemo=value;ui._hesoPick=null;ui._hesoPickEdit=false;render()}
-function hesokuriPickFree(kind){const el=document.getElementById("heso-pick-free");const value=String(el?el.value:"").trim().slice(0,40);if(value){const list=hesokuriChoiceList(kind);if(!list.includes(value)){list.push(value);save()}}hesokuriPickValue(kind,value)}
+function hesokuriPickFree(kind){const el=document.getElementById("heso-pick-free");const value=String(el?el.value:"").trim().slice(0,40);if(value&&value!=="現金追加"){const list=hesokuriChoiceList(kind);if(!list.includes(value)){list.push(value);save()}}hesokuriPickValue(kind,value)}
 function hesokuriPickToggleEdit(){ui._hesoPickEdit=!ui._hesoPickEdit;render()}
-function hesokuriPickAdd(kind){const el=document.getElementById("heso-pick-new");const value=String(el?el.value:"").trim().slice(0,40);if(!value){toast("追加する言葉を入れてください");return false}const list=hesokuriChoiceList(kind);if(list.includes(value)){toast("すでにリストにあります");return false}if(list.length>=50){toast("リストは50件までです");return false}list.push(value);save();render();toast("リストに追加しました");return true}
-function hesokuriPickRename(kind,index){const list=hesokuriChoiceList(kind);const el=document.getElementById("heso-pick-edit-"+index);const value=String(el?el.value:"").trim().slice(0,40);if(index<0||index>=list.length)return false;if(!value){toast("空欄にはできません");return false}if(list.some((x,i)=>i!==index&&x===value)){toast("すでにリストにあります");return false}const old=list[index];list[index]=value;if(kind==="place"&&ui._hesoPlace===old)ui._hesoPlace=value;if(kind!=="place"&&ui._hesoMemo===old)ui._hesoMemo=value;save();render();toast("名前を変更しました");return true}
+function hesokuriPickAdd(kind){const el=document.getElementById("heso-pick-new");const value=String(el?el.value:"").trim().slice(0,40);if(!value){toast("追加する言葉を入れてください");return false}const list=hesokuriChoiceList(kind);if(value==="現金追加"){toast("この言葉はリストに入れられません");return false}if(list.includes(value)){toast("すでにリストにあります");return false}if(list.length>=50){toast("リストは50件までです");return false}list.push(value);save();render();toast("リストに追加しました");return true}
+function hesokuriPickRename(kind,index){const list=hesokuriChoiceList(kind);const el=document.getElementById("heso-pick-edit-"+index);const value=String(el?el.value:"").trim().slice(0,40);if(index<0||index>=list.length)return false;if(!value){toast("空欄にはできません");return false}if(value==="現金追加"){toast("この言葉はリストに入れられません");return false}if(list.some((x,i)=>i!==index&&x===value)){toast("すでにリストにあります");return false}const old=list[index];list[index]=value;if(kind==="place"&&ui._hesoPlace===old)ui._hesoPlace=value;if(kind!=="place"&&ui._hesoMemo===old)ui._hesoMemo=value;save();render();toast("名前を変更しました");return true}
 function hesokuriPickDelete(kind,index){const list=hesokuriChoiceList(kind);if(index<0||index>=list.length)return false;list.splice(index,1);save();render();toast("リストから削除しました");return true}
 function hesokuriPickSheetHTML(){
 const kind=ui._hesoPick==="place"?"place":ui._hesoPick==="memo"?"memo":null;if(!kind)return"";
@@ -3752,33 +3784,31 @@ let inner='<p class="group-label mt-0">自由入力</p><div class="heso-pick-fre
 inner+='<div class="heso-pick-head"><p class="group-label mt-0">リストから選ぶ</p><button type="button" class="heso-pick-edit-toggle" aria-expanded="'+edit+'" onclick="hesokuriPickToggleEdit()">'+(edit?"完了":"編集")+'</button></div>';
 inner+='<div class="heso-pick-list">';
 if(edit){
-inner+=list.map((v,i)=>'<div class="heso-pick-editrow"><input type="text" id="heso-pick-edit-'+i+'" value="'+esc(v)+'" aria-label="'+esc(v)+'の名前"><button type="button" class="heso-pick-mini" onclick="hesokuriPickRename(\''+kind+'\','+i+')">保存</button><button type="button" class="heso-pick-mini heso-pick-del" aria-label="'+esc(v)+'をリストから削除" onclick="hesokuriPickDelete(\''+kind+'\','+i+')">削除</button></div>').join("");
+inner+=hesokuriChoiceSorted(kind).map(({v,i})=>'<div class="heso-pick-editrow"><input type="text" id="heso-pick-edit-'+i+'" value="'+esc(v)+'" aria-label="'+esc(v)+'の名前"><button type="button" class="heso-pick-mini" onclick="hesokuriPickRename(\''+kind+'\','+i+')">保存</button><button type="button" class="heso-pick-mini heso-pick-del" aria-label="'+esc(v)+'をリストから削除" onclick="hesokuriPickDelete(\''+kind+'\','+i+')">削除</button></div>').join("");
 inner+='<div class="heso-pick-editrow"><input type="text" id="heso-pick-new" placeholder="新しい項目" aria-label="リストに追加する項目"><button type="button" class="heso-pick-mini" onclick="hesokuriPickAdd(\''+kind+'\')">追加</button></div>';
 }else{
-inner+=list.length?list.map(v=>'<button type="button" class="heso-pick-row" aria-pressed="'+(v===current)+'" aria-label="'+esc(v)+'を選ぶ" onclick="hesokuriPickValue(\''+kind+'\','+jsArg(v)+')"><span class="heso-pick-check" aria-hidden="true">'+(v===current?"✓":"")+'</span><span class="grow u-tal">'+esc(v)+'</span></button>').join(""):'<p class="muted">リストが空です。「編集」から追加できます。</p>';
+inner+=list.length?hesokuriChoiceSorted(kind).map(({v})=>'<button type="button" class="heso-pick-row" aria-pressed="'+(v===current)+'" aria-label="'+esc(v)+'を選ぶ" onclick="hesokuriPickValue(\''+kind+'\','+jsArg(v)+')"><span class="heso-pick-check" aria-hidden="true">'+(v===current?"✓":"")+'</span><span class="grow u-tal">'+esc(v)+'</span></button>').join(""):'<p class="muted">リストが空です。「編集」から追加できます。</p>';
 }
 inner+='</div>';
-return editSheetHTML(title,"hesokuriClosePick()",inner);
+return editSheetHTML(title,"hesokuriClosePick()",inner,null,"heso-sheet");
 }
 function hesokuriPageHTML(){return appHeadHTML({title:"🐷 へそくり"})+hesokuriHTML()}
 function hesokuriHTML(){
 const st=hesokuriStats();
 const tab=["history","stats"].includes(ui._hesoTab)?ui._hesoTab:"record";
-const addAmt=[500,1000,3000,5000,10000].includes(ui._hesoAddAmt)?ui._hesoAddAmt:1000;
 const all=hesokuriItems().map((it,i)=>({it,i})).sort((a,b)=>String(b.it.date||"").localeCompare(String(a.it.date||""))||b.i-a.i).map(x=>x.it);
 const list=ui._hesoAll?all:all.slice(0,8);
-let h='<p class="muted budget-note">現金だけの独立記録・他データ非連携</p>';
-h+='<div class="card budget-card"><div class="heso-top"><div class="heso-balbox"><p class="group-label mt-0">へそくり残高（財布の現金）</p><p class="heso-bal">'+yen(hesokuriBalance())+'</p>'
-+'<div class="heso-meta"><span>今日使った '+yen(st.todayUsed)+'</span><span>今月入れた '+yen(hesokuriMonthTotal("in",today().slice(0,7)))+'</span></div></div>'
-+'<div class="heso-addbox"><p class="group-label mt-0">へそくり追加（現金追加）</p><div class="heso-add-pills" role="radiogroup" aria-label="へそくり追加の金額選択">'
-+[500,1000,3000,5000,10000].map(n=>'<button type="button" role="radio" aria-checked="'+(n===addAmt)+'" class="chip'+(n===addAmt?" on":"")+'" aria-label="追加金額'+num(n)+'円を選択" onclick="hesokuriSelectAdd('+n+')">'+num(n)+'円</button>').join("")
-+'</div><div class="heso-add-confirm"><button type="button" class="btn heso-add-btn" aria-label="選択した'+num(addAmt)+'円をへそくりへ追加" onclick="hesokuriAddSelected()">＋ '+num(addAmt)+'円を追加</button></div></div></div></div>';
+let h='<p class="muted budget-note heso-note">現金だけの独立記録・他データ非連携</p>';
 h+='<div class="seg heso-tabs" role="tablist" aria-label="へそくりの切り替え">'
 +[["record","記録"],["history","履歴"],["stats","集計"]].map(([v,label])=>'<button type="button" role="tab" aria-selected="'+(tab===v)+'" class="'+(tab===v?"on":"")+'" onclick="hesokuriSetTab(\''+v+'\')">'+label+'</button>').join("")
 +'</div>';
+h+='<div class="card budget-card"><div class="heso-top"><div class="heso-balbox"><p class="group-label mt-0">へそくり残高（財布の現金）</p><p class="heso-bal">'+yen(hesokuriBalance())+'</p>'
++'</div>'
++'<div class="heso-bal-actions"><button type="button" class="heso-bal-btn" aria-label="へそくり追加の金額を選ぶ" onclick="hesokuriOpenAdd()">入力</button>'
++'<button type="button" class="heso-bal-btn heso-reset-btn" aria-label="へそくり残高を0円にリセット" onclick="hesokuriReset()">リセット</button></div></div></div>';
 if(tab==="record"){
 const hesoPlace=String(ui._hesoPlace||""),hesoMemo=String(ui._hesoMemo||"");
-h+='<div class="card budget-card heso-form"><p class="group-label mt-0">記録する（どこで・何を・いくら）</p><div class="heso-group">'
+h+='<div class="card budget-card heso-form"><p class="group-label mt-0">記録</p><div class="heso-group">'
 +'<button type="button" class="heso-field heso-pick-field" id="heso-place" aria-label="どこで（店名・場所）をリストから選ぶ" onclick="hesokuriOpenPick(\'place\')"><span>どこで</span><span class="heso-pick-val'+(hesoPlace?"":" is-empty")+'">'+esc(hesoPlace||"例：コンビニ")+'</span><span class="chev" aria-hidden="true">›</span></button>'
 +'<button type="button" class="heso-field heso-pick-field" id="heso-memo" aria-label="何を買ったか（使う時は必須）をリストから選ぶ" onclick="hesokuriOpenPick(\'memo\')"><span>何を買ったか</span><span class="heso-pick-val'+(hesoMemo?"":" is-empty")+'">'+esc(hesoMemo||"例：タバコ・ジュース")+'</span><span class="chev" aria-hidden="true">›</span></button>'
 +'<label class="heso-field"><span>いくら（現金）</span><span class="heso-amt-wrap"><input type="text" inputmode="numeric" id="heso-amt" value="'+esc(String(ui._hesoAmt||""))+'" placeholder="0" aria-label="いくら" oninput="fmtMoney(this);ui._hesoAmt=this.value"><span>円</span></span></label>'
@@ -3791,7 +3821,7 @@ h+=freq.length?'<div class="heso-tiles">'+freq.map(g=>'<button type="button" cla
 :'<p class="muted">上で一度記録すると、ここにタップボタンが出ます。</p>';
 h+='</div>';
 }else if(tab==="history"){
-h+='<div class="card budget-card heso-list"><p class="group-label mt-0">購入履歴（どこで・何を・いくら・いつ）</p>';
+h+='<div class="card budget-card heso-list"><p class="group-label mt-0">購入履歴</p>';
 if(list.length){let lastDay=null;for(const it of list){
 const day=it.date||"";
 if(day!==lastDay){lastDay=day;const wd=day?"（"+"日月火水木金土"[new Date(day+"T00:00:00").getDay()]+"）":"";h+='<p class="heso-day">'+esc(day?day.replaceAll("-","/")+wd:"日付なし")+'</p>'}
@@ -3810,11 +3840,12 @@ h+='<div class="card budget-card"><p class="group-label mt-0">集計（使いす
 +'<div class="heso-cell"><small>今月使った（'+st.monthCount+'件）</small><b>'+yen(st.month)+'</b><small>'+hesokuriDiff(st.month,st.prevMonth,"先月比 ")+'</small></div>'
 +'<div class="heso-cell"><small>今年使った</small><b>'+yen(st.year)+'</b><small>週末 今月'+yen(st.weekend)+'</small></div>'
 +'</div>'
++'<div class="heso-meta"><span>今日使った '+yen(st.todayUsed)+'</span><span>今月入れた '+yen(hesokuriMonthTotal("in",today().slice(0,7)))+'</span></div>'
 +'<div class="heso-meta"><span>1日平均 '+yen(st.avg)+'</span><span>残高は'+(st.lasts===null?"—":"あと約"+st.lasts+"日")+'</span><span>使わなかった日 今月'+st.noSpend+'日</span></div>'
 +(st.rank.length?'<div class="heso-rank" aria-label="今月の品名別合計ランキング">'+st.rank.map((r,i)=>'<span>'+(i+1)+'位 '+esc(r[0])+' '+yen(r[1])+'</span>').join("")+'</div>':'<p class="muted">今月の記録がまだありません。</p>')
 +'</div>';
 }
-return h+hesokuriPickSheetHTML();
+return h+hesokuriPickSheetHTML()+hesokuriAddSheetHTML();
 }
 function hesokuriAdd(kind){
 const amtEl=document.getElementById("heso-amt"),memoEl=document.getElementById("heso-memo"),dateEl=document.getElementById("heso-date");
@@ -4128,7 +4159,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.384";
+const APP_VERSION="v10.40.385";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -14211,7 +14242,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['my-dataバックアップ容量表示',String(cloudBackupNow).includes('data.lastCloudBackupBytes=bytes')&&String(cloudBackupNow).includes('cloudBackupSizeLabel(bytes)')&&String(cloudBackupHTML).includes('lastCloudBackupBytes')&&String(cloudBackupHTML).includes('lastLine')],
    ['待ち受けの日付時刻・ヘッダーに日付なし',css.includes('.home-datetime{')&&String(homeHTML).includes('homeDateTimeHTML()')&&!String(appHeadHTML).includes('eraLabel')&&__srcAll.includes('function updateHomeDateTime')],
    ['ホームアイコンは初回全て1×1にそろう',String(homeLayout).includes('_iconSizeReset376')&&String(homeLayout).includes('x.size="1x1"')],
-   ['へそくりは独立ページでホームアイコンあり',!String(budgetHTML).includes('hesokuriHTML()')&&String(hesokuriPageHTML).includes('hesokuriHTML()')&&HOME_APPS.some(a=>a[0]==='hesokuri')&&GO_VALID_DESTS.includes('hesokuri')&&String(hesokuriHTML).includes('へそくり残高')&&String(hesokuriHTML).includes('何を買ったか')&&String(hesokuriHTML).includes('今月使った')&&String(hesokuriHTML).includes('今週使った')&&String(hesokuriHTML).includes('今年使った')&&String(hesokuriHTML).includes('先週比')&&String(hesokuriHTML).includes('先月比')&&String(hesokuriHTML).includes('1日平均')&&String(hesokuriHTML).includes('使わなかった日')&&String(hesokuriHTML).includes('品名別合計ランキング')&&!String(hesokuriHTML).includes('目標金額')&&String(hesokuriHTML).includes('heso-date')&&String(hesokuriHTML).includes('よく使う（タップで記録）')&&String(hesokuriHTML).includes('heso-tiles')&&String(hesokuriHTML).includes('現金追加')&&String(hesokuriHTML).includes('購入履歴')&&String(hesokuriHTML).includes('heso-day')&&String(hesokuriHTML).includes('heso-detail')&&String(hesokuriHTML).includes('heso-group')&&String(hesokuriHTML).includes('heso-more')&&!String(hesokuriHTML).includes('🗑')&&String(hesokuriToggleDetail).includes('_hesoOpenId')&&String(hesokuriHTML).includes('どこで')&&String(hesokuriHTML).includes('heso-place')&&String(hesokuriHTML).includes('へそくり追加')&&String(hesokuriHTML).includes('heso-add-pills')&&String(hesokuriHTML).includes('heso-add-confirm')&&String(hesokuriHTML).includes('heso-tile-main')&&String(hesokuriHTML).includes('円を追加')&&String(hesokuriHTML).includes('hesokuriSetTab')&&String(hesokuriHTML).includes('記録')&&String(hesokuriHTML).includes('履歴')&&String(hesokuriHTML).includes('集計')&&String(hesokuriAdd).includes('place')&&String(hesokuriHTML).includes('今日使った')&&String(hesokuriHTML).includes('週末')&&String(hesokuriAddCash).includes('現金追加')&&!String(hesokuriAddCash).includes('transactions')&&String(hesokuriTapUse).includes('へそくりが足りません')&&!String(hesokuriTapUse).includes('transactions')&&String(hesokuriAdd).includes('何を買ったか入れてください')&&String(hesokuriAdd).includes('へそくりが足りません')&&!String(hesokuriAdd).includes('transactions')&&!String(hesokuriBalance).includes('balanceOf')&&String(hesokuriHTML).includes('hesokuriOpenPick')&&String(hesokuriHTML).includes('リストから選ぶ')&&String(hesokuriPickSheetHTML).includes('自由入力')&&String(hesokuriPickSheetHTML).includes('heso-pick-list')&&String(hesokuriPickSheetHTML).includes('編集')&&typeof hesokuriPickAdd==='function'&&typeof hesokuriPickRename==='function'&&typeof hesokuriPickDelete==='function'&&!String(hesokuriPickSheetHTML).includes('transactions')]
+   ['へそくりは独立ページでホームアイコンあり',!String(budgetHTML).includes('hesokuriHTML()')&&String(hesokuriPageHTML).includes('hesokuriHTML()')&&HOME_APPS.some(a=>a[0]==='hesokuri')&&GO_VALID_DESTS.includes('hesokuri')&&String(hesokuriHTML).includes('へそくり残高')&&String(hesokuriHTML).includes('何を買ったか')&&String(hesokuriHTML).includes('今月使った')&&String(hesokuriHTML).includes('今週使った')&&String(hesokuriHTML).includes('今年使った')&&String(hesokuriHTML).includes('先週比')&&String(hesokuriHTML).includes('先月比')&&String(hesokuriHTML).includes('1日平均')&&String(hesokuriHTML).includes('使わなかった日')&&String(hesokuriHTML).includes('品名別合計ランキング')&&!String(hesokuriHTML).includes('目標金額')&&String(hesokuriHTML).includes('heso-date')&&String(hesokuriHTML).includes('よく使う（タップで記録）')&&String(hesokuriHTML).includes('heso-tiles')&&String(hesokuriAddSheetHTML).includes('現金追加')&&String(hesokuriHTML).includes('購入履歴')&&String(hesokuriHTML).includes('heso-day')&&String(hesokuriHTML).includes('heso-detail')&&String(hesokuriHTML).includes('heso-group')&&String(hesokuriHTML).includes('heso-more')&&!String(hesokuriHTML).includes('🗑')&&String(hesokuriToggleDetail).includes('_hesoOpenId')&&String(hesokuriHTML).includes('どこで')&&String(hesokuriHTML).includes('heso-place')&&String(hesokuriHTML).includes('heso-bal-actions')&&String(hesokuriHTML).includes('hesokuriOpenAdd')&&String(hesokuriHTML).includes('hesokuriReset')&&String(hesokuriHTML).indexOf('heso-tabs')<String(hesokuriHTML).indexOf('へそくり残高')&&String(hesokuriAddSheetHTML).includes('へそくり追加')&&String(hesokuriAddSheetHTML).includes('heso-add-pills')&&String(hesokuriAddSheetHTML).includes('heso-add-confirm')&&String(hesokuriReset).includes('cfm(')&&String(hesokuriReset).includes('リセット')&&String(hesokuriHTML).includes('heso-tile-main')&&String(hesokuriAddSheetHTML).includes('円を追加')&&String(hesokuriHTML).includes('hesokuriSetTab')&&String(hesokuriHTML).includes('記録')&&String(hesokuriHTML).includes('履歴')&&String(hesokuriHTML).includes('集計')&&String(hesokuriAdd).includes('place')&&String(hesokuriHTML).includes('今日使った')&&String(hesokuriHTML).includes('週末')&&String(hesokuriAddCash).includes('現金追加')&&!String(hesokuriAddCash).includes('transactions')&&String(hesokuriTapUse).includes('へそくりが足りません')&&!String(hesokuriTapUse).includes('transactions')&&String(hesokuriAdd).includes('何を買ったか入れてください')&&String(hesokuriAdd).includes('へそくりが足りません')&&!String(hesokuriAdd).includes('transactions')&&!String(hesokuriBalance).includes('balanceOf')&&String(hesokuriHTML).includes('hesokuriOpenPick')&&String(hesokuriHTML).includes('リストから選ぶ')&&String(hesokuriPickSheetHTML).includes('自由入力')&&String(hesokuriPickSheetHTML).includes('heso-pick-list')&&String(hesokuriPickSheetHTML).includes('編集')&&typeof hesokuriPickAdd==='function'&&typeof hesokuriPickRename==='function'&&typeof hesokuriPickDelete==='function'&&!String(hesokuriPickSheetHTML).includes('transactions')]
   ];
   __common.forEach(([label,ok])=>{if(!ok)fails.push('共通スタイル: '+label+'が基準と違う')});
   warns.push('共通スタイル判定: 配色変数・主ボタン・カード角丸・ヘッダータイトル/ボタンnowrap・シート角丸/掴みバー・区切り線・トースト黒ピル・更新表示文言・監査室指紋/結果コピー・待ち受けの日付時刻とヘッダーに日付なしを静的判定（実機の見た目は未確認）')}
@@ -14707,6 +14738,7 @@ function aboutAppHTML(){
    新しい版では、この配列の先頭に [日付, バージョン, 内容] を1行追加する。
    日付は西暦（例: "2026年12月16日"）。表示は新しい順。 */
 const UPDATE_HISTORY=[
+["2026年12月27日","v10.40.385","へそくり画面の上部レイアウトをスマート化した。記録・履歴・集計のセグメントタブを残高カードの上（ヘッダー直下）へ移動して細くし、残高の文字を小さく抑えた。金額の右側に入力ボタンとリセットボタンを横並びで置き、下に積まれていたへそくり追加の金額チップと追加ボタンは入力ボタン側のシートへ統合して縦幅を削った（シートでは複数金額を選んで合計を追加できる）。リセットは確認後に残高を0円にする調整記録を残し、取り消しもできる。現金のみで支払い方法の選択肢はなく、通常のお金ページとは連動させず他データにも混ぜない。既存のへそくり記録はそのまま引き継ぐ。基準・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.384","へそくりの記録フォームの「どこで」「何を買ったか」を、リストから選択できるようにした。行をタップするとシートが開き、登録済みリストから1タップで選べる（初期候補はコンビニ・自販機など／タバコ・ジュースなど。既存の購入履歴にある店名・品名も候補に入る）。シート内の自由入力でも決められ、新しい言葉はリストにも登録される。シート内の「編集」から項目の追加・名前変更・削除ができる。普段の入力画面は行が増えずスッキリしたままで、金額や日付を入れた後にシートを開いても入力内容は消えない。現金のみで支払い方法の選択肢はなく、通常のお金ページとは連動させず他データにも混ぜない。既存のへそくり記録はそのまま引き継ぐ。基準・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.383","へそくり画面の細かい崩れ2点を直した。「よく使う（タップで記録）」は2列タイルで文字が縦に窮屈に折り返していたため、横1列の行にして左に商品名・回数・日付、右に金額が出る読みやすい形にした。「へそくり追加」の金額チップは固定3列グリッドにし、選択しても✓や太字で幅・位置が変わらないようにした（1万円を選ぶと5,000円が移動したように見える崩れの対策）。「＋追加」はチップの並びから分けて、選択中の金額が分かる幅広の確定行にした。現金のみで支払い方法の選択肢はなく、通常のお金ページとは連動させず他データにも混ぜない。既存のへそくり記録はそのまま引き継ぐ。基準・件数は変更なし。実機の見た目は未確認"],
 ["2026年12月27日","v10.40.382","へそくり画面を記録・履歴・集計のタブ構成に再設計した。残高の文字を控えめにし、残高カードの横にへそくり追加の金額選択（500・1,000・3,000・5,000・10,000円のピル）を置いて、選んで＋追加をワンタップで簡易追加できるようにした。残高直下にセグメントタブを置き、購入履歴は履歴タブ、週・月・年の集計や品名別合計ランキングは集計タブへ分けて縦スクロールを減らした。記録タブは、どこで（店名・場所）・何を買ったか・いくらの3点を主役にし、日付は初期値今日でコンパクトに置き、使う／入れるの配置は従来どおり迷わない形にした。どこで買ったかは履歴とよく使うタイルにも残る。現金のみで支払い方法の選択肢はなく、通常のお金ページとは連動させず他データにも混ぜない。既存のへそくり記録はそのまま引き継ぐ。基準・件数は変更なし。実機の見た目は未確認"],
