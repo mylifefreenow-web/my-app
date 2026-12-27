@@ -249,7 +249,7 @@ function countdownList(){
  }
  return out.sort((a,b)=>a.date.localeCompare(b.date)||((a.sched.time||"99").localeCompare(b.sched.time||"99")));
 }
-function schedColor(s){const cat=byId(data.schedCats,s.catId);return s.color||(cat?cat.color:"#9aa7ba")}
+function schedColor(s){const cat=byId(data.schedCats,s.catId);return s.color||(cat?cat.color:"#8a99b0")}
 function schedTimeText(o){
  const s=o.sched,endD=s.endDate&&s.endDate>s.date?addDays(o.date,diffDays(s.date,s.endDate)):"";
  let t=s.allDay?"終日":s.time?s.time+(s.endTime?"-"+s.endTime:""):"時刻なし";

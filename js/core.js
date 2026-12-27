@@ -201,8 +201,8 @@ function seed(){return{
   {id:"ecos",name:"エコス",icon:"🛒",color:"#3d9dbd",initial:0,archived:false},
   {id:"pasmo",name:"PASMO",icon:"🚃",color:"#3da97c",initial:0,archived:false},
   {id:"credit",name:"クレジットカード",icon:"💳",color:"#8a76d6",initial:0,archived:false}],
- incomeCats:[["生活保護費","🏠","#3da97c"],["作業所B工賃","🛠️","#3d9dbd"],["障害年金","🌷","#d97bb5"],["その他","📦","#9aa7ba"]].map(([name,icon,color],i)=>({id:"inc"+i,name,icon,color,archived:false})),
- expenseCats:[["家賃","🏠","#d96a63"],["管理費","🧹","#e09a4e"],["電気","💡","#d9a93a"],["ガス","🔥","#e09a4e"],["水道","💧","#3d9dbd"],["食費","🍚","#3da97c"],["通信費","📶","#8a76d6"],["サブスク","🎬","#d97bb5"],["交通費","🚃","#3da97c"],["雑費","🧺","#71809a"],["返済","💸","#8a76d6"],["その他","📦","#9aa7ba"],["タバコ","🚬","#71809a"],["Amazon","🛒","#5b9bd5"]].map(([name,icon,color],i)=>({id:"exp"+i,name,icon,color,archived:false})),
+ incomeCats:[["生活保護費","🏠","#3da97c"],["作業所B工賃","🛠️","#3d9dbd"],["障害年金","🌷","#d97bb5"],["その他","📦","#8a99b0"]].map(([name,icon,color],i)=>({id:"inc"+i,name,icon,color,archived:false})),
+ expenseCats:[["家賃","🏠","#d96a63"],["管理費","🧹","#d3ae4e"],["電気","💡","#d3ae4e"],["ガス","🔥","#d3ae4e"],["水道","💧","#3d9dbd"],["食費","🍚","#3da97c"],["通信費","📶","#8a76d6"],["サブスク","🎬","#d97bb5"],["交通費","🚃","#3da97c"],["雑費","🧺","#71809a"],["返済","💸","#8a76d6"],["その他","📦","#8a99b0"],["タバコ","🚬","#71809a"],["Amazon","🛒","#5b9bd5"]].map(([name,icon,color],i)=>({id:"exp"+i,name,icon,color,archived:false})),
  transactions:[],budgetFood:0,shoppingCart:{items:[],accountId:"paypay",store:""},
  foods:[["白米100g",156,"100g","食べ物","food0"],["白米150g",234,"150g","食べ物","food1"],["食パン6枚切り1枚",158,"1枚","食べ物","food2"],["食パン8枚切り1枚",119,"1枚","食べ物","food11"],["卵",91,"1個","食べ物","food3"],["目玉焼き",90,"1個","食べ物","food10"],["ハム1枚",25,"1枚","食べ物","food16"],["バナナ",93,"1本","食べ物","food4"],["おにぎり",180,"1個","食べ物","food5"],["味噌汁",40,"1杯","食べ物","food6"],["茹でたラーメン",340,"麺1玉（約230g）","食べ物","food9"],["カップ麺",350,"1食","食べ物","food7"],["むね肉100g",108,"皮なし","食べ物","food12"],["牛乳",134,"コップ1杯","飲み物","food8"],["缶コーヒー",60,"1本","飲み物","food13"],["Bブラックコーヒー",7,"紙コップ1杯（約180ml）","飲み物","food14"],["Bカフェオレ",70,"紙コップ1杯（約180ml）","飲み物","food15"]].map(([name,kcal,unit,group,id])=>({id,name,kcal,unit,group,per100:name==="白米100g",archived:false})),
  mealSets:[
@@ -220,7 +220,7 @@ function seed(){return{
   {id:"lat_pulldown",name:"ラットプルダウン",kind:"strength",met:6,part:"肩・背中",archived:false},
   {id:"leg_press",name:"レッグプレス",kind:"strength",met:6,part:"太もも",archived:false}],
  exLogs:[],
- schedCats:[["ふつう","📌","#9aa7ba",false],["イベント","🎉","#d97bb5",true],["病院","🏥","#d96a63",true],["注射","💉","#3d9dbd",true],["更新","📋","#e09a4e",true],["作業所","🛠️","#3d9dbd",false],["その他","📦","#9aa7ba",false]].map(([name,icon,color,countdown],i)=>({id:"sc"+i,name,icon,color,countdown,archived:false})),
+ schedCats:[["ふつう","📌","#8a99b0",false],["イベント","🎉","#d97bb5",true],["病院","🏥","#d96a63",true],["注射","💉","#3d9dbd",true],["更新","📋","#d3ae4e",true],["作業所","🛠️","#3d9dbd",false],["その他","📦","#8a99b0",false]].map(([name,icon,color,countdown],i)=>({id:"sc"+i,name,icon,color,countdown,archived:false})),
  schedules:[],weights:[],
  quickRecords:[
   {id:"quick-bento",kind:"mealSet",setId:"set-sagyosho-bento",setName:"作業所B弁当",mealType:"lunch",label:"作業所B弁当",icon:"🍱"},

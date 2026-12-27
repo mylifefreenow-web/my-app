@@ -383,7 +383,7 @@ function applyNightTheme(now){
   if(dark){root.dataset.theme="dark";root.dataset.bgTheme="dark"}
   else if(root.dataset){delete root.dataset.theme;root.dataset.bgTheme=theme}
   const meta=document.querySelector&&document.querySelector('meta[name="theme-color"]');
-  if(meta)meta.setAttribute("content",dark?"#000000":"#f2f2f7");
+  if(meta)meta.setAttribute("content",dark?"#000000":"#eef3e4");
  }catch(e){}
 }
 function setAutoNightDark(v){
@@ -1214,7 +1214,7 @@ function timelineItemsFiltered(date,filter){
 
 function recordDots(date){
  const dots=[];
- if(alive(data.meals).some(m=>m.date===date))dots.push("#e09a4e");
+ if(alive(data.meals).some(m=>m.date===date))dots.push("#d3ae4e");
  if(alive(data.exLogs).some(e=>e.date===date))dots.push("#3da97c");
  if(alive(data.transactions).some(t=>t.date===date))dots.push("#3d9dbd");
  if(occurrencesOn(date).length)dots.push("#8a76d6");

@@ -92,7 +92,7 @@ function saveDraft(){
 }
 
 /* ---------- かんたん入力段階フォーム ---------- */
-const WIZ_CATS=[["schedule","予定","#8a76d6"],["meal","食事","#3da97c"],["exercise","運動","#d96a63"],["finance","お金","#e09a4e"],["memo","メモ","#3d9dbd"],["todo","Todo","#d9a93a"],["contact","連絡帳","#d97bb5"]];
+const WIZ_CATS=[["schedule","予定","#8a76d6"],["meal","食事","#3da97c"],["exercise","運動","#d96a63"],["finance","お金","#d3ae4e"],["memo","メモ","#3d9dbd"],["todo","Todo","#d3ae4e"],["contact","連絡帳","#d97bb5"]];
 function wizCatFromText(text){
  const t=String(text||"").replace(/[\s　、。！!？?]/g,"");
  const map={schedule:["予定","スケジュール"],meal:["食事","ご飯","ごはん","ランチ"],exercise:["運動","筋トレ","有酸素","軽作業"],finance:["家計簿","銀行","お金","収入","支出","レシート","引き落とし","返済"],memo:["メモ"],todo:["todo","Todo","TODO","やること"],contact:["連絡帳","連絡先"]};
@@ -117,26 +117,26 @@ function wizSteps(){
  const steps=[catStep];
  const accOpts=excludeBank=>sortByUsage(data.accounts.filter(x=>!x.archived&&(!excludeBank||x.id!=="bank")),"accounts")
    .map(x=>({id:x.id,label:x.name,color:x.color}));
- const folderOpts=[{id:"",label:"トップ",color:"#9aa7ba"}]
-   .concat(aliveFolders("memo").map(f=>({id:f.id,label:folderPath(f.id),color:"#e09a4e"})));
+ const folderOpts=[{id:"",label:"トップ",color:"#8a99b0"}]
+   .concat(aliveFolders("memo").map(f=>({id:f.id,label:folderPath(f.id),color:"#d3ae4e"})));
  if(w.cat==="schedule"){
   steps.push({key:"date",q:"いつの予定？",type:"date",options:[
-    {id:today(),label:"今日",color:"#d96a63"},{id:addDays(today(),1),label:"明日",color:"#e09a4e"},
-    {id:addDays(today(),2),label:"明後日",color:"#d9a93a"},{id:addDays(today(),7),label:"来週",color:"#3da97c"}]});
+    {id:today(),label:"今日",color:"#d96a63"},{id:addDays(today(),1),label:"明日",color:"#d3ae4e"},
+    {id:addDays(today(),2),label:"明後日",color:"#d3ae4e"},{id:addDays(today(),7),label:"来週",color:"#3da97c"}]});
   steps.push({key:"time",q:"何時から？時を選んでね（分は+15分などで足せるよ。なしでもOK）",type:"time"});
   if(a.time)steps.push({key:"endTime",q:"何時まで？終わりの時を選んでね（なしでもOK）",type:"time",optional:true});
   steps.push({key:"title",q:"予定の名前は？書いてね。",type:"text",placeholder:"入力してください"});
   steps.push({key:"catId",q:"種類はどれ？",type:"choice",
     options:sortByUsage(data.schedCats.filter(c=>!c.archived),"schedCats").map(c=>({id:c.id,label:c.name,color:c.color}))});
   steps.push({key:"repeat",q:"繰り返しは？",type:"choice",options:[
-    {id:"none",label:"繰り返しなし",color:"#9aa7ba"},{id:"weekly",label:"毎週",color:"#3da97c"},
-    {id:"biweekly",label:"2週間ごと",color:"#5b8fd6"},{id:"monthly",label:"毎月",color:"#d9a93a"},
-    {id:"weekdays",label:"平日だけ",color:"#e09a4e"}]});
+    {id:"none",label:"繰り返しなし",color:"#8a99b0"},{id:"weekly",label:"毎週",color:"#3da97c"},
+    {id:"biweekly",label:"2週間ごと",color:"#5b8fd6"},{id:"monthly",label:"毎月",color:"#d3ae4e"},
+    {id:"weekdays",label:"平日だけ",color:"#d3ae4e"}]});
   steps.push({key:"memo",q:"メモは？（任意・例：19日働いた分）",type:"text",optional:true,placeholder:"メモ"});
  }
  if(w.cat==="meal"){
   steps.push({key:"date",q:"いつの食事？",type:"choice",options:[
-    {id:today(),label:"今日",color:"#d96a63"},{id:addDays(today(),-1),label:"昨日",color:"#e09a4e"}]});
+    {id:today(),label:"今日",color:"#d96a63"},{id:addDays(today(),-1),label:"昨日",color:"#d3ae4e"}]});
   steps.push({key:"type",q:"どの食事？",type:"choice",
     options:MEAL_TYPES.map(([id,label])=>({id,label,color:"#3da97c"}))});
   steps.push({key:"items",q:"食べたものをタップしてね。セットも使えるよ。",type:"multiFood"});
@@ -177,7 +177,7 @@ function wizSteps(){
    const cats=sortByUsage((a.kind==="income"?data.incomeCats:data.expenseCats).filter(c=>!c.archived),a.kind==="income"?"incomeCats":"expenseCats");
    const catOptions=cats.map(c=>({id:c.id,label:c.name,color:c.color}));
    if(a.kind==="expense"&&!["家賃","管理費"].every(n=>{const c=data.expenseCats.find(x=>x.name===n);return !c||c.archived}))
-    catOptions.push({id:"__rent",label:"家賃・管理費（一括）",color:"#e09a4e"});
+    catOptions.push({id:"__rent",label:"家賃・管理費（一括）",color:"#d3ae4e"});
    steps.push({key:"categoryId",q:(a.kind==="income"?"収入":"支出")+"のカテゴリは？",type:"choice",options:catOptions});
    if(a.categoryId==="__rent"){
     steps.push({key:"rent",q:"家賃はいくら？",type:"number",unit:"円",options:[]});
@@ -236,7 +236,7 @@ function wizSteps(){
   }
  }
  if(w.cat==="memo"){
-  const memoFolderOpts=aliveFolders("memo").map(f=>({id:f.id,label:folderPath(f.id),color:"#e09a4e"}))
+  const memoFolderOpts=aliveFolders("memo").map(f=>({id:f.id,label:folderPath(f.id),color:"#d3ae4e"}))
    .concat([{id:"__new",label:"＋ 新しいフォルダを作る",color:"#3da97c"}]);
   steps.push({key:"folderId",q:"メモはフォルダの中に作るよ。どのフォルダに入れる？",type:"choice",options:memoFolderOpts});
   if(a.folderId==="__new")
@@ -244,14 +244,14 @@ function wizSteps(){
   steps.push({key:"title",q:"メモのタイトルは？",type:"text",placeholder:"タイトル"});
   steps.push({key:"body",q:"本文は？（任意）",type:"text",optional:true,placeholder:"本文"});
   steps.push({key:"due",q:"期限を付ける？付けるとTodoリストにも出るよ。",type:"date",optional:true,options:[
-    {id:today(),label:"今日",color:"#d96a63"},{id:addDays(today(),1),label:"明日",color:"#e09a4e"},
-    {id:"",label:"期限なし",color:"#9aa7ba"}]});
+    {id:today(),label:"今日",color:"#d96a63"},{id:addDays(today(),1),label:"明日",color:"#d3ae4e"},
+    {id:"",label:"期限なし",color:"#8a99b0"}]});
  }
  if(w.cat==="todo"){
   steps.push({key:"text",q:"やることは何？",type:"text",placeholder:"例：提出する"});
   steps.push({key:"due",q:"期限は？",type:"date",optional:true,options:[
-    {id:today(),label:"今日",color:"#d96a63"},{id:addDays(today(),1),label:"明日",color:"#e09a4e"},
-    {id:"",label:"期限なし",color:"#9aa7ba"}]});
+    {id:today(),label:"今日",color:"#d96a63"},{id:addDays(today(),1),label:"明日",color:"#d3ae4e"},
+    {id:"",label:"期限なし",color:"#8a99b0"}]});
   if(a.due)steps.push({key:"dueTime",q:"期限の時刻は？（なしでもOK）",type:"time",optional:true});
   steps.push({key:"folderId",q:"どのフォルダに入れる？",type:"choice",options:folderOpts});
  }
@@ -646,7 +646,7 @@ function wizHTML(){
  }
  if(step.type==="text"||step.type==="number"){
   if(step.options&&step.options.length)h+='<div class="'+(step.scroll?"scrollrow":"chips")+' mt-10">'
-   +step.options.map(o=>'<button type="button" class="chip" style="--c:'+(o.color||"#e09a4e")+'" onclick="wizPick('+o.id+')">'+esc(o.label)+"</button>").join("")+"</div>";
+   +step.options.map(o=>'<button type="button" class="chip" style="--c:'+(o.color||"#d3ae4e")+'" onclick="wizPick('+o.id+')">'+esc(o.label)+"</button>").join("")+"</div>";
   h+='<div class="btns u-mt8" ><input type="'+(step.unit==="円"?"text":step.type==="number"?"number":"text")+'"'+(step.unit==="円"?' inputmode="numeric"':"")+' id="wiz-input" aria-label="入力" placeholder="'+esc(step.placeholder||(step.unit?"例：850":""))+'" class="field-flex-150" oninput="ui.wizTyping='+(step.unit==="円"?"fmtMoney(this)":"this.value")+';updateWizBar()">'
    +'</div>';
   wizNextBtn='<button class="btn primary" onclick="wizNextText()">次へ ›</button>';
@@ -685,7 +685,7 @@ function memoSettings(){
  return s;
 }
 const MEMO_SORTS={manual:"手動",name:"あいうえお",upd:"更新順",pri:"重要度"};
-const MEMO_PALETTE=["#d96a63","#e09a4e","#3da97c","#3d9dbd","#8a76d6","#9aa7ba"];
+const MEMO_PALETTE=["#d96a63","#d3ae4e","#3da97c","#3d9dbd","#8a76d6","#8a99b0"];
 function normJP(s){return String(s||"").normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96))}
 function folderChain(id){const a=[];let cur=byId(data.folders,id),guard=0;while(cur&&guard++<50){a.unshift(cur);cur=byId(data.folders,cur.parentId)}return a}
 function inTrashFolder(id){return folderChain(id).some(f=>f.deletedAt)}

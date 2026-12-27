@@ -94,7 +94,7 @@ function cfmOverlay(msg,buttons){
  const close=()=>{ov.remove()};
  buttons.forEach(b=>{
   const el=document.createElement("button");el.type="button";el.textContent=b.label;
-  el.style.cssText="flex:1;min-height:48px;border-radius:14px;border:0;font-size:16px;font-weight:700;cursor:pointer;"+(b.primary?"background:var(--pal-d70015);color:#fff":"background:#f2f2f7;color:#263146");
+  el.style.cssText="flex:1;min-height:48px;border-radius:14px;border:0;font-size:16px;font-weight:700;cursor:pointer;"+(b.primary?"background:var(--pal-d70015);color:#fff":"background:#eef3e4;color:#263146");
   el.onclick=()=>{close();try{b.cb()}catch(e){try{logAppError("確認","確認後の処理に失敗："+((e&&e.message)||e))}catch(_){}}};
   row.appendChild(el);
  });

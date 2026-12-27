@@ -864,7 +864,7 @@ function folderCardsHTML(parentId,kind){
  let h='<div class="foldergrid">';
  for(const f of kids){
   const ids=folderDescIds(f.id),count=allTodoItems().filter(t=>!t.done&&ids.has(t.folderId)).length;
-  h+='<div class="foldercard-wrap"><button type="button" class="foldercard" style="--c:'+esc(f.color||"#e09a4e")+'" onclick="'+openFn+"('"+f.id+'\')">'
+  h+='<div class="foldercard-wrap"><button type="button" class="foldercard" style="--c:'+esc(f.color||"#d3ae4e")+'" onclick="'+openFn+"('"+f.id+'\')">'
    +"<b>"+esc(f.name)+"</b><small>未完了 "+count+"件"+((f.stars||0)?"　"+"★".repeat(f.stars):"")+"</small></button>"
    +'<button type="button" class="foldereditbtn" aria-label="「'+esc(f.name)+'」フォルダを編集" onclick="openFolderEdit(\''+f.id+'\')">編集</button></div>';
  }

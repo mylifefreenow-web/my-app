@@ -303,7 +303,7 @@ function finFormHTML(){
  }else if(step==="cat"){
   const rentCatsHidden=["家賃","管理費"].every(n=>{const c=data.expenseCats.find(x=>x.name===n);return !c||c.archived});
   const cats=sortByUsage((f.type==="income"?data.incomeCats:data.expenseCats).filter(c=>!c.archived),f.type==="income"?"incomeCats":"expenseCats")
-   .concat(f.type==="expense"&&!rentCatsHidden?[{id:"__rent",name:"家賃・管理費（一括）",icon:"🏠",color:"#e09a4e"}]:[]);
+   .concat(f.type==="expense"&&!rentCatsHidden?[{id:"__rent",name:"家賃・管理費（一括）",icon:"🏠",color:"#d3ae4e"}]:[]);
   h+='<section class="finsec"><div class="finsec-head">カテゴリを選んでください</div>'
    +(()=>{const head=cats.slice(0,6),rest=cats.slice(6);
      const selInRest=rest.some(c=>c.id===f.categoryId);
