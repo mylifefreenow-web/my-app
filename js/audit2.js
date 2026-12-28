@@ -70,7 +70,7 @@ function auditAnalyzeText(text,name){
   unusedFnNames:[...text.matchAll(/function\s+([A-Za-z_$][\w$]*)\s*\(/g)].map(m=>m[1]).filter(n=>(text.match(new RegExp('\\b'+n+'\\b','g'))||[]).length<=1),
   hash:[...text].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,0).toString(16),unusedCssNames:(()=>{const styles=[...text.matchAll(new RegExp("<"+"style[^>]*>([\\s\\S]*?)</"+"style>","g"))].map(m=>m[1]).join(' ');return [...new Set([...styles.matchAll(/\.([A-Za-z][\w-]*)/g)].map(m=>m[1]))].filter(c=>(text.match(new RegExp(c,'g'))||[]).length<=1).filter(c=>!['fillRect','jpg','searchParams','fromEntries','recognize','getSeconds','isContentEditable','toUpperCase','getRegistrations','unregister','length','prototype','jsdelivr'].includes(c))})(),dupIdNames:[...dup],sameWords:['お金','戻る','閉じる','保存'].map(w=>w+':'+(text.split(w).length-1)),deadButtons:(text.match(/<button[^>]*onclick=""/g)||[]).length,moneyEntrances:['transferSourceId','validateTxBalance','showDupCheck'].map(w=>w+':'+(text.split(w).length-1))};
  try{const prev=JSON.parse(localStorage.getItem(KEY+"-audit-prev")||"null");
-  ui.auditDiff=prev?("前回との差分：容量 "+(ui.auditResult.size-prev.size)+"バイト、行数 "+(ui.auditResult.lines-prev.lines)):"初回監査です";
+  ui.auditDiff=prev?(prev.name===ui.auditResult.name?"前回との差分：同じ版のため容量差分なし（版 "+ui.auditResult.name+"）":("前回との差分：容量 "+(ui.auditResult.size-prev.size)+"バイト、行数 "+(ui.auditResult.lines-prev.lines)+"（"+prev.name+"→"+ui.auditResult.name+"）")):"初回監査です";
   ui.auditVerdict=prev&&prev.hash===ui.auditResult.hash?"前回と変わってないですね":"前回から変わっています";
   localStorage.setItem(KEY+"-audit-prev",JSON.stringify(ui.auditResult));
   const hist=auditHistory();hist.unshift({at:new Date().toISOString().slice(0,16).replace("T"," "),name:ui.auditResult.name,size:ui.auditResult.size});
