@@ -164,29 +164,6 @@ function isDuplicateTx(rec){return alive(data.transactions).some(t=>t.date===rec
 function imageAuditAdd(i){const c=imageAudit.candidates[i];if(!c)return;const date=document.getElementById("ia-date-"+i)?.value||c.date;const amount=parseAmt(document.getElementById("ia-amt-"+i)?.value||c.amount);const kind=document.getElementById("ia-kind-"+i)?.value||c.kind;const source=c.source;if(!amount||amount<0){alert("金額を確認してください");return}const sourceId=source==="bank"?"bank":"paypay";let rec;if(kind==="transfer"){rec={type:"transfer",date,amount,categoryId:"",accountId:source==="bank"?"bank":"paypay",toAccountId:source==="bank"?"paypay":"bank",memo:c.memo||"画像確認による振替",split:null,deletedAt:null}}else{rec={type:kind,date,amount,categoryId:kind==="income"?(data.incomeCats[0]?.id||""):(data.expenseCats[0]?.id||""),accountId:source==="bank"?"bank":"paypay",toAccountId:"",memo:c.memo||"画像確認による取引",split:null,deletedAt:null}};if(!validateTxBalance(rec,"",{ctx:"image"}))return;const exists=isDuplicateTx(rec);if(exists){alert("同じ日付・金額・口座・種別の取引が既にあります。二重登録を防止しました。");return}data.transactions.push({id:uid(),...rec});save();imageAudit.candidates.splice(i,1);imageAudit.status="MY LIFEへ反映しました。";toast("画像確認の取引を登録しました");render()}
 function imageAuditHTML(){let h='<details class="acc"><summary>画像で確認（CSV不要・MY LIFE内照合）</summary><div class="inner"><p class="muted">銀行・PayPayのスクリーンショットを選び、MY LIFEにない取引だけ候補表示します。画像は一時利用で保存せず、登録前に必ず確認します。</p>';h+='<label class="field"><span>銀行のスクリーンショット</span><input type="file" accept="image/*" onchange="imageAuditLoad(this,\'bank\')"></label>';h+=imageAudit.bank?'<img class="image-audit-preview" src="'+imageAudit.bank.url+'" alt="銀行画像プレビュー"><button type="button" class="btn full" onclick="clearImageAudit(\'bank\')">銀行画像を消す</button>':'';h+='<label class="field"><span>PayPayのスクリーンショット</span><input type="file" accept="image/*" onchange="imageAuditLoad(this,\'paypay\')"></label>';h+=imageAudit.paypay?'<img class="image-audit-preview" src="'+imageAudit.paypay.url+'" alt="PayPay画像プレビュー"><button type="button" class="btn full" onclick="clearImageAudit(\'paypay\')">PayPay画像を消す</button>':'';if(imageAudit.bank)h+='<button class="btn full" onclick="imageAuditRun(\'bank\')">銀行画像を認識</button>';if(imageAudit.paypay)h+='<button class="btn full" onclick="imageAuditRun(\'paypay\')">PayPay画像を認識</button>';if(imageAudit.status)h+='<p class="csvtest-result">'+esc(imageAudit.status)+'</p>';if(imageAudit.candidates.length){h+='<p class="muted">認識候補 '+imageAudit.candidates.length+'件。内容を確認してから登録してください。</p>';h+=imageAudit.candidates.map((c,i)=>'<div class="csvtest-result"><label class="field"><span>日付</span><input type="date" id="ia-date-'+i+'" value="'+esc(c.date)+'"></label><label class="field"><span>金額</span><input type="number" id="ia-amt-'+i+'" value="'+c.amount+'"></label><label class="field"><span>種別</span><select id="ia-kind-'+i+'"><option value="expense"'+(c.kind==="expense"?" selected":"")+'>支出</option><option value="income"'+(c.kind==="income"?" selected":"")+'>収入</option><option value="transfer"'+(c.kind==="transfer"?" selected":"")+'>振替</option></select></label><small>'+esc(c.memo)+'</small><button class="btn primary full" onclick="imageAuditAdd('+i+')">確認してMY LIFEへ反映</button></div>').join("")}return h+'</div></details>'}
 
-function plusSettingsHTML(){
- const st=plusStyle();
- let h='<div class="card"><p class="title-18-strong">＋ボタン</p><p class="muted">プレビュー</p><div class="preview-center"><button type="button" class="todo-addbtn" aria-label="プレビュー">＋</button></div>';
- if(st.bg===st.fg)h+='<p class="muted">背景と＋が同じ色で見えなくなっています</p>';
- h+='<p class="muted">背景色</p><select onchange="setPlusStyle(\'plusBg\',this.value)">'+[["#0062cc","青"],["#30d158","緑"],["#ff9500","オレンジ"],["#af52de","紫"],["#ffffff","白"]].map(([v,n])=>'<option value="'+v+'"'+(st.bg===v?" selected":"")+">"+n+"</option>").join("")+"</select>";
- h+='<p class="muted">＋の色</p><select onchange="setPlusStyle(\'plusFg\',this.value)">'+[["#ffffff","白"],["#0062cc","青"],["#000000","黒"]].map(([v,n])=>'<option value="'+v+'"'+(st.fg===v?" selected":"")+">"+n+"</option>").join("")+"</select>";
- h+='<p class="muted">大きさ</p><select onchange="setPlusStyle(\'plusSize\',this.value)">'+[[48,"小さい"],[60,"普通"],[72,"大きい"]].map(([v,n])=>'<option value="'+v+'"'+(st.size===v?" selected":"")+">"+n+"</option>").join("")+"</select>";
- h+='<p class="muted">濃さ</p><select onchange="setPlusStyle(\'plusOpacity\',this.value)">'+[[0.5,"薄い"],[0.75,"普通"],[1,"濃い"]].map(([v,n])=>'<option value="'+v+'"'+(st.opacity===v?" selected":"")+">"+n+"</option>").join("")+"</select>";
- return h+'</div>';
-}
-function backSettingsHTML(){
- const st=backStyle();
- let h='<div class="card"><p class="title-18-strong">戻る浮遊ボタン</p><p class="muted">プレビュー</p><div class="preview-center"><button type="button" class="back-fab back-fab-static" aria-label="プレビュー">←</button></div>';
- if(st.bg===st.fg)h+='<p class="muted">背景と←が同じ色で見えなくなっています</p>';
- h+='<p class="muted">背景色</p><select onchange="setBackStyle(\'backBg\',this.value)">'+[["#ffffff","白"],["#0062cc","青"],["#30d158","緑"],["#ff9500","オレンジ"]].map(([v,n])=>'<option value="'+v+'"'+(st.bg===v?" selected":"")+">"+n+"</option>").join("")+"</select>";
- h+='<p class="muted">←の色</p><select onchange="setBackStyle(\'backFg\',this.value)">'+[["#000000","黒"],["#ffffff","白"],["#0062cc","青"]].map(([v,n])=>'<option value="'+v+'"'+(st.fg===v?" selected":"")+">"+n+"</option>").join("")+"</select>";
- h+='<p class="muted">大きさ</p><select onchange="setBackStyle(\'backSize\',this.value)">'+[[36,"小さい"],[44,"普通"],[56,"大きい"]].map(([v,n])=>'<option value="'+v+'"'+(st.size===v?" selected":"")+">"+n+"</option>").join("")+"</select>";
- h+='<p class="muted">濃さ</p><select onchange="setBackStyle(\'backOpacity\',this.value)">'+[[0.5,"薄い"],[0.75,"普通"],[1,"濃い"]].map(([v,n])=>'<option value="'+v+'"'+(st.opacity===v?" selected":"")+">"+n+"</option>").join("")+"</select>";
- return h+'</div>';
-}
-function buttonSettingsHTML(){
- return '<div class="btns"><button type="button" class="btn" onclick="ui.buttonPage=false;render()">‹ 戻る</button></div>'+plusSettingsHTML()+backSettingsHTML();
-}
 const NOTIFY_CATS=[["schedule","予定"],["meal","食事"],["water","水"],["weight","体重"],["exercise","運動"],["money","お金"],["memo","メモ"],["contacts","連絡帳"]];
 function notifyPrefs(){if(!data.notify)data.notify={};["schedule","meal","water","weight","exercise","money","memo","contacts"].forEach(k=>{if(data.notify[k]===undefined)data.notify[k]=true});return data.notify}
 function setNotifyPref(id,on){notifyPrefs()[id]=!!on;save();render();if(id==="schedule")syncAllScheduleNotify();if(id==="water")syncWaterNotify();if(id==="weight"||id==="meal"||id==="exercise"||id==="memo"||id==="contacts")syncDailyNotify();if(id==="money")syncMoneyNotify()}
@@ -522,8 +499,7 @@ function notifySettingsHTML(){
  return h+'</div>';
 }
 function settingsHTML(){
- let h=headerHTML(ui.buttonPage?"ボタンの設定":ui.notifyPage?"通知設定":ui.profilePage?"プロフィール":"設定");
- if(ui.buttonPage)return h+buttonSettingsHTML();
+ let h=headerHTML(ui.notifyPage?"通知設定":ui.profilePage?"プロフィール":"設定");
  if(ui.notifyPage)return h+'<div class="btns"><button type="button" class="btn" onclick="ui.notifyPage=false;render()">‹ 戻る</button></div>'+notifySettingsHTML();
  if(!ui.profilePage)h+='<div class="card"><p class="title-18-strong">モコ（app）<br>'+esc(weeklyResetLabel())+'</p>'
   +'<p class="title-18-strong">モコ（web）<br>'+esc(weeklyResetLabel(null,"web"))+'</p><div class="btns"><button type="button" class="btn" onclick="editWeeklyReset(\'app\')">編集</button><button type="button" class="btn" onclick="pasteWeeklyReset(\'app\')">コピペ</button><button type="button" class="btn" onclick="editWeeklyReset(\'web\')">編集</button><button type="button" class="btn" onclick="pasteWeeklyReset(\'web\')">コピペ</button></div>'
@@ -557,7 +533,6 @@ function settingsHTML(){
  h+='<details class="acc"><summary>背景色（外観テーマ）</summary><div class="inner">'
   +'<select onchange="setBgTheme(this.value)">'+BG_THEMES.map(([id,name])=>'<option value="'+id+'"'+(bgTheme()===id?" selected":"")+">"+name+"</option>").join("")+"</select>"
   +'<p class="muted">標準ライトはiOS標準のグレー背景＋白カードです。選んだ背景は保存され、次に開いたときもそのままです。</p></div></details>';
- h+='<details class="acc"><summary onclick="event.preventDefault();ui.buttonPage=true;render()">＋と戻るボタンの色・大きさ</summary></details>';
  h+='<details class="acc"><summary>夜の表示（自動で暗く）'+helpBtn("nightDark")+'</summary><div class="inner">'+helpBox("nightDark")
   +'<div class="switchrow"><label class="switch"><input type="checkbox" '+((!data.display||data.display.autoNightDark!==false)?"checked":"")+' onchange="setAutoNightDark(this.checked)"><span class="track"></span></label>'
   +'<span>22時〜朝6時は自動で暗くする</span><span class="switch-state">'+((!data.display||data.display.autoNightDark!==false)?"ON":"OFF")+'</span></div>'

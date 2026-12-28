@@ -17,7 +17,7 @@ function quickAddLayout(){return data.display&&data.display.quickAddLayout==="li
 function setQuickAddLayout(v){if(!data.display||typeof data.display!=="object")data.display={};data.display.quickAddLayout=v;save();render()}
 
 /* v10.36.2: iOS設定風アイコン（単色バッジ＋白SVG） */
-const IOS_ICON_COLORS={schedule:"#FF3B30",meal:"#FF9500",exercise:"#30d158",finance:"#FF2D55",budget:"#30B0C7",hesokuri:"#5856D6",memo:"#FFCC00",memotodo:"#FFCC00",contacts:"#8E8E93",contact:"#8E8E93",water:"#007AFF",trend:"#AF52DE",quickinput:"#FF9500",settings:"#8E8E93",feedback:"#007AFF",pending:"#FF9500",morning:"#FF9500",weather:"#007AFF",now:"#FF3B30",progress:"#30d158",quickmemo:"#FFCC00",timeline:"#5856D6",search:"#8E8E93",home:"#007AFF",quickadd:"#007AFF",homebtn:"#8E8E93"};
+const IOS_ICON_COLORS={schedule:"#FF3B30",meal:"#FF9500",exercise:"#30d158",finance:"#FF2D55",budget:"#30B0C7",hesokuri:"#5856D6",memo:"#FFCC00",memotodo:"#FFCC00",contacts:"#8E8E93",contact:"#8E8E93",water:"#007AFF",trend:"#AF52DE",quickinput:"#FF9500",settings:"#8E8E93",feedback:"#007AFF",pending:"#FF9500",morning:"#FF9500",weather:"#007AFF",now:"#FF3B30",progress:"#30d158",timeline:"#5856D6",search:"#8E8E93",home:"#007AFF",quickadd:"#007AFF",homebtn:"#8E8E93"};
 const IOS_ICON_PATHS={
  schedule:'<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 10h16M8 4v4M16 4v4"/>',
  meal:'<path d="M7 3v7M4.5 3v4a2.5 2.5 0 0 0 5 0V3M7 10v11M17 3c-1.8 2-2.5 5-2.5 8H17v10M17 3v18"/>',
@@ -37,7 +37,6 @@ const IOS_ICON_PATHS={
  weather:'<path d="M7 18h10a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 6.8 12 3.8 3.8 0 0 0 7 18z"/>',
  now:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
  progress:'<path d="M5 20V11M12 20V4M19 20v-7"/>',
- quickmemo:'<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5"/>',
  timeline:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
  search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',
  home:'<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/>',
@@ -72,14 +71,10 @@ function go(t){
  ui.headMenu=false;
  if(t==="apps")t="home"; /* v10.30.0: 旧「アプリ」タブはホームへ集約 */
  if(t==="memotodo")t=memoTodoSide();
- if(!ui._backNav&&typeof tab!=="undefined"&&tab&&tab!==t){
-  ui.navStack=ui.navStack||[];ui.navStack.push(tab);
-  if(ui.navStack.length>20)ui.navStack.shift();
- }
  rememberMemoTodoSide(t);
  ui.drawerOpen=false;ui._drawerShown=false;ui.weightForm=null;ui.folderEdit=null;ui.quickAdd=false;ui.folderOpen=null;ui.folderPick=null;ui.finBalanceOpen=false;
  if(document.body&&document.body.style)document.body.style.overflow="";
- ui.buttonPage=false;if(t==="settings")ui.profilePage=true;if(t==="settings2"){t="settings";ui.profilePage=false}
+ if(t==="settings")ui.profilePage=true;if(t==="settings2"){t="settings";ui.profilePage=false}
  if(t==="meal"){ui.mealView="";ui.mealForm=null;ui.mealAddOpen=false}
  if(t==="memo"||t==="list"){ui.memoView="";ui.editNoteId="";ui.memoMenu=null;ui.memoListMenu=false;ui.memoAddOpen=false;ui.noteFolderId="";ui.memoQuery=""}
  if(t==="todo"){ui.todoFolderId="";ui.todoQuery="";ui.todoFilter="all";ui.todoForm=null;ui.todoFormOpen=false;ui.todoAddOpen=false;ui.todoMenuOpen=false;ui.todoView="list";ui.todoListForm=null;ui.todoEditList=false}
@@ -280,7 +275,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.693";
+const APP_VERSION="v10.40.694";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={

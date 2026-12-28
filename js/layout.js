@@ -71,7 +71,7 @@ function weightCardHTML(){
 }
 /* ---------- v10.30.0: HOMEウィジェット＋4列アプリアイコン ---------- */
 const HOME_WIDGET_LAYOUT={now:"wide",water:"wide"};
-const HOME_WIDGETS=[["datetime","日付・時刻"],["morning","朝の確認"],["weather","天気"],["now","NOW"],["water","水"],["progress","今日の進み具合"],["quickmemo","クイックメモ"]];
+const HOME_WIDGETS=[["datetime","日付・時刻"],["morning","朝の確認"],["weather","天気"],["now","NOW"],["water","水"],["progress","今日の進み具合"]];
 const HOME_APPS=[["schedule","📅","予定","#ffe1e1"],["meal","🍚","食事","#ffe4cf"],["exercise","🏃","運動","#dff3e6"],
  ["memo","📝","メモ","#fff0c2"],["trend","✨","傾向と対策","#e6defc"],["finance","👛","お金","#dbeafe"],
  ["budget","📒","簡易家計簿","#dff3e6"],["hesokuri","🐷","小口現金","#e6defc"],["contacts","📇","連絡帳","#ffe1e1"],["quickinput","✏️","かんたん入力","#fff0c2"],
@@ -147,37 +147,8 @@ function toggleHomeLayoutItem(kind,id,el){
 const HOME_APP_GROUPS=[["計画・記録",["schedule","meal","exercise","memo","trend"]],
  ["暮らし",["finance","budget","hesokuri","contacts","quickinput"]],
  ["管理・その他",["settings"]]];
-function moveHomeLayoutItem(kind,id,dir){
- const _sy=window.scrollY;requestAnimationFrame(()=>window.scrollTo(0,_sy));
- const layout=homeLayout(),list=layout[kind];
- const i=list.findIndex(x=>x.id===id);if(i<0)return;
- let j=i+dir;
- if(kind==="apps"&&list[i].visible){while(j>=0&&j<list.length&&!list[j].visible)j+=dir}
- if(j<0||j>=list.length)return;
- const tmp=list[i];list[i]=list[j];list[j]=tmp;
- if(kind==="apps"&&!homeLayoutFits(layout)){list[j]=list[i];list[i]=tmp;toast("ここに広げる空きスペースがありません。周りのアイコンを移動してからお試しください。");return}
- data.homeLayout=layout;save();render();
-}
 function homeSwitchHTML(kind,id,visible,label){
  return '<div class="switch home-switch'+(visible?" on":"")+'" role="switch" aria-checked="'+!!visible+'" aria-label="'+esc(label)+'をホームに表示" data-key="'+esc(kind+":"+id)+'" onclick="event.stopPropagation();toggleHomeLayoutItem('+jsArg(kind)+','+jsArg(id)+',this)"><span class="track"></span></div>';
-}
-function homeQuickMemoFocus(el){
- /* キーボード表示時に保存ボタンまで見える位置へ寄せる（下部ナビとの干渉回避） */
- setTimeout(()=>{try{el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"center"})}catch(e){}},250);
-}
-function saveHomeQuickMemo(){
- const el=document.getElementById("home-quick-memo");
-const titleEl=document.getElementById("home-quick-memo-title");
-const text=String((el&&el.value)||ui.homeQuickMemoDraft||"").trim();
-const titleInput=String((titleEl&&titleEl.value)||ui.homeQuickMemoTitle||"").trim();
-if(!text&&!titleInput){toast("メモの内容を入力してください");if(titleEl)titleEl.focus();return}
-const firstLine=text.split(/\n/)[0].trim();
-const memoTitle=titleInput||firstLine.slice(0,40)||("クイックメモ "+dateLabel(today()));
- const fid=defaultNoteFolderId();
- data.notes.push({id:uid(),folderId:fid,title:memoTitle.slice(0,80),body:text,html:esc(text).replace(/\n/g,"<br>"),kind:"note",items:[],
-  stars:0,pinned:false,archived:false,locked:false,tags:[],color:"",catId:"",
-  sortOrder:nextMemoSortOrder(fid),updatedAt:Date.now(),deletedAt:null,due:"",dueTime:"",todoDone:false});
- ui.homeQuickMemoDraft="";ui.homeQuickMemoTitle="";markStage(76);save();toast("メモに保存しました");render();
 }
 function homeWidgetHTML(id){
  if(id==="datetime"){
@@ -206,15 +177,6 @@ function homeWidgetHTML(id){
    +'<h2 class="h2">✅ 今日の進み具合</h2><p class="muted u-mt4">'
    +(st.count>0?"連続記録 "+st.count+"日目":"連続記録はまだ0日")
    +(remain>0?"・未完了 "+remain+"件":"・全部済んでいます")+"・"+bal+'</p></section>';
- }
- if(id==="quickmemo"){
-  return '<section class="home-widget card home-quickmemo" aria-label="クイックメモ">'
-   +'<h2 class="h2">📝 クイックメモ</h2>'
-   +'<input type="text" id="home-quick-memo-title" placeholder="タイトル（空でもOK）" aria-label="クイックメモのタイトル" value="'+esc(ui.homeQuickMemoTitle||"")+'"'
-   +' oninput="ui.homeQuickMemoTitle=this.value" onchange="ui.homeQuickMemoTitle=this.value" onblur="ui.homeQuickMemoTitle=this.value" onfocus="homeQuickMemoFocus(this)" class="field input-full">'
-   +'<textarea id="home-quick-memo" rows="3" placeholder="本文を書いて保存すると、メモに入ります" aria-label="クイックメモの本文"'
-   +' oninput="ui.homeQuickMemoDraft=this.value" onchange="ui.homeQuickMemoDraft=this.value" onblur="ui.homeQuickMemoDraft=this.value" onfocus="homeQuickMemoFocus(this)">'+esc(ui.homeQuickMemoDraft||"")+'</textarea>'
-   +'<button type="button" class="btn primary full u-mt8"  onclick="saveHomeQuickMemo()">保存</button></section>';
  }
  return "";
 }
@@ -366,7 +328,7 @@ function dissolveFolder(id){
 }
 function homeLayoutHTML(){
  const layout=homeLayout();
- try{const a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(a){const names=a["icons"+String(a.active||"slotA").slice(-1)];if(Array.isArray(names)){const map={"予定":"schedule","食事":"meal","運動":"exercise","お金":"finance","メモ帳":"memo","連絡帳":"contacts","傾向と対策":"trend","かんたん入力":"quickinput","簡易家計簿":"budget","小口現金":"hesokuri","設定":"settings"};const ids=names.map(n=>map[n]).filter(Boolean);layout.apps.forEach(x=>x.visible=ids.includes(x.id));const wmap={"天気":"weather","NOW":"now","水":"water","今日の進み具合":"progress","クイックメモ":"quickmemo","朝の確認リスト":"morning","日付・時刻":"datetime"};const wids=names.map(n=>wmap[n]).filter(Boolean);const preset=a[String(a.active||"slotA")];const blocks={standard:["datetime","progress","weather","quickmemo","now"],icons:["datetime","progress","weather","quickmemo","now"],focus:["datetime","progress","now","quickmemo","weather"],record:["datetime","quickmemo","progress","weather","now"],simple:[]}[preset]||[];window._presetBlocks=wids;window._presetAppOrder=ids;layout.widgets.forEach(x=>x.visible=wids.includes(x.id));layout.maxRows=Math.max(3,Math.ceil(ids.length/4))}}}catch(e){}
+ try{const a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(a){const names=a["icons"+String(a.active||"slotA").slice(-1)];if(Array.isArray(names)){const map={"予定":"schedule","食事":"meal","運動":"exercise","お金":"finance","メモ帳":"memo","連絡帳":"contacts","傾向と対策":"trend","かんたん入力":"quickinput","簡易家計簿":"budget","小口現金":"hesokuri","設定":"settings"};const ids=names.map(n=>map[n]).filter(Boolean);layout.apps.forEach(x=>x.visible=ids.includes(x.id));const wmap={"天気":"weather","NOW":"now","水":"water","今日の進み具合":"progress","朝の確認リスト":"morning","日付・時刻":"datetime"};const wids=names.map(n=>wmap[n]).filter(Boolean);const preset=a[String(a.active||"slotA")];const blocks={standard:["datetime","progress","weather","now"],icons:["datetime","progress","weather","now"],focus:["datetime","progress","now","weather"],record:["datetime","progress","weather","now"],simple:[]}[preset]||[];window._presetBlocks=wids;window._presetAppOrder=ids;layout.widgets.forEach(x=>x.visible=wids.includes(x.id));layout.maxRows=Math.max(3,Math.ceil(ids.length/4))}}}catch(e){}
  let h=(auditAccounts()?'<div class="banner">口座が見つからない記録が'+auditAccounts()+'件あります。お金で確認してください。</div>':'')+holidayExpiryNoticeHTML()+backupReminderHTML();
  const _order=(window._presetBlocks||[]);const _ws=[...layout.widgets].sort((a,b)=>(_order.indexOf(a.id)<0?99:_order.indexOf(a.id))-(_order.indexOf(b.id)<0?99:_order.indexOf(b.id)));for(const x of _ws)if(x.visible)h+=homeWidgetHTML(x.id);
  h+=homeAppGridHTML(layout);
@@ -435,15 +397,11 @@ function setBgTheme(v){
  save();applyDisplayPrefs();
  toast("背景を「"+(BG_THEMES.find(t=>t[0]===data.display.bgTheme)||[])[1]+"」にしました");render();
 }
-function plusStyle(){const d=data.display||{};return{bg:["#0062cc","#30d158","#ff9500","#af52de","#ffffff"].includes(d.plusBg)?d.plusBg:"#0062cc",fg:["#ffffff","#0062cc","#000000"].includes(d.plusFg)?d.plusFg:"#ffffff",size:[48,60,72].includes(d.plusSize)?d.plusSize:60,opacity:[0.5,0.75,1].includes(d.plusOpacity)?d.plusOpacity:1}}
-function backStyle(){const d=data.display||{};return{bg:["#ffffff","#0062cc","#30d158","#ff9500"].includes(d.backBg)?d.backBg:"#ffffff",fg:["#000000","#ffffff","#0062cc"].includes(d.backFg)?d.backFg:"#000000",size:[36,44,56].includes(d.backSize)?d.backSize:44,opacity:[0.5,0.75,1].includes(d.backOpacity)?d.backOpacity:1}}
-function setBackStyle(k,v){if(!data.display)data.display={};data.display[k]=(k==="backSize"||k==="backOpacity")?Number(v):v;save();applyDisplayPrefs();render()}
-function setPlusStyle(k,v){if(!data.display)data.display={};data.display[k]=(k==="plusSize"||k==="plusOpacity")?Number(v):v;save();applyDisplayPrefs();render()}
 function applyDisplayPrefs(){
  try{
   const root=document.documentElement;
   if(root&&root.dataset){root.dataset.hand=handMode();
-   root.dataset.bgTheme=bgTheme();const ps=plusStyle();root.style.setProperty("--plus-bg",ps.bg);root.style.setProperty("--plus-fg",ps.fg);root.style.setProperty("--plus-size",ps.size+"px");root.style.setProperty("--plus-opacity",ps.opacity);const bs=backStyle();root.style.setProperty("--back-bg",bs.bg);root.style.setProperty("--back-fg",bs.fg);root.style.setProperty("--back-size",bs.size+"px");root.style.setProperty("--back-opacity",bs.opacity);
+   root.dataset.bgTheme=bgTheme();
    if(reduceMotionOn())root.dataset.motion="reduce";else delete root.dataset.motion}
   applyNightTheme();
  }catch(e){}

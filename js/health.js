@@ -17,100 +17,12 @@ function dockItem(id){
  const o=DOCK_OPTIONS.find(x=>x[0]===id);if(o)return o;
  const a=HOME_APPS.find(x=>x[0]===id);return a?[a[0],a[1],a[2]]:["home","🏠","今日"];
 }
-function dockHomeOnly(){data.dockTabs=["homebtn"];save();render();toast("ドックを◯ボタンだけにしました")}
-function resetDockTabs(){data.dockTabs=["home","timeline","quickadd","search"];save();render();toast("ドックを初期設定に戻しました")}
 function setDockTab(i,id){
  const t=dockTabs();
  if(!id){t.splice(i,1);data.dockTabs=t.length?t:["homebtn"];save();render();toast("ドックを変更しました");return}
  const j=t.indexOf(id);
  if(j>=0&&j!==i&&t[i])t[j]=t[i];else if(j>=0&&j!==i)t.splice(j,1);
  t[i]=id;data.dockTabs=t.filter(Boolean);save();render();toast("ドックを変更しました");
-}
-function widgetRoomHTML(){
- const layout=homeLayout();
- const row=(kind,id,name)=>{
-  const it=layout[kind].find(x=>x.id===id);if(!it)return "";
-  let badge="";
-  if(kind==="apps"){
-   const _sf=new Set();const vis=layout.apps.filter(x=>x.visible).filter(x=>{const f=typeof folderOf==="function"?folderOf(x.id):null;if(!f)return true;if(_sf.has(f.id))return false;_sf.add(f.id);return true});
-   const _f=typeof folderOf==="function"?folderOf(id):null;
-   const idx=_f?vis.findIndex(x=>{const ff=folderOf(x.id);return ff&&ff.id===_f.id}):vis.findIndex(x=>x.id===id);
-   badge=idx>=0
-    ?'<span class="inline-row"><button type="button" class="chip'+(idx===0?" chip-disabled":"")+'" '+(idx===0?"disabled":"")+' onclick="moveHomeLayoutItem(&#39;apps&#39;,&#39;'+id+'&#39;,-1)">左</button>'
-     +'<b class="min-width-34">'+(Math.floor(idx/4)+1)+"-"+((idx%4)+1)+'</b>'
-     +'<button type="button" class="chip'+(idx===vis.length-1?" chip-disabled":"")+'" '+(idx===vis.length-1?"disabled":"")+' onclick="moveHomeLayoutItem(&#39;apps&#39;,&#39;'+id+'&#39;,1)">右</button></span>'
-    :'<span class="chip">非表示</span>';
-  }
-  let menu="";/*1x1のみ*/
-  if(false&&kind==="apps"&&it.visible&&!(typeof folderOf==="function"&&folderOf(id))){
-   menu='<div class="home-size-row">'+["1x1","1x2","2x2"].map(sz=>{
-    const trial=JSON.parse(JSON.stringify(layout));trial.apps.find(v=>v.id===id).size=sz;
-    const ok=homeLayoutFits(trial);
-    return '<button type="button" class="chip'+((it.size||"1x1")===sz?" on":"")+'" '+(ok?"":"disabled")+' onclick="setHomeIconSize(\''+id+'\',\''+sz+'\')">'+sz.replace("x","×")+'</button>';
-   }).join("")+(["1x2","2x2"].some(sz=>{const t=JSON.parse(JSON.stringify(layout));t.apps.find(v=>v.id===id).size=sz;return !homeLayoutFits(t)})?'<span class="home-size-note">空きスペース不足</span>':"")+'</div>';
-  }
-  return '<div class="widget-setting-row">'
-   +'<span aria-label="ドラッグで並べ替え" class="widget-drag-handle" onpointerdown="startRowDrag(event,&#39;'+kind+'&#39;,&#39;'+id+'&#39;)">≡</span>'
-   +'<span class="widget-move-btns"><button type="button" class="btn widget-move-btn" aria-label="'+esc(name)+'を上へ" onclick="moveHomeLayoutItem(\''+kind+'\',\''+id+'\',-1)">↑</button><button type="button" class="btn widget-move-btn" aria-label="'+esc(name)+'を下へ" onclick="moveHomeLayoutItem(\''+kind+'\',\''+id+'\',1)">↓</button></span>'
-   +'<span class="widget-setting-name">'+esc(name)+'</span>'+badge+homeSwitchHTML(kind,id,it.visible,name)+'</div>'+menu;
- };
- const sec=(title,rows)=>'<div class="card"><h3>'+title+'</h3>'+rows+'</div>';
- const _seenF=new Set();
- const visApps=layout.apps.filter(x=>x.visible).filter(x=>{
-  const f=typeof folderOf==="function"?folderOf(x.id):null;
-  if(!f)return true;
-  if(_seenF.has(f.id))return false;
-  _seenF.add(f.id);return true;
- });
- let dock='<div class="widget-grid-row"><span class="widget-grid-corner"></span><div class="widget-grid-cols"><span>1</span><span>2</span><span>3</span><span>4</span></div></div>';
- for(let r=0;r<Math.ceil(visApps.length/4);r++){
-  dock+='<div class="widget-grid-row"><span class="widget-grid-rownum">'+(r+1)+'</span>'
-   +'<div class="widget-grid-cells">'
-   +visApps.slice(r*4,r*4+4).map(x=>{
-     const f=typeof folderOf==="function"?folderOf(x.id):null;
-     if(f){const minis=f.items.slice(0,4).map(id=>{const aa=HOME_APPS.find(v=>v[0]===id)||[];return iosBadge(id,18)}).join("");
-      return '<div class="widget-grid-cell"><div class="widget-folder-minis">'+minis+'</div><div class="widget-grid-label">'+esc(f.name||"フォルダ")+' ('+f.items.length+')</div></div>'}
-     const a=HOME_APPS.find(v=>v[0]===x.id)||[];
-     return '<div class="widget-preview-cell'+'"><div>'+iosBadge(x.id,30)+'</div>'+esc(a[2]||x.id)+'</div>'}).join("")
-   +'</div></div>';
- }
- let h='<div class="widget-room">'+appHeadHTML({title:"ウィジェット"});
- const wrTab=ui.widgetRoomTab==="dock"?"dock":"widget";
- const tabBar='<div class="flex-row-gap wr-tab"><button type="button" class="btn'+(wrTab==="widget"?" primary":"")+' flex-1" onclick="ui.widgetRoomTab=&#39;widget&#39;;render()">ウィジェット</button><button type="button" class="btn'+(wrTab==="dock"?" primary":"")+' flex-1" onclick="ui.widgetRoomTab=&#39;dock&#39;;render()">ドック</button></div>';
- h+=tabBar+'<button type="button" class="btn full" onclick="ui._editMode=!ui._editMode;render()">'+(ui._editMode?'保存':'編集')+'</button><div class="widget-room-scroll">';
- if(wrTab==="widget"){const allOn=[...layout.widgets,...layout.apps].every(x=>x.visible)&&(data.display&&data.display.showOneWord===true);
-  h+='<div class="widget-all-row"><span class="widget-all-label">すべて表示</span>'+homeSwitchHTML("all","all",allOn,"すべて表示")+'</div>';}
- const visW=layout.widgets.filter(x=>x.visible);
- const wSpan={datetime:4,morning:4,weather:2,now:2,water:2,progress:4,quickmemo:4};
- const wRow='<div class="widget-preview-row">'
-  +(visW.length?visW.map(x=>'<div class="widget-preview-item'+((wSpan[x.id]||4)===2?' span2':' span4')+'"><span>'+esc((HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)+'</span><small class="widget-preview-note">簡易表示</small></div>').join(""):'<span class="widget-preview-empty">ウィジェットなし</span>')
-  +'</div>';
- const dockRows=Math.max(1,Math.ceil(visApps.length/4));
- if(wrTab==="widget")h+='<div id="widgetDock" class="widget-dock-fixed">'+wRow+dock+'</div>';
- if(wrTab==="widget"){
- h+=sec("ウィジェット",'<div class="widget-setting-row"><span class="widget-drag-handle">≡</span><span class="widget-setting-name">一言</span></div>'+layout.widgets.map(x=>row("widgets",x.id,(HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)).join(""));
- for(const[g,ids]of HOME_APP_GROUPS){
-  h+=sec(g,layout.apps.filter(x=>ids.includes(x.id)).map(x=>row("apps",x.id,(HOME_APPS.find(a=>a[0]===x.id)||[])[2]||x.id)).join(""));
- }
- }
- const dt=dockTabs();
- const allOpts=[...DOCK_OPTIONS,...HOME_APPS.map(a=>[a[0],a[1],a[2]])];
- const preview='<div class="dock-preview'+(dt.length===1?" single":"")+'">'
-  +dt.map(id=>{const o=dockItem(id);return '<div><div>'+(id==="homebtn"?'<span class="home-circle-ring small"></span>':iosBadge(id,30))+'</div><div class="dock-preview-label">'+esc(o[2])+'</div></div>'}).join("")+'</div>';
- const selectors=[0,1,2,3].map(i=>{const id=dt[i]||"";return '<div class="dock-select-row"><span class="dock-select-label">'+(i+1)+'番目</span><select class="flex-1" onchange="setDockTab('+i+',this.value)"><option value=""'+(id?"":" selected")+'>なし</option>'
-  +allOpts.map(o=>'<option value="'+o[0]+'"'+(o[0]===id?" selected":"")+'>'+o[1]+' '+esc(o[2])+'</option>').join("")+'</select></div>'}).join("");
- if(wrTab==="dock")h+=sec("下ドック（プレビュー）",'<div class="dock-preview-sticky">'+preview+'</div>'+selectors+'<button type="button" class="btn full u-mt10"  onclick="resetDockTabs()">初期設定に戻す</button><button type="button" class="btn full u-mt10"  onclick="dockHomeOnly()">◯ボタンだけにする</button>');
- return h+'</div><div class="widget-room-bottom"><button type="button" class="btn full" onclick="go(&#39;home&#39;)">閉じる</button></div></div>';
-}
-function startRowDrag(ev,kind,id){
- ev.preventDefault();
- let lastY=ev.clientY;
- const move=e=>{const cy=e.touches?e.touches[0].clientY:e.clientY;if(e.cancelable)e.preventDefault();
-  const dy=cy-lastY;
-  if(Math.abs(dy)>18){moveHomeLayoutItem(kind,id,dy>0?1:-1);lastY=cy}
- };
- const up=()=>{window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",up);window.removeEventListener("touchmove",move);window.removeEventListener("touchend",up)};
- window.addEventListener("pointermove",move);window.addEventListener("pointerup",up);window.addEventListener("touchmove",move,{passive:false});window.addEventListener("touchend",up);
 }
 function versionHTML(){
  return appHeadHTML({title:"バージョン"})
@@ -258,7 +170,6 @@ function drawerHTML(){
   +drawerItemHTML("🕐","NOW","次の予定","drawerGo('schedule')",tab==="schedule","","now","widgets")
   +drawerItemHTML("💧","水","今日の水分","drawerGo('exercise')",tab==="exercise","","water","widgets")
   +drawerItemHTML("📊","今日の進み具合","今日の達成状況","drawerGo('home')",false,"","progress","widgets")
-  +drawerItemHTML("📝","クイックメモ","すぐ書けるメモ","drawerGo('home')",false,"","quickmemo","widgets")
   +'<div class="drawer-sec">その他</div>'
   +drawerItemHTML("📈","傾向と対策","食事・運動・体重の判定","drawerGo('trend')",tab==="trend","","trend")
   +drawerItemHTML("🕐","1日のタイムライン","予定・食事・運動・お金","drawerGo('timeline')",tab==="timeline","")

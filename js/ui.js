@@ -63,16 +63,6 @@ function undoComplete(){
  }
  save();render();toast("元に戻しました");
 }
-function backFabDrag(ev,el){const y0=ev.clientY,b0=parseFloat(getComputedStyle(el).bottom)||176;let moved=false;const mv=e=>{const dy=y0-e.clientY;if(Math.abs(dy)>8)moved=true;if(moved){el.style.bottom=Math.max(80,Math.min(innerHeight-120,b0+dy))+"px";e.preventDefault()}};const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);ui._backDragged=moved};addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up)}
-function backBtnHTML(){
- if(tab==="home"||tab==="widgetroom"||ui.wiz||ui.draft)return "";
- if(ui.todoListForm||ui.todoFormOpen||ui.schedFormOpen||ui.finFormOpen||ui.mealForm||ui.exFormOpen||ui.contactFormOpen||ui.folderCreate)return "";
- return ''+'<button type="button" class="back-fab" style="display:none" aria-label="前のページへ戻る" onpointerdown="backFabDrag(event,this)" onclick="if(ui._backDragged){ui._backDragged=false;return}backNav()">←</button>';
-}
-function backNav(){
- const prev=(ui.navStack||[]).pop()||"home";
- ui._backNav=true;go(prev);ui._backNav=false;
-}
 function toast(msg,opts){
  if(__auditSuppressDialogs>0){__auditDialogSeen.push("toast:"+String(msg));return}
  /* 保存失敗中は成功メッセージを出さず、警告に差し替える */
