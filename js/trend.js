@@ -514,7 +514,7 @@ function vaultHTML(){
   +'<button type="button" class="'+(ui.vaultFav?"on":"")+'" onclick="ui.vaultFav=true;render()"><span>☆</span>お気に入り</button>'
   +'<button type="button" onclick="ui.vaultFav=false;render()"><span>📁</span>カテゴリ</button>'
   +'<button type="button" onclick="ui.vaultFav=false;render()"><span>🏷</span>タグ</button>'
-  +'<button type="button" onclick="vaultLock();render()"><span>⚙</span>設定</button></div>'</div>';
+  +'<button type="button" onclick="vaultLock();render()"><span>⚙</span>設定</button></div></div>';
  if(ui.vaultTrash){
   h+='<div class="card">'+(trash.length?trash.map(x=>'<div class="row"><span class="grow">'+esc(x.service)+'</span><button type="button" class="btn" onclick="vaultRestore(\''+x.id+'\')">戻す</button></div>').join(""):'<p class="muted">ゴミ箱は空です。</p>')+'</div>';
   return h;
