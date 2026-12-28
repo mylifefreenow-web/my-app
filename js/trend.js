@@ -549,7 +549,8 @@ function vaultEditHTML(){
   +'<button type="button" class="vault-add-field" onclick="vaultAddField()">＋ 項目を追加</button>'
   +(x.fields||[]).map((f,i)=>'<div class="vault-form-card"><label class="vault-field"><span>項目名</span><input id="v-field-label-'+i+'" value="'+esc(f.label||"")+'"></label><label class="vault-field"><span>値</span><input id="v-field-value-'+i+'" value="'+esc(f.value||"")+'"></label></div>').join("")
   +'<p class="vault-sec">分類</p><div class="vault-form-card">'
-  +'<label class="vault-row"><span class="vault-row-icon" style="background:#8E8E93">📁</span><span class="grow">フォルダ</span><input id="v-folder" placeholder="未設定" value="'+esc(x.folder||"")+'"></label>'
+  +'<label class="vault-row"><span class="vault-row-icon" style="background:#8E8E93">📁</span><span class="grow">カテゴリ</span><span class="muted">'+esc(x.cat||"未設定")+'</span><span>›</span></label>'
+  +'<label class="vault-row"><span class="vault-row-icon" style="background:#5856D6">🗂</span><span class="grow">フォルダ</span><input id="v-folder" placeholder="未設定" value="'+esc(x.folder||"")+'"></label>'
   +'<label class="vault-row"><span class="vault-row-icon" style="background:#FF9500">🏷</span><span class="grow">タグ</span><input id="v-tags" placeholder="未設定" value="'+esc((x.tags||[]).join(","))+'"></label>'
   +'<label class="vault-row"><span class="vault-row-icon" style="background:#FFCC00">★</span><span class="grow">お気に入り</span><input type="checkbox" id="v-fav"'+(x.fav?" checked":"")+'></label>'
   +'</div>'
