@@ -517,14 +517,13 @@ function vaultTagListHTML(){
  return '<div class="card vault-list-card"><div class="vault-head"><h2 class="h2">タグ</h2><span><button type="button" class="vault-link" onclick="toast(\'編集は後回しだよ\')">編集</button> <button type="button" class="vault-link" onclick="ui.vaultSelect=!ui.vaultSelect;render()">選択</button><button type="button" class="vault-link" onclick="ui.vaultPick=\'sort\';render()">↑↓</button><button type="button" class="vault-plus" onclick="ui.vaultEdit={tags:[],fields:[]};ui.vaultPick=\'newtag\';render()">＋</button></span></div><div class="vault-form-card">'+rows+'</div><button type="button" class="vault-add-field" onclick="ui.vaultEdit={tags:[],fields:[]};ui.vaultPick=\'newtag\';render()">＋ タグを追加</button>'+vaultNavHTML()+'</div>';
 }
 function vaultSettingsHTML(){
- const _sk=ui.vaultSort||"created",_sd=ui.vaultDir==="asc"?1:-1;
- list=list.slice().sort((a,b)=>_sd*(_sk==="name"?String(a.service||"").localeCompare(String(b.service||""),"ja"):_sk==="updated"?(a.updatedAt||0)-(b.updatedAt||0):_sk==="cat"?String(a.cat||"").localeCompare(String(b.cat||""),"ja"):_sk==="manual"?(a.order||0)-(b.order||0):(a.createdAt||0)-(b.createdAt||0)));
  const trash=_vaultItems.filter(x=>x.deletedAt).length;
  const row=(icon,color,label,right,fn)=>'<button type="button" class="vault-pick-row" onclick="'+fn+'"><span class="vault-row-icon" style="background:'+color+'">'+icon+'</span><span class="grow"><b>'+label+'</b></span><span class="muted">'+right+'</span><span>›</span></button>';
  return '<div class="card vault-list-card"><div class="vault-head"><h2 class="h2">設定</h2></div>'
  +'<p class="muted"><b>セキュリティ</b></p><div class="vault-form-card">'
  +row("🔒","#3A3A3C","パスコードロック","オフ","vaultLock();render()")
  +row("🪄","#5856D6","パスワード生成","","toast(\'追加画面の生成ボタンから作れるよ\')")
+ +row("🗂","#A2845E","テンプレート","10個","ui.vaultPick=\'templates\';render()")
  +'</div><p class="muted"><b>クリップボード</b></p><div class="vault-form-card">'
  +'<label class="vault-row"><span class="vault-row-icon" style="background:#DE7A00">📋</span><span class="grow"><b>コピーしたら自動で消す</b></span><input type="checkbox" checked></label></div>'
  +'<p class="muted"><b>データ</b></p><div class="vault-form-card">'
@@ -653,7 +652,14 @@ function vaultSortHTML(){
  +row("freq","使用頻度順")+row("name","名前順")+row("created","作成日順")+row("updated","更新日順")+row("cat","カテゴリ順")+row("manual","自分で並べた順")
  +'</div></div>';
 }
+function vaultTemplatesHTML(){
+ return '<div class="card vault-edit"><div class="vault-edit-head"><button type="button" class="vault-x" onclick="ui.vaultPick=null;render()">‹ 設定</button><b>テンプレート</b><span></span></div>'
+ +'<p class="muted">追加するときに、決まった項目を最初から並べておけます。</p><div class="vault-form-card">'
+ +VAULT_TEMPLATES.map(n=>'<div class="vault-row">'+vaultCatIcon(n)+'<span class="grow"><b>'+n+'</b></span><span class="muted">3項目</span><span>›</span></div>').join("")
+ +'</div></div>';
+}
 function vaultPickHTML(){
+ if(ui.vaultPick==="templates")return vaultTemplatesHTML();
  if(ui.vaultPick==="sort")return vaultSortHTML();
  if(ui.vaultPick==="gen")return vaultGenHTML();
  if(ui.vaultPick==="newtag")return vaultNewTagHTML();
