@@ -723,9 +723,9 @@ async function vaultCommit(){
  ui.vaultEdit=null;await vaultSave();toast("保存完了");render();
 }
 async function vaultDelete(id){
- if(!cfm("本当に削除しますか？",()=>vaultDelete(id)))return;
+ if(!cfm("パスワードを削除\nゴミ箱に移動します。復元できます。",()=>vaultDelete(id)))return;
  const x=_vaultItems.find(y=>y.id===id);x.deletedAt=Date.now();
- await vaultSave();toast("削除しました");render();
+ await vaultSave();ui.vaultEdit=null;toast("削除しました");render();
 }
 async function vaultRestore(id){
  const x=_vaultItems.find(y=>y.id===id);delete x.deletedAt;
