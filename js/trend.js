@@ -566,7 +566,7 @@ function vaultNewCatHTML(){
  return '<div class="card vault-edit"><div class="vault-edit-head"><button type="button" class="vault-x" onclick="ui.vaultPick=\'cat\';render()">‹ 戻る</button><b>新規カテゴリ</b><button type="button" class="vault-save" onclick="vaultNewCatDone()">保存</button></div>'
  +'<div class="vault-cat-preview"><span class="vault-cat-big" style="background:'+(ui.vaultCatColor||colors[0])+'">'+(ui.vaultCatIcon||"📁")+'</span><b>'+esc(ui.vaultCatName||"新規カテゴリ")+'</b></div>'
  +'<p class="muted"><b>名前</b></p><div class="vault-form-card"><label class="vault-field"><span>カテゴリ名</span><input id="vc-name" placeholder="カテゴリ名を入力" value="'+esc(ui.vaultCatName||"")+'"></label></div>'
- +'<p class="muted"><b>色</b></p><div class="vault-form-card"><div class="vault-color-grid">'+dots+'</div><label class="vault-row"><span class="grow"><b>好きな色を選ぶ</b></span><input type="color" onchange="ui.vaultCatColor=this.value;ui.vaultCatName=document.getElementById(\'vc-name\').value;render()"><span>›</span></label></div>'
+ +'<p class="muted"><b>色</b></p><div class="vault-form-card"><div class="vault-color-grid">'+dots+'</div></div>'
  +'<div class="vault-head"><p class="muted"><b>アイコン</b></p><span class="muted">100種類</span></div><div class="vault-tag-wrap"><span class="vault-tag-chip">セキュリティ</span><span class="vault-tag-chip">金融</span><span class="vault-tag-chip">コミュニケーション</span></div>'
  +'<div class="vault-form-card"><div class="vault-icon-grid">'+icons+'</div></div></div>';
 }
@@ -577,7 +577,7 @@ function vaultNewTagHTML(){
  return '<div class="card vault-edit"><div class="vault-edit-head"><button type="button" class="vault-x" onclick="ui.vaultPick=\'tag\';render()">‹ 戻る</button><b>新しいタグ</b><button type="button" class="vault-save" onclick="vaultNewTagDone()">保存</button></div>'
  +'<div class="vault-cat-preview"><span class="vault-tag-preview"><span class="vault-dot" style="background:'+(ui.vaultTagColor||colors[0])+'"></span>'+esc(ui.vaultTagName||"新しいタグ")+'</span></div>'
  +'<p class="muted"><b>名前</b></p><div class="vault-form-card"><label class="vault-field"><span>タグ名</span><input id="vt-name" placeholder="タグ名を入力" value="'+esc(ui.vaultTagName||"")+'"></label></div>'
- +'<p class="muted"><b>色</b></p><div class="vault-form-card"><div class="vault-color-grid">'+dots+'</div><label class="vault-row"><span class="grow"><b>好きな色を選ぶ</b></span><input type="color" onchange="ui.vaultTagColor=this.value;ui.vaultTagName=document.getElementById(\'vt-name\').value;render()"><span>›</span></label></div></div>';
+ +'<p class="muted"><b>色</b></p><div class="vault-form-card"><div class="vault-color-grid">'+dots+'</div></div></div>';
 }
 function vaultNewTagDone(){const n=document.getElementById("vt-name").value.trim();if(!n){toast("タグ名を入れてね");return}ui.vaultEdit.tags=ui.vaultEdit.tags||[];if(!ui.vaultEdit.tags.includes(n))ui.vaultEdit.tags.push(n);ui.vaultPick="tag";render()}
 function vaultPickHTML(){
