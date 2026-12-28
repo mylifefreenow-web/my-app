@@ -530,12 +530,13 @@ function vaultSettingsHTML(){
  +row("ℹ","#8E8E93","バージョン","v10.40.735","")
  +'</div>'+vaultNavHTML()+'</div>';
 }
+function vaultEye(id){const e=document.getElementById(id);if(e)e.type=e.type==="password"?"text":"password"}
 function vaultHTML(){
  if(!_vaultItems){
   const set=data.vault&&data.vault.masterSet;
   return '<div class="card"><h2 class="h2">パスワード</h2>'
    +'<p class="muted">'+(set?"マスターパスワードを入れてね":"最初にマスターパスワードを決めてね")+'</p>'
-   +'<label class="field"><span>マスターパスワード</span><input type="password" id="vault-master" autocomplete="current-password"></label>'
+   +'<label class="field"><span>マスターパスワード</span><span class="vault-pass-wrap"><input type="password" id="vault-master" autocomplete="current-password"><button type="button" class="vault-eye" aria-label="表示切替" onclick="vaultEye(\'vault-master\')">👁</button></span></label>'
    +'<button type="button" class="btn primary full u-mt8" onclick="vaultOpen()">'+(set?"開く":"決めて開く")+'</button></div>';
  }
  if(ui.vaultTab==="cat")return vaultCatListHTML();
