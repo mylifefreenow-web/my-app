@@ -281,7 +281,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.659";
+const APP_VERSION="v10.40.660";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -397,7 +397,7 @@ function tutorialGlowWords(n){
  if(n===6||n===7)return["ゴミ箱"];
  if(n===11)return["カレンダー","タイムライン"];
  if(n===12)return["NOW","メニュー"];
- if(n===14||n===32||n===46||n===94)return["検索"];
+ if(n===14||n===32||n===46||n===94)return["探す言葉","横断検索"];
  if(n===15)return["タイムライン"];
  if(n===27||n===28)return["食事を記録","＋"];
  if(n===29||n===30)return["セット","＋"];
