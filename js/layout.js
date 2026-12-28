@@ -75,8 +75,7 @@ const HOME_WIDGETS=[["datetime","日付・時刻"],["morning","朝の確認"],["
 const HOME_APPS=[["schedule","📅","予定","#ffe1e1"],["meal","🍚","食事","#ffe4cf"],["exercise","🏃","運動","#dff3e6"],
  ["memo","📝","メモ","#fff0c2"],["trend","✨","傾向と対策","#e6defc"],["finance","👛","お金","#dbeafe"],
  ["budget","📒","簡易家計簿","#dff3e6"],["hesokuri","🐷","小口現金","#e6defc"],["contacts","📇","連絡帳","#ffe1e1"],["quickinput","✏️","かんたん入力","#fff0c2"],
- ["settings","⚙️","設定","#e6defc"],
- ["health","🌡️","体調・睡眠","#dff3e6"]];
+ ["settings","⚙️","設定","#e6defc"]];
 const HOME_ICON_SIZES={"1x1":[1,1],"1x2":[2,1],"2x2":[2,2]};
 function homeIconPlacement(layout){
  const cols=4,rows=layout.maxRows||3,grid=Array.from({length:rows},()=>Array(cols).fill(null)),seen=new Set(),place={};
@@ -147,7 +146,7 @@ function toggleHomeLayoutItem(kind,id,el){
 }
 const HOME_APP_GROUPS=[["計画・記録",["schedule","meal","exercise","memo","trend"]],
  ["暮らし",["finance","budget","hesokuri","contacts","quickinput"]],
- ["管理・その他",["settings","health"]]];
+ ["管理・その他",["settings"]]];
 function moveHomeLayoutItem(kind,id,dir){
  const _sy=window.scrollY;requestAnimationFrame(()=>window.scrollTo(0,_sy));
  const layout=homeLayout(),list=layout[kind];
@@ -312,9 +311,7 @@ function autoFolderName(items){
  const has=id=>items.includes(id);
  const n=items.length;
  let name;
- if(has("meal")&&has("exercise")&&has("health"))name="健康管理";
- else if((has("meal")||has("exercise"))&&has("health"))name="健康";
- else if(has("meal")&&has("exercise"))name="食事と運動";
+ if(has("meal")&&has("exercise"))name="食事と運動";
  else if(has("finance")&&has("budget"))name="家計";
  else if((has("finance")||has("budget"))&&has("contacts"))name="お金と連絡";
  else if(has("finance")||has("budget"))name="お金";
@@ -329,7 +326,6 @@ function autoFolderName(items){
  else if(has("quickinput"))name="便利ツール";
  else if(has("meal"))name="食事";
  else if(has("exercise"))name="運動";
- else if(has("health"))name="体調";
  else name=n>=3?"毎日":"便利ツール";
  const others=(Array.isArray(data.homeFolders)?data.homeFolders:[]).filter(f=>f&&f.items!==items&&f.name);
  if(others.some(f=>f.name===name)){
@@ -370,7 +366,7 @@ function dissolveFolder(id){
 }
 function homeLayoutHTML(){
  const layout=homeLayout();
- try{const a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(a){const names=a["icons"+String(a.active||"slotA").slice(-1)];if(Array.isArray(names)){const map={"予定":"schedule","食事":"meal","運動":"exercise","お金":"finance","メモ帳":"memo","連絡帳":"contacts","傾向と対策":"trend","かんたん入力":"quickinput","簡易家計簿":"budget","小口現金":"hesokuri","設定":"settings","体調・睡眠":"health"};const ids=names.map(n=>map[n]).filter(Boolean);layout.apps.forEach(x=>x.visible=ids.includes(x.id));const wmap={"天気":"weather","NOW":"now","水":"water","今日の進み具合":"progress","クイックメモ":"quickmemo","朝の確認リスト":"morning","日付・時刻":"datetime"};const wids=names.map(n=>wmap[n]).filter(Boolean);const preset=a[String(a.active||"slotA")];const blocks={standard:["datetime","progress","weather","quickmemo","now"],icons:["datetime","progress","weather","quickmemo","now"],focus:["datetime","progress","now","quickmemo","weather"],record:["datetime","quickmemo","progress","weather","now"],simple:[]}[preset]||[];window._presetBlocks=wids;window._presetAppOrder=ids;layout.widgets.forEach(x=>x.visible=wids.includes(x.id));layout.maxRows=Math.max(3,Math.ceil(ids.length/4))}}}catch(e){}
+ try{const a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(a){const names=a["icons"+String(a.active||"slotA").slice(-1)];if(Array.isArray(names)){const map={"予定":"schedule","食事":"meal","運動":"exercise","お金":"finance","メモ帳":"memo","連絡帳":"contacts","傾向と対策":"trend","かんたん入力":"quickinput","簡易家計簿":"budget","小口現金":"hesokuri","設定":"settings"};const ids=names.map(n=>map[n]).filter(Boolean);layout.apps.forEach(x=>x.visible=ids.includes(x.id));const wmap={"天気":"weather","NOW":"now","水":"water","今日の進み具合":"progress","クイックメモ":"quickmemo","朝の確認リスト":"morning","日付・時刻":"datetime"};const wids=names.map(n=>wmap[n]).filter(Boolean);const preset=a[String(a.active||"slotA")];const blocks={standard:["datetime","progress","weather","quickmemo","now"],icons:["datetime","progress","weather","quickmemo","now"],focus:["datetime","progress","now","quickmemo","weather"],record:["datetime","quickmemo","progress","weather","now"],simple:[]}[preset]||[];window._presetBlocks=wids;window._presetAppOrder=ids;layout.widgets.forEach(x=>x.visible=wids.includes(x.id));layout.maxRows=Math.max(3,Math.ceil(ids.length/4))}}}catch(e){}
  let h=(auditAccounts()?'<div class="banner">口座が見つからない記録が'+auditAccounts()+'件あります。お金で確認してください。</div>':'')+holidayExpiryNoticeHTML()+backupReminderHTML();
  const _order=(window._presetBlocks||[]);const _ws=[...layout.widgets].sort((a,b)=>(_order.indexOf(a.id)<0?99:_order.indexOf(a.id))-(_order.indexOf(b.id)<0?99:_order.indexOf(b.id)));for(const x of _ws)if(x.visible)h+=homeWidgetHTML(x.id);
  h+=homeAppGridHTML(layout);

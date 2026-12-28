@@ -17,7 +17,7 @@ function quickAddLayout(){return data.display&&data.display.quickAddLayout==="li
 function setQuickAddLayout(v){if(!data.display||typeof data.display!=="object")data.display={};data.display.quickAddLayout=v;save();render()}
 
 /* v10.36.2: iOS設定風アイコン（単色バッジ＋白SVG） */
-const IOS_ICON_COLORS={schedule:"#FF3B30",meal:"#FF9500",exercise:"#30d158",finance:"#FF2D55",budget:"#30B0C7",hesokuri:"#5856D6",memo:"#FFCC00",memotodo:"#FFCC00",contacts:"#8E8E93",contact:"#8E8E93",water:"#007AFF",trend:"#AF52DE",quickinput:"#FF9500",settings:"#8E8E93",feedback:"#007AFF",pending:"#FF9500",health:"#FF2D55",morning:"#FF9500",weather:"#007AFF",now:"#FF3B30",progress:"#30d158",quickmemo:"#FFCC00",timeline:"#5856D6",search:"#8E8E93",home:"#007AFF",quickadd:"#007AFF",homebtn:"#8E8E93"};
+const IOS_ICON_COLORS={schedule:"#FF3B30",meal:"#FF9500",exercise:"#30d158",finance:"#FF2D55",budget:"#30B0C7",hesokuri:"#5856D6",memo:"#FFCC00",memotodo:"#FFCC00",contacts:"#8E8E93",contact:"#8E8E93",water:"#007AFF",trend:"#AF52DE",quickinput:"#FF9500",settings:"#8E8E93",feedback:"#007AFF",pending:"#FF9500",morning:"#FF9500",weather:"#007AFF",now:"#FF3B30",progress:"#30d158",quickmemo:"#FFCC00",timeline:"#5856D6",search:"#8E8E93",home:"#007AFF",quickadd:"#007AFF",homebtn:"#8E8E93"};
 const IOS_ICON_PATHS={
  schedule:'<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 10h16M8 4v4M16 4v4"/>',
  meal:'<path d="M7 3v7M4.5 3v4a2.5 2.5 0 0 0 5 0V3M7 10v11M17 3c-1.8 2-2.5 5-2.5 8H17v10M17 3v18"/>',
@@ -33,7 +33,6 @@ const IOS_ICON_PATHS={
  settings:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
  feedback:'<path d="M4 5h16v11H9l-5 4z"/>',
  pending:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
- health:'<path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7z"/>',
  morning:'<circle cx="12" cy="13" r="4"/><path d="M12 4V2.5M5 13H3M21 13h-2M6 7l-1.2-1.2M18 7l1.2-1.2M4 20h16"/>',
  weather:'<path d="M7 18h10a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 6.8 12 3.8 3.8 0 0 0 7 18z"/>',
  now:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
@@ -66,7 +65,7 @@ function quickAddHTML(){
 
 /* 遷移先の正本。render内のviewsキー＋別名memotodoと一致させること（静的検査で照合）。
    動的に決まる遷移先でも、ここにない行き先はホームへ戻して記録する */
-const GO_VALID_DESTS=["home","schedule","meal","exercise","finance","memo","list","todo","contacts","settings","settings2","trend","search","timeline","quickinput","apps","budget","hesokuri","kaigishitsu","audit","version","health","backup","sleep","condition","memotodo"];
+const GO_VALID_DESTS=["home","schedule","meal","exercise","finance","memo","list","todo","contacts","settings","settings2","trend","search","timeline","quickinput","apps","budget","hesokuri","kaigishitsu","audit","version","backup","memotodo"];
 function go(t){
  if(!GO_VALID_DESTS.includes(t)){try{(window.__goInvalid=window.__goInvalid||[]).push(String(t))}catch(e){}t="home"}
  try{(window.__goSeen=window.__goSeen||new Set()).add(String(t))}catch(e){} /* 動的遷移の実行時照合用 */
@@ -281,7 +280,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.691";
+const APP_VERSION="v10.40.692";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={

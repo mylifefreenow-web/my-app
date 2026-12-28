@@ -451,19 +451,3 @@ function eveNoticeHTML(){
   +(n.occ.sched.time?"（"+esc(n.occ.sched.time)+"〜）":"")
   +helpBtn("eve")+helpBox("eve")+'</div>').join("");
 }
-/* 睡眠の記録 */
-function sleepLogsData(){
- if(!Array.isArray(data.sleepLogs))data.sleepLogs=[];
- return data.sleepLogs;
-}
-function sleepDurLabel(minutes){
- const m=Math.max(0,Math.round(Number(minutes)||0));
- return Math.floor(m/60)+"時間"+(m%60?String(m%60).padStart(2,"0")+"分":"");
-}
-function sleepMinutesCalc(sleepDate,sleepTime,wakeDate,wakeTime){
- if(!sleepDate||!sleepTime||!wakeDate||!wakeTime)return null;
- const a=new Date(sleepDate+"T"+sleepTime+":00");
- const b=new Date(wakeDate+"T"+wakeTime+":00");
- const diff=Math.round((b-a)/60000);
- return diff>0&&diff<=1440?diff:null;
-}

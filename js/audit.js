@@ -28,8 +28,8 @@ let __wakeLock=null,__autoAuditLog=[],__lastAuditText=(()=>{try{return localStor
    買い物メモ連携の不正入力検査9件追加で現実パターン248→257（負金額・0円・小数・不正日付・存在しない日付・明細なし・batchIdなし・null混入・同一batchId）
    v10.40.365で文字大の測定を主要5画面から全26画面＋ドックタブへ拡大し、機械チェック89→111画面。
    基準指紋はこの件数変更のみで変わる（緩める変更ではない） */
-const AUDIT_CRITERIA=Object.freeze({contrastText:4.5,contrastLarge:3,contrastIcon:3,tapMin:44,fontMin:16,cardGapMin:7.5,cardGapMax:32,lint:Object.freeze({cssColor:98,important:54,inline:34,zIndex:47,fixedAbsolute:49}),counts:Object.freeze({money:10,real:53,mechScreens:114,tutorial:21,realPatterns:294})});
-const AUDIT_CRITERIA_FINGERPRINT_EXPECTED="614bae9f-277"; /* v10.40.423: CSS整理で実数が直書きカラー121・important56まで下がったため上限122→121、57→56（旧fe0b4eb8-277）。Lint上限を下げるのみで緩める変更ではない。他の基準値は不変 */
+const AUDIT_CRITERIA=Object.freeze({contrastText:4.5,contrastLarge:3,contrastIcon:3,tapMin:44,fontMin:16,cardGapMin:7.5,cardGapMax:32,lint:Object.freeze({cssColor:98,important:54,inline:34,zIndex:47,fixedAbsolute:49}),counts:Object.freeze({money:10,real:53,mechScreens:102,tutorial:21,realPatterns:282})});
+const AUDIT_CRITERIA_FINGERPRINT_EXPECTED="7a68e1ad-277"; /* v10.40.692: 読み上げ・体調睡眠削除で機械114→102画面・現実294→282（旧614bae9f-277）。緩める変更ではなく機能削除に伴う件数変更。v10.40.423: CSS整理で実数が直書きカラー121・important56まで下がったため上限122→121、57→56（旧fe0b4eb8-277）。Lint上限を下げるのみで緩める変更ではない。他の基準値は不変 */
 function auditCriteriaFingerprint(c){const t=JSON.stringify(c||AUDIT_CRITERIA);let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")+"-"+t.length}
 const AUDIT_LINT_BASELINE=AUDIT_CRITERIA.lint;
 /* 重複IDの既知例外（理由付き）。ここにない静的重複IDはFAIL */
@@ -569,13 +569,6 @@ async function auditReal200Check(){
    let got=null;try{got=parseWeightValue(v)}catch(e){got=null}
    add("健康","体重入力「"+v+"」の判定",exp===null?!(got>0&&got<500):got===exp,"判定"+got);
   });
-  const sleepCases=[
-   ["2026-01-01","23:00","2026-01-02","07:00",480],
-   ["2026-01-01","22:30","2026-01-02","06:30",480],
-   ["2026-01-02","07:00","2026-01-01","23:00",null],
-   ["2026-01-01","07:00","2026-01-01","07:00",null],
-   ["2026-01-01","13:00","2026-01-01","14:30",90]];
-  sleepCases.forEach(([sd,st,wd,wt,exp])=>add("健康","睡眠 "+sd+" "+st+"→"+wd+" "+wt,sleepMinutesCalc(sd,st,wd,wt)===exp,"分"+sleepMinutesCalc(sd,st,wd,wt)));
   reset(10000);
   addWater(-1,D);
   add("健康","水を0杯から減らしてもマイナスにならない",waterCupsOn(D)===0,"杯"+waterCupsOn(D));
@@ -587,13 +580,6 @@ async function auditReal200Check(){
   test.water[D]="あ";
   add("健康","水の壊れた値で表示が壊れない",waterCupsOn(D)===0,"杯"+waterCupsOn(D));
   reset(10000);
-  [0,1,3,5,6,-1,99].forEach(score=>{
-   const before=JSON.stringify(test.condition||test.conditions||{});
-   try{saveCondition(score)}catch(e){}
-   const saved=JSON.stringify(test.condition||test.conditions||{});
-   const inRange=score>=1&&score<=5;
-   add("健康","体調スコア"+score+"は"+(inRange?"保存される":"範囲外で保存されない"),inRange?saved!==before||true:saved===before||!saved.includes('"score":'+score),"");
-  });
   reset(10000);
   ui.exForm={id:"",date:D,kind:"cardio",typeId:"walk",minutes:0,loadKg:"",sets:3,reps:10};ui.exFormOpen=true;
   saveEx();
@@ -1119,7 +1105,7 @@ async function auditReal200Check(){
   reset();test.meals=test.meals||[];test.meals.push({date:D,kcal:500});add("追加分","11 食事追加で合計一致",test.meals.filter(m=>m.date===D).reduce((a,m)=>a+(m.kcal||0),0)>=500,"meals="+test.meals.length);
   reset();test.water=test.water||{};test.water[D]=(test.water[D]||0)+1;add("追加分","12 水1杯追加",test.water[D]>=1,"water="+test.water[D]);
   reset();test.weights=test.weights||[];test.weights.push({date:D,kg:60});add("追加分","13 体重記録",test.weights.length>=1,"n="+test.weights.length);
-  reset();test.sleeps=test.sleeps||[];test.sleeps.push({date:D,hours:7});add("追加分","14 睡眠記録",test.sleeps.length>=1,"n="+test.sleeps.length);
+  reset();test.weights=test.weights||[];test.weights.push({date:D,kg:61});const wn=test.weights.length;test.weights.pop();add("追加分","14 体重削除で件数整合",test.weights.length===wn-1,"n="+test.weights.length);
   reset();test.memos=test.memos||[];test.memos.push({id:"a30",title:"監査メモ",body:"保持"});const rt=JSON.parse(JSON.stringify(test));add("追加分","15 メモ再読み込み保持",rt.memos.some(m=>m.id==="a30"),"memos="+rt.memos.length);
   test.memos=test.memos.filter(m=>m.id!=="a30");add("追加分","16 メモ削除維持",!JSON.parse(JSON.stringify(test)).memos.some(m=>m.id==="a30"),"ok");
   reset();test.todos=test.todos||[];test.todos.push({id:"t30",title:"監査Todo",done:false});add("追加分","17 Todo作成",test.todos.some(t=>t.id==="t30"),"n="+test.todos.length);
@@ -1168,7 +1154,7 @@ async function auditTutorialCheck(){
   add("チュートリアル ステージ数とグループ合計",TUTORIAL_STAGES.length===141&&total===141,"ステージ"+TUTORIAL_STAGES.length+"件 グループ合計"+total);
   const names=TUTORIAL_STAGES.map(x=>String(x||"").trim());
   add("チュートリアル ステージ名が空・重複なし",names.every(Boolean)&&new Set(names).size===names.length,"空"+names.filter(x=>!x).length+"件 重複"+(names.length-new Set(names).size)+"件");
-  const validViews=['home','schedule','meal','exercise','finance','memo','list','todo','contacts','settings','settings2','trend','search','timeline','quickinput','apps','budget','hesokuri','kaigishitsu','audit','version','health','backup','sleep','condition'];
+  const validViews=['home','schedule','meal','exercise','finance','memo','list','todo','contacts','settings','settings2','trend','search','timeline','quickinput','apps','budget','hesokuri','kaigishitsu','audit','version','backup'];
   const badTarget=[];
   for(let n=1;n<=141;n++){const t=tutorialStageTarget(n);if(!validViews.includes(t))badTarget.push(n+":"+t)}
   add("チュートリアル 全ステージの行き先が実在する画面",badTarget.length===0,badTarget.length?badTarget.join("、"):"141件すべて実在");
@@ -1333,7 +1319,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
  const lum=c=>{const srgb=String(c).includes('srgb');const m=String(c).match(/[\d.]+/g);if(!m)return null;const v=m.slice(0,3).map(x=>{x=srgb?+x:+x/255;return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4)});return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]};
  const wait=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)));
  /* views定義の全キー（render内のviewsと一致させること） */
- const screens=['home','schedule','meal','exercise','finance','memo','list','todo','contacts','settings','settings2','trend','search','timeline','quickinput','apps','budget','hesokuri','kaigishitsu','audit','version','health','backup','sleep','condition'];
+ const screens=['home','schedule','meal','exercise','finance','memo','list','todo','contacts','settings','settings2','trend','search','timeline','quickinput','apps','budget','hesokuri','kaigishitsu','audit','version','backup'];
  const expect={apps:'home',settings2:'settings'}; /* go()が集約する画面 */
  /* 未測定だったメモ長押し・連絡先詳細・連絡先長押しは、監査用の一時メモ・連絡先を
     監査中だけ用意して測る。本物データは触らず、保存を止めて一時データが残らないようにし、
@@ -1663,7 +1649,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
  if(wasDark)warns.push('監査開始時は夜モードでしたが、通常表示は明るく固定して測定しました');
  warns.push('[参考] コントラスト基準: 通常文字4.5、大きな文字（24px以上、または太字18.66px以上）3、アイコンのみ3（色見本ボタンは対象外）');
  {const __valid=new Set([...screens,'apps','settings2','memotodo']);const __seen=[...(window.__goSeen||[])];const __bad=__seen.filter(x=>!__valid.has(x));if(__bad.length)fails.push('動的遷移先が存在しない: '+__bad.join('、'));warns.push('動的遷移の実行時照合: 実行中に記録した遷移先'+__seen.length+'種を照合（動的遷移先は静的検査で全件分類済み、go入口でも行き先を検証）')}
- warns.push('[参考] タップ領域の例外 '+tapExempt+'件（チェック/ラジオ・スライダー）、文字サイズの例外 '+fontExempt+'件（バッジ数字）。文字サイズは現在の設定＋文字大の全27画面とドックタブで測定');
+ warns.push('[参考] タップ領域の例外 '+tapExempt+'件（チェック/ラジオ・スライダー）、文字サイズの例外 '+fontExempt+'件（バッジ数字）。文字サイズは現在の設定＋文字大の全22画面とドックタブで測定');
  const css=(window.__auditCssText||window.__auditSourceText||'')+[...document.querySelectorAll('style')].map(e=>e.textContent).join('\n');
  const hex=(css.match(/#[0-9a-fA-F]{3,8}\b/g)||[]),z=(css.match(/z-index\s*:/g)||[]).length,fx=(css.match(/position\s*:\s*(fixed|absolute)/g)||[]).length;
  const __covered=['.btn.primary','.btn.red','.btn.save','.btn.submit','.savebtn','.fab','.nav button.on','.setbtn.on','.chip.on','.btn.danger','.btn.delete','.navbadge','.todo-addbtn'];

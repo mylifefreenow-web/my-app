@@ -686,7 +686,7 @@ async function restoreFromIDB(){
   alert("IndexedDBからの復旧に失敗しました\n"+msg+"\n現在のデータはそのままです。");
  }
 }
-async function deleteAll(){const n=alive(data.transactions).length+alive(data.meals).length+alive(data.exLogs).length+alive(data.schedules).length+alive(data.notes).length+alive(data.todos).length+alive(data.contacts).length+alive(data.weights).length+Object.keys(data.water||{}).length+alive(data.sleepLogs).length+alive(data.debt.payments).length+alive(data.savings.items).length+alive(data.debits).length;if(!cfm("すべての記録（約"+n+"件）を完全に削除しますか？元に戻せません。",()=>deleteAll()))return;
+async function deleteAll(){const n=alive(data.transactions).length+alive(data.meals).length+alive(data.exLogs).length+alive(data.schedules).length+alive(data.notes).length+alive(data.todos).length+alive(data.contacts).length+alive(data.weights).length+Object.keys(data.water||{}).length+alive(data.debt.payments).length+alive(data.savings.items).length+alive(data.debits).length;if(!cfm("すべての記録（約"+n+"件）を完全に削除しますか？元に戻せません。",()=>deleteAll()))return;
  if(!cfm("最終確認です。本当に削除してよいですか？\nこの操作は取り消せません。",()=>deleteAll()))return;
  const keep={display:data.display,notifyKey:data.notifyKey||"",linkKey:data.linkKey||""};try{if(!keep.notifyKey)keep.notifyKey=localStorage.getItem("mylife-notify-key")||"";if(!keep.linkKey)keep.linkKey=localStorage.getItem("mylife-link-key")||""}catch(e){}
  /* 初期化で記録が消えても予約が残って届かないよう、先に全予約を消す */
@@ -848,17 +848,6 @@ function validateBackupData(d){
     ||!Number.isFinite(Number(x.amount))||Number(x.amount)<=0
     ||typeof x.accountId!=="string"||!x.accountId)return"引き落とし日のデータが不正です";
  }
- if(d.sleepLogs!==undefined){
-  if(!Array.isArray(d.sleepLogs))return"睡眠データが不正です";
-  for(const x of d.sleepLogs)
-   if(!isObj(x)||typeof x.id!=="string"||!x.id
-    ||!isValidDateString(x.sleepDate)||typeof x.sleepTime!=="string"
-    ||!isValidDateString(x.wakeDate)||typeof x.wakeTime!=="string"
-    ||!Number.isFinite(Number(x.minutes))||Number(x.minutes)<=0||Number(x.minutes)>1440)return"睡眠データが不正です";
- }
- if(d.sleepPending!==undefined&&d.sleepPending!==null
-  &&(!isObj(d.sleepPending)||!isValidDateString(d.sleepPending.sleepDate)||typeof d.sleepPending.sleepTime!=="string"))
-  return"睡眠データが不正です";
  if(d.shoppingCart!==undefined&&(!isObj(d.shoppingCart)||!Array.isArray(d.shoppingCart.items)))
   return"買い物カートのデータが不正です";
  if(d.lastBackupAt!==undefined&&typeof d.lastBackupAt!=="string")return"最終バックアップ日時が不正です";
@@ -919,7 +908,7 @@ function backupFileStamp(){
 }
 /* v10.14.0: バックアップ時に種類ごとの件数と中身の照合番号を一緒に入れ、
     復元したときに「本当に全部戻ったか」を件数と照合番号で確かめられるようにする。 */
-const BACKUP_COUNT_LABELS={schedules:"予定",meals:"食事",mealItems:"食事の品目",exLogs:"運動",transactions:"お金",weights:"体重",waterDays:"水（日数）",waterCups:"水（杯）",notes:"メモ",lists:"リスト",todos:"Todo",contacts:"連絡帳",folders:"フォルダ",debits:"引き落とし",debtPayments:"返済",savingsItems:"貯金",sleepLogs:"睡眠",photos:"写真",trash:"ゴミ箱"};
+const BACKUP_COUNT_LABELS={schedules:"予定",meals:"食事",mealItems:"食事の品目",exLogs:"運動",transactions:"お金",weights:"体重",waterDays:"水（日数）",waterCups:"水（杯）",notes:"メモ",lists:"リスト",todos:"Todo",contacts:"連絡帳",folders:"フォルダ",debits:"引き落とし",debtPayments:"返済",savingsItems:"貯金",photos:"写真",trash:"ゴミ箱"};
 function backupCounts(d){
  d=d&&typeof d==="object"?d:{};
  const arr=k=>Array.isArray(d[k])?d[k].filter(x=>x&&typeof x==="object"):[];
@@ -946,13 +935,12 @@ function backupCounts(d){
   debits:alive("debits").length,
   debtPayments:d.debt&&Array.isArray(d.debt.payments)?d.debt.payments.length:0,
   savingsItems:d.savings&&Array.isArray(d.savings.items)?d.savings.items.length:(d.savings&&Array.isArray(d.savings.records)&&d.savings.records.length?1:0),
-  sleepLogs:alive("sleepLogs").length,
   photos:meals.filter(m=>typeof m.photo==="string"&&(m.photo.indexOf("data:image/")===0||m.photo.indexOf("idb:")===0)).length,
   trash:trashKeys.reduce((n,k)=>n+arr(k).filter(x=>x.deletedAt).length,0)
  };
 }
 function backupCountsTotal(c){
- return ["schedules","meals","exLogs","transactions","weights","notes","lists","todos","contacts","debits","debtPayments","savingsItems","sleepLogs"]
+ return ["schedules","meals","exLogs","transactions","weights","notes","lists","todos","contacts","debits","debtPayments","savingsItems"]
   .reduce((n,k)=>n+(Number(c&&c[k])||0),0);
 }
 function backupCountsText(c){
@@ -963,7 +951,7 @@ function backupCountsText(c){
   +"体重 "+n("weights")+"件・水 "+n("waterDays")+"日分（"+n("waterCups")+"杯）\n"
   +"メモ "+n("notes")+"件・リスト "+n("lists")+"件・Todo "+n("todos")+"件\n"
   +"連絡帳 "+n("contacts")+"件・フォルダ "+n("folders")+"件\n"
-  +"引き落とし "+n("debits")+"件・返済 "+n("debtPayments")+"件・貯金 "+n("savingsItems")+"件・睡眠 "+n("sleepLogs")+"件\n"
+  +"引き落とし "+n("debits")+"件・返済 "+n("debtPayments")+"件・貯金 "+n("savingsItems")+"件\n"
   +"写真 "+n("photos")+"枚・ゴミ箱 "+n("trash")+"件\n"
   +"記録の合計 "+backupCountsTotal(c)+"件";
 }

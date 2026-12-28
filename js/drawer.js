@@ -244,7 +244,7 @@ function render(){applyPresetSet617();
   return '<button class="'+(active?"on":"")+'" onclick="'+act+'"><span class="ico">'+iosBadge(id,30)+'</span>'+esc(o[2])+'</button>'});$("nav").innerHTML='<button class="home-circle-btn" onclick="homeRipple(event);go(\'home\')" aria-label="ホーム"><span class="home-circle-ring"></span></button>'+_presetDockHTML+"";
  $("nav").style.cssText=dockTabs().length===1&&dockTabs()[0]==="homebtn"?"background:transparent;border:0;box-shadow:none;bottom:calc(2px + env(safe-area-inset-bottom));padding-top:0;padding-bottom:0":"";
  const warn=saveFailureBannerHTML();
- const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:memoHTML,contacts:contactsHTML,settings:settingsHTML,settings2:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,quickinput:quickInputHTML,apps:appsHTML,budget:budgetHTML,hesokuri:hesokuriPageHTML,kaigishitsu:kaigishitsuHTML,audit:auditHTML,version:versionHTML,health:healthPageHTML,backup:backupPageHTML,sleep:healthPageHTML,condition:healthPageHTML};
+ const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:memoHTML,contacts:contactsHTML,settings:settingsHTML,settings2:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,quickinput:quickInputHTML,apps:appsHTML,budget:budgetHTML,hesokuri:hesokuriPageHTML,kaigishitsu:kaigishitsuHTML,audit:auditHTML,version:versionHTML,backup:backupPageHTML};
  const appEl=$("app");
  if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
  const prevExSheet=appEl&&appEl.querySelector?appEl.querySelector(".app-sheet.ex-sheet"):null;
@@ -265,8 +265,7 @@ function recordedOn(date){
  return alive(data.meals).some(m=>m.date===date)
   ||alive(data.exLogs).some(e=>e.date===date)
   ||data.weights.some(w=>w.date===date)
-  ||waterCupsOn(date)>0
-  ||(Array.isArray(data.sleepLogs)&&data.sleepLogs.some(x=>x.wakeDate===date));
+  ||waterCupsOn(date)>0;
 }
 function streakInfo(now){
  now=now||new Date();
@@ -310,8 +309,6 @@ function weekReview(now){
  const wIn=data.weights.filter(w=>w.date<=to).sort((a,b)=>a.date.localeCompare(b.date));
  const weightChange=(wBefore.length&&wIn.length)?Math.round((wIn[wIn.length-1].kg-wBefore[wBefore.length-1].kg)*10)/10:null;
  const recordedDays=[0,1,2,3,4,5,6].filter(i=>recordedOn(addDays(from,i))).length;
- const sleepIn=(Array.isArray(data.sleepLogs)?data.sleepLogs:[]).filter(x=>inR(x.wakeDate)&&Number(x.minutes)>0);
- const sleepAvg=sleepIn.length?Math.round(sleepIn.reduce((sum,x)=>sum+Number(x.minutes),0)/sleepIn.length):null;
  let comment;
  if(recordedDays===0)comment=label+"は記録がなかったね。今週はどれか1つから始めよう。";
  else if(ex.length>=3)comment=label+"は運動"+ex.length+"回、よく動いたね⭐ この調子でいこう。";
@@ -320,7 +317,7 @@ function weekReview(now){
  if(weightChange!==null&&weightChange<=-0.3)comment+=" 体重も減ってきてるよ。";
  else if(weightChange!==null&&weightChange>=0.5)comment+=" 体重は少し増えたけど、1週間で決めつけなくて大丈夫。";
  return{from,to,label,exCount:ex.length,exMinutes:ex.reduce((s,e)=>s+(Number(e.minutes)||0),0),
-  food,income,expense,balance:income-expense,weightChange,recordedDays,comment,sleepAvg,sleepCount:sleepIn.length};
+  food,income,expense,balance:income-expense,weightChange,recordedDays,comment};
 }
 function weeklyInnerHTML(wr){
  const wc=wr.weightChange===null?"—":(wr.weightChange>0?"+":"")+wr.weightChange+"kg";
@@ -330,7 +327,6 @@ function weeklyInnerHTML(wr){
   +'<div><small>運動</small><b class="font-22">'+wr.exCount+'<span class="unit">回</span></b></div>'
   +'<div><small>食費</small><b class="font-22">'+yenHTML(wr.food)+"</b></div>"
   +'<div><small>収支</small><b class="'+(wr.balance<0? "neg u-fs22":"pos u-fs22")+'">'+yenHTML(wr.balance)+"</b></div>"
-  +'<div><small>平均睡眠</small><b class="font-22">'+(wr.sleepAvg===null?"—":sleepDurLabel(wr.sleepAvg))+"</b></div></div>"
   +noticeBubbleHTML([wr.comment]);
 }
 /* v10.28.199: 家賃と管理費を1つの「家賃管理費」カテゴリにまとめた（旧カテゴリは非表示にするだけで、記録は残る） */
@@ -610,7 +606,7 @@ function timelineDayTap(date){
 
 
 
-function applyPresetSet617(){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(a&&a._set654)return;if(!a)a={slotA:"focus",slotB:"simple",slotC:"icons",slotD:"record",active:"slotA"};var v={iconsA:["日付・時刻","朝の確認リスト","NOW","今日の進み具合","予定","メモ帳","一言"],iconsB:["天気","クイックメモ","予定","食事","連絡帳","設定"],iconsC:["今日の進み具合","水","体調・睡眠","運動","傾向と対策"],iconsD:["かんたん入力","簡易家計簿","小口現金","お金"],names:{A:"Main",B:"Normal",C:"Health",D:"Money",E:"Memo"}};a.iconsA=v.iconsA;a.iconsB=v.iconsB;a.iconsC=v.iconsC;a.iconsD=v.iconsD;a.iconsE=["クイックメモ","メモ帳","連絡帳","かんたん入力"];a.slotE=a.slotE||"simple";a.names=v.names;a._set617=1;a._set654=1;localStorage.setItem("mylife-arrange-lab",JSON.stringify(a))}catch(e){}}
+function applyPresetSet617(){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(a&&a._set654)return;if(!a)a={slotA:"focus",slotB:"simple",slotC:"icons",slotD:"record",active:"slotA"};var v={iconsA:["日付・時刻","朝の確認リスト","NOW","今日の進み具合","予定","メモ帳","一言"],iconsB:["天気","クイックメモ","予定","食事","連絡帳","設定"],iconsC:["今日の進み具合","水","運動","傾向と対策"],iconsD:["かんたん入力","簡易家計簿","小口現金","お金"],names:{A:"Main",B:"Normal",C:"Health",D:"Money",E:"Memo"}};a.iconsA=v.iconsA;a.iconsB=v.iconsB;a.iconsC=v.iconsC;a.iconsD=v.iconsD;a.iconsE=["クイックメモ","メモ帳","連絡帳","かんたん入力"];a.slotE=a.slotE||"simple";a.names=v.names;a._set617=1;a._set654=1;localStorage.setItem("mylife-arrange-lab",JSON.stringify(a))}catch(e){}}
 function closePresetList(){ui.presetList=false;render()}
 function presetDockTap(L){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null")||{};if(a.active==="slot"+L){ui.presetList=true;render()}else setArrangeSlot(L)}catch(e){setArrangeSlot(L)}}
 function presetListHTML(){var a={};try{a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null")||{}}catch(e){}

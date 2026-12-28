@@ -348,17 +348,6 @@ setupGuideData();deviceChecksData();morningChecksData();
   d.amount=Math.max(0,Math.round(Number(d.amount))||0);
   if(typeof d.accountId!=="string"||!byId(data.accounts,d.accountId))d.accountId="bank";
  }
- data.sleepLogs=sleepLogsData().filter(x=>x&&typeof x==="object"
-  &&typeof x.sleepDate==="string"&&typeof x.wakeDate==="string");
- for(const x of data.sleepLogs){
-  if(!x.id)x.id=uid();
-  const m=sleepMinutesCalc(x.sleepDate,x.sleepTime,x.wakeDate,x.wakeTime);
-  if(m!==null)x.minutes=m;
- }
- data.sleepLogs=data.sleepLogs.filter(x=>Number(x.minutes)>0&&Number(x.minutes)<=1440);
- if(data.sleepPending!==null&&(!data.sleepPending||typeof data.sleepPending!=="object"
-  ||typeof data.sleepPending.sleepDate!=="string"||typeof data.sleepPending.sleepTime!=="string"))
-  data.sleepPending=null;
  /* v5.1.2: 残高案内を一度だけ出すための記録を「無ければ追加」で移行 */
  if(typeof data.balanceGuideDone!=="boolean")data.balanceGuideDone=false;
  /* v4.6.0: 固定費提案の見送り記録を「無ければ追加」で移行 */
