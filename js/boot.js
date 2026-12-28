@@ -44,3 +44,5 @@ document.addEventListener('click',function(e){
   }catch(err){window.__tapLog.push({error:String(err)})}
 },true);
 window.tapLogText=function(){return window.__tapLog.map(function(r){return JSON.stringify(r)}).join('\n')};
+
+window.showTapLog=function(){alert(window.tapLogText?window.tapLogText():'記録なし')};
