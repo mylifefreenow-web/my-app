@@ -44,7 +44,7 @@ const IOS_ICON_PATHS={
  home:'<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/>',
  quickadd:'<path d="M12 5v14M5 12h14"/>'
 };
-IOS_ICON_PATHS.speech='<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/>';IOS_ICON_PATHS.widgetroom='<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>';
+IOS_ICON_PATHS.widgetroom='<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>';
 IOS_ICON_PATHS.memotodo=IOS_ICON_PATHS.memo;IOS_ICON_PATHS.contact=IOS_ICON_PATHS.contacts;
 function iosSVG(id,size,color){const p=IOS_ICON_PATHS[id]||IOS_ICON_PATHS.quickadd;return '<svg width="'+(size||18)+'" height="'+(size||18)+'" viewBox="0 0 24 24" fill="none" stroke="'+(color||"#fff")+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'}
 function iosBadge(id,px){const c=IOS_ICON_COLORS[id]||"#8E8E93";const r=Math.round((px||29)*0.28);return '<span class="ios-badge" style="display:inline-flex;align-items:center;justify-content:center;width:'+(px||29)+'px;height:'+(px||29)+'px;border-radius:'+r+'px;background:'+c+';flex:none">'+iosSVG(id,Math.round((px||29)*0.62))+'</span>'}
@@ -66,7 +66,7 @@ function quickAddHTML(){
 
 /* 遷移先の正本。render内のviewsキー＋別名memotodoと一致させること（静的検査で照合）。
    動的に決まる遷移先でも、ここにない行き先はホームへ戻して記録する */
-const GO_VALID_DESTS=["home","schedule","meal","exercise","finance","memo","list","todo","contacts","settings","settings2","trend","search","timeline","quickinput","apps","budget","hesokuri","speech","kaigishitsu","audit","version","health","backup","sleep","condition","memotodo"];
+const GO_VALID_DESTS=["home","schedule","meal","exercise","finance","memo","list","todo","contacts","settings","settings2","trend","search","timeline","quickinput","apps","budget","hesokuri","kaigishitsu","audit","version","health","backup","sleep","condition","memotodo"];
 function go(t){
  if(!GO_VALID_DESTS.includes(t)){try{(window.__goInvalid=window.__goInvalid||[]).push(String(t))}catch(e){}t="home"}
  try{(window.__goSeen=window.__goSeen||new Set()).add(String(t))}catch(e){} /* 動的遷移の実行時照合用 */
@@ -281,7 +281,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.689";
+const APP_VERSION="v10.40.690";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={

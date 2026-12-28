@@ -186,7 +186,7 @@ function homeWidgetHTML(id){
   return '<section class="home-widget" aria-label="日付・時刻">'+homeDateTimeHTML()+'</section>';
  }
  if(id==="morning"){
-  return '<section class="home-widget" aria-label="朝の確認">'+morningEntryHTML()+speechRowHTML()+'</section>';
+  return '<section class="home-widget" aria-label="朝の確認">'+morningEntryHTML()+'</section>';
  }
  if(id==="weather"){
   return '<section class="home-widget" aria-label="天気">'+weatherHTML()+'</section>';
@@ -428,7 +428,7 @@ function undoQuick(){
  if(celebrateTimer)clearTimeout(celebrateTimer);
  save();toast("取り消しました");render();
 }
-/* ---------- v5.8.0: 片手モード・動きを減らす・読み上げ・お気に入りピン・数字ボタン・削除確認 ---------- */
+/* ---------- v5.8.0: 片手モード・動きを減らす・お気に入りピン・数字ボタン・削除確認 ---------- */
 function handMode(){const m=data.display&&data.display.handMode;return["left","right","normal"].includes(m)?m:"left"}
 function reduceMotionOn(){return !!(data.display&&data.display.reduceMotion)}
 const BG_THEMES=[["standard","標準ライト"],["dark","ダーク"],["warm","ウォームホワイト"],["mint","ミント"],["blue","クラシックブルー"]];
@@ -498,116 +498,5 @@ function homePinsHTML(){
   +pins.map(id=>{const it=PIN_ITEMS.find(x=>x[0]===id);
     return '<button type="button" class="pinbtn" onclick="openPin(\''+id+'\')">'+esc(it[2])+"</button>"}).join("")
   +"</div>";
-}
-function speechRowHTML(){
- return '<div class="speechrow">'
-  +'<button type="button" class="btn" onclick="go(\'speech\')">今日を読み上げ</button>'
-  +'<button type="button" class="btn" onclick="stopSpeech()">⏹ 止める</button></div>';
-}
-function weatherSpeechLine(){
- const place=weatherPlace();
- if(!place.pref||!place.city)return "";
- const c=weatherCacheData();
- if(!c||c.key!==weatherKey()||c.date!==today())return "";
- const info=weatherCodeInfo(c.currentCode===null||c.currentCode===undefined?c.code:c.currentCode);
- const r1=v=>(v===null||v===undefined)?null:Math.round(Number(v));
- let line="今の天気は"+info[1]+"です。";
- if(r1(c.currentTemp)!==null)line+="今は"+r1(c.currentTemp)+"度、";
- if(r1(c.tempMax)!==null)line+="最高"+r1(c.tempMax)+"度、";
- if(r1(c.tempMin)!==null)line+="最低"+r1(c.tempMin)+"度、";
- if(r1(c.precipProb)!==null)line+="降水確率は"+r1(c.precipProb)+"パーセントです。";
- return line;
-}
-function speechSummaryText(){
- const parts=[];
- if(saveFailed)parts.push("注意です。今、保存できていません。この画面を閉じると変更が消える可能性があります。バックアップを残してください。");
- const todays=occurrencesOn(today()).filter(o=>!(o.sched.doneDates||[]).includes(today()));
- const todos=todosForDay(today());
- if(todays.length)parts.push("今日の予定は"+todays.length+"件です。"+todays.map(o=>o.sched.title+(o.sched.time?"、"+o.sched.time.replace(":","時")+"分から"+(o.sched.endTime?o.sched.endTime.replace(":","時")+"分まで":""):"")).join("。")+"。");
- else parts.push("今日の予定はありません。");
- if(todos.length)parts.push("期限のTodoは"+todos.length+"件です。"+todos.map(x=>x.text).join("、")+"。");
- const totalBal=data.accounts.filter(a=>!a.archived).reduce((sum,a)=>sum+balanceOf(a.id),0);
- parts.push("残高の合計は"+num(totalBal)+"円です。");
- const um=usableMoney(today().slice(0,7));
- if(um.configured)parts.push("今月の使えるお金は"+num(um.usable)+"円"+(um.estimate?"の見込み":"")+"で、あと残る額は"+num(um.remainingBeforeDebits)+"円です。これからの引き落とし予定"+num(um.upcomingDebitTotal)+"円と、食費予算の残り"+num(um.foodReserve)+"円を確保すると、実質あと使える額は"+num(um.remaining)+"円です。"+(um.remaining<0?"実質あと使える額がマイナスなので注意してください。":"")+um.debitAccountWarnings.map(w=>accName(w.accountId)+"は、これからの引き落とし予定に対してあと"+num(w.short)+"円不足しています。").join(""));
- const wt=waterTarget(),wc=waterCupsOn(today());
- parts.push("水は"+wc+"杯飲んでいて、目安は"+wt.cups+"杯です。");
- const w=latestWeight();
- if(w)parts.push("最新の体重は"+w+"キロです。");
- const wt2=weatherSpeechLine();
- if(wt2)parts.push(wt2);
- const nd=debitsSorted()[0];
- if(nd){const info=debitInfo(nd);
-  parts.push("次の引き落としは"+nd.name+"で、"+(info.days===0?"今日":info.days===1?"明日":"あと"+info.days+"日")+"、目安"+num(info.amount)+"円です。"+(info.isCredit?"あと払いです。":info.enough?"引き落とし可です。":"残高不足です。あと"+num(info.short)+"円必要です。"));}
- return parts.join("");
-}
-function speakText(text){
- const synth=typeof window!=="undefined"?window.speechSynthesis:null;
- if(!synth||typeof SpeechSynthesisUtterance==="undefined"){toast("この環境では読み上げが使えません");return false}
- try{synth.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="ja-JP";u.rate=0.95;
-  const voices=synth.getVoices?synth.getVoices():[];const ja=voices.find(v=>String(v.lang||"").toLowerCase().startsWith("ja"));
-  if(ja)u.voice=ja;synth.speak(u);toast("読み上げています");return true}
- catch(e){toast("読み上げを始められませんでした");return false}
-}
-function speakKind(kind){
- const todays=occurrencesOn(today()).filter(o=>!(o.sched.doneDates||[]).includes(today())),todos=todosForDay(today());
- if(kind==="schedule")return speakText(todays.length?"今日の予定は"+todays.length+"件です。"+todays.map(o=>o.sched.title+(o.sched.time?"、"+o.sched.time.replace(":","時")+"分から"+(o.sched.endTime?o.sched.endTime.replace(":","時")+"分まで":""):"")).join("。")+"。":"今日の予定はありません。");
- if(kind==="todo")return speakText(todos.length?"期限のTodoは"+todos.length+"件です。"+todos.map(x=>x.text).join("、")+"。":"期限のTodoはありません。");
- if(kind==="money"){const totalBal=data.accounts.filter(a=>!a.archived).reduce((sum,a)=>sum+balanceOf(a.id),0);return speakText("残高の合計は"+num(totalBal)+"円です。")}
- if(kind==="water"){const wt=waterTarget(),wc=waterCupsOn(today());return speakText("水は"+wc+"杯飲んでいて、合格ラインは"+(Math.floor(wt.cups/2)+1)+"杯、目安は"+wt.cups+"杯です。")}
- if(kind==="weather")return speakText(weatherSpeechLine()||"天気はまだ取得できていません。");
- return speakToday();
-}
-function speechHTML(){
- const items=[["schedule","📅","予定"],["todo","✅","Todo"],["meal","🍚","食事"],["exercise","🏃","運動"],["money","👛","お金"],["water","💧","水"],["weather","☀️","天気"]];
- const sel=ui.speechSel||[];
- return appHeadHTML({title:"読み上げ",sub:"聞きたいものを選んでください"})
-  +'<div class="quick-grid">'+items.map(([id,icon,name])=>'<button type="button" class="app-tile" style="background:'+["#dff3e6","#ffe4cf","#dbeafe","#ffe1e1","#fff0c2","#e6defc","#d7f0f5"][items.findIndex(x=>x[0]===id)%7]+';'+(sel.includes(id)?"outline:3px solid var(--blue)":"")+'" onclick="toggleSpeechSel(\''+id+'\')"><span class="icon-large">'+icon+'</span><b>'+(sel.includes(id)?"✓ ":"")+name+'</b></button>').join("")
-  +'<button type="button" class="app-tile speech-all-tile" onclick="speakKind(\'all\')">'+iosBadge('speech',29)+'<b>全部</b></button></div>'
-  +'<button type="button" class="btn full speech-btn-a" onclick="speakSelected()">選んだものを読み上げ</button>'
-  +'<button type="button" class="btn full speech-btn-b" onclick="stopSpeech()">⏹ 止める</button>';
-}
-function toggleSpeechSel(id){
- ui.speechSel=ui.speechSel||[];
- ui.speechSel=ui.speechSel.includes(id)?ui.speechSel.filter(x=>x!==id):ui.speechSel.concat(id);
- render();
-}
-function speechPart(kind){
- const todays=occurrencesOn(today()).filter(o=>!(o.sched.doneDates||[]).includes(today())),todos=todosForDay(today());
- if(kind==="schedule")return todays.length?"今日の予定は"+todays.length+"件です。"+todays.map(o=>o.sched.title+(o.sched.time?"、"+o.sched.time.replace(":","時")+"分から"+(o.sched.endTime?o.sched.endTime.replace(":","時")+"分まで":""):"")).join("。")+"。":"今日の予定はありません。";
- if(kind==="todo")return todos.length?"期限のTodoは"+todos.length+"件です。"+todos.map(x=>x.text).join("、")+"。":"期限のTodoはありません。";
- if(kind==="money"){const totalBal=data.accounts.filter(a=>!a.archived).reduce((sum,a)=>sum+balanceOf(a.id),0);return "残高の合計は"+num(totalBal)+"円です。"}
- if(kind==="water"){const wt=waterTarget(),wc=waterCupsOn(today());return "水は"+wc+"杯飲んでいて、合格ラインは"+(Math.floor(wt.cups/2)+1)+"杯、目安は"+wt.cups+"杯です。"}
- if(kind==="weather")return weatherSpeechLine()||"天気はまだ取得できていません。";
- if(kind==="meal"){const ms=alive(data.meals).filter(m=>m.date===today());return ms.length?"今日の食事は"+ms.map(m=>mealTypeName(m.type)+" "+num(mealKcalOf(m))+"キロカロリー").join("、")+"です。":"今日の食事はまだ記録がありません。"}
- if(kind==="exercise"){const es=alive(data.exLogs).filter(e=>e.date===today());return es.length?"今日の運動は"+es.map(e=>{const t=byId(data.exTypes,e.typeId);return (t?t.name:"運動")+" "+num(e.kcal||0)+"キロカロリー"}).join("、")+"です。":"今日の運動はまだ記録がありません。"}
- return "";
-}
-function speakSelected(){
- const sel=ui.speechSel||[];
- if(!sel.length){toast("聞きたいものを選んでください");return}
- speakText(sel.map(speechPart).join(""));
-}
-function speakToday(){
- const synth=typeof window!=="undefined"?window.speechSynthesis:null;
- if(!synth||typeof SpeechSynthesisUtterance==="undefined"){
-  toast("この環境では読み上げが使えません");return false;
- }
- try{
-  synth.cancel();
-  const u=new SpeechSynthesisUtterance(speechSummaryText());
-  u.lang="ja-JP";u.rate=0.95;
-  const voices=synth.getVoices?synth.getVoices():[];
-  const ja=voices.find(v=>String(v.lang||"").toLowerCase().startsWith("ja"));
-  if(ja)u.voice=ja;
-  synth.speak(u);
-  toast("読み上げています。止めるときは「⏹ 止める」を押してください");
-  return true;
- }catch(e){toast("読み上げを始められませんでした");return false}
-}
-function stopSpeech(){
- const synth=typeof window!=="undefined"?window.speechSynthesis:null;
- if(synth&&synth.cancel){synth.cancel();toast("読み上げを止めました");return true}
- toast("読み上げは動いていません");return false;
 }
 /* 数字ボタン（金額・体重・分数などを大きなボタンで打つ。直接入力も維持） */

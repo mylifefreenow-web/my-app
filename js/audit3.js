@@ -571,8 +571,6 @@ function settingsHTML(){
   +'<span>横スライドでページ切替（右で次・左で前）</span><span class="switch-state">'+(swipeNavOn()?"ON":"OFF")+'</span></div>'
   +'<p class="muted">画面の左右のはしの方から軽く横にスライドすると、下のメニューと同じ順番でページが変わります。入力シートの中でも切り替わります。横にスクロールするチップやカレンダーの上では切り替わりません。</p>'
   +'<details class="acc"><summary>お気に入りピン</summary><div class="inner"><p class="muted">選んだ項目がホームの上に固定されます。</p><div class="chips">'+PIN_ITEMS.map(([id,icon,name])=>'<button type="button" class="chip'+(homePins().includes(id)?" on":"")+' chip-orange" onclick="togglePin(\''+id+'\')">'+name+"</button>").join("")+"</div>"
-  +'<div class="btns u-mt12" ><button type="button" class="btn" onclick="speakToday()">今日を読み上げ</button>'
-  +'<button type="button" class="btn" onclick="stopSpeech()">止める</button></div>'
   +"</div></details></div></details>";
  h+='<div class="set-group">お金の照合</div>';
  h+=csvTestHTML();
