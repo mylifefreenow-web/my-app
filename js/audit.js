@@ -1608,7 +1608,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
  };
  const runPass=async(mode)=>{
   for(const sc of screens){
-   const before=typeof tab!=='undefined'?tab:'?';go(sc);await wait();
+   const before=typeof tab!=='undefined'?tab:'?';go(sc);window.scrollTo(0,0);await wait();window.scrollTo(0,0);
    if(tab!==(expect[sc]||sc))fails.push(mode+'/'+sc+': 遷移先不一致 '+before+'→'+tab+'（期待'+(expect[sc]||sc)+'）');
    measure(mode+'/'+sc,null);
   }
