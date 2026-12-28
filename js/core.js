@@ -255,8 +255,6 @@ function normalizeData(d,quiet){
   if(Array.isArray(d[k])){const before=d[k].length;d[k]=d[k].filter(isObj);drop(k,before-d[k].length)}
  for(const x of d.mealSets)if(!Array.isArray(x.items))x.items=[];for(const x of d.meals)if(!Array.isArray(x.items)){drop("meals.items",1);x.items=[]}
  if(!isObj(d.shoppingCart)||!Array.isArray(d.shoppingCart.items)){drop("shoppingCart",1);d.shoppingCart=s.shoppingCart}
- /* v10.29.0: かんたん入力削除。旧データのキーワード・学習データは読み込み時に取り除く（旧バックアップ復元でも壊れない） */
- delete d.mikasaKeywords;delete d.mikasaLearn;delete d._catKwSeeded;
  if(!Array.isArray(d.debt.payments)){drop("debt.payments",1);d.debt.payments=[]}
  if(!isObj(d.savings)||(!Array.isArray(d.savings.items)&&!Array.isArray(d.savings.records))){drop("savings.items",1);d.savings={items:[]}}
  if(!isObj(d.setupGuide.skipped)){drop("setupGuide.skipped",1);d.setupGuide.skipped={}}

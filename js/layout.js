@@ -469,7 +469,6 @@ const PIN_ITEMS=[["debt","💸","返済"],["savings","🐷","貯金"],["debits",
  ["trend","📊","傾向と対策"],["backup","💾","バックアップ"]];
 function homePins(){
  if(!Array.isArray(data.homePins))data.homePins=[];
- data.homePins=data.homePins.map(id=>id==="mikasa"?"quickinput":id);
  return data.homePins.filter(id=>PIN_ITEMS.some(x=>x[0]===id));
 }
 function togglePin(id){
