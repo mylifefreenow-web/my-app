@@ -39,10 +39,13 @@ try{window.__tapLog=JSON.parse(localStorage.getItem('mylife-taplog')||'[]')}catc
 document.addEventListener('click',function(e){
   try{
     var el=document.elementFromPoint(e.clientX,e.clientY);
-    window.__tapLog.push({t:new Date().toISOString(),x:e.clientX,y:e.clientY,target:(e.target.tagName+'.'+(e.target.className||'')),hit:el?(el.tagName+'.'+(el.className||'')):'なし',text:(e.target.innerText||'').slice(0,30)});
+    var __before=document.body.innerHTML.length;setTimeout(function(){try{window.__tapLog.push({type:'after300',changed:document.body.innerHTML.length!==__before});localStorage.setItem('mylife-taplog',JSON.stringify(window.__tapLog.slice(-50)))}catch(err){}},300);window.__tapLog.push({t:new Date().toISOString(),type:'click',x:e.clientX,y:e.clientY,target:(e.target.tagName+'.'+(e.target.className||'')),hit:el?(el.tagName+'.'+(el.className||'')):'なし',text:(e.target.closest&&e.target.closest('button')?(e.target.innerText||'').slice(0,30):'')});
     if(window.__tapLog.length>50)window.__tapLog.shift();try{localStorage.setItem('mylife-taplog',JSON.stringify(window.__tapLog))}catch(e){}
   }catch(err){window.__tapLog.push({error:String(err)})}
 },true);
 window.tapLogText=function(){return window.__tapLog.map(function(r){return JSON.stringify(r)}).join('\n')};
 
 window.showTapLog=function(){var txt=window.tapLogText?window.tapLogText():'記録なし';var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:9999;background:#fff;padding:20px;overflow:auto';d.innerHTML='<button onclick="this.parentNode.remove()">閉じる</button> <button id="tapcopy">コピー</button><pre style="white-space:pre-wrap;user-select:text">'+txt.replace(/</g,'&lt;')+'</pre>';document.body.appendChild(d);document.getElementById('tapcopy').onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(txt);alert('コピーしました')}};
+
+document.addEventListener('pointercancel',function(e){try{window.__tapLog.push({t:new Date().toISOString(),type:'pointercancel'});localStorage.setItem('mylife-taplog',JSON.stringify(window.__tapLog.slice(-50)))}catch(err){}},true);
+window.addEventListener('error',function(e){try{window.__tapLog.push({t:new Date().toISOString(),type:'error',msg:String(e.message||'').slice(0,80)});localStorage.setItem('mylife-taplog',JSON.stringify(window.__tapLog.slice(-50)))}catch(err){}});
