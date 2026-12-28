@@ -84,10 +84,10 @@ function memoMainHTML(){
   :'<p class="muted pad-row">'+(q?"見つかりませんでした。":(isListPage?"まだリストがありません。下の＋から作れます。":"まだ何もありません。下の＋からメモ・リスト・フォルダを作れます。"))+"</p>";
  h+="</div></div>";
  const trashCount=memoTrashItems().length;
- h+='<div class="mm-fixed-bottom" style="padding-left:0">';
- if(curId||q)h+='<div class="mm-toolbar mm-toolbar-slim" style="margin-bottom:8px">'
+ h+='<div class="mm-fixed-bottom u-pl0">';
+ if(curId||q)h+='<div class="mm-toolbar mm-toolbar-slim u-mb8">'
   +'<button class="btn" onclick="memoBack()">‹ 戻る</button></div>';
- h+='<button type="button" class="btn" style="min-height:52px;width:100%;background:var(--surface);color:var(--blue);border-radius:14px;font-weight:700;text-align:left;padding:0 16px" aria-label="'+(isListPage?"リストを追加":"メモ・リスト・フォルダを追加")+'" onclick="openMemoAdd()">＋ メモを追加</button>'
+ h+='<button type="button" class="btn add-row-btn" aria-label="'+(isListPage?"リストを追加":"メモ・リスト・フォルダを追加")+'" onclick="openMemoAdd()">＋ メモを追加</button>'
   +"</div></div>";
  if(ui.memoAddOpen)h+=memoAddSheetHTML();
  return h;

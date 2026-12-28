@@ -53,8 +53,8 @@ function mealTopHTML(){
   +'<button type="button" class="row" onclick="openMealFoods()"><span class="grow u-tal" ><b>食品の登録</b><small>食品とカロリー一覧</small></span><span class="chev">›</span></button>'
   +"</div>";
  /* v10.6.0: 予定ページと同じく、下の＋から食事の種類を選んで入力する */
- h+='<div style="display:flex;gap:10px;margin:12px 0">'
-  +'<button type="button" class="btn" style="min-height:52px;width:100%;background:var(--surface);color:var(--blue);border-radius:14px;font-weight:700;text-align:left;padding:0 16px" aria-label="食事を記録" onclick="openMealAdd()">＋ 食事を記録</button>'
+ h+='<div class="u-flex-gap10">'
+  +'<button type="button" class="btn add-row-btn" aria-label="食事を記録" onclick="openMealAdd()">＋ 食事を記録</button>'
   +'<button type="button" class="btn" onclick="openMealStats()">📊 統計</button>'
   +'<button type="button" class="btn" onclick="openMealFoods()">🥗 食品</button>'
   +'<span class="muted">合計 '+num(mealKcalOn(ui.mealDate))+'kcal</span>'
@@ -482,8 +482,8 @@ function exerciseHTML(){
  h+='<details class="acc"><summary>運動の統計'+helpBtn("exStats")+'</summary><div class="inner">'+helpBox("exStats")
   +'<p>直近7日の1日平均消費：<b>'+num(avg7)+'kcal</b></p>'
   +'<p>直近7日の筋トレ：<b>'+st7.length+'件・合計'+num(stReps)+'回</b></p></div></details>';
- h+='<div style="display:flex;gap:10px;margin:12px 0">'
-  +'<button type="button" class="btn" style="min-height:52px;width:100%;background:var(--surface);color:var(--blue);border-radius:14px;font-weight:700;text-align:left;padding:0 16px" aria-label="運動を記録" onclick="openExAdd()">＋ 運動を記録</button>'
+ h+='<div class="u-flex-gap10">'
+  +'<button type="button" class="btn add-row-btn" aria-label="運動を記録" onclick="openExAdd()">＋ 運動を記録</button>'
   +"</div>";
  if(ui.exAddOpen)h+=exAddSheetHTML(logs);
  return h+(ui.exFormOpen&&ui.exForm?exSheetHTML():"");

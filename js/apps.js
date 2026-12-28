@@ -270,7 +270,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.698";
+const APP_VERSION="v10.40.699";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -405,7 +405,7 @@ function tutorialGlowWords(n){
  if(n===125)return["チュートリアル"];
  if(n===129)return["夜","表示"];
  if(n===133)return["＋と戻る","ボタンの設定"];
- if(n===79||n===134)return["⚙","ゴミ箱"];
+ if(n===79||n===134)return["ゴミ箱","メモを追加"];
  if(n===135)return["連絡先を追加","＋"];
  if(n===139)return["予定"];
  if(n===141)return["週間リセット","リセット"];
@@ -416,9 +416,9 @@ function tutorialGlowWords(n){
  if(n>=3&&n<=20)return["＋","予定を追加"];
  if(n>=21&&n<=35)return["＋","食事を記録","食べ物"];
  if(n>=36&&n<=50)return["＋","運動"];
- if(n>=76&&n<=85)return["＋","メモ"];
- if(n===86)return["水 1杯","送る"];
- if(n>=87&&n<=90||n===126)return["質問に答えて入力する","送る"];
+ if(n>=76&&n<=85)return["メモを追加","フォルダ"];
+ if(n===86)return["水"];
+ if(n>=87&&n<=90||n===126)return["Main"];
  return["設定","＋"];
 }
 function goTutorialStage(n){
