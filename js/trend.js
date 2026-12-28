@@ -686,7 +686,8 @@ function vaultEditHTML(){
   +'<button type="button" class="vault-row" onclick="vaultCollect();ui.vaultPick=\'tag\';render()"><span class="vault-row-icon" style="background:#FF9500">🏷</span><span class="grow">タグ</span><span class="muted">'+esc((x.tags||[]).join("、")||"未設定")+'</span><span>›</span></button><input type="hidden" id="v-tags" value="'+esc((x.tags||[]).join(","))+'">'
   +'<input type="hidden" id="v-fav"'+(x.fav?" checked":"")+'>'
   +'</div>'
-  +'<button type="button" class="btn primary full vault-add" onclick="vaultPreview()">保存する</button></div>';
+  +'<button type="button" class="btn primary full vault-add" onclick="vaultPreview()">保存する</button>'
+  +(x.id?'<button type="button" class="vault-trash-btn" onclick="vaultDelete(\''+x.id+'\')">🗑 ゴミ箱に移動</button>':"")+'</div>';
 }
 function vaultAddField(){const x=ui.vaultEdit;vaultCollect();x.fields=x.fields||[];x.fields.push({label:"",value:""});render()}
 async function vaultOpen(){
