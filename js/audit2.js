@@ -238,6 +238,24 @@ function auditGateJudge(parts){
  if(parts.fetchedVersion&&parts.fetchedVersion!==APP_VERSION)warn.push("取得版 "+parts.fetchedVersion+" と実行中 "+APP_VERSION+" が不一致。監査対象と公開ファイルが同じか未確認");
  return {at:new Date().toLocaleString("ja-JP"),verdict:stop.length?"公開停止":"公開可",stopReasons:stop,warnings:warn};
 }
+
+function auditLevelOf(text,gateStop){
+ const t=String(text||"");
+ if(gateStop||/公開停止|データ破損|お金.*FAIL|押せない|タップ判定|重なり|起動不可/.test(t))return 5;
+ if(/実動作.*FAIL|画面崩れ|表示されていない|遷移先不一致|はみ出し/.test(t))return 4;
+ if(/文字サイズ|主役が2つ|導線|出口|戻る|閉じる/.test(t))return 3;
+ if(/コントラスト/.test(t))return 2;
+ return 1;
+}
+function auditLevelItems(parts,gate){
+ const items=[];
+ const push=(text,stop)=>{const lv=auditLevelOf(text,stop);items.push({lv:lv,text:String(text),fix:lv>=5?"今すぐ直す":lv===4?"優先して直す":lv===3?"次に直す":lv===2?"後回しでOK":"参考"})};
+ (gate.stopReasons||[]).forEach(t=>push(t,true));
+ if(parts.mech)parts.mech.fails.forEach(t=>push(t,false));
+ if(parts.staticCheck)parts.staticCheck.fails.forEach(t=>push(t,false));
+ [parts.money,parts.real,parts.tutorial,parts.real200].forEach(r=>{if(r)r.results.filter(x=>!x.ok).forEach(x=>push(x.name+"："+x.reason,false))});
+ return items.sort((a,b)=>b.lv-a.lv);
+}
 async function auditSha256(text){
  try{
   if(!(window.crypto&&crypto.subtle&&crypto.subtle.digest))return "計算不可（crypto.subtle利用不可）";
@@ -333,7 +351,7 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
  sections.push("[7 ダイアログ残存]\n"+(__dialogOk?"監査中に止めたダイアログ"+(__dialogCheck?__dialogCheck.seen.length:0)+"件、終了後に残存なし":"FAIL "+__dialogCheck.residual.join(" / ")));
  summary.push("7 ダイアログ残存："+(__dialogOk?"なし":"FAIL"+__dialogCheck.residual.length));
  const gate=auditGateJudge({money:money,real:real,mech:mech,staticCheck:staticCheck,tutorial:tutorial,real200:real200,fetchedVersion:fetched?fetched.fetchedVersion:"",fetchError:fetchError,startupOk:startupOk,startupReason:startupOk?"":"#appに表示がない"});
- ui.auditGate=gate;
+ ui.auditGate=gate;const _levels=auditLevelItems({money:money,real:real,mech:mech,staticCheck:staticCheck,tutorial:tutorial,real200:real200},gate);ui.auditLevels=_levels;
  const _failTotal=(money?money.fail:0)+(real?real.fail:0)+(mech?mech.fails.length:0)+(staticCheck?staticCheck.fails.length:0)+(tutorial?tutorial.fail:0)+(real200?real200.fail:0);
  const _warnTotal=(mech?mech.warns.length:0)+(staticCheck?staticCheck.warnings.length:0);
  let _prev=null;try{_prev=JSON.parse(localStorage.getItem(KEY+"-audit-summary-prev")||"null")}catch(e){}
@@ -354,7 +372,7 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
   "SHA256："+sha,
   "監査基準指紋："+__fpNow+"（想定 "+AUDIT_CRITERIA_FINGERPRINT_EXPECTED+"）"+(__fpChanged?" ※基準が変わった（前回 "+__fpPrev+" → 今回 "+__fpNow+"）。理由と前後値の明記が必要":""),
   "監査基準：コントラスト"+AUDIT_CRITERIA.contrastText+"/"+AUDIT_CRITERIA.contrastLarge+"・タップ"+AUDIT_CRITERIA.tapMin+"px・文字"+AUDIT_CRITERIA.fontMin+"px・カード間隔"+AUDIT_CRITERIA.cardGapMin+"〜"+AUDIT_CRITERIA.cardGapMax+"px・Lint直書き"+AUDIT_CRITERIA.lint.cssColor+"/important"+AUDIT_CRITERIA.lint.important+"/inline"+AUDIT_CRITERIA.lint.inline+"・件数基準 お金"+AUDIT_CRITERIA.counts.money+"/その他"+AUDIT_CRITERIA.counts.real+"/機械"+AUDIT_CRITERIA.counts.mechScreens+"画面/チュートリアル"+AUDIT_CRITERIA.counts.tutorial+"/現実"+AUDIT_CRITERIA.counts.realPatterns,
-  "5分類集計：見た目・UI "+(mech?mech.fails.length:0)+"件／お金・運用 "+(money?money.fail:0)+"件／ルール・例外・内部掃除は警告欄",
+  "今すぐ直す件数（Lv.5〜4）："+_levels.filter(x=>x.lv>=4).length+"件／後回しでいい件数（Lv.2〜1）："+_levels.filter(x=>x.lv<=2).length+"件（Lv.3："+_levels.filter(x=>x.lv===3).length+"件）\n"+_levels.slice(0,20).map(x=>"[Lv."+x.lv+"] "+x.text+"（"+x.fix+"）").join("\n")+(_levels.length?"\n":"")+"5分類集計：見た目・UI "+(mech?mech.fails.length:0)+"件／お金・運用 "+(money?money.fail:0)+"件／ルール・例外・内部掃除は警告欄",
   "公開前ゲート："+gate.verdict+(gate.stopReasons.length?"（停止理由: "+gate.stopReasons.join(" / ")+"）":""),
   "ゲート警告："+(gate.warnings.length?gate.warnings.length+"件\n"+gate.warnings.join("\n"):"なし"),
   "全文文字数：__LEN__"].join("\n");
