@@ -73,7 +73,7 @@ const HOME_WIDGETS=[["datetime","日付・時刻"],["morning","朝の確認"],["
 const HOME_APPS=[["schedule","📅","予定","#ffe1e1"],["meal","🍚","食事","#ffe4cf"],["exercise","🏃","運動","#dff3e6"],
  ["memo","📝","メモ","#fff0c2"],["trend","✨","傾向と対策","#e6defc"],["finance","👛","お金","#dbeafe"],
  ["budget","📒","簡易家計簿","#dff3e6"],["hesokuri","🐷","小口現金","#e6defc"],["contacts","📇","連絡帳","#ffe1e1"],
- ["settings","⚙️","設定","#e6defc"],["vault","🔐","パスワード","#dbeafe"]];
+ ["settings","⚙️","設定","#e6defc"],["vault","🔒","パスワード","#dbeafe"]];
 const HOME_ICON_SIZES={"1x1":[1,1],"1x2":[2,1],"2x2":[2,2]};
 function homeIconPlacement(layout){
  const cols=4,rows=layout.maxRows||3,grid=Array.from({length:rows},()=>Array(cols).fill(null)),seen=new Set(),place={};
