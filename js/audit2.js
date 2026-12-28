@@ -241,15 +241,15 @@ function auditGateJudge(parts){
 
 function auditLevelOf(text,gateStop){
  const t=String(text||"");
- if(gateStop||/公開停止|データ破損|お金.*FAIL|押せない|タップ判定|重なり|起動不可/.test(t))return 3;
- if(/実動作.*FAIL|画面崩れ|表示されていない|遷移先不一致|はみ出し/.test(t))return 3;
- if(/文字サイズ|主役が2つ|導線|出口|戻る|閉じる/.test(t))return 2;
- if(/コントラスト/.test(t))return 1;
- return 1;
+ if(gateStop||/公開停止|データ破損|お金.*FAIL|押せない|タップ判定|重なり|起動不可/.test(t))return 6;
+ if(/実動作.*FAIL|画面崩れ|表示されていない|遷移先不一致|はみ出し/.test(t))return 5;
+ if(/文字サイズ|主役が2つ|導線|出口|戻る|閉じる/.test(t))return 4;
+ if(/コントラスト/.test(t))return 3;
+ return 2;
 }
 function auditLevelItems(parts,gate){
  const items=[];
- const push=(text,stop)=>{const lv=auditLevelOf(text,stop);items.push({lv:lv,text:String(text),fix:lv>=3?"今すぐ直す":lv===2?"次に直す":"後回しでOK"})};
+ const push=(text,stop)=>{const lv=auditLevelOf(text,stop);items.push({lv:lv,text:String(text),fix:lv>=6?"今すぐ直す":lv===5?"優先して直す":lv===4?"次に直す":lv===3?"後回しでOK":"参考"})};
  (gate.stopReasons||[]).forEach(t=>push(t,true));
  if(parts.mech)parts.mech.fails.forEach(t=>push(t,false));
  if(parts.staticCheck)parts.staticCheck.fails.forEach(t=>push(t,false));
@@ -372,7 +372,7 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
   "SHA256："+sha,
   "監査基準指紋："+__fpNow+"（想定 "+AUDIT_CRITERIA_FINGERPRINT_EXPECTED+"）"+(__fpChanged?" ※基準が変わった（前回 "+__fpPrev+" → 今回 "+__fpNow+"）。理由と前後値の明記が必要":""),
   "監査基準：コントラスト"+AUDIT_CRITERIA.contrastText+"/"+AUDIT_CRITERIA.contrastLarge+"・タップ"+AUDIT_CRITERIA.tapMin+"px・文字"+AUDIT_CRITERIA.fontMin+"px・カード間隔"+AUDIT_CRITERIA.cardGapMin+"〜"+AUDIT_CRITERIA.cardGapMax+"px・Lint直書き"+AUDIT_CRITERIA.lint.cssColor+"/important"+AUDIT_CRITERIA.lint.important+"/inline"+AUDIT_CRITERIA.lint.inline+"・件数基準 お金"+AUDIT_CRITERIA.counts.money+"/その他"+AUDIT_CRITERIA.counts.real+"/機械"+AUDIT_CRITERIA.counts.mechScreens+"画面/チュートリアル"+AUDIT_CRITERIA.counts.tutorial+"/現実"+AUDIT_CRITERIA.counts.realPatterns,
-  "通常モード判定（Lv.3＋実動作・指紋）："+(_levels.filter(x=>x.lv>=3).length+(money?money.fail:0)+(real?real.fail:0)+(__fpNow!==AUDIT_CRITERIA_FINGERPRINT_EXPECTED?1:0))+"件／別枠（Lv.1）："+_levels.filter(x=>x.lv<=1).length+"件／フル監査（Lv.1〜3全部）は週1か大きめの更新時\n今すぐ直す件数（Lv.3）："+_levels.filter(x=>x.lv>=3).length+"件／後回しでいい件数（Lv.1）："+_levels.filter(x=>x.lv<=1).length+"件（Lv.2："+_levels.filter(x=>x.lv===2).length+"件）\n"+_levels.slice(0,20).map(x=>"[Lv."+x.lv+"] "+x.text+"（"+x.fix+"）").join("\n")+(_levels.length?"\n":"")+"5分類集計：見た目・UI "+(mech?mech.fails.length:0)+"件／お金・運用 "+(money?money.fail:0)+"件／ルール・例外・内部掃除は警告欄",
+  "通常モード判定（Lv.6〜5＋実動作・指紋）："+(_levels.filter(x=>x.lv>=5).length+(money?money.fail:0)+(real?real.fail:0)+(__fpNow!==AUDIT_CRITERIA_FINGERPRINT_EXPECTED?1:0))+"件／別枠（Lv.3〜1）："+_levels.filter(x=>x.lv<=3).length+"件／フル監査（Lv.1〜6全部）は週1か大きめの更新時\n今すぐ（止まる・壊れる）Lv.6/Lv.5："+_levels.filter(x=>x.lv>=5).length+"件／参考（空画面メモ・計測ズレ・OK）Lv.2/Lv.1："+_levels.filter(x=>x.lv<=3).length+"件（あとで（UI・導線・見た目）Lv.4/Lv.3："+_levels.filter(x=>x.lv===4||x.lv===3).length+"件）\n"+_levels.slice(0,20).map(x=>"[Lv."+x.lv+"] "+x.text+"（"+x.fix+"）").join("\n")+(_levels.length?"\n":"")+"5分類集計：見た目・UI "+(mech?mech.fails.length:0)+"件／お金・運用 "+(money?money.fail:0)+"件／ルール・例外・内部掃除は警告欄",
   "公開前ゲート："+gate.verdict+(gate.stopReasons.length?"（停止理由: "+gate.stopReasons.join(" / ")+"）":""),
   "ゲート警告："+(gate.warnings.length?gate.warnings.length+"件\n"+gate.warnings.join("\n"):"なし"),
   "全文文字数：__LEN__"].join("\n");
