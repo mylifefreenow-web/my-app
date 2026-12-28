@@ -35,14 +35,14 @@ document.addEventListener('touchstart',e=>{const b=e.target.closest&&e.target.cl
 document.addEventListener('touchmove',e=>{const b=e.target.closest&&e.target.closest('.todo-addbtn');if(!b||b._dragY==null)return;const dy=e.touches[0].clientY-b._dragY;if(Math.abs(dy)>8){b.style.transform='translateY('+dy+'px)';b._dragged=true}},{passive:true});
 document.addEventListener('touchend',e=>{const b=e.target.closest&&e.target.closest('.todo-addbtn');if(b&&b._dragged){e.preventDefault();b._dragged=false}if(b)b._dragY=null},{passive:false});
 
-window.__tapLog=[];
+try{window.__tapLog=JSON.parse(localStorage.getItem('mylife-taplog')||'[]')}catch(e){window.__tapLog=[]}
 document.addEventListener('click',function(e){
   try{
     var el=document.elementFromPoint(e.clientX,e.clientY);
     window.__tapLog.push({t:new Date().toISOString(),x:e.clientX,y:e.clientY,target:(e.target.tagName+'.'+(e.target.className||'')),hit:el?(el.tagName+'.'+(el.className||'')):'なし',text:(e.target.innerText||'').slice(0,30)});
-    if(window.__tapLog.length>50)window.__tapLog.shift();
+    if(window.__tapLog.length>50)window.__tapLog.shift();try{localStorage.setItem('mylife-taplog',JSON.stringify(window.__tapLog))}catch(e){}
   }catch(err){window.__tapLog.push({error:String(err)})}
 },true);
 window.tapLogText=function(){return window.__tapLog.map(function(r){return JSON.stringify(r)}).join('\n')};
 
-window.showTapLog=function(){alert(window.tapLogText?window.tapLogText():'記録なし')};
+window.showTapLog=function(){var txt=window.tapLogText?window.tapLogText():'記録なし';var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:9999;background:#fff;padding:20px;overflow:auto';d.innerHTML='<button onclick="this.parentNode.remove()">閉じる</button> <button id="tapcopy">コピー</button><pre style="white-space:pre-wrap;user-select:text">'+txt.replace(/</g,'&lt;')+'</pre>';document.body.appendChild(d);document.getElementById('tapcopy').onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(txt);alert('コピーしました')}};
