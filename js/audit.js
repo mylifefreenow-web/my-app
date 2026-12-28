@@ -1627,9 +1627,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   applyNightTheme();applyDisplayPrefs();applyFontScale();
  }
  if(wasDark)warns.push('監査開始時は夜モードでしたが、通常表示は明るく固定して測定しました');
- warns.push('コントラスト基準: 通常文字4.5、大きな文字（24px以上、または太字18.66px以上）3、アイコンのみ3（色見本ボタンは対象外）。例外: 夜speech「全部」タイルのみ（他タイルは対象）');
+ warns.push('[参考] コントラスト基準: 通常文字4.5、大きな文字（24px以上、または太字18.66px以上）3、アイコンのみ3（色見本ボタンは対象外）。例外: 夜speech「全部」タイルのみ（他タイルは対象）');
  {const __valid=new Set([...screens,'apps','settings2','memotodo']);const __seen=[...(window.__goSeen||[])];const __bad=__seen.filter(x=>!__valid.has(x));if(__bad.length)fails.push('動的遷移先が存在しない: '+__bad.join('、'));warns.push('動的遷移の実行時照合: 実行中に記録した遷移先'+__seen.length+'種を照合（動的遷移先は静的検査で全件分類済み、go入口でも行き先を検証）')}
- warns.push('タップ領域の例外 '+tapExempt+'件（チェック/ラジオ・スライダー）、文字サイズの例外 '+fontExempt+'件（バッジ数字）。文字サイズは現在の設定＋文字大の全27画面とドックタブで測定');
+ warns.push('[参考] タップ領域の例外 '+tapExempt+'件（チェック/ラジオ・スライダー）、文字サイズの例外 '+fontExempt+'件（バッジ数字）。文字サイズは現在の設定＋文字大の全27画面とドックタブで測定');
  const css=(window.__auditCssText||window.__auditSourceText||'')+[...document.querySelectorAll('style')].map(e=>e.textContent).join('\n');
  const hex=(css.match(/#[0-9a-fA-F]{3,8}\b/g)||[]),z=(css.match(/z-index\s*:/g)||[]).length,fx=(css.match(/position\s*:\s*(fixed|absolute)/g)||[]).length;
  const __covered=['.btn.primary','.btn.red','.btn.save','.btn.submit','.savebtn','.fab','.nav button.on','.setbtn.on','.chip.on','.btn.danger','.btn.delete','.navbadge','.todo-addbtn'];
