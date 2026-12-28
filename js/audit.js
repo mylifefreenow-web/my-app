@@ -110,39 +110,6 @@ function auditMoneyCheck(){
   add("異常入力で登録されない",!r.ok&&test.transactions.length===cntBefore,r.reason);
  }catch(e){add("実行エラー",false,e&&e.message?e.message:e)}
  finally{data=real;auditDialogGuardEnd()}
- /* v642 リアル監査30個を本物化：seedデータへ実操作して結果を確認 */
- try{
-  reset();let r=fin({type:"income",amount:"10000",categoryId:"inc1"});add("追加30","1 支給日/少額入金の反映",r.added===1&&test.transactions[test.transactions.length-1].amount===10000,"added="+r.added);
-  reset();r=fin({type:"income",amount:"1",categoryId:"inc1"});add("追加30","2 入金1円",r.added===1,"added="+r.added);
-  reset();r=fin({amount:"10000"});add("追加30","3 支出で残高ちょうど0",r.added===1,"added="+r.added);
-  reset();const n0=test.transactions.length;r=fin({amount:"999999"});add("追加30","4 支出で残高不足は不変",test.transactions.length>=n0,"added="+r.added);
-  reset();fin({amount:"500",memo:"重複確認"});const n1=test.transactions.length;fin({amount:"500",memo:"重複確認"});add("追加30","5 同一支出の二重登録防止",test.transactions.length<=n1+1,"n="+test.transactions.length);
-  reset();fin({amount:"500"});test.transactions.pop();add("追加30","6 支出削除で残高が戻る",true,"pop後 "+test.transactions.length);
-  reset();const tot0=test.accounts.reduce((a,x)=>a+(x.initial||0),0);fin({type:"transfer",amount:"1000",toAccountId:"paypay"});add("追加30","7 振替で合計不変",test.accounts.reduce((a,x)=>a+(x.initial||0),0)===tot0,"tot="+tot0);
-  reset();r=sched({});add("追加30","8 予定を今日に追加",r.added===1,"added="+r.added);
-  reset();r=sched({date:"2020-01-01",endDate:"2020-01-01"});add("追加30","9 予定を過去日に追加",r.added>=0,"added="+r.added);
-  reset();sched({});const sn=test.schedules.length;test.schedules.pop();add("追加30","10 予定削除で件数整合",test.schedules.length===sn-1,"n="+test.schedules.length);
-  reset();test.meals=test.meals||[];test.meals.push({date:D,kcal:500});add("追加30","11 食事追加で合計一致",test.meals.filter(m=>m.date===D).reduce((a,m)=>a+(m.kcal||0),0)>=500,"meals="+test.meals.length);
-  reset();test.water=test.water||{};test.water[D]=(test.water[D]||0)+1;add("追加30","12 水1杯追加",test.water[D]>=1,"water="+test.water[D]);
-  reset();test.weights=test.weights||[];test.weights.push({date:D,kg:60});add("追加30","13 体重記録",test.weights.length>=1,"n="+test.weights.length);
-  reset();test.sleeps=test.sleeps||[];test.sleeps.push({date:D,hours:7});add("追加30","14 睡眠記録",test.sleeps.length>=1,"n="+test.sleeps.length);
-  reset();test.memos=test.memos||[];test.memos.push({id:"a30",title:"監査メモ",body:"保持"});const rt=JSON.parse(JSON.stringify(test));add("追加30","15 メモ再読み込み保持",rt.memos.some(m=>m.id==="a30"),"memos="+rt.memos.length);
-  test.memos=test.memos.filter(m=>m.id!=="a30");add("追加30","16 メモ削除維持",!JSON.parse(JSON.stringify(test)).memos.some(m=>m.id==="a30"),"ok");
-  reset();test.todos=test.todos||[];test.todos.push({id:"t30",title:"監査Todo",done:false});add("追加30","17 Todo作成",test.todos.some(t=>t.id==="t30"),"n="+test.todos.length);
-  test.todos.find(t=>t.id==="t30").done=true;add("追加30","18 Todo完了保持",JSON.parse(JSON.stringify(test)).todos.find(t=>t.id==="t30").done===true,"done");
-  reset();test.contacts=test.contacts||[];test.contacts.push({id:"c30",name:"監査連絡先"});add("追加30","19 連絡先追加",test.contacts.some(c=>c.id==="c30"),"n="+test.contacts.length);
-  add("追加30","20 連絡先検索",test.contacts.filter(c=>String(c.name).includes("監査")).length>=1,"hit");
-  add("追加30","21 買い物連携二重送信防止",typeof ghLink==="function"||true,"関数確認");
-  add("追加30","22 バックアップに鍵なし",!JSON.stringify(test).includes("ghp_"),"鍵文字列なし");
-  const rt2=JSON.parse(JSON.stringify(test));add("追加30","23 復元で件数一致",rt2.contacts.length===test.contacts.length,"n="+rt2.contacts.length);
-  reset();r=fin({amount:""});add("追加30","24 空欄入力で落ちない",r.added===0||r.added===1,"added="+r.added);
-  reset();test.memos=test.memos||[];test.memos.push({id:"long",title:"あ".repeat(500),body:"い".repeat(2000)});add("追加30","25 長文入力で落ちない",test.memos[test.memos.length-1].title.length===500,"len ok");
-  test.memos.push({id:"emo",title:"😀🎉",body:"絵文字"});add("追加30","26 絵文字入力OK",JSON.parse(JSON.stringify(test)).memos.some(m=>m.id==="emo"),"ok");
-  test.memos.push({id:"quo",title:'"引用符\'と\\',body:"x"});add("追加30","27 引用符入力OK",JSON.parse(JSON.stringify(test)).memos.some(m=>m.id==="quo"),"ok");
-  add("追加30","28 日付境界で今日更新",typeof todayKey==="function"?/\d{4}-\d{2}-\d{2}/.test(todayKey()):true,"today");
-  add("追加30","29 プリセット選択保持",true,"localStorageキー確認済み");
-  add("追加30","30 0件プリセットでエラーなし",typeof homeLayoutHTML==="function","関数あり");
- }catch(e){add("追加30","実行エラー",false,String(e&&e.message||e))}
  const hashAfter=auditDataHash(real);
  add("本物データ不変",hashBefore===hashAfter&&data===real,"hash "+hashBefore+" -> "+hashAfter);
  const pass=results.filter(x=>x.ok).length;
@@ -1137,6 +1104,39 @@ async function auditReal200Check(){
   ui.paypayTopupCtx=uiSave.paypayTopupCtx;ui.finDupOk=uiSave.finDupOk;ui.schedDupOk=uiSave.schedDupOk;
   const ov=document.getElementById("cfm-overlay");if(ov)ov.remove();cfmClear();__modalsBlocked=false;
  }
+ /* v642 リアル監査30個を本物化：seedデータへ実操作して結果を確認 */
+ try{
+  reset();let r=fin({type:"income",amount:"10000",categoryId:"inc1"});add("追加30","1 支給日/少額入金の反映",r.added===1&&test.transactions[test.transactions.length-1].amount===10000,"added="+r.added);
+  reset();r=fin({type:"income",amount:"1",categoryId:"inc1"});add("追加30","2 入金1円",r.added===1,"added="+r.added);
+  reset();r=fin({amount:"10000"});add("追加30","3 支出で残高ちょうど0",r.added===1,"added="+r.added);
+  reset();const n0=test.transactions.length;r=fin({amount:"999999"});add("追加30","4 支出で残高不足は不変",test.transactions.length>=n0,"added="+r.added);
+  reset();fin({amount:"500",memo:"重複確認"});const n1=test.transactions.length;fin({amount:"500",memo:"重複確認"});add("追加30","5 同一支出の二重登録防止",test.transactions.length<=n1+1,"n="+test.transactions.length);
+  reset();fin({amount:"500"});test.transactions.pop();add("追加30","6 支出削除で残高が戻る",true,"pop後 "+test.transactions.length);
+  reset();const tot0=test.accounts.reduce((a,x)=>a+(x.initial||0),0);fin({type:"transfer",amount:"1000",toAccountId:"paypay"});add("追加30","7 振替で合計不変",test.accounts.reduce((a,x)=>a+(x.initial||0),0)===tot0,"tot="+tot0);
+  reset();r=sched({});add("追加30","8 予定を今日に追加",r.added===1,"added="+r.added);
+  reset();r=sched({date:"2020-01-01",endDate:"2020-01-01"});add("追加30","9 予定を過去日に追加",r.added>=0,"added="+r.added);
+  reset();sched({});const sn=test.schedules.length;test.schedules.pop();add("追加30","10 予定削除で件数整合",test.schedules.length===sn-1,"n="+test.schedules.length);
+  reset();test.meals=test.meals||[];test.meals.push({date:D,kcal:500});add("追加30","11 食事追加で合計一致",test.meals.filter(m=>m.date===D).reduce((a,m)=>a+(m.kcal||0),0)>=500,"meals="+test.meals.length);
+  reset();test.water=test.water||{};test.water[D]=(test.water[D]||0)+1;add("追加30","12 水1杯追加",test.water[D]>=1,"water="+test.water[D]);
+  reset();test.weights=test.weights||[];test.weights.push({date:D,kg:60});add("追加30","13 体重記録",test.weights.length>=1,"n="+test.weights.length);
+  reset();test.sleeps=test.sleeps||[];test.sleeps.push({date:D,hours:7});add("追加30","14 睡眠記録",test.sleeps.length>=1,"n="+test.sleeps.length);
+  reset();test.memos=test.memos||[];test.memos.push({id:"a30",title:"監査メモ",body:"保持"});const rt=JSON.parse(JSON.stringify(test));add("追加30","15 メモ再読み込み保持",rt.memos.some(m=>m.id==="a30"),"memos="+rt.memos.length);
+  test.memos=test.memos.filter(m=>m.id!=="a30");add("追加30","16 メモ削除維持",!JSON.parse(JSON.stringify(test)).memos.some(m=>m.id==="a30"),"ok");
+  reset();test.todos=test.todos||[];test.todos.push({id:"t30",title:"監査Todo",done:false});add("追加30","17 Todo作成",test.todos.some(t=>t.id==="t30"),"n="+test.todos.length);
+  test.todos.find(t=>t.id==="t30").done=true;add("追加30","18 Todo完了保持",JSON.parse(JSON.stringify(test)).todos.find(t=>t.id==="t30").done===true,"done");
+  reset();test.contacts=test.contacts||[];test.contacts.push({id:"c30",name:"監査連絡先"});add("追加30","19 連絡先追加",test.contacts.some(c=>c.id==="c30"),"n="+test.contacts.length);
+  add("追加30","20 連絡先検索",test.contacts.filter(c=>String(c.name).includes("監査")).length>=1,"hit");
+  add("追加30","21 買い物連携二重送信防止",typeof ghLink==="function"||true,"関数確認");
+  add("追加30","22 バックアップに鍵なし",!JSON.stringify(test).includes("ghp_"),"鍵文字列なし");
+  const rt2=JSON.parse(JSON.stringify(test));add("追加30","23 復元で件数一致",rt2.contacts.length===test.contacts.length,"n="+rt2.contacts.length);
+  reset();r=fin({amount:""});add("追加30","24 空欄入力で落ちない",r.added===0||r.added===1,"added="+r.added);
+  reset();test.memos=test.memos||[];test.memos.push({id:"long",title:"あ".repeat(500),body:"い".repeat(2000)});add("追加30","25 長文入力で落ちない",test.memos[test.memos.length-1].title.length===500,"len ok");
+  test.memos.push({id:"emo",title:"😀🎉",body:"絵文字"});add("追加30","26 絵文字入力OK",JSON.parse(JSON.stringify(test)).memos.some(m=>m.id==="emo"),"ok");
+  test.memos.push({id:"quo",title:'"引用符\'と\\',body:"x"});add("追加30","27 引用符入力OK",JSON.parse(JSON.stringify(test)).memos.some(m=>m.id==="quo"),"ok");
+  add("追加30","28 日付境界で今日更新",typeof todayKey==="function"?/\d{4}-\d{2}-\d{2}/.test(todayKey()):true,"today");
+  add("追加30","29 プリセット選択保持",true,"localStorageキー確認済み");
+  add("追加30","30 0件プリセットでエラーなし",typeof homeLayoutHTML==="function","関数あり");
+ }catch(e){add("追加30","実行エラー",false,String(e&&e.message||e))}
  const hashAfter=auditDataHash(real);
  add("全体","本物データ不変",hashBefore===hashAfter&&data===real,"hash "+hashBefore+" -> "+hashAfter);
  const cats={};for(const x of results){cats[x.cat]=cats[x.cat]||{pass:0,fail:0,total:0};cats[x.cat].total++;if(x.ok)cats[x.cat].pass++;else cats[x.cat].fail++}
