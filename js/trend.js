@@ -587,14 +587,14 @@ function vaultTypeHTML(){
 function vaultFieldHTML(){
  return '<div class="card vault-edit"><div class="vault-edit-head"><button type="button" class="vault-x" onclick="ui.vaultPick=null;render()">戻る</button><b>項目を追加</b><span></span></div>'
  +'<div class="vault-form-card"><label class="vault-field"><span>項目名</span><input id="vf-label" placeholder="項目名を入力" value="'+esc(ui.vaultFieldLabel||"")+'"></label>'
- +'<label class="vault-row"><span class="grow"><b>種類</b></span><select id="vf-kind" class="vault-kind"><option>テキスト</option><option>パスワード</option><option>数字</option><option>日付</option></select><span>⌄</span></label></div>'
+ +'<label class="vault-row"><span class="grow"><b>種類</b></span><select id="vf-kind" class="vault-kind"><option>テキスト</option><option selected>パスワード</option><option>数字</option><option>日付</option></select><span>⌄</span></label></div>'
  +'<p class="muted"><b>内容</b></p><div class="vault-form-card"><label class="vault-field"><span>値</span><input id="vf-value" placeholder="入力" value="'+esc(ui.vaultFieldValue||"")+'"></label></div>'
  +'<button type="button" class="vault-add" onclick="vaultAddFieldDone()">追加する</button></div>';
 }
 function vaultAddFieldDone(){const x=ui.vaultEdit;x.fields=x.fields||[];x.fields.push({label:document.getElementById("vf-label").value||"項目",value:document.getElementById("vf-value").value,kind:document.getElementById("vf-kind").value});ui.vaultPick=null;render()}
 function vaultKindHTML(){
  const kinds=[["テキスト","支店名・ユーザー名"],["パスワード","暗証番号・合言葉"],["数値","口座番号・会員番号"],["URL","ログインページ"],["メール","登録アドレス"],["電話番号","登録電話番号"],["日付","有効期限・更新日"],["メモ","長めの文章"],["2段階認証コード","6桁のログインコード"]];
- const cards=kinds.map(a=>'<button type="button" class="vault-kind-card'+((ui.vaultKind||"テキスト")===a[0]?" on":"")+'" onclick="ui.vaultKind=\''+a[0]+'\';ui.vaultPick=\'field\';render()"><b>'+a[0]+'</b><span class="muted">'+a[1]+'</span></button>').join("");
+ const cards=kinds.map(a=>'<button type="button" class="vault-kind-card'+((ui.vaultKind||"パスワード")===a[0]?" on":"")+'" onclick="ui.vaultKind=\''+a[0]+'\';ui.vaultPick=\'field\';render()"><b>'+a[0]+'</b><span class="muted">'+a[1]+'</span></button>').join("");
  const names=["暗証番号","秘密の質問","その答え","会員番号","登録メールアドレス","登録電話番号","リカバリーコード","有効期限"].map(n=>'<button type="button" class="vault-tag-chip" onclick="ui.vaultFieldLabel=\''+n+'\';ui.vaultPick=\'field\';render()">'+n+'</button>').join("");
  return '<div class="card vault-edit"><div class="vault-edit-head"><span></span><b>項目を追加</b><button type="button" class="vault-x muted" onclick="ui.vaultPick=\'field\';render()">×</button></div><p class="muted">種類を選ぶと、入力しやすいキーボードと表示になります。</p><div class="vault-type-grid">'+cards+'</div><p class="muted"><b>よく使う項目名から選ぶ</b></p><div class="vault-tag-wrap">'+names+'</div></div>';
 }
