@@ -536,7 +536,7 @@ function vaultHTML(){
   return '<div class="card"><h2 class="h2">パスワード</h2>'
    +'<p class="muted">'+(set?"マスターパスワードを入れてね":"最初にマスターパスワードを決めてね")+'</p>'
    +'<label class="field"><span>マスターパスワード</span><input type="password" id="vault-master" autocomplete="current-password"></label>'
-   +'<button type="button" class="btn primary full u-mt8" onclick="vaultOpen()">"+(set?"開く":"決めて開く")+"</button></div>';
+   +'<button type="button" class="btn primary full u-mt8" onclick="vaultOpen()">'+(set?"開く":"決めて開く")+'</button></div>';
  }
  if(ui.vaultTab==="cat")return vaultCatListHTML();
  if(ui.vaultTab==="tag")return vaultTagListHTML();
