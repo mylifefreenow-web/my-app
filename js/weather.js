@@ -161,6 +161,14 @@ async function fetchWeather(manual){
   const jpOf=list=>list.filter(r=>r&&r.country_code==="JP"
    &&Number.isFinite(Number(r.latitude))&&Number.isFinite(Number(r.longitude)));
   let jp=jpOf(results);
+  if(!jp.length&&!/(市|区|町|村)$/.test(w.city)){
+   for(const suf of ["市","区","町","村"]){
+    try{
+     const r=await fetchWithTimeout("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(w.city+suf)+"&count=10&language=ja&format=json");
+     if(r&&r.ok){const g=await r.json();const rs=(g&&Array.isArray(g.results))?g.results:[];const j=jpOf(rs);if(j.length){results=rs;jp=j;break}}
+    }catch(e){}
+   }
+  }
   /* 同名の市が他県にもあるときは、県名を付けてもう一度探す */
   if(!jp.some(r=>norm(r.admin1)===norm(w.pref))){
    try{
