@@ -563,7 +563,7 @@ function speechHTML(){
  const sel=ui.speechSel||[];
  return appHeadHTML({title:"読み上げ",sub:"聞きたいものを選んでください"})
   +'<div class="quick-grid">'+items.map(([id,icon,name])=>'<button type="button" class="app-tile" style="background:'+["#dff3e6","#ffe4cf","#dbeafe","#ffe1e1","#fff0c2","#e6defc","#d7f0f5"][items.findIndex(x=>x[0]===id)%7]+';'+(sel.includes(id)?"outline:3px solid var(--blue)":"")+'" onclick="toggleSpeechSel(\''+id+'\')"><span class="icon-large">'+icon+'</span><b>'+(sel.includes(id)?"✓ ":"")+name+'</b></button>').join("")
-  +'<button type="button" class="app-tile tile-pink" onclick="speakKind(\'all\')"><span class="icon-large">🔊</span><b>全部</b></button></div>'
+  +'<button type="button" class="app-tile tile-pink" onclick="speakKind(\'all\')">'+iosBadge('speech',29)+'<b>全部</b></button></div>'
   +'<button type="button" class="btn full speech-btn-a" onclick="speakSelected()">選んだものを読み上げ</button>'
   +'<button type="button" class="btn full speech-btn-b" onclick="stopSpeech()">⏹ 止める</button>'
   +'<div class="card u-mt16" ><h2 class="h2">Yahoo!トピック</h2><label class="field"><span>トピック</span><select onchange="if(this.value)window.open(this.value,\'_blank\',\'noopener\')"><option value="">選択してください</option>'
