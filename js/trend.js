@@ -500,7 +500,7 @@ function vaultHTML(){
  }
  const q=(ui.vaultQ||"").toLowerCase(),cat=ui.vaultCat||"すべて";
  const trash=_vaultItems.filter(x=>x.deletedAt);
- let list=_vaultItems.filter(x=>!x.deletedAt&&(cat==="すべて"||x.cat===cat)&&(!q||(x.service+" "+x.userId).toLowerCase().includes(q)));
+ let list=_vaultItems.filter(x=>!x.deletedAt&&(!ui.vaultFav||x.fav)&&(cat==="すべて"||x.cat===cat)&&(!q||(x.service+" "+x.userId).toLowerCase().includes(q)));
  list.sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||(a.order||0)-(b.order||0));
  const alive=_vaultItems.filter(x=>!x.deletedAt).length;
  const catCard=c=>'<button type="button" class="vault-cat-card'+(cat===c?" on":"")+'" onclick="ui.vaultCat=ui.vaultCat===\''+esc(c)+'\'?\'すべて\':\''+esc(c)+'\';render()">'+vaultCatIcon(c)+'<span>'+esc(c)+'</span></button>';
@@ -509,7 +509,12 @@ function vaultHTML(){
   +'<div class="vault-cats">'+_vaultCats.map(catCard).join("")+'</div>'
   +'<button type="button" class="btn primary full vault-add" onclick="vaultNew()">＋ パスワードを追加</button>'
   +'<div class="vault-sub"><button type="button" class="vault-link" onclick="vaultLock();render()">ロックする</button>'
-  +'<button type="button" class="vault-link" onclick="ui.vaultTrash=!ui.vaultTrash;render()">ゴミ箱'+(trash.length?' <span class="badge">'+trash.length+'</span>':"")+'</button></div></div>';
+  +'<button type="button" class="vault-link" onclick="ui.vaultTrash=!ui.vaultTrash;render()">ゴミ箱'+(trash.length?' <span class="badge">'+trash.length+'</span>':"")+'<div class="vault-nav">'
+  +'<button type="button" class="'+(!ui.vaultFav?"on":"")+'" onclick="ui.vaultFav=false;ui.vaultCat=\'すべて\';render()"><span>🔑</span>パスワード</button>'
+  +'<button type="button" class="'+(ui.vaultFav?"on":"")+'" onclick="ui.vaultFav=true;render()"><span>☆</span>お気に入り</button>'
+  +'<button type="button" onclick="ui.vaultFav=false;render()"><span>📁</span>カテゴリ</button>'
+  +'<button type="button" onclick="ui.vaultFav=false;render()"><span>🏷</span>タグ</button>'
+  +'<button type="button" onclick="vaultLock();render()"><span>⚙</span>設定</button></div>'</div>';
  if(ui.vaultTrash){
   h+='<div class="card">'+(trash.length?trash.map(x=>'<div class="row"><span class="grow">'+esc(x.service)+'</span><button type="button" class="btn" onclick="vaultRestore(\''+x.id+'\')">戻す</button></div>').join(""):'<p class="muted">ゴミ箱は空です。</p>')+'</div>';
   return h;
