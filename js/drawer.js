@@ -244,7 +244,7 @@ function render(){applyPresetSet617();
   return '<button class="'+(active?"on":"")+'" onclick="'+act+'"><span class="ico">'+iosBadge(id,30)+'</span>'+esc(o[2])+'</button>'});$("nav").innerHTML='<button class="home-circle-btn" onclick="homeRipple(event);go(\'home\')" aria-label="ホーム"><span class="home-circle-ring"></span></button>'+_presetDockHTML+"";
  $("nav").style.cssText=dockTabs().length===1&&dockTabs()[0]==="homebtn"?"background:transparent;border:0;box-shadow:none;bottom:calc(2px + env(safe-area-inset-bottom));padding-top:0;padding-bottom:0":"";
  const warn=saveFailureBannerHTML();
- const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:memoHTML,contacts:contactsHTML,settings:settingsHTML,settings2:settingsHTML,trend:trendHTML,search:searchHTML,timeline:timelineHTML,apps:appsHTML,budget:budgetHTML,hesokuri:hesokuriPageHTML,kaigishitsu:kaigishitsuHTML,audit:auditHTML,version:versionHTML,backup:backupPageHTML};
+ const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:memoHTML,contacts:contactsHTML,settings:settingsHTML,settings2:settingsHTML,trend:trendHTML,vault:vaultHTML,search:searchHTML,timeline:timelineHTML,apps:appsHTML,budget:budgetHTML,hesokuri:hesokuriPageHTML,kaigishitsu:kaigishitsuHTML,audit:auditHTML,version:versionHTML,backup:backupPageHTML};
  const appEl=$("app");
  if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
  const prevExSheet=appEl&&appEl.querySelector?appEl.querySelector(".app-sheet.ex-sheet"):null;
@@ -606,7 +606,7 @@ function timelineDayTap(date){
 
 
 
-function applyPresetSet617(){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(a&&a._set697)return;if(!a)a={active:"slotA"};a.iconsA=["日付・時刻","水","NOW","今日の進み具合","天気","朝の確認リスト","一言"];a.iconsB=["予定","食事","運動","メモ帳","連絡帳"];a.iconsC=["お金","簡易家計簿","小口現金"];a.iconsD=["傾向と対策","設定"];a.slotA="focus";a.slotB="icons";a.slotC="record";a.slotD="simple";a.names={A:"Main",B:"Record",C:"Money",D:"予備"};delete a.iconsE;delete a.slotE;if(!["slotA","slotB","slotC","slotD"].includes(a.active))a.active="slotA";a._set617=1;a._set654=1;a._set697=1;localStorage.setItem("mylife-arrange-lab",JSON.stringify(a))}catch(e){}}
+function applyPresetSet617(){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(a&&a._set700)return;if(!a)a={active:"slotA"};a.iconsA=["日付・時刻","水","NOW","今日の進み具合","天気","朝の確認リスト","一言"];a.iconsB=["予定","食事","運動","メモ帳","連絡帳"];a.iconsC=["お金","簡易家計簿","小口現金"];a.iconsD=["傾向と対策","パスワード","設定"];a.slotA="focus";a.slotB="icons";a.slotC="record";a.slotD="simple";a.names={A:"Main",B:"Record",C:"Money",D:"予備"};delete a.iconsE;delete a.slotE;if(!["slotA","slotB","slotC","slotD"].includes(a.active))a.active="slotA";a._set617=1;a._set654=1;a._set700=1;localStorage.setItem("mylife-arrange-lab",JSON.stringify(a))}catch(e){}}
 function closePresetList(){ui.presetList=false;render()}
 function presetDockTap(L){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null")||{};if(a.active==="slot"+L){ui.presetList=true;render()}else setArrangeSlot(L)}catch(e){setArrangeSlot(L)}}
 function presetListHTML(){var a={};try{a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null")||{}}catch(e){}

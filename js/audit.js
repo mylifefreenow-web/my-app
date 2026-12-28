@@ -28,8 +28,8 @@ let __wakeLock=null,__autoAuditLog=[],__lastAuditText=(()=>{try{return localStor
    買い物メモ連携の不正入力検査9件追加で現実パターン248→257（負金額・0円・小数・不正日付・存在しない日付・明細なし・batchIdなし・null混入・同一batchId）
    v10.40.365で文字大の測定を主要5画面から全26画面＋ドックタブへ拡大し、機械チェック89→111画面。
    基準指紋はこの件数変更のみで変わる（緩める変更ではない） */
-const AUDIT_CRITERIA=Object.freeze({contrastText:4.5,contrastLarge:3,contrastIcon:3,tapMin:44,fontMin:16,cardGapMin:7.5,cardGapMax:32,lint:Object.freeze({cssColor:98,important:54,inline:34,zIndex:47,fixedAbsolute:49}),counts:Object.freeze({money:10,real:52,mechScreens:99,tutorial:21,realPatterns:274})});
-const AUDIT_CRITERIA_FINGERPRINT_EXPECTED="22480a9a-276"; /* v10.40.695: かんたん入力削除で機械102→99画面・実動作53→52・現実282→274（旧7a68e1ad-277）。v10.40.692: 読み上げ・体調睡眠削除で機械114→102画面・現実294→282（旧614bae9f-277）。緩める変更ではなく機能削除に伴う件数変更。v10.40.423: CSS整理で実数が直書きカラー121・important56まで下がったため上限122→121、57→56（旧fe0b4eb8-277）。Lint上限を下げるのみで緩める変更ではない。他の基準値は不変 */
+const AUDIT_CRITERIA=Object.freeze({contrastText:4.5,contrastLarge:3,contrastIcon:3,tapMin:44,fontMin:16,cardGapMin:7.5,cardGapMax:32,lint:Object.freeze({cssColor:98,important:54,inline:34,zIndex:47,fixedAbsolute:49}),counts:Object.freeze({money:10,real:52,mechScreens:102,tutorial:21,realPatterns:274})});
+const AUDIT_CRITERIA_FINGERPRINT_EXPECTED="b83fe5dd-277"; /* v10.40.700: パスワード保管庫追加で機械99→102画面（旧22480a9a-276）。v10.40.695: かんたん入力削除で機械102→99画面・実動作53→52・現実282→274（旧7a68e1ad-277）。v10.40.692: 読み上げ・体調睡眠削除で機械114→102画面・現実294→282（旧614bae9f-277）。緩める変更ではなく機能削除に伴う件数変更。v10.40.423: CSS整理で実数が直書きカラー121・important56まで下がったため上限122→121、57→56（旧fe0b4eb8-277）。Lint上限を下げるのみで緩める変更ではない。他の基準値は不変 */
 function auditCriteriaFingerprint(c){const t=JSON.stringify(c||AUDIT_CRITERIA);let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")+"-"+t.length}
 const AUDIT_LINT_BASELINE=AUDIT_CRITERIA.lint;
 /* 重複IDの既知例外（理由付き）。ここにない静的重複IDはFAIL */
@@ -1133,7 +1133,7 @@ async function auditTutorialCheck(){
   add("チュートリアル ステージ数とグループ合計",TUTORIAL_STAGES.length===141&&total===141,"ステージ"+TUTORIAL_STAGES.length+"件 グループ合計"+total);
   const names=TUTORIAL_STAGES.map(x=>String(x||"").trim());
   add("チュートリアル ステージ名が空・重複なし",names.every(Boolean)&&new Set(names).size===names.length,"空"+names.filter(x=>!x).length+"件 重複"+(names.length-new Set(names).size)+"件");
-  const validViews=['home','schedule','meal','exercise','finance','memo','list','todo','contacts','settings','settings2','trend','search','timeline','apps','budget','hesokuri','kaigishitsu','audit','version','backup'];
+  const validViews=['home','schedule','meal','exercise','finance','memo','list','todo','contacts','settings','settings2','trend','search','timeline','apps','budget','hesokuri','kaigishitsu','vault','audit','version','backup'];
   const badTarget=[];
   for(let n=1;n<=141;n++){const t=tutorialStageTarget(n);if(!validViews.includes(t))badTarget.push(n+":"+t)}
   add("チュートリアル 全ステージの行き先が実在する画面",badTarget.length===0,badTarget.length?badTarget.join("、"):"141件すべて実在");
@@ -1298,7 +1298,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
  const lum=c=>{const srgb=String(c).includes('srgb');const m=String(c).match(/[\d.]+/g);if(!m)return null;const v=m.slice(0,3).map(x=>{x=srgb?+x:+x/255;return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4)});return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]};
  const wait=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)));
  /* views定義の全キー（render内のviewsと一致させること） */
- const screens=['home','schedule','meal','exercise','finance','memo','list','todo','contacts','settings','settings2','trend','search','timeline','apps','budget','hesokuri','kaigishitsu','audit','version','backup'];
+ const screens=['home','schedule','meal','exercise','finance','memo','list','todo','contacts','settings','settings2','trend','search','timeline','apps','budget','hesokuri','kaigishitsu','vault','audit','version','backup'];
  const expect={apps:'home',settings2:'settings'}; /* go()が集約する画面 */
  /* 未測定だったメモ長押し・連絡先詳細・連絡先長押しは、監査用の一時メモ・連絡先を
     監査中だけ用意して測る。本物データは触らず、保存を止めて一時データが残らないようにし、
