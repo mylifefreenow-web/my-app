@@ -509,7 +509,7 @@ function vaultHTML(){
   +'<div class="vault-cats">'+_vaultCats.map(catCard).join("")+'</div>'
   +'<button type="button" class="btn primary full vault-add" onclick="vaultNew()">＋ パスワードを追加</button>'
   +'<div class="vault-sub"><button type="button" class="vault-link" onclick="vaultLock();render()">ロックする</button>'
-  +'<button type="button" class="vault-link" onclick="ui.vaultTrash=!ui.vaultTrash;render()">ゴミ箱'+(trash.length?' <span class="badge">'+trash.length+'</span>':"")+'<div class="vault-nav">'
+  +'<button type="button" class="vault-link" onclick="ui.vaultTrash=!ui.vaultTrash;render()">ゴミ箱'+(trash.length?' <span class="badge">'+trash.length+'</span>':"")+'</button><div class="vault-nav">'
   +'<button type="button" class="'+(!ui.vaultFav?"on":"")+'" onclick="ui.vaultFav=false;ui.vaultCat=\'すべて\';render()"><span>🔑</span>パスワード</button>'
   +'<button type="button" class="'+(ui.vaultFav?"on":"")+'" onclick="ui.vaultFav=true;render()"><span>☆</span>お気に入り</button>'
   +'<button type="button" onclick="ui.vaultFav=false;render()"><span>📁</span>カテゴリ</button>'
