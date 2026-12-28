@@ -2,9 +2,9 @@ function trendHTML(){
  const n=ui.trendDays||7;
  const o=balanceOn(today()),plan=goalPlan(today()),wt=weightTrend(n),f=trendFindings(n);
  const goal=Number(data.profile.goalWeight)||null;
- let h=headerHTML("✨ インサイト");
+ let h=headerHTML("✨ 傾向と対策");
  h+='<button class="btn" onclick="go(\'home\')">‹ 戻る</button>';
- h+='<div class="card accent u-mt12" ><h2 class="h2 u-fs22" >インサイト'+helpBtn("trend")+'</h2>'+helpBox("trend")
+ h+='<div class="card accent u-mt12" ><h2 class="h2 u-fs22" >傾向と対策'+helpBtn("trend")+'</h2>'+helpBox("trend")
   +'<p class="muted">食事・運動・体重から、いまの状態とこれからを見ます</p></div>';
  h+='<details class="acc review-acc"><summary>昨日の振り返り</summary><div class="inner">'
   +'<p class="pre-line">'+esc(yesterdayReviewText())+'</p>'

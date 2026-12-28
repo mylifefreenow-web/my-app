@@ -73,7 +73,7 @@ function weightCardHTML(){
 const HOME_WIDGET_LAYOUT={now:"wide",water:"wide"};
 const HOME_WIDGETS=[["datetime","日付・時刻"],["morning","朝の確認"],["weather","天気"],["now","NOW"],["water","水"],["progress","今日の進み具合"],["quickmemo","クイックメモ"]];
 const HOME_APPS=[["schedule","📅","予定","#ffe1e1"],["meal","🍚","食事","#ffe4cf"],["exercise","🏃","運動","#dff3e6"],
- ["memo","📝","メモ","#fff0c2"],["trend","✨","インサイト","#e6defc"],["finance","👛","お金","#dbeafe"],
+ ["memo","📝","メモ","#fff0c2"],["trend","✨","傾向と対策","#e6defc"],["finance","👛","お金","#dbeafe"],
  ["budget","📒","簡易家計簿","#dff3e6"],["hesokuri","🐷","小口現金","#e6defc"],["contacts","📇","連絡帳","#ffe1e1"],["quickinput","✏️","かんたん入力","#fff0c2"],
  ["settings","⚙️","設定","#e6defc"],
  ["health","🌡️","体調・睡眠","#dff3e6"]];
