@@ -449,10 +449,10 @@ async function vaultDerive(master,salt){
 }
 async function vaultSave(){
  if(!_vaultKey)return;
- const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const iv=crypto.getRandomValues(new Uint8Array(12));
  const plain=new TextEncoder().encode(JSON.stringify({items:_vaultItems,cats:_vaultCats}));
  const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},_vaultKey,plain);
- data.vault={v:1,salt:vaultB64(salt),iv:vaultB64(iv),cipher:vaultB64(cipher),masterSet:!!data.vault?.masterSet};
+ data.vault={v:1,salt:data.vault.salt,iv:vaultB64(iv),cipher:vaultB64(cipher),masterSet:!!data.vault?.masterSet};
  save();
 }
 async function vaultUnlock(master){
@@ -460,7 +460,7 @@ async function vaultUnlock(master){
  const now=Date.now();
  if(now<_vaultWaitUntil){toast("少し待ってから試してね");return false}
  try{
-  if(!data.vault||!data.vault.cipher||(!data.vault.masterSet&&!master)){
+  if(!data.vault||!data.vault.cipher){
    const salt=crypto.getRandomValues(new Uint8Array(16));
    _vaultKey=await vaultDerive(master,salt);
    _vaultItems=[];_vaultCats=[...VAULT_DEFAULT_CATS];
