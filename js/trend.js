@@ -555,14 +555,17 @@ function vaultHTML(){
   +'<div class="vault-sub"><button type="button" class="vault-link" onclick="vaultLock();render()">ロックする</button>'
   +'<button type="button" class="vault-link" onclick="ui.vaultTrash=!ui.vaultTrash;render()">ゴミ箱'+(trash.length?' <span class="badge">'+trash.length+'</span>':"")+'</button>'+vaultNavHTML()+'</div>';
  if(ui.vaultTrash){
-  h+='<p class="muted"><b>すべて</b> <span style="float:right">作成日順</span></p>'
- +list.map(x=>{
+  h+='<div class="card">'+(trash.length?trash.map(x=>'<div class="row"><span class="grow">'+esc(x.service)+'</span><button type="button" class="btn" onclick="vaultRestore(\''+x.id+'\')">戻す</button></div>').join(""):'<p class="muted">ゴミ箱は空です。</p>')+'</div>';
+  return h;
+ }
+ if(ui.vaultEdit)return vaultEditHTML();
+ h+='<p class="muted"><b>すべて</b></p>'+list.map(x=>{
   const old=x.updatedAt&&Date.now()-x.updatedAt>365*864e5;
   return '<div class="vault-item-card"><div class="vault-item-head">'+vaultCatIcon(x.cat)
    +'<span class="grow"><b>'+esc(x.service||x.userId)+'</b><br><small class="muted">'+esc(x.userId||"")+(old?" ・更新おすすめ":"")+'</small></span>'
    +'<button type="button" class="vault-link" onclick="vaultEdit(\''+x.id+'\')">…</button></div>'
-   +'<div class="vault-item-boxes"><button type="button" class="vault-mini" onclick="vaultCopy(_vaultItems.find(y=>y.id===\''+x.id+'\').userId)"><span>アカウント・ID 📋</span><b>'+esc(x.userId||"")+'</b></button>'
-   +'<button type="button" class="vault-mini" onclick="vaultCopy(_vaultItems.find(y=>y.id===\''+x.id+'\').password)"><span>パスワード 👁 📋</span><b>'+esc("●".repeat(Math.min(12,(x.password||"").length)))+'</b></button></div></div>';
+   +'<div class="vault-item-boxes"><button type="button" class="vault-mini" onclick="vaultCopy(_vaultItems.find(y=>y.id===\''+x.id+'\').userId)"><span>アカウント・ID</span><b>'+esc(x.userId||"")+'</b></button>'
+   +'<button type="button" class="vault-mini" onclick="vaultCopy(_vaultItems.find(y=>y.id===\''+x.id+'\').password)"><span>パスワード</span><b>'+esc("●".repeat(Math.min(12,(x.password||"").length)))+'</b></button></div></div>';
  }).join("");
  return h;
 }
