@@ -555,25 +555,15 @@ function vaultHTML(){
   +'<div class="vault-sub"><button type="button" class="vault-link" onclick="vaultLock();render()">ロックする</button>'
   +'<button type="button" class="vault-link" onclick="ui.vaultTrash=!ui.vaultTrash;render()">ゴミ箱'+(trash.length?' <span class="badge">'+trash.length+'</span>':"")+'</button>'+vaultNavHTML()+'</div>';
  if(ui.vaultTrash){
-  h+='<div class="card">'+(trash.length?trash.map(x=>'<div class="row"><span class="grow">'+esc(x.service)+'</span><button type="button" class="btn" onclick="vaultRestore(\''+x.id+'\')">戻す</button></div>').join(""):'<p class="muted">ゴミ箱は空です。</p>')+'</div>';
-  return h;
- }
- if(ui.vaultEdit)return vaultEditHTML();
- h+='<div class="card">'+(list.length?list.map(x=>{
+  h+='<p class="muted"><b>すべて</b> <span style="float:right">作成日順</span></p>'
+ +list.map(x=>{
   const old=x.updatedAt&&Date.now()-x.updatedAt>365*864e5;
-  const open=ui.vaultOpen===x.id;
-  return '<div class="row"><button type="button" class="btn grow u-tal" onclick="ui.vaultOpen=ui.vaultOpen===\''+x.id+'\'?null:\''+x.id+'\';render()">'
-   +(x.fav?"★ ":"")+esc(x.service)+'<br><small>'+esc(x.userId||"")+(old?" ・1年経過、更新おすすめ":"")+'</small></button>'
-   +'<button type="button" class="btn" onclick="vaultMove(\''+x.id+'\',-1)">↑</button>'
-   +'<button type="button" class="btn" onclick="vaultMove(\''+x.id+'\',1)">↓</button></div>'
-   +(open?'<div class="card"><p>パスワード：'+esc(x.password||"")+'</p>'
-     +(x.url?'<p>URL：'+esc(x.url)+'</p>':"")+(x.memo?'<p>'+esc(x.memo)+'</p>':"")
-     +(x.fields||[]).map(f=>'<p>'+esc(f.label)+'：'+esc(f.value)+'</p>').join("")
-     +'<p class="muted">登録 '+(x.createdAt?new Date(x.createdAt).toLocaleDateString():"")+'</p>'
-     +'<button type="button" class="btn" onclick="vaultCopy(_vaultItems.find(y=>y.id===\''+x.id+'\').password)">コピー</button> '
-     +'<button type="button" class="btn" onclick="vaultEdit(\''+x.id+'\')">編集</button> '
-     +'<button type="button" class="btn" onclick="vaultDelete(\''+x.id+'\')">削除</button></div>':"");
- }).join(""):'<div class="vault-empty"><p><b>大事な番号を、ここにひとまとめ。</b></p><p class="muted">銀行や暗証番号も登録できるよ。<br>まずは1件、よく使うものから。</p></div>')+'</div>';
+  return '<div class="vault-item-card"><div class="vault-item-head">'+vaultCatIcon(x.cat)
+   +'<span class="grow"><b>'+esc(x.service||x.userId)+'</b><br><small class="muted">'+esc(x.userId||"")+(old?" ・更新おすすめ":"")+'</small></span>'
+   +'<button type="button" class="vault-link" onclick="vaultEdit(\''+x.id+'\')">…</button></div>'
+   +'<div class="vault-item-boxes"><button type="button" class="vault-mini" onclick="vaultCopy(_vaultItems.find(y=>y.id===\''+x.id+'\').userId)"><span>アカウント・ID 📋</span><b>'+esc(x.userId||"")+'</b></button>'
+   +'<button type="button" class="vault-mini" onclick="vaultCopy(_vaultItems.find(y=>y.id===\''+x.id+'\').password)"><span>パスワード 👁 📋</span><b>'+esc("●".repeat(Math.min(12,(x.password||"").length)))+'</b></button></div></div>';
+ }).join("");
  return h;
 }
 
