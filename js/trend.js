@@ -455,6 +455,7 @@ async function vaultSave(){
  save();
 }
 async function vaultUnlock(master){
+ master=master||"";
  const now=Date.now();
  if(now<_vaultWaitUntil){toast("少し待ってから試してね");return false}
  try{
