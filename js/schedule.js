@@ -16,7 +16,7 @@ function scheduleHTML(){
  h+='<div class="todo-subbar">'
   +'<button class="btn'+(ui.schedEditList?" blue":"")+'" aria-expanded="'+(!!ui.schedEditList)+'" onclick="ui.schedEditList=!ui.schedEditList;render()">編集</button>'
   +'<span class="sp"></span>'
-  +'<button class="btn" onclick="go(\'timeline\')">タイムライン</button>'
+  +'<button class="btn" style="min-height:44px" onclick="ui.schedView=\'trash\';render()">ゴミ箱</button><button class="btn" onclick="go(\'timeline\')">タイムライン</button>'
   +'</div>';
  if(ui.schedEditList){
   h+='<button class="row card cursor-pointer" onclick="goManage(\'schedCats\')"><span class="grow u-tal" ><b>予定の種類</b><small>追加・名前の変更・カウントダウンの対象</small></span><span class="chev">›</span></button>'
@@ -65,7 +65,6 @@ function scheduleHTML(){
  h+='<div class="todo-list">'+body+"</div>";
  /* 下部：＋（左利き向けに左寄せ）とゴミ箱 */
  h+='<button type="button" class="btn" style="min-height:44px" onclick="openSchedForm()">＋ 予定を追加</button><div class="app-bottombar">'
-  +'<button type="button" class="todo-trashbtn" aria-label="ゴミ箱" onclick="ui.schedView=\'trash\';render()">🗑</button>'
   +"</div>";
  if(ui.schedFormOpen)h+=schedSheetHTML();
  return h;
