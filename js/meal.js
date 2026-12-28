@@ -450,7 +450,7 @@ function exAddSheetHTML(logs){
      +'<b>'+name+'</b>'
      +(ks.length?'<small class="done">記録あり ✓　'+ks.length+"件・"+num(kcal)+"kcal</small>":'<small>タップして記録</small>')
      +"</button>"}).join("")+"</div>"
-  +'<button type="button" class="btn full u-mt8" onclick="closeExAdd()">閉じる</button>';
+
  return editSheetHTML("🏃 運動を記録","closeExAdd()",inner,null,"full-select");
 }
 function closeExForm(){markStageSave(48);clearDraft("ex");ui.exForm=null;ui.exFormOpen=false;render()}

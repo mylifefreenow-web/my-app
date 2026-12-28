@@ -99,7 +99,7 @@ function memoAddSheetHTML(){
   +'<button type="button" class="btn catbtn mealcard chip-sky" onclick="pickMemoAdd(\'note\')"><b>＋メモ</b></button>'
   +'<button type="button" class="btn catbtn mealcard chip-leaf" onclick="pickMemoAdd(\'list\')"><b>＋リスト</b></button>'
   +"</div>";
- return '<div class="mm-overlay mm-overlay-top memo-add-full" onclick="if(event.target===this)closeMemoAdd()"><div class="mm-sheet"><div class="app-sheet-head"><button type="button" class="btn sheet-close" onclick="event.stopPropagation();closeMemoAdd()">閉じる</button><b>📒 追加する</b></div>'+inner+'<button type="button" class="btn full u-mt8 memo-add-close" onclick="event.stopPropagation();closeMemoAdd()">閉じる</button></div></div>';
+ return '<div class="mm-overlay mm-overlay-top memo-add-full" onclick="if(event.target===this)closeMemoAdd()"><div class="mm-sheet"><div class="app-sheet-head"><button type="button" class="btn sheet-close" onclick="event.stopPropagation();closeMemoAdd()">閉じる</button><b>📒 追加する</b></div>'+inner+'</div></div>';
 }
 /* ---------- 作成・編集 ---------- */
 function nextMemoSortOrder(parentId){
