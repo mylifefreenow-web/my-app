@@ -467,8 +467,17 @@ async function vaultUnlock(master){
    data.vault={v:1,salt:vaultB64(salt),masterSet:!!master};
    await vaultSave();_vaultFail=0;return true;
   }
-  _vaultKey=await vaultDerive(master,vaultUnb64(data.vault.salt));
-  const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:vaultUnb64(data.vault.iv)},_vaultKey,vaultUnb64(data.vault.cipher));
+  const candidates=master===""&&!data.vault.masterSet?["","null"]: [master];
+  let plain=null;
+  for(const cand of candidates){
+   try{
+    _vaultKey=await vaultDerive(cand,vaultUnb64(data.vault.salt));
+    plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:vaultUnb64(data.vault.iv)},_vaultKey,vaultUnb64(data.vault.cipher));
+    if(cand!==master){_vaultKey=await vaultDerive(master,vaultUnb64(data.vault.salt));}
+    break;
+   }catch(e){plain=null}
+  }
+  if(!plain)throw new Error("decrypt");
   const obj=JSON.parse(new TextDecoder().decode(plain));
   _vaultItems=obj.items||[];_vaultCats=(obj.cats||[...VAULT_DEFAULT_CATS]).slice().sort((a,b)=>VAULT_DEFAULT_CATS.indexOf(a)-VAULT_DEFAULT_CATS.indexOf(b));
   _vaultFail=0;return true;
