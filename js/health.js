@@ -107,7 +107,7 @@ function widgetRoomHTML(){
  const dockRows=Math.max(1,Math.ceil(visApps.length/4));
  if(wrTab==="widget")h+='<div id="widgetDock" class="widget-dock-fixed">'+wRow+dock+'</div>';
  if(wrTab==="widget"){
- h+=sec("ウィジェット",'<div class="widget-setting-row"><span class="widget-drag-handle">≡</span><span class="widget-setting-name">一言</span><label class="switch"><input type="checkbox" '+((data.display&&data.display.showOneWord===true)?"checked":"")+' onchange="data.display=data.display||{};data.display.showOneWord=this.checked;save();render()"><span class="track"></span></label></div>'+layout.widgets.map(x=>row("widgets",x.id,(HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)).join(""));
+ h+=sec("ウィジェット",'<div class="widget-setting-row"><span class="widget-drag-handle">≡</span><span class="widget-setting-name">一言</span></div>'+layout.widgets.map(x=>row("widgets",x.id,(HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)).join(""));
  for(const[g,ids]of HOME_APP_GROUPS){
   h+=sec(g,layout.apps.filter(x=>ids.includes(x.id)).map(x=>row("apps",x.id,(HOME_APPS.find(a=>a[0]===x.id)||[])[2]||x.id)).join(""));
  }
@@ -264,7 +264,7 @@ function drawerHTML(){
   +'<div class="drawer-head"><div class="logo">M</div><div><b>MY LIFE</b><small>'+APP_VERSION+'</small></div>'
   +'<button type="button" class="drawer-close drawer-pin-btn" aria-label="固定" id="drawer-pin" onclick="toggleDrawerPin()">固定</button><button type="button" class="drawer-close" aria-label="メニューを閉じる" onclick="closeDrawer()">✕</button></div><div class="drawer-drag" onpointerdown="startDrawerDrag(event)"></div>'
   +'<div class="drawer-item"><button type="button" class="drawer-main" onclick="location.href=\'arrange-lab.html?v='+APP_VERSION+'\'"><span class="rel-flexnone">'+iosBadge("widgetroom",29)+'</span><span class="grow">ウィジェット2<small>配置プリセットのテスト</small></span><span class="chev">›</span></button><label class="switch"><input type="checkbox" '+((!data.display||data.display.showWidget2!==false)?"checked":"")+' onchange="data.display=data.display||{};data.display.showWidget2=this.checked;save();render()"><span class="track"></span></label></div>'
-  +'<div class="drawer-item"><span class="rel-flexnone">'+iosBadge("now",29)+'</span><span class="grow">日付・時刻<small>壁時計風ウィジェット</small></span><label class="switch"><input type="checkbox" '+((!data.display||data.display.showDateTime!==false)?"checked":"")+' onchange="data.display=data.display||{};data.display.showDateTime=this.checked;save();render()"><span class="track"></span></label></div>'
+  +'<div class="drawer-item"><span class="rel-flexnone">'+iosBadge("now",29)+'</span><span class="grow">日付・時刻<small>壁時計風ウィジェット</small></span></div>'
   +'<div class="drawer-sec">メニュー</div>';
  const _presetNames=(()=>{try{const a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");return a?(a["icons"+String(a.active||"slotA").slice(-1)]||a.iconsA||null):null}catch(e){return null}})();for(const[id,icon,name]of TABS.filter(t=>!_presetNames||_presetNames.includes(t[2])||t[0]==="home").filter(t=>t[0]!=="settings"&&t[0]!=="settings2")){
   const active=id==="memotodo"?(tab==="memo"||tab==="list"||tab==="todo"):tab===id;
