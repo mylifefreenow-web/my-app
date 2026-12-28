@@ -49,3 +49,5 @@ window.showTapLog=function(){var txt=window.tapLogText?window.tapLogText():'記�
 
 document.addEventListener('pointercancel',function(e){try{window.__tapLog.push({t:new Date().toISOString(),type:'pointercancel'});localStorage.setItem('mylife-taplog',JSON.stringify(window.__tapLog.slice(-50)))}catch(err){}},true);
 window.addEventListener('error',function(e){try{window.__tapLog.push({t:new Date().toISOString(),type:'error',msg:String(e.message||'').slice(0,80)});localStorage.setItem('mylife-taplog',JSON.stringify(window.__tapLog.slice(-50)))}catch(err){}});
+
+document.addEventListener('pointerdown',function(e){try{var el=document.elementFromPoint(e.clientX,e.clientY);window.__tapLog.push({type:'pointerdown',target:e.target.tagName+'.'+(e.target.className||''),hit:el?el.tagName+'.'+(el.className||''):'なし'});localStorage.setItem('mylife-taplog',JSON.stringify(window.__tapLog.slice(-50)))}catch(err){}},true);
