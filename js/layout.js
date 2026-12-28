@@ -80,7 +80,7 @@ const HOME_APPS=[["schedule","📅","予定","#ffe1e1"],["meal","🍚","食事",
 const HOME_ICON_SIZES={"1x1":[1,1],"1x2":[2,1],"2x2":[2,2]};
 function homeIconPlacement(layout){
  const cols=4,rows=layout.maxRows||3,grid=Array.from({length:rows},()=>Array(cols).fill(null)),seen=new Set(),place={};
- for(const x of layout.apps.filter(v=>v.visible)){
+ const _ao2=window._presetAppOrder||[];for(const x of layout.apps.filter(v=>v.visible).sort((a,b)=>(_ao2.indexOf(a.id)<0?99:_ao2.indexOf(a.id))-(_ao2.indexOf(b.id)<0?99:_ao2.indexOf(b.id)))){
   const f=typeof folderOf==="function"?folderOf(x.id):null;
   const key=f?"folder:"+f.id:x.id;
   if(seen.has(key))continue;seen.add(key);
