@@ -185,7 +185,7 @@ function renderDrawer(){
 /* v10.3.12: シート／メニューが開いている間だけ背景スクロールを止める */
 function syncSheetScrollLock(){
  const app=$("app");
- const open=!!(ui.drawerOpen||(app&&app.querySelector&&app.querySelector(".app-sheet:not(.heso-sheet),.mm-overlay,.photoviewer")));
+ const open=!!(ui.drawerOpen||(app&&app.querySelector&&app.querySelector(".app-sheet:not(.heso-sheet),.mm-overlay,.photoviewer,.vault-edit")));
  const fullSheet=!!(ui.quickAdd||ui.finBalanceOpen||ui.folderOpen||ui.dupCheck||(app&&app.querySelector&&app.querySelector(".app-sheet.fin-full,.app-sheet.sched-full,.app-sheet.full-select,.quickadd-full,#fin-balance-panel,details.acc.fin-page[open]")));
  if(document.documentElement&&document.documentElement.classList)document.documentElement.classList.toggle("full-sheet-open",fullSheet);
  if(document.documentElement&&document.documentElement.classList)document.documentElement.classList.toggle("sheet-open",open);
