@@ -650,7 +650,7 @@ function vaultEditHTML(){
   +'<label class="vault-name"><span>名前</span><input id="v-service" placeholder="サービス名" value="'+esc(x.service||"")+'"></label>'
   +'<div class="vault-form-card">'
   +'<label class="vault-field"><span>ID</span><input id="v-user" placeholder="メールアドレス・電話番号など" value="'+esc(x.userId||"")+'"></label>'
-  +'<label class="vault-field"><span>パスワード</span><span class="vault-pass-row"><input id="v-pass" placeholder="自分で入力 ／ 自動で作る" value="'+esc(x.password||"")+'"><button type="button" class="vault-wand" aria-label="パスワードを生成" onclick="document.getElementById(\'v-pass\').value=vaultGen(16,true)">🪄</button></span></label>'
+  +'<label class="vault-field"><span>パスワード</span><span class="vault-pass-row"><input type="password" id="v-pass" placeholder="自分で入力 ／ 自動で作る" value="'+esc(x.password||"")+'"><button type="button" class="vault-wand" aria-label="パスワードを生成" onclick="document.getElementById(\'v-pass\').value=vaultGen(16,true)">🪄</button><button type="button" class="vault-eye" aria-label="表示切替" onclick="vaultEye(\'v-pass\')">👁</button></span></label>'
   +'<input type="hidden" id="v-url" value="'+esc(x.url||"")+'"><input type="hidden" id="v-memo" value="'+esc(x.memo||"")+'">'
   +'</div>'
   +'<button type="button" class="vault-add-field" onclick="vaultCollect();ui.vaultPick=\'field\';render()">＋ 項目を追加</button>'
