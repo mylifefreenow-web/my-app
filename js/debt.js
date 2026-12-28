@@ -296,7 +296,7 @@ function debtHTML(){
  h+=pays.length?pays.map(p=>'<div class="row rowtap" onclick="editDebtPayment(\''+p.id+'\')"><span class="grow u-tal" ><b>'+yen(p.amount)+'</b><small>'
    +dateLabel(p.date)+(p.memo?"／"+esc(p.memo):"")
    +'</small></span><span class="chev">›</span></div>').join("")
-  :emptyHTML("まだ返済の記録がありません。");
+  :'<div class="card"><p class="muted">まだ返済の記録がありません。</p><button type="button" class="btn primary full" onclick="openDebtAdd()">返済を記録する</button></div>';
  h+='</div>';
  return h+(ui.debtFormOpen?debtSheetHTML():"");
 }

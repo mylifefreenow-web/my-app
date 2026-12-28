@@ -1329,7 +1329,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['カテゴリ履歴シート','finance',()=>{const c=data.expenseCats[0];if(!c)return 'skip';ui.finCatId=c.id;ui.finCatType='expense';ui.finCatPeriod='month';render()},()=>{ui.finCatId=null;render()}],
    ['配置を選ぶシート','home',()=>{ui.presetList=true;render()},()=>{ui.presetList=false;render()}],
    ['朝の確認リストシート','home',()=>{ui.morningOpen=true;render()},()=>{ui.morningOpen=false;render()}],
-   ['借入入力シート','finance',()=>{ui.finTab='debt';openDebtAdd()},()=>{ui.debtFormOpen=false;ui.debtForm=null;render()}]
+   ['借入入力シート','finance',()=>{ui.finTab='debt';openDebtAdd()},()=>{ui.debtFormOpen=false;ui.debtForm=null;ui.finTab='money';render()}]
  ];
  const tapExceptions=[['input[type=checkbox],input[type=radio]','チェック/ラジオはラベル行で押す前提'],['input[type=range]','スライダーはつまみ操作']];
  const fontExceptions=[['.navbadge,.drawer-badge,.ios-badge,.menubadge,.progbadge,.setbadge,.mm-save-badge','バッジ数字は読む文字の例外']];
@@ -1579,6 +1579,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    measure(mode+'/'+sc,null);
   }
   for(const [name,base,open,close] of sheets){
+   if(name!=='借入入力シート')ui.finTab='money';
    go(base);await wait();
    let __opened;try{__opened=open()}catch(e){fails.push(mode+'/'+name+': シートを開けない '+(e&&e.message||e));continue}
     if(__opened==='skip'){warns.push(mode+'/'+name+': 対象データがないため未測定（実機に記録がある状態で再実行）');continue}
