@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#f2f2f7">
+<title>トルミル風 オフライン動画</title>
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%20%22%E3%82%AA%E3%83%95%E3%83%A9%E3%82%A4%E3%83%B3%E5%8B%95%E7%94%BB%22%2C%20%22short_name%22%3A%20%22%E3%82%AA%E3%83%95%E3%83%A9%E3%82%A4%E3%83%B3%E5%8B%95%E7%94%BB%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22background_color%22%3A%20%22%23f2f2f7%22%2C%20%22theme_color%22%3A%20%22%23f2f2f7%22%2C%20%22icons%22%3A%20%5B%5D%7D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2722%27%20fill%3D%27%23007aff%27/%3E%3Cpath%20d%3D%27M38%2028%20L74%2050%20L38%2072%20Z%27%20fill%3D%27%23fff%27/%3E%3C/svg%3E">
+<style>
+[hidden]{display:none!important}
+:root{
+  --bg:#f2f2f7; --card:#fff; --text:#000; --sub:#6e6e73; --faint:#aeaeb2;
+  --blue:#007aff; --tint:#e8f1fe; --fill:#e9e9ee; --sep:rgba(60,60,67,.16);
+  --red:#ff3b30; --radius:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;color:var(--text);background:var(--bg);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  padding-bottom:calc(64px + env(safe-area-inset-bottom));
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:active{opacity:.55}
+
+/* ヘッダー：大きなタイトル＋すりガラス */
+header{
+  position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background:rgba(242,242,247,.82);backdrop-filter:blur(20px) saturate(180%);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  border-bottom:.5px solid var(--sep);
+}
+.logo{
+  width:40px;height:40px;border-radius:10px;flex:0 0 auto;
+  background:var(--blue);color:#fff;display:grid;place-items:center;font-size:17px;
+}
+h1{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.15}
+header p{margin:1px 0 0;color:var(--sub);font-size:13px}
+.ghost{margin-left:auto;color:var(--blue);font-weight:600;font-size:16px;min-height:44px;padding:0 4px}
+
+main{max-width:720px;margin:auto;padding:16px 16px 8px}
+.tab{display:none}.tab.on{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* 白カード */
+.card{background:var(--card);border-radius:var(--radius);padding:16px;margin:0 0 20px}
+.card>label{font-size:15px;font-weight:600}
+h2{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:0}
+h3{font-size:15px;font-weight:700;margin:18px 0 8px}
+.head{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px;min-height:32px}
+.card .head{margin:0 0 6px}
+.hint,.muted{color:var(--sub);font-size:13px;line-height:1.55}
+.hint{margin:10px 2px 0}
+.muted{font-size:14px}
+
+/* 入力・ボタン：青は文字色、塗りは淡いティント */
+.row{display:flex;gap:8px;margin-top:10px;align-items:stretch}
+input,select{
+  font-size:16px;border:0;border-radius:10px;padding:11px 12px;
+  background:var(--fill);min-width:0;outline:none;appearance:none;-webkit-appearance:none;
+}
+input:focus{box-shadow:0 0 0 2px var(--blue)}
+input::placeholder{color:var(--faint)}
+#url,#search{flex:1}
+#search{border-radius:10px;padding-left:14px}
+.primary{
+  background:var(--tint);color:var(--blue);font-weight:700;font-size:16px;
+  border-radius:10px;padding:10px 16px;min-height:44px;white-space:nowrap;
+}
+.primary.small{font-size:15px;padding:7px 12px;min-height:36px;border-radius:99px}
+.ghost2{
+  background:var(--fill);color:var(--text);font-weight:600;font-size:15px;
+  border-radius:10px;padding:10px 14px;min-height:44px;
+}
+.link{color:var(--blue);font-size:16px;padding:6px 2px;min-height:36px}
+.wide{width:100%;margin-top:16px}
+.fileBtn{
+  flex:1;text-align:center;background:var(--fill);color:var(--blue);font-weight:600;font-size:15px;
+  border-radius:10px;padding:12px;cursor:pointer;display:grid;place-items:center;min-height:44px;
+}
+.toolbar{display:flex;gap:8px;margin-bottom:20px}
+.toolbar select{color:var(--blue);font-weight:600}
+
+/* グループ化リスト（白い塊＋細い区切り線） */
+.list{background:var(--card);border-radius:var(--radius);overflow:hidden;margin-bottom:20px}
+.card .list{background:none;border-radius:0;margin-bottom:0}
+.list.empty{background:none;color:var(--sub);font-size:15px;padding:6px 2px 14px}
+.card .list.empty{padding-bottom:2px}
+.item{
+  display:flex;gap:12px;align-items:center;padding:10px 14px;min-height:64px;
+  border-bottom:.5px solid var(--sep);
+}
+.item:last-child{border-bottom:0}
+.card .item{padding-left:0;padding-right:0}
+.thumb{
+  width:48px;height:48px;border-radius:10px;flex:0 0 auto;overflow:hidden;
+  background:var(--blue);color:#fff;display:grid;place-items:center;font-size:20px;
+}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.meta{flex:1;min-width:0}
+.title{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{color:var(--sub);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item>button{
+  color:var(--blue);font-size:17px;min-width:44px;min-height:44px;
+  display:grid;place-items:center;border-radius:10px;flex:0 0 auto;
+}
+.progress{height:4px;background:var(--fill);border-radius:99px;overflow:hidden;margin-top:7px}
+.progress i{display:block;height:100%;background:var(--blue);border-radius:99px}
+
+/* フォルダ：3列の白カード */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}
+.folder{
+  background:var(--card);border-radius:var(--radius);padding:16px 8px 13px;
+  text-align:center;cursor:pointer;border:2px solid transparent;
+}
+.folder .ic{font-size:30px;line-height:1.2}
+.folder b{display:block;font-size:14px;font-weight:600;margin-top:5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.folder .sub{margin-top:1px}
+.folder.on{border-color:var(--blue)}
+
+/* プレーヤー */
+#stage{
+  background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9;
+  display:grid;place-items:center;color:#fff;
+}
+video,#ytWrap,#ytWrap iframe{width:100%;height:100%;border:0;display:block}
+video{object-fit:contain;background:#000}
+#noMedia{color:#aeaeb2;font-size:15px}
+.playerCard h2{margin-top:14px;font-size:19px}
+.playerCard .muted{margin:3px 0 0}
+.controls{display:flex;gap:10px;justify-content:center;align-items:center;margin:16px 0 4px;flex-wrap:wrap}
+.controls button{
+  width:52px;height:52px;border-radius:50%;background:var(--fill);
+  font-size:19px;display:grid;place-items:center;color:var(--text);
+}
+.controls .big{width:64px;height:64px;background:var(--tint);color:var(--blue);font-size:24px}
+.controls .on{color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}
+.playerCard .row{align-items:center}
+.playerCard .row label{font-size:15px;color:var(--sub);display:flex;align-items:center;gap:8px}
+.playerCard .row .ghost2{margin-left:auto}
+
+/* 下部タブバー */
+nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);
+  background:rgba(249,249,249,.88);backdrop-filter:blur(20px) saturate(180%);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  border-top:.5px solid var(--sep);padding-bottom:env(safe-area-inset-bottom);
+}
+nav button{
+  display:flex;flex-direction:column;align-items:center;gap:1px;
+  color:#8e8e93;font-size:21px;line-height:1.25;padding:7px 0 5px;min-height:52px;
+}
+nav button span{font-size:10px;font-weight:500}
+nav button.on{color:var(--blue)}
+
+/* シート・トースト */
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:10;display:grid;align-items:end}
+#sheet[hidden]{display:none}
+.sheetCard{
+  background:var(--bg);border-radius:20px 20px 0 0;padding:10px 16px calc(16px + env(safe-area-inset-bottom));
+  max-height:84vh;overflow:auto;
+}
+.sheetCard::before{
+  content:"";display:block;width:36px;height:5px;border-radius:99px;
+  background:var(--faint);margin:2px auto 12px;
+}
+.sheetCard h3:first-of-type{margin-top:6px}
+#sheetTitle{font-size:18px;font-weight:800;margin:0 2px 6px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sheetBody .list{margin-bottom:4px}
+#sheetBody .list>button{
+  width:100%;text-align:left;background:var(--card);font-size:16px;
+  padding:13px 14px;min-height:50px;border-bottom:.5px solid var(--sep);
+}
+#sheetBody .list>button:first-child{border-radius:var(--radius) var(--radius) 0 0}
+#sheetBody .list>button:last-child{border-radius:0 0 var(--radius) var(--radius);border-bottom:0}
+#sheetBody .list>button:only-child{border-radius:var(--radius)}
+#toast{
+  position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));
+  transform:translateX(-50%);background:rgba(28,28,30,.92);color:#fff;
+  font-size:15px;font-weight:600;padding:11px 18px;border-radius:99px;z-index:20;
+  max-width:88vw;text-align:center;
+}
+#toast[hidden]{display:none}
+
+/* ダーク */
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#000; --card:#1c1c1e; --text:#fff; --sub:#98989f; --faint:#636366;
+    --blue:#0a84ff; --tint:#0a2a4d; --fill:#2c2c2e; --sep:rgba(84,84,88,.55);
+  }
+  header{background:rgba(0,0,0,.72)}
+  nav{background:rgba(22,22,24,.88)}
+  nav button{color:#8e8e93}
+  #toast{background:rgba(242,242,247,.94);color:#000}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">▶</div>
+  <div><h1>オフライン動画</h1><p id="sub">保存して、どこでも再生</p></div>
+  <button id="installBtn" class="ghost" hidden>追加</button>
+</header>
+
+<main>
+  <section id="tab-home" class="tab on">
+    <div class="card">
+      <label for="url">URLを貼る</label>
+      <div class="row">
+        <input id="url" type="url" inputmode="url" placeholder="https://… .mp4 / .mp3 / YouTubeリンク">
+        <button id="addUrl" class="primary">保存</button>
+      </div>
+      <p class="hint">直接メディア（mp4/mp3等）は端末に保存してオフライン再生。YouTubeリンクは埋め込み再生用に保存します（抽出ダウンロードはしません）。</p>
+      <div class="row">
+        <label class="fileBtn">端末から取り込む<input id="fileInput" type="file" accept="video/*,audio/*" multiple hidden></label>
+        <button id="pasteBtn" class="ghost2">貼り付け</button>
+      </div>
+    </div>
+
+    <div class="card" id="historyCard">
+      <div class="head"><h2>ダウンロード履歴</h2><button id="clearHistory" class="link">消す</button></div>
+      <div id="history" class="list empty">まだありません</div>
+    </div>
+
+    <div class="card">
+      <div class="head"><h2>最近のファイル</h2><button class="link" data-go="files">すべて見る</button></div>
+      <div id="recent" class="list empty">まだありません</div>
+    </div>
+  </section>
+
+  <section id="tab-files" class="tab">
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="検索">
+      <select id="sort"><option value="new">新しい順</option><option value="old">古い順</option><option value="name">名前順</option><option value="size">容量順</option></select>
+    </div>
+    <div class="head"><h2>フォルダ</h2><button id="newFolder" class="primary small">＋ フォルダ</button></div>
+    <div id="folders" class="grid"></div>
+    <div class="head"><h2 id="filesTitle">すべてのファイル</h2><span id="usage" class="muted"></span></div>
+    <div id="files" class="list empty">まだありません</div>
+  </section>
+
+  <section id="tab-playlists" class="tab">
+    <div class="head"><h2>プレイリスト</h2><button id="newPlaylist" class="primary small">＋ 作成</button></div>
+    <div id="playlists" class="list empty">まだありません</div>
+    <div id="playlistDetail"></div>
+  </section>
+
+  <section id="tab-player" class="tab">
+    <div class="card playerCard">
+      <div id="stage">
+        <video id="video" controls playsinline webkit-playsinline></video>
+        <div id="ytWrap" hidden></div>
+        <div id="noMedia">ファイルを選んで再生</div>
+      </div>
+      <h2 id="nowTitle">未選択</h2>
+      <p id="nowMeta" class="muted"></p>
+      <div class="controls">
+        <button id="prevBtn">⏮</button>
+        <button id="playBtn" class="primary big">▶</button>
+        <button id="nextBtn">⏭</button>
+        <button id="pipBtn">小窓</button>
+        <button id="loopBtn">🔁</button>
+        <button id="shuffleBtn">🔀</button>
+      </div>
+      <div class="row">
+        <label>速度 <select id="rate"><option>0.5</option><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>2</option></select></label>
+        <button id="sleepBtn" class="ghost2">スリープ 30分</button>
+      </div>
+      <p class="hint">バックグラウンド再生は音声／対応ブラウザで有効。小窓は対応端末でピクチャ・イン・ピクチャを使います。</p>
+    </div>
+    <div class="card"><h2>再生キュー</h2><div id="queue" class="list empty">空です</div></div>
+  </section>
+</main>
+
+<nav>
+  <button data-tab="home" class="on">🏠<span>ホーム</span></button>
+  <button data-tab="files">📁<span>ファイル</span></button>
+  <button data-tab="playlists">🎵<span>リスト</span></button>
+  <button data-tab="player">▶<span>再生</span></button>
+</nav>
+
+<div id="sheet" hidden><div class="sheetCard"><h3 id="sheetTitle"></h3><div id="sheetBody"></div><button id="sheetClose" class="ghost2 wide">閉じる</button></div></div>
+<div id="toast" hidden></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtSize=n=>{if(!n)return'0 B';const u=['B','KB','MB','GB'];let i=0;while(n>=1024&&i<3){n/=1024;i++}return n.toFixed(i?1:0)+' '+u[i]};
+const fmtDate=t=>new Date(t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;setTimeout(()=>t.hidden=true,2200)}
+
+/* IndexedDB */
+let db;
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('offline-video',1);
+ r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('files',{keyPath:'id'});d.createObjectStore('folders',{keyPath:'id'});d.createObjectStore('playlists',{keyPath:'id'});d.createObjectStore('history',{keyPath:'id'})};
+ r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>rej(r.error)})}
+function tx(store,mode,fn){return new Promise((res,rej)=>{const t=db.transaction(store,mode),s=t.objectStore(store),q=fn(s);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+const getAll=s=>tx(s,'readonly',o=>o.getAll());
+const put=(s,v)=>tx(s,'readwrite',o=>o.put(v));
+const del=(s,id)=>tx(s,'readwrite',o=>o.delete(id));
+const clearStore=s=>tx(s,'readwrite',o=>o.clear());
+
+let files=[],folders=[],playlists=[],history=[],currentFolder='all',queue=[],qIndex=-1,loop=false,shuffle=false,sleepTimer=null,objectUrl=null;
+
+function ytId(url){try{const u=new URL(url);if(u.hostname.includes('youtu.be'))return u.pathname.slice(1);if(u.hostname.includes('youtube.com')){if(u.pathname.startsWith('/shorts/'))return u.pathname.split('/')[2];return u.searchParams.get('v')}}catch(e){}return null}
+function isDirectMedia(url){return /\.(mp4|m4v|mov|webm|mp3|m4a|aac|wav|ogg)(\?|#|$)/i.test(url)}
+
+async function refresh(){
+ [files,folders,playlists,history]=await Promise.all([getAll('files'),getAll('folders'),getAll('playlists'),getAll('history')]);
+ files.sort((a,b)=>b.createdAt-a.createdAt);history.sort((a,b)=>b.createdAt-a.createdAt);
+ renderAll();
+}
+function fileIcon(f){return f.kind==='youtube'?'▶':(f.type||'').startsWith('audio')?'🎵':'🎬'}
+function fileItem(f){
+ const folder=folders.find(x=>x.id===f.folderId);
+ return `<div class="item"><div class="thumb">${f.thumb?`<img src="${f.thumb}" alt="">`:fileIcon(f)}</div>
+ <div class="meta"><div class="title">${esc(f.name)}</div><div class="sub">${f.kind==='youtube'?'YouTube（オンライン）':fmtSize(f.size)} ・ ${fmtDate(f.createdAt)}${folder?' ・ 📁'+esc(folder.name):''}</div></div>
+ <button data-play="${f.id}" aria-label="再生">▶</button><button data-menu="${f.id}" aria-label="メニュー">…</button></div>`;
+}
+function bindItems(root){
+ root.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>playById(b.dataset.play));
+ root.querySelectorAll('[data-menu]').forEach(b=>b.onclick=()=>fileMenu(b.dataset.menu));
+}
+function renderAll(){
+ $('#recent').innerHTML=files.slice(0,5).map(fileItem).join('')||'まだありません';
+ $('#recent').classList.toggle('empty',!files.length);bindItems($('#recent'));
+ $('#history').innerHTML=history.slice(0,10).map(h=>`<div class="item"><div class="meta"><div class="title">${esc(h.name)}</div><div class="sub">${esc(h.status)} ${h.total?fmtSize(h.loaded)+' / '+fmtSize(h.total):''}</div>${h.status==='ダウンロード中'?`<div class="progress"><i style="width:${h.total?Math.round(h.loaded/h.total*100):0}%"></i></div>`:''}</div></div>`).join('')||'まだありません';
+ $('#history').classList.toggle('empty',!history.length);
+ const all={id:'all',name:'すべて',icon:'🗂'},none={id:'none',name:'未分類',icon:'📄'};
+ $('#folders').innerHTML=[all,none,...folders].map(f=>`<div class="folder ${currentFolder===f.id?'on':''}" data-folder="${f.id}"><div class="ic">${f.icon||'📁'}</div><b>${esc(f.name)}</b><div class="sub">${f.id==='all'?files.length:files.filter(x=>(x.folderId||'none')===f.id).length}件</div></div>`).join('');
+ $$('#folders [data-folder]').forEach(el=>el.onclick=()=>{currentFolder=el.dataset.folder;renderAll()});
+ let list=files.filter(f=>currentFolder==='all'||(f.folderId||'none')===currentFolder);
+ const q=$('#search').value.trim().toLowerCase();if(q)list=list.filter(f=>f.name.toLowerCase().includes(q));
+ const sort=$('#sort').value;
+ list=[...list].sort((a,b)=>sort==='old'?a.createdAt-b.createdAt:sort==='name'?a.name.localeCompare(b.name,'ja'):sort==='size'?(b.size||0)-(a.size||0):b.createdAt-a.createdAt);
+ $('#filesTitle').textContent=currentFolder==='all'?'すべてのファイル':(folders.find(f=>f.id===currentFolder)?.name||'未分類');
+ $('#usage').textContent='合計 '+fmtSize(files.reduce((s,f)=>s+(f.size||0),0));
+ $('#files').innerHTML=list.map(fileItem).join('')||'まだありません';$('#files').classList.toggle('empty',!list.length);bindItems($('#files'));
+ $('#playlists').innerHTML=playlists.map(p=>`<div class="item"><div class="thumb">🎵</div><div class="meta"><div class="title">${esc(p.name)}</div><div class="sub">${p.fileIds.length}件</div></div><button data-pl="${p.id}">開く</button><button data-plplay="${p.id}">▶</button></div>`).join('')||'まだありません';
+ $('#playlists').classList.toggle('empty',!playlists.length);
+ $$('#playlists [data-pl]').forEach(b=>b.onclick=()=>showPlaylist(b.dataset.pl));
+ $$('#playlists [data-plplay]').forEach(b=>b.onclick=()=>{const p=playlists.find(x=>x.id===b.dataset.plplay);if(p&&p.fileIds.length){queue=[...p.fileIds];playById(queue[0],0)}});
+ renderQueue();
+}
+function renderQueue(){
+ $('#queue').innerHTML=queue.map((id,i)=>{const f=files.find(x=>x.id===id);return f?`<div class="item"><div class="meta"><div class="title">${i===qIndex?'▶ ':''}${esc(f.name)}</div></div><button data-q="${i}">再生</button></div>`:''}).join('')||'空です';
+ $('#queue').classList.toggle('empty',!queue.length);
+ $$('#queue [data-q]').forEach(b=>b.onclick=()=>playById(queue[+b.dataset.q],+b.dataset.q));
+}
+function showPlaylist(id){
+ const p=playlists.find(x=>x.id===id);if(!p)return;
+ $('#playlistDetail').innerHTML=`<div class="card"><div class="head"><h2>${esc(p.name)}</h2><button class="link" id="delPl">削除</button></div>${p.fileIds.map(fid=>files.find(f=>f.id===fid)).filter(Boolean).map(fileItem).join('')||'<p class="muted">空です。ファイルの … から追加できます。</p>'}</div>`;
+ bindItems($('#playlistDetail'));
+ $('#delPl').onclick=async()=>{if(confirm('プレイリストを削除しますか？')){await del('playlists',id);$('#playlistDetail').innerHTML='';refresh()}};
+}
+function sheet(title,html){$('#sheetTitle').textContent=title;$('#sheetBody').innerHTML=html;$('#sheet').hidden=false}
+function closeSheet(){$('#sheet').hidden=true}
+$('#sheetClose').onclick=closeSheet;$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+
+function fileMenu(id){
+ const f=files.find(x=>x.id===id);if(!f)return;
+ sheet(f.name,`
+  <div class="row"><button id="mRename" class="ghost2" style="flex:1">名前を変更</button><button id="mDelete" class="ghost2" style="flex:1;color:#ff3b30">削除</button></div>
+  <h3>フォルダへ移動</h3><div class="list">${[{id:'none',name:'未分類'},...folders].map(x=>`<button data-move="${x.id}">${esc(x.name)}</button>`).join('')}</div>
+  <h3>プレイリストへ追加</h3><div class="list">${playlists.map(p=>`<button data-addpl="${p.id}">${esc(p.name)}</button>`).join('')||'<p class="muted">プレイリストがありません</p>'}</div>`);
+ $('#mRename').onclick=async()=>{const n=prompt('新しい名前',f.name);if(n){f.name=n;await put('files',f);closeSheet();refresh()}};
+ $('#mDelete').onclick=async()=>{if(confirm('削除しますか？')){await del('files',id);closeSheet();refresh();toast('削除しました')}};
+ $$('#sheetBody [data-move]').forEach(b=>b.onclick=async()=>{f.folderId=b.dataset.move==='none'?null:b.dataset.move;await put('files',f);closeSheet();refresh();toast('移動しました')});
+ $$('#sheetBody [data-addpl]').forEach(b=>b.onclick=async()=>{const p=playlists.find(x=>x.id===b.dataset.addpl);if(p&&!p.fileIds.includes(id)){p.fileIds.push(id);await put('playlists',p)}closeSheet();refresh();toast('追加しました')});
+}
+
+async function addHistory(h){await put('history',h);history=[h,...history.filter(x=>x.id!==h.id)];renderAll()}
+async function downloadUrl(url){
+ const yid=ytId(url);
+ if(yid){
+   const f={id:uid(),name:'YouTube '+yid,kind:'youtube',youtubeId:yid,url,size:0,type:'video/youtube',folderId:currentFolder!=='all'&&currentFolder!=='none'?currentFolder:null,createdAt:Date.now(),thumb:`https://i.ytimg.com/vi/${yid}/hqdefault.jpg`};
+   await put('files',f);await addHistory({id:uid(),name:f.name,status:'保存済み（埋め込み再生）',loaded:0,total:0,createdAt:Date.now()});refresh();toast('保存しました');return;
+ }
+ if(!isDirectMedia(url)){alert('直接メディアURL（.mp4/.mp3等）かYouTubeリンクを入れてください。Webページからの抽出はしません。');return}
+ const name=decodeURIComponent(url.split('/').pop().split(/[?#]/)[0]||'media');
+ const h={id:uid(),name,status:'ダウンロード中',loaded:0,total:0,createdAt:Date.now()};await addHistory(h);
+ try{
+   const res=await fetch(url);if(!res.ok)throw new Error('HTTP '+res.status);
+   h.total=+res.headers.get('content-length')||0;
+   const reader=res.body.getReader(),chunks=[];
+   while(true){const{done,value}=await reader.read();if(done)break;chunks.push(value);h.loaded+=value.length;await put('history',h);history=history.map(x=>x.id===h.id?h:x);renderAll()}
+   const type=res.headers.get('content-type')||(name.endsWith('.mp3')?'audio/mpeg':'video/mp4');
+   const blob=new Blob(chunks,{type});
+   await put('files',{id:uid(),name,kind:'file',blob,size:blob.size,type,folderId:currentFolder!=='all'&&currentFolder!=='none'?currentFolder:null,createdAt:Date.now()});
+   h.status='完了';h.total=blob.size;h.loaded=blob.size;await put('history',h);refresh();toast('保存しました');
+ }catch(e){h.status='失敗: '+e.message+'（CORS等の可能性）';await put('history',h);refresh();alert('ダウンロードできませんでした。相手サイトが許可していない（CORS）可能性があります。端末から取り込む方法も使えます。')}
+}
+async function importFiles(list){
+ for(const file of list){
+   await put('files',{id:uid(),name:file.name,kind:'file',blob:file,size:file.size,type:file.type,folderId:currentFolder!=='all'&&currentFolder!=='none'?currentFolder:null,createdAt:Date.now()});
+   await addHistory({id:uid(),name:file.name,status:'取り込み完了',loaded:file.size,total:file.size,createdAt:Date.now()});
+ }
+ refresh();toast('取り込みました');
+}
+
+function goTab(name){$$('.tab').forEach(t=>t.classList.toggle('on',t.id==='tab-'+name));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===name))}
+$$('nav button').forEach(b=>b.onclick=()=>goTab(b.dataset.tab));
+$$('[data-go]').forEach(b=>b.onclick=()=>goTab(b.dataset.go));
+
+async function playById(id,index){
+ const f=files.find(x=>x.id===id);if(!f)return;
+ if(index===undefined){if(!queue.includes(id))queue=[id];qIndex=queue.indexOf(id)}else qIndex=index;
+ goTab('player');$('#nowTitle').textContent=f.name;
+ $('#nowMeta').textContent=f.kind==='youtube'?'YouTube埋め込み（オンライン）':fmtSize(f.size)+' ・ オフライン再生可';
+ const v=$('#video');
+ if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}
+ if(f.kind==='youtube'){
+   v.pause();v.hidden=true;$('#noMedia').hidden=true;$('#ytWrap').hidden=false;
+   $('#ytWrap').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(f.youtubeId)}?playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+ }else{
+   $('#ytWrap').hidden=true;$('#ytWrap').innerHTML='';$('#noMedia').hidden=true;v.hidden=false;
+   objectUrl=URL.createObjectURL(f.blob);v.src=objectUrl;v.playbackRate=+$('#rate').value;v.loop=loop;
+   try{await v.play()}catch(e){}
+   if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:f.name,artist:'オフライン動画'});
+     navigator.mediaSession.setActionHandler('play',()=>v.play());navigator.mediaSession.setActionHandler('pause',()=>v.pause());
+     navigator.mediaSession.setActionHandler('nexttrack',()=>step(1));navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1));}
+ }
+ renderQueue();
+}
+function step(d){
+ if(!queue.length)return;
+ let n=shuffle?Math.floor(Math.random()*queue.length):qIndex+d;
+ if(n<0)n=queue.length-1;if(n>=queue.length)n=0;
+ playById(queue[n],n);
+}
+$('#prevBtn').onclick=()=>step(-1);$('#nextBtn').onclick=()=>step(1);
+$('#playBtn').onclick=()=>{const v=$('#video');if(v.hidden){toast('YouTubeは画面内で再生してね');return}v.paused?v.play():v.pause()};
+$('#video').addEventListener('play',()=>$('#playBtn').textContent='⏸');
+$('#video').addEventListener('pause',()=>$('#playBtn').textContent='▶');
+$('#video').addEventListener('ended',()=>{if(!loop&&queue.length>1)step(1)});
+$('#loopBtn').onclick=e=>{loop=!loop;$('#video').loop=loop;e.currentTarget.classList.toggle('on',loop)};
+$('#shuffleBtn').onclick=e=>{shuffle=!shuffle;e.currentTarget.classList.toggle('on',shuffle)};
+$('#rate').onchange=e=>{$('#video').playbackRate=+e.target.value};
+$('#pipBtn').onclick=async()=>{const v=$('#video');try{if(document.pictureInPictureElement)await document.exitPictureInPicture();else if(v.requestPictureInPicture)await v.requestPictureInPicture();else if(v.webkitSetPresentationMode)v.webkitSetPresentationMode('picture-in-picture');else toast('この端末では小窓未対応')}catch(e){toast('小窓にできませんでした')}};
+$('#sleepBtn').onclick=()=>{clearTimeout(sleepTimer);sleepTimer=setTimeout(()=>$('#video').pause(),30*60*1000);toast('30分後に停止します')};
+
+$('#addUrl').onclick=()=>{const u=$('#url').value.trim();if(u){downloadUrl(u);$('#url').value=''}};
+$('#url').addEventListener('keydown',e=>{if(e.key==='Enter')$('#addUrl').click()});
+$('#pasteBtn').onclick=async()=>{try{$('#url').value=await navigator.clipboard.readText()}catch(e){toast('貼り付けできませんでした')}};
+$('#fileInput').onchange=e=>importFiles([...e.target.files]);
+$('#clearHistory').onclick=async()=>{await clearStore('history');refresh()};
+$('#search').oninput=renderAll;$('#sort').onchange=renderAll;
+$('#newFolder').onclick=async()=>{const n=prompt('フォルダ名');if(n){await put('folders',{id:uid(),name:n,icon:'📁',createdAt:Date.now()});refresh()}};
+$('#newPlaylist').onclick=async()=>{const n=prompt('プレイリスト名');if(n){await put('playlists',{id:uid(),name:n,fileIds:[],createdAt:Date.now()});refresh()}};
+
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('#installBtn').hidden=false});
+$('#installBtn').onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;$('#installBtn').hidden=true}};
+/* 単体ファイル版: Service Workerは別ファイル必須のため登録しない。保存データはIndexedDBに残る。 */
+openDB().then(refresh).catch(e=>{document.body.insertAdjacentHTML('beforeend','<p style="padding:16px">保存領域を開けませんでした: '+esc(e.message)+'</p>')});
+</script>
+</body>
+</html>
