@@ -34,3 +34,13 @@ countOtherAccess();initFromIDB();
 document.addEventListener('touchstart',e=>{const b=e.target.closest&&e.target.closest('.todo-addbtn');if(!b)return;b._dragY=e.touches[0].clientY;b._dragTop=b.getBoundingClientRect().top},{passive:true});
 document.addEventListener('touchmove',e=>{const b=e.target.closest&&e.target.closest('.todo-addbtn');if(!b||b._dragY==null)return;const dy=e.touches[0].clientY-b._dragY;if(Math.abs(dy)>8){b.style.transform='translateY('+dy+'px)';b._dragged=true}},{passive:true});
 document.addEventListener('touchend',e=>{const b=e.target.closest&&e.target.closest('.todo-addbtn');if(b&&b._dragged){e.preventDefault();b._dragged=false}if(b)b._dragY=null},{passive:false});
+
+window.__tapLog=[];
+document.addEventListener('click',function(e){
+  try{
+    var el=document.elementFromPoint(e.clientX,e.clientY);
+    window.__tapLog.push({t:new Date().toISOString(),x:e.clientX,y:e.clientY,target:(e.target.tagName+'.'+(e.target.className||'')),hit:el?(el.tagName+'.'+(el.className||'')):'なし',text:(e.target.innerText||'').slice(0,30)});
+    if(window.__tapLog.length>50)window.__tapLog.shift();
+  }catch(err){window.__tapLog.push({error:String(err)})}
+},true);
+window.tapLogText=function(){return window.__tapLog.map(function(r){return JSON.stringify(r)}).join('\n')};
