@@ -439,7 +439,7 @@ function purgeSched(id){
 /* パスワード保管庫（予備用）。中身はマスターパスで暗号化して保存する。
    テスト中はマスター未設定（null）でも入れる。 */
 let _vaultKey=null,_vaultItems=null,_vaultCats=null,_vaultFail=0,_vaultWaitUntil=0;
-const VAULT_DEFAULT_CATS=["銀行","カード・決済","SNS","ショッピング","通信・電話","飲食店・店舗","公共・行政","サブスク・娯楽","その他"];
+const VAULT_DEFAULT_CATS=["銀行","SNS","ショッピング","通信・電話","飲食店・店舗","公共・行政","サブスク・娯楽","カード・決済","その他"];
 function vaultB64(buf){return btoa(String.fromCharCode(...new Uint8Array(buf)))}
 function vaultUnb64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
 async function vaultDerive(master,salt){
@@ -469,7 +469,7 @@ async function vaultUnlock(master){
   _vaultKey=await vaultDerive(master,vaultUnb64(data.vault.salt));
   const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:vaultUnb64(data.vault.iv)},_vaultKey,vaultUnb64(data.vault.cipher));
   const obj=JSON.parse(new TextDecoder().decode(plain));
-  _vaultItems=obj.items||[];_vaultCats=obj.cats||[...VAULT_DEFAULT_CATS];
+  _vaultItems=obj.items||[];_vaultCats=(obj.cats||[...VAULT_DEFAULT_CATS]).slice().sort((a,b)=>VAULT_DEFAULT_CATS.indexOf(a)-VAULT_DEFAULT_CATS.indexOf(b));
   _vaultFail=0;return true;
  }catch(e){
   _vaultKey=null;_vaultFail++;
