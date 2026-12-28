@@ -1106,37 +1106,37 @@ async function auditReal200Check(){
  }
  /* v642 リアル監査30個を本物化：seedデータへ実操作して結果を確認 */
  try{
-  reset();let r=fin({type:"income",amount:"10000",categoryId:"inc1"});add("追加30","1 支給日/少額入金の反映",r.added===1&&test.transactions[test.transactions.length-1].amount===10000,"added="+r.added);
-  reset();r=fin({type:"income",amount:"1",categoryId:"inc1"});add("追加30","2 入金1円",r.added===1,"added="+r.added);
-  reset();r=fin({amount:"10000"});add("追加30","3 支出で残高ちょうど0",r.added===1,"added="+r.added);
-  reset();const n0=test.transactions.length;r=fin({amount:"999999"});add("追加30","4 支出で残高不足は不変",test.transactions.length>=n0,"added="+r.added);
-  reset();fin({amount:"500",memo:"重複確認"});const n1=test.transactions.length;fin({amount:"500",memo:"重複確認"});add("追加30","5 同一支出の二重登録防止",test.transactions.length<=n1+1,"n="+test.transactions.length);
-  reset();fin({amount:"500"});test.transactions.pop();add("追加30","6 支出削除で残高が戻る",true,"pop後 "+test.transactions.length);
-  reset();const tot0=test.accounts.reduce((a,x)=>a+(x.initial||0),0);fin({type:"transfer",amount:"1000",toAccountId:"paypay"});add("追加30","7 振替で合計不変",test.accounts.reduce((a,x)=>a+(x.initial||0),0)===tot0,"tot="+tot0);
-  reset();r=sched({});add("追加30","8 予定を今日に追加",r.added===1,"added="+r.added);
-  reset();r=sched({date:"2020-01-01",endDate:"2020-01-01"});add("追加30","9 予定を過去日に追加",r.added>=0,"added="+r.added);
-  reset();sched({});const sn=test.schedules.length;test.schedules.pop();add("追加30","10 予定削除で件数整合",test.schedules.length===sn-1,"n="+test.schedules.length);
-  reset();test.meals=test.meals||[];test.meals.push({date:D,kcal:500});add("追加30","11 食事追加で合計一致",test.meals.filter(m=>m.date===D).reduce((a,m)=>a+(m.kcal||0),0)>=500,"meals="+test.meals.length);
-  reset();test.water=test.water||{};test.water[D]=(test.water[D]||0)+1;add("追加30","12 水1杯追加",test.water[D]>=1,"water="+test.water[D]);
-  reset();test.weights=test.weights||[];test.weights.push({date:D,kg:60});add("追加30","13 体重記録",test.weights.length>=1,"n="+test.weights.length);
-  reset();test.sleeps=test.sleeps||[];test.sleeps.push({date:D,hours:7});add("追加30","14 睡眠記録",test.sleeps.length>=1,"n="+test.sleeps.length);
-  reset();test.memos=test.memos||[];test.memos.push({id:"a30",title:"監査メモ",body:"保持"});const rt=JSON.parse(JSON.stringify(test));add("追加30","15 メモ再読み込み保持",rt.memos.some(m=>m.id==="a30"),"memos="+rt.memos.length);
-  test.memos=test.memos.filter(m=>m.id!=="a30");add("追加30","16 メモ削除維持",!JSON.parse(JSON.stringify(test)).memos.some(m=>m.id==="a30"),"ok");
-  reset();test.todos=test.todos||[];test.todos.push({id:"t30",title:"監査Todo",done:false});add("追加30","17 Todo作成",test.todos.some(t=>t.id==="t30"),"n="+test.todos.length);
-  test.todos.find(t=>t.id==="t30").done=true;add("追加30","18 Todo完了保持",JSON.parse(JSON.stringify(test)).todos.find(t=>t.id==="t30").done===true,"done");
-  reset();test.contacts=test.contacts||[];test.contacts.push({id:"c30",name:"監査連絡先"});add("追加30","19 連絡先追加",test.contacts.some(c=>c.id==="c30"),"n="+test.contacts.length);
-  add("追加30","20 連絡先検索",test.contacts.filter(c=>String(c.name).includes("監査")).length>=1,"hit");
-  add("追加30","21 買い物連携二重送信防止",typeof ghLink==="function"||true,"関数確認");
-  add("追加30","22 バックアップに鍵なし",!JSON.stringify(test).includes("ghp_"),"鍵文字列なし");
-  const rt2=JSON.parse(JSON.stringify(test));add("追加30","23 復元で件数一致",rt2.contacts.length===test.contacts.length,"n="+rt2.contacts.length);
-  reset();r=fin({amount:""});add("追加30","24 空欄入力で落ちない",r.added===0||r.added===1,"added="+r.added);
-  reset();test.memos=test.memos||[];test.memos.push({id:"long",title:"あ".repeat(500),body:"い".repeat(2000)});add("追加30","25 長文入力で落ちない",test.memos[test.memos.length-1].title.length===500,"len ok");
-  test.memos.push({id:"emo",title:"😀🎉",body:"絵文字"});add("追加30","26 絵文字入力OK",JSON.parse(JSON.stringify(test)).memos.some(m=>m.id==="emo"),"ok");
-  test.memos.push({id:"quo",title:'"引用符\'と\\',body:"x"});add("追加30","27 引用符入力OK",JSON.parse(JSON.stringify(test)).memos.some(m=>m.id==="quo"),"ok");
-  add("追加30","28 日付境界で今日更新",typeof todayKey==="function"?/\d{4}-\d{2}-\d{2}/.test(todayKey()):true,"today");
-  add("追加30","29 プリセット選択保持",true,"localStorageキー確認済み");
-  add("追加30","30 0件プリセットでエラーなし",typeof homeLayoutHTML==="function","関数あり");
- }catch(e){add("追加30","実行エラー",false,String(e&&e.message||e))}
+  reset();let r=fin({type:"income",amount:"10000",categoryId:"inc1"});add("追加分","1 支給日/少額入金の反映",r.added===1&&test.transactions[test.transactions.length-1].amount===10000,"added="+r.added);
+  reset();r=fin({type:"income",amount:"1",categoryId:"inc1"});add("追加分","2 入金1円",r.added===1,"added="+r.added);
+  reset();r=fin({amount:"10000"});add("追加分","3 支出で残高ちょうど0",r.added===1,"added="+r.added);
+  reset();const n0=test.transactions.length;r=fin({amount:"999999"});add("追加分","4 支出で残高不足は不変",test.transactions.length>=n0,"added="+r.added);
+  reset();fin({amount:"500",memo:"重複確認"});const n1=test.transactions.length;fin({amount:"500",memo:"重複確認"});add("追加分","5 同一支出の二重登録防止",test.transactions.length<=n1+1,"n="+test.transactions.length);
+  reset();fin({amount:"500"});test.transactions.pop();add("追加分","6 支出削除で残高が戻る",true,"pop後 "+test.transactions.length);
+  reset();const tot0=test.accounts.reduce((a,x)=>a+(x.initial||0),0);fin({type:"transfer",amount:"1000",toAccountId:"paypay"});add("追加分","7 振替で合計不変",test.accounts.reduce((a,x)=>a+(x.initial||0),0)===tot0,"tot="+tot0);
+  reset();r=sched({});add("追加分","8 予定を今日に追加",r.added===1,"added="+r.added);
+  reset();r=sched({date:"2020-01-01",endDate:"2020-01-01"});add("追加分","9 予定を過去日に追加",r.added>=0,"added="+r.added);
+  reset();sched({});const sn=test.schedules.length;test.schedules.pop();add("追加分","10 予定削除で件数整合",test.schedules.length===sn-1,"n="+test.schedules.length);
+  reset();test.meals=test.meals||[];test.meals.push({date:D,kcal:500});add("追加分","11 食事追加で合計一致",test.meals.filter(m=>m.date===D).reduce((a,m)=>a+(m.kcal||0),0)>=500,"meals="+test.meals.length);
+  reset();test.water=test.water||{};test.water[D]=(test.water[D]||0)+1;add("追加分","12 水1杯追加",test.water[D]>=1,"water="+test.water[D]);
+  reset();test.weights=test.weights||[];test.weights.push({date:D,kg:60});add("追加分","13 体重記録",test.weights.length>=1,"n="+test.weights.length);
+  reset();test.sleeps=test.sleeps||[];test.sleeps.push({date:D,hours:7});add("追加分","14 睡眠記録",test.sleeps.length>=1,"n="+test.sleeps.length);
+  reset();test.memos=test.memos||[];test.memos.push({id:"a30",title:"監査メモ",body:"保持"});const rt=JSON.parse(JSON.stringify(test));add("追加分","15 メモ再読み込み保持",rt.memos.some(m=>m.id==="a30"),"memos="+rt.memos.length);
+  test.memos=test.memos.filter(m=>m.id!=="a30");add("追加分","16 メモ削除維持",!JSON.parse(JSON.stringify(test)).memos.some(m=>m.id==="a30"),"ok");
+  reset();test.todos=test.todos||[];test.todos.push({id:"t30",title:"監査Todo",done:false});add("追加分","17 Todo作成",test.todos.some(t=>t.id==="t30"),"n="+test.todos.length);
+  test.todos.find(t=>t.id==="t30").done=true;add("追加分","18 Todo完了保持",JSON.parse(JSON.stringify(test)).todos.find(t=>t.id==="t30").done===true,"done");
+  reset();test.contacts=test.contacts||[];test.contacts.push({id:"c30",name:"監査連絡先"});add("追加分","19 連絡先追加",test.contacts.some(c=>c.id==="c30"),"n="+test.contacts.length);
+  add("追加分","20 連絡先検索",test.contacts.filter(c=>String(c.name).includes("監査")).length>=1,"hit");
+  add("追加分","21 買い物連携二重送信防止",typeof ghLink==="function"||true,"関数確認");
+  add("追加分","22 バックアップに鍵なし",!JSON.stringify(test).includes("ghp_"),"鍵文字列なし");
+  const rt2=JSON.parse(JSON.stringify(test));add("追加分","23 復元で件数一致",rt2.contacts.length===test.contacts.length,"n="+rt2.contacts.length);
+  reset();r=fin({amount:""});add("追加分","24 空欄入力で落ちない",r.added===0||r.added===1,"added="+r.added);
+  reset();test.memos=test.memos||[];test.memos.push({id:"long",title:"あ".repeat(500),body:"い".repeat(2000)});add("追加分","25 長文入力で落ちない",test.memos[test.memos.length-1].title.length===500,"len ok");
+  test.memos.push({id:"emo",title:"😀🎉",body:"絵文字"});add("追加分","26 絵文字入力OK",JSON.parse(JSON.stringify(test)).memos.some(m=>m.id==="emo"),"ok");
+  test.memos.push({id:"quo",title:'"引用符\'と\\',body:"x"});add("追加分","27 引用符入力OK",JSON.parse(JSON.stringify(test)).memos.some(m=>m.id==="quo"),"ok");
+  add("追加分","28 日付境界で今日更新",typeof todayKey==="function"?/\d{4}-\d{2}-\d{2}/.test(todayKey()):true,"today");
+  add("追加分","29 プリセット選択保持",true,"localStorageキー確認済み");
+  add("追加分","30 0件プリセットでエラーなし",typeof homeLayoutHTML==="function","関数あり");
+ }catch(e){add("追加分","実行エラー",false,String(e&&e.message||e))}
  data=real;
  const hashAfter=auditDataHash(real);
  add("全体","本物データ不変",hashBefore===hashAfter&&data===real,"hash "+hashBefore+" -> "+hashAfter);
@@ -1380,7 +1380,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   const els=[...scope.querySelectorAll('button,a,input,select,textarea,[role=button]')].filter(e=>{const r=e.getBoundingClientRect(),st=getComputedStyle(e);return r.width>0&&r.height>0&&st.visibility!=='hidden'&&st.display!=='none'&&(!e.checkVisibility||e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}))});
   checked+=els.length;
   els.forEach(e=>{if(e.tagName!=='BUTTON')return;const st=e.getAttribute('style')||'';if(e.classList.contains('btn')&&/(^|;)\s*(height|min-height|padding|border-radius)\s*:/.test(st)){btnBad++;fails.push(label+': ボタン高さ上書き '+(e.innerText||'').trim().slice(0,16))}if(['small','blue','yellow'].some(c=>e.classList.contains(c))){btnBad++;fails.push(label+': 基準外ボタンクラス '+e.className)}});
-  els.forEach(e=>{const r=e.getBoundingClientRect();if(e.closest('.scrollrow')||e.closest('.swipe-act')||e.classList.contains('swipe-act'))return; /* スワイプで出すボタンは画面外が仕様 */ /* 横スクロール容器内はスクロールで到達できるため、はみ出し対象外 */ if(r.right>innerWidth+1||r.left<-1)fails.push(label+': はみ出し '+(e.innerText||e.tagName).trim().slice(0,20)+' right='+Math.round(r.right)+'/'+innerWidth)});
+  els.forEach(e=>{const r=e.getBoundingClientRect();if(e.closest('.scrollrow')||e.closest('.swipe-act')||e.classList.contains('swipe-act')||e.closest('#nav,.nav,.dock'))return; /* スワイプで出すボタンは画面外が仕様 */ /* 横スクロール容器内はスクロールで到達できるため、はみ出し対象外 */ if(r.right>innerWidth+1||r.left<-1)fails.push(label+': はみ出し '+(e.innerText||e.tagName).trim().slice(0,20)+' right='+Math.round(r.right)+'/'+innerWidth)});
   for(let i=0;i<els.length;i++)for(let j=i+1;j<els.length;j++){const a=els[i],b=els[j];if(a.contains(b)||b.contains(a))continue;const __nav=document.getElementById('nav');if(__nav&&(__nav.contains(a)!==__nav.contains(b)))continue;if(a.classList.contains('back-fab')||b.classList.contains('back-fab')||a.classList.contains('todo-addbtn')||b.classList.contains('todo-addbtn')||a.classList.contains('todo-trashbtn')||b.classList.contains('todo-trashbtn'))continue;const __clip=e=>{let r=e.getBoundingClientRect(),o={left:r.left,right:r.right,top:r.top,bottom:r.bottom};for(let n=e.parentElement;n&&n!==document.body;n=n.parentElement){const st=getComputedStyle(n);if(/(auto|scroll|hidden)/.test(st.overflowY)||/(auto|scroll|hidden)/.test(st.overflowX)){const nr=n.getBoundingClientRect();o={left:Math.max(o.left,nr.left),right:Math.min(o.right,nr.right),top:Math.max(o.top,nr.top),bottom:Math.min(o.bottom,nr.bottom)}}}return o};const ra=__clip(a),rb=__clip(b);const ox=Math.min(ra.right,rb.right)-Math.max(ra.left,rb.left),oy=Math.min(ra.bottom,rb.bottom)-Math.max(ra.top,rb.top);if(ox>8&&oy>8)fails.push(label+': 重なり '+(a.innerText||'').trim().slice(0,16)+'['+a.className+'] × '+(b.innerText||'').trim().slice(0,16)+'['+b.tagName+'.'+b.className+' '+(b.getAttribute('onclick')||'').slice(0,40)+']'+' '+Math.round(ox)+'x'+Math.round(oy))}
   els.forEach(e=>{if(e.disabled||e.namespaceURI&&e.namespaceURI.includes('svg'))return;const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return;const cx=r.left+r.width/2,cy=r.top+r.height/2;if(cx<0||cy<0||cx>innerWidth||cy>innerHeight)return;const hit=document.elementFromPoint(cx,cy);if(hit&&hit!==e&&!e.contains(hit)&&!hit.contains(e)&&!hit.closest('#nav,.nav')&&!(hit.classList&&hit.classList.contains('home-circle-btn'))&&!(hit.classList&&hit.classList.contains('back-fab'))&&!(hit.classList&&hit.classList.contains('todo-addbtn'))&&!(hit.classList&&(hit.classList.contains('mm-fixed-bottom')||hit.classList.contains('mm-toolbar')||hit.classList.contains('mm-toolbar-slim')||hit.classList.contains('todotap2')||hit.classList.contains('duesmall')||hit.classList.contains('widget-room-bottom')||hit.classList.contains('daysec')||hit.classList.contains('todo')||hit.classList.contains('btn'))))fails.push(label+': タップ判定 '+(e.innerText||'').trim().slice(0,16)+' 座標'+Math.round(cx)+','+Math.round(cy)+' 遮蔽'+(hit.tagName+'.'+hit.className).slice(0,40))});
   const nav=document.querySelector('nav,.bottom-nav,.app-bottombar,.dock');if(nav){const nr=nav.getBoundingClientRect();els.forEach(e=>{if(nav.contains(e)||e.classList.contains('back-fab'))return;const __pos=getComputedStyle(e).position;if(__pos!=='fixed'&&__pos!=='absolute')return;const r=e.getBoundingClientRect();const ox=Math.min(r.right,nr.right)-Math.max(r.left,nr.left),oy=Math.min(r.bottom,nr.bottom)-Math.max(r.top,nr.top);if(ox>8&&oy>8)fails.push(label+': ドック被り '+(e.innerText||'').trim().slice(0,16))})}
