@@ -505,7 +505,8 @@ function vaultNavHTML(){
  +'<button type="button" class="'+(ui.vaultFav?"on":"")+'" onclick="ui.vaultTab=null;ui.vaultFav=true;render()"><span>☆</span>お気に入り</button>'
  +'<button type="button" class="'+(ui.vaultTab==="cat"?"on":"")+'" onclick="ui.vaultTab=\'cat\';ui.vaultFav=false;render()"><span>📁</span>カテゴリ</button>'
  +'<button type="button" class="'+(ui.vaultTab==="tag"?"on":"")+'" onclick="ui.vaultTab=\'tag\';ui.vaultFav=false;render()"><span>🏷</span>タグ</button>'
- +'<button type="button" class="'+(ui.vaultTab==="set"?"on":"")+'" onclick="ui.vaultTab=\'set\';ui.vaultFav=false;render()"><span>⚙</span>設定</button></div>';
+ +'<button type="button" class="'+(ui.vaultTab==="set"?"on":"")+'" onclick="ui.vaultTab=\'set\';ui.vaultFav=false;render()"><span>⚙</span>設定</button>'
+ +'<button type="button" class="'+(ui.vaultTrash?"on":"")+'" onclick="ui.vaultTrash=!ui.vaultTrash;render()"><span>🗑</span>ゴミ箱</button></div>';
 }
 function vaultCatListHTML(){
  const rows=_vaultCats.map(c=>{const n=_vaultItems.filter(x=>!x.deletedAt&&x.cat===c).length;return '<button type="button" class="vault-pick-row" onclick="ui.vaultTab=null;ui.vaultCat=\''+c+'\';render()">'+vaultCatIcon(c)+'<span class="grow"><b>'+esc(c)+'</b></span><span class="muted">'+n+'件</span><span>›</span></button>'}).join("");
