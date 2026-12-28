@@ -559,14 +559,27 @@ function vaultKindHTML(){
  const names=["暗証番号","秘密の質問","その答え","会員番号","登録メールアドレス","登録電話番号","リカバリーコード","有効期限"].map(n=>'<button type="button" class="vault-tag-chip" onclick="ui.vaultFieldLabel=\''+n+'\';ui.vaultPick=\'field\';render()">'+n+'</button>').join("");
  return '<div class="card vault-edit"><div class="vault-edit-head"><span></span><b>項目を追加</b><button type="button" class="vault-x muted" onclick="ui.vaultPick=\'field\';render()">×</button></div><p class="muted">種類を選ぶと、入力しやすいキーボードと表示になります。</p><div class="vault-type-grid">'+cards+'</div><p class="muted"><b>よく使う項目名から選ぶ</b></p><div class="vault-tag-wrap">'+names+'</div></div>';
 }
+function vaultNewCatHTML(){
+ const colors=["#2F6FDE","#8E5BD6","#C13B5E","#C93A2E","#DE7A00","#C9A227","#2E9E5B","#0E8C8C","#3FA7C9","#4B4FC4","#8A6242","#8E8E93"];
+ const dots=colors.map(c=>'<button type="button" class="vault-color-dot'+((ui.vaultCatColor||colors[0])===c?" on":"")+'" style="background:'+c+'" onclick="ui.vaultCatColor=\''+c+'\';ui.vaultCatName=document.getElementById(\'vc-name\').value;render()"></button>').join("");
+ const icons=["📁","★","♥","🔖","⚑","🔔","🌐","🏠","👤","⚙"].map(i=>'<button type="button" class="vault-icon-pick'+((ui.vaultCatIcon||"📁")===i?" on":"")+'" onclick="ui.vaultCatIcon=\''+i+'\';ui.vaultCatName=document.getElementById(\'vc-name\').value;render()">'+i+'</button>').join("");
+ return '<div class="card vault-edit"><div class="vault-edit-head"><button type="button" class="vault-x" onclick="ui.vaultPick=\'cat\';render()">‹ 戻る</button><b>新規カテゴリ</b><button type="button" class="vault-save" onclick="vaultNewCatDone()">保存</button></div>'
+ +'<div class="vault-cat-preview"><span class="vault-cat-big" style="background:'+(ui.vaultCatColor||colors[0])+'">'+(ui.vaultCatIcon||"📁")+'</span><b>'+esc(ui.vaultCatName||"新規カテゴリ")+'</b></div>'
+ +'<p class="muted"><b>名前</b></p><div class="vault-form-card"><label class="vault-field"><span>カテゴリ名</span><input id="vc-name" placeholder="カテゴリ名を入力" value="'+esc(ui.vaultCatName||"")+'"></label></div>'
+ +'<p class="muted"><b>色</b></p><div class="vault-form-card"><div class="vault-color-grid">'+dots+'</div><label class="vault-row"><span class="grow"><b>好きな色を選ぶ</b></span><input type="color" onchange="ui.vaultCatColor=this.value;ui.vaultCatName=document.getElementById(\'vc-name\').value;render()"><span>›</span></label></div>'
+ +'<div class="vault-head"><p class="muted"><b>アイコン</b></p><span class="muted">100種類</span></div><div class="vault-tag-wrap"><span class="vault-tag-chip">セキュリティ</span><span class="vault-tag-chip">金融</span><span class="vault-tag-chip">コミュニケーション</span></div>'
+ +'<div class="vault-form-card"><div class="vault-icon-grid">'+icons+'</div></div></div>';
+}
+function vaultNewCatDone(){const n=document.getElementById("vc-name").value.trim();if(!n){toast("カテゴリ名を入れてね");return}if(!_vaultCats.includes(n))_vaultCats.push(n);ui.vaultEdit.cat=n;ui.vaultPick=null;render()}
 function vaultPickHTML(){
+ if(ui.vaultPick==="newcat")return vaultNewCatHTML();
  if(ui.vaultPick==="kind")return vaultKindHTML();
  if(ui.vaultPick==="field")return vaultFieldHTML();
  if(ui.vaultPick==="type")return vaultTypeHTML();
  const x=ui.vaultEdit;
  if(ui.vaultPick==="cat"){
   const rows=["なし",..._vaultCats].map(c=>'<button type="button" class="vault-pick-row" onclick="ui.vaultEdit.cat=\''+c+'\';ui.vaultPick=null;render()">'+(c==="なし"?'<span class="vault-row-icon" style="background:#AEAEB2">−</span>':vaultCatIcon(c))+'<span class="grow">'+c+'</span>'+(x.cat===c||(c==="なし"&&!x.cat)?'<span class="vault-check">✓</span>':"")+'</button>').join("");
-  return '<div class="card vault-edit"><div class="vault-edit-head"><button type="button" class="vault-x" onclick="ui.vaultPick=null;render()">‹ 戻る</button><b>カテゴリを選択</b><span></span></div><p class="muted"><b>カテゴリ</b></p><div class="vault-form-card">'+rows+'<button type="button" class="vault-pick-row vault-new" onclick="vaultNewCat()">＋ 新しいカテゴリ</button></div></div>';
+  return '<div class="card vault-edit"><div class="vault-edit-head"><button type="button" class="vault-x" onclick="ui.vaultPick=null;render()">‹ 戻る</button><b>カテゴリを選択</b><span></span></div><p class="muted"><b>カテゴリ</b></p><div class="vault-form-card">'+rows+'<button type="button" class="vault-pick-row vault-new" onclick="ui.vaultPick=\'newcat\';render()">＋ 新しいカテゴリ</button></div></div>';
  }
  const tags=["よく使う","一時的","共有中","古い","重要"];
  const chips=tags.map((g,i)=>'<button type="button" class="vault-tag-chip'+((x.tags||[]).includes(g)?" on":"")+'" onclick="vaultToggleTag(\''+g+'\')"><span class="vault-dot" style="background:'+["#007AFF","#34C759","#FF9500","#8E8E93","#FF3B30"][i]+'"></span>'+g+'</button>').join("");
