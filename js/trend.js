@@ -489,6 +489,7 @@ function vaultCopy(text){
  navigator.clipboard?.writeText(text);toast("コピーしました");
  setTimeout(()=>{navigator.clipboard?.readText().then(t=>{if(t===text)navigator.clipboard.writeText("")}).catch(()=>{})},60000);
 }
+function vaultCatIcon(c){const p={"銀行": '<path d="M3 9l9-6 9 6M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"/>', "SNS": '<path d="M4 5h16v11H9l-5 4z"/>', "ショッピング": '<path d="M6 8h12l-1 12H7zM9 8a3 3 0 0 1 6 0"/>', "通信・電話": '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>', "飲食店・店舗": '<path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2 6 0 8v10"/>', "公共・行政": '<path d="M3 21h18M5 21V10M9.5 21V10M14.5 21V10M19 21V10M3 10l9-7 9 7z"/>', "サブスク・娯楽": '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M8 6l3 4M14 6l3 4"/>', "カード・決済": '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>', "その他": '<path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8" cy="8" r="1.5"/>'}[c]||"";const col={"銀行": "#007AFF", "SNS": "#AF52DE", "ショッピング": "#FF9500", "通信・電話": "#30B0C7", "飲食店・店舗": "#FF3B30", "公共・行政": "#5856D6", "サブスク・娯楽": "#FF2D55", "カード・決済": "#636366", "その他": "#A2845E"}[c]||"#8E8E93";return '<span class="vault-cat-icon" style="background:'+col+'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg></span>'}
 function vaultHTML(){
  if(!_vaultItems){
   const set=data.vault&&data.vault.masterSet;
@@ -502,18 +503,18 @@ function vaultHTML(){
  let list=_vaultItems.filter(x=>!x.deletedAt&&(cat==="すべて"||x.cat===cat)&&(!q||(x.service+" "+x.userId).toLowerCase().includes(q)));
  list.sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||(a.order||0)-(b.order||0));
  const alive=_vaultItems.filter(x=>!x.deletedAt).length;
- const catCard=c=>{const ic=VAULT_CAT_ICONS[c]||["🔖","#8E8E93"];return '<button type="button" class="vault-cat-card'+(cat===c?" on":"")+'" onclick="ui.vaultCat=\''+esc(c)+'\';render()"><span class="vault-cat-icon" style="background:'+ic[1]+'">'+ic[0]+'</span><span>'+esc(c)+'</span></button>'};
+ const catCard=c=>'<button type="button" class="vault-cat-card'+(cat===c?" on":"")+'" onclick="ui.vaultCat=ui.vaultCat===\''+esc(c)+'\'?\'すべて\':\''+esc(c)+'\';render()">'+vaultCatIcon(c)+'<span>'+esc(c)+'</span></button>';
  let h='<div class="card"><div class="vault-head"><h2 class="h2">パスワード <small class="muted">'+alive+'件</small></h2><button type="button" class="vault-plus" aria-label="パスワードを追加" onclick="vaultNew()">＋</button></div>'
   +'<input type="search" placeholder="検索" value="'+esc(ui.vaultQ||"")+'" oninput="ui.vaultQ=this.value;render()">'
-  +'<div class="vault-cats">'+catCard("すべて")+_vaultCats.map(catCard).join("")+'</div>'
+  +'<div class="vault-cats">'+_vaultCats.map(catCard).join("")+'</div>'
   +'<button type="button" class="btn primary full vault-add" onclick="vaultNew()">＋ パスワードを追加</button>'
-  +'<div class="vault-sub"><button type="button" class="vault-link" onclick="vaultLock();render()">🔒 ロックする</button>'
-  +'<button type="button" class="vault-link" onclick="ui.vaultTrash=!ui.vaultTrash;render()">🗑 ゴミ箱'+(trash.length?' <span class="badge">'+trash.length+'</span>':"")+'</button></div></div>';
+  +'<div class="vault-sub"><button type="button" class="vault-link" onclick="vaultLock();render()">ロックする</button>'
+  +'<button type="button" class="vault-link" onclick="ui.vaultTrash=!ui.vaultTrash;render()">ゴミ箱'+(trash.length?' <span class="badge">'+trash.length+'</span>':"")+'</button></div></div>';
  if(ui.vaultTrash){
   h+='<div class="card">'+(trash.length?trash.map(x=>'<div class="row"><span class="grow">'+esc(x.service)+'</span><button type="button" class="btn" onclick="vaultRestore(\''+x.id+'\')">戻す</button></div>').join(""):'<p class="muted">ゴミ箱は空です。</p>')+'</div>';
   return h;
  }
- if(ui.vaultEdit)return h+vaultEditHTML();
+ if(ui.vaultEdit)return vaultEditHTML();
  h+='<div class="card">'+(list.length?list.map(x=>{
   const old=x.updatedAt&&Date.now()-x.updatedAt>365*864e5;
   const open=ui.vaultOpen===x.id;
