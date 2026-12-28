@@ -537,7 +537,22 @@ function vaultHTML(){
  }).join(""):'<div class="vault-empty"><p><b>大事な番号を、ここにひとまとめ。</b></p><p class="muted">銀行や暗証番号も登録できるよ。<br>まずは1件、よく使うものから。</p></div>')+'</div>';
  return h;
 }
+
+function vaultPickHTML(){
+ const x=ui.vaultEdit;
+ if(ui.vaultPick==="cat"){
+  const rows=["なし",..._vaultCats].map(c=>'<button type="button" class="vault-pick-row" onclick="ui.vaultEdit.cat=\''+c+'\';ui.vaultPick=null;render()">'+(c==="なし"?'<span class="vault-row-icon" style="background:#AEAEB2">−</span>':vaultCatIcon(c))+'<span class="grow">'+c+'</span>'+(x.cat===c||(c==="なし"&&!x.cat)?'<span class="vault-check">✓</span>':"")+'</button>').join("");
+  return '<div class="card vault-edit"><div class="vault-edit-head"><button type="button" class="vault-x" onclick="ui.vaultPick=null;render()">‹ 戻る</button><b>カテゴリを選択</b><span></span></div><p class="muted"><b>カテゴリ</b></p><div class="vault-form-card">'+rows+'<button type="button" class="vault-pick-row vault-new" onclick="vaultNewCat()">＋ 新しいカテゴリ</button></div></div>';
+ }
+ const tags=["よく使う","一時的","共有中","古い","重要"];
+ const chips=tags.map((g,i)=>'<button type="button" class="vault-tag-chip'+((x.tags||[]).includes(g)?" on":"")+'" onclick="vaultToggleTag(\''+g+'\')"><span class="vault-dot" style="background:'+["#007AFF","#34C759","#FF9500","#8E8E93","#FF3B30"][i]+'"></span>'+g+'</button>').join("");
+ return '<div class="card vault-edit"><div class="vault-edit-head"><button type="button" class="vault-x" onclick="ui.vaultPick=null;render()">‹ 戻る</button><b>タグを選択</b><span></span></div><p class="muted"><b>タグ（いくつでも）</b></p><div class="vault-tag-wrap">'+chips+'<button type="button" class="vault-tag-chip" onclick="vaultNewTag()">＋ 新しいタグ</button></div><button type="button" class="vault-add" onclick="ui.vaultPick=null;render()">決定</button></div>';
+}
+function vaultToggleTag(g){const x=ui.vaultEdit;x.tags=x.tags||[];const i=x.tags.indexOf(g);if(i>=0)x.tags.splice(i,1);else x.tags.push(g);render()}
+function vaultNewCat(){const n=prompt("新しいカテゴリ");if(n&&!_vaultCats.includes(n)){_vaultCats.push(n);ui.vaultEdit.cat=n;ui.vaultPick=null;render()}}
+function vaultNewTag(){const n=prompt("新しいタグ");if(n){ui.vaultEdit.tags=ui.vaultEdit.tags||[];ui.vaultEdit.tags.push(n);render()}}
 function vaultEditHTML(){
+ if(ui.vaultPick)return vaultPickHTML();
  const x=ui.vaultEdit;
  const ic=VAULT_CAT_ICONS[x.cat]||["🔖","#8E8E93"];
  return '<div class="card vault-edit">'
@@ -553,9 +568,9 @@ function vaultEditHTML(){
   +'<button type="button" class="vault-add-field" onclick="vaultAddField()">＋ 項目を追加</button>'
   +(x.fields||[]).map((f,i)=>'<div class="vault-form-card"><label class="vault-field"><span>項目名</span><input id="v-field-label-'+i+'" value="'+esc(f.label||"")+'"></label><label class="vault-field"><span>値</span><input id="v-field-value-'+i+'" value="'+esc(f.value||"")+'"></label></div>').join("")
   +'<p class="vault-sec">分類</p><div class="vault-form-card">'
-  +'<label class="vault-row"><span class="vault-row-icon" style="background:#8E8E93">📁</span><span class="grow">カテゴリ</span><span class="muted">'+esc(x.cat||"未設定")+'</span><span>›</span></label>'
+  +'<button type="button" class="vault-row" onclick="vaultCollect();ui.vaultPick=\'cat\';render()"><span class="vault-row-icon" style="background:#8E8E93">📁</span><span class="grow">カテゴリ</span><span class="muted">'+esc(x.cat||"未設定")+'</span><span>›</span></button>'
   +'<input type="hidden" id="v-folder" value="'+esc(x.folder||"")+'">'
-  +'<label class="vault-row"><span class="vault-row-icon" style="background:#FF9500">🏷</span><span class="grow">タグ</span><input id="v-tags" placeholder="未設定" value="'+esc((x.tags||[]).join(","))+'"></label>'
+  +'<button type="button" class="vault-row" onclick="vaultCollect();ui.vaultPick=\'tag\';render()"><span class="vault-row-icon" style="background:#FF9500">🏷</span><span class="grow">タグ</span><span class="muted">'+esc((x.tags||[]).join("、")||"未設定")+'</span><span>›</span></button><input type="hidden" id="v-tags" value="'+esc((x.tags||[]).join(","))+'">'
   +'<input type="hidden" id="v-fav"'+(x.fav?" checked":"")+'>'
   +'</div>'
   +'<button type="button" class="btn primary full vault-add" onclick="vaultPreview()">保存する</button></div>';
