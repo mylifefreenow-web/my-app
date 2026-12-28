@@ -228,7 +228,7 @@ function homeRipple(ev){
   setTimeout(()=>{if(el.parentNode)el.parentNode.removeChild(el)},400);
  }catch(e){}
 }
-function render(){
+function render(){applyPresetSet617();
  if(typeof document!=="undefined"&&document.body&&document.body.classList)document.body.classList.toggle("memo-fixed-screen",((tab==="memo"||tab==="list")&&(!ui.memoView||ui.memoView==="edit"))||tab==="contacts");document.body.classList.toggle("heso-fixed-screen",tab==="hesokuri"&&ui._hesoTab!=="history"&&ui._hesoTab!=="stats");
  applyFontScale();applyNightTheme();applyDisplayPrefs();persistDrafts();
  const bd=navBadges();
@@ -609,6 +609,8 @@ function timelineDayTap(date){
 }
 
 
+
+function applyPresetSet617(){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(!a||a._set617)return;var v={iconsA:["日付・時刻","朝の確認リスト","NOW","今日の進み具合","予定","メモ帳","一言"],iconsB:["天気","クイックメモ","予定","食事","連絡帳","設定"],iconsC:["今日の進み具合","水","体調・睡眠","運動","傾向と対策"],iconsD:["かんたん入力","簡易家計簿","小口現金","お金"],names:{A:"Main",B:"Normal",C:"Health",D:"Money"}};a.iconsA=v.iconsA;a.iconsB=v.iconsB;a.iconsC=v.iconsC;a.iconsD=v.iconsD;a.names=v.names;a._set617=1;localStorage.setItem("mylife-arrange-lab",JSON.stringify(a))}catch(e){}}
 function closePresetList(){ui.presetList=false;render()}
 function presetDockTap(L){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null")||{};if(a.active==="slot"+L){ui.presetList=true;render()}else setArrangeSlot(L)}catch(e){setArrangeSlot(L)}}
 function presetListHTML(){var a={};try{a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null")||{}}catch(e){}
