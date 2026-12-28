@@ -561,7 +561,7 @@ function vaultEditHTML(){
   +'<button type="button" class="vault-save-top" onclick="vaultPreview()">保存</button></div>'
   +'<label class="vault-name"><span>名前</span><input id="v-service" placeholder="サービス名" value="'+esc(x.service||"")+'"></label>'
   +'<div class="vault-form-card">'
-  +'<label class="vault-field"><span>ID</span><input id="v-user" placeholder="メールアドレスなど" value="'+esc(x.userId||"")+'"></label>'
+  +'<label class="vault-field"><span>ID</span><input id="v-user" placeholder="メールアドレス・電話番号など" value="'+esc(x.userId||"")+'"></label>'
   +'<label class="vault-field"><span>パスワード</span><span class="vault-pass-row"><input id="v-pass" placeholder="自分で入力 ／ 自動で作る" value="'+esc(x.password||"")+'"><button type="button" class="vault-wand" aria-label="パスワードを生成" onclick="document.getElementById(\'v-pass\').value=vaultGen(16,true)">🪄</button></span></label>'
   +'<input type="hidden" id="v-url" value="'+esc(x.url||"")+'"><input type="hidden" id="v-memo" value="'+esc(x.memo||"")+'">'
   +'</div>'
