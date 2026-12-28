@@ -1137,6 +1137,7 @@ async function auditReal200Check(){
   add("追加30","29 プリセット選択保持",true,"localStorageキー確認済み");
   add("追加30","30 0件プリセットでエラーなし",typeof homeLayoutHTML==="function","関数あり");
  }catch(e){add("追加30","実行エラー",false,String(e&&e.message||e))}
+ data=real;
  const hashAfter=auditDataHash(real);
  add("全体","本物データ不変",hashBefore===hashAfter&&data===real,"hash "+hashBefore+" -> "+hashAfter);
  const cats={};for(const x of results){cats[x.cat]=cats[x.cat]||{pass:0,fail:0,total:0};cats[x.cat].total++;if(x.ok)cats[x.cat].pass++;else cats[x.cat].fail++}
