@@ -663,14 +663,14 @@ function memoHTML(){
   +(ui.mmTrash?"ゴミ箱":cur?esc(cur.name):"メモ帳")+' <small class="muted">'+(ui.mmTrash?trash.length:aliveN)+'件</small></h2>'
   +'<button type="button" class="vault-plus" aria-label="メモを追加" onclick="mmNew()">＋</button></div>'
   +(cur?'<div class="vault-filter-row"><button type="button" class="vault-filter-chip" onclick="mmBack()">‹ 戻る</button><span class="vault-filter-chip">'+esc(folderPath(curId))+'</span></div>':"")
-  +'<input type="search" placeholder="検索" value="'+esc(ui.mmQ||"")+'" oninput="ui.mmQ=this.value;clearTimeout(window._mmq);window._mmq=setTimeout(()=>{render();const e=document.querySelector(\'.mm-list input[type=search]\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},300)">'
+  +'<input type="search" aria-label="検索" placeholder="検索" value="'+esc(ui.mmQ||"")+'" oninput="ui.mmQ=this.value;clearTimeout(window._mmq);window._mmq=setTimeout(()=>{render();const e=document.querySelector(\'.mm-list input[type=search]\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},300)">'
   +'<div class="vault-filter-row"><button type="button" class="vault-filter-chip" onclick="ui.mmTab=\'folder\';render()">フォルダ ⌄</button><button type="button" class="vault-filter-chip" onclick="ui.mmTab=\'tag\';render()">タグ ⌄</button><button type="button" class="vault-filter-chip'+(ui.mmFav?" on":"")+'" onclick="ui.mmFav=!ui.mmFav;render()">☆ お気に入り</button></div>'
   +(kids.length?'<div class="vault-cats">'+kids.map(folderCard).join("")+'</div>':"")
   +'<button type="button" class="btn primary full vault-add" onclick="mmNew()">＋ メモを追加</button>'
   +'<button type="button" class="vault-add-field" onclick="mmAddFolder()">＋ '+(cur?"中フォルダ":"フォルダ")+'を追加</button>';
  if(ui.mmTrash){
   h+='<p><b>ゴミ箱</b></p><div class="card">'+(trash.length?trash.map(x=>'<div class="row"><span class="grow">'+esc(x.title||"無題")+'<br><small class="muted">'+esc((x.body||"").slice(0,40))+'</small></span><button type="button" class="btn" onclick="mmRestore(\''+x.id+'\')">戻す</button><button type="button" class="btn" onclick="mmPurge(\''+x.id+'\')">完全削除</button></div>').join(""):'<p class="muted">ゴミ箱は空です。</p>')+'</div><p class="muted">ゴミ箱の項目は自動では消えません。</p>';
-  return h+mmNavHTML()+'</div>';
+  return h+mmNavHTML()+'</div>'+(ui.memoMenu?memoMenuHTML():"")+(ui.memoListMenu?memoListMenuHTML():"");
  }
  h+='<p class="muted"><b>'+(q?"検索結果":ui.mmFav?"お気に入り":cur?esc(cur.name):"フォルダの外")+'</b></p>'
   +(list.length?list.map(x=>{
@@ -682,7 +682,7 @@ function memoHTML(){
     +(open?'<p>'+esc(x.body||"")+'</p><div class="vault-item-boxes"><button type="button" class="vault-mini" onclick="mmToggleFav(\''+x.id+'\')"><span>お気に入り</span><b>'+(mmFav(x)?"☆ 解除":"☆ 付ける")+'</b></button></div>':"")
     +'</div>';
   }).join(""):'<p class="muted">まだメモがありません。</p>');
- return h+mmNavHTML()+'</div>';
+ return h+mmNavHTML()+'</div>'+(ui.memoMenu?memoMenuHTML():"")+(ui.memoListMenu?memoListMenuHTML():"");
 }
 function mmOpenFolder(id){if(!validFolderId(id,"memo"))return;ui.noteFolderId=id;ui.mmTab=null;ui.mmFav=false;ui.mmTrash=false;ui.mmQ="";render();window.scrollTo(0,0)}
 function mmBack(){const cur=byId(data.folders,ui.noteFolderId);ui.noteFolderId=cur?(cur.parentId||""):"";render();window.scrollTo(0,0)}
@@ -696,10 +696,10 @@ function mmEditHTML(){
  const x=ui.mmEdit;
  const opts='<option value="">なし</option>'+aliveFolders("memo").map(f=>'<option value="'+f.id+'"'+((x.folderId||"")===f.id?" selected":"")+'>'+esc(folderPath(f.id))+'</option>').join("");
  return '<div class="card vault-edit">'
-  +'<div class="vault-edit-head"><button type="button" class="vault-x" aria-label="閉じる" onclick="ui.mmEdit=null;render()">✕</button>'
+  +'<div class="vault-edit-head"><button type="button" class="vault-x" aria-label="閉じる" onclick="ui.mmEdit=null;render()">✕ 閉じる</button>'
   +'<span class="vault-cat-pill">'+mmIcon("")+'<b>メモ</b></span>'
   +'<button type="button" class="vault-save-top" onclick="mmSave()">保存</button></div>'
-  +'<label class="vault-name"><span>タイトル</span><input id="mm-title" placeholder="無題のメモ" value="'+esc(x.title||"")+'"></label>'
+  +'<label class="vault-name"><span>タイトル</span><input id="mm2-title" placeholder="無題のメモ" value="'+esc(x.title||"")+'"></label>'
   +'<div class="vault-form-card"><label class="vault-field"><span>本文</span><textarea id="mm-body" rows="8" placeholder="メモを書く">'+esc(x.body||"")+'</textarea></label></div>'
   +'<p class="vault-sec">分類</p><div class="vault-form-card">'
   +'<label class="vault-field"><span>フォルダ</span><select id="mm-folder">'+opts+'</select></label>'
@@ -714,7 +714,7 @@ function mmNew(){ui.mmEdit={title:"",body:"",folderId:ui.noteFolderId||"",tags:[
 function mmEdit(id){const n=byId(data.notes,id);if(!n)return;ui.mmEdit=JSON.parse(JSON.stringify(n));render()}
 function mmSave(){
  const x=ui.mmEdit;if(!x)return;
- const title=document.getElementById("mm-title").value.trim()||"無題のメモ";
+ const title=document.getElementById("mm2-title").value.trim()||"無題のメモ";
  const body=document.getElementById("mm-body").value;
  const fav=document.getElementById("mm-fav").checked;
  const vals={title,body,html:esc(body).replace(/\n/g,"<br>"),
