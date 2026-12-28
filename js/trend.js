@@ -545,7 +545,16 @@ function vaultTypeHTML(){
  const tmpl=VAULT_TEMPLATES.map(n=>'<button type="button" class="vault-tmpl-card" onclick="ui.vaultEdit.cat=\''+n+'\';ui.vaultPick=null;render()">'+vaultCatIcon(n)+'<b>'+n+'</b></button>').join("");
  return '<div class="card vault-edit"><div class="vault-edit-head"><span></span><span></span><button type="button" class="vault-x muted" onclick="ui.vaultPick=null;render()">×</button></div><h2 class="vault-type-title">何を登録しますか？</h2><p class="muted">選ぶと、必要な入力欄が最初から並びます。</p><div class="vault-type-grid">'+cards+'</div><div class="vault-head"><p class="muted"><b>テンプレート</b></p><span class="vault-link">管理</span></div><div class="vault-tmpl-grid">'+tmpl+'</div><button type="button" class="vault-pick-row vault-form-card" onclick="ui.vaultPick=null;render()"><span class="vault-row-icon" style="background:#8E8E93">✎</span><span class="grow"><b>白紙から入力する</b><br><span class="muted">項目を自分で決める</span></span><span>›</span></button></div>';
 }
+function vaultFieldHTML(){
+ return '<div class="card vault-edit"><div class="vault-edit-head"><button type="button" class="vault-x" onclick="ui.vaultPick=null;render()">戻る</button><b>項目を追加</b><span></span></div>'
+ +'<div class="vault-form-card"><label class="vault-field"><span>項目名</span><input id="vf-label" placeholder="項目名を入力"></label>'
+ +'<label class="vault-row"><span class="grow"><b>種類</b></span><select id="vf-kind" class="vault-kind"><option>テキスト</option><option>パスワード</option><option>数字</option><option>日付</option></select><span>⌄</span></label></div>'
+ +'<p class="muted"><b>内容</b></p><div class="vault-form-card"><label class="vault-field"><span>値</span><input id="vf-value" placeholder="入力"></label></div>'
+ +'<button type="button" class="vault-add" onclick="vaultAddFieldDone()">追加する</button></div>';
+}
+function vaultAddFieldDone(){const x=ui.vaultEdit;x.fields=x.fields||[];x.fields.push({label:document.getElementById("vf-label").value||"項目",value:document.getElementById("vf-value").value,kind:document.getElementById("vf-kind").value});ui.vaultPick=null;render()}
 function vaultPickHTML(){
+ if(ui.vaultPick==="field")return vaultFieldHTML();
  if(ui.vaultPick==="type")return vaultTypeHTML();
  const x=ui.vaultEdit;
  if(ui.vaultPick==="cat"){
@@ -573,7 +582,7 @@ function vaultEditHTML(){
   +'<label class="vault-field"><span>パスワード</span><span class="vault-pass-row"><input id="v-pass" placeholder="自分で入力 ／ 自動で作る" value="'+esc(x.password||"")+'"><button type="button" class="vault-wand" aria-label="パスワードを生成" onclick="document.getElementById(\'v-pass\').value=vaultGen(16,true)">🪄</button></span></label>'
   +'<input type="hidden" id="v-url" value="'+esc(x.url||"")+'"><input type="hidden" id="v-memo" value="'+esc(x.memo||"")+'">'
   +'</div>'
-  +'<button type="button" class="vault-add-field" onclick="vaultAddField()">＋ 項目を追加</button>'
+  +'<button type="button" class="vault-add-field" onclick="vaultCollect();ui.vaultPick=\'field\';render()">＋ 項目を追加</button>'
   +(x.fields||[]).map((f,i)=>'<div class="vault-form-card"><label class="vault-field"><span>項目名</span><input id="v-field-label-'+i+'" value="'+esc(f.label||"")+'"></label><label class="vault-field"><span>値</span><input id="v-field-value-'+i+'" value="'+esc(f.value||"")+'"></label></div>').join("")
   +'<p class="vault-sec">分類</p><div class="vault-form-card">'
   +'<button type="button" class="vault-row" onclick="vaultCollect();ui.vaultPick=\'cat\';render()"><span class="vault-row-icon" style="background:#8E8E93">📁</span><span class="grow">カテゴリ</span><span class="muted">'+esc(x.cat||"未設定")+'</span><span>›</span></button>'
