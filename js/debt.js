@@ -274,7 +274,7 @@ function debtHTML(){
   +'<div class="btns"><input type="text" inputmode="numeric" id="debt-principal" aria-label="元金（円）" value="'+esc(fmtAmt(st.principal))+'" placeholder="元金（円）" class="field-flex-160 debt-input" oninput="fmtMoney(this)">'
   +'<button type="button" class="btn" onclick="saveDebtPrincipal()">元金を保存</button></div>'
   +'<p class="muted u-mt4">利息はなしで計算しています。</p></div>';
- /* かんたん入力のアドバイス */
+ /* 記録のアドバイス */
  h+='<div class="card"><h2 class="h2">返済アドバイス（目安）</h2>'+debtAdviceHTML(adv)+'</div>';
  /* シミュレーション */
  h+='<details class="acc"'+(st.remain>0?" open":"")+'><summary>返済シミュレーション</summary><div class="inner">'

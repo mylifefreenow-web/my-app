@@ -2,7 +2,7 @@ function appsHTML(){
  const groups=[
   ["計画",[["schedule","📅","予定","今日からの予定"]]],
   ["記録",[["meal","🍚","食事","朝・昼・夜・間食"],["exercise","🏃","運動","有酸素・筋トレ・水"],["memo","📝","メモ","メモ・リスト"],["trend","✨","傾向と対策","傾向をまとめて見る"]]],
-  ["暮らし",[["finance","👛","お金","収入・支出・残高"],["budget","📒","簡易家計簿","目安の計算・コピー"],["hesokuri","🐷","小口現金","現金の使いすぎ管理"],["contacts","📇","連絡帳","病院・お店など"],["quickinput","✏️","かんたん入力","短い言葉で記録"],["settings","⚙️","設定","表示・バックアップ"]]]
+  ["暮らし",[["finance","👛","お金","収入・支出・残高"],["budget","📒","簡易家計簿","目安の計算・コピー"],["hesokuri","🐷","小口現金","現金の使いすぎ管理"],["contacts","📇","連絡帳","病院・お店など"],["settings","⚙️","設定","表示・バックアップ"]]]
  ];
  let h=appHeadHTML({title:"アプリ"}),i=0;
  for(const [g,tiles] of groups){
@@ -17,7 +17,7 @@ function quickAddLayout(){return data.display&&data.display.quickAddLayout==="li
 function setQuickAddLayout(v){if(!data.display||typeof data.display!=="object")data.display={};data.display.quickAddLayout=v;save();render()}
 
 /* v10.36.2: iOS設定風アイコン（単色バッジ＋白SVG） */
-const IOS_ICON_COLORS={schedule:"#FF3B30",meal:"#FF9500",exercise:"#30d158",finance:"#FF2D55",budget:"#30B0C7",hesokuri:"#5856D6",memo:"#FFCC00",memotodo:"#FFCC00",contacts:"#8E8E93",contact:"#8E8E93",water:"#007AFF",trend:"#AF52DE",quickinput:"#FF9500",settings:"#8E8E93",feedback:"#007AFF",pending:"#FF9500",morning:"#FF9500",weather:"#007AFF",now:"#FF3B30",progress:"#30d158",timeline:"#5856D6",search:"#8E8E93",home:"#007AFF",quickadd:"#007AFF",homebtn:"#8E8E93"};
+const IOS_ICON_COLORS={schedule:"#FF3B30",meal:"#FF9500",exercise:"#30d158",finance:"#FF2D55",budget:"#30B0C7",hesokuri:"#5856D6",memo:"#FFCC00",memotodo:"#FFCC00",contacts:"#8E8E93",contact:"#8E8E93",water:"#007AFF",trend:"#AF52DE",settings:"#8E8E93",feedback:"#007AFF",pending:"#FF9500",morning:"#FF9500",weather:"#007AFF",now:"#FF3B30",progress:"#30d158",timeline:"#5856D6",search:"#8E8E93",home:"#007AFF",quickadd:"#007AFF",homebtn:"#8E8E93"};
 const IOS_ICON_PATHS={
  schedule:'<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 10h16M8 4v4M16 4v4"/>',
  meal:'<path d="M7 3v7M4.5 3v4a2.5 2.5 0 0 0 5 0V3M7 10v11M17 3c-1.8 2-2.5 5-2.5 8H17v10M17 3v18"/>',
@@ -29,7 +29,6 @@ const IOS_ICON_PATHS={
  contacts:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.2 3.8-4.5 7-4.5s5.8 1.3 7 4.5"/>',
  water:'<path d="M12 3.5c3.2 4 6 7.4 6 11a6 6 0 1 1-12 0c0-3.6 2.8-7 6-11z"/>',
  trend:'<path d="M4 19V5M4 19h16M7 15l4-5 3.5 3L19 7"/>',
- quickinput:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19zM14.5 6.5l3 3"/>',
  settings:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
  feedback:'<path d="M4 5h16v11H9l-5 4z"/>',
  pending:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
@@ -50,21 +49,20 @@ function quickAddHTML(){
  if(!ui.quickAdd)return "";
  const items=[["schedule","📅","予定","日時を決める"],["meal","🍚","食事","食べたもの"],["exercise","🏃","運動","有酸素・筋トレ"],["finance","👛","お金","収入か支出"],["memo","📝","メモ","一文・文章"],["contact","📇","連絡帳","病院・お店など"]];
  const layout=quickAddLayout();
- const tile=([id,icon,name,sub])=>'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;startWizard(\''+id+'\')"><span class="qa-badge" style="background:'+(IOS_ICON_COLORS[id]||"#8E8E93")+'">'+iosSVG(id,18)+'</span><b>'+name+'</b><small>'+sub+'</small></button>';
+ const tile=([id,icon,name,sub])=>'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;go(\''+(id==='contact'?'contacts':id)+'\')"><span class="qa-badge" style="background:'+(IOS_ICON_COLORS[id]||"#8E8E93")+'">'+iosSVG(id,18)+'</span><b>'+name+'</b><small>'+sub+'</small></button>';
  return '<div class="quickadd-full" role="dialog" aria-label="何を記録しますか？">'
   +'<div class="quickadd-head"><button type="button" class="btn sheet-close" onclick="ui.quickAdd=false;render()">✕ 閉じる</button><b>何を記録しますか？</b><span class="sp"></span></div>'
   +'<div class="quickadd-toggle" role="group" aria-label="表示の切り替え">'
   +'<button type="button" class="chip'+(layout==="grid"?" on":"")+'" aria-pressed="'+(layout==="grid")+'" onclick="setQuickAddLayout(\'grid\')">2列</button>'
   +'<button type="button" class="chip'+(layout==="list"?" on":"")+'" aria-pressed="'+(layout==="list")+'" onclick="setQuickAddLayout(\'list\')">縦1列</button></div>'
   +'<div class="quick-grid'+(layout==="list"?" quick-list":"")+'">'+items.map(tile).join("")
-  +'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;tab=\'quickinput\';ui.draft={kind:\'water\',keyword:\'水 1杯\',lines:[\'水分を記録します\',\'水 1杯\'],data:{date:today(),cups:1}};render()"><span class="qa-badge bg-ios-blue">'+iosSVG("water",18)+'</span><b>水 1杯</b><small>水分を記録</small></button></div>'
-  +'<button type="button" class="btn full u-mt14"  onclick="ui.quickAdd=false;go(\'quickinput\')">かんたん入力で記録</button>'
+  +'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;addWater(1)"><span class="qa-badge bg-ios-blue">'+iosSVG("water",18)+'</span><b>水 1杯</b><small>水分を記録</small></button></div>'
   +'</div>';
 }
 
 /* 遷移先の正本。render内のviewsキー＋別名memotodoと一致させること（静的検査で照合）。
    動的に決まる遷移先でも、ここにない行き先はホームへ戻して記録する */
-const GO_VALID_DESTS=["home","schedule","meal","exercise","finance","memo","list","todo","contacts","settings","settings2","trend","search","timeline","quickinput","apps","budget","hesokuri","kaigishitsu","audit","version","backup","memotodo"];
+const GO_VALID_DESTS=["home","schedule","meal","exercise","finance","memo","list","todo","contacts","settings","settings2","trend","search","timeline","apps","budget","hesokuri","kaigishitsu","audit","version","backup","memotodo"];
 function go(t){
  if(!GO_VALID_DESTS.includes(t)){try{(window.__goInvalid=window.__goInvalid||[]).push(String(t))}catch(e){}t="home"}
  try{(window.__goSeen=window.__goSeen||new Set()).add(String(t))}catch(e){} /* 動的遷移の実行時照合用 */
@@ -119,7 +117,7 @@ function swipeNavBlocked(){
  if(!NAV_TABS.some(t=>t[0]===swipeCurrentId()))return true;
  if(ui.drawerOpen||ui.lpMenu||ui.memoMenu||ui.memoListMenu||ui.photoViewId)return true;
  if(typeof receiptCameraState!=="undefined"&&receiptCameraState.open)return true; /* レシート撮影中 */
- if(ui.wiz||ui.draft||ui.setupGuide)return true; /* 段階的入力・かんたん入力確認・初期設定ガイド */
+ if(ui.setupGuide)return true; /* 初期設定ガイド */
  if(ui.memoView)return true; /* メモエディタ（本文の横操作と競合するため） */
  if(typeof folderDrag!=="undefined"&&folderDrag)return true; /* フォルダのドラッグ並び替え中 */
  if(typeof noteDrag!=="undefined"&&noteDrag)return true; /* メモのドラッグ並び替え中 */
@@ -167,7 +165,6 @@ function applyDeepLink(hash){
  const raw=hash==null?(typeof location!=="undefined"?location.hash:""):hash;
  const key=String(raw||"").replace(/^#/,"").trim().toLowerCase();
  if(key==="finance-input"){openFinForm();return key}
- if(key==="quickinput"){startWizard();return key}
  if(key==="water"){
   ui.exDate=today();go("exercise");
   try{const el=document.getElementById("water-card");if(el&&el.scrollIntoView)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"})}catch(e){}
@@ -180,13 +177,11 @@ function applyDeepLink(hash){
 /* v10.13.0: 実機確認で、アイコンごとに保存場所が分かれることが確定した。
    ページ直行アイコンを作る案内（コピー／開くの一覧）はやめ、
    アイコンはMY LIFE本体の1つだけにするよう案内する。
-   かんたん入力は本体の中で使う入力補助で、記録・保存は本体側に集約する。
    既存データには触れず、自動で消す処理も入れない。 */
 function deepLinksHTML(){
  let h='<details class="acc"><summary>アイコンは1つだけ'+helpBtn("deepLink")+'</summary><div class="inner">'+helpBox("deepLink");
  h+='<p class="muted"><b>ホーム画面のアイコンは「MY LIFE」本体の1つだけにしてください。</b></p>';
- h+='<p class="muted">「かんたん入力」など別のアイコンを増やすと、記録の保存場所がアイコンごとに分かれてしまいます。別アイコンで記録しても、本体には出ませんし、本体へ送ることもできません。</p>';
- h+='<p class="muted">かんたん入力は入力補助です。MY LIFE本体の中で使ってください。記録・保存は本体側にまとまります。</p>';
+ h+='<p class="muted">別のアイコンを増やすと、記録の保存場所がアイコンごとに分かれてしまいます。別アイコンで記録しても、本体には出ませんし、本体へ送ることもできません。</p>';
  h+='<p class="muted">もし別アイコンを作ってしまったら、そのアイコンでは記録せず、アイコンを削除してください。本体の記録には影響しません。</p>';
  h+='<p class="muted"><b>アイコンの絵を新しくするとき</b></p>';
  h+='<p class="muted">ホーム画面の絵は、追加し直すまで変わりません。記録を守るため、必ずこの順番でやってください。</p>';
@@ -275,11 +270,11 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.694";
+const APP_VERSION="v10.40.695";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
- home:"記録は「かんたん入力」か「いつもの記録」から。今日のようすは下のタイルで見られます",
+ home:"記録は各ページの＋から。今日のようすは下のタイルで見られます",
  schedule:"予定は行をタップで編集、追加は右上の＋から。期限のTodoもここに出ます",
  meal:"食事の記録は下の＋から。朝・昼・夜・間食を選ぶと入力が開きます",
  exercise:"下の＋から有酸素・筋トレを選んで記録。水の記録もこのページにあります",
@@ -366,7 +361,7 @@ function tutorialStageTarget(n){
  if(n>=81&&n<=83)return "todo";
  if(n===84)return "contacts";
  if(n>=76&&n<=85)return "memo";
- if(n>=86&&n<=90)return "quickinput";
+ if(n>=86&&n<=90)return "home";
  if(n>=91&&n<=93)return "trend";
  if(n===95||n===99)return "home";
  if(n===134||n===137||n===140)return "memo";
@@ -381,7 +376,7 @@ function tutorialStageTarget(n){
  if(n===116)return "meal";
  if([117,118].includes(n))return "exercise";
  if(n>=119&&n<=123)return "finance";
- if(n===126)return "quickinput";
+ if(n===126)return "home";
  if([111,124,125,127,128,129,130,131,132,133,141].includes(n))return "settings2";
  return "settings2";                         /* バックアップ・復元・全部確認は設定の管理ページ */
 }
@@ -480,7 +475,7 @@ function appHeadHTML(o){
  o=o||{};
  const left=o.back?'<button type="button" class="backbtn" aria-label="戻る" onclick="'+o.back+'">←</button>'
   :menuBtnHTML()+(o.search?searchBtnHTML():"");
- const formOpen=!!(ui.wiz||ui.draft||ui.finFormOpen||ui.schedFormOpen||ui.mealForm||ui.exFormOpen||ui.contactFormOpen||ui.todoFormOpen||ui.folderCreate);
+ const formOpen=!!(ui.finFormOpen||ui.schedFormOpen||ui.mealForm||ui.exFormOpen||ui.contactFormOpen||ui.todoFormOpen||ui.folderCreate);
  const homeBtn=(typeof tab!=="undefined"&&tab!=="home"&&!formOpen)
   ?"":""; /* v10.33.0: 謎の丸ボタン（◯）を撤去 */
  return '<div class="apphead"><div class="apphead-row">'+left
@@ -501,7 +496,7 @@ function updateReloadBlockedReason(){
  if(ui._updateReloading)return "更新中";
  try{if(document.hidden)return "画面非表示"}catch(e){}
  if(updateInputFocused())return "入力中";
- if(ui.wiz||ui.draft||ui.setupGuide||ui.finFormOpen||ui.schedFormOpen||ui.exFormOpen||ui.contactFormOpen||ui.todoFormOpen||ui.folderCreate||ui.memoCreate||ui.memoAddOpen||ui.contactAddOpen||ui.exAddOpen||ui.mealAddOpen||ui.todoAddOpen||ui.drawerOpen||ui.lpMenu||ui.memoMenu||ui.memoListMenu||ui.quickAdd||ui.finBalanceOpen||ui.folderOpen||ui.folderPick||ui.dupCheck||ui.balanceFix||ui.debtFormOpen||ui.savingsFormOpen||ui.debitFormOpen||ui.weightForm||ui.folderEdit||ui.photoViewId||ui.imgView||ui.morningOpen)return "入力・シート表示中";
+ if(ui.setupGuide||ui.finFormOpen||ui.schedFormOpen||ui.exFormOpen||ui.contactFormOpen||ui.todoFormOpen||ui.folderCreate||ui.memoCreate||ui.memoAddOpen||ui.contactAddOpen||ui.exAddOpen||ui.mealAddOpen||ui.todoAddOpen||ui.drawerOpen||ui.lpMenu||ui.memoMenu||ui.memoListMenu||ui.quickAdd||ui.finBalanceOpen||ui.folderOpen||ui.folderPick||ui.dupCheck||ui.balanceFix||ui.debtFormOpen||ui.savingsFormOpen||ui.debitFormOpen||ui.weightForm||ui.folderEdit||ui.photoViewId||ui.imgView||ui.morningOpen)return "入力・シート表示中";
  if(ui.mealView==="form"||ui.memoView==="edit"||ui.schedDetail||ui.contactDetailId)return "入力・シート表示中";
  if(ui._undoComplete||ui.tutorialPopup)return "表示中";
  try{

@@ -63,8 +63,8 @@ function homeHTML(){
   :"プロフィールを入れると分かります";
  h+=homePinsHTML();
  h+="</div>";
- /* 入力中（段階的入力・確認待ち）はかんたん入力の詳細を開いたままにする */
- const openId=(ui.wiz||ui.draft)?"quickinput":(ui.homeOpen||"");
+ /* 入力中（段階的入力・確認待ち）は記録の詳細を開いたままにする */
+ const openId=ui.homeOpen||"";
  const todayItems=[];
  if(morningVisible())todayItems.push({id:"morning",icon:"🌅",title:"朝の確認リスト",
   summary:"あと"+morningRemaining()+"件（体重・水・予定・Todo）",detail:morningListHTML(),badge:morningRemaining()});
@@ -179,7 +179,7 @@ function weightSummaryHTML(){
   h+=stat("目標まで",Math.abs(remain)<=0.05?"達成 🎉":"あと"+Math.abs(remain).toFixed(1)+"kg");
  }else h+=stat("目標","未設定");
  h+="</div>";
- /* かんたん入力の一言（増えた日も責めない） */
+ /* 記録の一言（増えた日も責めない） */
  let line;
  if(all.length===1)line="最初の記録だね！ここから一緒に見ていこう。";
  else if(goal&&Math.abs(latest.kg-goal)<=0.05)line="目標体重に到達したよ！すごい、よく頑張ったね🎉";

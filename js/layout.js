@@ -4,14 +4,12 @@ function headerHTML(title){
 }
 /* ---------- v6.0.0: ホームは2列タイル（タップで、その行の下に全幅で詳細） ---------- */
 function toggleHomeItem(id){
- if(id==="quickinput"){go("quickinput");return}
  ui.homeOpen=(ui.homeOpen===id)?"":id;
  render();
  try{const el=document.getElementById("tile-"+id);
   if(el&&el.scrollIntoView)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"nearest"})}catch(e){}
 }
 function closeHomeItem(id){
- if(id==="quickinput"&&(ui.wiz||ui.draft))return; /* 入力中は閉じない */
  ui.homeOpen="";
  render();
  try{const el=document.getElementById("tile-"+id);
@@ -33,7 +31,7 @@ function homeGroupHTML(label,items,openId){
   h+='<div class="tilerow'+(pair.length===1?" solo":"")+'">'+pair.map(it=>homeTileHTML(it,openId)).join("")+'</div>';
   const opened=pair.find(it=>it.id===openId);
   if(opened){
-   const canClose=!(opened.id==="quickinput"&&(ui.wiz||ui.draft)); /* 入力中は閉じるボタンを出さない */
+   const canClose=true;
    h+='<div class="menudetail" id="menu-'+opened.id+'">'
     +(canClose?'<div class="menudetail-close"><button type="button" class="btn" aria-label="'+esc(opened.title)+'を閉じる" onclick="closeHomeItem(\''+opened.id+'\')">✕ 閉じる</button></div>':"")
     +opened.detail+'</div>';
@@ -74,7 +72,7 @@ const HOME_WIDGET_LAYOUT={now:"wide",water:"wide"};
 const HOME_WIDGETS=[["datetime","日付・時刻"],["morning","朝の確認"],["weather","天気"],["now","NOW"],["water","水"],["progress","今日の進み具合"]];
 const HOME_APPS=[["schedule","📅","予定","#ffe1e1"],["meal","🍚","食事","#ffe4cf"],["exercise","🏃","運動","#dff3e6"],
  ["memo","📝","メモ","#fff0c2"],["trend","✨","傾向と対策","#e6defc"],["finance","👛","お金","#dbeafe"],
- ["budget","📒","簡易家計簿","#dff3e6"],["hesokuri","🐷","小口現金","#e6defc"],["contacts","📇","連絡帳","#ffe1e1"],["quickinput","✏️","かんたん入力","#fff0c2"],
+ ["budget","📒","簡易家計簿","#dff3e6"],["hesokuri","🐷","小口現金","#e6defc"],["contacts","📇","連絡帳","#ffe1e1"],
  ["settings","⚙️","設定","#e6defc"]];
 const HOME_ICON_SIZES={"1x1":[1,1],"1x2":[2,1],"2x2":[2,2]};
 function homeIconPlacement(layout){
@@ -145,7 +143,7 @@ function toggleHomeLayoutItem(kind,id,el){
  if(window.scrollTo)window.scrollTo(0,keepY);
 }
 const HOME_APP_GROUPS=[["計画・記録",["schedule","meal","exercise","memo","trend"]],
- ["暮らし",["finance","budget","hesokuri","contacts","quickinput"]],
+ ["暮らし",["finance","budget","hesokuri","contacts"]],
  ["管理・その他",["settings"]]];
 function homeSwitchHTML(kind,id,visible,label){
  return '<div class="switch home-switch'+(visible?" on":"")+'" role="switch" aria-checked="'+!!visible+'" aria-label="'+esc(label)+'をホームに表示" data-key="'+esc(kind+":"+id)+'" onclick="event.stopPropagation();toggleHomeLayoutItem('+jsArg(kind)+','+jsArg(id)+',this)"><span class="track"></span></div>';
@@ -283,10 +281,8 @@ function autoFolderName(items){
  else if(has("memo")&&has("trend"))name="記録";
  else if(has("settings")&&has("feedback"))name="設定とサポート";
  else if(has("settings")||has("feedback")||has("pending"))name="管理";
- else if(has("contacts")&&has("quickinput"))name="便利ツール";
- else if(has("contacts"))name="連絡";
- else if(has("quickinput"))name="便利ツール";
- else if(has("meal"))name="食事";
+  else if(has("contacts"))name="連絡";
+  else if(has("meal"))name="食事";
  else if(has("exercise"))name="運動";
  else name=n>=3?"毎日":"便利ツール";
  const others=(Array.isArray(data.homeFolders)?data.homeFolders:[]).filter(f=>f&&f.items!==items&&f.name);
@@ -328,7 +324,7 @@ function dissolveFolder(id){
 }
 function homeLayoutHTML(){
  const layout=homeLayout();
- try{const a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(a){const names=a["icons"+String(a.active||"slotA").slice(-1)];if(Array.isArray(names)){const map={"予定":"schedule","食事":"meal","運動":"exercise","お金":"finance","メモ帳":"memo","連絡帳":"contacts","傾向と対策":"trend","かんたん入力":"quickinput","簡易家計簿":"budget","小口現金":"hesokuri","設定":"settings"};const ids=names.map(n=>map[n]).filter(Boolean);layout.apps.forEach(x=>x.visible=ids.includes(x.id));const wmap={"天気":"weather","NOW":"now","水":"water","今日の進み具合":"progress","朝の確認リスト":"morning","日付・時刻":"datetime"};const wids=names.map(n=>wmap[n]).filter(Boolean);const preset=a[String(a.active||"slotA")];const blocks={standard:["datetime","progress","weather","now"],icons:["datetime","progress","weather","now"],focus:["datetime","progress","now","weather"],record:["datetime","progress","weather","now"],simple:[]}[preset]||[];window._presetBlocks=wids;window._presetAppOrder=ids;layout.widgets.forEach(x=>x.visible=wids.includes(x.id));layout.maxRows=Math.max(3,Math.ceil(ids.length/4))}}}catch(e){}
+ try{const a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(a){const names=a["icons"+String(a.active||"slotA").slice(-1)];if(Array.isArray(names)){const map={"予定":"schedule","食事":"meal","運動":"exercise","お金":"finance","メモ帳":"memo","連絡帳":"contacts","傾向と対策":"trend","簡易家計簿":"budget","小口現金":"hesokuri","設定":"settings"};const ids=names.map(n=>map[n]).filter(Boolean);layout.apps.forEach(x=>x.visible=ids.includes(x.id));const wmap={"天気":"weather","NOW":"now","水":"water","今日の進み具合":"progress","朝の確認リスト":"morning","日付・時刻":"datetime"};const wids=names.map(n=>wmap[n]).filter(Boolean);const preset=a[String(a.active||"slotA")];const blocks={standard:["datetime","progress","weather","now"],icons:["datetime","progress","weather","now"],focus:["datetime","progress","now","weather"],record:["datetime","progress","weather","now"],simple:[]}[preset]||[];window._presetBlocks=wids;window._presetAppOrder=ids;layout.widgets.forEach(x=>x.visible=wids.includes(x.id));layout.maxRows=Math.max(3,Math.ceil(ids.length/4))}}}catch(e){}
  let h=(auditAccounts()?'<div class="banner">口座が見つからない記録が'+auditAccounts()+'件あります。お金で確認してください。</div>':'')+holidayExpiryNoticeHTML()+backupReminderHTML();
  const _order=(window._presetBlocks||[]);const _ws=[...layout.widgets].sort((a,b)=>(_order.indexOf(a.id)<0?99:_order.indexOf(a.id))-(_order.indexOf(b.id)<0?99:_order.indexOf(b.id)));for(const x of _ws)if(x.visible)h+=homeWidgetHTML(x.id);
  h+=homeAppGridHTML(layout);
@@ -419,7 +415,7 @@ function setReduceMotion(v){
  toast(v?"動きを減らしました":"動きを元に戻しました");render();
 }
 const PIN_ITEMS=[["debt","💸","返済"],["savings","🐷","貯金"],["debits","🏦","引き落とし日"],["search","🔍","横断検索"],
- ["fininput","👛","お金の入力"],["quickinput","✏️","かんたん入力"],
+ ["fininput","👛","お金の入力"],
  ["trend","📊","傾向と対策"],["backup","💾","バックアップ"]];
 function homePins(){
  if(!Array.isArray(data.homePins))data.homePins=[];
@@ -439,7 +435,6 @@ function openPin(id){
  if(id==="debits"){ui.debitsOpen=true;go("finance");return}
  if(id==="search"){go("search");return}
  if(id==="fininput"){openFinForm();return}
- if(id==="quickinput"){startWizard();return}
  if(id==="trend"){go("trend");return}
  if(id==="backup"){go("backup");return}
  go("home");
