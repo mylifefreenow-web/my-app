@@ -533,29 +533,41 @@ function vaultHTML(){
 }
 function vaultEditHTML(){
  const x=ui.vaultEdit;
- return '<div class="card"><h2 class="h2">'+(x.id?"編集":"新規パスワード")+'</h2>'
-  +'<label class="field"><span>サービス / アプリ名</span><input id="v-service" value="'+esc(x.service||"")+'"></label>'
-  +'<label class="field"><span>ユーザー名 / メール</span><input id="v-user" value="'+esc(x.userId||"")+'"></label>'
-  +'<button type="button" class="btn" onclick="document.getElementById(\'v-user\').value=vaultGenId()">ID生成</button>'
-  +'<label class="field"><span>パスワード</span><input id="v-pass" value="'+esc(x.password||"")+'"></label>'
-  +'<button type="button" class="btn" onclick="document.getElementById(\'v-pass\').value=vaultGen(16,true)">生成</button>'
-  +'<label class="field"><span>URL</span><input id="v-url" value="'+esc(x.url||"")+'"></label>'
-  +'<label class="field"><span>カテゴリ</span><select id="v-cat">'+_vaultCats.map(c=>'<option'+(x.cat===c?" selected":"")+'>'+esc(c)+'</option>').join("")+'</select></label>'
-  +'<label class="field"><span>フォルダ</span><input id="v-folder" value="'+esc(x.folder||"")+'"></label>'
-  +'<label class="field"><span>タグ（カンマ区切り）</span><input id="v-tags" value="'+esc((x.tags||[]).join(","))+'"></label>'
-  +'<label class="field"><span>メモ</span><input id="v-memo" value="'+esc(x.memo||"")+'"></label>'
-  +'<label class="switchrow"><span>お気に入り</span><input type="checkbox" id="v-fav"'+(x.fav?" checked":"")+'></label>'
-  +'<button type="button" class="btn primary full u-mt8" onclick="vaultPreview()">プレビュー</button>'
-  +'<button type="button" class="btn full u-mt8" onclick="ui.vaultEdit=null;render()">キャンセル</button></div>';
+ const ic=VAULT_CAT_ICONS[x.cat]||["🔖","#8E8E93"];
+ return '<div class="card vault-edit">'
+  +'<div class="vault-edit-head"><button type="button" class="vault-x" aria-label="閉じる" onclick="ui.vaultEdit=null;render()">✕</button>'
+  +'<label class="vault-cat-pill"><span>'+ic[0]+'</span><select id="v-cat" onchange="ui.vaultEdit.cat=this.value;render()">'+_vaultCats.map(c=>'<option'+(x.cat===c?" selected":"")+'>'+esc(c)+'</option>').join("")+'</select><span>⌄</span></label>'
+  +'<button type="button" class="vault-save-top" onclick="vaultPreview()">保存</button></div>'
+  +'<label class="vault-name"><span>名前</span><input id="v-service" placeholder="サービス名" value="'+esc(x.service||"")+'"></label>'
+  +'<div class="vault-form-card">'
+  +'<label class="vault-field"><span>ID</span><input id="v-user" placeholder="メールアドレスなど" value="'+esc(x.userId||"")+'"></label>'
+  +'<button type="button" class="vault-link" onclick="document.getElementById(\'v-user\').value=vaultGenId()">IDを自動で作る</button>'
+  +'<label class="vault-field"><span>パスワード</span><span class="vault-pass-row"><input id="v-pass" placeholder="自分で入力 ／ 自動で作る" value="'+esc(x.password||"")+'"><button type="button" class="vault-wand" aria-label="パスワードを生成" onclick="document.getElementById(\'v-pass\').value=vaultGen(16,true)">🪄</button></span></label>'
+  +'<label class="vault-field"><span>URL</span><input id="v-url" placeholder="https://" value="'+esc(x.url||"")+'"></label>'
+  +'<label class="vault-field"><span>メモ</span><input id="v-memo" value="'+esc(x.memo||"")+'"></label>'
+  +'</div>'
+  +'<button type="button" class="vault-add-field" onclick="vaultAddField()">＋ 項目を追加</button>'
+  +(x.fields||[]).map((f,i)=>'<div class="vault-form-card"><label class="vault-field"><span>項目名</span><input id="v-field-label-'+i+'" value="'+esc(f.label||"")+'"></label><label class="vault-field"><span>値</span><input id="v-field-value-'+i+'" value="'+esc(f.value||"")+'"></label></div>').join("")
+  +'<p class="vault-sec">分類</p><div class="vault-form-card">'
+  +'<label class="vault-row"><span class="vault-row-icon" style="background:#8E8E93">📁</span><span class="grow">フォルダ</span><input id="v-folder" placeholder="未設定" value="'+esc(x.folder||"")+'"></label>'
+  +'<label class="vault-row"><span class="vault-row-icon" style="background:#FF9500">🏷</span><span class="grow">タグ</span><input id="v-tags" placeholder="未設定" value="'+esc((x.tags||[]).join(","))+'"></label>'
+  +'<label class="vault-row"><span class="vault-row-icon" style="background:#FFCC00">★</span><span class="grow">お気に入り</span><input type="checkbox" id="v-fav"'+(x.fav?" checked":"")+'></label>'
+  +'</div>'
+  +'<button type="button" class="btn primary full vault-add" onclick="vaultPreview()">保存する</button></div>';
 }
+function vaultAddField(){const x=ui.vaultEdit;vaultCollect();x.fields=x.fields||[];x.fields.push({label:"",value:""});render()}
 async function vaultOpen(){
  const m=document.getElementById("vault-master")?.value||"";
  if(await vaultUnlock(m||null)){toast("開きました");render()}else toast("マスターパスワードが違います");
 }
 function vaultNew(){ui.vaultEdit={service:"",userId:"",password:"",url:"",cat:_vaultCats[0],folder:"",tags:[],memo:"",fields:[]};render()}
 function vaultEdit(id){ui.vaultEdit=JSON.parse(JSON.stringify(_vaultItems.find(x=>x.id===id)));render()}
+function vaultCollect(){
+ const x=ui.vaultEdit;if(!x||!document.getElementById("v-service"))return;
+ x.fields=(x.fields||[]).map((f,i)=>({label:document.getElementById("v-field-label-"+i)?.value||"",value:document.getElementById("v-field-value-"+i)?.value||""})).filter(f=>f.label||f.value);
+}
 function vaultPreview(){
- const x=ui.vaultEdit;
+ const x=ui.vaultEdit;vaultCollect();
  x.service=document.getElementById("v-service").value.trim();
  x.userId=document.getElementById("v-user").value.trim();
  x.password=document.getElementById("v-pass").value;
