@@ -504,8 +504,8 @@ function vaultHTML(){
  list.sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||(a.order||0)-(b.order||0));
  const alive=_vaultItems.filter(x=>!x.deletedAt).length;
  const catCard=c=>'<button type="button" class="vault-cat-card'+(cat===c?" on":"")+'" onclick="ui.vaultCat=ui.vaultCat===\''+esc(c)+'\'?\'すべて\':\''+esc(c)+'\';render()">'+vaultCatIcon(c)+'<span>'+esc(c)+'</span></button>';
- let h='<div class="card"><div class="vault-head"><h2 class="h2">パスワード <small class="muted">'+alive+'件</small></h2><button type="button" class="vault-plus" aria-label="パスワードを追加" onclick="vaultNew()">＋</button></div>'
-  +'<input type="search" placeholder="検索" value="'+esc(ui.vaultQ||"")+'" oninput="ui.vaultQ=this.value;render()">'
+ let h='<div class="card vault-list-card"><div class="vault-head"><h2 class="h2">パスワード <small class="muted">'+alive+'件</small></h2><button type="button" class="vault-plus" aria-label="パスワードを追加" onclick="vaultNew()">＋</button></div>'
+  +(alive===0?'<div class="vault-empty"><p><b>大事な番号を、<br>ここにひとまとめ。</b></p><p class="muted">銀行やカードの暗証番号も登録できます。<br>まずは1件、よく使うものから。</p></div>':"")+'<input type="search" placeholder="検索" value="'+esc(ui.vaultQ||"")+'" oninput="ui.vaultQ=this.value;render()">'
   +'<div class="vault-cats">'+_vaultCats.map(catCard).join("")+'</div>'
   +'<button type="button" class="btn primary full vault-add" onclick="vaultNew()">＋ パスワードを追加</button>'
   +'<div class="vault-sub"><button type="button" class="vault-link" onclick="vaultLock();render()">ロックする</button>'
