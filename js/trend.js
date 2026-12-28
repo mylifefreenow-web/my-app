@@ -459,7 +459,7 @@ async function vaultUnlock(master){
  const now=Date.now();
  if(now<_vaultWaitUntil){toast("少し待ってから試してね");return false}
  try{
-  if(!data.vault||!data.vault.cipher){
+  if(!data.vault||!data.vault.cipher||(!data.vault.masterSet&&!master)){
    const salt=crypto.getRandomValues(new Uint8Array(16));
    _vaultKey=await vaultDerive(master,salt);
    _vaultItems=[];_vaultCats=[...VAULT_DEFAULT_CATS];
