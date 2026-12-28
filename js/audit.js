@@ -111,8 +111,8 @@ function auditMoneyCheck(){
  }catch(e){add("実行エラー",false,e&&e.message?e.message:e)}
  finally{data=real;auditDialogGuardEnd()}
  const hashAfter=auditDataHash(real);
- add("保管庫","保存・開錠・一覧の関数がある",typeof vaultSave==="function"&&typeof vaultUnlock==="function"&&typeof vaultHTML==="function","");
- add("保管庫","検索・削除・復元・完全削除の関数がある",typeof vaultRestore==="function"&&typeof vaultPurge==="function"&&typeof vaultCatListHTML==="function"&&typeof vaultTagListHTML==="function","");
+ add("保管庫","保存・開錠・一覧の関数がある",typeof vaultSave==="function"&&typeof vaultUnlock==="function"&&typeof vaultHTML==="function"&&String(vaultCollect).includes("v-service")&&String(vaultCollect).includes("v-pass")&&!String(vaultUnlock).includes("!data.vault.masterSet){"),"");
+ add("保管庫","検索・削除・復元・完全削除の関数がある",typeof vaultRestore==="function"&&typeof vaultPurge==="function"&&typeof vaultCatListHTML==="function"&&typeof vaultTagListHTML==="function"&&String(vaultHTML).includes("x.tags")&&String(vaultPurge).includes("cfm("),"");
  add("本物データ不変",hashBefore===hashAfter&&data===real,"hash "+hashBefore+" -> "+hashAfter);
  const pass=results.filter(x=>x.ok).length;
  ui.auditMoney={at:new Date().toLocaleString("ja-JP"),results:results,pass:pass,fail:results.length-pass};
@@ -326,8 +326,8 @@ async function auditRealCheck(){
  }catch(e){add("実行エラー",false,e&&e.message?e.message:e)}
  finally{data=real;auditDialogGuardEnd()}
  const hashAfter=auditDataHash(real);
- add("保管庫","保存・開錠・一覧の関数がある",typeof vaultSave==="function"&&typeof vaultUnlock==="function"&&typeof vaultHTML==="function","");
- add("保管庫","検索・削除・復元・完全削除の関数がある",typeof vaultRestore==="function"&&typeof vaultPurge==="function"&&typeof vaultCatListHTML==="function"&&typeof vaultTagListHTML==="function","");
+ add("保管庫","保存・開錠・一覧の関数がある",typeof vaultSave==="function"&&typeof vaultUnlock==="function"&&typeof vaultHTML==="function"&&String(vaultCollect).includes("v-service")&&String(vaultCollect).includes("v-pass")&&!String(vaultUnlock).includes("!data.vault.masterSet){"),"");
+ add("保管庫","検索・削除・復元・完全削除の関数がある",typeof vaultRestore==="function"&&typeof vaultPurge==="function"&&typeof vaultCatListHTML==="function"&&typeof vaultTagListHTML==="function"&&String(vaultHTML).includes("x.tags")&&String(vaultPurge).includes("cfm("),"");
  add("本物データ不変",hashBefore===hashAfter&&data===real,"hash "+hashBefore+" -> "+hashAfter);
  const pass=results.filter(x=>x.ok).length;
  ui.auditReal={at:new Date().toLocaleString("ja-JP"),results:results,pass:pass,fail:results.length-pass};
@@ -1289,8 +1289,8 @@ async function auditTutorialCheck(){
   window.confirm=__origConfirm;data=real;tab=__tabSave;auditDialogGuardEnd();
  }
  const hashAfter=auditDataHash(real);
- add("保管庫","保存・開錠・一覧の関数がある",typeof vaultSave==="function"&&typeof vaultUnlock==="function"&&typeof vaultHTML==="function","");
- add("保管庫","検索・削除・復元・完全削除の関数がある",typeof vaultRestore==="function"&&typeof vaultPurge==="function"&&typeof vaultCatListHTML==="function"&&typeof vaultTagListHTML==="function","");
+ add("保管庫","保存・開錠・一覧の関数がある",typeof vaultSave==="function"&&typeof vaultUnlock==="function"&&typeof vaultHTML==="function"&&String(vaultCollect).includes("v-service")&&String(vaultCollect).includes("v-pass")&&!String(vaultUnlock).includes("!data.vault.masterSet){"),"");
+ add("保管庫","検索・削除・復元・完全削除の関数がある",typeof vaultRestore==="function"&&typeof vaultPurge==="function"&&typeof vaultCatListHTML==="function"&&typeof vaultTagListHTML==="function"&&String(vaultHTML).includes("x.tags")&&String(vaultPurge).includes("cfm("),"");
  add("本物データ不変",hashBefore===hashAfter&&data===real,"hash "+hashBefore+" -> "+hashAfter);
  const pass=results.filter(x=>x.ok).length;
  ui.auditTutorial={at:new Date().toLocaleString("ja-JP"),results:results,pass:pass,fail:results.length-pass};

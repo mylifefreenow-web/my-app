@@ -438,7 +438,9 @@ function purgeSched(id){
 /* ===== 画面: 予定 ===== */
 /* パスワード保管庫（予備用）。中身はマスターパスで暗号化して保存する。
    テスト中はマスター未設定（null）でも入れる。 */
-let _vaultKey=null,_vaultItems=null,_vaultCats=null,_vaultFail=0,_vaultWaitUntil=0;
+let _vaultKey=null,_vaultItems=null,_vaultCats=null,_vaultTags=null,_vaultFail=0,_vaultWaitUntil=0;
+const VAULT_DEFAULT_TAGS=[["一時的","#2E9E5B"],["古い","#8E8E93"],["よく使う","#007AFF"],["重要","#FF3B30"],["共有中","#FF9500"]];
+function vaultEnc(s){return encodeURIComponent(s).replace(/'/g,'%27')}
 const VAULT_CAT_ICONS={"すべて":["🗂","#8E8E93"],"銀行":["🏦","#007AFF"],"SNS":["💬","#AF52DE"],"ショッピング":["🛍","#FF9500"],"通信・電話":["📱","#30B0C7"],"飲食店・店舗":["🍽","#FF3B30"],"公共・行政":["🏛","#5856D6"],"サブスク・娯楽":["🎬","#FF2D55"],"カード・決済":["💳","#636366"],"その他":["🔖","#A2845E"]};
 const VAULT_DEFAULT_CATS=["銀行","SNS","ショッピング","通信・電話","飲食店・店舗","公共・行政","サブスク・娯楽","カード・決済","その他"];
 function vaultB64(buf){return btoa(String.fromCharCode(...new Uint8Array(buf)))}
@@ -450,7 +452,7 @@ async function vaultDerive(master,salt){
 async function vaultSave(){
  if(!_vaultKey)return;
  const iv=crypto.getRandomValues(new Uint8Array(12));
- const plain=new TextEncoder().encode(JSON.stringify({items:_vaultItems,cats:_vaultCats}));
+ const plain=new TextEncoder().encode(JSON.stringify({items:_vaultItems,cats:_vaultCats,tags:_vaultTags||[]}));
  const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},_vaultKey,plain);
  data.vault={v:1,salt:data.vault.salt,iv:vaultB64(iv),cipher:vaultB64(cipher),masterSet:!!data.vault?.masterSet};
  save();
@@ -460,34 +462,35 @@ async function vaultUnlock(master){
  const now=Date.now();
  if(now<_vaultWaitUntil){toast("少し待ってから試してね");return false}
  try{
-  if(!data.vault||!data.vault.cipher||!data.vault.masterSet){
+  if(!data.vault||!data.vault.cipher){
    const salt=crypto.getRandomValues(new Uint8Array(16));
    _vaultKey=await vaultDerive(master,salt);
-   _vaultItems=[];_vaultCats=[...VAULT_DEFAULT_CATS];
+   _vaultItems=[];_vaultCats=[...VAULT_DEFAULT_CATS];_vaultTags=[];
    data.vault={v:1,salt:vaultB64(salt),masterSet:!!master};
    await vaultSave();_vaultFail=0;return true;
   }
-  const candidates=master===""&&!data.vault.masterSet?["","null"]: [master];
+  const candidates=data.vault.masterSet?[master]:[master,"","null"];
   let plain=null;
   for(const cand of candidates){
    try{
     _vaultKey=await vaultDerive(cand,vaultUnb64(data.vault.salt));
     plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:vaultUnb64(data.vault.iv)},_vaultKey,vaultUnb64(data.vault.cipher));
-    if(cand!==master){_vaultKey=await vaultDerive(master,vaultUnb64(data.vault.salt));}
+    if(cand!==master){_vaultKey=await vaultDerive(master,vaultUnb64(data.vault.salt));data.vault.masterSet=!!master;}
     break;
    }catch(e){plain=null}
   }
   if(!plain)throw new Error("decrypt");
   const obj=JSON.parse(new TextDecoder().decode(plain));
   _vaultItems=obj.items||[];_vaultCats=(obj.cats||[...VAULT_DEFAULT_CATS]).slice().sort((a,b)=>VAULT_DEFAULT_CATS.indexOf(a)-VAULT_DEFAULT_CATS.indexOf(b));
-  _vaultFail=0;return true;
+  _vaultTags=obj.tags||[];
+  _vaultFail=0;if(master&&candidates.includes(""))await vaultSave();return true;
  }catch(e){
   _vaultKey=null;_vaultFail++;
   if(_vaultFail>=4)_vaultWaitUntil=Date.now()+Math.min(60000,(_vaultFail-3)*15000);
   return false;
  }
 }
-function vaultLock(){_vaultKey=null;_vaultItems=null;_vaultCats=null;ui.vaultOpen=null;ui.vaultEdit=null}
+function vaultLock(){_vaultKey=null;_vaultItems=null;_vaultCats=null;_vaultTags=null;ui.vaultOpen=null;ui.vaultEdit=null;ui.vaultPick=null;ui.vaultTab=null;ui.vaultTrash=false;ui.vaultFav=false;ui.vaultQ=''}
 function vaultGen(len,symbols){
  const chars="abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789"+(symbols?"!@#$%&*+-=?":"");
  const a=crypto.getRandomValues(new Uint32Array(len||16));
@@ -509,12 +512,14 @@ function vaultNavHTML(){
  +'<button type="button" class="'+(ui.vaultTrash?"on":"")+'" onclick="ui.vaultTab=null;ui.vaultFav=false;ui.vaultTrash=true;render();window.scrollTo(0,0)"><span>🗑</span>ゴミ箱</button></div>';
 }
 function vaultCatListHTML(){
- const rows=_vaultCats.map(c=>{const n=_vaultItems.filter(x=>!x.deletedAt&&x.cat===c).length;return '<button type="button" class="vault-pick-row" onclick="ui.vaultTab=null;ui.vaultCat=\''+c+'\';render()">'+vaultCatIcon(c)+'<span class="grow"><b>'+esc(c)+'</b></span><span class="muted">'+n+'件</span><span>›</span></button>'}).join("");
+ const rows=_vaultCats.map(c=>{const n=_vaultItems.filter(x=>!x.deletedAt&&x.cat===c).length;return '<button type="button" class="vault-pick-row" onclick="ui.vaultTab=null;ui.vaultCat=decodeURIComponent(\''+vaultEnc(c)+'\');render()">'+vaultCatIcon(c)+'<span class="grow"><b>'+esc(c)+'</b></span><span class="muted">'+n+'件</span><span>›</span></button>'}).join("");
  return '<div class="card vault-list-card"><div class="vault-head"><h2 class="h2">カテゴリ</h2><span><button type="button" class="vault-link" onclick="toast(\'編集は後回しだよ\')">編集</button> <button type="button" class="vault-link" onclick="ui.vaultSelect=!ui.vaultSelect;render()">選択</button><button type="button" class="vault-link" onclick="ui.vaultPick=\'sort\';render()">↑↓</button><button type="button" class="vault-plus" onclick="ui.vaultEdit={cat:\'\',tags:[],fields:[]};ui.vaultPick=\'newcat\';render()">＋</button></span></div><div class="vault-form-card">'+rows+'</div><button type="button" class="vault-add-field" onclick="ui.vaultEdit={cat:\'\',tags:[],fields:[]};ui.vaultPick=\'newcat\';render()">📁 カテゴリを追加</button>'+vaultNavHTML()+'</div>';
 }
 function vaultTagListHTML(){
- const tags=[["一時的","#2E9E5B"],["古い","#8E8E93"],["よく使う","#007AFF"],["重要","#FF3B30"],["共有中","#FF9500"]];
- const rows=tags.map(a=>{const n=_vaultItems.filter(x=>!x.deletedAt&&(x.tags||[]).includes(a[0])).length;return '<button type="button" class="vault-pick-row" onclick="ui.vaultTab=null;ui.vaultQ=\''+a[0]+'\';render()"><span class="vault-row-icon" style="background:'+a[1]+'">🏷</span><span class="grow"><b>'+a[0]+'</b></span><span class="muted">'+n+'件</span><span>›</span></button>'}).join("");
+ const seen=new Set(VAULT_DEFAULT_TAGS.map(a=>a[0]));
+ const extra=[...(_vaultTags||[]),..._vaultItems.flatMap(x=>x.tags||[])].filter(g=>g&&!seen.has(g)&&seen.add(g)).map(g=>[g,"#007AFF"]);
+ const tags=[...VAULT_DEFAULT_TAGS,...extra];
+ const rows=tags.map(a=>{const n=_vaultItems.filter(x=>!x.deletedAt&&(x.tags||[]).includes(a[0])).length;return '<button type="button" class="vault-pick-row" onclick="ui.vaultTab=null;ui.vaultQ=decodeURIComponent(\''+vaultEnc(a[0])+'\');render()"><span class="vault-row-icon" style="background:'+a[1]+'">🏷</span><span class="grow"><b>'+esc(a[0])+'</b></span><span class="muted">'+n+'件</span><span>›</span></button>'}).join("");
  return '<div class="card vault-list-card"><div class="vault-head"><h2 class="h2">タグ</h2><span><button type="button" class="vault-link" onclick="toast(\'編集は後回しだよ\')">編集</button> <button type="button" class="vault-link" onclick="ui.vaultSelect=!ui.vaultSelect;render()">選択</button><button type="button" class="vault-link" onclick="ui.vaultPick=\'sort\';render()">↑↓</button><button type="button" class="vault-plus" onclick="ui.vaultEdit={tags:[],fields:[]};ui.vaultPick=\'newtag\';render()">＋</button></span></div><div class="vault-form-card">'+rows+'</div><button type="button" class="vault-add-field" onclick="ui.vaultEdit={tags:[],fields:[]};ui.vaultPick=\'newtag\';render()">＋ タグを追加</button>'+vaultNavHTML()+'</div>';
 }
 function vaultSettingsHTML(){
@@ -547,15 +552,15 @@ function vaultHTML(){
  if(ui.vaultTab==="set")return vaultSettingsHTML();
  const q=(ui.vaultQ||"").toLowerCase(),cat=ui.vaultCat||"すべて";
  const trash=_vaultItems.filter(x=>x.deletedAt);
- let list=_vaultItems.filter(x=>!x.deletedAt&&(!ui.vaultFav||x.fav)&&(cat==="すべて"||x.cat===cat)&&(!q||(x.service+" "+x.userId).toLowerCase().includes(q)));
+ let list=_vaultItems.filter(x=>!x.deletedAt&&(!ui.vaultFav||x.fav)&&(cat==="すべて"||x.cat===cat)&&(!q||[x.service,x.userId,x.cat,x.url,x.memo,x.folder,...(x.tags||[])].join(" ").toLowerCase().includes(q)));
  list.sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||(a.order||0)-(b.order||0));
  const _sk=ui.vaultSort||"created",_sd=ui.vaultDir==="asc"?1:-1;
  list=list.slice().sort((a,b)=>_sd*(_sk==="name"?String(a.service||"").localeCompare(String(b.service||""),"ja"):_sk==="updated"?(a.updatedAt||0)-(b.updatedAt||0):_sk==="cat"?String(a.cat||"").localeCompare(String(b.cat||""),"ja"):_sk==="manual"?(a.order||0)-(b.order||0):(a.createdAt||0)-(b.createdAt||0)));
  const alive=_vaultItems.filter(x=>!x.deletedAt).length;
- const catCard=c=>'<button type="button" class="vault-cat-card'+(cat===c?" on":"")+'" onclick="ui.vaultCat=ui.vaultCat===\''+esc(c)+'\'?\'すべて\':\''+esc(c)+'\';render()">'+vaultCatIcon(c)+'<span>'+esc(c)+'</span></button>';
+ const catCard=c=>'<button type="button" class="vault-cat-card'+(cat===c?" on":"")+'" onclick="ui.vaultCat=ui.vaultCat===decodeURIComponent(\''+vaultEnc(c)+'\')?\'すべて\':decodeURIComponent(\''+vaultEnc(c)+'\');render()">'+vaultCatIcon(c)+'<span>'+esc(c)+'</span></button>';
  let h='<div class="card vault-list-card"><div class="vault-head"><h2 class="h2">'+(ui.vaultTrash?"ゴミ箱":"パスワード")+' <small class="muted">'+(ui.vaultTrash?trash.length:alive)+'件</small></h2><button type="button" class="vault-link" onclick="ui.vaultSelect=!ui.vaultSelect;render()">選択</button><button type="button" class="vault-link" onclick="ui.vaultPick=\'sort\';render()">↑↓</button><button type="button" class="vault-plus" aria-label="パスワードを追加" onclick="vaultNew()">＋</button></div>'
   +(ui.vaultFav&&list.length===0?'<div class="vault-empty"><p class="vault-empty-icon">📄</p><p><b>条件に合うパスワードがありません</b></p><p class="muted">絞り込みを外すと、すべてのパスワードが表示されます。</p></div>':"")+'<input type="search" placeholder="検索" value="'+esc(ui.vaultQ||"")+'" oninput="ui.vaultQ=this.value;clearTimeout(window._vq);window._vq=setTimeout(()=>{render();const e=document.querySelector(\'.vault-list-card input[type=search]\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},300)">'
-  +'<div class="vault-filter-row"><button type="button" class="vault-filter-chip" onclick="ui.vaultTab=\'cat\';render()">カテゴリ ⌄</button><button type="button" class="vault-filter-chip" onclick="ui.vaultTab=\'tag\';render()">タグ ⌄</button><button type="button" class="vault-filter-chip" onclick="ui.vaultFav=true;render()">☆ お気に入り</button></div>'
+  +'<div class="vault-filter-row"><button type="button" class="vault-filter-chip" onclick="ui.vaultTab=\'cat\';render()">カテゴリ ⌄</button><button type="button" class="vault-filter-chip" onclick="ui.vaultTab=\'tag\';render()">タグ ⌄</button><button type="button" class="vault-filter-chip'+(ui.vaultFav?" on":"")+'" onclick="ui.vaultFav=!ui.vaultFav;render()">☆ お気に入り</button></div>'
   +'<div class="vault-cats">'+_vaultCats.map(catCard).join("")+'</div>'
   +'<button type="button" class="btn primary full vault-add" onclick="vaultNew()">＋ パスワードを追加</button>'
  if(ui.vaultTrash){
@@ -569,7 +574,7 @@ function vaultHTML(){
   const open=ui.vaultOpen===x.id;
   return '<div class="vault-item-card"><div class="vault-item-head" onclick="ui.vaultOpen=ui.vaultOpen===\''+x.id+'\'?null:\''+x.id+'\';render()">'+vaultCatIcon(x.cat)
    +'<span class="grow"><b>'+esc(x.service||x.userId)+'</b><br><small class="muted">'+esc(x.userId||"")+(old?" ・更新おすすめ":"")+(_vaultItems.filter(y=>!y.deletedAt&&y.id!==x.id&&y.password&&y.password===x.password).length?" ・使い回し":"")+((x.password||"").length<8?" ・弱い":"")+'</small></span>'
-   +'<button type="button" class="vault-link" onclick="vaultEdit(\''+x.id+'\')">…</button></div>'
+   +'<button type="button" class="vault-link" onclick="event.stopPropagation();vaultEdit(\''+x.id+'\')">…</button></div>'
    +(open?'<div class="vault-item-boxes"><button type="button" class="vault-mini" onclick="vaultCopy(_vaultItems.find(y=>y.id===\''+x.id+'\').userId)"><span>アカウント・ID</span><b>'+esc(x.userId||"")+'</b></button>'
    +'<button type="button" class="vault-mini" onclick="vaultCopy(_vaultItems.find(y=>y.id===\''+x.id+'\').password)"><span>パスワード</span><b>'+esc("●".repeat(Math.min(12,(x.password||"").length)))+'</b></button></div>':"")+'</div>';
  }).join("");
@@ -580,7 +585,7 @@ function vaultHTML(){
 const VAULT_TYPES=[["ウェブ・アプリ","Amazon・楽天・LINEなど"],["銀行口座","支店名・口座番号・暗証番号"],["カード","カード番号・有効期限・暗証番号"],["メール","Gmail・キャリアメールなど"],["暗証番号","家の鍵・ロッカー・スマホなど"],["会員番号","会員番号・登録電話番号"]];
 const VAULT_TEMPLATES=["SNS","ショッピング","メール","モバイルアプリ","サブスクリプション","銀行","クレジットカード","Wi-Fi","業務ツール","クラウドサービス"];
 const VAULT_PRESETS={"カード":[["カード番号","0000 0000 0000 0000"],["有効期限","MM / YY"],["暗証番号","入力"]],"メール":[["メールアドレス","例: name@gmail.com"]],"暗証番号":[["暗証番号","入力"]],"会員番号":[["会員番号",""],["登録電話番号",""]],"銀行口座":[["支店名",""],["口座番号",""],["暗証番号","入力"]],"サブスクリプション":[["登録メールアドレス","example@mail.com"],["プラン名（例：ファミリー）","入力"],["次回請求日","日付を選ぶ"]],"Wi-Fi":[["SSID","入力"],["Wi-Fiパスワード","入力"],["設置場所（例：リビング）","入力"]],"SNS":[["登録メールアドレス","example@mail.com"],["登録電話番号","入力"],["ユーザー名","入力"]],"ショッピング":[],"銀行":[["支店名",""],["口座番号",""]],"クレジットカード":[["カード番号","0000 0000 0000 0000"],["有効期限","MM / YY"]],"クラウドサービス":[["登録メールアドレス","example@mail.com"],["2段階認証設定方法","入力"],["リカバリーコード","入力"]]};
-function vaultSetType(n){const x=ui.vaultEdit;x.cat=n;const p=VAULT_PRESETS[n];if(p&&!(x.fields&&x.fields.length))x.fields=p.map(a=>({label:a[0],value:"",ph:a[1]}));ui.vaultPick=null;render()}
+function vaultSetType(n){const x=ui.vaultEdit;x.cat=n;if(n&&!_vaultCats.includes(n))_vaultCats.push(n);const p=VAULT_PRESETS[n];if(p&&!(x.fields&&x.fields.length))x.fields=p.map(a=>({label:a[0],value:"",ph:a[1]}));ui.vaultPick=null;render()}
 function vaultTypeHTML(){
  const cards=VAULT_TYPES.map(a=>'<button type="button" class="vault-type-card" onclick="vaultSetType(\''+a[0]+'\')">'+vaultCatIcon(a[0])+'<b>'+a[0]+'</b><span class="muted">'+a[1]+'</span></button>').join("");
  const tmpl=VAULT_TEMPLATES.map(n=>'<button type="button" class="vault-tmpl-card" onclick="vaultSetType(\''+n+'\')">'+vaultCatIcon(n)+'<b>'+n+'</b></button>').join("");
@@ -604,23 +609,25 @@ function vaultNewCatHTML(){
  const colors=["#2F6FDE","#8E5BD6","#C13B5E","#C93A2E","#DE7A00","#C9A227","#2E9E5B","#0E8C8C","#3FA7C9","#4B4FC4","#8A6242","#8E8E93"];
  const dots=colors.map(c=>'<button type="button" class="vault-color-dot'+((ui.vaultCatColor||colors[0])===c?" on":"")+'" style="background:'+c+'" onclick="ui.vaultCatColor=\''+c+'\';ui.vaultCatName=document.getElementById(\'vc-name\').value;render()"></button>').join("");
  const icons=["📁","★","♥","🔖","⚑","🔔","🌐","🏠","👤","⚙"].map(i=>'<button type="button" class="vault-icon-pick'+((ui.vaultCatIcon||"📁")===i?" on":"")+'" onclick="ui.vaultCatIcon=\''+i+'\';ui.vaultCatName=document.getElementById(\'vc-name\').value;render()">'+i+'</button>').join("");
- return '<div class="card vault-edit"><div class="vault-edit-head"><button type="button" class="vault-x" onclick="ui.vaultPick=\'cat\';render()">‹ 戻る</button><b>新規カテゴリ</b><button type="button" class="vault-save" onclick="vaultNewCatDone()">保存</button></div>'
+ return '<div class="card vault-edit"><div class="vault-edit-head"><button type="button" class="vault-x" onclick="vaultNewCatBack()">‹ 戻る</button><b>新規カテゴリ</b><button type="button" class="vault-save" onclick="vaultNewCatDone()">保存</button></div>'
  +'<div class="vault-cat-preview"><span class="vault-cat-big" style="background:'+(ui.vaultCatColor||colors[0])+'">'+(ui.vaultCatIcon||"📁")+'</span><b>'+esc(ui.vaultCatName||"新規カテゴリ")+'</b></div>'
  +'<p class="muted"><b>名前</b></p><div class="vault-form-card"><label class="vault-field"><span>カテゴリ名</span><input id="vc-name" placeholder="カテゴリ名を入力" value="'+esc(ui.vaultCatName||"")+'"></label></div>'
  +'<p class="muted"><b>色</b></p><div class="vault-form-card"><div class="vault-color-grid">'+dots+'</div></div>'
  +'<div class="vault-head"><p class="muted"><b>アイコン</b></p><span class="muted">100種類</span></div><div class="vault-tag-wrap"><span class="vault-tag-chip">セキュリティ</span><span class="vault-tag-chip">金融</span><span class="vault-tag-chip">コミュニケーション</span></div>'
  +'<div class="vault-form-card"><div class="vault-icon-grid">'+icons+'</div></div></div>';
 }
-function vaultNewCatDone(){const n=document.getElementById("vc-name").value.trim();if(!n){toast("カテゴリ名を入れてね");return}if(!_vaultCats.includes(n))_vaultCats.push(n);ui.vaultEdit.cat=n;ui.vaultPick=null;render()}
+function vaultNewCatBack(){if(ui.vaultEdit&&ui.vaultEdit.service===undefined){ui.vaultEdit=null;ui.vaultPick=null;ui.vaultTab='cat'}else ui.vaultPick='cat';render()}
+async function vaultNewCatDone(){const n=document.getElementById("vc-name").value.trim();if(!n){toast("カテゴリ名を入れてね");return}const ed=ui.vaultEdit;if(!_vaultCats.includes(n))_vaultCats.push(n);await vaultSave();if(ed&&ed.service===undefined){if(ui.vaultEdit===ed){ui.vaultEdit=null;ui.vaultPick=null;ui.vaultTab='cat'}}else if(ed){ed.cat=n;if(ui.vaultEdit===ed)ui.vaultPick=null}render()}
 function vaultNewTagHTML(){
  const colors=["#2F6FDE","#8E5BD6","#C13B5E","#C93A2E","#DE7A00","#C9A227","#2E9E5B","#0E8C8C","#3FA7C9","#4B4FC4","#8A6242","#8E8E93"];
  const dots=colors.map(c=>'<button type="button" class="vault-color-dot'+((ui.vaultTagColor||colors[0])===c?" on":"")+'" style="background:'+c+'" onclick="ui.vaultTagColor=\''+c+'\';ui.vaultTagName=document.getElementById(\'vt-name\').value;render()"></button>').join("");
- return '<div class="card vault-edit"><div class="vault-edit-head"><button type="button" class="vault-x" onclick="ui.vaultPick=\'tag\';render()">‹ 戻る</button><b>新しいタグ</b><button type="button" class="vault-save" onclick="vaultNewTagDone()">保存</button></div>'
+ return '<div class="card vault-edit"><div class="vault-edit-head"><button type="button" class="vault-x" onclick="vaultNewTagBack()">‹ 戻る</button><b>新しいタグ</b><button type="button" class="vault-save" onclick="vaultNewTagDone()">保存</button></div>'
  +'<div class="vault-cat-preview"><span class="vault-tag-preview"><span class="vault-dot" style="background:'+(ui.vaultTagColor||colors[0])+'"></span>'+esc(ui.vaultTagName||"新しいタグ")+'</span></div>'
  +'<p class="muted"><b>名前</b></p><div class="vault-form-card"><label class="vault-field"><span>タグ名</span><input id="vt-name" placeholder="タグ名を入力" value="'+esc(ui.vaultTagName||"")+'"></label></div>'
  +'<p class="muted"><b>色</b></p><div class="vault-form-card"><div class="vault-color-grid">'+dots+'</div></div></div>';
 }
-function vaultNewTagDone(){const n=document.getElementById("vt-name").value.trim();if(!n){toast("タグ名を入れてね");return}ui.vaultEdit.tags=ui.vaultEdit.tags||[];if(!ui.vaultEdit.tags.includes(n))ui.vaultEdit.tags.push(n);ui.vaultPick="tag";render()}
+function vaultNewTagBack(){if(ui.vaultEdit&&ui.vaultEdit.service===undefined){ui.vaultEdit=null;ui.vaultPick=null;ui.vaultTab='tag'}else ui.vaultPick='tag';render()}
+async function vaultNewTagDone(){const n=document.getElementById("vt-name").value.trim();if(!n){toast("タグ名を入れてね");return}const ed=ui.vaultEdit;_vaultTags=_vaultTags||[];if(!_vaultTags.includes(n))_vaultTags.push(n);await vaultSave();if(ed&&ed.service===undefined){if(ui.vaultEdit===ed){ui.vaultEdit=null;ui.vaultPick=null;ui.vaultTab='tag'}}else if(ed){ed.tags=ed.tags||[];if(!ed.tags.includes(n))ed.tags.push(n);if(ui.vaultEdit===ed)ui.vaultPick="tag"}render()}
 function vaultGenHTML(){
  const g=ui.vaultGen||(ui.vaultGen={len:16,upper:true,lower:true,digit:true,symbol:true,avoid:true,pw:""});
  if(!g.pw)g.pw=vaultGenMake(g);
@@ -671,11 +678,11 @@ function vaultPickHTML(){
  if(ui.vaultPick==="type")return vaultTypeHTML();
  const x=ui.vaultEdit;
  if(ui.vaultPick==="cat"){
-  const rows=["なし",..._vaultCats].map(c=>'<button type="button" class="vault-pick-row" onclick="ui.vaultEdit.cat=\''+c+'\';ui.vaultPick=null;render()">'+(c==="なし"?'<span class="vault-row-icon" style="background:#AEAEB2">−</span>':vaultCatIcon(c))+'<span class="grow">'+c+'</span>'+(x.cat===c||(c==="なし"&&!x.cat)?'<span class="vault-check">✓</span>':"")+'</button>').join("");
+  const rows=["なし",..._vaultCats].map(c=>'<button type="button" class="vault-pick-row" onclick="ui.vaultEdit.cat=decodeURIComponent(\''+vaultEnc(c)+'\');ui.vaultPick=null;render()">'+(c==="なし"?'<span class="vault-row-icon" style="background:#AEAEB2">−</span>':vaultCatIcon(c))+'<span class="grow">'+esc(c)+'</span>'+(x.cat===c||(c==="なし"&&!x.cat)?'<span class="vault-check">✓</span>':"")+'</button>').join("");
   return '<div class="card vault-edit"><div class="vault-edit-head"><button type="button" class="vault-x" onclick="ui.vaultPick=null;render()">‹ 戻る</button><b>カテゴリを選択</b><span></span></div><p class="muted"><b>カテゴリ</b></p><div class="vault-form-card">'+rows+'<button type="button" class="vault-pick-row vault-new" onclick="ui.vaultPick=\'newcat\';render()">＋ 新しいカテゴリ</button></div></div>';
  }
- const tags=["よく使う","一時的","共有中","古い","重要"];
- const chips=tags.map((g,i)=>'<button type="button" class="vault-tag-chip'+((x.tags||[]).includes(g)?" on":"")+'" onclick="vaultToggleTag(\''+g+'\')"><span class="vault-dot" style="background:'+["#007AFF","#34C759","#FF9500","#8E8E93","#FF3B30"][i]+'"></span>'+g+'</button>').join("");
+ const tags=[...new Set(["よく使う","一時的","共有中","古い","重要",...(_vaultTags||[]),...(x.tags||[])])];
+ const chips=tags.map((g,i)=>'<button type="button" class="vault-tag-chip'+((x.tags||[]).includes(g)?" on":"")+'" onclick="vaultToggleTag(decodeURIComponent(\''+vaultEnc(g)+'\'))"><span class="vault-dot" style="background:'+(["#007AFF","#34C759","#FF9500","#8E8E93","#FF3B30"][i]||"#007AFF")+'"></span>'+esc(g)+'</button>').join("");
  return '<div class="card vault-edit"><div class="vault-edit-head"><button type="button" class="vault-x" onclick="ui.vaultPick=null;render()">‹ 戻る</button><b>タグを選択</b><span></span></div><p class="muted"><b>タグ（いくつでも）</b></p><div class="vault-tag-wrap">'+chips+'<button type="button" class="vault-tag-chip" onclick="ui.vaultPick=\'newtag\';render()">＋ 新しいタグ</button></div><button type="button" class="vault-add" onclick="ui.vaultPick=null;render()">決定</button></div>';
 }
 function vaultToggleTag(g){const x=ui.vaultEdit;x.tags=x.tags||[];const i=x.tags.indexOf(g);if(i>=0)x.tags.splice(i,1);else x.tags.push(g);render()}
@@ -697,7 +704,7 @@ function vaultEditHTML(){
   +'<button type="button" class="vault-cat-pill" onclick="vaultCollect();ui.vaultPick=\'type\';render()">'+vaultCatIcon(x.cat)+'<b>'+esc(x.cat||"ウェブ・アプリ")+'</b><span>⌄</span></button><input type="hidden" id="v-cat" value="'+esc(x.cat||"")+'">'
   +'<button type="button" class="vault-save-top" onclick="vaultPreview()">保存</button></div>'
   +'<label class="vault-name"><span>名前</span><input id="v-service" placeholder="サービス名" value="'+esc(x.service||"")+'"></label>'
-  +((x.fields||[]).length?'<div class="vault-form-card">'+(x.fields||[]).map((f,i)=>'<label class="vault-field"><span>'+esc(f.label)+'</span><input id="v-field-value-'+i+'" placeholder="'+esc(f.ph||"入力")+'" value="'+esc(f.value||"")+'"><input type="hidden" id="v-field-label-'+i+'" value="'+esc(f.label||"")+'"></label>').join("")+'</div>':"")
+  +((x.fields||[]).length?'<div class="vault-form-card">'+(x.fields||[]).map((f,i)=>'<label class="vault-field"><span>'+esc(f.label)+'</span><input type="'+(/暗証|パスワード|合言葉/.test(f.label||"")||f.kind==="パスワード"?"password":"text")+'" id="v-field-value-'+i+'" placeholder="'+esc(f.ph||"入力")+'" value="'+esc(f.value||"")+'"><input type="hidden" id="v-field-label-'+i+'" value="'+esc(f.label||"")+'"></label>').join("")+'</div>':"")
   +'<div class="vault-form-card">'
   +'<label class="vault-field"><span>ID</span><input id="v-user" placeholder="メールアドレス・電話番号など" value="'+esc(x.userId||"")+'"></label>'
   +'<label class="vault-field"><span>パスワード</span><span class="vault-pass-row"><input type="password" id="v-pass" placeholder="自分で入力 ／ 自動で作る" value="'+esc(x.password||"")+'"><button type="button" class="vault-wand" aria-label="パスワードを生成" onclick="vaultCollect();ui.vaultPick=\'gen\';render()">🪄</button><button type="button" class="vault-eye" aria-label="表示切替" onclick="vaultEye(\'v-pass\')">👁</button></span></label>'
@@ -723,7 +730,16 @@ function vaultNew(){ui.vaultEdit={service:"",userId:"",password:"",url:"",cat:_v
 function vaultEdit(id){ui.vaultEdit=JSON.parse(JSON.stringify(_vaultItems.find(x=>x.id===id)));render()}
 function vaultCollect(){
  const x=ui.vaultEdit;if(!x||!document.getElementById("v-service"))return;
- x.fields=(x.fields||[]).map((f,i)=>({label:document.getElementById("v-field-label-"+i)?.value||"",value:document.getElementById("v-field-value-"+i)?.value||""})).filter(f=>f.label||f.value);
+ x.service=document.getElementById("v-service").value;
+ x.userId=document.getElementById("v-user").value;
+ x.password=document.getElementById("v-pass").value;
+ x.url=document.getElementById("v-url").value;
+ x.cat=document.getElementById("v-cat").value;
+ x.folder=document.getElementById("v-folder").value;
+ x.tags=document.getElementById("v-tags").value.split(",").map(s=>s.trim()).filter(Boolean);
+ x.memo=document.getElementById("v-memo").value;
+ x.fav=!!document.getElementById("v-fav").checked;
+ x.fields=(x.fields||[]).map((f,i)=>({label:document.getElementById("v-field-label-"+i)?.value||"",value:document.getElementById("v-field-value-"+i)?.value||"",kind:f.kind||"",ph:f.ph||""})).filter(f=>f.label||f.value);
 }
 function vaultPreview(){
  const x=ui.vaultEdit;vaultCollect();
@@ -742,20 +758,22 @@ function vaultPreview(){
 }
 async function vaultCommit(){
  const x=ui.vaultEdit,now=Date.now();
+ if(x.cat&&x.cat!=="なし"&&!_vaultCats.includes(x.cat))_vaultCats.push(x.cat);
+ _vaultTags=_vaultTags||[];(x.tags||[]).forEach(g=>{if(!_vaultTags.includes(g))_vaultTags.push(g)});
  if(x.id){Object.assign(_vaultItems.find(y=>y.id===x.id),x,{updatedAt:now})}
  else{_vaultItems.push({...x,id:"v"+now,createdAt:now,updatedAt:now,order:_vaultItems.length})}
  ui.vaultEdit=null;await vaultSave();toast("保存完了");render();
 }
 async function vaultDelete(id){
  if(!cfm("パスワードを削除\nゴミ箱に移動します。復元できます。",()=>vaultDelete(id)))return;
- const x=_vaultItems.find(y=>y.id===id);x.deletedAt=Date.now();
+ const x=_vaultItems.find(y=>y.id===id);if(!x)return;x.deletedAt=Date.now();
  await vaultSave();ui.vaultEdit=null;toast("削除しました");render();
 }
 async function vaultRestore(id){
- const x=_vaultItems.find(y=>y.id===id);delete x.deletedAt;
+ const x=_vaultItems.find(y=>y.id===id);if(!x)return;delete x.deletedAt;
  await vaultSave();toast("戻しました");render();
 }
-async function vaultPurge(id){if(!confirm('完全に削除しますか？戻せません'))return;_vaultItems=_vaultItems.filter(y=>y.id!==id);await vaultSave();toast('完全に削除しました');render()}
+async function vaultPurge(id){if(!cfm("完全に削除しますか？\n戻せません。",()=>vaultPurge(id)))return;_vaultItems=_vaultItems.filter(y=>y.id!==id);await vaultSave();toast('完全に削除しました');render()}
 async function vaultMove(id,dir){
  let list=_vaultItems.filter(x=>!x.deletedAt).sort((a,b)=>(a.order||0)-(b.order||0));
  const i=list.findIndex(x=>x.id===id),j=i+dir;
