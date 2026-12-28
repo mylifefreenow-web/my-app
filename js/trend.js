@@ -560,7 +560,7 @@ function vaultHTML(){
   +'<div class="vault-sub"><button type="button" class="vault-link" onclick="vaultLock();render()">ロックする</button>'
   +'<button type="button" class="vault-link" onclick="ui.vaultTrash=!ui.vaultTrash;render()">ゴミ箱'+(trash.length?' <span class="badge">'+trash.length+'</span>':"")+'</button>'+vaultNavHTML()+'</div>';
  if(ui.vaultTrash){
-  h+='<div class="card">'+(trash.length?trash.map(x=>'<div class="row"><span class="grow">'+esc(x.service)+'</span><button type="button" class="btn" onclick="vaultRestore(\''+x.id+'\')">戻す</button></div>').join(""):'<p class="muted">ゴミ箱は空です。</p>')+'</div>';
+  h+='<p><b>ゴミ箱</b></p><div class="vault-filter-row"><span class="vault-filter-chip">すべて '+trash.length+'</span><span class="vault-filter-chip">最近削除 '+trash.length+'</span></div><div class="card">'+(trash.length?trash.map(x=>'<div class="row"><span class="grow">'+esc(x.service)+'<br><small class="muted">'+esc(x.userId||"")+'</small></span><button type="button" class="btn" onclick="vaultRestore(\''+x.id+'\')">戻す</button></div>').join(""):'<p class="muted">ゴミ箱は空です。</p>')+'</div><p class="muted">ゴミ箱の項目は自動では消えません。</p>';
   return h;
  }
  if(ui.vaultEdit)return vaultEditHTML();
