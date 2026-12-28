@@ -561,10 +561,11 @@ function vaultHTML(){
  if(ui.vaultEdit)return vaultEditHTML();
  h+='<p class="muted"><b>すべて</b></p>'+list.map(x=>{
   const old=x.updatedAt&&Date.now()-x.updatedAt>365*864e5;
-  return '<div class="vault-item-card"><div class="vault-item-head">'+vaultCatIcon(x.cat)
+  const open=ui.vaultOpen===x.id;
+  return '<div class="vault-item-card"><div class="vault-item-head" onclick="ui.vaultOpen=ui.vaultOpen===\''+x.id+'\'?null:\''+x.id+'\';render()">'+vaultCatIcon(x.cat)
    +'<span class="grow"><b>'+esc(x.service||x.userId)+'</b><br><small class="muted">'+esc(x.userId||"")+(old?" ・更新おすすめ":"")+'</small></span>'
    +'<button type="button" class="vault-link" onclick="vaultEdit(\''+x.id+'\')">…</button></div>'
-   +'<div class="vault-item-boxes"><button type="button" class="vault-mini" onclick="vaultCopy(_vaultItems.find(y=>y.id===\''+x.id+'\').userId)"><span>アカウント・ID</span><b>'+esc(x.userId||"")+'</b></button>'
+   +(open?'<div class="vault-item-boxes"><button type="button" class="vault-mini" onclick="vaultCopy(_vaultItems.find(y=>y.id===\''+x.id+'\').userId)"><span>アカウント・ID</span><b>'+esc(x.userId||"")+'</b></button>'
    +'<button type="button" class="vault-mini" onclick="vaultCopy(_vaultItems.find(y=>y.id===\''+x.id+'\').password)"><span>パスワード</span><b>'+esc("●".repeat(Math.min(12,(x.password||"").length)))+'</b></button></div></div>';
  }).join("");
  return h;
