@@ -621,7 +621,31 @@ function vaultNewTagHTML(){
  +'<p class="muted"><b>色</b></p><div class="vault-form-card"><div class="vault-color-grid">'+dots+'</div></div></div>';
 }
 function vaultNewTagDone(){const n=document.getElementById("vt-name").value.trim();if(!n){toast("タグ名を入れてね");return}ui.vaultEdit.tags=ui.vaultEdit.tags||[];if(!ui.vaultEdit.tags.includes(n))ui.vaultEdit.tags.push(n);ui.vaultPick="tag";render()}
+function vaultGenHTML(){
+ const g=ui.vaultGen||(ui.vaultGen={len:16,upper:true,lower:true,digit:true,symbol:true,avoid:true,pw:""});
+ if(!g.pw)g.pw=vaultGenMake(g);
+ const tog=(key,label)=>'<label class="vault-row"><span class="grow"><b>'+label+'</b></span><input type="checkbox" '+(g[key]?"checked":"")+' onchange="ui.vaultGen.'+key+'=this.checked;ui.vaultGen.pw=\'\';render()"></label>';
+ return '<div class="card vault-edit"><div class="vault-edit-head"><span></span><b>パスワードを作る</b><button type="button" class="vault-x" onclick="ui.vaultPick=null;render()">✕</button></div>'
+ +'<div class="vault-form-card"><p><b>'+esc(g.pw)+'</b></p>'+vaultStrengthHTML(g.pw)
+ +'<button type="button" class="vault-link" onclick="vaultCopy(ui.vaultGen.pw)">コピー</button> <button type="button" class="vault-link" onclick="ui.vaultGen.pw=\'\';render()">作り直す</button></div>'
+ +'<p class="muted"><b>種類</b></p><div class="vault-form-card"><p>通常</p></div>'
+ +'<div class="vault-form-card"><label class="vault-field"><span>長さ '+g.len+'文字</span><input type="range" min="8" max="32" value="'+g.len+'" oninput="ui.vaultGen.len=+this.value;ui.vaultGen.pw=\'\';render()"></label>'
+ +tog("upper","大文字 A–Z")+tog("lower","小文字 a–z")+tog("digit","数字 0–9")+tog("symbol","記号 !@#$%")
+ +tog("avoid","見間違えやすい文字を除く")+'</div>'
+ +'<button type="button" class="btn primary full vault-add" onclick="ui.vaultEdit.password=ui.vaultGen.pw;ui.vaultPick=null;render()">✓ このパスワードを使う</button></div>';
+}
+function vaultGenMake(g){
+ let chars="";
+ if(g.upper)chars+="ABCDEFGHJKLMNPQRSTUVWXYZ"+(g.avoid?"":"IO");
+ if(g.lower)chars+="abcdefghjkmnpqrstuvwxyz"+(g.avoid?"":"lo");
+ if(g.digit)chars+="23456789"+(g.avoid?"":"10");
+ if(g.symbol)chars+="!@#$%&*+-=?";
+ if(!chars)chars="abcdefghjkmnpqrstuvwxyz";
+ const a=crypto.getRandomValues(new Uint32Array(g.len));
+ return [...a].map(n=>chars[n%chars.length]).join("");
+}
 function vaultPickHTML(){
+ if(ui.vaultPick==="gen")return vaultGenHTML();
  if(ui.vaultPick==="newtag")return vaultNewTagHTML();
  if(ui.vaultPick==="newcat")return vaultNewCatHTML();
  if(ui.vaultPick==="kind")return vaultKindHTML();
@@ -658,7 +682,7 @@ function vaultEditHTML(){
   +((x.fields||[]).length?'<div class="vault-form-card">'+(x.fields||[]).map((f,i)=>'<label class="vault-field"><span>'+esc(f.label)+'</span><input id="v-field-value-'+i+'" placeholder="'+esc(f.ph||"入力")+'" value="'+esc(f.value||"")+'"><input type="hidden" id="v-field-label-'+i+'" value="'+esc(f.label||"")+'"></label>').join("")+'</div>':"")
   +'<div class="vault-form-card">'
   +'<label class="vault-field"><span>ID</span><input id="v-user" placeholder="メールアドレス・電話番号など" value="'+esc(x.userId||"")+'"></label>'
-  +'<label class="vault-field"><span>パスワード</span><span class="vault-pass-row"><input type="password" id="v-pass" placeholder="自分で入力 ／ 自動で作る" value="'+esc(x.password||"")+'"><button type="button" class="vault-wand" aria-label="パスワードを生成" onclick="document.getElementById(\'v-pass\').value=vaultGen(16,true)">🪄</button><button type="button" class="vault-eye" aria-label="表示切替" onclick="vaultEye(\'v-pass\')">👁</button></span></label>'
+  +'<label class="vault-field"><span>パスワード</span><span class="vault-pass-row"><input type="password" id="v-pass" placeholder="自分で入力 ／ 自動で作る" value="'+esc(x.password||"")+'"><button type="button" class="vault-wand" aria-label="パスワードを生成" onclick="vaultCollect();ui.vaultPick=\'gen\';render()">🪄</button><button type="button" class="vault-eye" aria-label="表示切替" onclick="vaultEye(\'v-pass\')">👁</button></span></label>'
   +'<input type="hidden" id="v-url" value="'+esc(x.url||"")+'"><input type="hidden" id="v-memo" value="'+esc(x.memo||"")+'">'
   +'</div>'
   +'<button type="button" class="vault-add-field" onclick="vaultCollect();ui.vaultPick=\'field\';render()">＋ 項目を追加</button>'
