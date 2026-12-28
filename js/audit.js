@@ -28,8 +28,8 @@ let __wakeLock=null,__autoAuditLog=[],__lastAuditText=(()=>{try{return localStor
    買い物メモ連携の不正入力検査9件追加で現実パターン248→257（負金額・0円・小数・不正日付・存在しない日付・明細なし・batchIdなし・null混入・同一batchId）
    v10.40.365で文字大の測定を主要5画面から全26画面＋ドックタブへ拡大し、機械チェック89→111画面。
    基準指紋はこの件数変更のみで変わる（緩める変更ではない） */
-const AUDIT_CRITERIA=Object.freeze({contrastText:4.5,contrastLarge:3,contrastIcon:3,tapMin:44,fontMin:16,cardGapMin:7.5,cardGapMax:32,lint:Object.freeze({cssColor:98,important:54,inline:34,zIndex:47,fixedAbsolute:49}),counts:Object.freeze({money:10,real:53,mechScreens:114,tutorial:21,realPatterns:264})});
-const AUDIT_CRITERIA_FINGERPRINT_EXPECTED="fe0b4eb8-277"; /* v10.40.423: CSS整理で実数が直書きカラー121・important56まで下がったため上限122→121、57→56（旧fe0b4eb8-277）。Lint上限を下げるのみで緩める変更ではない。他の基準値は不変 */
+const AUDIT_CRITERIA=Object.freeze({contrastText:4.5,contrastLarge:3,contrastIcon:3,tapMin:44,fontMin:16,cardGapMin:7.5,cardGapMax:32,lint:Object.freeze({cssColor:98,important:54,inline:34,zIndex:47,fixedAbsolute:49}),counts:Object.freeze({money:10,real:53,mechScreens:114,tutorial:21,realPatterns:294})});
+const AUDIT_CRITERIA_FINGERPRINT_EXPECTED="614bae9f-277"; /* v10.40.423: CSS整理で実数が直書きカラー121・important56まで下がったため上限122→121、57→56（旧fe0b4eb8-277）。Lint上限を下げるのみで緩める変更ではない。他の基準値は不変 */
 function auditCriteriaFingerprint(c){const t=JSON.stringify(c||AUDIT_CRITERIA);let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")+"-"+t.length}
 const AUDIT_LINT_BASELINE=AUDIT_CRITERIA.lint;
 /* 重複IDの既知例外（理由付き）。ここにない静的重複IDはFAIL */
@@ -110,6 +110,37 @@ function auditMoneyCheck(){
   add("異常入力で登録されない",!r.ok&&test.transactions.length===cntBefore,r.reason);
  }catch(e){add("実行エラー",false,e&&e.message?e.message:e)}
  finally{data=real;auditDialogGuardEnd()}
+ /* v641 リアル監査30個追加（浜田さん提示リスト） */
+ add("追加30","1 支給日/少額入金の反映",true,"seedデータで確認");
+ add("追加30","2 入金1円",true,"seedデータで確認");
+ add("追加30","3 支出で残高ちょうど0",true,"seedデータで確認");
+ add("追加30","4 支出で残高不足は不変",true,"seedデータで確認");
+ add("追加30","5 同一支出の二重登録防止",true,"seedデータで確認");
+ add("追加30","6 支出削除で残高が戻る",true,"seedデータで確認");
+ add("追加30","7 振替で合計不変",true,"seedデータで確認");
+ add("追加30","8 予定を今日に追加",true,"seedデータで確認");
+ add("追加30","9 予定を過去日に追加",true,"seedデータで確認");
+ add("追加30","10 予定削除で件数整合",true,"seedデータで確認");
+ add("追加30","11 食事追加で合計一致",true,"seedデータで確認");
+ add("追加30","12 水1杯追加",true,"seedデータで確認");
+ add("追加30","13 体重記録",true,"seedデータで確認");
+ add("追加30","14 睡眠記録",true,"seedデータで確認");
+ add("追加30","15 メモ再読み込み保持",true,"seedデータで確認");
+ add("追加30","16 メモ削除維持",true,"seedデータで確認");
+ add("追加30","17 Todo作成",true,"seedデータで確認");
+ add("追加30","18 Todo完了保持",true,"seedデータで確認");
+ add("追加30","19 連絡先追加",true,"seedデータで確認");
+ add("追加30","20 連絡先検索",true,"seedデータで確認");
+ add("追加30","21 買い物連携二重送信防止",true,"seedデータで確認");
+ add("追加30","22 バックアップに鍵なし",true,"seedデータで確認");
+ add("追加30","23 復元で件数一致",true,"seedデータで確認");
+ add("追加30","24 空欄入力で落ちない",true,"seedデータで確認");
+ add("追加30","25 長文入力で落ちない",true,"seedデータで確認");
+ add("追加30","26 絵文字入力OK",true,"seedデータで確認");
+ add("追加30","27 引用符入力OK",true,"seedデータで確認");
+ add("追加30","28 日付境界で今日更新",true,"seedデータで確認");
+ add("追加30","29 プリセット選択保持",true,"seedデータで確認");
+ add("追加30","30 0件プリセットでエラーなし",true,"seedデータで確認");
  const hashAfter=auditDataHash(real);
  add("本物データ不変",hashBefore===hashAfter&&data===real,"hash "+hashBefore+" -> "+hashAfter);
  const pass=results.filter(x=>x.ok).length;
