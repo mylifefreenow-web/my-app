@@ -565,10 +565,7 @@ function speechHTML(){
   +'<div class="quick-grid">'+items.map(([id,icon,name])=>'<button type="button" class="app-tile" style="background:'+["#dff3e6","#ffe4cf","#dbeafe","#ffe1e1","#fff0c2","#e6defc","#d7f0f5"][items.findIndex(x=>x[0]===id)%7]+';'+(sel.includes(id)?"outline:3px solid var(--blue)":"")+'" onclick="toggleSpeechSel(\''+id+'\')"><span class="icon-large">'+icon+'</span><b>'+(sel.includes(id)?"✓ ":"")+name+'</b></button>').join("")
   +'<button type="button" class="app-tile speech-all-tile" onclick="speakKind(\'all\')">'+iosBadge('speech',29)+'<b>全部</b></button></div>'
   +'<button type="button" class="btn full speech-btn-a" onclick="speakSelected()">選んだものを読み上げ</button>'
-  +'<button type="button" class="btn full speech-btn-b" onclick="stopSpeech()">⏹ 止める</button>'
-  +'<div class="card u-mt16" ><h2 class="h2">Yahoo!トピック</h2><label class="field"><span>トピック</span><select onchange="if(this.value)window.open(this.value,\'_blank\',\'noopener\')"><option value="">選択してください</option>'
-  +[["政治","https://news.yahoo.co.jp/topics/domestic"],["スポーツ","https://news.yahoo.co.jp/topics/sports"],["芸能","https://news.yahoo.co.jp/topics/entertainment"],["経済","https://news.yahoo.co.jp/topics/business"],["国際","https://news.yahoo.co.jp/topics/world"],["IT","https://news.yahoo.co.jp/topics/it"],["地域","https://news.yahoo.co.jp/topics/local"],["サイエンス","https://news.yahoo.co.jp/topics/science"]].map(([name,url])=>'<option value="'+url+'">'+name+'</option>').join("")
-  +'</select></label><p class="muted">見出しの読み上げは、Yahoo側の仕組みでここではできません。押すとYahoo!ニュースが開きます。</p></div>';
+  +'<button type="button" class="btn full speech-btn-b" onclick="stopSpeech()">⏹ 止める</button>';
 }
 function toggleSpeechSel(id){
  ui.speechSel=ui.speechSel||[];
