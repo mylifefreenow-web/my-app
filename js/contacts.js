@@ -152,11 +152,11 @@ function ctIcon(c){
 function ctFav(c){return !!(c&&(c.fav||(c.stars||0)>=4))}
 function ctNavHTML(){
  return '<div class="vault-nav">'
- +'<button type="button" class="'+(!ui.ctTab&&!ui.ctFav&&!ui.ctTrash?"on":"")+'" onclick="ui.ctTab=null;ui.ctFav=false;ui.ctTrash=false;ui.ctCat=\'すべて\';render();window.scrollTo(0,0)"><span>📇</span>連絡帳</button>'
- +'<button type="button" class="'+(ui.ctFav?"on":"")+'" onclick="ui.ctTab=null;ui.ctFav=true;ui.ctTrash=false;render();window.scrollTo(0,0)"><span>☆</span>お気に入り</button>'
- +'<button type="button" class="'+(ui.ctTab==="cat"?"on":"")+'" onclick="ui.ctTab=\'cat\';ui.ctFav=false;ui.ctTrash=false;render();window.scrollTo(0,0)"><span>📁</span>カテゴリ</button>'
- +'<button type="button" class="'+(ui.ctTab==="tag"?"on":"")+'" onclick="ui.ctTab=\'tag\';ui.ctFav=false;ui.ctTrash=false;render();window.scrollTo(0,0)"><span>🏷</span>タグ</button>'
- +'<button type="button" class="'+(ui.ctTrash?"on":"")+'" onclick="ui.ctTab=null;ui.ctFav=false;ui.ctTrash=true;render();window.scrollTo(0,0)"><span>🗑</span>ゴミ箱</button></div>';
+ +'<button type="button" class="vault-nav-btn'+(!ui.ctTab&&!ui.ctFav&&!ui.ctTrash?" on":"")+'" onclick="ui.ctTab=null;ui.ctFav=false;ui.ctTrash=false;ui.ctCat=\'すべて\';render();window.scrollTo(0,0)"><span>📇</span>連絡帳</button>'
+ +'<button type="button" class="vault-nav-btn'+(ui.ctFav?" on":"")+'" onclick="ui.ctTab=null;ui.ctFav=true;ui.ctTrash=false;render();window.scrollTo(0,0)"><span>☆</span>お気に入り</button>'
+ +'<button type="button" class="vault-nav-btn'+(ui.ctTab==="cat"?" on":"")+'" onclick="ui.ctTab=\'cat\';ui.ctFav=false;ui.ctTrash=false;render();window.scrollTo(0,0)"><span>📁</span>カテゴリ</button>'
+ +'<button type="button" class="vault-nav-btn'+(ui.ctTab==="tag"?" on":"")+'" onclick="ui.ctTab=\'tag\';ui.ctFav=false;ui.ctTrash=false;render();window.scrollTo(0,0)"><span>🏷</span>タグ</button>'
+ +'<button type="button" class="vault-nav-btn'+(ui.ctTrash?" on":"")+'" onclick="ui.ctTab=null;ui.ctFav=false;ui.ctTrash=true;render();window.scrollTo(0,0)"><span>🗑</span>ゴミ箱</button></div>';
 }
 function ctCatListHTML(){
  const rows=ctCats().map(c=>{const n=data.contacts.filter(x=>!x.deletedAt&&(x.category||"その他")===c).length;

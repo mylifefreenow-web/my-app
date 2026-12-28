@@ -619,11 +619,11 @@ function mmFav(n){return !!(n&&(n.pinned||(n.stars||0)>=4))}
 function mmNotes(){return data.notes.filter(n=>n.kind!=="list"&&!n.archived&&!inTrashFolder(n.folderId)&&!inArchFolder(n.folderId))}
 function mmNavHTML(){
  return '<div class="vault-nav">'
- +'<button type="button" class="'+(!ui.mmTab&&!ui.mmFav&&!ui.mmTrash?"on":"")+'" onclick="ui.mmTab=null;ui.mmFav=false;ui.mmTrash=false;ui.noteFolderId=\'\';render();window.scrollTo(0,0)"><span>📒</span>メモ帳</button>'
- +'<button type="button" class="'+(ui.mmFav?"on":"")+'" onclick="ui.mmTab=null;ui.mmFav=true;ui.mmTrash=false;render();window.scrollTo(0,0)"><span>☆</span>お気に入り</button>'
- +'<button type="button" class="'+(ui.mmTab==="folder"?"on":"")+'" onclick="ui.mmTab=\'folder\';ui.mmFav=false;ui.mmTrash=false;render();window.scrollTo(0,0)"><span>📁</span>フォルダ</button>'
- +'<button type="button" class="'+(ui.mmTab==="tag"?"on":"")+'" onclick="ui.mmTab=\'tag\';ui.mmFav=false;ui.mmTrash=false;render();window.scrollTo(0,0)"><span>🏷</span>タグ</button>'
- +'<button type="button" class="'+(ui.mmTrash?"on":"")+'" onclick="ui.mmTab=null;ui.mmFav=false;ui.mmTrash=true;render();window.scrollTo(0,0)"><span>🗑</span>ゴミ箱</button></div>';
+ +'<button type="button" class="vault-nav-btn'+(!ui.mmTab&&!ui.mmFav&&!ui.mmTrash?" on":"")+'" onclick="ui.mmTab=null;ui.mmFav=false;ui.mmTrash=false;ui.noteFolderId=\'\';render();window.scrollTo(0,0)"><span>📒</span>メモ帳</button>'
+ +'<button type="button" class="vault-nav-btn'+(ui.mmFav?" on":"")+'" onclick="ui.mmTab=null;ui.mmFav=true;ui.mmTrash=false;render();window.scrollTo(0,0)"><span>☆</span>お気に入り</button>'
+ +'<button type="button" class="vault-nav-btn'+(ui.mmTab==="folder"?" on":"")+'" onclick="ui.mmTab=\'folder\';ui.mmFav=false;ui.mmTrash=false;render();window.scrollTo(0,0)"><span>📁</span>フォルダ</button>'
+ +'<button type="button" class="vault-nav-btn'+(ui.mmTab==="tag"?" on":"")+'" onclick="ui.mmTab=\'tag\';ui.mmFav=false;ui.mmTrash=false;render();window.scrollTo(0,0)"><span>🏷</span>タグ</button>'
+ +'<button type="button" class="vault-nav-btn'+(ui.mmTrash?" on":"")+'" onclick="ui.mmTab=null;ui.mmFav=false;ui.mmTrash=true;render();window.scrollTo(0,0)"><span>🗑</span>ゴミ箱</button></div>';
 }
 function mmFolderListHTML(){
  const rows=aliveFolders("memo").map(f=>{const n=mmNotes().filter(x=>!x.deletedAt&&(x.folderId||"")===f.id).length;
