@@ -554,12 +554,12 @@ function vaultHTML(){
  const alive=_vaultItems.filter(x=>!x.deletedAt).length;
  const catCard=c=>'<button type="button" class="vault-cat-card'+(cat===c?" on":"")+'" onclick="ui.vaultCat=ui.vaultCat===\''+esc(c)+'\'?\'すべて\':\''+esc(c)+'\';render()">'+vaultCatIcon(c)+'<span>'+esc(c)+'</span></button>';
  let h='<div class="card vault-list-card"><div class="vault-head"><h2 class="h2">'+(ui.vaultTrash?"ゴミ箱":"パスワード")+' <small class="muted">'+(ui.vaultTrash?trash.length:alive)+'件</small></h2><button type="button" class="vault-link" onclick="ui.vaultSelect=!ui.vaultSelect;render()">選択</button><button type="button" class="vault-link" onclick="ui.vaultPick=\'sort\';render()">↑↓</button><button type="button" class="vault-plus" aria-label="パスワードを追加" onclick="vaultNew()">＋</button></div>'
-  +(ui.vaultFav&&list.length===0?'<div class="vault-empty"><p class="vault-empty-icon">📄</p><p><b>条件に合うパスワードがありません</b></p><p class="muted">絞り込みを外すと、すべてのパスワードが表示されます。</p></div>':"")+'<input type="search" placeholder="検索" value="'+esc(ui.vaultQ||"")+'" oninput="ui.vaultQ=this.value;render()">'
+  +(ui.vaultFav&&list.length===0?'<div class="vault-empty"><p class="vault-empty-icon">📄</p><p><b>条件に合うパスワードがありません</b></p><p class="muted">絞り込みを外すと、すべてのパスワードが表示されます。</p></div>':"")+'<input type="search" placeholder="検索" value="'+esc(ui.vaultQ||"")+'" oninput="ui.vaultQ=this.value;clearTimeout(window._vq);window._vq=setTimeout(()=>{render();const e=document.querySelector(\'.vault-list-card input[type=search]\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},300)">'
   +'<div class="vault-filter-row"><button type="button" class="vault-filter-chip" onclick="ui.vaultTab=\'cat\';render()">カテゴリ ⌄</button><button type="button" class="vault-filter-chip" onclick="ui.vaultTab=\'tag\';render()">タグ ⌄</button><button type="button" class="vault-filter-chip" onclick="ui.vaultFav=true;render()">☆ お気に入り</button></div>'
   +'<div class="vault-cats">'+_vaultCats.map(catCard).join("")+'</div>'
   +'<button type="button" class="btn primary full vault-add" onclick="vaultNew()">＋ パスワードを追加</button>'
  if(ui.vaultTrash){
-  h+='<p><b>ゴミ箱</b></p><div class="vault-filter-row"><span class="vault-filter-chip">すべて '+trash.length+'</span><span class="vault-filter-chip">最近削除 '+trash.length+'</span></div><div class="card">'+(trash.length?trash.map(x=>'<div class="row"><span class="grow">'+esc(x.service)+'<br><small class="muted">'+esc(x.userId||"")+'</small></span><button type="button" class="btn" onclick="vaultRestore(\''+x.id+'\')">戻す</button></div>').join(""):'<p class="muted">ゴミ箱は空です。</p>')+'</div><p class="muted">ゴミ箱の項目は自動では消えません。</p>';
+  h+='<p><b>ゴミ箱</b></p><div class="vault-filter-row"><span class="vault-filter-chip">すべて '+trash.length+'</span><span class="vault-filter-chip">最近削除 '+trash.length+'</span></div><div class="card">'+(trash.length?trash.map(x=>'<div class="row"><span class="grow">'+esc(x.service)+'<br><small class="muted">'+esc(x.userId||"")+'</small></span><button type="button" class="btn" onclick="vaultRestore(\''+x.id+'\')">戻す</button><button type="button" class="btn" onclick="vaultPurge(\''+x.id+'\')">完全削除</button></div>').join(""):'<p class="muted">ゴミ箱は空です。</p>')+'</div><p class="muted">ゴミ箱の項目は自動では消えません。</p>';
   h+=vaultNavHTML()+'</div>';
   return h;
  }
@@ -755,6 +755,7 @@ async function vaultRestore(id){
  const x=_vaultItems.find(y=>y.id===id);delete x.deletedAt;
  await vaultSave();toast("戻しました");render();
 }
+async function vaultPurge(id){if(!confirm('完全に削除しますか？戻せません'))return;_vaultItems=_vaultItems.filter(y=>y.id!==id);await vaultSave();toast('完全に削除しました');render()}
 async function vaultMove(id,dir){
  let list=_vaultItems.filter(x=>!x.deletedAt).sort((a,b)=>(a.order||0)-(b.order||0));
  const i=list.findIndex(x=>x.id===id),j=i+dir;
