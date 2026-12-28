@@ -170,6 +170,7 @@ function drawerHTML(){
   +drawerItemHTML("💧","水","今日の水分","drawerGo('exercise')",tab==="exercise","","water","widgets")
   +drawerItemHTML("📊","今日の進み具合","今日の達成状況","drawerGo('home')",false,"","progress","widgets")
   +'<div class="drawer-sec">その他</div>'
+  +drawerItemHTML("🔒","パスワード","予備の保管庫","drawerGo('vault')",tab==="vault","","vault")
   +drawerItemHTML("📈","傾向と対策","食事・運動・体重の判定","drawerGo('trend')",tab==="trend","","trend")
   +drawerItemHTML("🕐","1日のタイムライン","予定・食事・運動・お金","drawerGo('timeline')",tab==="timeline","")
   +drawerItemHTML("🔍","横断検索","メモ・予定・お金・連絡帳・Todo","drawerGo('search')",tab==="search","")
