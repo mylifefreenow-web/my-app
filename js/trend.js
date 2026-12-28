@@ -501,8 +501,8 @@ function vaultHTML(){
  list.sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||(a.order||0)-(b.order||0));
  let h='<div class="card"><h2 class="h2">パスワード</h2>'
   +'<input type="search" placeholder="検索" value="'+esc(ui.vaultQ||"")+'" oninput="ui.vaultQ=this.value;render()">'
-  +'<div class="u-flex-gap10"><button type="button" class="btn" onclick="ui.vaultCat=\'すべて\';render()">すべて</button>'
-  +_vaultCats.map(c=>'<button type="button" class="btn'+(cat===c?" primary":"")+'" onclick="ui.vaultCat=\''+esc(c)+'\';render()">'+esc(c)+'</button>').join("")
+  +'<div class="vault-cats"><button type="button" class="btn vault-chip" onclick="ui.vaultCat=\'すべて\';render()">すべて</button>'
+  +_vaultCats.map(c=>'<button type="button" class="btn vault-chip'+(cat===c?" primary":"")+'" onclick="ui.vaultCat=\''+esc(c)+'\';render()">'+esc(c)+'</button>').join("")
   +'</div>'
   +'<button type="button" class="btn add-row-btn" onclick="vaultNew()">＋ パスワードを追加</button>'
   +'<button type="button" class="btn full u-mt8" onclick="vaultLock();render()">ロックする</button>'
