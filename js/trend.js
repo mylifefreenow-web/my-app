@@ -529,7 +529,7 @@ function vaultSettingsHTML(){
  +'<label class="vault-row"><span class="vault-row-icon" style="background:#DE7A00">📋</span><span class="grow"><b>コピーしたら自動で消す</b></span><input type="checkbox" checked></label></div>'
  +'<p class="muted"><b>データ</b></p><div class="vault-form-card">'
  +row("🗑","#8E8E93","ゴミ箱",trash+"件","ui.vaultTab=null;ui.vaultTrash=true;render()")
- +row("ℹ","#8E8E93","バージョン","v10.40.735","")
+ +row("ℹ","#8E8E93","バージョン",APP_VERSION,"")
  +'</div>'+vaultNavHTML()+'</div>';
 }
 function vaultEye(id){const e=document.getElementById(id);if(e)e.type=e.type==="password"?"text":"password"}
@@ -541,6 +541,7 @@ function vaultHTML(){
    +'<label class="field"><span>マスターパスワード</span><span class="vault-pass-wrap"><input type="password" id="vault-master" autocomplete="current-password"><button type="button" class="vault-eye" aria-label="表示切替" onclick="vaultEye(\'vault-master\')">👁</button></span></label>'
    +'<button type="button" class="btn primary full u-mt8" onclick="vaultOpen()">'+"開く"+'</button></div>';
  }
+ if(ui.vaultPick)return vaultPickHTML();
  if(ui.vaultTab==="cat")return vaultCatListHTML();
  if(ui.vaultTab==="tag")return vaultTagListHTML();
  if(ui.vaultTab==="set")return vaultSettingsHTML();
