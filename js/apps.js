@@ -281,7 +281,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.649";
+const APP_VERSION="v10.40.650";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -301,7 +301,7 @@ const PAGE_GUIDES={
 fetch("hitokoto.json").then(r=>r.json()).then(j=>{window._hitokoto=j;if(tab==="home")render()}).catch(()=>{});
 function pageGuideHTML(){
  if(tab!=="home")return "";
- let _showOneWord=data.display&&data.display.showOneWord===true;try{const _a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(_a){const _names=_a["icons"+String(_a.active||"slotA").slice(-1)];if(Array.isArray(_names))_showOneWord=_names.includes("一言")}}catch(e){}
+ let _showOneWord=data.display&&data.display.showOneWord===true;try{const _a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(_a){const _names=_a["icons"+String(_a.active||"slotA").slice(-1)];if(Array.isArray(_names))_showOneWord=_showOneWord&&_names.includes("一言")}}catch(e){}
  if(!_showOneWord)return "";
  const bd=navBadges();
  const H=window._hitokoto||{};
