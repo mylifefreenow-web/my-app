@@ -571,7 +571,17 @@ function vaultNewCatHTML(){
  +'<div class="vault-form-card"><div class="vault-icon-grid">'+icons+'</div></div></div>';
 }
 function vaultNewCatDone(){const n=document.getElementById("vc-name").value.trim();if(!n){toast("カテゴリ名を入れてね");return}if(!_vaultCats.includes(n))_vaultCats.push(n);ui.vaultEdit.cat=n;ui.vaultPick=null;render()}
+function vaultNewTagHTML(){
+ const colors=["#2F6FDE","#8E5BD6","#C13B5E","#C93A2E","#DE7A00","#C9A227","#2E9E5B","#0E8C8C","#3FA7C9","#4B4FC4","#8A6242","#8E8E93"];
+ const dots=colors.map(c=>'<button type="button" class="vault-color-dot'+((ui.vaultTagColor||colors[0])===c?" on":"")+'" style="background:'+c+'" onclick="ui.vaultTagColor=\''+c+'\';ui.vaultTagName=document.getElementById(\'vt-name\').value;render()"></button>').join("");
+ return '<div class="card vault-edit"><div class="vault-edit-head"><button type="button" class="vault-x" onclick="ui.vaultPick=\'tag\';render()">‹ 戻る</button><b>新しいタグ</b><button type="button" class="vault-save" onclick="vaultNewTagDone()">保存</button></div>'
+ +'<div class="vault-cat-preview"><span class="vault-tag-preview"><span class="vault-dot" style="background:'+(ui.vaultTagColor||colors[0])+'"></span>'+esc(ui.vaultTagName||"新しいタグ")+'</span></div>'
+ +'<p class="muted"><b>名前</b></p><div class="vault-form-card"><label class="vault-field"><span>タグ名</span><input id="vt-name" placeholder="タグ名を入力" value="'+esc(ui.vaultTagName||"")+'"></label></div>'
+ +'<p class="muted"><b>色</b></p><div class="vault-form-card"><div class="vault-color-grid">'+dots+'</div><label class="vault-row"><span class="grow"><b>好きな色を選ぶ</b></span><input type="color" onchange="ui.vaultTagColor=this.value;ui.vaultTagName=document.getElementById(\'vt-name\').value;render()"><span>›</span></label></div></div>';
+}
+function vaultNewTagDone(){const n=document.getElementById("vt-name").value.trim();if(!n){toast("タグ名を入れてね");return}ui.vaultEdit.tags=ui.vaultEdit.tags||[];if(!ui.vaultEdit.tags.includes(n))ui.vaultEdit.tags.push(n);ui.vaultPick="tag";render()}
 function vaultPickHTML(){
+ if(ui.vaultPick==="newtag")return vaultNewTagHTML();
  if(ui.vaultPick==="newcat")return vaultNewCatHTML();
  if(ui.vaultPick==="kind")return vaultKindHTML();
  if(ui.vaultPick==="field")return vaultFieldHTML();
@@ -583,7 +593,7 @@ function vaultPickHTML(){
  }
  const tags=["よく使う","一時的","共有中","古い","重要"];
  const chips=tags.map((g,i)=>'<button type="button" class="vault-tag-chip'+((x.tags||[]).includes(g)?" on":"")+'" onclick="vaultToggleTag(\''+g+'\')"><span class="vault-dot" style="background:'+["#007AFF","#34C759","#FF9500","#8E8E93","#FF3B30"][i]+'"></span>'+g+'</button>').join("");
- return '<div class="card vault-edit"><div class="vault-edit-head"><button type="button" class="vault-x" onclick="ui.vaultPick=null;render()">‹ 戻る</button><b>タグを選択</b><span></span></div><p class="muted"><b>タグ（いくつでも）</b></p><div class="vault-tag-wrap">'+chips+'<button type="button" class="vault-tag-chip" onclick="vaultNewTag()">＋ 新しいタグ</button></div><button type="button" class="vault-add" onclick="ui.vaultPick=null;render()">決定</button></div>';
+ return '<div class="card vault-edit"><div class="vault-edit-head"><button type="button" class="vault-x" onclick="ui.vaultPick=null;render()">‹ 戻る</button><b>タグを選択</b><span></span></div><p class="muted"><b>タグ（いくつでも）</b></p><div class="vault-tag-wrap">'+chips+'<button type="button" class="vault-tag-chip" onclick="ui.vaultPick=\'newtag\';render()">＋ 新しいタグ</button></div><button type="button" class="vault-add" onclick="ui.vaultPick=null;render()">決定</button></div>';
 }
 function vaultToggleTag(g){const x=ui.vaultEdit;x.tags=x.tags||[];const i=x.tags.indexOf(g);if(i>=0)x.tags.splice(i,1);else x.tags.push(g);render()}
 function vaultNewCat(){const n=prompt("新しいカテゴリ");if(n&&!_vaultCats.includes(n)){_vaultCats.push(n);ui.vaultEdit.cat=n;ui.vaultPick=null;render()}}
