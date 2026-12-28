@@ -64,8 +64,7 @@ function scheduleHTML(){
  if(!any)body=emptyHTML("まだ予定も期限のTodoもありません。",'<button class="btn primary" onclick="openSchedForm()">＋ 予定を追加</button>');
  h+='<div class="todo-list">'+body+"</div>";
  /* 下部：＋（左利き向けに左寄せ）とゴミ箱 */
- h+='<div class="app-bottombar">'
-  +'<button type="button" class="btn todo-addbtn" aria-label="予定を追加" onclick="openSchedForm()">＋</button>'
+ h+='<button type="button" class="btn" style="min-height:44px" onclick="openSchedForm()">＋ 予定を追加</button><div class="app-bottombar">'
   +'<button type="button" class="todo-trashbtn" aria-label="ゴミ箱" onclick="ui.schedView=\'trash\';render()">🗑</button>'
   +"</div>";
  if(ui.schedFormOpen)h+=schedSheetHTML();
