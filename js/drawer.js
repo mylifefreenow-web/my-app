@@ -608,6 +608,5 @@ function timelineDayTap(date){
  render();
 }
 
-function toggleArrangeAB(){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null")||{slotA:"standard",slotB:"simple",active:"slotA"};var o=["slotA","slotB","slotC","slotD"];a.active=o[(o.indexOf(a.active)+1)%4];localStorage.setItem("mylife-arrange-lab",JSON.stringify(a));toast("配置 "+a.active.slice(-1)+" に切り替えました");render()}catch(e){}}
 
 function setArrangeSlot(L){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null")||{};a.active="slot"+L;localStorage.setItem("mylife-arrange-lab",JSON.stringify(a));toast("配置 "+((a.names&&a.names[L])||({A:"Main",B:"Normal",C:"Focus",D:"Record"}[L]))+" に切り替えました");render()}catch(e){}}
