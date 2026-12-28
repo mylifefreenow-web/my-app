@@ -534,9 +534,9 @@ function vaultHTML(){
  if(!_vaultItems){
   const set=data.vault&&data.vault.masterSet;
   return '<div class="card"><h2 class="h2">パスワード</h2>'
-   +'<p class="muted">'+(set?"マスターパスワードを入れてね":"テスト中：何も入れなくても開けるよ")+'</p>'
+   +'<p class="muted">'+(set?"マスターパスワードを入れてね":"最初にマスターパスワードを決めてね")+'</p>'
    +'<label class="field"><span>マスターパスワード</span><input type="password" id="vault-master" autocomplete="current-password"></label>'
-   +'<button type="button" class="btn primary full u-mt8" onclick="vaultOpen()">開く</button></div>';
+   +'<button type="button" class="btn primary full u-mt8" onclick="vaultOpen()">"+(set?"開く":"決めて開く")+"</button></div>';
  }
  if(ui.vaultTab==="cat")return vaultCatListHTML();
  if(ui.vaultTab==="tag")return vaultTagListHTML();
@@ -665,7 +665,8 @@ function vaultEditHTML(){
 function vaultAddField(){const x=ui.vaultEdit;vaultCollect();x.fields=x.fields||[];x.fields.push({label:"",value:""});render()}
 async function vaultOpen(){
  const m=document.getElementById("vault-master")?.value||"";
- if(await vaultUnlock(m||null)){toast("開きました");render()}else toast("マスターパスワードが違います");
+ if(!m){toast("マスターパスワードを入れてね");return}
+ if(await vaultUnlock(m)){toast("開きました");render()}else toast("マスターパスワードが違います");
 }
 function vaultNew(){ui.vaultEdit={service:"",userId:"",password:"",url:"",cat:_vaultCats[0],folder:"",tags:[],memo:"",fields:[]};render()}
 function vaultEdit(id){ui.vaultEdit=JSON.parse(JSON.stringify(_vaultItems.find(x=>x.id===id)));render()}
