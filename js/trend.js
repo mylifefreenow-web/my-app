@@ -569,9 +569,11 @@ function vaultHTML(){
 
 const VAULT_TYPES=[["ウェブ・アプリ","Amazon・楽天・LINEなど"],["銀行口座","支店名・口座番号・暗証番号"],["カード","カード番号・有効期限・暗証番号"],["メール","Gmail・キャリアメールなど"],["暗証番号","家の鍵・ロッカー・スマホなど"],["会員番号","会員番号・登録電話番号"]];
 const VAULT_TEMPLATES=["SNS","ショッピング","メール","モバイルアプリ","サブスクリプション","銀行","クレジットカード","Wi-Fi","業務ツール","クラウドサービス"];
+const VAULT_PRESETS={"カード":[["カード番号","0000 0000 0000 0000"],["有効期限","MM / YY"],["暗証番号","入力"]],"メール":[["メールアドレス",""],["パスワード",""]],"暗証番号":[["暗証番号","入力"]],"会員番号":[["会員番号",""],["登録電話番号",""]],"銀行口座":[["支店名",""],["口座番号",""],["暗証番号","入力"]]};
+function vaultSetType(n){const x=ui.vaultEdit;x.cat=n;const p=VAULT_PRESETS[n];if(p&&!(x.fields&&x.fields.length))x.fields=p.map(a=>({label:a[0],value:"",ph:a[1]}));ui.vaultPick=null;render()}
 function vaultTypeHTML(){
- const cards=VAULT_TYPES.map(a=>'<button type="button" class="vault-type-card" onclick="ui.vaultEdit.cat=\''+a[0]+'\';ui.vaultPick=null;render()">'+vaultCatIcon(a[0])+'<b>'+a[0]+'</b><span class="muted">'+a[1]+'</span></button>').join("");
- const tmpl=VAULT_TEMPLATES.map(n=>'<button type="button" class="vault-tmpl-card" onclick="ui.vaultEdit.cat=\''+n+'\';ui.vaultPick=null;render()">'+vaultCatIcon(n)+'<b>'+n+'</b></button>').join("");
+ const cards=VAULT_TYPES.map(a=>'<button type="button" class="vault-type-card" onclick="vaultSetType(\''+a[0]+'\')">'+vaultCatIcon(a[0])+'<b>'+a[0]+'</b><span class="muted">'+a[1]+'</span></button>').join("");
+ const tmpl=VAULT_TEMPLATES.map(n=>'<button type="button" class="vault-tmpl-card" onclick="vaultSetType(\''+n+'\')">'+vaultCatIcon(n)+'<b>'+n+'</b></button>').join("");
  return '<div class="card vault-edit"><div class="vault-edit-head"><span></span><span></span><button type="button" class="vault-x muted" onclick="ui.vaultPick=null;render()">×</button></div><h2 class="vault-type-title">何を登録しますか？</h2><p class="muted">選ぶと、必要な入力欄が最初から並びます。</p><div class="vault-type-grid">'+cards+'</div><div class="vault-head"><p class="muted"><b>テンプレート</b></p><span class="vault-link">管理</span></div><div class="vault-tmpl-grid">'+tmpl+'</div><button type="button" class="vault-pick-row vault-form-card" onclick="ui.vaultPick=null;render()"><span class="vault-row-icon" style="background:#8E8E93">✎</span><span class="grow"><b>白紙から入力する</b><br><span class="muted">項目を自分で決める</span></span><span>›</span></button></div>';
 }
 function vaultFieldHTML(){
