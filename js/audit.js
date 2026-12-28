@@ -1357,7 +1357,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
     if(__dts.length>1)fails.push(label+': 待ち受けの日付・時刻が'+__dts.length+'件（1件まで）');
     else if(__dts.length===1){const __date=__dts[0].querySelector('.home-date'),__time=__dts[0].querySelector('.home-time');
      const __dtxt=__date?(__date.innerText||__date.textContent||'').trim():'';
-     if(!/^[日月火水木金土]曜日, \d{4}\/\d{1,2}\/\d{1,2}(・🎌 .+)?$/.test(__dtxt))fails.push(label+': 待ち受けの日付形式「'+__dtxt.slice(0,28)+'」');
+     if(!/^[日月火水木金土]曜日 \d{1,2}月\d{1,2}日(・🎌 .+)?$/.test(__dtxt))fails.push(label+': 待ち受けの日付形式「'+__dtxt.slice(0,28)+'」');
      const __ttxt=__time?(__time.innerText||__time.textContent||'').trim():'';
      const __fmt=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
      if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(__ttxt)||![__fmt(new Date()),__fmt(new Date(Date.now()-60000))].includes(__ttxt))fails.push(label+': 待ち受けの時刻「'+__ttxt+'」（現在時刻の24時間表記でない）');
