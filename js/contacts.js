@@ -1,4 +1,4 @@
-function contactsHTML(){
+function contactsLegacyHTML(){
  const curId=validFolderId(ui.contactFolderId,"contacts")?ui.contactFolderId:"";
  if(ui.contactFolderId&&!curId)ui.contactFolderId="";
  const q=(ui.contactQuery||"").trim();
@@ -135,3 +135,119 @@ function deleteContact(id){
 }
 
 /* ---------- 設定 ---------- */
+
+/* ===== 連絡帳：パスワード画面と同じ見た目・中身（v795移行） =====
+   データは既存 data.contacts をそのまま使う（消さない）。
+   名前・電話・メモ入力／カテゴリ9個／タグ・お気に入り／ゴミ箱。マスター不要。 */
+const CONTACT_VAULT_CATS=[["家族","🏠","#FF9500"],["友達","😊","#FF2D55"],["仕事","💼","#007AFF"],["学校","🎓","#5856D6"],["お店","🛍","#FF9500"],["病院","🏥","#FF3B30"],["役所","🏛","#636366"],["サービス","🔧","#30B0C7"],["その他","🔖","#A2845E"]];
+function ctCats(){
+ const base=CONTACT_VAULT_CATS.map(a=>a[0]);
+ const extra=[...new Set((data.contacts||[]).map(c=>c.category).filter(c=>c&&!base.includes(c)))];
+ return [...base,...extra];
+}
+function ctIcon(c){
+ const a=CONTACT_VAULT_CATS.find(x=>x[0]===c)||["その他","🔖","#A2845E"];
+ return '<span class="vault-cat-icon" style="background:'+a[2]+'">'+a[1]+'</span>';
+}
+function ctFav(c){return !!(c&&(c.fav||(c.stars||0)>=4))}
+function ctNavHTML(){
+ return '<div class="vault-nav">'
+ +'<button type="button" class="'+(!ui.ctTab&&!ui.ctFav&&!ui.ctTrash?"on":"")+'" onclick="ui.ctTab=null;ui.ctFav=false;ui.ctTrash=false;ui.ctCat=\'すべて\';render();window.scrollTo(0,0)"><span>📇</span>連絡帳</button>'
+ +'<button type="button" class="'+(ui.ctFav?"on":"")+'" onclick="ui.ctTab=null;ui.ctFav=true;ui.ctTrash=false;render();window.scrollTo(0,0)"><span>☆</span>お気に入り</button>'
+ +'<button type="button" class="'+(ui.ctTab==="cat"?"on":"")+'" onclick="ui.ctTab=\'cat\';ui.ctFav=false;ui.ctTrash=false;render();window.scrollTo(0,0)"><span>📁</span>カテゴリ</button>'
+ +'<button type="button" class="'+(ui.ctTab==="tag"?"on":"")+'" onclick="ui.ctTab=\'tag\';ui.ctFav=false;ui.ctTrash=false;render();window.scrollTo(0,0)"><span>🏷</span>タグ</button>'
+ +'<button type="button" class="'+(ui.ctTrash?"on":"")+'" onclick="ui.ctTab=null;ui.ctFav=false;ui.ctTrash=true;render();window.scrollTo(0,0)"><span>🗑</span>ゴミ箱</button></div>';
+}
+function ctCatListHTML(){
+ const rows=ctCats().map(c=>{const n=data.contacts.filter(x=>!x.deletedAt&&(x.category||"その他")===c).length;
+  return '<button type="button" class="vault-pick-row" onclick="ui.ctTab=null;ui.ctCat=decodeURIComponent(\''+vaultEnc(c)+'\');render()">'+ctIcon(c)+'<span class="grow"><b>'+esc(c)+'</b></span><span class="muted">'+n+'件</span><span>›</span></button>'}).join("");
+ return '<div class="card vault-list-card ct-list"><div class="vault-head"><h2 class="h2">カテゴリ</h2></div><div class="vault-form-card">'+rows+'</div>'+ctNavHTML()+'</div>';
+}
+function ctTagListHTML(){
+ const seen=new Set(VAULT_DEFAULT_TAGS.map(a=>a[0]));
+ const extra=[...new Set(data.contacts.flatMap(x=>x.tags||[]))].filter(g=>g&&!seen.has(g)).map(g=>[g,"#007AFF"]);
+ const rows=[...VAULT_DEFAULT_TAGS,...extra].map(a=>{const n=data.contacts.filter(x=>!x.deletedAt&&(x.tags||[]).includes(a[0])).length;
+  return '<button type="button" class="vault-pick-row" onclick="ui.ctTab=null;ui.ctQ=decodeURIComponent(\''+vaultEnc(a[0])+'\');render()"><span class="vault-row-icon" style="background:'+a[1]+'">🏷</span><span class="grow"><b>'+esc(a[0])+'</b></span><span class="muted">'+n+'件</span><span>›</span></button>'}).join("");
+ return '<div class="card vault-list-card ct-list"><div class="vault-head"><h2 class="h2">タグ</h2></div><div class="vault-form-card">'+rows+'</div>'+ctNavHTML()+'</div>';
+}
+function contactsHTML(){
+ if(ui.ctEdit)return ctEditHTML();
+ if(ui.ctTab==="cat")return ctCatListHTML();
+ if(ui.ctTab==="tag")return ctTagListHTML();
+ const q=(ui.ctQ||"").toLowerCase(),cat=ui.ctCat||"すべて";
+ const trash=data.contacts.filter(x=>x.deletedAt);
+ const aliveN=data.contacts.filter(x=>!x.deletedAt).length;
+ let list=data.contacts.filter(x=>!x.deletedAt&&(!ui.ctFav||ctFav(x))&&(cat==="すべて"||(x.category||"その他")===cat)
+  &&(!q||[x.name,x.phone,x.memo,x.category,...(x.tags||[])].join(" ").toLowerCase().includes(q)));
+ list=list.slice().sort((a,b)=>(ctFav(b)?1:0)-(ctFav(a)?1:0)||String(a.name||"").localeCompare(String(b.name||""),"ja"));
+ const catCard=c=>'<button type="button" class="vault-cat-card'+(cat===c?" on":"")+'" onclick="ui.ctCat=ui.ctCat===decodeURIComponent(\''+vaultEnc(c)+'\')?\'すべて\':decodeURIComponent(\''+vaultEnc(c)+'\');render()">'+ctIcon(c)+'<span>'+esc(c)+'</span></button>';
+ let h='<div class="card vault-list-card ct-list"><div class="vault-head"><h2 class="h2">'+(ui.ctTrash?"ゴミ箱":"連絡帳")+' <small class="muted">'+(ui.ctTrash?trash.length:aliveN)+'件</small></h2>'
+  +'<button type="button" class="vault-plus" aria-label="連絡先を追加" onclick="ctNew()">＋</button></div>'
+  +'<input type="search" placeholder="検索" value="'+esc(ui.ctQ||"")+'" oninput="ui.ctQ=this.value;clearTimeout(window._ctq);window._ctq=setTimeout(()=>{render();const e=document.querySelector(\'.ct-list input[type=search]\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},300)">'
+  +'<div class="vault-filter-row"><button type="button" class="vault-filter-chip" onclick="ui.ctTab=\'cat\';render()">カテゴリ ⌄</button><button type="button" class="vault-filter-chip" onclick="ui.ctTab=\'tag\';render()">タグ ⌄</button><button type="button" class="vault-filter-chip'+(ui.ctFav?" on":"")+'" onclick="ui.ctFav=!ui.ctFav;render()">☆ お気に入り</button></div>'
+  +'<div class="vault-cats">'+ctCats().map(catCard).join("")+'</div>'
+  +'<button type="button" class="btn primary full vault-add" onclick="ctNew()">＋ 連絡先を追加</button>';
+ if(ui.ctTrash){
+  h+='<p><b>ゴミ箱</b></p><div class="card">'+(trash.length?trash.map(x=>'<div class="row"><span class="grow">'+esc(x.name)+'<br><small class="muted">'+esc(x.phone||"")+'</small></span><button type="button" class="btn" onclick="ctRestore(\''+x.id+'\')">戻す</button><button type="button" class="btn" onclick="ctPurge(\''+x.id+'\')">完全削除</button></div>').join(""):'<p class="muted">ゴミ箱は空です。</p>')+'</div><p class="muted">ゴミ箱の項目は自動では消えません。</p>';
+  return h+ctNavHTML()+'</div>'+(ui.contactDetailId?contactDetailHTML():"");
+ }
+ h+='<p class="muted"><b>'+esc(cat)+'</b></p>'
+  +(list.length?list.map(x=>{
+   const open=ui.ctOpen===x.id;
+   return '<div class="vault-item-card"><div class="vault-item-head" onclick="ui.ctOpen=ui.ctOpen===\''+x.id+'\'?null:\''+x.id+'\';render()">'+ctIcon(x.category||"その他")
+    +'<span class="grow"><b>'+esc(x.name||"名前なし")+'</b>'+(ctFav(x)?' ☆':"")+'<br><small class="muted">'+esc(x.phone||"")+((x.tags||[]).length?" ・"+esc((x.tags||[]).map(t=>"#"+t).join(" ")):"")+'</small></span>'
+    +'<button type="button" class="vault-link" onclick="event.stopPropagation();ctEdit(\''+x.id+'\')">…</button></div>'
+    +(open?'<div class="vault-item-boxes">'
+     +(x.phone?'<a class="vault-mini" href="tel:'+esc(String(x.phone).replace(/[^0-9+]/g,""))+'"><span>電話</span><b>'+esc(x.phone)+'</b></a>':"")
+     +'<button type="button" class="vault-mini" onclick="ctToggleFav(\''+x.id+'\')"><span>お気に入り</span><b>'+(ctFav(x)?"☆ 解除":"☆ 付ける")+'</b></button></div>'
+     +(x.memo?'<p class="muted">'+esc(x.memo)+'</p>':""):"")
+    +'</div>';
+  }).join(""):'<p class="muted">まだ連絡先がありません。</p>');
+ return h+ctNavHTML()+'</div>'+(ui.contactDetailId?contactDetailHTML():"")+(ui.contactFormOpen?contactSheetHTML():"");
+}
+function ctEditHTML(){
+ const x=ui.ctEdit;
+ return '<div class="card vault-edit">'
+  +'<div class="vault-edit-head"><button type="button" class="vault-x" aria-label="閉じる" onclick="ui.ctEdit=null;render()">✕</button>'
+  +'<span class="vault-cat-pill">'+ctIcon(x.category||"その他")+'<b>連絡先</b></span>'
+  +'<button type="button" class="vault-save-top" onclick="ctSave()">保存</button></div>'
+  +'<label class="vault-name"><span>名前</span><input id="ct-name" placeholder="名前" value="'+esc(x.name||"")+'"></label>'
+  +'<div class="vault-form-card">'
+  +'<label class="vault-field"><span>電話</span><input id="ct-phone" type="tel" placeholder="電話番号" value="'+esc(x.phone||"")+'"></label>'
+  +'<label class="vault-field"><span>メモ</span><input id="ct-memo" placeholder="メモ" value="'+esc(x.memo||"")+'"></label>'
+  +'</div>'
+  +'<p class="vault-sec">分類</p><div class="vault-form-card">'
+  +'<label class="vault-field"><span>カテゴリ</span><select id="ct-cat">'+ctCats().map(c=>'<option value="'+esc(c)+'"'+((x.category||"その他")===c?" selected":"")+'>'+esc(c)+'</option>').join("")+'</select></label>'
+  +'<label class="vault-field"><span>タグ</span><input id="ct-tags" placeholder="カンマ区切り" value="'+esc((x.tags||[]).join(","))+'"></label>'
+  +'<label class="vault-row"><span class="grow">☆ お気に入り</span><input type="checkbox" id="ct-fav"'+(ctFav(x)?" checked":"")+'></label>'
+  +'</div>'
+  +'<button type="button" class="btn primary full vault-add" onclick="ctSave()">保存する</button>'
+  +(x.id?'<button type="button" class="vault-trash-btn" onclick="ctDelete(\''+x.id+'\')">🗑 ゴミ箱に移動</button>':"")
+  +'</div>';
+}
+function ctNew(){ui.ctEdit={name:"",phone:"",memo:"",category:(ui.ctCat&&ui.ctCat!=="すべて")?ui.ctCat:"その他",tags:[],fav:false};render()}
+function ctEdit(id){const c=byId(data.contacts,id);if(!c)return;ui.ctEdit=JSON.parse(JSON.stringify(c));render()}
+function ctSave(){
+ const x=ui.ctEdit;if(!x)return;
+ const name=document.getElementById("ct-name").value.trim();
+ if(!name){toast("名前を入れてね");return}
+ const fav=document.getElementById("ct-fav").checked;
+ const vals={name,phone:document.getElementById("ct-phone").value.trim(),memo:document.getElementById("ct-memo").value,
+  category:document.getElementById("ct-cat").value,
+  tags:document.getElementById("ct-tags").value.split(",").map(s=>s.trim()).filter(Boolean),
+  fav,stars:fav?5:0,updatedAt:Date.now()};
+ if(x.id){const c=byId(data.contacts,x.id);if(c)Object.assign(c,vals)}
+ else data.contacts.push({id:uid(),categoryId:"",folderId:"",address:"",hours:"",person:"",url:"",fareOneWay:null,departure:"",closure:"",deletedAt:null,createdAt:Date.now(),...vals});
+ ui.ctEdit=null;save();toast("保存完了");render();
+}
+function ctToggleFav(id){const c=byId(data.contacts,id);if(!c)return;c.fav=!ctFav(c);c.stars=c.fav?5:0;c.updatedAt=Date.now();save();render()}
+function ctDelete(id){
+ if(!cfm("連絡先を削除\nゴミ箱に移動します。復元できます。",()=>ctDelete(id)))return;
+ const c=byId(data.contacts,id);if(!c)return;c.deletedAt=new Date().toISOString();c.updatedAt=Date.now();
+ ui.ctEdit=null;save();toast("削除しました");render();
+}
+function ctRestore(id){const c=byId(data.contacts,id);if(!c)return;c.deletedAt=null;c.updatedAt=Date.now();save();toast("戻しました");render()}
+function ctPurge(id){
+ if(!cfm("完全に削除しますか？\n戻せません。",()=>ctPurge(id)))return;
+ data.contacts=data.contacts.filter(y=>y.id!==id);save();toast("完全に削除しました");render();
+}
