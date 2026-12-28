@@ -544,11 +544,11 @@ function vaultHTML(){
  if(ui.vaultTab==="tag")return vaultTagListHTML();
  if(ui.vaultTab==="set")return vaultSettingsHTML();
  const q=(ui.vaultQ||"").toLowerCase(),cat=ui.vaultCat||"すべて";
- const _sk=ui.vaultSort||"created",_sd=ui.vaultDir==="asc"?1:-1;
- list=list.slice().sort((a,b)=>_sd*(_sk==="name"?String(a.service||"").localeCompare(String(b.service||""),"ja"):_sk==="updated"?(a.updatedAt||0)-(b.updatedAt||0):_sk==="cat"?String(a.cat||"").localeCompare(String(b.cat||""),"ja"):_sk==="manual"?(a.order||0)-(b.order||0):(a.createdAt||0)-(b.createdAt||0)));
  const trash=_vaultItems.filter(x=>x.deletedAt);
  let list=_vaultItems.filter(x=>!x.deletedAt&&(!ui.vaultFav||x.fav)&&(cat==="すべて"||x.cat===cat)&&(!q||(x.service+" "+x.userId).toLowerCase().includes(q)));
  list.sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||(a.order||0)-(b.order||0));
+ const _sk=ui.vaultSort||"created",_sd=ui.vaultDir==="asc"?1:-1;
+ list=list.slice().sort((a,b)=>_sd*(_sk==="name"?String(a.service||"").localeCompare(String(b.service||""),"ja"):_sk==="updated"?(a.updatedAt||0)-(b.updatedAt||0):_sk==="cat"?String(a.cat||"").localeCompare(String(b.cat||""),"ja"):_sk==="manual"?(a.order||0)-(b.order||0):(a.createdAt||0)-(b.createdAt||0)));
  const alive=_vaultItems.filter(x=>!x.deletedAt).length;
  const catCard=c=>'<button type="button" class="vault-cat-card'+(cat===c?" on":"")+'" onclick="ui.vaultCat=ui.vaultCat===\''+esc(c)+'\'?\'すべて\':\''+esc(c)+'\';render()">'+vaultCatIcon(c)+'<span>'+esc(c)+'</span></button>';
  let h='<div class="card vault-list-card"><div class="vault-head"><h2 class="h2">パスワード <small class="muted">'+alive+'件</small></h2><button type="button" class="vault-link" onclick="ui.vaultSelect=!ui.vaultSelect;render()">選択</button><button type="button" class="vault-link" onclick="ui.vaultPick=\'sort\';render()">↑↓</button><button type="button" class="vault-plus" aria-label="パスワードを追加" onclick="vaultNew()">＋</button></div>'
