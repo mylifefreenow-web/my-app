@@ -1328,8 +1328,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['口座履歴シート','finance',()=>{const a=data.accounts.find(x=>!x.archived)||data.accounts[0];if(!a)return 'skip';ui.finAccountId=a.id;ui.finAccountPeriod='month';render()},()=>{ui.finAccountId=null;render()}],
    ['カテゴリ履歴シート','finance',()=>{const c=data.expenseCats[0];if(!c)return 'skip';ui.finCatId=c.id;ui.finCatType='expense';ui.finCatPeriod='month';render()},()=>{ui.finCatId=null;render()}],
    ['配置を選ぶシート','home',()=>{ui.presetList=true;render()},()=>{ui.presetList=false;render()}],
-   ['フォルダ候補シート','home',()=>{ui.folderPick='schedule';render()},()=>{ui.folderPick=null;render()}],
-   ['左メニュー','home',()=>{ui.drawerOpen=true;render()},()=>{ui.drawerOpen=false;render()}]
+   ['朝の確認リストシート','home',()=>{ui.morningOpen=true;render()},()=>{ui.morningOpen=false;render()}],
+   ['借入入力シート','finance',()=>openDebtAdd(),()=>{ui.debtFormOpen=false;ui.debtForm=null;render()}]
  ];
  const tapExceptions=[['input[type=checkbox],input[type=radio]','チェック/ラジオはラベル行で押す前提'],['input[type=range]','スライダーはつまみ操作']];
  const fontExceptions=[['.navbadge,.drawer-badge,.ios-badge,.menubadge,.progbadge,.setbadge,.mm-save-badge','バッジ数字は読む文字の例外']];
