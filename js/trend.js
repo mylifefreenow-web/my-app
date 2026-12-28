@@ -439,6 +439,7 @@ function purgeSched(id){
 /* パスワード保管庫（予備用）。中身はマスターパスで暗号化して保存する。
    テスト中はマスター未設定（null）でも入れる。 */
 let _vaultKey=null,_vaultItems=null,_vaultCats=null,_vaultFail=0,_vaultWaitUntil=0;
+const VAULT_CAT_ICONS={"すべて":["🗂","#8E8E93"],"銀行":["🏦","#007AFF"],"SNS":["💬","#AF52DE"],"ショッピング":["🛍","#FF9500"],"通信・電話":["📱","#30B0C7"],"飲食店・店舗":["🍽","#FF3B30"],"公共・行政":["🏛","#5856D6"],"サブスク・娯楽":["🎬","#FF2D55"],"カード・決済":["💳","#636366"],"その他":["🔖","#A2845E"]};
 const VAULT_DEFAULT_CATS=["銀行","SNS","ショッピング","通信・電話","飲食店・店舗","公共・行政","サブスク・娯楽","カード・決済","その他"];
 function vaultB64(buf){return btoa(String.fromCharCode(...new Uint8Array(buf)))}
 function vaultUnb64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
@@ -500,14 +501,14 @@ function vaultHTML(){
  const trash=_vaultItems.filter(x=>x.deletedAt);
  let list=_vaultItems.filter(x=>!x.deletedAt&&(cat==="すべて"||x.cat===cat)&&(!q||(x.service+" "+x.userId).toLowerCase().includes(q)));
  list.sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||(a.order||0)-(b.order||0));
- let h='<div class="card"><h2 class="h2">パスワード</h2>'
+ const alive=_vaultItems.filter(x=>!x.deletedAt).length;
+ const catCard=c=>{const ic=VAULT_CAT_ICONS[c]||["🔖","#8E8E93"];return '<button type="button" class="vault-cat-card'+(cat===c?" on":"")+'" onclick="ui.vaultCat=\''+esc(c)+'\';render()"><span class="vault-cat-icon" style="background:'+ic[1]+'">'+ic[0]+'</span><span>'+esc(c)+'</span></button>'};
+ let h='<div class="card"><div class="vault-head"><h2 class="h2">パスワード <small class="muted">'+alive+'件</small></h2><button type="button" class="vault-plus" aria-label="パスワードを追加" onclick="vaultNew()">＋</button></div>'
   +'<input type="search" placeholder="検索" value="'+esc(ui.vaultQ||"")+'" oninput="ui.vaultQ=this.value;render()">'
-  +'<div class="vault-cats"><button type="button" class="btn vault-chip" onclick="ui.vaultCat=\'すべて\';render()">すべて</button>'
-  +_vaultCats.map(c=>'<button type="button" class="btn vault-chip'+(cat===c?" primary":"")+'" onclick="ui.vaultCat=\''+esc(c)+'\';render()">'+esc(c)+'</button>').join("")
-  +'</div>'
-  +'<button type="button" class="btn add-row-btn" onclick="vaultNew()">＋ パスワードを追加</button>'
-  +'<button type="button" class="btn full u-mt8" onclick="vaultLock();render()">ロックする</button>'
-  +'<button type="button" class="btn full u-mt8" onclick="ui.vaultTrash=!ui.vaultTrash;render()">ゴミ箱'+(trash.length?' <span class="badge">'+trash.length+'</span>':"")+'</button></div>';
+  +'<div class="vault-cats">'+catCard("すべて")+_vaultCats.map(catCard).join("")+'</div>'
+  +'<button type="button" class="btn primary full vault-add" onclick="vaultNew()">＋ パスワードを追加</button>'
+  +'<div class="vault-sub"><button type="button" class="vault-link" onclick="vaultLock();render()">🔒 ロックする</button>'
+  +'<button type="button" class="vault-link" onclick="ui.vaultTrash=!ui.vaultTrash;render()">🗑 ゴミ箱'+(trash.length?' <span class="badge">'+trash.length+'</span>':"")+'</button></div></div>';
  if(ui.vaultTrash){
   h+='<div class="card">'+(trash.length?trash.map(x=>'<div class="row"><span class="grow">'+esc(x.service)+'</span><button type="button" class="btn" onclick="vaultRestore(\''+x.id+'\')">戻す</button></div>').join(""):'<p class="muted">ゴミ箱は空です。</p>')+'</div>';
   return h;
@@ -527,7 +528,7 @@ function vaultHTML(){
      +'<button type="button" class="btn" onclick="vaultCopy(_vaultItems.find(y=>y.id===\''+x.id+'\').password)">コピー</button> '
      +'<button type="button" class="btn" onclick="vaultEdit(\''+x.id+'\')">編集</button> '
      +'<button type="button" class="btn" onclick="vaultDelete(\''+x.id+'\')">削除</button></div>':"");
- }).join(""):'<p class="muted">まだ何もないよ。</p>')+'</div>';
+ }).join(""):'<div class="vault-empty"><p><b>大事な番号を、ここにひとまとめ。</b></p><p class="muted">銀行や暗証番号も登録できるよ。<br>まずは1件、よく使うものから。</p></div>')+'</div>';
  return h;
 }
 function vaultEditHTML(){
