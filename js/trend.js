@@ -566,7 +566,7 @@ function vaultHTML(){
    +'<span class="grow"><b>'+esc(x.service||x.userId)+'</b><br><small class="muted">'+esc(x.userId||"")+(old?" ・更新おすすめ":"")+'</small></span>'
    +'<button type="button" class="vault-link" onclick="vaultEdit(\''+x.id+'\')">…</button></div>'
    +(open?'<div class="vault-item-boxes"><button type="button" class="vault-mini" onclick="vaultCopy(_vaultItems.find(y=>y.id===\''+x.id+'\').userId)"><span>アカウント・ID</span><b>'+esc(x.userId||"")+'</b></button>'
-   +'<button type="button" class="vault-mini" onclick="vaultCopy(_vaultItems.find(y=>y.id===\''+x.id+'\').password)"><span>パスワード</span><b>'+esc("●".repeat(Math.min(12,(x.password||"").length)))+'</b></button></div></div>';
+   +'<button type="button" class="vault-mini" onclick="vaultCopy(_vaultItems.find(y=>y.id===\''+x.id+'\').password)"><span>パスワード</span><b>'+esc("●".repeat(Math.min(12,(x.password||"").length)))+'</b></button></div>':"")+'</div>';
  }).join("");
  return h;
 }
