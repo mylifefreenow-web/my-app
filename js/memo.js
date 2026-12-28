@@ -1,3 +1,42 @@
+/* メモ・連絡帳の共通（wizard2削除時に消えた分を復元） */
+function memoSettings(){
+ if(!data.memoSettings||typeof data.memoSettings!=="object")data.memoSettings={};
+ const s=data.memoSettings;
+ if(!["manual","name","upd","pri"].includes(s.sortMode))s.sortMode="manual";
+ if(typeof s.fontScale!=="number")s.fontScale=1;
+ if(typeof s.limit!=="number")s.limit=10;
+ if(typeof s.pinOpen!=="boolean")s.pinOpen=true;
+ if(typeof s.folderImpOpen!=="boolean")s.folderImpOpen=true;
+ if(typeof s.noteImpOpen!=="boolean")s.noteImpOpen=true;
+ return s;
+}
+const MEMO_SORTS={manual:"手動",name:"あいうえお",upd:"更新順",pri:"重要度"};
+const MEMO_PALETTE=["#c05a55","#d3ae4e","#3da97c","#3d9dbd","#8a76d6","#8a99b0"];
+function normJP(s){return String(s||"").normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96))}
+function folderChain(id){const a=[];let cur=byId(data.folders,id),guard=0;while(cur&&guard++<50){a.unshift(cur);cur=byId(data.folders,cur.parentId)}return a}
+function inTrashFolder(id){return folderChain(id).some(f=>f.deletedAt)}
+function inArchFolder(id){return folderChain(id).some(f=>f.archived)}
+function folderVisible(f){return !!f&&!f.deletedAt&&!f.archived&&!inTrashFolder(f.parentId)&&!inArchFolder(f.parentId)}
+function noteVisible(n){return !!n&&!n.deletedAt&&!n.archived&&!inTrashFolder(n.folderId)&&!inArchFolder(n.folderId)}
+function folderOrderValue(f){return typeof f.sortOrder==="number"?f.sortOrder:1e9}
+function sortedFolders(arr){
+ const mode=memoSettings().sortMode;
+ return [...arr].sort((a,b)=>{
+  if(mode==="name")return normJP(a.name).localeCompare(normJP(b.name),"ja");
+  if(mode==="upd")return (b.updatedAt||0)-(a.updatedAt||0);
+  if(mode==="pri"&&(b.stars||0)!==(a.stars||0))return (b.stars||0)-(a.stars||0);
+  return folderOrderValue(a)-folderOrderValue(b);
+ });
+}
+/* v10.2.13: フォルダの用途を分ける（メモ・Todo用 / 連絡帳用）。
+   既存フォルダは移行時に中身から振り分け、データ自体は消さない。 */
+function folderScope(f){return f&&f.scope==="contacts"?"contacts":"memo"}
+function folderChildren(parentId,scope){
+ const parent=parentId?byId(data.folders,parentId):null;
+ const useScope=scope||(parent?folderScope(parent):"memo");
+ return sortedFolders(data.folders.filter(f=>folderVisible(f)&&folderScope(f)===useScope&&(f.parentId||"")===(parentId||"")));
+}
+function aliveFolders(scope){return sortedFolders(data.folders.filter(f=>folderVisible(f)&&(!scope||folderScope(f)===scope)))}
 function memoHTML(){
  const s=memoSettings();
  let h='<div class="mm-wrap" style="--mmfs:'+s.fontScale+'">';
