@@ -542,18 +542,16 @@ function vaultEditHTML(){
   +'<label class="vault-name"><span>名前</span><input id="v-service" placeholder="サービス名" value="'+esc(x.service||"")+'"></label>'
   +'<div class="vault-form-card">'
   +'<label class="vault-field"><span>ID</span><input id="v-user" placeholder="メールアドレスなど" value="'+esc(x.userId||"")+'"></label>'
-  +'<button type="button" class="vault-link" onclick="document.getElementById(\'v-user\').value=vaultGenId()">IDを自動で作る</button>'
   +'<label class="vault-field"><span>パスワード</span><span class="vault-pass-row"><input id="v-pass" placeholder="自分で入力 ／ 自動で作る" value="'+esc(x.password||"")+'"><button type="button" class="vault-wand" aria-label="パスワードを生成" onclick="document.getElementById(\'v-pass\').value=vaultGen(16,true)">🪄</button></span></label>'
-  +'<label class="vault-field"><span>URL</span><input id="v-url" placeholder="https://" value="'+esc(x.url||"")+'"></label>'
-  +'<label class="vault-field"><span>メモ</span><input id="v-memo" value="'+esc(x.memo||"")+'"></label>'
+  +'<input type="hidden" id="v-url" value="'+esc(x.url||"")+'"><input type="hidden" id="v-memo" value="'+esc(x.memo||"")+'">'
   +'</div>'
   +'<button type="button" class="vault-add-field" onclick="vaultAddField()">＋ 項目を追加</button>'
   +(x.fields||[]).map((f,i)=>'<div class="vault-form-card"><label class="vault-field"><span>項目名</span><input id="v-field-label-'+i+'" value="'+esc(f.label||"")+'"></label><label class="vault-field"><span>値</span><input id="v-field-value-'+i+'" value="'+esc(f.value||"")+'"></label></div>').join("")
   +'<p class="vault-sec">分類</p><div class="vault-form-card">'
   +'<label class="vault-row"><span class="vault-row-icon" style="background:#8E8E93">📁</span><span class="grow">カテゴリ</span><span class="muted">'+esc(x.cat||"未設定")+'</span><span>›</span></label>'
-  +'<label class="vault-row"><span class="vault-row-icon" style="background:#5856D6">🗂</span><span class="grow">フォルダ</span><input id="v-folder" placeholder="未設定" value="'+esc(x.folder||"")+'"></label>'
+  +'<input type="hidden" id="v-folder" value="'+esc(x.folder||"")+'">'
   +'<label class="vault-row"><span class="vault-row-icon" style="background:#FF9500">🏷</span><span class="grow">タグ</span><input id="v-tags" placeholder="未設定" value="'+esc((x.tags||[]).join(","))+'"></label>'
-  +'<label class="vault-row"><span class="vault-row-icon" style="background:#FFCC00">★</span><span class="grow">お気に入り</span><input type="checkbox" id="v-fav"'+(x.fav?" checked":"")+'></label>'
+  +'<input type="hidden" id="v-fav"'+(x.fav?" checked":"")+'>'
   +'</div>'
   +'<button type="button" class="btn primary full vault-add" onclick="vaultPreview()">保存する</button></div>';
 }
