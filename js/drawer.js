@@ -237,7 +237,7 @@ function render(){
   const badge=id==="memotodo"?bd.todo:bd[id];
   return '<button data-tab="'+id+'" class="'+(cls||"")+(active?"on":"")+'" onclick="go(\''+id+'\')"><span class="ico">'+icon+"</span>"+name+badgeHTML(badge)+"</button>";
  };
- $("nav").innerHTML=(function(){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(a&&a.slotA)return ["A","B","C","D"].map(function(L){return '<button class="'+(a.active==="slot"+L?"on":"")+'" onclick="setArrangeSlot(\''+L+'\')"><span class="ico">⇄</span>'+((a.names&&a.names[L])||({A:"Main",B:"Normal",C:"Focus",D:"Record"}[L]))+"</button>"}).join("")}catch(e){}return ""})()+dockTabs().map(id=>{const o=dockItem(id);
+ $("nav").innerHTML=(function(){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(a&&a.slotA)return ["A","B","C","D"].map(function(L){return '<button class="'+(a.active==="slot"+L?"on":"")+'" onclick="presetDockTap(\''+L+'\')" oncontextmenu="event.preventDefault();ui.presetList=true;render();return false"><span class="ico">⇄</span>'+((a.names&&a.names[L])||({A:"Main",B:"Normal",C:"Focus",D:"Record"}[L]))+"</button>"}).join("")}catch(e){}return ""})()+dockTabs().map(id=>{const o=dockItem(id);
   const active=id==="quickadd"?ui.quickAdd:id==="homebtn"?tab==="home":tab===id;
   const act=id==="quickadd"?"ui.quickAdd=true;render()":"go('"+(id==="homebtn"?"home":id)+"')";
   if(id==="homebtn")return '<button class="home-circle-btn" onclick="homeRipple(event);'+act+'" aria-label="ホーム"><span class="home-circle-ring"></span></button>';
@@ -249,7 +249,7 @@ function render(){
  if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
  const prevExSheet=appEl&&appEl.querySelector?appEl.querySelector(".app-sheet.ex-sheet"):null;
  const prevExScroll=prevExSheet?prevExSheet.scrollTop:null;
- try{$("app").innerHTML=warn+(ui.dupCheck?dupCheckHTML():"")+(typeof tutorialClearHTML==="function"?tutorialClearHTML():"")+(ui.tutorialPopup?'<div class="tutorial-popup" onclick="ui.tutorialPopup=null;render()">チュートリアル成功！<br><small>'+esc(ui.tutorialPopup)+'</small></div>':"")+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"")+(ui.folderCreate?folderCreateSheetHTML():"")+quickAddHTML()+backBtnHTML()+(ui.imgView?imageViewerHTML():"");
+ try{$("app").innerHTML=warn+(ui.dupCheck?dupCheckHTML():"")+(typeof tutorialClearHTML==="function"?tutorialClearHTML():"")+(ui.tutorialPopup?'<div class="tutorial-popup" onclick="ui.tutorialPopup=null;render()">チュートリアル成功！<br><small>'+esc(ui.tutorialPopup)+'</small></div>':"")+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"")+(ui.folderCreate?folderCreateSheetHTML():"")+(ui.presetList?presetListHTML():"")+quickAddHTML()+backBtnHTML()+(ui.imgView?imageViewerHTML():"");
   if(prevExScroll!==null&&appEl.querySelector){const ns=appEl.querySelector(".app-sheet.ex-sheet");if(ns){ns.scrollTop=prevExScroll;ns.scrollLeft=0}}}
  catch(err){$("app").innerHTML=warn+'<div class="card"><h2 class="h2">⚠️ 表示エラー</h2><p class="muted">'+esc(err&&err.message||err)+'</p><button type="button" class="btn primary full" onclick="go(\'home\')">ホームへ戻る</button></div>'}
  if(typeof window!=="undefined"&&window.scrollX)window.scrollTo(0,window.scrollY||0);
@@ -608,5 +608,12 @@ function timelineDayTap(date){
  render();
 }
 
+
+function presetDockTap(L){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null")||{};if(a.active==="slot"+L){ui.presetList=true;render()}else setArrangeSlot(L)}catch(e){setArrangeSlot(L)}}
+function presetListHTML(){var a={};try{a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null")||{}}catch(e){}
+ const P={standard:"標準",icons:"アイコン優先",focus:"今日フォーカス",record:"記録重視",simple:"シンプル"};
+ const rows=["A","B","C","D"].map(function(L){var name=(a.names&&a.names[L])||({A:"Main",B:"Normal",C:"Focus",D:"Record"}[L]);var cnt=Array.isArray(a["icons"+L])?a["icons"+L].length:0;var cur=a.active==="slot"+L;
+  return '<button type="button" class="btn full u-m4" onclick="ui.presetList=false;setArrangeSlot(\''+L+'\')"><span class="folder-pick-main">'+esc(name)+(cur?" ✓":"")+'</span><span class="folder-pick-sub">'+esc(P[a["slot"+L]]||"")+"・"+cnt+'件</span></button>'}).join("");
+ return editSheetHTML("配置を選ぶ","ui.presetList=false;render()",rows+'<button type="button" class="btn full" onclick="location.href=\'arrange-lab.html?v='+APP_VERSION+'\'">配置を編集</button>')}
 
 function setArrangeSlot(L){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null")||{};a.active="slot"+L;localStorage.setItem("mylife-arrange-lab",JSON.stringify(a));toast("配置 "+((a.names&&a.names[L])||({A:"Main",B:"Normal",C:"Focus",D:"Record"}[L]))+" に切り替えました");render()}catch(e){}}
