@@ -67,7 +67,7 @@ function backFabDrag(ev,el){const y0=ev.clientY,b0=parseFloat(getComputedStyle(e
 function backBtnHTML(){
  if(tab==="home"||tab==="widgetroom"||ui.wiz||ui.draft)return "";
  if(ui.todoListForm||ui.todoFormOpen||ui.schedFormOpen||ui.finFormOpen||ui.mealForm||ui.exFormOpen||ui.contactFormOpen||ui.folderCreate)return "";
- return '<button type="button" class="back-fab" aria-label="前のページへ戻る" onpointerdown="backFabDrag(event,this)" onclick="if(ui._backDragged){ui._backDragged=false;return}backNav()">←</button>';
+ return ''+'<button type="button" class="back-fab" style="display:none" aria-label="前のページへ戻る" onpointerdown="backFabDrag(event,this)" onclick="if(ui._backDragged){ui._backDragged=false;return}backNav()">←</button>';
 }
 function backNav(){
  const prev=(ui.navStack||[]).pop()||"home";
