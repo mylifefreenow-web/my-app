@@ -509,12 +509,12 @@ function vaultNavHTML(){
 }
 function vaultCatListHTML(){
  const rows=_vaultCats.map(c=>{const n=_vaultItems.filter(x=>!x.deletedAt&&x.cat===c).length;return '<button type="button" class="vault-pick-row" onclick="ui.vaultTab=null;ui.vaultCat=\''+c+'\';render()">'+vaultCatIcon(c)+'<span class="grow"><b>'+esc(c)+'</b></span><span class="muted">'+n+'件</span><span>›</span></button>'}).join("");
- return '<div class="card vault-list-card"><div class="vault-head"><h2 class="h2">カテゴリ</h2><span><button type="button" class="vault-link" onclick="toast(\'編集は後回しだよ\')">編集</button> <button type="button" class="vault-link" onclick="ui.vaultPick=\'sort\';render()">↑↓</button><button type="button" class="vault-plus" onclick="ui.vaultEdit={cat:\'\',tags:[],fields:[]};ui.vaultPick=\'newcat\';render()">＋</button></span></div><div class="vault-form-card">'+rows+'</div><button type="button" class="vault-add-field" onclick="ui.vaultEdit={cat:\'\',tags:[],fields:[]};ui.vaultPick=\'newcat\';render()">📁 カテゴリを追加</button>'+vaultNavHTML()+'</div>';
+ return '<div class="card vault-list-card"><div class="vault-head"><h2 class="h2">カテゴリ</h2><span><button type="button" class="vault-link" onclick="toast(\'編集は後回しだよ\')">編集</button> <button type="button" class="vault-link" onclick="ui.vaultSelect=!ui.vaultSelect;render()">選択</button><button type="button" class="vault-link" onclick="ui.vaultPick=\'sort\';render()">↑↓</button><button type="button" class="vault-plus" onclick="ui.vaultEdit={cat:\'\',tags:[],fields:[]};ui.vaultPick=\'newcat\';render()">＋</button></span></div><div class="vault-form-card">'+rows+'</div><button type="button" class="vault-add-field" onclick="ui.vaultEdit={cat:\'\',tags:[],fields:[]};ui.vaultPick=\'newcat\';render()">📁 カテゴリを追加</button>'+vaultNavHTML()+'</div>';
 }
 function vaultTagListHTML(){
  const tags=[["一時的","#2E9E5B"],["古い","#8E8E93"],["よく使う","#007AFF"],["重要","#FF3B30"],["共有中","#FF9500"]];
  const rows=tags.map(a=>{const n=_vaultItems.filter(x=>!x.deletedAt&&(x.tags||[]).includes(a[0])).length;return '<button type="button" class="vault-pick-row" onclick="ui.vaultTab=null;ui.vaultQ=\''+a[0]+'\';render()"><span class="vault-row-icon" style="background:'+a[1]+'">🏷</span><span class="grow"><b>'+a[0]+'</b></span><span class="muted">'+n+'件</span><span>›</span></button>'}).join("");
- return '<div class="card vault-list-card"><div class="vault-head"><h2 class="h2">タグ</h2><span><button type="button" class="vault-link" onclick="toast(\'編集は後回しだよ\')">編集</button> <button type="button" class="vault-link" onclick="ui.vaultPick=\'sort\';render()">↑↓</button><button type="button" class="vault-plus" onclick="ui.vaultEdit={tags:[],fields:[]};ui.vaultPick=\'newtag\';render()">＋</button></span></div><div class="vault-form-card">'+rows+'</div><button type="button" class="vault-add-field" onclick="ui.vaultEdit={tags:[],fields:[]};ui.vaultPick=\'newtag\';render()">＋ タグを追加</button>'+vaultNavHTML()+'</div>';
+ return '<div class="card vault-list-card"><div class="vault-head"><h2 class="h2">タグ</h2><span><button type="button" class="vault-link" onclick="toast(\'編集は後回しだよ\')">編集</button> <button type="button" class="vault-link" onclick="ui.vaultSelect=!ui.vaultSelect;render()">選択</button><button type="button" class="vault-link" onclick="ui.vaultPick=\'sort\';render()">↑↓</button><button type="button" class="vault-plus" onclick="ui.vaultEdit={tags:[],fields:[]};ui.vaultPick=\'newtag\';render()">＋</button></span></div><div class="vault-form-card">'+rows+'</div><button type="button" class="vault-add-field" onclick="ui.vaultEdit={tags:[],fields:[]};ui.vaultPick=\'newtag\';render()">＋ タグを追加</button>'+vaultNavHTML()+'</div>';
 }
 function vaultSettingsHTML(){
  const _sk=ui.vaultSort||"created",_sd=ui.vaultDir==="asc"?1:-1;
@@ -552,7 +552,7 @@ function vaultHTML(){
  list.sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||(a.order||0)-(b.order||0));
  const alive=_vaultItems.filter(x=>!x.deletedAt).length;
  const catCard=c=>'<button type="button" class="vault-cat-card'+(cat===c?" on":"")+'" onclick="ui.vaultCat=ui.vaultCat===\''+esc(c)+'\'?\'すべて\':\''+esc(c)+'\';render()">'+vaultCatIcon(c)+'<span>'+esc(c)+'</span></button>';
- let h='<div class="card vault-list-card"><div class="vault-head"><h2 class="h2">パスワード <small class="muted">'+alive+'件</small></h2><button type="button" class="vault-link" onclick="ui.vaultPick=\'sort\';render()">↑↓</button><button type="button" class="vault-plus" aria-label="パスワードを追加" onclick="vaultNew()">＋</button></div>'
+ let h='<div class="card vault-list-card"><div class="vault-head"><h2 class="h2">パスワード <small class="muted">'+alive+'件</small></h2><button type="button" class="vault-link" onclick="ui.vaultSelect=!ui.vaultSelect;render()">選択</button><button type="button" class="vault-link" onclick="ui.vaultPick=\'sort\';render()">↑↓</button><button type="button" class="vault-plus" aria-label="パスワードを追加" onclick="vaultNew()">＋</button></div>'
   +(ui.vaultFav&&list.length===0?'<div class="vault-empty"><p class="vault-empty-icon">📄</p><p><b>条件に合うパスワードがありません</b></p><p class="muted">絞り込みを外すと、すべてのパスワードが表示されます。</p></div>':"")+(alive===0&&!ui.vaultFav?'<div class="vault-empty"><p><b>大事な番号を、<br>ここにひとまとめ。</b></p><p class="muted">銀行やカードの暗証番号も登録できます。<br>まずは1件、よく使うものから。</p></div>':"")+'<input type="search" placeholder="検索" value="'+esc(ui.vaultQ||"")+'" oninput="ui.vaultQ=this.value;render()">'
   +'<div class="vault-filter-row"><button type="button" class="vault-filter-chip" onclick="ui.vaultTab=\'cat\';render()">カテゴリ ⌄</button><button type="button" class="vault-filter-chip" onclick="ui.vaultTab=\'tag\';render()">タグ ⌄</button><button type="button" class="vault-filter-chip" onclick="ui.vaultFav=true;render()">☆ お気に入り</button></div>'
   +'<div class="vault-cats">'+_vaultCats.map(catCard).join("")+'</div>'
@@ -564,7 +564,7 @@ function vaultHTML(){
   return h;
  }
  if(ui.vaultEdit)return vaultEditHTML();
- h+='<p class="muted"><b>すべて</b></p>'+list.map(x=>{
+ h+=(ui.vaultSelect?'<p><b>0件を選択中</b></p>':"")+'<p class="muted"><b>すべて</b></p>'+list.map(x=>{
   const old=x.updatedAt&&Date.now()-x.updatedAt>365*864e5;
   const open=ui.vaultOpen===x.id;
   return '<div class="vault-item-card"><div class="vault-item-head" onclick="ui.vaultOpen=ui.vaultOpen===\''+x.id+'\'?null:\''+x.id+'\';render()">'+vaultCatIcon(x.cat)
