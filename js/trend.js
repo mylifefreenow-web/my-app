@@ -509,14 +509,16 @@ function vaultNavHTML(){
 }
 function vaultCatListHTML(){
  const rows=_vaultCats.map(c=>{const n=_vaultItems.filter(x=>!x.deletedAt&&x.cat===c).length;return '<button type="button" class="vault-pick-row" onclick="ui.vaultTab=null;ui.vaultCat=\''+c+'\';render()">'+vaultCatIcon(c)+'<span class="grow"><b>'+esc(c)+'</b></span><span class="muted">'+n+'件</span><span>›</span></button>'}).join("");
- return '<div class="card vault-list-card"><div class="vault-head"><h2 class="h2">カテゴリ</h2><span><button type="button" class="vault-link" onclick="toast(\'編集は後回しだよ\')">編集</button> <button type="button" class="vault-plus" onclick="ui.vaultEdit={cat:\'\',tags:[],fields:[]};ui.vaultPick=\'newcat\';render()">＋</button></span></div><div class="vault-form-card">'+rows+'</div><button type="button" class="vault-add-field" onclick="ui.vaultEdit={cat:\'\',tags:[],fields:[]};ui.vaultPick=\'newcat\';render()">📁 カテゴリを追加</button>'+vaultNavHTML()+'</div>';
+ return '<div class="card vault-list-card"><div class="vault-head"><h2 class="h2">カテゴリ</h2><span><button type="button" class="vault-link" onclick="toast(\'編集は後回しだよ\')">編集</button> <button type="button" class="vault-link" onclick="ui.vaultPick=\'sort\';render()">↑↓</button><button type="button" class="vault-plus" onclick="ui.vaultEdit={cat:\'\',tags:[],fields:[]};ui.vaultPick=\'newcat\';render()">＋</button></span></div><div class="vault-form-card">'+rows+'</div><button type="button" class="vault-add-field" onclick="ui.vaultEdit={cat:\'\',tags:[],fields:[]};ui.vaultPick=\'newcat\';render()">📁 カテゴリを追加</button>'+vaultNavHTML()+'</div>';
 }
 function vaultTagListHTML(){
  const tags=[["一時的","#2E9E5B"],["古い","#8E8E93"],["よく使う","#007AFF"],["重要","#FF3B30"],["共有中","#FF9500"]];
  const rows=tags.map(a=>{const n=_vaultItems.filter(x=>!x.deletedAt&&(x.tags||[]).includes(a[0])).length;return '<button type="button" class="vault-pick-row" onclick="ui.vaultTab=null;ui.vaultQ=\''+a[0]+'\';render()"><span class="vault-row-icon" style="background:'+a[1]+'">🏷</span><span class="grow"><b>'+a[0]+'</b></span><span class="muted">'+n+'件</span><span>›</span></button>'}).join("");
- return '<div class="card vault-list-card"><div class="vault-head"><h2 class="h2">タグ</h2><span><button type="button" class="vault-link" onclick="toast(\'編集は後回しだよ\')">編集</button> <button type="button" class="vault-plus" onclick="ui.vaultEdit={tags:[],fields:[]};ui.vaultPick=\'newtag\';render()">＋</button></span></div><div class="vault-form-card">'+rows+'</div><button type="button" class="vault-add-field" onclick="ui.vaultEdit={tags:[],fields:[]};ui.vaultPick=\'newtag\';render()">＋ タグを追加</button>'+vaultNavHTML()+'</div>';
+ return '<div class="card vault-list-card"><div class="vault-head"><h2 class="h2">タグ</h2><span><button type="button" class="vault-link" onclick="toast(\'編集は後回しだよ\')">編集</button> <button type="button" class="vault-link" onclick="ui.vaultPick=\'sort\';render()">↑↓</button><button type="button" class="vault-plus" onclick="ui.vaultEdit={tags:[],fields:[]};ui.vaultPick=\'newtag\';render()">＋</button></span></div><div class="vault-form-card">'+rows+'</div><button type="button" class="vault-add-field" onclick="ui.vaultEdit={tags:[],fields:[]};ui.vaultPick=\'newtag\';render()">＋ タグを追加</button>'+vaultNavHTML()+'</div>';
 }
 function vaultSettingsHTML(){
+ const _sk=ui.vaultSort||"created",_sd=ui.vaultDir==="asc"?1:-1;
+ list=list.slice().sort((a,b)=>_sd*(_sk==="name"?String(a.service||"").localeCompare(String(b.service||""),"ja"):_sk==="updated"?(a.updatedAt||0)-(b.updatedAt||0):_sk==="cat"?String(a.cat||"").localeCompare(String(b.cat||""),"ja"):_sk==="manual"?(a.order||0)-(b.order||0):(a.createdAt||0)-(b.createdAt||0)));
  const trash=_vaultItems.filter(x=>x.deletedAt).length;
  const row=(icon,color,label,right,fn)=>'<button type="button" class="vault-pick-row" onclick="'+fn+'"><span class="vault-row-icon" style="background:'+color+'">'+icon+'</span><span class="grow"><b>'+label+'</b></span><span class="muted">'+right+'</span><span>›</span></button>';
  return '<div class="card vault-list-card"><div class="vault-head"><h2 class="h2">設定</h2></div>'
@@ -543,12 +545,14 @@ function vaultHTML(){
  if(ui.vaultTab==="tag")return vaultTagListHTML();
  if(ui.vaultTab==="set")return vaultSettingsHTML();
  const q=(ui.vaultQ||"").toLowerCase(),cat=ui.vaultCat||"すべて";
+ const _sk=ui.vaultSort||"created",_sd=ui.vaultDir==="asc"?1:-1;
+ list=list.slice().sort((a,b)=>_sd*(_sk==="name"?String(a.service||"").localeCompare(String(b.service||""),"ja"):_sk==="updated"?(a.updatedAt||0)-(b.updatedAt||0):_sk==="cat"?String(a.cat||"").localeCompare(String(b.cat||""),"ja"):_sk==="manual"?(a.order||0)-(b.order||0):(a.createdAt||0)-(b.createdAt||0)));
  const trash=_vaultItems.filter(x=>x.deletedAt);
  let list=_vaultItems.filter(x=>!x.deletedAt&&(!ui.vaultFav||x.fav)&&(cat==="すべて"||x.cat===cat)&&(!q||(x.service+" "+x.userId).toLowerCase().includes(q)));
  list.sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||(a.order||0)-(b.order||0));
  const alive=_vaultItems.filter(x=>!x.deletedAt).length;
  const catCard=c=>'<button type="button" class="vault-cat-card'+(cat===c?" on":"")+'" onclick="ui.vaultCat=ui.vaultCat===\''+esc(c)+'\'?\'すべて\':\''+esc(c)+'\';render()">'+vaultCatIcon(c)+'<span>'+esc(c)+'</span></button>';
- let h='<div class="card vault-list-card"><div class="vault-head"><h2 class="h2">パスワード <small class="muted">'+alive+'件</small></h2><button type="button" class="vault-plus" aria-label="パスワードを追加" onclick="vaultNew()">＋</button></div>'
+ let h='<div class="card vault-list-card"><div class="vault-head"><h2 class="h2">パスワード <small class="muted">'+alive+'件</small></h2><button type="button" class="vault-link" onclick="ui.vaultPick=\'sort\';render()">↑↓</button><button type="button" class="vault-plus" aria-label="パスワードを追加" onclick="vaultNew()">＋</button></div>'
   +(ui.vaultFav&&list.length===0?'<div class="vault-empty"><p class="vault-empty-icon">📄</p><p><b>まず、パスワードを<br>1件登録しましょう</b></p><p class="muted">登録すると、よく使うものをここに集めておけます</p></div>':"")+(alive===0&&!ui.vaultFav?'<div class="vault-empty"><p><b>大事な番号を、<br>ここにひとまとめ。</b></p><p class="muted">銀行やカードの暗証番号も登録できます。<br>まずは1件、よく使うものから。</p></div>':"")+'<input type="search" placeholder="検索" value="'+esc(ui.vaultQ||"")+'" oninput="ui.vaultQ=this.value;render()">'
   +'<div class="vault-filter-row"><button type="button" class="vault-filter-chip" onclick="ui.vaultTab=\'cat\';render()">カテゴリ ⌄</button><button type="button" class="vault-filter-chip" onclick="ui.vaultTab=\'tag\';render()">タグ ⌄</button><button type="button" class="vault-filter-chip" onclick="ui.vaultFav=true;render()">☆ お気に入り</button></div>'
   +'<div class="vault-cats">'+_vaultCats.map(catCard).join("")+'</div>'
@@ -639,7 +643,18 @@ function vaultGenMake(g){
  const a=crypto.getRandomValues(new Uint32Array(g.len));
  return [...a].map(n=>chars[n%chars.length]).join("");
 }
+function vaultSortHTML(){
+ const cur=ui.vaultSort||"created",dir=ui.vaultDir||"desc";
+ const row=(k,label)=>'<button type="button" class="vault-row" onclick="ui.vaultSort=\''+k+'\';render()"><span class="grow">'+label+'</span>'+(cur===k?'<b>✓</b>':"")+'</button>';
+ return '<div class="card vault-edit"><div class="vault-edit-head"><span></span><b>並び替え</b><button type="button" class="vault-x" onclick="ui.vaultPick=null;render()">✕</button></div>'
+ +'<div class="vault-form-card"><button type="button" class="vault-row" onclick="ui.vaultDir=\'asc\';render()"><span class="grow">昇順</span>'+(dir==="asc"?'<b>✓</b>':"")+'</button>'
+ +'<button type="button" class="vault-row" onclick="ui.vaultDir=\'desc\';render()"><span class="grow">降順</span>'+(dir==="desc"?'<b>✓</b>':"")+'</button></div>'
+ +'<p class="muted"><b>並び替え</b></p><div class="vault-form-card">'
+ +row("freq","使用頻度順")+row("name","名前順")+row("created","作成日順")+row("updated","更新日順")+row("cat","カテゴリ順")+row("manual","自分で並べた順")
+ +'</div></div>';
+}
 function vaultPickHTML(){
+ if(ui.vaultPick==="sort")return vaultSortHTML();
  if(ui.vaultPick==="gen")return vaultGenHTML();
  if(ui.vaultPick==="newtag")return vaultNewTagHTML();
  if(ui.vaultPick==="newcat")return vaultNewCatHTML();
@@ -733,7 +748,7 @@ async function vaultRestore(id){
  await vaultSave();toast("戻しました");render();
 }
 async function vaultMove(id,dir){
- const list=_vaultItems.filter(x=>!x.deletedAt).sort((a,b)=>(a.order||0)-(b.order||0));
+ let list=_vaultItems.filter(x=>!x.deletedAt).sort((a,b)=>(a.order||0)-(b.order||0));
  const i=list.findIndex(x=>x.id===id),j=i+dir;
  if(j<0||j>=list.length)return;
  [list[i].order,list[j].order]=[list[j].order??j,list[i].order??i];
