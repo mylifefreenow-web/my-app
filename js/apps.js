@@ -281,7 +281,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.605";
+const APP_VERSION="v10.40.606";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -452,7 +452,7 @@ function homeDateHTML(now){
  now=now||new Date();
  const t=dstr(now),dow=now.getDay();
  const cls=HOLIDAYS[t]||dow===0?"dow-sun":dow===6?"dow-sat":"";
- return '<span class="home-date-main">'+(cls?'<span class="'+cls+'">'+DOW[dow]+"曜日</span>":DOW[dow]+"曜日")+", "+now.getFullYear()+"/"+(now.getMonth()+1)+"/"+now.getDate()+"</span>"
+ return '<span class="home-date-main">'+(cls?'<span class="'+cls+'">'+DOW[dow]+"曜日</span>":DOW[dow]+"曜日")" "+(now.getMonth()+1)+"月"+now.getDate()+"日</span>"
   +(HOLIDAYS[t]?'<span class="home-holiday">・🎌 '+esc(HOLIDAYS[t])+"</span>":"");
 }
 function analogClockSVG(now){
