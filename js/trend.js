@@ -579,7 +579,7 @@ function vaultHTML(){
 
 const VAULT_TYPES=[["ウェブ・アプリ","Amazon・楽天・LINEなど"],["銀行口座","支店名・口座番号・暗証番号"],["カード","カード番号・有効期限・暗証番号"],["メール","Gmail・キャリアメールなど"],["暗証番号","家の鍵・ロッカー・スマホなど"],["会員番号","会員番号・登録電話番号"]];
 const VAULT_TEMPLATES=["SNS","ショッピング","メール","モバイルアプリ","サブスクリプション","銀行","クレジットカード","Wi-Fi","業務ツール","クラウドサービス"];
-const VAULT_PRESETS={"カード":[["カード番号","0000 0000 0000 0000"],["有効期限","MM / YY"],["暗証番号","入力"]],"メール":[["メールアドレス","例: name@gmail.com"]],"暗証番号":[["暗証番号","入力"]],"会員番号":[["会員番号",""],["登録電話番号",""]],"銀行口座":[["支店名",""],["口座番号",""],["暗証番号","入力"]]};
+const VAULT_PRESETS={"カード":[["カード番号","0000 0000 0000 0000"],["有効期限","MM / YY"],["暗証番号","入力"]],"メール":[["メールアドレス","例: name@gmail.com"]],"暗証番号":[["暗証番号","入力"]],"会員番号":[["会員番号",""],["登録電話番号",""]],"銀行口座":[["支店名",""],["口座番号",""],["暗証番号","入力"]],"サブスクリプション":[["プラン",""],["更新日",""]],"Wi-Fi":[["SSID",""],["パスワード",""]],"SNS":[],"ショッピング":[],"銀行":[["支店名",""],["口座番号",""]],"クレジットカード":[["カード番号","0000 0000 0000 0000"],["有効期限","MM / YY"]]};
 function vaultSetType(n){const x=ui.vaultEdit;x.cat=n;const p=VAULT_PRESETS[n];if(p&&!(x.fields&&x.fields.length))x.fields=p.map(a=>({label:a[0],value:"",ph:a[1]}));ui.vaultPick=null;render()}
 function vaultTypeHTML(){
  const cards=VAULT_TYPES.map(a=>'<button type="button" class="vault-type-card" onclick="vaultSetType(\''+a[0]+'\')">'+vaultCatIcon(a[0])+'<b>'+a[0]+'</b><span class="muted">'+a[1]+'</span></button>').join("");
