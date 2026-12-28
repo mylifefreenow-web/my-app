@@ -90,7 +90,7 @@ function widgetRoomHTML(){
      if(f){const minis=f.items.slice(0,4).map(id=>{const aa=HOME_APPS.find(v=>v[0]===id)||[];return iosBadge(id,18)}).join("");
       return '<div class="widget-grid-cell"><div class="widget-folder-minis">'+minis+'</div><div class="widget-grid-label">'+esc(f.name||"フォルダ")+' ('+f.items.length+')</div></div>'}
      const a=HOME_APPS.find(v=>v[0]===x.id)||[];
-     return '<div onclick="ui._hlId=\''+x.id+'\';render()" class="widget-preview-cell'+(ui._hlId===x.id?' cell-hl':'')+'"><div>'+iosBadge(x.id,30)+'</div>'+esc(a[2]||x.id)+'</div>'}).join("")
+     return '<div class="widget-preview-cell'+'"><div>'+iosBadge(x.id,30)+'</div>'+esc(a[2]||x.id)+'</div>'}).join("")
    +'</div></div>';
  }
  let h='<div class="widget-room">'+appHeadHTML({title:"ウィジェット"});
@@ -102,7 +102,7 @@ function widgetRoomHTML(){
  const visW=layout.widgets.filter(x=>x.visible);
  const wSpan={datetime:4,morning:4,weather:2,now:2,water:2,progress:4,quickmemo:4};
  const wRow='<div class="widget-preview-row">'
-  +(visW.length?visW.map(x=>'<div class="widget-preview-item'+((wSpan[x.id]||4)===2?' span2':' span4')+(ui._hlId===x.id?' cell-hl':'')+'"><span>'+esc((HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)+'</span><small class="widget-preview-note">簡易表示</small></div>').join(""):'<span class="widget-preview-empty">ウィジェットなし</span>')
+  +(visW.length?visW.map(x=>'<div class="widget-preview-item'+((wSpan[x.id]||4)===2?' span2':' span4')+'"><span>'+esc((HOME_WIDGETS.find(w=>w[0]===x.id)||[])[1]||x.id)+'</span><small class="widget-preview-note">簡易表示</small></div>').join(""):'<span class="widget-preview-empty">ウィジェットなし</span>')
   +'</div>';
  const dockRows=Math.max(1,Math.ceil(visApps.length/4));
  if(wrTab==="widget")h+='<div id="widgetDock" class="widget-dock-fixed">'+wRow+dock+'</div>';

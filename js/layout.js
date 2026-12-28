@@ -134,7 +134,7 @@ function toggleHomeLayoutItem(kind,id,el){
  const it=list.find(x=>x.id===id);if(!it)return;
  it.visible=!it.visible;
  if(it.visible&&!homeLayoutFits(layout)){it.visible=false;toast("ここに広げる空きスペースがありません。周りのアイコンを移動してからお試しください。");return}
- data.homeLayout=layout;save();ui._hlId=id;ui._hlAt=Date.now();
+ data.homeLayout=layout;save();
  if(el&&el.classList){el.classList.toggle("on",it.visible);el.setAttribute("aria-checked",String(it.visible))}
  const dr=document.querySelector?document.querySelector(".drawer"):null;
  const keepScroll=dr?dr.scrollTop:null,keepY=window.scrollY||0;
@@ -150,7 +150,6 @@ const HOME_APP_GROUPS=[["計画・記録",["schedule","meal","exercise","memo","
  ["管理・その他",["settings","health"]]];
 function moveHomeLayoutItem(kind,id,dir){
  const _sy=window.scrollY;requestAnimationFrame(()=>window.scrollTo(0,_sy));
- ui._hlId=id;
  const layout=homeLayout(),list=layout[kind];
  const i=list.findIndex(x=>x.id===id);if(i<0)return;
  let j=i+dir;
