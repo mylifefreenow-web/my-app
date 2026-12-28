@@ -36,7 +36,7 @@ function contactsHTML(){
  if(q||inFolder||ui.contactSeg==="contact")h+='<div class="card contact-list-card"><h2 class="h2">連絡先 '+scoped.length+"件"+scopeLabel+"</h2>";
  if(q||inFolder||ui.contactSeg==="contact"){h+=scoped.length?scoped.map(c=>contactRowHTML(c,!!q||!curId)).join(""):emptyHTML(q?"見つかりませんでした。":"まだ連絡先がありません。");h+="</div>"}
  /* 連絡帳はトップ・フォルダ内・検索中とも同じ＋ボタンだけにする */
- h+='</div><div class="mm-fixed-bottom"><div class="app-bottombar"><button type="button" class="btn todo-addbtn" aria-label="連絡先・フォルダを追加" onclick="openContactPick()">＋</button></div><div class="mm-toolbar-slim"><button type="button" class="btn" '+'onclick="contactBack()"'+'>‹ 戻る</button></div></div></div>';
+ h+='</div><div class="mm-fixed-bottom"><div class="app-bottombar"><button type="button" class="btn" style="min-height:52px;width:100%;background:var(--surface);color:var(--blue);border-radius:14px;font-weight:700;text-align:left;padding:0 16px" aria-label="連絡先・フォルダを追加" onclick="openContactPick()">＋ 連絡先を追加</button></div><div class="mm-toolbar-slim"><button type="button" class="btn" '+'onclick="contactBack()"'+'>‹ 戻る</button></div></div></div>';
  return h+(ui.contactSettings?contactSettingsSheetHTML():"")+(ui.contactDetailId?contactDetailHTML():"")+(ui.contactAddOpen?contactAddSheetHTML():"")+(ui.contactFormOpen?contactSheetHTML():"")+folderEditHTML();
 }
 function openContactFolder(id){

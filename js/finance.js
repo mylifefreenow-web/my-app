@@ -123,7 +123,7 @@ function financeHTML(){
  if(finTab==="debt"){h+=debtHTML();return h}
  if(finTab==="savings"){h+=savingsHTML();return h}
  if(finTab==="data"){h+=financeDataHTML(ym,ms)
-  +'<div class="app-bottombar"><button class="btn todo-addbtn" aria-label="お金に記録" onclick="openFinForm()">＋</button></div>';
+  +'<div class="app-bottombar"><button class="btn" style="min-height:52px;width:100%;background:var(--surface);color:var(--blue);border-radius:14px;font-weight:700;text-align:left;padding:0 16px" aria-label="お金に記録" onclick="openFinForm()">＋ お金に記録</button></div>';
   return h+(ui.barMode==="shop"&&ui.shopOpen&&!ui.finFormOpen?shopBarHTML():"")+(ui.finFormOpen?finSheetHTML():"")+(ui.finAccountId?accountHistoryHTML(ui.finAccountId):"")+(ui.finCatId?categoryHistoryHTML(ui.finCatId,ui.finCatType||"expense"):"")}
  h+=balanceGuideHTML();
  const total=data.accounts.filter(a=>!a.archived).reduce((s,a)=>s+balanceOf(a.id),0);
@@ -139,7 +139,7 @@ function financeHTML(){
    +paypaySectionHTML()
    +'</div></details>';
  }
- h+='<div class="app-bottombar"><button class="btn todo-addbtn" aria-label="お金に記録" onclick="openFinForm()">＋</button></div>';
+ h+='<div class="app-bottombar"><button class="btn" style="min-height:52px;width:100%;background:var(--surface);color:var(--blue);border-radius:14px;font-weight:700;text-align:left;padding:0 16px" aria-label="お金に記録" onclick="openFinForm()">＋ お金に記録</button></div>';
  return h+(ui.barMode==="shop"&&ui.shopOpen&&!ui.finFormOpen?shopBarHTML():"")+(ui.finFormOpen?finSheetHTML():"") +(ui.finAccountId?accountHistoryHTML(ui.finAccountId):"")+(ui.finCatId?categoryHistoryHTML(ui.finCatId,ui.finCatType||"expense"):"");
 }
 function accountHistoryHTML(id){

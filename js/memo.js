@@ -50,7 +50,7 @@ function memoMainHTML(){
   +'<button class="btn" onclick="memoBack()">‹ 戻る</button></div>';
  /* v10.8.0: 食事・運動と同じく、下の＋から何を追加するか選ぶ */
  h+='<div class="app-bottombar">'
-  +'<button type="button" class="btn todo-addbtn" aria-label="'+(isListPage?"リストを追加":"メモ・リスト・フォルダを追加")+'" onclick="openMemoAdd()">＋</button>'
+  +'<button type="button" class="btn" style="min-height:52px;width:100%;background:var(--surface);color:var(--blue);border-radius:14px;font-weight:700;text-align:left;padding:0 16px" aria-label="'+(isListPage?"リストを追加":"メモ・リスト・フォルダを追加")+'" onclick="openMemoAdd()">＋ メモを追加</button>'
   +"</div></div></div>";
  if(ui.memoAddOpen)h+=memoAddSheetHTML();
  return h;
