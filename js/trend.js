@@ -552,7 +552,7 @@ function vaultHTML(){
  if(ui.vaultTab==="set")return vaultSettingsHTML();
  const q=(ui.vaultQ||"").toLowerCase(),cat=ui.vaultCat||"すべて";
  const trash=_vaultItems.filter(x=>x.deletedAt);
- let list=_vaultItems.filter(x=>!x.deletedAt&&(!ui.vaultFav||x.fav)&&(cat==="すべて"||x.cat===cat)&&(!q||[x.service,x.userId,x.cat,x.url,x.memo,x.folder,...(x.tags||[])].join(" ").toLowerCase().includes(q)));
+ let list=_vaultItems.filter(x=>!x.deletedAt&&(!ui.vaultFav||x.fav)&&(cat==="すべて"||x.cat===cat)&&(!q||[x.service,x.userId,x.cat,x.url,x.memo,x.folder,...(x.tags||[]),...(x.fields||[]).flatMap(f=>[f.label,f.value])].join(" ").toLowerCase().includes(q)));
  list.sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||(a.order||0)-(b.order||0));
  const _sk=ui.vaultSort||"created",_sd=ui.vaultDir==="asc"?1:-1;
  list=list.slice().sort((a,b)=>_sd*(_sk==="name"?String(a.service||"").localeCompare(String(b.service||""),"ja"):_sk==="updated"?(a.updatedAt||0)-(b.updatedAt||0):_sk==="cat"?String(a.cat||"").localeCompare(String(b.cat||""),"ja"):_sk==="manual"?(a.order||0)-(b.order||0):(a.createdAt||0)-(b.createdAt||0)));
@@ -716,7 +716,7 @@ function vaultEditHTML(){
   +'<button type="button" class="vault-row" onclick="vaultCollect();ui.vaultPick=\'cat\';render()"><span class="vault-row-icon" style="background:#8E8E93">📁</span><span class="grow">カテゴリ</span><span class="muted">'+esc(x.cat||"未設定")+'</span><span>›</span></button>'
   +'<input type="hidden" id="v-folder" value="'+esc(x.folder||"")+'">'
   +'<button type="button" class="vault-row" onclick="vaultCollect();ui.vaultPick=\'tag\';render()"><span class="vault-row-icon" style="background:#FF9500">🏷</span><span class="grow">タグ</span><span class="muted">'+esc((x.tags||[]).join("、")||"未設定")+'</span><span>›</span></button><input type="hidden" id="v-tags" value="'+esc((x.tags||[]).join(","))+'">'
-  +'<input type="hidden" id="v-fav"'+(x.fav?" checked":"")+'>'
+  +'<label class="vault-row"><span class="grow">☆ お気に入り</span><input type="checkbox" id="v-fav"'+(x.fav?" checked":"")+'></label>'
   +'</div>'
   +'<button type="button" class="btn primary full vault-add" onclick="vaultPreview()">保存する</button>'
   +(x.id?'<button type="button" class="vault-trash-btn" onclick="vaultDelete(\''+x.id+'\')">🗑 ゴミ箱に移動</button>':"")+'</div>';

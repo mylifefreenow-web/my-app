@@ -616,7 +616,7 @@ function mmIcon(name){
  return '<span class="vault-cat-icon" style="background:'+a[2]+'">'+a[1]+'</span>';
 }
 function mmFav(n){return !!(n&&(n.pinned||(n.stars||0)>=4))}
-function mmNotes(){return data.notes.filter(n=>n.kind!=="list"&&!n.archived)}
+function mmNotes(){return data.notes.filter(n=>n.kind!=="list"&&!n.archived&&!inTrashFolder(n.folderId)&&!inArchFolder(n.folderId))}
 function mmNavHTML(){
  return '<div class="vault-nav">'
  +'<button type="button" class="'+(!ui.mmTab&&!ui.mmFav&&!ui.mmTrash?"on":"")+'" onclick="ui.mmTab=null;ui.mmFav=false;ui.mmTrash=false;ui.noteFolderId=\'\';render();window.scrollTo(0,0)"><span>📒</span>メモ帳</button>'
@@ -653,7 +653,7 @@ function memoHTML(){
  const aliveN=mmNotes().filter(x=>!x.deletedAt).length;
  let list=mmNotes().filter(x=>!x.deletedAt&&(!ui.mmFav||mmFav(x))
   &&(q||ui.mmFav||(x.folderId||"")===curId)
-  &&(!q||[x.title,x.body,...(x.tags||[])].join(" ").toLowerCase().includes(q)));
+  &&(!q||[x.title,x.body,...(x.tags||[]),x.folderId?folderPath(x.folderId):""].join(" ").toLowerCase().includes(q)));
  list=list.slice().sort((a,b)=>(mmFav(b)?1:0)-(mmFav(a)?1:0)||(b.updatedAt||0)-(a.updatedAt||0));
  const kids=q||ui.mmFav||ui.mmTrash?[]:folderChildren(curId,"memo");
  const folderCard=f=>{const n=mmNotes().filter(x=>!x.deletedAt&&(x.folderId||"")===f.id).length;

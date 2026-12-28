@@ -178,7 +178,7 @@ function contactsHTML(){
  const trash=data.contacts.filter(x=>x.deletedAt);
  const aliveN=data.contacts.filter(x=>!x.deletedAt).length;
  let list=data.contacts.filter(x=>!x.deletedAt&&(!ui.ctFav||ctFav(x))&&(cat==="すべて"||(x.category||"その他")===cat)
-  &&(!q||[x.name,x.phone,x.memo,x.category,...(x.tags||[])].join(" ").toLowerCase().includes(q)));
+  &&(!q||[x.name,x.phone,x.memo,x.category,x.address,x.person,x.url,x.hours,x.departure,...(x.tags||[])].join(" ").toLowerCase().includes(q)));
  list=list.slice().sort((a,b)=>(ctFav(b)?1:0)-(ctFav(a)?1:0)||String(a.name||"").localeCompare(String(b.name||""),"ja"));
  const catCard=c=>'<button type="button" class="vault-cat-card'+(cat===c?" on":"")+'" onclick="ui.ctCat=ui.ctCat===decodeURIComponent(\''+vaultEnc(c)+'\')?\'すべて\':decodeURIComponent(\''+vaultEnc(c)+'\');render()">'+ctIcon(c)+'<span>'+esc(c)+'</span></button>';
  let h='<div class="card vault-list-card ct-list"><div class="vault-head"><h2 class="h2">'+(ui.ctTrash?"ゴミ箱":"連絡帳")+' <small class="muted">'+(ui.ctTrash?trash.length:aliveN)+'件</small></h2>'
