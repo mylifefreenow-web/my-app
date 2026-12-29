@@ -608,7 +608,7 @@ function openShopping(){ui.finFormOpen=false;ui.shopOpen=true;ui.barMode="shop";
 function applyFontScale(){
  try{
   const v=normalizeFontScale(data.display&&data.display.fontScale);
-  document.documentElement.dataset.font=(v==="large"||v==="large2")?"large":"normal";
+  document.documentElement.dataset.font=v==="large"?"large":"normal";
   document.documentElement.dataset.fontLevel=v;
  }catch(e){}
 }

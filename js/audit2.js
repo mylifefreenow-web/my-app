@@ -280,6 +280,8 @@ function auditStaticCheck(text){
   fails.push("メモ帳 v842判定: グリッドが残っている／設定整理・ピン留めアコーディオン・選ぶ統合（リスト式）の指定が欠けている");
  if(!text.includes("function mmFooterSelect(")||!text.includes("function mmAutosaveOn(")||!text.includes("function mmSyncFormOnly(")||!text.includes("function mmRequestLeaveEdit(")||!text.includes("function mmFolderExpandHTML(")||__memoSeg.includes("mm2-select-"+"icon")||!text.includes("mm2-nav-select")||!text.includes("setMmAutosave(this.checked)")||!text.includes("function saveNoteEditor(")||!text.includes("mm2-folder-children")||!text.includes('mmSectionHTML("書き溜め"')||__memoSeg.includes('mmSectionHTML("フォルダとメモ"')||!__cssFlat.includes(".mm2-nav.mm2-nav-select{flex:.75}")||!__cssFlat.includes(".mm2-folder-children{margin-left:18px")||!text.includes("function mmCopyItem(")||!text.includes("function mmPasteItem(")||!text.includes("function mmCopySelected(")||!text.includes("function mmSelectAllCopy(")||!text.includes("function mmPasteNormalize(")||!text.includes("本文を全部選択コピー"))
   fails.push("メモ帳 v843判定: 選択フッター移動・自動保存OFF・フォルダ展開・書き溜めだけ表面の指定が欠けている");
+ if(text.includes('["large2","かなり'+'大きい"]')||!text.includes('全てのメモ')||__memoSeg.includes('すべて'+"のメモ")||!__cssFlat.includes(".mm2-navbutton.on{background:transparent;color:var(--pal-0062cc);font-weight:400}")||!__cssFlat.includes("height:calc(100dvh/.93)")||!__cssFlat.includes("height:calc(100dvh/.86)")||__cssFlat.includes("zoom:1."+"08"))
+  fails.push("メモ帳 v844判定: かなり大きい削除・フッター固定・楕円なし色だけ・全てのメモの指定が欠けている");
  if(__memoSeg&&/\bprompt\s*\(/.test(__memoSeg))
   fails.push("メモ帳 フォルダ作成等にpromptが残っている（シート入力にすること）");
  if(__memoSeg&&!(__memoSeg.includes("folderCreateSheetHTML")&&__memoSeg.includes("folder-create-name")))

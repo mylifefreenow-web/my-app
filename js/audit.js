@@ -849,11 +849,11 @@ async function auditReal200Check(){
   add("ホーム","表示トグル1回で切り替わり次で戻る",homeLayout().apps.find(x=>x.id==="schedule").visible!==toggled,"");
   ["normal","large","large2","不正な値","",null].forEach(v=>{
    const got=normalizeFontScale(v);
-   add("設定","文字サイズ設定「"+String(v||"空欄")+"」の正規化",["normal","large","large2"].includes(got),"判定"+got);
+   add("設定","文字サイズ設定「"+String(v||"空欄")+"」の正規化",["normal","large"].includes(got),"判定"+got);
   });
   reset(10000);
   setFontScale("large2");
-  add("設定","文字サイズ大が画面設定に反映される",document.documentElement.dataset.font==="large"&&test.display.fontScale==="large2","dataset="+document.documentElement.dataset.font);
+  add("設定","文字サイズ大が画面設定に反映される（かなり大きい削除・旧設定は大きいへ）",document.documentElement.dataset.font==="large"&&test.display.fontScale==="large","dataset="+document.documentElement.dataset.font);
   setFontScale("normal");
   add("設定","文字サイズを戻すと通常表示に戻る",document.documentElement.dataset.font==="normal","dataset="+document.documentElement.dataset.font);
   reset(10000);
@@ -1667,7 +1667,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
  try{
   applyNightTheme=()=>{};applyDisplayPrefs=()=>{};applyFontScale=()=>{};
   delete root.dataset.theme;root.dataset.bgTheme=(typeof bgTheme==='function'&&bgTheme()!=='dark')?bgTheme():'standard';
-  root.dataset.font='large';root.dataset.fontLevel='large2';
+  root.dataset.font='large';root.dataset.fontLevel='large';
   for(const sc of screens){go(sc);await wait();measure('文字大/'+sc,null)}
  }finally{
   applyNightTheme=_applyNightTheme;applyDisplayPrefs=_applyDisplayPrefs;applyFontScale=_applyFontScale;
@@ -1828,6 +1828,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v843: 選択フッター移動・自動保存OFF（タイトルも）・フォルダ展開・書き溜めだけ表面判定 */
   if(typeof mmFooterSelect!=='function'||typeof mmAutosaveOn!=='function'||typeof setMmAutosave!=='function'||typeof mmSyncFormOnly!=='function'||typeof mmRequestLeaveEdit!=='function'||typeof mmFolderExpandHTML!=='function'||typeof mmToggleFolderExpand!=='function'||String(mmHeadHTML).includes('mm2-select-'+'icon')||!String(mmNavHTML).includes('mm2-nav-select')||!String(mmNavHTML).includes('>選択</button>')||!String(mmAutosave).includes('if(!mmAutosaveOn())')||!String(mmSettingsHTML).includes('setMmAutosave(this.checked)')||!String(mmSettingsHTML).includes('自動保存（タイトル・本文')||!String(memoTitleInput).includes('mmAutosaveOn()')||!String(memoBodyInput).includes('mmAutosaveOn()')||typeof saveNoteEditor!=='function'||!String(noteEditorHTML).includes('saveNoteEditor()')||!String(mmFolderExpandHTML).includes('mm2-folder-children')||!String(mmFolderExpandHTML).includes('aria-expanded')||!String(memoHTML).includes('mmFolderExpandHTML(f,0)')||!String(memoHTML).includes('mmSectionHTML("書き溜め"')||String(memoHTML).includes('mmSectionHTML("フォルダとメモ"')||!__cssFlat.includes('.mm2-nav.mm2-nav-select{flex:.75}')||!__cssFlat.includes('.mm2-folder-children{margin-left:18px')||typeof mmCopyItem!=='function'||typeof mmPasteItem!=='function'||typeof mmCopySelected!=='function'||typeof mmSelectAllCopy!=='function'||typeof mmPasteNormalize!=='function'||!String(memoPaste).includes('mmPasteTextFromEvent')||!String(mmPasteTextFromEvent).includes('text/plain')||!String(mmEditMenuHTML).includes('本文を全部選択コピー')||!String(memoMenuHTML).includes('mmCopyItem')||!String(mmCreateRowHTML).includes('mmPasteItem')||!String(mmSelectBarHTML).includes('mmCopySelected')||typeof cloudBackupOwnerOnly!=='function'||!String(cloudBackupDue).includes('cloudBackupOwnerOnly()')||!String(cloudBackupNow).includes('cloudBackupOwnerOnly()')||!String(cloudRestore).includes('cloudBackupOwnerOnly()')||!String(cloudBackupHTML).includes('鍵の所有者のみ')||!String(ghLink).includes('cloudBackupOwnerOnly()'))
    fails.push('メモ帳 v843判定: 選択がフッターにない／自動保存OFF（タイトルも・完了で保存）でない／フォルダ展開・書き溜めだけ表面でない作り');
+  /* v844: かなり大きい削除・小さいでフッター固定・楕円なし色だけ・全てのメモ判定 */
+  if(FONT_SCALE_OPTIONS.length!==4||FONT_SCALE_OPTIONS.some(o=>o[0]==='large2')||normalizeFontScale('large2')!=='large'||!String(mmNavHTML).includes('全てのメモ')||String(mmNavHTML).includes('すべて'+'のメモ')||!__cssFlat.includes('.mm2-navbutton.on{background:transparent;color:var(--pal-0062cc);font-weight:400}')||!__cssFlat.includes('height:calc(100dvh/.93)')||!__cssFlat.includes('height:calc(100dvh/.86)')||__cssFlat.includes('zoom:1.'+'08'))
+   fails.push('メモ帳 v844判定: かなり大きいが残っている／小さいでフッターが動く／楕円が残っている／全てのメモ表記でない作り');
   /* v822: 専用設定ページ左揃え判定（共通ボタンの中央寄せが残らない） */
   if(!__cssFlat.includes('.mm2-edit-menu-item{width:100%;min-height:52px;justify-content:flex-start;text-align:left}')||!__cssFlat.includes('.mm2-settings.btn{justify-content:flex-start;text-align:left}')||!String(mmSettingsHTML).includes('mm2-settings'))
    fails.push('メモ帳 設定左揃え判定: 専用設定ページの項目が左揃えでない作り');

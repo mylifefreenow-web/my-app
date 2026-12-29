@@ -1265,11 +1265,13 @@ details.acc>summary .muted{font-size:17px}
 
 html[data-font="large"] .h2{font-size:19px}
 
-/* v10.11.1: 文字の大きさ5段階（かなり小さい／小さい／普通／大きい／かなり大きい）。
-   既存の「大きい」は今までの大きめ表示をそのまま使い、小さい側と一番大きい側は全体を少し縮小・拡大する */
+/* v844: 文字の大きさ4段階（かなり小さい／小さい／普通／大きい）。かなり大きい削除。
+   小さい側は全体zoomで縮めるが、100dvhも一緒に縮んで固定フッターが上へ動くため、
+   固定画面の高さはzoomの逆数で割り戻して画面下端に合わせる */
 html[data-font-level="small2"] body{zoom:.86}
 html[data-font-level="small"] body{zoom:.93}
-html[data-font-level="large2"] body{zoom:1.08}
+html[data-font-level="small"] body.memo-list-fixed,html[data-font-level="small"] body.memo-list-fixed #app,html[data-font-level="small"] body.memo-fixed-screen,html[data-font-level="small"] body.memo-fixed-screen .page,html[data-font-level="small"] body.heso-fixed-screen,html[data-font-level="small"] body.heso-fixed-screen .page{height:calc(100dvh / .93)}
+html[data-font-level="small2"] body.memo-list-fixed,html[data-font-level="small2"] body.memo-list-fixed #app,html[data-font-level="small2"] body.memo-fixed-screen,html[data-font-level="small2"] body.memo-fixed-screen .page,html[data-font-level="small2"] body.heso-fixed-screen,html[data-font-level="small2"] body.heso-fixed-screen .page{height:calc(100dvh / .86)}
 
 /* v10.11.5: 長い説明・案内全体の読みやすさ。
    文の切れ目で改行し、段落の間隔を空け、まとまりごとに薄い色分けをする。色は強くしない。 */

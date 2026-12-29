@@ -1100,7 +1100,7 @@ function mmRestoreScroll(){
  const set=()=>{const sc=document.querySelector(".mm2-scroll");if(sc)sc.scrollTop=(typeof y==="number"?y:0)};
  set();if(typeof requestAnimationFrame==="function")requestAnimationFrame(set);
 }
-/* v843: 選択画面はヘッダーからフッターへ移動（概要／お気に入り／すべてのメモ／選択） */
+/* v843: 選択画面はヘッダーからフッターへ移動（概要／お気に入り／全てのメモ／選択） */
 function mmFooterSelect(){
  if(ui.mmSelect){ui.mmSelect=false;ui.mmSel={};render();return}
  if(ui.mmEdit&&!ui._mmLeaveApproved){mmRequestLeaveEdit({type:"select"});return}
@@ -1111,7 +1111,7 @@ function mmNavHTML(){
  const svg=(d)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
  const b=(key,icon,label)=>'<button type="button" class="vault-nav-btn'+(t===key?" on":"")+'"'+(t===key?' aria-current="page"':"")+' onclick="mmSetTab(\''+key+'\')"><span aria-hidden="true">'+icon+'</span>'+label+'</button>';
  const sel='<button type="button" class="vault-nav-btn mm2-nav-select'+(t==="select"?" on":"")+'"'+(t==="select"?' aria-current="page"':"")+' aria-label="メモを選択" aria-pressed="'+!!ui.mmSelect+'" onclick="mmFooterSelect()"><span aria-hidden="true">'+svg('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>')+'</span>選択</button>';
- return '<div class="vault-nav mm2-nav">'+b("overview",svg('<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>'),"概要")+b("fav",svg('<path d="M12 20l-7-4.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 7 9.5z"/>'),"お気に入り")+b("all",svg('<path d="M5 4h14v16H5zM9 9h6M9 13h6"/>'),"すべてのメモ")+sel+'</div>';
+ return '<div class="vault-nav mm2-nav">'+b("overview",svg('<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>'),"概要")+b("fav",svg('<path d="M12 20l-7-4.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 7 9.5z"/>'),"お気に入り")+b("all",svg('<path d="M5 4h14v16H5zM9 9h6M9 13h6"/>'),"全てのメモ")+sel+'</div>';
 }
 function mmDateLabel(ts){
  if(!ts)return "";
@@ -1134,7 +1134,7 @@ function mmSwipeWrap(kind,id,inner,color){
   +'<div class="mm2-row swipe-front'+(ui._swipeOpenKey===key?" swipe-open":"")+(color?" mm2-has-color":"")+'"'+mmColorStyle(color)+' data-swipe-w="84" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'memo\',\''+id+'\',\''+kind+'\')" ontouchcancel="rowSwipeCancel(event)" onpointerdown="rowSwipePointerDown(event)" onpointermove="rowSwipePointerMove(event)" onpointerup="rowSwipePointerUp(event,\'memo\',\''+id+'\',\''+kind+'\')" onpointercancel="rowSwipeCancel(event)">'
   +inner+'</div></div>';
 }
-/* v837: すべてのメモ一覧をサンプルに揃える共通行。
+/* v837: 全てのメモ一覧をサンプルに揃える共通行。
    左に種別（テキスト／チェックリスト）、タイトル・本文抜粋・時刻、
    右端に赤♥とチェックリスト未完了件数。全一覧で同じ行を使う。 */
 function mmNoteCheckStats(x){
@@ -1248,7 +1248,7 @@ function mmPinAccordionHTML(pinned){
  if(!pinned.length)return head+'<div class="mm2-card"><p class="muted mm2-empty">ピン留めしたメモがここに出ます。</p></div>';
  return head+(open?'<div class="mm2-card mm2-pin-body">'+pinned.map(x=>mmRowHTML(x,true)).join("")+'</div>':"");
 }
-/* v842: 選ぶ画面は1つに統合（概要／すべてのメモで別々に出さない）。リスト式で全メモを出す */
+/* v842: 選ぶ画面は1つに統合（概要／全てのメモで別々に出さない）。リスト式で全メモを出す */
 function mmSelectPageHTML(){
  const alive=mmNotes().filter(x=>!x.deletedAt);
  const q=(ui.mmQ||"").trim().toLowerCase();
@@ -1265,7 +1265,7 @@ function mmSectionHTML(title,rows,empty){
 function mmEmptySectionHTML(title,text,actions){
  return '<h3 class="mm2-sec">'+esc(title)+'</h3><div class="mm2-card"><div class="mm2-empty-box"><p class="muted mm2-empty">'+esc(text)+'</p>'+(actions||"")+'</div></div>';
 }
-/* v811: 一枚固定。検索と一覧は上からスクロール、フッター（概要/お気に入り/すべてのメモ）は全ページで固定して動かさない */
+/* v811: 一枚固定。検索と一覧は上からスクロール、フッター（概要/お気に入り/全てのメモ）は全ページで固定して動かさない */
 function mmPageHTML(inner,head){
  /* v819: 検索バーはスクロールする一覧の外（固定ヘッダー）に置く。
     stickyだけでは実ブラウザで行が上を流れて隠れたため、構造で固定する */
@@ -1315,8 +1315,8 @@ function mmHeadHTML(title,count,countLabel){
  const unfiledN=mmNotes().filter(x=>!x.deletedAt&&!(x.folderId||"")).length;
  const sortBtn=(m,label)=>'<button type="button" class="vault-filter-chip'+(mmSortMode()===m?" on":"")+'" aria-pressed="'+(mmSortMode()===m)+'" onclick="mmSetSort(\''+m+'\')">'+label+'</button>';
  const isTop=title==="メモ帳";
- /* v821: 「すべてのメモ メモ○件」「お気に入り お気に入りのメモ○件」は検索バーの上に出さない（見出しごと削除） */
- const hideHead=isTop||title==="すべてのメモ"||title==="お気に入り";
+ /* v821: 「全てのメモ メモ○件」「お気に入り お気に入りのメモ○件」は検索バーの上に出さない（見出しごと削除） */
+ const hideHead=isTop||title==="全てのメモ"||title==="お気に入り";
  return (hideHead?"":'<div class="vault-head"><h2 class="h2">'+esc(title)+' <small class="muted">'+esc(countLabel||"メモ")+' '+count+'件</small></h2></div>')
   +'<div class="mm2-search-row"><div class="mm2-search-wrap"><span class="mm2-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span><input type="search" class="mm2-search" aria-label="検索" placeholder="検索…" value="'+esc(ui.mmQ||"")+'" oninput="mmSearchInput(this)" oncompositionstart="mmSearchCompStart()" oncompositionend="mmSearchCompEnd(this)" onkeydown="if(event.key===\'Escape\'){event.preventDefault();mmClearSearch()}">'
   +((ui.mmQ||"")?'<button type="button" class="mm2-search-clear" aria-label="検索を消す" onclick="mmClearSearch()">✕</button>':"")+'</div>'
@@ -1491,7 +1491,7 @@ function memoHTML(){
   h=favs.length?mmSectionHTML("♥ お気に入りのメモ",favs.map(x=>mmRowHTML(x,true)).join("")):"";
  }else if(t==="all"){
   const all=mmSortNotes(ui.mmUnfiled?alive.filter(x=>!(x.folderId||"")):alive);
-  const allTitle=ui.mmUnfiled?"未分類":"すべてのメモ";
+  const allTitle=ui.mmUnfiled?"未分類":"全てのメモ";
   head=mmHeadHTML(allTitle,all.length,ui.mmUnfiled?"フォルダの外のメモ":"メモ");
   /* v837: サンプルに揃える。フォルダセクション＋日付見出しで分ける */
   const topFolders=ui.mmUnfiled?[]:folderChildren("","memo");

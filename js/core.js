@@ -6,9 +6,9 @@ const KEY="mylife-rebuild-v1";
 /* データ形式の版。アプリの版とは分けて管理し、通常データとバックアップの両方に記録する。
    復元時はこの値が無くても（旧バックアップ）そのまま読み込める。 */
 const DATA_SCHEMA_VERSION=6;
-/* 文字の大きさ5段階。旧設定の normal=普通、large=大きい として引き継ぐ */
-const FONT_SCALE_OPTIONS=[["small2","かなり小さい"],["small","小さい"],["normal","普通"],["large","大きい"],["large2","かなり大きい"]];
-function normalizeFontScale(v){return FONT_SCALE_OPTIONS.some(o=>o[0]===v)?v:"normal"}
+/* 文字の大きさ4段階。かなり大きい（large2）は削除し、旧設定は大きいへ引き継ぐ */
+const FONT_SCALE_OPTIONS=[["small2","かなり小さい"],["small","小さい"],["normal","普通"],["large","大きい"]];
+function normalizeFontScale(v){if(v==="large2")return "large";return FONT_SCALE_OPTIONS.some(o=>o[0]===v)?v:"normal"}
 function fontScaleLabel(v){const o=FONT_SCALE_OPTIONS.find(o=>o[0]===normalizeFontScale(v));return o?o[1]:"普通"}
 /* v8.2.4: 更新完了ポップアップ用。起動時点で既存データがあったか */
 let hadStoredDataAtLoad=false;
