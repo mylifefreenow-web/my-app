@@ -50,7 +50,18 @@ function trashMemoItem(kind,id){
  if(item.locked||(kind==="folder"&&hasLockedDescendant(id))){
   alert("ロック中のものが含まれています。ロックを解除してください。");return;
  }
- if(!cfm(memoTrashLabel(kind,item)+"を削除しますか？",()=>trashMemoItem(kind,id)))return;
+ /* 68: フォルダ削除時は中のメモ・中フォルダがどうなるか先に知らせる */
+ let trashMsg=memoTrashLabel(kind,item)+"をゴミ箱へ移しますか？\nまだ完全削除ではありません。ゴミ箱から戻せます。";
+ if(kind==="folder"){
+  const ids=new Set([id]);let changed=true;
+  while(changed){changed=false;
+   for(const f of data.folders)if(!ids.has(f.id)&&ids.has(f.parentId)&&!f.deletedAt){ids.add(f.id);changed=true}}
+  const innerNotes=data.notes.filter(n=>!n.deletedAt&&ids.has(n.folderId)).length;
+  trashMsg="フォルダ「"+item.name+"」をゴミ箱へ移しますか？\n"
+   +"中のメモ合計"+innerNotes+"件・中フォルダ"+(ids.size-1)+"個も一緒に見えなくなりますが、消えません。\n"
+   +"ゴミ箱からこのフォルダを戻すと、中身も一緒に見えるようになります。";
+ }
+ if(!cfm(trashMsg,()=>trashMemoItem(kind,id)))return;
  item.deletedAt=new Date().toISOString();item.updatedAt=Date.now();
  if(kind==="note")markStage(78);
  ui.memoMenu=null;
@@ -67,13 +78,13 @@ function restoreMemoItem(kind,id){
  if(kind==="contact"&&!validFolderId(item.folderId,"contacts"))item.folderId=ensureContactFolder();
  if(kind==="todo"&&item.folderId&&!folderExists(item.folderId))item.folderId="";
  if(kind==="note")markStage(79);
- save();toast("復元しました");render();
+ save();toast("ゴミ箱から戻しました");render();
 }
 function purgeMemoItem(kind,id,skipConfirm){
  if(!skipConfirm){
   const arr={folder:data.folders,note:data.notes,todo:data.todos,contact:data.contacts}[kind];
   const item=arr?byId(arr,id):null;
-  if(!cfm(memoTrashLabel(kind,item)+"を完全に削除しますか？"+(kind==="folder"?"\n中身も一緒に完全に削除されます。":"")+"\n元に戻せません。",()=>purgeMemoItem(kind,id,skipConfirm)))return;
+  if(!cfm(memoTrashLabel(kind,item)+"を完全に削除しますか？"+(kind==="folder"?"\n中身も一緒に完全に削除されます。":"")+"\nゴミ箱からも消え、戻せません。",()=>purgeMemoItem(kind,id,skipConfirm)))return;
  }
  if(kind==="folder"){
   const folderIds=new Set([id]);
@@ -92,7 +103,7 @@ function purgeMemoItem(kind,id,skipConfirm){
 }
 function emptyMemoTrash(){
  const n=memoTrashItems().length;
- if(!cfm("ゴミ箱の中身 "+n+"件を全部完全に削除しますか？\n元に戻せません。",()=>emptyMemoTrash()))return;
+ if(!cfm("ゴミ箱の中身 "+n+"件を全部完全に削除しますか？\nゴミ箱からも消え、戻せません。",()=>emptyMemoTrash()))return;
  for(const{kind,item}of memoTrashItems())purgeMemoItem(kind,item.id,true);
  save();toast("ゴミ箱を空にしました");render();
 }
@@ -111,7 +122,7 @@ function memoTrashHTML(){
   const selKey="memo:"+kind+":"+item.id;
   const swipeKey="mtrash:"+kind+":"+item.id;
   h+='<div class="swipe-wrap"><div class="swipe-actions"><button type="button" class="swipe-act gray" aria-label="復元" onclick="ui._swipeOpenKey=null;restoreMemoItem(\''+kind+"','"+item.id+'\')">復元</button><button type="button" class="swipe-act red" aria-label="完全削除" onclick="ui._swipeOpenKey=null;purgeMemoItem(\''+kind+"','"+item.id+'\')">削除</button></div>'
-   +'<div class="mm-row swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'mtrash\',\''+kind+":"+item.id+'\')" ontouchcancel="rowSwipeCancel()"><input type="checkbox" class="trash-check" aria-label="選ぶ" '+(trashSelData()[selKey]?"checked":"")+' onchange="toggleTrashSel(\''+selKey+'\',this.checked)"><span class="mm-name">'+esc(name)+"</span>"
+   +'<div class="mm-row swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'mtrash\',\''+kind+":"+item.id+'\')" ontouchcancel="rowSwipeCancel(event)"><input type="checkbox" class="trash-check" aria-label="選ぶ" '+(trashSelData()[selKey]?"checked":"")+' onchange="toggleTrashSel(\''+selKey+'\',this.checked)"><span class="mm-name">'+esc(name)+"</span>"
    +'<button class="btn" onclick="restoreMemoItem(\''+kind+"','"+item.id+'\')">復元</button>'
    +'<button class="btn" onclick="purgeMemoItem(\''+kind+"','"+item.id+'\')">完全削除</button></div></div>';
  }
@@ -477,7 +488,7 @@ function contactRowHTML(c,showPath){
  const meta=[c.pinned?"［ピン留め］":"",c.phone||"電話番号なし",c.person?"担当："+c.person:"",c.hours?"時間："+c.hours:"",(c.tags||[]).map(t=>"#"+t).join(" "),showPath&&c.folderId?"フォルダ："+folderPath(c.folderId):""].filter(Boolean).join("　");
  const swipeKey="contact:"+c.id;
  return '<div class="swipe-wrap"><div class="swipe-actions"><button type="button" class="swipe-act gray" aria-label="非表示にする" onclick="event.stopPropagation();ui._swipeOpenKey=null;toggleContactFlag(\''+c.id+'\',\'archived\')">非表示</button><button type="button" class="swipe-act red" aria-label="削除する" onclick="event.stopPropagation();ui._swipeOpenKey=null;deleteContact(\''+c.id+'\')">削除</button></div>'
- +'<div class="mm-row contact-row swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'"'+lpAttrs("contact",c.id)+' onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}openContactDetail(\''+c.id+'\')" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'contact\',\''+c.id+'\')" ontouchcancel="rowSwipeCancel()">'
+ +'<div class="mm-row contact-row swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'"'+lpAttrs("contact",c.id)+' onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}openContactDetail(\''+c.id+'\')" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'contact\',\''+c.id+'\')" ontouchcancel="rowSwipeCancel(event)">'
   +'<span class="mm-chev" aria-hidden="true"></span><span class="mm-ico" role="img" aria-label="連絡先" title="連絡先">📇</span>'
   +(c.color?'<span class="mm-dot" style="background:'+esc(c.color)+'"></span>':"")
   +'<span class="mm-main"><span class="mm-name">'+esc((c.locked?"［ロック中］":"")+(c.name||"名前なし"))+'</span><span class="mm-meta">'+esc(meta)+'</span></span>'

@@ -298,6 +298,68 @@ async function auditRealCheck(){
    const __afterReset=data;
    add("鍵 初期化で消えない",
     __afterReset!==test&&__afterReset.notifyKey==="audit-notify-key"&&__afterReset.linkKey==="audit-link-key"&&alive(__afterReset.transactions).length===0,"");
+   /* メモ帳91〜96の実動作判定（93検索タブ・94フォルダ作成シート・95往復・96バックアップ照合）。
+      監査専用データのまま、描画だけ本物に戻して作成→保存→再表示→ゴミ箱→復元を通す。
+      保存(save)は止めたままなので本物の保存領域は触らない。 */
+   const __mmUiSave={tab:tab,mmTab:ui.mmTab,mmQ:ui.mmQ,_mmSavedQ:ui._mmSavedQ,mmTag:ui.mmTag,noteFolderId:ui.noteFolderId,mmEdit:ui.mmEdit,folderCreate:ui.folderCreate,mmSelect:ui.mmSelect,mmSel:ui.mmSel,mmTrashView:ui.mmTrashView};
+   try{
+    data=test;render=__orig2.render;tab="memo";
+    ui.mmTab="overview";ui.noteFolderId="";ui.mmEdit=null;ui.folderCreate=null;ui.mmSelect=false;ui.mmSel={};
+    /* 93: 検索語が残ったままタブを押したら検索を消してタブ画面になる */
+    ui.mmQ="監査検索語";ui._mmSavedQ="監査検索語";ui.mmTag="";
+    mmSetTab("fav");
+    add("メモ帳 検索中のタブ切替で検索が消える",ui.mmTab==="fav"&&ui.mmQ===""&&ui._mmSavedQ==="","タブ="+ui.mmTab+" 検索=["+ui.mmQ+"]");
+    mmSetTab("overview");
+    /* 94: フォルダ作成はpromptでなくシート入力で作れる */
+    openFolderCreate("memo","");
+    const __sheetHTML=folderCreateSheetHTML();
+    const __nameInput=document.getElementById("folder-create-name");
+    if(__nameInput)__nameInput.value="監査フォルダ91";
+    saveFolderCreate();
+    const __folder=test.folders.find(f=>f.name==="監査フォルダ91"&&!f.deletedAt);
+    add("メモ帳 フォルダ作成はシート入力（promptなし）",
+     !!__folder&&__sheetHTML.includes("folder-create-name")&&!String(openFolderCreate).includes("prompt(")&&!String(saveFolderCreate).includes("prompt("),
+     "フォルダ="+( __folder?__folder.id:"なし"));
+    /* 95: 作成→自動保存→再表示→ゴミ箱→復元の往復 */
+    mmNew();
+    const __titleEl=document.getElementById("mm2-title"),__bodyEl=document.getElementById("mm-body"),__folderEl=document.getElementById("mm-folder");
+    if(__titleEl)__titleEl.value="監査往復メモ91";
+    if(__bodyEl)__bodyEl.value="往復本文91";
+    if(__folderEl&&__folder)__folderEl.value=__folder.id;
+    const __flushed=mmFlush();
+    const __note=test.notes.find(n=>n.title==="監査往復メモ91"&&!n.deletedAt);
+    const __finished=mmFinishEdit();
+    ui.mmTab="all";ui.noteFolderId="";render();
+    const __shown=!!__note&&document.body.innerHTML.includes("監査往復メモ91");
+    let __trashed=false,__restored=false;
+    if(__note){
+     __cfmOK["メモ「監査往復メモ91」をゴミ箱へ移しますか？\nまだ完全削除ではありません。ゴミ箱から戻せます。"]={v:true,t:Date.now()};
+     mmDelete(__note.id);cfmClear();
+     ui.mmTab="trash";render();
+     __trashed=!!byId(test.notes,__note.id).deletedAt&&document.body.innerHTML.includes("監査往復メモ91");
+     mmRestore(__note.id);
+     ui.mmTab="all";render();
+     __restored=!byId(test.notes,__note.id).deletedAt&&document.body.innerHTML.includes("監査往復メモ91");
+    }
+    add("メモ帳 作成→保存→再表示→ゴミ箱→復元の往復",
+     __flushed&&__finished&&__shown&&__trashed&&__restored&&!!__note&&__note.body==="往復本文91"&&__folder&&__note.folderId===__folder.id,
+     "保存="+__flushed+" 表示="+__shown+" ゴミ箱="+__trashed+" 復元="+__restored);
+    /* 96: バックアップ→復元相当でメモ件数・タイトル・本文・フォルダが一致する */
+    const __mmJson=backupJSON();const __mmObj=JSON.parse(__mmJson);
+    const __mmRestored=normalizeData(JSON.parse(JSON.stringify(__mmObj.data)),true);
+    const __rNote=(__mmRestored.notes||[]).find(n=>n.title==="監査往復メモ91");
+    const __rFolder=(__mmRestored.folders||[]).find(f=>f.name==="監査フォルダ91");
+    const __c1=backupCounts(test),__c2=backupCounts(__mmRestored);
+    const __diffs=Object.keys(__c1).filter(k=>__c1[k]!==__c2[k]);
+    add("メモ帳 バックアップ復元で件数・タイトル・本文が一致",
+     __diffs.length===0&&!!__rNote&&__rNote.body==="往復本文91"&&!!__rFolder&&__rNote.folderId===__rFolder.id&&backupHash(__mmObj.data)===__mmObj.summary.hash,
+     "件数差="+(__diffs.join(",")||"なし")+" メモ="+(__rNote?__rNote.title:"なし"));
+   }catch(e){add("メモ帳 往復監査の実行エラー",false,e&&e.message?e.message:e)}
+   finally{
+    render=()=>{};tab=__mmUiSave.tab;ui.mmTab=__mmUiSave.mmTab;ui.mmQ=__mmUiSave.mmQ;ui._mmSavedQ=__mmUiSave._mmSavedQ;
+    ui.mmTag=__mmUiSave.mmTag;ui.noteFolderId=__mmUiSave.noteFolderId;ui.mmEdit=__mmUiSave.mmEdit;
+    ui.folderCreate=__mmUiSave.folderCreate;ui.mmSelect=__mmUiSave.mmSelect;ui.mmSel=__mmUiSave.mmSel;ui.mmTrashView=__mmUiSave.mmTrashView;
+   }
    data=test;
   }finally{
    save=__orig2.save;render=__orig2.render;toast=__orig2.toast;markStage=__orig2.markStage;markStageSave=__orig2.markStageSave;
@@ -1616,6 +1678,45 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
  {const __valid=new Set([...screens,'apps','settings2','memotodo']);const __seen=[...(window.__goSeen||[])];const __bad=__seen.filter(x=>!__valid.has(x));if(__bad.length)fails.push('動的遷移先が存在しない: '+__bad.join('、'));warns.push('動的遷移の実行時照合: 実行中に記録した遷移先'+__seen.length+'種を照合（動的遷移先は静的検査で全件分類済み、go入口でも行き先を検証）')}
  warns.push('[参考] タップ領域の例外 '+tapExempt+'件（チェック/ラジオ・スライダー）、文字サイズの例外 '+fontExempt+'件（バッジ数字）。文字サイズは現在の設定＋文字大の全22画面とドックタブで測定');
  const css=(window.__auditCssText||window.__auditSourceText||'')+[...document.querySelectorAll('style')].map(e=>e.textContent).join('\n');
+ /* メモ帳91・92: 下部タブの重なりと編集画面の全幅化を機械判定する。
+    CSSの余白計算（下余白200px > タブ下位置88px＋タブ高さ約64px）と、
+    実レイアウトがある環境では実寸（最後の行とタブ、編集シート幅）でも測る。
+    レイアウト無し環境（jsdom等）では実寸は未測定で、CSS計算だけが判定材料。 */
+ {const __cssFlat=css.replace(/\s+/g,'');
+  const __padM=__cssFlat.match(/\.mm2-page\{[^}]*padding:16px14pxcalc\((\d+)px/);
+  const __navM=__cssFlat.match(/\.mm2-nav\{[^}]*bottom:calc\((\d+)px/);
+  const __pad=__padM?+__padM[1]:0,__navBottom=__navM?+__navM[1]:0;
+  if(!(__pad>=200&&__navBottom===88&&__pad>__navBottom+64))
+   fails.push('メモ帳 下部タブ重なり判定: 下余白'+__pad+'px／タブ下位置'+__navBottom+'px（必要: 下余白200px以上・タブ下位置88px・余白>下位置+タブ高さ64px）');
+  if(!/\.mm2-edit\{[^}]*width:min\(520px,100%\)/.test(__cssFlat))
+   fails.push('メモ帳 編集画面の全幅判定: .mm2-edit の幅上限520pxがない');
+  if(!__cssFlat.includes('.mm2-menu.mm-sheet{width:min(520px,calc(100%-24px))'))
+   fails.push('メモ帳 メニューの全幅判定: .mm2-menu .mm-sheet の幅上限520pxがない');
+  if(!__cssFlat.includes('body.memo-fixed-screen.toast')||!__cssFlat.includes('bottom:calc(180px'))
+   fails.push('メモ帳 トースト重なり判定: 下部タブとドックの上（下180px）に出す指定がない');
+  /* 実寸判定（レイアウトがある時だけ） */
+  const __mmUi={mmTab:ui.mmTab,mmQ:ui.mmQ,noteFolderId:ui.noteFolderId,mmEdit:ui.mmEdit,tab:tab};
+  try{
+   tab='memo';ui.mmTab='overview';ui.mmQ='';ui.noteFolderId='';ui.mmEdit=null;render();await wait();
+   const __nav=document.querySelector('.mm2-nav');
+   const __rows=[...document.querySelectorAll('.mm2-page .mm2-row,.mm2-page .mm2-empty-box')];
+   if(__nav&&__rows.length&&__nav.getBoundingClientRect().height>0){
+    window.scrollTo(0,document.documentElement.scrollHeight);await wait();
+    const __nr=__nav.getBoundingClientRect(),__lr=__rows[__rows.length-1].getBoundingClientRect();
+    if(__lr.height>0&&__lr.bottom>__nr.top+8)
+     fails.push('メモ帳 下部タブ重なり判定: 最後の行の下端'+Math.round(__lr.bottom)+'がタブ上端'+Math.round(__nr.top)+'より下（スクロールし切っても隠れる）');
+    window.scrollTo(0,0);
+   }
+   mmNew();await wait();
+   const __edit=document.querySelector('.mm2-edit');
+   if(__edit&&__edit.getBoundingClientRect().width>0){
+    const __w=__edit.getBoundingClientRect().width,__limit=Math.min(520,innerWidth)+2;
+    if(__w>__limit)fails.push('メモ帳 編集画面の全幅判定: 編集シート幅'+Math.round(__w)+'pxが上限'+Math.round(__limit)+'pxを超える');
+   }
+   ui.mmEdit=null;render();
+  }catch(e){fails.push('メモ帳 重なり・全幅判定の実行エラー: '+(e&&e.message?e.message:e))}
+  finally{ui.mmTab=__mmUi.mmTab;ui.mmQ=__mmUi.mmQ;ui.noteFolderId=__mmUi.noteFolderId;ui.mmEdit=__mmUi.mmEdit;tab=__mmUi.tab;render()}
+ }
  const hex=(css.match(/#[0-9a-fA-F]{3,8}\b/g)||[]),z=(css.match(/z-index\s*:/g)||[]).length,fx=(css.match(/position\s*:\s*(fixed|absolute)/g)||[]).length;
  const __covered=['.btn.primary','.btn.red','.btn.save','.btn.submit','.savebtn','.fab','.nav button.on','.setbtn.on','.chip.on','.btn.danger','.btn.delete','.navbadge'];
  (css.match(/[^}]+\{[^}]*\}/g)||[]).forEach(rule=>{const i=rule.indexOf('{');const sel=rule.slice(0,i),decl=rule.slice(i);

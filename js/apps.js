@@ -271,7 +271,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.805";
+const APP_VERSION="v10.40.806";
 const APP_BUILD="2026/12/22 20:53";
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
@@ -326,7 +326,7 @@ function morningEntryHTML(){
   +'<span class="mchev" aria-hidden="true">›</span></button>';
 }
 /* チュートリアル自動完了。やった作業のステージをその場で済みにする */
-const BOOT_HAD_STAGE98=!!(typeof data!=="undefined"&&data&&data.deviceChecks&&data.deviceChecks.stage98);
+/* BOOT_HAD_STAGE98 は data 読み込み後の core.js で定義する（91〜100: チュートリアル監査エラー修正） */
 function showDupCheck(title,upper,lower,proceed,addNew,labels){
  ui.dupCheck={title,upper,lower,canAdd:!!addNew,labels:labels||null};window._dupProceed=proceed;window._dupAddNew=addNew||null;render();
 }

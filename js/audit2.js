@@ -202,6 +202,20 @@ function auditStaticCheck(text){
  if(!text.includes("go("))fails.push("押した先判定がない");
  if(!text.includes("toggle"))fails.push("トグル判定がない");
  if(!text.includes("safe-area"))fails.push("セーフエリア判定がない");
+ /* メモ帳91・92・94の静的判定: 下部タブ重なり防止の余白、編集・メニューの幅上限、
+    フォルダ作成がpromptでなくシートであることを、取得テキストで判定する */
+ const __cssFlat=cssText.replace(/\s+/g,"");
+ const __padM=__cssFlat.match(/\.mm2-page\{[^}]*padding:16px14pxcalc\((\d+)px/);
+ const __navM=__cssFlat.match(/\.mm2-nav\{[^}]*bottom:calc\((\d+)px/);
+ if(!(__padM&&+__padM[1]>=200&&__navM&&+__navM[1]===88))
+  fails.push("メモ帳 下部タブ重なり判定: 下余白"+(__padM?__padM[1]:"なし")+"px／タブ下位置"+(__navM?__navM[1]:"なし")+"px（必要: 200px以上／88px）");
+ if(!/\.mm2-edit\{[^}]*width:min\(520px,100%\)/.test(__cssFlat)||!__cssFlat.includes(".mm2-menu.mm-sheet{width:min(520px,calc(100%-24px))"))
+  fails.push("メモ帳 編集画面・メニューの全幅判定: 幅上限520pxの指定が欠けている");
+ const __memoSeg=(text.match(/\/\* js\/memo\.js \*\/\n([\s\S]*?)(?=\n\/\* (?:css|js)\/|$)/)||[])[1]||"";
+ if(__memoSeg&&/\bprompt\s*\(/.test(__memoSeg))
+  fails.push("メモ帳 フォルダ作成等にpromptが残っている（シート入力にすること）");
+ if(__memoSeg&&!(__memoSeg.includes("folderCreateSheetHTML")&&__memoSeg.includes("folder-create-name")))
+  fails.push("メモ帳 フォルダ作成シート（folderCreateSheetHTML）が見つからない");
  const __fp=auditCriteriaFingerprint();
  if(__fp!==AUDIT_CRITERIA_FINGERPRINT_EXPECTED)fails.push("監査基準が想定と違う: 指紋 "+__fp+"（想定 "+AUDIT_CRITERIA_FINGERPRINT_EXPECTED+"）。基準を変えた場合は理由と前後値の明記と想定指紋の更新が必要");
  return {at:new Date().toLocaleString("ja-JP"),fails:fails,warnings:warnings,undef:undef,goMissing:goMissing,goDynamic:goDynamic,viewKeys:viewKeys,onclickCount:onclickCount,callKinds:callNames.size,dupStatic:dupStatic,dupDynamic:dupDynamic,dupExcepted:dupExcepted,lint:lint,baseline:Object.assign({},AUDIT_LINT_BASELINE)};

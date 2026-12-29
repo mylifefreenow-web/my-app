@@ -326,7 +326,7 @@ function memoRowHTML(entry,opts){
   +' onclick="memoRowClick(event,function(){'+click+"})\""
   +' onpointerdown="memoPressStart(event,'+jsArg(kind)+','+jsArg(item.id)+')"'
   +' onpointerup="memoPressCancel()" onpointermove="memoPressCancel()" onpointerleave="memoPressCancel()" onpointercancel="memoPressCancel()"'
-  +' ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,'+jsArg("memo")+','+jsArg(item.id)+','+jsArg(kind)+')" ontouchcancel="rowSwipeCancel()"'
+  +' ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,'+jsArg("memo")+','+jsArg(item.id)+','+jsArg(kind)+')" ontouchcancel="rowSwipeCancel(event)"'
   +' oncontextmenu="event.preventDefault();openMemoMenu('+jsArg(kind)+','+jsArg(item.id)+')">';
  if(isF)h+='<span class="draghandle" title="ドラッグで並び替え" onpointerdown="folderDragStart(event,'+jsArg(item.id)+')" onclick="event.preventDefault();event.stopPropagation()">☰</span>';
  else if(opts.drag)h+='<span class="draghandle" title="ドラッグで並び替え" onpointerdown="noteDragStart(event,'+jsArg(item.id)+')" onclick="event.preventDefault();event.stopPropagation()">☰</span>';

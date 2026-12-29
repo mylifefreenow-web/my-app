@@ -273,6 +273,7 @@ function normalizeData(d,quiet){
 }
 function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return seed();return normalizeData(JSON.parse(raw))}catch(e){storageOK=false;window.__LOAD_FAILED=true;return seed()}}
 let data=load();
+const BOOT_HAD_STAGE98=!!(data&&data.deviceChecks&&data.deviceChecks.stage98); /* 起動時点で復元済み(98)なら再起動(99)を済みにする */
 /* v3.2.1: ゴミ箱の自動削除（削除から30日経過で完全削除）。
    対象はお金・食事・運動・予定・メモ・リスト・Todo・連絡帳・フォルダのすべて。
    フォルダが期限切れの場合は中身（サブフォルダ・メモ・Todo・連絡先）も一緒に消す。 */

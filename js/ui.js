@@ -91,7 +91,7 @@ function undoDeleteToast(items){
  if(__auditSuppressDialogs>0){__auditDialogSeen.push("undoDeleteToast");return}
  if(saveFailed||!items||!items.length)return;
  ui.lastDeleted=items;
- $("toast").innerHTML='<div class="toast undo-toast" role="status"><span>ゴミ箱へ移しました</span><button type="button" class="toast-undo" onclick="undoDelete()">取り消す</button></div>';
+ $("toast").innerHTML='<div class="toast undo-toast" role="status" aria-live="polite"><span>ゴミ箱へ移しました（戻せます）</span><button type="button" class="toast-undo" onclick="undoDelete()">取り消す</button></div>';
  if(celebrateTimer)clearTimeout(celebrateTimer);
  celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";ui.lastDeleted=null},3000);
 }
@@ -105,28 +105,41 @@ function undoDelete(){
  save();render();toast(restored?"元に戻しました":"戻せる記録がありませんでした");
 }
 let rowSwipeStartPos=null;
-function rowSwipeStart(ev){const t=ev.touches&&ev.touches[0];if(t)rowSwipeStartPos={x:t.clientX,y:t.clientY,at:Date.now(),el:ev.currentTarget,base:ev.currentTarget&&ev.currentTarget.classList.contains("swipe-open")?-164:0}}
+function rowSwipeWidth(el){const w=el&&el.dataset?Number(el.dataset.swipeW):0;return w>0?w:SWIPE_W}
+function rowSwipeStart(ev){const t=ev.touches&&ev.touches[0];if(t)rowSwipeStartPos={x:t.clientX,y:t.clientY,at:Date.now(),el:ev.currentTarget,base:ev.currentTarget&&ev.currentTarget.classList.contains("swipe-open")?-rowSwipeWidth(ev.currentTarget):0}}
 function rowSwipeMove(ev){
  const st=rowSwipeStartPos,t=ev.touches&&ev.touches[0];if(!st||!t||!st.el)return;
  const dx=t.clientX-st.x,dy=t.clientY-st.y;
  if(Math.abs(dx)>4&&Math.abs(dx)>Math.abs(dy)){
   st.el.style.transition="none";
+  const w=rowSwipeWidth(st.el);
   const raw=(st.base||0)+dx;
-  const resisted=raw<-164?-164+(raw+164)*.35:raw>0?0:raw;
+  const resisted=raw<-w?-w+(raw+w)*.35:raw>0?0:raw;
   st.el.style.transform="translateX("+resisted+"px)";
   const act=st.el.parentElement&&st.el.parentElement.querySelector(".swipe-actions");
-  if(act){const p=Math.min(1,Math.max(0,-resisted/164));act.style.visibility=p>0?"visible":"hidden";act.style.opacity=p;act.style.transform="translateX("+(24*(1-p))+"px) scale("+(.92+.08*p)+")"}
+  if(act){const p=Math.min(1,Math.max(0,-resisted/w));act.style.visibility=p>0?"visible":"hidden";act.style.opacity=p;act.style.transform="translateX("+(24*(1-p))+"px) scale("+(.92+.08*p)+")"}
  }
 }
-function rowSwipeCancel(){const st=rowSwipeStartPos;rowSwipeStartPos=null;if(st&&st.el){st.el.style.transition="";st.el.style.transform=""}}
+/* 78: スワイプ途中で止まっても、直後のタップで誤って開かないようにする */
+function rowSwipeCancel(ev){
+ const st=rowSwipeStartPos;rowSwipeStartPos=null;
+ if(st){
+  const t=ev&&ev.changedTouches&&ev.changedTouches[0];
+  const moved=t?Math.abs(t.clientX-st.x):Math.abs((st.base||0));
+  if(moved>10||(st.el&&st.el.style.transform))ui._rowSwipeAt=Date.now();
+  if(st.el){st.el.style.transition="";st.el.style.transform="";const act=st.el.parentElement&&st.el.parentElement.querySelector(".swipe-actions");if(act){act.style.visibility="";act.style.opacity="";act.style.transform=""}setTimeout(()=>{if(st.el.isConnected)render()},300)}
+ }
+}
 function rowSwipeEnd(ev,kind,id,date){
  const st=rowSwipeStartPos;rowSwipeStartPos=null;
  const t=ev.changedTouches&&ev.changedTouches[0];if(!st||!t)return;
  const dx=t.clientX-st.x,dy=t.clientY-st.y;
  const vel=dx/Math.max(1,Date.now()-st.at);
  const willOpen=dx<0&&(Math.abs(dx)>=40||vel<-.35)&&Math.abs(dy)<60;
- if(st.el){st.el.style.transition="";st.el.style.transform=willOpen?"translateX(-"+SWIPE_W+"px)":""}
- if(dx>0){ui._swipeOpenKey=null;if(st.el)setTimeout(()=>{if(st.el.isConnected)render()},300);return}
+ if(st.el){st.el.style.transition="";st.el.style.transform=willOpen?"translateX(-"+rowSwipeWidth(st.el)+"px)":""}
+ /* 78・79: 少し動いた／右へ動いた時は直後のクリックを通さない。右スワイプでは開かない */
+ if(Math.abs(dx)>10)ui._rowSwipeAt=Date.now();
+ if(dx>0){ui._swipeOpenKey=null;if(ev.preventDefault)ev.preventDefault();if(st.el)setTimeout(()=>{if(st.el.isConnected)render()},300);return}
  if(Date.now()-st.at>1200||Math.abs(dx)<40&&Math.abs(vel)<.35||Math.abs(dy)>60){if(st.el)setTimeout(()=>{if(st.el.isConnected)render()},300);return}
  ui._rowSwipeAt=Date.now();
  if(!window.__swipeClickGuard){window.__swipeClickGuard=true;document.addEventListener("click",e=>{if(ui._rowSwipeAt&&Date.now()-ui._rowSwipeAt<500){e.preventDefault();e.stopPropagation()}},true)}

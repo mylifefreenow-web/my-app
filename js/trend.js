@@ -531,7 +531,7 @@ function vaultSettingsHTML(){
  +row("🪄","#5856D6","パスワード生成","","toast(\'追加画面の生成ボタンから作れるよ\')")
  +row("🗂","#A2845E","テンプレート","10個","ui.vaultPick=\'templates\';render()")
  +'</div><p class="muted"><b>クリップボード</b></p><div class="vault-form-card">'
- +'<label class="vault-row"><span class="vault-row-icon" style="background:#DE7A00">📋</span><span class="grow"><b>コピーしたら自動で消す</b></span><input type="checkbox" checked></label></div>'
+ +'<label class="vault-row"><span class="vault-row-icon vault-bg-orange">📋</span><span class="grow"><b>コピーしたら自動で消す</b></span><input type="checkbox" checked></label></div>'
  +'<p class="muted"><b>データ</b></p><div class="vault-form-card">'
  +row("🗑","#8E8E93","ゴミ箱",trash+"件","ui.vaultTab=null;ui.vaultTrash=true;render()")
  +row("ℹ","#8E8E93","バージョン",APP_VERSION,"")
@@ -589,7 +589,7 @@ function vaultSetType(n){const x=ui.vaultEdit;x.cat=n;if(n&&!_vaultCats.includes
 function vaultTypeHTML(){
  const cards=VAULT_TYPES.map(a=>'<button type="button" class="vault-type-card" onclick="vaultSetType(\''+a[0]+'\')">'+vaultCatIcon(a[0])+'<b>'+a[0]+'</b><span class="muted">'+a[1]+'</span></button>').join("");
  const tmpl=VAULT_TEMPLATES.map(n=>'<button type="button" class="vault-tmpl-card" onclick="vaultSetType(\''+n+'\')">'+vaultCatIcon(n)+'<b>'+n+'</b></button>').join("");
- return '<div class="card vault-edit"><div class="vault-edit-head"><span></span><span></span><button type="button" class="vault-x muted" onclick="ui.vaultPick=null;render()">×</button></div><h2 class="vault-type-title">何を登録しますか？</h2><p class="muted">選ぶと、必要な入力欄が最初から並びます。</p><div class="vault-type-grid">'+cards+'</div><div class="vault-head"><p class="muted"><b>テンプレート</b></p><button type="button" class="vault-link" onclick="ui.vaultPick=\'templates\';render()">管理</button></div><div class="vault-tmpl-grid">'+tmpl+'</div><button type="button" class="vault-pick-row vault-form-card" onclick="ui.vaultPick=null;render()"><span class="vault-row-icon" style="background:#8E8E93">✎</span><span class="grow"><b>白紙から入力する</b><br><span class="muted">項目を自分で決める</span></span><span>›</span></button></div>';
+ return '<div class="card vault-edit"><div class="vault-edit-head"><span></span><span></span><button type="button" class="vault-x muted" onclick="ui.vaultPick=null;render()">×</button></div><h2 class="vault-type-title">何を登録しますか？</h2><p class="muted">選ぶと、必要な入力欄が最初から並びます。</p><div class="vault-type-grid">'+cards+'</div><div class="vault-head"><p class="muted"><b>テンプレート</b></p><button type="button" class="vault-link" onclick="ui.vaultPick=\'templates\';render()">管理</button></div><div class="vault-tmpl-grid">'+tmpl+'</div><button type="button" class="vault-pick-row vault-form-card" onclick="ui.vaultPick=null;render()"><span class="vault-row-icon vault-bg-gray">✎</span><span class="grow"><b>白紙から入力する</b><br><span class="muted">項目を自分で決める</span></span><span>›</span></button></div>';
 }
 function vaultFieldHTML(){
  return '<div class="card vault-edit"><div class="vault-edit-head"><button type="button" class="vault-x" onclick="ui.vaultPick=null;render()">戻る</button><b>項目を追加</b><span></span></div>'
@@ -678,7 +678,7 @@ function vaultPickHTML(){
  if(ui.vaultPick==="type")return vaultTypeHTML();
  const x=ui.vaultEdit;
  if(ui.vaultPick==="cat"){
-  const rows=["なし",..._vaultCats].map(c=>'<button type="button" class="vault-pick-row" onclick="ui.vaultEdit.cat=decodeURIComponent(\''+vaultEnc(c)+'\');ui.vaultPick=null;render()">'+(c==="なし"?'<span class="vault-row-icon" style="background:#AEAEB2">−</span>':vaultCatIcon(c))+'<span class="grow">'+esc(c)+'</span>'+(x.cat===c||(c==="なし"&&!x.cat)?'<span class="vault-check">✓</span>':"")+'</button>').join("");
+  const rows=["なし",..._vaultCats].map(c=>'<button type="button" class="vault-pick-row" onclick="ui.vaultEdit.cat=decodeURIComponent(\''+vaultEnc(c)+'\');ui.vaultPick=null;render()">'+(c==="なし"?'<span class="vault-row-icon vault-bg-sub2">−</span>':vaultCatIcon(c))+'<span class="grow">'+esc(c)+'</span>'+(x.cat===c||(c==="なし"&&!x.cat)?'<span class="vault-check">✓</span>':"")+'</button>').join("");
   return '<div class="card vault-edit"><div class="vault-edit-head"><button type="button" class="vault-x" onclick="ui.vaultPick=null;render()">‹ 戻る</button><b>カテゴリを選択</b><span></span></div><p class="muted"><b>カテゴリ</b></p><div class="vault-form-card">'+rows+'<button type="button" class="vault-pick-row vault-new" onclick="ui.vaultPick=\'newcat\';render()">＋ 新しいカテゴリ</button></div></div>';
  }
  const tags=[...new Set(["よく使う","一時的","共有中","古い","重要",...(_vaultTags||[]),...(x.tags||[])])];
@@ -713,9 +713,9 @@ function vaultEditHTML(){
   +'<button type="button" class="vault-add-field" onclick="vaultCollect();ui.vaultPick=\'field\';render()">＋ 項目を追加</button>'
   
   +'<p class="vault-sec">分類</p><div class="vault-form-card">'
-  +'<button type="button" class="vault-row" onclick="vaultCollect();ui.vaultPick=\'cat\';render()"><span class="vault-row-icon" style="background:#8E8E93">📁</span><span class="grow">カテゴリ</span><span class="muted">'+esc(x.cat||"未設定")+'</span><span>›</span></button>'
+  +'<button type="button" class="vault-row" onclick="vaultCollect();ui.vaultPick=\'cat\';render()"><span class="vault-row-icon vault-bg-gray">📁</span><span class="grow">カテゴリ</span><span class="muted">'+esc(x.cat||"未設定")+'</span><span>›</span></button>'
   +'<input type="hidden" id="v-folder" value="'+esc(x.folder||"")+'">'
-  +'<button type="button" class="vault-row" onclick="vaultCollect();ui.vaultPick=\'tag\';render()"><span class="vault-row-icon" style="background:#FF9500">🏷</span><span class="grow">タグ</span><span class="muted">'+esc((x.tags||[]).join("、")||"未設定")+'</span><span>›</span></button><input type="hidden" id="v-tags" value="'+esc((x.tags||[]).join(","))+'">'
+  +'<button type="button" class="vault-row" onclick="vaultCollect();ui.vaultPick=\'tag\';render()"><span class="vault-row-icon vault-bg-amber">🏷</span><span class="grow">タグ</span><span class="muted">'+esc((x.tags||[]).join("、")||"未設定")+'</span><span>›</span></button><input type="hidden" id="v-tags" value="'+esc((x.tags||[]).join(","))+'">'
   +'<label class="vault-row"><span class="grow">☆ お気に入り</span><input type="checkbox" id="v-fav"'+(x.fav?" checked":"")+'></label>'
   +'</div>'
   +'<button type="button" class="btn primary full vault-add" onclick="vaultPreview()">保存する</button>'
