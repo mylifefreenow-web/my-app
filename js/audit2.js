@@ -213,6 +213,8 @@ function auditStaticCheck(text){
   fails.push("メモ帳 下部タブ重なり判定: 一枚固定（body固定・一覧スクロール・フッター固定）の指定が欠けている");
  if(!text.includes("function mmTrashNotes()")||!text.includes("mm2-edit-foot")||!text.includes("rowSwipePointerDown")||!__cssFlat.includes(".mm-overlay{background:rgba(0,0,0,.28)"))
   fails.push("メモ帳 v812判定: ゴミ箱表示・フッター固定・シート背景・左スワイプの指定が欠けている");
+ if(!__cssFlat.includes(".mm2-edit{left:0;right:0;transform:none"))
+  fails.push("メモ帳 編集左ずれ判定: 中央寄せ変形が残っている");
  if(__cssFlat.includes("content-visibility"))
   fails.push("メモ帳 一覧不可視判定: content-visibilityが残っている（行が空白になるため禁止）");
  if(text.includes('(!ui.memoView||ui.memoView==='+'"edit")'))

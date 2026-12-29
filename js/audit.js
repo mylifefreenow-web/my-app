@@ -1700,6 +1700,13 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    fails.push('メモ帳 シート背景判定: 背景が不透明で元画面が見えない');
   if(!String(mmSwipeWrap).includes('onpointerdown')||typeof rowSwipePointerDown!=='function')
    fails.push('メモ帳 左スワイプ判定: マウスドラッグで削除が出ない作り');
+  /* v813: 編集左ずれ・行クリック不発・スワイプ残り判定 */
+  if(!__cssFlat.includes('.mm2-edit{left:0;right:0;transform:none')||__cssFlat.includes('left:50%;right:auto;transform:translateX(-50%);width:min(520px,100%)'))
+   fails.push('メモ帳 編集左ずれ判定: 中央寄せ変形が残り編集画面が左へずれる作り');
+  if(String(rowSwipePointerDown).includes('setPointerCapture'))
+   fails.push('メモ帳 行クリック判定: 押した瞬間にポインタを掴みクリック先がボタンから移る作り');
+  if(!String(mmSetTab).includes('_swipeOpenKey=null'))
+   fails.push('メモ帳 スワイプ残り判定: タブ切替で開いたスワイプが残る作り');
   if(__cssFlat.includes('content-visibility'))
    fails.push('メモ帳 一覧不可視判定: content-visibilityが残っている（行が空白になるため禁止）');
   if(!/\.mm2-edit\{[^}]*width:min\(520px,100%\)/.test(__cssFlat))

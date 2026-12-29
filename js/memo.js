@@ -660,7 +660,7 @@ function mmNotes(){return data.notes.filter(n=>n.kind!=="list"&&!n.archived&&!in
 function mmTrashNotes(){return data.notes.filter(n=>n.kind!=="list"&&!n.archived&&n.deletedAt)}
 function mmTabNow(){return ["overview","fav","all","folder","tag","trash"].includes(ui.mmTab)?ui.mmTab:"overview"}
 /* 21: タブを押したら検索を消す（タグから検索へ入る時だけ keepQ で残す） */
-function mmSetTab(t,keepQ){if(ui.mmEdit){mmFlush();ui.mmEdit=null}ui.mmCreateOpen=false;ui.mmTab=t;ui.mmFav=false;ui.mmTrash=false;ui.mmUnfiled=false;ui.mmSelect=false;ui.mmSel={};if(!keepQ){ui.mmQ="";ui._mmSavedQ="";ui.mmTag=""}if(t!=="overview")ui.noteFolderId="";render();const sc=document.querySelector('.mm2-scroll');if(sc)sc.scrollTop=0}
+function mmSetTab(t,keepQ){ui._swipeOpenKey=null;ui._rowSwipeAt=0;if(ui.mmEdit){mmFlush();ui.mmEdit=null}ui.mmCreateOpen=false;ui.mmTab=t;ui.mmFav=false;ui.mmTrash=false;ui.mmUnfiled=false;ui.mmSelect=false;ui.mmSel={};if(!keepQ){ui.mmQ="";ui._mmSavedQ="";ui.mmTag=""}if(t!=="overview")ui.noteFolderId="";render();const sc=document.querySelector('.mm2-scroll');if(sc)sc.scrollTop=0}
 /* 52: タグは部分一致でなく完全一致で絞る（似た文字のメモを出さない） */
 function mmOpenTag(enc){
  ui.mmTag=decodeURIComponent(enc);ui.mmQ="";ui._mmSavedQ="";ui.mmTab="all";ui.mmFav=false;ui.mmTrash=false;
@@ -1103,6 +1103,7 @@ function mmGoFolder(id){
  render();mmRestoreScroll();
 }
 function mmOpenFolder(id){
+ ui._swipeOpenKey=null;
  ui.mmCreateOpen=false;
  if(mmTapGuard("folder:"+id))return;
  if(!validFolderId(id,"memo"))return;
@@ -1202,12 +1203,9 @@ function mmEditHTML(){
   +'<button type="button" class="btn mm2-tool" aria-label="斜体" onclick="mmFormatWrap(\'*\',\'*\')"><i>I</i></button>'
   +'<button type="button" class="btn mm2-tool" aria-label="下線" onclick="mmFormatWrap(\'<u>\',\'</u>\')"><u>U</u></button>'
   +'<button type="button" class="btn mm2-tool" aria-label="取り消し線" onclick="mmFormatWrap(\'~~\',\'~~\')"><s>S</s></button>'
-  +'<button type="button" class="btn mm2-tool" aria-label="見出し" onclick="mmInsertHeading()">見出し</button>'
   +'<button type="button" class="btn mm2-tool" aria-label="箇条書き" onclick="mmInsertList()">☰ リスト</button>'
   +'<button type="button" class="btn mm2-tool" onclick="mmInsertCheck()">☑ チェック</button>'
-  +'<button type="button" class="btn mm2-tool" onclick="mmToggleCheckLine()">✓ 済み</button>'
-  +'<button type="button" class="btn mm2-tool" onclick="ui.mmLinkOpen=!ui.mmLinkOpen;render()">🔗 リンク</button>'
-  +'<button type="button" class="btn mm2-tool" onclick="mmInsertDate()">📅 日付</button></div>'
+  +'</div>'
   /* v812: メモのフッターは編集画面でも固定して動かさない */
   +'<div class="mm2-foot mm2-edit-foot">'+mmNavHTML()+'</div>'
   +(ui.mmEditMenu?mmEditMenuHTML():"")+(ui.mmEditDetail?mmEditDetailHTML():"")
