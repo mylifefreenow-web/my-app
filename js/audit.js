@@ -1854,7 +1854,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   if(!__cssFlat.includes('.mm2-row.swipe-front.swipe-open{width:calc(100%-var(--swipe-w))')||__cssFlat.includes('.mm2-row.swipe-front{width:100%')||!__cssFlat.includes('.swipe-wrap.swipe-front.swipe-open{')||!String(rowSwipeEnd).includes('_swipeOpenedAt'))
    fails.push('スワイプ v850判定: 開いたメモ行がwidth:100%上書きで戻る／開いた直後のscrollで閉じる作り');
   /* v851: 監査画面2タブ骨組み・7ブロック器・既存導線判定（Step1） */
-  if(!String(auditHTML).includes('内部監査')||!String(auditHTML).includes('プロジェクト進行管理')||!String(auditHTML).includes('auditTabSet')||AUDIT_PROJECT_BLOCKS.length!==7||AUDIT_PROJECT_BLOCKS.some(b=>!b.title||!b.body||b.body.includes('未実施'))||!String(auditProjectCopy).includes('b.body')||!String(auditProjectHTML).includes('auditProjectCopy')||!String(auditHTML).includes('showTapLog()')||!String(auditHTML).includes('autoAuditCombined()')||!String(auditHTML).includes('copyLastAudit()'))
+  if(!String(auditHTML).includes('内部監査')||!String(auditHTML).includes('プロジェクト進行管理')||!String(auditHTML).includes('auditTabSet')||AUDIT_PROJECT_BLOCKS.length!==7||AUDIT_PROJECT_BLOCKS.some(b=>!b.title||!b.body||b.body.trim()==='未実施')||!String(auditProjectCopy).includes('b.body')||!String(auditProjectHTML).includes('auditProjectCopy')||!String(auditHTML).includes('showTapLog()')||!String(auditHTML).includes('autoAuditCombined()')||!String(auditHTML).includes('copyLastAudit()'))
    fails.push('監査画面 v852判定: 2タブ／7ブロック本文・コピー／既存導線（タップ記録・自動監査フル開始・結果コピー）が揃っていない作り');
   /* v853: インラインstyle共通化（46→31件・上限31）判定 */
   if(typeof mmDotHTML!=='function'||typeof mmColorDotHTML!=='function'||typeof progressBarHTML!=='function'||typeof todoCheckHTML!=='function'||typeof vaultRowIconHTML!=='function'||typeof vaultColorDotHTML!=='function'||typeof homeAppIcoHTML!=='function'||AUDIT_CRITERIA.lint.inline!==31)
@@ -1869,16 +1869,19 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   if(typeof mmToggleAllFolders!=='function'||typeof mmToggleAllMemos!=='function'||typeof mmExpandSectionHTML!=='function'||!String(memoHTML).includes('mmExpandSectionHTML("フォルダ"')||!String(memoHTML).includes('"memo")')||!String(mmRowHTML).includes('mm2-excerpt-full')||!__cssFlat.includes('.mm2-expand-all-btn{flex:none;min-height:44px'))
    fails.push('メモ帳 v856判定: 概要のフォルダ全体展開／メモ全体展開（全部展開ボタン・本文全体表示）がない作り');
   /* v858: バージョン画面「今すぐ更新」を下のボタンと同じ薄グレー（--bg／--ink）に統一判定 */
-  if(!__cssFlat.includes('body .btn.update-now-btn{background:var(--bg);color:var(--ink);border:0}')||__cssFlat.includes('.update-now-btn{background:var(--pal-000000)'))
+  if(!__cssFlat.includes('body.btn.update-now-btn{background:var(--bg);color:var(--ink);border:0}')||__cssFlat.includes('.update-now-btn{background:var(--pal-000000)'))
    fails.push('バージョン v858判定: 今すぐ更新ボタンが下のボタンと同じ薄グレーでない作り');
   /* v859: Lv.4重要分（下部ナビ16px・薄い文字のコントラスト・バッジ16px・タップ44px）判定 */
-  if(!__cssFlat.includes('.vault-nav button{flex:1;min-width:0;white-space:nowrap;border:none;background:none;border-radius:999px;padding:8px 0;font-size:16px;letter-spacing:-3px')||!__cssFlat.includes('.mm2-nav button{font-size:16px;font-weight:400;color:var(--pal-5b6b82)')||!__cssFlat.includes('.vault-list-card .muted{color:var(--vault-muted)}')||!__cssFlat.includes('.mm2-badge{min-width:24px;height:24px;font-size:16px}')||!__cssFlat.includes('.btn.small{min-height:44px')||!__cssFlat.includes('.draghandle{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px'))
+  if(!__cssFlat.includes('.vault-navbutton{flex:1;min-width:0;white-space:nowrap;border:none;background:none;border-radius:999px;padding:8px 0;font-size:16px;letter-spacing:-3px')||!__cssFlat.includes('.mm2-navbutton{font-size:16px;font-weight:400;color:var(--pal-5b6b82)')||!__cssFlat.includes('.vault-list-card.muted{color:var(--vault-muted)}')||!__cssFlat.includes('.mm2-badge{min-width:24px;height:24px;font-size:16px}')||!__cssFlat.includes('.btn.small{min-height:44px')||!__cssFlat.includes('.draghandle{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px'))
    fails.push('Lv.4 v859判定: 下部ナビ16px／薄い文字のコントラスト／バッジ16px／タップ44pxが揃っていない作り');
   /* v861: Lv.3（コントラスト）判定 */
   if(!__cssFlat.includes('--faint:#5b6b82')||!__cssFlat.includes('--vault-gray:#6e6e73')||!__cssFlat.includes('--vault-iosblue:#0062cc')||__cssFlat.includes('--faint:#8a99b0')||__cssFlat.includes('--vault-gray:#8E8E93'))
    fails.push('Lv.3 v861判定: 薄い文字・保管庫ラベル・青文字のコントラストが揃っていない作り');
+  /* v862: Lv.6連絡帳追加シート保存する重なり（固定ボタンがフォームに重なる）判定 */
+  if(!__cssFlat.includes('.vault-edit.vault-add{position:static;width:100%;margin-top:14px}')||__cssFlat.includes('.vault-edit.vault-add{position:fixed'))
+   fails.push('Lv.6 v862判定: 連絡帳・パスワード編集の保存するが固定配置でフォームに重なる作り');
   /* v860: Lv.4残り（食事改行・連絡帳ドック被り・青塗り・朝主役）判定 */
-  if(!String(mealTopHTML).includes('meal-sub-btn')||!__cssFlat.includes('.meal-sub-btn{flex:none;white-space:nowrap}')||!__cssFlat.includes('.vault-edit .vault-add{position:fixed;left:18px;right:18px;bottom:calc(96px')||__cssFlat.includes('.btn.vault-add{background:var(--vault-navy)')||String(morningListHTML).includes('btn primary'))
+  if(!String(mealTopHTML).includes('meal-sub-btn')||!__cssFlat.includes('.meal-sub-btn{flex:none;white-space:nowrap}')||!__cssFlat.includes('.vault-edit.vault-add{position:static;width:100%;margin-top:14px}')||__cssFlat.includes('.btn.vault-add{background:var(--vault-navy)')||String(morningListHTML).includes('btn primary'))
    fails.push('Lv.4 v860判定: 食事統計/食品の改行防止／保存ボタンのドック回避／青の大きな塗りつぶし解消／朝の確認リスト主役なしが揃っていない作り');
   /* v857: 横断検索にパスワード項目（開錠中のみ・パスワード値自体は検索対象外）判定 */
   if(!String(searchHTML).includes('["vault","パスワード"]')||!String(globalSearch).includes('_vaultItems')||!String(searchResultsHTML).includes('パスワード（')||!String(goSearchResult).includes('kind==="vault"'))
