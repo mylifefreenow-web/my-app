@@ -1754,6 +1754,15 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v823: 複製後に原本のタグ・お気に入り・★が消える判定（古い下書きで上書きしない） */
   if(typeof mmDraftFresh!=='function'||!String(mmEdit).includes('mmDraftFresh(id,n)'))
    fails.push('メモ帳 複製判定: 古い下書きで原本のタグ・お気に入り・★を上書きする作り');
+  /* v824: 3階層制限・パンくず〉・検索経路折り返し・色背景判定 */
+  if(typeof MM_MAX_FOLDER_DEPTH==='undefined'||MM_MAX_FOLDER_DEPTH!==3||!String(mmFolderDepthMessage).includes('3階層まで')||!String(saveFolderCreate).includes('mmFolderDepthBlocked')||!String(mmAddFolder).includes('mmFolderDepthBlocked'))
+   fails.push('メモ帳 階層判定: 4階層目を制限メッセージで止める作りでない');
+  if(!String(memoHTML).includes('mmCrumbHTML(curId)')||!String(mmCrumbHTML).includes('〉'))
+   fails.push('メモ帳 パンくず判定: 〉区切りのパンくずがフォルダ画面にない作り');
+  if(!__cssFlat.includes('.mm2-textsmall.mm2-meta-sub')||!__cssFlat.includes('overflow-wrap:anywhere'))
+   fails.push('メモ帳 検索経路判定: 保存先経路が途中で切れる作り');
+  if(!String(mmRowHTML).includes('x.color')||!String(mmEditHTML).includes('mm2-has-color')||!__cssFlat.includes('.mm2-row.mm2-has-color{background:color-mix'))
+   fails.push('メモ帳 色背景判定: 色が背景まで反映されない作り');
   /* v822: 専用設定ページ左揃え判定（共通ボタンの中央寄せが残らない） */
   if(!__cssFlat.includes('.mm2-edit-menu-item{width:100%;min-height:52px;justify-content:flex-start;text-align:left}')||!__cssFlat.includes('.mm2-settings.btn{justify-content:flex-start;text-align:left}')||!String(mmSettingsHTML).includes('mm2-settings'))
    fails.push('メモ帳 設定左揃え判定: 専用設定ページの項目が左揃えでない作り');

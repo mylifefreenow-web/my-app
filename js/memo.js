@@ -14,6 +14,13 @@ const MEMO_SORTS={manual:"手動",name:"あいうえお",upd:"更新順",pri:"�
 const MEMO_PALETTE=["#c05a55","#d3ae4e","#3da97c","#3d9dbd","#8a76d6","#8a99b0"];
 function normJP(s){return String(s||"").normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96))}
 function folderChain(id){const a=[];let cur=byId(data.folders,id),guard=0;while(cur&&guard++<50){a.unshift(cur);cur=byId(data.folders,cur.parentId)}return a}
+/* v824: フォルダは3階層まで。4階層目は作らせず制限メッセージを出す */
+const MM_MAX_FOLDER_DEPTH=3;
+function mmFolderDepth(id){return id?folderChain(id).length:0}
+function mmFolderSubtreeHeight(id){let h=1;for(const f of data.folders)if((f.parentId||"")===id&&!f.deletedAt)h=Math.max(h,1+mmFolderSubtreeHeight(f.id));return h}
+function mmFolderDepthBlocked(parentId){return mmFolderDepth(parentId)>=MM_MAX_FOLDER_DEPTH}
+function mmFolderDepthMessage(){return "フォルダは3階層までです。4階層目は作れません"}
+function mmColorStyle(color){return /^#[0-9a-fA-F]{6}$/.test(String(color||""))?' style="--mm-note-color:'+color+'"':""}
 function inTrashFolder(id){return folderChain(id).some(f=>f.deletedAt)}
 function inArchFolder(id){return folderChain(id).some(f=>f.archived)}
 function folderVisible(f){return !!f&&!f.deletedAt&&!f.archived&&!inTrashFolder(f.parentId)&&!inArchFolder(f.parentId)}
@@ -153,11 +160,13 @@ function folderCreateSheetHTML(){
  return editSheetHTML("📁 フォルダを作る","ui.folderCreate=null;render()",inner,null,"mm-folder-sheet"+(f.fromEdit?" mm-folder-top":""));
 }
 function openFolderCreate(scope,parentId){
+ if(mmFolderDepthBlocked(parentId)){toast(mmFolderDepthMessage());render();return}
  ui.folderCreate={scope:scope||"memo",parentId:parentId||""};
  ui._focusId="folder-create-name";render();
 }
 function saveFolderCreate(){
  const f=ui.folderCreate;if(!f)return;
+ if(mmFolderDepthBlocked(f.parentId)){toast(mmFolderDepthMessage());ui.folderCreate=null;render();return}
  const name=($("folder-create-name")?$("folder-create-name").value:"").trim();
  if(!name){toast("フォルダ名を入力してください");ui._focusId="folder-create-name";render();return}
  const folder={id:uid(),name,parentId:f.parentId||"",scope:f.scope,deletedAt:null,stars:0,archived:false,locked:false,
@@ -548,6 +557,8 @@ function memoMenuHTML(){
    +'<button class="btn" onclick="saveRenameInline(\''+kind+"','"+id+'\')">保存</button></div>';
   if(!isF)h+='<div class="mm-sec">★ 重要度（♥お気に入りとは別）</div><div>'+starHTML("notes",id,item.stars)+"</div>";
   if(!isF)h+='<button class="btn" onclick="mmToggleFav(\''+id+'\');ui.memoMenu=null;render()">'+(mmFav(item)?"♥ お気に入りから外す":"♥ お気に入りに追加")+"</button>";
+  h+='<div class="mm-sec">🎨 色（背景まで反映）</div><div class="mm2-color-row">'
+   +["#30d158","#ff9500","#0062cc","#dc2626","#e8b34b","#5a5a5e",""].map(c=>'<button type="button" class="mm2-color-dot" aria-label="色'+(c||"なし")+'" style="background:'+(c||"transparent")+'" onclick="setMemoColor(\''+kind+'\',\''+id+'\',\''+c+'\');ui.memoMenu=null;render()">'+(c?"":"なし")+'</button>').join("")+'</div>';
   h+='<button class="btn" onclick="toggleLockMemo(\''+kind+"','"+id+'\')">'
    +(locked?"ロックを解除":"ロックする")+"</button>";
   /* 88: …メニューは旧画面寄りの項目（色・並べ替え・カテゴリ）を外し、よく使うものだけに絞る */
@@ -640,7 +651,7 @@ function mmIcon(folder){
  const f=folder&&typeof folder==="object"?folder:null;
  const name=f?f.name:String(folder||"");
  /* v810 Folino: 四角い塗りアイコンをやめ、色付きの線だけフォルダに */
- return '<span class="mm2-emoji mm2-line-icon '+mmLineCls(String((f&&f.id)||"")+name)+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>';
+ return '<span class="mm2-emoji mm2-line-icon '+mmLineCls(String((f&&f.id)||"")+name)+'"'+(f&&f.color?' style="color:'+esc(f.color)+'"':"")+' aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>';
 }
 function mmNoteIcon(x){
  /* v810 Folino: メモは色付きの横線アイコン（画像なし） */
@@ -806,12 +817,12 @@ function mmDateFull(ts){
  const d=new Date(ts),pad=x=>String(x).padStart(2,"0");
  return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+" "+pad(d.getHours())+":"+pad(d.getMinutes());
 }
-function mmSwipeWrap(kind,id,inner){
+function mmSwipeWrap(kind,id,inner,color){
  const key="memo:"+kind+":"+id;
  return '<div class="swipe-wrap mm2-swipe"><div class="swipe-actions">'
   +'<button type="button" class="swipe-act red" aria-label="この'+(kind==="folder"?"フォルダ":"メモ")+'を削除" onclick="event.stopPropagation();ui._swipeOpenKey=null;trashMemoItem(\''+kind+'\',\''+id+'\')">削除</button></div>'
   /* 77: 削除ボタン1個分=84px。開く幅とボタンの幅を合わせる */
-  +'<div class="mm2-row swipe-front'+(ui._swipeOpenKey===key?" swipe-open":"")+'" data-swipe-w="84" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'memo\',\''+id+'\',\''+kind+'\')" ontouchcancel="rowSwipeCancel(event)" onpointerdown="rowSwipePointerDown(event)" onpointermove="rowSwipePointerMove(event)" onpointerup="rowSwipePointerUp(event,\'memo\',\''+id+'\',\''+kind+'\')" onpointercancel="rowSwipeCancel(event)">'
+  +'<div class="mm2-row swipe-front'+(ui._swipeOpenKey===key?" swipe-open":"")+(color?" mm2-has-color":"")+'"'+mmColorStyle(color)+' data-swipe-w="84" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'memo\',\''+id+'\',\''+kind+'\')" ontouchcancel="rowSwipeCancel(event)" onpointerdown="rowSwipePointerDown(event)" onpointermove="rowSwipePointerMove(event)" onpointerup="rowSwipePointerUp(event,\'memo\',\''+id+'\',\''+kind+'\')" onpointercancel="rowSwipeCancel(event)">'
   +inner+'</div></div>';
 }
 function mmRowHTML(x,showPath){
@@ -825,7 +836,7 @@ function mmRowHTML(x,showPath){
   +(mmFav(x)?'<span class="mm2-badge mm2-badge-fav" role="img" aria-label="お気に入り" title="♥ お気に入り（お気に入りタブに集まる）">♥</span>':"")
   +((x.stars||0)>0?'<span class="mm2-badge mm2-badge-stars" role="img" aria-label="重要度 '+(x.stars||0)+'／5" title="★ 重要度 '+(x.stars||0)+'／5（お気に入りとは別）">★'+(x.stars||0)+'</span>':"")+'</span>'
   +(metaSub?'<small class="mm2-meta mm2-meta-sub">'+mmHighlight(metaSub)+'</small>':"")+'</span></button>'
-  +'<button type="button" class="vault-link mm2-more" aria-label="メモ「'+esc(x.title||"無題のメモ")+'」のメニュー" onclick="openMemoMenu(\'note\',\''+x.id+'\')">…</button>');
+  +'<button type="button" class="vault-link mm2-more" aria-label="メモ「'+esc(x.title||"無題のメモ")+'」のメニュー" onclick="openMemoMenu(\'note\',\''+x.id+'\')">…</button>',x.color);
 }
 /* 64: 件数は直下だけでなく中フォルダの中身まで含めて出す */
 function mmFolderCounts(f){
@@ -850,7 +861,7 @@ function mmFolderRowHTML(f,showPath){
  return mmSwipeWrap("folder",f.id,'<button type="button" class="mm2-main" aria-label="フォルダ「'+esc(f.name)+'」を開く（メモ'+c.total+'件'+(c.subFolders?'・中フォルダ'+c.subFolders+'個':'')+'）" onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}mmOpenFolder(\''+f.id+'\')">'+mmIcon(f)
   +'<span class="mm2-text"><span class="mm2-title-row"><b>'+mmHighlight(f.name)+'</b></span>'+sub+'</span>'
   +'<span class="mm2-folder-count" aria-hidden="true">'+c.total+'</span><span class="mm2-chev" aria-hidden="true">›</span></button>'
-  +'<button type="button" class="vault-link mm2-more" aria-label="フォルダ「'+esc(f.name)+'」のメニュー（名前変更・削除）" onclick="openMemoMenu(\'folder\',\''+f.id+'\')">…</button>');
+  +'<button type="button" class="vault-link mm2-more" aria-label="フォルダ「'+esc(f.name)+'」のメニュー（名前変更・削除）" onclick="openMemoMenu(\'folder\',\''+f.id+'\')">…</button>',f.color);
 }
 /* 62・63・66: 多い時は先頭だけ出して圧迫しない（全部見る／閉じる） */
 function mmLimitedSectionHTML(title,rowsArr,limit,openKey,empty){
@@ -1109,7 +1120,7 @@ function memoHTML(){
   const notes=mmSortNotes(alive.filter(x=>(x.folderId||"")===curId));
   head=mmHeadHTML(cur.name,mmFolderCounts(cur).total,"このフォルダの中のメモ合計")
    /* v812: フォルダ画面の表面はフォルダとメモだけ。戻るだけ置き、名前変更・削除は…の中へ */
-   +'<div class="vault-filter-row"><button type="button" class="vault-filter-chip" onclick="mmBack()">‹ 戻る</button></div>';
+   +mmCrumbHTML(curId);
   h=mmSectionHTML("フォルダとメモ",kids.map(f=>mmFolderRowHTML(f,false)).join("")+notes.map(x=>mmRowHTML(x,false)).join(""),"まだ何もありません。");
  }else{
   const pinned=mmSortNotes(alive.filter(x=>x.pinned));
@@ -1150,7 +1161,7 @@ function mmCrumbHTML(curId){
  let h='<div class="vault-filter-row mm2-crumb"><button type="button" class="vault-filter-chip" onclick="mmBack()">‹ 戻る</button>'
   +'<button type="button" class="vault-filter-chip mm2-crumb-btn" onclick="mmGoFolder(\'\')">全体</button>';
  chain.forEach((f,i)=>{
-  h+='<span class="mm2-crumb-sep" aria-hidden="true">›</span>';
+  h+='<span class="mm2-crumb-sep" aria-hidden="true">〉</span>';
   if(i===chain.length-1)h+='<span class="mm2-crumb-now" aria-current="page">'+esc(f.name)+'</span>';
   else h+='<button type="button" class="vault-filter-chip mm2-crumb-btn" onclick="mmGoFolder(\''+f.id+'\')">'+esc(f.name)+'</button>';
  });
@@ -1184,6 +1195,8 @@ function mmBack(){
 /* 41・42: フォルダ作成はpromptでなくシート。49: 編集画面からも作れる */
 function mmAddFolder(fromEdit){
  ui.mmCreateOpen=false;
+ const _parentId=fromEdit?(document.getElementById("mm-folder")?document.getElementById("mm-folder").value:""):(validFolderId(ui.noteFolderId,"memo")?ui.noteFolderId:"");
+ if(mmFolderDepthBlocked(_parentId)){toast(mmFolderDepthMessage());render();return}
  if(fromEdit){
   /* 入力途中の内容を失わないよう、先にフォームを同期する */
   mmFlush();
@@ -1246,7 +1259,7 @@ function mmEditHTML(){
  const chars=bodyText.length;
  const words=(bodyText.trim().match(/\S+/g)||[]).length;
  const folderName=_fid?folderPath(_fid):"フォルダなし";
- return '<div class="card vault-edit mm2-edit">'
+ return '<div class="card vault-edit mm2-edit'+(x.color?" mm2-has-color":"")+'"'+mmColorStyle(x.color)+'>'
   +'<div class="vault-edit-head"><button type="button" class="vault-x" aria-label="戻る" onclick="mmCloseEdit()">‹ 戻る</button>'
   +'<span class="mm2-edit-folder">'+esc(folderName)+'</span>'
   +'<button type="button" class="mm2-edit-icon" aria-label="本文を検索" aria-expanded="'+!!ui.mmEditSearchOpen+'" onclick="ui.mmEditSearchOpen=!ui.mmEditSearchOpen;ui._focusId=\'mm-edit-q\';render()">🔍</button>'

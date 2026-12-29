@@ -19,6 +19,7 @@ function moveMemoItem(kind,id,targetId){
  const item=memoItem(kind,id);if(!item||item.locked)return;
  if(kind==="folder"){
   if(targetId===id||folderChain(targetId).some(f=>f.id===id)){alert("そのフォルダの中へは移動できません。");return}
+  if(mmFolderDepth(targetId)+mmFolderSubtreeHeight(id)>MM_MAX_FOLDER_DEPTH){toast(mmFolderDepthMessage());return}
   item.parentId=targetId||"";
  }else{item.folderId=targetId||"";if(typeof ui!=="undefined"&&ui.mmEdit&&ui.mmEdit.id===id)ui.mmEdit.folderId=targetId||""}
  item.sortOrder=nextMemoSortOrder(targetId||"");
