@@ -1872,7 +1872,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   if(!__cssFlat.includes('body.btn.update-now-btn{background:var(--bg);color:var(--ink);border:0}')||__cssFlat.includes('.update-now-btn{background:var(--pal-000000)'))
    fails.push('バージョン v858判定: 今すぐ更新ボタンが下のボタンと同じ薄グレーでない作り');
   /* v859: Lv.4重要分（下部ナビ16px・薄い文字のコントラスト・バッジ16px・タップ44px）判定 */
-  if(!__cssFlat.includes('.vault-navbutton{flex:1;min-width:0;white-space:nowrap;border:none;background:none;border-radius:999px;padding:8px 0;font-size:16px;letter-spacing:-3px')||!__cssFlat.includes('.mm2-navbutton{font-size:16px;font-weight:400;color:var(--pal-5b6b82)')||!__cssFlat.includes('.vault-list-card.muted{color:var(--vault-muted)}')||!__cssFlat.includes('.mm2-badge{min-width:24px;height:24px;font-size:16px}')||!__cssFlat.includes('.btn.small{min-height:44px')||!__cssFlat.includes('.draghandle{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px'))
+  if(!__cssFlat.includes('.vault-navbutton{flex:1;min-width:0;white-space:nowrap;border:none;background:none;border-radius:999px;padding:8px0;font-size:16px;letter-spacing:-3px')||!__cssFlat.includes('.mm2-navbutton{font-size:16px;font-weight:400;color:var(--pal-5b6b82)')||!__cssFlat.includes('.vault-list-card.muted{color:var(--vault-muted)}')||!__cssFlat.includes('.mm2-badge{min-width:24px;height:24px;font-size:16px}')||!__cssFlat.includes('.btn.small{min-height:44px')||!__cssFlat.includes('.draghandle{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px'))
    fails.push('Lv.4 v859判定: 下部ナビ16px／薄い文字のコントラスト／バッジ16px／タップ44pxが揃っていない作り');
   /* v861: Lv.3（コントラスト）判定 */
   if(!__cssFlat.includes('--faint:#5b6b82')||!__cssFlat.includes('--vault-gray:#6e6e73')||!__cssFlat.includes('--vault-iosblue:#0062cc')||__cssFlat.includes('--faint:#8a99b0')||__cssFlat.includes('--vault-gray:#8E8E93'))
@@ -1925,6 +1925,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v878: Lv.6復元判定（警告トースト記録で判定・IDB準備前も保存失敗を成功扱いしない） */
   if(!String(auditRealCheck).includes('__warnSeen')||String(save).includes('__PENDING_SAVE=true;return true'))
    fails.push('Lv.6復元 v878判定: 警告記録判定／保存失敗の成功扱い解消が揃っていない作り');
+  /* v879: Lv.3コントラスト判定（夜の›・フォルダ開く・長押し削除・v859判定空白） */
+  if(!__cssFlat.includes('.mm2-chev{font-size:20px;font-weight:400;color:var(--blue-d)')||!__cssFlat.includes('.mm2-folder-open-btn{flex:none;width:44px;min-height:44px;border:none;background:none;color:var(--blue-d)')||!__cssFlat.includes('html[data-bg-theme=dark].mm2-folder-open-btn{color:var(--pal-409cff)}')||!__cssFlat.includes('.mm2-popover.mm2-menu-delete{position:static;flex:none;margin:0;box-shadow:none;background:var(--surface)'))
+   fails.push('Lv.3 v879判定: 夜の›・フォルダ開く・長押し削除のコントラストが揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
