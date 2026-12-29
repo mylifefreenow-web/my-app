@@ -2,6 +2,9 @@ const AUDIT_CANON={rules:30,max:50,cats:["ルール","見た目・UI","例外","
 function auditHTML(){
  const r=ui.auditResult;
  let h=appHeadHTML({title:"監査室",sub:"一度やったことは忘れない。終わった仕事は繰り返さない"});
+ const _tab=ui._auditTab==='project'?'project':'internal';
+ h+='<div class="seg" role="tablist" aria-label="監査画面のタブ"><button type="button" role="tab" aria-selected="'+(_tab==='internal')+'" class="seg-tab'+(_tab==='internal'?' on':'')+'" onclick="auditTabSet(\'internal\')">内部監査</button><button type="button" role="tab" aria-selected="'+(_tab==='project')+'" class="seg-tab'+(_tab==='project'?' on':'')+'" onclick="auditTabSet(\'project\')">プロジェクト進行管理</button></div>';
+ if(_tab==='project')return h+auditProjectHTML();
  const _sum=ui.auditSummary,_flt=ui.auditFilter||'all',_dis=ui._auditRunning?'disabled':'';
  h+='<div class="card"><button type="button" class="btn full" onclick="showTapLog()">タップ記録を見る</button></div><div class="card"><h2 class="h2">自動監査</h2><p class="muted">基準指紋 '+auditCriteriaFingerprint()+'（想定 '+AUDIT_CRITERIA_FINGERPRINT_EXPECTED+'）</p><button type="button" class="btn primary full u-mt8" '+_dis+' onclick="autoAuditCombined()">'+(ui._auditRunning?'自動監査実行中…':'自動監査フル開始')+'</button><p class="muted">全検査を実行し、公開前ゲート判定を出します。本物データは触りません</p><p class="muted">CSS整理の進捗：未使用CSS 0件／直書きカラー上限98／important上限54／インラインstyle上限34。ファイル分割：index・css2・js29ファイル（分割完了）。ゴールは増やさず、減らしたら上限も下げること</p>'
  +(ui._auditRunning&&ui._auditProgress?(()=>{const _ap=ui._auditProgress,_rem=Math.max(0,_ap.total-_ap.step+(_ap.step>0?1:0)),_el=_ap.startedAt?Date.now()-_ap.startedAt:0,_est=(_ap.prevMs&&_ap.startedAt)?(_ap.prevMs-_el>0?'推定残り約'+Math.ceil((_ap.prevMs-_el)/1000)+'秒（前回の実行時間からの目安）':'まもなく完了（推定を超えています）'):'前回記録がないため残り秒数は未推定（目安なし）・経過'+Math.floor(_el/1000)+'秒',_pct=_ap.prevMs?Math.min(99,Math.max(0,_el/_ap.prevMs*100)):(_ap.step>0?(_ap.step-0.5)/_ap.total*100:0);return '<p class="audit-line warn" role="status">検査中（'+_ap.step+'/'+_ap.total+'）：'+esc(_ap.label)+'<br>あと'+_rem+'段階（実行中を含む）・<span id="audit-est-text">'+_est+'</span></p><div class="audit-progress-track" id="audit-progress-track" role="progressbar" aria-label="監査の進み具合" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(_pct)+'"><div class="audit-progress-fill" id="audit-progress-fill" data-step="'+_ap.step+'"></div></div>'})():'')
@@ -12,6 +15,10 @@ function auditHTML(){
  h+='<details class="acc"><summary>監査室の取説</summary><div class="inner"><ol><li>自動監査フル開始を押す</li><li>公開前ゲート判定を見る</li><li>結果コピーしてモコに投げる</li></ol></div></details>';
  return h;
 }
+const AUDIT_PROJECT_BLOCKS=["AI作業証明ルール","判定（4段階）","相談・待機・宣言","2回NGで強制相談","レイヤー別完了・現在地","水増し・空手形アプデ禁止","ブラウザチェック最低10種"];
+function auditTabSet(v){ui._auditTab=v==='project'?'project':'internal';render()}
+function auditProjectHTML(){return AUDIT_PROJECT_BLOCKS.map((b,i)=>'<div class="card"><h2 class="h2">'+esc(b)+'</h2><p class="muted">Step 2で中身を反映（未実施）</p><button type="button" class="btn full u-mt8" onclick="auditProjectCopy('+i+')">'+esc(b)+'をコピー</button></div>').join('')}
+function auditProjectCopy(i){const b=AUDIT_PROJECT_BLOCKS[i];if(!b)return;const t="【"+b+"】\nStep 2で中身を反映（未実施）";if(navigator.clipboard)navigator.clipboard.writeText(t);toast("コピーしました")}
 function auditCopyGenre(k){const t=auditAdviceItems(ui.auditResult).filter(x=>x.cat===k).map(x=>x.text).join("\n");if(navigator.clipboard)navigator.clipboard.writeText(t);toast("コピーしました")}
 function auditCopyAll(){const t=auditAdviceItems(ui.auditResult).map(x=>"【"+x.cat+"】"+x.text).join("\n");if(navigator.clipboard)navigator.clipboard.writeText(t);toast("コピーしました")}
 function auditFilterSet(v){if(ui._auditRunning)return;ui.auditFilter=v;render()}
@@ -1846,6 +1853,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v850: メモ行のwidth:100%上書きで開いたスワイプが戻らない判定 */
   if(!__cssFlat.includes('.mm2-row.swipe-front.swipe-open{width:calc(100%-var(--swipe-w))')||__cssFlat.includes('.mm2-row.swipe-front{width:100%')||!__cssFlat.includes('.swipe-wrap.swipe-front.swipe-open{')||!String(rowSwipeEnd).includes('_swipeOpenedAt'))
    fails.push('スワイプ v850判定: 開いたメモ行がwidth:100%上書きで戻る／開いた直後のscrollで閉じる作り');
+  /* v851: 監査画面2タブ骨組み・7ブロック器・既存導線判定（Step1） */
+  if(!String(auditHTML).includes('内部監査')||!String(auditHTML).includes('プロジェクト進行管理')||!String(auditHTML).includes('auditTabSet')||AUDIT_PROJECT_BLOCKS.length!==7||!String(auditProjectHTML).includes('Step 2で中身を反映（未実施）')||!String(auditProjectHTML).includes('auditProjectCopy')||!String(auditHTML).includes('showTapLog()')||!String(auditHTML).includes('autoAuditCombined()')||!String(auditHTML).includes('copyLastAudit()'))
+   fails.push('監査画面 v851判定: 2タブ骨組み／7ブロック器／既存導線（タップ記録・自動監査フル開始・結果コピー）が揃っていない作り');
   /* v822: 専用設定ページ左揃え判定（共通ボタンの中央寄せが残らない） */
   if(!__cssFlat.includes('.mm2-edit-menu-item{width:100%;min-height:52px;justify-content:flex-start;text-align:left}')||!__cssFlat.includes('.mm2-settings.btn{justify-content:flex-start;text-align:left}')||!String(mmSettingsHTML).includes('mm2-settings'))
    fails.push('メモ帳 設定左揃え判定: 専用設定ページの項目が左揃えでない作り');
