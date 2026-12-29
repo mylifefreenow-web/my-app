@@ -1172,7 +1172,9 @@ body.sheet-open .nav{display:flex}
 .mm2-menu .mm-sheet{margin-left:auto;margin-right:auto;transform:none;box-sizing:border-box}
 .mm2-scroll{padding-bottom:16px}
 .mm2-swipe{overflow:hidden;min-width:0}
-.mm2-row.swipe-front{width:100%;min-width:0;box-sizing:border-box}
+/* v850: 開いた行までwidth:100%で上書きしない（離すと削除ボタンが隠れる原因だった） */
+.mm2-row.swipe-front:not(.swipe-open){width:100%;min-width:0;box-sizing:border-box}
+.mm2-row.swipe-front.swipe-open{width:calc(100% - var(--swipe-w));margin-right:var(--swipe-w);min-width:0;box-sizing:border-box}
 .mm2-edit .mm2-savestate{font-size:15px;margin:2px;padding:0}
 .mm2-edit .mm2-wordcount{font-size:15px}
 .mm2-edit .mm2-tools{justify-content:flex-start}

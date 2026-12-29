@@ -1843,6 +1843,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v849: 左スワイプはゆっくりでも最終位置で開いたまま判定 */
   if(!String(rowSwipeEnd).includes('finalOffset<=-40')||String(rowSwipeEnd).includes('1200'))
    fails.push('スワイプ v849判定: ゆっくり引くと削除ボタンが閉じる作り');
+  /* v850: メモ行のwidth:100%上書きで開いたスワイプが戻らない判定 */
+  if(!__cssFlat.includes('.mm2-row.swipe-front.swipe-open{width:calc(100%-var(--swipe-w))')||__cssFlat.includes('.mm2-row.swipe-front{width:100%')||!__cssFlat.includes('.swipe-wrap.swipe-front.swipe-open{')||!String(rowSwipeEnd).includes('_swipeOpenedAt'))
+   fails.push('スワイプ v850判定: 開いたメモ行がwidth:100%上書きで戻る／開いた直後のscrollで閉じる作り');
   /* v822: 専用設定ページ左揃え判定（共通ボタンの中央寄せが残らない） */
   if(!__cssFlat.includes('.mm2-edit-menu-item{width:100%;min-height:52px;justify-content:flex-start;text-align:left}')||!__cssFlat.includes('.mm2-settings.btn{justify-content:flex-start;text-align:left}')||!String(mmSettingsHTML).includes('mm2-settings'))
    fails.push('メモ帳 設定左揃え判定: 専用設定ページの項目が左揃えでない作り');

@@ -171,11 +171,11 @@ function rowSwipeEnd(ev,kind,id,date){
  if(kind==="todo"&&willOpen){if(st.el)rowSwipeReset(st.el,false);deleteTodo(id);return}
  if(!willOpen){ui._swipeOpenKey=null;if(st.el){rowSwipeReset(st.el,false);setTimeout(()=>{if(st.el.isConnected)render()},300)}return}
  const key=kind==="sched"?"sched:"+id+":"+date:kind==="memo"?"memo:"+date+":"+id:kind+":"+id;
- ui._swipeOpenKey=key;
+ ui._swipeOpenKey=key;ui._swipeOpenedAt=Date.now();
  if(st.el){rowSwipeReset(st.el,true);setTimeout(()=>{if(st.el.isConnected)render()},300)}
 }
 /* v840: スクロールしたら開いたスワイプ行を元の位置へ戻す（再描画せずスクロール位置を保つ） */
-if(typeof document!=="undefined"&&!window.__swipeScrollClose){window.__swipeScrollClose=true;document.addEventListener("scroll",()=>{if(rowSwipeStartPos||!ui._swipeOpenKey)return;ui._swipeOpenKey=null;document.querySelectorAll(".swipe-front.swipe-open").forEach(el=>rowSwipeReset(el,false))},{passive:true,capture:true})}
+if(typeof document!=="undefined"&&!window.__swipeScrollClose){window.__swipeScrollClose=true;document.addEventListener("scroll",()=>{if(rowSwipeStartPos||!ui._swipeOpenKey||Date.now()-(ui._swipeOpenedAt||0)<800)return;ui._swipeOpenKey=null;document.querySelectorAll(".swipe-front.swipe-open").forEach(el=>rowSwipeReset(el,false))},{passive:true,capture:true})}
 function trashSelData(){if(!ui.trashSel||typeof ui.trashSel!=="object")ui.trashSel={};return ui.trashSel}
 function toggleTrashSel(key,checked){const d=trashSelData();if(checked)d[key]=true;else delete d[key];render()}
 function trashSelKeys(scope){return Object.keys(trashSelData()).filter(k=>k.startsWith(scope+":"))}
