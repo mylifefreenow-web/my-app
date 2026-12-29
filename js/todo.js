@@ -20,7 +20,7 @@ function moveMemoItem(kind,id,targetId){
  if(kind==="folder"){
   if(targetId===id||folderChain(targetId).some(f=>f.id===id)){alert("そのフォルダの中へは移動できません。");return}
   item.parentId=targetId||"";
- }else item.folderId=targetId||"";
+ }else{item.folderId=targetId||"";if(typeof ui!=="undefined"&&ui.mmEdit&&ui.mmEdit.id===id)ui.mmEdit.folderId=targetId||""}
  item.sortOrder=nextMemoSortOrder(targetId||"");
  item.updatedAt=Date.now();ui.memoMenu=null;save();toast("移動しました");render();
 }

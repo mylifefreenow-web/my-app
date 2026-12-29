@@ -164,7 +164,7 @@ function saveFolderCreate(){
   tags:[],color:"",sortOrder:nextMemoSortOrder(f.parentId||""),updatedAt:Date.now()};
  data.folders.push(folder);const fromEdit=f.fromEdit;ui.folderCreate=null;markStage(80);
  /* 49: 編集画面から作ったら、そのフォルダを選んだ状態に戻る */
- if(fromEdit&&ui.mmEdit)ui.mmEdit.folderId=folder.id;
+ if(fromEdit&&ui.mmEdit){ui.mmEdit.folderId=folder.id;const _n=ui.mmEdit.id?byId(data.notes,ui.mmEdit.id):null;if(_n){_n.folderId=folder.id;_n.updatedAt=Date.now()}}
  if(!fromEdit){ui.mmQ="";ui._mmSavedQ=""}
  save();toast("作成しました");render();
 }
@@ -693,7 +693,7 @@ function mmBulkMove(){
  const target=sel?sel.value:"";
  if(target&&!validFolderId(target,"memo")){toast("移動先フォルダが見つかりません");return}
  let n=0;
- for(const id of ids){const x=byId(data.notes,id);if(x&&!x.deletedAt&&!x.locked){x.folderId=target||"";x.updatedAt=Date.now();n++}}
+ for(const id of ids){const x=byId(data.notes,id);if(x&&!x.deletedAt&&!x.locked){x.folderId=target||"";x.updatedAt=Date.now();n++;if(ui.mmEdit&&ui.mmEdit.id===id)ui.mmEdit.folderId=target||""}}
  ui.mmSel={};ui.mmSelect=false;save();toast(n+"件を"+(target?"「"+folderPath(target)+"」へ":"未分類へ")+"移動しました");render();
 }
 function mmBulkTrash(){
@@ -1161,13 +1161,20 @@ function mmDraftClear(id){
  if(box[key]){delete box[key];save()}
  ui.mmDraftRestored=false;
 }
+/* v816: フォルダ移動直後も上部表示をその場で合わせる（再描画なしで入力を失わない） */
+function mmSyncEditFolderLabel(fid){
+ if(ui.mmEdit)ui.mmEdit.folderId=fid||"";
+ const el=document.querySelector(".mm2-edit-folder");
+ if(el)el.textContent=fid?folderPath(fid):"フォルダなし";
+}
 function mmEditHTML(){
  const x=ui.mmEdit;
+ const _live=x.id?byId(data.notes,x.id):null;const _fid=_live?_live.folderId:x.folderId;if(_live&&x.folderId!==_fid)x.folderId=_fid;
  const opts='<option value="">なし</option>'+aliveFolders("memo").map(f=>'<option value="'+f.id+'"'+((x.folderId||"")===f.id?" selected":"")+'>'+esc(folderPath(f.id))+'</option>').join("");
  const bodyText=x.body||"";
  const chars=bodyText.length;
  const words=(bodyText.trim().match(/\S+/g)||[]).length;
- const _live=x.id?byId(data.notes,x.id):null;const _fid=_live?_live.folderId:x.folderId;if(_live&&x.folderId!==_fid)x.folderId=_fid;const folderName=_fid?folderPath(_fid):"フォルダなし";
+ const folderName=_fid?folderPath(_fid):"フォルダなし";
  return '<div class="card vault-edit mm2-edit">'
   +'<div class="vault-edit-head"><button type="button" class="vault-x" aria-label="戻る" onclick="mmCloseEdit()">‹ 戻る</button>'
   +'<span class="mm2-edit-folder">'+esc(folderName)+'</span>'
@@ -1187,7 +1194,7 @@ function mmEditHTML(){
    +'<button type="button" class="btn add-row-btn" onclick="mmInsertLink()">リンクを本文に入れる</button></div>':"")
   /* 分類は折りたたんで本文を広く使う（Folino） */
   +'<details class="mm2-classify"><summary>フォルダ・タグ・お気に入り</summary><div class="vault-form-card">'
-  +'<label class="vault-field"><span>フォルダ</span><select id="mm-folder" onchange="mmAutosave()">'+opts+'</select></label>'
+  +'<label class="vault-field"><span>フォルダ</span><select id="mm-folder" onchange="mmSyncEditFolderLabel(this.value);mmAutosave()">'+opts+'</select></label>'
   +'<button type="button" class="btn add-row-btn mm2-new-folder" onclick="mmAddFolder(true)">📁 フォルダを作成して選ぶ</button>'
   +'<label class="vault-field"><span>タグ</span><input id="mm-tags" placeholder="スペースかカンマ区切り（空白入りは「買い物 メモ」）" value="'+esc(mmFormatTags(x.tags))+'" oninput="mmAutosave()"></label>'
   +'<label class="vault-row"><span class="grow">♥ お気に入り（お気に入りタブに集まる）</span><input type="checkbox" id="mm-fav"'+(mmFav(x)?" checked":"")+' onchange="mmAutosave()"></label>'
@@ -1243,9 +1250,10 @@ function mmEditMenuHTML(){
 }
 function mmEditDetailHTML(){
  const x=ui.mmEdit||{};const body=x.body||"";
+ const _live=x.id?byId(data.notes,x.id):null;const _fid=_live?_live.folderId:x.folderId;
  return '<div class="mm-overlay mm2-menu" onclick="if(event.target===this){ui.mmEditDetail=false;render()}"><div class="mm-sheet mm-action-sheet" role="dialog" aria-label="メモの詳細">'
   +'<div class="app-sheet-head"><button type="button" class="btn sheet-close" onclick="ui.mmEditDetail=false;render()">閉じる</button><b>詳細</b></div>'
-  +'<p class="muted">タイトル：'+esc(x.title||"無題のメモ")+'<br>フォルダ：'+esc(x.folderId?folderPath(x.folderId):"フォルダなし")
+  +'<p class="muted">タイトル：'+esc(x.title||"無題のメモ")+'<br>フォルダ：'+esc(_fid?folderPath(_fid):"フォルダなし")
   +'<br>タグ：'+esc((x.tags||[]).map(t=>"#"+t).join(" ")||"なし")
   +'<br>作成：'+esc(x.createdAt?mmDateFull(x.createdAt):"記録なし")+'<br>更新：'+esc(x.updatedAt?mmDateFull(x.updatedAt):"記録なし")
   +'<br>'+((body.trim().match(/\S+/g)||[]).length)+'語・'+body.length+'文字</p></div></div>';
@@ -1386,6 +1394,7 @@ function mmFlush(){
  const f=mmReadForm();if(!f)return false;
  /* フォーム内容は空でも画面側へ同期する（フォルダ作成シートで失わない） */
  ui.mmEdit={...ui.mmEdit,...f};
+ mmSyncEditFolderLabel(f.folderId);
  if(!f.title&&!f.body.trim()){
   /* 46・47: 空の既存メモは上書きせず元を残す。空の新規は作らない */
   mmSetSaveState(f.id?"空のため保存していません（元のメモは残っています）":"空のメモは保存しません");
