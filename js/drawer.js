@@ -228,6 +228,8 @@ function homeRipple(ev){
   setTimeout(()=>{if(el.parentNode)el.parentNode.removeChild(el)},400);
  }catch(e){}
 }
+/* v877: render削減15。同じHTMLならDOMを作り直さない（スクロール・フォーカス・入力途中を保持） */
+let _lastNavHTML=null,_lastAppHTML=null;
 function render(){applyPresetSet617();
  if(typeof document!=="undefined"&&document.body&&document.body.classList)document.body.classList.toggle("memo-fixed-screen",((tab==="memo"||tab==="list")&&ui.memoView==="edit")||tab==="contacts");document.body.classList.toggle("memo-list-fixed",tab==="memo"&&!ui.mmEdit&&ui.memoView!=="edit"&&ui.memoView!=="settings"&&ui.memoView!=="archive") /* v807: 新メモ一覧は通常スクロール。旧固定画面は旧編集だけ */;document.body.classList.toggle("heso-fixed-screen",tab==="hesokuri"&&ui._hesoTab!=="history"&&ui._hesoTab!=="stats");
  applyFontScale();applyNightTheme();applyDisplayPrefs();persistDrafts();
@@ -241,7 +243,7 @@ function render(){applyPresetSet617();
   const active=id==="quickadd"?ui.quickAdd:id==="homebtn"?tab==="home":tab===id;
   const act=id==="quickadd"?"ui.quickAdd=true;render()":"go('"+(id==="homebtn"?"home":id)+"')";
   if(id==="homebtn")return '<button class="home-circle-btn" onclick="homeRipple(event);'+act+'" aria-label="ホーム"><span class="home-circle-ring"></span></button>';
-  return '<button class="dock-btn'+(active?" on":"")+'" onclick="'+act+'"><span class="ico">'+iosBadge(id,30)+'</span>'+esc(o[2])+'</button>'});$("nav").innerHTML='<button class="home-circle-btn" onclick="homeRipple(event);go(\'home\')" aria-label="ホーム"><span class="home-circle-ring"></span></button>'+_presetDockHTML+"";
+  return '<button class="dock-btn'+(active?" on":"")+'" onclick="'+act+'"><span class="ico">'+iosBadge(id,30)+'</span>'+esc(o[2])+'</button>'});const _navHTML='<button class="home-circle-btn" onclick="homeRipple(event);go(\'home\')" aria-label="ホーム"><span class="home-circle-ring"></span></button>'+_presetDockHTML+"";if(_navHTML!==_lastNavHTML||!$("nav").childNodes.length){$("nav").innerHTML=_navHTML;_lastNavHTML=_navHTML}
  $("nav").style.cssText=dockTabs().length===1&&dockTabs()[0]==="homebtn"?"background:transparent;border:0;box-shadow:none;bottom:calc(2px + env(safe-area-inset-bottom));padding-top:0;padding-bottom:0":"";
  const warn=saveFailureBannerHTML();
  const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:memoHTML,contacts:contactsHTML,settings:settingsHTML,settings2:settingsHTML,trend:trendHTML,vault:vaultHTML,search:searchHTML,timeline:timelineHTML,apps:appsHTML,budget:budgetHTML,hesokuri:hesokuriPageHTML,kaigishitsu:kaigishitsuHTML,audit:auditHTML,version:versionHTML,backup:backupPageHTML};
@@ -252,16 +254,19 @@ function render(){applyPresetSet617();
  /* v855: 再描画でメモ一覧のスクロールが先頭へ戻り、スワイプで開いた下側の行がフッターの下へ落ちるのを防ぐ */
  const prevMmScrollEl=appEl&&appEl.querySelector?appEl.querySelector(".mm2-scroll"):null;
  const prevMmScroll=prevMmScrollEl?prevMmScrollEl.scrollTop:null;
- try{$("app").innerHTML=warn+(ui.dupCheck?dupCheckHTML():"")+(typeof tutorialClearHTML==="function"?tutorialClearHTML():"")+(ui.tutorialPopup?'<div class="tutorial-popup" onclick="ui.tutorialPopup=null;render()">チュートリアル成功！<br><small>'+esc(ui.tutorialPopup)+'</small></div>':"")+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"")+(ui.folderCreate?folderCreateSheetHTML():"")+quickAddHTML()+(ui.imgView?imageViewerHTML():"");
+ let _appChanged=true;
+ try{const _appHTML=warn+(ui.dupCheck?dupCheckHTML():"")+(typeof tutorialClearHTML==="function"?tutorialClearHTML():"")+(ui.tutorialPopup?'<div class="tutorial-popup" onclick="ui.tutorialPopup=null;render()">チュートリアル成功！<br><small>'+esc(ui.tutorialPopup)+'</small></div>':"")+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"")+(ui.folderCreate?folderCreateSheetHTML():"")+quickAddHTML()+(ui.imgView?imageViewerHTML():"");
+  if(_appHTML===_lastAppHTML&&appEl.childNodes.length){_appChanged=false}
+  else{$("app").innerHTML=_appHTML;_lastAppHTML=_appHTML;
   if(prevExScroll!==null&&appEl.querySelector){const ns=appEl.querySelector(".app-sheet.ex-sheet");if(ns){ns.scrollTop=prevExScroll;ns.scrollLeft=0}}
-  if(prevMmScroll!==null&&appEl.querySelector){const ms=appEl.querySelector(".mm2-scroll");if(ms)ms.scrollTop=prevMmScroll}}
- catch(err){$("app").innerHTML=warn+'<div class="card"><h2 class="h2">⚠️ 表示エラー</h2><p class="muted">'+esc(err&&err.message||err)+'</p><button type="button" class="btn primary full" onclick="go(\'home\')">ホームへ戻る</button></div>'}
+  if(prevMmScroll!==null&&appEl.querySelector){const ms=appEl.querySelector(".mm2-scroll");if(ms)ms.scrollTop=prevMmScroll}}}
+ catch(err){_lastAppHTML=null;$("app").innerHTML=warn+'<div class="card"><h2 class="h2">⚠️ 表示エラー</h2><p class="muted">'+esc(err&&err.message||err)+'</p><button type="button" class="btn primary full" onclick="go(\'home\')">ホームへ戻る</button></div>'}
  if(typeof window!=="undefined"&&window.scrollX)window.scrollTo(0,window.scrollY||0);
  scrollHourRows();
  if(typeof mmBodyGrow==="function")mmBodyGrow();
  if(ui._focusId){const fid=ui._focusId;ui._focusId="";setTimeout(()=>{const e=$(fid);if(e){e.focus();if(e.select)e.select()}},60)}
  renderDrawer();
- if(typeof enhanceA11y==="function")enhanceA11y(); /* v871 */
+ if(_appChanged&&typeof enhanceA11y==="function")enhanceA11y(); /* v871・v877: DOM不変なら補強も省略 */
  syncSheetScrollLock();
  try{maybeAutoUpdate()}catch(e){}
 }

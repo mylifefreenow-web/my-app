@@ -1919,6 +1919,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v876: 旧画面削除19判定（連絡帳旧画面と連鎖した死に関数が無いこと） */
   if(typeof contactsLegacyHTML!=="undefined"||typeof memoLegacyHTML!=="undefined"||typeof contactRowHTML!=="undefined"||typeof folderCardsHTML!=="undefined"||typeof contactCatSettingsHTML!=="undefined"||typeof LEGACY_SCREENS!=="undefined")
    fails.push('旧画面削除 v876判定: 連絡帳旧画面／振り分け／連鎖した死に関数が残っている作り');
+  /* v877: render削減15判定（同じHTMLではDOMを作り直さない） */
+  if(!String(render).includes('_lastAppHTML')||!String(render).includes('_lastNavHTML')||!String(renderDrawer).includes('_lastDrawerHTML'))
+   fails.push('render削減 v877判定: 本文／ドック／左メニューの再描画省略が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

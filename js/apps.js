@@ -266,8 +266,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.876";
-const APP_BUILD="2026/12/30 00:09";
+const APP_VERSION="v10.40.877";
+const APP_BUILD="2026/12/30 00:24";
 /* v830: arrange-lab共通データ。ページIDで名前・構成・表示アイコンを紐づける。
    pages{main/record/money/reserve:{name,preset,icons}}＋activePageが正。
    旧slotA/iconsA/names/activeは互換のため鏡写しで残す。空は初期値へフォールバック。 */

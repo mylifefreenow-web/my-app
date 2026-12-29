@@ -183,7 +183,7 @@ function renderDrawer(){
  /* v866: 再描画で左メニューのスクロールが先頭へ戻るのを防ぐ */
  const prev=root.querySelector?root.querySelector(".drawer"):null;
  const prevScroll=prev?prev.scrollTop:null;
- root.innerHTML=ui.drawerOpen?drawerHTML():"";
+ const _drawerHTML=ui.drawerOpen?drawerHTML():"";const _drawerKey=_drawerHTML.replace("drawer-wrap open","drawer-wrap");if(_drawerKey===root._lastDrawerHTML&&( _drawerHTML===""||root.childNodes.length))return;root.innerHTML=_drawerHTML;root._lastDrawerHTML=_drawerKey; /* v877: 同じ左メニューは作り直さない */
  if(prevScroll!==null&&root.querySelector){const nd=root.querySelector(".drawer");if(nd)nd.scrollTop=prevScroll}
 }
 /* v10.3.12: シート／メニューが開いている間だけ背景スクロールを止める */
