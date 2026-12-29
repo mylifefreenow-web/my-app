@@ -202,7 +202,7 @@ function debtAmountScrollHTML(selected,onPick){
   +'</select></label>';
 }
 function debtBarHTML(st){
- return '<div class="progress spacer-16"><i style="--p:'+Math.min(100,Math.max(0,st.pct))+'%;background:#8a76d6"></i></div>';
+ return progressBarHTML(Math.min(100,Math.max(0,st.pct)),"progress spacer-16","#8a76d6");
 }
 function openDebt(){markStageSave(72);ui.finTab="debt";ui.finFormOpen=false;ui.debtFormOpen=false;tab="finance";render();window.scrollTo(0,0)}
 function openDebtAdd(){ui.debtForm=null;ensureDebtForm();ui.debtFormOpen=true;render()}
@@ -438,7 +438,7 @@ function savingsSimulationHTML(){
   +'<input type="text" inputmode="numeric" id="savings-goal" aria-label="目標額（円）" value="'+esc(fmtAmt(d.goal))+'" placeholder="目標額（円）" oninput="fmtMoney(this)" class="grow-min0">'
   +'<button type="button" class="btn" onclick="saveSavingsGoal()">保存</button></div>';
  if(d.goal>0){
-  h+='<div class="progress progress-slim"><i style="--p:'+pct+'%;background:#3da97c"></i></div>'
+  h+=progressBarHTML(pct,"progress progress-slim","#3da97c")
    +'<p class="mt4-0">達成率 <b>'+Math.round(pct)+'%</b>・あと <b>'+yen(remain)+'</b>'
    +(remain<=0?"・目標に届いています":
      monthly>0?"・約"+monthsToGoal+"ヶ月":"・毎月の目安を入れると期間が出ます")
@@ -448,8 +448,7 @@ function savingsSimulationHTML(){
   +forecasts.map(x=>'<div class="forecast-box">'
    +'<small class="muted">'+(x.months===12?"1年後":x.months===24?"2年後":x.months+"ヶ月後")+'</small>'
    +'<div><b class="font-20">'+yenHTML(x.amount)+'</b></div>'
-   +'<span class="progress progress-mini"><i style="--p:'
-   +Math.round(x.amount/max*100)+'%;background:#3da97c"></i></span></div>').join("")
+   +progressBarHTML(Math.round(x.amount/max*100),"progress progress-mini","#3da97c","span")+'</div>').join("")
   +'</div>'
   +'<p class="muted muted-note13">現在の合計＋毎月の目安の見込みです。</p></div>';
  return h;

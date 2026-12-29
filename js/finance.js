@@ -46,7 +46,7 @@ function financeDataHTML(ym,ms){
     const barPct=isHousing?(um2.housingTotal>0?amt/um2.housingTotal*100:0):(pct===null?(ms.expense?amt/ms.expense*100:0):pct);
     return '<div class="margin-8" role="button" tabindex="0" onclick="ui.finCatId=\''+cid+'\';ui.finCatType=\'expense\';render()"><div class="row row-plain"><span class="grow u-tal" ><b>'+finCatLabel(c)+'</b></span>'
      +'<b>'+yen(amt)+'</b><span class="muted value-right">'+pctTxt+'</span></div>'
-     +'<div class="progress spacer-10"><i style="--p:'+Math.min(100,Math.max(0,barPct))+'%'+'"></i></div>'
+     +progressBarHTML(Math.min(100,Math.max(0,barPct)),"progress spacer-10")
      +'</div>';
    }).join("")
   +(um2.configured?'<p class="muted note-top">％は使えるお金 '+yen(um2.usable)+(um2.estimate?"（見込み）":"")+' に対する割合です。家賃・管理費は必須のため、使えるお金からは除いています。</p>':"")
@@ -64,7 +64,7 @@ function financeDataHTML(ym,ms){
     const barPct=ms.income?amt/ms.income*100:0;
     return '<div class="margin-8" role="button" tabindex="0" onclick="ui.finCatId=\''+cid+'\';ui.finCatType=\'income\';render()"><div class="row row-plain"><span class="grow u-tal" ><b>'+(c?esc(c.name):"その他")+'</b></span>'
      +'<b>'+yen(amt)+'</b><span class="muted value-right">'+pctTxt+'</span></div>'
-     +'<div class="progress spacer-10"><i style="--p:'+Math.min(100,Math.max(0,barPct))+'%'+'"></i></div>'
+     +progressBarHTML(Math.min(100,Math.max(0,barPct)),"progress spacer-10")
      +'</div>';
    }).join("")
   +"</div></details>";
@@ -80,7 +80,7 @@ function financeDataHTML(ym,ms){
  h+='<div class="section-divider"><h3 class="section-title">食費予算</h3>'+helpBox("foodBudget");
  if(data.budgetFood>0){
   h+='<p class="margin-4">予算 '+yen(data.budgetFood)+'／使用 '+yen(foodUsed)+'／<b class="'+(data.budgetFood-foodUsed<0?"neg":"pos")+'">残り '+yen(data.budgetFood-foodUsed)+'</b></p>'
-   +'<div class="progress'+(foodUsed>data.budgetFood?" over":"")+'"><i style="--p:'+Math.min(100,foodUsed/data.budgetFood*100)+'%"></i></div>'
+   +progressBarHTML(Math.min(100,foodUsed/data.budgetFood*100),"progress"+(foodUsed>data.budgetFood?" over":""))
    +(foodUsed>data.budgetFood?'<p class="error-margin">⚠️ 食費予算を '+yen(foodUsed-data.budgetFood)+' 超えています</p>':"")
    +(cartFood?'<p class="muted">買い物カートの食費 '+yen(cartFood)+' を確定すると、残りは '+yen(data.budgetFood-foodUsed-cartFood)+' になります。</p>':"");
  }else h+='<p class="muted">今月の食費は '+yen(foodUsed)+' です。月予算を設定すると残りが分かります。</p>';

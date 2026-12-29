@@ -850,7 +850,7 @@ function memoMenuHTML(){
   if(!isF)h+='<div class="mm-sec">★ 重要度（♥お気に入りとは別）</div><div>'+starHTML("notes",id,item.stars)+"</div>";
   if(!isF)h+='<button class="btn" onclick="mmToggleFav(\''+id+'\');ui.memoMenu=null;render()">'+(mmFav(item)?"♥ お気に入りから外す":"♥ お気に入りに追加")+"</button>";
   h+='<div class="mm-sec">🎨 色（背景まで反映）</div><div class="mm2-color-row">'
-   +["#30d158","#ff9500","#0062cc","#dc2626","#e8b34b","#5a5a5e",""].map(c=>'<button type="button" class="mm2-color-dot" aria-label="色'+(c||"なし")+'" style="background:'+(c||"transparent")+'" onclick="setMemoColor(\''+kind+'\',\''+id+'\',\''+c+'\');ui.memoMenu=null;render()">'+(c?"":"なし")+'</button>').join("")+'</div>';
+   +["#30d158","#ff9500","#0062cc","#dc2626","#e8b34b","#5a5a5e",""].map(c=>mmColorDotHTML(c,"setMemoColor('"+kind+"','"+id+"','"+c+"');ui.memoMenu=null;render()")).join("")+'</div>';
   h+='<button class="btn" onclick="toggleLockMemo(\''+kind+"','"+id+'\')">'
    +(locked?"ロックを解除":"ロックする")+"</button>";
   /* 88: …メニューは旧画面寄りの項目（色・並べ替え・カテゴリ）を外し、よく使うものだけに絞る */
@@ -1725,7 +1725,7 @@ function mmEditMenuHTML(){
   +mmClassifyHTML(x)
   +'<div class="mm2-menu-group">'
   +'<div class="mm-sec">🎨 色</div><div class="mm2-color-row">'
-  +["#30d158","#ff9500","#0062cc","#dc2626","#e8b34b","#5a5a5e",""].map(c=>'<button type="button" class="mm2-color-dot" aria-label="色'+(c||"なし")+'" style="background:'+(c||"transparent")+'" onclick="mmEditColor(\''+c+'\')">'+(c?"":"なし")+'</button>').join("")
+  +["#30d158","#ff9500","#0062cc","#dc2626","#e8b34b","#5a5a5e",""].map(c=>mmColorDotHTML(c,"mmEditColor('"+c+"')")).join("")
   +'</div>'
   +item(x.locked?"🔓":"🔒",x.locked?"ロックを解除":"ロックを追加","mmEditToggleLock()")
   +'</div>'

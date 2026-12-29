@@ -38,7 +38,7 @@ function scheduleHTML(){
   h+='<details class="acc card-outline" '+(first?"open":"")+'><summary>'+y+"年"+Number(m)+"月（"+groups[ym].length+'件）</summary><div class="inner">'
    +groups[ym].map(o=>{const days=diffDays(today(),o.date);
      return '<div class="row todoline2'+(o.done?" done scheddone":"")+'">'
-      +'<button type="button" class="todocheck'+(o.done?" done":"")+'" style="--checkc:'+schedColor(o.sched)+'" aria-label="完了の切替" onclick="toggleDone(\''+o.sched.id+"','"+o.date+"')\">"+(o.done?"✓":"")+"</button>"
+      +todoCheckHTML(o.done,schedColor(o.sched),"完了の切替","toggleDone('"+o.sched.id+"','"+o.date+"')")
       +'<span class="grow"><button type="button" class="todotap2" aria-label="予定を編集" onclick="editSched(\''+o.sched.id+"')\">"
       +"<b>"+esc(o.sched.title)+"</b>"
       +'<span class="duesmall">'+esc(dateLabel(o.date))+"　"+esc(schedTimeText(o))

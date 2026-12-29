@@ -263,8 +263,7 @@ function schedRow(o){
  const swipeKey="sched:"+s.id+":"+o.date;
  return '<div class="swipe-wrap"><div class="swipe-actions"><button type="button" class="swipe-act gray" aria-label="予定を編集" onclick="ui._swipeOpenKey=null;editSched(\''+s.id+'\')">編集</button><button type="button" class="swipe-act red" aria-label="この予定を削除" onclick="ui._swipeOpenKey=null;deleteSchedById(\''+s.id+'\')">削除</button></div>'
  +'<div class="row todoline2 swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+(done?" done scheddone":"")+'"'+lpAttrs("sched",s.id)+' ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'sched\',\''+s.id+'\',\''+o.date+'\')" ontouchcancel="rowSwipeCancel()">'
-  +'<button type="button" class="todocheck'+(done?" done":"")+'" style="--checkc:'+schedColor(s)+'" aria-label="'+(done?"完了を取り消す":"完了にする")+'" '
-  +'onclick="toggleDone(\''+s.id+"','"+o.date+"')\">"+(done?"✓":"")+"</button>"
+  +todoCheckHTML(done,schedColor(s),done?"完了を取り消す":"完了にする","toggleDone('"+s.id+"','"+o.date+"')")
   +'<span class="grow"><button type="button" class="todotap2" aria-label="予定を編集" onclick="editSched(\''+s.id+"')\">"
   +"<b>"+esc(s.title)+"</b>"
   +'<span class="duesmall">'+esc(schedTimeText(o))+(cat&&cat.name!=="ふつう"?"　"+esc(cat.name):"")
@@ -376,7 +375,7 @@ function nowCardHTML(){
   const cat=byId(data.schedCats,ongoing.sched.catId);
   const remainMins=Math.max(0,Math.ceil((ongoing.end-now)/60000));
   const remain=remainMins>=1440?Math.floor(remainMins/1440)+"日"+Math.floor(remainMins%1440/60)+"時間":remainMins>=60?Math.floor(remainMins/60)+"時間"+(remainMins%60)+"分":remainMins+"分";
-    h+='<div class="row-center-12"><button type="button" class="todocheck" style="--checkc:'+schedColor(ongoing.sched)+'" aria-label="完了にする" onclick="toggleDone(\''+ongoing.sched.id+"','"+ongoing.date+'\')"></button><div class="nowtitle u-flex1" >'+esc(ongoing.sched.title)+'</div><button type="button" class="rowtrash" aria-label="ゴミ箱へ" onclick="deleteSchedById(\''+ongoing.sched.id+'\')">🗑</button></div>' 
+    h+='<div class="row-center-12">'+todoCheckHTML(false,schedColor(ongoing.sched),"完了にする","toggleDone('"+ongoing.sched.id+"','"+ongoing.date+"')")+'<div class="nowtitle u-flex1" >'+esc(ongoing.sched.title)+'</div><button type="button" class="rowtrash" aria-label="ゴミ箱へ" onclick="deleteSchedById(\''+ongoing.sched.id+'\')">🗑</button></div>' 
    +'<div class="nextbox">いまの予定です（あと'+remain+'）　'
    +(ongoing.sched.time||"")+(ongoing.sched.endTime?"〜"+ongoing.sched.endTime:"")+'</div>';
  }else{
@@ -519,12 +518,12 @@ function vaultTagListHTML(){
  const seen=new Set(VAULT_DEFAULT_TAGS.map(a=>a[0]));
  const extra=[...(_vaultTags||[]),..._vaultItems.flatMap(x=>x.tags||[])].filter(g=>g&&!seen.has(g)&&seen.add(g)).map(g=>[g,"#007AFF"]);
  const tags=[...VAULT_DEFAULT_TAGS,...extra];
- const rows=tags.map(a=>{const n=_vaultItems.filter(x=>!x.deletedAt&&(x.tags||[]).includes(a[0])).length;return '<button type="button" class="vault-pick-row" onclick="ui.vaultTab=null;ui.vaultQ=decodeURIComponent(\''+vaultEnc(a[0])+'\');render()"><span class="vault-row-icon" style="background:'+a[1]+'">🏷</span><span class="grow"><b>'+esc(a[0])+'</b></span><span class="muted">'+n+'件</span><span>›</span></button>'}).join("");
+ const rows=tags.map(a=>{const n=_vaultItems.filter(x=>!x.deletedAt&&(x.tags||[]).includes(a[0])).length;return '<button type="button" class="vault-pick-row" onclick="ui.vaultTab=null;ui.vaultQ=decodeURIComponent(\''+vaultEnc(a[0])+'\');render()">'+vaultRowIconHTML(a[1],"🏷")+'<span class="grow"><b>'+esc(a[0])+'</b></span><span class="muted">'+n+'件</span><span>›</span></button>'}).join("");
  return '<div class="card vault-list-card"><div class="vault-head"><h2 class="h2">タグ</h2><span><button type="button" class="vault-link" onclick="toast(\'編集は後回しだよ\')">編集</button> <button type="button" class="vault-link" onclick="ui.vaultSelect=!ui.vaultSelect;render()">選択</button><button type="button" class="vault-link" onclick="ui.vaultPick=\'sort\';render()">↑↓</button><button type="button" class="vault-plus" onclick="ui.vaultEdit={tags:[],fields:[]};ui.vaultPick=\'newtag\';render()">＋</button></span></div><div class="vault-form-card">'+rows+'</div><button type="button" class="vault-add-field" onclick="ui.vaultEdit={tags:[],fields:[]};ui.vaultPick=\'newtag\';render()">＋ タグを追加</button>'+vaultNavHTML()+'</div>';
 }
 function vaultSettingsHTML(){
  const trash=_vaultItems.filter(x=>x.deletedAt).length;
- const row=(icon,color,label,right,fn)=>'<button type="button" class="vault-pick-row" onclick="'+fn+'"><span class="vault-row-icon" style="background:'+color+'">'+icon+'</span><span class="grow"><b>'+label+'</b></span><span class="muted">'+right+'</span><span>›</span></button>';
+ const row=(icon,color,label,right,fn)=>'<button type="button" class="vault-pick-row" onclick="'+fn+'">'+vaultRowIconHTML(color,icon)+'<span class="grow"><b>'+label+'</b></span><span class="muted">'+right+'</span><span>›</span></button>';
  return '<div class="card vault-list-card"><div class="vault-head"><h2 class="h2">設定</h2></div>'
  +'<p class="muted"><b>セキュリティ</b></p><div class="vault-form-card">'
  +row("🔒","#3A3A3C","パスコードロック","オフ","vaultLock();render()")
@@ -607,7 +606,7 @@ function vaultKindHTML(){
 }
 function vaultNewCatHTML(){
  const colors=["#2F6FDE","#8E5BD6","#C13B5E","#C93A2E","#DE7A00","#C9A227","#2E9E5B","#0E8C8C","#3FA7C9","#4B4FC4","#8A6242","#8E8E93"];
- const dots=colors.map(c=>'<button type="button" class="vault-color-dot'+((ui.vaultCatColor||colors[0])===c?" on":"")+'" style="background:'+c+'" onclick="ui.vaultCatColor=\''+c+'\';ui.vaultCatName=document.getElementById(\'vc-name\').value;render()"></button>').join("");
+ const dots=colors.map(c=>vaultColorDotHTML(c,(ui.vaultCatColor||colors[0])===c,"ui.vaultCatColor='"+c+"';ui.vaultCatName=document.getElementById('vc-name').value;render()")).join("");
  const icons=["📁","★","♥","🔖","⚑","🔔","🌐","🏠","👤","⚙"].map(i=>'<button type="button" class="vault-icon-pick'+((ui.vaultCatIcon||"📁")===i?" on":"")+'" onclick="ui.vaultCatIcon=\''+i+'\';ui.vaultCatName=document.getElementById(\'vc-name\').value;render()">'+i+'</button>').join("");
  return '<div class="card vault-edit"><div class="vault-edit-head"><button type="button" class="vault-x" onclick="vaultNewCatBack()">‹ 戻る</button><b>新規カテゴリ</b><button type="button" class="vault-save" onclick="vaultNewCatDone()">保存</button></div>'
  +'<div class="vault-cat-preview"><span class="vault-cat-big" style="background:'+(ui.vaultCatColor||colors[0])+'">'+(ui.vaultCatIcon||"📁")+'</span><b>'+esc(ui.vaultCatName||"新規カテゴリ")+'</b></div>'
@@ -620,7 +619,7 @@ function vaultNewCatBack(){if(ui.vaultEdit&&ui.vaultEdit.service===undefined){ui
 async function vaultNewCatDone(){const n=document.getElementById("vc-name").value.trim();if(!n){toast("カテゴリ名を入れてね");return}const ed=ui.vaultEdit;if(!_vaultCats.includes(n))_vaultCats.push(n);await vaultSave();if(ed&&ed.service===undefined){if(ui.vaultEdit===ed){ui.vaultEdit=null;ui.vaultPick=null;ui.vaultTab='cat'}}else if(ed){ed.cat=n;if(ui.vaultEdit===ed)ui.vaultPick=null}render()}
 function vaultNewTagHTML(){
  const colors=["#2F6FDE","#8E5BD6","#C13B5E","#C93A2E","#DE7A00","#C9A227","#2E9E5B","#0E8C8C","#3FA7C9","#4B4FC4","#8A6242","#8E8E93"];
- const dots=colors.map(c=>'<button type="button" class="vault-color-dot'+((ui.vaultTagColor||colors[0])===c?" on":"")+'" style="background:'+c+'" onclick="ui.vaultTagColor=\''+c+'\';ui.vaultTagName=document.getElementById(\'vt-name\').value;render()"></button>').join("");
+ const dots=colors.map(c=>vaultColorDotHTML(c,(ui.vaultTagColor||colors[0])===c,"ui.vaultTagColor='"+c+"';ui.vaultTagName=document.getElementById('vt-name').value;render()")).join("");
  return '<div class="card vault-edit"><div class="vault-edit-head"><button type="button" class="vault-x" onclick="vaultNewTagBack()">‹ 戻る</button><b>新しいタグ</b><button type="button" class="vault-save" onclick="vaultNewTagDone()">保存</button></div>'
  +'<div class="vault-cat-preview"><span class="vault-tag-preview"><span class="vault-dot" style="background:'+(ui.vaultTagColor||colors[0])+'"></span>'+esc(ui.vaultTagName||"新しいタグ")+'</span></div>'
  +'<p class="muted"><b>名前</b></p><div class="vault-form-card"><label class="vault-field"><span>タグ名</span><input id="vt-name" placeholder="タグ名を入力" value="'+esc(ui.vaultTagName||"")+'"></label></div>'

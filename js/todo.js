@@ -210,7 +210,7 @@ function memoSettingsHTML(){
  for(const c of data.memoCats||[]){
   const tpls=(data.memoTpls||[]).filter(t=>t.catId===c.id);
   h+='<details class="acc card-outline"><summary>'
-   +(c.color?'<span class="mm-dot" style="background:'+esc(c.color)+'"></span> ':"")
+   +(c.color?mmDotHTML(c.color)+' ':"")
    +esc(c.name)+' <span class="muted">定番'+tpls.length+"件</span></summary><div class=\"inner\">";
   h+=tpls.length?tpls.map(t=>'<div class="row"><span class="grow u-tal" ><b>📌 '+esc(t.name)+"</b><small>"
     +esc((t.items||[]).map(i=>i.t).join("、"))+'</small></span>'
@@ -306,7 +306,7 @@ function folderCardsHTML(parentId,kind){
    const ids=folderDescIds(f.id),count=alive(data.contacts).filter(c=>ids.has(c.folderId)).length;
    h+='<div class="mm-row contact-folder-row" onclick="'+openFn+"('"+f.id+'\')">'
     +'<span class="draghandle" aria-hidden="true">☰</span><span class="mm-chev" aria-hidden="true">›</span><span class="mm-ico is-folder" role="img" aria-label="フォルダ" title="フォルダ">📁</span>'
-    +(f.color?'<span class="mm-dot" style="background:'+esc(f.color)+'"></span>':"")
+    +(f.color?mmDotHTML(f.color):"")
     +'<span class="mm-main"><span class="mm-name">'+esc(f.name)+'</span></span>'
     +((f.stars||0)?'<span class="mm-stars">'+'★'.repeat(f.stars)+'</span>':"")
     +'<button type="button" class="btn mm-menu-btn" aria-label="メニュー" onclick="event.stopPropagation();openFolderEdit(\''+f.id+'\')">…</button></div>';
@@ -491,7 +491,7 @@ function contactRowHTML(c,showPath){
  return '<div class="swipe-wrap"><div class="swipe-actions"><button type="button" class="swipe-act gray" aria-label="非表示にする" onclick="event.stopPropagation();ui._swipeOpenKey=null;toggleContactFlag(\''+c.id+'\',\'archived\')">非表示</button><button type="button" class="swipe-act red" aria-label="削除する" onclick="event.stopPropagation();ui._swipeOpenKey=null;deleteContact(\''+c.id+'\')">削除</button></div>'
  +'<div class="mm-row contact-row swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'"'+lpAttrs("contact",c.id)+' onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}openContactDetail(\''+c.id+'\')" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'contact\',\''+c.id+'\')" ontouchcancel="rowSwipeCancel(event)">'
   +'<span class="mm-chev" aria-hidden="true"></span><span class="mm-ico" role="img" aria-label="連絡先" title="連絡先">📇</span>'
-  +(c.color?'<span class="mm-dot" style="background:'+esc(c.color)+'"></span>':"")
+  +(c.color?mmDotHTML(c.color):"")
   +'<span class="mm-main"><span class="mm-name">'+esc((c.locked?"［ロック中］":"")+(c.name||"名前なし"))+'</span><span class="mm-meta">'+esc(meta)+'</span></span>'
   +((c.stars||0)?'<span class="mm-stars">'+"★".repeat(c.stars)+"</span>":"")
   +(c.phone?'<a class="btn mm-menu-btn link-center" aria-label="電話する" title="電話する" onclick="event.stopPropagation()" href="tel:'+esc(c.phone.replace(/[^0-9+]/g,""))+'">電話</a>':"")

@@ -167,7 +167,7 @@ function ctTagListHTML(){
  const seen=new Set(VAULT_DEFAULT_TAGS.map(a=>a[0]));
  const extra=[...new Set(data.contacts.flatMap(x=>x.tags||[]))].filter(g=>g&&!seen.has(g)).map(g=>[g,"#007AFF"]);
  const rows=[...VAULT_DEFAULT_TAGS,...extra].map(a=>{const n=data.contacts.filter(x=>!x.deletedAt&&(x.tags||[]).includes(a[0])).length;
-  return '<button type="button" class="vault-pick-row" onclick="ui.ctTab=null;ui.ctQ=decodeURIComponent(\''+vaultEnc(a[0])+'\');render()"><span class="vault-row-icon" style="background:'+a[1]+'">🏷</span><span class="grow"><b>'+esc(a[0])+'</b></span><span class="muted">'+n+'件</span><span>›</span></button>'}).join("");
+  return '<button type="button" class="vault-pick-row" onclick="ui.ctTab=null;ui.ctQ=decodeURIComponent(\''+vaultEnc(a[0])+'\');render()">'+vaultRowIconHTML(a[1],"🏷")+'<span class="grow"><b>'+esc(a[0])+'</b></span><span class="muted">'+n+'件</span><span>›</span></button>'}).join("");
  return '<div class="card vault-list-card ct-list"><div class="vault-head"><h2 class="h2">タグ</h2></div><div class="vault-form-card">'+rows+'</div>'+ctNavHTML()+'</div>';
 }
 function contactsHTML(){

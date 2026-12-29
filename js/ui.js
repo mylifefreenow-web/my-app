@@ -1,3 +1,11 @@
+/* v853: インラインstyle共通化（見た目・色・値は従来どおり。生成箇所の重複を集約） */
+function mmDotHTML(color){return '<span class="mm-dot" style="background:'+esc(color)+'"></span>'}
+function mmColorDotHTML(c,onclick){return '<button type="button" class="mm2-color-dot" aria-label="色'+(c||"なし")+'" style="background:'+(c||"transparent")+'" onclick="'+onclick+'">'+(c?"":"なし")+'</button>'}
+function progressBarHTML(pct,cls,bg,tag){tag=tag||"div";return '<'+tag+' class="'+cls+'"><i style="--p:'+pct+'%'+(bg?';background:'+bg:"")+'"></i></'+tag+'>'}
+function todoCheckHTML(done,color,label,onclick){return '<button type="button" class="todocheck'+(done?" done":"")+'" style="--checkc:'+color+'" aria-label="'+label+'" onclick="'+onclick+'">'+(done?"✓":"")+'</button>'}
+function vaultRowIconHTML(color,icon){return '<span class="vault-row-icon" style="background:'+color+'">'+icon+'</span>'}
+function vaultColorDotHTML(c,on,onclick){return '<button type="button" class="vault-color-dot'+(on?" on":"")+'" style="background:'+c+'" onclick="'+onclick+'"></button>'}
+function homeAppIcoHTML(id,badge){return '<span class="home-app-ico" style="background:'+(IOS_ICON_COLORS[id]||"#8E8E93")+'">'+iosSVG(id,34)+(badge||"")+'</span>'}
 function saveFailureBannerHTML(){
  if(storageOK&&!saveFailed)return "";
  return '<div class="banner error-row" role="alert">'

@@ -212,7 +212,7 @@ function homeAppGridHTML(layout){
    +' onpointerdown="startIconLongPress(&#39;'+x.id+'&#39;,event)" onpointermove="iconLongPressMove(event)" onpointerup="cancelIconLongPress()" onpointerleave="cancelIconLongPress()" onpointercancel="cancelIconLongPress()"'
    +' ontouchend="cancelIconLongPress()" ontouchcancel="cancelIconLongPress()"'
    +' oncontextmenu="event.preventDefault();return false" aria-label="'+esc(app[2])+'">'
-   +'<span class="home-app-ico" style="background:'+(IOS_ICON_COLORS[x.id]||"#8E8E93")+'">'+iosSVG(x.id,34)+badge+'</span>'
+   +homeAppIcoHTML(x.id,badge)
    +'<span class="home-app-label">'+esc(app[2])+'</span>'+(wide?'<span class="home-app-info">タップで開く</span>':"")+'</button>';
  }).join("");
  let sheet="";
@@ -241,7 +241,7 @@ function homeAppGridHTML(layout){
    +'<button type="button" class="btn u-flex1"  onclick="saveFolderName(&#39;'+f.id+'&#39;,true)">名前を削除</button></div>'
    +'<div class="home-app-grid">'
    +f.items.map(id=>{const a=HOME_APPS.find(v=>v[0]===id)||[];
-     return '<button type="button" class="home-app" onclick="ui.folderOpen=null;go(&#39;'+id+'&#39;)"><span class="home-app-ico" style="background:'+(IOS_ICON_COLORS[id]||"#8E8E93")+'">'+iosSVG(id,34)+'</span><span class="home-app-label">'+esc(a[2]||id)+'</span></button>'}).join("")
+     return '<button type="button" class="home-app" onclick="ui.folderOpen=null;go(&#39;'+id+'&#39;)">'+homeAppIcoHTML(id)+'<span class="home-app-label">'+esc(a[2]||id)+'</span></button>'}).join("")
    +'</div>'
    +f.items.map(id=>{const a=HOME_APPS.find(v=>v[0]===id)||[];
      return '<button type="button" class="btn full text-small-wrap" onclick="removeFromFolder(&#39;'+f.id+'&#39;,&#39;'+id+'&#39;)">'+esc(a[2]||id)+'をフォルダから外す</button>'}).join("")

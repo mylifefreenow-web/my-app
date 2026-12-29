@@ -341,7 +341,7 @@ function memoRowHTML(entry,opts){
  const kindLabel=isF?"フォルダ":(item.kind==="list"?"リスト":"メモ");
  h+='<span class="mm-chev" aria-hidden="true">'+(isF?"›":"")+'</span>'
   +'<span class="mm-ico '+(isF?"is-folder":item.kind==="list"?"is-list":"is-note")+'" role="img" aria-label="'+kindLabel+'" title="'+kindLabel+'">'+kindIcon+'</span>';
- if(item.color)h+='<span class="mm-dot" style="background:'+esc(item.color)+'"></span>';
+ if(item.color)h+=mmDotHTML(item.color);
  h+='<span class="mm-main"><span class="mm-name">'+esc(badges+name)+"</span>"
   +(meta?'<span class="mm-meta">'+esc(meta)+"</span>":"")+"</span>";
  const imp=isF?(item.stars||0):noteImportance(item);
