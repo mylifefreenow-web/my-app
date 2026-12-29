@@ -268,6 +268,8 @@ function auditStaticCheck(text){
   fails.push("メモ帳 v836判定: ヘッダーにフォルダ名の見切れ表示が残る／共通ヘッダーの指定が欠けている");
  if(!text.includes("function mmNoteCheckStats(")||!text.includes("function mmDateGroupedHTML(")||!text.includes("mm2-sample-row")||!text.includes("mm2-top-icons")||!text.includes("mm2-unchecked")||!text.includes("mmDateGroupedHTML(all)")||!__cssFlat.includes(".mm2-top-icons{display:flex")||!__cssFlat.includes(".mm2-row-side.mm2-badge-fav{color:var(--pal-d70015)}"))
   fails.push("メモ帳 v837判定: すべてのメモ一覧がサンプルに揃っていない作り");
+ if(!text.includes("function mmClassifyHTML(")||!text.includes("mmClassifyHTML(x)")||!text.includes("フォルダ・タグ・お気に入り")||text.includes("mm2-classify>"+"summary")||!__cssFlat.includes(".mm2-popover.mm2-classify-card{padding:4px12px12px}")||!text.includes("ui.mmEdit.folderId")||!text.includes("ui.mmEdit.tags"))
+  fails.push("メモ帳 v838判定: 分類が本文下にくっついている／…メニューのカード群でない作り");
  if(__memoSeg&&/\bprompt\s*\(/.test(__memoSeg))
   fails.push("メモ帳 フォルダ作成等にpromptが残っている（シート入力にすること）");
  if(__memoSeg&&!(__memoSeg.includes("folderCreateSheetHTML")&&__memoSeg.includes("folder-create-name")))

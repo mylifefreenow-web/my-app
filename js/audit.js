@@ -301,7 +301,7 @@ async function auditRealCheck(){
    /* メモ帳91〜96の実動作判定（93検索タブ・94フォルダ作成シート・95往復・96バックアップ照合）。
       監査専用データのまま、描画だけ本物に戻して作成→保存→再表示→ゴミ箱→復元を通す。
       保存(save)は止めたままなので本物の保存領域は触らない。 */
-   const __mmUiSave={tab:tab,mmTab:ui.mmTab,mmQ:ui.mmQ,_mmSavedQ:ui._mmSavedQ,mmTag:ui.mmTag,noteFolderId:ui.noteFolderId,mmEdit:ui.mmEdit,folderCreate:ui.folderCreate,mmSelect:ui.mmSelect,mmSel:ui.mmSel,mmTrashView:ui.mmTrashView};
+   const __mmUiSave={tab:tab,mmTab:ui.mmTab,mmQ:ui.mmQ,_mmSavedQ:ui._mmSavedQ,mmTag:ui.mmTag,noteFolderId:ui.noteFolderId,mmEdit:ui.mmEdit,folderCreate:ui.folderCreate,mmSelect:ui.mmSelect,mmSel:ui.mmSel,mmTrashView:ui.mmTrashView,mmEditMenu:ui.mmEditMenu};
    try{
     data=test;render=__orig2.render;tab="memo";
     ui.mmTab="overview";ui.noteFolderId="";ui.mmEdit=null;ui.folderCreate=null;ui.mmSelect=false;ui.mmSel={};
@@ -322,6 +322,8 @@ async function auditRealCheck(){
      "フォルダ="+( __folder?__folder.id:"なし"));
     /* 95: 作成→自動保存→再表示→ゴミ箱→復元の往復 */
     mmNew();
+    /* v838: 分類は…メニューの中。開いてからフォルダを選ぶ（描画後に要素を取り直す） */
+    ui.mmEditMenu=true;render();
     const __titleEl=document.getElementById("mm2-title"),__bodyEl=document.getElementById("mm-body"),__folderEl=document.getElementById("mm-folder");
     if(__titleEl)__titleEl.value="監査往復メモ91";
     if(__bodyEl)__bodyEl.textContent="往復本文91";
@@ -358,7 +360,7 @@ async function auditRealCheck(){
    finally{
     render=()=>{};tab=__mmUiSave.tab;ui.mmTab=__mmUiSave.mmTab;ui.mmQ=__mmUiSave.mmQ;ui._mmSavedQ=__mmUiSave._mmSavedQ;
     ui.mmTag=__mmUiSave.mmTag;ui.noteFolderId=__mmUiSave.noteFolderId;ui.mmEdit=__mmUiSave.mmEdit;
-    ui.folderCreate=__mmUiSave.folderCreate;ui.mmSelect=__mmUiSave.mmSelect;ui.mmSel=__mmUiSave.mmSel;ui.mmTrashView=__mmUiSave.mmTrashView;
+    ui.folderCreate=__mmUiSave.folderCreate;ui.mmSelect=__mmUiSave.mmSelect;ui.mmSel=__mmUiSave.mmSel;ui.mmTrashView=__mmUiSave.mmTrashView;ui.mmEditMenu=__mmUiSave.mmEditMenu;
    }
    data=test;
   }finally{
@@ -1719,7 +1721,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   if(!String(mmRowHTML).includes('mm2-meta-sub'))
    fails.push('メモ帳 プレビュー判定: フォルダ名が省略で消える作り');
   /* v816→v836: フォルダ移動は編集中データへ反映（ヘッダー表示は削除） */
-  if(typeof mmSyncEditFolderLabel!=='function'||!String(mmEditHTML).includes('mmSyncEditFolderLabel(this.value)'))
+  if(typeof mmSyncEditFolderLabel!=='function'||!String(mmClassifyHTML).includes('mmSyncEditFolderLabel(this.value)'))
    fails.push('メモ帳 フォルダ表示判定: 移動直後に編集中データが古いままになる作り');
   /* v817: …削除・ゴミ箱一括完全削除・子フォルダ件数・概要でフォルダから出る判定 */
   if(!String(memoMenuHTML).includes("メモを削除（ゴミ箱へ）")||String(memoMenuHTML).includes("削除は一覧で左へスワイプ"))
@@ -1774,7 +1776,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    fails.push('メモ帳 右端詳細判定: フォルダ・メモ右端の…が残っている作り');
   /* v829: タイトル下1スクロール・本文枠を固定高で狭くしない・書式バーはキーボード直上・フッターは隠す */
   const __editSrc=String(mmEditHTML);
-  if(!__cssFlat.includes('html.kb-open.mm2-edit-foot{display:none}')||!__cssFlat.includes('.mm-edit-scroll-region{flex:1;min-height:0;overflow-y:auto')||!__cssFlat.includes('html.kb-open.mm-edit-scroll-region{padding-bottom:calc(var(--kb-h,0px)+72px)')||!__cssFlat.includes('.mm2-edit.mm2-body{field-sizing:content;height:auto;min-height:38dvh;max-height:none;overflow:hidden')||__cssFlat.includes('.mm2-body-wrap{flex:1;min-height:180px')||!__cssFlat.includes('html.kb-open.mm2-edit.mm2-tools{position:fixed')||!__cssFlat.includes('bottom:calc(var(--kb-h,0px)+6px)')||!__cssFlat.includes('html.kb-openbody:has(.mm2-edit).nav')||!__cssFlat.includes('display:none}')||typeof mmBodyGrow!=='function'||!__editSrc.includes('mm-edit-scroll-region')||!(__editSrc.indexOf('mm-body')<__editSrc.indexOf('mm2-wordcount')&&__editSrc.indexOf('mm2-wordcount')<__editSrc.indexOf('mm2-savestate')&&__editSrc.indexOf('mm2-savestate')<__editSrc.indexOf('mm2-classify'))||!String(noteEditorHTML).includes('mm-editor-scroll mm-edit-scroll-region')||!String(mmEditHTML).includes('mmToolbarHTML()')||!String(noteEditorHTML).includes('mmToolbarHTML(true)')||typeof mmToolAction!=='function'||!String(mmToolbarHTML).includes('data-tool')||String(mmToolbarHTML).includes('取り消し線'))
+  if(!__cssFlat.includes('html.kb-open.mm2-edit-foot{display:none}')||!__cssFlat.includes('.mm-edit-scroll-region{flex:1;min-height:0;overflow-y:auto')||!__cssFlat.includes('html.kb-open.mm-edit-scroll-region{padding-bottom:calc(var(--kb-h,0px)+72px)')||!__cssFlat.includes('.mm2-edit.mm2-body{field-sizing:content;height:auto;min-height:38dvh;max-height:none;overflow:hidden')||__cssFlat.includes('.mm2-body-wrap{flex:1;min-height:180px')||!__cssFlat.includes('html.kb-open.mm2-edit.mm2-tools{position:fixed')||!__cssFlat.includes('bottom:calc(var(--kb-h,0px)+6px)')||!__cssFlat.includes('html.kb-openbody:has(.mm2-edit).nav')||!__cssFlat.includes('display:none}')||typeof mmBodyGrow!=='function'||!__editSrc.includes('mm-edit-scroll-region')||!(__editSrc.indexOf('mm-body')<__editSrc.indexOf('mm2-wordcount')&&__editSrc.indexOf('mm2-wordcount')<__editSrc.indexOf('mm2-savestate'))||!String(noteEditorHTML).includes('mm-editor-scroll mm-edit-scroll-region')||!String(mmEditHTML).includes('mmToolbarHTML()')||!String(noteEditorHTML).includes('mmToolbarHTML(true)')||typeof mmToolAction!=='function'||!String(mmToolbarHTML).includes('data-tool')||String(mmToolbarHTML).includes('取り消し線'))
    fails.push('メモ帳 入力スペース判定: タイトル下1スクロール（本文→文字数・自動保存→分類）・bottom paddingだけキーボード分・書式バー直上固定・フッター非表示・旧編集共通化の指定が欠けている');
   if(!String(mmEditMenuHTML).includes('mm2-popover')||!String(mmEditMenuHTML).includes('mm2-menu-label')||!__cssFlat.includes('.mm2-popover-wrap{align-items:flex-start;justify-content:flex-end')||!__cssFlat.includes('.mm2-popover.mm2-color-row{flex-wrap:nowrap')||!__cssFlat.includes('.mm2-popover.mm2-menu-delete{color:var(--pal-d70015)}'))
    fails.push('メモ帳 ポップオーバー判定: 右上フローティング・左テキスト右アイコン・色1行・ゴミ箱赤字独立の指定が欠けている');
@@ -1808,6 +1810,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v837: すべてのメモ一覧サンプル判定 */
   if(typeof mmNoteCheckStats!=='function'||typeof mmNoteExcerpt!=='function'||typeof mmTypeIconHTML!=='function'||typeof mmDateGroupedHTML!=='function'||typeof mmDateGroupLabel!=='function'||!String(mmRowHTML).includes('mm2-sample-row')||!String(mmRowHTML).includes('mmTypeIconHTML(x)')||!String(mmTypeIconHTML).includes('mm2-type-icon')||!String(mmRowHTML).includes('mm2-row-side')||!String(mmRowHTML).includes('mm2-unchecked')||!String(mmRowHTML).includes('mm2-badge-fav')||!String(mmRowHTML).includes('mmDateLabel')||!String(mmHeadHTML).includes('mm2-top-icons')||!String(mmHeadHTML).includes('mm2-select-icon')||!String(mmHeadHTML).includes('mm2-view-icon')||!String(memoHTML).includes('mmDateGroupedHTML(all)')||!String(memoHTML).includes('mmSectionHTML("フォルダ"')||!__cssFlat.includes('.mm2-top-icons{display:flex;align-items:center;gap:2px;flex:none}')||!__cssFlat.includes('.mm2-row-side.mm2-badge-fav{color:var(--pal-d70015)}')||!__cssFlat.includes('.mm2-unchecked{flex:none'))
    fails.push('メモ帳 v837判定: すべてのメモ一覧がサンプル（赤♥・右上アイコン群・日付見出し＋フォルダ・抜粋時刻・左種別・未完了件数・共通化）に揃っていない作り');
+  /* v838: 分類を本文下から…メニューのカード群へ（他と合わせる）判定 */
+  if(String(mmEditHTML).includes('mm2-classify')||String(mmEditHTML).includes('mm-'+'folder')||typeof mmClassifyHTML!=='function'||!String(mmEditMenuHTML).includes('mmClassifyHTML(x)')||!String(mmClassifyHTML).includes('フォルダ・タグ・お気に入り')||!String(mmClassifyHTML).includes('mm-'+'folder')||!String(mmClassifyHTML).includes('mm-'+'tags')||!String(mmReadForm).includes('ui.mmEdit.folderId')||!String(mmReadForm).includes('ui.mmEdit.tags')||__cssFlat.includes('.mm2-classify>'+'summary')||!__cssFlat.includes('.mm2-popover.mm2-classify-card{padding:4px12px12px}'))
+   fails.push('メモ帳 v838判定: フォルダ・タグ・お気に入りが本文下にくっついている／…メニューのカード群でない／閉じた時の分類保持がない作り');
   /* v822: 専用設定ページ左揃え判定（共通ボタンの中央寄せが残らない） */
   if(!__cssFlat.includes('.mm2-edit-menu-item{width:100%;min-height:52px;justify-content:flex-start;text-align:left}')||!__cssFlat.includes('.mm2-settings.btn{justify-content:flex-start;text-align:left}')||!String(mmSettingsHTML).includes('mm2-settings'))
    fails.push('メモ帳 設定左揃え判定: 専用設定ページの項目が左揃えでない作り');

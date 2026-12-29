@@ -1444,7 +1444,6 @@ function mmSyncEditFolderLabel(fid){
 function mmEditHTML(){
  const x=ui.mmEdit;
  const _live=x.id?byId(data.notes,x.id):null;const _fid=_live?_live.folderId:x.folderId;if(_live&&x.folderId!==_fid)x.folderId=_fid;
- const opts='<option value="">なし</option>'+aliveFolders("memo").map(f=>'<option value="'+f.id+'"'+((x.folderId||"")===f.id?" selected":"")+'>'+esc(folderPath(f.id))+'</option>').join("");
  const bodyText=x.body||htmlToText(x.html||"");
  const chars=bodyText.length;
  const words=(bodyText.trim().match(/\S+/g)||[]).length;
@@ -1470,16 +1469,7 @@ function mmEditHTML(){
   +(ui.mmLinkOpen?'<div class="vault-form-card mm2-linkbox"><label class="vault-field"><span>リンクにする文字（空でも可）</span><input id="mm-link-label" placeholder="例：公式サイト"></label>'
    +'<label class="vault-field"><span>リンク先URL</span><input id="mm-link-url" type="url" inputmode="url" placeholder="https://example.com" onkeydown="if(event.key===\'Enter\')mmInsertLink()"></label>'
    +'<button type="button" class="btn add-row-btn" onclick="mmInsertLink()">リンクを本文に入れる</button></div>':"")
-  /* 分類は折りたたんで本文を広く使う（Folino） */
-  +'<details class="mm2-classify"><summary>フォルダ・タグ・お気に入り</summary><div class="vault-form-card">'
-  +'<label class="vault-field"><span>フォルダ</span><select id="mm-folder" onchange="mmSyncEditFolderLabel(this.value);mmAutosave()">'+opts+'</select></label>'
-  +'<button type="button" class="btn add-row-btn mm2-new-folder" onclick="mmAddFolder(true)">📁 フォルダを作成して選ぶ</button>'
-  +'<label class="vault-field"><span>タグ</span><input id="mm-tags" placeholder="スペースかカンマ区切り（空白入りは「買い物 メモ」）" value="'+esc(mmFormatTags(x.tags))+'" oninput="mmAutosave()"></label>'
-  +'<label class="vault-row"><span class="grow">♥ お気に入り（お気に入りタブに集まる）</span><input type="checkbox" id="mm-fav"'+(mmFavLive(x)?" checked":"")+' onchange="mmSyncFav(this.checked);mmAutosave()"></label>'
-  +'<label class="vault-row"><span class="grow">📌 ピン留め（概要の上に固定）</span><input type="checkbox" id="mm-pin"'+(x.pinned?" checked":"")+' onchange="mmAutosave()"></label>'
-  +'<label class="vault-field"><span>★ 重要度（♥お気に入りとは別・付け外しで変わりません）</span><select id="mm-stars" onchange="mmAutosave()">'
-  +[0,1,2,3,4,5].map(v=>'<option value="'+v+'"'+(((x.stars||0)===v)?" selected":"")+'>'+(v?"★".repeat(v)+"（"+v+"／5）":"★なし（0／5）")+'</option>').join("")+'</select></label>'
-  +'</div></details>'
+  /* v838: フォルダ・タグ・お気に入りは本文下にくっつけず、他と同じ…メニューのカード群へ */
   /* v812: 作成/更新・コピー・ゴミ箱は表面に出さず…の中（詳細/コピー/ゴミ箱）へ */
   +'</div>'
   +mmToolbarHTML()
@@ -1501,6 +1491,19 @@ function mmEditSearchNext(){
  b.focus();
  const r=document.createRange();r.setStart(found.node,found.i);r.setEnd(found.node,found.i+q.length);
  const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);window._mmSavedRange=r.cloneRange();
+}
+/* v838: 分類は…メニューのカード群に置く（本文下にくっつけない・他画面と共通の置き場所） */
+function mmClassifyHTML(x){
+ const opts='<option value="">なし</option>'+aliveFolders("memo").map(f=>'<option value="'+f.id+'"'+((x.folderId||"")===f.id?" selected":"")+'>'+esc(folderPath(f.id))+'</option>').join("");
+ return '<div class="mm2-menu-group mm2-classify-group"><div class="mm-sec">📁 フォルダ・タグ・お気に入り</div><div class="mm2-classify-card">'
+  +'<label class="vault-field"><span>フォルダ</span><select id="mm-folder" onchange="mmSyncEditFolderLabel(this.value);mmAutosave()">'+opts+'</select></label>'
+  +'<button type="button" class="btn add-row-btn mm2-new-folder" onclick="mmAddFolder(true)">📁 フォルダを作成して選ぶ</button>'
+  +'<label class="vault-field"><span>タグ</span><input id="mm-tags" placeholder="スペースかカンマ区切り（空白入りは「買い物 メモ」）" value="'+esc(mmFormatTags(x.tags))+'" oninput="mmAutosave()"></label>'
+  +'<label class="vault-row"><span class="grow">♥ お気に入り（お気に入りタブに集まる）</span><input type="checkbox" id="mm-fav"'+(mmFavLive(x)?" checked":"")+' onchange="mmSyncFav(this.checked);mmAutosave()"></label>'
+  +'<label class="vault-row"><span class="grow">📌 ピン留め（概要の上に固定）</span><input type="checkbox" id="mm-pin"'+(x.pinned?" checked":"")+' onchange="mmAutosave()"></label>'
+  +'<label class="vault-field"><span>★ 重要度（♥お気に入りとは別）</span><select id="mm-stars" onchange="mmAutosave()">'
+  +[0,1,2,3,4,5].map(v=>'<option value="'+v+'"'+(((x.stars||0)===v)?" selected":"")+'>'+(v?"★".repeat(v)+"（"+v+"／5）":"★なし（0／5）")+'</option>').join("")+'</select></label>'
+  +'</div></div>';
 }
 function mmEditMenuHTML(){
  const x=ui.mmEdit||{};const id=x.id||"";
@@ -1524,6 +1527,7 @@ function mmEditMenuHTML(){
   +item("☑","チェックリストに変換","mmEditToChecklist()")
   +item("📷","画像をテキスト化（OCR）","mmOcrOpen('new')")
   +'</div>'
+  +mmClassifyHTML(x)
   +'<div class="mm2-menu-group">'
   +'<div class="mm-sec">🎨 色</div><div class="mm2-color-row">'
   +["#30d158","#ff9500","#0062cc","#dc2626","#e8b34b","#5a5a5e",""].map(c=>'<button type="button" class="mm2-color-dot" aria-label="色'+(c||"なし")+'" style="background:'+(c||"transparent")+'" onclick="mmEditColor(\''+c+'\')">'+(c?"":"なし")+'</button>').join("")
@@ -1924,12 +1928,14 @@ function mmEdit(id){
 function mmReadForm(){
  const t=document.getElementById("mm2-title"),b=document.getElementById("mm-body");
  if(!t||!b||!ui.mmEdit)return null;
- const fav=document.getElementById("mm-fav").checked;
- const pin=document.getElementById("mm-pin").checked;
+ /* v838: 分類は…メニューの中。閉じている時は編集中データの分類を保持する */
+ const _favEl=document.getElementById("mm-fav"),_pinEl=document.getElementById("mm-pin"),_folderEl=document.getElementById("mm-folder"),_tagsEl=document.getElementById("mm-tags"),_starsEl=document.getElementById("mm-stars");
+ const fav=_favEl?_favEl.checked:!!ui.mmEdit.fav;
+ const pin=_pinEl?_pinEl.checked:!!ui.mmEdit.pinned;
  return {id:ui.mmEdit.id||"",title:t.value.trim(),body:mmBodyText(b),html:sanitizeHTML(b.innerHTML||"").replace(/<img[^>]*>/g,""),
-  folderId:document.getElementById("mm-folder").value,
-  tags:mmParseTags(document.getElementById("mm-tags").value),
-  pinned:pin,fav:fav,stars:Math.max(0,Math.min(5,Number(document.getElementById("mm-stars").value)||0))};
+  folderId:_folderEl?_folderEl.value:(ui.mmEdit.folderId||""),
+  tags:_tagsEl?mmParseTags(_tagsEl.value):(ui.mmEdit.tags||[]),
+  pinned:pin,fav:fav,stars:_starsEl?Math.max(0,Math.min(5,Number(_starsEl.value)||0)):(ui.mmEdit.stars||0)};
 }
 function mmSetSaveState(text,kind){
  ui.mmSaveState=text;
