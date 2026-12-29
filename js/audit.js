@@ -9,7 +9,7 @@ function auditHTML(){
  h+='<div class="card"><button type="button" class="btn full" onclick="showTapLog()">タップ記録を見る</button></div><div class="card"><h2 class="h2">自動監査</h2><p class="muted">基準指紋 '+auditCriteriaFingerprint()+'（想定 '+AUDIT_CRITERIA_FINGERPRINT_EXPECTED+'）</p><button type="button" class="btn primary full u-mt8" '+_dis+' onclick="autoAuditCombined()">'+(ui._auditRunning?'自動監査実行中…':'自動監査フル開始')+'</button><p class="muted">全検査を実行し、公開前ゲート判定を出します。本物データは触りません</p><p class="muted">CSS整理の進捗：未使用CSS 0件／直書きカラー上限98／important上限31／インラインstyle上限30。ファイル分割：index・css2・js29ファイル（分割完了）。ゴールは増やさず、減らしたら上限も下げること</p>'
  +(ui._auditRunning&&ui._auditProgress?(()=>{const _ap=ui._auditProgress,_rem=Math.max(0,_ap.total-_ap.step+(_ap.step>0?1:0)),_el=_ap.startedAt?Date.now()-_ap.startedAt:0,_est=(_ap.prevMs&&_ap.startedAt)?(_ap.prevMs-_el>0?'推定残り約'+Math.ceil((_ap.prevMs-_el)/1000)+'秒（前回の実行時間からの目安）':'まもなく完了（推定を超えています）'):'前回記録がないため残り秒数は未推定（目安なし）・経過'+Math.floor(_el/1000)+'秒',_pct=_ap.prevMs?Math.min(99,Math.max(0,_el/_ap.prevMs*100)):(_ap.step>0?(_ap.step-0.5)/_ap.total*100:0);return '<p class="audit-line warn" role="status">検査中（'+_ap.step+'/'+_ap.total+'）：'+esc(_ap.label)+'<br>あと'+_rem+'段階（実行中を含む）・<span id="audit-est-text">'+_est+'</span></p><div class="audit-progress-track" id="audit-progress-track" role="progressbar" aria-label="監査の進み具合" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(_pct)+'"><div class="audit-progress-fill" id="audit-progress-fill" data-step="'+_ap.step+'"></div></div>'})():'')
  +(ui.auditGate?('<p>公開前ゲート：<b>'+esc(ui.auditGate.verdict)+'</b>'+(ui.auditGate.stopReasons.length?' 停止理由：'+esc(ui.auditGate.stopReasons.join(' / ')):'')+(ui.auditGate.warnings.length?' 警告'+ui.auditGate.warnings.length+'件':'')+'</p>'):'')
- +(ui.auditLevels?('<h3 class="h3">今すぐ直す '+(ui.auditLevels.filter(x=>x.lv>=5).length)+'件／後回しでいい '+(ui.auditLevels.filter(x=>x.lv<=3).length)+'件</h3>'+ui.auditLevels.slice(0,5).map(x=>'<p class="audit-line"><span class="lv-badge lv'+x.lv+'">Lv.'+x.lv+'</span> '+esc(x.text)+'<br><small>'+esc(x.fix)+'</small></p>').join('')):'')+(_sum?('<h3 class="h3">結果の要約（コピー前）</h3><p>'+esc(_sum.at)+'／'+esc(_sum.version)+'／全文'+_sum.chars+'文字</p><p>FAIL合計'+_sum.fail+'件／警告'+_sum.warn+'件／前回との差分：'+(_sum.prevFail==null?'前回なし':('FAIL '+_sum.prevFail+'→'+_sum.fail+'（'+(_sum.diff>0?'+':'')+_sum.diff+'）'))+'</p><div><button type="button" class="btn u-mt8" '+_dis+' onclick="auditFilterSet(\'all\')">全部</button> <button type="button" class="btn u-mt8" '+_dis+' onclick="auditFilterSet(\'fail\')">FAILのみ</button></div>'+_sum.lines.filter(x=>_flt!=='fail'||x.kind==='fail').map(x=>'<p class="audit-line '+x.kind+'">'+(x.kind==='fail'?'FAIL ':x.kind==='warn'?'警告 ':'合格 ')+esc(x.text)+'</p>').join('')+(_flt==='fail'&&!_sum.lines.some(x=>x.kind==='fail')?'<p class="audit-line pass">FAILはありません</p>':'')):'')
+ +(ui.auditLevels?('<h3 class="h3">今すぐ直す '+(ui.auditLevels.filter(x=>x.lv>=5).length)+'件／後回しでいい '+(ui.auditLevels.filter(x=>x.lv<=3).length)+'件</h3>'+ui.auditLevels.slice(0,5).map(x=>'<p class="audit-line"><span class="lv-badge lv'+x.lv+'">Lv.'+x.lv+'</span> '+esc(x.text)+'<br><small>'+esc(x.fix)+'</small></p>').join('')):'')+(_sum?('<h3 class="h3">結果の要約（コピー前）</h3><p>'+esc(_sum.at)+'／'+esc(_sum.version)+'／全文'+_sum.chars+'文字</p><p>FAIL合計'+_sum.fail+'件／警告'+_sum.warn+'件／注記'+(_sum.note||0)+'件／前回との差分：'+(_sum.prevFail==null?'前回なし':('FAIL '+_sum.prevFail+'→'+_sum.fail+'（'+(_sum.diff>0?'+':'')+_sum.diff+'）'))+'</p><div><button type="button" class="btn u-mt8" '+_dis+' onclick="auditFilterSet(\'all\')">全部</button> <button type="button" class="btn u-mt8" '+_dis+' onclick="auditFilterSet(\'fail\')">FAILのみ</button></div>'+_sum.lines.filter(x=>_flt!=='fail'||x.kind==='fail').map(x=>'<p class="audit-line '+x.kind+'">'+(x.kind==='fail'?'FAIL ':x.kind==='warn'?'警告 ':'合格 ')+esc(x.text)+'</p>').join('')+(_flt==='fail'&&!_sum.lines.some(x=>x.kind==='fail')?'<p class="audit-line pass">FAILはありません</p>':'')):'')
  +'<button type="button" class="btn full u-mt8" '+_dis+' onclick="copyLastAudit()">結果コピー</button></div>';
  h+='<details class="acc"><summary>ルール・監査条件の一覧（畳んであります）</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyAll()">詳しい検査をコピーしてモコに投げる</button>'+AUDIT_ADVICE_CATS.map(c=>'<details class="acc"><summary>'+esc(c)+'</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\''+c+'\')">'+esc(c)+'をコピー</button><ul>'+auditAdviceItems(r).filter(x=>x.cat===c).map(x=>'<li>'+esc(x.text)+'</li>').join('')+'</ul></div></details>').join('')+'</div></details>';
  h+='<details class="acc"><summary>監査室の取説</summary><div class="inner"><ol><li>自動監査フル開始を押す</li><li>公開前ゲート判定を見る</li><li>結果コピーしてモコに投げる</li></ol></div></details>';
@@ -35,8 +35,8 @@ let __wakeLock=null,__autoAuditLog=[],__lastAuditText=(()=>{try{return localStor
    買い物メモ連携の不正入力検査9件追加で現実パターン248→257（負金額・0円・小数・不正日付・存在しない日付・明細なし・batchIdなし・null混入・同一batchId）
    v10.40.365で文字大の測定を主要5画面から全26画面＋ドックタブへ拡大し、機械チェック89→111画面。
    基準指紋はこの件数変更のみで変わる（緩める変更ではない） */
-const AUDIT_CRITERIA=Object.freeze({contrastText:4.5,contrastLarge:3,contrastIcon:3,tapMin:44,fontMin:16,cardGapMin:7.5,cardGapMax:32,lint:Object.freeze({cssColor:98,important:31,inline:30,zIndex:47,fixedAbsolute:49}),counts:Object.freeze({money:10,real:53,mechScreens:102,tutorial:21,realPatterns:274})});
-const AUDIT_CRITERIA_FINGERPRINT_EXPECTED="3e2fec85-277"; /* v10.40.873: Lint実数important40→31・inline31→30のため上限54→31・31→30へ下げた（旧7f17d05b-277。緩める変更ではなく締める変更。他の基準値は不変）。v10.40.853: インラインstyle共通化で実数46→31件のため上限34→31へ下げた（旧36c69290-277。緩める変更ではなく締める変更。他の基準値は不変）。v10.40.766: 保管庫チェック追加で実動作52→53（旧b83fe5dd-277、想定指紋の更新漏れをv796監査で修正。基準値の緩和ではなく検査追加に伴う件数変更）。v10.40.700: パスワード保管庫追加で機械99→102画面（旧22480a9a-276）。v10.40.695: かんたん入力削除で機械102→99画面・実動作53→52・現実282→274（旧7a68e1ad-277）。v10.40.692: 読み上げ・体調睡眠削除で機械114→102画面・現実294→282（旧614bae9f-277）。緩める変更ではなく機能削除に伴う件数変更。v10.40.423: CSS整理で実数が直書きカラー121・important56まで下がったため上限122→121、57→56（旧fe0b4eb8-277）。Lint上限を下げるのみで緩める変更ではない。他の基準値は不変 */
+const AUDIT_CRITERIA=Object.freeze({contrastText:4.5,contrastLarge:3,contrastIcon:3,tapMin:44,fontMin:16,cardGapMin:7.5,cardGapMax:32,lint:Object.freeze({cssColor:98,important:31,inline:30,zIndex:47,fixedAbsolute:49}),counts:Object.freeze({money:10,real:53,mechScreens:102,tutorial:21,realPatterns:273})});
+const AUDIT_CRITERIA_FINGERPRINT_EXPECTED="5b551eb0-277"; /* v10.40.888: 現実パターンの「内訳（実数）」自己確認を合格件数から外し基準274→273（指紋3e2fec85-277→5b551eb0-277。検査を減らす変更ではなく、分類ごとの想定件数より減ったらFAIL・内訳合計と表示件数の不一致もFAILにする締める変更）。v10.40.873: Lint実数important40→31・inline31→30のため上限54→31・31→30へ下げた（旧7f17d05b-277。緩める変更ではなく締める変更。他の基準値は不変）。v10.40.853: インラインstyle共通化で実数46→31件のため上限34→31へ下げた（旧36c69290-277。緩める変更ではなく締める変更。他の基準値は不変）。v10.40.766: 保管庫チェック追加で実動作52→53（旧b83fe5dd-277、想定指紋の更新漏れをv796監査で修正。基準値の緩和ではなく検査追加に伴う件数変更）。v10.40.700: パスワード保管庫追加で機械99→102画面（旧22480a9a-276）。v10.40.695: かんたん入力削除で機械102→99画面・実動作53→52・現実282→274（旧7a68e1ad-277）。v10.40.692: 読み上げ・体調睡眠削除で機械114→102画面・現実294→282（旧614bae9f-277）。緩める変更ではなく機能削除に伴う件数変更。v10.40.423: CSS整理で実数が直書きカラー121・important56まで下がったため上限122→121、57→56（旧fe0b4eb8-277）。Lint上限を下げるのみで緩める変更ではない。他の基準値は不変 */
 function auditCriteriaFingerprint(c){const t=JSON.stringify(c||AUDIT_CRITERIA);let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")+"-"+t.length}
 const AUDIT_LINT_BASELINE=AUDIT_CRITERIA.lint;
 /* 重複IDの既知例外（理由付き）。ここにない静的重複IDはFAIL */
@@ -406,6 +406,18 @@ async function auditRealCheck(){
  return ui.auditReal;
 }
 
+/* 現実パターンの分類ごとの想定件数（v10.40.888）。
+   「内訳（実数）」のような自己確認を合格件数に数えない代わりに、
+   分類ごとの件数が想定より減ったらFAILにする。内訳合計と表示件数の不一致もFAIL。
+   検査を増減する時は、ここ・AUDIT_CRITERIA.counts.realPatterns・指紋を理由付きでそろえること。 */
+const AUDIT_REAL200_EXPECTED=Object.freeze({"お金":42,"予定":25,"食事":17,"健康":18,"メモ":10,"連絡帳":9,"買い物":18,"アラート":13,"ホーム":5,"設定":10,"保存":51,"検索":7,"予測不能":17,"追加分":30,"全体":1});
+function auditReal200CountViolations(cats,total,expected){
+ const exp=expected||AUDIT_REAL200_EXPECTED;const violations=[];
+ for(const cat of Object.keys(exp)){const actual=(cats&&cats[cat])?cats[cat].total:0;if(actual<exp[cat])violations.push(cat+" "+actual+"/"+exp[cat]+"件に減少")}
+ const breakdownTotal=Object.keys(cats||{}).reduce((a,k)=>a+((cats[k]&&cats[k].total)||0),0);
+ if(breakdownTotal!==total)violations.push("内訳合計"+breakdownTotal+"件と表示件数"+total+"件が不一致");
+ return violations;
+}
 /* 現実パターン監査（追加200件超）:
    全カテゴリで「できてはいけないことができてしまう」「消える・戻らない・二重になる」
    「入口・順番・異常入力で結果が違う」を、監査専用データで実行する。
@@ -1178,9 +1190,12 @@ async function auditReal200Check(){
  data=real;
  const hashAfter=auditDataHash(real);
  add("全体","本物データ不変",hashBefore===hashAfter&&data===real,"hash "+hashBefore+" -> "+hashAfter);
- const cats={};for(const x of results){cats[x.cat]=cats[x.cat]||{pass:0,fail:0,total:0};cats[x.cat].total++;if(x.ok)cats[x.cat].pass++;else cats[x.cat].fail++}
+ const countCats=()=>{const c={};for(const x of results){c[x.cat]=c[x.cat]||{pass:0,fail:0,total:0};c[x.cat].total++;if(x.ok)c[x.cat].pass++;else c[x.cat].fail++}return c};
+ /* 件数照合そのものは合格件数に数えない。違反した時だけFAILとして1件出す */
+ const __countViolations=auditReal200CountViolations(countCats(),results.length);
+ if(__countViolations.length)add("全体","件数照合",false,__countViolations.join("／"));
+ const cats=countCats();
  const breakdown=Object.keys(cats).map(k=>k+cats[k].pass+"/"+cats[k].total).join("・");
- add("全体","内訳（実数）",results.length>=200,breakdown+" 合計"+(results.length+1)+"件");
  const pass=results.filter(x=>x.ok).length;
  ui.auditReal200={at:new Date().toLocaleString("ja-JP"),results:results,pass:pass,fail:results.length-pass,cats:cats,breakdown:breakdown};
  render();
@@ -1368,8 +1383,8 @@ async function auditTutorialCheck(){
 }
 
 async function mechCheck(silent){auditDialogGuardStart();try{return await mechCheckInner(silent)}finally{auditDialogGuardEnd()}}
-async function mechCheckInner(silent){/* 全画面+シート+夜モード。コントラスト通常4.5/大きな文字3、タップ44px、文字16px。既知警告: ウィジェット文言・静的Lintは運用記録として残す */
- const fails=[],warns=[];let checked=0,btnBad=0,tapExempt=0,fontExempt=0;const uniq=new Set();
+async function mechCheckInner(silent){/* 全画面+シート+夜モード。コントラスト通常4.5/大きな文字3、タップ44px、文字16px。判定範囲などの注意書きは注記（notes）、未測定のような本物の警告だけ警告（warns）に分ける */
+ const fails=[],warns=[],notes=[];let checked=0,btnBad=0,tapExempt=0,fontExempt=0;const uniq=new Set();
  const lum=c=>{const srgb=String(c).includes('srgb');const m=String(c).match(/[\d.]+/g);if(!m)return null;const v=m.slice(0,3).map(x=>{x=srgb?+x:+x/255;return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4)});return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]};
  const wait=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)));
  /* views定義の全キー（render内のviewsと一致させること） */
@@ -1680,10 +1695,10 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   root.dataset.font=_fontScale==='normal'?'normal':'large';root.dataset.fontLevel=_fontScale;
   applyNightTheme();applyDisplayPrefs();applyFontScale();
  }
- if(wasDark)warns.push('監査開始時は夜モードでしたが、通常表示は明るく固定して測定しました');
- warns.push('[参考] コントラスト基準: 通常文字4.5、大きな文字（24px以上、または太字18.66px以上）3、アイコンのみ3（色見本ボタンは対象外）');
- {const __valid=new Set([...screens,'apps','settings2','memotodo']);const __seen=[...(window.__goSeen||[])];const __bad=__seen.filter(x=>!__valid.has(x));if(__bad.length)fails.push('動的遷移先が存在しない: '+__bad.join('、'));warns.push('動的遷移の実行時照合: 実行中に記録した遷移先'+__seen.length+'種を照合（動的遷移先は静的検査で全件分類済み、go入口でも行き先を検証）')}
- warns.push('[参考] タップ領域の例外 '+tapExempt+'件（チェック/ラジオ・スライダー）、文字サイズの例外 '+fontExempt+'件（バッジ数字）。文字サイズは現在の設定＋文字大の全22画面とドックタブで測定');
+ if(wasDark)notes.push('監査開始時は夜モードでしたが、通常表示は明るく固定して測定しました');
+ notes.push('[参考] コントラスト基準: 通常文字4.5、大きな文字（24px以上、または太字18.66px以上）3、アイコンのみ3（色見本ボタンは対象外）');
+ {const __valid=new Set([...screens,'apps','settings2','memotodo']);const __seen=[...(window.__goSeen||[])];const __bad=__seen.filter(x=>!__valid.has(x));if(__bad.length)fails.push('動的遷移先が存在しない: '+__bad.join('、'));notes.push('動的遷移の実行時照合: 実行中に記録した遷移先'+__seen.length+'種を照合（動的遷移先は静的検査で全件分類済み、go入口でも行き先を検証）')}
+ notes.push('[参考] タップ領域の例外 '+tapExempt+'件（チェック/ラジオ・スライダー）、文字サイズの例外 '+fontExempt+'件（バッジ数字）。文字サイズは現在の設定＋文字大の全22画面とドックタブで測定');
  const css=(window.__auditCssText||window.__auditSourceText||'')+[...document.querySelectorAll('style')].map(e=>e.textContent).join('\n');
  /* メモ帳91・92: 下部タブの重なりと編集画面の全幅化を機械判定する。
     CSSの余白計算（下余白24〜64px、タブ下位置88px、content-visibility禁止）と、
@@ -1955,6 +1970,13 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ||!String(vaultHTML).includes('vaultOpenCat(')||!String(kaigishitsuHTML).includes('ui.kTag===t')
    ||!__cssFlat.includes('.vault-nav{display:grid;grid-template-columns:repeat(3,1fr)'))
    fails.push('検知1-5 v887判定: 中身画面／下部ナビ／タグ反応が揃っていない作り');
+  /* v888: 監査の数え方・表示判定（内訳自己確認を数えない・分類減FAIL・警告と注記の分離） */
+  if(typeof auditReal200CountViolations!=="function"||AUDIT_CRITERIA.counts.realPatterns!==273
+   ||String(auditReal200Check).includes('内訳（実数）')||!String(auditReal200Check).includes('auditReal200CountViolations')
+   ||auditReal200CountViolations({A:{total:1}},1,{A:1}).length!==0
+   ||auditReal200CountViolations({A:{total:0}},1,{A:1}).length!==2
+   ||typeof autoAuditCombined!=="function"||!String(autoAuditCombined).includes('mech.notes')||!String(autoAuditCombined).includes('注記'))
+   fails.push('数え方・表示 v888判定: 内訳の数え方／分類減FAIL／警告・注記の分離が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
@@ -2057,15 +2079,15 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['小口現金は独立ページでホームアイコンあり',!String(budgetHTML).includes('hesokuriHTML()')&&String(hesokuriPageHTML).includes('hesokuriHTML()')&&HOME_APPS.some(a=>a[0]==='hesokuri')&&GO_VALID_DESTS.includes('hesokuri')&&String(hesokuriHTML).includes('>残高</p>')&&String(hesokuriHTML).includes('商品名')&&String(hesokuriHTML).includes('今月使った')&&String(hesokuriHTML).includes('今週使った')&&String(hesokuriHTML).includes('今年使った')&&String(hesokuriHTML).includes('先週比')&&String(hesokuriHTML).includes('先月比')&&String(hesokuriHTML).includes('1日平均')&&String(hesokuriHTML).includes('使わなかった日')&&String(hesokuriHTML).includes('品名別合計ランキング')&&!String(hesokuriHTML).includes('目標金額')&&String(hesokuriHTML).includes('heso-date')&&String(hesokuriHTML).includes('1タップ記録')&&String(hesokuriHTML).includes('heso-tiles')&&String(hesokuriAddSheetHTML).includes('現金追加')&&String(hesokuriHTML).includes('購入履歴')&&String(hesokuriHTML).includes('heso-day')&&String(hesokuriHTML).includes('heso-detail')&&String(hesokuriHTML).includes('heso-group')&&String(hesokuriHTML).includes('heso-more')&&!String(hesokuriHTML).includes('🗑')&&String(hesokuriToggleDetail).includes('_hesoOpenId')&&String(hesokuriHTML).includes('場所')&&String(hesokuriHTML).includes('heso-place')&&String(hesokuriHTML).includes('heso-bal-actions')&&String(hesokuriHTML).includes('hesokuriOpenAdd')&&String(hesokuriHTML).includes('hesokuriReset')&&String(hesokuriHTML).indexOf('heso-tabs')<String(hesokuriHTML).indexOf('>残高</p>')&&String(hesokuriAddSheetHTML).includes('小口現金追加')&&String(hesokuriAddSheetHTML).includes('heso-add-pills')&&String(hesokuriAddSheetHTML).includes('heso-add-confirm')&&String(hesokuriReset).includes('cfm(')&&String(hesokuriReset).includes('リセット')&&String(hesokuriHTML).includes('heso-tile-main')&&String(hesokuriAddSheetHTML).includes('円を追加')&&String(hesokuriToggleAddAmt).includes('ui._hesoAddAmts=[n]')&&css.includes('.heso-pick-val.is-empty{color:var(--ink);font-weight:700;text-align:right}')&&css.includes('.heso-cal .cal button{aspect-ratio:auto;height:44px;min-height:44px')&&css.includes('.heso-cal .cal-nav-btn{flex:none;min-height:44px')&&String(hesokuriHTML).includes('>保存</button>')&&String(hesokuriHTML).includes('heso-save-btn')&&!String(hesokuriHTML).includes('現金だけの独立記録')&&css.includes('.heso-field{display:flex;align-items:center;gap:12px;min-height:48px')&&css.includes('.swipe-act.red{background:var(--pal-d70015)}')&&css.includes('.swipe-act.gray{background:var(--pal-636366)}')&&css.includes('.swipe-wrap:has(.swipe-open) .swipe-actions{visibility:visible')&&String(rowSwipeEnd).includes('_swipeOpenKey')&&String(hesokuriSwipeEnd).includes('_swipeOpenKey')&&css.includes('body.heso-fixed-screen .heso-quick{flex:1 1 auto;min-height:0;overflow-y:auto')&&css.includes('body.heso-fixed-screen .heso-form{flex:none;overflow:visible}')&&css.includes('.heso-amt-wrap input::placeholder{color:var(--ink);font-weight:700;opacity:1}')&&String(hesokuriCalSheetHTML).includes('日付を選ぶ')&&String(hesokuriHTML).includes('placeholder="入力"')&&String(schedRow).includes('swipe-act red')&&String(memoRowHTML).includes('swipe-act gray')&&String(financeDataHTML).includes('deleteTxById')&&__srcAll.includes('heso-fixed-screen",tab==="hesokuri"')&&!String(hesokuriHTML).includes('heso-in')&&String(calendarHTML).includes('compact')&&!String(hesokuriAddSheetHTML).includes('複数選択')&&String(hesokuriHTML).includes('hesokuriSetTab')&&String(hesokuriHTML).includes('記録')&&String(hesokuriHTML).includes('履歴')&&String(hesokuriHTML).includes('集計')&&String(hesokuriAdd).includes('place')&&String(hesokuriHTML).includes('今日使った')&&String(hesokuriHTML).includes('週末')&&String(hesokuriAddCash).includes('現金追加')&&!String(hesokuriAddCash).includes('transactions')&&String(hesokuriTapUse).includes('小口現金が足りません')&&!String(hesokuriTapUse).includes('transactions')&&String(hesokuriAdd).includes('商品名を入れてください')&&String(hesokuriAdd).includes('小口現金が足りません')&&!String(hesokuriAdd).includes('transactions')&&!String(hesokuriBalance).includes('balanceOf')&&String(hesokuriHTML).includes('hesokuriOpenPick')&&String(hesokuriHTML).includes('リストから選ぶ')&&String(hesokuriPickSheetHTML).includes('自由入力')&&String(hesokuriPickSheetHTML).includes('heso-pick-list')&&String(hesokuriPickSheetHTML).includes('編集')&&typeof hesokuriPickAdd==='function'&&typeof hesokuriPickRename==='function'&&typeof hesokuriPickDelete==='function'&&!String(hesokuriPickSheetHTML).includes('transactions')]
   ];
   __common.forEach(([label,ok])=>{if(!ok)fails.push('共通スタイル: '+label+'が基準と違う')});
-  warns.push('共通スタイル判定: 配色変数・主ボタン・カード角丸・ヘッダータイトル/ボタンnowrap・シート角丸/掴みバー・区切り線・トースト黒ピル・更新表示文言・監査室指紋/結果コピー・待ち受けの日付時刻とヘッダーに日付なしを静的判定（実機の見た目は未確認）')}
- warns.push('ルール判定範囲（正本AUDIT_CANON）: ルール'+AUDIT_CANON.rules+'件・上限'+AUDIT_CANON.max+'件／実装済み '+AUDIT_CANON.implemented.join('・')+'（'+AUDIT_CANON.implemented.length+'件）／別枠 '+AUDIT_CANON.separate.join('・')+'（'+AUDIT_CANON.separate.length+'件）／例外 '+AUDIT_CANON.exceptions.join('・'));
- warns.push('ルール一部判定・残り未確認: 3余白は左右のみ（上下・部品間は未確認）、15空画面の文言の短さ、20バッジが必要かどうかの要否');
- warns.push('ルール29・30判定: 29は監査結果に未確認・警告を明記する仕組みがあるか、30はルールが30件＋予備31〜50の形で上限を超えていないかを静的検査で判定');
- warns.push('iPhoneっぽさ判定範囲: 1文字の階層（タイトル・副題の濃さ・行間）・2余白のリズム（カード内余白・間隔・左端）・3区切り線（細さ・薄さ・二重・最後の行）・4押した感触（:active・タップハイライト・ズーム待ち）・5セーフエリア（viewport-fit・env()・ドック/シート位置）・6ダークモード（夜の背景/カード/文字の階層・color-scheme・OS追従）。感触そのものは実機未確認');
- warns.push('ドック見た目: 赤タブ・青文字・丸←被りを機械判定済み（通常/夜）。感触そのものは実機未確認');warns.push('ボタン再発防止: 基準外クラス・高さ上書き検知'+btnBad+'件');warns.push('静的Lint: 直書きカラー'+hex.length+'件（ユニーク'+new Set(hex.map(x=>x.toLowerCase())).size+'） z-index'+z+'件 fixed/absolute'+fx+'件（基準'+AUDIT_LINT_BASELINE.cssColor+'/47/49、差分のみFAIL）');if(hex.length>AUDIT_LINT_BASELINE.cssColor)fails.push('静的Lint差分: 直書きカラー+'+(hex.length-AUDIT_LINT_BASELINE.cssColor));if(z>47)fails.push('静的Lint差分: z-index+'+(z-47));if(fx>49)fails.push('静的Lint差分: fixed/absolute+'+(fx-49));
+  notes.push('共通スタイル判定: 配色変数・主ボタン・カード角丸・ヘッダータイトル/ボタンnowrap・シート角丸/掴みバー・区切り線・トースト黒ピル・更新表示文言・監査室指紋/結果コピー・待ち受けの日付時刻とヘッダーに日付なしを静的判定（実機の見た目は未確認）')}
+ notes.push('ルール判定範囲（正本AUDIT_CANON）: ルール'+AUDIT_CANON.rules+'件・上限'+AUDIT_CANON.max+'件／実装済み '+AUDIT_CANON.implemented.join('・')+'（'+AUDIT_CANON.implemented.length+'件）／別枠 '+AUDIT_CANON.separate.join('・')+'（'+AUDIT_CANON.separate.length+'件）／例外 '+AUDIT_CANON.exceptions.join('・'));
+ notes.push('ルール一部判定・残り未確認: 3余白は左右のみ（上下・部品間は未確認）、15空画面の文言の短さ、20バッジが必要かどうかの要否');
+ notes.push('ルール29・30判定: 29は監査結果に未確認・警告を明記する仕組みがあるか、30はルールが30件＋予備31〜50の形で上限を超えていないかを静的検査で判定');
+ notes.push('iPhoneっぽさ判定範囲: 1文字の階層（タイトル・副題の濃さ・行間）・2余白のリズム（カード内余白・間隔・左端）・3区切り線（細さ・薄さ・二重・最後の行）・4押した感触（:active・タップハイライト・ズーム待ち）・5セーフエリア（viewport-fit・env()・ドック/シート位置）・6ダークモード（夜の背景/カード/文字の階層・color-scheme・OS追従）。感触そのものは実機未確認');
+ notes.push('ドック見た目: 赤タブ・青文字・丸←被りを機械判定済み（通常/夜）。感触そのものは実機未確認');notes.push('ボタン再発防止: 基準外クラス・高さ上書き検知'+btnBad+'件');notes.push('静的Lint: 直書きカラー'+hex.length+'件（ユニーク'+new Set(hex.map(x=>x.toLowerCase())).size+'） z-index'+z+'件 fixed/absolute'+fx+'件（基準'+AUDIT_LINT_BASELINE.cssColor+'/47/49、差分のみFAIL）');if(hex.length>AUDIT_LINT_BASELINE.cssColor)fails.push('静的Lint差分: 直書きカラー+'+(hex.length-AUDIT_LINT_BASELINE.cssColor));if(z>47)fails.push('静的Lint差分: z-index+'+(z-47));if(fx>49)fails.push('静的Lint差分: fixed/absolute+'+(fx-49));
  if(__lastAuditLogTag&&!(__lastAuditLogTag.startsWith('<AUDIT_LOG>')&&__lastAuditLogTag.trimEnd().endsWith('</AUDIT_LOG>')))fails.push('ログ形式: AUDIT_LOG前後位置不正');
  const uniqFails=[...new Set(fails)];
- ui.mech={at:new Date().toLocaleString('ja-JP'),checked:checked,uniq:uniq.size,screens:screens.length,sheets:sheets.length,fails:uniqFails,warns:warns,filter:ui.mechFilter||'all',q:ui.mechQ||''};
+ ui.mech={at:new Date().toLocaleString('ja-JP'),checked:checked,uniq:uniq.size,screens:screens.length,sheets:sheets.length,fails:uniqFails,warns:warns,notes:notes,filter:ui.mechFilter||'all',q:ui.mechQ||''};
  }finally{__mechCleanup()}
  go('audit');return ui.mech;
 }
