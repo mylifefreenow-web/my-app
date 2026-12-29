@@ -563,8 +563,8 @@ function memoMenuHTML(){
     h+='<button class="btn" onclick="ui.memoMenu=null;ui.noteFolderId=\''+id+'\';addFolder()">ここにフォルダを作成</button>';
    }
    if(!isF)h+='<button class="btn" onclick="duplicateNote(\''+id+'\')">複製する</button>';
-   if(isF)h+='<button class="btn mm2-menu-delete" onclick="ui.memoMenu=null;trashMemoItem(\'folder\',\''+id+'\')">🗑 フォルダを削除（ゴミ箱へ）</button>';
-   else h+='<p class="muted">削除は一覧で左へスワイプして「削除」を押してください。</p>';
+   if(isF)h+='<button class="btn mm2-menu-delete delete" onclick="ui.memoMenu=null;trashMemoItem(\'folder\',\''+id+'\')">🗑 フォルダを削除（ゴミ箱へ）</button>';
+   else h+='<button class="btn mm2-menu-delete delete" onclick="ui.memoMenu=null;trashMemoItem(\'note\',\''+id+'\')">🗑 メモを削除（ゴミ箱へ）</button>';
   }else{
    h+='<p class="muted">ロック中は、名前変更・移動・削除などができません。先にロックを解除してください。</p>';
   }
@@ -660,7 +660,7 @@ function mmNotes(){return data.notes.filter(n=>n.kind!=="list"&&!n.archived&&!in
 function mmTrashNotes(){return data.notes.filter(n=>n.kind!=="list"&&!n.archived&&n.deletedAt)}
 function mmTabNow(){return ["overview","fav","all","folder","tag","trash"].includes(ui.mmTab)?ui.mmTab:"overview"}
 /* 21: タブを押したら検索を消す（タグから検索へ入る時だけ keepQ で残す） */
-function mmSetTab(t,keepQ){ui._swipeOpenKey=null;ui._rowSwipeAt=0;if(ui.mmEdit){mmFlush();ui.mmEdit=null}ui.mmCreateOpen=false;ui.mmTab=t;ui.mmFav=false;ui.mmTrash=false;ui.mmUnfiled=false;ui.mmSelect=false;ui.mmSel={};if(!keepQ){ui.mmQ="";ui._mmSavedQ="";ui.mmTag=""}if(t!=="overview")ui.noteFolderId="";render();const sc=document.querySelector('.mm2-scroll');if(sc)sc.scrollTop=0}
+function mmSetTab(t,keepQ){ui._swipeOpenKey=null;ui._rowSwipeAt=0;if(ui.mmEdit){mmFlush();ui.mmEdit=null}ui.mmCreateOpen=false;ui.mmTab=t;ui.mmFav=false;ui.mmTrash=false;ui.mmUnfiled=false;ui.mmSelect=false;ui.mmSel={};if(!keepQ){ui.mmQ="";ui._mmSavedQ="";ui.mmTag=""}ui.noteFolderId=""; /* v817: 概要タブでもフォルダから出て全体に戻る */render();const sc=document.querySelector('.mm2-scroll');if(sc)sc.scrollTop=0}
 /* 52: タグは部分一致でなく完全一致で絞る（似た文字のメモを出さない） */
 function mmOpenTag(enc){
  ui.mmTag=decodeURIComponent(enc);ui.mmQ="";ui._mmSavedQ="";ui.mmTab="all";ui.mmFav=false;ui.mmTrash=false;
@@ -845,8 +845,9 @@ function mmFolderMeta(f,showPath){
 }
 function mmFolderRowHTML(f,showPath){
  const c=mmFolderCounts(f);
- const sub=showPath&&f.parentId?'<small class="mm2-meta">'+esc(folderPath(f.parentId))+'</small>':"";
- return mmSwipeWrap("folder",f.id,'<button type="button" class="mm2-main" aria-label="フォルダ「'+esc(f.name)+'」を開く（メモ'+c.total+'件）" onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}mmOpenFolder(\''+f.id+'\')">'+mmIcon(f)
+ const subParts=[];if(c.subFolders)subParts.push("📁 中フォルダ"+c.subFolders+"個");if(showPath&&f.parentId)subParts.push(folderPath(f.parentId));
+ const sub=subParts.length?'<small class="mm2-meta mm2-subfolder-meta">'+esc(subParts.join(" ・ "))+'</small>':"";
+ return mmSwipeWrap("folder",f.id,'<button type="button" class="mm2-main" aria-label="フォルダ「'+esc(f.name)+'」を開く（メモ'+c.total+'件'+(c.subFolders?'・中フォルダ'+c.subFolders+'個':'')+'）" onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}mmOpenFolder(\''+f.id+'\')">'+mmIcon(f)
   +'<span class="mm2-text"><span class="mm2-title-row"><b>'+mmHighlight(f.name)+'</b></span>'+sub+'</span>'
   +'<span class="mm2-folder-count" aria-hidden="true">'+c.total+'</span><span class="mm2-chev" aria-hidden="true">›</span></button>'
   +'<button type="button" class="vault-link mm2-more" aria-label="フォルダ「'+esc(f.name)+'」のメニュー（名前変更・削除）" onclick="openMemoMenu(\'folder\',\''+f.id+'\')">…</button>');
@@ -970,17 +971,33 @@ function mmEmptyTrash(){
  data.notes=data.notes.filter(x=>!(x.kind!=="list"&&x.deletedAt));
  ui.mmTrashView="";save();toast("ゴミ箱を空にしました（完全削除）");render();
 }
+/* v817: ゴミ箱の選択一括完全削除（20件を1件ずつ消さなくてよいように） */
+function mmTrashSelKeys(){return ui.mmTrashSel&&typeof ui.mmTrashSel==="object"?Object.keys(ui.mmTrashSel).filter(k=>ui.mmTrashSel[k]):[]}
+function mmTrashToggleSel(key,on){if(!ui.mmTrashSel||typeof ui.mmTrashSel!=="object")ui.mmTrashSel={};if(on)ui.mmTrashSel[key]=true;else delete ui.mmTrashSel[key];render()}
+function mmTrashSelectAll(){
+ if(!ui.mmTrashSel||typeof ui.mmTrashSel!=="object")ui.mmTrashSel={};
+ const keys=[...data.folders.filter(f=>folderScope(f)==="memo"&&f.deletedAt).map(f=>"folder:"+f.id),...mmTrashNotes().map(x=>"note:"+x.id)];
+ const all=keys.length&&keys.every(k=>ui.mmTrashSel[k]);
+ ui.mmTrashSel={};if(!all)keys.forEach(k=>ui.mmTrashSel[k]=true);render();
+}
+function mmPurgeSelected(){
+ const keys=mmTrashSelKeys();if(!keys.length){toast("完全削除する項目を選んでください");return}
+ if(mmTapGuard("purgeSelected"))return;
+ if(!cfm("選んだ"+keys.length+"件を完全に削除しますか？\nゴミ箱からも消え、戻せません。",()=>mmPurgeSelected()))return;
+ for(const k of keys){const i=k.indexOf(":");purgeMemoItem(k.slice(0,i),k.slice(i+1),true)}
+ ui.mmTrashSel={};ui.mmTrashView="";save();toast("選んだ"+keys.length+"件を完全に削除しました（戻せません）");render();
+}
 function mmTrashHTML(){
  const trashFolders=data.folders.filter(f=>folderScope(f)==="memo"&&f.deletedAt)
   .sort((a,b)=>String(b.deletedAt).localeCompare(String(a.deletedAt)));
  /* 81: 戻す・完全削除はタイトル行に並べず、下に横いっぱいの2ボタンで出す（窮屈にしない） */
  const folderRows=trashFolders.map(f=>{const inner=data.notes.filter(n=>n.kind!=="list"&&n.folderId===f.id).length;const c={total:inner,subFolders:data.folders.filter(x=>x.parentId===f.id).length};
-  return '<div class="mm2-trash-item"><div class="mm2-row"><span class="mm2-main mm2-static">'+mmIcon(f)
+  return '<div class="mm2-trash-item"><div class="mm2-row"><label class="mm2-sel"><input type="checkbox" aria-label="フォルダ「'+esc(f.name)+'」を完全削除の対象に選ぶ" '+((ui.mmTrashSel&&ui.mmTrashSel["folder:"+f.id])?"checked":"")+' onchange="mmTrashToggleSel(\'folder:'+f.id+'\',this.checked)"></label><span class="mm2-main mm2-static">'+mmIcon(f)
   +'<span class="mm2-text"><span class="mm2-title-row"><b>'+esc(f.name)+'</b></span><small class="mm2-meta">フォルダごとゴミ箱（中のメモ合計'+c.total+'件・中フォルダ'+c.subFolders+'個は消えていません）</small></span></span></div>'
   +'<div class="mm2-trash-actions"><button type="button" class="btn mm2-trash-btn mm2-restore-btn" aria-label="フォルダ「'+esc(f.name)+'」をゴミ箱から戻す" onclick="restoreMemoItem(\'folder\',\''+f.id+'\')">↩ 戻す</button>'
   +'<button type="button" class="btn mm2-trash-btn mm2-purge-btn" aria-label="フォルダ「'+esc(f.name)+'」を完全に削除する（戻せません）" onclick="purgeMemoItem(\'folder\',\''+f.id+'\')">完全削除（戻せません）</button></div></div>'}).join("");
  const trash=mmTrashNotes().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
- const rows=trash.map(x=>'<div class="mm2-trash-item"><div class="mm2-row"><button type="button" class="mm2-main" aria-expanded="'+(ui.mmTrashView===x.id)+'" aria-label="ゴミ箱のメモ「'+esc(x.title||"無題のメモ")+'」の中身を'+(ui.mmTrashView===x.id?"閉じる":"開く")+'" onclick="mmTrashOpen(\''+x.id+'\')">'+mmNoteIcon(x)
+ const rows=trash.map(x=>'<div class="mm2-trash-item"><div class="mm2-row"><label class="mm2-sel"><input type="checkbox" aria-label="メモ「'+esc(x.title||"無題のメモ")+'」を完全削除の対象に選ぶ" '+((ui.mmTrashSel&&ui.mmTrashSel["note:"+x.id])?"checked":"")+' onchange="mmTrashToggleSel(\'note:'+x.id+'\',this.checked)"></label><button type="button" class="mm2-main" aria-expanded="'+(ui.mmTrashView===x.id)+'" aria-label="ゴミ箱のメモ「'+esc(x.title||"無題のメモ")+'」の中身を'+(ui.mmTrashView===x.id?"閉じる":"開く")+'" onclick="mmTrashOpen(\''+x.id+'\')">'+mmNoteIcon(x)
   +'<span class="mm2-text"><span class="mm2-title-row"><b>'+esc(x.title||"無題のメモ")+'</b></span></span><span class="mm2-chev">'+(ui.mmTrashView===x.id?"⌄":"›")+'</span></button></div>'
   +mmTrashDetailHTML(x)
   /* 82: 完全削除は赤地・白文字で、戻すと色ではっきり分ける */
@@ -989,6 +1006,8 @@ function mmTrashHTML(){
  const total=trash.length+trashFolders.length;
  return mmPageHTML(mmSubHeadHTML("ゴミ箱（"+total+"件）")
   +'<div class="mm2-trash-actions mm2-trash-empty-row"><button type="button" class="btn mm2-trash-btn mm2-purge-btn" '+(total?"":"disabled")+' aria-label="ゴミ箱を空にする（'+total+'件を完全に削除・戻せません）" onclick="mmEmptyTrash()">🗑 ゴミ箱を空にする（'+total+'件を完全削除）</button></div>'
+  +(total?'<div class="mm2-trash-actions"><button type="button" class="btn mm2-trash-btn mm2-restore-btn" onclick="mmTrashSelectAll()">☑ すべて選ぶ／解除</button>'
+   +'<button type="button" class="btn mm2-trash-btn mm2-purge-btn" '+(mmTrashSelKeys().length?"":"disabled")+' aria-label="選んだ'+mmTrashSelKeys().length+'件を完全に削除する（戻せません）" onclick="mmPurgeSelected()">選んだ'+mmTrashSelKeys().length+'件を完全削除</button></div>':"")
   +(trashFolders.length?mmSectionHTML("ゴミ箱のフォルダ "+trashFolders.length+"個",folderRows):"")
   +mmSectionHTML("ゴミ箱のメモ "+trash.length+"件",rows,"ゴミ箱は空です。削除したメモがここに入ります。")
   +'<p class="muted">「戻す」はゴミ箱から元に戻します。「完全削除」はゴミ箱からも消え、戻せません。ゴミ箱の項目は自動では消えません。</p>')

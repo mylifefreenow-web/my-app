@@ -1721,6 +1721,15 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v816: フォルダ移動直後の上部表示判定 */
   if(typeof mmSyncEditFolderLabel!=='function'||!String(mmEditHTML).includes('mm2-edit-folder')||!String(mmEditHTML).includes('mmSyncEditFolderLabel(this.value)'))
    fails.push('メモ帳 フォルダ表示判定: 移動直後に上部表示が古いままになる作り');
+  /* v817: …削除・ゴミ箱一括完全削除・子フォルダ件数・概要でフォルダから出る判定 */
+  if(!String(memoMenuHTML).includes("メモを削除（ゴミ箱へ）")||String(memoMenuHTML).includes("削除は一覧で左へスワイプ"))
+   fails.push('メモ帳 …削除判定: …メニューにメモ削除がなくスワイプ必須の作り');
+  if(typeof mmPurgeSelected!=='function'||typeof mmTrashSelectAll!=='function'||!String(mmTrashHTML).includes("選んだ"))
+   fails.push('メモ帳 ゴミ箱一括判定: 選択一括完全削除がない作り');
+  if(!String(mmFolderRowHTML).includes("中フォルダ")||!String(mmFolderRowHTML).includes("mm2-subfolder-meta"))
+   fails.push('メモ帳 子フォルダ判定: 子フォルダ件数が外から分からない作り');
+  if(String(mmSetTab).includes('t!=="overview"'))
+   fails.push('メモ帳 概要タブ判定: フォルダ内で概要を押しても出られない作り');
   /* v815: 作成メニュー左揃え・本文プレビューなし判定 */
   if(!__cssFlat.includes('.mm2-create-item{width:100%;min-height:52px;display:flex;align-items:center;justify-content:flex-start'))
    fails.push('メモ帳 作成メニュー判定: フォルダ/チェックリスト/テキストが左揃えでない作り');
