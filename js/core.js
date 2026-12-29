@@ -189,6 +189,10 @@ if(h[k]||d.getDay()===0)continue;const prev=new Date(d);prev.setDate(prev.getDat
 const pk=ds(prev.getFullYear(),prev.getMonth()+1,prev.getDate()),nk=ds(next.getFullYear(),next.getMonth()+1,next.getDate());
 if(h[pk]&&h[nk])h[k]="国民の休日"}
 Object.assign(HOLIDAYS,h)}})();
+/* v883: カスタム祝日の反映は起動時（boot）にも使うため、監査ファイルでなくcoreに置く */
+function applyCustomHolidays(){for(const c of data.customHolidays||[]){
+ if(c.repeat){for(let y=2026;y<=2099;y++)HOLIDAYS[y+"-"+c.date.slice(5)]=c.name}
+ else HOLIDAYS[c.date]=c.name}}
 
 function seed(){return{
  schemaVersion:0,

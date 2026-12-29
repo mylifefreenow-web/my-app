@@ -945,9 +945,7 @@ function backupHash(d){
  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
  return (h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0");
 }
-function applyCustomHolidays(){for(const c of data.customHolidays||[]){
- if(c.repeat){for(let y=2026;y<=2099;y++)HOLIDAYS[y+"-"+c.date.slice(5)]=c.name}
- else HOLIDAYS[c.date]=c.name}}
+/* v883: applyCustomHolidaysはjs/core.jsへ移動（起動時に使うため） */
 function addCustomHoliday(){const d=document.getElementById("ch-date").value;const n=document.getElementById("ch-name").value.trim();
  const r=document.getElementById("ch-repeat").checked;if(!d||!n){alert("日付と祝日名を入れてください");return}
  (data.customHolidays=data.customHolidays||[]).push({date:d,name:n,repeat:r});applyCustomHolidays();save();toast("カスタム祝日を追加しました");render()}

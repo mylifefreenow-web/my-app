@@ -1937,6 +1937,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v882: データ読み込み失敗判定（起動段階を分けて守り、復旧画面に原因とホーム復帰） */
   if(typeof bootStep!=="function"||typeof recoverToHome!=="function"||!String(showBootRecovery).includes('原因の記録')||!String(initFromIDB).includes('showBootRecovery'))
    fails.push('データ読み込み v882判定: 起動段階の分離／原因表示／ホーム復帰が揃っていない作り');
+  /* v883: 起動エラー判定（applyCustomHolidaysはbootより前に読まれるcoreにある） */
+  if(typeof applyCustomHolidays!=="function"||!String(applyCustomHolidays).includes('customHolidays'))
+   fails.push('起動エラー v883判定: カスタム祝日の起動時反映が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
