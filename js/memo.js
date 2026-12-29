@@ -285,7 +285,7 @@ function saveNoteEditor(){
 function memoUrlChange(el){
  const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
  const raw=el.value.trim(),u=normalizeUrl(raw);
- if(raw&&!u){alert("URLの形式を確認してください（例：https://example.com）");el.value=n.url||"";return}
+ if(raw&&!u){toast("URLの形式を確認してください（例：https://example.com）");el.value=n.url||"";return}
  n.url=u||"";el.value=n.url;touchNote(n);
  const link=$("mm-url-open");
  if(link){link.outerHTML=n.url?'<a class="btn no-underline" id="mm-url-open" href="'+esc(n.url)+'" target="_blank" rel="noopener">URLを開く</a>':'<span id="mm-url-open"></span>'}
@@ -881,7 +881,7 @@ function memoMenuHTML(){
 }
 function saveRenameInline(kind,id){
  const item=kind==="folder"?byId(data.folders,id):byId(data.notes,id);if(!item)return;
- const name=($("rename-input")?$("rename-input").value:"").trim();if(!name){alert("名前を入力してください");return}
+ const name=($("rename-input")?$("rename-input").value:"").trim();if(!name){toast("名前を入力してください");return}
  if(kind==="folder")item.name=name;else item.title=name;
  item.updatedAt=Date.now();save();toast("保存しました");render();
 }

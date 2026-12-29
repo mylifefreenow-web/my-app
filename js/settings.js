@@ -103,7 +103,7 @@ function beforeRestoreHTML(){
 }
 function restoreBeforeRestore(){
  const info=beforeRestoreInfo();
- if(!info){alert("復元前の控えが見つかりませんでした");render();return}
+ if(!info){toast("復元前の控えが見つかりませんでした");render();return}
  applyImport(JSON.stringify(info));
 }
 function importBackup(input){

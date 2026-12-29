@@ -627,3 +627,15 @@ function usableMoney(ym){
   remaining,practicalRemaining:remaining,
   estimate:incomeEstimated||housingEstimated};
 }
+
+/* v871: 旧画面の入口をここに集約（19）。新しい入口を増やす時はここへ足す */
+const LEGACY_SCREENS=Object.freeze(["contactsLegacyHTML","memoLegacyHTML"]);
+/* v871: div onclick・記号ボタンへ役割と名前を付ける（16・17）。再描画のたびに呼ぶ */
+function enhanceA11y(root){
+ try{
+  const scope=root||document;
+  scope.querySelectorAll("div[onclick]").forEach(el=>{if(!el.getAttribute("role"))el.setAttribute("role","button");if(!el.hasAttribute("tabindex"))el.setAttribute("tabindex","0")});
+  scope.querySelectorAll("button").forEach(el=>{if(el.getAttribute("aria-label"))return;const t=(el.textContent||"").trim();if(t==="…"||t==="⋯")el.setAttribute("aria-label","詳細メニュー");else if(t==="？"||t==="?")el.setAttribute("aria-label","説明を開く");else if(t==="✕"||t==="×")el.setAttribute("aria-label","閉じる");else if(t==="＋"||t==="+")el.setAttribute("aria-label","追加")});
+  if(!window.__a11yKeyBound){window.__a11yKeyBound=true;document.addEventListener("keydown",e=>{const el=e.target;if(el&&el.getAttribute&&el.getAttribute("role")==="button"&&el.tagName!=="BUTTON"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();el.click()}})}
+ }catch(e){}
+}

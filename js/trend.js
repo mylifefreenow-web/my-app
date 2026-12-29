@@ -133,11 +133,11 @@ function parseWeightValue(raw){
 function addWeight(inputId){
  const id=inputId||"weight-input";
  const v=parseWeightValue($(id).value);
- if(!v||v<20||v>300){alert("体重を正しく入力してください");return}
+ if(!v||v<20||v>300){toast("体重を正しく入力してください");return}
  const dateId=weightDateInputId(id);
  const dateEl=dateId?$(dateId):null;
  const date=dateEl?dateEl.value:today();
- if(!validWeightDate(date)){alert("日付を正しく選んでください。未来の日付は記録できません。");return}
+ if(!validWeightDate(date)){toast("日付を正しく選んでください。未来の日付は記録できません。");return}
  const ex=data.weights.find(x=>x.date===date);
  if(ex&&ex.kg!==v&&date!==today()&&!cfm(dateLabel(date)+"には "+ex.kg+"kg の記録があります。"+v+"kg に上書きしますか？",()=>addWeight(inputId)))return;
  if(ex)ex.kg=v;else data.weights.push({id:uid(),date,kg:v});
@@ -169,9 +169,9 @@ function saveWeightEdit(){
  const f=ui.weightForm;if(!f)return;
  const x=byId(data.weights,f.id);if(!x){ui.weightForm=null;render();return}
  const v=parseWeightValue($("wt-kg")?$("wt-kg").value:"");
- if(!v||v<20||v>300){alert("体重を正しく入力してください");return}
+ if(!v||v<20||v>300){toast("体重を正しく入力してください");return}
  const date=($("wt-date")?$("wt-date").value:"").trim();
- if(!validWeightDate(date)){alert("日付を正しく入力してください。未来の日付は記録できません。");return}
+ if(!validWeightDate(date)){toast("日付を正しく入力してください。未来の日付は記録できません。");return}
  const other=data.weights.find(w=>w.id!==f.id&&w.date===date);
  if(other&&date!==today()&&!cfm(dateLabel(date)+"には "+other.kg+"kg の記録があります。"+v+"kg に上書きして、元の記録を1件にまとめますか？",()=>saveWeightEdit()))return;
  if(other)data.weights=data.weights.filter(w=>w.id!==other.id);

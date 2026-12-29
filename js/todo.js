@@ -273,7 +273,7 @@ function editMemoTpl(id){
 function saveMemoTpl(){
  const f=ui.tplForm;if(!f)return;
  const name=($("tpl-name")?.value||"").trim();
- if(!name){alert("定番リストの名前を入力してください");return}
+ if(!name){toast("定番リストの名前を入力してください");return}
  const items=($("tpl-items")?.value||"").split("\n").map(s=>s.trim()).filter(Boolean).map(s=>({t:s}));
  data.memoTpls=data.memoTpls||[];
  if(f.id){const t=byId(data.memoTpls,f.id);if(t){t.name=name;t.items=items}}
@@ -350,7 +350,7 @@ function saveFolderEdit(){
  if(!f||f.deletedAt){ui.folderEdit=null;render();return}
  if(f.locked){alert("ロック中は変更できません。先にロックを解除してください。");return}
  const name=(e.name||"").trim();
- if(!name){alert("名前を入力してください");return}
+ if(!name){toast("名前を入力してください");return}
  const parentId=e.parentId||"";
  if(parentId&&(!validFolderId(parentId,folderScope(f))||folderDescIds(f.id).has(parentId))){
   alert("そのフォルダの中へは移動できません。");return;
@@ -436,8 +436,8 @@ function ensureContactCats(){
  }
  return contactCatsSorted();
 }
-function addContactCat(name){ensureContactCats();const n=(name||"").trim();if(!n){alert("カテゴリ名を入力してください");return}if(data.contactCats.some(c=>c.name===n)){alert("同じ名前のカテゴリがあります");return}data.contactCats.push({id:uid(),name:n,order:data.contactCats.reduce((m,c)=>Math.max(m,c.order||0),-1)+1,templateType:"facility",defaultFolderId:""});save();toast("保存しました");render()}
-function renameContactCat(id,name){ensureContactCats();const c=byId(data.contactCats,id),n=(name||"").trim();if(!c||!n){alert("カテゴリ名を入力してください");return}if(data.contactCats.some(x=>x.id!==id&&x.name===n)){alert("同じ名前のカテゴリがあります");return}c.name=n;for(const x of data.contacts||[])if(x.categoryId===id)x.category=n;save();toast("保存しました");render()}
+function addContactCat(name){ensureContactCats();const n=(name||"").trim();if(!n){toast("カテゴリ名を入力してください");return}if(data.contactCats.some(c=>c.name===n)){alert("同じ名前のカテゴリがあります");return}data.contactCats.push({id:uid(),name:n,order:data.contactCats.reduce((m,c)=>Math.max(m,c.order||0),-1)+1,templateType:"facility",defaultFolderId:""});save();toast("保存しました");render()}
+function renameContactCat(id,name){ensureContactCats();const c=byId(data.contactCats,id),n=(name||"").trim();if(!c||!n){toast("カテゴリ名を入力してください");return}if(data.contactCats.some(x=>x.id!==id&&x.name===n)){alert("同じ名前のカテゴリがあります");return}c.name=n;for(const x of data.contacts||[])if(x.categoryId===id)x.category=n;save();toast("保存しました");render()}
 function deleteContactCat(id){
  ensureContactCats();const cat=byId(data.contactCats,id);if(!cat)return;
  if(data.contactCats.length<=1){alert("最後のカテゴリは削除できません");return}

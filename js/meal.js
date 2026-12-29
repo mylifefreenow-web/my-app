@@ -205,7 +205,7 @@ function addMealItem(foodId){
 }
 function addManualItem(){
  const name=$("mf-manual-name").value.trim(),kcal=Number($("mf-manual-kcal").value);
- if(!name||!kcal){alert("食品名とカロリーを入力してください");return}
+ if(!name||!kcal){toast("食品名とカロリーを入力してください");return}
  ensureMealForm();ui.mealForm.items.push({foodId:"",name,kcal,qty:1});
  render();
 }
@@ -270,7 +270,7 @@ function mealConfirmSheetHTML(){
 }
 function saveMeal(continueInput){ensureMealForm();const __f=ui.mealForm;if(__f.items.length&&!ui._mealConfirmOk&&!ui._auditRunning){ui._mealConfirmContinue=!!continueInput;ui.mealConfirmOpen=true;render();return}
  ensureMealForm();const f=ui.mealForm;
- if(!f.items.length){alert("食品を1つ以上追加してください");return}
+ if(!f.items.length){toast("食品を1つ以上追加してください");return}
  if(f.id){const meal=byId(data.meals,f.id);Object.assign(meal,{date:f.date,type:f.type,items:f.items,photo:f.photo||""})}
  else data.meals.push({id:uid(),date:f.date,type:f.type,items:f.items,photo:f.photo||"",price:0,accountId:"",txId:"",deletedAt:null});
  for(const i of f.items)if(i.foodId)bumpUsage("foods",i.foodId);
@@ -401,7 +401,7 @@ function confirmReceiptPaste(){
  const rp=syncReceiptPaste();
  if(!rp.items||!rp.items.length){alert("先にレシートの写真を選んで読み取るか、文章を貼って「読み取る」を押してください");return}
  const payAcc=byId(data.accounts,rp.accountId);
- if(!payAcc||payAcc.archived){alert("支払い方法は何ですか？\n記録ボタンの近くの「支払い方法」から、現金・PayPay・クレジットカードなどを選んでください");return}
+ if(!payAcc||payAcc.archived){toast("支払い方法は何ですか？\n記録ボタンの近くの「支払い方法」から、現金・PayPay・クレジットカードなどを選んでください");return}
  for(const it of rp.items){
   if(!it.name||!it.amount||it.amount<=0){alert("品名と金額が入っていない行があります。直すか、その行を削除してください");return}
   if(!byId(data.expenseCats,it.categoryId)){alert("カテゴリが選ばれていない行があります");return}
@@ -592,9 +592,9 @@ function validExLog(e){if(e.kind!=="strength")return true;const t=byId(data.exTy
 function saveEx(continueInput){
  ensureExForm();syncExForm();const f=ui.exForm;
  const kcal=exFormKcal();
- if(f.kind==="cardio"&&!(Number(f.minutes)>0)){alert("時間を入力してください");return}
- if(f.kind==="strength"&&(!(Number(f.reps)>0)||!(Number(f.sets)>0))){alert("回数とセット数を入力してください");return}
- if(f.kind==="strength"){const _t=byId(data.exTypes,f.typeId);if(!(_t&&_t.requiresWeight===false)&&!(Number(f.loadKg)>0)){alert("重量（kg）を入力してください");return}}
+ if(f.kind==="cardio"&&!(Number(f.minutes)>0)){toast("時間を入力してください");return}
+ if(f.kind==="strength"&&(!(Number(f.reps)>0)||!(Number(f.sets)>0))){toast("回数とセット数を入力してください");return}
+ if(f.kind==="strength"){const _t=byId(data.exTypes,f.typeId);if(!(_t&&_t.requiresWeight===false)&&!(Number(f.loadKg)>0)){toast("重量（kg）を入力してください");return}}
  const rec={date:f.date,kind:f.kind,typeId:f.typeId,minutes:f.kind==="strength"?0:Number(f.minutes)||0,loadKg:Number(f.loadKg)||0,sets:Number(f.sets)||0,reps:Number(f.reps)||0,kcal};
  /* v10.28.199: 軽作業（平日の仕事）は警告の対象外。有酸素・筋トレの警告の目安もゆるめた */
  if(!f.id&&f.date===today()&&!isLightWorkType(byId(data.exTypes,f.typeId))){

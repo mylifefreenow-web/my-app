@@ -264,7 +264,7 @@ function bentoProposalHTML(now){
 }
 function registerBentoProposal(){
  const set=data.mealSets.find(x=>x.name==="作業所B弁当");
- if(!set){alert("セット「作業所B弁当」が見つかりません");return}
+ if(!set){toast("セット「作業所B弁当」が見つかりません");return}
  const rec={id:uid(),date:today(),type:"lunch",items:JSON.parse(JSON.stringify(set.items)).map(i=>({...i,sourceSetName:set.name})),
   price:0,accountId:"",txId:"",deletedAt:null};
  data.meals.push(rec);
@@ -388,9 +388,9 @@ function saveDebit(){
  const day=pend?pend.day:Math.min(31,Math.max(1,Math.round(Number($("debit-day").value))||0));
  const amount=pend?pend.amount:Math.round(parseAmt($("debit-amount").value));
  const accountId=pend?pend.accountId:debitAccountId($("debit-account").value);
- if(!name){alert("項目名を入力してください");return}
- if(!day){alert("毎月何日か入力してください");return}
- if(!validAmount(amount)){alert("金額の目安を入力してください");return}
+ if(!name){toast("項目名を入力してください");return}
+ if(!day){toast("毎月何日か入力してください");return}
+ if(!validAmount(amount)){toast("金額の目安を入力してください");return}
  const list=debitsData();
  const id=(ui.debitDupOk&&ui.debitOverwriteId)||(ui.debitForm&&ui.debitForm.id);
  if(!id&&!ui.debitDupOk){

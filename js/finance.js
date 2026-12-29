@@ -253,7 +253,7 @@ function setFinPrevAmount(amount){
 function finNextFromAmount(){
  syncFinForm();const f=ui.finForm;
  const amt=f.categoryId==="__rent"?(Number(f.rent)||0)+(Number(f.kanri)||0):Number(f.amount)||0;
- if(!(amt>0)){alert("金額を入力してください");return}
+ if(!(amt>0)){toast("金額を入力してください");return}
  ui.finStep=finSteps(f).length-1;render();
 }
 function finInitialStep(f){
@@ -444,16 +444,16 @@ function saveFin(continueInput){
  let rec;
  if(f.type==="expense"&&f.categoryId==="__rent"){
   const rent=parseMoneyInput(f.rent),kanri=parseMoneyInput(f.kanri);
-  if(rent+kanri<=0){alert("家賃・管理費を入力してください");return}
+  if(rent+kanri<=0){toast("家賃・管理費を入力してください");return}
   const rentCat=data.expenseCats.find(c=>c.name==="家賃"),kanriCat=data.expenseCats.find(c=>c.name==="管理費");
   const split=[];if(rent>0)split.push({categoryId:rentCat.id,amount:rent});if(kanri>0)split.push({categoryId:kanriCat.id,amount:kanri});
   rec={type:"expense",date:f.date,amount:rent+kanri,categoryId:rentCat.id,accountId:f.accountId,toAccountId:"",memo:f.memo||"家賃・管理費一括引き落とし",split};
  }else{
   const amount=parseMoneyInput(f.amount);
-  if(!validAmount(amount)){alert("金額は1円以上の整数で入力してください");return}
-  if(f.type==="transfer"&&f.accountId&&f.accountId===f.toAccountId){alert("振替元と振替先が同じです。別の口座を選んでください。登録を中止しました。");return}
+  if(!validAmount(amount)){toast("金額は1円以上の整数で入力してください");return}
+  if(f.type==="transfer"&&f.accountId&&f.accountId===f.toAccountId){toast("振替元と振替先が同じです。別の口座を選んでください。登録を中止しました。");return}
   const sourceId=f.type==="transfer"?transferSourceId(f.accountId,f.toAccountId):f.accountId;
-  if(f.type==="transfer"&&sourceId===f.toAccountId){alert("振替元と振替先が同じです。別の口座を選んでください。登録を中止しました。");return}
+  if(f.type==="transfer"&&sourceId===f.toAccountId){toast("振替元と振替先が同じです。別の口座を選んでください。登録を中止しました。");return}
   rec={type:f.type,date:f.date,amount,categoryId:f.type==="transfer"?"":f.categoryId,accountId:sourceId,toAccountId:f.type==="transfer"?f.toAccountId:"",memo:f.memo,split:null};
  }
  if(!f.id&&!ui.finDupOk){
@@ -522,7 +522,7 @@ function quickFriend(dir){
  const rec={type:dir>0?"income":"expense",date:today(),amount,categoryId:cat.id,accountId:"paypay",toAccountId:"",memo:(dir>0?"友達からPayPay送金":"友達へPayPay送金")+(name?"（"+name+"）":""),split:null};
  if(dir<0&&balanceOf("paypay")<amount){
   const shortage=amount-balanceOf("paypay");
-  if(balanceOf("bank")<shortage){alert("PayPay残高が足りません。先にチャージしてください。");return}
+  if(balanceOf("bank")<shortage){toast("PayPay残高が足りません。先にチャージしてください。");return}
   if(!confirm("PayPay残高が"+yen(shortage)+"足りません。\n銀行口座から"+yen(shortage)+"チャージして送りますか？"))return;
   data.transactions.push({id:uid(),type:"transfer",date:today(),amount:shortage,categoryId:"",accountId:"bank",toAccountId:"paypay",memo:"PayPay不足分チャージ",split:null,deletedAt:null});
  }
@@ -579,7 +579,7 @@ function clearShop(){
 function confirmShop(extraItems){
  const cart=ensureShop();
  const allItems=cart.items.concat(extraItems||[]);
- if(!allItems.length){alert("品目を追加してください");return false}
+ if(!allItems.length){toast("品目を追加してください");return false}
  const groups={};
  for(const i of allItems)(groups[i.categoryId]=groups[i.categoryId]||[]).push(i);
  const recs=[];

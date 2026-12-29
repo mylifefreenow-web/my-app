@@ -1904,6 +1904,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v870: 高3〜10判定 */
   if(!String(vaultUnlock).includes('master-required')||String(vaultHTML).includes('何も入れなくても開ける')||String(vaultHTML).includes('f.label,f.value')||!String(linkKeyHTML).includes('type="password"')||!String(notifySettingsHTML).includes('type="password"')||!String(ctEditHTML).includes('ct2-address')||!String(ctEditHTML).includes('ct2-closure')||String(contactSheetHTML).includes('まずフォルダを作ってください')||!String(save).includes('__IDB_SAVE_FAILED')||!String(backupJSON).includes('photosExcluded')||!String(mmOcrLoadEngine).includes('unpkg'))
    fails.push('高3〜10 v870判定: マスター必須／検索値除外／鍵伏字／連絡帳欄／フォルダ任意／IDB失敗表示／写真除外明示／OCR予備CDNが揃っていない作り');
+  /* v871: 中11〜25判定 */
+  if(!String(checkNewVersion).includes('document.hidden')||!String(countOtherAccess).includes('onLine')||typeof enhanceA11y!=="function"||!String(enhanceA11y).includes('role')||!String(enhanceA11y).includes('詳細メニュー')||typeof LEGACY_SCREENS==="undefined"||__cssFlat.includes('font-size:9px')||__cssFlat.includes('min-height:36px')||__cssFlat.includes('min-height:38px')||__cssFlat.includes('min-height:40px'))
+   fails.push('中11〜25 v871判定: 更新間隔／外部取得／a11y補強／旧画面集約／小さい文字・タップ領域が揃っていない作り');
   /* v860: Lv.4残り（食事改行・連絡帳ドック被り・青塗り・朝主役）判定 */
   if(!String(mealTopHTML).includes('meal-sub-btn')||!__cssFlat.includes('.meal-sub-btn{flex:none;white-space:nowrap}')||!__cssFlat.includes('.vault-edit.vault-add{position:static;width:100%;margin-top:14px}')||__cssFlat.includes('.btn.vault-add{background:var(--vault-navy)')||String(morningListHTML).includes('btn primary'))
    fails.push('Lv.4 v860判定: 食事統計/食品の改行防止／保存ボタンのドック回避／青の大きな塗りつぶし解消／朝の確認リスト主役なしが揃っていない作り');

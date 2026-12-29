@@ -261,6 +261,7 @@ function render(){applyPresetSet617();
  if(typeof mmBodyGrow==="function")mmBodyGrow();
  if(ui._focusId){const fid=ui._focusId;ui._focusId="";setTimeout(()=>{const e=$(fid);if(e){e.focus();if(e.select)e.select()}},60)}
  renderDrawer();
+ if(typeof enhanceA11y==="function")enhanceA11y(); /* v871 */
  syncSheetScrollLock();
  try{maybeAutoUpdate()}catch(e){}
 }

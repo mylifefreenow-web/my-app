@@ -226,7 +226,7 @@ function accessCounterFetch(path){
 }
 function countOtherAccess(){
  try{
-  if(typeof fetch!=="function"||accessCounterIsOwner())return;
+  if(typeof fetch!=="function"||accessCounterIsOwner()||(typeof navigator!=="undefined"&&navigator.onLine===false))return; /* v871: オフラインでは数えたことにしない */
   const day=today();
   if(localStorage.getItem(ACCESS_COUNTED_KEY)===day)return;
   localStorage.setItem(ACCESS_COUNTED_KEY,day);
@@ -266,8 +266,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.870";
-const APP_BUILD="2026/12/22 20:53";
+const APP_VERSION="v10.40.871";
+const APP_BUILD="2026/12/29 23:54";
 /* v830: arrange-lab共通データ。ページIDで名前・構成・表示アイコンを紐づける。
    pages{main/record/money/reserve:{name,preset,icons}}＋activePageが正。
    旧slotA/iconsA/names/activeは互換のため鏡写しで残す。空は初期値へフォールバック。 */
@@ -334,7 +334,7 @@ const PAGE_GUIDES={
  trend:"食事・運動・体重の流れを見て、次に直すところを決めるページです",
  search:"メモ・予定・お金・連絡帳・Todoをまとめて探せます"
 };
-fetch("hitokoto.json").then(r=>r.json()).then(j=>{window._hitokoto=j;if(tab==="home")render()}).catch(()=>{});
+fetch("hitokoto.json").then(r=>{if(!r.ok)throw new Error("hitokoto "+r.status);return r.json()}).then(j=>{window._hitokoto=j;if(tab==="home")render()}).catch(()=>{});
 function pageGuideHTML(){
  if(tab!=="home")return "";
  let _showOneWord=!data.display||data.display.showOneWord!==false;try{_showOneWord=_showOneWord&&arrangeCurrentPage(arrangeRead()).icons.includes("一言")}catch(e){}
@@ -578,6 +578,7 @@ function onNewVersionFound(v){
 let __verCheckBusy=false,__verSig="",__verHeadSig=null;
 function verSigOf(r){try{const h=r&&r.headers;if(!h||!h.get)return "";return [h.get("etag")||"",h.get("last-modified")||"",h.get("content-length")||""].join("|")}catch(e){return ""}}
 function checkNewVersion(){
+ if(typeof document!=="undefined"&&document.hidden)return; /* v871: 非表示中は確認しない */
  if(ui._newVer){maybeAutoUpdate();return}
  if(__verCheckBusy||typeof fetch!=="function")return;
  __verCheckBusy=true;
@@ -597,7 +598,7 @@ function checkNewVersion(){
  }catch(e){done()}
 }
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
-setTimeout(checkNewVersion,1500);setInterval(checkNewVersion,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkNewVersion()});
+setTimeout(checkNewVersion,1500);setInterval(checkNewVersion,60000) /* v871: 15秒→60秒 */;document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkNewVersion()});
 document.addEventListener("focusout",()=>{if(ui._newVer)setTimeout(maybeAutoUpdate,0)});
 function headMenuHTML(){
  return '<div class="head-menu-row"><button type="button" class="head-menu-btn'+(ui._newVer?' update-ready':'')+'" aria-label="バージョンと更新" onclick="go(&#39;version&#39;)">'+(ui._newVer?"更新":"v"+APP_VERSION.split(".").pop())+'</button>'

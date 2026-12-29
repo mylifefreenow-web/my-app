@@ -24,7 +24,7 @@ function contactsLegacyHTML(){
   +'oninput="ui.contactQuery=this.value;render();const e=document.getElementById(\'contact-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}"><button type="button" class="btn" aria-label="連絡帳の設定" onclick="ui.contactSettings=!ui.contactSettings;render()">⚙️</button></div>';
 
  }
- if(!inFolder&&!q)h+='<div class="mm-highlights"><details class="mm-hl"><summary>⭐ 重要なフォルダ　'+impF.length+'件 <button type="button" class="helpbtn" onclick="event.preventDefault();alert(\'重要度★4以上のフォルダです\')">？</button></summary><div class="inner">'+(impF.length?impF.map(f=>'<div class="hl-row"><span class="hl-main"><span class="hl-title">📁 '+esc(f.name)+'</span></span><button type="button" class="btn hl-btn" onclick="openContactFolder(\''+f.id+'\')">開く</button></div>').join(""):'<p class="muted">ありません</p>')+'</div></details><details class="mm-hl"><summary>⭐ 重要な連絡先　'+impC.length+'件 <button type="button" class="helpbtn" onclick="event.preventDefault();alert(\'重要度★4以上の連絡先です\')">？</button></summary><div class="inner">'+(impC.length?impC.map(c=>'<div class="hl-row"><span class="hl-main"><span class="hl-title">📇 '+esc(c.name)+'</span></span><button type="button" class="btn hl-btn" onclick="openContactDetail(\''+c.id+'\')">開く</button></div>').join(""):'<p class="muted">ありません</p>')+'</div></details></div>';
+ if(!inFolder&&!q)h+='<div class="mm-highlights"><details class="mm-hl"><summary>⭐ 重要なフォルダ　'+impF.length+'件 <button type="button" class="helpbtn" onclick="event.preventDefault();toast(\'重要度★4以上のフォルダです\')">？</button></summary><div class="inner">'+(impF.length?impF.map(f=>'<div class="hl-row"><span class="hl-main"><span class="hl-title">📁 '+esc(f.name)+'</span></span><button type="button" class="btn hl-btn" onclick="openContactFolder(\''+f.id+'\')">開く</button></div>').join(""):'<p class="muted">ありません</p>')+'</div></details><details class="mm-hl"><summary>⭐ 重要な連絡先　'+impC.length+'件 <button type="button" class="helpbtn" onclick="event.preventDefault();toast(\'重要度★4以上の連絡先です\')">？</button></summary><div class="inner">'+(impC.length?impC.map(c=>'<div class="hl-row"><span class="hl-main"><span class="hl-title">📇 '+esc(c.name)+'</span></span><button type="button" class="btn hl-btn" onclick="openContactDetail(\''+c.id+'\')">開く</button></div>').join(""):'<p class="muted">ありません</p>')+'</div></details></div>';
  h+='</div><div class="mm-scroll">';
  if(!q&&((ui.contactSeg||"folder")==="folder"||inFolder)){
   h+='<div class="contact-section-label">'+(curId?'このフォルダの連絡先':'フォルダ')+'</div>';
@@ -64,12 +64,12 @@ function saveContact(){
  const urlRaw=(f.url||"").trim(),url=normalizeUrl(urlRaw);
  const fareRaw=String(f.fareOneWay??"").trim().replace(/,/g,"");
  const fareOneWay=fareRaw===""?null:Number(fareRaw);
- if(fareRaw!==""&&(!Number.isFinite(fareOneWay)||fareOneWay<0||!Number.isInteger(fareOneWay))){alert("片道の運賃は0以上の整数（円）で入力してください");return}
- if(urlRaw&&!url){alert("URLの形式を確認してください（例：https://example.com）");return}
+ if(fareRaw!==""&&(!Number.isFinite(fareOneWay)||fareOneWay<0||!Number.isInteger(fareOneWay))){toast("片道の運賃は0以上の整数（円）で入力してください");return}
+ if(urlRaw&&!url){toast("URLの形式を確認してください（例：https://example.com）");return}
  const folderId=f.folderId||"";
- if(folderId&&!validFolderId(folderId,"contacts")){alert("フォルダが見つかりません。選び直してください");return} /* v870: フォルダなしでも編集・保存できる */
- if(!name){alert("名前を入力してください");return}
- const cat=byId(data.contactCats,f.categoryId);if(!cat){alert("カテゴリを選んでください");return}const stars=Math.max(0,Math.min(5,Number(f.stars)||0));
+ if(folderId&&!validFolderId(folderId,"contacts")){toast("フォルダが見つかりません。選び直してください");return} /* v870: フォルダなしでも編集・保存できる */
+ if(!name){toast("名前を入力してください");return}
+ const cat=byId(data.contactCats,f.categoryId);if(!cat){toast("カテゴリを選んでください");return}const stars=Math.max(0,Math.min(5,Number(f.stars)||0));
  if(!f.id&&!ui.contactDupOk){
   const dup=(data.contacts||[]).find(c=>c&&!c.deletedAt&&c.name===name&&(c.phone||"")===phone);
   if(dup){

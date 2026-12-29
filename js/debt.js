@@ -220,7 +220,7 @@ function setDebtSimMonthly(v){ui.debtSimMonthly=v;render()}
 function setDebtSimMonths(v){ui.debtSimMonths=v;render()}
 function saveDebtPrincipal(){
  const v=Math.round(parseAmt($("debt-principal")?$("debt-principal").value:""));
- if(!Number.isFinite(v)||v<0){alert("元金は0円以上の金額で入力してください");return}
+ if(!Number.isFinite(v)||v<0){toast("元金は0円以上の金額で入力してください");return}
  debtData().principal=v;save();toast("元金を"+yen(v)+"にしました");render();
 }
 function editDebtPayment(id){
@@ -233,7 +233,7 @@ function cancelDebtEdit(){ui.debtForm=null;ui.debtFormOpen=false;render()}
 function saveDebtPayment(){
  const f=ensureDebtForm();syncDebtForm();
  const amount=Math.round(Number(f.amount));
- if(!validAmount(amount)){alert("返済金額は1円以上の整数で入力してください");return}
+ if(!validAmount(amount)){toast("返済金額は1円以上の整数で入力してください");return}
  if(!f.date){alert("日付を入れてください");return}
  const d=debtData();
  const existing=f.id?d.payments.find(p=>p.id===f.id):null;
@@ -366,7 +366,7 @@ function setSavingsSort(sort){
 function saveSavingsGoal(){
  const raw=$("savings-goal")?$("savings-goal").value:"";
  const goal=Math.round(parseAmt(raw));
- if(!Number.isFinite(goal)||goal<0){alert("目標額は0円以上の金額で入力してください");return}
+ if(!Number.isFinite(goal)||goal<0){toast("目標額は0円以上の金額で入力してください");return}
  savingsData().goal=goal;
  save();toast("貯金の目標を保存しました");render();
 }
@@ -403,9 +403,9 @@ function saveSavingsItem(){
  if(!name){alert("名前を入れてください");return}
  if(String(f.amount).trim()===""){alert("現在の金額を入れてください");return}
  const amount=Math.round(Number(f.amount));
- if(!Number.isFinite(amount)||amount<0){alert("現在の金額は0円以上の整数で入力してください");return}
+ if(!Number.isFinite(amount)||amount<0){toast("現在の金額は0円以上の整数で入力してください");return}
  const monthly=String(f.monthly).trim()===""?0:Math.round(Number(f.monthly));
- if(!Number.isFinite(monthly)||monthly<0){alert("毎月の目安は0円以上の整数で入力してください");return}
+ if(!Number.isFinite(monthly)||monthly<0){toast("毎月の目安は0円以上の整数で入力してください");return}
  const d=savingsData();
  const existing=f.id?d.items.find(x=>x.id===f.id):null;
  const item={id:existing?existing.id:uid(),name,amount,monthly,
