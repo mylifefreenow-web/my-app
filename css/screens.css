@@ -1235,3 +1235,14 @@ html[data-theme=dark] .mm2-fixed-head,html[data-bg-theme=dark] .mm2-fixed-head{b
 /* v825: 編集画面を上まで引き上げ、タイトル固定・本文からスクロール（完成ではない） */
 .mm2-edit-fixed-title{flex:none}
 .mm2-edit .vault-edit-head{flex:none;position:static}
+
+/* v826: キーボードでタイトルが隠れる問題の復旧（完成ではない） */
+/* キーボードが出たら編集画面自体をキーボードの上まで縮める。
+   top/heightはvisualViewport実寸（--vv-top/--vv-h、core.jsが更新）。
+   戻る行とタイトルはスクロール外のまま常に見える。本文だけスクロール。 */
+html.kb-open .mm2-edit{top:var(--vv-top,0px);height:var(--vv-h,100dvh);bottom:auto;max-height:var(--vv-h,100dvh)}
+html.kb-open .mm2-edit .mm2-body{min-height:120px}
+html.kb-open body.memo-fixed-screen .mm-editor{position:fixed;left:0;right:0;top:var(--vv-top,0px);height:var(--vv-h,100dvh);max-height:var(--vv-h,100dvh);overflow:hidden;background:var(--surface);z-index:190;padding:calc(env(safe-area-inset-top) + 8px) 16px 10px;box-sizing:border-box}
+html.kb-open body.memo-fixed-screen .mm-editor-head{position:static;flex:none}
+html.kb-open body.memo-fixed-screen .mm-editor .mm-tools,html.kb-open body.memo-fixed-screen .mm-editor .mm-rtbar{flex:none}
+html.kb-open body.memo-fixed-screen .mm-editor .mm-rich{flex:1;min-height:0;overflow-y:auto}

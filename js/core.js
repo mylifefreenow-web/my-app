@@ -577,9 +577,17 @@ function isTextEntryEl(el){
  const type=String(el.type||"text").toLowerCase();
  return !["checkbox","radio","button","submit","reset","file","range","color","hidden","image"].includes(type);
 }
+function syncVisualViewportVars(){
+ try{
+  if(typeof window==="undefined"||!window.visualViewport||typeof document==="undefined"||!document.documentElement)return;
+  const vv=window.visualViewport,st=document.documentElement.style;
+  if(st&&st.setProperty){st.setProperty("--vv-h",Math.round(vv.height)+"px");st.setProperty("--vv-top",Math.round(vv.offsetTop||0)+"px")}
+ }catch(e){}
+}
 function setKeyboardOpen(open){
  if(typeof document!=="undefined"&&document.documentElement&&document.documentElement.classList)
   document.documentElement.classList.toggle("kb-open",!!open);
+ syncVisualViewportVars();
 }
 let kbCloseTimer=null;
 function keyboardFocusIn(e){
@@ -597,6 +605,7 @@ function keyboardFocusOut(){
  },300);
 }
 function keyboardViewportChanged(){
+ syncVisualViewportVars();
  if(typeof window==="undefined"||!window.visualViewport||!window.innerHeight)return;
  const vv=window.visualViewport;
  if(vv.height<window.innerHeight*0.75)setKeyboardOpen(true);

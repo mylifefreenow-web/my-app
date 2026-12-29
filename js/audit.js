@@ -1766,6 +1766,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v825: 編集画面を上まで引き上げ・タイトル固定・本文からスクロール判定 */
   if(!String(mmEditHTML).includes('mm2-edit-fixed-title')||String(mmEditHTML).indexOf('mm2-edit-fixed-title')>String(mmEditHTML).indexOf('mm2-edit-scroll')||!__cssFlat.includes('.mm2-edit{top:0;')||!__cssFlat.includes('.mm2-edit-fixed-title{flex:none}'))
    fails.push('メモ帳 編集画面判定: 上に背景が残る／タイトルがスクロールの中にある作り');
+  /* v826: キーボードでタイトルが隠れる判定（新編集・旧編集ともキーボード上まで縮む） */
+  if(!__cssFlat.includes('html.kb-open.mm2-edit{top:var(--vv-top,0px);height:var(--vv-h,100dvh)')||!__cssFlat.includes('html.kb-openbody.memo-fixed-screen.mm-editor{position:fixed')||typeof syncVisualViewportVars!=='function'||!String(keyboardViewportChanged).includes('syncVisualViewportVars'))
+   fails.push('メモ帳 キーボード判定: キーボードで編集画面が縮まずタイトルが画面外へ出る作り');
   /* v822: 専用設定ページ左揃え判定（共通ボタンの中央寄せが残らない） */
   if(!__cssFlat.includes('.mm2-edit-menu-item{width:100%;min-height:52px;justify-content:flex-start;text-align:left}')||!__cssFlat.includes('.mm2-settings.btn{justify-content:flex-start;text-align:left}')||!String(mmSettingsHTML).includes('mm2-settings'))
    fails.push('メモ帳 設定左揃え判定: 専用設定ページの項目が左揃えでない作り');

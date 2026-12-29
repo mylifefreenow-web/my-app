@@ -242,6 +242,8 @@ function auditStaticCheck(text){
   fails.push("メモ帳 v824判定: 3階層制限・パンくず・検索経路・色背景の指定が欠けている");
  if(!text.includes("mm2-edit-fixed-title")||!__cssFlat.includes(".mm2-edit{top:0;")||!__cssFlat.includes(".mm2-edit-fixed-title{flex:none}"))
   fails.push("メモ帳 v825判定: 編集画面を上まで引き上げ・タイトル固定の指定が欠けている");
+ if(!__cssFlat.includes("html.kb-open.mm2-edit{top:var(--vv-top,0px);height:var(--vv-h,100dvh)")||!__cssFlat.includes("html.kb-openbody.memo-fixed-screen.mm-editor{position:fixed")||!text.includes("function syncVisualViewportVars(")||!text.includes("--vv-h"))
+  fails.push("メモ帳 v826判定: キーボードで編集画面をキーボード上まで縮める指定が欠けている");
  if(__memoSeg&&/\bprompt\s*\(/.test(__memoSeg))
   fails.push("メモ帳 フォルダ作成等にpromptが残っている（シート入力にすること）");
  if(__memoSeg&&!(__memoSeg.includes("folderCreateSheetHTML")&&__memoSeg.includes("folder-create-name")))
