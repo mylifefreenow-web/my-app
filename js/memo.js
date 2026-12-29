@@ -402,6 +402,7 @@ function noteEditorHTML(){
  h+='<div class="mm-tools">'+starHTML("notes",n.id,n.stars)
   +'<button class="btn" onclick="memoInsertDate()"'+(locked?" disabled":"")+'>📅 日付</button>'
   +'<button class="btn" onclick="memoInsertTime()"'+(locked?" disabled":"")+'>🕐 時刻</button>'
+  +'<button class="btn" aria-label="画像をテキスト化（OCR）" onclick="mmOcrOpen(\'old\')">📷</button>'
   +'<button class="btn" onclick="openMemoMenu(\'note\',\''+n.id+'\')">⋯</button>'
   +'<button class="btn" onclick="toggleArchiveMemo(\'note\',\''+n.id+'\')" title="アーカイブ">📦</button>'
   +'<button class="btn" onclick="toggleLockMemo(\'note\',\''+n.id+'\')" title="ロック">'+(locked?"🔒":"🔓")+"</button>"+helpBtn("memoTools")+"</div>"+helpBox("memoTools")+'<div class="memo-autosave-note">自動保存：入力後すぐに保存　・　下に「保存済み」と表示します</div>';
@@ -445,7 +446,163 @@ function noteEditorHTML(){
   +'<button class="btn" onclick="closeNoteEditor()">'+(ui._draftNoteId===n.id?"作成完了":"‹ 戻る")+(saveFailed?"（⚠️ 保存できていません）":"")+'</button></div>';
  h+='</div>';
  if(ui.memoLinkOpen)h+=memoLinkSheetHTML();
+ if(ui.mmOcr)h+=mmOcrHTML();
  return h+"</div>";
+}
+/* v833: 画像をテキスト化（OCR）。元画像は基本保存せず、完了・キャンセル・失敗で破棄する。
+   新編集（mm-body）と旧編集（mm-rich）で同じ処理を使う。 */
+let mmOcrState=null;
+function mmOcrDiscard(){if(mmOcrState){if(mmOcrState.url)URL.revokeObjectURL(mmOcrState.url);if(mmOcrState.canvas){mmOcrState.canvas.width=0;mmOcrState.canvas.height=0}mmOcrState.attachData="";mmOcrState.file=null;mmOcrState=null}ui.mmOcr=null}
+function mmOcrNormalize(text){
+ return String(text||"").replace(/\r\n?/g,"\n").split("\n").map(line=>line.replace(/[ \t]+$/,"").replace(/ {3,}/g,"  ")).join("\n").replace(/\n{3,}/g,"\n\n").trim();
+}
+function mmOcrOpen(source){
+ if(source==="new"&&ui.mmEdit)mmFlush();
+ ui.mmEditMenu=false;ui.memoMenu=null;
+ ui.mmOcr={step:"choose",source:source||"new",attach:false,text:"",progress:""};
+ render();
+}
+function mmOcrHTML(){
+ const o=ui.mmOcr;if(!o)return "";
+ let body="";
+ if(o.step==="choose"){
+  body='<p class="muted">家電の取説・役所資料などを読み取ります。元画像は保存しません。</p>'
+   +'<label class="vault-row"><span class="grow">画像も添付する（任意）</span><input type="checkbox" id="mm-ocr-attach" onchange="ui.mmOcr.attach=this.checked"></label>'
+   +'<button type="button" class="btn add-row-btn" onclick="mmOcrPick(false)">📷 撮影・画像を選ぶ</button>'
+   +'<button type="button" class="btn add-row-btn" onclick="mmOcrCancel()">キャンセル</button>';
+ }else if(o.step==="busy"){
+  body='<p class="muted" role="status">'+esc(o.progress||"読み取り中…")+'</p>'
+   +'<button type="button" class="btn add-row-btn" onclick="mmOcrCancel()">キャンセル</button>';
+ }else if(o.step==="result"){
+  body='<label class="vault-field"><span>抽出結果（確認・修正できます）</span><textarea id="mm-ocr-text" rows="12" aria-label="OCR抽出結果">'+esc(o.text)+'</textarea></label>'
+   +'<button type="button" class="btn add-row-btn" onclick="mmOcrApply(\'append\')">本文に追記</button>'
+   +'<button type="button" class="btn add-row-btn" onclick="mmOcrApply(\'new\')">新規メモ作成</button>'
+   +'<button type="button" class="btn add-row-btn" onclick="mmOcrApply(\'copy\')">コピー</button>'
+   +'<button type="button" class="btn add-row-btn" onclick="mmOcrCancel()">キャンセル</button>';
+ }else{
+  body='<p class="muted">'+esc(o.progress||"読み取れませんでした。")+'</p>'
+   +'<button type="button" class="btn add-row-btn" onclick="ui.mmOcr.step=\'choose\';render()">もう一度選ぶ</button>'
+   +'<button type="button" class="btn add-row-btn" onclick="mmOcrCancel()">閉じる</button>';
+ }
+ return '<div class="mm-overlay mm2-menu mm-ocr-overlay" onclick="if(event.target===this)mmOcrCancel()"><div class="mm-sheet mm-action-sheet mm-ocr-sheet" role="dialog" aria-label="画像をテキスト化">'
+  +'<div class="app-sheet-head"><button type="button" class="btn sheet-close" onclick="mmOcrCancel()">閉じる</button><b>画像をテキスト化（OCR）</b></div>'+body+'</div></div>';
+}
+function mmOcrCancel(){
+ if(mmOcrState)mmOcrState.cancelled=true;
+ mmOcrDiscard();render();toast("画像は保存していません");
+}
+function mmOcrPick(){
+ const input=document.createElement("input");
+ input.type="file";input.accept="image/*";input.setAttribute("aria-label","OCRする画像を選ぶ");
+ input.oncancel=()=>{input.value="";mmOcrCancel()};
+ input.onchange=()=>{const file=input.files&&input.files[0];input.value="";if(!file){mmOcrCancel();return}mmOcrHandleFile(file)};
+ input.click();
+}
+function mmOcrLoadEngine(){
+ if(window.Tesseract)return Promise.resolve(window.Tesseract);
+ if(window.__mmOcrEngine)return window.__mmOcrEngine;
+ window.__mmOcrEngine=new Promise((resolve,reject)=>{
+  const s=document.createElement("script");
+  s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+  s.onload=()=>window.Tesseract?resolve(window.Tesseract):reject(new Error("OCRエンジンを読み込めませんでした"));
+  s.onerror=()=>{window.__mmOcrEngine=null;reject(new Error("OCRエンジンを読み込めませんでした。通信を確認してください"))};
+  document.head.appendChild(s);
+ });
+ return window.__mmOcrEngine;
+}
+async function mmOcrRecognize(canvas,onProgress){
+ const T=await mmOcrLoadEngine();
+ const result=await T.recognize(canvas,"jpn+eng",{
+  logger:m=>{if(onProgress&&m&&m.status)onProgress(m.status==="recognizing text"?"読み取り中… "+Math.round((m.progress||0)*100)+"%":"準備中…")},
+  preserve_interword_spaces:"1",tessedit_pageseg_mode:"6"
+ });
+ return mmOcrNormalize(result&&result.data?result.data.text:"");
+}
+async function mmOcrHandleFile(file){
+ const source=(ui.mmOcr&&ui.mmOcr.source)||"new";
+ const attach=!!(ui.mmOcr&&ui.mmOcr.attach);
+ mmOcrDiscard();
+ mmOcrState={source:source,attach:attach,file:file,url:"",canvas:null,attachData:"",cancelled:false};
+ ui.mmOcr={step:"busy",source:source,attach:attach,text:"",progress:"画像を準備中…"};render();
+ const state=mmOcrState;
+ try{
+  if(!file||!/^image\//.test(file.type||""))throw new Error("画像ファイルを選んでください");
+  state.url=URL.createObjectURL(file);
+  const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(new Error("画像を開けませんでした"));i.src=state.url});
+  if(state.cancelled)return;
+  const scale=Math.min(1,2000/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height));
+  const cv=document.createElement("canvas");
+  cv.width=Math.max(1,Math.round((img.naturalWidth||img.width)*scale));
+  cv.height=Math.max(1,Math.round((img.naturalHeight||img.height)*scale));
+  const ctx=cv.getContext("2d",{willReadFrequently:true});
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0,cv.width,cv.height);
+  state.canvas=cv;
+  if(attach){
+   const as=Math.min(1,720/cv.width),ac=document.createElement("canvas");
+   ac.width=Math.round(cv.width*as);ac.height=Math.round(cv.height*as);
+   ac.getContext("2d").drawImage(cv,0,0,ac.width,ac.height);
+   state.attachData=ac.toDataURL("image/jpeg",0.72);ac.width=0;ac.height=0;
+  }
+  URL.revokeObjectURL(state.url);state.url="";state.file=null;
+  const text=await mmOcrRecognize(cv,p=>{if(!state.cancelled&&ui.mmOcr){ui.mmOcr.progress=p;const el=document.querySelector(".mm-ocr-sheet .muted");if(el)el.textContent=p}});
+  if(state.cancelled)return;
+  cv.width=0;cv.height=0;state.canvas=null;
+  if(!text)throw new Error("文字を読み取れませんでした。明るい場所で、文字が大きく写るように撮ってください");
+  ui.mmOcr={step:"result",source:source,attach:attach,text:text,progress:""};render();
+ }catch(e){
+  if(state.cancelled)return;
+  const msg=e&&e.message?e.message:"読み取りに失敗しました";
+  mmOcrDiscard();
+  ui.mmOcr={step:"error",source:source,attach:false,text:"",progress:msg};render();
+ }
+}
+function mmOcrTextFromSheet(){const el=document.getElementById("mm-ocr-text");return mmOcrNormalize(el?el.value:((ui.mmOcr&&ui.mmOcr.text)||""))}
+function mmOcrAppendToNote(note,text,attachData){
+ if(!note)return false;
+ const oldBody=String(note.body||"");
+ const sep=oldBody&&!oldBody.endsWith("\n")?"\n\n":"";
+ note.body=oldBody+sep+text;
+ note.html=sanitizeHTML(String(note.html||mmBodyHtmlFromText(oldBody))+mmBodyHtmlFromText(sep+text)+(attachData?'<div><img src="'+attachData+'" alt="メモの画像"></div>':""));
+ note.updatedAt=Date.now();return true;
+}
+async function mmOcrApply(mode){
+ const text=mmOcrTextFromSheet();
+ const state=mmOcrState,source=state?state.source:((ui.mmOcr&&ui.mmOcr.source)||"new");
+ const attachData=state&&state.attach?state.attachData:"";
+ if(!text){toast("抽出結果が空です");return}
+ if(mode==="copy"){
+  mmOcrDiscard();render();
+  if(typeof copyText==="function")copyText(text);
+  else if(navigator.clipboard&&navigator.clipboard.writeText){try{await navigator.clipboard.writeText(text);toast("コピーしました")}catch(e){toast("コピーできませんでした")}}
+  else toast("コピーできませんでした");
+  return;
+ }
+ if(mode==="new"){
+  const now=Date.now();
+  const note={id:uid(),createdAt:now,updatedAt:now,kind:"note",items:[],url:"",archived:false,locked:false,color:"",catId:"",fromTpl:false,sortOrder:data.notes.length,deletedAt:null,due:"",dueTime:"",todoDone:false,
+   title:(text.split("\n").map(x=>x.trim()).find(Boolean)||"OCRメモ").slice(0,40),body:text,html:sanitizeHTML(mmBodyHtmlFromText(text)+(attachData?'<div><img src="'+attachData+'" alt="メモの画像"></div>':"")),
+   folderId:ui.noteFolderId||"",tags:[],pinned:false,fav:false,stars:0};
+  data.notes.push(note);mmOcrDiscard();
+  if(source==="new"){ui.mmEdit=JSON.parse(JSON.stringify(note));ui.mmDraftRestored=false;mmSnapshot()}
+  save();render();toast("新規メモを作成しました");return;
+ }
+ if(source==="old"){
+  const note=byId(data.notes,ui.editNoteId);
+  if(!note){mmOcrDiscard();render();toast("メモが見つかりません");return}
+  syncRichFromDOM();mmOcrAppendToNote(note,text,attachData);touchNote(note);
+ }else{
+  if(!ui.mmEdit)ui.mmEdit={title:"",body:"",folderId:ui.noteFolderId||"",tags:[],pinned:false,fav:false,stars:0};
+  mmFlush();
+  let note=ui.mmEdit.id?byId(data.notes,ui.mmEdit.id):null;
+  if(!note){
+   const now=Date.now();
+   note={id:uid(),createdAt:now,updatedAt:now,kind:"note",items:[],url:"",archived:false,locked:false,color:"",catId:"",fromTpl:false,sortOrder:data.notes.length,deletedAt:null,due:"",dueTime:"",todoDone:false,title:"OCRメモ",body:"",html:"",folderId:ui.mmEdit.folderId||"",tags:[],pinned:false,fav:false,stars:0};
+   data.notes.push(note);ui.mmEdit.id=note.id;
+  }
+  mmOcrAppendToNote(note,text,attachData);
+  ui.mmEdit={...ui.mmEdit,...JSON.parse(JSON.stringify(note))};save();
+ }
+ mmOcrDiscard();render();toast("本文に追記しました");
 }
 function memoAddImages(input){
  const files=[...(input.files||[])];input.value="";
@@ -1247,6 +1404,7 @@ function mmEditHTML(){
  return '<div class="card vault-edit mm2-edit'+(x.color?" mm2-has-color":"")+'"'+mmColorStyle(x.color)+'>'
   +'<div class="vault-edit-head"><button type="button" class="vault-x" aria-label="戻る" onclick="mmCloseEdit()">‹ 戻る</button>'
   +'<span class="mm2-edit-folder">'+esc(folderName)+'</span>'
+  +'<button type="button" class="mm2-edit-icon" aria-label="画像をテキスト化（OCR）" onclick="mmOcrOpen(\'new\')">📷</button>'
   +'<button type="button" class="mm2-edit-icon" aria-label="本文を検索" aria-expanded="'+!!ui.mmEditSearchOpen+'" onclick="ui.mmEditSearchOpen=!ui.mmEditSearchOpen;ui._focusId=\'mm-edit-q\';render()">🔍</button>'
   +'<button type="button" class="mm2-edit-icon" aria-label="メモのメニュー" aria-haspopup="menu" onclick="mmFlush();ui.mmEditMenu=true;render()">…</button>'
   +'<button type="button" class="vault-save-top" onclick="mmSave()">完了</button></div>'
@@ -1279,7 +1437,7 @@ function mmEditHTML(){
   +mmToolbarHTML()
   /* v812: メモのフッターは編集画面でも固定して動かさない */
   +'<div class="mm2-foot mm2-edit-foot">'+mmNavHTML()+'</div>'
-  +(ui.mmEditMenu?mmEditMenuHTML():"")+(ui.mmEditDetail?mmEditDetailHTML():"")
+  +(ui.mmEditMenu?mmEditMenuHTML():"")+(ui.mmEditDetail?mmEditDetailHTML():"")+(ui.mmOcr?mmOcrHTML():"")
   +'</div>';
 }
 function mmEditSearchCount(){
@@ -1316,6 +1474,7 @@ function mmEditMenuHTML(){
   +item("📁","コピーと移動","mmEditCopyMove()")
   /* v820: 不要項目は出さない */
   +item("☑","チェックリストに変換","mmEditToChecklist()")
+  +item("📷","画像をテキスト化（OCR）","mmOcrOpen('new')")
   +'</div>'
   +'<div class="mm2-menu-group">'
   +'<div class="mm-sec">🎨 色</div><div class="mm2-color-row">'
