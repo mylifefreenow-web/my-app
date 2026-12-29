@@ -1051,7 +1051,7 @@ function mmSettingsHTML(){
  h+='<h3 class="mm2-sec">その他</h3><div class="mm2-card">'
   +row("⚙ MY LIFE全体の設定","go('settings')")
   +'</div>';
- return mmPageHTML(h,mmSubHeadHTML("設定"));
+ return mmPageHTML('<div class="mm2-settings">'+h+"</div>",mmSubHeadHTML("設定"));
 }
 function memoHTML(){
  /* 89: 旧リスト画面への入口は閉じ、新メモ帳へ一本化する（Todoはそのまま） */

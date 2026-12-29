@@ -234,6 +234,8 @@ function auditStaticCheck(text){
  const __memoSeg=(text.match(/\/\* js\/memo\.js \*\/\n([\s\S]*?)(?=\n\/\* (?:css|js)\/|$)/)||[])[1]||"";
  if(__memoSeg&&(__memoSeg.includes("お気に入りはまだありません")||__memoSeg.includes("ショートカットを作成")||__memoSeg.includes("mmEditPrint")||!__memoSeg.includes("hideHead")||!__memoSeg.includes("mm2-overview-menu")||!__memoSeg.includes("function mmSettingsHTML(")||!__memoSeg.includes("環境設定")||!__memoSeg.includes("データ管理")||!__memoSeg.includes("h=favs.length")||!__memoSeg.includes("h=all.length")))
   fails.push("メモ帳 v820/v821判定: お気に入り0件コメント・すべてのメモ／お気に入り見出し件数・概要右上三本線・フッター押し出し・ショートカット/印刷の指定が残っている");
+ if(!__cssFlat.includes(".mm2-edit-menu-item{width:100%;min-height:52px;justify-content:flex-start;text-align:left}")||!text.includes("mm2-settings"))
+  fails.push("メモ帳 v822判定: 専用設定ページ左揃えの指定が欠けている");
  if(__memoSeg&&/\bprompt\s*\(/.test(__memoSeg))
   fails.push("メモ帳 フォルダ作成等にpromptが残っている（シート入力にすること）");
  if(__memoSeg&&!(__memoSeg.includes("folderCreateSheetHTML")&&__memoSeg.includes("folder-create-name")))

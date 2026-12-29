@@ -1751,6 +1751,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    fails.push('メモ帳 入力メニュー判定: 不要なショートカット・印刷が残っている作り');
   if(!String(mmPageHTML).includes('mm2-foot')||String(memoHTML).includes('head=mmHeadHTML("お気に入り"')===false||!String(memoHTML).includes('h=favs.length')||!String(memoHTML).includes('h=all.length'))
    fails.push('メモ帳 フッター判定: 一覧が固定ヘッダー側に入りフッターを押し出す作り');
+  /* v822: 専用設定ページ左揃え判定（共通ボタンの中央寄せが残らない） */
+  if(!__cssFlat.includes('.mm2-edit-menu-item{width:100%;min-height:52px;justify-content:flex-start;text-align:left}')||!__cssFlat.includes('.mm2-settings.btn{justify-content:flex-start;text-align:left}')||!String(mmSettingsHTML).includes('mm2-settings'))
+   fails.push('メモ帳 設定左揃え判定: 専用設定ページの項目が左揃えでない作り');
   /* v815: 作成メニュー左揃え・本文プレビューなし判定 */
   if(!__cssFlat.includes('.mm2-create-item{width:100%;min-height:52px;display:flex;align-items:center;justify-content:flex-start'))
    fails.push('メモ帳 作成メニュー判定: フォルダ/チェックリスト/テキストが左揃えでない作り');
