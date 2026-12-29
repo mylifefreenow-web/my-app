@@ -1947,6 +1947,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ||[csvTestRead,imageAuditAdd].some(f=>String(f).includes('alert('))
    ||String(saveSched).includes('confirm('))
    fails.push('一気に修正 v885判定: 入力シート化／confirm・alert残りが揃っていない作り');
+  /* v886: 重複ID未分類判定（入力シート・候補リストの動的IDを理由付き分類） */
+  if(typeof auditStaticCheck!=="function"||!String(auditStaticCheck).includes("tp-＋項目ID")||!String(auditStaticCheck).includes("fin-memo-list"))
+   fails.push('重複ID v886判定: 動的IDの分類理由が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

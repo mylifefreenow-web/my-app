@@ -138,7 +138,7 @@ function auditStaticCheck(text){
  if(dupStatic.length)fails.push("重複ID（静的） "+dupStatic.length+"件: "+dupStatic.join("、"));
  /* 動的ID・既知例外は理由付きで全件分類する。分類にないものが増えたらFAIL。
     実DOMに同時に出る重複は機械チェックで判定する */
- const __dupKnown={"bf-'+ctx+'":"残高不足パネルはctxごとに1つ。2か所はPayPay分岐と通常分岐で同時に出ない","'+esc(it.id)+'":"予算項目のdata-bud-idは項目ごとに一意（id属性ではない）","mm-url-open":"メモ編集のURL開くは条件分岐と置き換えのみで同時表示なし"};
+ const __dupKnown={"bf-'+ctx+'":"残高不足パネルはctxごとに1つ。2か所はPayPay分岐と通常分岐で同時に出ない","'+esc(it.id)+'":"予算項目のdata-bud-idは項目ごとに一意（id属性ではない）","mm-url-open":"メモ編集のURL開くは条件分岐と置き換えのみで同時表示なし","'+id+'":"入力シートは項目ごとにtp-＋項目IDで一意（select／textarea／inputは項目ごとに分岐し同時に出ない）、候補リストは呼び出しごとに別のID（fin-memo-list／food-name-list）で同時重複なし"};
  const __dupUnknown=[...dupDynamic,...dupExcepted.map(x=>x.split("（")[0])].filter(id=>!__dupKnown[id]);
  if(__dupUnknown.length)fails.push("重複ID 未分類 "+__dupUnknown.length+"件: "+__dupUnknown.join("、")+"（同時表示がない理由を決めて分類すること）");
  const cssText=[...text.matchAll(new RegExp("<"+"style[^>]*>([\\s\\S]*?)</"+"style>","g"))].map(m=>m[1]).join("\n")+"\n"+[...text.matchAll(/\/\* css\/[^ ]+ \*\/\n([\s\S]*?)(?=\n\/\* (?:css|js)\/|$)/g)].map(m=>m[1]).join("\n"); /* 分割後のcssファイルも数える（styleだけ見ると0件になる） */
