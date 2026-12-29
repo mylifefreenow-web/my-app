@@ -1886,6 +1886,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v864: メモフォルダ選択後に完了しても入らない（描画で選択を旧folderIdへ上書き）判定 */
   if(String(mmEditHTML).includes('x.folderId=_fid')||!String(mmEditHTML).includes('v864'))
    fails.push('メモ帳 v864判定: フォルダ選択が描画で消える作り');
+  /* v865: 現在時刻赤弱め・ヘッダー下余白判定 */
+  if(!__cssFlat.includes('.now-line{border-top:2pxsolidvar(--cat-red)')||__cssFlat.includes('.now-line{border-top:5px')||!__cssFlat.includes('.now-label{position:absolute;right:0;top:-13px;background:var(--surface);color:var(--ink);border:1pxsolidvar(--cat-red)')||!__cssFlat.includes('margin:-10px-16px12px;padding:4px16px10px'))
+   fails.push('記録 v865判定: 現在時刻の弱い赤／ヘッダー下余白が揃っていない作り');
   /* v860: Lv.4残り（食事改行・連絡帳ドック被り・青塗り・朝主役）判定 */
   if(!String(mealTopHTML).includes('meal-sub-btn')||!__cssFlat.includes('.meal-sub-btn{flex:none;white-space:nowrap}')||!__cssFlat.includes('.vault-edit.vault-add{position:static;width:100%;margin-top:14px}')||__cssFlat.includes('.btn.vault-add{background:var(--vault-navy)')||String(morningListHTML).includes('btn primary'))
    fails.push('Lv.4 v860判定: 食事統計/食品の改行防止／保存ボタンのドック回避／青の大きな塗りつぶし解消／朝の確認リスト主役なしが揃っていない作り');
