@@ -63,18 +63,26 @@ function auditAnalyzeText(text,name){
  const ids=[...text.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
  const seen=new Set(),dup=new Set();
  ids.forEach(id=>{if(seen.has(id))dup.add(id);seen.add(id)});
- ui.auditResult={name:name,size:text.length,lines:text.split("\n").length,
+ ui.auditResult={name:name,version:(text.match(/APP_VERSION="(v[0-9.]+)"/)||[])[1]||"不明",size:text.length,lines:text.split("\n").length,
   ug:(text.match(/\.ug\d+\{/g)||[]).length,
   important:(text.match(/!important/g)||[]).length,
   inline:(text.match(new RegExp("style"+"=","g"))||[]).length,dupIds:dup.size,
   unusedFnNames:[...text.matchAll(/function\s+([A-Za-z_$][\w$]*)\s*\(/g)].map(m=>m[1]).filter(n=>(text.match(new RegExp('\\b'+n+'\\b','g'))||[]).length<=1),
   hash:[...text].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,0).toString(16),unusedCssNames:(()=>{const styles=[...text.matchAll(new RegExp("<"+"style[^>]*>([\\s\\S]*?)</"+"style>","g"))].map(m=>m[1]).join(' ');return [...new Set([...styles.matchAll(/\.([A-Za-z][\w-]*)/g)].map(m=>m[1]))].filter(c=>(text.match(new RegExp(c,'g'))||[]).length<=1).filter(c=>!['fillRect','jpg','searchParams','fromEntries','recognize','getSeconds','isContentEditable','toUpperCase','getRegistrations','unregister','length','prototype','jsdelivr'].includes(c))})(),dupIdNames:[...dup],sameWords:['お金','戻る','閉じる','保存'].map(w=>w+':'+(text.split(w).length-1)),deadButtons:(text.match(/<button[^>]*onclick=""/g)||[]).length,moneyEntrances:['transferSourceId','validateTxBalance','showDupCheck'].map(w=>w+':'+(text.split(w).length-1))};
  try{const prev=JSON.parse(localStorage.getItem(KEY+"-audit-prev")||"null");
-  ui.auditDiff=prev?(prev.name===ui.auditResult.name?"前回との差分：同じ版のため容量差分なし（版 "+ui.auditResult.name+"）":("前回との差分：容量 "+(ui.auditResult.size-prev.size)+"バイト、行数 "+(ui.auditResult.lines-prev.lines)+"（"+prev.name+"→"+ui.auditResult.name+"）")):"初回監査です";
-  ui.auditVerdict=prev&&prev.hash===ui.auditResult.hash?"前回と変わってないですね":"前回から変わっています";
-  localStorage.setItem(KEY+"-audit-prev",JSON.stringify(ui.auditResult));
-  const hist=auditHistory();hist.unshift({at:new Date().toISOString().slice(0,16).replace("T"," "),name:ui.auditResult.name,size:ui.auditResult.size});
-  try{localStorage.setItem(KEY+"-audit-prev-source",text)}catch(e){}localStorage.setItem(KEY+"-audit-history",JSON.stringify(hist.slice(0,20)))}catch(e){}
+  /* v889: 差分比較は固定文字列nameでなく版・hashで判定する。同一監査内の2回目の取得（prevが今回の1回目で上書き済み・hash一致）では、1回目に出した差分を保持し上書きしない */
+  const __sameAsPrev=!!(prev&&prev.hash===ui.auditResult.hash);
+  if(__sameAsPrev&&ui.auditDiff&&ui.__auditDiffHash===ui.auditResult.hash){
+   /* 同一監査内の再取得：差分・履歴は1回目のまま */
+  }else{
+   const __prevVer=(prev&&prev.version)||"不明（旧記録）";
+   ui.auditDiff=!prev?"初回監査です（比較元なし）":__sameAsPrev?("前回との差分：前回（版 "+__prevVer+"）と同じ内容のため容量差分なし（text.length "+ui.auditResult.size+"）"):("前回との差分：容量 "+(ui.auditResult.size-prev.size>=0?"+":"")+(ui.auditResult.size-prev.size)+"（text.length）、行数 "+(ui.auditResult.lines-prev.lines>=0?"+":"")+(ui.auditResult.lines-prev.lines)+"（版 "+__prevVer+"→"+ui.auditResult.version+"）");
+   ui.auditVerdict=!prev?"初回監査です":__sameAsPrev?"前回と変わってないですね":"前回から変わっています";
+   ui.__auditDiffHash=ui.auditResult.hash;
+   localStorage.setItem(KEY+"-audit-prev",JSON.stringify(ui.auditResult));
+   const hist=auditHistory();hist.unshift({at:new Date().toISOString().slice(0,16).replace("T"," "),name:ui.auditResult.name,version:ui.auditResult.version,size:ui.auditResult.size});
+   try{localStorage.setItem(KEY+"-audit-prev-source",text)}catch(e){}localStorage.setItem(KEY+"-audit-history",JSON.stringify(hist.slice(0,20)));
+  }}catch(e){}
  return ui.auditResult;
 }
 /* 静的検査: 取得した本体テキストだけを見る（本物データは触らない）。
@@ -376,7 +384,7 @@ async function auditFetchSelf(){
 }
 function auditStaticSummary(r){
  return ["対象："+r.name+" 取得版："+(r.fetchedVersion||"不明")+" 実行中："+APP_VERSION,
- "容量："+r.size+" 行数："+r.lines+" ug番号："+r.ug+"件",
+ "容量："+r.size+"（text.length） 行数："+r.lines+" ug番号："+r.ug+"件",
  "!"+"important："+r.important+"個 インラインstyle："+r.inline+"か所 重複ID（分類済み）："+r.dupIds+"件（"+((r.dupIdNames||[]).join("、")||"なし")+"）",
  "未使用関数候補："+((r.unusedFnNames||[]).join("、")||"なし"),
  "未使用CSS候補："+((r.unusedCssNames||[]).slice(0,20).join("、")||"なし"),
@@ -406,7 +414,7 @@ function auditProgressTick(){
 function auditProgressTimerStart(){auditProgressTimerStop();auditProgressTick();ui._auditTimer=setInterval(auditProgressTick,250)}
 async function autoAuditCombined(){/* 実動作（お金＋その他）→機械チェック→静的検査。既知: 長時間実行後の自動コピーは権限切れで失敗することがある。再コピーボタンで回収する */
  if(ui._auditRunning){toast("自動監査を実行中です");return}
- ui._auditRunning=true;let _prevMs=null;try{const _v=Number(localStorage.getItem(KEY+"-audit-duration-prev"));if(_v>0)_prevMs=_v}catch(e){}
+ ui._auditRunning=true;ui.__auditDiffHash=null;let _prevMs=null;try{const _v=Number(localStorage.getItem(KEY+"-audit-duration-prev"));if(_v>0)_prevMs=_v}catch(e){}
  const _auditStartedAt=Date.now();
  ui._auditProgress={step:0,total:6,label:"開始しています",startedAt:_auditStartedAt,prevMs:_prevMs};render();
  auditProgressTimerStart();
