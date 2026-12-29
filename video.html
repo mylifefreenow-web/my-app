@@ -124,6 +124,8 @@ input::placeholder{color:var(--faint)}
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .folder .sub{margin-top:1px}
 .folder.on{border-color:var(--blue)}
+.folder{position:relative}
+.folder .fmenu{position:absolute;top:2px;right:2px;width:36px;height:36px;color:var(--blue);font-size:18px;display:grid;place-items:center}
 
 /* プレーヤー */
 #stage{
@@ -206,7 +208,7 @@ nav button.on{color:var(--blue)}
 <body>
 <header>
   <div class="logo">▶</div>
-  <div><h1>オフライン動画</h1><p id="sub">保存して、どこでも再生</p></div>
+  <div><h1>オフライン動画</h1><p id="sub">保存して、どこでも再生 ・ <span id="appVersion"></span></p></div>
   <button id="installBtn" class="ghost" hidden>追加</button>
 </header>
 
@@ -256,7 +258,7 @@ nav button.on{color:var(--blue)}
   <section id="tab-player" class="tab">
     <div class="card playerCard">
       <div id="stage">
-        <video id="video" controls playsinline webkit-playsinline></video>
+        <video id="video" controls playsinline webkit-playsinline hidden></video>
         <div id="ytWrap" hidden></div>
         <div id="noMedia">ファイルを選んで再生</div>
       </div>
@@ -291,7 +293,9 @@ nav button.on{color:var(--blue)}
 <div id="toast" hidden></div>
 <script>
 'use strict';
+const APP_VERSION='v1.1.0';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+$('#appVersion').textContent=APP_VERSION;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtSize=n=>{if(!n)return'0 B';const u=['B','KB','MB','GB'];let i=0;while(n>=1024&&i<3){n/=1024;i++}return n.toFixed(i?1:0)+' '+u[i]};
@@ -336,8 +340,9 @@ function renderAll(){
  $('#history').innerHTML=history.slice(0,10).map(h=>`<div class="item"><div class="meta"><div class="title">${esc(h.name)}</div><div class="sub">${esc(h.status)} ${h.total?fmtSize(h.loaded)+' / '+fmtSize(h.total):''}</div>${h.status==='ダウンロード中'?`<div class="progress"><i style="width:${h.total?Math.round(h.loaded/h.total*100):0}%"></i></div>`:''}</div></div>`).join('')||'まだありません';
  $('#history').classList.toggle('empty',!history.length);
  const all={id:'all',name:'すべて',icon:'🗂'},none={id:'none',name:'未分類',icon:'📄'};
- $('#folders').innerHTML=[all,none,...folders].map(f=>`<div class="folder ${currentFolder===f.id?'on':''}" data-folder="${f.id}"><div class="ic">${f.icon||'📁'}</div><b>${esc(f.name)}</b><div class="sub">${f.id==='all'?files.length:files.filter(x=>(x.folderId||'none')===f.id).length}件</div></div>`).join('');
+ $('#folders').innerHTML=[all,none,...folders].map(f=>`<div class="folder ${currentFolder===f.id?'on':''}" data-folder="${f.id}">${f.id!=='all'&&f.id!=='none'?`<button class="fmenu" data-fmenu="${f.id}" aria-label="フォルダメニュー">…</button>`:''}<div class="ic">${f.icon||'📁'}</div><b>${esc(f.name)}</b><div class="sub">${f.id==='all'?files.length:files.filter(x=>(x.folderId||'none')===f.id).length}件</div></div>`).join('');
  $$('#folders [data-folder]').forEach(el=>el.onclick=()=>{currentFolder=el.dataset.folder;renderAll()});
+ $$('#folders [data-fmenu]').forEach(b=>b.onclick=e=>{e.stopPropagation();folderMenu(b.dataset.fmenu)});
  let list=files.filter(f=>currentFolder==='all'||(f.folderId||'none')===currentFolder);
  const q=$('#search').value.trim().toLowerCase();if(q)list=list.filter(f=>f.name.toLowerCase().includes(q));
  const sort=$('#sort').value;
@@ -373,20 +378,53 @@ function fileMenu(id){
   <h3>フォルダへ移動</h3><div class="list">${[{id:'none',name:'未分類'},...folders].map(x=>`<button data-move="${x.id}">${esc(x.name)}</button>`).join('')}</div>
   <h3>プレイリストへ追加</h3><div class="list">${playlists.map(p=>`<button data-addpl="${p.id}">${esc(p.name)}</button>`).join('')||'<p class="muted">プレイリストがありません</p>'}</div>`);
  $('#mRename').onclick=async()=>{const n=prompt('新しい名前',f.name);if(n){f.name=n;await put('files',f);closeSheet();refresh()}};
- $('#mDelete').onclick=async()=>{if(confirm('削除しますか？')){await del('files',id);closeSheet();refresh();toast('削除しました')}};
+ $('#mDelete').onclick=async()=>{
+   if(!confirm('削除しますか？'))return;
+   await del('files',id);
+   for(const p of playlists.filter(p=>p.fileIds.includes(id))){p.fileIds=p.fileIds.filter(x=>x!==id);await put('playlists',p)}
+   if(queue[qIndex]===id)resetPlayer();
+   queue=queue.filter(x=>x!==id);if(qIndex>=queue.length)qIndex=queue.length-1;
+   closeSheet();refresh();toast('削除しました');
+ };
  $$('#sheetBody [data-move]').forEach(b=>b.onclick=async()=>{f.folderId=b.dataset.move==='none'?null:b.dataset.move;await put('files',f);closeSheet();refresh();toast('移動しました')});
  $$('#sheetBody [data-addpl]').forEach(b=>b.onclick=async()=>{const p=playlists.find(x=>x.id===b.dataset.addpl);if(p&&!p.fileIds.includes(id)){p.fileIds.push(id);await put('playlists',p)}closeSheet();refresh();toast('追加しました')});
+}
+
+function folderMenu(id){
+ const f=folders.find(x=>x.id===id);if(!f)return;
+ const count=files.filter(x=>x.folderId===id).length;
+ sheet(f.name,`
+  <div class="row"><button id="fRename" class="ghost2" style="flex:1">名前を変更</button><button id="fDelete" class="ghost2" style="flex:1;color:#ff3b30">削除</button></div>
+  <p class="hint">削除しても中身の${count}件は消えず、「未分類」へ戻ります。</p>`);
+ $('#fRename').onclick=async()=>{
+   const n=(prompt('新しいフォルダ名',f.name)||'').trim();if(!n)return;
+   if(folders.some(x=>x.id!==id&&x.name===n)){toast('同じ名前のフォルダがあります');return}
+   f.name=n;await put('folders',f);closeSheet();refresh();toast('変更しました');
+ };
+ $('#fDelete').onclick=async()=>{
+   if(!confirm('フォルダ「'+f.name+'」を削除しますか？中身は未分類へ戻ります。'))return;
+   for(const file of files.filter(x=>x.folderId===id)){file.folderId=null;await put('files',file)}
+   await del('folders',id);
+   if(currentFolder===id)currentFolder='all';
+   closeSheet();refresh();toast('削除しました');
+ };
 }
 
 async function addHistory(h){await put('history',h);history=[h,...history.filter(x=>x.id!==h.id)];renderAll()}
 async function downloadUrl(url){
  const yid=ytId(url);
  if(yid){
-   const f={id:uid(),name:'YouTube '+yid,kind:'youtube',youtubeId:yid,url,size:0,type:'video/youtube',folderId:currentFolder!=='all'&&currentFolder!=='none'?currentFolder:null,createdAt:Date.now(),thumb:`https://i.ytimg.com/vi/${yid}/hqdefault.jpg`};
-   await put('files',f);await addHistory({id:uid(),name:f.name,status:'保存済み（埋め込み再生）',loaded:0,total:0,createdAt:Date.now()});refresh();toast('保存しました');return;
+   let title='YouTube '+yid;
+   try{
+     const r=await fetch('https://www.youtube.com/oembed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+yid)+'&format=json');
+     if(r.ok){const j=await r.json();if(j&&j.title)title=j.title}
+   }catch(e){/* タイトル取得失敗時はID名のまま保存する */}
+   const f={id:uid(),name:title,kind:'youtube',youtubeId:yid,url,size:0,type:'video/youtube',folderId:currentFolder!=='all'&&currentFolder!=='none'?currentFolder:null,createdAt:Date.now(),thumb:`https://i.ytimg.com/vi/${yid}/hqdefault.jpg`};
+   await put('files',f);await addHistory({id:uid(),name:f.name,status:'保存済み（埋め込み再生）',loaded:0,total:0,createdAt:Date.now()});refresh();toast('保存しました');return true;
  }
- if(!isDirectMedia(url)){alert('直接メディアURL（.mp4/.mp3等）かYouTubeリンクを入れてください。Webページからの抽出はしません。');return}
- const name=decodeURIComponent(url.split('/').pop().split(/[?#]/)[0]||'media');
+ if(!isDirectMedia(url)){alert('直接メディアURL（.mp4/.mp3等）かYouTubeリンクを入れてください。Webページからの抽出はしません。');return false}
+ let name=url.split('/').pop().split(/[?#]/)[0]||'media';
+ try{name=decodeURIComponent(name)}catch(e){/* 壊れた%表記はそのまま使う */}
  const h={id:uid(),name,status:'ダウンロード中',loaded:0,total:0,createdAt:Date.now()};await addHistory(h);
  try{
    const res=await fetch(url);if(!res.ok)throw new Error('HTTP '+res.status);
@@ -396,21 +434,35 @@ async function downloadUrl(url){
    const type=res.headers.get('content-type')||(name.endsWith('.mp3')?'audio/mpeg':'video/mp4');
    const blob=new Blob(chunks,{type});
    await put('files',{id:uid(),name,kind:'file',blob,size:blob.size,type,folderId:currentFolder!=='all'&&currentFolder!=='none'?currentFolder:null,createdAt:Date.now()});
-   h.status='完了';h.total=blob.size;h.loaded=blob.size;await put('history',h);refresh();toast('保存しました');
- }catch(e){h.status='失敗: '+e.message+'（CORS等の可能性）';await put('history',h);refresh();alert('ダウンロードできませんでした。相手サイトが許可していない（CORS）可能性があります。端末から取り込む方法も使えます。')}
+   h.status='完了';h.total=blob.size;h.loaded=blob.size;await put('history',h);refresh();toast('保存しました');return true;
+ }catch(e){h.status='失敗: '+e.message+'（CORS等の可能性）';await put('history',h);refresh();alert('ダウンロードできませんでした。相手サイトが許可していない（CORS）可能性があります。端末から取り込む方法も使えます。');return false}
 }
 async function importFiles(list){
+ let ok=0,ng=0;
  for(const file of list){
-   await put('files',{id:uid(),name:file.name,kind:'file',blob:file,size:file.size,type:file.type,folderId:currentFolder!=='all'&&currentFolder!=='none'?currentFolder:null,createdAt:Date.now()});
-   await addHistory({id:uid(),name:file.name,status:'取り込み完了',loaded:file.size,total:file.size,createdAt:Date.now()});
+   try{
+     await put('files',{id:uid(),name:file.name,kind:'file',blob:file,size:file.size,type:file.type,folderId:currentFolder!=='all'&&currentFolder!=='none'?currentFolder:null,createdAt:Date.now()});
+     await addHistory({id:uid(),name:file.name,status:'取り込み完了',loaded:file.size,total:file.size,createdAt:Date.now()});
+     ok++;
+   }catch(e){
+     ng++;
+     try{await addHistory({id:uid(),name:file.name,status:'取り込み失敗: '+e.message,loaded:0,total:file.size,createdAt:Date.now()})}catch(_){}
+   }
  }
- refresh();toast('取り込みました');
+ refresh();
+ toast(ng?`取り込み ${ok}件成功・${ng}件失敗（容量不足の可能性）`:'取り込みました');
 }
 
 function goTab(name){$$('.tab').forEach(t=>t.classList.toggle('on',t.id==='tab-'+name));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===name))}
 $$('nav button').forEach(b=>b.onclick=()=>goTab(b.dataset.tab));
 $$('[data-go]').forEach(b=>b.onclick=()=>goTab(b.dataset.go));
 
+function resetPlayer(){
+ const v=$('#video');v.pause();v.removeAttribute('src');v.hidden=true;
+ $('#ytWrap').hidden=true;$('#ytWrap').innerHTML='';$('#noMedia').hidden=false;
+ $('#nowTitle').textContent='未選択';$('#nowMeta').textContent='';
+ if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}
+}
 async function playById(id,index){
  const f=files.find(x=>x.id===id);if(!f)return;
  if(index===undefined){if(!queue.includes(id))queue=[id];qIndex=queue.indexOf(id)}else qIndex=index;
@@ -448,13 +500,17 @@ $('#rate').onchange=e=>{$('#video').playbackRate=+e.target.value};
 $('#pipBtn').onclick=async()=>{const v=$('#video');try{if(document.pictureInPictureElement)await document.exitPictureInPicture();else if(v.requestPictureInPicture)await v.requestPictureInPicture();else if(v.webkitSetPresentationMode)v.webkitSetPresentationMode('picture-in-picture');else toast('この端末では小窓未対応')}catch(e){toast('小窓にできませんでした')}};
 $('#sleepBtn').onclick=()=>{clearTimeout(sleepTimer);sleepTimer=setTimeout(()=>$('#video').pause(),30*60*1000);toast('30分後に停止します')};
 
-$('#addUrl').onclick=()=>{const u=$('#url').value.trim();if(u){downloadUrl(u);$('#url').value=''}};
+$('#addUrl').onclick=async()=>{const u=$('#url').value.trim();if(u&&await downloadUrl(u))$('#url').value=''};
 $('#url').addEventListener('keydown',e=>{if(e.key==='Enter')$('#addUrl').click()});
 $('#pasteBtn').onclick=async()=>{try{$('#url').value=await navigator.clipboard.readText()}catch(e){toast('貼り付けできませんでした')}};
-$('#fileInput').onchange=e=>importFiles([...e.target.files]);
-$('#clearHistory').onclick=async()=>{await clearStore('history');refresh()};
+$('#fileInput').onchange=e=>{const list=[...e.target.files];e.target.value='';importFiles(list)};
+$('#clearHistory').onclick=async()=>{if(!history.length)return;if(confirm('ダウンロード履歴をすべて消しますか？保存した動画は消えません。')){await clearStore('history');refresh()}};
 $('#search').oninput=renderAll;$('#sort').onchange=renderAll;
-$('#newFolder').onclick=async()=>{const n=prompt('フォルダ名');if(n){await put('folders',{id:uid(),name:n,icon:'📁',createdAt:Date.now()});refresh()}};
+$('#newFolder').onclick=async()=>{
+ const n=(prompt('フォルダ名')||'').trim();if(!n)return;
+ if(folders.some(x=>x.name===n)){toast('同じ名前のフォルダがあります');return}
+ await put('folders',{id:uid(),name:n,icon:'📁',createdAt:Date.now()});refresh();
+};
 $('#newPlaylist').onclick=async()=>{const n=prompt('プレイリスト名');if(n){await put('playlists',{id:uid(),name:n,fileIds:[],createdAt:Date.now()});refresh()}};
 
 let deferredPrompt=null;
