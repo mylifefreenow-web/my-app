@@ -276,6 +276,8 @@ function auditStaticCheck(text){
   fails.push("スワイプ v840判定: 共通スワイプ行（縮む・省略・一体化・解除で戻る）の指定が欠けている");
  if(!text.includes("mm2-overlay-open")||!text.includes("function mmToolBlocked(")||!text.includes("mmToolBlocked()")||!__cssFlat.includes(".mm2-edit.mm-overlay{z-index:400;pointer-events:auto}")||!__cssFlat.includes(".mm2-edit.mm2-overlay-open.mm-tool-slot"))
   fails.push("メモ帳 v841判定: 詳細表示中に裏のツールボタンへタップが通る作り");
+ if(!text.includes("function mmPinAccordionHTML(")||!text.includes("function mmSelectPageHTML(")||text.includes("function mmSetView"+"Mode(")||text.includes("function quickAdd"+"Layout(")||__memoSeg.includes("mm2-view-"+"icon")||__memoSeg.includes("グリ"+"ッド表示")||__memoSeg.includes("MY LIFE全体の設定")||!text.includes("選ぶ（リスト）")||!text.includes("if(ui.mmSelect)return mmSelectPageHTML()")||__cssFlat.includes(".mm2-"+"grid")||!__cssFlat.includes(".mm2-pin-toggle{display:flex"))
+  fails.push("メモ帳 v842判定: グリッドが残っている／設定整理・ピン留めアコーディオン・選ぶ統合（リスト式）の指定が欠けている");
  if(__memoSeg&&/\bprompt\s*\(/.test(__memoSeg))
   fails.push("メモ帳 フォルダ作成等にpromptが残っている（シート入力にすること）");
  if(__memoSeg&&!(__memoSeg.includes("folderCreateSheetHTML")&&__memoSeg.includes("folder-create-name")))

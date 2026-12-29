@@ -13,8 +13,7 @@ function appsHTML(){
  }
  return h;
 }
-function quickAddLayout(){return data.display&&data.display.quickAddLayout==="list"?"list":"grid"}
-function setQuickAddLayout(v){if(!data.display||typeof data.display!=="object")data.display={};data.display.quickAddLayout=v;save();render()}
+/* v842: このアプリの表示切替グリッドは削除。かんたん入力もリスト式（縦1列）だけ */
 
 /* v10.36.2: iOS設定風アイコン（単色バッジ＋白SVG） */
 const IOS_ICON_COLORS={schedule:"#FF3B30",meal:"#FF9500",exercise:"#30d158",finance:"#FF2D55",budget:"#30B0C7",hesokuri:"#5856D6",memo:"#FFCC00",memotodo:"#FFCC00",contacts:"#8E8E93",contact:"#8E8E93",water:"#007AFF",trend:"#AF52DE",settings:"#8E8E93",feedback:"#007AFF",pending:"#FF9500",morning:"#FF9500",weather:"#007AFF",now:"#FF3B30",progress:"#30d158",timeline:"#5856D6",search:"#8E8E93",home:"#007AFF",quickadd:"#007AFF",homebtn:"#8E8E93",vault:"#1B3A8F"};
@@ -49,14 +48,10 @@ function iosBadge(id,px){const c=IOS_ICON_COLORS[id]||"#8E8E93";const r=Math.rou
 function quickAddHTML(){
  if(!ui.quickAdd)return "";
  const items=[["schedule","📅","予定","日時を決める"],["meal","🍚","食事","食べたもの"],["exercise","🏃","運動","有酸素・筋トレ"],["finance","👛","お金","収入か支出"],["memo","📝","メモ","一文・文章"],["contact","📇","連絡帳","病院・お店など"]];
- const layout=quickAddLayout();
  const tile=([id,icon,name,sub])=>'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;go(\''+(id==='contact'?'contacts':id)+'\')"><span class="qa-badge" style="background:'+(IOS_ICON_COLORS[id]||"#8E8E93")+'">'+iosSVG(id,18)+'</span><b>'+name+'</b><small>'+sub+'</small></button>';
  return '<div class="quickadd-full" role="dialog" aria-label="何を記録しますか？">'
   +'<div class="quickadd-head"><button type="button" class="btn sheet-close" onclick="ui.quickAdd=false;render()">✕ 閉じる</button><b>何を記録しますか？</b><span class="sp"></span></div>'
-  +'<div class="quickadd-toggle" role="group" aria-label="表示の切り替え">'
-  +'<button type="button" class="chip'+(layout==="grid"?" on":"")+'" aria-pressed="'+(layout==="grid")+'" onclick="setQuickAddLayout(\'grid\')">2列</button>'
-  +'<button type="button" class="chip'+(layout==="list"?" on":"")+'" aria-pressed="'+(layout==="list")+'" onclick="setQuickAddLayout(\'list\')">縦1列</button></div>'
-  +'<div class="quick-grid'+(layout==="list"?" quick-list":"")+'">'+items.map(tile).join("")
+  +'<div class="quick-grid quick-list">'+items.map(tile).join("")
   +'<button type="button" class="quick-tile" onclick="ui.quickAdd=false;addWater(1)"><span class="qa-badge bg-ios-blue">'+iosSVG("water",18)+'</span><b>水 1杯</b><small>水分を記録</small></button></div>'
   +'</div>';
 }
@@ -271,7 +266,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.841";
+const APP_VERSION="v10.40.842";
 const APP_BUILD="2026/12/22 20:53";
 /* v830: arrange-lab共通データ。ページIDで名前・構成・表示アイコンを紐づける。
    pages{main/record/money/reserve:{name,preset,icons}}＋activePageが正。
