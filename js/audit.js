@@ -35,8 +35,8 @@ let __wakeLock=null,__autoAuditLog=[],__lastAuditText=(()=>{try{return localStor
    買い物メモ連携の不正入力検査9件追加で現実パターン248→257（負金額・0円・小数・不正日付・存在しない日付・明細なし・batchIdなし・null混入・同一batchId）
    v10.40.365で文字大の測定を主要5画面から全26画面＋ドックタブへ拡大し、機械チェック89→111画面。
    基準指紋はこの件数変更のみで変わる（緩める変更ではない） */
-const AUDIT_CRITERIA=Object.freeze({contrastText:4.5,contrastLarge:3,contrastIcon:3,tapMin:44,fontMin:16,cardGapMin:7.5,cardGapMax:32,lint:Object.freeze({cssColor:98,important:31,inline:30,zIndex:47,fixedAbsolute:49}),counts:Object.freeze({money:10,real:53,mechScreens:102,tutorial:21,realPatterns:273})});
-const AUDIT_CRITERIA_FINGERPRINT_EXPECTED="5b551eb0-277"; /* v10.40.888: 現実パターンの「内訳（実数）」自己確認を合格件数から外し基準274→273（指紋3e2fec85-277→5b551eb0-277。検査を減らす変更ではなく、分類ごとの想定件数より減ったらFAIL・内訳合計と表示件数の不一致もFAILにする締める変更）。v10.40.873: Lint実数important40→31・inline31→30のため上限54→31・31→30へ下げた（旧7f17d05b-277。緩める変更ではなく締める変更。他の基準値は不変）。v10.40.853: インラインstyle共通化で実数46→31件のため上限34→31へ下げた（旧36c69290-277。緩める変更ではなく締める変更。他の基準値は不変）。v10.40.766: 保管庫チェック追加で実動作52→53（旧b83fe5dd-277、想定指紋の更新漏れをv796監査で修正。基準値の緩和ではなく検査追加に伴う件数変更）。v10.40.700: パスワード保管庫追加で機械99→102画面（旧22480a9a-276）。v10.40.695: かんたん入力削除で機械102→99画面・実動作53→52・現実282→274（旧7a68e1ad-277）。v10.40.692: 読み上げ・体調睡眠削除で機械114→102画面・現実294→282（旧614bae9f-277）。緩める変更ではなく機能削除に伴う件数変更。v10.40.423: CSS整理で実数が直書きカラー121・important56まで下がったため上限122→121、57→56（旧fe0b4eb8-277）。Lint上限を下げるのみで緩める変更ではない。他の基準値は不変 */
+const AUDIT_CRITERIA=Object.freeze({contrastText:4.5,contrastLarge:3,contrastIcon:3,tapMin:44,fontMin:16,cardGapMin:7.5,cardGapMax:32,lint:Object.freeze({cssColor:98,important:31,inline:30,zIndex:47,fixedAbsolute:49}),counts:Object.freeze({money:10,real:53,mechScreens:102,flow:17,realPatterns:273})});
+const AUDIT_CRITERIA_FINGERPRINT_EXPECTED="168f0419-273"; /* v10.40.890: チュートリアル削除に伴い監査対象から外し、件数基準tutorial:21を流れ・保管庫flow:17へ変更（指紋5b551eb0-277→168f0419-273。チュートリアル固有6件を外し、予定・お金・食事・メモ連絡帳・バックアップ復元・保管庫・本物データ不変の17件は残す。機能削除に伴う件数変更で、残す検査の基準は緩めていない）。v10.40.888: 現実パターンの「内訳（実数）」自己確認を合格件数から外し基準274→273（指紋3e2fec85-277→5b551eb0-277。検査を減らす変更ではなく、分類ごとの想定件数より減ったらFAIL・内訳合計と表示件数の不一致もFAILにする締める変更）。v10.40.873: Lint実数important40→31・inline31→30のため上限54→31・31→30へ下げた（旧7f17d05b-277。緩める変更ではなく締める変更。他の基準値は不変）。v10.40.853: インラインstyle共通化で実数46→31件のため上限34→31へ下げた（旧36c69290-277。緩める変更ではなく締める変更。他の基準値は不変）。v10.40.766: 保管庫チェック追加で実動作52→53（旧b83fe5dd-277、想定指紋の更新漏れをv796監査で修正。基準値の緩和ではなく検査追加に伴う件数変更）。v10.40.700: パスワード保管庫追加で機械99→102画面（旧22480a9a-276）。v10.40.695: かんたん入力削除で機械102→99画面・実動作53→52・現実282→274（旧7a68e1ad-277）。v10.40.692: 読み上げ・体調睡眠削除で機械114→102画面・現実294→282（旧614bae9f-277）。緩める変更ではなく機能削除に伴う件数変更。v10.40.423: CSS整理で実数が直書きカラー121・important56まで下がったため上限122→121、57→56（旧fe0b4eb8-277）。Lint上限を下げるのみで緩める変更ではない。他の基準値は不変 */
 function auditCriteriaFingerprint(c){const t=JSON.stringify(c||AUDIT_CRITERIA);let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")+"-"+t.length}
 const AUDIT_LINT_BASELINE=AUDIT_CRITERIA.lint;
 /* 重複IDの既知例外（理由付き）。ここにない静的重複IDはFAIL */
@@ -118,8 +118,8 @@ function auditMoneyCheck(){
  }catch(e){add("実行エラー",false,e&&e.message?e.message:e)}
  finally{data=real;auditDialogGuardEnd()}
  const hashAfter=auditDataHash(real);
- add("保管庫","保存・開錠・一覧の関数がある",typeof vaultSave==="function"&&typeof vaultUnlock==="function"&&typeof vaultHTML==="function"&&String(vaultCollect).includes("v-service")&&String(vaultCollect).includes("v-pass")&&!String(vaultUnlock).includes("!data.vault.masterSet){"),"");
- add("保管庫","検索・削除・復元・完全削除の関数がある",typeof vaultRestore==="function"&&typeof vaultPurge==="function"&&typeof vaultCatListHTML==="function"&&typeof vaultTagListHTML==="function"&&String(vaultHTML).includes("x.tags")&&String(vaultPurge).includes("cfm("),"");
+ add("保管庫 保存・開錠・一覧の関数がある",typeof vaultSave==="function"&&typeof vaultUnlock==="function"&&typeof vaultHTML==="function"&&String(vaultCollect).includes("v-service")&&String(vaultCollect).includes("v-pass")&&!String(vaultUnlock).includes("!data.vault.masterSet){"),"");
+ add("保管庫 検索・削除・復元・完全削除の関数がある",typeof vaultRestore==="function"&&typeof vaultPurge==="function"&&typeof vaultCatListHTML==="function"&&typeof vaultTagListHTML==="function"&&String(vaultHTML).includes("x.tags")&&String(vaultPurge).includes("cfm("),"");
  add("本物データ不変",hashBefore===hashAfter&&data===real,"hash "+hashBefore+" -> "+hashAfter);
  const pass=results.filter(x=>x.ok).length;
  ui.auditMoney={at:new Date().toLocaleString("ja-JP"),results:results,pass:pass,fail:results.length-pass};
@@ -185,10 +185,10 @@ async function auditRealCheck(){
   add("旧形式バックアップ読込",Array.isArray(oldNorm.schedules)&&oldNorm.schedules.length===1&&Array.isArray(oldNorm.contacts),"欠けキーは初期値補完");
   /* キャンセル後に何も変わらない／古い選択・下書きが残らない。
      save/render/toastは監査中だけ止める（本物データを保存しないため）。 */
-  const __orig={save,render,toast,markStage,markStageSave};
+  const __orig={save,render,toast};
   const __uiSave={finForm:ui.finForm,finFormOpen:ui.finFormOpen,schedForm:ui.schedForm,schedFormOpen:ui.schedFormOpen,mealForm:ui.mealForm,mealView:ui.mealView,wiz:ui.wiz,tab:tab};
   try{
-   save=()=>true;render=()=>{};toast=()=>{};markStage=()=>{};markStageSave=()=>{};
+   save=()=>true;render=()=>{};toast=()=>{};
    test.lastBackupAt="2026-01-01T00:00:00.000Z";test.drafts={};
    const snap=()=>JSON.stringify({c:backupCounts(test),b:test.accounts.map(a=>balanceOf(a.id)),lb:test.lastBackupAt});
    const before=snap();
@@ -217,19 +217,19 @@ async function auditRealCheck(){
    ui.mealForm={id:"",date:D,type:"lunch",items:[{name:"旧食",kcal:100,qty:1}],inputKind:"food"};ui.mealView="form";closeMealSub();ensureMealForm();
    add("古い選択 食事は次回に残らない",ui.mealForm&&ui.mealForm.items.length===0,"品目");
   }finally{
-   save=__orig.save;render=__orig.render;toast=__orig.toast;markStage=__orig.markStage;markStageSave=__orig.markStageSave;
+   save=__orig.save;render=__orig.render;toast=__orig.toast;
    ui.finForm=__uiSave.finForm;ui.finFormOpen=__uiSave.finFormOpen;ui.schedForm=__uiSave.schedForm;ui.schedFormOpen=__uiSave.schedFormOpen;
    ui.mealForm=__uiSave.mealForm;ui.mealView=__uiSave.mealView;ui.wiz=__uiSave.wiz;tab=__uiSave.tab;
   }
   /* 全入口で同じ結果／実際の復元経路／鍵の保護。
      save/render/toast/alert/confirm/celebrate等は監査中だけ止め、本物データ・保存領域を触らない。
      復元前の控え(stashBeforeRestore)とIndexedDB削除(idbClear)も止める。 */
-  const __orig2={save,render,toast,markStage,markStageSave,celebrate,stashBeforeRestore,idbClear,syncAllScheduleNotify,syncWaterNotify,syncDailyNotify,syncMoneyNotify};
+  const __orig2={save,render,toast,celebrate,stashBeforeRestore,idbClear,syncAllScheduleNotify,syncWaterNotify,syncDailyNotify,syncMoneyNotify};
   const __alerts=[];const __origAlert=window.alert,__origConfirm=window.confirm;const __warnSeen=(from,phrase)=>__auditDialogSeen.slice(from).some(m=>m.includes(phrase));let __seenFrom=0;
   const __uiSave2={finForm:ui.finForm,finFormOpen:ui.finFormOpen,mealForm:ui.mealForm,mealView:ui.mealView,wiz:ui.wiz,tab:tab};
   const __candSave=imageAudit.candidates;
   try{
-   save=()=>true;render=()=>{};toast=()=>{};markStage=()=>{};markStageSave=()=>{};celebrate=()=>{};
+   save=()=>true;render=()=>{};toast=()=>{};celebrate=()=>{};
    stashBeforeRestore=async()=>true;idbClear=async()=>true;
    syncAllScheduleNotify=async()=>{};syncWaterNotify=()=>{};syncDailyNotify=()=>{};syncMoneyNotify=()=>{};
    window.alert=m=>{__alerts.push(String(m))};window.confirm=()=>true;
@@ -371,7 +371,7 @@ async function auditRealCheck(){
    }
    data=test;
   }finally{
-   save=__orig2.save;render=__orig2.render;toast=__orig2.toast;markStage=__orig2.markStage;markStageSave=__orig2.markStageSave;
+   save=__orig2.save;render=__orig2.render;toast=__orig2.toast;
    celebrate=__orig2.celebrate;stashBeforeRestore=__orig2.stashBeforeRestore;idbClear=__orig2.idbClear;
    syncAllScheduleNotify=__orig2.syncAllScheduleNotify;syncWaterNotify=__orig2.syncWaterNotify;syncDailyNotify=__orig2.syncDailyNotify;syncMoneyNotify=__orig2.syncMoneyNotify;
    window.alert=__origAlert;window.confirm=__origConfirm;
@@ -397,8 +397,8 @@ async function auditRealCheck(){
  }catch(e){add("実行エラー",false,e&&e.message?e.message:e)}
  finally{data=real;auditDialogGuardEnd()}
  const hashAfter=auditDataHash(real);
- add("保管庫","保存・開錠・一覧の関数がある",typeof vaultSave==="function"&&typeof vaultUnlock==="function"&&typeof vaultHTML==="function"&&String(vaultCollect).includes("v-service")&&String(vaultCollect).includes("v-pass")&&!String(vaultUnlock).includes("!data.vault.masterSet){"),"");
- add("保管庫","検索・削除・復元・完全削除の関数がある",typeof vaultRestore==="function"&&typeof vaultPurge==="function"&&typeof vaultCatListHTML==="function"&&typeof vaultTagListHTML==="function"&&String(vaultHTML).includes("x.tags")&&String(vaultPurge).includes("cfm("),"");
+ add("保管庫 保存・開錠・一覧の関数がある",typeof vaultSave==="function"&&typeof vaultUnlock==="function"&&typeof vaultHTML==="function"&&String(vaultCollect).includes("v-service")&&String(vaultCollect).includes("v-pass")&&!String(vaultUnlock).includes("!data.vault.masterSet){"),"");
+ add("保管庫 検索・削除・復元・完全削除の関数がある",typeof vaultRestore==="function"&&typeof vaultPurge==="function"&&typeof vaultCatListHTML==="function"&&typeof vaultTagListHTML==="function"&&String(vaultHTML).includes("x.tags")&&String(vaultPurge).includes("cfm("),"");
  add("本物データ不変",hashBefore===hashAfter&&data===real,"hash "+hashBefore+" -> "+hashAfter);
  const pass=results.filter(x=>x.ok).length;
  ui.auditReal={at:new Date().toLocaleString("ja-JP"),results:results,pass:pass,fail:results.length-pass};
@@ -430,7 +430,7 @@ async function auditReal200Check(){
  const real=data;const hashBefore=auditDataHash(real);
  let test=seed();
  const D="2026-01-15";
- const orig={save,render,toast,markStage,markStageSave,celebrate,syncScheduleNotify,osApi,ghLink,scheduleLinkBalances,dualSaveToIDB};
+ const orig={save,render,toast,celebrate,syncScheduleNotify,osApi,ghLink,scheduleLinkBalances,dualSaveToIDB};
  const origAlert=window.alert,origConfirm=window.confirm,origPrompt=window.prompt;
  const uiSave=JSON.parse(JSON.stringify({tab:tab,finForm:ui.finForm,finFormOpen:ui.finFormOpen,schedForm:ui.schedForm,schedFormOpen:ui.schedFormOpen,mealForm:ui.mealForm,mealView:ui.mealView,exForm:ui.exForm,exFormOpen:ui.exFormOpen,wiz:ui.wiz,draft:ui.draft,shopForm:ui.shopForm,shopDraft:ui.shopDraft,shopStep:ui.shopStep,paypayTopupCtx:ui.paypayTopupCtx,finDupOk:ui.finDupOk,schedDupOk:ui.schedDupOk}));
  let alerts=[],confirmVal=true,promptVals=[];
@@ -460,7 +460,7 @@ async function auditReal200Check(){
  };
  try{
   __modalsBlocked=false;cfmClear();
-  save=()=>true;render=()=>{};toast=()=>{};markStage=()=>{};markStageSave=()=>{};celebrate=()=>{};
+  save=()=>true;render=()=>{};toast=()=>{};celebrate=()=>{};
   syncScheduleNotify=async()=>{};scheduleLinkBalances=()=>{};dualSaveToIDB=async()=>true;
   osApi=async(method,path,payload)=>{osCalls.push({method,path,payload});return{id:"os-"+osCalls.length}};
   ghLink=async(method,path,obj)=>{ghCalls.push({method,path,obj});return{missing:true}};
@@ -1143,7 +1143,7 @@ async function auditReal200Check(){
  }catch(e){add("全体","実行エラー",false,e&&e.stack?e.stack:e)}
  finally{
   data=real;
-  save=orig.save;render=orig.render;toast=orig.toast;markStage=orig.markStage;markStageSave=orig.markStageSave;
+  save=orig.save;render=orig.render;toast=orig.toast;
   celebrate=orig.celebrate;syncScheduleNotify=orig.syncScheduleNotify;osApi=orig.osApi;ghLink=orig.ghLink;
   scheduleLinkBalances=orig.scheduleLinkBalances;dualSaveToIDB=orig.dualSaveToIDB;
   window.alert=origAlert;window.confirm=origConfirm;window.prompt=origPrompt;
@@ -1202,51 +1202,20 @@ async function auditReal200Check(){
  return ui.auditReal200;
 }
 
-/* チュートリアル監査: 141ステージの行き先・光る場所が実在するかと、
-   現実的で複雑な流れ（登録→編集→削除→取り消し、残高不足、バックアップ復元）を
-   監査専用データで実行する。本物データは触らず、前後でハッシュ不変を確認する。
-   光る場所は対象画面を実際に描画して文字で照合する（レイアウト無し環境では表示位置は未測定）。 */
-async function auditTutorialCheck(){
+/* 流れ・保管庫監査: 現実的で複雑な流れ（登録→編集→削除→取り消し、残高不足、
+   バックアップ復元）と保管庫の関数を監査専用データで実行する。
+   本物データは触らず、前後でハッシュ不変を確認する。 */
+async function auditFlowCheck(){
  const results=[];const add=(name,ok,reason)=>results.push({name,ok:!!ok,reason:String(reason||"")});
  const real=data;const hashBefore=auditDataHash(real);
- const test=seed();test.tutorialPrefsInitialized=true;test.tutorialOff={all:false};
- const __orig={save,toast,markStage,markStageSave,celebrate};
+ const test=seed();
+ const __orig={save,toast,celebrate};
  const __origConfirm=window.confirm;
  const __tabSave=tab;
  auditDialogGuardStart();
  try{
-  data=test;save=()=>true;toast=()=>{};markStage=()=>{};markStageSave=()=>{};celebrate=()=>{};
+  data=test;save=()=>true;toast=()=>{};celebrate=()=>{};
   window.confirm=()=>true;
-  const total=TUTORIAL_GROUPS.reduce((a,g)=>a+g[1],0);
-  add("チュートリアル ステージ数とグループ合計",TUTORIAL_STAGES.length===141&&total===141,"ステージ"+TUTORIAL_STAGES.length+"件 グループ合計"+total);
-  const names=TUTORIAL_STAGES.map(x=>String(x||"").trim());
-  add("チュートリアル ステージ名が空・重複なし",names.every(Boolean)&&new Set(names).size===names.length,"空"+names.filter(x=>!x).length+"件 重複"+(names.length-new Set(names).size)+"件");
-  const validViews=['home','schedule','meal','exercise','finance','memo','list','todo','contacts','settings','settings2','trend','search','timeline','apps','budget','hesokuri','kaigishitsu','vault','audit','version','backup'];
-  const badTarget=[];
-  for(let n=1;n<=141;n++){const t=tutorialStageTarget(n);if(!validViews.includes(t))badTarget.push(n+":"+t)}
-  add("チュートリアル 全ステージの行き先が実在する画面",badTarget.length===0,badTarget.length?badTarget.join("、"):"141件すべて実在");
-  /* 行き先ごとに1回描画し、光る場所の文字がその画面にあるか照合 */
-  const byTarget={};
-  for(let n=1;n<=141;n++){const t=tutorialStageTarget(n);(byTarget[t]=byTarget[t]||[]).push(n)}
-  const missingGlow=[];
-  for(const t of Object.keys(byTarget)){
-   go(t);
-   const texts=[...document.querySelectorAll("button,a,summary,.card,.switchrow")].map(e=>(e.textContent||"")+(e.getAttribute("aria-label")||""));
-   for(const n of byTarget[t]){
-    const words=tutorialGlowWords(n);
-    if(!words.length||!words.some(w=>texts.some(x=>x.includes(w))))missingGlow.push(n+"「"+TUTORIAL_STAGES[n-1]+"」→"+t+" 光る場所["+words.join("/")+"なし]");
-   }
-  }
-  add("チュートリアル 光る場所が行き先画面にある",missingGlow.length===0,missingGlow.length?missingGlow.slice(0,10).join(" / ")+(missingGlow.length>10?" ほか"+(missingGlow.length-10)+"件":""):"141件すべて照合");
-  /* 代表ステージへ実際に飛んで、画面が切り替わるか */
-  const repStages=[3,21,36,51,76,86,96,101,125];
-  const badJump=[];
-  for(const n of repStages){goTutorialStage(n);await new Promise(r=>setTimeout(r,150));
-   const exp=tutorialStageTarget(n)==="apps"?"home":tutorialStageTarget(n)==="settings2"?"settings":tutorialStageTarget(n);
-   if(tab!==exp)badJump.push(n+":"+tab+"≠"+exp);
-   document.querySelectorAll(".tutorial-glow").forEach(e=>e.classList.remove("tutorial-glow"));
-  }
-  add("チュートリアル 代表ステージへ飛べる",badJump.length===0,badJump.length?badJump.join("、"):repStages.length+"件（予定/食事/運動/お金/メモ/記録/保存/実機/設定）");
   /* 複雑な流れ1: 予定 登録→編集→完了→削除→ゴミ箱から戻す→完全削除 */
   const D=today();
   const sc={id:"tut-s1",title:"監査予定",date:D,time:"10:00",endTime:"11:00",catId:"sc0",repeat:"none",memo:"",doneDates:[],deletedAt:null};
@@ -1361,25 +1330,19 @@ async function auditTutorialCheck(){
   add("流れ バックアップ→復元で件数・残高一致",
    diffs.length===0&&balBefore===balAfter&&!json.includes("tut-notify-key")&&!json.includes("tut-link-key"),
    "件数差"+diffs.length+" 銀行残高"+balBefore+"→"+balAfter);
-  /* 自動完了: 記録がある状態で autoStages が該当ステージを済みにする */
-  test.deviceChecks={};autoStages();
-  const dc=test.deviceChecks;
-  add("チュートリアル 自動完了が記録に連動する",
-   !!(dc.stage51&&dc.stage60&&dc.stage76&&dc.stage21),
-   "お金収入51="+!!dc.stage51+" 振替60="+!!dc.stage60+" メモ76="+!!dc.stage76+" 朝食21="+!!dc.stage21);
  }catch(e){add("実行エラー",false,e&&e.message?e.message:e)}
  finally{
-  save=__orig.save;toast=__orig.toast;markStage=__orig.markStage;markStageSave=__orig.markStageSave;celebrate=__orig.celebrate;
+  save=__orig.save;toast=__orig.toast;celebrate=__orig.celebrate;
   window.confirm=__origConfirm;data=real;tab=__tabSave;auditDialogGuardEnd();
  }
  const hashAfter=auditDataHash(real);
- add("保管庫","保存・開錠・一覧の関数がある",typeof vaultSave==="function"&&typeof vaultUnlock==="function"&&typeof vaultHTML==="function"&&String(vaultCollect).includes("v-service")&&String(vaultCollect).includes("v-pass")&&!String(vaultUnlock).includes("!data.vault.masterSet){"),"");
- add("保管庫","検索・削除・復元・完全削除の関数がある",typeof vaultRestore==="function"&&typeof vaultPurge==="function"&&typeof vaultCatListHTML==="function"&&typeof vaultTagListHTML==="function"&&String(vaultHTML).includes("x.tags")&&String(vaultPurge).includes("cfm("),"");
+ add("保管庫 保存・開錠・一覧の関数がある",typeof vaultSave==="function"&&typeof vaultUnlock==="function"&&typeof vaultHTML==="function"&&String(vaultCollect).includes("v-service")&&String(vaultCollect).includes("v-pass")&&!String(vaultUnlock).includes("!data.vault.masterSet){"),"");
+ add("保管庫 検索・削除・復元・完全削除の関数がある",typeof vaultRestore==="function"&&typeof vaultPurge==="function"&&typeof vaultCatListHTML==="function"&&typeof vaultTagListHTML==="function"&&String(vaultHTML).includes("x.tags")&&String(vaultPurge).includes("cfm("),"");
  add("本物データ不変",hashBefore===hashAfter&&data===real,"hash "+hashBefore+" -> "+hashAfter);
  const pass=results.filter(x=>x.ok).length;
- ui.auditTutorial={at:new Date().toLocaleString("ja-JP"),results:results,pass:pass,fail:results.length-pass};
+ ui.auditFlow={at:new Date().toLocaleString("ja-JP"),results:results,pass:pass,fail:results.length-pass};
  render();
- return ui.auditTutorial;
+ return ui.auditFlow;
 }
 
 async function mechCheck(silent){auditDialogGuardStart();try{return await mechCheckInner(silent)}finally{auditDialogGuardEnd()}}
@@ -1472,7 +1435,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
     if(__ch>46)fails.push(label+': ヘッダー高さ'+Math.round(__ch)+'px（ピル1段分46pxまで）');
     if(__head&&__col){const __hr=__head.getBoundingClientRect(),__pr=__col.getBoundingClientRect();
      if(__hr.height>0&&__pr.height>0&&__pr.bottom-__hr.top>62)fails.push(label+': ヘッダー高さ'+Math.round(__pr.bottom-__hr.top)+'px（タイトルと同じ行で62pxまで）')}}}
-  const __fixed=[...document.querySelectorAll('body *')].filter(e=>{const st=getComputedStyle(e);if(st.position!=='fixed'||st.display==='none'||st.visibility==='hidden'||st.pointerEvents==='none')return false;if(e.closest('.nav,.toast,.celebrate,.tutorial-popup,.empty-guide,.drawer-wrap,.mm-overlay,.app-sheet,.quickadd-full,.fullscreen-top,.fullscreen-panel,.fullscreen-scroll,.photoviewer,.receipt-camera,.update-popup-wrap'))return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0});
+  const __fixed=[...document.querySelectorAll('body *')].filter(e=>{const st=getComputedStyle(e);if(st.position!=='fixed'||st.display==='none'||st.visibility==='hidden'||st.pointerEvents==='none')return false;if(e.closest('.nav,.toast,.celebrate,.empty-guide,.drawer-wrap,.mm-overlay,.app-sheet,.quickadd-full,.fullscreen-top,.fullscreen-panel,.fullscreen-scroll,.photoviewer,.receipt-camera,.update-popup-wrap'))return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0});
   __fixed.forEach(f=>{/* 背景レイヤー(app-sheet-back z-index:69)はシート(z-index:70)の下にあるため隠していない。シートより上にある場合だけFAILにする */ if(f.classList.contains('app-sheet-back')&&sheetRoot&&(parseInt(getComputedStyle(sheetRoot).zIndex,10)||0)>(parseInt(getComputedStyle(f).zIndex,10)||0))return;const rf=f.getBoundingClientRect();[...__titles,...__exitBtns(document)].forEach(t=>{if(f.contains(t)||t.contains(f))return;const rt=t.getBoundingClientRect();if(!(rt.width>0&&rt.height>0))return;const ox=Math.min(rf.right,rt.right)-Math.max(rf.left,rt.left),oy=Math.min(rf.bottom,rt.bottom)-Math.max(rf.top,rt.top);if(ox>4&&oy>4)fails.push(label+': 固定要素が隠す 「'+(f.innerText||f.className||'').toString().trim().slice(0,16)+'」×「'+(t.innerText||'').trim().slice(0,16)+'」 '+Math.round(ox)+'x'+Math.round(oy))})});
   const __navEl=document.getElementById('nav');if(__navEl&&!sheetRoot){const __nr=__navEl.getBoundingClientRect();const __main=document.querySelector('main,.page');const __pad=__main?parseFloat(getComputedStyle(__main).paddingBottom)||0:0;if(__nr.height>0&&__pad<__nr.height)fails.push(label+': 固定要素がコンテンツを隠す（下余白'+Math.round(__pad)+'px<ドック'+Math.round(__nr.height)+'px）')}
   els.forEach(e=>{const r=e.getBoundingClientRect();if(r.width>=44&&r.height>=44)return;if(tapExceptions.some(([sel])=>e.matches(sel))){tapExempt++;return}fails.push(label+': タップ領域 '+Math.round(r.width)+'x'+Math.round(r.height)+' '+(e.innerText||e.getAttribute('aria-label')||e.tagName).trim().slice(0,16)+'['+e.className+']')});
@@ -1854,9 +1817,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v845: 実機監査Lv.6/Lv.5（タップ判定・長押し重なり・下部タブ・ツールバーはみ出し）判定 */
   if(!__cssFlat.includes('.mm2-menu.mm2-menu-delete{position:static;box-shadow:none}')||!__cssFlat.includes('.mm-tool-slot{overflow:hidden;max-width:100%')||!__cssFlat.includes('.mm2-scroll{padding-bottom:24px;scroll-padding-bottom:24px}'))
    fails.push('メモ帳 v845判定: 長押し削除がstickyで重なる／ツールバーがはみ出す／最後の行が下部タブに隠れる作り');
-  /* v846: 色見本ドットのルール6誤判定・チュートリアル光る場所・旧メモ帳取り込み入口判定 */
-  if(!tutorialGlowWords(79).includes('設定・絞り込みを開く')||!tutorialGlowWords(134).includes('設定・絞り込みを開く')||!String(mmSettingsHTML).includes('旧メモ帳から取り込む')||!String(mmSettingsHTML).includes('importOldMemoFile(this)'))
-   fails.push('メモ帳 v846判定: ゴミ箱・旧メモ帳取り込みの入口（概要☰→設定）が光らない／設定に取り込み入口がない作り');
+  /* v846: 色見本ドットのルール6誤判定・旧メモ帳取り込み入口判定 */
+  if(!String(mmSettingsHTML).includes('旧メモ帳から取り込む')||!String(mmSettingsHTML).includes('importOldMemoFile(this)'))
+   fails.push('メモ帳 v846判定: 設定に旧メモ帳取り込み入口がない作り');
   /* v848: トーストは緑✓ 保存しましただけ・星なし・0.8秒判定 */
   if(!String(celebrate).includes('saved-mark')||!String(celebrate).includes('✓</span> 保存しました')||String(celebrate).includes('⭐')||String(celebrate).includes('いい'+'調子')||!String(celebrate).includes('opts.undo?3000:800'))
    fails.push('トースト v848判定: 緑✓ 保存しましただけ・星なし・0.8秒でない作り');
@@ -1872,9 +1835,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v853: インラインstyle共通化（46→31件・上限31）判定 */
   if(typeof mmDotHTML!=='function'||typeof mmColorDotHTML!=='function'||typeof progressBarHTML!=='function'||typeof todoCheckHTML!=='function'||typeof vaultRowIconHTML!=='function'||typeof vaultColorDotHTML!=='function'||typeof homeAppIcoHTML!=='function'||AUDIT_CRITERIA.lint.inline>31)
    fails.push('インラインstyle v853判定: 共通関数化（mm-dot・色見本・progress・todocheck・vault行・vault色見本・home-app-ico）／上限31でない作り');
-  /* v854: Lint差分整理（z-index47・fixed/absolute49・inline31）とチュートリアル86判定 */
-  if(!__cssFlat.includes('.drawer-wrap,.mm-overlay,.update-popup-wrap,.app-sheet-back,.photoviewer,.receipt-camera{position:fixed;inset:0}')||!__cssFlat.includes('.nav,.update-popup-wrap{z-index:60}')||!__cssFlat.includes('.livebar,.apphead{z-index:15}')||AUDIT_CRITERIA.lint.zIndex!==47||AUDIT_CRITERIA.lint.fixedAbsolute!==49||AUDIT_CRITERIA.lint.inline>31||!String(tutorialGlowWords).includes('n===86')||tutorialGlowWords(86)[0]!=='＋')
-   fails.push('Lint v854判定: z-index/fixed整理（共通宣言集約・基準47/49・inline31）／チュートリアル86の光る場所が＋でない作り');
+  /* v854: Lint差分整理（z-index47・fixed/absolute49・inline31）判定 */
+  if(!__cssFlat.includes('.drawer-wrap,.mm-overlay,.update-popup-wrap,.app-sheet-back,.photoviewer,.receipt-camera{position:fixed;inset:0}')||!__cssFlat.includes('.nav,.update-popup-wrap{z-index:60}')||!__cssFlat.includes('.livebar,.apphead{z-index:15}')||AUDIT_CRITERIA.lint.zIndex!==47||AUDIT_CRITERIA.lint.fixedAbsolute!==49||AUDIT_CRITERIA.lint.inline>31)
+   fails.push('Lint v854判定: z-index/fixed整理（共通宣言集約・基準47/49・inline31）が揃っていない作り');
   /* v855: 再描画でメモ一覧スクロールを保持する判定 */
   if(!String(render).includes('prevMmScroll')||!String(render).includes('.mm2-scroll'))
    fails.push('スワイプ v855判定: 再描画でメモ一覧のスクロール位置が保持されない作り');
@@ -1977,6 +1940,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ||auditReal200CountViolations({A:{total:0}},1,{A:1}).length!==2
    ||typeof autoAuditCombined!=="function"||!String(autoAuditCombined).includes('mech.notes')||!String(autoAuditCombined).includes('注記'))
    fails.push('数え方・表示 v888判定: 内訳の数え方／分類減FAIL／警告・注記の分離が揃っていない作り');
+  /* v890: チュートリアル削除判定（本体・設定・案内・監査対象から外れていること） */
+  if(typeof TUTORIAL_STAGES!=="undefined"||typeof TUTORIAL_GROUPS!=="undefined"||typeof tutorialSettingsHTML!=="undefined"||typeof tutorialBannerHTML!=="undefined"||typeof tutorialClearHTML!=="undefined"||typeof goTutorialStage!=="undefined"||typeof autoStages!=="undefined"||typeof markStage!=="undefined"||typeof markStageSave!=="undefined"||typeof auditTutorialCheck!=="undefined"||typeof auditFlowCheck!=="function"||AUDIT_CRITERIA.counts.flow!==17||String(appHeadHTML).includes('tutorial'+'Banner')||String(render).includes('tutorial'+'Popup')||__cssFlat.includes('.tutorial-'+'popup')||__cssFlat.includes('.tutorial-'+'link'))
+   fails.push('チュートリアル削除 v890判定: 本体／設定／案内／監査対象の削除が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

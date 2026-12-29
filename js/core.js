@@ -232,7 +232,7 @@ function seed(){return{
   {id:"quick-bangohan",kind:"mealSet",setId:"set-bangohan",setName:"晩ごはん",mealType:"dinner",label:"晩ごはん",icon:"🌙"},
   {id:"quick-walk30",kind:"exercise",exTypeId:"walk",minutes:30,label:"散歩30分",icon:"🏃"}],
  water:{},display:{fontScale:"normal",autoNightDark:true,handMode:"left",reduceMotion:false,memoTodoSide:"memo",swipeNav:true},homePins:[],homeLayout:{maxRows:3,widgets:[{id:"weather",visible:false},{id:"progress",visible:false},{id:"quickmemo",visible:false}],apps:[{id:"schedule",visible:false,size:"1x1"},{id:"meal",visible:false},{id:"exercise",visible:false},{id:"memo",visible:false},{id:"trend",visible:false},{id:"finance",visible:false},{id:"budget",visible:false},{id:"contacts",visible:false},{id:"quickinput",visible:false},{id:"settings",visible:false}]},
- fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:0,payments:[]},savings:{items:[],goal:0,sort:"updated"},setupGuide:{skipped:{},doneSteps:[]},deviceChecks:{},morningChecks:{},bentoDismissed:{},debits:[],usage:{},drafts:{},weatherCache:null,lastBackupAt:"",backupSkipUntil:"",simpleBudget:{items:[]},lightWorkKcalDone:false,defaultListsDone:true,defaultContactFoldersDone:true,folders:[],notes:[],todos:[],contacts:[],contactCats:[],contactCatsSeeded:false,memoCats:[],memoTpls:[],pendingSends:[]
+ fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:0,payments:[]},savings:{items:[],goal:0,sort:"updated"},setupGuide:{skipped:{},doneSteps:[]},morningChecks:{},bentoDismissed:{},debits:[],usage:{},drafts:{},weatherCache:null,lastBackupAt:"",backupSkipUntil:"",simpleBudget:{items:[]},lightWorkKcalDone:false,defaultListsDone:true,defaultContactFoldersDone:true,folders:[],notes:[],todos:[],contacts:[],contactCats:[],contactCatsSeeded:false,memoCats:[],memoTpls:[],pendingSends:[]
 }}
 let storageOK=true;
 /* v10.4.0: 保存データの一部が壊れていても（null・文字列など）起動できるよう、
@@ -277,7 +277,6 @@ function normalizeData(d,quiet){
 }
 function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return seed();return normalizeData(JSON.parse(raw))}catch(e){storageOK=false;window.__LOAD_FAILED=true;return seed()}}
 let data=load();
-const BOOT_HAD_STAGE98=!!(data&&data.deviceChecks&&data.deviceChecks.stage98); /* 起動時点で復元済み(98)なら再起動(99)を済みにする */
 /* v3.2.1: ゴミ箱の自動削除（削除から30日経過で完全削除）。
    対象はお金・食事・運動・予定・メモ・リスト・Todo・連絡帳・フォルダのすべて。
    フォルダが期限切れの場合は中身（サブフォルダ・メモ・Todo・連絡先）も一緒に消す。 */
@@ -414,111 +413,6 @@ if(items.every(i=>i.done))h+='<p class="okline">全部済んでいます⭐</p>'
 return h+"</div>";
 }
 function exportHTML(){return ''}
-const DEVICE_CHECKS=[
-["voice","音声入力","音声入力が使える"],
-["drag","フォルダのドラッグ","メモのフォルダをドラッグで並び替えできる"],
-["deeplink","アイコンは1つだけ","ホーム画面のアイコンがMY LIFE本体の1つだけになっている（別アイコンでは記録しない）"],
-["navscroll","下部メニューの横スクロール","下のメニューを横にスクロールして全部のタブに行ける"],
-["drawer","左ドロワー","左上の☰でメニューが開閉できる"],
-["homescreen","ホーム画面から保存","ホーム画面のアイコンから開いて、記録が次も残っている"],
-["backup","バックアップ","バックアップを保存して、ファイルを開ける"],
-["dark","夜の表示","夜やダークモードでも文字が読みやすい"]
-];
-function deviceChecksData(){
-if(!data.deviceChecks||typeof data.deviceChecks!=="object"||Array.isArray(data.deviceChecks))data.deviceChecks={};
-return data.deviceChecks;
-}
-
-const TUTORIAL_STAGES=["プロフィールを入れる", "体重を入れる", "予定を1件作る", "予定を編集する", "予定を完了にする", "予定をゴミ箱から戻す", "予定を完全に削除する", "繰り返し予定を作る", "終日予定を作る", "予定にメモを付ける", "カレンダーで予定を見る", "NOW表示を確認する", "予定の重なり確認を見る", "予定を検索する", "タイムラインで予定を見る", "予定をキャンセルする", "予定の時刻を変更する", "予定のカテゴリを変える", "明日の予定を作る", "予定を全部確認する", "朝食を記録する", "昼食を記録する", "夕食を記録する", "間食を記録する", "食事を編集する", "食事を削除する", "食事の合計を見る", "セットから選ぶ", "セットを保存する", "セットを使う", "カロリー残りを見る", "食事を検索する", "昨日の食事を見る", "食事をキャンセルする", "食事を確認する", "運動を記録する", "運動を編集する", "運動を削除する", "散歩を記録する", "筋トレを記録する", "水を1杯飲む", "水を減らす", "水の目標を見る", "体重を記録する", "体重を編集する", "運動を検索する", "傾向と対策で運動を見る", "運動をキャンセルする", "水をキャンセルする", "運動を確認する", "生活保護費を銀行に入れる", "工賃を現金に入れる", "現金で支出する", "銀行から支出する", "PayPayで支出する", "PayPay不足分ちょうどチャージ", "PayPay不足+5,000円チャージ", "お金を編集して残高差額を見る", "お金を削除して残高が戻る", "銀行→PayPay振替", "銀行→現金振替", "現金→銀行振替", "現金→PASMO振替", "現金→業務スーパー振替", "現金→エコス振替", "同額・振替先違いを2件記録", "同じ振替を今回も追加", "同じ振替を既存記録を修正", "家賃・管理費を一括で引く", "引き落とし3件の累積残高を見る", "実質あと使える額を見る", "残高の内訳を見る", "初期残高を入れる", "月を切り替えて集計を見る", "お金を確認する（戻るは左上）", "メモを作る", "メモを編集する", "メモを削除する", "メモをゴミ箱から戻す", "フォルダを作る", "メモにタグを付ける", "メモをピンする", "メモをアーカイブする", "連絡帳を見る", "メモを確認する", "＋から水を記録する", "＋から予定を作る", "＋から食事を作る", "＋からお金を作る", "＋の記録をキャンセルする", "傾向と対策を見る", "昨日の振り返りを見る", "振り返りをコピーする", "検索する", "全体を確認する（確認画面が1画面に収まるか）", "バックアップを保存する", "バックアップをコピーする", "復元する", "再起動して記録を見る", "全部確認する","実機：連絡帳カテゴリ追加・名前変更・削除・並び替え","実機：連絡先長押しタグ・ピン・アーカイブ・移動・上下・ロック","実機：メモ画像拡大と戻る","実機：連絡先詳細シート電話・地図・URL・編集","実機：予定に連絡先選択と休業メモ警告","実機：連絡帳設定シートと戻る","実機：メモ帳と連絡帳の行の見た目","実機：カテゴリ別フォーム全カテゴリ","実機：フォルダ選択シート連絡先・メモ作成","実機：メモカテゴリ並び替え","実機：自動更新・バックアップ復元・夜モード","実機：ホームウィジェット複数配置と全部ON/OFF","実機：ドック・◯ボタン切替とフォルダ化アイコン","実機：NOWカード・期間タブ・予定追加編集削除完了","実機：繰り返し・終日・祭日非表示","実機：食事記録セット保存・写真","実機：運動記録ヘッダー・保存","実機：体重・水分入力とグラフ","実機：お金収入支出振替と再読み込み後残高","実機：PayPayチャージ・受け取り・重複確認","実機：お金5タブと引き落とし予定","実機：簡易家計簿とスクショ読み取り","実機：残高不足アラート","実機：設定とプロフィール分離・ドロワー","実機：チュートリアルON/OFFと未読バッジ","実機：＋から記録","実機：自動更新通知・画面復元・下書き復帰","実機：違うアプリのバックアップは止まる","実機：夜モードで文字が読める","実機：保存してすぐ閉じて開き直す","実機：全画面ボタン全部押し","実機：全部確認する","実機：＋と戻る専用設定ページでプレビュー変更","実機：旧メモ帳取り込みと2回目も増えない","実機：連絡帳の既定フォルダ自動入力・出発・休業表示","実機：ウィジェット画面の重なりと暗い帯なし","実機：メモ・連絡帳一覧スクロールが跳ねない","実機：戻る浮遊ボタンのドラッグとタップ","実機：予定の連絡先チップから詳細","実機：メモ詳細を閉じる","実機：週間リセット4ボタン1行"];
-const TUTORIAL_GROUPS=[["予定",20],["食事",15],["運動・水",15],["お金",25],["メモ",10],["記録・傾向と対策",10],["保存・復元",5],["実機テスト",32],["実機テスト2",9]];
-function tutorialGroupOf(n){let s=0;for(const [g,c] of TUTORIAL_GROUPS){if(n>s&&n<=s+c)return g;s+=c}return ""}
-function tutorialOff(){
- if(!data.tutorialOff||typeof data.tutorialOff!=="object"||Array.isArray(data.tutorialOff))data.tutorialOff={};
- /* v10.28.185: 初回移行時は、アップデートのたびに案内が出ないよう全カテゴリをOFFにする。
-    ユーザーが一度でも設定した後は、そのON/OFFを保持する。 */
- if(!data.tutorialPrefsInitialized){
-  data.tutorialOff.all=true;
-  for(const [g] of TUTORIAL_GROUPS)data.tutorialOff[g]=true;
-  data.tutorialPrefsInitialized=true;
-  try{save()}catch(e){}
- }
- return data.tutorialOff;
-}
-function tutorialEnabled(n){const o=tutorialOff();return !o.all&&!o[tutorialGroupOf(n)]}
-function setTutorialOff(key,on){const o=tutorialOff();o[key]=!on;data.tutorialPrefsInitialized=true;ui.openTutorial=true;const y=window.scrollY||0;save();render();requestAnimationFrame(()=>window.scrollTo(0,y))}
-function tutorialSettingsHTML(){
- const o=tutorialOff();let start=1;let h='<details class="acc"'+(ui.openTutorial?" open":"")+' ontoggle="ui.openTutorial=this.open"><summary>チュートリアル（141ステージ）</summary><div class="inner">';
- h+='<div class="switchrow"><label class="switch"><input type="checkbox" '+(!o.all?"checked":"")+' onchange="setTutorialOff(\'all\',this.checked)"><span class="track"></span></label><span>141まとめて</span><span class="switch-state">'+(!o.all?"ON":"OFF")+'</span></div>';
- for(const [g,c] of TUTORIAL_GROUPS){
-  const stages=TUTORIAL_STAGES.slice(start-1,start-1+c);
-  h+='<div class="switchrow u-mt12"><label class="switch"><input type="checkbox" '+(!o[g]?"checked":"")+' onchange="setTutorialOff(\''+g+'\',this.checked)"><span class="track"></span></label><span>'+esc(g)+'（'+start+'〜'+(start+c-1)+'）</span><span class="switch-state">'+(!o[g]?"ON":"OFF")+'</span></div>';
-  const dc=deviceChecksData();
-  h+='<div>'+stages.map((x,i)=>{const n=start+i;const done=!!dc["stage"+n];return '<button type="button" class="tutorial-link" onclick="goTutorialStage('+n+')"><span class="tutorial-check">'+(done?"✓":"○")+'</span><span>'+n+'. '+esc(x)+'</span><span class="tutorial-arrow">›</span></button>'}).join("")+'</div>';
-  start+=c;
- }
- return h+'</div></details>';
-}
-
-function autoStages(){
- const d=deviceChecksData();
- const set=(n,v)=>{if(v)d["stage"+n]=true};
- if(BOOT_HAD_STAGE98)set(99,true);
- if(!d.tutorialResetAt){
-  const aliveA=a=>(a||[]).filter(x=>x&&!x.deletedAt);
-  const prof=data.profile||{};
-  set(1,prof.birthYear||prof.height||prof.prefecture||prof.city);
-  set(2,(data.weights||[]).length);set(44,(data.weights||[]).length);
-  const sc=aliveA(data.schedules);
-  set(3,sc.length);set(5,sc.some(x=>(x.doneDates||[]).length));
-  set(8,sc.some(x=>x.repeat&&x.repeat!=="none"));set(9,sc.some(x=>x.allDay));
-  set(10,sc.some(x=>x.memo));set(19,sc.some(x=>x.date>today()));
-  const meals=aliveA(data.meals);
-  set(21,meals.some(x=>x.type==="breakfast"));set(22,meals.some(x=>x.type==="lunch"));
-  set(23,meals.some(x=>x.type==="dinner"));set(24,meals.some(x=>x.type==="snack"));
-  set(27,meals.some(x=>x.photo));
-  set(33,meals.some(x=>x.date<today()));
-  const ex=aliveA(data.exLogs);
-  set(36,ex.length);set(39,ex.some(x=>x.typeId==="walk"));set(40,ex.some(x=>x.kind==="strength"));
-  set(41,Object.values(data.water||{}).some(v=>Number(v)>0));
-  const tx=aliveA(data.transactions);
-  const catName=t=>{const c=byId(t.type==="income"?data.incomeCats:data.expenseCats,t.categoryId);return c?c.name:""};
-  set(51,tx.some(x=>x.type==="income"));set(52,tx.some(x=>x.type==="expense"));
-  set(53,tx.some(x=>x.type==="expense"&&x.accountId==="cash"));
-  set(54,tx.some(x=>x.type==="expense"&&x.accountId==="bank"));
-  set(55,tx.some(x=>x.type==="expense"&&x.accountId==="paypay"));
-  set(56,tx.some(x=>x.type==="transfer"&&x.toAccountId==="paypay"&&/不足/.test(x.memo||"")));
-  set(57,tx.some(x=>/amazon/i.test(x.memo||"")||/amazon/i.test(catName(x)||"")));
-  set(60,tx.some(x=>x.type==="transfer"));
-  set(61,(data.debits||[]).length);
-  set(63,tx.some(x=>x.type==="income"&&catName(x)==="生活保護費"));
-  set(64,tx.some(x=>x.split&&x.split.length));
-  set(67,(data.accounts||[]).some(a=>Number(a.initial)));
-  set(70,tx.some(x=>x.type==="transfer"&&x.toAccountId==="pasmo"));
-  set(76,aliveA(data.notes).length);
-  set(81,aliveA(data.todos).length);
-  set(82,aliveA(data.todos).some(x=>x.done));
-  set(96,data.lastBackupAt);
- }
- /* Amazon不足チャージは既存記録でも済みにする */
- const txAll=(data.transactions||[]).filter(x=>x&&!x.deletedAt);
- const catNameAll=t=>{const c=byId(t.type==="income"?data.incomeCats:data.expenseCats,t.categoryId);return c?c.name:""};
- if(txAll.some(x=>x.type==="transfer"&&x.toAccountId==="paypay"&&/不足/.test(x.memo||"")))set(56,true);
- if(txAll.some(x=>/amazon/i.test(x.memo||"")||/amazon/i.test(catNameAll(x))))set(57,true);
- /* 家計簿は既存記録で済んだ分を全部反映する */
- set(51,txAll.some(x=>x.type==="income"));set(52,txAll.some(x=>x.type==="expense"));
- set(53,txAll.some(x=>x.type==="expense"&&x.accountId==="cash"));
- set(54,txAll.some(x=>x.type==="expense"&&x.accountId==="bank"));
- set(55,txAll.some(x=>x.type==="expense"&&x.accountId==="paypay"));
- set(60,txAll.some(x=>x.type==="transfer"));
- set(61,(data.debits||[]).length);
- set(63,txAll.some(x=>x.type==="income"&&catNameAll(x)==="生活保護費"));
- set(64,txAll.some(x=>x.split&&x.split.length));
- set(67,(data.accounts||[]).some(a=>Number(a.initial)));
- set(70,txAll.some(x=>x.type==="transfer"&&x.toAccountId==="pasmo"));
- let all=true;for(let i=1;i<=99;i++)if(!d["stage"+i]){all=false;break}
- if(all)d.stage100=true;
-}
-
 /* ---------- v7.4.0: このアプリについて・エラーの記録 ---------- */
 function storageProbe(){
  try{

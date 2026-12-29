@@ -142,7 +142,7 @@ function addWeight(inputId){
  if(ex&&ex.kg!==v&&date!==today()&&!cfm(dateLabel(date)+"には "+ex.kg+"kg の記録があります。"+v+"kg に上書きしますか？",()=>addWeight(inputId)))return;
  if(ex)ex.kg=v;else data.weights.push({id:uid(),date,kg:v});
  data.weights.sort((a,b)=>a.date.localeCompare(b.date));
- markStage(2,44);save();celebrate(date===today()?"体重を記録しました":dateLabel(date)+"の体重を記録しました");render();
+ save();celebrate(date===today()?"体重を記録しました":dateLabel(date)+"の体重を記録しました");render();
 }
 function weightListHTML(limit){
  const w=[...data.weights].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,limit||14);
@@ -178,7 +178,7 @@ function saveWeightEdit(){
  x.date=date;x.kg=v;
  data.weights.sort((a,b)=>a.date.localeCompare(b.date));
  ui.weightForm=null;
- markStage(45);save();toast("体重を修正しました");render();
+ save();toast("体重を修正しました");render();
 }
 function deleteWeight(id){
  const x=byId(data.weights,id);
@@ -307,7 +307,7 @@ function schedDetailScreenHTML(){
 function toggleDone(id,date){
  const s=byId(data.schedules,id);if(!s)return;s.doneDates=s.doneDates||[];
  const i=s.doneDates.indexOf(date);
- if(i>=0)s.doneDates.splice(i,1);else{s.doneDates.push(date);markStage(5)}
+ if(i>=0)s.doneDates.splice(i,1);else{s.doneDates.push(date)}
  save();syncScheduleNotify(s);render();
  if(i<0)undoCompleteToast("完了にしました",{kind:"sched",id,date});
 }
@@ -418,7 +418,7 @@ function schedTrashHTML(){
  }
  return h+"</div>";
 }
-function restoreSched(id){const x=byId(data.schedules,id);if(!x)return;x.deletedAt=null;markStage(6);save();syncScheduleNotify(x);toast("復元しました");render()}
+function restoreSched(id){const x=byId(data.schedules,id);if(!x)return;x.deletedAt=null;save();syncScheduleNotify(x);toast("復元しました");render()}
 function purgeAllSchedTrash(){
  const n=data.schedules.filter(x=>x.deletedAt).length;
  if(!n){toast("ゴミ箱は空です");return}
@@ -432,7 +432,7 @@ function purgeSched(id){
  const x=byId(data.schedules,id);if(!x)return;
  if(!cfm("「"+x.title+"」を完全に削除しますか？元に戻せません。",()=>purgeSched(id)))return;
  const _px=byId(data.schedules,id);
- data.schedules=data.schedules.filter(y=>y.id!==id);markStage(7);save();if(_px)syncScheduleNotify(_px);render();
+ data.schedules=data.schedules.filter(y=>y.id!==id);save();if(_px)syncScheduleNotify(_px);render();
 }
 /* ===== 画面: 予定 ===== */
 /* パスワード保管庫（予備用）。中身はマスターパスで暗号化して保存する。

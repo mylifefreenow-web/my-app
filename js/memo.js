@@ -157,7 +157,7 @@ function saveFolderCreate(){
  if(!name){toast("フォルダ名を入力してください");ui._focusId="folder-create-name";render();return}
  const folder={id:uid(),name,parentId:f.parentId||"",scope:f.scope,deletedAt:null,stars:0,archived:false,locked:false,
   tags:[],color:"",sortOrder:nextMemoSortOrder(f.parentId||""),updatedAt:Date.now()};
- data.folders.push(folder);const fromEdit=f.fromEdit;ui.folderCreate=null;markStage(80);
+ data.folders.push(folder);const fromEdit=f.fromEdit;ui.folderCreate=null;
  /* 49: 編集画面から作ったら、そのフォルダを選んだ状態に戻る */
  if(fromEdit&&ui.mmEdit){ui.mmEdit.folderId=folder.id;const _n=ui.mmEdit.id?byId(data.notes,ui.mmEdit.id):null;if(_n){_n.folderId=folder.id;_n.updatedAt=Date.now()}}
  if(!fromEdit){ui.mmQ="";ui._mmSavedQ=""}
@@ -173,7 +173,7 @@ function createNote(kind,opts){
   body:"",html:"",kind:kind||"note",items:opts.items||[],url:opts.url||"",stars:0,pinned:false,fav:false,archived:false,
   locked:false,tags:[],color:"",catId:opts.catId||"",fromTpl:!!opts.fromTpl,
   sortOrder:nextMemoSortOrder(folderId),updatedAt:Date.now(),deletedAt:null,due:"",dueTime:"",todoDone:false};
- data.notes.push(n);markStage(76);ui._draftNoteId=opts.draft?n.id:"";if(!opts.draft)save();
+ data.notes.push(n);ui._draftNoteId=opts.draft?n.id:"";if(!opts.draft)save();
  ui._selectMemoTitle=true;
  openNote(n.id);
  return n;
@@ -248,7 +248,7 @@ function closeNoteEditor(){
  ui.memoView="";ui.editNoteId="";render();window.scrollTo(0,0);
 }
 function touchNote(n){
- markStage(77);
+ 
  n.updatedAt=Date.now();const ok=save();
  ui.memoSaveState=ok?"✓ 保存しました":"⚠️ 保存できていません";
  const el=$("mm-savestate");

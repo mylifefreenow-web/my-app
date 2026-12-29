@@ -158,7 +158,7 @@ function addWater(n,date){
  if(t>today()){toast("未来の日付の水分は、まだ記録できません");return}
  const before=waterCupsOn(t);
  const after=Math.min(30,Math.max(0,before+(Number(n)||0)));
- w[t]=after;if(n>0&&after>before)markStage(41);if(n<0&&after<before)markStage(42,49);save();render();
+ w[t]=after;save();render();
  const target=waterTarget().cups;
  const when=t===today()?"今日":dateLabel(t);
  if(n>0&&before<target&&after>=target)celebrate("水分の目標達成！"+when+"は"+after+"杯だよ💧");
@@ -249,7 +249,7 @@ function render(){try{applyPresetSet617()}catch(e){}
  const prevMmScrollEl=appEl&&appEl.querySelector?appEl.querySelector(".mm2-scroll"):null;
  const prevMmScroll=prevMmScrollEl?prevMmScrollEl.scrollTop:null;
  let _appChanged=true;
- try{const _appHTML=warn+(ui.dupCheck?dupCheckHTML():"")+(typeof tutorialClearHTML==="function"?tutorialClearHTML():"")+(ui.tutorialPopup?'<div class="tutorial-popup" onclick="ui.tutorialPopup=null;render()">チュートリアル成功！<br><small>'+esc(ui.tutorialPopup)+'</small></div>':"")+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"")+(ui.folderCreate?folderCreateSheetHTML():"")+(ui.textPrompt?textPromptSheetHTML():"")+quickAddHTML()+(ui.imgView?imageViewerHTML():"");
+ try{const _appHTML=warn+(ui.dupCheck?dupCheckHTML():"")+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"")+(ui.folderCreate?folderCreateSheetHTML():"")+(ui.textPrompt?textPromptSheetHTML():"")+quickAddHTML()+(ui.imgView?imageViewerHTML():"");
   if(_appHTML===_lastAppHTML&&appEl.childNodes.length){_appChanged=false}
   else{$("app").innerHTML=_appHTML;_lastAppHTML=_appHTML;
   if(prevExScroll!==null&&appEl.querySelector){const ns=appEl.querySelector(".app-sheet.ex-sheet");if(ns){ns.scrollTop=prevExScroll;ns.scrollLeft=0}}
@@ -474,7 +474,7 @@ function skipBackupReminder(){
 }
 function goBackup(){go("backup")}
 function globalSearch(q){
- const s=normJP(String(q||"").trim());if(s)markStageSave(14,32,46,94);
+ const s=normJP(String(q||"").trim());
  if(!s)return{notes:[],schedules:[],transactions:[],contacts:[],todos:[],meals:[],exercises:[],vaults:[]};
  const hit=text=>normJP(text).includes(s);
  const notes=data.notes.filter(n=>noteVisible(n)&&hit((n.title||"")+" "+notePlainText(n)+" "+(n.tags||[]).map(t=>"#"+t).join(" "))).slice(0,20);

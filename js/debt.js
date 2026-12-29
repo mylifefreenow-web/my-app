@@ -204,7 +204,7 @@ function debtAmountScrollHTML(selected,onPick){
 function debtBarHTML(st){
  return progressBarHTML(Math.min(100,Math.max(0,st.pct)),"progress spacer-16","#8a76d6");
 }
-function openDebt(){markStageSave(72);ui.finTab="debt";ui.finFormOpen=false;ui.debtFormOpen=false;tab="finance";render();window.scrollTo(0,0)}
+function openDebt(){ui.finTab="debt";ui.finFormOpen=false;ui.debtFormOpen=false;tab="finance";render();window.scrollTo(0,0)}
 function openDebtAdd(){ui.debtForm=null;ensureDebtForm();ui.debtFormOpen=true;render()}
 function ensureDebtForm(){
  if(!ui.debtForm)ui.debtForm={id:"",amount:"",date:today(),memo:""};

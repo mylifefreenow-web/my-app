@@ -566,7 +566,6 @@ function settingsHTML(){
  h+='<div class="set-group">予定・祝日</div>';
  h+=customHolidayHTML();
  h+='<div class="set-group">使い方・確認</div>';
- h+=tutorialSettingsHTML();
  /* v10.28.201: 設定の中の初期設定ガイドを削除 */
  h+=manualHTML();
  h+=exportHTML();
@@ -618,7 +617,7 @@ function saveProfileAndWeight(){
   const ex=data.weights.find(x=>x.date===date);
   if(ex)ex.kg=v;else data.weights.push({id:uid(),date,kg:v});
   data.weights.sort((a,b)=>a.date.localeCompare(b.date));
-  markStage(2,44);
+  
  }
  saveProfile();
 }
@@ -630,7 +629,7 @@ function saveProfile(){
   data.profile.prefecture=newPref;data.profile.city=newCity;
   data.weatherCache=null;weatherState={status:"idle",key:"",failedAt:0};
  }
- markStage(1);save();toast("プロフィールを保存しました");render();
+ save();toast("プロフィールを保存しました");render();
 }
 function restoreTrash(kind,id){
  const x=byId(data[kind],id);x.deletedAt=null;
@@ -865,10 +864,6 @@ function validateBackupData(d){
  if(d.setupGuide!==undefined&&(!isObj(d.setupGuide)
 ||(d.setupGuide.skipped!==undefined&&!isObj(d.setupGuide.skipped))
 ||(d.setupGuide.doneSteps!==undefined&&!Array.isArray(d.setupGuide.doneSteps))))return"初期設定ガイドのデータが不正です";
-if(d.deviceChecks!==undefined){
-if(!isObj(d.deviceChecks))return"実機確認のデータが不正です";
-for(const k in d.deviceChecks)if(typeof d.deviceChecks[k]!=="boolean"&&typeof d.deviceChecks[k]!=="number")return"実機確認のデータが不正です";
-}
 if(d.morningChecks!==undefined){
 if(!isObj(d.morningChecks))return"朝の確認のデータが不正です";
 for(const k in d.morningChecks){

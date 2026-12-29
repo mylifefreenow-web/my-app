@@ -16,7 +16,7 @@ const FIN_TABS=[["money","お金"],["budget","予算"],["debt","返済"],["savin
 function financeHeaderHTML(finTab){
  return '<div class="fin-head">'+headerHTML("👛 お金")
   +'<div class="chips">'+FIN_TABS.map(([id,name])=>'<button type="button" class="chip'+(finTab===id?" on":"")
-   +'" onclick="ui.finTab=\''+id+'\';'+(id==="debt"?"markStageSave(72);":"")+'render()">'+name+'</button>').join("")+'</div></div>';
+   +'" onclick="ui.finTab=\''+id+'\';'+(id==="debt"?"":"")+'render()">'+name+'</button>').join("")+'</div></div>';
 }
 function financeDataHTML(ym,ms){
  let h='';
@@ -371,7 +371,7 @@ function finFormHTML(){
  return h+"</div>";
 }
 function shiftMonth(ym,n){const[y,m]=ym.split("-").map(Number);return dstr(new Date(y,m-1+n,1)).slice(0,7)}
-function moveFinMonth(n){markStageSave(74);const[y,m]=ui.finMonth.split("-").map(Number);ui.finMonth=dstr(new Date(y,m-1+n,1)).slice(0,7);ui.finTxMoreOpen=false;render()}
+function moveFinMonth(n){const[y,m]=ui.finMonth.split("-").map(Number);ui.finMonth=dstr(new Date(y,m-1+n,1)).slice(0,7);ui.finTxMoreOpen=false;render()}
 function syncFinForm(){const f=ui.finForm;if(!f)return;
  if($("ff-amount"))f.amount=$("ff-amount").value.replace(/,/g,"");
  if($("ff-rent"))f.rent=$("ff-rent").value.replace(/,/g,"");
@@ -460,7 +460,7 @@ function saveFin(continueInput){
   const dup=(data.transactions||[]).find(t=>t&&!t.deletedAt&&t.id!==(rec.id||"")&&t.date===rec.date&&t.type===rec.type&&t.amount===rec.amount&&t.categoryId===rec.categoryId&&t.accountId===rec.accountId&&(t.toAccountId||"")===(rec.toAccountId||"")&&(t.memo||"")===(rec.memo||""));
   if(dup){
    const label=r=>dateLabel(r.date)+"\n"+yen(r.amount)+"\n"+accName(r.accountId)+(r.toAccountId?" → "+accName(r.toAccountId):"")+(r.memo?"\n"+r.memo:"");
-   markStageSave(69);
+   
    showDupCheck("同じ内容の記録があります。今回の取引を追加しますか？",label(rec),label(dup),
     ()=>{ui.finForm.id=dup.id;ui.finDupOk=true;saveFin(continueInput);ui.finDupOk=false},
     ()=>{ui.finForm.id="";ui.finDupOk=true;saveFin(continueInput);ui.finDupOk=false},
@@ -486,16 +486,16 @@ function saveFin(continueInput){
   ui.finFromConfirm=false;ui.finStep=1;
   ui.finFormOpen=true;
  }else{ui.finForm=null;ui.finFormOpen=false}
- if(wasEdit)markStage(58,68);
- if(rec.type==="income")markStage(51);if(rec.type==="expense")markStage(52);
- if(rec.type==="expense"&&rec.accountId==="cash")markStage(53);
- if(rec.type==="expense"&&rec.accountId==="bank")markStage(54);
- if(rec.type==="expense"&&rec.accountId==="paypay")markStage(55);
- if(topupRec){markStage(56);const rc=byId(data.expenseCats,rec.categoryId);if(/amazon/i.test(rec.memo||"")||/amazon/i.test(rc?rc.name:""))markStage(57)}
- if(rec.type==="transfer")markStage(60);
- if(rec.split)markStage(64);
- if(rec.type==="transfer"&&rec.toAccountId==="pasmo")markStage(70);
- {const c=byId(rec.type==="income"?data.incomeCats:data.expenseCats,rec.categoryId);if(rec.type==="income"&&c&&c.name==="生活保護費")markStage(63)}
+ 
+ 
+ 
+ 
+ 
+ if(topupRec){const rc=byId(data.expenseCats,rec.categoryId);}
+ 
+ 
+ 
+ {const c=byId(rec.type==="income"?data.incomeCats:data.expenseCats,rec.categoryId);}
  save();celebrate(continueInput&&!wasEdit?"お金に記録しました。続けて入力できます":"お金に記録しました");render();
 }
 function editFin(id){
@@ -506,7 +506,7 @@ function editFin(id){
  draftSnapSet("fin",ui.finForm);const _dr=draftForEdit("fin",id);if(_dr){ui.finForm=_dr;ui._draftRestored="fin"}
  ui.finFromConfirm=false;ui.finStep=finSteps(ui.finForm).length-1;ui.finFormOpen=true;const jump=tab!=="finance";tab="finance";render();if(jump)window.scrollTo(0,0);
 }
-function deleteFin(){const t=ui.finForm&&byId(data.transactions,ui.finForm.id);if(!t)return;if(!confirmDelete(txDeleteLabel(t),"金額・カテゴリ・口座の記録が消えます",undefined,()=>deleteFin()))return;t.deletedAt=new Date().toISOString();ui.finForm=null;ui.finFormOpen=false;markStage(59,68);save();render();undoDeleteToast([{coll:"transactions",id:t.id}])}
+function deleteFin(){const t=ui.finForm&&byId(data.transactions,ui.finForm.id);if(!t)return;if(!confirmDelete(txDeleteLabel(t),"金額・カテゴリ・口座の記録が消えます",undefined,()=>deleteFin()))return;t.deletedAt=new Date().toISOString();ui.finForm=null;ui.finFormOpen=false;save();render();undoDeleteToast([{coll:"transactions",id:t.id}])}
 function quickCharge(){
  openTextPrompt({title:"PayPayチャージ",submitLabel:"記録する",fields:[{id:"amount",label:"いくらチャージしましたか？（円）銀行口座 → PayPay の振替として記録します",type:"text",inputmode:"decimal",placeholder:"例：3000"}]},vals=>{
   if(!vals)return;
@@ -514,7 +514,7 @@ function quickCharge(){
   const rec={type:"transfer",date:today(),amount,categoryId:"",accountId:"bank",toAccountId:"paypay",memo:"PayPay手動チャージ",split:null};
   if(!validateTxBalance(rec)){render();return}
   data.transactions.push({id:uid(),...rec,deletedAt:null});
-  markStage(56,60);save();celebrate("チャージを記録しました");render();
+  save();celebrate("チャージを記録しました");render();
  });
 }
 function quickFriend(dir){

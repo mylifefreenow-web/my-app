@@ -208,4 +208,4 @@ function yesterdayReviewText(){
  if(sc.length)lines.push("予定："+sc.map(x=>x.title||x.sched?.title||"").filter(Boolean).join("、"));
  return lines.join("\n");
 }
-function copyYesterdayReview(){markStageSave(93);copyText(yesterdayReviewText())}
+function copyYesterdayReview(){copyText(yesterdayReviewText())}

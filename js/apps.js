@@ -77,9 +77,6 @@ function go(t){
  if(t==="exercise"){ui.exFormOpen=false;ui.exForm=null;ui.exAddOpen=false}
  if(t==="schedule"){ui.schedDetail=null;ui.schedFormOpen=false;ui.schedMenuOpen=false;ui.schedView="list"}
  tab=t;if(t==="search")ui._focusId="global-search";
- /* 見る・確認するステージは、そのページを開いたら済みにする */
- const viewStages={schedule:[11,12,20],timeline:[15],meal:[31,35],exercise:[43,50],finance:[62,65,66,71,73,75],memo:[85],contacts:[84],trend:[47,91,92],home:[95]}[t];
- if(viewStages)markStageSave.apply(null,viewStages);
  render();window.scrollTo(0,0);
 }
 
@@ -266,8 +263,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.889";
-const APP_BUILD="2026/12/30 00:52";
+const APP_VERSION="v10.40.890";
+const APP_BUILD="2026/12/30 03:20";
 /* v830: arrange-lab共通データ。ページIDで名前・構成・表示アイコンを紐づける。
    pages{main/record/money/reserve:{name,preset,icons}}＋activePageが正。
    旧slotA/iconsA/names/activeは互換のため鏡写しで残す。空は初期値へフォールバック。 */
@@ -371,8 +368,6 @@ function morningEntryHTML(){
   +'<small>あと'+n+'件（体重・水・今日の予定・Todo）</small></span>'
   +'<span class="mchev" aria-hidden="true">›</span></button>';
 }
-/* チュートリアル自動完了。やった作業のステージをその場で済みにする */
-/* BOOT_HAD_STAGE98 は data 読み込み後の core.js で定義する（91〜100: チュートリアル監査エラー修正） */
 function showDupCheck(title,upper,lower,proceed,addNew,labels){
  ui.dupCheck={title,upper,lower,canAdd:!!addNew,labels:labels||null};window._dupProceed=proceed;window._dupAddNew=addNew||null;render();
 }
@@ -386,103 +381,6 @@ function dupCheckHTML(){
   +'<div class="btns"><button type="button" class="btn u-flex1o"  onclick="ui.dupCheck=null;render()">‹ 戻る</button>'
   +'<button type="button" class="btn primary u-flex1o"  onclick="ui.dupCheck=null;window._dupProceed&&window._dupProceed()">'+esc((d.labels&&d.labels.overwrite)||"上書きする")+'</button></div></div>';
 }
-function markStage(){let changed=false;const done=[];try{const d=deviceChecksData();for(const n of arguments){if(!d["stage"+n]){d["stage"+n]=true;changed=true;done.push(n)}}}catch(e){}
- const shown=done.filter(n=>typeof tutorialEnabled!=="function"||tutorialEnabled(n));
- if(shown.length&&typeof TUTORIAL_STAGES!=="undefined"){ui.tutorialPopup=shown.map(n=>"ステージ"+n+"："+(TUTORIAL_STAGES[n-1]||"")).join("／");
-  setTimeout(()=>{if(ui.tutorialPopup){ui.tutorialPopup=null;render()}},3500)}
- return changed}
-function markStageSave(){if(markStage.apply(null,arguments)){try{save()}catch(e){}}}
-/* チュートリアルの行き先。ステージごとに、その作業をするページへ行く */
-function tutorialStageTarget(n){
- if(n===1||n===2)return "settings";          /* プロフィール・体重は設定 */
- if(n===14||n===32||n===46||n===94)return "search";
- if(n===11||n===15)return "timeline";
- if(n===12)return "home";
- if(n>=3&&n<=20)return "schedule";
- if(n>=21&&n<=35)return "meal";
- if(n===44||n===45)return "settings";        /* 体重の記録・編集は設定 */
- if(n===47)return "trend";
- if(n>=36&&n<=50)return "exercise";
- if(n===73)return "settings2";               /* 初期残高は設定の管理ページ */
- if(n>=51&&n<=75)return "finance";
- if(n>=81&&n<=83)return "todo";
- if(n===84)return "contacts";
- if(n>=76&&n<=85)return "memo";
- if(n>=86&&n<=90)return "home";
- if(n>=91&&n<=93)return "trend";
- if(n===95||n===99)return "home";
- if(n===134||n===137||n===140)return "memo";
- if(n===135)return "contacts";
- if(n===136)return "home";
- if(n===138)return "home";
- if(n===139)return "schedule";
- if([101,102,104,106,108,135].includes(n))return "contacts";
- if([103,107,109,110,137,140].includes(n))return "memo";
- if([105,114,115].includes(n))return "schedule";
- if([112,113,136].includes(n))return "home";
- if(n===116)return "meal";
- if([117,118].includes(n))return "exercise";
- if(n>=119&&n<=123)return "finance";
- if(n===126)return "home";
- if([111,124,125,127,128,129,130,131,132,133,141].includes(n))return "settings2";
- return "settings2";                         /* バックアップ・復元・全部確認は設定の管理ページ */
-}
-function tutorialGlowWords(n){
- if(n===1)return["プロフィール"];
- if(n===2||n===44||n===45)return["体重"];
- if(n===6||n===7)return["ゴミ箱"];
- if(n===11)return["カレンダー","タイムライン"];
- if(n===12)return["NOW","メニュー"];
- if(n===14||n===32||n===46||n===94)return["探す言葉","横断検索"];
- if(n===15)return["タイムライン"];
- if(n===27||n===28)return["食事を記録","＋"];
- if(n===29||n===30)return["セット","＋"];
- if(n>=41&&n<=43||n===49)return["水","＋"];
- if(n===47||n===91)return["傾向と対策"];
- if(n===51||n===52)return["収入","＋"];
- if(n>=53&&n<=55)return["支出","＋"];
- if(n===56||n===57)return["チャージ","＋"];
- if(n>=60&&n<=68)return["振替","＋"];
- if(n===69||n===70)return["引き落とし"];
- if(n===73)return["初期残高"];
- if(n===80)return["フォルダ"];
- if(n===84||n===101||n===102||n===104)return["連絡帳","＋"];
- if(n===96||n===97||n===98||n===128)return["バックアップ"];
- if(n===112||n===113||n===136)return["メニュー"];
- if(n===125)return["チュートリアル"];
- if(n===129)return["夜","表示"];
- if(n===133)return["＋と戻る","ボタンの設定"];
- if(n===79||n===134)return["設定・絞り込みを開く"]; /* v846: ゴミ箱・旧メモ帳取り込みは概要右上☰→設定ページの中 */
- if(n===135)return["連絡先を追加","＋"];
- if(n===139)return["予定"];
- if(n===141)return["週間リセット","リセット"];
- if(n===92)return["昨日の振り返り"];
- if(n===93)return["コピーする"];
- if(n===95||n===99||n===138)return["メニュー"];
- if(n>=51&&n<=75)return["＋","収入","支出","振替"];
- if(n>=3&&n<=20)return["＋","予定を追加"];
- if(n>=21&&n<=35)return["＋","食事を記録","食べ物"];
- if(n>=36&&n<=50)return["＋","運動"];
- if(n>=76&&n<=85)return["メモを追加","フォルダ"];
- if(n===86)return["＋","Main"]; /* v854: ＋ボタンへ合わせる（水ウィジェットが無い配置でもMainで照合） */
- if(n>=87&&n<=90||n===126)return["Main"];
- return["設定","＋"];
-}
-function goTutorialStage(n){
- go(tutorialStageTarget(n));
- const words=tutorialGlowWords(n);
- setTimeout(()=>{
-  const els=[...document.querySelectorAll("button,a,summary,.card,.switchrow")];
-  let el=null;
-  for(const w of words){el=els.find(e=>e.offsetParent!==null&&((e.textContent||"")+(e.getAttribute("aria-label")||"")).includes(w));if(el)break}
-  if(!el)for(const w of words){el=els.find(e=>((e.textContent||"")+(e.getAttribute("aria-label")||"")).includes(w));if(el)break}
-  /* 折りたたみ(details)の中にある場合は開いてから光らせる。見つからない時に別のボタンを光らせない */
-  if(el){let d=el.closest("details");while(d){d.open=true;d=d.parentElement?d.parentElement.closest("details"):null}
-   el.classList.add("tutorial-glow");if(el.scrollIntoView)el.scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>el.classList.remove("tutorial-glow"),6000)}
- },350);
-}
-function tutorialClearHTML(){try{autoStages();const d=deviceChecksData();if(d.tutorialCelebrated)return"";for(let i=1;i<=TUTORIAL_STAGES.length;i++)if(!d["stage"+i])return"";return '<div class="mm-overlay"><div class="mm-sheet center-large-pad"><div class="font-44">🎉</div><h3 class="font-26-margin">おめでとう！</h3><p class="text-18">チュートリアル<br>141ステージ全部クリアだよ。<br>MY LIFE、完成だね。</p><button class="btn primary full" onclick="deviceChecksData().tutorialCelebrated=true;save();render()">ありがとう</button></div></div>'}catch(e){return""}}
-function tutorialBannerHTML(){try{autoStages();const d=deviceChecksData();let n=1;while(n<=TUTORIAL_STAGES.length&&(d["stage"+n]||!tutorialEnabled(n)))n++;if(n>TUTORIAL_STAGES.length)return"";return '<button type="button" onclick="goTutorialStage('+n+')" class="warn-btn">❗️ 次はステージ '+n+'：'+esc(TUTORIAL_STAGES[n-1])+'</button>'}catch(e){return""}}
 /* 待ち受け（ホーム）の日付・時刻。ヘッダーには日付を置かない */
 function homeClockText(now){now=now||new Date();return String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0")}
 function homeDateHTML(now){
@@ -528,10 +426,10 @@ function appHeadHTML(o){
  return '<div class="apphead"><div class="apphead-row">'+left
   +(o.logo?'<div class="logo">'+o.logo+'</div>':"")
   +'<div class="apphead-title"><h2>'+o.title+'</h2></div>'+headMenuHTML()+'</div>'
-  +tutorialBannerHTML()+'</div>'+(o.back?"":pageGuideHTML());
+  +'</div>'+(o.back?"":pageGuideHTML());
 }
 function menuBtnHTML(){
- return '<button type="button" class="menubtn'+((typeof tab!=="undefined"&&tab==="home"&&typeof homeEmpty==="function"&&homeEmpty()&&!ui._emptyGuideOff)?" tutorial-glow":"")+'" aria-label="メニューを開く" onclick="openDrawer()">☰</button>';
+ return '<button type="button" class="menubtn'+((typeof tab!=="undefined"&&tab==="home"&&typeof homeEmpty==="function"&&homeEmpty()&&!ui._emptyGuideOff)?" guide-glow":"")+'" aria-label="メニューを開く" onclick="openDrawer()">☰</button>';
 }
 /* 自動更新: 準備ができたら可能な限り早く開始する。
    入力中・シート表示中・監査中・確認表示中・画面非表示だけ止め、
@@ -545,7 +443,7 @@ function updateReloadBlockedReason(){
  if(updateInputFocused())return "入力中";
  if(ui.setupGuide||ui.finFormOpen||ui.schedFormOpen||ui.exFormOpen||ui.contactFormOpen||ui.todoFormOpen||ui.folderCreate||ui.memoCreate||ui.memoAddOpen||ui.contactAddOpen||ui.exAddOpen||ui.mealAddOpen||ui.todoAddOpen||ui.drawerOpen||ui.lpMenu||ui.memoMenu||ui.memoListMenu||ui.quickAdd||ui.finBalanceOpen||ui.folderOpen||ui.folderPick||ui.dupCheck||ui.balanceFix||ui.debtFormOpen||ui.savingsFormOpen||ui.debitFormOpen||ui.weightForm||ui.folderEdit||ui.photoViewId||ui.imgView||ui.morningOpen)return "入力・シート表示中";
  if(ui.mealView==="form"||ui.memoView==="edit"||ui.schedDetail||ui.contactDetailId)return "入力・シート表示中";
- if(ui._undoComplete||ui.tutorialPopup)return "表示中";
+ if(ui._undoComplete)return "表示中";
  try{
   const app=document.getElementById("app");
   if(app&&app.querySelector&&app.querySelector(".app-sheet,.mm-overlay,.fullscreen-panel,.fullscreen-scroll,.quickadd-full,.photoviewer,.receipt-camera"))return "シート表示中";

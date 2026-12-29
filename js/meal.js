@@ -63,7 +63,7 @@ function mealTopHTML(){
  return h;
 }
 function openMealAdd(){newMealForm("breakfast")}
-function closeMealAdd(){markStageSave(34);ui.mealAddOpen=false;render()}
+function closeMealAdd(){ui.mealAddOpen=false;render()}
 function pickMealType(type){ui.mealAddOpen=false;openMealType(type)}
 function mealAddSheetHTML(meals){
  const inner='<p class="muted u-mb12" >どの食事を記録しますか？</p>'
@@ -234,7 +234,7 @@ function addSetItems(base,s,labelSet){
  }
  return base;
 }
-function applyMealSet(id){markStageSave(30);const s=byId(data.mealSets,id);ensureMealForm();ui.mealForm.items=addSetItems(ui.mealForm.items||[],s,true);bumpUsage("mealSets",id);ui.mealSetOpen=false;render()}
+function applyMealSet(id){const s=byId(data.mealSets,id);ensureMealForm();ui.mealForm.items=addSetItems(ui.mealForm.items||[],s,true);bumpUsage("mealSets",id);ui.mealSetOpen=false;render()}
 function toggleMealSetGroup(name){ui.mealSetGroupOpen=ui.mealSetGroupOpen||{};ui.mealSetGroupOpen[name]=!ui.mealSetGroupOpen[name];render()}
 function mealItemsGroupedHTML(f){
  const row=(i,idx)=>'<div class="row"><span class="grow u-tal" ><b>'+esc(i.name)+'</b><small>'+(i.per100?i.kcal+"kcal/100g × "+Math.round(i.qty*100)+"g":i.kcal+"kcal × "+i.qty)+" = "+num(i.kcal*i.qty)+'kcal</small></span>'
@@ -258,7 +258,7 @@ function saveMealSet(){
   if(!vals){render();return}
   const name=(vals.name||"").trim();if(!name){warnToast("セット名を入力してください");render();return}
   data.mealSets.push({id:uid(),name,items:JSON.parse(JSON.stringify(ui.mealForm.items))});
-  markStage(29);save();toast("セットに保存しました");render();
+  save();toast("セットに保存しました");render();
  });
 }
 function applyLastMeal(){ensureMealForm();const f=ui.mealForm;const last=alive(data.meals).filter(m=>m.type===f.type&&m.id!==f.id).sort((a,b)=>b.date.localeCompare(a.date))[0];if(!last){toast("前回の記録がありません");return}f.items=JSON.parse(JSON.stringify(last.items));render();toast("前回と同じ内容を入れました")}
@@ -281,7 +281,7 @@ function saveMeal(continueInput){ensureMealForm();const __f=ui.mealForm;if(__f.i
  const wasEdit=!!f.id;
  if(continueInput&&!wasEdit){ui.mealForm={id:"",date:f.date,type:f.type,items:[],photo:"",inputKind:f.inputKind||""};ui.mealView="form"}
  else{ui.mealForm=null;ui.mealView=""}
- markStage({breakfast:21,lunch:22,dinner:23,snack:24}[f.type]||21);if(wasEdit)markStage(25);if(f.photo)markStage(27);if(f.date<today())markStage(33);
+ if(f.date<today())
  save();
  /* 保存失敗時は save() の共通警告が出て、成功表示は抑止される */
  celebrate(continueInput&&!wasEdit?"食事を登録しました。続けて入力できます":"食事を登録しました");render();
@@ -294,7 +294,7 @@ function deleteMeal(){
  else if(!confirmDelete(mealDeleteLabel(m),"品目とカロリーの記録が消えます",undefined,()=>deleteMeal()))return;
  m.deletedAt=new Date().toISOString();
  if(also&&m.txId&&byId(data.transactions,m.txId))byId(data.transactions,m.txId).deletedAt=new Date().toISOString();
- ui.mealForm=null;ui.mealView="";markStage(26);save();render();undoDeleteToast([{coll:"meals",id:m.id}].concat(also&&m.txId?[{coll:"transactions",id:m.txId}]:[]));
+ ui.mealForm=null;ui.mealView="";save();render();undoDeleteToast([{coll:"meals",id:m.id}].concat(also&&m.txId?[{coll:"transactions",id:m.txId}]:[]));
 }
 /* ---------- v7.0.0: 食事の写真・レシート貼り付け・食事貼り付け ----------
    アプリ内だけで写真判定・レシート読み取りはできないため、
@@ -459,7 +459,7 @@ function exAddSheetHTML(logs){
 
  return editSheetHTML("🏃 運動を記録","closeExAdd()",inner,null,"full-select");
 }
-function closeExForm(){markStageSave(48);clearDraft("ex");ui.exForm=null;ui.exFormOpen=false;render()}
+function closeExForm(){clearDraft("ex");ui.exForm=null;ui.exFormOpen=false;render()}
 /* ===== 画面: 運動・水 ===== */
 function exerciseHTML(){
  const logs=alive(data.exLogs).filter(e=>e.date===ui.exDate&&validExLog(e));
@@ -618,7 +618,7 @@ function saveEx(continueInput){
  }
  if(f.kind==="strength")rememberStrengthLoad(f.typeId,f.loadKg);
  bumpUsage("exTypes",f.typeId);clearDraft("ex");
- const wasEdit=!!f.id;markStage(36);if(wasEdit)markStage(37);if(f.typeId==="walk")markStage(39);if(f.kind==="strength")markStage(40);
+ const wasEdit=!!f.id;
  if(continueInput&&!wasEdit){
   let nextType=byId(data.exTypes,f.typeId);
   if(f.kind==="strength"){
@@ -631,7 +631,7 @@ function saveEx(continueInput){
  save();celebrate(continueInput&&!wasEdit?"運動を登録しました。続けて入力できます":"運動を登録しました（"+num(kcal)+"kcal消費）");render();
 }
 function editEx(id){const e=byId(data.exLogs,id);if(!e)return;ui.exDate=e.date;ui.exForm={id:e.id,date:e.date,kind:e.kind,typeId:e.typeId,minutes:e.minutes,loadKg:e.loadKg||"",sets:e.sets||3,reps:e.reps||10};draftSnapSet("ex",ui.exForm);const _dr=draftForEdit("ex",id);if(_dr){ui.exForm=_dr;ui.exDate=_dr.date||e.date;ui._draftRestored="ex"}ui.exAddOpen=false;ui.exFormOpen=true;const jump=tab!=="exercise";tab="exercise";render();if(jump)window.scrollTo(0,0)}
-function deleteEx(){const e=ui.exForm&&byId(data.exLogs,ui.exForm.id);if(!e)return;if(!confirmDelete(exDeleteLabel(e),"種目と消費カロリーの記録が消えます",undefined,()=>deleteEx()))return;e.deletedAt=new Date().toISOString();ui.exForm=null;ui.exFormOpen=false;markStage(38);save();render();undoDeleteToast([{coll:"exLogs",id:e.id}])}
+function deleteEx(){const e=ui.exForm&&byId(data.exLogs,ui.exForm.id);if(!e)return;if(!confirmDelete(exDeleteLabel(e),"種目と消費カロリーの記録が消えます",undefined,()=>deleteEx()))return;e.deletedAt=new Date().toISOString();ui.exForm=null;ui.exFormOpen=false;save();render();undoDeleteToast([{coll:"exLogs",id:e.id}])}
 
 /* ---------- 家計簿 ---------- */
 /* v10.10.8: 新規の記録は、間違えて記録しないよう種類（収入・支出・振替）も

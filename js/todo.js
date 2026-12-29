@@ -52,7 +52,7 @@ function trashMemoItem(kind,id){
  }
  if(!cfm(trashMsg,()=>trashMemoItem(kind,id)))return;
  item.deletedAt=new Date().toISOString();item.updatedAt=Date.now();
- if(kind==="note")markStage(78);
+ 
  ui.memoMenu=null;
  if(ui.editNoteId===id){ui.memoView="";ui.editNoteId=""}
  if(kind==="folder"&&folderChain(ui.noteFolderId).some(f=>f.id===id))ui.noteFolderId="";
@@ -66,7 +66,7 @@ function restoreMemoItem(kind,id){
  if(kind==="note"&&item.folderId&&(!folderExists(item.folderId)||inTrashFolder(item.folderId)))item.folderId="";
  if(kind==="contact"&&!validFolderId(item.folderId,"contacts"))item.folderId=ensureContactFolder();
  if(kind==="todo"&&item.folderId&&!folderExists(item.folderId))item.folderId="";
- if(kind==="note")markStage(79);
+ 
  save();toast("ゴミ箱から戻しました");render();
 }
 function purgeMemoItem(kind,id,skipConfirm){

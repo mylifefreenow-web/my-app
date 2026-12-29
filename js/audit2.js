@@ -27,13 +27,12 @@ function auditAdviceItems(r){
  add("例外","例外4 スライダーはパスワード生成の長さ（8〜32文字）だけ採用し、長さの数字を同時表示する。円グラフは未採用：理由は、正確な数字が大事で、ぼんやりした割合は合わないため。分類外のスライダーが増えたら静的検査FAIL");
  add("例外","例外5 横スワイプは未確認：理由は、隠れた操作で左手ボタンも残すため");
  add("例外","例外6 返済と貯金は家計簿へ反映しない：理由は、個人の目安専用と決めたため");
- add("例外","例外7 チュートリアルはデフォルトOFF：理由は、確認を押し付けず、本人がONにした範囲で使うため");
- add("例外","例外8 引き落とし予定はスクロール前提：理由は、1画面に無理に詰めないと決めたため");
- add("例外","例外9 お金画面の＋と◯の重なりは許容：理由は、本人が気にしていないと確認済みのため");
- add("例外","例外10 運動ヘッダーは現状維持：理由は、本人が良しとして区切ったため。再び言われたら直す");
- add("例外","例外11 ホームの広いカードは最小表示：理由は、本人が今の最小表示のままと決めたため");
- add("例外","例外12 テンキーの000は横長：理由は、日本円用で押しやすくするため");
- add("例外","例外13 大会議室の過去のアプデ履歴重複は残す：理由は、過去分は重複してもよいと確認済みのため");
+ add("例外","例外7 引き落とし予定はスクロール前提：理由は、1画面に無理に詰めないと決めたため");
+ add("例外","例外8 お金画面の＋と◯の重なりは許容：理由は、本人が気にしていないと確認済みのため");
+ add("例外","例外9 運動ヘッダーは現状維持：理由は、本人が良しとして区切ったため。再び言われたら直す");
+ add("例外","例外10 ホームの広いカードは最小表示：理由は、本人が今の最小表示のままと決めたため");
+ add("例外","例外11 テンキーの000は横長：理由は、日本円用で押しやすくするため");
+ add("例外","例外12 大会議室の過去のアプデ履歴重複は残す：理由は、過去分は重複してもよいと確認済みのため");
  /* 内部掃除・重複: 数値は監査後の実数、なければ基準値を出す */
  if(r.ug)add("内部掃除・重複","ug番号が"+r.ug+"件あります。意味のある名前に変えてください");
  add("内部掃除・重複","!important"+(r.important?r.important+"個":"は基準"+AUDIT_CRITERIA.lint.important+"個以下")+"の残す理由：文字16px維持、夜モードの色の上書き、動きを軽減する設定など。増えたら静的検査FAIL");
@@ -119,7 +118,7 @@ function auditStaticCheck(text){
  else if(goMissing.length)fails.push("go()遷移先欠け "+goMissing.length+"件: "+goMissing.join("、"));
  /* 動的遷移先は全件分類する。分類にない形が増えたらFAIL（行き先の範囲を決めるまで合格にしない）。
     あわせてgo入口の検証リストGO_VALID_DESTSがviewsと一致するか照合する */
- const __goAllowed={prev:"戻り先は遷移履歴（検証済みの画面だけ入る）",dest:"スワイプ先はNAV_TABS内",key:"URL直行は許可リスト照合済み",t:"drawerGo・チュートリアル監査の行き先",sc:"機械チェックの画面一覧",base:"シートの土台画面一覧","tutorialStageTarget(n":"チュートリアル行き先表"};
+ const __goAllowed={prev:"戻り先は遷移履歴（検証済みの画面だけ入る）",dest:"スワイプ先はNAV_TABS内",key:"URL直行は許可リスト照合済み",t:"drawerGoの行き先",sc:"機械チェックの画面一覧",base:"シートの土台画面一覧"};
  let goDynamic=0;const __goUnknown=[];
  for(const m of text.matchAll(/\bgo\(\s*([^)]*?)\)/g)){
   const expr=m[1].trim();
@@ -292,8 +291,8 @@ function auditStaticCheck(text){
   fails.push("メモ帳 v844判定: かなり大きい削除・フッター固定・楕円なし色だけ・全てのメモの指定が欠けている");
  if(!__cssFlat.includes(".mm2-menu.mm2-menu-delete{position:static;box-shadow:none}")||!__cssFlat.includes(".mm-tool-slot{overflow:hidden;max-width:100%")||!__cssFlat.includes(".mm2-scroll{padding-bottom:24px;scroll-padding-bottom:24px}"))
   fails.push("メモ帳 v845判定: 長押し重なり・下部タブ重なり・ツールバーはみ出しの指定が欠けている");
- if(!text.includes('if(n===79||n===134)return["設定・絞り込みを開く"]')||(text.match(/旧メモ帳から取り込む/g)||[]).length<2||!text.includes(".mm2-color-dot,.vault-color-dot"))
-  fails.push("メモ帳 v846判定: 色見本ドット例外・チュートリアル光る場所・旧メモ帳取り込み入口の指定が欠けている");
+ if((text.match(/旧メモ帳から取り込む/g)||[]).length<2||!text.includes(".mm2-color-dot,.vault-color-dot"))
+  fails.push("メモ帳 v846判定: 色見本ドット例外・旧メモ帳取り込み入口の指定が欠けている");
  if(__memoSeg&&/\bprompt\s*\(/.test(__memoSeg))
   fails.push("メモ帳 フォルダ作成等にpromptが残っている（シート入力にすること）");
  if(__memoSeg&&!(__memoSeg.includes("folderCreateSheetHTML")&&__memoSeg.includes("folder-create-name")))
@@ -326,7 +325,7 @@ function auditGateJudge(parts){
  };
  checkReal("実動作（お金）",parts.money,true);
  checkReal("実動作（その他）",parts.real,false);
- checkReal("チュートリアル監査",parts.tutorial,false);
+ checkReal("流れ・保管庫監査",parts.flow,false);
  checkReal("現実パターン監査",parts.real200,false);
  if(parts.startupOk===false)stop.push("起動不可: "+(parts.startupReason||"画面が表示されていない"));
  if(parts.fetchError)stop.push("起動確認不可: 本体取得失敗 "+parts.fetchError);
@@ -338,7 +337,7 @@ function auditGateJudge(parts){
   for(const w of (parts.staticCheck.warnings||[]))warn.push("静的検査警告: "+w);
  }else warn.push("静的検査: 未実行");
  const __cnt=(label,res,min)=>{if(res&&(res.pass+res.fail)<min)warn.push("検査件数が基準より少ない: "+label+" "+(res.pass+res.fail)+"件（基準"+min+"件）。検査を減らしていないか確認")};
- __cnt("実動作（お金）",parts.money,AUDIT_CRITERIA.counts.money);__cnt("実動作（その他）",parts.real,AUDIT_CRITERIA.counts.real);__cnt("チュートリアル監査",parts.tutorial,AUDIT_CRITERIA.counts.tutorial);__cnt("現実パターン監査",parts.real200,AUDIT_CRITERIA.counts.realPatterns);
+ __cnt("実動作（お金）",parts.money,AUDIT_CRITERIA.counts.money);__cnt("実動作（その他）",parts.real,AUDIT_CRITERIA.counts.real);__cnt("流れ・保管庫監査",parts.flow,AUDIT_CRITERIA.counts.flow);__cnt("現実パターン監査",parts.real200,AUDIT_CRITERIA.counts.realPatterns);
  if(parts.mech&&parts.mech.uniq<AUDIT_CRITERIA.counts.mechScreens)warn.push("検査件数が基準より少ない: 機械チェック "+parts.mech.uniq+"画面（基準"+AUDIT_CRITERIA.counts.mechScreens+"画面）。検査を減らしていないか確認");
  if(parts.fetchedVersion&&parts.fetchedVersion!==APP_VERSION)warn.push("取得版 "+parts.fetchedVersion+" と実行中 "+APP_VERSION+" が不一致。監査対象と公開ファイルが同じか未確認");
  return {at:new Date().toLocaleString("ja-JP"),verdict:stop.length?"公開停止":"公開可",stopReasons:stop,warnings:warn};
@@ -358,7 +357,7 @@ function auditLevelItems(parts,gate){
  (gate.stopReasons||[]).forEach(t=>push(t,true));
  if(parts.mech)parts.mech.fails.forEach(t=>push(t,false));
  if(parts.staticCheck)parts.staticCheck.fails.forEach(t=>push(t,false));
- [parts.money,parts.real,parts.tutorial,parts.real200].forEach(r=>{if(r)r.results.filter(x=>!x.ok).forEach(x=>push(x.name+"："+x.reason,false))});
+ [parts.money,parts.real,parts.flow,parts.real200].forEach(r=>{if(r)r.results.filter(x=>!x.ok).forEach(x=>push(x.name+"："+x.reason,false))});
  return items.sort((a,b)=>b.lv-a.lv);
 }
 async function auditSha256(text){
@@ -421,7 +420,7 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
  auditDialogGuardStart();
  const _prog=async(n,label)=>{ui._auditProgress={step:n,total:6,label:label,startedAt:_auditStartedAt,prevMs:_prevMs};render();auditProgressTick();await new Promise(r=>setTimeout(r,30))};
  try{
- const sections=[],summary=[];let money=null,real=null,mech=null,staticCheck=null,tutorial=null,real200=null,fetched=null,fetchError="";
+ const sections=[],summary=[];let money=null,real=null,mech=null,staticCheck=null,flow=null,real200=null,fetched=null,fetchError="";
  const realSummary=(label,res)=>label+" 合格"+res.pass+" FAIL"+res.fail+(res.fail?"\n"+res.results.filter(x=>!x.ok).map(x=>"FAIL "+x.name+"："+x.reason).join("\n"):"");
  await _prog(1,"実動作チェック（お金）");
  try{money=auditMoneyCheck();sections.push("[1 実動作チェック（お金）]\n"+realSummary("お金",money));summary.push("1 実動作（お金）：合格"+money.pass+" FAIL"+money.fail)}
@@ -446,9 +445,9 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
  }catch(e){fetchError=e&&e.message?e.message:String(e);sections.push("[4 静的検査]\n失敗："+fetchError);summary.push("4 静的検査：失敗 "+fetchError)}
  const appEl=document.getElementById("app");
  const startupOk=!!appEl&&((appEl.innerText||appEl.textContent||"").trim().length>20);
- await _prog(5,"チュートリアル監査");
- try{tutorial=await auditTutorialCheck();sections.push("[5 チュートリアル監査]\n"+realSummary("チュートリアル",tutorial));summary.push("5 チュートリアル監査：合格"+tutorial.pass+" FAIL"+tutorial.fail)}
- catch(e){const msg=e&&e.message?e.message:String(e);sections.push("[5 チュートリアル監査]\n失敗："+msg);summary.push("5 チュートリアル監査：失敗 "+msg);tutorial={pass:0,fail:1,results:[{name:"実行エラー",ok:false,reason:msg}]}}
+ await _prog(5,"流れ・保管庫監査");
+ try{flow=await auditFlowCheck();sections.push("[5 流れ・保管庫監査]\n"+realSummary("流れ・保管庫",flow));summary.push("5 流れ・保管庫監査：合格"+flow.pass+" FAIL"+flow.fail)}
+ catch(e){const msg=e&&e.message?e.message:String(e);sections.push("[5 流れ・保管庫監査]\n失敗："+msg);summary.push("5 流れ・保管庫監査：失敗 "+msg);flow={pass:0,fail:1,results:[{name:"実行エラー",ok:false,reason:msg}]}}
  await _prog(6,"現実パターン監査");
  try{real200=await auditReal200Check();sections.push("[6 現実パターン監査]\n内訳 "+real200.breakdown+" 合計"+(real200.pass+real200.fail)+"件\n"+realSummary("現実パターン",real200));summary.push("6 現実パターン監査：合格"+real200.pass+" FAIL"+real200.fail)}
  catch(e){const msg=e&&e.message?e.message:String(e);sections.push("[6 現実パターン監査]\n失敗："+msg);summary.push("6 現実パターン監査：失敗 "+msg);real200={pass:0,fail:1,results:[{name:"実行エラー",ok:false,reason:msg}]}}
@@ -456,9 +455,9 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
  const __dialogOk=!__dialogCheck||__dialogCheck.residual.length===0;
  sections.push("[7 ダイアログ残存]\n"+(__dialogOk?"監査中に止めたダイアログ"+(__dialogCheck?__dialogCheck.seen.length:0)+"件、終了後に残存なし":"FAIL "+__dialogCheck.residual.join(" / ")));
  summary.push("7 ダイアログ残存："+(__dialogOk?"なし":"FAIL"+__dialogCheck.residual.length));
- const gate=auditGateJudge({money:money,real:real,mech:mech,staticCheck:staticCheck,tutorial:tutorial,real200:real200,fetchedVersion:fetched?fetched.fetchedVersion:"",fetchError:fetchError,startupOk:startupOk,startupReason:startupOk?"":"#appに表示がない"});
- ui.auditGate=gate;const _levels=auditLevelItems({money:money,real:real,mech:mech,staticCheck:staticCheck,tutorial:tutorial,real200:real200},gate);ui.auditLevels=_levels;
- const _failTotal=(money?money.fail:0)+(real?real.fail:0)+(mech?mech.fails.length:0)+(staticCheck?staticCheck.fails.length:0)+(tutorial?tutorial.fail:0)+(real200?real200.fail:0);
+ const gate=auditGateJudge({money:money,real:real,mech:mech,staticCheck:staticCheck,flow:flow,real200:real200,fetchedVersion:fetched?fetched.fetchedVersion:"",fetchError:fetchError,startupOk:startupOk,startupReason:startupOk?"":"#appに表示がない"});
+ ui.auditGate=gate;const _levels=auditLevelItems({money:money,real:real,mech:mech,staticCheck:staticCheck,flow:flow,real200:real200},gate);ui.auditLevels=_levels;
+ const _failTotal=(money?money.fail:0)+(real?real.fail:0)+(mech?mech.fails.length:0)+(staticCheck?staticCheck.fails.length:0)+(flow?flow.fail:0)+(real200?real200.fail:0);
  const _warnTotal=(mech?mech.warns.length:0)+(staticCheck?staticCheck.warnings.length:0);const _noteTotal=(mech&&mech.notes?mech.notes.length:0);
  let _prev=null;try{_prev=JSON.parse(localStorage.getItem(KEY+"-audit-summary-prev")||"null")}catch(e){}
  ui.auditSummary={at:new Date().toLocaleString('ja-JP'),version:APP_VERSION,verdict:gate.verdict,fail:_failTotal,warn:_warnTotal,note:_noteTotal,prevFail:(_prev&&typeof _prev.fail==="number")?_prev.fail:null,diff:(_prev&&typeof _prev.fail==="number")?_failTotal-_prev.fail:null,chars:0,lines:summary.map(t=>({kind:(/FAIL[1-9]|失敗/.test(t)?"fail":(/警告[1-9]/.test(t)?"warn":"pass")),text:t})).concat(gate.warnings.map(t=>({kind:"warn",text:t})))};
@@ -477,7 +476,7 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
   "行数："+(fetched?fetched.lines:"不明")+" 容量："+(byteSize!=null?byteSize+"バイト":(fetched?fetched.size+"文字（バイト数未計算）":"不明")),
   "SHA256："+sha,
   "監査基準指紋："+__fpNow+"（想定 "+AUDIT_CRITERIA_FINGERPRINT_EXPECTED+"）"+(__fpChanged?" ※基準が変わった（前回 "+__fpPrev+" → 今回 "+__fpNow+"）。理由と前後値の明記が必要":""),
-  "監査基準：コントラスト"+AUDIT_CRITERIA.contrastText+"/"+AUDIT_CRITERIA.contrastLarge+"・タップ"+AUDIT_CRITERIA.tapMin+"px・文字"+AUDIT_CRITERIA.fontMin+"px・カード間隔"+AUDIT_CRITERIA.cardGapMin+"〜"+AUDIT_CRITERIA.cardGapMax+"px・Lint直書き"+AUDIT_CRITERIA.lint.cssColor+"/important"+AUDIT_CRITERIA.lint.important+"/inline"+AUDIT_CRITERIA.lint.inline+"・件数基準 お金"+AUDIT_CRITERIA.counts.money+"/その他"+AUDIT_CRITERIA.counts.real+"/機械"+AUDIT_CRITERIA.counts.mechScreens+"画面/チュートリアル"+AUDIT_CRITERIA.counts.tutorial+"/現実"+AUDIT_CRITERIA.counts.realPatterns,
+  "監査基準：コントラスト"+AUDIT_CRITERIA.contrastText+"/"+AUDIT_CRITERIA.contrastLarge+"・タップ"+AUDIT_CRITERIA.tapMin+"px・文字"+AUDIT_CRITERIA.fontMin+"px・カード間隔"+AUDIT_CRITERIA.cardGapMin+"〜"+AUDIT_CRITERIA.cardGapMax+"px・Lint直書き"+AUDIT_CRITERIA.lint.cssColor+"/important"+AUDIT_CRITERIA.lint.important+"/inline"+AUDIT_CRITERIA.lint.inline+"・件数基準 お金"+AUDIT_CRITERIA.counts.money+"/その他"+AUDIT_CRITERIA.counts.real+"/機械"+AUDIT_CRITERIA.counts.mechScreens+"画面/流れ・保管庫"+AUDIT_CRITERIA.counts.flow+"/現実"+AUDIT_CRITERIA.counts.realPatterns,
   "通常モード判定（Lv.6〜5＋実動作・指紋）："+(_levels.filter(x=>x.lv>=5).length+(money?money.fail:0)+(real?real.fail:0)+(__fpNow!==AUDIT_CRITERIA_FINGERPRINT_EXPECTED?1:0))+"件／別枠（Lv.3〜1）："+_levels.filter(x=>x.lv<=3).length+"件／フル監査（Lv.1〜6全部）は週1か大きめの更新時\n今すぐ（止まる・壊れる）Lv.6/Lv.5："+_levels.filter(x=>x.lv>=5).length+"件／参考（空画面メモ・計測ズレ・OK）Lv.2/Lv.1："+_levels.filter(x=>x.lv<=3).length+"件（あとで（UI・導線・見た目）Lv.4/Lv.3："+_levels.filter(x=>x.lv===4||x.lv===3).length+"件）\n"+_levels.slice(0,20).map(x=>"[Lv."+x.lv+"] "+x.text+"（"+x.fix+"）").join("\n")+(_levels.length?"\n":"")+"5分類集計：ルール "+(mech?mech.fails.filter(x=>/ルール/.test(x)).length:0)+"件／見た目・UI "+(mech?mech.fails.filter(x=>!/ルール/.test(x)).length:0)+"件／例外 "+(mech?[...mech.warns,...(mech.notes||[])].filter(x=>/例外/.test(x)).length:0)+"件／内部掃除・重複 "+(fetched&&fetched.warns?fetched.warns.length:0)+"件／お金・運用 "+(money?money.fail:0)+"件",
   "公開前ゲート："+gate.verdict+(gate.stopReasons.length?"（停止理由: "+gate.stopReasons.join(" / ")+"）":""),
   "ゲート警告："+(gate.warnings.length?gate.warnings.length+"件\n"+gate.warnings.join("\n"):"なし"),

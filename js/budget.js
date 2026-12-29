@@ -407,7 +407,7 @@ function saveDebit(){
   if(d)Object.assign(d,{name,day,amount,accountId});
  }else list.push({id:uid(),name,day,amount,accountId});
  ui.debitForm=null;ui.debitFormOpen=false;
- markStage(61);save();syncMoneyNotify();toast("引き落とし日を保存しました");render();
+ save();syncMoneyNotify();toast("引き落とし日を保存しました");render();
 }
 function editDebit(id){
  const d=byId(debitsData(),id);if(!d)return;

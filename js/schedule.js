@@ -76,7 +76,7 @@ function schedSheetHTML(){
   +schedFormHTML().replace(/<button type="button" class="btn savebtn"[^>]*>[^<]*<\/button>/,m=>'<div class="sheet-actions-row-16">'+(f.id?'<button type="button" class="iconbtn" aria-label="この予定を削除" onclick="deleteSched()">🗑</button>':'')+m+'</div>')+"</div>";
 }
 function openSchedForm(){const _dr=getDraft("sched");const dr=_dr&&!_dr.form.id?_dr:null;ui.schedForm=dr?JSON.parse(JSON.stringify(dr.form)):null;ui._draftRestored=dr?"sched":"";ui.schedCalTarget="start";ui.schedCalOpen=false;ensureSchedForm();ui.schedFormOpen=true;ui.schedDetail=null;ui.calMonth=ui.schedForm.date.slice(0,7);ui._focusId="sf-title";render()}
-function closeSchedForm(){markStageSave(16);clearDraft("sched");ui.schedForm=null;ui.schedFormOpen=false;ui.schedCalOpen=false;render()}
+function closeSchedForm(){clearDraft("sched");ui.schedForm=null;ui.schedFormOpen=false;ui.schedCalOpen=false;render()}
 function calendarHTML(selDate,cal){
  const month=(cal&&cal.month)||ui.calMonth,moveFn=(cal&&cal.move)||"moveCal",pickFn=(cal&&cal.pick)||"pickSchedDate",maxDate=(cal&&cal.max)||"",compact=!!(cal&&cal.compact);
  const[y,m]=month.split("-").map(Number);
@@ -231,7 +231,7 @@ function schedOverlapConfirm(date,time,endTime,excludeId,retry){
   const xe=x.endTime||x.time;
   return time<xe&&x.time<end||time===x.time;
  });
- if(!hit)return true;markStageSave(13);
+ if(!hit)return true;
  const x=hit.sched;
  return cfm("時間が重なっています。\n"+x.title+" "+x.time+(x.endTime?"〜"+x.endTime:"")+"\nこのまま登録しますか？",retry);
 }
@@ -266,7 +266,7 @@ function saveSched(){
  bumpUsage("schedCats",f.catId);clearDraft("sched");
  ui.schedForm=null;ui.schedFormOpen=false;
  syncScheduleNotify(f.id?byId(data.schedules,f.id):data.schedules[data.schedules.length-1]);
- markStage(3);if(f.id)markStage(4,17,18);if(f.repeat&&f.repeat!=="none")markStage(8);if(f.allDay)markStage(9);if(f.memo)markStage(10);if(f.date>today())markStage(19);save();celebrate("予定を保存しました");render();
+ if(f.date>today())save();celebrate("予定を保存しました");render();
 }
 function editSched(id){const s=byId(data.schedules,id);if(!s)return;ui.schedForm={skipHolidays:false,allDay:false,color:"",endDate:s.date,...s};draftSnapSet("sched",ui.schedForm);const _dr=draftForEdit("sched",id);if(_dr){ui.schedForm=_dr;ui._draftRestored="sched"}ui.schedCalTarget="start";ui.schedCalOpen=false;ui.schedFormOpen=true;ui.schedDetail=null;ui.calMonth=s.date.slice(0,7);tab="schedule";ui._focusId="sf-title";render()}
 function deleteSched(){const x=ui.schedForm&&byId(data.schedules,ui.schedForm.id);if(!x)return;if(!confirmDelete("予定「"+x.title+"」"+(isValidDateString(x.date)?"（"+dateLabel(x.date)+(x.time?" "+x.time:"")+"）":""),"予定名と日時が消えます",undefined,()=>deleteSched()))return;x.deletedAt=new Date().toISOString();syncScheduleNotify(x);ui.schedForm=null;ui.schedFormOpen=false;ui.schedDetail=null;save();toast("ゴミ箱へ移しました");render()}

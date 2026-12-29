@@ -17,7 +17,7 @@ async function exportBackup(){
  const blob=new Blob([backupJSON()],{type:"application/json"});
  const name="MYLIFE_"+backupFileStamp().slice(0,8)+"_"+APP_VERSION+".json";
  const file=new File([blob],name,{type:"application/json"});
- const done=()=>{data.lastBackupAt=new Date().toISOString();markStage(96);save();
+ const done=()=>{data.lastBackupAt=new Date().toISOString();save();
   render();
   if(!saved)warnToast("バックアップファイルは作りましたが、アプリ内の保存に失敗したため「最終バックアップ日時」は記録されていません。");
   showBackupCountsPopup("バックアップを保存しました",counts,"食事写真は容量のため含まれません（復元で写真は戻りません）。復元したときに、この件数と比べます。");
@@ -33,7 +33,7 @@ async function copyBackup(){
  if(window.__TEMP_MODE){tempModeBlock();return}
  const saved=save();
  const counts=backupCounts(data);
- copyText(backupJSON(),()=>{data.lastBackupAt=new Date().toISOString();markStage(97);save();render();showBackupCountsPopup("バックアップをコピーしました",counts,"食事写真は容量のため含まれません（復元で写真は戻りません）。復元したときに、この件数と比べます。")});
+ copyText(backupJSON(),()=>{data.lastBackupAt=new Date().toISOString();save();render();showBackupCountsPopup("バックアップをコピーしました",counts,"食事写真は容量のため含まれません（復元で写真は戻りません）。復元したときに、この件数と比べます。")});
  if(!saved)warnToast("バックアップはコピーしましたが、アプリ内の保存に失敗したため「最終バックアップ日時」は記録されていません。");
  render();
 }
@@ -70,7 +70,7 @@ async function applyImport(text){
  const diffs=Object.keys(BACKUP_COUNT_LABELS)
   .filter(k=>(Number(__expectedAfter[k])||0)!==(Number(actual[k])||0))
   .map(k=>BACKUP_COUNT_LABELS[k]+"：バックアップ "+(Number(expected[k])||0)+"件 → 復元後 "+(Number(actual[k])||0)+"件");
- if(saved){data.lastRestoreAt=new Date().toISOString();markStage(98);save();syncAllScheduleNotify();syncWaterNotify();syncDailyNotify();syncMoneyNotify()}
+ if(saved){data.lastRestoreAt=new Date().toISOString();save();syncAllScheduleNotify();syncWaterNotify();syncDailyNotify();syncMoneyNotify()}
  render();
  if(!saved){
   showBackupCountsPopup("復元を保存できませんでした",actual,"保存に失敗したため、変更は取り消されています。もう一度試してください。");
@@ -334,7 +334,7 @@ function migrateDefaults(){
  if(data.drafts&&typeof data.drafts==="object"&&data.drafts.meal&&data.drafts.meal.form)
   fixFoodIdMismatch(data.drafts.meal.form.items);
  /* v5.2.2: 初期設定ガイド・実機確認・朝の確認を「無ければ追加」で移行 */
-setupGuideData();deviceChecksData();morningChecksData();
+setupGuideData();morningChecksData();
  /* v5.3.0: 生活保護費の内訳を「無ければ追加」で移行 */
  hogoSettings();
  /* 返済・貯金は個人の目安だけ。家計簿カテゴリや残高へ連動させない */
