@@ -266,7 +266,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.853";
+const APP_VERSION="v10.40.854";
 const APP_BUILD="2026/12/22 20:53";
 /* v830: arrange-lab共通データ。ページIDで名前・構成・表示アイコンを紐づける。
    pages{main/record/money/reserve:{name,preset,icons}}＋activePageが正。
@@ -464,7 +464,7 @@ function tutorialGlowWords(n){
  if(n>=21&&n<=35)return["＋","食事を記録","食べ物"];
  if(n>=36&&n<=50)return["＋","運動"];
  if(n>=76&&n<=85)return["メモを追加","フォルダ"];
- if(n===86)return["水"];
+ if(n===86)return["＋","Main"]; /* v854: ＋ボタンへ合わせる（水ウィジェットが無い配置でもMainで照合） */
  if(n>=87&&n<=90||n===126)return["Main"];
  return["設定","＋"];
 }

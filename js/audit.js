@@ -1859,6 +1859,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v853: インラインstyle共通化（46→31件・上限31）判定 */
   if(typeof mmDotHTML!=='function'||typeof mmColorDotHTML!=='function'||typeof progressBarHTML!=='function'||typeof todoCheckHTML!=='function'||typeof vaultRowIconHTML!=='function'||typeof vaultColorDotHTML!=='function'||typeof homeAppIcoHTML!=='function'||AUDIT_CRITERIA.lint.inline!==31)
    fails.push('インラインstyle v853判定: 共通関数化（mm-dot・色見本・progress・todocheck・vault行・vault色見本・home-app-ico）／上限31でない作り');
+  /* v854: Lint差分整理（z-index47・fixed/absolute49・inline31）とチュートリアル86判定 */
+  if(!__cssFlat.includes('.drawer-wrap,.mm-overlay,.update-popup-wrap,.app-sheet-back,.photoviewer,.receipt-camera{position:fixed;inset:0}')||!__cssFlat.includes('.nav,.update-popup-wrap{z-index:60}')||!__cssFlat.includes('.livebar,.apphead{z-index:15}')||AUDIT_CRITERIA.lint.zIndex!==47||AUDIT_CRITERIA.lint.fixedAbsolute!==49||AUDIT_CRITERIA.lint.inline!==31||!String(tutorialGlowWords).includes('n===86')||tutorialGlowWords(86)[0]!=='＋')
+   fails.push('Lint v854判定: z-index/fixed整理（共通宣言集約・基準47/49・inline31）／チュートリアル86の光る場所が＋でない作り');
   /* v822: 専用設定ページ左揃え判定（共通ボタンの中央寄せが残らない） */
   if(!__cssFlat.includes('.mm2-edit-menu-item{width:100%;min-height:52px;justify-content:flex-start;text-align:left}')||!__cssFlat.includes('.mm2-settings.btn{justify-content:flex-start;text-align:left}')||!String(mmSettingsHTML).includes('mm2-settings'))
    fails.push('メモ帳 設定左揃え判定: 専用設定ページの項目が左揃えでない作り');
