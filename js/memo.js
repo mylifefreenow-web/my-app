@@ -44,20 +44,6 @@ function folderChildren(parentId,scope){
  return sortedFolders(data.folders.filter(f=>folderVisible(f)&&folderScope(f)===useScope&&(f.parentId||"")===(parentId||"")));
 }
 function aliveFolders(scope){return sortedFolders(data.folders.filter(f=>folderVisible(f)&&(!scope||folderScope(f)===scope)))}
-function memoLegacyHTML(){
- const s=memoSettings();
- let h='<div class="mm-wrap" style="--mmfs:'+s.fontScale+'">';
- if(ui.memoView==="edit")h+=noteEditorHTML();
- else if(ui.memoView==="settings")h+=memoSettingsHTML();
- else if(ui.memoView==="trash")h+=memoTrashHTML();
- else if(ui.memoView==="archive")h+=memoArchiveHTML();
- else h+=memoMainHTML();
- if(ui.memoMenu)h+=memoMenuHTML();
- if(ui.memoListMenu)h+=memoListMenuHTML();
- if(ui.memoCreate)h+=memoCreateSheetHTML();
- if(ui.hlDetailItem)h+=hlDetailSheetHTML();
- return h+"</div>";
-}
 function memoMainHTML(){
  const s=memoSettings();
  const isListPage=tab==="list";
@@ -928,7 +914,7 @@ function hasLockedDescendant(folderId){
 /* ===== メモ帳：パスワード画面と同じ見た目・中身（v795移行） =====
    データは既存 data.notes / data.folders をそのまま使う（消さない）。
    メモ入力／フォルダ9個＋中フォルダ／タグ・お気に入り／ゴミ箱。マスター不要。
-   リスト画面（tab=list）と旧編集画面は memoLegacyHTML に残す。 */
+   リスト画面（tab=list）と旧編集画面は memoHTML の振り分けに残す（v876）。 */
 const MEMO_VAULT_FOLDERS=[["日常","☀️","#FF9500"],["仕事","💼","#007AFF"],["買い物","🛍","#FF2D55"],["お金","💴","#2E9E5B"],["健康","🏥","#FF3B30"],["趣味","🎬","#AF52DE"],["家族","🏠","#30B0C7"],["大事","⭐","#FFCC00"],["その他","🔖","#A2845E"]];
 function mmEnsureFolders(){
  mmMigrateFav();
@@ -1459,9 +1445,21 @@ function mmSettingsHTML(){
  return mmPageHTML('<div class="mm2-settings">'+h+"</div>",mmSubHeadHTML("設定"));
 }
 function memoHTML(){
- /* 89: 旧リスト画面への入口は閉じ、新メモ帳へ一本化する（Todoはそのまま） */
- if(tab==="todo")return memoLegacyHTML();
- if(ui.memoView==="edit"||ui.memoView==="settings"||ui.memoView==="archive")return memoLegacyHTML();
+ /* v876: 旧画面削除19。連絡帳旧画面は削除済み。メモ側はTodo・リスト・旧編集・旧設定・アーカイブが
+    現役（新画面に同等機能なし）のため、振り分けだけここへ移して残す */
+ if(tab==="todo"||ui.memoView==="edit"||ui.memoView==="settings"||ui.memoView==="archive"){
+  const s=memoSettings();let h='<div class="mm-wrap" style="--mmfs:'+s.fontScale+'">';
+  if(ui.memoView==="edit")h+=noteEditorHTML();
+  else if(ui.memoView==="settings")h+=memoSettingsHTML();
+  else if(ui.memoView==="trash")h+=memoTrashHTML();
+  else if(ui.memoView==="archive")h+=memoArchiveHTML();
+  else h+=memoMainHTML();
+  if(ui.memoMenu)h+=memoMenuHTML();
+  if(ui.memoListMenu)h+=memoListMenuHTML();
+  if(ui.memoCreate)h+=memoCreateSheetHTML();
+  if(ui.hlDetailItem)h+=hlDetailSheetHTML();
+  return h+"</div>";
+ }
  if(ui.memoView==="trash"){ui.memoView=null;ui.mmTab="trash"}
  if(ui.mmFav){ui.mmTab="fav";ui.mmFav=false}
  if(ui.mmTrash){ui.mmTab="trash";ui.mmTrash=false}

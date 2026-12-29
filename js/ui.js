@@ -636,8 +636,7 @@ function usableMoney(ym){
   estimate:incomeEstimated||housingEstimated};
 }
 
-/* v871: 旧画面の入口をここに集約（19）。新しい入口を増やす時はここへ足す */
-const LEGACY_SCREENS=Object.freeze(["contactsLegacyHTML","memoLegacyHTML"]);
+/* v876: 旧画面削除19でLEGACY_SCREENSも削除（連絡帳旧画面は本体ごと削除） */
 /* v871: div onclick・記号ボタンへ役割と名前を付ける（16・17）。再描画のたびに呼ぶ */
 function enhanceA11y(root){
  try{

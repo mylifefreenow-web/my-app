@@ -296,41 +296,6 @@ function folderDescIds(id){
   for(const f of data.folders)if(!out.has(f.id)&&out.has(f.parentId)){out.add(f.id);changed=true}}
  return out;
 }
-function folderCardsHTML(parentId,kind){
- const kids=folderChildren(parentId||"",kind==="contacts"?"contacts":"memo");
- if(!kids.length)return "";
- const openFn=kind==="todo"?"openTodoFolder":"openContactFolder";
- if(kind==="contacts"){
-  let h='<div class="mm-list contact-folder-list">';
-  for(const f of kids){
-   const ids=folderDescIds(f.id),count=alive(data.contacts).filter(c=>ids.has(c.folderId)).length;
-   h+='<div class="mm-row contact-folder-row" role="button" tabindex="0" onclick="'+openFn+"('"+f.id+'\')">'
-    +'<span class="draghandle" aria-hidden="true">☰</span><span class="mm-chev" aria-hidden="true">›</span><span class="mm-ico is-folder" role="img" aria-label="フォルダ" title="フォルダ">📁</span>'
-    +(f.color?mmDotHTML(f.color):"")
-    +'<span class="mm-main"><span class="mm-name">'+esc(f.name)+'</span></span>'
-    +((f.stars||0)?'<span class="mm-stars">'+'★'.repeat(f.stars)+'</span>':"")
-    +'<button type="button" class="btn mm-menu-btn" aria-label="メニュー" onclick="event.stopPropagation();openFolderEdit(\''+f.id+'\')">…</button></div>';
-  }
-  return h+'</div>';
- }
- let h='<div class="foldergrid">';
- for(const f of kids){
-  const ids=folderDescIds(f.id),count=allTodoItems().filter(t=>!t.done&&ids.has(t.folderId)).length;
-  h+='<div class="foldercard-wrap"><button type="button" class="foldercard" style="--c:'+esc(f.color||"#d3ae4e")+'" onclick="'+openFn+"('"+f.id+'\')">'
-   +"<b>"+esc(f.name)+"</b><small>未完了 "+count+"件"+((f.stars||0)?"　"+"★".repeat(f.stars):"")+"</small></button>"
-   +'<button type="button" class="foldereditbtn" aria-label="「'+esc(f.name)+'」フォルダを編集" onclick="openFolderEdit(\''+f.id+'\')">編集</button></div>';
- }
- return h+"</div>";
-}
-function folderCrumbHTML(currentId,kind){
- if(!currentId)return "";
- const backFn=kind==="todo"?"todoBack()":"contactBack()";
- const topFn=kind==="todo"?"ui.todoFolderId='';render()":"ui.contactFolderId='';render()";
- return '<div class="mm-crumb"><button class="btn" onclick="'+backFn+'">‹ 戻る</button>'
-  +'<span class="path">現在：'+esc(folderPath(currentId))+"</span>"
-  +(kind==="contacts"?'<button class="btn" onclick="openFolderEdit(\''+currentId+'\')">編集</button>':"")
-  +'<button class="btn ml-auto" onclick="'+topFn+'">全体へ</button></div>';
-}
 /* v10.2.6: リスト（フォルダ）の名前変更・移動・削除。中のものは既存のゴミ箱の仕組みで一緒に隠れ、戻せる */
 function openFolderEdit(id){
  const f=byId(data.folders,id);
@@ -436,28 +401,6 @@ function ensureContactCats(){
  }
  return contactCatsSorted();
 }
-function addContactCat(name){ensureContactCats();const n=(name||"").trim();if(!n){toast("カテゴリ名を入力してください");return}if(data.contactCats.some(c=>c.name===n)){warnToast("同じ名前のカテゴリがあります");return}data.contactCats.push({id:uid(),name:n,order:data.contactCats.reduce((m,c)=>Math.max(m,c.order||0),-1)+1,templateType:"facility",defaultFolderId:""});save();toast("保存しました");render()}
-function renameContactCat(id,name){ensureContactCats();const c=byId(data.contactCats,id),n=(name||"").trim();if(!c||!n){toast("カテゴリ名を入力してください");return}if(data.contactCats.some(x=>x.id!==id&&x.name===n)){warnToast("同じ名前のカテゴリがあります");return}c.name=n;for(const x of data.contacts||[])if(x.categoryId===id)x.category=n;save();toast("保存しました");render()}
-function deleteContactCat(id){
- ensureContactCats();const cat=byId(data.contactCats,id);if(!cat)return;
- if(data.contactCats.length<=1){warnToast("最後のカテゴリは削除できません");return}
- const used=(data.contacts||[]).filter(x=>x.categoryId===id&&!x.deletedAt);
- const other=data.contactCats.find(c=>c.id!==id&&c.name==="その他");
- let dest=null;
- if(used.length&&other){
-  const choice=cfmChoice("「"+cat.name+"」を削除しますか？\n連絡先"+used.length+"件の行き先を選んでください","その他へ移す","未分類で残す",()=>deleteContactCat(id));
-  if(choice===null)return;
-  dest=choice?other:null;
- }else{
-  const msg="「"+cat.name+"」を削除しますか？"+(used.length?"\n連絡先"+used.length+"件は未分類になります":"");
-  if(!cfm(msg,()=>deleteContactCat(id)))return;
- }
- for(const x of data.contacts||[])if(x.categoryId===id){x.categoryId=dest?dest.id:"";x.category=dest?dest.name:"未分類"}
- data.contactCats=data.contactCats.filter(c=>c.id!==id);
- contactCatsSorted().forEach((c,i)=>c.order=i);
- save();toast("削除しました");render();
-}
-function moveContactCat(id,dir){ensureContactCats();const a=contactCatsSorted();const i=a.findIndex(c=>c.id===id),j=i+dir;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];a.forEach((c,k)=>c.order=k);save();render()}
 function pickContactCategory(id){const cat=byId(data.contactCats,id);ui.contactCatId=id;ui.contactCat=cat?cat.name:"";pickContactAdd('contact')}
 function setContactCategory(id){syncContactForm();const cat=byId(data.contactCats,id);if(ui.contactForm&&cat){ui.contactForm.categoryId=cat.id;ui.contactForm.category=cat.name;ui.contactCat=cat.name;ui.contactCatId=cat.id;if(!ui.contactForm.id&&validFolderId(cat.defaultFolderId,"contacts"))ui.contactForm.folderId=cat.defaultFolderId}render()}
 function ensureContactForm(){ensureContactCats();
@@ -485,18 +428,6 @@ function syncContactForm(){
 /* v10.3.14: 片道の運賃だけ保存し、往復は×2で自動計算する */
 function contactFareOneWay(c){const n=Number(c&&c.fareOneWay);return Number.isFinite(n)&&n>0?Math.round(n):0}
 function updateContactFareRound(){const input=$("ct-fare"),out=$("ct-fare-round");if(!input||!out)return;const one=Number(String(input.value).replace(/[^0-9]/g,""));out.textContent=one>0?"往復 "+yen(one*2)+"（片道×2）":"往復は片道×2で自動計算します"}
-function contactRowHTML(c,showPath){
- const meta=[c.pinned?"［ピン留め］":"",c.phone||"電話番号なし",c.person?"担当："+c.person:"",c.hours?"時間："+c.hours:"",(c.tags||[]).map(t=>"#"+t).join(" "),showPath&&c.folderId?"フォルダ："+folderPath(c.folderId):""].filter(Boolean).join("　");
- const swipeKey="contact:"+c.id;
- return '<div class="swipe-wrap"><div class="swipe-actions"><button type="button" class="swipe-act gray" aria-label="非表示にする" onclick="event.stopPropagation();ui._swipeOpenKey=null;toggleContactFlag(\''+c.id+'\',\'archived\')">非表示</button><button type="button" class="swipe-act red" aria-label="削除する" onclick="event.stopPropagation();ui._swipeOpenKey=null;deleteContact(\''+c.id+'\')">削除</button></div>'
- +'<div class="mm-row contact-row swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'" role="button" tabindex="0"'+lpAttrs("contact",c.id)+' onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}openContactDetail(\''+c.id+'\')" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'contact\',\''+c.id+'\')" ontouchcancel="rowSwipeCancel(event)">'
-  +'<span class="mm-chev" aria-hidden="true"></span><span class="mm-ico" role="img" aria-label="連絡先" title="連絡先">📇</span>'
-  +(c.color?mmDotHTML(c.color):"")
-  +'<span class="mm-main"><span class="mm-name">'+esc((c.locked?"［ロック中］":"")+(c.name||"名前なし"))+'</span><span class="mm-meta">'+esc(meta)+'</span></span>'
-  +((c.stars||0)?'<span class="mm-stars">'+"★".repeat(c.stars)+"</span>":"")
-  +(c.phone?'<a class="btn mm-menu-btn link-center" aria-label="電話する" title="電話する" onclick="event.stopPropagation()" href="tel:'+esc(c.phone.replace(/[^0-9+]/g,""))+'">電話</a>':"")
-  +'<button type="button" class="btn mm-menu-btn" aria-label="メニュー" onclick="event.stopPropagation();ui.lpMenu={kind:\'contact\',id:\''+c.id+'\'};render()">…</button></div></div>';
-}
 /* v10.8.0: 食事・運動と同じく、下の＋から何を追加するか選ぶ */
 function openContactPick(){ui.contactAddOpen=true;render()}
 function closeContactPick(){ui.contactAddOpen=false;render()}
@@ -561,6 +492,3 @@ function contactSheetHTML(){
  }
  return editSheetHTML(f.id?"連絡先を編集":"連絡先を追加","closeContactSheet()",inner,f.id?"deleteContact('"+f.id+"')":"","memo-add-top")+(ui.folderPick&&ui.folderPick.target==="contact"?folderPickSheetHTML():"");
 }
-function setContactCatTemplate(id,v){const c=byId(data.contactCats,id);if(!c)return;c.templateType=v;save();toast('保存しました');render()}
-function setContactCatFolder(id,v){const c=byId(data.contactCats,id);if(!c)return;c.defaultFolderId=v;save();toast('保存しました');render()}
-function contactCatSettingsHTML(){return '<div class="card"><p class="muted">カテゴリ管理</p><div class="btns"><input id="cat-new" aria-label="新しいカテゴリ" placeholder="新しいカテゴリを追加"><button class="btn" onclick="addContactCat(document.getElementById(\'cat-new\').value)">保存</button></div>'+ensureContactCats().map(c=>'<div class="btns"><input id="cat-'+c.id+'" value="'+esc(c.name)+'"><button class="btn" onclick="renameContactCat(\''+c.id+'\',document.getElementById(\'cat-'+c.id+'\').value)">保存</button><button class="btn" onclick="moveContactCat(\''+c.id+'\',-1)">↑</button><button class="btn" onclick="moveContactCat(\''+c.id+'\',1)">↓</button><button class="btn" onclick="deleteContactCat(\''+c.id+'\')">削除</button><select onchange="setContactCatTemplate(\''+c.id+'\',this.value)"><option value="facility"'+(c.templateType!=="sns"?" selected":"")+'>施設・お店</option><option value="sns"'+(c.templateType==="sns"?" selected":"")+'>SNS・個人</option></select><select onchange="setContactCatFolder(\''+c.id+'\',this.value)"><option value="">既定フォルダなし</option>'+aliveFolders("contacts").map(f=>'<option value="'+f.id+'"'+(c.defaultFolderId===f.id?" selected":"")+">"+esc(folderPath(f.id))+"</option>").join("")+'</select></div>').join("")+'</div>'}

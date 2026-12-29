@@ -196,7 +196,7 @@ function auditStaticCheck(text){
  const __dis=(text.match(/<button[^>]*disabled/g)||[]).length;
  if(__dis>30)fails.push("無効なボタンが"+__dis+"件ある");
  if(!text.includes("memoBack()"))fails.push("メモの戻るがない");
- if(!text.includes("contactBack()"))fails.push("連絡帳の戻るがない");
+ if(!text.includes("ctCatViewHTML")||!text.includes("ui.ctCatOpen=null"))fails.push("連絡帳の戻るがない");
  if(!text.includes("closeNoteEditor"))fails.push("閉じられる判定がない");
  if(!text.includes("savebtn"))fails.push("保存ボタン判定がない");
  if(!text.includes("go("))fails.push("押した先判定がない");
