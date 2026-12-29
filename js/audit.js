@@ -1690,6 +1690,16 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    &&__cssFlat.includes('.mm2-nav{margin-top:0;position:static');
   if(!__fixedOk)
    fails.push('メモ帳 下部タブ重なり判定: 一枚固定（body固定・一覧スクロール・フッター固定）の指定が欠けている');
+  /* v812: ゴミ箱表示不一致・フッター全ページ・シート背景・左スワイプ（マウス含む）判定 */
+  const __src812=String(mmTrashHTML)+String(mmTrashNotes)+String(mmEditHTML)+String(mmSwipeWrap);
+  if(!__src812.includes('mmTrashNotes()')||String(mmTrashNotes).includes('inTrashFolder'))
+   fails.push('メモ帳 ゴミ箱判定: フォルダごとゴミ箱の中の削除済みメモがゴミ箱に出ない作り');
+  if(!String(mmEditHTML).includes('mm2-edit-foot')||!__cssFlat.includes('body.sheet-open.nav{display:flex}'))
+   fails.push('メモ帳 フッター判定: 編集画面・シートでフッターが消える作り');
+  if(!__cssFlat.includes('.mm-overlay{background:rgba(0,0,0,.28)'))
+   fails.push('メモ帳 シート背景判定: 背景が不透明で元画面が見えない');
+  if(!String(mmSwipeWrap).includes('onpointerdown')||typeof rowSwipePointerDown!=='function')
+   fails.push('メモ帳 左スワイプ判定: マウスドラッグで削除が出ない作り');
   if(__cssFlat.includes('content-visibility'))
    fails.push('メモ帳 一覧不可視判定: content-visibilityが残っている（行が空白になるため禁止）');
   if(!/\.mm2-edit\{[^}]*width:min\(520px,100%\)/.test(__cssFlat))

@@ -150,7 +150,7 @@ function folderCreateSheetHTML(){
  let inner='<label class="field"><span>フォルダ名</span><input type="text" id="folder-create-name" placeholder="例：仕事" onkeydown="if(event.key===\'Enter\')saveFolderCreate()"></label>';
  inner+='<div class="btns"><button type="button" class="btn" onclick="saveFolderCreate()">作る</button>'
   +'<button type="button" class="btn" onclick="ui.folderCreate=null;render()">キャンセル</button></div>';
- return editSheetHTML("📁 フォルダを作る","ui.folderCreate=null;render()",inner,null,"memo-add-top"+(f.fromEdit?" mm-folder-top":""));
+ return editSheetHTML("📁 フォルダを作る","ui.folderCreate=null;render()",inner,null,"mm-folder-sheet"+(f.fromEdit?" mm-folder-top":""));
 }
 function openFolderCreate(scope,parentId){
  ui.folderCreate={scope:scope||"memo",parentId:parentId||""};
@@ -656,9 +656,11 @@ function mmMigrateFav(){
  if(changed)save();
 }
 function mmNotes(){return data.notes.filter(n=>n.kind!=="list"&&!n.archived&&!inTrashFolder(n.folderId)&&!inArchFolder(n.folderId))}
+/* v812 最重要: ゴミ箱のメモは、入っているフォルダごとゴミ箱でも出す（mmNotesはゴミ箱フォルダ内を除くため、削除済みメモが見えなくなっていた） */
+function mmTrashNotes(){return data.notes.filter(n=>n.kind!=="list"&&!n.archived&&n.deletedAt)}
 function mmTabNow(){return ["overview","fav","all","folder","tag","trash"].includes(ui.mmTab)?ui.mmTab:"overview"}
 /* 21: タブを押したら検索を消す（タグから検索へ入る時だけ keepQ で残す） */
-function mmSetTab(t,keepQ){ui.mmCreateOpen=false;ui.mmTab=t;ui.mmFav=false;ui.mmTrash=false;ui.mmUnfiled=false;ui.mmSelect=false;ui.mmSel={};if(!keepQ){ui.mmQ="";ui._mmSavedQ="";ui.mmTag=""}if(t!=="overview")ui.noteFolderId="";render();const sc=document.querySelector('.mm2-scroll');if(sc)sc.scrollTop=0}
+function mmSetTab(t,keepQ){if(ui.mmEdit){mmFlush();ui.mmEdit=null}ui.mmCreateOpen=false;ui.mmTab=t;ui.mmFav=false;ui.mmTrash=false;ui.mmUnfiled=false;ui.mmSelect=false;ui.mmSel={};if(!keepQ){ui.mmQ="";ui._mmSavedQ="";ui.mmTag=""}if(t!=="overview")ui.noteFolderId="";render();const sc=document.querySelector('.mm2-scroll');if(sc)sc.scrollTop=0}
 /* 52: タグは部分一致でなく完全一致で絞る（似た文字のメモを出さない） */
 function mmOpenTag(enc){
  ui.mmTag=decodeURIComponent(enc);ui.mmQ="";ui._mmSavedQ="";ui.mmTab="all";ui.mmFav=false;ui.mmTrash=false;
@@ -809,7 +811,7 @@ function mmSwipeWrap(kind,id,inner){
  return '<div class="swipe-wrap mm2-swipe"><div class="swipe-actions">'
   +'<button type="button" class="swipe-act red" aria-label="この'+(kind==="folder"?"フォルダ":"メモ")+'を削除" onclick="event.stopPropagation();ui._swipeOpenKey=null;trashMemoItem(\''+kind+'\',\''+id+'\')">削除</button></div>'
   /* 77: 削除ボタン1個分=84px。開く幅とボタンの幅を合わせる */
-  +'<div class="mm2-row swipe-front'+(ui._swipeOpenKey===key?" swipe-open":"")+'" data-swipe-w="84" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'memo\',\''+id+'\',\''+kind+'\')" ontouchcancel="rowSwipeCancel(event)">'
+  +'<div class="mm2-row swipe-front'+(ui._swipeOpenKey===key?" swipe-open":"")+'" data-swipe-w="84" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'memo\',\''+id+'\',\''+kind+'\')" ontouchcancel="rowSwipeCancel(event)" onpointerdown="rowSwipePointerDown(event)" onpointermove="rowSwipePointerMove(event)" onpointerup="rowSwipePointerUp(event,\'memo\',\''+id+'\',\''+kind+'\')" onpointercancel="rowSwipeCancel(event)">'
   +inner+'</div></div>';
 }
 function mmRowHTML(x,showPath){
@@ -908,7 +910,7 @@ function mmSortSheetHTML(){
   +'</div></div>';
 }
 function mmHeadHTML(title,count,countLabel){
- const trashN=mmNotes().filter(x=>x.deletedAt).length+data.folders.filter(f=>folderScope(f)==="memo"&&f.deletedAt).length;
+ const trashN=mmTrashNotes().length+data.folders.filter(f=>folderScope(f)==="memo"&&f.deletedAt).length;
  const unfiledN=mmNotes().filter(x=>!x.deletedAt&&!(x.folderId||"")).length;
  const sortBtn=(m,label)=>'<button type="button" class="vault-filter-chip'+(mmSortMode()===m?" on":"")+'" aria-pressed="'+(mmSortMode()===m)+'" onclick="mmSetSort(\''+m+'\')">'+label+'</button>';
  const isTop=title==="メモ帳";
@@ -955,7 +957,7 @@ function mmTagListHTML(){
 }
 /* 85: ゴミ箱の件数（メモ＋フォルダ）。バッジ・空にするボタンで同じ数を使う */
 function mmTrashCounts(){
- const notes=mmNotes().filter(x=>x.deletedAt).length;
+ const notes=mmTrashNotes().length;
  const folders=data.folders.filter(f=>folderScope(f)==="memo"&&f.deletedAt).length;
  return {notes,folders,total:notes+folders};
 }
@@ -972,12 +974,12 @@ function mmTrashHTML(){
  const trashFolders=data.folders.filter(f=>folderScope(f)==="memo"&&f.deletedAt)
   .sort((a,b)=>String(b.deletedAt).localeCompare(String(a.deletedAt)));
  /* 81: 戻す・完全削除はタイトル行に並べず、下に横いっぱいの2ボタンで出す（窮屈にしない） */
- const folderRows=trashFolders.map(f=>{const c=mmFolderCounts(f);
+ const folderRows=trashFolders.map(f=>{const inner=data.notes.filter(n=>n.kind!=="list"&&n.folderId===f.id).length;const c={total:inner,subFolders:data.folders.filter(x=>x.parentId===f.id).length};
   return '<div class="mm2-trash-item"><div class="mm2-row"><span class="mm2-main mm2-static">'+mmIcon(f)
   +'<span class="mm2-text"><span class="mm2-title-row"><b>'+esc(f.name)+'</b></span><small class="mm2-meta">フォルダごとゴミ箱（中のメモ合計'+c.total+'件・中フォルダ'+c.subFolders+'個は消えていません）</small></span></span></div>'
   +'<div class="mm2-trash-actions"><button type="button" class="btn mm2-trash-btn mm2-restore-btn" aria-label="フォルダ「'+esc(f.name)+'」をゴミ箱から戻す" onclick="restoreMemoItem(\'folder\',\''+f.id+'\')">↩ 戻す</button>'
   +'<button type="button" class="btn mm2-trash-btn mm2-purge-btn" aria-label="フォルダ「'+esc(f.name)+'」を完全に削除する（戻せません）" onclick="purgeMemoItem(\'folder\',\''+f.id+'\')">完全削除（戻せません）</button></div></div>'}).join("");
- const trash=mmNotes().filter(x=>x.deletedAt).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+ const trash=mmTrashNotes().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
  const rows=trash.map(x=>'<div class="mm2-trash-item"><div class="mm2-row"><button type="button" class="mm2-main" aria-expanded="'+(ui.mmTrashView===x.id)+'" aria-label="ゴミ箱のメモ「'+esc(x.title||"無題のメモ")+'」の中身を'+(ui.mmTrashView===x.id?"閉じる":"開く")+'" onclick="mmTrashOpen(\''+x.id+'\')">'+mmNoteIcon(x)
   +'<span class="mm2-text"><span class="mm2-title-row"><b>'+esc(x.title||"無題のメモ")+'</b></span><small class="mm2-meta">'+esc((x.body||"").replace(/\s+/g," ").slice(0,60))+'</small></span><span class="mm2-chev">'+(ui.mmTrashView===x.id?"⌄":"›")+'</span></button></div>'
   +mmTrashDetailHTML(x)
@@ -1046,10 +1048,8 @@ function memoHTML(){
   const kids=folderChildren(curId,"memo");
   const notes=mmSortNotes(alive.filter(x=>(x.folderId||"")===curId));
   h+=mmHeadHTML(cur.name,mmFolderCounts(cur).total,"このフォルダの中のメモ合計")
-   +mmCrumbHTML(curId)
-   /* 67: 名前変更・削除は…の中だけに隠さず、フォルダを開いた画面にも出す */
-   +'<div class="mm2-folder-actions"><button type="button" class="btn mm2-folder-action" onclick="mmRenameFolderOpen(\''+curId+'\')">✏️ 名前を変更</button>'
-   +'<button type="button" class="btn mm2-folder-action mm2-folder-delete" onclick="trashMemoItem(\'folder\',\''+curId+'\')">🗑 フォルダを削除（ゴミ箱へ）</button></div>'
+   /* v812: フォルダ画面の表面はフォルダとメモだけ。戻るだけ置き、名前変更・削除は…の中へ */
+   +'<div class="vault-filter-row"><button type="button" class="vault-filter-chip" onclick="mmBack()">‹ 戻る</button></div>'
    +mmSectionHTML("フォルダとメモ",kids.map(f=>mmFolderRowHTML(f,false)).join("")+notes.map(x=>mmRowHTML(x,false)).join(""),"まだ何もありません。");
  }else{
   const pinned=mmSortNotes(alive.filter(x=>x.pinned));
@@ -1166,7 +1166,7 @@ function mmEditHTML(){
  const bodyText=x.body||"";
  const chars=bodyText.length;
  const words=(bodyText.trim().match(/\S+/g)||[]).length;
- const folderName=x.folderId?folderPath(x.folderId):"フォルダなし";
+ const _live=x.id?byId(data.notes,x.id):null;const _fid=_live?_live.folderId:x.folderId;if(_live&&x.folderId!==_fid)x.folderId=_fid;const folderName=_fid?folderPath(_fid):"フォルダなし";
  return '<div class="card vault-edit mm2-edit">'
   +'<div class="vault-edit-head"><button type="button" class="vault-x" aria-label="戻る" onclick="mmCloseEdit()">‹ 戻る</button>'
   +'<span class="mm2-edit-folder">'+esc(folderName)+'</span>'
@@ -1175,8 +1175,7 @@ function mmEditHTML(){
   +'<button type="button" class="vault-save-top" onclick="mmSave()">完了</button></div>'
   +(ui.mmEditSearchOpen?'<div class="mm2-edit-search"><input id="mm-edit-q" type="search" aria-label="本文を検索" placeholder="本文を検索…" value="'+esc(ui.mmEditQ||"")+'" oninput="ui.mmEditQ=this.value;mmEditSearchCount()"><span id="mm-edit-q-count" class="muted"></span><button type="button" class="btn" onclick="mmEditSearchNext()">次へ</button></div>':"")
   +'<div class="mm2-edit-scroll">'
-  +(ui.mmDraftRestored?'<div class="draftbanner"><span class="grow">入力途中の下書きを復元しました。続きから入力できます</span><button type="button" class="btn" onclick="mmDraftClear();render()">下書きを消す</button></div>':"")
-  +'<p class="mm2-autosave-note">そのまま閉じてかまいません。変更は自動的に保存されます。</p>'
+  +(ui.mmDraftRestored?'<div class="draftbanner"><span class="grow">下書きを復元しました</span><button type="button" class="btn" onclick="mmDraftClear();render()">下書きを消す</button></div>':"")
   +'<label class="vault-name mm2-title-label"><input id="mm2-title" aria-label="タイトル" placeholder="タイトル" value="'+esc(x.title||"")+'" oninput="mmAutosave()"></label>'
   +'<div class="mm2-body-wrap"><textarea id="mm-body" class="mm2-body" aria-label="本文" placeholder="メモを書く" oninput="mmAutosave();mmWordCount()">'+esc(bodyText)+'</textarea>'
   +'<p class="mm2-wordcount" id="mm2-wordcount">'+words+'語・'+chars+'文字</p></div>'
@@ -1195,9 +1194,7 @@ function mmEditHTML(){
   +'<label class="vault-field"><span>★ 重要度（♥お気に入りとは別・付け外しで変わりません）</span><select id="mm-stars" onchange="mmAutosave()">'
   +[0,1,2,3,4,5].map(v=>'<option value="'+v+'"'+(((x.stars||0)===v)?" selected":"")+'>'+(v?"★".repeat(v)+"（"+v+"／5）":"★なし（0／5）")+'</option>').join("")+'</select></label>'
   +'</div></details>'
-  +((x.createdAt||x.updatedAt)?'<p class="mm2-dates">'+(x.createdAt?"作成 "+mmDateFull(x.createdAt):"作成日は記録なし")+(x.updatedAt?" ・ 更新 "+mmDateFull(x.updatedAt):"")+'</p>':"")
-  +'<div class="mm2-empty-actions"><button type="button" class="btn add-row-btn" onclick="mmCopyMemo()">📋 タイトルと本文をコピー</button></div>'
-  +(x.id?'<button type="button" class="vault-trash-btn" onclick="mmDelete(\''+x.id+'\')">🗑 ゴミ箱に移動</button>':"")
+  /* v812: 作成/更新・コピー・ゴミ箱は表面に出さず…の中（詳細/コピー/ゴミ箱）へ */
   +'</div>'
   /* 書式バーは下に固定（Folino） */
   +'<div class="mm2-tools" role="toolbar" aria-label="書式">'
@@ -1211,6 +1208,8 @@ function mmEditHTML(){
   +'<button type="button" class="btn mm2-tool" onclick="mmToggleCheckLine()">✓ 済み</button>'
   +'<button type="button" class="btn mm2-tool" onclick="ui.mmLinkOpen=!ui.mmLinkOpen;render()">🔗 リンク</button>'
   +'<button type="button" class="btn mm2-tool" onclick="mmInsertDate()">📅 日付</button></div>'
+  /* v812: メモのフッターは編集画面でも固定して動かさない */
+  +'<div class="mm2-foot mm2-edit-foot">'+mmNavHTML()+'</div>'
   +(ui.mmEditMenu?mmEditMenuHTML():"")+(ui.mmEditDetail?mmEditDetailHTML():"")
   +'</div>';
 }
@@ -1516,7 +1515,7 @@ function mmDelete(id){
  mmDraftClear(id);
  ui.mmEdit=null;save();toast("ゴミ箱へ移しました（戻せます）");render();
 }
-function mmRestore(id){if(mmTapGuard("restore:"+id))return;const n=byId(data.notes,id);if(!n)return;n.deletedAt=null;n.updatedAt=Date.now();save();toast("ゴミ箱から戻しました");render()}
+function mmRestore(id){if(mmTapGuard("restore:"+id))return;const n=byId(data.notes,id);if(!n)return;n.deletedAt=null;if(n.folderId&&(!folderExists(n.folderId)||inTrashFolder(n.folderId)))n.folderId="";n.updatedAt=Date.now();save();toast("ゴミ箱から戻しました");render()}
 function mmPurge(id){
  if(mmTapGuard("purge:"+id))return;
  const _pn=byId(data.notes,id);

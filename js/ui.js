@@ -121,6 +121,10 @@ function rowSwipeMove(ev){
  }
 }
 /* 78: スワイプ途中で止まっても、直後のタップで誤って開かないようにする */
+/* v812: 左スワイプ削除をマウスでも（ブラウザ確認でドラッグが編集を開いていた） */
+function rowSwipePointerDown(ev){if(ev.pointerType==="touch")return;rowSwipeStartPos={x:ev.clientX,y:ev.clientY,at:Date.now(),el:ev.currentTarget,base:ev.currentTarget&&ev.currentTarget.classList.contains("swipe-open")?-rowSwipeWidth(ev.currentTarget):0,pointer:true};try{ev.currentTarget.setPointerCapture(ev.pointerId)}catch(e){}}
+function rowSwipePointerMove(ev){if(ev.pointerType==="touch"||!rowSwipeStartPos||!rowSwipeStartPos.pointer)return;rowSwipeMove({touches:[{clientX:ev.clientX,clientY:ev.clientY}]})}
+function rowSwipePointerUp(ev,kind,id,date){if(ev.pointerType==="touch"||!rowSwipeStartPos||!rowSwipeStartPos.pointer)return;rowSwipeEnd({changedTouches:[{clientX:ev.clientX,clientY:ev.clientY}],preventDefault:()=>ev.preventDefault()},kind,id,date)}
 function rowSwipeCancel(ev){
  const st=rowSwipeStartPos;rowSwipeStartPos=null;
  if(st){
