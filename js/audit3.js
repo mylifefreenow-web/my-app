@@ -330,7 +330,7 @@ async function syncMoneyNotifyInner(){
 function saveLinkKey(){saveKeyField("link-key","linkKey","mylife-link-key","連携の鍵")}
 function clearLinkKey(){clearKeyField("linkKey","mylife-link-key","連携の鍵")}
 async function ghLink(method,path,obj){
- if(!data.linkKey){try{data.linkKey=localStorage.getItem("mylife-link-key")||""}catch(e){}}const key=(data.linkKey||"").trim();if(!key)return null;
+ const key=cloudBackupKey();if(!cloudBackupOwnerOnly())return null; /* my-dataへの通信は鍵の所有者のみ */
  const r=await fetch("https://api.github.com/repos/mylifefreenow-web/my-data/contents/"+path,{method,headers:{Authorization:"Bearer "+key,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:obj?JSON.stringify(obj):undefined});
  if(r.status===404)return{missing:true};
  const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||r.status);return j;
@@ -401,8 +401,11 @@ function cloudBackupBytes(text){try{return new TextEncoder().encode(text).length
 function cloudBackupSizeLabel(bytes){const n=Number(bytes);if(!isFinite(n)||n<=0)return"";if(n<1024)return Math.round(n)+"B";if(n<1024*1024)return"約"+Math.round(n/1024)+"KB";return"約"+(n/1024/1024).toFixed(1)+"MB"}
 let _cloudBackupBusy=false;
 function cloudBackupKey(){if(!data.linkKey){try{data.linkKey=localStorage.getItem("mylife-link-key")||""}catch(e){}}return (data.linkKey||"").trim()}
+/* my-dataへのバックアップ・復元は鍵の所有者のみ。鍵がこの端末に保存されていない人は、
+   自動・手動・復元のいずれもできず、ファイルへの手動バックアップだけ使える。 */
+function cloudBackupOwnerOnly(){return !!cloudBackupKey()}
 function cloudBackupDue(now){
- if(!cloudBackupKey())return false; /* 鍵が未設定の端末では期限にならない */
+ if(!cloudBackupOwnerOnly())return false; /* 鍵が未設定の端末では期限にならない */
  const cycle=cloudBackupCycleDays();if(!cycle)return false;
  const t=new Date(now||Date.now());const hour=cloudBackupHour();
  const last=Date.parse(data.lastCloudBackupAt||"");
@@ -410,13 +413,13 @@ function cloudBackupDue(now){
  const next=new Date(last);next.setDate(next.getDate()+cycle);next.setHours(hour,0,0,0);
  return t>=next;
 }
-function setCloudBackupCycle(v){if(!cloudBackupKey()){toast("連携の鍵が未設定のため自動バックアップは動きません");render();return}data.cloudBackupCycleDays=[0,1,3,7].includes(Number(v))?Number(v):1;save();toast(data.cloudBackupCycleDays?"自動バックアップの周期を保存しました":"自動バックアップは手動のみにしました");render();if(cloudBackupKey()&&cloudBackupDue())cloudBackupNow(false)}
-function setCloudBackupHour(v){if(!cloudBackupKey()){toast("連携の鍵が未設定のため自動バックアップは動きません");render();return}const n=Number(v);data.cloudBackupHour=Number.isInteger(n)&&n>=0&&n<=23?n:9;save();toast("自動バックアップの時刻を保存しました");render();if(cloudBackupKey()&&cloudBackupDue())cloudBackupNow(false)}
+function setCloudBackupCycle(v){if(!cloudBackupOwnerOnly()){toast("my-dataへのバックアップは鍵の所有者のみです");render();return}data.cloudBackupCycleDays=[0,1,3,7].includes(Number(v))?Number(v):1;save();toast(data.cloudBackupCycleDays?"自動バックアップの周期を保存しました":"自動バックアップは手動のみにしました");render();if(cloudBackupOwnerOnly()&&cloudBackupDue())cloudBackupNow(false)}
+function setCloudBackupHour(v){if(!cloudBackupOwnerOnly()){toast("my-dataへのバックアップは鍵の所有者のみです");render();return}const n=Number(v);data.cloudBackupHour=Number.isInteger(n)&&n>=0&&n<=23?n:9;save();toast("自動バックアップの時刻を保存しました");render();if(cloudBackupOwnerOnly()&&cloudBackupDue())cloudBackupNow(false)}
 async function cloudBackupNow(manual){
  if(_cloudBackupBusy)return false;
  if(window.__TEMP_MODE||window.__LOAD_FAILED){if(manual)toast("この表示ではバックアップできません");return false}
  const key=cloudBackupKey();
- if(!key){if(manual)toast("連携の鍵が未設定のため自動バックアップは動きません。バックアップと復元ページの「連携の鍵」で保存してください");return false}
+ if(!cloudBackupOwnerOnly()){if(manual)toast("my-dataへのバックアップは鍵の所有者のみです");return false}
  _cloudBackupBusy=true;
  try{
   const text=backupJSON();const bytes=cloudBackupBytes(text);
@@ -435,7 +438,7 @@ async function cloudBackupNow(manual){
 }
 async function cloudRestore(){
  if(_cloudBackupBusy)return;
- if(!cloudBackupKey()){toast("連携の鍵が未設定のためmy-dataから復元できません。バックアップと復元ページの「連携の鍵」で保存してください");return}
+ if(!cloudBackupOwnerOnly()){toast("my-dataからの復元は鍵の所有者のみです");return}
  _cloudBackupBusy=true;
  try{
   const j=await ghLink("GET",CLOUD_BACKUP_PATH);
@@ -456,19 +459,19 @@ function linkKeyHTML(){
 function cloudBackupHTML(){
  const last=data.lastCloudBackupAt?dateTimeLabel(data.lastCloudBackupAt):"まだありません";
  const sizeLabel=cloudBackupSizeLabel(data.lastCloudBackupBytes);const lastLine="最終送信："+last+(sizeLabel?"（"+sizeLabel+"）":"");
- const hasKey=!!cloudBackupKey();
- if(!hasKey)return '<p class="muted u-mt12">my-data自動バックアップは鍵が未設定のため動きません（この端末に連携の鍵を保存した人だけが使えます。下の「連携の鍵」で保存してください）<br>'+esc(lastLine)+'</p>';
+ const hasKey=cloudBackupOwnerOnly();
+ if(!hasKey)return '<p class="muted u-mt12">my-dataへのバックアップは鍵の所有者のみです（鍵が未設定のため動きません。自動・手動・復元ともできません。ファイルへの手動バックアップは使えます）<br>'+esc(lastLine)+'</p>';
  const cycle=cloudBackupCycleDays(),hour=cloudBackupHour();
  const cycleOpt=(v,label)=>'<option value="'+v+'"'+(cycle===v?' selected':'')+'>'+label+'</option>';
  let hourOpts="";for(let i=0;i<24;i++)hourOpts+='<option value="'+i+'"'+(hour===i?' selected':'')+'>'+i+'時</option>';
- return '<p class="muted u-mt12">my-data自動バックアップ（この端末に保存した鍵で、非公開リポジトリへ選んだ周期と時刻に自動で送ります。鍵は端末の中だけです）<br>'+esc(lastLine)+'</p>'
+ return '<p class="muted u-mt12">my-dataへのバックアップは鍵の所有者のみです（この端末に保存した鍵で、非公開リポジトリへ選んだ周期と時刻に自動で送ります。鍵は端末の中だけです）<br>'+esc(lastLine)+'</p>'
  +'<div class="row"><label class="field grow"><span>周期</span><select aria-label="自動バックアップの周期" onchange="setCloudBackupCycle(this.value)">'+cycleOpt(1,"毎日")+cycleOpt(3,"3日ごと")+cycleOpt(7,"毎週")+cycleOpt(0,"手動のみ")+'</select></label>'
  +'<label class="field grow"><span>時刻</span><select aria-label="自動バックアップの時刻" onchange="setCloudBackupHour(this.value)">'+hourOpts+'</select></label></div>'
  +'<button class="btn full" onclick="cloudBackupNow(true)">my-dataへ今すぐバックアップ</button>'
  +'<button class="btn full" onclick="cloudRestore()">my-dataから復元</button>';
 }
-setTimeout(()=>{try{if(!ui._auditRunning&&cloudBackupKey()&&cloudBackupDue())cloudBackupNow(false)}catch(e){}},8000);
-setInterval(()=>{try{if(!ui._auditRunning&&cloudBackupKey()&&cloudBackupDue())cloudBackupNow(false)}catch(e){}},60000); /* 開いたまま時刻が来ても送る */
+setTimeout(()=>{try{if(!ui._auditRunning&&cloudBackupOwnerOnly()&&cloudBackupDue())cloudBackupNow(false)}catch(e){}},8000);
+setInterval(()=>{try{if(!ui._auditRunning&&cloudBackupOwnerOnly()&&cloudBackupDue())cloudBackupNow(false)}catch(e){}},60000); /* 開いたまま時刻が来ても送る */
 
 function notifySettingsHTML(){
  const p=notifyPrefs();

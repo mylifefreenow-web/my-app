@@ -613,7 +613,9 @@ const PRESET_DOCK_SLOTS=["A","B","C","D"];
 function presetDockTap(L){
  if(!PRESET_DOCK_SLOTS.includes(L))return;
  ui.presetList=false;ui.drawerOpen=false;ui._drawerShown=false;ui.quickAdd=false;ui.lpMenu=null;ui.folderCreate=false;ui.weightForm=null;ui.imgView=null;ui.headMenu=false;
- if(ui.mmEdit){if(typeof mmFlush==="function")mmFlush();ui.mmEdit=null;ui.mmEditMenu=false;ui.mmRecentOpen=false}
+ if(ui.mmEdit&&!ui._mmLeaveApproved&&typeof mmRequestLeaveEdit==="function"){mmRequestLeaveEdit({type:"dock",slot:L});return}
+ ui._mmLeaveApproved=false;
+ if(ui.mmEdit){ui.mmEdit=null;ui.mmEditMenu=false;ui.mmRecentOpen=false}
  setArrangeSlot(L,true);
  go("home");
 }
