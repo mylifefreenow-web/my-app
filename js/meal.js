@@ -109,7 +109,7 @@ function mealSelectedSummaryHTML(f){
  const sel=mealPickerItems(f);
  const total=Math.round(sel.reduce((a,{i})=>a+i.kcal*i.qty,0));
  let h='<div class="panel-center"><p class="muted u-mb6" >選択中：'+sel.length+'件　合計 '+num(total)+'kcal（食材タップで追加、−で減らす）</p>';
- h+=sel.map(({i,idx})=>'<div class="row row-center-pad"><span class="grow left-min"><b>'+esc(i.name)+'</b> <small>'+num(Math.round(i.kcal*i.qty))+'kcal</small></span><span class="qty"><button type="button" aria-label="'+esc(i.name)+'を減らす" onclick="changeQty('+idx+',-1)">−</button><b>'+i.qty+'</b><button type="button" aria-label="'+esc(i.name)+'を増やす" onclick="changeQty('+idx+',1)">＋</button></span></div>').join("");
+ h+=sel.map(({i,idx})=>'<div class="row row-center-pad"><span class="grow left-min"><b>'+esc(i.name)+'</b> <small>'+num(Math.round(i.kcal*i.qty))+'kcal</small></span><span class="qty"><button type="button" class="qty-btn" aria-label="'+esc(i.name)+'を減らす" onclick="changeQty('+idx+',-1)">−</button><b>'+i.qty+'</b><button type="button" class="qty-btn" aria-label="'+esc(i.name)+'を増やす" onclick="changeQty('+idx+',1)">＋</button></span></div>').join("");
  return h+"</div>";
 }
 function mealSheetHTML(){
@@ -148,8 +148,8 @@ function mealStatsHTML(){
  const total=ms.reduce((s,m)=>s+mealKcalOf(m),0);
  let h=mealSubHeadHTML("📊 食事の統計","週・月の平均と内訳");
  h+='<div class="seg">'
-  +'<button type="button" class="'+(n===7?"on":"")+'" onclick="ui.mealStatsDays=7;render()">直近7日</button>'
-  +'<button type="button" class="'+(n===30?"on":"")+'" onclick="ui.mealStatsDays=30;render()">直近30日</button></div>';
+  +'<button type="button" class="seg-btn'+(n===7?" on":"")+'" onclick="ui.mealStatsDays=7;render()">直近7日</button>'
+  +'<button type="button" class="seg-btn'+(n===30?" on":"")+'" onclick="ui.mealStatsDays=30;render()">直近30日</button></div>';
  h+='<div class="card"><h2 class="h2">平均の見方'+helpBtn("mealStats")+'</h2>'+helpBox("mealStats")+'<p class="muted u-m0" >1日平均（記録のある'+days+'日）</p>'
   +'<div class="bigtotal">'+kcalHTML(days?Math.round(total/days):0)+'</div>'
   +'<p class="muted">期間の合計 '+num(total)+'kcal</p></div>';
@@ -238,7 +238,7 @@ function applyMealSet(id){markStageSave(30);const s=byId(data.mealSets,id);ensur
 function toggleMealSetGroup(name){ui.mealSetGroupOpen=ui.mealSetGroupOpen||{};ui.mealSetGroupOpen[name]=!ui.mealSetGroupOpen[name];render()}
 function mealItemsGroupedHTML(f){
  const row=(i,idx)=>'<div class="row"><span class="grow u-tal" ><b>'+esc(i.name)+'</b><small>'+(i.per100?i.kcal+"kcal/100g × "+Math.round(i.qty*100)+"g":i.kcal+"kcal × "+i.qty)+" = "+num(i.kcal*i.qty)+'kcal</small></span>'
-  +'<span class="qty"><button onclick="changeQty('+idx+',-1)">−</button><b>'+i.qty+'</b><button onclick="changeQty('+idx+',1)">＋</button></span></div>';
+  +'<span class="qty"><button type="button" class="qty-btn" onclick="changeQty('+idx+',-1)">−</button><b>'+i.qty+'</b><button type="button" class="qty-btn" onclick="changeQty('+idx+',1)">＋</button></span></div>';
  let h="";const seen={};
  f.items.forEach((i,idx)=>{
   if(!i.sourceSetName){h+=row(i,idx);return}
@@ -262,7 +262,7 @@ function applyLastMeal(){ensureMealForm();const f=ui.mealForm;const last=alive(d
 function mealConfirmSheetHTML(){
  ensureMealForm();const f=ui.mealForm;
  const total=Math.round(f.items.reduce((a,i)=>a+i.kcal*i.qty,0));
- const inner=f.items.map((i,idx)=>'<div class="meal-confirm-row"><span class="grow u-tal"><b>'+esc(i.name)+'</b><small> '+num(Math.round(i.kcal*i.qty))+'kcal</small></span><span class="qty"><button type="button" aria-label="'+esc(i.name)+'を減らす" onclick="changeQty('+idx+',-1)">−</button><b>'+i.qty+'</b><button type="button" aria-label="'+esc(i.name)+'を増やす" onclick="changeQty('+idx+',1)">＋</button></span></div>').join("")
+ const inner=f.items.map((i,idx)=>'<div class="meal-confirm-row"><span class="grow u-tal"><b>'+esc(i.name)+'</b><small> '+num(Math.round(i.kcal*i.qty))+'kcal</small></span><span class="qty"><button type="button" class="qty-btn" aria-label="'+esc(i.name)+'を減らす" onclick="changeQty('+idx+',-1)">−</button><b>'+i.qty+'</b><button type="button" class="qty-btn" aria-label="'+esc(i.name)+'を増やす" onclick="changeQty('+idx+',1)">＋</button></span></div>').join("")
   +'<p class="muted">合計 '+num(total)+'kcal</p>'
   +'<div class="formactions meal-confirm-actions"><button type="button" class="btn primary" onclick="ui.mealConfirmOpen=false;ui._mealConfirmOk=true;saveMeal(ui._mealConfirmContinue);ui._mealConfirmOk=false">この内容で保存する</button>'
   +'<button type="button" class="btn full" onclick="ui.mealConfirmOpen=false;render()">キャンセル</button></div>';

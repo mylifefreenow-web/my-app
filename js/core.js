@@ -146,8 +146,8 @@ function memoTodoSegHTML(){
  const n=navBadges().todo;
  const seg=tab==="todo"?"todo":(ui.memoSeg==="memo"?"memo":"folder");
  return '<div class="seg memotodo-seg" role="tablist" aria-label="フォルダとメモとTodoの切り替え">'
-  +'<button type="button" role="tab" aria-selected="'+(seg==="folder")+'" class="'+(seg==="folder"?"on":"")+'" onclick="setMemoSeg(\'folder\')">フォルダ</button>'
-  +'<button type="button" role="tab" aria-selected="'+(seg==="memo")+'" class="'+(seg==="memo"?"on":"")+'" onclick="setMemoSeg(\'memo\')">メモ</button>'
+  +'<button type="button" role="tab" aria-selected="'+(seg==="folder")+'" class="seg-btn'+(seg==="folder"?" on":"")+'" onclick="setMemoSeg(\'folder\')">フォルダ</button>'
+  +'<button type="button" role="tab" aria-selected="'+(seg==="memo")+'" class="seg-btn'+(seg==="memo"?" on":"")+'" onclick="setMemoSeg(\'memo\')">メモ</button>'
   +'</div>';
 }
 /* 下部メニュー用（設定は右上の⚙️ボタンと左ドロワーへ。ホームは左端固定） */

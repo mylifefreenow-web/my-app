@@ -235,13 +235,13 @@ function render(){applyPresetSet617();
  const navBtn=([id,icon,name],cls)=>{
   const active=id==="memotodo"?(tab==="memo"||tab==="list"||tab==="todo"):tab===id;
   const badge=id==="memotodo"?bd.todo:bd[id];
-  return '<button data-tab="'+id+'" class="'+(cls||"")+(active?"on":"")+'" onclick="go(\''+id+'\')"><span class="ico">'+icon+"</span>"+name+badgeHTML(badge)+"</button>";
+  return '<button data-tab="'+id+'" class="dock-btn '+(cls||"")+(active?" on":"")+'" onclick="go(\''+id+'\')"><span class="ico">'+icon+"</span>"+name+badgeHTML(badge)+"</button>";
  };
- const _presetDockHTML=(function(){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(a&&a.slotA){return ["A","B","C","D"].map(function(L){return '<button class="'+(a.active==="slot"+L?"on":"")+'" onclick="presetDockTap(\''+L+'\')" oncontextmenu="event.preventDefault();ui.presetList=true;render();return false"><span class="ico">⇄</span>'+((a.names&&a.names[L])||({A:"Main",B:"Record",C:"Money",D:"予備"}[L]))+"</button>"}).join("")}}catch(e){}return ""})();const _dockHTML=dockTabs().map(id=>{const o=dockItem(id);
+ const _presetDockHTML=(function(){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(a&&a.slotA){return ["A","B","C","D"].map(function(L){return '<button class="dock-btn'+(a.active==="slot"+L?" on":"")+'" onclick="presetDockTap(\''+L+'\')" oncontextmenu="event.preventDefault();ui.presetList=true;render();return false"><span class="ico">⇄</span>'+((a.names&&a.names[L])||({A:"Main",B:"Record",C:"Money",D:"予備"}[L]))+"</button>"}).join("")}}catch(e){}return ""})();const _dockHTML=dockTabs().map(id=>{const o=dockItem(id);
   const active=id==="quickadd"?ui.quickAdd:id==="homebtn"?tab==="home":tab===id;
   const act=id==="quickadd"?"ui.quickAdd=true;render()":"go('"+(id==="homebtn"?"home":id)+"')";
   if(id==="homebtn")return '<button class="home-circle-btn" onclick="homeRipple(event);'+act+'" aria-label="ホーム"><span class="home-circle-ring"></span></button>';
-  return '<button class="'+(active?"on":"")+'" onclick="'+act+'"><span class="ico">'+iosBadge(id,30)+'</span>'+esc(o[2])+'</button>'});$("nav").innerHTML='<button class="home-circle-btn" onclick="homeRipple(event);go(\'home\')" aria-label="ホーム"><span class="home-circle-ring"></span></button>'+_presetDockHTML+"";
+  return '<button class="dock-btn'+(active?" on":"")+'" onclick="'+act+'"><span class="ico">'+iosBadge(id,30)+'</span>'+esc(o[2])+'</button>'});$("nav").innerHTML='<button class="home-circle-btn" onclick="homeRipple(event);go(\'home\')" aria-label="ホーム"><span class="home-circle-ring"></span></button>'+_presetDockHTML+"";
  $("nav").style.cssText=dockTabs().length===1&&dockTabs()[0]==="homebtn"?"background:transparent;border:0;box-shadow:none;bottom:calc(2px + env(safe-area-inset-bottom));padding-top:0;padding-bottom:0":"";
  const warn=saveFailureBannerHTML();
  const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:memoHTML,contacts:contactsHTML,settings:settingsHTML,settings2:settingsHTML,trend:trendHTML,vault:vaultHTML,search:searchHTML,timeline:timelineHTML,apps:appsHTML,budget:budgetHTML,hesokuri:hesokuriPageHTML,kaigishitsu:kaigishitsuHTML,audit:auditHTML,version:versionHTML,backup:backupPageHTML};

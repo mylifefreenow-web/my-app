@@ -18,7 +18,7 @@ function contactsLegacyHTML(){
  const inFolder=!!curId&&!q;
  const impF=cFolders.filter(f=>(f.stars||0)>=4),impC=all.filter(c=>(c.stars||0)>=4);
  let h='<div class="mm-screen ct-screen"><div class="mm-fixed-top">'+pageHeadHTML("📇","連絡帳","フォルダの中に連絡先を作ります");
- if(!inFolder)h+='<div class="seg memotodo-seg" role="tablist"><button type="button" class="'+((ui.contactSeg||"folder")==="folder"?"on":"")+'" onclick="ui.contactSeg=\'folder\';render()">フォルダ</button><button type="button" class="'+(ui.contactSeg==="contact"?"on":"")+'" onclick="ui.contactSeg=\'contact\';render()">連絡先</button></div>';
+ if(!inFolder)h+='<div class="seg memotodo-seg" role="tablist"><button type="button" class="seg-btn'+((ui.contactSeg||"folder")==="folder"?" on":"")+'" onclick="ui.contactSeg=\'folder\';render()">フォルダ</button><button type="button" class="seg-btn'+(ui.contactSeg==="contact"?" on":"")+'" onclick="ui.contactSeg=\'contact\';render()">連絡先</button></div>';
  if(!inFolder){
  h+='<div class="mm-search"><input type="search" id="contact-q" aria-label="連絡先を検索" placeholder="名前・電話番号・住所・担当者・URLで検索" value="'+esc(ui.contactQuery||"")+'" '
   +'oninput="ui.contactQuery=this.value;render();const e=document.getElementById(\'contact-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}"><button type="button" class="btn" aria-label="連絡帳の設定" onclick="ui.contactSettings=!ui.contactSettings;render()">⚙️</button></div>';

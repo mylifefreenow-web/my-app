@@ -8,8 +8,8 @@ function timelineHTML(){
  const calMode=!!ui.timelineCalOpen;
  let h=appHeadHTML({title:"記録",sub:"1日のタイムラインと記録カレンダー"});
  h+='<div class="segment">'
-  +'<button type="button" class="'+(!calMode?"on":"")+'" onclick="ui.timelineCalOpen=false;render()">🕐 タイムライン</button>'
-  +'<button type="button" class="'+(calMode?"on":"")+'" onclick="ui.timelineCalOpen=true;render()">📅 カレンダー</button></div>';
+  +'<button type="button" class="segment-btn'+(!calMode?" on":"")+'" onclick="ui.timelineCalOpen=false;render()">🕐 タイムライン</button>'
+  +'<button type="button" class="segment-btn'+(calMode?" on":"")+'" onclick="ui.timelineCalOpen=true;render()">📅 カレンダー</button></div>';
  if(!calMode){
  h+='<label class="field"><span>絞り込み</span><select onchange="ui.timelineFilter=this.value;render()">'
   +TIMELINE_FILTERS.map(([id,name])=>'<option value="'+id+'"'+(filter===id?" selected":"")+'>'+name+'</option>').join("")

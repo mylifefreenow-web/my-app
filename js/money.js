@@ -138,7 +138,7 @@ const all=hesokuriItems().map((it,i)=>({it,i})).sort((a,b)=>String(b.it.date||""
 const list=ui._hesoAll?all:all.slice(0,8);
 let h='';
 h+='<div class="seg heso-tabs" role="tablist" aria-label="小口現金の切り替え">'
-+[["record","記録"],["history","履歴"],["stats","集計"]].map(([v,label])=>'<button type="button" role="tab" aria-selected="'+(tab===v)+'" class="'+(tab===v?"on":"")+'" onclick="hesokuriSetTab(\''+v+'\')">'+label+'</button>').join("")
++[["record","記録"],["history","履歴"],["stats","集計"]].map(([v,label])=>'<button type="button" role="tab" aria-selected="'+(tab===v)+'" class="seg-btn'+(tab===v?" on":"")+'" onclick="hesokuriSetTab(\''+v+'\')">'+label+'</button>').join("")
 +'</div>';
 h+='<div class="card budget-card"><div class="heso-top"><div class="heso-balbox"><p class="group-label mt-0">残高</p><p class="heso-bal">'+yen(hesokuriBalance())+'</p>'
 +'</div>'

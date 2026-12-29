@@ -91,7 +91,7 @@ function undoDeleteToast(items){
  if(__auditSuppressDialogs>0){__auditDialogSeen.push("undoDeleteToast");return}
  if(saveFailed||!items||!items.length)return;
  ui.lastDeleted=items;
- $("toast").innerHTML='<div class="toast undo-toast" role="status"><span>ゴミ箱へ移しました</span><button type="button" onclick="undoDelete()">取り消す</button></div>';
+ $("toast").innerHTML='<div class="toast undo-toast" role="status"><span>ゴミ箱へ移しました</span><button type="button" class="toast-undo" onclick="undoDelete()">取り消す</button></div>';
  if(celebrateTimer)clearTimeout(celebrateTimer);
  celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";ui.lastDeleted=null},3000);
 }

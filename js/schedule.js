@@ -88,7 +88,7 @@ function calendarHTML(selDate,cal){
   const ds=month+"-"+String(d).padStart(2,"0");
   const dow=parseD(ds).getDay();
   const hol=HOLIDAYS[ds];
-  h+='<button type="button" title="'+(hol||"")+'"'+(maxDate&&ds>maxDate?" disabled":"")+' class="'+(ds===selDate?"sel":"")+(ds===today()?" today":"")+(hol?" holiday":"")+" "+(dow===0?"sun":dow===6?"sat":"")+'" onclick="'+pickFn+"('"+ds+"')\">"+d+(hol?'<span class="holname">'+esc(hol)+"</span>":"")+"</button>";
+  h+='<button type="button" title="'+(hol||"")+'"'+(maxDate&&ds>maxDate?" disabled":"")+' class="cal-day-btn'+(ds===selDate?" sel":"")+(ds===today()?" today":"")+(hol?" holiday":"")+(dow===0?" sun":dow===6?" sat":"")+'" onclick="'+pickFn+"('"+ds+"')\">"+d+(hol?'<span class="holname">'+esc(hol)+"</span>":"")+"</button>";
  }
  return h+"</div>";
 }

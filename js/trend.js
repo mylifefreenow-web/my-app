@@ -45,7 +45,7 @@ function trendHTML(){
  if(goal===null)h+='<button class="btn full" onclick="go(\'settings\')">目標体重を入力する</button>';
  h+=weightTrendChart(wt,goal)+"</div></details>";
  /* 直近7日／30日 */
- h+='<div class="seg">'+[7,30].map(d=>'<button class="'+(n===d?"on":"")+'" onclick="ui.trendDays='+d+';render()">直近'+d+"日</button>").join("")+"</div>";
+ h+='<div class="seg">'+[7,30].map(d=>'<button class="seg-btn'+(n===d?" on":"")+'" onclick="ui.trendDays='+d+';render()">直近'+d+"日</button>").join("")+"</div>";
  /* findings */
  h+='<details class="acc" open><summary>傾向と対策</summary><div class="inner">'+helpBtn("trend--findings")+helpBox("trend--findings");
  h+=f.findings.length
@@ -85,7 +85,7 @@ function weightChart(){
  const fmt=ds=>ds.replace(/-/g,"/");
  let h=weightSummaryHTML();
  h+='<div class="seg margin-note">'+WEIGHT_PERIODS.map(x=>
-  '<button type="button" class="'+(x[0]===per[0]?"on":"")+'" onclick="ui.weightPeriod=\''+x[0]+'\';render()">'+x[1]+'</button>').join("")+"</div>";
+  '<button type="button" class="seg-btn'+(x[0]===per[0]?" on":"")+'" onclick="ui.weightPeriod=\''+x[0]+'\';render()">'+x[1]+'</button>').join("")+"</div>";
  h+='<p class="muted center-bold">'+fmt(from)+" 〜 "+fmt(to)+"</p>";
  if(!pts.length){
   h+='<p class="muted center-pad">'+per[3]+'の記録はありません。</p>';

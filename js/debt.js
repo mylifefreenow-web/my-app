@@ -465,8 +465,8 @@ function savingsHTML(){
   +'<div class="row-between-10">'
   +'<h2 class="h2 h2-m0">項目（'+items.length+'件）</h2>'
   +'<button type="button" class="btn" onclick="openSavingsAdd()">＋ 追加</button></div>'
-  +'<div class="segment"><button type="button" class="'+(d.sort==="updated"?"on":"")+'" onclick="setSavingsSort(\'updated\')">更新日順</button>'
-  +'<button type="button" class="'+(d.sort==="amount"?"on":"")+'" onclick="setSavingsSort(\'amount\')">金額順</button></div>';
+  +'<div class="segment"><button type="button" class="segment-btn'+(d.sort==="updated"?" on":"")+'" onclick="setSavingsSort(\'updated\')">更新日順</button>'
+  +'<button type="button" class="segment-btn'+(d.sort==="amount"?" on":"")+'" onclick="setSavingsSort(\'amount\')">金額順</button></div>';
  h+=items.length?items.map(item=>{
    const days=Math.floor((Date.parse(today())-Date.parse(item.updatedAt))/86400000);
    return '<div class="row rowtap row-compact" onclick="editSavingsItem(\''+item.id+'\')">'

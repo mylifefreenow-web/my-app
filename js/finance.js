@@ -166,7 +166,7 @@ function accountHistoryHTML(id){
  const periodLabel=period==="week"?"先週（"+dateLabel(fromDate)+"〜"+dateLabel(toDate)+"）":period==="3m"?"直近3ヶ月（"+dateLabel(fromDate)+"〜"+dateLabel(today())+"）":ym.replace("-","年")+"月"+(ym===today().slice(0,7)?"（今月）":"");
  const body='<p class="margin-4"><span class="bignum">'+yenHTML(balanceOf(id))+'</span></p>'
   +'<div class="seg" role="tablist" aria-label="期間">'
-  +[["week","先週"],["month","月ごと"],["3m","3ヶ月"]].map(x=>'<button type="button" class="'+(period===x[0]?"on":"")+'" aria-pressed="'+(period===x[0])+'" onclick="ui.finAccountPeriod=\''+x[0]+'\';render()">'+x[1]+'</button>').join("")
+  +[["week","先週"],["month","月ごと"],["3m","3ヶ月"]].map(x=>'<button type="button" class="seg-btn'+(period===x[0]?" on":"")+'" aria-pressed="'+(period===x[0])+'" onclick="ui.finAccountPeriod=\''+x[0]+'\';render()">'+x[1]+'</button>').join("")
   +'</div>'
   +(period==="month"?'<div class="btns align-center">'
   +'<button type="button" class="btn" aria-label="先月" onclick="ui.finAccountMonth=shiftMonth(ui.finAccountMonth||today().slice(0,7),-1);render()">◀ 先月</button>'
@@ -197,7 +197,7 @@ function categoryHistoryHTML(cid,type){
  const periodLabel=period==="week"?"先週（"+dateLabel(fromDate)+"〜"+dateLabel(toDate)+"）":period==="3m"?"直近3ヶ月（"+dateLabel(fromDate)+"〜"+dateLabel(today())+"）":ym.replace("-","年")+"月"+(ym===today().slice(0,7)?"（今月）":"");
  const body='<p class="margin-4"><span class="bignum">'+yenHTML(sum)+'</span></p>'
   +'<div class="seg" role="tablist" aria-label="期間">'
-  +[["week","先週"],["month","月ごと"],["3m","3ヶ月"]].map(x=>'<button type="button" class="'+(period===x[0]?"on":"")+'" aria-pressed="'+(period===x[0])+'" onclick="ui.finCatPeriod=\''+x[0]+'\';render()">'+x[1]+'</button>').join("")
+  +[["week","先週"],["month","月ごと"],["3m","3ヶ月"]].map(x=>'<button type="button" class="seg-btn'+(period===x[0]?" on":"")+'" aria-pressed="'+(period===x[0])+'" onclick="ui.finCatPeriod=\''+x[0]+'\';render()">'+x[1]+'</button>').join("")
   +'</div>'
   +(period==="month"?'<div class="btns align-center">'
    +'<button type="button" class="btn" aria-label="先月" onclick="ui.finCatMonth=shiftMonth(ui.finCatMonth||today().slice(0,7),-1);render()">◀ 先月</button>'
@@ -298,7 +298,7 @@ function finFormHTML(){
  if(step==="type"){
   h+='<section class="finsec"><div class="finsec-head">種類を選んでください</div>'
    +'<div class="segment fin-type">'+[["income","収入"],["expense","支出"],["transfer","振替"]]
-    .map(([id,name])=>'<button type="button" class="'+(f.type===id?"on":"")+'" onclick="setFinType(\''+id+"')\">"+name+"</button>").join("")+"</div>"
+    .map(([id,name])=>'<button type="button" class="segment-btn'+(f.type===id?" on":"")+'" onclick="setFinType(\''+id+"')\">"+name+"</button>").join("")+"</div>"
    +'<button type="button" class="btn full u-mt14"  onclick="ui.finFormOpen=false;ui.finToolsOpen=true;render();window.scrollTo(0,0)">レシート・チャージ</button></section>';
  }else if(step==="cat"){
   const rentCatsHidden=["家賃","管理費"].every(n=>{const c=data.expenseCats.find(x=>x.name===n);return !c||c.archived});

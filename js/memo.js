@@ -414,19 +414,19 @@ function noteEditorHTML(){
    +'<button class="btn" onclick="listDeleteChecked()"'+(locked?" disabled":"")+'>チェック済みを削除</button></div>';
  }else{
   h+='<div class="mm-rtbar">'
-   +'<button type="button" class="weight-800" onclick="document.getElementById(\'memo-img-file\').click()"'+(locked?" disabled":"")+'>画像を追加</button>'
-   +'<button type="button" onclick="memoFormat(\'bold\')"'+(locked?" disabled":"")+'><b>B</b></button>'
-   +'<button type="button" onclick="memoFormat(\'italic\')"'+(locked?" disabled":"")+'><i>I</i></button>'
-   +'<button type="button" onclick="memoFormat(\'underline\')"'+(locked?" disabled":"")+'><u>U</u></button>'
-   +'<button type="button" onclick="memoFormat(\'strikeThrough\')"'+(locked?" disabled":"")+'><s>S</s></button>'
+   +'<button type="button" class="mm-rt-btn weight-800" onclick="document.getElementById(\'memo-img-file\').click()"'+(locked?" disabled":"")+'>画像を追加</button>'
+   +'<button type="button" class="mm-rt-btn" onclick="memoFormat(\'bold\')"'+(locked?" disabled":"")+'><b>B</b></button>'
+   +'<button type="button" class="mm-rt-btn" onclick="memoFormat(\'italic\')"'+(locked?" disabled":"")+'><i>I</i></button>'
+   +'<button type="button" class="mm-rt-btn" onclick="memoFormat(\'underline\')"'+(locked?" disabled":"")+'><u>U</u></button>'
+   +'<button type="button" class="mm-rt-btn" onclick="memoFormat(\'strikeThrough\')"'+(locked?" disabled":"")+'><s>S</s></button>'
    +'<input type="color" value="#000000" title="文字色" onchange="memoFormat(\'foreColor\',this.value)"'+(locked?" disabled":"")+">"
    +'<select title="見出し" onchange="memoFormat(\'formatBlock\',this.value);this.value=\'p\'"'+(locked?" disabled":"")+'>'
    +'<option value="p">本文</option><option value="h1">見出し1</option><option value="h2">見出し2</option><option value="h3">見出し3</option></select>'
-   +'<button type="button" onclick="memoFormat(\'insertUnorderedList\')"'+(locked?" disabled":"")+'>箇条書き</button>'
-   +'<button type="button" onclick="memoFormat(\'insertOrderedList\')"'+(locked?" disabled":"")+'>番号</button>'
-   +'<button type="button" onclick="memoFormat(\'formatBlock\',\'blockquote\')"'+(locked?" disabled":"")+'>引用</button>'
-   +'<button type="button" onclick="memoLink()"'+(locked?" disabled":"")+'>リンク</button>'
-   +'<button type="button" onclick="memoFormat(\'unlink\')"'+(locked?" disabled":"")+'>解除</button>'
+   +'<button type="button" class="mm-rt-btn" onclick="memoFormat(\'insertUnorderedList\')"'+(locked?" disabled":"")+'>箇条書き</button>'
+   +'<button type="button" class="mm-rt-btn" onclick="memoFormat(\'insertOrderedList\')"'+(locked?" disabled":"")+'>番号</button>'
+   +'<button type="button" class="mm-rt-btn" onclick="memoFormat(\'formatBlock\',\'blockquote\')"'+(locked?" disabled":"")+'>引用</button>'
+   +'<button type="button" class="mm-rt-btn" onclick="memoLink()"'+(locked?" disabled":"")+'>リンク</button>'
+   +'<button type="button" class="mm-rt-btn" onclick="memoFormat(\'unlink\')"'+(locked?" disabled":"")+'>解除</button>'
    +'<input type="file" id="memo-img-file" accept="image/*" multiple class="hidden" onchange="memoAddImages(this)"></div>';
   h+='<div class="mm-rich" id="mm-rich" contenteditable="'+(!locked)+'" data-placeholder="ここに入力すると自動で保存されます" '
    +'oninput="memoBodyInput(this)" onpaste="memoPaste(event)">'+noteHtml(n)+"</div>"+memoImagesHTML(n);
