@@ -475,7 +475,7 @@ function skipBackupReminder(){
 function goBackup(){go("backup")}
 function globalSearch(q){
  const s=normJP(String(q||"").trim());if(s)markStageSave(14,32,46,94);
- if(!s)return{notes:[],schedules:[],transactions:[],contacts:[],todos:[],meals:[],exercises:[]};
+ if(!s)return{notes:[],schedules:[],transactions:[],contacts:[],todos:[],meals:[],exercises:[],vaults:[]};
  const hit=text=>normJP(text).includes(s);
  const notes=data.notes.filter(n=>noteVisible(n)&&hit((n.title||"")+" "+notePlainText(n)+" "+(n.tags||[]).map(t=>"#"+t).join(" "))).slice(0,20);
  const schedules=alive(data.schedules).filter(x=>hit((x.title||"")+" "+(x.memo||""))).slice(0,20);
@@ -487,7 +487,8 @@ function globalSearch(q){
  const todos=alive(data.todos).filter(t=>hit(t.text||"")).slice(0,20);
  const meals=alive(data.meals).filter(m=>hit(mealTypeName(m.type)+" "+(m.items||[]).map(i=>i.name).join(" ")+" "+m.date)).slice(0,20);
  const exercises=alive(data.exLogs).filter(e=>{const t=byId(data.exTypes,e.typeId);return hit((t?t.name:"")+" "+e.date)}).slice(0,20);
- return{notes,schedules,transactions,contacts,todos,meals,exercises};
+ const vaults=(typeof _vaultItems!=="undefined"&&_vaultItems?_vaultItems:[]).filter(x=>!x.deletedAt&&hit((x.service||"")+" "+(x.userId||"")+" "+(x.cat||"")+" "+(x.url||"")+" "+(x.folder||"")+" "+(x.tags||[]).join(" ")+" "+(x.memo||"")+" "+(x.fields||[]).map(f=>f.label).join(" "))).slice(0,20);
+ return{notes,schedules,transactions,contacts,todos,meals,exercises,vaults};
 }
 function searchResultsHTML(){
  const q=String(ui.searchQuery||"").trim();
@@ -507,12 +508,14 @@ function searchResultsHTML(){
  if(kind!=="all"&&kind!=="memotodo")r.todos=[];
  if(kind!=="all"&&kind!=="meal")r.meals=[];
  if(kind!=="all"&&kind!=="exercise")r.exercises=[];
+ if(kind!=="all"&&kind!=="vault")r.vaults=[];
  r.notes=r.notes.filter(n=>inPeriod(n.due||""));
  r.schedules=r.schedules.filter(x=>inPeriod(x.date));
  r.transactions=r.transactions.filter(t=>inPeriod(t.date));
  r.todos=r.todos.filter(t=>inPeriod(t.due||""));r.meals=r.meals.filter(m=>inPeriod(m.date));r.exercises=r.exercises.filter(e=>inPeriod(e.date));
- if(period!=="all")r.contacts=[];
- const total=r.notes.length+r.schedules.length+r.transactions.length+r.contacts.length+r.todos.length+r.meals.length+r.exercises.length;
+ if(period!=="all"){r.contacts=[];r.vaults=[]}
+ if(kind==="vault"&&(typeof _vaultItems==="undefined"||!_vaultItems))return '<div class="card"><h2 class="h2">パスワード（ロック中）</h2><button type="button" class="row" onclick="go(\'vault\')"><span class="grow u-tal"><b>開錠すると検索できます</b><small>パスワード画面へ</small></span><span class="chev">›</span></button></div>';
+ const total=r.notes.length+r.schedules.length+r.transactions.length+r.contacts.length+r.todos.length+r.meals.length+r.exercises.length+r.vaults.length;
  if(!total)return emptyHTML("「"+esc(q)+"」は見つかりませんでした。");
  const row=(icon,title,sub,kind,id)=>'<button type="button" class="row" onclick="goSearchResult(\''+kind+"','"+id+'\')">'
   +'<span class="grow u-tal" ><b>'+esc(title)+"</b><small>"+esc(sub)+'</small></span><span class="chev">›</span></button>';
@@ -535,6 +538,8 @@ function searchResultsHTML(){
   +r.meals.map(m=>row("🍚",mealTypeName(m.type)+" "+num(mealKcalOf(m))+"kcal",dateLabel(m.date)+"・"+(m.items||[]).map(i=>i.name).join("・"),"meal",m.id)).join("")+"</div>";
  if(r.exercises.length)h+='<div class="card"><h2 class="h2">運動（'+r.exercises.length+'件）</h2>'
   +r.exercises.map(e=>{const t=byId(data.exTypes,e.typeId);return row("🏃",t?t.name:"運動",dateLabel(e.date)+"・"+num(e.kcal||0)+"kcal","exercise",e.id)}).join("")+"</div>";
+ if(r.vaults.length)h+='<div class="card"><h2 class="h2">パスワード（'+r.vaults.length+'件）</h2>'
+  +r.vaults.map(x=>row("🔑",x.service||"無題",(x.cat||"")+(x.folder?"・"+x.folder:""),"vault",x.id)).join("")+"</div>";
  return h;
 }
 function renderSearchResults(){const el=$("search-results");if(el)el.innerHTML=searchResultsHTML()}

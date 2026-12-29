@@ -1868,6 +1868,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v856: 概要のフォルダ全体展開／メモ全体展開判定 */
   if(typeof mmToggleAllFolders!=='function'||typeof mmToggleAllMemos!=='function'||typeof mmExpandSectionHTML!=='function'||!String(memoHTML).includes('mmExpandSectionHTML("フォルダ"')||!String(memoHTML).includes('"memo")')||!String(mmRowHTML).includes('mm2-excerpt-full')||!__cssFlat.includes('.mm2-expand-all-btn{flex:none;min-height:44px'))
    fails.push('メモ帳 v856判定: 概要のフォルダ全体展開／メモ全体展開（全部展開ボタン・本文全体表示）がない作り');
+  /* v857: 横断検索にパスワード項目（開錠中のみ・パスワード値自体は検索対象外）判定 */
+  if(!String(searchHTML).includes('["vault","パスワード"]')||!String(globalSearch).includes('_vaultItems')||!String(searchResultsHTML).includes('パスワード（')||!String(goSearchResult).includes('kind==="vault"'))
+   fails.push('横断検索 v857判定: 種類にパスワード／開錠中の保管庫検索／結果表示／遷移が揃っていない作り');
   /* v822: 専用設定ページ左揃え判定（共通ボタンの中央寄せが残らない） */
   if(!__cssFlat.includes('.mm2-edit-menu-item{width:100%;min-height:52px;justify-content:flex-start;text-align:left}')||!__cssFlat.includes('.mm2-settings.btn{justify-content:flex-start;text-align:left}')||!String(mmSettingsHTML).includes('mm2-settings'))
    fails.push('メモ帳 設定左揃え判定: 専用設定ページの項目が左揃えでない作り');

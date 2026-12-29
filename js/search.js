@@ -66,10 +66,10 @@ function timelineHTML(){
  return h;
 }
 function searchHTML(){
- return appHeadHTML({title:"🔍 横断検索",sub:"メモ・予定・お金・連絡帳・Todo"})
+ return appHeadHTML({title:"🔍 横断検索",sub:"メモ・予定・お金・連絡帳・パスワード・Todo"})
   +'<div class="card"><h2 class="h2">探す言葉'+helpBtn("globalSearch")+"</h2>"+helpBox("globalSearch")
   +'<input type="text" id="global-search" aria-label="探す言葉" placeholder="例：タバコ、病院、牛乳" value="'+esc(ui.searchQuery||"")+'" oninput="ui.searchQuery=this.value;renderSearchResults()">'
-  +'<label>種類<select onchange="ui.searchKind=this.value;render()">'+[["all","全部"],["memotodo","メモ"],["schedule","予定"],["meal","食事"],["exercise","運動"],["transaction","お金"],["contact","連絡帳"]].map(([id,name])=>'<option value="'+id+'"'+((ui.searchKind||"all")===id?" selected":"")+'>'+name+"</option>").join("")+"</select></label>"
+  +'<label>種類<select onchange="ui.searchKind=this.value;render()">'+[["all","全部"],["memotodo","メモ"],["schedule","予定"],["meal","食事"],["exercise","運動"],["transaction","お金"],["contact","連絡帳"],["vault","パスワード"]].map(([id,name])=>'<option value="'+id+'"'+((ui.searchKind||"all")===id?" selected":"")+'>'+name+"</option>").join("")+"</select></label>"
   +'<label>期間<select onchange="ui.searchPeriod=this.value;render()">'+[["all","期間：全部"],["week","今週"],["month","今月"],["3month","3ヶ月"],["half","半年"],["year","今年"]].map(([id,name])=>'<option value="'+id+'"'+((ui.searchPeriod||"all")===id?" selected":"")+'>'+name+"</option>").join("")+"</select></label></div>"
   +'<div id="search-results">'+searchResultsHTML()+"</div>";
 }
@@ -79,6 +79,7 @@ function goSearchResult(kind,id){
  else if(kind==="transaction")editFin(id);
  else if(kind==="contact")editContact(id);
  else if(kind==="todo")editTodo(id);
+ else if(kind==="vault")go("vault");
 }
 
 /* ---------- v5.6.0: 弁当提案・引き落とし・前日お知らせ・睡眠 ---------- */
