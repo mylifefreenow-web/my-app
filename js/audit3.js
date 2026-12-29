@@ -107,8 +107,8 @@ function errorLogHTML(){
 }
 /* museの週間リセット：appは2026年12月30日0:45、webは12月28日22:36を基準に自動で進む */
 function weeklyResetBase(kind){try{if(kind!=="web"&&!localStorage.getItem(KEY+"-weekly-app-v2")){localStorage.setItem(KEY+"-weekly-app",new Date(2026,11,30,0,45,0).toISOString());localStorage.setItem(KEY+"-weekly-app-v2","1")}const v=localStorage.getItem(KEY+"-weekly-"+kind);if(v)return new Date(v).getTime()}catch(e){}return kind==="web"?new Date(2026,11,28,22,36,0).getTime():new Date(2026,11,30,0,45,0).getTime()}
-function editWeeklyReset(kind){const cur=new Date(weeklyResetBase(kind));const v=prompt((kind==="web"?"web版":"アプリ版")+"の週間リセット日時（例 2026-12-28 22:36）",cur.getFullYear()+"-"+String(cur.getMonth()+1).padStart(2,"0")+"-"+String(cur.getDate()).padStart(2,"0")+" "+String(cur.getHours()).padStart(2,"0")+":"+String(cur.getMinutes()).padStart(2,"0"));if(!v)return;const d=new Date(v.replace(" ","T"));if(isNaN(d)){alert("日時を確認してください");return}try{localStorage.setItem(KEY+"-weekly-"+kind,d.toISOString())}catch(e){}render()}
-function pasteWeeklyReset(kind){const v=prompt("週間リセットの文を貼ってね");if(!v)return;const m=v.match(/(\d{1,2})月(\d{1,2})日\s*(\d{1,2}):(\d{2})/);if(!m){alert("日時が見つかりません");return}const d=new Date(new Date().getFullYear(),Number(m[1])-1,Number(m[2]),Number(m[3]),Number(m[4]));try{localStorage.setItem(KEY+"-weekly-"+kind,d.toISOString());const pm=v.match(/(\d+)%使用/);if(pm)localStorage.setItem(KEY+"-weekly-"+kind+"-used",pm[1])}catch(e){}render()}
+function editWeeklyReset(kind){const cur=new Date(weeklyResetBase(kind));const curStr=cur.getFullYear()+"-"+String(cur.getMonth()+1).padStart(2,"0")+"-"+String(cur.getDate()).padStart(2,"0")+" "+String(cur.getHours()).padStart(2,"0")+":"+String(cur.getMinutes()).padStart(2,"0");openTextPrompt({title:(kind==="web"?"web版":"アプリ版")+"の週間リセット日時",fields:[{id:"v",label:"日時（例 2026-12-28 22:36）",value:curStr}]},vals=>{if(!vals){render();return}const d=new Date((vals.v||"").trim().replace(" ","T"));if(isNaN(d)){warnToast("日時を確認してください");render();return}try{localStorage.setItem(KEY+"-weekly-"+kind,d.toISOString())}catch(e){}render()})}
+function pasteWeeklyReset(kind){openTextPrompt({title:"週間リセットの文を貼ってね",submitLabel:"読み取る",fields:[{id:"v",label:"貼り付け",type:"textarea"}]},vals=>{if(!vals){render();return}const v=vals.v||"";const m=v.match(/(\d{1,2})月(\d{1,2})日\s*(\d{1,2}):(\d{2})/);if(!m){warnToast("日時が見つかりません");render();return}const d=new Date(new Date().getFullYear(),Number(m[1])-1,Number(m[2]),Number(m[3]),Number(m[4]));try{localStorage.setItem(KEY+"-weekly-"+kind,d.toISOString());const pm=v.match(/(\d+)%使用/);if(pm)localStorage.setItem(KEY+"-weekly-"+kind+"-used",pm[1])}catch(e){}render()})}
 function weeklyResetNext(nowMs,kind){
  const base=weeklyResetBase(kind||"app");
  const week=7*24*60*60*1000;
@@ -144,7 +144,7 @@ function csvTestParse(text){
  return rows.map(a=>Object.fromEntries(heads.map((h,i)=>[h,String(a[i]??"").trim()])));
 }
 function csvTestNum(v){const n=Number(String(v??"").replace(/[,\s円]/g,""));return Number.isFinite(n)?Math.round(n):0}
-function csvTestRead(input,type){const f=input&&input.files&&input.files[0];if(!f)return;f.text().then(text=>{const rows=csvTestParse(text);if(!rows.length){alert("CSVを読み込めませんでした");return}csvTestFiles[type]={name:f.name,rows};csvTestFiles.result=null;toast((type==="bank"?"銀行":"PayPay")+"CSVを読み込みました（MY LIFEには登録していません）");render()}).catch(()=>alert("CSVの読み込みに失敗しました"))}
+function csvTestRead(input,type){const f=input&&input.files&&input.files[0];if(!f)return;f.text().then(text=>{const rows=csvTestParse(text);if(!rows.length){warnToast("CSVを読み込めませんでした");return}csvTestFiles[type]={name:f.name,rows};csvTestFiles.result=null;toast((type==="bank"?"銀行":"PayPay")+"CSVを読み込みました（MY LIFEには登録していません）");render()}).catch(()=>warnToast("CSVの読み込みに失敗しました"))}
 function clearCsvTest(type){csvTestFiles[type]=null;csvTestFiles.result=null;toast("読み込んだCSVを画面から消しました");render()}
 function clearImageAudit(type){imageAudit[type]=null;imageAudit.candidates=[];imageAudit.busy=false;imageAudit.status="";toast("読み込んだ画像を画面から消しました");render()}
 function csvTestSummary(type){const pack=csvTestFiles[type];if(!pack)return "";const rows=pack.rows;const dateKey=type==="bank"?"日付":"取引日";const dates=rows.map(r=>r[dateKey]).filter(Boolean).sort();const out=rows.reduce((s,r)=>s+csvTestNum(r["出金金額"]),0);const inc=rows.reduce((s,r)=>s+csvTestNum(r["入金金額"]),0);const dup=rows.length-new Set(rows.map(r=>JSON.stringify(r))).size;let extra="";
@@ -161,7 +161,7 @@ function imageAuditLoad(input,type){const f=input&&input.files&&input.files[0];i
 async function imageAuditEnsureOCR(){if(window.Tesseract)return;if(navigator.onLine===false)throw new Error("オフラインのためOCRエンジンを読み込めません");for(const src of ["https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js","https://unpkg.com/tesseract.js@5/dist/tesseract.min.js"]){try{await new Promise((resolve,reject)=>{const sc=document.createElement("script");sc.src=src;const t=setTimeout(()=>reject(new Error("timeout")),15000);sc.onload=()=>{clearTimeout(t);window.Tesseract?resolve():reject(new Error("no-engine"))};sc.onerror=()=>{clearTimeout(t);reject(new Error("load"))};document.head.appendChild(sc)});return}catch(e){}}throw new Error("OCRエンジンを読み込めませんでした。通信を確認してください")} /* v870 */
 function imageAuditRun(type){const pack=imageAudit[type];if(!pack||imageAudit.busy)return;imageAudit.busy=true;imageAudit.status="画像を認識しています。少しお待ちください。";render();imageAuditEnsureOCR().then(()=>Tesseract.recognize(pack.url,"jpn+eng",{logger:m=>{if(m.status)imageAudit.status=m.status+(m.progress?" "+Math.round(m.progress*100)+"%":"")}})).then(({data})=>{const lines=String(data.text||"").split(/\n/).map(x=>x.trim()).filter(Boolean);const out=[];for(const line of lines){const dm=line.match(/(20\d{2}[\/\-.年]\d{1,2}[\/\-.月]\d{1,2}|\d{1,2}[\/\-.月]\d{1,2})/);const am=[...line.matchAll(/[¥￥]?\s*([0-9０-９][0-9０-９,，]*)\s*円?/g)];if(!dm||!am.length)continue;let ds=dm[1].replace(/[年月]/g,"/").replace(/日/g,"").replace(/\./g,"/");if(/^\d{1,2}[\/\-]/.test(ds))ds=new Date().getFullYear()+"/"+ds;ds=ds.replace(/-/g,"/").replace(/\//g,"-");const amount=Number(am[am.length-1][1].replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[，,]/g,""));if(!amount)continue;const lower=line.toLowerCase();const kind=type==="paypay"&&(lower.includes("受け取")||lower.includes("入金"))?"income":type==="bank"&&(lower.includes("paypay")||lower.includes("フリカエ"))?"transfer":"expense";out.push({date:ds,amount,kind,memo:line,source:type})}imageAudit.candidates=out;imageAudit.busy=false;imageAudit.status="画像を確認しました。候補を確認してください。";render()}).catch(e=>{imageAudit.busy=false;imageAudit.status="認識できませんでした。画像を確認するか手入力してください。";render()})}
 function isDuplicateTx(rec){return alive(data.transactions).some(t=>t.date===rec.date&&Number(t.amount)===Number(rec.amount)&&t.accountId===rec.accountId&&t.type===rec.type)}
-function imageAuditAdd(i){const c=imageAudit.candidates[i];if(!c)return;const date=document.getElementById("ia-date-"+i)?.value||c.date;const amount=parseAmt(document.getElementById("ia-amt-"+i)?.value||c.amount);const kind=document.getElementById("ia-kind-"+i)?.value||c.kind;const source=c.source;if(!amount||amount<0){alert("金額を確認してください");return}const sourceId=source==="bank"?"bank":"paypay";let rec;if(kind==="transfer"){rec={type:"transfer",date,amount,categoryId:"",accountId:source==="bank"?"bank":"paypay",toAccountId:source==="bank"?"paypay":"bank",memo:c.memo||"画像確認による振替",split:null,deletedAt:null}}else{rec={type:kind,date,amount,categoryId:kind==="income"?(data.incomeCats[0]?.id||""):(data.expenseCats[0]?.id||""),accountId:source==="bank"?"bank":"paypay",toAccountId:"",memo:c.memo||"画像確認による取引",split:null,deletedAt:null}};if(!validateTxBalance(rec,"",{ctx:"image"}))return;const exists=isDuplicateTx(rec);if(exists){alert("同じ日付・金額・口座・種別の取引が既にあります。二重登録を防止しました。");return}data.transactions.push({id:uid(),...rec});save();imageAudit.candidates.splice(i,1);imageAudit.status="MY LIFEへ反映しました。";toast("画像確認の取引を登録しました");render()}
+function imageAuditAdd(i){const c=imageAudit.candidates[i];if(!c)return;const date=document.getElementById("ia-date-"+i)?.value||c.date;const amount=parseAmt(document.getElementById("ia-amt-"+i)?.value||c.amount);const kind=document.getElementById("ia-kind-"+i)?.value||c.kind;const source=c.source;if(!amount||amount<0){warnToast("金額を確認してください");return}const sourceId=source==="bank"?"bank":"paypay";let rec;if(kind==="transfer"){rec={type:"transfer",date,amount,categoryId:"",accountId:source==="bank"?"bank":"paypay",toAccountId:source==="bank"?"paypay":"bank",memo:c.memo||"画像確認による振替",split:null,deletedAt:null}}else{rec={type:kind,date,amount,categoryId:kind==="income"?(data.incomeCats[0]?.id||""):(data.expenseCats[0]?.id||""),accountId:source==="bank"?"bank":"paypay",toAccountId:"",memo:c.memo||"画像確認による取引",split:null,deletedAt:null}};if(!validateTxBalance(rec,"",{ctx:"image"}))return;const exists=isDuplicateTx(rec);if(exists){warnToast("同じ日付・金額・口座・種別の取引が既にあります。二重登録を防止しました。");return}data.transactions.push({id:uid(),...rec});save();imageAudit.candidates.splice(i,1);imageAudit.status="MY LIFEへ反映しました。";toast("画像確認の取引を登録しました");render()}
 function imageAuditHTML(){let h='<details class="acc"><summary>画像で確認（CSV不要・MY LIFE内照合）</summary><div class="inner"><p class="muted">銀行・PayPayのスクリーンショットを選び、MY LIFEにない取引だけ候補表示します。画像は一時利用で保存せず、登録前に必ず確認します。</p>';h+='<label class="field"><span>銀行のスクリーンショット</span><input type="file" accept="image/*" onchange="imageAuditLoad(this,\'bank\')"></label>';h+=imageAudit.bank?'<img class="image-audit-preview" src="'+imageAudit.bank.url+'" alt="銀行画像プレビュー"><button type="button" class="btn full" onclick="clearImageAudit(\'bank\')">銀行画像を消す</button>':'';h+='<label class="field"><span>PayPayのスクリーンショット</span><input type="file" accept="image/*" onchange="imageAuditLoad(this,\'paypay\')"></label>';h+=imageAudit.paypay?'<img class="image-audit-preview" src="'+imageAudit.paypay.url+'" alt="PayPay画像プレビュー"><button type="button" class="btn full" onclick="clearImageAudit(\'paypay\')">PayPay画像を消す</button>':'';if(imageAudit.bank)h+='<button class="btn full" onclick="imageAuditRun(\'bank\')">銀行画像を認識</button>';if(imageAudit.paypay)h+='<button class="btn full" onclick="imageAuditRun(\'paypay\')">PayPay画像を認識</button>';if(imageAudit.status)h+='<p class="csvtest-result">'+esc(imageAudit.status)+'</p>';if(imageAudit.candidates.length){h+='<p class="muted">認識候補 '+imageAudit.candidates.length+'件。内容を確認してから登録してください。</p>';h+=imageAudit.candidates.map((c,i)=>'<div class="csvtest-result"><label class="field"><span>日付</span><input type="date" id="ia-date-'+i+'" value="'+esc(c.date)+'"></label><label class="field"><span>金額</span><input type="number" id="ia-amt-'+i+'" value="'+c.amount+'"></label><label class="field"><span>種別</span><select id="ia-kind-'+i+'"><option value="expense"'+(c.kind==="expense"?" selected":"")+'>支出</option><option value="income"'+(c.kind==="income"?" selected":"")+'>収入</option><option value="transfer"'+(c.kind==="transfer"?" selected":"")+'>振替</option></select></label><small>'+esc(c.memo)+'</small><button class="btn primary full" onclick="imageAuditAdd('+i+')">確認してMY LIFEへ反映</button></div>').join("")}return h+'</div></details>'}
 
 const NOTIFY_CATS=[["schedule","予定"],["meal","食事"],["water","水"],["weight","体重"],["exercise","運動"],["money","お金"],["memo","メモ"],["contacts","連絡帳"]];
@@ -612,9 +612,9 @@ function saveProfileAndWeight(){
  const wEl=$("pf-weight");
  if(wEl&&String(wEl.value).trim()!==""){
   const v=parseWeightValue(wEl.value);
-  if(!v||v<20||v>300){alert("体重を正しく入力してください");return}
+  if(!v||v<20||v>300){warnToast("体重を正しく入力してください");return}
   const dateEl=$("pf-weight-date");const date=dateEl?dateEl.value:today();
-  if(!validWeightDate(date)){alert("日付を正しく選んでください。未来の日付は記録できません。");return}
+  if(!validWeightDate(date)){warnToast("日付を正しく選んでください。未来の日付は記録できません。");return}
   const ex=data.weights.find(x=>x.date===date);
   if(ex)ex.kg=v;else data.weights.push({id:uid(),date,kg:v});
   data.weights.sort((a,b)=>a.date.localeCompare(b.date));
@@ -655,13 +655,13 @@ async function restoreFromIDB(){
   const t=all["__data__"];
   if(typeof t==="string"&&t){
    data=normalizeData(JSON.parse(t));ensureFields();
-   if(save()===false){alert("復旧後の保存に失敗しました");return}
+   if(save()===false){warnToast("復旧後の保存に失敗しました");return}
    render();toast("IndexedDBから復旧しました");
-  }else alert("復旧データがありません");
+  }else warnToast("復旧データがありません");
  }catch(e){
   const msg=((e&&e.message)||e||"不明なエラー");
   try{logAppError("復旧","IndexedDBからの復旧に失敗しました："+msg)}catch(_){}
-  alert("IndexedDBからの復旧に失敗しました\n"+msg+"\n現在のデータはそのままです。");
+  warnToast("IndexedDBからの復旧に失敗しました\n"+msg+"\n現在のデータはそのままです。");
  }
 }
 async function deleteAll(){const n=alive(data.transactions).length+alive(data.meals).length+alive(data.exLogs).length+alive(data.schedules).length+alive(data.notes).length+alive(data.todos).length+alive(data.contacts).length+alive(data.weights).length+Object.keys(data.water||{}).length+alive(data.debt.payments).length+alive(data.savings.items).length+alive(data.debits).length;if(!cfm("すべての記録（約"+n+"件）を完全に削除しますか？元に戻せません。",()=>deleteAll()))return;
@@ -682,7 +682,7 @@ async function deleteAll(){const n=alive(data.transactions).length+alive(data.me
   const msg=((e&&e.message)||e||"不明なエラー");
   try{logAppError("初期化","IndexedDBの削除に失敗しました："+msg)}catch(_){}
   render();
-  alert("IndexedDBの削除に失敗しました\n"+msg+"\n本体の記録は削除しましたが、IndexedDBに古いデータが残っている可能性があります。復旧ボタンは押さず、もう一度初期化を試してください。");
+  warnToast("IndexedDBの削除に失敗しました\n"+msg+"\n本体の記録は削除しましたが、IndexedDBに古いデータが残っている可能性があります。復旧ボタンは押さず、もう一度初期化を試してください。");
   return;
  }
  toast("すべて削除しました");render()}
@@ -947,7 +947,7 @@ function backupHash(d){
 }
 /* v883: applyCustomHolidaysはjs/core.jsへ移動（起動時に使うため） */
 function addCustomHoliday(){const d=document.getElementById("ch-date").value;const n=document.getElementById("ch-name").value.trim();
- const r=document.getElementById("ch-repeat").checked;if(!d||!n){alert("日付と祝日名を入れてください");return}
+ const r=document.getElementById("ch-repeat").checked;if(!d||!n){warnToast("日付と祝日名を入れてください");return}
  (data.customHolidays=data.customHolidays||[]).push({date:d,name:n,repeat:r});applyCustomHolidays();save();toast("カスタム祝日を追加しました");render()}
 function delCustomHoliday(i){data.customHolidays.splice(i,1);save();toast("削除しました（再起動で反映）");render()}
 function customHolidayHTML(){const dec=new Date().getMonth()===11;

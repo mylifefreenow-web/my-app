@@ -449,26 +449,47 @@ function masterUsed(kind,id){
  if(kind==="schedCats")return alive(data.schedules).some(s=>s.catId===id);
  return false;
 }
+function masterFields(kind,item){
+ const fields=[{id:"name",label:"名前",value:item?item.name:"",placeholder:"名前を入力してください"}];
+ if(kind==="foods"){
+  fields.push({id:"kcal",label:"カロリー（kcal）",value:item?item.kcal:"100",type:"text",inputmode:"decimal"});
+  fields.push({id:"unit",label:"単位（例：1個）",value:item?(item.unit||"1個"):"1個"});
+  fields.push({id:"group",label:"グループ",type:"select",value:item?(item.group||"食べ物"):"食べ物",options:[["食べ物","食べ物"],["飲み物","飲み物"],["その他","その他"]]});
+ }
+ if(kind==="exTypes"){
+  if(!item)fields.push({id:"kind",label:"種類",type:"select",value:"cardio",options:[["cardio","有酸素"],["strength","筋トレ"]]});
+  fields.push({id:"met",label:"メッツ（運動の強さ）",value:item?item.met:"3",type:"text",inputmode:"decimal"});
+  fields.push({id:"part",label:"部位（筋トレの時）",value:item?(item.part||""):""});
+ }
+ if(kind==="schedCats"){
+  fields.push({id:"countdown",label:"カウントダウンに表示",type:"select",value:item&&item.countdown?"yes":"no",options:[["yes","表示する"],["no","表示しない"]]});
+ }
+ return fields;
+}
 function addMaster(kind){
- const name=prompt("名前を入力してください");if(!name)return;
- const base={id:uid(),name,icon:kind==="expenseCats"&&name.trim()==="タバコ"?"🚬":"⭐",color:"#3d9dbd",archived:false};
- if(kind==="foods"){const kcal=Number(prompt("カロリー（kcal）","100"))||0;const unit=prompt("単位（例：1個）","1個")||"1個";
-  const group=prompt("グループ（食べ物／飲み物／その他）","食べ物")||"食べ物";Object.assign(base,{kcal,unit,group})}
- if(kind==="exTypes"){const k=confirm("有酸素ですか？ OK：有酸素／キャンセル：筋トレ")?"cardio":"strength";
-  const met=Number(prompt("メッツ（運動の強さ）","3"))||3;Object.assign(base,{kind:k,met,part:k==="strength"?(prompt("部位","")||""):""})}
- if(kind==="schedCats")base.countdown=confirm("カウントダウンに表示しますか？");
- if(kind==="mealSets")base.items=[];
- masterArray(kind).push(base);save();render();
+ openTextPrompt({title:"項目を追加",submitLabel:"追加する",fields:masterFields(kind,null)},vals=>{
+  if(!vals){render();return}
+  const name=(vals.name||"").trim();if(!name){warnToast("名前を入力してください");render();return}
+  const base={id:uid(),name,icon:kind==="expenseCats"&&name==="タバコ"?"🚬":"⭐",color:"#3d9dbd",archived:false};
+  if(kind==="foods")Object.assign(base,{kcal:Number(vals.kcal)||0,unit:vals.unit||"1個",group:vals.group||"食べ物"});
+  if(kind==="exTypes")Object.assign(base,{kind:vals.kind==="strength"?"strength":"cardio",met:Number(vals.met)||3,part:vals.kind==="strength"?(vals.part||""):""});
+  if(kind==="schedCats")base.countdown=vals.countdown==="yes";
+  if(kind==="mealSets")base.items=[];
+  masterArray(kind).push(base);save();render();
+ });
 }
 function editMaster(kind,id){
- const item=byId(masterArray(kind),id);
- const name=prompt("名前",item.name);if(name===null)return;item.name=name;
- if(kind==="expenseCats"&&name.trim()==="タバコ"&&["","⭐","⭐️","★","☆"].includes(String(item.icon||"").trim()))item.icon="🚬";
- if(kind==="foods"){item.kcal=Number(prompt("カロリー（kcal）",item.kcal))||item.kcal;item.unit=prompt("単位",item.unit)||item.unit;
-  item.group=prompt("グループ（食べ物／飲み物／その他）",item.group||"食べ物")||item.group||"食べ物"}
- if(kind==="exTypes"){item.met=Number(prompt("メッツ",item.met))||item.met;if(item.kind==="strength")item.part=prompt("部位",item.part)||item.part}
- if(kind==="schedCats")item.countdown=confirm("カウントダウンに表示しますか？");
- save();render();
+ const item=byId(masterArray(kind),id);if(!item)return;
+ openTextPrompt({title:"項目を編集",fields:masterFields(kind,item)},vals=>{
+  if(!vals){render();return}
+  const name=(vals.name||"").trim();if(!name){warnToast("名前を入力してください");render();return}
+  item.name=name;
+  if(kind==="expenseCats"&&name==="タバコ"&&["","⭐","⭐️","★","☆"].includes(String(item.icon||"").trim()))item.icon="🚬";
+  if(kind==="foods"){item.kcal=Number(vals.kcal)||item.kcal;item.unit=vals.unit||item.unit;item.group=vals.group||item.group||"食べ物"}
+  if(kind==="exTypes"){item.met=Number(vals.met)||item.met;if(item.kind==="strength")item.part=vals.part||item.part}
+  if(kind==="schedCats")item.countdown=vals.countdown==="yes";
+  save();render();
+ });
 }
 function toggleArchive(kind,id){const i=byId(masterArray(kind),id);
  if(kind==="accounts"&&!i.archived&&alive(data.transactions).some(t=>t.accountId===id||t.toAccountId===id)){warnToast("記録が残っている口座はアーカイブできません");return}

@@ -508,25 +508,40 @@ function editFin(id){
 }
 function deleteFin(){const t=ui.finForm&&byId(data.transactions,ui.finForm.id);if(!t)return;if(!confirmDelete(txDeleteLabel(t),"金額・カテゴリ・口座の記録が消えます",undefined,()=>deleteFin()))return;t.deletedAt=new Date().toISOString();ui.finForm=null;ui.finFormOpen=false;markStage(59,68);save();render();undoDeleteToast([{coll:"transactions",id:t.id}])}
 function quickCharge(){
- const v=prompt("PayPayにいくらチャージしましたか？（円）\n銀行口座 → PayPay の振替として記録します");
- const amount=Math.round(parseAmt(v));if(!amount||amount<=0)return;
- const rec={type:"transfer",date:today(),amount,categoryId:"",accountId:"bank",toAccountId:"paypay",memo:"PayPay手動チャージ",split:null};
- if(!validateTxBalance(rec))return;
- data.transactions.push({id:uid(),...rec,deletedAt:null});
- markStage(56,60);save();celebrate("チャージを記録しました");render();
+ openTextPrompt({title:"PayPayチャージ",submitLabel:"記録する",fields:[{id:"amount",label:"いくらチャージしましたか？（円）銀行口座 → PayPay の振替として記録します",type:"text",inputmode:"decimal",placeholder:"例：3000"}]},vals=>{
+  if(!vals)return;
+  const amount=Math.round(parseAmt(vals.amount));if(!amount||amount<=0){warnToast("金額を確認してください");render();return}
+  const rec={type:"transfer",date:today(),amount,categoryId:"",accountId:"bank",toAccountId:"paypay",memo:"PayPay手動チャージ",split:null};
+  if(!validateTxBalance(rec)){render();return}
+  data.transactions.push({id:uid(),...rec,deletedAt:null});
+  markStage(56,60);save();celebrate("チャージを記録しました");render();
+ });
 }
 function quickFriend(dir){
- const name=prompt(dir>0?"誰から受け取りましたか？（任意）":"誰に送りましたか？（任意）")||"";
- const v=prompt("いくらですか？（円）");const amount=Math.round(parseAmt(v));if(!amount||amount<=0)return;
+ openTextPrompt({title:dir>0?"PayPay受け取り":"PayPay送金",submitLabel:"記録する",fields:[
+  {id:"name",label:dir>0?"誰から受け取りましたか？（任意）":"誰に送りましたか？（任意）"},
+  {id:"amount",label:"いくらですか？（円）",type:"text",inputmode:"decimal",placeholder:"例：1000"}]},vals=>{
+  if(!vals){render();return}
+  const name=(vals.name||"").trim();
+  const amount=Math.round(parseAmt(vals.amount));
+  if(!amount||amount<=0){warnToast("金額を確認してください");render();return}
+  if(dir<0&&balanceOf("paypay")<amount){
+   const shortage=amount-balanceOf("paypay");
+   if(balanceOf("bank")<shortage){toast("PayPay残高が足りません。先にチャージしてください。");render();return}
+   const msg="PayPay残高が"+yen(shortage)+"足りません。\n銀行口座から"+yen(shortage)+"チャージして送りますか？";
+   if(!cfm(msg,()=>quickFriendFinish(dir,name,amount,shortage))){render();return}
+   quickFriendFinish(dir,name,amount,shortage);return;
+  }
+  quickFriendFinish(dir,name,amount,0);
+ });
+}
+function quickFriendFinish(dir,name,amount,shortage){
  const cat=dir>0?(data.incomeCats.find(c=>c.name==="その他")||data.incomeCats[0]):(data.expenseCats.find(c=>c.name==="その他")||data.expenseCats[0]);
  const rec={type:dir>0?"income":"expense",date:today(),amount,categoryId:cat.id,accountId:"paypay",toAccountId:"",memo:(dir>0?"友達からPayPay送金":"友達へPayPay送金")+(name?"（"+name+"）":""),split:null};
- if(dir<0&&balanceOf("paypay")<amount){
-  const shortage=amount-balanceOf("paypay");
-  if(balanceOf("bank")<shortage){toast("PayPay残高が足りません。先にチャージしてください。");return}
-  if(!confirm("PayPay残高が"+yen(shortage)+"足りません。\n銀行口座から"+yen(shortage)+"チャージして送りますか？"))return;
+ if(shortage>0){
   data.transactions.push({id:uid(),type:"transfer",date:today(),amount:shortage,categoryId:"",accountId:"bank",toAccountId:"paypay",memo:"PayPay不足分チャージ",split:null,deletedAt:null});
  }
- if(!validateTxBalance(rec))return;
+ if(!validateTxBalance(rec)){if(shortage>0)data.transactions.pop();render();return}
  data.transactions.push({id:uid(),...rec,deletedAt:null});
  save();toast("記録しました");render();
 }

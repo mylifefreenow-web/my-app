@@ -254,9 +254,12 @@ function mealItemsGroupedHTML(f){
 }
 function saveMealSet(){
  ensureMealForm();if(!ui.mealForm.items.length){warnToast("食品を1つ以上入れてから保存してください");return}
- const name=prompt("セット名（例：作業所Bお弁当）");if(!name)return;
- data.mealSets.push({id:uid(),name,items:JSON.parse(JSON.stringify(ui.mealForm.items))});
- markStage(29);save();toast("セットに保存しました");render();
+ openTextPrompt({title:"セットに保存",submitLabel:"保存する",fields:[{id:"name",label:"セット名（例：作業所Bお弁当）"}]},vals=>{
+  if(!vals){render();return}
+  const name=(vals.name||"").trim();if(!name){warnToast("セット名を入力してください");render();return}
+  data.mealSets.push({id:uid(),name,items:JSON.parse(JSON.stringify(ui.mealForm.items))});
+  markStage(29);save();toast("セットに保存しました");render();
+ });
 }
 function applyLastMeal(){ensureMealForm();const f=ui.mealForm;const last=alive(data.meals).filter(m=>m.type===f.type&&m.id!==f.id).sort((a,b)=>b.date.localeCompare(a.date))[0];if(!last){toast("前回の記録がありません");return}f.items=JSON.parse(JSON.stringify(last.items));render();toast("前回と同じ内容を入れました")}
 function mealConfirmSheetHTML(){

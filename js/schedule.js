@@ -256,7 +256,7 @@ function saveSched(){
  }
  const _contact=byId(data.contacts,f.contactId);
  if(_contact&&isClosureDay(_contact,f.date)&&!ui.schedClosureOk){
-  if(!confirm("この日は"+_contact.name+"の休みの日です。\nそのまま追加しますか？"))return;
+  if(!cfm("この日は"+_contact.name+"の休みの日です。\nそのまま追加しますか？",()=>{ui.schedClosureOk=true;saveSched()}))return;
   ui.schedClosureOk=true;
  }
  if(!schedOverlapConfirm(f.date,f.time,f.endTime,f.id,()=>saveSched())){ui.schedClosureOk=false;return}

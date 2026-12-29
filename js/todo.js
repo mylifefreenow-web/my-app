@@ -226,12 +226,14 @@ function memoTplFormHTML(){
   +'<button class="btn" onclick="ui.tplForm=null;render()">キャンセル</button></div>';
 }
 function addMemoCat(){
- const name=prompt("カテゴリ名（例：買い物）");
- if(!name||!name.trim())return;
- data.memoCats=data.memoCats||[];
- if(data.memoCats.some(c=>c.name===name.trim())){warnToast("同じ名前のカテゴリがあります");return}
- data.memoCats.push({id:uid(),name:name.trim(),color:MEMO_PALETTE[data.memoCats.length%MEMO_PALETTE.length]});
- save();render();
+ openTextPrompt({title:"カテゴリを追加",submitLabel:"追加する",fields:[{id:"name",label:"カテゴリ名（例：買い物）"}]},vals=>{
+  if(!vals){render();return}
+  const name=(vals.name||"").trim();if(!name){warnToast("カテゴリ名を入力してください");render();return}
+  data.memoCats=data.memoCats||[];
+  if(data.memoCats.some(c=>c.name===name)){warnToast("同じ名前のカテゴリがあります");render();return}
+  data.memoCats.push({id:uid(),name,color:MEMO_PALETTE[data.memoCats.length%MEMO_PALETTE.length]});
+  save();render();
+ });
 }
 function moveMemoCat(id,dir){
  const cats=data.memoCats||[];const i=cats.findIndex(c=>c.id===id);const j=i+dir;
@@ -240,10 +242,12 @@ function moveMemoCat(id,dir){
 }
 function editMemoCat(id){
  const c=byId(data.memoCats||[],id);if(!c)return;
- const name=prompt("カテゴリ名",c.name);
- if(name===null||!name.trim())return;
- if((data.memoCats||[]).some(x=>x.id!==id&&x.name===name.trim())){warnToast("同じ名前のカテゴリがあります");return}
- c.name=name.trim();save();render();
+ openTextPrompt({title:"カテゴリ名を変更",fields:[{id:"name",label:"カテゴリ名",value:c.name}]},vals=>{
+  if(!vals){render();return}
+  const name=(vals.name||"").trim();if(!name){warnToast("カテゴリ名を入力してください");render();return}
+  if((data.memoCats||[]).some(x=>x.id!==id&&x.name===name)){warnToast("同じ名前のカテゴリがあります");render();return}
+  c.name=name;save();render();
+ });
 }
 function deleteMemoCat(id){
  const c=byId(data.memoCats||[],id);if(!c)return;

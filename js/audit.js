@@ -526,12 +526,10 @@ async function auditReal200Check(){
   ui.finFormOpen=true;saveFin();const afterFirst=test.transactions.length;saveFin();saveFin();
   add("お金","保存連打で二重登録されない",afterFirst===1&&test.transactions.length===1&&balanceOf("cash")===9000,"件数"+test.transactions.length);
   reset(0);
-  promptVals=["3000"];
-  quickCharge();
+  quickCharge();ui.textPrompt.fields[0].value="3000";submitTextPrompt();
   add("お金","銀行残高なしでPayPay手動チャージできない",test.transactions.length===0&&balanceOf("paypay")===0,"");
   reset(2000);
-  promptVals=["1,500"];
-  quickCharge();
+  quickCharge();ui.textPrompt.fields[0].value="1,500";submitTextPrompt();
   add("お金","PayPay手動チャージのカンマ金額が正しく振り替わる",balanceOf("bank")===500&&balanceOf("paypay")===3500,"銀行"+balanceOf("bank")+" PayPay"+balanceOf("paypay"));
   reset(10000);
   test.savings={items:[{id:"sv1",name:"旅行",amount:40000,monthly:5000,memo:"",updatedAt:today()}],goal:50000,sort:"updated"};
@@ -1943,6 +1941,12 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v884: 次のやること判定（メモ旧画面の振り分け集約・本体は現役のため保持） */
   if(typeof memoLegacyScreensHTML!=="function"||!String(memoHTML).includes('memoLegacyScreensHTML()')||typeof memoMainHTML!=="function"||typeof memoArchiveHTML!=="function"||typeof memoSettingsHTML!=="function")
    fails.push('次のやること v884判定: メモ旧画面の振り分け集約／現役保持が揃っていない作り');
+  /* v885: 一気に修正判定（prompt／confirm／audit3 alertをアプリ内シート・警告トーストへ） */
+  if(typeof openTextPrompt!=="function"||typeof textPromptSheetHTML!=="function"||typeof submitTextPrompt!=="function"
+   ||[quickCharge,quickFriend,editContactTags,addMaster,editMaster,saveMealSet,addMemoCat,editMemoCat,vaultRenameCat,vaultRenameTag,editWeeklyReset,pasteWeeklyReset].some(f=>String(f).includes('prompt(')||String(f).includes('confirm('))
+   ||[csvTestRead,imageAuditAdd].some(f=>String(f).includes('alert('))
+   ||String(saveSched).includes('confirm('))
+   fails.push('一気に修正 v885判定: 入力シート化／confirm・alert残りが揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

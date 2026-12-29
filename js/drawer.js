@@ -249,7 +249,7 @@ function render(){try{applyPresetSet617()}catch(e){}
  const prevMmScrollEl=appEl&&appEl.querySelector?appEl.querySelector(".mm2-scroll"):null;
  const prevMmScroll=prevMmScrollEl?prevMmScrollEl.scrollTop:null;
  let _appChanged=true;
- try{const _appHTML=warn+(ui.dupCheck?dupCheckHTML():"")+(typeof tutorialClearHTML==="function"?tutorialClearHTML():"")+(ui.tutorialPopup?'<div class="tutorial-popup" onclick="ui.tutorialPopup=null;render()">チュートリアル成功！<br><small>'+esc(ui.tutorialPopup)+'</small></div>':"")+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"")+(ui.folderCreate?folderCreateSheetHTML():"")+quickAddHTML()+(ui.imgView?imageViewerHTML():"");
+ try{const _appHTML=warn+(ui.dupCheck?dupCheckHTML():"")+(typeof tutorialClearHTML==="function"?tutorialClearHTML():"")+(ui.tutorialPopup?'<div class="tutorial-popup" onclick="ui.tutorialPopup=null;render()">チュートリアル成功！<br><small>'+esc(ui.tutorialPopup)+'</small></div>':"")+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"")+(ui.folderCreate?folderCreateSheetHTML():"")+(ui.textPrompt?textPromptSheetHTML():"")+quickAddHTML()+(ui.imgView?imageViewerHTML():"");
   if(_appHTML===_lastAppHTML&&appEl.childNodes.length){_appChanged=false}
   else{$("app").innerHTML=_appHTML;_lastAppHTML=_appHTML;
   if(prevExScroll!==null&&appEl.querySelector){const ns=appEl.querySelector(".app-sheet.ex-sheet");if(ns){ns.scrollTop=prevExScroll;ns.scrollLeft=0}}

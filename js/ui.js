@@ -87,6 +87,48 @@ function warnToast(msg){
  el.innerHTML='<div class="toast toast-warn" role="alert">'+esc(msg).replace(/\n/g,"<br>")+"</div>";
  celebrateTimer=setTimeout(()=>{el.innerHTML=""},6000);
 }
+/* v885: 入力用prompt／confirmをアプリ内シートへ。複数項目を1枚で入力できる。
+   cb(values) 値オブジェクト／キャンセルはcb(null)。監査中はDOMが無くても
+   ui.textPrompt.fields の値で submitTextPrompt() が確定できる（判定材料）。 */
+let __textPromptCb=null;
+function openTextPrompt(opts,cb){
+ const fields=(opts.fields||[]).map(f=>({id:f.id,label:f.label||"",value:f.value==null?"":String(f.value),type:f.type||"text",options:f.options||null,placeholder:f.placeholder||"",inputmode:f.inputmode||""}));
+ ui.textPrompt={title:opts.title||"入力",submitLabel:opts.submitLabel||"保存する",fields};
+ __textPromptCb=typeof cb==="function"?cb:null;
+ if(fields.length)ui._focusId="tp-"+fields[0].id;
+ render();
+}
+function textPromptSheetHTML(){
+ const p=ui.textPrompt;if(!p)return "";
+ let inner=p.fields.map(f=>{
+  const id="tp-"+f.id;
+  if(f.type==="select"){
+   return '<label class="field"><span>'+esc(f.label)+'</span><select id="'+id+'">'
+    +(f.options||[]).map(o=>'<option value="'+esc(o[0])+'"'+(String(o[0])===f.value?" selected":"")+'>'+esc(o[1])+'</option>').join("")
+    +'</select></label>';
+  }
+  if(f.type==="textarea"){
+   return '<label class="field"><span>'+esc(f.label)+'</span><textarea id="'+id+'" placeholder="'+esc(f.placeholder)+'">'+esc(f.value)+'</textarea></label>';
+  }
+  return '<label class="field"><span>'+esc(f.label)+'</span><input type="'+esc(f.type)+'" id="'+id+'" value="'+esc(f.value)+'" placeholder="'+esc(f.placeholder)+'"'
+   +(f.inputmode?' inputmode="'+esc(f.inputmode)+'"':"")
+   +' onkeydown="if(event.key===\'Enter\')submitTextPrompt()"></label>';
+ }).join("");
+ inner+='<div class="btns"><button type="button" class="btn" onclick="submitTextPrompt()">'+esc(p.submitLabel)+'</button>'
+  +'<button type="button" class="btn" onclick="cancelTextPrompt()">キャンセル</button></div>';
+ return editSheetHTML(p.title,"cancelTextPrompt()",inner,null,"text-prompt-sheet");
+}
+function submitTextPrompt(){
+ const p=ui.textPrompt;if(!p)return;
+ const values={};
+ for(const f of p.fields){const el=$("tp-"+f.id);values[f.id]=el?el.value:f.value}
+ const cb=__textPromptCb;ui.textPrompt=null;__textPromptCb=null;
+ if(cb)cb(values);else render();
+}
+function cancelTextPrompt(){
+ const cb=__textPromptCb;ui.textPrompt=null;__textPromptCb=null;
+ if(cb)cb(null);else render();
+}
 /* v4.0.0: 登録完了の小さなご褒美表示（記録の一言＋星。取り消しボタン付きも可） */
 function celebrate(msg,opts){
  if(__auditSuppressDialogs>0){__auditDialogSeen.push("celebrate:"+String(msg));return}
