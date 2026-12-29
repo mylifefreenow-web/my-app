@@ -147,7 +147,7 @@ function drawerHTML(){
   +'<div class="drawer-bg" onclick="closeDrawer()"></div>'
   +'<aside class="drawer" aria-label="メニュー">'
   +'<div class="drawer-head"><div class="logo">M</div><div><b>MY LIFE</b><small>'+APP_VERSION+'</small></div>'
-  +'<button type="button" class="drawer-close drawer-pin-btn" aria-label="固定" id="drawer-pin" onclick="toggleDrawerPin()">固定</button><button type="button" class="drawer-close" aria-label="メニューを閉じる" onclick="closeDrawer()">✕</button></div><div class="drawer-drag" onpointerdown="startDrawerDrag(event)"></div>'
+  +'<button type="button" class="drawer-close" aria-label="メニューを閉じる" onclick="closeDrawer()">✕</button></div>'
   +'<div class="drawer-item"><button type="button" class="drawer-main" onclick="location.href=\'arrange-lab.html?v='+APP_VERSION+'\'"><span class="rel-flexnone">'+iosBadge("widgetroom",29)+'</span><span class="grow">配置を編集<small>Main／Record／Money／予備の配置</small></span><span class="chev">›</span></button></div>'
   +'<div class="drawer-item"><span class="rel-flexnone">'+iosBadge("now",29)+'</span><span class="grow">日付・時刻<small>壁時計風ウィジェット</small></span></div>'
   +'<div class="drawer-sec">メニュー</div>';
@@ -203,7 +203,7 @@ function openDrawer(){
  if(typeof requestAnimationFrame==="function")requestAnimationFrame(()=>requestAnimationFrame(show));
  else show();
 }
-function closeDrawer(){if(ui.drawerPinned)return;
+function closeDrawer(){
  if(!ui.drawerOpen)return;
  ui._drawerShown=false;
  const w=$("drawer-wrap");if(w&&w.classList)w.classList.remove("open");
