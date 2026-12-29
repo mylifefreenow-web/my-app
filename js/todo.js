@@ -1,7 +1,7 @@
 function toggleArchiveMemo(kind,id){
  const item=memoItem(kind,id);if(!item)return;
  if(!item.archived&&!cfm("非表示にしますか？",()=>toggleArchiveMemo(kind,id)))return;
- if(item.locked&&!item.archived){alert("ロックを解除してください。");return}
+ if(item.locked&&!item.archived){warnToast("ロックを解除してください。");return}
  if(item.archived){
   item.archived=false;
   const parentId=kind==="folder"?item.parentId:item.folderId;
@@ -18,7 +18,7 @@ function toggleArchiveMemo(kind,id){
 function moveMemoItem(kind,id,targetId){
  const item=memoItem(kind,id);if(!item||item.locked)return;
  if(kind==="folder"){
-  if(targetId===id||folderChain(targetId).some(f=>f.id===id)){alert("そのフォルダの中へは移動できません。");return}
+  if(targetId===id||folderChain(targetId).some(f=>f.id===id)){warnToast("そのフォルダの中へは移動できません。");return}
   if(mmFolderDepth(targetId)+mmFolderSubtreeHeight(id)>MM_MAX_FOLDER_DEPTH){toast(mmFolderDepthMessage());return}
   item.parentId=targetId||"";
  }else{item.folderId=targetId||"";if(typeof ui!=="undefined"&&ui.mmEdit&&ui.mmEdit.id===id)ui.mmEdit.folderId=targetId||""}
@@ -49,7 +49,7 @@ function memoTrashItems(){
 function trashMemoItem(kind,id){
  const item=memoItem(kind,id);if(!item)return;
  if(item.locked||(kind==="folder"&&hasLockedDescendant(id))){
-  alert("ロック中のものが含まれています。ロックを解除してください。");return;
+  warnToast("ロック中のものが含まれています。ロックを解除してください。");return;
  }
  /* 68: フォルダ削除時は中のメモ・中フォルダがどうなるか先に知らせる */
  let trashMsg=memoTrashLabel(kind,item)+"をゴミ箱へ移しますか？\nまだ完全削除ではありません。ゴミ箱から戻せます。";
@@ -184,7 +184,7 @@ function memoManualHTML(){
     +'</div>';
   }).join("")+'</div>';
 }
-function importOldMemoFile(input){const file=input.files&&input.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{const arr=JSON.parse(String(r.result||""));if(!Array.isArray(arr)||!arr.some(x=>x&&(x.type==="folder"||x.type==="note")))throw new Error("bad");const idMap={};let nf=0,nn=0,sf=0,sn=0;const memoFolders=()=>data.folders.filter(f=>(f.scope||"memo")==="memo"&&!f.deletedAt);for(const x of arr){if(!x||x.type!=="folder")continue;const parentId=idMap[x.parentId]||"";const exist=memoFolders().find(f=>f.name===(x.name||"無題フォルダ")&&(f.parentId||"")===parentId);if(exist){idMap[x.id]=exist.id;sf++;continue}const id=uid();idMap[x.id]=id;data.folders.push({id,name:x.name||"無題フォルダ",parentId,scope:"memo",deletedAt:null,stars:x.pri||0,archived:false,locked:false,sortOrder:x.order||0,updatedAt:x.updatedAt||Date.now()});nf++}for(const x of arr){if(!x||x.type!=="note")continue;const folderId=idMap[x.parentId]||"";const title=x.name||"無題",body=x.body||"";if(data.notes.some(n=>!n.deletedAt&&(n.folderId||"")===folderId&&n.title===title&&(n.body||"")===body)){sn++;continue}data.notes.push({id:uid(),folderId,title,body,html:x.html||"",stars:x.pri||0,deletedAt:null,createdAt:x.updatedAt||Date.now(),updatedAt:x.updatedAt||Date.now()});nn++}save();toast("旧メモ帳からフォルダ"+nf+"件・メモ"+nn+"件を取り込みました"+(sf||sn?"（同じもの フォルダ"+sf+"件・メモ"+sn+"件は飛ばしました）":""));render()}catch(e){alert("旧メモ帳バックアップとして読み取れませんでした")}};r.readAsText(file);input.value=""}
+function importOldMemoFile(input){const file=input.files&&input.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{const arr=JSON.parse(String(r.result||""));if(!Array.isArray(arr)||!arr.some(x=>x&&(x.type==="folder"||x.type==="note")))throw new Error("bad");const idMap={};let nf=0,nn=0,sf=0,sn=0;const memoFolders=()=>data.folders.filter(f=>(f.scope||"memo")==="memo"&&!f.deletedAt);for(const x of arr){if(!x||x.type!=="folder")continue;const parentId=idMap[x.parentId]||"";const exist=memoFolders().find(f=>f.name===(x.name||"無題フォルダ")&&(f.parentId||"")===parentId);if(exist){idMap[x.id]=exist.id;sf++;continue}const id=uid();idMap[x.id]=id;data.folders.push({id,name:x.name||"無題フォルダ",parentId,scope:"memo",deletedAt:null,stars:x.pri||0,archived:false,locked:false,sortOrder:x.order||0,updatedAt:x.updatedAt||Date.now()});nf++}for(const x of arr){if(!x||x.type!=="note")continue;const folderId=idMap[x.parentId]||"";const title=x.name||"無題",body=x.body||"";if(data.notes.some(n=>!n.deletedAt&&(n.folderId||"")===folderId&&n.title===title&&(n.body||"")===body)){sn++;continue}data.notes.push({id:uid(),folderId,title,body,html:x.html||"",stars:x.pri||0,deletedAt:null,createdAt:x.updatedAt||Date.now(),updatedAt:x.updatedAt||Date.now()});nn++}save();toast("旧メモ帳からフォルダ"+nf+"件・メモ"+nn+"件を取り込みました"+(sf||sn?"（同じもの フォルダ"+sf+"件・メモ"+sn+"件は飛ばしました）":""));render()}catch(e){warnToast("旧メモ帳バックアップとして読み取れませんでした")}};r.readAsText(file);input.value=""}
 function memoSettingsHTML(){
  const s=memoSettings();
  let h=memoHeadHTML("⚙ メモ帳の設定");
@@ -241,7 +241,7 @@ function addMemoCat(){
  const name=prompt("カテゴリ名（例：買い物）");
  if(!name||!name.trim())return;
  data.memoCats=data.memoCats||[];
- if(data.memoCats.some(c=>c.name===name.trim())){alert("同じ名前のカテゴリがあります");return}
+ if(data.memoCats.some(c=>c.name===name.trim())){warnToast("同じ名前のカテゴリがあります");return}
  data.memoCats.push({id:uid(),name:name.trim(),color:MEMO_PALETTE[data.memoCats.length%MEMO_PALETTE.length]});
  save();render();
 }
@@ -254,7 +254,7 @@ function editMemoCat(id){
  const c=byId(data.memoCats||[],id);if(!c)return;
  const name=prompt("カテゴリ名",c.name);
  if(name===null||!name.trim())return;
- if((data.memoCats||[]).some(x=>x.id!==id&&x.name===name.trim())){alert("同じ名前のカテゴリがあります");return}
+ if((data.memoCats||[]).some(x=>x.id!==id&&x.name===name.trim())){warnToast("同じ名前のカテゴリがあります");return}
  c.name=name.trim();save();render();
 }
 function deleteMemoCat(id){
@@ -348,12 +348,12 @@ function saveFolderEdit(){
  syncFolderEdit();
  const e=ui.folderEdit,f=e&&byId(data.folders,e.id);
  if(!f||f.deletedAt){ui.folderEdit=null;render();return}
- if(f.locked){alert("ロック中は変更できません。先にロックを解除してください。");return}
+ if(f.locked){warnToast("ロック中は変更できません。先にロックを解除してください。");return}
  const name=(e.name||"").trim();
  if(!name){toast("名前を入力してください");return}
  const parentId=e.parentId||"";
  if(parentId&&(!validFolderId(parentId,folderScope(f))||folderDescIds(f.id).has(parentId))){
-  alert("そのフォルダの中へは移動できません。");return;
+  warnToast("そのフォルダの中へは移動できません。");return;
  }
  f.name=name;f.parentId=parentId;f.updatedAt=Date.now();
  save();toast("保存しました");render();
@@ -362,7 +362,7 @@ function deleteFolderEdit(){
  const e=ui.folderEdit,f=e&&byId(data.folders,e.id);
  if(!f||f.deletedAt){ui.folderEdit=null;render();return}
  if(f.locked||hasLockedDescendant(f.id)){
-  alert("ロック中のものが含まれています。ロックを解除してください。");return;
+  warnToast("ロック中のものが含まれています。ロックを解除してください。");return;
  }
  const ids=folderDescIds(f.id);
  const nTodo=alive(data.todos).filter(t=>ids.has(t.folderId)).length;
@@ -436,11 +436,11 @@ function ensureContactCats(){
  }
  return contactCatsSorted();
 }
-function addContactCat(name){ensureContactCats();const n=(name||"").trim();if(!n){toast("カテゴリ名を入力してください");return}if(data.contactCats.some(c=>c.name===n)){alert("同じ名前のカテゴリがあります");return}data.contactCats.push({id:uid(),name:n,order:data.contactCats.reduce((m,c)=>Math.max(m,c.order||0),-1)+1,templateType:"facility",defaultFolderId:""});save();toast("保存しました");render()}
-function renameContactCat(id,name){ensureContactCats();const c=byId(data.contactCats,id),n=(name||"").trim();if(!c||!n){toast("カテゴリ名を入力してください");return}if(data.contactCats.some(x=>x.id!==id&&x.name===n)){alert("同じ名前のカテゴリがあります");return}c.name=n;for(const x of data.contacts||[])if(x.categoryId===id)x.category=n;save();toast("保存しました");render()}
+function addContactCat(name){ensureContactCats();const n=(name||"").trim();if(!n){toast("カテゴリ名を入力してください");return}if(data.contactCats.some(c=>c.name===n)){warnToast("同じ名前のカテゴリがあります");return}data.contactCats.push({id:uid(),name:n,order:data.contactCats.reduce((m,c)=>Math.max(m,c.order||0),-1)+1,templateType:"facility",defaultFolderId:""});save();toast("保存しました");render()}
+function renameContactCat(id,name){ensureContactCats();const c=byId(data.contactCats,id),n=(name||"").trim();if(!c||!n){toast("カテゴリ名を入力してください");return}if(data.contactCats.some(x=>x.id!==id&&x.name===n)){warnToast("同じ名前のカテゴリがあります");return}c.name=n;for(const x of data.contacts||[])if(x.categoryId===id)x.category=n;save();toast("保存しました");render()}
 function deleteContactCat(id){
  ensureContactCats();const cat=byId(data.contactCats,id);if(!cat)return;
- if(data.contactCats.length<=1){alert("最後のカテゴリは削除できません");return}
+ if(data.contactCats.length<=1){warnToast("最後のカテゴリは削除できません");return}
  const used=(data.contacts||[]).filter(x=>x.categoryId===id&&!x.deletedAt);
  const other=data.contactCats.find(c=>c.id!==id&&c.name==="その他");
  let dest=null;

@@ -253,7 +253,7 @@ function mealItemsGroupedHTML(f){
  return h;
 }
 function saveMealSet(){
- ensureMealForm();if(!ui.mealForm.items.length){alert("食品を1つ以上入れてから保存してください");return}
+ ensureMealForm();if(!ui.mealForm.items.length){warnToast("食品を1つ以上入れてから保存してください");return}
  const name=prompt("セット名（例：作業所Bお弁当）");if(!name)return;
  data.mealSets.push({id:uid(),name,items:JSON.parse(JSON.stringify(ui.mealForm.items))});
  markStage(29);save();toast("セットに保存しました");render();
@@ -399,12 +399,12 @@ function syncReceiptPaste(){
 }
 function confirmReceiptPaste(){
  const rp=syncReceiptPaste();
- if(!rp.items||!rp.items.length){alert("先にレシートの写真を選んで読み取るか、文章を貼って「読み取る」を押してください");return}
+ if(!rp.items||!rp.items.length){warnToast("先にレシートの写真を選んで読み取るか、文章を貼って「読み取る」を押してください");return}
  const payAcc=byId(data.accounts,rp.accountId);
  if(!payAcc||payAcc.archived){toast("支払い方法は何ですか？\n記録ボタンの近くの「支払い方法」から、現金・PayPay・クレジットカードなどを選んでください");return}
  for(const it of rp.items){
-  if(!it.name||!it.amount||it.amount<=0){alert("品名と金額が入っていない行があります。直すか、その行を削除してください");return}
-  if(!byId(data.expenseCats,it.categoryId)){alert("カテゴリが選ばれていない行があります");return}
+  if(!it.name||!it.amount||it.amount<=0){warnToast("品名と金額が入っていない行があります。直すか、その行を削除してください");return}
+  if(!byId(data.expenseCats,it.categoryId)){warnToast("カテゴリが選ばれていない行があります");return}
  }
  const recs=rp.items.map(it=>({type:"expense",date:rp.date||today(),amount:Math.round(it.amount),
   categoryId:it.categoryId,accountId:rp.accountId,toAccountId:"",

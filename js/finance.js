@@ -436,7 +436,7 @@ function saveFin(continueInput){
  ensureFinForm();syncFinForm();const f=ui.finForm;
  const missing=finMissingItems(f);
  if(missing.length){
-  alert((f.id?"保存":"登録")+"できません。足りないものがあります。\n"
+  warnToast((f.id?"保存":"登録")+"できません。足りないものがあります。\n"
    +missing.map(m=>"・"+m).join("\n")
    +"\n入力・選択してから、もう一度「"+(f.id?"保存する":"登録する")+"」を押してください。");
   return;

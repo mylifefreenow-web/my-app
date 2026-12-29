@@ -234,7 +234,7 @@ function saveDebtPayment(){
  const f=ensureDebtForm();syncDebtForm();
  const amount=Math.round(Number(f.amount));
  if(!validAmount(amount)){toast("返済金額は1円以上の整数で入力してください");return}
- if(!f.date){alert("日付を入れてください");return}
+ if(!f.date){warnToast("日付を入れてください");return}
  const d=debtData();
  const existing=f.id?d.payments.find(p=>p.id===f.id):null;
  const pay={id:existing?existing.id:uid(),date:f.date,amount,memo:f.memo||""};
@@ -400,8 +400,8 @@ function cancelSavingsEdit(){ui.savingsForm=null;ui.savingsFormOpen=false;render
 function saveSavingsItem(){
  const f=ensureSavingsForm();syncSavingsForm();
  const name=String(f.name||"").trim();
- if(!name){alert("名前を入れてください");return}
- if(String(f.amount).trim()===""){alert("現在の金額を入れてください");return}
+ if(!name){warnToast("名前を入れてください");return}
+ if(String(f.amount).trim()===""){warnToast("現在の金額を入れてください");return}
  const amount=Math.round(Number(f.amount));
  if(!Number.isFinite(amount)||amount<0){toast("現在の金額は0円以上の整数で入力してください");return}
  const monthly=String(f.monthly).trim()===""?0:Math.round(Number(f.monthly));

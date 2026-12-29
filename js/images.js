@@ -472,7 +472,7 @@ function editMaster(kind,id){
  save();render();
 }
 function toggleArchive(kind,id){const i=byId(masterArray(kind),id);
- if(kind==="accounts"&&!i.archived&&alive(data.transactions).some(t=>t.accountId===id||t.toAccountId===id)){alert("記録が残っている口座はアーカイブできません");return}
+ if(kind==="accounts"&&!i.archived&&alive(data.transactions).some(t=>t.accountId===id||t.toAccountId===id)){warnToast("記録が残っている口座はアーカイブできません");return}
  i.archived=!i.archived;save();render()}
 function deleteMaster(kind,id){
  if(masterUsed(kind,id)){byId(masterArray(kind),id).archived=true;save();toast("使われているため、非表示にしました");render();return}

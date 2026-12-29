@@ -1913,6 +1913,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v873: 簡単な残り25・22・23判定 */
   if(__cssFlat.includes('min-height:41px')||(__cssFlat.match(/\.chip\{/g)||[]).length!==2||AUDIT_CRITERIA.lint.important!==31||AUDIT_CRITERIA.lint.inline!==30||!__cssFlat.includes('.vault-dot-c4'))
    fails.push('簡単な残り v873判定: タップ44px／chip重複集約／Lint上限31・30が揃っていない作り');
+  /* v874: alert修正判定 */
+  if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
+   fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
   /* v860: Lv.4残り（食事改行・連絡帳ドック被り・青塗り・朝主役）判定 */
   if(!String(mealTopHTML).includes('meal-sub-btn')||!__cssFlat.includes('.meal-sub-btn{flex:none;white-space:nowrap}')||!__cssFlat.includes('.vault-edit.vault-add{position:static;width:100%;margin-top:14px}')||__cssFlat.includes('.btn.vault-add{background:var(--vault-navy)')||String(morningListHTML).includes('btn primary'))
    fails.push('Lv.4 v860判定: 食事統計/食品の改行防止／保存ボタンのドック回避／青の大きな塗りつぶし解消／朝の確認リスト主役なしが揃っていない作り');

@@ -24,7 +24,7 @@ function showSaveFailureToast(){
 function save(){
  try{scheduleLinkBalances()}catch(e){}
  if(!window.__IDB_READY){window.__PENDING_SAVE=true;return true}
- if(window.__LOAD_FAILED){try{alert("記録の読み込みに失敗したため、保存を止めています。設定のバックアップと復元から復元してください。")}catch(e){}return false}
+ if(window.__LOAD_FAILED){try{warnToast("記録の読み込みに失敗したため、保存を止めています。設定のバックアップと復元から復元してください。")}catch(e){}return false}
  try{
   if(!Number.isFinite(Number(data.schemaVersion)))data.schemaVersion=DATA_SCHEMA_VERSION;
   data._savedAt=Date.now();data._saveSeq=(Number(data._saveSeq)||0)+1;const text=JSON.stringify(data);
@@ -44,7 +44,7 @@ function save(){
   logAppError("保存","記録を保存できませんでした："+((e&&e.message)||e));
   showSaveFailureToast();
   if(first){
-   try{alert(SAVE_FAIL_TEXT+"\nもう一度入力し直してください。成功した表示は出していません。\nまず設定の「バックアップと復元」でバックアップをコピーして残してください。容量不足の場合は古い食事写真の削除なども試してください。")}catch(_){}
+   try{warnToast(SAVE_FAIL_TEXT+"\nもう一度入力し直してください。成功した表示は出していません。\nまず設定の「バックアップと復元」でバックアップをコピーして残してください。容量不足の場合は古い食事写真の削除なども試してください。")}catch(_){}
   }
   return false;
  }
@@ -79,6 +79,14 @@ function toast(msg,opts){
   showSaveFailureToast();return;
  }
  if(celebrateTimer)clearTimeout(celebrateTimer);$("toast").innerHTML='<div class="toast">'+(/しました|できました|完了|記録済み|保存済み|登録済み/.test(String(msg))?"✓ ":"")+esc(msg)+"</div>";const done=/しました|できました|完了|終わった|達成|記録済み|保存済み|登録済み/.test(String(msg));celebrateTimer=setTimeout(()=>$("toast").innerHTML="",String(msg).startsWith("配置 ")?500:done?1000:2600)}
+/* v874: alert廃止。警告は長め・改行ありで表示する */
+function warnToast(msg){
+ if(__auditSuppressDialogs>0){__auditDialogSeen.push("warnToast:"+String(msg));return}
+ const el=$("toast");if(!el)return;
+ if(celebrateTimer)clearTimeout(celebrateTimer);
+ el.innerHTML='<div class="toast toast-warn" role="alert">'+esc(msg).replace(/\n/g,"<br>")+"</div>";
+ celebrateTimer=setTimeout(()=>{el.innerHTML=""},6000);
+}
 /* v4.0.0: 登録完了の小さなご褒美表示（記録の一言＋星。取り消しボタン付きも可） */
 function celebrate(msg,opts){
  if(__auditSuppressDialogs>0){__auditDialogSeen.push("celebrate:"+String(msg));return}
@@ -309,12 +317,12 @@ function preparePaypayTopup(ctx,amount,excludeId,date){
  const direct=ui.paypayTopupCtx===ctx&&Number(ui.paypayTopupAmount)>0?Math.round(Number(ui.paypayTopupAmount)):0;
  const charge=direct||(el?Math.round(parseAmt(el.value)):info.shortage);
  if(!charge||charge<info.shortage){
-  alert("チャージ額は不足分の"+yen(info.shortage)+"以上にしてください。登録を中止しました。");
+  warnToast("チャージ額は不足分の"+yen(info.shortage)+"以上にしてください。登録を中止しました。");
   if(el)el.focus();
   return null;
  }
  if(info.bankBalance<charge){
-  alert("銀行口座の残高が足りません。\n銀行口座残高："+yen(info.bankBalance)
+  warnToast("銀行口座の残高が足りません。\n銀行口座残高："+yen(info.bankBalance)
    +"\nチャージ額："+yen(charge)+"\n不足金額："+yen(charge-info.bankBalance)
    +"\nチャージ額を減らすか、銀行口座の今の残高を合わせてから記録してください。登録を中止しました。");
   return null;
@@ -408,10 +416,10 @@ function validateTxBalance(recs,excludeId,opts){
   return false;
  }
  if(err.accountId){
-  alert(err.message+"\n\n先に収入やチャージを記録してから、もう一度やってください。不足解消のために収入は自動で作りません。");
+  warnToast(err.message+"\n\n先に収入やチャージを記録してから、もう一度やってください。不足解消のために収入は自動で作りません。");
   return false;
  }
- alert(err.message);
+ warnToast(err.message);
  return false;
 }
 function monthSummary(ym){

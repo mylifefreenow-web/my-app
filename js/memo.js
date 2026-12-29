@@ -520,8 +520,8 @@ function setNoteDue(fromInput){
  const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
  const dEl=$("mm-due"),tEl=$("mm-duetime");
  const due=dEl?dEl.value:"",dueTime=tEl?tEl.value:"";
- if(due&&!/^\d{4}-\d{2}-\d{2}$/.test(due)){alert("期限の日付が不正です");render();return}
- if(dueTime&&!/^\d{2}:\d{2}$/.test(dueTime)){alert("期限の時刻が不正です");render();return}
+ if(due&&!/^\d{4}-\d{2}-\d{2}$/.test(due)){warnToast("期限の日付が不正です");render();return}
+ if(dueTime&&!/^\d{2}:\d{2}$/.test(dueTime)){warnToast("期限の時刻が不正です");render();return}
  n.due=due;n.dueTime=due?dueTime:"";
  if(!due)n.todoDone=false;
  touchNote(n);
