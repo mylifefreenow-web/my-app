@@ -1203,3 +1203,18 @@ html[data-theme=dark] .mm2-search-row,html[data-bg-theme=dark] .mm2-search-row{b
 .mm2-menu-group .mm2-edit-menu-item{background:none}
 .mm2-recent-item{color:var(--mm2-sub)}
 .mm2-menu-empty{margin:0;padding:10px 12px;font-size:16px}
+
+/* v819: 検索バー固定を構造で保証・…メニュー下はみ出し修正（完成ではない） */
+/* 検索はスクロール外の固定ヘッダー。stickyに頼らない */
+.mm2-fixed-head{flex:none;position:relative;background:var(--pal-f2f2f7);padding-bottom:4px}
+html[data-theme=dark] .mm2-fixed-head,html[data-bg-theme=dark] .mm2-fixed-head{background:var(--pal-1c1c1e)}
+.mm2-fixed-head .mm2-search-row{position:static}
+/* 入力…メニュー: シートは画面内に収め、中身だけスクロール。
+   見出し（上）とゴミ箱に移動（下）はスクロール外に固定し、項目を隠さない */
+.mm2-menu .mm-sheet.mm2-edit-menu-sheet{display:flex;flex-direction:column;overflow:hidden;max-height:calc(100dvh - 160px - env(safe-area-inset-bottom));padding-top:10px;padding-bottom:10px}
+.mm2-edit-menu-sheet .app-sheet-head{position:static;flex:none}
+.mm2-menu-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.mm2-edit-menu-sheet .mm2-menu-delete{position:static;flex:none;margin-top:8px;box-shadow:none}
+.mm2-edit-menu-sheet .mm2-edit-menu-item{min-height:48px!important;padding:6px 12px!important;margin:0 0 2px}
+.mm2-edit-menu-sheet .mm2-menu-top-item{min-height:56px}
+.mm2-edit-menu-sheet .mm2-menu-group{margin:6px 0}

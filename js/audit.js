@@ -1714,8 +1714,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    fails.push('メモ帳 スワイプ文字選択判定: ドラッグで本文が選択されたまま残る作り');
   if(!__cssFlat.includes('.mm2-card.mm2-row.swipe-open{transform:none;margin-right:84px'))
    fails.push('メモ帳 スワイプ残り判定: 開いた行が左へはみ出してタイトルが切れる作り');
-  if(!__cssFlat.includes('.mm2-menu-delete{position:sticky;bottom:0'))
-   fails.push('メモ帳 編集メニュー判定: ゴミ箱に移動が下部で見切れる作り');
+  if(!__cssFlat.includes('.mm2-edit-menu-sheet.mm2-menu-delete{position:static;flex:none')||!String(mmEditMenuHTML).includes('mm2-menu-scroll'))
+   fails.push('メモ帳 編集メニュー判定: ゴミ箱に移動が中身を隠す／下部で見切れる作り');
   if(!String(mmRowHTML).includes('mm2-meta-sub'))
    fails.push('メモ帳 プレビュー判定: フォルダ名が省略で消える作り');
   /* v816: フォルダ移動直後の上部表示判定 */
@@ -1731,8 +1731,11 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   if(String(mmSetTab).includes('t!=="overview"'))
    fails.push('メモ帳 概要タブ判定: フォルダ内で概要を押しても出られない作り');
   /* v818: 検索固定・表面三本線なし・入力…メニュー判定 */
-  if(!__cssFlat.includes('.mm2-search-row{position:sticky;top:0'))
-   fails.push('メモ帳 検索固定判定: 検索バーが上部に固定されていない作り');
+  if(!String(mmPageHTML).includes('mm2-fixed-head')||String(mmPageHTML).indexOf('mm2-fixed-head')>String(mmPageHTML).indexOf('mm2-scroll')||!__cssFlat.includes('.mm2-fixed-head{flex:none'))
+   fails.push('メモ帳 検索固定判定: 検索バーがスクロールする一覧の中にあり上部に固定されていない作り');
+  /* v819: …メニュー下はみ出し判定（シート内スクロール＋上下固定） */
+  if(!__cssFlat.includes('.mm2-menu.mm-sheet.mm2-edit-menu-sheet{display:flex;flex-direction:column;overflow:hidden')||!__cssFlat.includes('.mm2-menu-scroll{flex:1;min-height:0;overflow-y:auto'))
+   fails.push('メモ帳 …メニュー判定: シートが下へはみ出す／中身がスクロールできない作り');
   if(String(mmHeadHTML).includes('>≡</button>'))
    fails.push('メモ帳 表面三本線判定: 表面に詳細三本線が残っている作り');
   if(typeof mmOpenRecent!=='function'||typeof mmEditShortcut!=='function'||typeof mmEditPrint!=='function'||!String(mmEditMenuHTML).includes('最近使ったメモ')||!String(mmEditMenuHTML).includes('ショートカットを作成')||!String(mmEditMenuHTML).includes('印刷'))
