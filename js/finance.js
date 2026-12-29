@@ -97,8 +97,8 @@ function financeDataHTML(ym,ms){
    const sub=dateLabel(t.date)+"・"+(t.type==="transfer"?"":accName(t.accountId))+(t.split?"／内訳："+t.split.map(s=>esc((byId(data.expenseCats,s.categoryId)||{}).name||"")+" "+yen(s.amount)).join("＋"):"")+(t.memo?"／"+esc(t.memo):"");
    const swipeKey="tx:"+t.id;
    return '<div class="swipe-wrap"><div class="swipe-actions"><button type="button" class="swipe-act gray" aria-label="記録を編集" onclick="ui._swipeOpenKey=null;editFin(\''+t.id+'\')">編集</button><button type="button" class="swipe-act red" aria-label="この記録を削除" onclick="ui._swipeOpenKey=null;deleteTxById(\''+t.id+'\')">削除</button></div>'
-   +'<div class="row rowtap swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'"'+lpAttrs("tx",t.id)+' onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}editFin(\''+t.id+'\')" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'tx\',\''+t.id+'\')" ontouchcancel="rowSwipeCancel()"><span class="grow u-tal" ><b>'+title+'</b><small>'+sub+'</small></span><b class="'+(t.type==="income"?"pos":t.type==="expense"?"neg":"")+'">'
-    +(t.type==="income"?"+":t.type==="expense"?"−":"")+yen(t.amount)+'</b><span class="chev">›</span></div></div>'};
+   +'<button type="button" class="row rowtap swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'"'+lpAttrs("tx",t.id)+' onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}editFin(\''+t.id+'\')" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'tx\',\''+t.id+'\')" ontouchcancel="rowSwipeCancel()"><span class="grow u-tal" ><b>'+title+'</b><small>'+sub+'</small></span><b class="'+(t.type==="income"?"pos":t.type==="expense"?"neg":"")+'">'
+    +(t.type==="income"?"+":t.type==="expense"?"−":"")+yen(t.amount)+'</b><span class="chev">›</span></button></div>'};
  /* 記録はデフォルトで閉じる。開くと1ヶ月分、新着が上 */
  h+='<details class="acc fin-tint-b fin-page u-mt10"  ontoggle="ui.finRecordsOpen=this.open"'+(ui.finRecordsOpen?" open":"")
   +'><summary>記録<span class="muted">　'+ym.replace("-","年")+'月・'+txs.length+'件</span></summary><div class="inner">'+helpBox("financeRecord")
@@ -129,7 +129,7 @@ function financeHTML(){
  const total=data.accounts.filter(a=>!a.archived).reduce((s,a)=>s+balanceOf(a.id),0);
  /* 表面は実質あと使える額だけ。残高合計と口座ごとは折りたたみの中 */
  h+='<div class="fin-bal-head">残高</div><details class="acc fin-bal-acc" open><summary>残高'+helpBtn("financeBalance")+'</summary><div class="inner">'+helpBox("financeBalance")
-  +data.accounts.filter(a=>!a.archived).map(a=>'<div class="row rowtap" role="button" tabindex="0" onclick="ui.finAccountId=\''+a.id+'\';render()"><span class="grow">'+esc(a.name)+'</span><b class="'+(balanceOf(a.id)<0? "neg u-fs20":" u-fs20")+'">'+yenHTML(balanceOf(a.id))+'</b><span class="chev">›</span></div>').join("")
+  +data.accounts.filter(a=>!a.archived).map(a=>'<button type="button" class="row rowtap" onclick="ui.finAccountId=\''+a.id+'\';render()"><span class="grow">'+esc(a.name)+'</span><b class="'+(balanceOf(a.id)<0? "neg u-fs20":" u-fs20")+'">'+yenHTML(balanceOf(a.id))+'</b><span class="chev">›</span></button>').join("")
   +'<div class="row border-top"><span class="grow u-tal" ><b>合計</b></span><b class="font-20">'+yenHTML(total)+'</b></div>'
   +"</div></details>";
  h+='<div class="fin-two"><button type="button" class="btn fin-gray-btn" onclick="location.href=&quot;https://mylifefreenow-web.github.io/sho-app/&quot;">買物メモapp</button>'+debitsHTML()+'</div>';
@@ -162,7 +162,7 @@ function accountHistoryHTML(id){
   const title=t.type==="transfer"?"振替 "+accName(t.accountId)+" → "+accName(t.toAccountId):esc(cat?cat.name:"その他")+(t.split?"（家賃・管理費）":"");
   const sub=dateLabel(t.date)+(t.memo?"／"+esc(t.memo):"");
   const sign=t.type==="income"?"+":t.type==="expense"?"−":(t.toAccountId===id?"+":"−");
-  return '<div class="row rowtap" onclick="editFin(\''+t.id+'\')"><span class="grow u-tal" ><b>'+title+'</b><small>'+sub+'</small></span><b class="'+(sign==="+"?"pos":"neg")+'">'+sign+yen(t.amount)+'</b><span class="chev">›</span></div>'};
+  return '<button type="button" class="row rowtap" onclick="editFin(\''+t.id+'\')"><span class="grow u-tal" ><b>'+title+'</b><small>'+sub+'</small></span><b class="'+(sign==="+"?"pos":"neg")+'">'+sign+yen(t.amount)+'</b><span class="chev">›</span></button>'};
  const periodLabel=period==="week"?"先週（"+dateLabel(fromDate)+"〜"+dateLabel(toDate)+"）":period==="3m"?"直近3ヶ月（"+dateLabel(fromDate)+"〜"+dateLabel(today())+"）":ym.replace("-","年")+"月"+(ym===today().slice(0,7)?"（今月）":"");
  const body='<p class="margin-4"><span class="bignum">'+yenHTML(balanceOf(id))+'</span></p>'
   +'<div class="seg" role="tablist" aria-label="期間">'
@@ -193,7 +193,7 @@ function categoryHistoryHTML(cid,type){
  const sum=txs.reduce((a,t)=>a+t.amount,0);
  const year=ym.slice(0,4);
  const yearSum=all.filter(t=>t.date.slice(0,4)===year).reduce((a,t)=>a+t.amount,0);
- const row=t=>'<div class="row rowtap" onclick="editFin(\''+t.id+'\')"><span class="grow u-tal" ><b>'+esc(c.name)+'</b><small>'+dateLabel(t.date)+'・'+accName(t.accountId)+(t.memo?"／"+esc(t.memo):"")+'</small></span><b class="'+(type==="income"?"pos":"neg")+'">'+(type==="income"?"+":"−")+yen(t.amount)+'</b><span class="chev">›</span></div>';
+ const row=t=>'<button type="button" class="row rowtap" onclick="editFin(\''+t.id+'\')"><span class="grow u-tal" ><b>'+esc(c.name)+'</b><small>'+dateLabel(t.date)+'・'+accName(t.accountId)+(t.memo?"／"+esc(t.memo):"")+'</small></span><b class="'+(type==="income"?"pos":"neg")+'">'+(type==="income"?"+":"−")+yen(t.amount)+'</b><span class="chev">›</span></button>';
  const periodLabel=period==="week"?"先週（"+dateLabel(fromDate)+"〜"+dateLabel(toDate)+"）":period==="3m"?"直近3ヶ月（"+dateLabel(fromDate)+"〜"+dateLabel(today())+"）":ym.replace("-","年")+"月"+(ym===today().slice(0,7)?"（今月）":"");
  const body='<p class="margin-4"><span class="bignum">'+yenHTML(sum)+'</span></p>'
   +'<div class="seg" role="tablist" aria-label="期間">'

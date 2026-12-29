@@ -293,9 +293,9 @@ function debtHTML(){
  /* 履歴 */
  const pays=debtPayments();
  h+='<div class="card"><h2 class="h2">返済の履歴（'+pays.length+'件）</h2>';
- h+=pays.length?pays.map(p=>'<div class="row rowtap" onclick="editDebtPayment(\''+p.id+'\')"><span class="grow u-tal" ><b>'+yen(p.amount)+'</b><small>'
+ h+=pays.length?pays.map(p=>'<button type="button" class="row rowtap" onclick="editDebtPayment(\''+p.id+'\')"><span class="grow u-tal" ><b>'+yen(p.amount)+'</b><small>'
    +dateLabel(p.date)+(p.memo?"／"+esc(p.memo):"")
-   +'</small></span><span class="chev">›</span></div>').join("")
+   +'</small></span><span class="chev">›</span></button>').join("")
   :'<div class="card"><p class="muted">まだ返済の記録がありません。</p><button type="button" class="btn primary full" onclick="openDebtAdd()">返済を記録する</button></div>';
  h+='</div>';
  return h+(ui.debtFormOpen?debtSheetHTML():"");
@@ -468,7 +468,7 @@ function savingsHTML(){
   +'<button type="button" class="segment-btn'+(d.sort==="amount"?" on":"")+'" onclick="setSavingsSort(\'amount\')">金額順</button></div>';
  h+=items.length?items.map(item=>{
    const days=Math.floor((Date.parse(today())-Date.parse(item.updatedAt))/86400000);
-   return '<div class="row rowtap row-compact" onclick="editSavingsItem(\''+item.id+'\')">'
+   return '<div class="row rowtap row-compact" role="button" tabindex="0" onclick="editSavingsItem(\''+item.id+'\')">'
     +'<span class="grow u-tal"><b>'+esc(item.name)+'</b><small>最終更新日 '+dateLabel(item.updatedAt)
     +'・毎月'+yen(item.monthly)
     +(days>=30?'・<span class="muted">更新が古いです（'+days+'日前）</span>':"")

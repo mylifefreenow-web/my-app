@@ -266,7 +266,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.874";
+const APP_VERSION="v10.40.875";
 const APP_BUILD="2026/12/30 00:09";
 /* v830: arrange-lab共通データ。ページIDで名前・構成・表示アイコンを紐づける。
    pages{main/record/money/reserve:{name,preset,icons}}＋activePageが正。
@@ -482,7 +482,7 @@ function goTutorialStage(n){
  },350);
 }
 function tutorialClearHTML(){try{autoStages();const d=deviceChecksData();if(d.tutorialCelebrated)return"";for(let i=1;i<=TUTORIAL_STAGES.length;i++)if(!d["stage"+i])return"";return '<div class="mm-overlay"><div class="mm-sheet center-large-pad"><div class="font-44">🎉</div><h3 class="font-26-margin">おめでとう！</h3><p class="text-18">チュートリアル<br>141ステージ全部クリアだよ。<br>MY LIFE、完成だね。</p><button class="btn primary full" onclick="deviceChecksData().tutorialCelebrated=true;save();render()">ありがとう</button></div></div>'}catch(e){return""}}
-function tutorialBannerHTML(){try{autoStages();const d=deviceChecksData();let n=1;while(n<=TUTORIAL_STAGES.length&&(d["stage"+n]||!tutorialEnabled(n)))n++;if(n>TUTORIAL_STAGES.length)return"";return '<div onclick="goTutorialStage('+n+')" class="warn-btn">❗️ 次はステージ '+n+'：'+esc(TUTORIAL_STAGES[n-1])+'</div>'}catch(e){return""}}
+function tutorialBannerHTML(){try{autoStages();const d=deviceChecksData();let n=1;while(n<=TUTORIAL_STAGES.length&&(d["stage"+n]||!tutorialEnabled(n)))n++;if(n>TUTORIAL_STAGES.length)return"";return '<button type="button" onclick="goTutorialStage('+n+')" class="warn-btn">❗️ 次はステージ '+n+'：'+esc(TUTORIAL_STAGES[n-1])+'</button>'}catch(e){return""}}
 /* 待ち受け（ホーム）の日付・時刻。ヘッダーには日付を置かない */
 function homeClockText(now){now=now||new Date();return String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0")}
 function homeDateHTML(now){

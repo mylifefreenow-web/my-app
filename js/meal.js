@@ -471,9 +471,9 @@ function exerciseHTML(){
  h+=logs.length?logs.map(e=>{const t=byId(data.exTypes,e.typeId);
    const swipeKey="ex:"+e.id;
    return '<div class="swipe-wrap"><div class="swipe-actions"><button type="button" class="swipe-act gray" aria-label="運動を編集" onclick="ui._swipeOpenKey=null;editEx(\''+e.id+'\')">編集</button><button type="button" class="swipe-act red" aria-label="この運動を削除" onclick="ui._swipeOpenKey=null;deleteExById(\''+e.id+'\')">削除</button></div>'
-   +'<div class="row rowtap swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'"'+lpAttrs("ex",e.id)+' onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}editEx(\''+e.id+'\')" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'ex\',\''+e.id+'\')" ontouchcancel="rowSwipeCancel()"><span class="grow u-tal" ><b>'+esc(t?t.name:"（不明）")+'</b><small>'
+   +'<button type="button" class="row rowtap swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'"'+lpAttrs("ex",e.id)+' onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}editEx(\''+e.id+'\')" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'ex\',\''+e.id+'\')" ontouchcancel="rowSwipeCancel()"><span class="grow u-tal" ><b>'+esc(t?t.name:"（不明）")+'</b><small>'
     +(e.kind==="strength"?strengthLabel(e.loadKg,e.reps,e.sets):exMinutesLabel(e.minutes))
-    +'</small></span><b>'+num(e.kcal)+'kcal</b><span class="chev">›</span></div></div>'}).join("")
+    +'</small></span><b>'+num(e.kcal)+'kcal</b><span class="chev">›</span></button></div>'}).join("")
   :emptyHTML("まだ運動の記録がありません。下の＋から記録できます。");
  h+="</div>";
  h+=homeWaterHTML(ui.exDate,true)+'<p class="muted">通知は9・11・13・15・17・19・21時</p>'; /* v10.28.201: ホームと同じ水ウィジェット（同じ記録なので連動） */

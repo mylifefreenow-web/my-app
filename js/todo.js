@@ -142,7 +142,7 @@ function memoArchiveHTML(){
    +'<button class="btn" onclick="toggleArchiveMemo(\'folder\',\''+f.id+'\')">解除</button>'
    +'<button class="btn mm-menu-btn" onclick="openMemoMenu(\'folder\',\''+f.id+'\')">⋯</button></div>';
  for(const n of notes)
-  h+='<div class="mm-row" onclick="openNote(\''+n.id+'\')"><span class="mm-name">'+esc(n.title||"無題のメモ")+"</span>"
+  h+='<div class="mm-row" role="button" tabindex="0" onclick="openNote(\''+n.id+'\')"><span class="mm-name">'+esc(n.title||"無題のメモ")+"</span>"
    +'<button class="btn" onclick="event.stopPropagation();toggleArchiveMemo(\'note\',\''+n.id+'\')">解除</button>'
    +'<button class="btn mm-menu-btn" onclick="event.stopPropagation();openMemoMenu(\'note\',\''+n.id+'\')">⋯</button></div>';
  return h+"</div>";
@@ -304,7 +304,7 @@ function folderCardsHTML(parentId,kind){
   let h='<div class="mm-list contact-folder-list">';
   for(const f of kids){
    const ids=folderDescIds(f.id),count=alive(data.contacts).filter(c=>ids.has(c.folderId)).length;
-   h+='<div class="mm-row contact-folder-row" onclick="'+openFn+"('"+f.id+'\')">'
+   h+='<div class="mm-row contact-folder-row" role="button" tabindex="0" onclick="'+openFn+"('"+f.id+'\')">'
     +'<span class="draghandle" aria-hidden="true">☰</span><span class="mm-chev" aria-hidden="true">›</span><span class="mm-ico is-folder" role="img" aria-label="フォルダ" title="フォルダ">📁</span>'
     +(f.color?mmDotHTML(f.color):"")
     +'<span class="mm-main"><span class="mm-name">'+esc(f.name)+'</span></span>'
@@ -489,7 +489,7 @@ function contactRowHTML(c,showPath){
  const meta=[c.pinned?"［ピン留め］":"",c.phone||"電話番号なし",c.person?"担当："+c.person:"",c.hours?"時間："+c.hours:"",(c.tags||[]).map(t=>"#"+t).join(" "),showPath&&c.folderId?"フォルダ："+folderPath(c.folderId):""].filter(Boolean).join("　");
  const swipeKey="contact:"+c.id;
  return '<div class="swipe-wrap"><div class="swipe-actions"><button type="button" class="swipe-act gray" aria-label="非表示にする" onclick="event.stopPropagation();ui._swipeOpenKey=null;toggleContactFlag(\''+c.id+'\',\'archived\')">非表示</button><button type="button" class="swipe-act red" aria-label="削除する" onclick="event.stopPropagation();ui._swipeOpenKey=null;deleteContact(\''+c.id+'\')">削除</button></div>'
- +'<div class="mm-row contact-row swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'"'+lpAttrs("contact",c.id)+' onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}openContactDetail(\''+c.id+'\')" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'contact\',\''+c.id+'\')" ontouchcancel="rowSwipeCancel(event)">'
+ +'<div class="mm-row contact-row swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'" role="button" tabindex="0"'+lpAttrs("contact",c.id)+' onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}openContactDetail(\''+c.id+'\')" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'contact\',\''+c.id+'\')" ontouchcancel="rowSwipeCancel(event)">'
   +'<span class="mm-chev" aria-hidden="true"></span><span class="mm-ico" role="img" aria-label="連絡先" title="連絡先">📇</span>'
   +(c.color?mmDotHTML(c.color):"")
   +'<span class="mm-main"><span class="mm-name">'+esc((c.locked?"［ロック中］":"")+(c.name||"名前なし"))+'</span><span class="mm-meta">'+esc(meta)+'</span></span>'

@@ -1913,6 +1913,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v873: 簡単な残り25・22・23判定 */
   if(__cssFlat.includes('min-height:41px')||(__cssFlat.match(/\.chip\{/g)||[]).length!==2||AUDIT_CRITERIA.lint.important!==31||AUDIT_CRITERIA.lint.inline!==30||!__cssFlat.includes('.vault-dot-c4'))
    fails.push('簡単な残り v873判定: タップ44px／chip重複集約／Lint上限31・30が揃っていない作り');
+  /* v875: divボタン化判定 */
+  if(!String(budgetDebitsHTML).includes('<button type="button" class="row rowtap"')||!String(timelineHTML).includes('<button type="button" class="timeline-item"')||!String(enhanceA11y).includes(':not(.mm-overlay)'))
+   fails.push('divボタン化 v875判定: 行ボタン化／タイムライン項目／背景幕除外が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

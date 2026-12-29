@@ -642,7 +642,7 @@ const LEGACY_SCREENS=Object.freeze(["contactsLegacyHTML","memoLegacyHTML"]);
 function enhanceA11y(root){
  try{
   const scope=root||document;
-  scope.querySelectorAll("div[onclick]").forEach(el=>{if(!el.getAttribute("role"))el.setAttribute("role","button");if(!el.hasAttribute("tabindex"))el.setAttribute("tabindex","0")});
+  scope.querySelectorAll("div[onclick]:not(.mm-overlay):not(.drawer-bg):not(.app-sheet-back):not(.photoviewer)").forEach(el=>{if(!el.getAttribute("role"))el.setAttribute("role","button");if(!el.hasAttribute("tabindex"))el.setAttribute("tabindex","0")});
   scope.querySelectorAll("button").forEach(el=>{if(el.getAttribute("aria-label"))return;const t=(el.textContent||"").trim();if(t==="…"||t==="⋯")el.setAttribute("aria-label","詳細メニュー");else if(t==="？"||t==="?")el.setAttribute("aria-label","説明を開く");else if(t==="✕"||t==="×")el.setAttribute("aria-label","閉じる");else if(t==="＋"||t==="+")el.setAttribute("aria-label","追加")});
   if(!window.__a11yKeyBound){window.__a11yKeyBound=true;document.addEventListener("keydown",e=>{const el=e.target;if(el&&el.getAttribute&&el.getAttribute("role")==="button"&&el.tagName!=="BUTTON"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();el.click()}})}
  }catch(e){}

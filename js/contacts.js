@@ -197,7 +197,7 @@ function contactsHTML(){
  h+='<p class="muted"><b>'+esc(cat)+'</b></p>'
   +(list.length?list.map(x=>{
    const open=ui.ctOpen===x.id;
-   return '<div class="vault-item-card"><div class="vault-item-head" onclick="ui.ctOpen=ui.ctOpen===\''+x.id+'\'?null:\''+x.id+'\';render()">'+ctIcon(x.category||"その他")
+   return '<div class="vault-item-card"><div class="vault-item-head" role="button" tabindex="0" onclick="ui.ctOpen=ui.ctOpen===\''+x.id+'\'?null:\''+x.id+'\';render()">'+ctIcon(x.category||"その他")
     +'<span class="grow"><b>'+esc(x.name||"名前なし")+'</b>'+(ctFav(x)?' ☆':"")+'<br><small class="muted">'+esc(x.phone||"")+((x.tags||[]).length?" ・"+esc((x.tags||[]).map(t=>"#"+t).join(" ")):"")+'</small></span>'
     +'<button type="button" class="vault-link" onclick="event.stopPropagation();ctEdit(\''+x.id+'\')">…</button></div>'
     +(open?'<div class="vault-item-boxes">'
@@ -244,7 +244,7 @@ function ctCatViewHTML(c){
  let h='<div class="card vault-list-card ct-list"><div class="vault-head"><button type="button" class="vault-link" onclick="ui.ctCatOpen=null;ui.ctCat=\'すべて\';render();window.scrollTo(0,0)">‹ 戻る</button><h2 class="h2">'+esc(c)+' <small class="muted">'+list.length+'件</small></h2>'
   +'<button type="button" class="vault-plus" aria-label="連絡先を追加" onclick="ctNew()">＋</button></div>'
   +'<button type="button" class="btn primary full vault-add" onclick="ctNew()">＋ 連絡先を追加</button>';
- h+=list.length?list.map(x=>'<div class="vault-item-card"><div class="vault-item-head" onclick="ui.ctOpen=ui.ctOpen===\''+x.id+'\'?null:\''+x.id+'\';render()">'+ctIcon(x.category||"その他")
+ h+=list.length?list.map(x=>'<div class="vault-item-card"><div class="vault-item-head" role="button" tabindex="0" onclick="ui.ctOpen=ui.ctOpen===\''+x.id+'\'?null:\''+x.id+'\';render()">'+ctIcon(x.category||"その他")
   +'<span class="grow"><b>'+esc(x.name||"名前なし")+'</b>'+(ctFav(x)?' ☆':"")+'<br><small class="muted">'+esc(x.phone||"")+'</small></span>'
   +'<button type="button" class="vault-link" onclick="event.stopPropagation();ctEdit(\''+x.id+'\')">…</button></div>'
   +(ui.ctOpen===x.id?'<div class="vault-item-boxes">'+(x.phone?'<a class="vault-mini" href="tel:'+esc(String(x.phone).replace(/[^0-9+]/g,""))+'"><span>電話</span><b>'+esc(x.phone)+'</b></a>':"")

@@ -161,7 +161,7 @@ function budgetToggleDebits(on){
 function openDebitDetail(){budgetSyncFromDOM();ui.finTab="money";ui.debitsOpen=true;tab="finance";render();window.scrollTo(0,0)}
 function budgetDebitsHTML(){
  const list=(Array.isArray(data.debits)?data.debits:[]);
- let h='<div class="card budget-card"><div class="row rowtap" role="button" tabindex="0" onclick="openDebitDetail()"><span class="grow u-tal"><b>引き落とし（'+list.length+'件・合計 '+yen(budgetDebitsTotal())+'）</b></span><span class="chev">›</span></div>';
+ let h='<div class="card budget-card"><button type="button" class="row rowtap" onclick="openDebitDetail()"><span class="grow u-tal"><b>引き落とし（'+list.length+'件・合計 '+yen(budgetDebitsTotal())+'）</b></span><span class="chev">›</span></button>';
  h+='<div class="row"><span class="grow u-tal" ><b>引き落としを支出合計に含める</b></span>'
   +'<label class="switch home-switch"><input type="checkbox" '+(budgetData().includeDebits?"checked ":"")
   +'aria-label="引き落としを支出合計に含める" onchange="budgetToggleDebits(this.checked)"><span class="track"></span></label></div>';
@@ -320,10 +320,10 @@ function debitLineHTML(debit,projBalance){
    :'<span class="overline">残高不足（あと'+yen(info.amount-before)+'）⚠️</span>';
  const swipeKey="debit:"+debit.id;
  return '<div class="swipe-wrap"><div class="swipe-actions"><button type="button" class="swipe-act gray" aria-label="引き落としを編集" onclick="ui._swipeOpenKey=null;editDebit(\''+debit.id+'\')">編集</button><button type="button" class="swipe-act red" aria-label="この引き落としを削除" onclick="ui._swipeOpenKey=null;deleteDebit(\''+debit.id+'\')">削除</button></div>'
- +'<div class="row debit-row rowtap swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'" onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}editDebit(\''+debit.id+'\')" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'debit\',\''+debit.id+'\')" ontouchcancel="rowSwipeCancel()"><span class="grow">'
+ +'<button type="button" class="row debit-row rowtap swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'" onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}editDebit(\''+debit.id+'\')" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'debit\',\''+debit.id+'\')" ontouchcancel="rowSwipeCancel()"><span class="grow">'
   +'<span class="debit-title"><b>'+esc(debit.name)+'</b><span class="debit-when">'+when+'</span></span>'
   +'<small>毎月'+(Number(debit.day)||1)+'日・次は'+dateLabel(info.date)+'・目安 '+yen(info.amount)+'</small>'
-  +'<small>'+(info.isCredit?"":esc(accName(debit.accountId))+' 引き落とし後 '+yen(after)+'・')+judge+'</small></span><span class="chev">›</span></div></div>';
+  +'<small>'+(info.isCredit?"":esc(accName(debit.accountId))+' 引き落とし後 '+yen(after)+'・')+judge+'</small></span><span class="chev">›</span></button></div>';
 }
 function debitLinesHTML(list){
  const running={};

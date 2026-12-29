@@ -149,7 +149,7 @@ function weightListHTML(limit){
  if(!w.length)return '<p class="muted">体重の記録はまだありません。毎日入力するとグラフになります。</p>';
  return w.map(x=>{const swipeKey="weight:"+x.id;
   return '<div class="swipe-wrap"><div class="swipe-actions"><button type="button" class="swipe-act gray" aria-label="体重を編集" onclick="ui._swipeOpenKey=null;editWeight(\''+x.id+'\')">編集</button><button type="button" class="swipe-act red" aria-label="この体重記録を削除" onclick="ui._swipeOpenKey=null;deleteWeight(\''+x.id+'\')">削除</button></div>'
-  +'<div class="row rowtap swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'" onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}editWeight(\''+x.id+'\')" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'weight\',\''+x.id+'\')" ontouchcancel="rowSwipeCancel()"><span class="grow u-tal" ><b>'+x.kg+'kg</b><small>'+dateLabel(x.date)+'</small></span><span class="chev">›</span></div></div>'}).join("");
+  +'<button type="button" class="row rowtap swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'" onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}editWeight(\''+x.id+'\')" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'weight\',\''+x.id+'\')" ontouchcancel="rowSwipeCancel()"><span class="grow u-tal" ><b>'+x.kg+'kg</b><small>'+dateLabel(x.date)+'</small></span><span class="chev">›</span></button></div>'}).join("");
 }
 function editWeight(id){
  const x=byId(data.weights,id);if(!x)return;
@@ -596,7 +596,7 @@ function vaultHTML(){
  h+=(ui.vaultSelect?vaultSelBarHTML("item"):"")+'<p class="muted"><b>すべて</b></p>'+list.map(x=>{
   const old=x.updatedAt&&Date.now()-x.updatedAt>365*864e5;
   const open=ui.vaultOpen===x.id;
-  return '<div class="vault-item-card"><div class="vault-item-head" onclick="'+(ui.vaultSelect?"vaultSelToggle('item','"+x.id+"')":"ui.vaultOpen=ui.vaultOpen==='"+x.id+"'?null:'"+x.id+"';render()")+'">'+(ui.vaultSelect?'<span class="vault-check">'+(vaultSelHas("item",x.id)?"✓":"○")+'</span>':"")+vaultCatIcon(x.cat)
+  return '<div class="vault-item-card"><div class="vault-item-head" role="button" tabindex="0" onclick="'+(ui.vaultSelect?"vaultSelToggle('item','"+x.id+"')":"ui.vaultOpen=ui.vaultOpen==='"+x.id+"'?null:'"+x.id+"';render()")+'">'+(ui.vaultSelect?'<span class="vault-check">'+(vaultSelHas("item",x.id)?"✓":"○")+'</span>':"")+vaultCatIcon(x.cat)
    +'<span class="grow"><b>'+esc(x.service||x.userId)+'</b><br><small class="muted">'+esc(x.userId||"")+(old?" ・更新おすすめ":"")+(_vaultItems.filter(y=>!y.deletedAt&&y.id!==x.id&&y.password&&y.password===x.password).length?" ・使い回し":"")+((x.password||"").length<8?" ・弱い":"")+'</small></span>'
    +'<button type="button" class="vault-link" onclick="event.stopPropagation();vaultEdit(\''+x.id+'\')">…</button></div>'
    +(open?'<div class="vault-item-boxes"><button type="button" class="vault-mini" onclick="vaultCopy(_vaultItems.find(y=>y.id===\''+x.id+'\').userId)"><span>アカウント・ID</span><b>'+esc(x.userId||"")+'</b></button>'

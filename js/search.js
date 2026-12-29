@@ -38,11 +38,11 @@ function timelineHTML(){
   h+='<div class="timeline">'+items.map(it=>{
    let line="";
    if(date===today()&&!nowShown&&it.sort>nowHM){nowShown=true;line='<div class="now-line"><span class="now-label">現在 '+nowHM+'</span></div>'}
-   return line+'<div class="timeline-item" onclick="go(\''+it.go+'\')">'
-   +'<div class="timeline-time">'+esc(it.time)+"・"+esc(it.kind)+"</div>"
-   +'<div class="timeline-title">'+esc(it.title)+"</div>"
-   +(it.sub?'<div class="timeline-sub">'+esc(it.sub)+"</div>":"")
-   +"</div>"}).join("")+(date===today()&&!nowShown?'<div class="now-line"><span class="now-label">現在 '+nowHM+'</span></div>':"")+"</div>";
+   return line+'<button type="button" class="timeline-item" onclick="go(\''+it.go+'\')">'
+   +'<span class="timeline-time">'+esc(it.time)+"・"+esc(it.kind)+"</span>"
+   +'<span class="timeline-title">'+esc(it.title)+"</span>"
+   +(it.sub?'<span class="timeline-sub">'+esc(it.sub)+"</span>":"")
+   +"</button>"}).join("")+(date===today()&&!nowShown?'<div class="now-line"><span class="now-label">現在 '+nowHM+'</span></div>':"")+"</div>";
  }
  h+="</div>";
  }
