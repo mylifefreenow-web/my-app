@@ -282,6 +282,8 @@ function auditStaticCheck(text){
   fails.push("メモ帳 v843判定: 選択フッター移動・自動保存OFF・フォルダ展開・書き溜めだけ表面の指定が欠けている");
  if(text.includes('["large2","かなり'+'大きい"]')||!text.includes('全てのメモ')||__memoSeg.includes('すべて'+"のメモ")||!__cssFlat.includes(".mm2-navbutton.on{background:transparent;color:var(--pal-0062cc);font-weight:400}")||!__cssFlat.includes("height:calc(100dvh/.93)")||!__cssFlat.includes("height:calc(100dvh/.86)")||__cssFlat.includes("zoom:1."+"08"))
   fails.push("メモ帳 v844判定: かなり大きい削除・フッター固定・楕円なし色だけ・全てのメモの指定が欠けている");
+ if(!__cssFlat.includes(".mm2-menu.mm2-menu-delete{position:static;box-shadow:none}")||!__cssFlat.includes(".mm-tool-slot{overflow:hidden;max-width:100%")||!__cssFlat.includes(".mm2-scroll{padding-bottom:24px;scroll-padding-bottom:24px}"))
+  fails.push("メモ帳 v845判定: 長押し重なり・下部タブ重なり・ツールバーはみ出しの指定が欠けている");
  if(__memoSeg&&/\bprompt\s*\(/.test(__memoSeg))
   fails.push("メモ帳 フォルダ作成等にpromptが残っている（シート入力にすること）");
  if(__memoSeg&&!(__memoSeg.includes("folderCreateSheetHTML")&&__memoSeg.includes("folder-create-name")))
