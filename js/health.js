@@ -151,7 +151,7 @@ function drawerHTML(){
   +'<div class="drawer-item"><button type="button" class="drawer-main" onclick="location.href=\'arrange-lab.html?v='+APP_VERSION+'\'"><span class="rel-flexnone">'+iosBadge("widgetroom",29)+'</span><span class="grow">配置を編集<small>Main／Record／Money／予備の配置</small></span><span class="chev">›</span></button></div>'
   +'<div class="drawer-item"><span class="rel-flexnone">'+iosBadge("now",29)+'</span><span class="grow">日付・時刻<small>壁時計風ウィジェット</small></span></div>'
   +'<div class="drawer-sec">メニュー</div>';
- const _presetNames=(()=>{try{const a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");return a?(a["icons"+String(a.active||"slotA").slice(-1)]||a.iconsA||null):null}catch(e){return null}})();for(const[id,icon,name]of TABS.filter(t=>!_presetNames||_presetNames.includes(t[2])||t[0]==="home").filter(t=>t[0]!=="settings"&&t[0]!=="settings2")){
+ const _presetNames=(()=>{try{return arrangeCurrentPage(arrangeRead()).icons}catch(e){return null}})();for(const[id,icon,name]of TABS.filter(t=>!_presetNames||_presetNames.includes(t[2])||t[0]==="home").filter(t=>t[0]!=="settings"&&t[0]!=="settings2")){
   const active=id==="memotodo"?(tab==="memo"||tab==="list"||tab==="todo"):tab===id;
   const badge=id==="memotodo"?bd.todo:bd[id];
   if(id==="home"){h+='<div class="drawer-item'+(active?" on":"")+'"><button type="button" class="drawer-main" onclick="drawerGo(\'home\')">'+'<span class="rel-flexnone">'+iosBadge("home",29)+(badge?'<span class="drawer-badge">'+badgeLabel(badge)+'</span>':"")+'</span><span class="grow">一言<small>ホームの一言</small></span>'+'<span class="chev">›</span></button></div>';continue}

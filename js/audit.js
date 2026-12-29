@@ -1781,6 +1781,12 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v828: フッター4ページ1タップ遷移判定（再タップ／長押しで配置シートを出さない・配置を編集は左メニュー） */
   if(!String(presetDockTap).includes('PRESET_DOCK_SLOTS.includes(L)')||!String(presetDockTap).includes('go("home")')||String(presetDockTap).includes('ui.presetList'+'=true')||String(render).includes('presetListHTML')||typeof presetListHTML!=="undefined"||!String(drawerHTML).includes('配置を編集'))
    fails.push('フッター判定: 1回タップで各トップへ直接遷移せず配置シートが出る／配置を編集の左メニュー入口がない作り');
+  /* v830: arrange-labページID紐づけ・共通データ・空フォールバック判定 */
+  if(typeof arrangeNormalize!=='function'||typeof arrangeRead!=='function'||typeof arrangeCurrentPage!=='function'||ARRANGE_PAGES.map(x=>x.id).join(',')!=='main,record,money,reserve'||!String(arrangeNormalize).includes('activePage')||!String(arrangeNormalize).includes('out.pages[def.id]')||!String(presetDockTap).includes('setArrangeSlot')||!String(drawerHTML).includes('arrange-lab.html'))
+   fails.push('arrange-lab判定: 対象ページがページIDで紐づいていない／共通データ構造でない作り');
+  {const __empty=arrangeNormalize({activePage:'nope',pages:{main:{name:'',preset:'nope',icons:[]}}});
+   if(__empty.activePage!=='main'||__empty.pages.main.name!=='Main'||__empty.pages.main.preset!=='focus'||!__empty.pages.main.icons.length||__empty.slotA!==__empty.pages.main.preset||__empty.iconsA.join()!==__empty.pages.main.icons.join()||!__empty.pages.reserve.icons.includes('パスワード'))
+    fails.push('arrange-lab判定: 空・不正データが初期値へフォールバックしない／旧形式の鏡写しがずれる作り');}
   /* v822: 専用設定ページ左揃え判定（共通ボタンの中央寄せが残らない） */
   if(!__cssFlat.includes('.mm2-edit-menu-item{width:100%;min-height:52px;justify-content:flex-start;text-align:left}')||!__cssFlat.includes('.mm2-settings.btn{justify-content:flex-start;text-align:left}')||!String(mmSettingsHTML).includes('mm2-settings'))
    fails.push('メモ帳 設定左揃え判定: 専用設定ページの項目が左揃えでない作り');

@@ -271,8 +271,59 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.829";
+const APP_VERSION="v10.40.830";
 const APP_BUILD="2026/12/22 20:53";
+/* v830: arrange-lab共通データ。ページIDで名前・構成・表示アイコンを紐づける。
+   pages{main/record/money/reserve:{name,preset,icons}}＋activePageが正。
+   旧slotA/iconsA/names/activeは互換のため鏡写しで残す。空は初期値へフォールバック。 */
+const ARRANGE_PAGES=[
+ {id:"main",slot:"A",name:"Main",preset:"focus",icons:["日付・時刻","水","NOW","今日の進み具合","天気","朝の確認リスト","一言"]},
+ {id:"record",slot:"B",name:"Record",preset:"icons",icons:["予定","食事","運動","メモ帳","連絡帳"]},
+ {id:"money",slot:"C",name:"Money",preset:"record",icons:["お金","簡易家計簿","小口現金"]},
+ {id:"reserve",slot:"D",name:"予備",preset:"simple",icons:["傾向と対策","設定","パスワード"]}];
+const ARRANGE_PRESETS=["standard","icons","focus","record","simple"];
+const ARRANGE_ICONS=["日付・時刻","一言","予定","食事","運動","お金","メモ帳","連絡帳","朝の確認リスト","天気","NOW","水","今日の進み具合","傾向と対策","簡易家計簿","小口現金","設定","パスワード"];
+function arrangeNormalize(a){
+ const src=(a&&typeof a==="object")?a:{};
+ const out=Object.assign({},src);
+ out.pages={};out.names={};
+ for(const def of ARRANGE_PAGES){
+  const p=(src.pages&&src.pages[def.id])||{};
+  const legacyIcons=src["icons"+def.slot];
+  let icons=Array.isArray(p.icons)?p.icons:(Array.isArray(legacyIcons)?legacyIcons:null);
+  icons=icons?[...new Set(icons.filter(x=>ARRANGE_ICONS.includes(x)))]:[];
+  if(!icons.length)icons=def.icons.slice();
+  const name=String(p.name||(src.names&&src.names[def.slot])||"").trim()||def.name;
+  let preset=p.preset||src["slot"+def.slot]||def.preset;
+  if(preset==="today")preset="focus";
+  if(!ARRANGE_PRESETS.includes(preset))preset=def.preset;
+  out.pages[def.id]={name,preset,icons};
+  out.names[def.slot]=name;out["slot"+def.slot]=preset;out["icons"+def.slot]=icons.slice();
+ }
+ let activePage=src.activePage;
+ if(!ARRANGE_PAGES.some(x=>x.id===activePage)){
+  const slot=String(src.active||"slotA").slice(-1);
+  activePage=(ARRANGE_PAGES.find(x=>x.slot===slot)||ARRANGE_PAGES[0]).id;
+ }
+ out.activePage=activePage;
+ out.active="slot"+ARRANGE_PAGES.find(x=>x.id===activePage).slot;
+ delete out.iconsE;delete out.slotE;
+ return out;
+}
+function arrangeRead(){
+ try{return arrangeNormalize(JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null"))}
+ catch(e){return arrangeNormalize(null)}
+}
+function arrangeCurrentPage(a){
+ const st=a&&a.pages?a:arrangeNormalize(a);
+ return st.pages[st.activePage]||st.pages.main;
+}
+function arrangeWrite(a){
+ const st=arrangeNormalize(a);
+ try{localStorage.setItem("mylife-arrange-lab",JSON.stringify(st))}catch(e){}
+ return st;
+}
+
 /* v10.5.3: ページごとの「次の一手」。詳しい説明は既存の？ヘルプに任せ、ここは短く1行だけ */
 const PAGE_GUIDES={
  home:"記録は各ページの＋から。今日のようすは下のタイルで見られます",
@@ -291,7 +342,7 @@ const PAGE_GUIDES={
 fetch("hitokoto.json").then(r=>r.json()).then(j=>{window._hitokoto=j;if(tab==="home")render()}).catch(()=>{});
 function pageGuideHTML(){
  if(tab!=="home")return "";
- let _showOneWord=!data.display||data.display.showOneWord!==false;try{const _a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(_a){const _names=_a["icons"+String(_a.active||"slotA").slice(-1)];if(Array.isArray(_names))_showOneWord=_showOneWord&&_names.includes("一言")}}catch(e){}
+ let _showOneWord=!data.display||data.display.showOneWord!==false;try{_showOneWord=_showOneWord&&arrangeCurrentPage(arrangeRead()).icons.includes("一言")}catch(e){}
  if(!_showOneWord)return "";
  const bd=navBadges();
  const H=window._hitokoto||{};
