@@ -1895,6 +1895,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v867: 左メニュー全面・固定ボタン削除判定 */
   if(!__cssFlat.includes('.drawer{width:100%}')||__cssFlat.includes('.drawer{width:min(84%,330px)}')||String(drawerHTML).includes('drawer-pin')||String(drawerHTML).includes('toggleDrawerPin'))
    fails.push('左メニュー v867判定: 全面表示／固定ボタン削除が揃っていない作り');
+  /* v868: 連絡帳カテゴリ中身・上ピル選択判定 */
+  if(!String(contactsHTML).includes('ctCatViewHTML')||!String(ctEditHTML).includes('ctPick')||String(ctEditHTML).includes('<span class="vault-cat-pill">'))
+   fails.push('連絡帳 v868判定: カテゴリ中身画面／上ピル選択が揃っていない作り');
   /* v860: Lv.4残り（食事改行・連絡帳ドック被り・青塗り・朝主役）判定 */
   if(!String(mealTopHTML).includes('meal-sub-btn')||!__cssFlat.includes('.meal-sub-btn{flex:none;white-space:nowrap}')||!__cssFlat.includes('.vault-edit.vault-add{position:static;width:100%;margin-top:14px}')||__cssFlat.includes('.btn.vault-add{background:var(--vault-navy)')||String(morningListHTML).includes('btn primary'))
    fails.push('Lv.4 v860判定: 食事統計/食品の改行防止／保存ボタンのドック回避／青の大きな塗りつぶし解消／朝の確認リスト主役なしが揃っていない作り');

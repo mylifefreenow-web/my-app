@@ -172,6 +172,7 @@ function ctTagListHTML(){
 }
 function contactsHTML(){
  if(ui.ctEdit)return ctEditHTML();
+ if(ui.ctCatOpen)return ctCatViewHTML(ui.ctCatOpen); /* v868 */
  if(ui.ctTab==="cat")return ctCatListHTML();
  if(ui.ctTab==="tag")return ctTagListHTML();
  const q=(ui.ctQ||"").toLowerCase(),cat=ui.ctCat||"すべて";
@@ -180,7 +181,7 @@ function contactsHTML(){
  let list=data.contacts.filter(x=>!x.deletedAt&&(!ui.ctFav||ctFav(x))&&(cat==="すべて"||(x.category||"その他")===cat)
   &&(!q||[x.name,x.phone,x.memo,x.category,x.address,x.person,x.url,x.hours,x.departure,...(x.tags||[])].join(" ").toLowerCase().includes(q)));
  list=list.slice().sort((a,b)=>(ctFav(b)?1:0)-(ctFav(a)?1:0)||String(a.name||"").localeCompare(String(b.name||""),"ja"));
- const catCard=c=>'<button type="button" class="vault-cat-card'+(cat===c?" on":"")+'" onclick="ui.ctCat=ui.ctCat===decodeURIComponent(\''+vaultEnc(c)+'\')?\'すべて\':decodeURIComponent(\''+vaultEnc(c)+'\');render()">'+ctIcon(c)+'<span>'+esc(c)+'</span></button>';
+ const catCard=c=>{const n=data.contacts.filter(x=>!x.deletedAt&&(x.category||"その他")===c).length;return '<button type="button" class="vault-cat-card'+(cat===c?" on":"")+'" onclick="ctOpenCat(decodeURIComponent(\''+vaultEnc(c)+'\'))">'+ctIcon(c)+'<span>'+esc(c)+'</span><small class="muted">'+n+'件</small></button>'}; /* v868: カテゴリは中身画面へ開く・件数表示 */
  let h='<div class="card vault-list-card ct-list"><div class="vault-head"><h2 class="h2">'+(ui.ctTrash?"ゴミ箱":"連絡帳")+' <small class="muted">'+(ui.ctTrash?trash.length:aliveN)+'件</small></h2>'
   +'<button type="button" class="vault-plus" aria-label="連絡先を追加" onclick="ctNew()">＋</button></div>'
   +'<input type="search" aria-label="検索" placeholder="検索" value="'+esc(ui.ctQ||"")+'" oninput="ui.ctQ=this.value;clearTimeout(window._ctq);window._ctq=setTimeout(()=>{render();const e=document.querySelector(\'.ct-list input[type=search]\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},300)">'
@@ -208,8 +209,8 @@ function contactsHTML(){
 function ctEditHTML(){
  const x=ui.ctEdit;
  return '<div class="card vault-edit">'
-  +'<div class="vault-edit-head edit-head-common"><button type="button" class="vault-x" aria-label="閉じる" onclick="ui.ctEdit=null;render()">✕ 閉じる</button>'
-  +'<span class="vault-cat-pill">'+ctIcon(x.category||"その他")+'<b>連絡先</b></span>'
+  +'<div class="vault-edit-head edit-head-common"><button type="button" class="vault-x" aria-label="閉じる" onclick="ui.ctEdit=null;ui.ctPick=false;render()">✕ 閉じる</button>'
+  +'<button type="button" class="vault-cat-pill" aria-label="カテゴリを選ぶ" onclick="ctSyncEdit();ui.ctPick=true;render()">'+ctIcon(x.category||"その他")+'<b>'+esc(x.category||"その他")+'</b><span>⌄</span></button>' /* v868: 上ピルでカテゴリ選択が開く */
   +'<button type="button" class="vault-save-top" onclick="ctSave()">保存</button></div>'
   +'<label class="vault-name"><span>名前</span><input id="ct2-name" placeholder="名前" value="'+esc(x.name||"")+'"></label>'
   +'<div class="vault-form-card">'
@@ -223,9 +224,40 @@ function ctEditHTML(){
   +'</div>'
   +'<button type="button" class="btn primary full vault-add" onclick="ctSave()">保存する</button>'
   +(x.id?'<button type="button" class="vault-trash-btn" onclick="ctDelete(\''+x.id+'\')">🗑 ゴミ箱に移動</button>':"")
+  +(ui.ctPick?ctPickHTML():"")
   +'</div>';
 }
-function ctNew(){ui.ctEdit={name:"",phone:"",memo:"",category:(ui.ctCat&&ui.ctCat!=="すべて")?ui.ctCat:"その他",tags:[],fav:false};render()}
+
+/* v868: カテゴリ中身画面・上ピル選択 */
+function ctOpenCat(c){ui.ctTab=null;ui.ctFav=false;ui.ctTrash=false;ui.ctCat=c;ui.ctCatOpen=c;render();window.scrollTo(0,0)}
+function ctCatViewHTML(c){
+ const list=data.contacts.filter(x=>!x.deletedAt&&(x.category||"その他")===c).slice().sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ja"));
+ let h='<div class="card vault-list-card ct-list"><div class="vault-head"><button type="button" class="vault-link" onclick="ui.ctCatOpen=null;ui.ctCat=\'すべて\';render();window.scrollTo(0,0)">‹ 戻る</button><h2 class="h2">'+esc(c)+' <small class="muted">'+list.length+'件</small></h2>'
+  +'<button type="button" class="vault-plus" aria-label="連絡先を追加" onclick="ctNew()">＋</button></div>'
+  +'<button type="button" class="btn primary full vault-add" onclick="ctNew()">＋ 連絡先を追加</button>';
+ h+=list.length?list.map(x=>'<div class="vault-item-card"><div class="vault-item-head" onclick="ui.ctOpen=ui.ctOpen===\''+x.id+'\'?null:\''+x.id+'\';render()">'+ctIcon(x.category||"その他")
+  +'<span class="grow"><b>'+esc(x.name||"名前なし")+'</b>'+(ctFav(x)?' ☆':"")+'<br><small class="muted">'+esc(x.phone||"")+'</small></span>'
+  +'<button type="button" class="vault-link" onclick="event.stopPropagation();ctEdit(\''+x.id+'\')">…</button></div>'
+  +(ui.ctOpen===x.id?'<div class="vault-item-boxes">'+(x.phone?'<a class="vault-mini" href="tel:'+esc(String(x.phone).replace(/[^0-9+]/g,""))+'"><span>電話</span><b>'+esc(x.phone)+'</b></a>':"")
+   +'<button type="button" class="vault-mini" onclick="ctToggleFav(\''+x.id+'\')"><span>お気に入り</span><b>'+(ctFav(x)?"☆ 解除":"☆ 付ける")+'</b></button></div>'+(x.memo?'<p class="muted">'+esc(x.memo)+'</p>':""):"")
+  +'</div>').join(""):'<p class="muted">このカテゴリの連絡先はまだありません。</p>';
+ return h+ctNavHTML()+'</div>';
+}
+function ctSyncEdit(){
+ const x=ui.ctEdit;if(!x)return;
+ const g=id=>document.getElementById(id);
+ if(g("ct2-name"))x.name=g("ct2-name").value;
+ if(g("ct2-phone"))x.phone=g("ct2-phone").value;
+ if(g("ct2-memo"))x.memo=g("ct2-memo").value;
+ if(g("ct-tags"))x.tags=g("ct-tags").value.split(",").map(t=>t.trim()).filter(Boolean);
+ if(g("ct-fav"))x.fav=g("ct-fav").checked;
+}
+function ctPickHTML(){
+ const x=ui.ctEdit;
+ const rows=ctCats().map(c=>'<button type="button" class="vault-pick-row" onclick="ui.ctEdit.category=decodeURIComponent(\''+vaultEnc(c)+'\');ui.ctPick=false;render()">'+ctIcon(c)+'<span class="grow"><b>'+esc(c)+'</b></span>'+((x.category||"その他")===c?'<span>✓</span>':"")+'</button>').join("");
+ return '<div class="vault-pick-overlay"><div class="card vault-list-card"><div class="vault-head"><h2 class="h2">カテゴリを選ぶ</h2><button type="button" class="vault-link" onclick="ui.ctPick=false;render()">✕ 閉じる</button></div><div class="vault-form-card">'+rows+'</div></div></div>';
+}
+function ctNew(){ui.ctEdit={name:"",phone:"",memo:"",category:ui.ctCatOpen||((ui.ctCat&&ui.ctCat!=="すべて")?ui.ctCat:"その他"),tags:[],fav:false};render()}
 function ctEdit(id){const c=byId(data.contacts,id);if(!c)return;ui.ctEdit=JSON.parse(JSON.stringify(c));render()}
 function ctSave(){
  const x=ui.ctEdit;if(!x)return;
