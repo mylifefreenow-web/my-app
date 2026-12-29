@@ -254,6 +254,8 @@ function auditStaticCheck(text){
   fails.push("フッター v828判定: 1タップ直接遷移・配置シート削除・左メニュー配置を編集の指定が欠けている");
  if(!text.includes("function arrangeNormalize(")||!text.includes('id:"main"')||!text.includes('id:"reserve"')||!text.includes("activePage")||!text.includes("arrangeCurrentPage(arrangeRead())"))
   fails.push("arrange-lab v830判定: ページID紐づけ・共通データ・保存反映の指定が欠けている");
+ if(!text.includes("mm-tool-slot")||!text.includes("function mmToolPointerDown(")||!text.includes("function mmEnsureSelectionVisible(")||!__cssFlat.includes(".mm-tool-slot{flex:none;height:100px"))
+  fails.push("メモ帳 v831判定: ツールバー高さ固定・独立配置・フォーカス維持の指定が欠けている");
  if(__memoSeg&&/\bprompt\s*\(/.test(__memoSeg))
   fails.push("メモ帳 フォルダ作成等にpromptが残っている（シート入力にすること）");
  if(__memoSeg&&!(__memoSeg.includes("folderCreateSheetHTML")&&__memoSeg.includes("folder-create-name")))

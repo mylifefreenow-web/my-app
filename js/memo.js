@@ -1389,7 +1389,7 @@ function mmEditExport(){
 /* v829: 書式ツールバーは2段・重複なし。新編集と旧編集で共通 */
 function mmToolbarHTML(old){
  const btn=(action,label,aria)=>'<button type="button" class="mm2-tool" data-tool="'+action+'" aria-label="'+aria+'" title="'+aria+'"'+(old&&typeof locked!=="undefined"?"":"")+' onclick="mmToolAction(\''+action+'\')">'+label+'</button>';
- return '<div class="mm2-tools mm-tool-common'+(old?" mm-rtbar":"")+'" role="toolbar" aria-label="書式">'
+ return '<div class="mm-tool-slot"><div class="mm2-tools mm-tool-common'+(old?" mm-rtbar":"")+'" role="toolbar" aria-label="書式" onpointerdown="mmToolPointerDown(event)">'
   +'<div class="mm-tool-row">'
   +btn("undo","↩","元に戻す")+btn("redo","↪","やり直す")
   +btn("bold","<b>B</b>","太字")+btn("italic","<i>I</i>","斜体")+btn("underline","<u>U</u>","下線")
@@ -1398,7 +1398,26 @@ function mmToolbarHTML(old){
   +btn("align","⇤ 揃え","テキスト揃え")+btn("quote","❝ 引用","引用")+btn("link","🔗 リンク","リンク")+btn("divider","― 区切り線","区切り線")
   +'<label class="mm2-tool mm-tool-color" title="文字色"><span aria-hidden="true">A</span><input type="color" value="#000000" aria-label="文字色" onchange="mmToolColor(this,false)"></label>'
   +'<label class="mm2-tool mm-tool-color mm-tool-highlight" title="ハイライト"><span aria-hidden="true">🖍</span><input type="color" value="#fff3a3" aria-label="ハイライト" onchange="mmToolColor(this,true)"></label>'
-  +'</div></div>';
+  +'</div></div></div>';
+}
+function mmToolPointerDown(e){
+ /* ツールバーを押しても本文フォーカス・選択・キーボードを失わない。
+    色ピッカーだけは開く必要があるので通す（選択後は本文へ戻す） */
+ if(e&&e.target&&e.target.closest&&e.target.closest('input[type="color"]'))return;
+ if(e&&e.preventDefault)e.preventDefault();
+}
+function mmEnsureSelectionVisible(){
+ const b=document.getElementById("mm-body");if(!b)return;
+ const sc=b.closest?b.closest(".mm-edit-scroll-region"):null;if(!sc)return;
+ /* 選択ハンドルがツールバー／キーボードに隠れないよう、本文末尾側なら下余白内へ寄せる */
+ try{
+  const st=b.selectionStart==null?b.value.length:b.selectionStart;
+  const ratio=b.value.length?st/b.value.length:0;
+  const y=b.offsetTop+b.offsetHeight*ratio;
+  const viewBottom=sc.scrollTop+sc.clientHeight-(document.documentElement.classList.contains("kb-open")?116:24);
+  if(y>viewBottom)sc.scrollTop=y-sc.clientHeight+(document.documentElement.classList.contains("kb-open")?140:48);
+  else if(y<sc.scrollTop+24)sc.scrollTop=Math.max(0,y-24);
+ }catch(e){}
 }
 function mmHistState(){
  if(!window._mmHist)window._mmHist={undo:[],redo:[],last:null,lastAt:0,applying:false};
@@ -1468,6 +1487,7 @@ function mmToolColor(input,highlight){
  const rich=document.getElementById("mm-rich");
  if(rich&&!document.getElementById("mm-body")){rich.focus();memoFormat(highlight?"hiliteColor":"foreColor",input.value);return}
  mmFormatWrap('<span style="'+(highlight?"background-color:":"color:")+input.value+'">',"</span>");
+ const b=document.getElementById("mm-body");if(b){b.focus();mmEnsureSelectionVisible()}
 }
 function mmBodyGrow(el){
  const b=el||document.getElementById("mm-body");if(!b)return;
@@ -1601,7 +1621,7 @@ function mmFlush(){
  return ok!==false;
 }
 function mmAutosave(){
- mmBodyGrow();mmHistRecord();
+ mmBodyGrow();mmHistRecord();mmEnsureSelectionVisible();
  clearTimeout(window._mmAuto);
  mmSetSaveState("保存中…","saving");
  const b=document.getElementById("mm-body");

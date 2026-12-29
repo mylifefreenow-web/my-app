@@ -1787,6 +1787,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   {const __empty=arrangeNormalize({activePage:'nope',pages:{main:{name:'',preset:'nope',icons:[]}}});
    if(__empty.activePage!=='main'||__empty.pages.main.name!=='Main'||__empty.pages.main.preset!=='focus'||!__empty.pages.main.icons.length||__empty.slotA!==__empty.pages.main.preset||__empty.iconsA.join()!==__empty.pages.main.icons.join()||!__empty.pages.reserve.icons.includes('パスワード'))
     fails.push('arrange-lab判定: 空・不正データが初期値へフォールバックしない／旧形式の鏡写しがずれる作り');}
+  /* v831: ツールバーで狭く・キーボード隠れ判定（高さ固定・独立配置・フォーカス維持） */
+  if(!String(mmToolbarHTML).includes('mm-tool-slot')||!String(mmToolbarHTML).includes('mmToolPointerDown')||typeof mmToolPointerDown!=='function'||typeof mmEnsureSelectionVisible!=='function'||!__cssFlat.includes('.mm-tool-slot{flex:none;height:100px')||!__cssFlat.includes('.mm-tool-common{display:flex;flex-direction:column;flex-wrap:nowrap;overflow:hidden;gap:4px;height:100px')||!__cssFlat.includes('html.kb-open.mm-edit-scroll-region{padding-bottom:calc(var(--kb-h,0px)+116px)'))
+   fails.push('メモ帳 ツールバー判定: 高さ固定の独立配置でなく、使うと本文枠が縮む／キーボードが隠れる／選択ハンドルが隠れる作り');
   /* v822: 専用設定ページ左揃え判定（共通ボタンの中央寄せが残らない） */
   if(!__cssFlat.includes('.mm2-edit-menu-item{width:100%;min-height:52px;justify-content:flex-start;text-align:left}')||!__cssFlat.includes('.mm2-settings.btn{justify-content:flex-start;text-align:left}')||!String(mmSettingsHTML).includes('mm2-settings'))
    fails.push('メモ帳 設定左揃え判定: 専用設定ページの項目が左揃えでない作り');
