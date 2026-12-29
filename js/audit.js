@@ -1679,15 +1679,17 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
  warns.push('[参考] タップ領域の例外 '+tapExempt+'件（チェック/ラジオ・スライダー）、文字サイズの例外 '+fontExempt+'件（バッジ数字）。文字サイズは現在の設定＋文字大の全22画面とドックタブで測定');
  const css=(window.__auditCssText||window.__auditSourceText||'')+[...document.querySelectorAll('style')].map(e=>e.textContent).join('\n');
  /* メモ帳91・92: 下部タブの重なりと編集画面の全幅化を機械判定する。
-    CSSの余白計算（下余白200px > タブ下位置88px＋タブ高さ約64px）と、
+    CSSの余白計算（下余白24〜64px、タブ下位置88px、content-visibility禁止）と、
     実レイアウトがある環境では実寸（最後の行とタブ、編集シート幅）でも測る。
     レイアウト無し環境（jsdom等）では実寸は未測定で、CSS計算だけが判定材料。 */
  {const __cssFlat=css.replace(/\s+/g,'');
   const __padM=__cssFlat.match(/\.mm2-page\{[^}]*padding:16px14pxcalc\((\d+)px/);
   const __navM=__cssFlat.match(/\.mm2-nav\{[^}]*bottom:calc\((\d+)px/);
   const __pad=__padM?+__padM[1]:0,__navBottom=__navM?+__navM[1]:0;
-  if(!(__pad>=200&&__navBottom===88&&__pad>__navBottom+64))
-   fails.push('メモ帳 下部タブ重なり判定: 下余白'+__pad+'px／タブ下位置'+__navBottom+'px（必要: 下余白200px以上・タブ下位置88px・余白>下位置+タブ高さ64px）');
+  if(!(__pad>=24&&__pad<=64&&__navBottom===88))
+   fails.push('メモ帳 下部タブ重なり判定: 下余白'+__pad+'px／タブ下位置'+__navBottom+'px（必要: 下余白24〜64px・タブ下位置88px。200pxは空白と重なりの原因でv807で廃止）');
+  if(__cssFlat.includes('content-visibility'))
+   fails.push('メモ帳 一覧不可視判定: content-visibilityが残っている（行が空白になるため禁止）');
   if(!/\.mm2-edit\{[^}]*width:min\(520px,100%\)/.test(__cssFlat))
    fails.push('メモ帳 編集画面の全幅判定: .mm2-edit の幅上限520pxがない');
   if(!__cssFlat.includes('.mm2-menu.mm-sheet{width:min(520px,calc(100%-24px))'))

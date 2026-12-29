@@ -207,8 +207,12 @@ function auditStaticCheck(text){
  const __cssFlat=cssText.replace(/\s+/g,"");
  const __padM=__cssFlat.match(/\.mm2-page\{[^}]*padding:16px14pxcalc\((\d+)px/);
  const __navM=__cssFlat.match(/\.mm2-nav\{[^}]*bottom:calc\((\d+)px/);
- if(!(__padM&&+__padM[1]>=200&&__navM&&+__navM[1]===88))
-  fails.push("メモ帳 下部タブ重なり判定: 下余白"+(__padM?__padM[1]:"なし")+"px／タブ下位置"+(__navM?__navM[1]:"なし")+"px（必要: 200px以上／88px）");
+ if(!(__padM&&+__padM[1]>=24&&+__padM[1]<=64&&__navM&&+__navM[1]===88))
+  fails.push("メモ帳 下部タブ重なり判定: 下余白"+(__padM?__padM[1]:"なし")+"px／タブ下位置"+(__navM?__navM[1]:"なし")+"px（必要: 24〜64px／88px）");
+ if(__cssFlat.includes("content-visibility"))
+  fails.push("メモ帳 一覧不可視判定: content-visibilityが残っている（行が空白になるため禁止）");
+ if(text.includes('(!ui.memoView||ui.memoView==='+'"edit")'))
+  fails.push("メモ帳 一覧不可視判定: 新一覧に旧固定画面（memo-fixed-screen）が効く条件が残っている");
  if(!/\.mm2-edit\{[^}]*width:min\(520px,100%\)/.test(__cssFlat)||!__cssFlat.includes(".mm2-menu.mm-sheet{width:min(520px,calc(100%-24px))"))
   fails.push("メモ帳 編集画面・メニューの全幅判定: 幅上限520pxの指定が欠けている");
  const __memoSeg=(text.match(/\/\* js\/memo\.js \*\/\n([\s\S]*?)(?=\n\/\* (?:css|js)\/|$)/)||[])[1]||"";
