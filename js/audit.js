@@ -1714,7 +1714,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    fails.push('メモ帳 ＋重なり判定: 作成＋がフッター行の外に浮いて一覧と重なる作り');
   if(!__cssFlat.includes('.mm2-page.mm2-swipe.mm2-text{user-select:none')||!String(rowSwipePointerMove).includes('removeAllRanges'))
    fails.push('メモ帳 スワイプ文字選択判定: ドラッグで本文が選択されたまま残る作り');
-  if(!__cssFlat.includes('.mm2-card.mm2-row.swipe-open{transform:none;margin-right:84px'))
+  if(!__cssFlat.includes('.swipe-front.swipe-open{transform:none;width:calc(100%-var(--swipe-w));margin-right:var(--swipe-w)}')||!__cssFlat.includes('.mm2-swipe{--swipe-w:84px}'))
    fails.push('メモ帳 スワイプ残り判定: 開いた行が左へはみ出してタイトルが切れる作り');
   if(!__cssFlat.includes('.mm2-edit-menu-sheet.mm2-menu-delete{position:static;flex:none')||!String(mmEditMenuHTML).includes('mm2-menu-scroll'))
    fails.push('メモ帳 編集メニュー判定: ゴミ箱に移動が中身を隠す／下部で見切れる作り');
@@ -1816,6 +1816,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v839: arrange-lab対象ページ下の要約テキスト削除判定（本体を取得できた時） */
   if(typeof window!=="undefined"&&window.__arrangeLabText&&(window.__arrangeLabText.includes('id='+'"badge"')||window.__arrangeLabText.includes('render'+'Badge')||!window.__arrangeLabText.includes('id='+'"seg"')||!window.__arrangeLabText.includes('対象ページ')||!window.__arrangeLabText.includes('seg-btn')))
    fails.push('arrange-lab v839判定: 対象ページカード下に要約テキストが残っている／選択カードがない作り');
+  /* v840: 共通スワイプ行判定（予定・フォルダとメモ・ゴミ箱・類似一覧） */
+  if(!__cssFlat.includes('.swipe-wrap{--swipe-w:164px;display:grid;grid-template-columns:minmax(0,1fr)')||!__cssFlat.includes('overflow:hidden;border-radius:14px')||!__cssFlat.includes('.swipe-actions{grid-area:1/1;justify-self:end;align-self:stretch;width:var(--swipe-w)')||!__cssFlat.includes('.swipe-front.swipe-open{transform:none;width:calc(100%-var(--swipe-w));margin-right:var(--swipe-w)}')||!__cssFlat.includes('.swipe-front.grow,.swipe-front.mm-main')||!__cssFlat.includes('white-space:nowrap;overflow:hidden;text-overflow:ellipsis')||typeof rowSwipeApply!=='function'||typeof rowSwipeReset!=='function'||typeof rowSwipeCloseOthers!=='function'||!String(rowSwipeMove).includes('rowSwipeApply(st.el,resisted)')||String(rowSwipeMove).includes('style.transform="translateX"')||!String(rowSwipeCancel).includes('rowSwipeReset(st.el,!!st.base)')||!String(schedRow).includes('swipe-act gray')||!String(schedRow).includes('swipe-act red')||!String(mmSwipeWrap).includes('data-swipe-w="84"')||!String(memoTrashHTML).includes('swipe-act gray')||!String(presetDockTap).includes('go("home")'))
+   fails.push('スワイプ v840判定: 行が縮まずテキストが伸びる／アクションと一体化しない／解除で戻らない／フッター1タップが変わる作り');
   /* v822: 専用設定ページ左揃え判定（共通ボタンの中央寄せが残らない） */
   if(!__cssFlat.includes('.mm2-edit-menu-item{width:100%;min-height:52px;justify-content:flex-start;text-align:left}')||!__cssFlat.includes('.mm2-settings.btn{justify-content:flex-start;text-align:left}')||!String(mmSettingsHTML).includes('mm2-settings'))
    fails.push('メモ帳 設定左揃え判定: 専用設定ページの項目が左揃えでない作り');
