@@ -706,7 +706,7 @@ function vaultPickHTML(){
   return '<div class="card vault-edit"><div class="vault-edit-head"><button type="button" class="vault-x" onclick="ui.vaultPick=null;render()">‹ 戻る</button><b>カテゴリを選択</b><span></span></div><p class="muted"><b>カテゴリ</b></p><div class="vault-form-card">'+rows+'<button type="button" class="vault-pick-row vault-new" onclick="ui.vaultPick=\'newcat\';render()">＋ 新しいカテゴリ</button></div></div>';
  }
  const tags=[...new Set([...vaultAllTags().map(a=>a[0]),...(x.tags||[])])];
- const chips=tags.map((g,i)=>'<button type="button" class="vault-tag-chip'+((x.tags||[]).includes(g)?" on":"")+'" onclick="vaultToggleTag(decodeURIComponent(\''+vaultEnc(g)+'\'))"><span class="vault-dot" style="background:'+(["#007AFF","#34C759","#FF9500","#8E8E93","#FF3B30"][i]||"#007AFF")+'"></span>'+esc(g)+'</button>').join("");
+ const chips=tags.map((g,i)=>'<button type="button" class="vault-tag-chip'+((x.tags||[]).includes(g)?" on":"")+'" onclick="vaultToggleTag(decodeURIComponent(\''+vaultEnc(g)+'\'))"><span class="vault-dot vault-dot-c'+(i<5?i:0)+'"></span>'+esc(g)+'</button>').join("");
  return '<div class="card vault-edit"><div class="vault-edit-head"><button type="button" class="vault-x" onclick="ui.vaultPick=null;render()">‹ 戻る</button><b>タグを選択</b><span></span></div><p class="muted"><b>タグ（いくつでも）</b></p><div class="vault-tag-wrap">'+chips+'<button type="button" class="vault-tag-chip" onclick="ui.vaultPick=\'newtag\';render()">＋ 新しいタグ</button></div><button type="button" class="vault-add" onclick="ui.vaultPick=null;render()">決定</button></div>';
 }
 function vaultToggleTag(g){const x=ui.vaultEdit;x.tags=x.tags||[];const i=x.tags.indexOf(g);if(i>=0)x.tags.splice(i,1);else x.tags.push(g);render()}
