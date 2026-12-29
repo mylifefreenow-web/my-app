@@ -205,10 +205,12 @@ function auditStaticCheck(text){
  /* メモ帳91・92・94の静的判定: 下部タブ重なり防止の余白、編集・メニューの幅上限、
     フォルダ作成がpromptでなくシートであることを、取得テキストで判定する */
  const __cssFlat=cssText.replace(/\s+/g,"");
- const __padM=__cssFlat.match(/\.mm2-page\{[^}]*padding:16px14pxcalc\((\d+)px/);
- const __navM=__cssFlat.match(/\.mm2-nav\{[^}]*bottom:calc\((\d+)px/);
- if(!(__padM&&+__padM[1]>=24&&+__padM[1]<=64&&__navM&&+__navM[1]===88))
-  fails.push("メモ帳 下部タブ重なり判定: 下余白"+(__padM?__padM[1]:"なし")+"px／タブ下位置"+(__navM?__navM[1]:"なし")+"px（必要: 24〜64px／88px）");
+ const __fixedOk=__cssFlat.includes("body.memo-list-fixed{overflow:hidden")
+  &&__cssFlat.includes(".mm2-scroll{flex:1;min-height:0;overflow-y:auto")
+  &&__cssFlat.includes(".mm2-foot{flex:none;position:relative;padding-top:66px")
+  &&__cssFlat.includes(".mm2-nav{margin-top:0;position:static");
+ if(!__fixedOk)
+  fails.push("メモ帳 下部タブ重なり判定: 一枚固定（body固定・一覧スクロール・フッター固定）の指定が欠けている");
  if(__cssFlat.includes("content-visibility"))
   fails.push("メモ帳 一覧不可視判定: content-visibilityが残っている（行が空白になるため禁止）");
  if(text.includes('(!ui.memoView||ui.memoView==='+'"edit")'))

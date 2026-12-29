@@ -229,7 +229,7 @@ function homeRipple(ev){
  }catch(e){}
 }
 function render(){applyPresetSet617();
- if(typeof document!=="undefined"&&document.body&&document.body.classList)document.body.classList.toggle("memo-fixed-screen",((tab==="memo"||tab==="list")&&ui.memoView==="edit")||tab==="contacts") /* v807: 新メモ一覧は通常スクロール。旧固定画面は旧編集だけ */;document.body.classList.toggle("heso-fixed-screen",tab==="hesokuri"&&ui._hesoTab!=="history"&&ui._hesoTab!=="stats");
+ if(typeof document!=="undefined"&&document.body&&document.body.classList)document.body.classList.toggle("memo-fixed-screen",((tab==="memo"||tab==="list")&&ui.memoView==="edit")||tab==="contacts");document.body.classList.toggle("memo-list-fixed",tab==="memo"&&!ui.mmEdit&&ui.memoView!=="edit"&&ui.memoView!=="settings"&&ui.memoView!=="archive") /* v807: 新メモ一覧は通常スクロール。旧固定画面は旧編集だけ */;document.body.classList.toggle("heso-fixed-screen",tab==="hesokuri"&&ui._hesoTab!=="history"&&ui._hesoTab!=="stats");
  applyFontScale();applyNightTheme();applyDisplayPrefs();persistDrafts();
  const bd=navBadges();
  const navBtn=([id,icon,name],cls)=>{

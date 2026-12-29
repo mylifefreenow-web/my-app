@@ -1683,11 +1683,13 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
     実レイアウトがある環境では実寸（最後の行とタブ、編集シート幅）でも測る。
     レイアウト無し環境（jsdom等）では実寸は未測定で、CSS計算だけが判定材料。 */
  {const __cssFlat=css.replace(/\s+/g,'');
-  const __padM=__cssFlat.match(/\.mm2-page\{[^}]*padding:16px14pxcalc\((\d+)px/);
-  const __navM=__cssFlat.match(/\.mm2-nav\{[^}]*bottom:calc\((\d+)px/);
-  const __pad=__padM?+__padM[1]:0,__navBottom=__navM?+__navM[1]:0;
-  if(!(__pad>=24&&__pad<=64&&__navBottom===88))
-   fails.push('メモ帳 下部タブ重なり判定: 下余白'+__pad+'px／タブ下位置'+__navBottom+'px（必要: 下余白24〜64px・タブ下位置88px。200pxは空白と重なりの原因でv807で廃止）');
+  /* v811: 一枚固定。フッターは全ページ固定・一覧だけ上からスクロールする構造を判定する */
+  const __fixedOk=__cssFlat.includes('body.memo-list-fixed{overflow:hidden')
+   &&__cssFlat.includes('.mm2-scroll{flex:1;min-height:0;overflow-y:auto')
+   &&__cssFlat.includes('.mm2-foot{flex:none;position:relative;padding-top:66px')
+   &&__cssFlat.includes('.mm2-nav{margin-top:0;position:static');
+  if(!__fixedOk)
+   fails.push('メモ帳 下部タブ重なり判定: 一枚固定（body固定・一覧スクロール・フッター固定）の指定が欠けている');
   if(__cssFlat.includes('content-visibility'))
    fails.push('メモ帳 一覧不可視判定: content-visibilityが残っている（行が空白になるため禁止）');
   if(!/\.mm2-edit\{[^}]*width:min\(520px,100%\)/.test(__cssFlat))
