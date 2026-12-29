@@ -1651,7 +1651,7 @@ function mmSyncEditFolderLabel(fid){
 }
 function mmEditHTML(){
  const x=ui.mmEdit;
- const _live=x.id?byId(data.notes,x.id):null;const _fid=_live?_live.folderId:x.folderId;if(_live&&x.folderId!==_fid)x.folderId=_fid;
+ /* v864: 編集中に選んだフォルダを本体の旧folderIdで上書きしない（…メニューで選んで閉じると選択が消え、完了しても入らなかった原因） */
  const bodyText=x.body||htmlToText(x.html||"");
  const chars=bodyText.length;
  const words=(bodyText.trim().match(/\S+/g)||[]).length;
@@ -1763,7 +1763,7 @@ function mmOpenRecent(id){
 }
 function mmEditDetailHTML(){
  const x=ui.mmEdit||{};const body=x.body||"";
- const _live=x.id?byId(data.notes,x.id):null;const _fid=_live?_live.folderId:x.folderId;
+ const _fid=x.folderId||""; /* v864: 詳細も編集中の選択を表示 */
  /* v834: 詳細はページ分割せず1ページ構成で固定表示（スクロールで分断しない） */
  const row=(k,v)=>'<div class="mm2-detail-row"><span>'+k+'</span><b>'+esc(v)+'</b></div>';
  return '<div class="mm-overlay mm2-menu mm2-detail-wrap" onclick="if(event.target===this){ui.mmEditDetail=false;render()}"><div class="mm-sheet mm-action-sheet mm2-detail-sheet mm2-detail-onepage" role="dialog" aria-label="メモの詳細" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">'

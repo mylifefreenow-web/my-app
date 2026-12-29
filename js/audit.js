@@ -1883,6 +1883,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v863: メモ…メニュー背景映り込み（ポップオーバー透明で裏の本文が隙間から見える）判定 */
   if(!__cssFlat.includes('.mm2-menu.mm-sheet.mm2-popover{width:min(360px,calc(100vw-24px));max-height:calc(100dvh-env(safe-area-inset-top)-76px);background:var(--bg)')||__cssFlat.includes('.mm2-popover{background:transparent')||!__cssFlat.includes('.mm2-popover-wrap{align-items:flex-start;justify-content:flex-end;background:rgba(0,0,0,.45)'))
    fails.push('メモ帳 v863判定: …メニューの背景が映り込む作り');
+  /* v864: メモフォルダ選択後に完了しても入らない（描画で選択を旧folderIdへ上書き）判定 */
+  if(String(mmEditHTML).includes('x.folderId=_fid')||!String(mmEditHTML).includes('v864'))
+   fails.push('メモ帳 v864判定: フォルダ選択が描画で消える作り');
   /* v860: Lv.4残り（食事改行・連絡帳ドック被り・青塗り・朝主役）判定 */
   if(!String(mealTopHTML).includes('meal-sub-btn')||!__cssFlat.includes('.meal-sub-btn{flex:none;white-space:nowrap}')||!__cssFlat.includes('.vault-edit.vault-add{position:static;width:100%;margin-top:14px}')||__cssFlat.includes('.btn.vault-add{background:var(--vault-navy)')||String(morningListHTML).includes('btn primary'))
    fails.push('Lv.4 v860判定: 食事統計/食品の改行防止／保存ボタンのドック回避／青の大きな塗りつぶし解消／朝の確認リスト主役なしが揃っていない作り');
