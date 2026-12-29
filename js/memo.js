@@ -1210,6 +1210,17 @@ function mmDraftGet(id){
  const d=mmDraftBox()[id||"new"];
  return d&&d.form&&typeof d.form==="object"?d.form:null;
 }
+/* v823: 一覧側でタグ・お気に入り・★等を変えた後に古い下書きを開くと、
+   下書きの空値で原本を上書きして消してしまう（複製後に原本だけ消えた原因）。
+   本体が下書きより新しい時は下書きを使わず、本体を正とする */
+function mmDraftFresh(id,note){
+ const d=mmDraftBox()[id||"new"];
+ if(!d||!d.form||typeof d.form!=="object")return false;
+ if(!note)return true;
+ const draftT=Date.parse(d.savedAt||"")||0;
+ const liveT=typeof note.updatedAt==="number"?note.updatedAt:(Date.parse(note.updatedAt||"")||0);
+ return draftT>=liveT;
+}
 function mmDraftSet(form){
  const box=mmDraftBox();
  box[form.id||"new"]={form:JSON.parse(JSON.stringify(form)),savedAt:new Date().toISOString()};
@@ -1352,6 +1363,7 @@ async function mmEditShare(){
 }
 function mmEditCopyMove(){
  const x=mmEditSync();if(!x.id){toast("先に本文を入力してください");return}
+ clearTimeout(window._mmAuto); /* v823: 複製後に遅れて自動保存が原本へ書き戻さない */
  duplicateNote(x.id);
  const copy=data.notes[data.notes.length-1];
  ui.mmEditMenu=false;
@@ -1447,8 +1459,8 @@ function mmEdit(id){
  const n=byId(data.notes,id);if(!n)return;
  mmSaveScroll();
  const dr=mmDraftGet(id);
- if(dr&&dr.id===id){ui.mmEdit=JSON.parse(JSON.stringify(dr));ui.mmDraftRestored=true}
- else{ui.mmEdit=JSON.parse(JSON.stringify(n));ui.mmDraftRestored=false}
+ if(dr&&dr.id===id&&mmDraftFresh(id,n)){ui.mmEdit=JSON.parse(JSON.stringify(dr));ui.mmDraftRestored=true}
+ else{if(dr&&dr.id===id)mmDraftClear(id);ui.mmEdit=JSON.parse(JSON.stringify(n));ui.mmDraftRestored=false}
  ui.mmSaveState="自動保存：入力すると保存します";
  mmSnapshot();mmPushHistory("edit");
  render();
