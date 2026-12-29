@@ -1898,6 +1898,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v868: 連絡帳カテゴリ中身・上ピル選択判定 */
   if(!String(contactsHTML).includes('ctCatViewHTML')||!String(ctEditHTML).includes('ctPick')||String(ctEditHTML).includes('<span class="vault-cat-pill">'))
    fails.push('連絡帳 v868判定: カテゴリ中身画面／上ピル選択が揃っていない作り');
+  /* v869: パスワード編集・選択の中身判定 */
+  if(String(vaultCatListHTML).includes('編集は後回し')||String(vaultTagListHTML).includes('編集は後回し')||!String(vaultCatListHTML).includes('vaultRenameCat')||!String(vaultTagListHTML).includes('vaultRenameTag')||!String(vaultHTML).includes('vaultSelBarHTML')||String(vaultHTML).includes('0件を選択中'))
+   fails.push('パスワード v869判定: 編集（名前変更・削除・並び替え）／選択（一括操作）の中身が揃っていない作り');
   /* v860: Lv.4残り（食事改行・連絡帳ドック被り・青塗り・朝主役）判定 */
   if(!String(mealTopHTML).includes('meal-sub-btn')||!__cssFlat.includes('.meal-sub-btn{flex:none;white-space:nowrap}')||!__cssFlat.includes('.vault-edit.vault-add{position:static;width:100%;margin-top:14px}')||__cssFlat.includes('.btn.vault-add{background:var(--vault-navy)')||String(morningListHTML).includes('btn primary'))
    fails.push('Lv.4 v860判定: 食事統計/食品の改行防止／保存ボタンのドック回避／青の大きな塗りつぶし解消／朝の確認リスト主役なしが揃っていない作り');
