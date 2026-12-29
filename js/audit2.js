@@ -495,7 +495,7 @@ function kaigishitsuHTML(){
  return appHeadHTML({title:"会議室"})
   +'<div class="card"><h3>Gemini会議室へ投稿</h3><button type="button" class="btn full mb-10b" onclick="window.open(diaryURL(),&#39;_blank&#39;)">過去の投稿を見る（大会議室）</button>'
   +'<div class="row-wrap-gap">'
-  +tags.map(t=>'<button type="button" class="chip" onclick="ui.kTag='+jsArg(t)+';render()">'+t+'</button>').join("")+'</div>'
+  +tags.map(t=>'<button type="button" class="chip'+(ui.kTag===t?" on":"")+'" aria-pressed="'+(ui.kTag===t)+'" onclick="ui.kTag='+jsArg(t)+';render()">'+(ui.kTag===t?"✓ ":"")+t+'</button>').join("")+'</div>'
   +'<textarea id="k-memo" aria-label="要望・気づきメモ" rows="4" class="width-full" placeholder="要望・気づきメモ" oninput="ui.kMemo=this.value">'+esc(ui.kMemo||"")+'</textarea>'
   +'<button type="button" class="btn primary full" onclick="copyGeminiRequest()">依頼文をコピー（Gemini用）</button>'
   +'<a class="btn full block-center-top" href="https://gemini.google.com/" target="_blank" rel="noopener">Geminiを開く</a></div>'

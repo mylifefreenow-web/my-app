@@ -1870,7 +1870,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   if(!__cssFlat.includes('body.btn.update-now-btn{background:var(--bg);color:var(--ink);border:0}')||__cssFlat.includes('.update-now-btn{background:var(--pal-000000)'))
    fails.push('バージョン v858判定: 今すぐ更新ボタンが下のボタンと同じ薄グレーでない作り');
   /* v859: Lv.4重要分（下部ナビ16px・薄い文字のコントラスト・バッジ16px・タップ44px）判定 */
-  if(!__cssFlat.includes('.vault-navbutton{flex:1;min-width:0;white-space:nowrap;border:none;background:none;border-radius:999px;padding:8px0;font-size:16px;letter-spacing:-3px')||!__cssFlat.includes('.mm2-navbutton{font-size:16px;font-weight:400;color:var(--pal-5b6b82)')||!__cssFlat.includes('.vault-list-card.muted{color:var(--vault-muted)}')||!__cssFlat.includes('.mm2-badge{min-width:24px;height:24px;font-size:16px}')||!__cssFlat.includes('.btn.small{min-height:44px')||!__cssFlat.includes('.draghandle{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px'))
+  if(!__cssFlat.includes('.vault-nav{display:grid;grid-template-columns:repeat(3,1fr)')||!__cssFlat.includes('.mm2-navbutton{font-size:16px;font-weight:400;color:var(--pal-5b6b82)')||!__cssFlat.includes('.vault-list-card.muted{color:var(--vault-muted)}')||!__cssFlat.includes('.mm2-badge{min-width:24px;height:24px;font-size:16px}')||!__cssFlat.includes('.btn.small{min-height:44px')||!__cssFlat.includes('.draghandle{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px'))
    fails.push('Lv.4 v859判定: 下部ナビ16px／薄い文字のコントラスト／バッジ16px／タップ44pxが揃っていない作り');
   /* v861: Lv.3（コントラスト）判定 */
   if(!__cssFlat.includes('--faint:#5b6b82')||!__cssFlat.includes('--vault-gray:#6e6e73')||!__cssFlat.includes('--vault-iosblue:#0062cc')||__cssFlat.includes('--faint:#8a99b0')||__cssFlat.includes('--vault-gray:#8E8E93'))
@@ -1950,6 +1950,11 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v886: 重複ID未分類判定（入力シート・候補リストの動的IDを理由付き分類） */
   if(typeof auditStaticCheck!=="function"||!String(auditStaticCheck).includes("tp-＋項目ID")||!String(auditStaticCheck).includes("fin-memo-list"))
    fails.push('重複ID v886判定: 動的IDの分類理由が揃っていない作り');
+  /* v887: 検知1-5判定（カテゴリ/タグ中身画面・下部ナビ重なり・会議室タグ反応・押せないチップ） */
+  if(typeof vaultOpenCat!=="function"||typeof vaultOpenTag!=="function"||typeof vaultFilterViewHTML!=="function"||typeof ctOpenTag!=="function"||typeof ctTagViewHTML!=="function"
+   ||!String(vaultHTML).includes('vaultOpenCat(')||!String(kaigishitsuHTML).includes('ui.kTag===t')
+   ||!__cssFlat.includes('.vault-nav{display:grid;grid-template-columns:repeat(3,1fr)'))
+   fails.push('検知1-5 v887判定: 中身画面／下部ナビ／タグ反応が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

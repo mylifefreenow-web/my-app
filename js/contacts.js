@@ -93,26 +93,27 @@ function ctFav(c){return !!(c&&(c.fav||(c.stars||0)>=4))}
 function ctNavHTML(){
  return '<div class="vault-nav">'
  +'<button type="button" class="vault-nav-btn'+(!ui.ctTab&&!ui.ctFav&&!ui.ctTrash?" on":"")+'" onclick="ui.ctTab=null;ui.ctFav=false;ui.ctTrash=false;ui.ctCat=\'すべて\';render();window.scrollTo(0,0)"><span>📇</span>連絡帳</button>'
- +'<button type="button" class="vault-nav-btn'+(ui.ctFav?" on":"")+'" onclick="ui.ctTab=null;ui.ctFav=true;ui.ctTrash=false;render();window.scrollTo(0,0)"><span>☆</span>お気に入り</button>'
+ +'<button type="button" class="vault-nav-btn'+(ui.ctFav?" on":"")+'" onclick="ui.ctCatOpen=null;ui.ctTagOpen=null;ui.ctTab=null;ui.ctFav=true;ui.ctTrash=false;render();window.scrollTo(0,0)"><span>☆</span>お気に入り</button>'
  +'<button type="button" class="vault-nav-btn'+(ui.ctTab==="cat"?" on":"")+'" onclick="ui.ctTab=\'cat\';ui.ctFav=false;ui.ctTrash=false;render();window.scrollTo(0,0)"><span>📁</span>カテゴリ</button>'
  +'<button type="button" class="vault-nav-btn'+(ui.ctTab==="tag"?" on":"")+'" onclick="ui.ctTab=\'tag\';ui.ctFav=false;ui.ctTrash=false;render();window.scrollTo(0,0)"><span>🏷</span>タグ</button>'
- +'<button type="button" class="vault-nav-btn'+(ui.ctTrash?" on":"")+'" onclick="ui.ctTab=null;ui.ctFav=false;ui.ctTrash=true;render();window.scrollTo(0,0)"><span>🗑</span>ゴミ箱</button></div>';
+ +'<button type="button" class="vault-nav-btn'+(ui.ctTrash?" on":"")+'" onclick="ui.ctCatOpen=null;ui.ctTagOpen=null;ui.ctTab=null;ui.ctFav=false;ui.ctTrash=true;render();window.scrollTo(0,0)"><span>🗑</span>ゴミ箱</button></div>';
 }
 function ctCatListHTML(){
  const rows=ctCats().map(c=>{const n=data.contacts.filter(x=>!x.deletedAt&&(x.category||"その他")===c).length;
-  return '<button type="button" class="vault-pick-row" onclick="ui.ctTab=null;ui.ctCat=decodeURIComponent(\''+vaultEnc(c)+'\');render()">'+ctIcon(c)+'<span class="grow"><b>'+esc(c)+'</b></span><span class="muted">'+n+'件</span><span>›</span></button>'}).join("");
+  return '<button type="button" class="vault-pick-row" onclick="ctOpenCat(decodeURIComponent(\''+vaultEnc(c)+'\'))">'+ctIcon(c)+'<span class="grow"><b>'+esc(c)+'</b></span><span class="muted">'+n+'件</span><span>›</span></button>'}).join("");
  return '<div class="card vault-list-card ct-list"><div class="vault-head"><h2 class="h2">カテゴリ</h2></div><div class="vault-form-card">'+rows+'</div>'+ctNavHTML()+'</div>';
 }
 function ctTagListHTML(){
  const seen=new Set(VAULT_DEFAULT_TAGS.map(a=>a[0]));
  const extra=[...new Set(data.contacts.flatMap(x=>x.tags||[]))].filter(g=>g&&!seen.has(g)).map(g=>[g,"#007AFF"]);
  const rows=[...VAULT_DEFAULT_TAGS,...extra].map(a=>{const n=data.contacts.filter(x=>!x.deletedAt&&(x.tags||[]).includes(a[0])).length;
-  return '<button type="button" class="vault-pick-row" onclick="ui.ctTab=null;ui.ctQ=decodeURIComponent(\''+vaultEnc(a[0])+'\');render()">'+vaultRowIconHTML(a[1],"🏷")+'<span class="grow"><b>'+esc(a[0])+'</b></span><span class="muted">'+n+'件</span><span>›</span></button>'}).join("");
+  return '<button type="button" class="vault-pick-row" onclick="ctOpenTag(decodeURIComponent(\''+vaultEnc(a[0])+'\'))">'+vaultRowIconHTML(a[1],"🏷")+'<span class="grow"><b>'+esc(a[0])+'</b></span><span class="muted">'+n+'件</span><span>›</span></button>'}).join("");
  return '<div class="card vault-list-card ct-list"><div class="vault-head"><h2 class="h2">タグ</h2></div><div class="vault-form-card">'+rows+'</div>'+ctNavHTML()+'</div>';
 }
 function contactsHTML(){
  if(ui.ctEdit)return ctEditHTML();
  if(ui.ctCatOpen)return ctCatViewHTML(ui.ctCatOpen); /* v868 */
+ if(ui.ctTagOpen)return ctTagViewHTML(ui.ctTagOpen); /* v887 */
  if(ui.ctTab==="cat")return ctCatListHTML();
  if(ui.ctTab==="tag")return ctTagListHTML();
  const q=(ui.ctQ||"").toLowerCase(),cat=ui.ctCat||"すべて";
@@ -188,6 +189,22 @@ function ctCatViewHTML(c){
   +(ui.ctOpen===x.id?'<div class="vault-item-boxes">'+(x.phone?'<a class="vault-mini" href="tel:'+esc(String(x.phone).replace(/[^0-9+]/g,""))+'"><span>電話</span><b>'+esc(x.phone)+'</b></a>':"")
    +'<button type="button" class="vault-mini" onclick="ctToggleFav(\''+x.id+'\')"><span>お気に入り</span><b>'+(ctFav(x)?"☆ 解除":"☆ 付ける")+'</b></button></div>'+(x.memo?'<p class="muted">'+esc(x.memo)+'</p>':""):"")
   +'</div>').join(""):'<p class="muted">このカテゴリの連絡先はまだありません。</p>';
+ return h+ctNavHTML()+'</div>';
+}
+
+/* v887: タグも中身画面へ開く */
+function ctOpenTag(g){ui.ctTab=null;ui.ctFav=false;ui.ctTrash=false;ui.ctCatOpen=null;ui.ctTagOpen=g;render();window.scrollTo(0,0)}
+function ctTagViewHTML(g){
+ const list=data.contacts.filter(x=>!x.deletedAt&&(x.tags||[]).includes(g)).slice().sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ja"));
+ let h='<div class="card vault-list-card ct-list"><div class="vault-head"><button type="button" class="vault-link" onclick="ui.ctTagOpen=null;render();window.scrollTo(0,0)">‹ 戻る</button><h2 class="h2">'+esc(g)+' <small class="muted">'+list.length+'件</small></h2>'
+  +'<button type="button" class="vault-plus" aria-label="連絡先を追加" onclick="ctNew()">＋</button></div>'
+  +'<button type="button" class="btn primary full vault-add" onclick="ctNew()">＋ 連絡先を追加</button>';
+ h+=list.length?list.map(x=>'<div class="vault-item-card"><div class="vault-item-head" role="button" tabindex="0" onclick="ui.ctOpen=ui.ctOpen===\''+x.id+'\'?null:\''+x.id+'\';render()">'+ctIcon(x.category||"その他")
+  +'<span class="grow"><b>'+esc(x.name||"名前なし")+'</b>'+(ctFav(x)?' ☆':"")+'<br><small class="muted">'+esc(x.phone||"")+'</small></span>'
+  +'<button type="button" class="vault-link" onclick="event.stopPropagation();ctEdit(\''+x.id+'\')">…</button></div>'
+  +(ui.ctOpen===x.id?'<div class="vault-item-boxes">'+(x.phone?'<a class="vault-mini" href="tel:'+esc(String(x.phone).replace(/[^0-9+]/g,""))+'"><span>電話</span><b>'+esc(x.phone)+'</b></a>':"")
+   +'<button type="button" class="vault-mini" onclick="ctToggleFav(\''+x.id+'\')"><span>お気に入り</span><b>'+(ctFav(x)?"☆ 解除":"☆ 付ける")+'</b></button></div>'+(x.memo?'<p class="muted">'+esc(x.memo)+'</p>':""):"")
+  +'</div>').join(""):'<p class="muted">このタグの連絡先はまだありません。</p>';
  return h+ctNavHTML()+'</div>';
 }
 function ctSyncEdit(){
