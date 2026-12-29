@@ -82,7 +82,7 @@ function celebrate(msg,opts){
   +(opts.undo?'<button type="button" class="btn u-flexnone"  onclick="undoQuick()">取り消す</button>':"")
   +"</div>";
  if(celebrateTimer)clearTimeout(celebrateTimer);
- celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";if(typeof ui!=="undefined")ui.lastQuick=null},opts.undo?3000:500);
+ celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";if(typeof ui!=="undefined")ui.lastQuick=null},opts.undo?3000:800);
 }
 function undoDeleteToast(items){
  if(__auditSuppressDialogs>0){__auditDialogSeen.push("undoDeleteToast");return}
