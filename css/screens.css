@@ -1294,3 +1294,32 @@ html.kb-open .vault-edit:not(.mm2-edit){padding-bottom:calc(var(--kb-h,0px) + 24
 .mm2-popover .mm2-menu-delete-card{margin:0 2px}
 .mm2-popover .mm2-menu-delete{color:var(--pal-d70015)}
 .mm2-popover .mm2-menu-delete .mm2-menu-icon{color:var(--pal-d70015)}
+
+/* v832: 書式ツールバー1段＋リアルタイム反映。アクティブは背景色で示す */
+.mm-tool-slot{height:56px}
+.mm-tool-common{flex-direction:row;height:56px;align-items:center}
+.mm-tool-one-row .mm-tool-row{flex:1;overflow-x:auto;overflow-y:hidden}
+.mm-tool-one-row .mm2-tool{min-width:44px;min-height:44px;border-radius:10px}
+.mm-tool-common .mm2-tool.is-active{background:#5a5a6e;color:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.mm-edit-scroll-region{scroll-padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+html.kb-open .mm-edit-scroll-region{padding-bottom:calc(var(--kb-h,0px) + 72px);scroll-padding-bottom:calc(var(--kb-h,0px) + 72px)}
+.mm2-edit .mm-rich-body{min-height:38dvh;outline:none;white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text}
+.mm2-edit .mm-rich-body:empty::before{content:attr(data-placeholder);color:var(--muted,#8e8e93);pointer-events:none}
+.mm-rich-body h2,.mm-rich h2{font-size:22px;line-height:1.35;margin:10px 0 6px}
+.mm-rich-body blockquote,.mm-rich blockquote{border-left:3px solid var(--line,#d1d1d6);margin:8px 0;padding:2px 0 2px 12px;color:var(--muted,#636366)}
+.mm-rich-body hr,.mm-rich hr{border:none;border-top:1px solid var(--line,#d1d1d6);margin:14px 0}
+
+/* v832追加: カード分割シート3点（上部3ボタン均等・詳細の次に設定・フッター重なりなし） */
+.mm2-popover .mm2-menu-top3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.mm2-popover .mm2-menu-top-item{width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;white-space:nowrap;padding:8px 2px;box-sizing:border-box}
+.mm2-popover .mm2-menu-top-icon{font-size:20px;line-height:1;white-space:nowrap}
+.mm2-popover .mm2-menu-top-label{font-size:14px;line-height:1.2;white-space:nowrap}
+.mm2-popover-wrap{padding-bottom:182px}
+.mm2-menu .mm-sheet.mm2-popover{display:flex;flex-direction:column;max-height:calc(100vh - 276px);max-height:calc(100dvh - env(safe-area-inset-top) - 212px - env(safe-area-inset-bottom))}
+.mm2-popover .mm2-menu-scroll{flex:1;min-height:0}
+.mm2-popover .mm2-menu-delete-card{flex:none}
+
+/* v832追加: 入力中ツールバーをキーボード／アクセサリバーのすぐ上に固定。
+   bottom基準（--kb-h）だけだとiOSでinnerHeightが縮んだ時に後ろへ隠れるため、
+   visualViewportの下端（--vv-top＋--vv-h）からツールバー高さ分上に置く。新旧共通 */
+html.kb-open .mm2-edit .mm2-tools,html.kb-open body.memo-fixed-screen .mm-editor .mm-rtbar{position:fixed;top:calc(var(--vv-top,0px) + var(--vv-h,100dvh) - 62px);bottom:auto;z-index:320}

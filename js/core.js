@@ -581,7 +581,15 @@ function syncVisualViewportVars(){
  try{
   if(typeof window==="undefined"||!window.visualViewport||typeof document==="undefined"||!document.documentElement)return;
   const vv=window.visualViewport,st=document.documentElement.style;
-  if(st&&st.setProperty){st.setProperty("--vv-h",Math.round(vv.height)+"px");st.setProperty("--vv-top",Math.round(vv.offsetTop||0)+"px");st.setProperty("--kb-h",Math.max(0,Math.round((window.innerHeight||0)-(vv.offsetTop||0)-vv.height))+"px")}
+  /* v832: iOSではキーボード表示でinnerHeight自体が縮む場合があり、
+     innerHeight基準だと--kb-hが小さくなってツールバーが
+     キーボード／アクセサリバーの後ろに隠れる。レイアウト高さの
+     最大値（キーボードを閉じた時の高さ）を基準にする（回転時は幅でリセット） */
+  const _w=window.innerWidth||0;
+  if(window._layoutW&&_w&&window._layoutW!==_w)window._layoutH=window.innerHeight||0;
+  window._layoutW=_w;
+  window._layoutH=Math.max(window._layoutH||0,window.innerHeight||0);
+  if(st&&st.setProperty){st.setProperty("--vv-h",Math.round(vv.height)+"px");st.setProperty("--vv-top",Math.round(vv.offsetTop||0)+"px");st.setProperty("--kb-h",Math.max(0,Math.round((window._layoutH||window.innerHeight||0)-(vv.offsetTop||0)-vv.height))+"px")}
  }catch(e){}
 }
 function setKeyboardOpen(open){

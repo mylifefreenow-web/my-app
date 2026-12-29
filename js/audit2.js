@@ -246,7 +246,7 @@ function auditStaticCheck(text){
   fails.push("メモ帳 v826判定: キーボードで編集画面をキーボード上まで縮める指定が欠けている");
  if(__memoSeg&&__memoSeg.includes("vault-link mm2-more"))
   fails.push("メモ帳 v827判定: フォルダ・メモ右端の…が残っている");
- if(!text.includes('{window.visualViewport.addEventListener("resize"')||!__cssFlat.includes("html.kb-open.mm2-edit-foot{display:none}")||!__cssFlat.includes(".mm-edit-scroll-region{flex:1;min-height:0;overflow-y:auto")||!__cssFlat.includes("html.kb-open.mm-edit-scroll-region{padding-bottom:calc(var(--kb-h,0px)+116px)")||!__cssFlat.includes("field-sizing:content")||__cssFlat.includes(".mm2-body-wrap{flex:1;min-height:180px")||!text.includes("function mmBodyGrow(")||!text.includes("mm-editor-scroll mm-edit-scroll-region")||!__cssFlat.includes("html.kb-open.mm2-edit.mm2-tools{position:fixed")||!text.includes("function mmToolbarHTML(")||!text.includes("mmToolAction")||!__cssFlat.includes(".mm-tool-row{display:flex"))
+ if(!text.includes('{window.visualViewport.addEventListener("resize"')||!__cssFlat.includes("html.kb-open.mm2-edit-foot{display:none}")||!__cssFlat.includes(".mm-edit-scroll-region{flex:1;min-height:0;overflow-y:auto")||!__cssFlat.includes("html.kb-open.mm-edit-scroll-region{padding-bottom:calc(var(--kb-h,0px)+72px)")||!__cssFlat.includes("field-sizing:content")||__cssFlat.includes(".mm2-body-wrap{flex:1;min-height:180px")||!text.includes("function mmBodyGrow(")||!text.includes("mm-editor-scroll mm-edit-scroll-region")||!__cssFlat.includes("html.kb-open.mm2-edit.mm2-tools{position:fixed")||!text.includes("function mmToolbarHTML(")||!text.includes("mmToolAction")||!__cssFlat.includes(".mm-tool-row{display:flex"))
   fails.push("メモ帳 v829判定: 保存停止1行・タイトル下1スクロール・本文枠固定高なし・書式バー直上固定の指定が欠けている");
  if(!text.includes("mm2-popover-wrap")||!__cssFlat.includes(".mm2-popover-wrap{align-items:flex-start;justify-content:flex-end")||!__cssFlat.includes(".mm2-popover.mm2-color-row{flex-wrap:nowrap"))
   fails.push("メモ帳 v827判定: ポップオーバー指定が欠けている");
@@ -254,8 +254,10 @@ function auditStaticCheck(text){
   fails.push("フッター v828判定: 1タップ直接遷移・配置シート削除・左メニュー配置を編集の指定が欠けている");
  if(!text.includes("function arrangeNormalize(")||!text.includes('id:"main"')||!text.includes('id:"reserve"')||!text.includes("activePage")||!text.includes("arrangeCurrentPage(arrangeRead())"))
   fails.push("arrange-lab v830判定: ページID紐づけ・共通データ・保存反映の指定が欠けている");
- if(!text.includes("mm-tool-slot")||!text.includes("function mmToolPointerDown(")||!text.includes("function mmEnsureSelectionVisible(")||!__cssFlat.includes(".mm-tool-slot{flex:none;height:100px"))
+ if(!text.includes("mm-tool-slot")||!text.includes("function mmToolPointerDown(")||!text.includes("function mmEnsureSelectionVisible(")||!__cssFlat.includes(".mm-tool-slot{height:56px"))
   fails.push("メモ帳 v831判定: ツールバー高さ固定・独立配置・フォーカス維持の指定が欠けている");
+ if(!text.includes("mm-tool-one-row")||!text.includes("function mmToolSyncActive(")||!text.includes("function mmExec(")||!text.includes('contenteditable="true"')||text.includes('<text'+'area id='+'"mm-body"')||text.includes("mmFormat"+"Wrap")||!__cssFlat.includes(".mm-tool-slot{height:56px")||!__cssFlat.includes(".mm2-tool.is-active")||!text.includes("mm2-menu-settings")||!text.includes("mm2-menu-top-label")||!__cssFlat.includes("grid-template-columns:repeat(3,minmax(0,1fr))")||!__cssFlat.includes(".mm2-popover-wrap{padding-bottom:182px")||!__cssFlat.includes("top:calc(var(--vv-top,0px)+var(--vv-h,100dvh)-62px)")||!text.includes("_layoutH"))
+  fails.push("メモ帳 v832判定: 1段ツールバー・リアルタイム反映・アクティブ表示の指定が欠けている");
  if(__memoSeg&&/\bprompt\s*\(/.test(__memoSeg))
   fails.push("メモ帳 フォルダ作成等にpromptが残っている（シート入力にすること）");
  if(__memoSeg&&!(__memoSeg.includes("folderCreateSheetHTML")&&__memoSeg.includes("folder-create-name")))

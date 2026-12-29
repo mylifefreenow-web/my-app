@@ -439,7 +439,7 @@ function noteEditorHTML(){
  }else{
   h+=mmToolbarHTML(true);
   h+='<div class="mm-rich" id="mm-rich" contenteditable="'+(!locked)+'" data-placeholder="ここに入力すると自動で保存されます" '
-   +'oninput="memoBodyInput(this)" onpaste="memoPaste(event)">'+noteHtml(n)+"</div>"+memoImagesHTML(n);
+   +'oninput="memoBodyInput(this);mmToolSyncActive()" onkeyup="mmToolSyncActive()" onmouseup="mmToolSyncActive()" ontouchend="mmToolSyncActive()" onfocus="mmToolSyncActive()" onpaste="memoPaste(event)">'+noteHtml(n)+"</div>"+memoImagesHTML(n);
  }
  h+='<div class="mm-editor-actions">'
   +'<button class="btn" onclick="closeNoteEditor()">'+(ui._draftNoteId===n.id?"作成完了":"‹ 戻る")+(saveFailed?"（⚠️ 保存できていません）":"")+'</button></div>';
@@ -1240,7 +1240,7 @@ function mmEditHTML(){
  const x=ui.mmEdit;
  const _live=x.id?byId(data.notes,x.id):null;const _fid=_live?_live.folderId:x.folderId;if(_live&&x.folderId!==_fid)x.folderId=_fid;
  const opts='<option value="">なし</option>'+aliveFolders("memo").map(f=>'<option value="'+f.id+'"'+((x.folderId||"")===f.id?" selected":"")+'>'+esc(folderPath(f.id))+'</option>').join("");
- const bodyText=x.body||"";
+ const bodyText=x.body||htmlToText(x.html||"");
  const chars=bodyText.length;
  const words=(bodyText.trim().match(/\S+/g)||[]).length;
  const folderName=_fid?folderPath(_fid):"フォルダなし";
@@ -1257,7 +1257,7 @@ function mmEditHTML(){
   +'<label class="vault-name mm2-title-label"><input id="mm2-title" aria-label="タイトル" placeholder="タイトル" value="'+esc(x.title||"")+'" oninput="mmAutosave()"></label>'
   +'</div>'
   +'<div class="mm2-edit-scroll mm-edit-scroll-region">'
-  +'<div class="mm2-body-wrap"><textarea id="mm-body" class="mm2-body" aria-label="本文" placeholder="メモを書く" oninput="mmBodyGrow(this);mmAutosave();mmWordCount()">'+esc(bodyText)+'</textarea>'
+  +'<div class="mm2-body-wrap"><div id="mm-body" class="mm2-body mm-rich-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="本文" data-placeholder="メモを書く" oninput="mmAutosave();mmWordCount();mmToolSyncActive()" onkeyup="mmToolSyncActive()" onmouseup="mmToolSyncActive()" ontouchend="mmToolSyncActive()" onfocus="mmToolSyncActive()" onpaste="memoPaste(event)">'+mmEditBodyHTML(x)+'</div>'
   +'<p class="mm2-wordcount" id="mm2-wordcount">'+words+'語・'+chars+'文字</p></div>'
   +'<p class="mm2-savestate'+(ui.mmSaveFailed?" is-error":"")+'" id="mm2-savestate" role="status" aria-live="polite">'+esc(ui.mmSaveState||"自動保存：入力すると保存します")+'</p>'
   +(ui.mmSaveFailed?'<div class="mm2-empty-actions"><button type="button" class="btn add-row-btn mm2-retry" onclick="mmRetrySave()">↻ もう一度保存する</button></div>':"")
@@ -1284,18 +1284,22 @@ function mmEditHTML(){
 }
 function mmEditSearchCount(){
  const b=document.getElementById("mm-body"),el=document.getElementById("mm-edit-q-count"),q=(ui.mmEditQ||"").trim();
- if(!b||!el)return;el.textContent=q?((b.value.split(q).length-1)+"件"):"";
+ if(!b||!el)return;el.textContent=q?((mmBodyText(b).split(q).length-1)+"件"):"";
 }
 function mmEditSearchNext(){
  const b=document.getElementById("mm-body"),q=(ui.mmEditQ||"").trim();if(!b||!q)return;
- let i=b.value.indexOf(q,(b.selectionEnd||0));if(i<0)i=b.value.indexOf(q);
- if(i<0){toast("見つかりませんでした");return}
- b.focus();try{b.setSelectionRange(i,i+q.length)}catch(e){}
+ const walker=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);
+ let node,found=null;
+ while((node=walker.nextNode())){const i=node.nodeValue.indexOf(q);if(i>=0){found={node,i};break}}
+ if(!found){toast("見つかりませんでした");return}
+ b.focus();
+ const r=document.createRange();r.setStart(found.node,found.i);r.setEnd(found.node,found.i+q.length);
+ const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);window._mmSavedRange=r.cloneRange();
 }
 function mmEditMenuHTML(){
  const x=ui.mmEdit||{};const id=x.id||"";
  const item=(icon,label,fn,cls)=>'<button type="button" class="btn mm2-edit-menu-item '+(cls||"")+'" onclick="'+fn+'"><span class="mm2-menu-label">'+label+'</span><span class="mm2-menu-icon" aria-hidden="true">'+icon+'</span></button>';
- const top=(icon,label,fn,on)=>'<button type="button" class="btn mm2-menu-top-item" aria-pressed="'+!!on+'" onclick="'+fn+'"><span aria-hidden="true">'+icon+'</span>'+label+'</button>';
+ const top=(icon,label,fn,on)=>'<button type="button" class="btn mm2-menu-top-item" aria-pressed="'+!!on+'" onclick="'+fn+'"><span class="mm2-menu-top-icon" aria-hidden="true">'+icon+'</span><span class="mm2-menu-top-label">'+label+'</span></button>';
  const recent=mmNotes().filter(n=>!n.deletedAt&&n.id!==id).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,5);
  return '<div class="mm-overlay mm2-menu mm2-popover-wrap" onclick="if(event.target===this){ui.mmEditMenu=false;ui.mmRecentOpen=false;render()}"><div class="mm-sheet mm-action-sheet mm2-edit-menu-sheet mm2-popover" role="menu" aria-label="メモのメニュー">'
   +'<div class="mm2-menu-scroll">'
@@ -1324,6 +1328,7 @@ function mmEditMenuHTML(){
   +item("⬇","ファイルとしてエクスポート","mmEditExport()")
   /* v820: 不要項目は出さない */
   +item("ℹ","詳細","ui.mmEditMenu=false;ui.mmRecentOpen=false;ui.mmEditDetail=true;render()")
+  +item("⚙","設定","ui.mmEditMenu=false;ui.mmRecentOpen=false;mmSetTab('mmsettings')","mm2-menu-settings")
   +'</div>'
   +'</div>'
   +(id?'<div class="mm2-menu-group mm2-menu-delete-card">'+item("🗑","ゴミ箱に移動","ui.mmEditMenu=false;ui.mmRecentOpen=false;mmDelete(\'"+id+"\')","mm2-menu-delete")+'</div>':"")
@@ -1363,8 +1368,9 @@ function mmEditCopyMove(){
 }
 function mmEditToChecklist(){
  const b=document.getElementById("mm-body");if(!b)return;
- b.value=b.value.split("\n").map(l=>{const s=l.trim();if(!s||s.startsWith("☐")||s.startsWith("☑"))return l;return "☐ "+s}).join("\n")||"☐ ";
- ui.mmEditMenu=false;if(ui.mmEdit)ui.mmEdit.body=b.value;mmFlush();render();
+ const _t=mmBodyText(b).split("\n").map(l=>{const s=l.trim();if(!s||s.startsWith("☐")||s.startsWith("☑"))return l;return "☐ "+s}).join("\n")||"☐ ";
+ b.innerHTML=mmBodyHtmlFromText(_t);
+ ui.mmEditMenu=false;if(ui.mmEdit){ui.mmEdit.body=_t;ui.mmEdit.html=b.innerHTML}mmFlush();render();
 }
 function mmEditColor(c){
  const x=mmEditSync();x.color=c;
@@ -1386,16 +1392,153 @@ function mmEditExport(){
  ui.mmEditMenu=false;toast("エクスポートしました");render();
 }
 
-/* v829: 書式ツールバーは2段・重複なし。新編集と旧編集で共通 */
+
+/* v832: 1段ツールバー＋リアルタイム反映（WYSIWYG）。
+   新編集（#mm-body contenteditable）と旧編集（#mm-rich）で共通。
+   **や*などの生記号は挟まず、選択範囲／カーソル入力へ即反映する。 */
+function mmRichEl(){return document.getElementById("mm-body")||document.getElementById("mm-rich")}
+function mmBodyText(el){
+ const b=el||mmRichEl();if(!b)return "";
+ if(typeof b.value==="string"&&b.tagName==="TEXTAREA")return b.value;
+ const t=(b.innerText!=null?b.innerText:htmlToText(b.innerHTML||""));
+ return String(t||"").replace(/\u200b/g,"").replace(/\n{3,}/g,"\n\n");
+}
+function mmBodyHtmlFromText(s){
+ /* 旧textarea時代の生記号（**太字**・*斜体*・## 見出し・> 引用・---）を開く時に書式へ変換 */
+ const lines=String(s||"").split("\n");let out="",inList=false;
+ const inline=t=>esc(t)
+  .replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>")
+  .replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<i>$2</i>")
+  .replace(/&lt;u&gt;([\s\S]*?)&lt;\/u&gt;/g,"<u>$1</u>");
+ for(const raw of lines){
+  const line=raw;
+  if(/^\s*---\s*$/.test(line)){if(inList){out+="</ul>";inList=false}out+="<hr>";continue}
+  let m=line.match(/^##\s+(.*)$/);if(m){if(inList){out+="</ul>";inList=false}out+="<h2>"+inline(m[1])+"</h2>";continue}
+  m=line.match(/^>\s?(.*)$/);if(m){if(inList){out+="</ul>";inList=false}out+="<blockquote>"+inline(m[1])+"</blockquote>";continue}
+  m=line.match(/^[-・]\s+(.*)$/);if(m){if(!inList){out+="<ul>";inList=true}out+="<li>"+inline(m[1])+"</li>";continue}
+  if(inList){out+="</ul>";inList=false}
+  out+=(line?inline(line):"")+"<br>";
+ }
+ if(inList)out+="</ul>";
+ return sanitizeHTML(out.replace(/(<br>)+$/,""));
+}
+function mmEditBodyHTML(x){
+ if(x&&x.html)return sanitizeHTML(String(x.html)).replace(/<img[^>]*>/g,"");
+ return mmBodyHtmlFromText((x&&x.body)||"");
+}
+function mmSaveSelection(){
+ const b=mmRichEl();if(!b||!window.getSelection)return;
+ const sel=window.getSelection();
+ if(sel&&sel.rangeCount&&b.contains(sel.anchorNode))window._mmSavedRange=sel.getRangeAt(0).cloneRange();
+}
+function mmRestoreSelection(b){
+ b=b||mmRichEl();if(!b)return;
+ b.focus();
+ const r=window._mmSavedRange;
+ if(r&&b.contains(r.commonAncestorContainer)&&window.getSelection){
+  const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);
+ }
+}
+function mmExec(cmd,value){
+ /* execCommandが使えない環境（jsdom等）でも書式が即反映されるよう手動フォールバック */
+ let ok=false;
+ try{if(document.execCommand)ok=document.execCommand(cmd,false,value==null?null:value)}catch(e){ok=false}
+ if(ok)return true;
+ const b=mmRichEl();if(!b||!window.getSelection)return false;
+ const sel=window.getSelection();if(!sel||!sel.rangeCount)return false;
+ const range=sel.getRangeAt(0);
+ const tag={bold:"b",italic:"i",underline:"u"}[cmd];
+ if(tag){
+  const el=document.createElement(tag);
+  if(range.collapsed){
+   el.appendChild(document.createTextNode("\u200b"));
+   range.insertNode(el);
+   const r=document.createRange();r.setStart(el.firstChild,1);r.collapse(true);
+   sel.removeAllRanges();sel.addRange(r);window._mmSavedRange=r.cloneRange();
+  }else{
+   try{range.surroundContents(el)}catch(e){el.appendChild(range.extractContents());range.insertNode(el)}
+   const r=document.createRange();r.selectNodeContents(el);
+   sel.removeAllRanges();sel.addRange(r);window._mmSavedRange=r.cloneRange();
+  }
+  return true;
+ }
+ if(cmd==="insertText"){
+  range.deleteContents();
+  const tn=document.createTextNode(String(value||""));range.insertNode(tn);
+  const r=document.createRange();r.setStartAfter(tn);r.collapse(true);
+  sel.removeAllRanges();sel.addRange(r);window._mmSavedRange=r.cloneRange();
+  return true;
+ }
+ if(cmd==="insertHorizontalRule"){
+  range.deleteContents();const hr=document.createElement("hr");range.insertNode(hr);
+  const r=document.createRange();r.setStartAfter(hr);r.collapse(true);
+  sel.removeAllRanges();sel.addRange(r);return true;
+ }
+ if(cmd==="formatBlock"){
+  const want=String(value||"p").toLowerCase();
+  let node=range.commonAncestorContainer;if(node.nodeType===3)node=node.parentNode;
+  const block=node&&node.closest?node.closest("h1,h2,h3,p,div,blockquote,li"):null;
+  if(block&&block!==b){
+   const el=document.createElement(want);el.innerHTML=block.innerHTML;
+   block.replaceWith(el);
+   const r=document.createRange();r.selectNodeContents(el);r.collapse(false);
+   sel.removeAllRanges();sel.addRange(r);window._mmSavedRange=r.cloneRange();
+   return true;
+  }
+  const el=document.createElement(want);el.innerHTML="<br>";b.appendChild(el);
+  const r=document.createRange();r.setStart(el,0);r.collapse(true);
+  sel.removeAllRanges();sel.addRange(r);return true;
+ }
+ return false;
+}
+function mmToolSyncActive(){
+ const b=mmRichEl();if(!b)return;
+ mmSaveSelection();
+ const state={};
+ ["bold","italic","underline","insertUnorderedList","insertOrderedList","justifyLeft","justifyCenter","justifyRight","justifyFull"].forEach(c=>{
+  try{state[c]=!!(document.queryCommandState&&document.queryCommandState(c))}catch(e){state[c]=false}
+ });
+ /* queryCommandStateが無い／効かない時は選択位置の祖先タグで判定 */
+ const sel=window.getSelection?window.getSelection():null;
+ let node=sel&&sel.anchorNode?sel.anchorNode:null;
+ if(node&&node.nodeType===3)node=node.parentNode;
+ const has=t=>!!(node&&node.closest&&node.closest(t)&&b.contains(node.closest(t)));
+ if(has("b,strong"))state.bold=true;
+ if(has("i,em"))state.italic=true;
+ if(has("u"))state.underline=true;
+ if(has("ul"))state.insertUnorderedList=true;
+ if(has("ol"))state.insertOrderedList=true;
+ const block=node&&node.closest?node.closest("h1,h2,h3,blockquote,p,div,li"):null;
+ const blockName=block&&block!==b?block.tagName.toLowerCase():"";
+ const align=block&&block.style?block.style.textAlign:"";
+ if(align==="center")state.justifyCenter=true;
+ if(align==="right")state.justifyRight=true;
+ if(align==="justify")state.justifyFull=true;
+ const on={bold:state.bold,italic:state.italic,underline:state.underline,
+  bullet:state.insertUnorderedList,number:state.insertOrderedList,
+  heading:/^h[123]$/.test(blockName),quote:blockName==="blockquote",
+  align:!!(state.justifyCenter||state.justifyRight||state.justifyFull)};
+ document.querySelectorAll(".mm-tool-common [data-tool]").forEach(btn=>{
+  const a=btn.getAttribute("data-tool");const active=!!on[a];
+  btn.classList.toggle("is-active",active);
+  btn.setAttribute("aria-pressed",active?"true":"false");
+  if(a==="heading")btn.innerHTML=(on.heading?"見出し":"標準")+" ▾";
+ });
+}
+if(typeof document!=="undefined"&&document.addEventListener&&!window._mmSelHook){
+ window._mmSelHook=true;
+ document.addEventListener("selectionchange",()=>{if(mmRichEl())mmToolSyncActive()});
+}
+/* v832: 書式ツールバーは1段・横スクロール。新編集と旧編集で共通 */
 function mmToolbarHTML(old){
- const btn=(action,label,aria)=>'<button type="button" class="mm2-tool" data-tool="'+action+'" aria-label="'+aria+'" title="'+aria+'"'+(old&&typeof locked!=="undefined"?"":"")+' onclick="mmToolAction(\''+action+'\')">'+label+'</button>';
- return '<div class="mm-tool-slot"><div class="mm2-tools mm-tool-common'+(old?" mm-rtbar":"")+'" role="toolbar" aria-label="書式" onpointerdown="mmToolPointerDown(event)">'
+ const btn=(action,label,aria)=>'<button type="button" class="mm2-tool" data-tool="'+action+'" aria-label="'+aria+'" aria-pressed="false" title="'+aria+'" onclick="mmToolAction(\''+action+'\')">'+label+'</button>';
+ return '<div class="mm-tool-slot"><div class="mm2-tools mm-tool-common mm-tool-one-row'+(old?" mm-rtbar":"")+'" role="toolbar" aria-label="書式" onpointerdown="mmToolPointerDown(event)">'
   +'<div class="mm-tool-row">'
   +btn("undo","↩","元に戻す")+btn("redo","↪","やり直す")
   +btn("bold","<b>B</b>","太字")+btn("italic","<i>I</i>","斜体")+btn("underline","<u>U</u>","下線")
-  +btn("heading","見出し","見出し")+btn("bullet","☰ 箇条書き","箇条書き")+btn("number","1. 番号","番号付きリスト")+btn("check","☑ チェック","チェック")
-  +'</div><div class="mm-tool-row">'
-  +btn("align","⇤ 揃え","テキスト揃え")+btn("quote","❝ 引用","引用")+btn("link","🔗 リンク","リンク")+btn("divider","― 区切り線","区切り線")
+  +btn("align","⇤","テキスト揃え")+btn("heading","標準 ▾","見出し")
+  +btn("bullet","☰","箇条書き")+btn("number","1≡","番号付きリスト")+btn("check","☑","チェック")
+  +btn("quote","❝","引用")+btn("link","🔗","リンク")+btn("divider","―","区切り線")
   +'<label class="mm2-tool mm-tool-color" title="文字色"><span aria-hidden="true">A</span><input type="color" value="#000000" aria-label="文字色" onchange="mmToolColor(this,false)"></label>'
   +'<label class="mm2-tool mm-tool-color mm-tool-highlight" title="ハイライト"><span aria-hidden="true">🖍</span><input type="color" value="#fff3a3" aria-label="ハイライト" onchange="mmToolColor(this,true)"></label>'
   +'</div></div></div>';
@@ -1411,11 +1554,11 @@ function mmEnsureSelectionVisible(){
  const sc=b.closest?b.closest(".mm-edit-scroll-region"):null;if(!sc)return;
  /* 選択ハンドルがツールバー／キーボードに隠れないよう、本文末尾側なら下余白内へ寄せる */
  try{
-  const st=b.selectionStart==null?b.value.length:b.selectionStart;
-  const ratio=b.value.length?st/b.value.length:0;
+  const _t=mmBodyText(b);const st=_t.length;
+  const ratio=1;
   const y=b.offsetTop+b.offsetHeight*ratio;
-  const viewBottom=sc.scrollTop+sc.clientHeight-(document.documentElement.classList.contains("kb-open")?116:24);
-  if(y>viewBottom)sc.scrollTop=y-sc.clientHeight+(document.documentElement.classList.contains("kb-open")?140:48);
+  const viewBottom=sc.scrollTop+sc.clientHeight-(document.documentElement.classList.contains("kb-open")?72:24);
+  if(y>viewBottom)sc.scrollTop=y-sc.clientHeight+(document.documentElement.classList.contains("kb-open")?96:48);
   else if(y<sc.scrollTop+24)sc.scrollTop=Math.max(0,y-24);
  }catch(e){}
 }
@@ -1424,108 +1567,104 @@ function mmHistState(){
  return window._mmHist;
 }
 function mmHistRecord(){
- const b=document.getElementById("mm-body");if(!b)return;
- const h=mmHistState();
- if(h.applying||h.last===b.value)return;
+ const b=mmRichEl();if(!b)return;
+ const h=mmHistState();const cur=b.innerHTML;
+ if(h.applying||h.last===cur)return;
  if(h.last!=null&&Date.now()-h.lastAt>800){h.undo.push(h.last);if(h.undo.length>100)h.undo.shift();h.redo=[];h.lastAt=Date.now()}
  if(h.last==null)h.lastAt=Date.now();
- h.last=b.value;
+ h.last=cur;
 }
 function mmHistSnapshot(){
- const b=document.getElementById("mm-body");if(!b)return;
+ const b=mmRichEl();if(!b)return;
  const h=mmHistState();
- if(h.undo[h.undo.length-1]!==b.value){h.undo.push(b.value);if(h.undo.length>100)h.undo.shift()}
- h.redo=[];h.last=b.value;h.lastAt=Date.now();
+ if(h.undo[h.undo.length-1]!==b.innerHTML){h.undo.push(b.innerHTML);if(h.undo.length>100)h.undo.shift()}
+ h.redo=[];h.last=b.innerHTML;h.lastAt=Date.now();
 }
 function mmHistApply(value){
- const b=document.getElementById("mm-body");if(!b)return;
- const h=mmHistState();h.applying=true;b.value=value;h.last=value;h.applying=false;
- b.focus();mmBodyGrow(b);mmAutosave();mmWordCount();
+ const b=mmRichEl();if(!b)return;
+ const h=mmHistState();h.applying=true;b.innerHTML=value;h.last=value;h.applying=false;
+ b.focus();mmAfterRichInput();
+}
+function mmAfterRichInput(){
+ const b=mmRichEl();
+ if(b&&b.id==="mm-rich"){syncRichFromDOM()}
+ else{mmAutosave();mmWordCount()}
+ mmToolSyncActive();mmEnsureSelectionVisible();
 }
 function mmToolAction(action){
- const rich=document.getElementById("mm-rich");
- if(rich&&!document.getElementById("mm-body")){
-  rich.focus();
-  const cmd={undo:"undo",redo:"redo",bold:"bold",italic:"italic",underline:"underline",bullet:"insertUnorderedList",number:"insertOrderedList",divider:"insertHorizontalRule"}[action];
-  if(cmd){if(typeof memoFormat==="function")memoFormat(cmd);return}
-  if(action==="heading"){memoFormat("formatBlock","h2");return}
-  if(action==="quote"){memoFormat("formatBlock","blockquote");return}
-  if(action==="check"){memoFormat("insertText","☐ ");return}
-  if(action==="align"){ui.mmAlign=((ui.mmAlign||0)+1)%3;memoFormat(["justifyLeft","justifyCenter","justifyRight"][ui.mmAlign]);return}
-  if(action==="link"){if(typeof memoLink==="function")memoLink();return}
-  return;
+ const b=mmRichEl();if(!b)return;
+ const isOld=b.id==="mm-rich";
+ if(action==="link"){
+  mmSaveSelection();
+  if(isOld){if(typeof memoLink==="function")memoLink();return}
+  ui.mmLinkOpen=true;ui._focusId="mm-link-label";render();return;
  }
- const b=document.getElementById("mm-body");if(!b)return;
+ mmRestoreSelection(b);
  if(action==="undo"||action==="redo"){
   const h=mmHistState();mmHistRecord();
   const from=action==="undo"?h.undo:h.redo,to=action==="undo"?h.redo:h.undo;
-  if(!from.length){toast(action==="undo"?"元に戻すものがありません":"やり直すものがありません");return}
-  to.push(b.value);mmHistApply(from.pop());return;
+  if(from.length){to.push(b.innerHTML);mmHistApply(from.pop());return}
+  if(mmExec(action)){mmAfterRichInput();return}
+  toast(action==="undo"?"元に戻すものがありません":"やり直すものがありません");return;
  }
- if(action==="bold")return mmFormatWrap("**","**");
- if(action==="italic")return mmFormatWrap("*","*");
- if(action==="underline")return mmFormatWrap("<u>","</u>");
- if(action==="heading")return mmInsertHeading();
- if(action==="bullet")return mmInsertList();
- if(action==="number"){const st=b.selectionStart==null?b.value.length:b.selectionStart;const before=b.value.slice(0,st);return mmInsertAtCursor((before&&!before.endsWith("\n")?"\n":"")+"1. ")}
- if(action==="check")return mmInsertCheck();
- if(action==="quote"){
-  const st=b.selectionStart||0,en=b.selectionEnd==null?st:b.selectionEnd;
-  mmHistSnapshot();const ls=b.value.lastIndexOf("\n",st-1)+1;const sel=b.value.slice(ls,en)||"引用";
-  b.value=b.value.slice(0,ls)+sel.split("\n").map(x=>"> "+x).join("\n")+b.value.slice(en);
-  b.focus();mmAutosave();mmWordCount();return;
+ mmHistSnapshot();
+ if(action==="bold"||action==="italic"||action==="underline"){mmExec(action)}
+ else if(action==="bullet"){if(!mmExec("insertUnorderedList"))mmExec("insertText","・ ")}
+ else if(action==="number"){if(!mmExec("insertOrderedList"))mmExec("insertText","1. ")}
+ else if(action==="check"){mmExec("insertText","☐ ")}
+ else if(action==="heading"){
+  const sel=window.getSelection?window.getSelection():null;
+  let node=sel&&sel.anchorNode?sel.anchorNode:null;if(node&&node.nodeType===3)node=node.parentNode;
+  const block=node&&node.closest?node.closest("h1,h2,h3"):null;
+  mmExec("formatBlock",block?"p":"h2");
  }
- if(action==="align"){
-  ui.mmAlign=((ui.mmAlign||0)+1)%3;
-  const align=["left","center","right"][ui.mmAlign];
-  return mmFormatWrap('<div style="text-align:'+align+'">',"</div>");
+ else if(action==="quote"){
+  const sel=window.getSelection?window.getSelection():null;
+  let node=sel&&sel.anchorNode?sel.anchorNode:null;if(node&&node.nodeType===3)node=node.parentNode;
+  const block=node&&node.closest?node.closest("blockquote"):null;
+  mmExec("formatBlock",block?"p":"blockquote");
  }
- if(action==="link"){ui.mmLinkOpen=true;ui._focusId="mm-link-label";render();return}
- if(action==="divider")return mmInsertAtCursor("\n---\n");
+ else if(action==="align"){
+  ui.mmAlign=((ui.mmAlign||0)+1)%4;
+  const cmd=["justifyLeft","justifyCenter","justifyRight","justifyFull"][ui.mmAlign];
+  if(!mmExec(cmd)){
+   const sel=window.getSelection?window.getSelection():null;
+   let node=sel&&sel.anchorNode?sel.anchorNode:null;if(node&&node.nodeType===3)node=node.parentNode;
+   const block=node&&node.closest?node.closest("p,div,h1,h2,h3,blockquote,li"):null;
+   if(block&&block!==b)block.style.textAlign=["left","center","right","justify"][ui.mmAlign];
+  }
+ }
+ else if(action==="divider"){mmExec("insertHorizontalRule")}
+ else return;
+ mmSaveSelection();mmAfterRichInput();
 }
 function mmToolColor(input,highlight){
- const rich=document.getElementById("mm-rich");
- if(rich&&!document.getElementById("mm-body")){rich.focus();memoFormat(highlight?"hiliteColor":"foreColor",input.value);return}
- mmFormatWrap('<span style="'+(highlight?"background-color:":"color:")+input.value+'">',"</span>");
- const b=document.getElementById("mm-body");if(b){b.focus();mmEnsureSelectionVisible()}
+ const b=mmRichEl();if(!b)return;
+ mmRestoreSelection(b);mmHistSnapshot();
+ if(!mmExec(highlight?"hiliteColor":"foreColor",input.value)){
+  const sel=window.getSelection?window.getSelection():null;
+  if(sel&&sel.rangeCount&&!sel.getRangeAt(0).collapsed){
+   const range=sel.getRangeAt(0);const span=document.createElement("span");
+   span.style[highlight?"backgroundColor":"color"]=input.value;
+   try{range.surroundContents(span)}catch(e){span.appendChild(range.extractContents());range.insertNode(span)}
+  }
+ }
+ mmSaveSelection();mmAfterRichInput();
 }
 function mmBodyGrow(el){
- const b=el||document.getElementById("mm-body");if(!b)return;
- /* v829: 本文枠を固定高にせず内容分だけ伸ばし、外側の1スクロールで読む */
- b.style.height="auto";b.style.height=Math.max(b.scrollHeight||0,0)+"px";
+ /* v832: contenteditableは内容分だけ自然に伸び、外側の1スクロールで読む（固定高にしない） */
+ const b=el||mmRichEl();if(!b)return;
+ if(b.tagName==="TEXTAREA"){b.style.height="auto";b.style.height=Math.max(b.scrollHeight||0,0)+"px"}
 }
 function mmWordCount(){
  const b=document.getElementById("mm-body"),el=document.getElementById("mm2-wordcount");
  if(!b||!el)return;
- el.textContent=((b.value.trim().match(/\S+/g)||[]).length)+"語・"+b.value.length+"文字";
-}
-function mmFormatWrap(pre,suf){
- const b=document.getElementById("mm-body");if(!b)return;
- mmHistSnapshot();
- const st=b.selectionStart==null?b.value.length:b.selectionStart;
- const en=b.selectionEnd==null?st:b.selectionEnd;
- const sel=b.value.slice(st,en)||"文字";
- b.value=b.value.slice(0,st)+pre+sel+suf+b.value.slice(en);
- b.focus();try{b.setSelectionRange(st+pre.length,st+pre.length+sel.length)}catch(e){}
- mmAutosave();mmWordCount();
-}
-function mmInsertHeading(){
- const b=document.getElementById("mm-body");if(!b)return;
- mmHistSnapshot();
- const st=b.selectionStart||0,ls=b.value.lastIndexOf("\n",st-1)+1;
- b.value=b.value.slice(0,ls)+"## "+b.value.slice(ls);
- b.focus();try{b.setSelectionRange(st+3,st+3)}catch(e){}
- mmAutosave();mmWordCount();
-}
-function mmInsertList(){
- const b=document.getElementById("mm-body");if(!b)return;
- const st=b.selectionStart==null?b.value.length:b.selectionStart;
- const before=b.value.slice(0,st);
- mmInsertAtCursor((before&&!before.endsWith("\n")?"\n":"")+"- ");
+ const t=mmBodyText(b);
+ el.textContent=((t.trim().match(/\S+/g)||[]).length)+"語・"+t.length+"文字";
 }
 function mmCopyMemo(){
  const t=document.getElementById("mm2-title"),b=document.getElementById("mm-body");
- const text=[t?t.value.trim():"",b?b.value:""].filter(Boolean).join("\n\n");
+ const text=[t?t.value.trim():"",b?mmBodyText(b):""].filter(Boolean).join("\n\n");
  if(!text){toast("コピーする内容がありません");return}
  if(typeof copyText==="function")copyText(text);
  else if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>toast("コピーしました")).catch(()=>toast("コピーできませんでした"));
@@ -1533,13 +1672,13 @@ function mmCopyMemo(){
 }
 function mmSnapshot(){
  const x=ui.mmEdit||{};
- ui._mmOpenSnapshot=JSON.stringify({title:(x.title||"").trim(),body:x.body||"",folderId:x.folderId||"",
+ ui._mmOpenSnapshot=JSON.stringify({title:(x.title||"").trim(),body:x.body||"",html:x.html||"",folderId:x.folderId||"",
   tags:x.tags||[],pinned:!!x.pinned,fav:mmFav(x),stars:x.stars||0});
  ui.mmSaveFailed=false;ui.mmLinkOpen=false;
 }
 function mmIsDirty(){
  const f=mmReadForm();if(!f||!ui._mmOpenSnapshot)return false;
- return JSON.stringify({title:f.title,body:f.body,folderId:f.folderId,tags:f.tags,pinned:f.pinned,fav:f.fav,stars:f.stars})!==ui._mmOpenSnapshot;
+ return JSON.stringify({title:f.title,body:f.body,html:f.html||"",folderId:f.folderId,tags:f.tags,pinned:f.pinned,fav:f.fav,stars:f.stars})!==ui._mmOpenSnapshot;
 }
 function mmNew(){
  ui.mmCreateOpen=false;
@@ -1573,7 +1712,7 @@ function mmReadForm(){
  if(!t||!b||!ui.mmEdit)return null;
  const fav=document.getElementById("mm-fav").checked;
  const pin=document.getElementById("mm-pin").checked;
- return {id:ui.mmEdit.id||"",title:t.value.trim(),body:b.value,
+ return {id:ui.mmEdit.id||"",title:t.value.trim(),body:mmBodyText(b),html:sanitizeHTML(b.innerHTML||"").replace(/<img[^>]*>/g,""),
   folderId:document.getElementById("mm-folder").value,
   tags:mmParseTags(document.getElementById("mm-tags").value),
   pinned:pin,fav:fav,stars:Math.max(0,Math.min(5,Number(document.getElementById("mm-stars").value)||0))};
@@ -1600,8 +1739,10 @@ function mmFlush(){
  }
  /* 46: タイトルが空なら本文の1行目をタイトルにする（無題にしない） */
  const derived=(f.body.split(/\n/).map(x=>x.trim()).find(Boolean)||"").slice(0,40);
+ const _liveNote=f.id?byId(data.notes,f.id):null;
+ const _imgSrcs=_liveNote?noteImageSrcs(_liveNote):[];
  const vals={title:f.title||derived||"無題のメモ",body:f.body,
-  html:esc(f.body).replace(/https?:\/\/[^\s<）)]+/g,u=>'<a href="'+u+'" target="_blank" rel="noopener">'+u+"</a>").replace(/\n/g,"<br>"),
+  html:sanitizeHTML(f.html||mmBodyHtmlFromText(f.body))+_imgSrcs.map(src=>'<div><img src="'+src+'" alt="メモの画像"></div>').join(""),
   folderId:f.folderId,tags:f.tags,pinned:f.pinned,fav:!!f.fav,stars:f.stars,updatedAt:Date.now()};
  let n=f.id?byId(data.notes,f.id):null;
  if(n)Object.assign(n,vals);
@@ -1610,7 +1751,7 @@ function mmFlush(){
   data.notes.push(n);
  }
  ui.mmEdit={...ui.mmEdit,...vals,id:n.id};
- mmDraftSet({...f,id:n.id,title:vals.title});
+ mmDraftSet({...f,id:n.id,title:vals.title,html:vals.html});
  const ok=save();
  ui.mmSaveFailed=ok===false;
  const d=new Date();
@@ -1625,7 +1766,7 @@ function mmAutosave(){
  clearTimeout(window._mmAuto);
  mmSetSaveState("保存中…","saving");
  const b=document.getElementById("mm-body");
- const wait=b&&b.value.length>5000?1000:500; /* 58: 長文は保存間隔を空けて重くしない */
+ const wait=b&&mmBodyText(b).length>5000?1000:500; /* 58: 長文は保存間隔を空けて重くしない */
  window._mmAuto=setTimeout(()=>{mmFlush()},wait);
 }
 function mmFinishEdit(){
@@ -1661,35 +1802,24 @@ function mmSave(){
 }
 /* 59・60: 本文へのリンク／チェック行／日付（シンプルな入口だけ） */
 function mmInsertAtCursor(text){
- const b=document.getElementById("mm-body");if(!b)return;
- mmHistSnapshot();
- const st=b.selectionStart==null?b.value.length:b.selectionStart;
- const en=b.selectionEnd==null?st:b.selectionEnd;
- b.value=b.value.slice(0,st)+text+b.value.slice(en);
- b.focus();try{b.setSelectionRange(st+text.length,st+text.length)}catch(e){}
- mmAutosave();
+ const b=mmRichEl();if(!b)return;
+ mmHistSnapshot();mmRestoreSelection(b);
+ if(!mmExec("insertText",text)){b.innerHTML=sanitizeHTML((b.innerHTML||"")+esc(text))}
+ mmSaveSelection();mmAfterRichInput();
 }
 function mmInsertCheck(){
- const b=document.getElementById("mm-body");if(!b)return;
- const st=b.selectionStart==null?b.value.length:b.selectionStart;
- const before=b.value.slice(0,st);
- mmInsertAtCursor((before&&!before.endsWith("\n")?"\n":"")+"☐ ");
+ const b=mmRichEl();if(!b)return;
+ const t=mmBodyText(b);
+ mmInsertAtCursor((t&&!t.endsWith("\n")?"\n":"")+"☐ ");
 }
 function mmToggleCheckLine(){
- const b=document.getElementById("mm-body");if(!b)return;
- const st=b.selectionStart||0;
- const ls=b.value.lastIndexOf("\n",st-1)+1;
- const le=b.value.indexOf("\n",st);const end=le<0?b.value.length:le;
- const line=b.value.slice(ls,end);
+ const b=mmRichEl();if(!b)return;
+ const t=mmBodyText(b);
  let next=null;
- if(line.startsWith("☐ "))next="☑ "+line.slice(2);
- else if(line.startsWith("☑ "))next="☐ "+line.slice(2);
- else if(line.startsWith("- [ ] "))next="- [x] "+line.slice(6);
- else if(line.startsWith("- [x] "))next="- [ ] "+line.slice(6);
+ if(t.includes("☐ "))next=t.replace("☐ ","☑ ");
+ else if(t.includes("☑ "))next=t.replace("☑ ","☐ ");
  if(next==null){toast("チェック行にカーソルを置いてください");return}
- b.value=b.value.slice(0,ls)+next+b.value.slice(end);
- b.focus();try{b.setSelectionRange(st,st)}catch(e){}
- mmAutosave();
+ mmHistSnapshot();b.innerHTML=mmBodyHtmlFromText(next);b.focus();mmAfterRichInput();
 }
 function mmInsertDate(){
  const d=new Date(),pad=x=>String(x).padStart(2,"0");
@@ -1703,10 +1833,14 @@ function mmInsertLink(){
  if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(u))u="mailto:"+u;
  else if(!/^https?:\/\//i.test(u))u="https://"+u;
  ui.mmLinkOpen=false;
- mmInsertAtCursor(label?label+"（"+u+"）":u);
+ const b=mmRichEl();
+ if(b){mmHistSnapshot();mmRestoreSelection(b);
+  if(!mmExec("insertHTML",'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(label||u)+"</a>"))
+   mmExec("insertText",label?label+"（"+u+"）":u);
+ }
  mmFlush(); /* 再描画で入れたリンクが消えないよう先に同期する */
  render();
- const b=document.getElementById("mm-body");if(b)b.focus();
+ const b2=document.getElementById("mm-body");if(b2)b2.focus();
 }
 /* 69: お気に入りの付け外しで📌ピン留めも★重要度も変えない */
 function mmToggleFav(id){
