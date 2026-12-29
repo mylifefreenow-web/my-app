@@ -1749,7 +1749,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    fails.push('メモ帳 件数判定: すべてのメモ／お気に入りの見出し・件数表示が検索バーの上に残っている作り');
   if(String(mmEditMenuHTML).includes('ショートカットを作成')||String(mmEditMenuHTML).includes('印刷'))
    fails.push('メモ帳 入力メニュー判定: 不要なショートカット・印刷が残っている作り');
-  if(!String(mmPageHTML).includes('mm2-foot')||String(memoHTML).includes('head=mmHeadHTML("お気に入り"')===false||!String(memoHTML).includes('h=favs.length')||!String(memoHTML).includes('h=all.length'))
+  if(!String(mmPageHTML).includes('mm2-foot')||String(memoHTML).includes('head=mmHeadHTML("お気に入り"')===false||!String(memoHTML).includes('h=favs.length')||!String(memoHTML).includes('all.length?mmDateGroupedHTML(all)'))
    fails.push('メモ帳 フッター判定: 一覧が固定ヘッダー側に入りフッターを押し出す作り');
   /* v823: 複製後に原本のタグ・お気に入り・★が消える判定（古い下書きで上書きしない） */
   if(typeof mmDraftFresh!=='function'||!String(mmEdit).includes('mmDraftFresh(id,n)'))
@@ -1805,14 +1805,18 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v836: ヘッダー「フ」見切れ判定（フォルダ名削除・共通ヘッダー・改行なし） */
   if(String(mmEditHTML).includes('mm2-edit-'+'folder')||!String(mmEditHTML).includes('vault-edit-head edit-head-common')||!String(mmEditHTML).includes('edit-head-spacer')||!(String(mmEditHTML).indexOf('‹ 戻る')<String(mmEditHTML).indexOf('mmFavBadgeHTML(x')&&String(mmEditHTML).indexOf('mmFavBadgeHTML(x')<String(mmEditHTML).indexOf('画像をテキスト化（OCR）')&&String(mmEditHTML).indexOf('画像をテキスト化（OCR）')<String(mmEditHTML).indexOf('本文を検索')&&String(mmEditHTML).indexOf('本文を検索')<String(mmEditHTML).indexOf('メモのメニュー')&&String(mmEditHTML).indexOf('メモのメニュー')<String(mmEditHTML).indexOf('>完了<'))||!String(noteEditorHTML).includes('mm-editor-head edit-head-common')||!String(ctEditHTML).includes('edit-head-common')||!String(vaultEditHTML).includes('edit-head-common')||!__cssFlat.includes('.edit-head-common{display:flex;align-items:center;flex-wrap:nowrap;gap:2px;min-width:0}')||!__cssFlat.includes('.edit-head-common>*{flex:none}')||!__cssFlat.includes('.edit-head-common.edit-head-spacer{flex:1;min-width:0}')||__cssFlat.includes('.mm2-edit-'+'folder{'))
    fails.push('メモ帳 v836判定: ヘッダーにフォルダ名の見切れ表示が残る／共通ヘッダーで改行・文字切れを防ぐ指定が欠けている');
+  /* v837: すべてのメモ一覧サンプル判定 */
+  if(typeof mmNoteCheckStats!=='function'||typeof mmNoteExcerpt!=='function'||typeof mmTypeIconHTML!=='function'||typeof mmDateGroupedHTML!=='function'||typeof mmDateGroupLabel!=='function'||!String(mmRowHTML).includes('mm2-sample-row')||!String(mmRowHTML).includes('mmTypeIconHTML(x)')||!String(mmTypeIconHTML).includes('mm2-type-icon')||!String(mmRowHTML).includes('mm2-row-side')||!String(mmRowHTML).includes('mm2-unchecked')||!String(mmRowHTML).includes('mm2-badge-fav')||!String(mmRowHTML).includes('mmDateLabel')||!String(mmHeadHTML).includes('mm2-top-icons')||!String(mmHeadHTML).includes('mm2-select-icon')||!String(mmHeadHTML).includes('mm2-view-icon')||!String(memoHTML).includes('mmDateGroupedHTML(all)')||!String(memoHTML).includes('mmSectionHTML("フォルダ"')||!__cssFlat.includes('.mm2-top-icons{display:flex;align-items:center;gap:2px;flex:none}')||!__cssFlat.includes('.mm2-row-side.mm2-badge-fav{color:var(--pal-d70015)}')||!__cssFlat.includes('.mm2-unchecked{flex:none'))
+   fails.push('メモ帳 v837判定: すべてのメモ一覧がサンプル（赤♥・右上アイコン群・日付見出し＋フォルダ・抜粋時刻・左種別・未完了件数・共通化）に揃っていない作り');
   /* v822: 専用設定ページ左揃え判定（共通ボタンの中央寄せが残らない） */
   if(!__cssFlat.includes('.mm2-edit-menu-item{width:100%;min-height:52px;justify-content:flex-start;text-align:left}')||!__cssFlat.includes('.mm2-settings.btn{justify-content:flex-start;text-align:left}')||!String(mmSettingsHTML).includes('mm2-settings'))
    fails.push('メモ帳 設定左揃え判定: 専用設定ページの項目が左揃えでない作り');
   /* v815: 作成メニュー左揃え・本文プレビューなし判定 */
   if(!__cssFlat.includes('.mm2-create-item{width:100%;min-height:52px;display:flex;align-items:center;justify-content:flex-start'))
    fails.push('メモ帳 作成メニュー判定: フォルダ/チェックリスト/テキストが左揃えでない作り');
-  if(String(mmRowHTML).includes('preview')||String(mmRowHTML).includes('metaMain'))
-   fails.push('メモ帳 プレビュー判定: 一覧に本文プレビューが残っている作り');
+  /* v837: 本文抜粋はサンプルに揃えて意図的に出す（旧プレビュー禁止は解除） */
+  if(!String(mmRowHTML).includes('mm2-excerpt')||!String(mmRowHTML).includes('mmNoteExcerpt'))
+   fails.push('メモ帳 プレビュー判定: サンプルの本文抜粋が一覧にない作り');
   if(__cssFlat.includes('content-visibility'))
    fails.push('メモ帳 一覧不可視判定: content-visibilityが残っている（行が空白になるため禁止）');
   if(!/\.mm2-edit\{[^}]*width:min\(520px,100%\)/.test(__cssFlat))

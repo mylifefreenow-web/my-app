@@ -232,7 +232,7 @@ function auditStaticCheck(text){
  if(!/\.mm2-edit\{[^}]*width:min\(520px,100%\)/.test(__cssFlat)||!__cssFlat.includes(".mm2-menu.mm-sheet{width:min(520px,calc(100%-24px))"))
   fails.push("メモ帳 編集画面・メニューの全幅判定: 幅上限520pxの指定が欠けている");
  const __memoSeg=(text.match(/\/\* js\/memo\.js \*\/\n([\s\S]*?)(?=\n\/\* (?:css|js)\/|$)/)||[])[1]||"";
- if(__memoSeg&&(__memoSeg.includes("お気に入りはまだありません")||__memoSeg.includes("ショートカットを作成")||__memoSeg.includes("mmEditPrint")||!__memoSeg.includes("hideHead")||!__memoSeg.includes("mm2-overview-menu")||!__memoSeg.includes("function mmSettingsHTML(")||!__memoSeg.includes("環境設定")||!__memoSeg.includes("データ管理")||!__memoSeg.includes("h=favs.length")||!__memoSeg.includes("h=all.length")))
+ if(__memoSeg&&(__memoSeg.includes("お気に入りはまだありません")||__memoSeg.includes("ショートカットを作成")||__memoSeg.includes("mmEditPrint")||!__memoSeg.includes("hideHead")||!__memoSeg.includes("mm2-overview-menu")||!__memoSeg.includes("function mmSettingsHTML(")||!__memoSeg.includes("環境設定")||!__memoSeg.includes("データ管理")||!__memoSeg.includes("h=favs.length")||!__memoSeg.includes("all.length?mmDateGroupedHTML(all)")))
   fails.push("メモ帳 v820/v821判定: お気に入り0件コメント・すべてのメモ／お気に入り見出し件数・概要右上三本線・フッター押し出し・ショートカット/印刷の指定が残っている");
  if(!__cssFlat.includes(".mm2-edit-menu-item{width:100%;min-height:52px;justify-content:flex-start;text-align:left}")||!text.includes("mm2-settings"))
   fails.push("メモ帳 v822判定: 専用設定ページ左揃えの指定が欠けている");
@@ -266,6 +266,8 @@ function auditStaticCheck(text){
   fails.push("メモ帳 v835判定: 一覧左の色付き4本線が残っている");
  if(__memoSeg.includes("mm2-edit-"+"folder")||!text.includes("vault-edit-head edit-head-common")||!text.includes("mm-editor-head edit-head-common")||!text.includes("edit-head-spacer")||!__cssFlat.includes(".edit-head-common{display:flex;align-items:center;flex-wrap:nowrap;gap:2px;min-width:0}")||__cssFlat.includes(".mm2-edit-"+"folder{"))
   fails.push("メモ帳 v836判定: ヘッダーにフォルダ名の見切れ表示が残る／共通ヘッダーの指定が欠けている");
+ if(!text.includes("function mmNoteCheckStats(")||!text.includes("function mmDateGroupedHTML(")||!text.includes("mm2-sample-row")||!text.includes("mm2-top-icons")||!text.includes("mm2-unchecked")||!text.includes("mmDateGroupedHTML(all)")||!__cssFlat.includes(".mm2-top-icons{display:flex")||!__cssFlat.includes(".mm2-row-side.mm2-badge-fav{color:var(--pal-d70015)}"))
+  fails.push("メモ帳 v837判定: すべてのメモ一覧がサンプルに揃っていない作り");
  if(__memoSeg&&/\bprompt\s*\(/.test(__memoSeg))
   fails.push("メモ帳 フォルダ作成等にpromptが残っている（シート入力にすること）");
  if(__memoSeg&&!(__memoSeg.includes("folderCreateSheetHTML")&&__memoSeg.includes("folder-create-name")))
