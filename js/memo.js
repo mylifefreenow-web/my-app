@@ -658,7 +658,7 @@ function mmMigrateFav(){
 function mmNotes(){return data.notes.filter(n=>n.kind!=="list"&&!n.archived&&!inTrashFolder(n.folderId)&&!inArchFolder(n.folderId))}
 /* v812 最重要: ゴミ箱のメモは、入っているフォルダごとゴミ箱でも出す（mmNotesはゴミ箱フォルダ内を除くため、削除済みメモが見えなくなっていた） */
 function mmTrashNotes(){return data.notes.filter(n=>n.kind!=="list"&&!n.archived&&n.deletedAt)}
-function mmTabNow(){return ["overview","fav","all","folder","tag","trash"].includes(ui.mmTab)?ui.mmTab:"overview"}
+function mmTabNow(){return ["overview","fav","all","folder","tag","trash","mmsettings"].includes(ui.mmTab)?ui.mmTab:"overview"}
 /* 21: タブを押したら検索を消す（タグから検索へ入る時だけ keepQ で残す） */
 function mmSetTab(t,keepQ){ui._swipeOpenKey=null;ui._rowSwipeAt=0;if(ui.mmEdit){mmFlush();ui.mmEdit=null}ui.mmCreateOpen=false;ui.mmTab=t;ui.mmFav=false;ui.mmTrash=false;ui.mmUnfiled=false;ui.mmSelect=false;ui.mmSel={};if(!keepQ){ui.mmQ="";ui._mmSavedQ="";ui.mmTag=""}ui.noteFolderId=""; /* v817: 概要タブでもフォルダから出て全体に戻る */render();const sc=document.querySelector('.mm2-scroll');if(sc)sc.scrollTop=0}
 /* 52: タグは部分一致でなく完全一致で絞る（似た文字のメモを出さない） */
@@ -921,12 +921,14 @@ function mmHeadHTML(title,count,countLabel){
  const unfiledN=mmNotes().filter(x=>!x.deletedAt&&!(x.folderId||"")).length;
  const sortBtn=(m,label)=>'<button type="button" class="vault-filter-chip'+(mmSortMode()===m?" on":"")+'" aria-pressed="'+(mmSortMode()===m)+'" onclick="mmSetSort(\''+m+'\')">'+label+'</button>';
  const isTop=title==="メモ帳";
- /* v820: すべてのメモの件数表示は出さない */
- const hideCount=title==="すべてのメモ";
- return (isTop?"":'<div class="vault-head"><h2 class="h2">'+esc(title)+(hideCount?"":' <small class="muted">'+esc(countLabel||"メモ")+' '+count+'件</small>')+'</h2></div>')
+ /* v821: 「すべてのメモ メモ○件」「お気に入り お気に入りのメモ○件」は検索バーの上に出さない（見出しごと削除） */
+ const hideHead=isTop||title==="すべてのメモ"||title==="お気に入り";
+ return (hideHead?"":'<div class="vault-head"><h2 class="h2">'+esc(title)+' <small class="muted">'+esc(countLabel||"メモ")+' '+count+'件</small></h2></div>')
   +'<div class="mm2-search-row"><div class="mm2-search-wrap"><span class="mm2-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span><input type="search" class="mm2-search" aria-label="検索" placeholder="検索…" value="'+esc(ui.mmQ||"")+'" oninput="mmSearchInput(this)" oncompositionstart="mmSearchCompStart()" oncompositionend="mmSearchCompEnd(this)" onkeydown="if(event.key===\'Escape\'){event.preventDefault();mmClearSearch()}">'
   +((ui.mmQ||"")?'<button type="button" class="mm2-search-clear" aria-label="検索を消す" onclick="mmClearSearch()">✕</button>':"")+'</div>'
   +'<button type="button" class="mm2-top-icon mm2-sort-icon" aria-label="並び替えを開く" aria-expanded="'+!!ui.mmSortOpen+'" onclick="ui.mmSortOpen=!ui.mmSortOpen;render()">A<span aria-hidden="true">↕</span>Z</button>'
+  /* v821: 表面の詳細三本線は概要ページの右上だけ。そこから設定・絞り込みへ */
+  +(isTop?'<button type="button" class="mm2-top-icon mm2-overview-menu" aria-label="設定・絞り込みを開く" aria-expanded="'+!!ui.mmFilterOpen+'" onclick="mmSetTab(\'mmsettings\')">☰</button>':"")
   +'</div>'
   +(ui.mmSortOpen?mmSortSheetHTML():"")
   +(ui.mmFilterOpen?'<div class="mm-overlay mm2-menu" onclick="if(event.target===this){ui.mmFilterOpen=false;render()}"><div class="mm-sheet mm-action-sheet" role="dialog" aria-label="設定・絞り込み">'
@@ -1018,6 +1020,39 @@ function mmTrashHTML(){
   +'<p class="muted">「戻す」はゴミ箱から元に戻します。「完全削除」はゴミ箱からも消え、戻せません。ゴミ箱の項目は自動では消えません。</p>',mmSubHeadHTML("ゴミ箱（"+total+"件）"))
   +(ui.memoMenu?memoMenuHTML():"")+(ui.memoListMenu?memoListMenuHTML():"");
 }
+
+/* v821: 概要右上三本線から開くメモ帳専用の設定ページ（環境設定・データ管理だけ） */
+function mmSettingsHTML(){
+ const trashN=mmTrashCounts().total;
+ const row=(label,fn)=>'<button type="button" class="btn mm2-edit-menu-item" onclick="'+fn+'">'+label+'</button>';
+ const sortOpt=(on,label,fn)=>'<button type="button" class="btn mm2-edit-menu-item" aria-pressed="'+on+'" onclick="'+fn+'">'+(on?"✓ ":"")+label+'</button>';
+ let h='<h3 class="mm2-sec">環境設定</h3><div class="mm2-card"><div class="mm2-empty-box">'
+  +pulldownHTML("文字の大きさ",normalizeFontScale(data.display&&data.display.fontScale),FONT_SCALE_OPTIONS,"setFontScale(this.value)")
+  +'<label class="field"><span>背景色（外観テーマ）</span><select onchange="setBgTheme(this.value)">'+BG_THEMES.map(([id,name])=>'<option value="'+id+'"'+(bgTheme()===id?" selected":"")+">"+name+"</option>").join("")+"</select></label>"
+  +'<div class="switchrow"><label class="switch"><input type="checkbox" '+((!data.display||data.display.autoNightDark!==false)?"checked":"")+' onchange="setAutoNightDark(this.checked)"><span class="track"></span></label><span>夜の表示（22時〜朝6時は自動で暗くする）</span></div>'
+  +'</div></div>';
+ h+='<h3 class="mm2-sec">メモの表示</h3><div class="mm2-card">'
+  +sortOpt(mmSortMode()==="updated","並び順：変更日","mmSetSort('updated')")
+  +sortOpt(mmSortMode()==="created","並び順：作成日","mmSetSort('created')")
+  +sortOpt(mmSortMode()==="name","並び順：タイトル","mmSetSort('name')")
+  +sortOpt(ui.mmSortDir!=="asc","新しい順","mmSetSortDir('desc')")
+  +sortOpt(ui.mmSortDir==="asc","古い順","mmSetSortDir('asc')")
+  +sortOpt(ui.mmViewMode!=="grid","リスト表示","mmSetViewMode('list')")
+  +sortOpt(ui.mmViewMode==="grid","グリッド表示","mmSetViewMode('grid')")
+  +'</div>';
+ h+='<h3 class="mm2-sec">データ管理</h3><div class="mm2-card">'
+  +row("🗑 ゴミ箱（"+trashN+"件）","mmSetTab('trash')")
+  +row("🏷 タグ","mmSetTab('tag')")
+  +row("📥 未分類のメモ","mmOpenUnfiled()")
+  +row("☑ 選んで一括操作","mmSetTab('all');mmToggleSelectMode()")
+  +row("💾 バックアップと復元","go('backup')")
+  +'</div>';
+ h+='<h3 class="mm2-sec">自動バックアップ（my-data）</h3><div class="mm2-card"><div class="mm2-empty-box">'+cloudBackupHTML()+'</div></div>';
+ h+='<h3 class="mm2-sec">その他</h3><div class="mm2-card">'
+  +row("⚙ MY LIFE全体の設定","go('settings')")
+  +'</div>';
+ return mmPageHTML(h,mmSubHeadHTML("設定"));
+}
 function memoHTML(){
  /* 89: 旧リスト画面への入口は閉じ、新メモ帳へ一本化する（Todoはそのまま） */
  if(tab==="todo")return memoLegacyHTML();
@@ -1031,6 +1066,7 @@ function memoHTML(){
  if(t==="folder")return mmFolderListHTML();
  if(t==="tag")return mmTagListHTML();
  if(t==="trash")return mmTrashHTML();
+ if(t==="mmsettings")return mmSettingsHTML();
  const curId=t==="overview"&&validFolderId(ui.noteFolderId,"memo")?ui.noteFolderId:"";
  if(ui.noteFolderId&&!curId&&t==="overview")ui.noteFolderId="";
  const cur=curId?byId(data.folders,curId):null;

@@ -1736,15 +1736,17 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v819: …メニュー下はみ出し判定（シート内スクロール＋上下固定） */
   if(!__cssFlat.includes('.mm2-menu.mm-sheet.mm2-edit-menu-sheet{display:flex;flex-direction:column;overflow:hidden')||!__cssFlat.includes('.mm2-menu-scroll{flex:1;min-height:0;overflow-y:auto'))
    fails.push('メモ帳 …メニュー判定: シートが下へはみ出す／中身がスクロールできない作り');
-  if(String(mmHeadHTML).includes('>≡</button>'))
-   fails.push('メモ帳 表面三本線判定: 表面に詳細三本線が残っている作り');
+  if(String(mmHeadHTML).includes('>≡</button>')||!String(mmHeadHTML).includes('mm2-overview-menu')||!String(mmHeadHTML).includes('isTop?'))
+   fails.push('メモ帳 表面三本線判定: 概要右上だけに三本線がある作りでない');
   if(typeof mmOpenRecent!=='function'||!String(mmEditMenuHTML).includes('最近使ったメモ'))
    fails.push('メモ帳 入力メニュー判定: 最近使ったメモが欠けている作り');
   /* v820: お気に入り0件コメントなし・すべてのメモ件数なし・フッター全ページ・ショートカット/印刷なし判定 */
   if(String(memoHTML).includes('お気に入りはまだありません'))
    fails.push('メモ帳 お気に入り判定: 0件の説明コメントが残っている作り');
-  if(!String(mmHeadHTML).includes('hideCount'))
-   fails.push('メモ帳 件数判定: すべてのメモの件数表示が残っている作り');
+  if(typeof mmSettingsHTML!=='function'||!String(mmSettingsHTML).includes('環境設定')||!String(mmSettingsHTML).includes('データ管理')||!String(mmSettingsHTML).includes('cloudBackupHTML')||String(mmSettingsHTML).includes('Premium')||String(mmSettingsHTML).includes('App Store'))
+   fails.push('メモ帳 設定ページ判定: 概要三本線からの専用設定ページ（環境設定・データ管理）が欠けている／不要項目が入っている作り');
+  if(!String(mmHeadHTML).includes('hideHead')||!String(mmHeadHTML).includes('title==="お気に入り"'))
+   fails.push('メモ帳 件数判定: すべてのメモ／お気に入りの見出し・件数表示が検索バーの上に残っている作り');
   if(String(mmEditMenuHTML).includes('ショートカットを作成')||String(mmEditMenuHTML).includes('印刷'))
    fails.push('メモ帳 入力メニュー判定: 不要なショートカット・印刷が残っている作り');
   if(!String(mmPageHTML).includes('mm2-foot')||String(memoHTML).includes('head=mmHeadHTML("お気に入り"')===false||!String(memoHTML).includes('h=favs.length')||!String(memoHTML).includes('h=all.length'))
