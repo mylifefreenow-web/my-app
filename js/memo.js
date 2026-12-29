@@ -817,14 +817,15 @@ function mmSwipeWrap(kind,id,inner){
 function mmRowHTML(x,showPath){
  const f=x.folderId?byId(data.folders,x.folderId):null;
  const preview=(x.body||"").replace(/\s+/g," ").trim().slice(0,60);
- const meta=[preview||(x.updatedAt?"更新 "+mmDateLabel(x.updatedAt):""),showPath&&f?folderPath(x.folderId):"",(x.tags||[]).map(t=>"#"+t).join(" ")].filter(Boolean).join(" ・");
+ const metaMain=preview||(x.updatedAt?"更新 "+mmDateLabel(x.updatedAt):"");
+ const metaSub=[showPath&&f?"📁 "+folderPath(x.folderId):"",(x.tags||[]).map(t=>"#"+t).join(" ")].filter(Boolean).join(" ・");
  const selBox=ui.mmSelect?'<label class="mm2-sel"><input type="checkbox" aria-label="メモ「'+esc(x.title||"無題のメモ")+'」を選ぶ" '+((ui.mmSel&&ui.mmSel[x.id])?"checked":"")+' onchange="mmToggleSel(\''+x.id+'\')"></label>':"";
  return mmSwipeWrap("note",x.id,selBox+'<button type="button" class="mm2-main" aria-label="メモ「'+esc(x.title||"無題のメモ")+'」を開く" onclick="if(ui.mmSelect){mmToggleSel(\''+x.id+'\');return}if(ui._rowSwipeAt&&Date.now()-ui._rowSwipeAt<700)return;if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}mmEdit(\''+x.id+'\')">'+mmNoteIcon(x)
   +'<span class="mm2-text"><span class="mm2-title-row"><b>'+mmHighlight(x.title||"無題のメモ")+'</b>'
   +(x.pinned?'<span class="mm2-badge mm2-badge-pin" role="img" aria-label="ピン留め" title="📌 ピン留め（概要の上に固定）">📌</span>':"")
   +(mmFav(x)?'<span class="mm2-badge mm2-badge-fav" role="img" aria-label="お気に入り" title="♥ お気に入り（お気に入りタブに集まる）">♥</span>':"")
   +((x.stars||0)>0?'<span class="mm2-badge mm2-badge-stars" role="img" aria-label="重要度 '+(x.stars||0)+'／5" title="★ 重要度 '+(x.stars||0)+'／5（お気に入りとは別）">★'+(x.stars||0)+'</span>':"")+'</span>'
-  +'<small class="mm2-meta">'+mmHighlight(meta)+'</small></span></button>'
+  +'<small class="mm2-meta">'+mmHighlight(metaMain)+'</small>'+(metaSub?'<small class="mm2-meta mm2-meta-sub">'+mmHighlight(metaSub)+'</small>':"")+'</span></button>'
   +'<button type="button" class="vault-link mm2-more" aria-label="メモ「'+esc(x.title||"無題のメモ")+'」のメニュー" onclick="openMemoMenu(\'note\',\''+x.id+'\')">…</button>');
 }
 /* 64: 件数は直下だけでなく中フォルダの中身まで含めて出す */

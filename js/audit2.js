@@ -207,7 +207,7 @@ function auditStaticCheck(text){
  const __cssFlat=cssText.replace(/\s+/g,"");
  const __fixedOk=__cssFlat.includes("body.memo-list-fixed{overflow:hidden")
   &&__cssFlat.includes(".mm2-scroll{flex:1;min-height:0;overflow-y:auto")
-  &&__cssFlat.includes(".mm2-foot{flex:none;position:relative;padding-top:66px")
+  &&__cssFlat.includes(".mm2-foot{display:flex;align-items:center;gap:10px;padding-top:8px")
   &&__cssFlat.includes(".mm2-nav{margin-top:0;position:static");
  if(!__fixedOk)
   fails.push("メモ帳 下部タブ重なり判定: 一枚固定（body固定・一覧スクロール・フッター固定）の指定が欠けている");
@@ -215,6 +215,8 @@ function auditStaticCheck(text){
   fails.push("メモ帳 v812判定: ゴミ箱表示・フッター固定・シート背景・左スワイプの指定が欠けている");
  if(!__cssFlat.includes(".mm2-edit{left:0;right:0;transform:none"))
   fails.push("メモ帳 編集左ずれ判定: 中央寄せ変形が残っている");
+ if(!__cssFlat.includes(".mm2-create-dock{position:relative;flex:none")||!__cssFlat.includes(".mm2-menu-delete{position:sticky;bottom:0")||!text.includes("mm2-meta-sub"))
+  fails.push("メモ帳 v814判定: ＋重なり・編集メニュー見切れ・プレビューの指定が欠けている");
  if(__cssFlat.includes("content-visibility"))
   fails.push("メモ帳 一覧不可視判定: content-visibilityが残っている（行が空白になるため禁止）");
  if(text.includes('(!ui.memoView||ui.memoView==='+'"edit")'))

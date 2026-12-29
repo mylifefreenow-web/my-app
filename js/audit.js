@@ -1686,7 +1686,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v811: 一枚固定。フッターは全ページ固定・一覧だけ上からスクロールする構造を判定する */
   const __fixedOk=__cssFlat.includes('body.memo-list-fixed{overflow:hidden')
    &&__cssFlat.includes('.mm2-scroll{flex:1;min-height:0;overflow-y:auto')
-   &&__cssFlat.includes('.mm2-foot{flex:none;position:relative;padding-top:66px')
+   &&__cssFlat.includes('.mm2-foot{display:flex;align-items:center;gap:10px;padding-top:8px')
    &&__cssFlat.includes('.mm2-nav{margin-top:0;position:static');
   if(!__fixedOk)
    fails.push('メモ帳 下部タブ重なり判定: 一枚固定（body固定・一覧スクロール・フッター固定）の指定が欠けている');
@@ -1707,6 +1707,17 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    fails.push('メモ帳 行クリック判定: 押した瞬間にポインタを掴みクリック先がボタンから移る作り');
   if(!String(mmSetTab).includes('_swipeOpenKey=null'))
    fails.push('メモ帳 スワイプ残り判定: タブ切替で開いたスワイプが残る作り');
+  /* v814: ＋重なり・スワイプ文字選択・編集…見切れ・プレビュー判定 */
+  if(!__cssFlat.includes('.mm2-create-dock{position:relative;flex:none')||__cssFlat.includes('.mm2-foot{padding-top:72px}'))
+   fails.push('メモ帳 ＋重なり判定: 作成＋がフッター行の外に浮いて一覧と重なる作り');
+  if(!__cssFlat.includes('.mm2-page.mm2-swipe.mm2-text{user-select:none')||!String(rowSwipePointerMove).includes('removeAllRanges'))
+   fails.push('メモ帳 スワイプ文字選択判定: ドラッグで本文が選択されたまま残る作り');
+  if(!__cssFlat.includes('.mm2-card.mm2-row.swipe-open{transform:none;margin-right:84px'))
+   fails.push('メモ帳 スワイプ残り判定: 開いた行が左へはみ出してタイトルが切れる作り');
+  if(!__cssFlat.includes('.mm2-menu-delete{position:sticky;bottom:0'))
+   fails.push('メモ帳 編集メニュー判定: ゴミ箱に移動が下部で見切れる作り');
+  if(!String(mmRowHTML).includes('mm2-meta-sub'))
+   fails.push('メモ帳 プレビュー判定: フォルダ名が省略で消える作り');
   if(__cssFlat.includes('content-visibility'))
    fails.push('メモ帳 一覧不可視判定: content-visibilityが残っている（行が空白になるため禁止）');
   if(!/\.mm2-edit\{[^}]*width:min\(520px,100%\)/.test(__cssFlat))

@@ -1118,7 +1118,7 @@ body.memo-list-fixed{overflow:hidden;height:100dvh;overscroll-behavior:none}
 body.memo-list-fixed #app{height:100dvh;box-sizing:border-box;overflow:hidden;padding:10px 12px calc(84px + env(safe-area-inset-bottom))}
 body.memo-list-fixed .mm2-page{height:100%;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;padding:14px 14px 10px;margin:0}
 .mm2-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;padding-bottom:8px}
-.mm2-foot{flex:none;position:relative;padding-top:66px;margin-top:8px}
+.mm2-foot{display:flex;align-items:center;gap:10px;padding-top:8px;margin-top:8px;flex:none;position:relative}
 .mm2-foot .mm2-nav{margin:0}
 .mm2-create-btn{aspect-ratio:1;border-radius:50%}
 .mm2-search{color:var(--ink);border:none;outline:none;box-shadow:none;-webkit-appearance:none;appearance:none}
@@ -1163,7 +1163,6 @@ body.sheet-open .nav{display:flex}
 .mm2-edit .mm-overlay{left:0;right:0;transform:none}
 .mm2-menu .mm-sheet{margin-left:auto;margin-right:auto;transform:none;box-sizing:border-box}
 .mm2-scroll{padding-bottom:16px}
-.mm2-foot{padding-top:72px}
 .mm2-swipe{overflow:hidden;min-width:0}
 .mm2-row.swipe-front{width:100%;min-width:0;box-sizing:border-box}
 .mm2-edit .mm2-savestate{font-size:15px;margin:2px;padding:0}
@@ -1171,3 +1170,25 @@ body.sheet-open .nav{display:flex}
 .mm2-classify{margin:8px 0}
 .mm2-classify>summary{min-height:44px;font-size:16px;color:var(--mm2-sub)}
 .mm2-edit .mm2-tools{justify-content:flex-start}
+
+/* v814: v813 NG修正（完成ではない。参考画面に寄せるまで確認を続ける） */
+/* ＋はフッター行の中（左）に置き、一覧の行と重ならない */
+.mm2-foot .mm2-nav{flex:1;min-width:0}
+.mm2-create-dock{position:relative;flex:none;left:auto;top:auto;pointer-events:auto}
+.mm2-create-menu{position:absolute;left:0;bottom:calc(100% + 8px);margin:0}
+.mm2-edit-foot{display:block;padding-top:8px}
+body.memo-list-fixed .toast,body.memo-fixed-screen .toast{bottom:calc(164px + env(safe-area-inset-bottom))}
+/* スワイプ: 文字選択を残さない。開いた行は左へはみ出さず縮んで削除を見せる */
+.mm2-page .mm2-swipe .mm2-text{user-select:none;-webkit-user-select:none}
+.mm2-swipe .swipe-front{transition:transform .3s cubic-bezier(.22,1,.36,1),margin-right .3s cubic-bezier(.22,1,.36,1),width .3s cubic-bezier(.22,1,.36,1)}
+.mm2-card .mm2-row.swipe-open{transform:none;margin-right:84px;width:calc(100% - 84px)}
+/* 編集…メニュー: 項目を詰め、見出しとゴミ箱に移動を常に見せる */
+.mm2-menu .app-sheet-head{position:sticky;top:0;background:var(--surface);padding:6px 0}
+.mm2-edit-menu-item{min-height:44px;padding:6px 12px;font-size:16px}
+.mm2-menu .mm-sec{padding:8px 12px 2px}
+.mm2-color-row{padding:4px 2px 8px}
+.mm2-color-dot{width:44px;height:44px}
+.mm2-menu-delete{position:sticky;bottom:0;background:var(--surface);box-shadow:0 -6px 14px rgba(0,0,0,.08)}
+/* 一覧プレビュー: 本文とフォルダ名を別行にし、フォルダ名を省略で消さない */
+.mm2-meta-sub{color:var(--mm2-sub)}
+.mm2-text small.mm2-meta{line-height:1.3}

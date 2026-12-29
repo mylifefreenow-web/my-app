@@ -111,6 +111,7 @@ function rowSwipeMove(ev){
  const st=rowSwipeStartPos,t=ev.touches&&ev.touches[0];if(!st||!t||!st.el)return;
  const dx=t.clientX-st.x,dy=t.clientY-st.y;
  if(Math.abs(dx)>4&&Math.abs(dx)>Math.abs(dy)){
+  const sel=window.getSelection&&window.getSelection();if(sel&&sel.rangeCount)sel.removeAllRanges();
   st.el.style.transition="none";
   const w=rowSwipeWidth(st.el);
   const raw=(st.base||0)+dx;
@@ -123,7 +124,7 @@ function rowSwipeMove(ev){
 /* 78: スワイプ途中で止まっても、直後のタップで誤って開かないようにする */
 /* v812: 左スワイプ削除をマウスでも（ブラウザ確認でドラッグが編集を開いていた） */
 function rowSwipePointerDown(ev){if(ev.pointerType==="touch")return;/* v813: 押した瞬間に掴むとクリック先がボタンから行へ移り行クリックが不発になる。横に動いてから掴む */rowSwipeStartPos={x:ev.clientX,y:ev.clientY,at:Date.now(),el:ev.currentTarget,base:ev.currentTarget&&ev.currentTarget.classList.contains("swipe-open")?-rowSwipeWidth(ev.currentTarget):0,pointer:true,pointerId:ev.pointerId,captured:false}}
-function rowSwipePointerMove(ev){if(ev.pointerType==="touch"||!rowSwipeStartPos||!rowSwipeStartPos.pointer)return;const st=rowSwipeStartPos,dx=ev.clientX-st.x,dy=ev.clientY-st.y;if(!st.captured&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)){st.captured=true;try{st.el.setPointerCapture(ev.pointerId)}catch(e){}}if(st.captured)rowSwipeMove({touches:[{clientX:ev.clientX,clientY:ev.clientY}]})}
+function rowSwipePointerMove(ev){if(ev.pointerType==="touch"||!rowSwipeStartPos||!rowSwipeStartPos.pointer)return;const st=rowSwipeStartPos,dx=ev.clientX-st.x,dy=ev.clientY-st.y;if(!st.captured&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)){st.captured=true;try{st.el.setPointerCapture(ev.pointerId)}catch(e){}}if(st.captured){ev.preventDefault();const sel=window.getSelection&&window.getSelection();if(sel&&sel.rangeCount)sel.removeAllRanges();rowSwipeMove({touches:[{clientX:ev.clientX,clientY:ev.clientY}]})}}
 function rowSwipePointerUp(ev,kind,id,date){if(ev.pointerType==="touch"||!rowSwipeStartPos||!rowSwipeStartPos.pointer)return;rowSwipeEnd({changedTouches:[{clientX:ev.clientX,clientY:ev.clientY}],preventDefault:()=>ev.preventDefault()},kind,id,date)}
 function rowSwipeCancel(ev){
  const st=rowSwipeStartPos;rowSwipeStartPos=null;
@@ -142,7 +143,8 @@ function rowSwipeEnd(ev,kind,id,date){
  const willOpen=dx<0&&(Math.abs(dx)>=40||vel<-.35)&&Math.abs(dy)<60;
  /* v813: ほぼ動いていない時はクリックを通す。再描画もしない（スクロールが先頭へ戻る原因） */
  if(Math.abs(dx)<=10&&Math.abs(dy)<=10){if(st.el){st.el.style.transition="";st.el.style.transform=(st.base?"translateX("+st.base+"px)":"")}return}
- if(st.el){st.el.style.transition="";st.el.style.transform=willOpen?"translateX(-"+rowSwipeWidth(st.el)+"px)":""}
+ const sel2=window.getSelection&&window.getSelection();if(sel2&&sel2.rangeCount)sel2.removeAllRanges();
+ if(st.el){st.el.style.transition="";if(st.el.dataset&&st.el.dataset.swipeW){st.el.style.transform="";st.el.classList.toggle("swipe-open",!!willOpen)}else st.el.style.transform=willOpen?"translateX(-"+rowSwipeWidth(st.el)+"px)":""}
  /* 78・79: 少し動いた／右へ動いた時は直後のクリックを通さない。右スワイプでは開かない */
  if(Math.abs(dx)>10)ui._rowSwipeAt=Date.now();
  if(dx>0){ui._swipeOpenKey=null;if(ev.preventDefault)ev.preventDefault();if(st.el)setTimeout(()=>{if(st.el.isConnected)render()},300);return}
