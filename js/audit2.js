@@ -242,12 +242,12 @@ function auditStaticCheck(text){
   fails.push("メモ帳 v824判定: 3階層制限・パンくず・検索経路・色背景の指定が欠けている");
  if(!text.includes("mm2-edit-fixed-title")||!__cssFlat.includes(".mm2-edit{top:0;")||!__cssFlat.includes(".mm2-edit-fixed-title{flex:none}"))
   fails.push("メモ帳 v825判定: 編集画面を上まで引き上げ・タイトル固定の指定が欠けている");
- if(!__cssFlat.includes("html.kb-open.mm2-edit{top:var(--vv-top,0px);height:var(--vv-h,100dvh)")||!__cssFlat.includes("html.kb-openbody.memo-fixed-screen.mm-editor{position:fixed")||!text.includes("function syncVisualViewportVars(")||!text.includes("--vv-h"))
+ if(!__cssFlat.includes("html.kb-open.mm2-edit{top:var(--vv-top,0px);height:100dvh")||!__cssFlat.includes("html.kb-openbody.memo-fixed-screen.mm-editor{position:fixed")||!text.includes("function syncVisualViewportVars(")||!text.includes("--vv-h"))
   fails.push("メモ帳 v826判定: キーボードで編集画面をキーボード上まで縮める指定が欠けている");
  if(__memoSeg&&__memoSeg.includes("vault-link mm2-more"))
   fails.push("メモ帳 v827判定: フォルダ・メモ右端の…が残っている");
- if(!text.includes('{window.visualViewport.addEventListener("resize"')||!__cssFlat.includes("html.kb-open.mm2-edit-foot{display:none}")||!__cssFlat.includes(".mm2-body-wrap{flex:1;min-height:180px")||!__cssFlat.includes("body:has(.mm2-edit).nav"))
-  fails.push("メモ帳 v827判定: 保存停止1行・入力スペース改善の指定が欠けている");
+ if(!text.includes('{window.visualViewport.addEventListener("resize"')||!__cssFlat.includes("html.kb-open.mm2-edit-foot{display:none}")||!__cssFlat.includes(".mm-edit-scroll-region{flex:1;min-height:0;overflow-y:auto")||!__cssFlat.includes("html.kb-open.mm-edit-scroll-region{padding-bottom:calc(var(--kb-h,0px)+116px)")||!__cssFlat.includes("field-sizing:content")||__cssFlat.includes(".mm2-body-wrap{flex:1;min-height:180px")||!text.includes("function mmBodyGrow(")||!text.includes("mm-editor-scroll mm-edit-scroll-region")||!__cssFlat.includes("html.kb-open.mm2-edit.mm2-tools{position:fixed")||!text.includes("function mmToolbarHTML(")||!text.includes("mmToolAction")||!__cssFlat.includes(".mm-tool-row{display:flex"))
+  fails.push("メモ帳 v829判定: 保存停止1行・タイトル下1スクロール・本文枠固定高なし・書式バー直上固定の指定が欠けている");
  if(!text.includes("mm2-popover-wrap")||!__cssFlat.includes(".mm2-popover-wrap{align-items:flex-start;justify-content:flex-end")||!__cssFlat.includes(".mm2-popover.mm2-color-row{flex-wrap:nowrap"))
   fails.push("メモ帳 v827判定: ポップオーバー指定が欠けている");
  if(!text.includes('const PRESET_DOCK_SLOTS=["A","B","C","D"]')||!text.includes('function presetDockTap(L)')||text.includes('ui.presetList'+'=true')||text.includes('function presetList'+'HTML')||!text.includes('配置を編集<small>Main／Record／Money／予備の配置</small>'))

@@ -254,6 +254,7 @@ function render(){applyPresetSet617();
  catch(err){$("app").innerHTML=warn+'<div class="card"><h2 class="h2">⚠️ 表示エラー</h2><p class="muted">'+esc(err&&err.message||err)+'</p><button type="button" class="btn primary full" onclick="go(\'home\')">ホームへ戻る</button></div>'}
  if(typeof window!=="undefined"&&window.scrollX)window.scrollTo(0,window.scrollY||0);
  scrollHourRows();
+ if(typeof mmBodyGrow==="function")mmBodyGrow();
  if(ui._focusId){const fid=ui._focusId;ui._focusId="";setTimeout(()=>{const e=$(fid);if(e){e.focus();if(e.select)e.select()}},60)}
  renderDrawer();
  syncSheetScrollLock();

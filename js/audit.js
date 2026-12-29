@@ -1767,13 +1767,15 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   if(!String(mmEditHTML).includes('mm2-edit-fixed-title')||String(mmEditHTML).indexOf('mm2-edit-fixed-title')>String(mmEditHTML).indexOf('mm2-edit-scroll')||!__cssFlat.includes('.mm2-edit{top:0;')||!__cssFlat.includes('.mm2-edit-fixed-title{flex:none}'))
    fails.push('メモ帳 編集画面判定: 上に背景が残る／タイトルがスクロールの中にある作り');
   /* v826: キーボードでタイトルが隠れる判定（新編集・旧編集ともキーボード上まで縮む） */
-  if(!__cssFlat.includes('html.kb-open.mm2-edit{top:var(--vv-top,0px);height:var(--vv-h,100dvh)')||!__cssFlat.includes('html.kb-openbody.memo-fixed-screen.mm-editor{position:fixed')||typeof syncVisualViewportVars!=='function'||!String(keyboardViewportChanged).includes('syncVisualViewportVars'))
-   fails.push('メモ帳 キーボード判定: キーボードで編集画面が縮まずタイトルが画面外へ出る作り');
+  if(!__cssFlat.includes('html.kb-open.mm2-edit{top:var(--vv-top,0px);height:100dvh')||!__cssFlat.includes('html.kb-openbody.memo-fixed-screen.mm-editor{position:fixed')||typeof syncVisualViewportVars!=='function'||!String(keyboardViewportChanged).includes('syncVisualViewportVars')||!String(syncVisualViewportVars).includes('--kb-h'))
+   fails.push('メモ帳 キーボード判定: キーボードでタイトルが画面外へ出る／キーボード高さが渡らない作り');
   /* v827: 右端…削除・入力スペース改善判定 */
   if(String(mmRowHTML).includes('mm2-more')||String(mmFolderRowHTML).includes('mm2-more')||String(mmFolderListHTML).includes('vault-link mm2-more'))
    fails.push('メモ帳 右端詳細判定: フォルダ・メモ右端の…が残っている作り');
-  if(!__cssFlat.includes('html.kb-open.mm2-edit-foot{display:none}')||!__cssFlat.includes('.mm2-body-wrap{flex:1;min-height:180px')||!__cssFlat.includes('body:has(.mm2-edit).nav')||!__cssFlat.includes('height:calc(var(--vv-h,100dvh)-92px)'))
-   fails.push('メモ帳 入力スペース判定: 入力中ナビ非表示・本文最大化・ドック常時表示の指定が欠けている');
+  /* v829: タイトル下1スクロール・本文枠を固定高で狭くしない・書式バーはキーボード直上・フッターは隠す */
+  const __editSrc=String(mmEditHTML);
+  if(!__cssFlat.includes('html.kb-open.mm2-edit-foot{display:none}')||!__cssFlat.includes('.mm-edit-scroll-region{flex:1;min-height:0;overflow-y:auto')||!__cssFlat.includes('html.kb-open.mm-edit-scroll-region{padding-bottom:calc(var(--kb-h,0px)+116px)')||!__cssFlat.includes('.mm2-edit.mm2-body{field-sizing:content;height:auto;min-height:38dvh;max-height:none;overflow:hidden')||__cssFlat.includes('.mm2-body-wrap{flex:1;min-height:180px')||!__cssFlat.includes('html.kb-open.mm2-edit.mm2-tools{position:fixed')||!__cssFlat.includes('bottom:calc(var(--kb-h,0px)+6px)')||!__cssFlat.includes('html.kb-openbody:has(.mm2-edit).nav')||!__cssFlat.includes('display:none}')||typeof mmBodyGrow!=='function'||!__editSrc.includes('mm-edit-scroll-region')||!(__editSrc.indexOf('mm-body')<__editSrc.indexOf('mm2-wordcount')&&__editSrc.indexOf('mm2-wordcount')<__editSrc.indexOf('mm2-savestate')&&__editSrc.indexOf('mm2-savestate')<__editSrc.indexOf('mm2-classify'))||!String(noteEditorHTML).includes('mm-editor-scroll mm-edit-scroll-region')||!String(mmEditHTML).includes('mmToolbarHTML()')||!String(noteEditorHTML).includes('mmToolbarHTML(true)')||typeof mmToolAction!=='function'||!String(mmToolbarHTML).includes('data-tool')||String(mmToolbarHTML).includes('取り消し線'))
+   fails.push('メモ帳 入力スペース判定: タイトル下1スクロール（本文→文字数・自動保存→分類）・bottom paddingだけキーボード分・書式バー直上固定・フッター非表示・旧編集共通化の指定が欠けている');
   if(!String(mmEditMenuHTML).includes('mm2-popover')||!String(mmEditMenuHTML).includes('mm2-menu-label')||!__cssFlat.includes('.mm2-popover-wrap{align-items:flex-start;justify-content:flex-end')||!__cssFlat.includes('.mm2-popover.mm2-color-row{flex-wrap:nowrap')||!__cssFlat.includes('.mm2-popover.mm2-menu-delete{color:var(--pal-d70015)}'))
    fails.push('メモ帳 ポップオーバー判定: 右上フローティング・左テキスト右アイコン・色1行・ゴミ箱赤字独立の指定が欠けている');
   /* v828: フッター4ページ1タップ遷移判定（再タップ／長押しで配置シートを出さない・配置を編集は左メニュー） */

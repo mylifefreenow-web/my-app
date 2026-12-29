@@ -392,12 +392,13 @@ function noteEditorHTML(){
   +'<button class="btn primary full" onclick="closeNoteEditor()">‹ 一覧へ戻る</button></div>';
  const isList=n.kind==="list",locked=!!n.locked;
  let h=appHeadHTML({title:isList?"📋 リスト":"📒 メモ",back:"closeNoteEditor()"});
- h+='<div class="mm-editor">';
+ h+='<div class="mm-editor mm-edit-common">';
  h+='<div class="btns mm-editor-head">'
   +'<input type="text" class="mm-title flex-2-min" id="mm-title" aria-label="タイトル" placeholder="タイトル" value="'+esc(n.title||"")+'" '
   +(locked?"readonly":"")+' oninput="memoTitleInput(this)" onfocus="memoTitleFocus(this)">'
   +'<span class="mm-save-badge" id="mm-savestate"></span>'
   +'<button class="btn u-flexnone"  onclick="trashMemoItem(\'note\',\''+n.id+'\')">🗑</button></div>';
+ h+='<div class="mm-editor-scroll mm-edit-scroll-region">';
  h+='<div class="mm-tools">'+starHTML("notes",n.id,n.stars)
   +'<button class="btn" onclick="memoInsertDate()"'+(locked?" disabled":"")+'>📅 日付</button>'
   +'<button class="btn" onclick="memoInsertTime()"'+(locked?" disabled":"")+'>🕐 時刻</button>'
@@ -436,26 +437,13 @@ function noteEditorHTML(){
   h+='<div class="btns u-mt10" ><button class="btn" onclick="listUncheckAll()"'+(locked?" disabled":"")+'>すべて外す</button>'
    +'<button class="btn" onclick="listDeleteChecked()"'+(locked?" disabled":"")+'>チェック済みを削除</button></div>';
  }else{
-  h+='<div class="mm-rtbar">'
-   +'<button type="button" class="mm-rt-btn weight-800" onclick="document.getElementById(\'memo-img-file\').click()"'+(locked?" disabled":"")+'>画像を追加</button>'
-   +'<button type="button" class="mm-rt-btn" onclick="memoFormat(\'bold\')"'+(locked?" disabled":"")+'><b>B</b></button>'
-   +'<button type="button" class="mm-rt-btn" onclick="memoFormat(\'italic\')"'+(locked?" disabled":"")+'><i>I</i></button>'
-   +'<button type="button" class="mm-rt-btn" onclick="memoFormat(\'underline\')"'+(locked?" disabled":"")+'><u>U</u></button>'
-   +'<button type="button" class="mm-rt-btn" onclick="memoFormat(\'strikeThrough\')"'+(locked?" disabled":"")+'><s>S</s></button>'
-   +'<input type="color" value="#000000" title="文字色" onchange="memoFormat(\'foreColor\',this.value)"'+(locked?" disabled":"")+">"
-   +'<select title="見出し" onchange="memoFormat(\'formatBlock\',this.value);this.value=\'p\'"'+(locked?" disabled":"")+'>'
-   +'<option value="p">本文</option><option value="h1">見出し1</option><option value="h2">見出し2</option><option value="h3">見出し3</option></select>'
-   +'<button type="button" class="mm-rt-btn" onclick="memoFormat(\'insertUnorderedList\')"'+(locked?" disabled":"")+'>箇条書き</button>'
-   +'<button type="button" class="mm-rt-btn" onclick="memoFormat(\'insertOrderedList\')"'+(locked?" disabled":"")+'>番号</button>'
-   +'<button type="button" class="mm-rt-btn" onclick="memoFormat(\'formatBlock\',\'blockquote\')"'+(locked?" disabled":"")+'>引用</button>'
-   +'<button type="button" class="mm-rt-btn" onclick="memoLink()"'+(locked?" disabled":"")+'>リンク</button>'
-   +'<button type="button" class="mm-rt-btn" onclick="memoFormat(\'unlink\')"'+(locked?" disabled":"")+'>解除</button>'
-   +'<input type="file" id="memo-img-file" accept="image/*" multiple class="hidden" onchange="memoAddImages(this)"></div>';
+  h+=mmToolbarHTML(true);
   h+='<div class="mm-rich" id="mm-rich" contenteditable="'+(!locked)+'" data-placeholder="ここに入力すると自動で保存されます" '
    +'oninput="memoBodyInput(this)" onpaste="memoPaste(event)">'+noteHtml(n)+"</div>"+memoImagesHTML(n);
  }
  h+='<div class="mm-editor-actions">'
   +'<button class="btn" onclick="closeNoteEditor()">'+(ui._draftNoteId===n.id?"作成完了":"‹ 戻る")+(saveFailed?"（⚠️ 保存できていません）":"")+'</button></div>';
+ h+='</div>';
  if(ui.memoLinkOpen)h+=memoLinkSheetHTML();
  return h+"</div>";
 }
@@ -1268,8 +1256,8 @@ function mmEditHTML(){
   +(ui.mmDraftRestored?'<div class="draftbanner"><span class="grow">下書きを復元しました</span><button type="button" class="btn" onclick="mmDraftClear();render()">下書きを消す</button></div>':"")
   +'<label class="vault-name mm2-title-label"><input id="mm2-title" aria-label="タイトル" placeholder="タイトル" value="'+esc(x.title||"")+'" oninput="mmAutosave()"></label>'
   +'</div>'
-  +'<div class="mm2-edit-scroll">'
-  +'<div class="mm2-body-wrap"><textarea id="mm-body" class="mm2-body" aria-label="本文" placeholder="メモを書く" oninput="mmAutosave();mmWordCount()">'+esc(bodyText)+'</textarea>'
+  +'<div class="mm2-edit-scroll mm-edit-scroll-region">'
+  +'<div class="mm2-body-wrap"><textarea id="mm-body" class="mm2-body" aria-label="本文" placeholder="メモを書く" oninput="mmBodyGrow(this);mmAutosave();mmWordCount()">'+esc(bodyText)+'</textarea>'
   +'<p class="mm2-wordcount" id="mm2-wordcount">'+words+'語・'+chars+'文字</p></div>'
   +'<p class="mm2-savestate'+(ui.mmSaveFailed?" is-error":"")+'" id="mm2-savestate" role="status" aria-live="polite">'+esc(ui.mmSaveState||"自動保存：入力すると保存します")+'</p>'
   +(ui.mmSaveFailed?'<div class="mm2-empty-actions"><button type="button" class="btn add-row-btn mm2-retry" onclick="mmRetrySave()">↻ もう一度保存する</button></div>':"")
@@ -1288,15 +1276,7 @@ function mmEditHTML(){
   +'</div></details>'
   /* v812: 作成/更新・コピー・ゴミ箱は表面に出さず…の中（詳細/コピー/ゴミ箱）へ */
   +'</div>'
-  /* 書式バーは下に固定（Folino） */
-  +'<div class="mm2-tools" role="toolbar" aria-label="書式">'
-  +'<button type="button" class="mm2-tool" aria-label="太字" onclick="mmFormatWrap(\'**\',\'**\')"><b>B</b></button>'
-  +'<button type="button" class="mm2-tool" aria-label="斜体" onclick="mmFormatWrap(\'*\',\'*\')"><i>I</i></button>'
-  +'<button type="button" class="mm2-tool" aria-label="下線" onclick="mmFormatWrap(\'<u>\',\'</u>\')"><u>U</u></button>'
-  +'<button type="button" class="mm2-tool" aria-label="取り消し線" onclick="mmFormatWrap(\'~~\',\'~~\')"><s>S</s></button>'
-  +'<button type="button" class="mm2-tool" aria-label="箇条書き" onclick="mmInsertList()">☰ リスト</button>'
-  +'<button type="button" class="mm2-tool" onclick="mmInsertCheck()">☑ チェック</button>'
-  +'</div>'
+  +mmToolbarHTML()
   /* v812: メモのフッターは編集画面でも固定して動かさない */
   +'<div class="mm2-foot mm2-edit-foot">'+mmNavHTML()+'</div>'
   +(ui.mmEditMenu?mmEditMenuHTML():"")+(ui.mmEditDetail?mmEditDetailHTML():"")
@@ -1405,6 +1385,95 @@ function mmEditExport(){
  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  ui.mmEditMenu=false;toast("エクスポートしました");render();
 }
+
+/* v829: 書式ツールバーは2段・重複なし。新編集と旧編集で共通 */
+function mmToolbarHTML(old){
+ const btn=(action,label,aria)=>'<button type="button" class="mm2-tool" data-tool="'+action+'" aria-label="'+aria+'" title="'+aria+'"'+(old&&typeof locked!=="undefined"?"":"")+' onclick="mmToolAction(\''+action+'\')">'+label+'</button>';
+ return '<div class="mm2-tools mm-tool-common'+(old?" mm-rtbar":"")+'" role="toolbar" aria-label="書式">'
+  +'<div class="mm-tool-row">'
+  +btn("undo","↩","元に戻す")+btn("redo","↪","やり直す")
+  +btn("bold","<b>B</b>","太字")+btn("italic","<i>I</i>","斜体")+btn("underline","<u>U</u>","下線")
+  +btn("heading","見出し","見出し")+btn("bullet","☰ 箇条書き","箇条書き")+btn("number","1. 番号","番号付きリスト")+btn("check","☑ チェック","チェック")
+  +'</div><div class="mm-tool-row">'
+  +btn("align","⇤ 揃え","テキスト揃え")+btn("quote","❝ 引用","引用")+btn("link","🔗 リンク","リンク")+btn("divider","― 区切り線","区切り線")
+  +'<label class="mm2-tool mm-tool-color" title="文字色"><span aria-hidden="true">A</span><input type="color" value="#000000" aria-label="文字色" onchange="mmToolColor(this,false)"></label>'
+  +'<label class="mm2-tool mm-tool-color mm-tool-highlight" title="ハイライト"><span aria-hidden="true">🖍</span><input type="color" value="#fff3a3" aria-label="ハイライト" onchange="mmToolColor(this,true)"></label>'
+  +'</div></div>';
+}
+function mmHistState(){
+ if(!window._mmHist)window._mmHist={undo:[],redo:[],last:null,lastAt:0,applying:false};
+ return window._mmHist;
+}
+function mmHistRecord(){
+ const b=document.getElementById("mm-body");if(!b)return;
+ const h=mmHistState();
+ if(h.applying||h.last===b.value)return;
+ if(h.last!=null&&Date.now()-h.lastAt>800){h.undo.push(h.last);if(h.undo.length>100)h.undo.shift();h.redo=[];h.lastAt=Date.now()}
+ if(h.last==null)h.lastAt=Date.now();
+ h.last=b.value;
+}
+function mmHistSnapshot(){
+ const b=document.getElementById("mm-body");if(!b)return;
+ const h=mmHistState();
+ if(h.undo[h.undo.length-1]!==b.value){h.undo.push(b.value);if(h.undo.length>100)h.undo.shift()}
+ h.redo=[];h.last=b.value;h.lastAt=Date.now();
+}
+function mmHistApply(value){
+ const b=document.getElementById("mm-body");if(!b)return;
+ const h=mmHistState();h.applying=true;b.value=value;h.last=value;h.applying=false;
+ b.focus();mmBodyGrow(b);mmAutosave();mmWordCount();
+}
+function mmToolAction(action){
+ const rich=document.getElementById("mm-rich");
+ if(rich&&!document.getElementById("mm-body")){
+  rich.focus();
+  const cmd={undo:"undo",redo:"redo",bold:"bold",italic:"italic",underline:"underline",bullet:"insertUnorderedList",number:"insertOrderedList",divider:"insertHorizontalRule"}[action];
+  if(cmd){if(typeof memoFormat==="function")memoFormat(cmd);return}
+  if(action==="heading"){memoFormat("formatBlock","h2");return}
+  if(action==="quote"){memoFormat("formatBlock","blockquote");return}
+  if(action==="check"){memoFormat("insertText","☐ ");return}
+  if(action==="align"){ui.mmAlign=((ui.mmAlign||0)+1)%3;memoFormat(["justifyLeft","justifyCenter","justifyRight"][ui.mmAlign]);return}
+  if(action==="link"){if(typeof memoLink==="function")memoLink();return}
+  return;
+ }
+ const b=document.getElementById("mm-body");if(!b)return;
+ if(action==="undo"||action==="redo"){
+  const h=mmHistState();mmHistRecord();
+  const from=action==="undo"?h.undo:h.redo,to=action==="undo"?h.redo:h.undo;
+  if(!from.length){toast(action==="undo"?"元に戻すものがありません":"やり直すものがありません");return}
+  to.push(b.value);mmHistApply(from.pop());return;
+ }
+ if(action==="bold")return mmFormatWrap("**","**");
+ if(action==="italic")return mmFormatWrap("*","*");
+ if(action==="underline")return mmFormatWrap("<u>","</u>");
+ if(action==="heading")return mmInsertHeading();
+ if(action==="bullet")return mmInsertList();
+ if(action==="number"){const st=b.selectionStart==null?b.value.length:b.selectionStart;const before=b.value.slice(0,st);return mmInsertAtCursor((before&&!before.endsWith("\n")?"\n":"")+"1. ")}
+ if(action==="check")return mmInsertCheck();
+ if(action==="quote"){
+  const st=b.selectionStart||0,en=b.selectionEnd==null?st:b.selectionEnd;
+  mmHistSnapshot();const ls=b.value.lastIndexOf("\n",st-1)+1;const sel=b.value.slice(ls,en)||"引用";
+  b.value=b.value.slice(0,ls)+sel.split("\n").map(x=>"> "+x).join("\n")+b.value.slice(en);
+  b.focus();mmAutosave();mmWordCount();return;
+ }
+ if(action==="align"){
+  ui.mmAlign=((ui.mmAlign||0)+1)%3;
+  const align=["left","center","right"][ui.mmAlign];
+  return mmFormatWrap('<div style="text-align:'+align+'">',"</div>");
+ }
+ if(action==="link"){ui.mmLinkOpen=true;ui._focusId="mm-link-label";render();return}
+ if(action==="divider")return mmInsertAtCursor("\n---\n");
+}
+function mmToolColor(input,highlight){
+ const rich=document.getElementById("mm-rich");
+ if(rich&&!document.getElementById("mm-body")){rich.focus();memoFormat(highlight?"hiliteColor":"foreColor",input.value);return}
+ mmFormatWrap('<span style="'+(highlight?"background-color:":"color:")+input.value+'">',"</span>");
+}
+function mmBodyGrow(el){
+ const b=el||document.getElementById("mm-body");if(!b)return;
+ /* v829: 本文枠を固定高にせず内容分だけ伸ばし、外側の1スクロールで読む */
+ b.style.height="auto";b.style.height=Math.max(b.scrollHeight||0,0)+"px";
+}
 function mmWordCount(){
  const b=document.getElementById("mm-body"),el=document.getElementById("mm2-wordcount");
  if(!b||!el)return;
@@ -1412,6 +1481,7 @@ function mmWordCount(){
 }
 function mmFormatWrap(pre,suf){
  const b=document.getElementById("mm-body");if(!b)return;
+ mmHistSnapshot();
  const st=b.selectionStart==null?b.value.length:b.selectionStart;
  const en=b.selectionEnd==null?st:b.selectionEnd;
  const sel=b.value.slice(st,en)||"文字";
@@ -1421,6 +1491,7 @@ function mmFormatWrap(pre,suf){
 }
 function mmInsertHeading(){
  const b=document.getElementById("mm-body");if(!b)return;
+ mmHistSnapshot();
  const st=b.selectionStart||0,ls=b.value.lastIndexOf("\n",st-1)+1;
  b.value=b.value.slice(0,ls)+"## "+b.value.slice(ls);
  b.focus();try{b.setSelectionRange(st+3,st+3)}catch(e){}
@@ -1530,6 +1601,7 @@ function mmFlush(){
  return ok!==false;
 }
 function mmAutosave(){
+ mmBodyGrow();mmHistRecord();
  clearTimeout(window._mmAuto);
  mmSetSaveState("保存中…","saving");
  const b=document.getElementById("mm-body");
@@ -1570,6 +1642,7 @@ function mmSave(){
 /* 59・60: 本文へのリンク／チェック行／日付（シンプルな入口だけ） */
 function mmInsertAtCursor(text){
  const b=document.getElementById("mm-body");if(!b)return;
+ mmHistSnapshot();
  const st=b.selectionStart==null?b.value.length:b.selectionStart;
  const en=b.selectionEnd==null?st:b.selectionEnd;
  b.value=b.value.slice(0,st)+text+b.value.slice(en);

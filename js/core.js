@@ -581,7 +581,7 @@ function syncVisualViewportVars(){
  try{
   if(typeof window==="undefined"||!window.visualViewport||typeof document==="undefined"||!document.documentElement)return;
   const vv=window.visualViewport,st=document.documentElement.style;
-  if(st&&st.setProperty){st.setProperty("--vv-h",Math.round(vv.height)+"px");st.setProperty("--vv-top",Math.round(vv.offsetTop||0)+"px")}
+  if(st&&st.setProperty){st.setProperty("--vv-h",Math.round(vv.height)+"px");st.setProperty("--vv-top",Math.round(vv.offsetTop||0)+"px");st.setProperty("--kb-h",Math.max(0,Math.round((window.innerHeight||0)-(vv.offsetTop||0)-vv.height))+"px")}
  }catch(e){}
 }
 function setKeyboardOpen(open){
