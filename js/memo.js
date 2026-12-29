@@ -617,74 +617,141 @@ function mmIcon(name){
 }
 function mmFav(n){return !!(n&&(n.pinned||(n.stars||0)>=4))}
 function mmNotes(){return data.notes.filter(n=>n.kind!=="list"&&!n.archived&&!inTrashFolder(n.folderId)&&!inArchFolder(n.folderId))}
+function mmTabNow(){return ["overview","fav","all","folder","tag","trash"].includes(ui.mmTab)?ui.mmTab:"overview"}
+function mmSetTab(t){ui.mmTab=t;ui.mmFav=false;ui.mmTrash=false;if(t!=="overview")ui.noteFolderId="";render();window.scrollTo(0,0)}
 function mmNavHTML(){
- return '<div class="vault-nav">'
- +'<button type="button" class="vault-nav-btn'+(!ui.mmTab&&!ui.mmFav&&!ui.mmTrash?" on":"")+'" onclick="ui.mmTab=null;ui.mmFav=false;ui.mmTrash=false;ui.noteFolderId=\'\';render();window.scrollTo(0,0)"><span>📒</span>メモ帳</button>'
- +'<button type="button" class="vault-nav-btn'+(ui.mmFav?" on":"")+'" onclick="ui.mmTab=null;ui.mmFav=true;ui.mmTrash=false;render();window.scrollTo(0,0)"><span>☆</span>お気に入り</button>'
- +'<button type="button" class="vault-nav-btn'+(ui.mmTab==="folder"?" on":"")+'" onclick="ui.mmTab=\'folder\';ui.mmFav=false;ui.mmTrash=false;render();window.scrollTo(0,0)"><span>📁</span>フォルダ</button>'
- +'<button type="button" class="vault-nav-btn'+(ui.mmTab==="tag"?" on":"")+'" onclick="ui.mmTab=\'tag\';ui.mmFav=false;ui.mmTrash=false;render();window.scrollTo(0,0)"><span>🏷</span>タグ</button>'
- +'<button type="button" class="vault-nav-btn'+(ui.mmTrash?" on":"")+'" onclick="ui.mmTab=null;ui.mmFav=false;ui.mmTrash=true;render();window.scrollTo(0,0)"><span>🗑</span>ゴミ箱</button></div>';
+ const t=mmTabNow();
+ const b=(key,icon,label)=>'<button type="button" class="vault-nav-btn'+(t===key?" on":"")+'" onclick="mmSetTab(\''+key+'\')"><span>'+icon+'</span>'+label+'</button>';
+ return '<div class="vault-nav mm2-nav">'+b("overview","🏠","概要")+b("fav","☆","お気に入り")+b("all","📋","すべてのメモ")+'</div>';
+}
+function mmDateLabel(ts){
+ if(!ts)return "";
+ const d=new Date(ts),now=new Date(),pad=x=>String(x).padStart(2,"0");
+ const hm=pad(d.getHours())+":"+pad(d.getMinutes());
+ return d.toDateString()===now.toDateString()?hm:(d.getMonth()+1)+"/"+d.getDate()+" "+hm;
+}
+function mmSwipeWrap(kind,id,inner){
+ const key="memo:"+kind+":"+id;
+ return '<div class="swipe-wrap mm2-swipe"><div class="swipe-actions">'
+  +'<button type="button" class="swipe-act red" aria-label="この'+(kind==="folder"?"フォルダ":"メモ")+'を削除" onclick="event.stopPropagation();ui._swipeOpenKey=null;trashMemoItem(\''+kind+'\',\''+id+'\')">削除</button></div>'
+  +'<div class="mm2-row swipe-front'+(ui._swipeOpenKey===key?" swipe-open":"")+'" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'memo\',\''+id+'\',\''+kind+'\')" ontouchcancel="rowSwipeCancel()">'
+  +inner+'</div></div>';
+}
+function mmRowHTML(x,showPath){
+ const f=x.folderId?byId(data.folders,x.folderId):null;
+ const sub=[(x.body||"").replace(/\s+/g," ").slice(0,60),showPath&&f?folderPath(x.folderId):"",(x.tags||[]).map(t=>"#"+t).join(" ")].filter(Boolean).join(" ・");
+ return mmSwipeWrap("note",x.id,'<button type="button" class="mm2-main" onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}mmEdit(\''+x.id+'\')">'+mmIcon(f?f.name:"")
+  +'<span class="mm2-text"><b>'+esc(x.title||"無題のメモ")+(mmFav(x)?" ☆":"")+'</b>'
+  +(sub?'<small>'+esc(sub)+'</small>':"")
+  +'<small class="mm2-date">'+esc(mmDateLabel(x.updatedAt))+'</small></span></button>'
+  +'<button type="button" class="vault-link mm2-more" aria-label="メモのメニュー" onclick="openMemoMenu(\'note\',\''+x.id+'\')">…</button>');
+}
+function mmFolderRowHTML(f){
+ const n=mmNotes().filter(x=>!x.deletedAt&&(x.folderId||"")===f.id).length;
+ const sub=folderChildren(f.id,"memo").length;
+ return mmSwipeWrap("folder",f.id,'<button type="button" class="mm2-main" onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}mmOpenFolder(\''+f.id+'\')">'+mmIcon(f.name)
+  +'<span class="mm2-text"><b>'+esc(f.name)+'</b><small>'+n+'件'+(sub?"・中フォルダ"+sub:"")+'</small></span><span class="mm2-chev">›</span></button>'
+  +'<button type="button" class="vault-link mm2-more" aria-label="フォルダのメニュー" onclick="openMemoMenu(\'folder\',\''+f.id+'\')">…</button>');
+}
+function mmSectionHTML(title,rows,empty){
+ return '<h3 class="mm2-sec">'+esc(title)+'</h3><div class="mm2-card">'
+  +(rows||'<p class="muted mm2-empty">'+esc(empty||"まだありません。")+'</p>')+'</div>';
+}
+function mmCreateRowHTML(){
+ return '<div class="mm2-create-row">'
+  +'<button type="button" class="btn add-row-btn mm2-create" onclick="mmNew()">＋ メモを作成</button>'
+  +'<button type="button" class="btn add-row-btn mm2-create-folder" onclick="mmAddFolder()">＋ フォルダを作成</button></div>';
+}
+function mmHeadHTML(title,count){
+ const trashN=mmNotes().filter(x=>x.deletedAt).length;
+ return '<div class="vault-head"><h2 class="h2">'+esc(title)+' <small class="muted">'+count+'件</small></h2></div>'
+  +'<input type="search" class="mm2-search" aria-label="検索" placeholder="検索…" value="'+esc(ui.mmQ||"")+'" oninput="ui.mmQ=this.value;clearTimeout(window._mmq);window._mmq=setTimeout(()=>{render();const e=document.querySelector(\'.mm2-page input[type=search]\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},300)">'
+  +mmCreateRowHTML()
+  +'<div class="vault-filter-row mm2-chips">'
+  +'<button type="button" class="vault-filter-chip" onclick="mmSetTab(\'folder\')">📁 フォルダ</button>'
+  +'<button type="button" class="vault-filter-chip" onclick="mmSetTab(\'tag\')">🏷 タグ</button>'
+  +'<button type="button" class="vault-filter-chip" onclick="mmSetTab(\'trash\')">🗑 ゴミ箱'+(trashN?" "+trashN:"")+'</button></div>';
+}
+function mmSubHeadHTML(title){
+ return '<div class="vault-head"><h2 class="h2">'+esc(title)+'</h2></div>'
+  +'<div class="vault-filter-row"><button type="button" class="vault-filter-chip" onclick="mmSetTab(\'overview\')">‹ 戻る</button></div>';
 }
 function mmFolderListHTML(){
- const rows=aliveFolders("memo").map(f=>{const n=mmNotes().filter(x=>!x.deletedAt&&(x.folderId||"")===f.id).length;
-  return '<button type="button" class="vault-pick-row" onclick="mmOpenFolder(\''+f.id+'\')">'+mmIcon(f.name)+'<span class="grow"><b>'+esc(folderPath(f.id))+'</b></span><span class="muted">'+n+'件</span><span>›</span></button>'}).join("");
- return '<div class="card vault-list-card mm-list"><div class="vault-head"><h2 class="h2">フォルダ</h2><button type="button" class="vault-plus" aria-label="フォルダを追加" onclick="mmAddFolder()">＋</button></div><div class="vault-form-card">'+rows+'</div>'+mmNavHTML()+'</div>';
+ const rows=aliveFolders("memo").map(f=>mmSwipeWrap("folder",f.id,'<button type="button" class="mm2-main" onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}mmOpenFolder(\''+f.id+'\')">'+mmIcon(f.name)
+  +'<span class="mm2-text"><b>'+esc(folderPath(f.id))+'</b><small>'+mmNotes().filter(x=>!x.deletedAt&&(x.folderId||"")===f.id).length+'件</small></span><span class="mm2-chev">›</span></button>'
+  +'<button type="button" class="vault-link mm2-more" aria-label="フォルダのメニュー" onclick="openMemoMenu(\'folder\',\''+f.id+'\')">…</button>')).join("");
+ return '<div class="card vault-list-card mm-list mm2-page">'+mmSubHeadHTML("フォルダ")+mmCreateRowHTML()
+  +mmSectionHTML("フォルダ",rows,"フォルダがありません。")+mmNavHTML()+'</div>'
+  +(ui.memoMenu?memoMenuHTML():"")+(ui.memoListMenu?memoListMenuHTML():"");
 }
 function mmTagListHTML(){
- const seen=new Set(VAULT_DEFAULT_TAGS.map(a=>a[0]));
- const extra=[...new Set(mmNotes().flatMap(x=>x.tags||[]))].filter(g=>g&&!seen.has(g)).map(g=>[g,"#007AFF"]);
- const rows=[...VAULT_DEFAULT_TAGS,...extra].map(a=>{const n=mmNotes().filter(x=>!x.deletedAt&&(x.tags||[]).includes(a[0])).length;
-  return '<button type="button" class="vault-pick-row" onclick="ui.mmTab=null;ui.mmQ=decodeURIComponent(\''+vaultEnc(a[0])+'\');render()"><span class="vault-row-icon" style="background:'+a[1]+'">🏷</span><span class="grow"><b>'+esc(a[0])+'</b></span><span class="muted">'+n+'件</span><span>›</span></button>'}).join("");
- return '<div class="card vault-list-card mm-list"><div class="vault-head"><h2 class="h2">タグ</h2></div><div class="vault-form-card">'+rows+'</div>'+mmNavHTML()+'</div>';
+ const counts={};
+ mmNotes().filter(x=>!x.deletedAt).forEach(x=>(x.tags||[]).forEach(g=>{if(g)counts[g]=(counts[g]||0)+1}));
+ const rows=Object.keys(counts).sort().map(g=>'<div class="mm2-row"><button type="button" class="mm2-main" onclick="ui.mmQ=decodeURIComponent(\''+vaultEnc(g)+'\');mmSetTab(\'all\')">'
+  +'<span class="vault-row-icon mm2-tag-icon">🏷</span><span class="mm2-text"><b>'+esc(g)+'</b><small>'+counts[g]+'件</small></span><span class="mm2-chev">›</span></button></div>').join("");
+ return '<div class="card vault-list-card mm-list mm2-page">'+mmSubHeadHTML("タグ")
+  +mmSectionHTML("タグ",rows,"タグがありません。メモの編集で付けられます。")+mmNavHTML()+'</div>'
+  +(ui.memoMenu?memoMenuHTML():"")+(ui.memoListMenu?memoListMenuHTML():"");
+}
+function mmTrashHTML(){
+ const trash=mmNotes().filter(x=>x.deletedAt).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+ const rows=trash.map(x=>'<div class="mm2-row"><span class="mm2-main mm2-static">'+mmIcon("")
+  +'<span class="mm2-text"><b>'+esc(x.title||"無題のメモ")+'</b><small>'+esc((x.body||"").replace(/\s+/g," ").slice(0,60))+'</small></span></span>'
+  +'<button type="button" class="btn mm2-trash-btn" onclick="mmRestore(\''+x.id+'\')">戻す</button>'
+  +'<button type="button" class="btn mm2-trash-btn" onclick="mmPurge(\''+x.id+'\')">完全削除</button></div>').join("");
+ return '<div class="card vault-list-card mm-list mm2-page">'+mmSubHeadHTML("ゴミ箱")
+  +mmSectionHTML("ゴミ箱",rows,"ゴミ箱は空です。")
+  +'<p class="muted">ゴミ箱の項目は自動では消えません。</p>'+mmNavHTML()+'</div>'
+  +(ui.memoMenu?memoMenuHTML():"")+(ui.memoListMenu?memoListMenuHTML():"");
 }
 function memoHTML(){
  if(tab==="list"||tab==="todo")return memoLegacyHTML();
  if(ui.memoView==="edit"||ui.memoView==="settings"||ui.memoView==="archive")return memoLegacyHTML();
- if(ui.memoView==="trash"){ui.memoView=null;ui.mmTrash=true}
+ if(ui.memoView==="trash"){ui.memoView=null;ui.mmTab="trash"}
+ if(ui.mmFav){ui.mmTab="fav";ui.mmFav=false}
+ if(ui.mmTrash){ui.mmTab="trash";ui.mmTrash=false}
  mmEnsureFolders();
  if(ui.mmEdit)return mmEditHTML();
- if(ui.mmTab==="folder")return mmFolderListHTML();
- if(ui.mmTab==="tag")return mmTagListHTML();
- const curId=validFolderId(ui.noteFolderId,"memo")?ui.noteFolderId:"";
- if(ui.noteFolderId&&!curId)ui.noteFolderId="";
+ const t=mmTabNow();
+ if(t==="folder")return mmFolderListHTML();
+ if(t==="tag")return mmTagListHTML();
+ if(t==="trash")return mmTrashHTML();
+ const curId=t==="overview"&&validFolderId(ui.noteFolderId,"memo")?ui.noteFolderId:"";
+ if(ui.noteFolderId&&!curId&&t==="overview")ui.noteFolderId="";
  const cur=curId?byId(data.folders,curId):null;
- const q=(ui.mmQ||"").toLowerCase();
- const trash=mmNotes().filter(x=>x.deletedAt);
- const aliveN=mmNotes().filter(x=>!x.deletedAt).length;
- let list=mmNotes().filter(x=>!x.deletedAt&&(!ui.mmFav||mmFav(x))
-  &&(q||ui.mmFav||(x.folderId||"")===curId)
-  &&(!q||[x.title,x.body,...(x.tags||[]),x.folderId?folderPath(x.folderId):""].join(" ").toLowerCase().includes(q)));
- list=list.slice().sort((a,b)=>(mmFav(b)?1:0)-(mmFav(a)?1:0)||(b.updatedAt||0)-(a.updatedAt||0));
- const kids=q||ui.mmFav||ui.mmTrash?[]:folderChildren(curId,"memo");
- const folderCard=f=>{const n=mmNotes().filter(x=>!x.deletedAt&&(x.folderId||"")===f.id).length;
-  const sub=folderChildren(f.id,"memo").length;
-  return '<button type="button" class="vault-cat-card" onclick="mmOpenFolder(\''+f.id+'\')">'+mmIcon(f.name)+'<span>'+esc(f.name)+'</span><small class="muted">'+n+'件'+(sub?"・中"+sub:"")+'</small></button>'};
- let h='<div class="card vault-list-card mm-list"><div class="vault-head"><h2 class="h2">'
-  +(ui.mmTrash?"ゴミ箱":cur?esc(cur.name):"メモ帳")+' <small class="muted">'+(ui.mmTrash?trash.length:aliveN)+'件</small></h2>'
-  +'<button type="button" class="vault-plus" aria-label="メモを追加" onclick="mmNew()">＋</button></div>'
-  +(cur?'<div class="vault-filter-row"><button type="button" class="vault-filter-chip" onclick="mmBack()">‹ 戻る</button><span class="vault-filter-chip">'+esc(folderPath(curId))+'</span></div>':"")
-  +'<input type="search" aria-label="検索" placeholder="検索" value="'+esc(ui.mmQ||"")+'" oninput="ui.mmQ=this.value;clearTimeout(window._mmq);window._mmq=setTimeout(()=>{render();const e=document.querySelector(\'.mm-list input[type=search]\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},300)">'
-  +'<div class="vault-filter-row"><button type="button" class="vault-filter-chip" onclick="ui.mmTab=\'folder\';render()">フォルダ ⌄</button><button type="button" class="vault-filter-chip" onclick="ui.mmTab=\'tag\';render()">タグ ⌄</button><button type="button" class="vault-filter-chip'+(ui.mmFav?" on":"")+'" onclick="ui.mmFav=!ui.mmFav;render()">☆ お気に入り</button></div>'
-  +(kids.length?'<div class="vault-cats">'+kids.map(folderCard).join("")+'</div>':"")
-  +'<button type="button" class="btn primary full vault-add" onclick="mmNew()">＋ メモを追加</button>'
-  +'<button type="button" class="vault-add-field" onclick="mmAddFolder()">＋ '+(cur?"中フォルダ":"フォルダ")+'を追加</button>';
- if(ui.mmTrash){
-  h+='<p><b>ゴミ箱</b></p><div class="card">'+(trash.length?trash.map(x=>'<div class="row"><span class="grow">'+esc(x.title||"無題")+'<br><small class="muted">'+esc((x.body||"").slice(0,40))+'</small></span><button type="button" class="btn" onclick="mmRestore(\''+x.id+'\')">戻す</button><button type="button" class="btn" onclick="mmPurge(\''+x.id+'\')">完全削除</button></div>').join(""):'<p class="muted">ゴミ箱は空です。</p>')+'</div><p class="muted">ゴミ箱の項目は自動では消えません。</p>';
-  return h+mmNavHTML()+'</div>'+(ui.memoMenu?memoMenuHTML():"")+(ui.memoListMenu?memoListMenuHTML():"");
+ const q=(ui.mmQ||"").trim().toLowerCase();
+ const alive=mmNotes().filter(x=>!x.deletedAt);
+ const byUpd=(a,b)=>(b.updatedAt||0)-(a.updatedAt||0);
+ let h='<div class="card vault-list-card mm-list mm2-page">';
+ if(q){
+  const hits=alive.filter(x=>[x.title,x.body,...(x.tags||[]),x.folderId?folderPath(x.folderId):""].join(" ").toLowerCase().includes(q)).sort(byUpd);
+  h+=mmHeadHTML("検索",hits.length)
+   +mmSectionHTML("検索結果",hits.map(x=>mmRowHTML(x,true)).join(""),"見つかりませんでした。");
+ }else if(t==="fav"){
+  const favs=alive.filter(mmFav).sort(byUpd);
+  h+=mmHeadHTML("お気に入り",favs.length)
+   +mmSectionHTML("重要なメモ",favs.map(x=>mmRowHTML(x,true)).join(""),"お気に入りはまだありません。");
+ }else if(t==="all"){
+  const all=alive.slice().sort(byUpd);
+  h+=mmHeadHTML("すべてのメモ",all.length)
+   +mmSectionHTML("すべてのメモ",all.map(x=>mmRowHTML(x,true)).join(""),"まだメモがありません。");
+ }else if(cur){
+  const kids=folderChildren(curId,"memo");
+  const notes=alive.filter(x=>(x.folderId||"")===curId).sort(byUpd);
+  h+=mmHeadHTML(cur.name,notes.length)
+   +'<div class="vault-filter-row"><button type="button" class="vault-filter-chip" onclick="mmBack()">‹ 戻る</button><span class="vault-filter-chip">'+esc(folderPath(curId))+'</span></div>'
+   +mmSectionHTML("フォルダとメモ",kids.map(mmFolderRowHTML).join("")+notes.map(x=>mmRowHTML(x,false)).join(""),"まだ何もありません。");
+ }else{
+  const pinned=alive.filter(x=>x.pinned).sort(byUpd);
+  const kids=folderChildren("","memo");
+  const root=alive.filter(x=>!(x.folderId||"")).sort(byUpd);
+  h+=mmHeadHTML("メモ帳",alive.length);
+  if(pinned.length)h+=mmSectionHTML("ピン留め",pinned.map(x=>mmRowHTML(x,true)).join(""));
+  h+=mmSectionHTML("フォルダとメモ",kids.map(mmFolderRowHTML).join("")+root.map(x=>mmRowHTML(x,false)).join(""),"まだ何もありません。作成ボタンから書けます。");
  }
- h+='<p class="muted"><b>'+(q?"検索結果":ui.mmFav?"お気に入り":cur?esc(cur.name):"フォルダの外")+'</b></p>'
-  +(list.length?list.map(x=>{
-   const open=ui.mmOpen===x.id;
-   const f=x.folderId?byId(data.folders,x.folderId):null;
-   return '<div class="vault-item-card"><div class="vault-item-head" onclick="ui.mmOpen=ui.mmOpen===\''+x.id+'\'?null:\''+x.id+'\';render()">'+mmIcon(f?f.name:"")
-    +'<span class="grow"><b>'+esc(x.title||"無題")+'</b>'+(mmFav(x)?' ☆':"")+'<br><small class="muted">'+esc((x.body||"").slice(0,40))+((x.tags||[]).length?" ・"+esc((x.tags||[]).map(t=>"#"+t).join(" ")):"")+'</small></span>'
-    +'<button type="button" class="vault-link" onclick="event.stopPropagation();mmEdit(\''+x.id+'\')">…</button></div>'
-    +(open?'<p>'+esc(x.body||"")+'</p><div class="vault-item-boxes"><button type="button" class="vault-mini" onclick="mmToggleFav(\''+x.id+'\')"><span>お気に入り</span><b>'+(mmFav(x)?"☆ 解除":"☆ 付ける")+'</b></button></div>':"")
-    +'</div>';
-  }).join(""):'<p class="muted">まだメモがありません。</p>');
  return h+mmNavHTML()+'</div>'+(ui.memoMenu?memoMenuHTML():"")+(ui.memoListMenu?memoListMenuHTML():"");
 }
-function mmOpenFolder(id){if(!validFolderId(id,"memo"))return;ui.noteFolderId=id;ui.mmTab=null;ui.mmFav=false;ui.mmTrash=false;ui.mmQ="";render();window.scrollTo(0,0)}
+function mmOpenFolder(id){if(!validFolderId(id,"memo"))return;ui.noteFolderId=id;ui.mmTab="overview";ui.mmFav=false;ui.mmTrash=false;ui.mmQ="";render();window.scrollTo(0,0)}
 function mmBack(){const cur=byId(data.folders,ui.noteFolderId);ui.noteFolderId=cur?(cur.parentId||""):"";render();window.scrollTo(0,0)}
 function mmAddFolder(){
  const name=prompt((ui.noteFolderId?"中フォルダ":"フォルダ")+"の名前");
@@ -692,43 +759,114 @@ function mmAddFolder(){
  data.folders.push({id:uid(),name:name.trim(),parentId:ui.noteFolderId||"",scope:"memo",deletedAt:null,stars:0,archived:false,locked:false,tags:[],color:"",sortOrder:data.folders.length,updatedAt:Date.now()});
  save();toast("作成しました");render();
 }
+function mmDraftGet(){
+ const d=data.drafts&&data.drafts.mmEdit2;
+ return d&&d.form&&typeof d.form==="object"?d.form:null;
+}
+function mmDraftSet(form){
+ if(!data.drafts||typeof data.drafts!=="object"||Array.isArray(data.drafts))data.drafts={};
+ data.drafts.mmEdit2={form:JSON.parse(JSON.stringify(form)),savedAt:new Date().toISOString()};
+}
+function mmDraftClear(){
+ if(data.drafts&&data.drafts.mmEdit2){delete data.drafts.mmEdit2;save()}
+ ui.mmDraftRestored=false;
+}
 function mmEditHTML(){
  const x=ui.mmEdit;
  const opts='<option value="">なし</option>'+aliveFolders("memo").map(f=>'<option value="'+f.id+'"'+((x.folderId||"")===f.id?" selected":"")+'>'+esc(folderPath(f.id))+'</option>').join("");
- return '<div class="card vault-edit">'
-  +'<div class="vault-edit-head"><button type="button" class="vault-x" aria-label="閉じる" onclick="ui.mmEdit=null;render()">✕ 閉じる</button>'
+ return '<div class="card vault-edit mm2-edit">'
+  +'<div class="vault-edit-head"><button type="button" class="vault-x" aria-label="閉じる" onclick="mmCloseEdit()">✕ 閉じる</button>'
   +'<span class="vault-cat-pill">'+mmIcon("")+'<b>メモ</b></span>'
   +'<button type="button" class="vault-save-top" onclick="mmSave()">保存</button></div>'
-  +'<label class="vault-name"><span>タイトル</span><input id="mm2-title" placeholder="無題のメモ" value="'+esc(x.title||"")+'"></label>'
-  +'<div class="vault-form-card"><label class="vault-field"><span>本文</span><textarea id="mm-body" rows="8" placeholder="メモを書く">'+esc(x.body||"")+'</textarea></label></div>'
+  +(ui.mmDraftRestored?'<div class="draftbanner"><span class="grow">入力途中の下書きを復元しました。続きから入力できます</span><button type="button" class="btn" onclick="mmDraftClear();render()">下書きを消す</button></div>':"")
+  +'<label class="vault-name"><span>タイトル</span><input id="mm2-title" placeholder="無題のメモ" value="'+esc(x.title||"")+'" oninput="mmAutosave()"></label>'
+  +'<div class="vault-form-card"><label class="vault-field"><span>本文</span><textarea id="mm-body" class="mm2-body" rows="10" placeholder="メモを書く（自動保存）" oninput="mmAutosave()">'+esc(x.body||"")+'</textarea></label></div>'
+  +'<p class="mm2-savestate" id="mm2-savestate" aria-live="polite">'+esc(ui.mmSaveState||"自動保存：入力すると保存します")+'</p>'
   +'<p class="vault-sec">分類</p><div class="vault-form-card">'
-  +'<label class="vault-field"><span>フォルダ</span><select id="mm-folder">'+opts+'</select></label>'
-  +'<label class="vault-field"><span>タグ</span><input id="mm-tags" placeholder="カンマ区切り" value="'+esc((x.tags||[]).join(","))+'"></label>'
-  +'<label class="vault-row"><span class="grow">☆ お気に入り</span><input type="checkbox" id="mm-fav"'+(mmFav(x)?" checked":"")+'></label>'
+  +'<label class="vault-field"><span>フォルダ</span><select id="mm-folder" onchange="mmAutosave()">'+opts+'</select></label>'
+  +'<label class="vault-field"><span>タグ</span><input id="mm-tags" placeholder="カンマ区切り" value="'+esc((x.tags||[]).join(","))+'" oninput="mmAutosave()"></label>'
+  +'<label class="vault-row"><span class="grow">☆ お気に入り（重要）</span><input type="checkbox" id="mm-fav"'+(mmFav(x)?" checked":"")+' onchange="mmAutosave()"></label>'
+  +'<label class="vault-row"><span class="grow">📌 ピン留め（概要に出す）</span><input type="checkbox" id="mm-pin"'+(x.pinned?" checked":"")+' onchange="mmAutosave()"></label>'
   +'</div>'
   +'<button type="button" class="btn primary full vault-add" onclick="mmSave()">保存する</button>'
   +(x.id?'<button type="button" class="vault-trash-btn" onclick="mmDelete(\''+x.id+'\')">🗑 ゴミ箱に移動</button>':"")
   +'</div>';
 }
-function mmNew(){ui.mmEdit={title:"",body:"",folderId:ui.noteFolderId||"",tags:[],pinned:false,stars:0};render()}
-function mmEdit(id){const n=byId(data.notes,id);if(!n)return;ui.mmEdit=JSON.parse(JSON.stringify(n));render()}
-function mmSave(){
- const x=ui.mmEdit;if(!x)return;
- const title=document.getElementById("mm2-title").value.trim()||"無題のメモ";
- const body=document.getElementById("mm-body").value;
+function mmNew(){
+ const dr=mmDraftGet();
+ if(dr&&!dr.id&&(String(dr.title||"").trim()||String(dr.body||"").trim())){
+  ui.mmEdit=JSON.parse(JSON.stringify(dr));ui.mmDraftRestored=true;
+ }else{
+  ui.mmEdit={title:"",body:"",folderId:ui.noteFolderId||"",tags:[],pinned:false,stars:0};
+  ui.mmDraftRestored=false;
+ }
+ ui.mmSaveState="自動保存：入力すると保存します";
+ ui._focusId="mm2-title";render();
+}
+function mmEdit(id){
+ const n=byId(data.notes,id);if(!n)return;
+ const dr=mmDraftGet();
+ if(dr&&dr.id===id){ui.mmEdit=JSON.parse(JSON.stringify(dr));ui.mmDraftRestored=true}
+ else{ui.mmEdit=JSON.parse(JSON.stringify(n));ui.mmDraftRestored=false}
+ ui.mmSaveState="自動保存：入力すると保存します";
+ render();
+}
+function mmReadForm(){
+ const t=document.getElementById("mm2-title"),b=document.getElementById("mm-body");
+ if(!t||!b||!ui.mmEdit)return null;
  const fav=document.getElementById("mm-fav").checked;
- const vals={title,body,html:esc(body).replace(/\n/g,"<br>"),
+ const pin=document.getElementById("mm-pin").checked;
+ return {id:ui.mmEdit.id||"",title:t.value.trim(),body:b.value,
   folderId:document.getElementById("mm-folder").value,
-  tags:document.getElementById("mm-tags").value.split(",").map(s=>s.trim()).filter(Boolean),
-  pinned:fav,stars:fav?5:0,updatedAt:Date.now()};
- if(x.id){const n=byId(data.notes,x.id);if(n)Object.assign(n,vals)}
- else data.notes.push({id:uid(),kind:"note",items:[],url:"",archived:false,locked:false,color:"",catId:"",fromTpl:false,sortOrder:data.notes.length,deletedAt:null,due:"",dueTime:"",todoDone:false,...vals});
- ui.mmEdit=null;save();toast("保存完了");render();
+  tags:document.getElementById("mm-tags").value.split(/[,\s、]+/).map(s=>s.trim().replace(/^#/,"")).filter(Boolean),
+  pinned:pin,stars:fav?5:((ui.mmEdit.stars||0)>=4?0:(ui.mmEdit.stars||0))};
+}
+function mmFlush(){
+ const f=mmReadForm();if(!f)return false;
+ if(!f.title&&!f.body.trim()){
+  if(!f.id){mmDraftClear();return false}
+ }
+ const vals={title:f.title||"無題のメモ",body:f.body,html:esc(f.body).replace(/\n/g,"<br>"),
+  folderId:f.folderId,tags:f.tags,pinned:f.pinned,stars:f.stars,updatedAt:Date.now()};
+ let n=f.id?byId(data.notes,f.id):null;
+ if(n)Object.assign(n,vals);
+ else{
+  n={id:uid(),kind:"note",items:[],url:"",archived:false,locked:false,color:"",catId:"",fromTpl:false,sortOrder:data.notes.length,deletedAt:null,due:"",dueTime:"",todoDone:false,...vals};
+  data.notes.push(n);
+ }
+ ui.mmEdit={...ui.mmEdit,...vals,id:n.id};
+ mmDraftSet({...f,id:n.id,title:vals.title});
+ const ok=save();
+ ui.mmSaveState=ok===false?"⚠️ 保存できていません":"✓ 自動保存済み";
+ const el=document.getElementById("mm2-savestate");
+ if(el)el.textContent=ui.mmSaveState;
+ return ok!==false;
+}
+function mmAutosave(){
+ clearTimeout(window._mmAuto);
+ const el=document.getElementById("mm2-savestate");
+ if(el)el.textContent="保存中…";
+ window._mmAuto=setTimeout(()=>{mmFlush()},500);
+}
+function mmCloseEdit(){
+ clearTimeout(window._mmAuto);
+ mmFlush();
+ const x=ui.mmEdit;
+ if(x&&x.id)mmDraftClear();
+ ui.mmEdit=null;ui.mmDraftRestored=false;render();
+}
+function mmSave(){
+ clearTimeout(window._mmAuto);
+ const f=mmReadForm();
+ if(f&&!f.title&&!f.body.trim()&&!f.id){toast("空のメモは保存しません");ui.mmEdit=null;mmDraftClear();render();return}
+ mmFlush();mmDraftClear();
+ ui.mmEdit=null;ui.mmDraftRestored=false;toast("保存完了");render();
 }
 function mmToggleFav(id){const n=byId(data.notes,id);if(!n)return;const f=!mmFav(n);n.pinned=f;n.stars=f?5:0;n.updatedAt=Date.now();save();render()}
 function mmDelete(id){
  if(!cfm("メモを削除\nゴミ箱に移動します。復元できます。",()=>mmDelete(id)))return;
  const n=byId(data.notes,id);if(!n)return;n.deletedAt=new Date().toISOString();n.updatedAt=Date.now();
+ mmDraftClear();
  ui.mmEdit=null;save();toast("削除しました");render();
 }
 function mmRestore(id){const n=byId(data.notes,id);if(!n)return;n.deletedAt=null;n.updatedAt=Date.now();save();toast("戻しました");render()}
