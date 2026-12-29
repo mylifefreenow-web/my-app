@@ -393,7 +393,7 @@ function noteEditorHTML(){
  const isList=n.kind==="list",locked=!!n.locked;
  let h=appHeadHTML({title:isList?"📋 リスト":"📒 メモ",back:"closeNoteEditor()"});
  h+='<div class="mm-editor mm-edit-common">';
- h+='<div class="btns mm-editor-head">'
+ h+='<div class="btns mm-editor-head edit-head-common">'
   +'<input type="text" class="mm-title flex-2-min" id="mm-title" aria-label="タイトル" placeholder="タイトル" value="'+esc(n.title||"")+'" '
   +(locked?"readonly":"")+' oninput="memoTitleInput(this)" onfocus="memoTitleFocus(this)">'
   +'<span class="mm-save-badge" id="mm-savestate"></span>'
@@ -1386,11 +1386,10 @@ function mmDraftClear(id){
  if(box[key]){delete box[key];save()}
  ui.mmDraftRestored=false;
 }
-/* v816: フォルダ移動直後も上部表示をその場で合わせる（再描画なしで入力を失わない） */
+/* v836: ヘッダーのフォルダ名表示は削除（♡追加で押し潰され「フ」だけ見切れたため）。
+   フォルダは分類の選択欄と詳細で確認する。移動時は編集中データだけ合わせる。 */
 function mmSyncEditFolderLabel(fid){
  if(ui.mmEdit)ui.mmEdit.folderId=fid||"";
- const el=document.querySelector(".mm2-edit-folder");
- if(el)el.textContent=fid?folderPath(fid):"フォルダなし";
 }
 function mmEditHTML(){
  const x=ui.mmEdit;
@@ -1399,10 +1398,9 @@ function mmEditHTML(){
  const bodyText=x.body||htmlToText(x.html||"");
  const chars=bodyText.length;
  const words=(bodyText.trim().match(/\S+/g)||[]).length;
- const folderName=_fid?folderPath(_fid):"フォルダなし";
  return '<div class="card vault-edit mm2-edit'+(x.color?" mm2-has-color":"")+'"'+mmColorStyle(x.color)+'>'
-  +'<div class="vault-edit-head"><button type="button" class="vault-x" aria-label="戻る" onclick="mmCloseEdit()">‹ 戻る</button>'
-  +'<span class="mm2-edit-folder">'+esc(folderName)+'</span>'
+  +'<div class="vault-edit-head edit-head-common"><button type="button" class="vault-x" aria-label="戻る" onclick="mmCloseEdit()">‹ 戻る</button>'
+  +'<span class="edit-head-spacer" aria-hidden="true"></span>'
   +mmFavBadgeHTML(x,"mmEditToggleFav()")
   +'<button type="button" class="mm2-edit-icon" aria-label="画像をテキスト化（OCR）" onclick="mmOcrOpen(\'new\')">📷</button>'
   +'<button type="button" class="mm2-edit-icon" aria-label="本文を検索" aria-expanded="'+!!ui.mmEditSearchOpen+'" onclick="ui.mmEditSearchOpen=!ui.mmEditSearchOpen;ui._focusId=\'mm-edit-q\';render()">🔍</button>'

@@ -208,7 +208,7 @@ function contactsHTML(){
 function ctEditHTML(){
  const x=ui.ctEdit;
  return '<div class="card vault-edit">'
-  +'<div class="vault-edit-head"><button type="button" class="vault-x" aria-label="閉じる" onclick="ui.ctEdit=null;render()">✕ 閉じる</button>'
+  +'<div class="vault-edit-head edit-head-common"><button type="button" class="vault-x" aria-label="閉じる" onclick="ui.ctEdit=null;render()">✕ 閉じる</button>'
   +'<span class="vault-cat-pill">'+ctIcon(x.category||"その他")+'<b>連絡先</b></span>'
   +'<button type="button" class="vault-save-top" onclick="ctSave()">保存</button></div>'
   +'<label class="vault-name"><span>名前</span><input id="ct2-name" placeholder="名前" value="'+esc(x.name||"")+'"></label>'

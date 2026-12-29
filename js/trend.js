@@ -700,7 +700,7 @@ function vaultEditHTML(){
  const x=ui.vaultEdit;
  const ic=VAULT_CAT_ICONS[x.cat]||["🔖","#8E8E93"];
  return '<div class="card vault-edit">'
-  +'<div class="vault-edit-head"><button type="button" class="vault-x" aria-label="閉じる" onclick="ui.vaultEdit=null;render()">✕</button>'
+  +'<div class="vault-edit-head edit-head-common"><button type="button" class="vault-x" aria-label="閉じる" onclick="ui.vaultEdit=null;render()">✕</button>'
   +'<button type="button" class="vault-cat-pill" onclick="vaultCollect();ui.vaultPick=\'type\';render()">'+vaultCatIcon(x.cat)+'<b>'+esc(x.cat||"ウェブ・アプリ")+'</b><span>⌄</span></button><input type="hidden" id="v-cat" value="'+esc(x.cat||"")+'">'
   +'<button type="button" class="vault-save-top" onclick="vaultPreview()">保存</button></div>'
   +'<label class="vault-name"><span>名前</span><input id="v-service" placeholder="サービス名" value="'+esc(x.service||"")+'"></label>'

@@ -264,6 +264,8 @@ function auditStaticCheck(text){
   fails.push("メモ帳 v834判定: ゴミ箱の別カード分離・メモメニュー設定・詳細の分断が残っている");
  if(__memoSeg.includes("function mmNote"+"Icon")||__memoSeg.includes("mmNote"+"Icon(x)")||__memoSeg.includes("M4 6h16"))
   fails.push("メモ帳 v835判定: 一覧左の色付き4本線が残っている");
+ if(__memoSeg.includes("mm2-edit-"+"folder")||!text.includes("vault-edit-head edit-head-common")||!text.includes("mm-editor-head edit-head-common")||!text.includes("edit-head-spacer")||!__cssFlat.includes(".edit-head-common{display:flex;align-items:center;flex-wrap:nowrap;gap:2px;min-width:0}")||__cssFlat.includes(".mm2-edit-"+"folder{"))
+  fails.push("メモ帳 v836判定: ヘッダーにフォルダ名の見切れ表示が残る／共通ヘッダーの指定が欠けている");
  if(__memoSeg&&/\bprompt\s*\(/.test(__memoSeg))
   fails.push("メモ帳 フォルダ作成等にpromptが残っている（シート入力にすること）");
  if(__memoSeg&&!(__memoSeg.includes("folderCreateSheetHTML")&&__memoSeg.includes("folder-create-name")))

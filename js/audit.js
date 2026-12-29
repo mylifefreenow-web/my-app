@@ -1718,9 +1718,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    fails.push('メモ帳 編集メニュー判定: ゴミ箱に移動が中身を隠す／下部で見切れる作り');
   if(!String(mmRowHTML).includes('mm2-meta-sub'))
    fails.push('メモ帳 プレビュー判定: フォルダ名が省略で消える作り');
-  /* v816: フォルダ移動直後の上部表示判定 */
-  if(typeof mmSyncEditFolderLabel!=='function'||!String(mmEditHTML).includes('mm2-edit-folder')||!String(mmEditHTML).includes('mmSyncEditFolderLabel(this.value)'))
-   fails.push('メモ帳 フォルダ表示判定: 移動直後に上部表示が古いままになる作り');
+  /* v816→v836: フォルダ移動は編集中データへ反映（ヘッダー表示は削除） */
+  if(typeof mmSyncEditFolderLabel!=='function'||!String(mmEditHTML).includes('mmSyncEditFolderLabel(this.value)'))
+   fails.push('メモ帳 フォルダ表示判定: 移動直後に編集中データが古いままになる作り');
   /* v817: …削除・ゴミ箱一括完全削除・子フォルダ件数・概要でフォルダから出る判定 */
   if(!String(memoMenuHTML).includes("メモを削除（ゴミ箱へ）")||String(memoMenuHTML).includes("削除は一覧で左へスワイプ"))
    fails.push('メモ帳 …削除判定: …メニューにメモ削除がなくスワイプ必須の作り');
@@ -1802,6 +1802,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v835: メモ一覧左の色付き4本線削除判定 */
   if(typeof mmNoteIcon!=="undefined"||String(mmRowHTML).includes('mmNoteIcon')||String(mmTrashHTML).includes('mmNoteIcon')||String(mmRowHTML).includes('M4 6'+'h16'))
    fails.push('メモ帳 v835判定: 一覧左の色付き4本線が残っている');
+  /* v836: ヘッダー「フ」見切れ判定（フォルダ名削除・共通ヘッダー・改行なし） */
+  if(String(mmEditHTML).includes('mm2-edit-'+'folder')||!String(mmEditHTML).includes('vault-edit-head edit-head-common')||!String(mmEditHTML).includes('edit-head-spacer')||!(String(mmEditHTML).indexOf('‹ 戻る')<String(mmEditHTML).indexOf('mmFavBadgeHTML(x')&&String(mmEditHTML).indexOf('mmFavBadgeHTML(x')<String(mmEditHTML).indexOf('画像をテキスト化（OCR）')&&String(mmEditHTML).indexOf('画像をテキスト化（OCR）')<String(mmEditHTML).indexOf('本文を検索')&&String(mmEditHTML).indexOf('本文を検索')<String(mmEditHTML).indexOf('メモのメニュー')&&String(mmEditHTML).indexOf('メモのメニュー')<String(mmEditHTML).indexOf('>完了<'))||!String(noteEditorHTML).includes('mm-editor-head edit-head-common')||!String(ctEditHTML).includes('edit-head-common')||!String(vaultEditHTML).includes('edit-head-common')||!__cssFlat.includes('.edit-head-common{display:flex;align-items:center;flex-wrap:nowrap;gap:2px;min-width:0}')||!__cssFlat.includes('.edit-head-common>*{flex:none}')||!__cssFlat.includes('.edit-head-common.edit-head-spacer{flex:1;min-width:0}')||__cssFlat.includes('.mm2-edit-'+'folder{'))
+   fails.push('メモ帳 v836判定: ヘッダーにフォルダ名の見切れ表示が残る／共通ヘッダーで改行・文字切れを防ぐ指定が欠けている');
   /* v822: 専用設定ページ左揃え判定（共通ボタンの中央寄せが残らない） */
   if(!__cssFlat.includes('.mm2-edit-menu-item{width:100%;min-height:52px;justify-content:flex-start;text-align:left}')||!__cssFlat.includes('.mm2-settings.btn{justify-content:flex-start;text-align:left}')||!String(mmSettingsHTML).includes('mm2-settings'))
    fails.push('メモ帳 設定左揃え判定: 専用設定ページの項目が左揃えでない作り');
