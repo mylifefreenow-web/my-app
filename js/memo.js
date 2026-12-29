@@ -921,7 +921,9 @@ function mmHeadHTML(title,count,countLabel){
  const unfiledN=mmNotes().filter(x=>!x.deletedAt&&!(x.folderId||"")).length;
  const sortBtn=(m,label)=>'<button type="button" class="vault-filter-chip'+(mmSortMode()===m?" on":"")+'" aria-pressed="'+(mmSortMode()===m)+'" onclick="mmSetSort(\''+m+'\')">'+label+'</button>';
  const isTop=title==="メモ帳";
- return (isTop?"":'<div class="vault-head"><h2 class="h2">'+esc(title)+' <small class="muted">'+esc(countLabel||"メモ")+' '+count+'件</small></h2></div>')
+ /* v820: すべてのメモの件数表示は出さない */
+ const hideCount=title==="すべてのメモ";
+ return (isTop?"":'<div class="vault-head"><h2 class="h2">'+esc(title)+(hideCount?"":' <small class="muted">'+esc(countLabel||"メモ")+' '+count+'件</small>')+'</h2></div>')
   +'<div class="mm2-search-row"><div class="mm2-search-wrap"><span class="mm2-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span><input type="search" class="mm2-search" aria-label="検索" placeholder="検索…" value="'+esc(ui.mmQ||"")+'" oninput="mmSearchInput(this)" oncompositionstart="mmSearchCompStart()" oncompositionend="mmSearchCompEnd(this)" onkeydown="if(event.key===\'Escape\'){event.preventDefault();mmClearSearch()}">'
   +((ui.mmQ||"")?'<button type="button" class="mm2-search-clear" aria-label="検索を消す" onclick="mmClearSearch()">✕</button>':"")+'</div>'
   +'<button type="button" class="mm2-top-icon mm2-sort-icon" aria-label="並び替えを開く" aria-expanded="'+!!ui.mmSortOpen+'" onclick="ui.mmSortOpen=!ui.mmSortOpen;render()">A<span aria-hidden="true">↕</span>Z</button>'
@@ -1040,10 +1042,11 @@ function memoHTML(){
  if(exactTag){
   const hits=mmSortNotes(alive.filter(x=>(x.tags||[]).includes(exactTag)));
   head=mmHeadHTML("タグ「"+exactTag+"」",hits.length,"このタグのメモ")
-   +'<div class="vault-filter-row"><button type="button" class="vault-filter-chip" onclick="mmClearTag()">✕ タグの絞り込みを消す</button></div>'
-   +(hits.length?mmSectionHTML("このタグのメモ",hits.map(x=>mmRowHTML(x,true)).join(""))
+   +'<div class="vault-filter-row"><button type="button" class="vault-filter-chip" onclick="mmClearTag()">✕ タグの絞り込みを消す</button></div>';
+  /* v820: 一覧はスクロール側（h）へ。固定ヘッダー（head）に入れるとフッターを押し出して消える */
+  h=hits.length?mmSectionHTML("このタグのメモ",hits.map(x=>mmRowHTML(x,true)).join(""))
     :mmEmptySectionHTML("このタグのメモ","「"+exactTag+"」のタグが付いたメモはありません。似た名前のタグは出していません。",
-     '<div class="mm2-empty-actions"><button type="button" class="btn add-row-btn" onclick="mmClearTag()">絞り込みを消す</button></div>'));
+     '<div class="mm2-empty-actions"><button type="button" class="btn add-row-btn" onclick="mmClearTag()">絞り込みを消す</button></div>');
  }else if(q){
   const hits=mmSortNotes(alive.filter(x=>[x.title,x.body,...(x.tags||[]),x.folderId?folderPath(x.folderId):""].join(" ").toLowerCase().includes(q)));
   /* 25: フォルダ自体も検索する */
@@ -1055,24 +1058,23 @@ function memoHTML(){
    '<div class="mm2-empty-actions"><button type="button" class="btn add-row-btn" onclick="mmClearSearch()">検索を消す</button><button type="button" class="btn add-row-btn" onclick="mmNew()">＋ メモを作成</button></div>');
  }else if(t==="fav"){
   const favs=mmSortNotes(alive.filter(mmFav));
-  head=mmHeadHTML("お気に入り",favs.length,"お気に入りのメモ")
-   +(favs.length?mmSectionHTML("♥ お気に入りのメモ",favs.map(x=>mmRowHTML(x,true)).join(""))
-    :mmEmptySectionHTML("♥ お気に入りのメモ","お気に入りはまだありません。メモを開いて「♥ お気に入り」を付けると、ここに集まります。📌ピン留めや★重要度とは別です。",
-     '<div class="mm2-empty-actions"><button type="button" class="btn add-row-btn" onclick="mmSetTab(\'all\')">すべてのメモを見る</button><button type="button" class="btn add-row-btn" onclick="mmNew()">＋ メモを作成</button></div>'));
+  head=mmHeadHTML("お気に入り",favs.length,"お気に入りのメモ");
+  /* v820: お気に入り0件の説明コメントは出さない */
+  h=favs.length?mmSectionHTML("♥ お気に入りのメモ",favs.map(x=>mmRowHTML(x,true)).join("")):"";
  }else if(t==="all"){
   const all=mmSortNotes(ui.mmUnfiled?alive.filter(x=>!(x.folderId||"")):alive);
   const allTitle=ui.mmUnfiled?"未分類":"すべてのメモ";
-  head=mmHeadHTML(allTitle,all.length,ui.mmUnfiled?"フォルダの外のメモ":"メモ")
-   +(all.length?mmSectionHTML(ui.mmUnfiled?"📥 未分類（フォルダの外）":"すべてのメモ",all.map(x=>mmRowHTML(x,true)).join(""))
+  head=mmHeadHTML(allTitle,all.length,ui.mmUnfiled?"フォルダの外のメモ":"メモ");
+  h=all.length?mmSectionHTML(ui.mmUnfiled?"📥 未分類（フォルダの外）":"すべてのメモ",all.map(x=>mmRowHTML(x,true)).join(""))
     :mmEmptySectionHTML(allTitle,ui.mmUnfiled?"未分類のメモはありません。フォルダに入っていないメモがここに出ます。":"まだメモがありません。思いついたことをそのまま書けます。自動で保存されます。",
-     '<div class="mm2-empty-actions"><button type="button" class="btn add-row-btn" onclick="mmNew()">＋ メモを作成</button></div>'));
+     '<div class="mm2-empty-actions"><button type="button" class="btn add-row-btn" onclick="mmNew()">＋ メモを作成</button></div>');
  }else if(cur){
   const kids=folderChildren(curId,"memo");
   const notes=mmSortNotes(alive.filter(x=>(x.folderId||"")===curId));
   head=mmHeadHTML(cur.name,mmFolderCounts(cur).total,"このフォルダの中のメモ合計")
    /* v812: フォルダ画面の表面はフォルダとメモだけ。戻るだけ置き、名前変更・削除は…の中へ */
-   +'<div class="vault-filter-row"><button type="button" class="vault-filter-chip" onclick="mmBack()">‹ 戻る</button></div>'
-   +mmSectionHTML("フォルダとメモ",kids.map(f=>mmFolderRowHTML(f,false)).join("")+notes.map(x=>mmRowHTML(x,false)).join(""),"まだ何もありません。");
+   +'<div class="vault-filter-row"><button type="button" class="vault-filter-chip" onclick="mmBack()">‹ 戻る</button></div>';
+  h=mmSectionHTML("フォルダとメモ",kids.map(f=>mmFolderRowHTML(f,false)).join("")+notes.map(x=>mmRowHTML(x,false)).join(""),"まだ何もありません。");
  }else{
   const pinned=mmSortNotes(alive.filter(x=>x.pinned));
   const kids=folderChildren("","memo");
@@ -1269,7 +1271,7 @@ function mmEditMenuHTML(){
   +'</div>'
   +'<div class="mm2-menu-group">'
   +item("📁 コピーと移動","mmEditCopyMove()")
-  +item("🔗 ショートカットを作成","mmEditShortcut()")
+  /* v820: 不要項目は出さない */
   +item("☑ チェックリストに変換","mmEditToChecklist()")
   +'</div>'
   +'<div class="mm2-menu-group">'
@@ -1281,7 +1283,7 @@ function mmEditMenuHTML(){
   +'<div class="mm2-menu-group">'
   +item("📋 テキストをコピー","ui.mmEditMenu=false;mmCopyMemo();render()")
   +item("⬇ ファイルとしてエクスポート","mmEditExport()")
-  +item("🖨 印刷","mmEditPrint()")
+  /* v820: 不要項目は出さない */
   +item("ℹ 詳細","ui.mmEditMenu=false;ui.mmRecentOpen=false;ui.mmEditDetail=true;render()")
   +'</div>'
   +'</div>'
@@ -1292,23 +1294,6 @@ function mmOpenRecent(id){
  mmFlush();ui.mmEditMenu=false;ui.mmRecentOpen=false;
  if(ui._mmTapAt)delete ui._mmTapAt["edit:"+id];
  mmEdit(id);
-}
-function mmEditShortcut(){
- const x=mmEditSync();
- const url=(typeof location!=="undefined"?location.href.split("#")[0]:"");
- const text=(x.title||"メモ")+"\n"+url;
- ui.mmEditMenu=false;ui.mmRecentOpen=false;
- if(typeof copyText==="function")copyText(text);
- else if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).catch(()=>{});
- toast("ショートカット用のリンクをコピーしました");
- render();
-}
-function mmEditPrint(){
- const x=mmEditSync();ui.mmEditMenu=false;ui.mmRecentOpen=false;render();
- const w=window.open("","_blank");
- if(!w){window.print();return}
- w.document.write("<title>"+esc(x.title||"メモ")+"</title><h1>"+esc(x.title||"無題のメモ")+"</h1><style>pre{white-space:pre-wrap;font:16px sans-serif}</style><pre>"+esc(x.body||"")+"</pre>");
- w.document.close();w.focus();w.print();
 }
 function mmEditDetailHTML(){
  const x=ui.mmEdit||{};const body=x.body||"";

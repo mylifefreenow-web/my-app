@@ -223,7 +223,7 @@ function auditStaticCheck(text){
   fails.push("メモ帳 v816判定: フォルダ移動直後の上部表示同期が欠けている");
  if(!text.includes("メモを削除（ゴミ箱へ）")||!text.includes("function mmPurgeSelected(")||!text.includes("mm2-subfolder-meta")||text.includes('if(t!=="over'+'view")ui.noteFolderId'))
   fails.push("メモ帳 v817判定: …削除・ゴミ箱一括完全削除・子フォルダ件数・概要で出る指定が欠けている");
- if(!text.includes("mm2-fixed-head")||!__cssFlat.includes(".mm2-fixed-head{flex:none")||!__cssFlat.includes(".mm2-menu-scroll{flex:1;min-height:0;overflow-y:auto")||!text.includes("function mmOpenRecent(")||!text.includes("function mmEditPrint(")||!text.includes("最近使ったメモ"))
+ if(!text.includes("mm2-fixed-head")||!__cssFlat.includes(".mm2-fixed-head{flex:none")||!__cssFlat.includes(".mm2-menu-scroll{flex:1;min-height:0;overflow-y:auto")||!text.includes("function mmOpenRecent(")||!text.includes("最近使ったメモ"))
   fails.push("メモ帳 v818判定: 検索固定・入力…メニューの指定が欠けている");
  if(__cssFlat.includes("content-visibility"))
   fails.push("メモ帳 一覧不可視判定: content-visibilityが残っている（行が空白になるため禁止）");
@@ -232,6 +232,8 @@ function auditStaticCheck(text){
  if(!/\.mm2-edit\{[^}]*width:min\(520px,100%\)/.test(__cssFlat)||!__cssFlat.includes(".mm2-menu.mm-sheet{width:min(520px,calc(100%-24px))"))
   fails.push("メモ帳 編集画面・メニューの全幅判定: 幅上限520pxの指定が欠けている");
  const __memoSeg=(text.match(/\/\* js\/memo\.js \*\/\n([\s\S]*?)(?=\n\/\* (?:css|js)\/|$)/)||[])[1]||"";
+ if(__memoSeg&&(__memoSeg.includes("お気に入りはまだありません")||__memoSeg.includes("ショートカットを作成")||__memoSeg.includes("mmEditPrint")||!__memoSeg.includes("hideCount")||!__memoSeg.includes("h=favs.length")||!__memoSeg.includes("h=all.length")))
+  fails.push("メモ帳 v820判定: お気に入り0件コメント・すべてのメモ件数・フッター押し出し・ショートカット/印刷の指定が残っている");
  if(__memoSeg&&/\bprompt\s*\(/.test(__memoSeg))
   fails.push("メモ帳 フォルダ作成等にpromptが残っている（シート入力にすること）");
  if(__memoSeg&&!(__memoSeg.includes("folderCreateSheetHTML")&&__memoSeg.includes("folder-create-name")))

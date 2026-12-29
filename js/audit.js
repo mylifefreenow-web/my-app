@@ -1738,8 +1738,17 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    fails.push('メモ帳 …メニュー判定: シートが下へはみ出す／中身がスクロールできない作り');
   if(String(mmHeadHTML).includes('>≡</button>'))
    fails.push('メモ帳 表面三本線判定: 表面に詳細三本線が残っている作り');
-  if(typeof mmOpenRecent!=='function'||typeof mmEditShortcut!=='function'||typeof mmEditPrint!=='function'||!String(mmEditMenuHTML).includes('最近使ったメモ')||!String(mmEditMenuHTML).includes('ショートカットを作成')||!String(mmEditMenuHTML).includes('印刷'))
-   fails.push('メモ帳 入力メニュー判定: 最近使ったメモ・ショートカット・印刷が欠けている作り');
+  if(typeof mmOpenRecent!=='function'||!String(mmEditMenuHTML).includes('最近使ったメモ'))
+   fails.push('メモ帳 入力メニュー判定: 最近使ったメモが欠けている作り');
+  /* v820: お気に入り0件コメントなし・すべてのメモ件数なし・フッター全ページ・ショートカット/印刷なし判定 */
+  if(String(memoHTML).includes('お気に入りはまだありません'))
+   fails.push('メモ帳 お気に入り判定: 0件の説明コメントが残っている作り');
+  if(!String(mmHeadHTML).includes('hideCount'))
+   fails.push('メモ帳 件数判定: すべてのメモの件数表示が残っている作り');
+  if(String(mmEditMenuHTML).includes('ショートカットを作成')||String(mmEditMenuHTML).includes('印刷'))
+   fails.push('メモ帳 入力メニュー判定: 不要なショートカット・印刷が残っている作り');
+  if(!String(mmPageHTML).includes('mm2-foot')||String(memoHTML).includes('head=mmHeadHTML("お気に入り"')===false||!String(memoHTML).includes('h=favs.length')||!String(memoHTML).includes('h=all.length'))
+   fails.push('メモ帳 フッター判定: 一覧が固定ヘッダー側に入りフッターを押し出す作り');
   /* v815: 作成メニュー左揃え・本文プレビューなし判定 */
   if(!__cssFlat.includes('.mm2-create-item{width:100%;min-height:52px;display:flex;align-items:center;justify-content:flex-start'))
    fails.push('メモ帳 作成メニュー判定: フォルダ/チェックリスト/テキストが左揃えでない作り');
