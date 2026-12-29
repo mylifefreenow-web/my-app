@@ -1871,6 +1871,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v858: バージョン画面「今すぐ更新」を下のボタンと同じ薄グレー（--bg／--ink）に統一判定 */
   if(!__cssFlat.includes('body .btn.update-now-btn{background:var(--bg);color:var(--ink);border:0}')||__cssFlat.includes('.update-now-btn{background:var(--pal-000000)'))
    fails.push('バージョン v858判定: 今すぐ更新ボタンが下のボタンと同じ薄グレーでない作り');
+  /* v859: Lv.4重要分（下部ナビ16px・薄い文字のコントラスト・バッジ16px・タップ44px）判定 */
+  if(!__cssFlat.includes('.vault-nav button{flex:1;min-width:0;white-space:nowrap;border:none;background:none;border-radius:999px;padding:8px 0;font-size:16px;letter-spacing:-3px')||!__cssFlat.includes('.mm2-nav button{font-size:16px;font-weight:400;color:var(--pal-5b6b82)')||!__cssFlat.includes('.vault-list-card .muted{color:var(--vault-muted)}')||!__cssFlat.includes('.mm2-badge{min-width:24px;height:24px;font-size:16px}')||!__cssFlat.includes('.btn.small{min-height:44px')||!__cssFlat.includes('.draghandle{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px'))
+   fails.push('Lv.4 v859判定: 下部ナビ16px／薄い文字のコントラスト／バッジ16px／タップ44pxが揃っていない作り');
   /* v857: 横断検索にパスワード項目（開錠中のみ・パスワード値自体は検索対象外）判定 */
   if(!String(searchHTML).includes('["vault","パスワード"]')||!String(globalSearch).includes('_vaultItems')||!String(searchResultsHTML).includes('パスワード（')||!String(goSearchResult).includes('kind==="vault"'))
    fails.push('横断検索 v857判定: 種類にパスワード／開錠中の保管庫検索／結果表示／遷移が揃っていない作り');
