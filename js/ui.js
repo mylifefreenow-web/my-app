@@ -160,32 +160,19 @@ function rowSwipeEnd(ev,kind,id,date){
  const t=ev.changedTouches&&ev.changedTouches[0];if(!st||!t)return;
  const dx=t.clientX-st.x,dy=t.clientY-st.y;
  const vel=dx/Math.max(1,Date.now()-st.at);
- const willOpen=dx<0&&(Math.abs(dx)>=40||vel<-.35)&&Math.abs(dy)<60;
- /* v813: ほぼ動いていない時はクリックを通す。再描画もしない（スクロールが先頭へ戻る原因） */
  if(Math.abs(dx)<=10&&Math.abs(dy)<=10){if(st.el)rowSwipeReset(st.el,!!st.base);return}
  const sel2=window.getSelection&&window.getSelection();if(sel2&&sel2.rangeCount)sel2.removeAllRanges();
- if(st.el)rowSwipeReset(st.el,willOpen);
- if(!willOpen)ui._swipeOpenKey=null;
- /* 78・79: 少し動いた／右へ動いた時は直後のクリックを通さない。右スワイプでは開かない */
- if(Math.abs(dx)>10)ui._rowSwipeAt=Date.now();
- if(dx>0){ui._swipeOpenKey=null;if(ev.preventDefault)ev.preventDefault();if(st.el)setTimeout(()=>{if(st.el.isConnected)render()},300);return}
- if(Date.now()-st.at>1200||Math.abs(dx)<40&&Math.abs(vel)<.35||Math.abs(dy)>60){if(st.el)setTimeout(()=>{if(st.el.isConnected)render()},300);return}
  ui._rowSwipeAt=Date.now();
- if(!window.__swipeClickGuard){window.__swipeClickGuard=true;document.addEventListener("click",e=>{if(ui._rowSwipeAt&&Date.now()-ui._rowSwipeAt<500){e.preventDefault();e.stopPropagation()}},true)}
+ if(!window.__swipeClickGuard){window.__swipeClickGuard=true;document.addEventListener("click",e=>{if(ui._rowSwipeAt&&Date.now()-ui._rowSwipeAt<700){e.preventDefault();e.stopPropagation()}},true)}
  if(ev.preventDefault)ev.preventDefault();
- if(kind==="todo"){
-  if(dx<0)deleteTodo(id);
- }else if(kind==="sched"){
-  if(dx<0){ui._swipeOpenKey="sched:"+id+":"+date;setTimeout(render,300)}
- }else if(kind==="contact"){
-  if(dx<0){ui._swipeOpenKey="contact:"+id;setTimeout(render,300)}
- }else if(kind==="tx"){
-  if(dx<0){ui._swipeOpenKey="tx:"+id;setTimeout(render,300)}
- }else if(kind==="meal"||kind==="ex"||kind==="debit"||kind==="weight"||kind==="strash"||kind==="mtrash"){
-  if(dx<0){ui._swipeOpenKey=kind+":"+id;setTimeout(render,300)}
- }else if(kind==="memo"){
-  if(dx<0){ui._swipeOpenKey="memo:"+date+":"+id;setTimeout(render,300)}
- }
+ /* v849: ゆっくり引いても、最終位置が40px以上左なら開いたまま。時間で閉じない */
+ const finalOffset=(st.base||0)+dx;
+ const willOpen=Math.abs(dy)<60&&(finalOffset<=-40||(dx<0&&vel<-.35&&finalOffset<=-16));
+ if(kind==="todo"&&willOpen){if(st.el)rowSwipeReset(st.el,false);deleteTodo(id);return}
+ if(!willOpen){ui._swipeOpenKey=null;if(st.el){rowSwipeReset(st.el,false);setTimeout(()=>{if(st.el.isConnected)render()},300)}return}
+ const key=kind==="sched"?"sched:"+id+":"+date:kind==="memo"?"memo:"+date+":"+id:kind+":"+id;
+ ui._swipeOpenKey=key;
+ if(st.el){rowSwipeReset(st.el,true);setTimeout(()=>{if(st.el.isConnected)render()},300)}
 }
 /* v840: スクロールしたら開いたスワイプ行を元の位置へ戻す（再描画せずスクロール位置を保つ） */
 if(typeof document!=="undefined"&&!window.__swipeScrollClose){window.__swipeScrollClose=true;document.addEventListener("scroll",()=>{if(rowSwipeStartPos||!ui._swipeOpenKey)return;ui._swipeOpenKey=null;document.querySelectorAll(".swipe-front.swipe-open").forEach(el=>rowSwipeReset(el,false))},{passive:true,capture:true})}
