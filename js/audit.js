@@ -15,10 +15,10 @@ function auditHTML(){
  h+='<details class="acc"><summary>監査室の取説</summary><div class="inner"><ol><li>自動監査フル開始を押す</li><li>公開前ゲート判定を見る</li><li>結果コピーしてモコに投げる</li></ol></div></details>';
  return h;
 }
-const AUDIT_PROJECT_BLOCKS=["AI作業証明ルール","判定（4段階）","相談・待機・宣言","2回NGで強制相談","レイヤー別完了・現在地","水増し・空手形アプデ禁止","ブラウザチェック最低10種"];
+const AUDIT_PROJECT_BLOCKS=[{"title": "AI作業証明ルール", "body": "1.実行していない作業を完了と報告しない 2.確認していない項目を確認済みにしない 3.証拠（diff・grep・ログ・確認範囲）のない成功報告は禁止 4.不明な項目は「不明」と報告する 5.仕様にない独自判断で変更しない 6.検査に失敗したら合格にしない 7.作業結果と検査結果を別々に記録する"}, {"title": "判定（4段階）", "body": "PASS=証拠付きで合格 / FAIL=検査で不合格 / 未実施=実行していない / 未確認=証拠が不足している"}, {"title": "相談・待機・宣言", "body": "相談段階での勝手な作業禁止／複数項目はまとめ待ち／着手前に「対象ファイル・変更範囲・確認項目」を宣言"}, {"title": "2回NGで強制相談", "body": "同一NGが2回続いたら3回目の前に「詰まりポイント・原因仮説・必要なヒント」を申告／環境制約は切り分け"}, {"title": "レイヤー別完了・現在地", "body": "見た目・ロジック/状態・保存/復元・連携・テストの完了を分け、末尾に「全体の段階・残工程・次の一手」を明記"}, {"title": "水増し・空手形アプデ禁止", "body": "未検証での版上げ・合格数合算の禁止／空振り時は未実装レイヤー特定まで未完了扱い"}, {"title": "ブラウザチェック最低10種", "body": "1.作成 2.通常削除 3.完了削除 4.完全削除 5.フォルダ格納 6.フォルダ戻し 7.ネスト 8.20件一括バランス 9.検索/フィルタ併用 10.リロード/再起動復元"}];
 function auditTabSet(v){ui._auditTab=v==='project'?'project':'internal';render()}
-function auditProjectHTML(){return AUDIT_PROJECT_BLOCKS.map((b,i)=>'<div class="card"><h2 class="h2">'+esc(b)+'</h2><p class="muted">Step 2で中身を反映（未実施）</p><button type="button" class="btn full u-mt8" onclick="auditProjectCopy('+i+')">'+esc(b)+'をコピー</button></div>').join('')}
-function auditProjectCopy(i){const b=AUDIT_PROJECT_BLOCKS[i];if(!b)return;const t="【"+b+"】\nStep 2で中身を反映（未実施）";if(navigator.clipboard)navigator.clipboard.writeText(t);toast("コピーしました")}
+function auditProjectHTML(){return AUDIT_PROJECT_BLOCKS.map((b,i)=>'<div class="card"><h2 class="h2">'+esc(b.title)+'</h2><p>'+esc(b.body)+'</p><button type="button" class="btn full u-mt8" onclick="auditProjectCopy('+i+')">'+esc(b.title)+'をコピー</button></div>').join('')}
+function auditProjectCopy(i){const b=AUDIT_PROJECT_BLOCKS[i];if(!b)return;const t="【"+b.title+"】\n"+b.body;if(navigator.clipboard)navigator.clipboard.writeText(t);toast("コピーしました")}
 function auditCopyGenre(k){const t=auditAdviceItems(ui.auditResult).filter(x=>x.cat===k).map(x=>x.text).join("\n");if(navigator.clipboard)navigator.clipboard.writeText(t);toast("コピーしました")}
 function auditCopyAll(){const t=auditAdviceItems(ui.auditResult).map(x=>"【"+x.cat+"】"+x.text).join("\n");if(navigator.clipboard)navigator.clipboard.writeText(t);toast("コピーしました")}
 function auditFilterSet(v){if(ui._auditRunning)return;ui.auditFilter=v;render()}
@@ -1854,8 +1854,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   if(!__cssFlat.includes('.mm2-row.swipe-front.swipe-open{width:calc(100%-var(--swipe-w))')||__cssFlat.includes('.mm2-row.swipe-front{width:100%')||!__cssFlat.includes('.swipe-wrap.swipe-front.swipe-open{')||!String(rowSwipeEnd).includes('_swipeOpenedAt'))
    fails.push('スワイプ v850判定: 開いたメモ行がwidth:100%上書きで戻る／開いた直後のscrollで閉じる作り');
   /* v851: 監査画面2タブ骨組み・7ブロック器・既存導線判定（Step1） */
-  if(!String(auditHTML).includes('内部監査')||!String(auditHTML).includes('プロジェクト進行管理')||!String(auditHTML).includes('auditTabSet')||AUDIT_PROJECT_BLOCKS.length!==7||!String(auditProjectHTML).includes('Step 2で中身を反映（未実施）')||!String(auditProjectHTML).includes('auditProjectCopy')||!String(auditHTML).includes('showTapLog()')||!String(auditHTML).includes('autoAuditCombined()')||!String(auditHTML).includes('copyLastAudit()'))
-   fails.push('監査画面 v851判定: 2タブ骨組み／7ブロック器／既存導線（タップ記録・自動監査フル開始・結果コピー）が揃っていない作り');
+  if(!String(auditHTML).includes('内部監査')||!String(auditHTML).includes('プロジェクト進行管理')||!String(auditHTML).includes('auditTabSet')||AUDIT_PROJECT_BLOCKS.length!==7||AUDIT_PROJECT_BLOCKS.some(b=>!b.title||!b.body||b.body.includes('未実施'))||!String(auditProjectCopy).includes('b.body')||!String(auditProjectHTML).includes('auditProjectCopy')||!String(auditHTML).includes('showTapLog()')||!String(auditHTML).includes('autoAuditCombined()')||!String(auditHTML).includes('copyLastAudit()'))
+   fails.push('監査画面 v852判定: 2タブ／7ブロック本文・コピー／既存導線（タップ記録・自動監査フル開始・結果コピー）が揃っていない作り');
   /* v822: 専用設定ページ左揃え判定（共通ボタンの中央寄せが残らない） */
   if(!__cssFlat.includes('.mm2-edit-menu-item{width:100%;min-height:52px;justify-content:flex-start;text-align:left}')||!__cssFlat.includes('.mm2-settings.btn{justify-content:flex-start;text-align:left}')||!String(mmSettingsHTML).includes('mm2-settings'))
    fails.push('メモ帳 設定左揃え判定: 専用設定ページの項目が左揃えでない作り');
