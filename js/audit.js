@@ -225,7 +225,7 @@ async function auditRealCheck(){
      save/render/toast/alert/confirm/celebrate等は監査中だけ止め、本物データ・保存領域を触らない。
      復元前の控え(stashBeforeRestore)とIndexedDB削除(idbClear)も止める。 */
   const __orig2={save,render,toast,markStage,markStageSave,celebrate,stashBeforeRestore,idbClear,syncAllScheduleNotify,syncWaterNotify,syncDailyNotify,syncMoneyNotify};
-  const __alerts=[];const __origAlert=window.alert,__origConfirm=window.confirm;
+  const __alerts=[];const __origAlert=window.alert,__origConfirm=window.confirm;const __warnSeen=(from,phrase)=>__auditDialogSeen.slice(from).some(m=>m.includes(phrase));let __seenFrom=0;
   const __uiSave2={finForm:ui.finForm,finFormOpen:ui.finFormOpen,mealForm:ui.mealForm,mealView:ui.mealView,wiz:ui.wiz,tab:tab};
   const __candSave=imageAudit.candidates;
   try{
@@ -279,16 +279,16 @@ async function auditRealCheck(){
    test.notifyKey="audit-notify-key";test.linkKey="audit-link-key";window.confirm=()=>true;
    add("鍵 上書き・消去は確認後だけ",__cancelKeep&&__overwrite&&__clearCancel&&__clearOk&&__emptyClear,"取消で保持し入力も残る/確認で上書き/消す取消/消す確認/空欄保存で消去");
    /* 実際の復元経路 applyImport */
-   __alerts.length=0;
+   __alerts.length=0;__seenFrom=__auditDialogSeen.length;
    await applyImport("{壊れたJSON");
-   add("復元経路 壊れたJSONを止める",data===test&&__alerts.some(m=>m.includes("JSONではありません")),__alerts[0]||"");
-   __alerts.length=0;
+   add("復元経路 壊れたJSONを止める",data===test&&(__alerts.some(m=>m.includes("JSONではありません"))||__warnSeen(__seenFrom,"JSONではありません")),__alerts[0]||"");
+   __alerts.length=0;__seenFrom=__auditDialogSeen.length;
    await applyImport(JSON.stringify({format:"other-app-backup",data:{}}));
-   add("復元経路 別アプリのバックアップを止める",data===test&&__alerts.some(m=>m.includes("バックアップファイルではありません")),__alerts[0]||"");
-   __alerts.length=0;
+   add("復元経路 別アプリのバックアップを止める",data===test&&(__alerts.some(m=>m.includes("バックアップファイルではありません"))||__warnSeen(__seenFrom,"バックアップファイルではありません")),__alerts[0]||"");
+   __alerts.length=0;__seenFrom=__auditDialogSeen.length;
    const __countObj=JSON.parse(__backupText);__countObj.summary.counts.schedules=(__countObj.summary.counts.schedules||0)+1;
    await applyImport(JSON.stringify(__countObj));
-   add("復元経路 件数不一致を止める",data===test&&__alerts.some(m=>m.includes("件数が中身と合いません")),__alerts[0]||"");
+   add("復元経路 件数不一致を止める",data===test&&(__alerts.some(m=>m.includes("件数が中身と合いません"))||__warnSeen(__seenFrom,"件数が中身と合いません")),__alerts[0]||"");
    __alerts.length=0;
    const __oldObj={format:"mylife-rebuild-backup",version:1,data:JSON.parse(JSON.stringify(test))};
    __oldObj.data.notifyKey="crafted-notify-key";__oldObj.data.linkKey="crafted-link-key";
@@ -1054,9 +1054,9 @@ async function auditReal200Check(){
    add("保存","my-data自動バックアップは選んだ時刻前は送らず時刻で期限になる",cloudBackupDue(new Date("2026-01-15T08:59:00").getTime())===false&&cloudBackupDue(new Date("2026-01-15T09:00:00").getTime())===true,"");
    const __beforeRestore=JSON.stringify(test.transactions);
    ghLink=async()=>({content:b64enc(JSON.stringify({format:"other-app-backup",data:{}})),sha:"y"});
-   alerts=[];
+   alerts=[];const __seenFrom2=__auditDialogSeen.length;
    await cloudRestore();
-   const __restoreReject=JSON.stringify(test.transactions)===__beforeRestore&&alerts.some(m=>m.includes("バックアップファイルではありません"));
+   const __restoreReject=JSON.stringify(test.transactions)===__beforeRestore&&(alerts.some(m=>m.includes("バックアップファイルではありません"))||__auditDialogSeen.slice(__seenFrom2).some(m=>m.includes("バックアップファイルではありません")));
    const __goodBackup=backupJSON();
    ghLink=async()=>({content:b64enc(__goodBackup),sha:"z"});
    alerts=[];const __origConfirm2=window.confirm;window.confirm=()=>true;await cloudRestore();window.confirm=__origConfirm2;
@@ -1922,6 +1922,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v877: render削減15判定（同じHTMLではDOMを作り直さない） */
   if(!String(render).includes('_lastAppHTML')||!String(render).includes('_lastNavHTML')||!String(renderDrawer).includes('_lastDrawerHTML'))
    fails.push('render削減 v877判定: 本文／ドック／左メニューの再描画省略が揃っていない作り');
+  /* v878: Lv.6復元判定（警告トースト記録で判定・IDB準備前も保存失敗を成功扱いしない） */
+  if(!String(auditRealCheck).includes('__warnSeen')||String(save).includes('__PENDING_SAVE=true;return true'))
+   fails.push('Lv.6復元 v878判定: 警告記録判定／保存失敗の成功扱い解消が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
