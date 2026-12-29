@@ -223,6 +223,8 @@ function auditStaticCheck(text){
   fails.push("メモ帳 v816判定: フォルダ移動直後の上部表示同期が欠けている");
  if(!text.includes("メモを削除（ゴミ箱へ）")||!text.includes("function mmPurgeSelected(")||!text.includes("mm2-subfolder-meta")||text.includes('if(t!=="over'+'view")ui.noteFolderId'))
   fails.push("メモ帳 v817判定: …削除・ゴミ箱一括完全削除・子フォルダ件数・概要で出る指定が欠けている");
+ if(!__cssFlat.includes(".mm2-search-row{position:sticky;top:0")||!text.includes("function mmOpenRecent(")||!text.includes("function mmEditPrint(")||!text.includes("最近使ったメモ"))
+  fails.push("メモ帳 v818判定: 検索固定・入力…メニューの指定が欠けている");
  if(__cssFlat.includes("content-visibility"))
   fails.push("メモ帳 一覧不可視判定: content-visibilityが残っている（行が空白になるため禁止）");
  if(text.includes('(!ui.memoView||ui.memoView==='+'"edit")'))

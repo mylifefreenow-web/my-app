@@ -908,6 +908,8 @@ function mmSortSheetHTML(){
   +'<div class="mm-sec">表示</div>'
   +opt(ui.mmViewMode!=="grid","☰ リスト","mmSetViewMode('list')")
   +opt(ui.mmViewMode==="grid","▦ グリッド","mmSetViewMode('grid')")
+  +'<div class="mm-sec">その他</div>'
+  +opt(false,"⚙ 設定・絞り込み（タグ・未分類・ゴミ箱・選ぶ）","ui.mmSortOpen=false;ui.mmFilterOpen=true;render()")
   +'</div></div>';
 }
 function mmHeadHTML(title,count,countLabel){
@@ -919,7 +921,7 @@ function mmHeadHTML(title,count,countLabel){
   +'<div class="mm2-search-row"><div class="mm2-search-wrap"><span class="mm2-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span><input type="search" class="mm2-search" aria-label="検索" placeholder="検索…" value="'+esc(ui.mmQ||"")+'" oninput="mmSearchInput(this)" oncompositionstart="mmSearchCompStart()" oncompositionend="mmSearchCompEnd(this)" onkeydown="if(event.key===\'Escape\'){event.preventDefault();mmClearSearch()}">'
   +((ui.mmQ||"")?'<button type="button" class="mm2-search-clear" aria-label="検索を消す" onclick="mmClearSearch()">✕</button>':"")+'</div>'
   +'<button type="button" class="mm2-top-icon mm2-sort-icon" aria-label="並び替えを開く" aria-expanded="'+!!ui.mmSortOpen+'" onclick="ui.mmSortOpen=!ui.mmSortOpen;render()">A<span aria-hidden="true">↕</span>Z</button>'
-  +'<button type="button" class="mm2-top-icon" aria-label="設定・絞り込みを開く" aria-expanded="'+!!ui.mmFilterOpen+'" onclick="ui.mmFilterOpen=!ui.mmFilterOpen;render()">≡</button></div>'
+  +'</div>'
   +(ui.mmSortOpen?mmSortSheetHTML():"")
   +(ui.mmFilterOpen?'<div class="mm-overlay mm2-menu" onclick="if(event.target===this){ui.mmFilterOpen=false;render()}"><div class="mm-sheet mm-action-sheet" role="dialog" aria-label="設定・絞り込み">'
   +'<div class="app-sheet-head"><button type="button" class="btn sheet-close" onclick="ui.mmFilterOpen=false;render()">閉じる</button><b>設定・絞り込み</b></div>'
@@ -1250,22 +1252,60 @@ function mmEditSearchNext(){
 function mmEditMenuHTML(){
  const x=ui.mmEdit||{};const id=x.id||"";
  const item=(label,fn,cls)=>'<button type="button" class="btn mm2-edit-menu-item '+(cls||"")+'" onclick="'+fn+'">'+label+'</button>';
- return '<div class="mm-overlay mm2-menu" onclick="if(event.target===this){ui.mmEditMenu=false;render()}"><div class="mm-sheet mm-action-sheet" role="menu" aria-label="メモのメニュー">'
-  +'<div class="app-sheet-head"><button type="button" class="btn sheet-close" onclick="ui.mmEditMenu=false;render()">閉じる</button><b>'+esc(x.title||"無題のメモ")+'</b></div>'
-  +item(x.pinned?"📌 ピン留めを解除":"📌 ピン留め","mmEditTogglePin()")
-  +item(mmFav(x)?"♥ お気に入りから外す":"♥ お気に入り","mmEditToggleFav()")
-  +item("↗ 共有","mmEditShare()")
+ const top=(icon,label,fn,on)=>'<button type="button" class="btn mm2-menu-top-item" aria-pressed="'+!!on+'" onclick="'+fn+'"><span aria-hidden="true">'+icon+'</span>'+label+'</button>';
+ const recent=mmNotes().filter(n=>!n.deletedAt&&n.id!==id).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,5);
+ return '<div class="mm-overlay mm2-menu" onclick="if(event.target===this){ui.mmEditMenu=false;ui.mmRecentOpen=false;render()}"><div class="mm-sheet mm-action-sheet mm2-edit-menu-sheet" role="menu" aria-label="メモのメニュー">'
+  +'<div class="app-sheet-head"><button type="button" class="btn sheet-close" onclick="ui.mmEditMenu=false;ui.mmRecentOpen=false;render()">閉じる</button><b>'+esc(x.title||"無題のメモ")+'</b></div>'
+  +'<div class="mm2-menu-top3">'
+  +top("📌",x.pinned?"ピン留め解除":"ピン留め","mmEditTogglePin()",x.pinned)
+  +top("☆",mmFav(x)?"お気に入り解除":"お気に入り","mmEditToggleFav()",mmFav(x))
+  +top("↗","共有","mmEditShare()",false)
+  +'</div>'
+  +'<div class="mm2-menu-group">'
+  +item("🕘 最近使ったメモ"+(ui.mmRecentOpen?" ⌄":" ›"),"ui.mmRecentOpen=!ui.mmRecentOpen;render()")
+  +(ui.mmRecentOpen?(recent.length?recent.map(n=>item("　"+esc(n.title||"無題のメモ"),"mmOpenRecent('"+n.id+"')","mm2-recent-item")).join(""):'<p class="muted mm2-menu-empty">最近使ったメモはまだありません。</p>'):"")
+  +'</div>'
+  +'<div class="mm2-menu-group">'
   +item("📁 コピーと移動","mmEditCopyMove()")
+  +item("🔗 ショートカットを作成","mmEditShortcut()")
   +item("☑ チェックリストに変換","mmEditToChecklist()")
-  +'<div class="mm-sec">色</div><div class="mm2-color-row">'
+  +'</div>'
+  +'<div class="mm2-menu-group">'
+  +'<div class="mm-sec">🎨 色</div><div class="mm2-color-row">'
   +["#30d158","#ff9500","#0062cc","#dc2626","#e8b34b","#5a5a5e",""].map(c=>'<button type="button" class="mm2-color-dot" aria-label="色'+(c||"なし")+'" style="background:'+(c||"transparent")+'" onclick="mmEditColor(\''+c+'\')">'+(c?"":"なし")+'</button>').join("")
   +'</div>'
-  +item(x.locked?"🔓 ロックを解除":"🔒 ロック","mmEditToggleLock()")
+  +item(x.locked?"🔓 ロックを解除":"🔒 ロックを追加","mmEditToggleLock()")
+  +'</div>'
+  +'<div class="mm2-menu-group">'
   +item("📋 テキストをコピー","ui.mmEditMenu=false;mmCopyMemo();render()")
-  +item("⬇ エクスポート（.txt）","mmEditExport()")
-  +item("ℹ 詳細","ui.mmEditMenu=false;ui.mmEditDetail=true;render()")
-  +(id?item("🗑 ゴミ箱に移動","ui.mmEditMenu=false;mmDelete(\'"+id+"\')","mm2-menu-delete"):"")
+  +item("⬇ ファイルとしてエクスポート","mmEditExport()")
+  +item("🖨 印刷","mmEditPrint()")
+  +item("ℹ 詳細","ui.mmEditMenu=false;ui.mmRecentOpen=false;ui.mmEditDetail=true;render()")
+  +'</div>'
+  +(id?item("🗑 ゴミ箱に移動","ui.mmEditMenu=false;ui.mmRecentOpen=false;mmDelete('"+id+"')","mm2-menu-delete"):"")
   +'</div></div>';
+}
+function mmOpenRecent(id){
+ mmFlush();ui.mmEditMenu=false;ui.mmRecentOpen=false;
+ if(ui._mmTapAt)delete ui._mmTapAt["edit:"+id];
+ mmEdit(id);
+}
+function mmEditShortcut(){
+ const x=mmEditSync();
+ const url=(typeof location!=="undefined"?location.href.split("#")[0]:"");
+ const text=(x.title||"メモ")+"\n"+url;
+ ui.mmEditMenu=false;ui.mmRecentOpen=false;
+ if(typeof copyText==="function")copyText(text);
+ else if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).catch(()=>{});
+ toast("ショートカット用のリンクをコピーしました");
+ render();
+}
+function mmEditPrint(){
+ const x=mmEditSync();ui.mmEditMenu=false;ui.mmRecentOpen=false;render();
+ const w=window.open("","_blank");
+ if(!w){window.print();return}
+ w.document.write("<title>"+esc(x.title||"メモ")+"</title><h1>"+esc(x.title||"無題のメモ")+"</h1><style>pre{white-space:pre-wrap;font:16px sans-serif}</style><pre>"+esc(x.body||"")+"</pre>");
+ w.document.close();w.focus();w.print();
 }
 function mmEditDetailHTML(){
  const x=ui.mmEdit||{};const body=x.body||"";

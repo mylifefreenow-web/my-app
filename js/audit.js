@@ -1730,6 +1730,13 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    fails.push('メモ帳 子フォルダ判定: 子フォルダ件数が外から分からない作り');
   if(String(mmSetTab).includes('t!=="overview"'))
    fails.push('メモ帳 概要タブ判定: フォルダ内で概要を押しても出られない作り');
+  /* v818: 検索固定・表面三本線なし・入力…メニュー判定 */
+  if(!__cssFlat.includes('.mm2-search-row{position:sticky;top:0'))
+   fails.push('メモ帳 検索固定判定: 検索バーが上部に固定されていない作り');
+  if(String(mmHeadHTML).includes('>≡</button>'))
+   fails.push('メモ帳 表面三本線判定: 表面に詳細三本線が残っている作り');
+  if(typeof mmOpenRecent!=='function'||typeof mmEditShortcut!=='function'||typeof mmEditPrint!=='function'||!String(mmEditMenuHTML).includes('最近使ったメモ')||!String(mmEditMenuHTML).includes('ショートカットを作成')||!String(mmEditMenuHTML).includes('印刷'))
+   fails.push('メモ帳 入力メニュー判定: 最近使ったメモ・ショートカット・印刷が欠けている作り');
   /* v815: 作成メニュー左揃え・本文プレビューなし判定 */
   if(!__cssFlat.includes('.mm2-create-item{width:100%;min-height:52px;display:flex;align-items:center;justify-content:flex-start'))
    fails.push('メモ帳 作成メニュー判定: フォルダ/チェックリスト/テキストが左揃えでない作り');
