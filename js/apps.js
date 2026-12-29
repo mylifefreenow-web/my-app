@@ -266,8 +266,8 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.881";
-const APP_BUILD="2026/12/30 00:42";
+const APP_VERSION="v10.40.882";
+const APP_BUILD="2026/12/30 00:50";
 /* v830: arrange-lab共通データ。ページIDで名前・構成・表示アイコンを紐づける。
    pages{main/record/money/reserve:{name,preset,icons}}＋activePageが正。
    旧slotA/iconsA/names/activeは互換のため鏡写しで残す。空は初期値へフォールバック。 */
@@ -334,7 +334,7 @@ const PAGE_GUIDES={
  trend:"食事・運動・体重の流れを見て、次に直すところを決めるページです",
  search:"メモ・予定・お金・連絡帳・Todoをまとめて探せます"
 };
-fetch("hitokoto.json").then(r=>{if(!r.ok)throw new Error("hitokoto "+r.status);return r.json()}).then(j=>{window._hitokoto=j;if(tab==="home")render()}).catch(()=>{});
+if(typeof fetch==="function")fetch("hitokoto.json").then(r=>{if(!r.ok)throw new Error("hitokoto "+r.status);return r.json()}).then(j=>{window._hitokoto=j;if(tab==="home")render()}).catch(()=>{});
 function pageGuideHTML(){
  if(tab!=="home")return "";
  let _showOneWord=!data.display||data.display.showOneWord!==false;try{_showOneWord=_showOneWord&&arrangeCurrentPage(arrangeRead()).icons.includes("一言")}catch(e){}

@@ -224,10 +224,10 @@ function homeRipple(ev){
 }
 /* v877: render削減15。同じHTMLならDOMを作り直さない（スクロール・フォーカス・入力途中を保持） */
 let _lastNavHTML=null,_lastAppHTML=null;
-function render(){applyPresetSet617();
+function render(){try{applyPresetSet617()}catch(e){}
  if(typeof document!=="undefined"&&document.body&&document.body.classList)document.body.classList.toggle("memo-fixed-screen",((tab==="memo"||tab==="list")&&ui.memoView==="edit")||tab==="contacts");document.body.classList.toggle("memo-list-fixed",tab==="memo"&&!ui.mmEdit&&ui.memoView!=="edit"&&ui.memoView!=="settings"&&ui.memoView!=="archive") /* v807: 新メモ一覧は通常スクロール。旧固定画面は旧編集だけ */;document.body.classList.toggle("heso-fixed-screen",tab==="hesokuri"&&ui._hesoTab!=="history"&&ui._hesoTab!=="stats");
- applyFontScale();applyNightTheme();applyDisplayPrefs();persistDrafts();
- const bd=navBadges();
+ try{applyFontScale()}catch(e){}try{applyNightTheme()}catch(e){}try{applyDisplayPrefs()}catch(e){}try{persistDrafts()}catch(e){}
+ let bd;try{bd=navBadges()}catch(e){bd={home:0,weight:0,water:0,waterCups:0,waterTargetCups:0,schedule:0,meal:0,exercise:0,exerciseOnly:0,todo:0}}
  const navBtn=([id,icon,name],cls)=>{
   const active=id==="memotodo"?(tab==="memo"||tab==="list"||tab==="todo"):tab===id;
   const badge=id==="memotodo"?bd.todo:bd[id];
@@ -256,12 +256,12 @@ function render(){applyPresetSet617();
   if(prevMmScroll!==null&&appEl.querySelector){const ms=appEl.querySelector(".mm2-scroll");if(ms)ms.scrollTop=prevMmScroll}}}
  catch(err){_lastAppHTML=null;$("app").innerHTML=warn+'<div class="card"><h2 class="h2">⚠️ 表示エラー</h2><p class="muted">'+esc(err&&err.message||err)+'</p><button type="button" class="btn primary full" onclick="go(\'home\')">ホームへ戻る</button></div>'}
  if(typeof window!=="undefined"&&window.scrollX)window.scrollTo(0,window.scrollY||0);
- scrollHourRows();
- if(typeof mmBodyGrow==="function")mmBodyGrow();
+ try{scrollHourRows()}catch(e){}
+ try{if(typeof mmBodyGrow==="function")mmBodyGrow()}catch(e){}
  if(ui._focusId){const fid=ui._focusId;ui._focusId="";setTimeout(()=>{const e=$(fid);if(e){e.focus();if(e.select)e.select()}},60)}
- renderDrawer();
- if(_appChanged&&typeof enhanceA11y==="function")enhanceA11y(); /* v871・v877: DOM不変なら補強も省略 */
- syncSheetScrollLock();
+ try{renderDrawer()}catch(e){}
+ try{if(_appChanged&&typeof enhanceA11y==="function")enhanceA11y()}catch(e){} /* v871・v877: DOM不変なら補強も省略 */
+ try{syncSheetScrollLock()}catch(e){}
  try{maybeAutoUpdate()}catch(e){}
 }
 

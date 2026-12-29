@@ -1934,6 +1934,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v881: やること全部判定（未使用関数28件削除・メモ旧画面は現役のため保持） */
   if(typeof memoFormat!=="undefined"||typeof vaultNewCat!=="undefined"||typeof startSetupGuide!=="undefined"||typeof folderEditHTML!=="undefined"||typeof syncFolderEdit!=="undefined"||typeof memoMainHTML!=="function"||typeof noteEditorHTML!=="function")
    fails.push('やること全部 v881判定: 未使用関数削除／メモ旧画面保持が揃っていない作り');
+  /* v882: データ読み込み失敗判定（起動段階を分けて守り、復旧画面に原因とホーム復帰） */
+  if(typeof bootStep!=="function"||typeof recoverToHome!=="function"||!String(showBootRecovery).includes('原因の記録')||!String(initFromIDB).includes('showBootRecovery'))
+   fails.push('データ読み込み v882判定: 起動段階の分離／原因表示／ホーム復帰が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

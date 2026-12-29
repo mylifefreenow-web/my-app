@@ -353,9 +353,11 @@ async function initFromIDB(){
   try{logAppError("読み込み","IndexedDBを使えなかったため、端末内の控えで起動しました")}catch(_){}
  }
  window.__IDB_READY=true;
- if(window.__PENDING_SAVE){window.__PENDING_SAVE=false;save()}
- else if(normalizeExcludedCount>0&&!window.__LOAD_FAILED)save(); /* 修復済みを保存し、次回起動で同じ除外を繰り返さない */
- render();
+ try{
+  if(window.__PENDING_SAVE){window.__PENDING_SAVE=false;save()}
+  else if(normalizeExcludedCount>0&&!window.__LOAD_FAILED)save(); /* 修復済みを保存し、次回起動で同じ除外を繰り返さない */
+ }catch(e){try{logAppError("保存","起動後の保存に失敗しました："+((e&&e.message)||e))}catch(_){}}
+ try{render()}catch(e){try{tab="home";if(typeof _lastAppHTML!=="undefined")_lastAppHTML=null;render()}catch(_){showBootRecovery(e)}}
 }
 /* ----- 貼り付け分解（共通） ----- */
 const normDigits=s=>String(s||"").replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));

@@ -618,16 +618,23 @@ function keyboardViewportChanged(){
  else if(!isTextEntryEl(typeof document!=="undefined"?document.activeElement:null))setKeyboardOpen(false);
 }
 /* v10.4.0: 起動時に例外が出ても真っ白にせず、復旧の案内を出す */
+function recoverToHome(){
+ try{tab="home";if(typeof _lastAppHTML!=="undefined")_lastAppHTML=null;render()}catch(e){showBootRecovery(e)}
+}
 function showBootRecovery(e){
  try{logAppError("起動","起動に失敗しました："+((e&&e.message)||e))}catch(_){}
+ try{if(typeof _lastAppHTML!=="undefined")_lastAppHTML=null;if(typeof _lastNavHTML!=="undefined")_lastNavHTML=null}catch(_){}
  try{
   const app=$("app");
   if(!app)return;
+  const detail=String((e&&e.message)||e||"不明なエラー").slice(0,200);
   app.innerHTML='<div class="card margin-16"><h2>⚠️ データの読み込みに失敗しました</h2>'
    +'<p>保存データが壊れている可能性があります。記録はまだ消えていません。</p>'
+   +'<p class="muted">原因の記録：'+esc(detail)+'</p>'
    +'<p class="muted">まず再読み込みを試してください。直らない場合は、バックアップファイルから復元できます。'
    +'念のため、今の保存データをコピーして残すこともできます。</p>'
-   +'<button type="button" class="btn full primary" onclick="location.reload()">再読み込みする</button>'
+   +'<button type="button" class="btn full primary" onclick="recoverToHome()">ホームへ戻る</button>'
+   +'<button type="button" class="btn full u-mt10" onclick="location.reload()">再読み込みする</button>'
    +'<label class="btn full update-now-btn">バックアップから復元する'
    +'<input type="file" accept=".json,application/json" class="hidden" onchange="importBackup(this)"></label>'
    +'<button type="button" class="btn full u-mt10"  onclick="copyStoredRawData()">今の保存データをコピーする</button>'

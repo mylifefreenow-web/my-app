@@ -1,6 +1,8 @@
+/* v882: 起動の各段階を分けて守る。1か所の例外で全体を復旧画面にしない */
+function bootStep(name,fn){try{return fn()}catch(e){try{logAppError("起動",name+"に失敗しました："+((e&&e.message)||e))}catch(_){}return undefined}}
 try{
-ensureFields();applyCustomHolidays();for(const c of data.expenseCats||[])if(c.name==='家賃'||c.name==='管理費')c.archived=true;
-applyNightTheme();
+bootStep("記録の準備",()=>{ensureFields();applyCustomHolidays();for(const c of data.expenseCats||[])if(c.name==='家賃'||c.name==='管理費')c.archived=true});
+bootStep("表示の準備",()=>applyNightTheme());
 if(typeof window!=="undefined"&&window.addEventListener)window.addEventListener("hashchange",()=>applyDeepLink());
 if(typeof window!=="undefined"&&window.visualViewport&&window.visualViewport.addEventListener){window.visualViewport.addEventListener("resize",keyboardViewportChanged);window.visualViewport.addEventListener("scroll",keyboardViewportChanged)}syncVisualViewportVars();
 if(typeof document!=="undefined"&&document.addEventListener){
@@ -24,10 +26,15 @@ if(typeof document!=="undefined"&&document.addEventListener){
  },true);
 }
 if(typeof window!=="undefined"&&window.setInterval)setInterval(()=>applyNightTheme(),60000);
-applyDeepLink();setTimeout(checkUpdateResult,800);
-
-countOtherAccess();initFromIDB();
-}catch(e){showBootRecovery(e)}
+const _bootShown=bootStep("最初の画面表示",()=>{applyDeepLink();return true});
+if(!_bootShown)bootStep("ホーム表示への切替",()=>{tab="home";render()});
+setTimeout(()=>{if(typeof checkUpdateResult==="function")checkUpdateResult()},800); /* v882: audit3はbootの後読み込みのため直接参照しない */
+bootStep("アクセス数",()=>countOtherAccess());
+bootStep("IndexedDB読み込み開始",()=>initFromIDB());
+}catch(e){
+ /* 最後の手段でも、まずホーム表示を試してから復旧画面にする */
+ try{tab="home";render()}catch(_){showBootRecovery(e)}
+}
 
 
 try{window.__tapLog=JSON.parse(localStorage.getItem('mylife-taplog')||'[]')}catch(e){window.__tapLog=[]}
