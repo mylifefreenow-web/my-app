@@ -313,7 +313,8 @@ function dualSaveToIDB(text){
    let dataSeq=0;try{dataSeq=Number(JSON.parse(text)._saveSeq)||0}catch(e){}
    const seq=Math.max(prevSeq+1,dataSeq,Date.now());
    await idbPutMany([["__data__",text],["__data_meta__",{seq:seq,updatedAt:new Date().toISOString(),version:APP_VERSION}]]);
-  }catch(e){try{logAppError("二重保存","IndexedDBへの保存に失敗しました："+((e&&e.message)||e))}catch(_){}}
+   window.__IDB_SAVE_FAILED=false;
+  }catch(e){window.__IDB_SAVE_FAILED=true;try{logAppError("二重保存","IndexedDBへの保存に失敗しました："+((e&&e.message)||e))}catch(_){}throw e}
  });
  return dualSaveQueue;
 }

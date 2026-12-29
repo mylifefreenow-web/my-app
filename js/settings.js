@@ -1,9 +1,9 @@
-function checkBackup(){const c=backupCounts(data);showBackupCountsPopup("バックアップ確認",c,"照合番号："+backupHash(data)+"\nこの件数で保存・復元できます。")}
+function checkBackup(){const c=backupCounts(data);showBackupCountsPopup("バックアップ確認",c,"食事写真は容量のため含まれません（復元で写真は戻りません）。\n照合番号："+backupHash(data)+"\nこの件数で保存・復元できます。")}
 function backupSummary(d){
  const counts=backupCounts(d);
  return {counts,total:backupCountsTotal(counts),hashVersion:1,hash:backupHash(d)};
 }
-function backupJSON(){const d=JSON.parse(JSON.stringify(data));delete d.notifyKey;delete d.linkKey;for(const m of d.meals||[]){delete m.photo}return JSON.stringify({format:"mylife-rebuild-backup",version:1,appVersion:APP_VERSION,schemaVersion:DATA_SCHEMA_VERSION,exportedAt:new Date().toISOString(),summary:backupSummary(d),data:d},null,2)}
+function backupJSON(){const d=JSON.parse(JSON.stringify(data));delete d.notifyKey;delete d.linkKey;let photosExcluded=0;for(const m of d.meals||[]){if(m.photo)photosExcluded++;delete m.photo}return JSON.stringify({format:"mylife-rebuild-backup",version:1,appVersion:APP_VERSION,schemaVersion:DATA_SCHEMA_VERSION,exportedAt:new Date().toISOString(),photosExcluded,photosNote:"食事写真は容量のためバックアップに含まれません",summary:backupSummary(d),data:d},null,2)} /* v870: 写真除外を明示 */
 function showBackupCountsPopup(title,counts,note){
  const msg=backupCountsText(counts)+(note?"\n\n"+note:"");
  if(typeof showUpdatePopup==="function")showUpdatePopup(title,msg,false);else toast(title);
@@ -20,7 +20,7 @@ async function exportBackup(){
  const done=()=>{data.lastBackupAt=new Date().toISOString();markStage(96);save();
   render();
   if(!saved)alert("バックアップファイルは作りましたが、アプリ内の保存に失敗したため「最終バックアップ日時」は記録されていません。");
-  showBackupCountsPopup("バックアップを保存しました",counts,"復元したときに、この件数と比べます。");
+  showBackupCountsPopup("バックアップを保存しました",counts,"食事写真は容量のため含まれません（復元で写真は戻りません）。復元したときに、この件数と比べます。");
  };
  if(navigator.canShare&&navigator.canShare({files:[file]})){
   navigator.share({files:[file]}).then(done).catch(()=>{render();toast("バックアップの保存をキャンセルしました")});
@@ -33,7 +33,7 @@ async function copyBackup(){
  if(window.__TEMP_MODE){tempModeBlock();return}
  const saved=save();
  const counts=backupCounts(data);
- copyText(backupJSON(),()=>{data.lastBackupAt=new Date().toISOString();markStage(97);save();render();showBackupCountsPopup("バックアップをコピーしました",counts,"復元したときに、この件数と比べます。")});
+ copyText(backupJSON(),()=>{data.lastBackupAt=new Date().toISOString();markStage(97);save();render();showBackupCountsPopup("バックアップをコピーしました",counts,"食事写真は容量のため含まれません（復元で写真は戻りません）。復元したときに、この件数と比べます。")});
  if(!saved)alert("バックアップはコピーしましたが、アプリ内の保存に失敗したため「最終バックアップ日時」は記録されていません。");
  render();
 }

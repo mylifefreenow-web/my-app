@@ -526,7 +526,7 @@ function contactSheetHTML(){
  const f=ensureContactForm();
  const cFolders=aliveFolders("contacts");
  let inner="";
- if(cFolders.length){
+ if(true){ /* v870: フォルダ0件でも旧編集を開ける */
   const selCFolder=f.id?(validFolderId(f.folderId,"contacts")?f.folderId:(cFolders[0]||{}).id):(validFolderId(f.folderId,"contacts")?f.folderId:"");
   const cats=ensureContactCats();const curCat=byId(data.contactCats,f.categoryId)||cats.find(c=>c.name===(f.category||ui.contactCat))||(f.id?null:cats[0])||null;if(curCat){f.categoryId=curCat.id;f.category=curCat.name}else{f.categoryId="";f.category="未分類"}
   const isSNS=!!curCat&&(curCat.templateType==="sns"||curCat.name==="SNS・個人");
@@ -550,7 +550,7 @@ function contactSheetHTML(){
    :[fld.address,'<div class="grid2">'+fld.hours+fld.person+'</div>',fld.url,fld.fare,fld.departure];
   const selFolderObj=selCFolder?byId(data.folders,selCFolder):null;
   inner=draftBannerHTML("contact")+'<label class="field"><span>カテゴリ</span><select id="ct-category" onchange="setContactCategory(this.value)">'+cats.map(c=>'<option value="'+c.id+'"'+(curCat&&curCat.id===c.id?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select></label>'
-   +'<div class="field"><span>フォルダ（必須）</span><input type="hidden" id="ct-folder" value="'+esc(selCFolder)+'"><button type="button" class="btn full" onclick="syncContactForm();ui.folderPick={target:\'contact\'};render()">'+(selFolderObj?"📁 "+esc(folderPath(selCFolder)):"選択してください")+'</button></div>' 
+   +'<div class="field"><span>フォルダ（任意）</span><input type="hidden" id="ct-folder" value="'+esc(selCFolder)+'"><button type="button" class="btn full" onclick="syncContactForm();ui.folderPick={target:\'contact\'};render()">'+(selFolderObj?"📁 "+esc(folderPath(selCFolder)):"フォルダなし（任意）")+'</button></div>' 
    + '<label class="field"><span>'+(isSNS?"名前":"名前（施設名・お店の名前）")+'</span><input type="text" id="ct-name" value="'+esc(f.name||"")+'" placeholder="'+(isSNS?"例：おばさん":"例：◯◯病院、◯◯スーパー")+'"></label>'
    +'<label class="field"><span>'+(isSNS?"電話番号（任意）":"電話番号")+'</span><input type="tel" inputmode="tel" id="ct-phone" class="w100" value="'+esc(f.phone||"")+'" placeholder="090-1234-5678"></label>'
    +basic.join("")
@@ -558,9 +558,6 @@ function contactSheetHTML(){
    +'<details class="acc"'+(ui.contactDetailOpen?' open':'')+' ontoggle="ui.contactDetailOpen=this.open"><summary>詳細を広げる</summary><div class="inner">'
    +detail.join("")+fld.closure+'</div></details>'
    +'<div class="mm-editor-actions"><button type="button" class="btn" onclick="closeContactSheet()">‹ 戻る</button><button type="button" class="btn" onclick="saveContact()">'+(f.id?"保存する":"追加する")+"</button></div>";
- }else{
-  inner='<p class="muted">連絡先はフォルダの中に作ります。まずフォルダを作ってください。</p>'
-   +'<button class="btn full" onclick="addContactFolder()">フォルダを作る</button>';
  }
  return editSheetHTML(f.id?"連絡先を編集":"連絡先を追加","closeContactSheet()",inner,f.id?"deleteContact('"+f.id+"')":"","memo-add-top")+(ui.folderPick&&ui.folderPick.target==="contact"?folderPickSheetHTML():"");
 }

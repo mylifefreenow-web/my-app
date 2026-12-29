@@ -31,7 +31,7 @@ function save(){
   localStorage.setItem(KEY,text);
   if(localStorage.getItem(KEY)!==text)throw new Error("保存内容を確認できませんでした");
   lastPersistedText=text;
-  try{dualSaveToIDB(text)}catch(e){}
+  try{Promise.resolve(dualSaveToIDB(text)).catch(e=>{window.__IDB_SAVE_FAILED=true;try{logAppError("二重保存","IndexedDBへの保存に失敗しました（端末内の控えは保存済み）："+((e&&e.message)||e))}catch(_){}})}catch(e){window.__IDB_SAVE_FAILED=true} /* v870: IDB失敗を握りつぶさない */
   storageOK=true;saveFailed=false;
   lastSavedAt=new Date().toISOString();
   try{localStorage.setItem(LAST_SAVED_KEY,lastSavedAt)}catch(e){}

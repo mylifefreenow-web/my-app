@@ -653,13 +653,13 @@ function mmOcrPick(){
 function mmOcrLoadEngine(){
  if(window.Tesseract)return Promise.resolve(window.Tesseract);
  if(window.__mmOcrEngine)return window.__mmOcrEngine;
- window.__mmOcrEngine=new Promise((resolve,reject)=>{
-  const s=document.createElement("script");
-  s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-  s.onload=()=>window.Tesseract?resolve(window.Tesseract):reject(new Error("OCRエンジンを読み込めませんでした"));
-  s.onerror=()=>{window.__mmOcrEngine=null;reject(new Error("OCRエンジンを読み込めませんでした。通信を確認してください"))};
-  document.head.appendChild(s);
- });
+ if(navigator.onLine===false)return Promise.reject(new Error("オフラインのためOCRエンジンを読み込めません。通信のある場所で試してください"));
+ window.__mmOcrEngine=(async()=>{ /* v870: CDN失敗時は予備CDNへ、15秒で打ち切り */
+  for(const src of ["https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js","https://unpkg.com/tesseract.js@5/dist/tesseract.min.js"]){
+   try{await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;const t=setTimeout(()=>reject(new Error("timeout")),15000);s.onload=()=>{clearTimeout(t);window.Tesseract?resolve():reject(new Error("no-engine"))};s.onerror=()=>{clearTimeout(t);reject(new Error("load"))};document.head.appendChild(s)});return window.Tesseract}catch(e){}
+  }
+  window.__mmOcrEngine=null;throw new Error("OCRエンジンを読み込めませんでした。通信を確認して、もう一度試してください");
+ })();
  return window.__mmOcrEngine;
 }
 async function mmOcrRecognize(canvas,onProgress){

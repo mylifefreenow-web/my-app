@@ -67,7 +67,7 @@ function saveContact(){
  if(fareRaw!==""&&(!Number.isFinite(fareOneWay)||fareOneWay<0||!Number.isInteger(fareOneWay))){alert("片道の運賃は0以上の整数（円）で入力してください");return}
  if(urlRaw&&!url){alert("URLの形式を確認してください（例：https://example.com）");return}
  const folderId=f.folderId||"";
- if(!validFolderId(folderId,"contacts")){alert("連絡先を入れるフォルダを選んでください");return}
+ if(folderId&&!validFolderId(folderId,"contacts")){alert("フォルダが見つかりません。選び直してください");return} /* v870: フォルダなしでも編集・保存できる */
  if(!name){alert("名前を入力してください");return}
  const cat=byId(data.contactCats,f.categoryId);if(!cat){alert("カテゴリを選んでください");return}const stars=Math.max(0,Math.min(5,Number(f.stars)||0));
  if(!f.id&&!ui.contactDupOk){
@@ -216,7 +216,14 @@ function ctEditHTML(){
   +'<div class="vault-form-card">'
   +'<label class="vault-field"><span>電話</span><input id="ct2-phone" type="tel" placeholder="電話番号" value="'+esc(x.phone||"")+'"></label>'
   +'<label class="vault-field"><span>メモ</span><input id="ct2-memo" placeholder="メモ" value="'+esc(x.memo||"")+'"></label>'
-  +'</div>'
+  +'<label class="vault-field"><span>住所</span><input id="ct2-address" placeholder="住所" value="'+esc(x.address||"")+'"></label>'
+  +'<label class="vault-field"><span>営業時間</span><input id="ct2-hours" placeholder="例：9:00〜17:00" value="'+esc(x.hours||"")+'"></label>'
+  +'<label class="vault-field"><span>担当者</span><input id="ct2-person" placeholder="担当者" value="'+esc(x.person||"")+'"></label>'
+  +'<label class="vault-field"><span>URL</span><input id="ct2-url" type="url" inputmode="url" placeholder="https://…" value="'+esc(x.url||"")+'"></label>'
+  +'<label class="vault-field"><span>片道運賃（円）</span><input id="ct2-fare" type="number" inputmode="numeric" min="0" step="1" placeholder="例：210" value="'+esc(x.fareOneWay??"")+'"></label>'
+  +'<label class="vault-field"><span>出発</span><input id="ct2-departure" placeholder="最寄り駅・バス停" value="'+esc(x.departure||"")+'"></label>'
+  +'<label class="vault-field"><span>休業・定休</span><input id="ct2-closure" placeholder="例：日曜定休" value="'+esc(x.closure||"")+'"></label>'
+  +'</div>' /* v870: 新編集にも旧詳細の欄 */
   +'<p class="vault-sec">分類</p><div class="vault-form-card">'
   +'<label class="vault-field"><span>カテゴリ</span><select id="ct-cat">'+ctCats().map(c=>'<option value="'+esc(c)+'"'+((x.category||"その他")===c?" selected":"")+'>'+esc(c)+'</option>').join("")+'</select></label>'
   +'<label class="vault-field"><span>タグ</span><input id="ct-tags" placeholder="カンマ区切り" value="'+esc((x.tags||[]).join(","))+'"></label>'
@@ -249,6 +256,8 @@ function ctSyncEdit(){
  if(g("ct2-name"))x.name=g("ct2-name").value;
  if(g("ct2-phone"))x.phone=g("ct2-phone").value;
  if(g("ct2-memo"))x.memo=g("ct2-memo").value;
+ ["address","hours","person","url","departure","closure"].forEach(k=>{if(g("ct2-"+k))x[k]=g("ct2-"+k).value});
+ if(g("ct2-fare"))x.fareOneWay=g("ct2-fare").value===""?null:Number(g("ct2-fare").value);
  if(g("ct-tags"))x.tags=g("ct-tags").value.split(",").map(t=>t.trim()).filter(Boolean);
  if(g("ct-fav"))x.fav=g("ct-fav").checked;
 }
@@ -264,7 +273,10 @@ function ctSave(){
  const name=document.getElementById("ct2-name").value.trim();
  if(!name){toast("名前を入れてね");return}
  const fav=document.getElementById("ct-fav").checked;
+ const fareRaw=document.getElementById("ct2-fare").value.trim();
+ if(fareRaw!==""&&(!Number.isInteger(Number(fareRaw))||Number(fareRaw)<0)){toast("片道運賃は0以上の整数で入れてね");return}
  const vals={name,phone:document.getElementById("ct2-phone").value.trim(),memo:document.getElementById("ct2-memo").value,
+  address:document.getElementById("ct2-address").value.trim(),hours:document.getElementById("ct2-hours").value.trim(),person:document.getElementById("ct2-person").value.trim(),url:document.getElementById("ct2-url").value.trim(),fareOneWay:fareRaw===""?null:Number(fareRaw),departure:document.getElementById("ct2-departure").value.trim(),closure:document.getElementById("ct2-closure").value.trim(),
   category:document.getElementById("ct-cat").value,
   tags:document.getElementById("ct-tags").value.split(",").map(s=>s.trim()).filter(Boolean),
   fav,stars:fav?5:0,updatedAt:Date.now()};
