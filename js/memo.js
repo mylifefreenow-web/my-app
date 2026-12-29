@@ -1447,7 +1447,7 @@ function mmEditHTML(){
  const bodyText=x.body||htmlToText(x.html||"");
  const chars=bodyText.length;
  const words=(bodyText.trim().match(/\S+/g)||[]).length;
- return '<div class="card vault-edit mm2-edit'+(x.color?" mm2-has-color":"")+'"'+mmColorStyle(x.color)+'>'
+ return '<div class="card vault-edit mm2-edit'+(x.color?" mm2-has-color":"")+((ui.mmEditDetail||ui.mmEditMenu||ui.mmOcr)?" mm2-overlay-open":"")+'"'+mmColorStyle(x.color)+'>'
   +'<div class="vault-edit-head edit-head-common"><button type="button" class="vault-x" aria-label="戻る" onclick="mmCloseEdit()">‹ 戻る</button>'
   +'<span class="edit-head-spacer" aria-hidden="true"></span>'
   +mmFavBadgeHTML(x,"mmEditToggleFav()")
@@ -1555,7 +1555,7 @@ function mmEditDetailHTML(){
  const _live=x.id?byId(data.notes,x.id):null;const _fid=_live?_live.folderId:x.folderId;
  /* v834: 詳細はページ分割せず1ページ構成で固定表示（スクロールで分断しない） */
  const row=(k,v)=>'<div class="mm2-detail-row"><span>'+k+'</span><b>'+esc(v)+'</b></div>';
- return '<div class="mm-overlay mm2-menu mm2-detail-wrap" onclick="if(event.target===this){ui.mmEditDetail=false;render()}"><div class="mm-sheet mm-action-sheet mm2-detail-sheet mm2-detail-onepage" role="dialog" aria-label="メモの詳細">'
+ return '<div class="mm-overlay mm2-menu mm2-detail-wrap" onclick="if(event.target===this){ui.mmEditDetail=false;render()}"><div class="mm-sheet mm-action-sheet mm2-detail-sheet mm2-detail-onepage" role="dialog" aria-label="メモの詳細" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">'
   +'<div class="app-sheet-head"><button type="button" class="btn sheet-close" onclick="ui.mmEditDetail=false;render()">閉じる</button><b>詳細</b></div>'
   +'<div class="mm2-detail-body">'
   +row("タイトル",x.title||"無題のメモ")
@@ -1761,7 +1761,9 @@ function mmToolbarHTML(old){
   +'<label class="mm2-tool mm-tool-color mm-tool-highlight" title="ハイライト"><span aria-hidden="true">🖍</span><input type="color" value="#fff3a3" aria-label="ハイライト" onchange="mmToolColor(this,true)"></label>'
   +'</div></div></div>';
 }
+function mmToolBlocked(){return !!(ui.mmEditDetail||ui.mmEditMenu||ui.mmOcr)}
 function mmToolPointerDown(e){
+ if(mmToolBlocked()){if(e&&e.preventDefault)e.preventDefault();if(e&&e.stopPropagation)e.stopPropagation();return}
  /* ツールバーを押しても本文フォーカス・選択・キーボードを失わない。
     色ピッカーだけは開く必要があるので通す（選択後は本文へ戻す） */
  if(e&&e.target&&e.target.closest&&e.target.closest('input[type="color"]'))return;
@@ -1810,6 +1812,7 @@ function mmAfterRichInput(){
  mmToolSyncActive();mmEnsureSelectionVisible();
 }
 function mmToolAction(action){
+ if(mmToolBlocked())return;
  const b=mmRichEl();if(!b)return;
  const isOld=b.id==="mm-rich";
  if(action==="link"){
@@ -1857,6 +1860,7 @@ function mmToolAction(action){
  mmSaveSelection();mmAfterRichInput();
 }
 function mmToolColor(input,highlight){
+ if(mmToolBlocked())return;
  const b=mmRichEl();if(!b)return;
  mmRestoreSelection(b);mmHistSnapshot();
  if(!mmExec(highlight?"hiliteColor":"foreColor",input.value)){

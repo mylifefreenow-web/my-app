@@ -274,6 +274,8 @@ function auditStaticCheck(text){
   fails.push("arrange-lab v839判定: 対象ページカード下に要約テキストが残っている作り");
  if(!__cssFlat.includes(".swipe-wrap{--swipe-w:164px;display:grid;grid-template-columns:minmax(0,1fr)")||!__cssFlat.includes(".swipe-front.swipe-open{transform:none;width:calc(100%-var(--swipe-w));margin-right:var(--swipe-w)}")||!__cssFlat.includes(".mm2-swipe{--swipe-w:84px}")||!text.includes("function rowSwipeApply(")||!text.includes("function rowSwipeReset(")||!text.includes("function rowSwipeCloseOthers(")||!text.includes("__swipeScrollClose")||!text.includes('data-swipe-w="84"'))
   fails.push("スワイプ v840判定: 共通スワイプ行（縮む・省略・一体化・解除で戻る）の指定が欠けている");
+ if(!text.includes("mm2-overlay-open")||!text.includes("function mmToolBlocked(")||!text.includes("mmToolBlocked()")||!__cssFlat.includes(".mm2-edit.mm-overlay{z-index:400;pointer-events:auto}")||!__cssFlat.includes(".mm2-edit.mm2-overlay-open.mm-tool-slot"))
+  fails.push("メモ帳 v841判定: 詳細表示中に裏のツールボタンへタップが通る作り");
  if(__memoSeg&&/\bprompt\s*\(/.test(__memoSeg))
   fails.push("メモ帳 フォルダ作成等にpromptが残っている（シート入力にすること）");
  if(__memoSeg&&!(__memoSeg.includes("folderCreateSheetHTML")&&__memoSeg.includes("folder-create-name")))
