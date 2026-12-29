@@ -240,6 +240,8 @@ function auditStaticCheck(text){
   fails.push("メモ帳 v823判定: 古い下書きで原本を上書きしない指定が欠けている");
  if(!text.includes("MM_MAX_FOLDER_DEPTH=3")||!text.includes("フォルダは3階層までです。4階層目は作れません")||!text.includes("mmCrumbHTML(curId)")||!__cssFlat.includes(".mm2-row.mm2-has-color{background:color-mix")||!__cssFlat.includes("overflow-wrap:anywhere"))
   fails.push("メモ帳 v824判定: 3階層制限・パンくず・検索経路・色背景の指定が欠けている");
+ if(!text.includes("mm2-edit-fixed-title")||!__cssFlat.includes(".mm2-edit{top:0;")||!__cssFlat.includes(".mm2-edit-fixed-title{flex:none}"))
+  fails.push("メモ帳 v825判定: 編集画面を上まで引き上げ・タイトル固定の指定が欠けている");
  if(__memoSeg&&/\bprompt\s*\(/.test(__memoSeg))
   fails.push("メモ帳 フォルダ作成等にpromptが残っている（シート入力にすること）");
  if(__memoSeg&&!(__memoSeg.includes("folderCreateSheetHTML")&&__memoSeg.includes("folder-create-name")))

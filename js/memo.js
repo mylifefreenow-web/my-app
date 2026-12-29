@@ -1266,9 +1266,12 @@ function mmEditHTML(){
   +'<button type="button" class="mm2-edit-icon" aria-label="メモのメニュー" aria-haspopup="menu" onclick="mmFlush();ui.mmEditMenu=true;render()">…</button>'
   +'<button type="button" class="vault-save-top" onclick="mmSave()">完了</button></div>'
   +(ui.mmEditSearchOpen?'<div class="mm2-edit-search"><input id="mm-edit-q" type="search" aria-label="本文を検索" placeholder="本文を検索…" value="'+esc(ui.mmEditQ||"")+'" oninput="ui.mmEditQ=this.value;mmEditSearchCount()"><span id="mm-edit-q-count" class="muted"></span><button type="button" class="btn" onclick="mmEditSearchNext()">次へ</button></div>':"")
-  +'<div class="mm2-edit-scroll">'
+  /* v825: タイトルは固定。メッセージを書く本文のところからスクロール */
+  +'<div class="mm2-edit-fixed-title">'
   +(ui.mmDraftRestored?'<div class="draftbanner"><span class="grow">下書きを復元しました</span><button type="button" class="btn" onclick="mmDraftClear();render()">下書きを消す</button></div>':"")
   +'<label class="vault-name mm2-title-label"><input id="mm2-title" aria-label="タイトル" placeholder="タイトル" value="'+esc(x.title||"")+'" oninput="mmAutosave()"></label>'
+  +'</div>'
+  +'<div class="mm2-edit-scroll">'
   +'<div class="mm2-body-wrap"><textarea id="mm-body" class="mm2-body" aria-label="本文" placeholder="メモを書く" oninput="mmAutosave();mmWordCount()">'+esc(bodyText)+'</textarea>'
   +'<p class="mm2-wordcount" id="mm2-wordcount">'+words+'語・'+chars+'文字</p></div>'
   +'<p class="mm2-savestate'+(ui.mmSaveFailed?" is-error":"")+'" id="mm2-savestate" role="status" aria-live="polite">'+esc(ui.mmSaveState||"自動保存：入力すると保存します")+'</p>'

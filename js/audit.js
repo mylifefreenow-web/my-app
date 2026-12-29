@@ -1763,6 +1763,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    fails.push('メモ帳 検索経路判定: 保存先経路が途中で切れる作り');
   if(!String(mmRowHTML).includes('x.color')||!String(mmEditHTML).includes('mm2-has-color')||!__cssFlat.includes('.mm2-row.mm2-has-color{background:color-mix'))
    fails.push('メモ帳 色背景判定: 色が背景まで反映されない作り');
+  /* v825: 編集画面を上まで引き上げ・タイトル固定・本文からスクロール判定 */
+  if(!String(mmEditHTML).includes('mm2-edit-fixed-title')||String(mmEditHTML).indexOf('mm2-edit-fixed-title')>String(mmEditHTML).indexOf('mm2-edit-scroll')||!__cssFlat.includes('.mm2-edit{top:0;')||!__cssFlat.includes('.mm2-edit-fixed-title{flex:none}'))
+   fails.push('メモ帳 編集画面判定: 上に背景が残る／タイトルがスクロールの中にある作り');
   /* v822: 専用設定ページ左揃え判定（共通ボタンの中央寄せが残らない） */
   if(!__cssFlat.includes('.mm2-edit-menu-item{width:100%;min-height:52px;justify-content:flex-start;text-align:left}')||!__cssFlat.includes('.mm2-settings.btn{justify-content:flex-start;text-align:left}')||!String(mmSettingsHTML).includes('mm2-settings'))
    fails.push('メモ帳 設定左揃え判定: 専用設定ページの項目が左揃えでない作り');
