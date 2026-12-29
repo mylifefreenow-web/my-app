@@ -1246,3 +1246,41 @@ html.kb-open body.memo-fixed-screen .mm-editor{position:fixed;left:0;right:0;top
 html.kb-open body.memo-fixed-screen .mm-editor-head{position:static;flex:none}
 html.kb-open body.memo-fixed-screen .mm-editor .mm-tools,html.kb-open body.memo-fixed-screen .mm-editor .mm-rtbar{flex:none}
 html.kb-open body.memo-fixed-screen .mm-editor .mm-rich{flex:1;min-height:0;overflow-y:auto}
+
+/* v827: 入力スペース改善（完成ではない） */
+/* 本文を残り全部へ広げる。タイトル固定・本文だけスクロールは維持 */
+.mm2-edit-scroll{display:flex;flex-direction:column}
+.mm2-body-wrap{flex:1;min-height:180px;display:flex;flex-direction:column;margin-top:2px}
+.mm2-edit .mm2-body{flex:1;min-height:0}
+.mm2-wordcount{flex:none}
+/* 書式バーは高さと余白を縮小（タップ44pxは維持） */
+.mm2-edit .mm2-tools{padding:4px;gap:4px;margin-top:6px;border-radius:14px}
+.mm2-edit .mm2-tools .mm2-tool{min-width:44px;min-height:44px;padding:4px 8px;font-size:15px}
+/* 入力中は概要・お気に入り・すべてのメモのナビを一時非表示し、本文へ回す。
+   最下部のアプリフッター（ドック）は消さず、キーボードの上へ逃がして常時表示。
+   編集画面はドック分（92px）を引いた高さにして重ならないようにする */
+html.kb-open .mm2-edit-foot{display:none}
+html.kb-open .mm2-edit{height:calc(var(--vv-h,100dvh) - 92px);max-height:calc(var(--vv-h,100dvh) - 92px);padding-bottom:6px}
+html.kb-open body:has(.mm2-edit) .nav,html.kb-open body.memo-fixed-screen:has(.mm-editor) .nav{display:flex;bottom:calc(100dvh - var(--vv-top,0px) - var(--vv-h,100dvh) + 6px)}
+html.kb-open body.memo-fixed-screen .mm-editor{height:calc(var(--vv-h,100dvh) - 92px);max-height:calc(var(--vv-h,100dvh) - 92px)}
+html.kb-open .mm2-edit .vault-name input{font-size:22px;padding:4px 2px 6px}
+.mm2-edit .mm2-tools .mm2-tool{border:none;border-radius:10px;background:var(--surface);color:var(--ink);font-weight:600;cursor:pointer}
+/* v827追加: メモ画面メニューはボトムシートでなく右上フローティングのポップオーバー */
+.mm2-popover-wrap{align-items:flex-start;justify-content:flex-end;background:rgba(0,0,0,.18);padding:calc(env(safe-area-inset-top) + 64px) 12px 12px;box-sizing:border-box}
+.mm2-menu .mm-sheet.mm2-popover{width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - env(safe-area-inset-top) - 76px);background:transparent;box-shadow:none;border-radius:0;padding:0;overflow:visible}
+.mm2-popover .mm2-menu-scroll{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px}
+.mm2-popover .mm2-menu-top3,.mm2-popover .mm2-menu-group{background:var(--surface);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.14);margin:0 0 10px;overflow:hidden}
+.mm2-popover .mm2-menu-top3{gap:0}
+.mm2-popover .mm2-menu-top-item{min-height:64px;border-radius:0}
+.mm2-popover .mm2-menu-top-item+.mm2-menu-top-item{border-left:1px solid var(--line)}
+.mm2-popover .mm2-menu-group{padding:0}
+.mm2-popover .mm2-edit-menu-item{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;background:none;border-radius:0;margin:0}
+.mm2-popover .mm2-edit-menu-item+.mm2-edit-menu-item{border-top:1px solid var(--line)}
+.mm2-popover .mm2-menu-label{flex:1;min-width:0;text-align:left}
+.mm2-popover .mm2-menu-icon{flex:none;color:var(--mm2-sub);font-size:18px}
+.mm2-popover .mm-sec{padding:10px 12px 2px;margin:0}
+.mm2-popover .mm2-color-row{flex-wrap:nowrap;gap:4px;padding:4px 10px 10px}
+.mm2-popover .mm2-color-dot{flex:none;width:44px;height:44px}
+.mm2-popover .mm2-menu-delete-card{margin:0 2px}
+.mm2-popover .mm2-menu-delete{color:var(--pal-d70015)}
+.mm2-popover .mm2-menu-delete .mm2-menu-icon{color:var(--pal-d70015)}

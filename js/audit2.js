@@ -244,6 +244,12 @@ function auditStaticCheck(text){
   fails.push("メモ帳 v825判定: 編集画面を上まで引き上げ・タイトル固定の指定が欠けている");
  if(!__cssFlat.includes("html.kb-open.mm2-edit{top:var(--vv-top,0px);height:var(--vv-h,100dvh)")||!__cssFlat.includes("html.kb-openbody.memo-fixed-screen.mm-editor{position:fixed")||!text.includes("function syncVisualViewportVars(")||!text.includes("--vv-h"))
   fails.push("メモ帳 v826判定: キーボードで編集画面をキーボード上まで縮める指定が欠けている");
+ if(__memoSeg&&__memoSeg.includes("vault-link mm2-more"))
+  fails.push("メモ帳 v827判定: フォルダ・メモ右端の…が残っている");
+ if(!text.includes('{window.visualViewport.addEventListener("resize"')||!__cssFlat.includes("html.kb-open.mm2-edit-foot{display:none}")||!__cssFlat.includes(".mm2-body-wrap{flex:1;min-height:180px")||!__cssFlat.includes("body:has(.mm2-edit).nav"))
+  fails.push("メモ帳 v827判定: 保存停止1行・入力スペース改善の指定が欠けている");
+ if(!text.includes("mm2-popover-wrap")||!__cssFlat.includes(".mm2-popover-wrap{align-items:flex-start;justify-content:flex-end")||!__cssFlat.includes(".mm2-popover.mm2-color-row{flex-wrap:nowrap"))
+  fails.push("メモ帳 v827判定: ポップオーバー指定が欠けている");
  if(__memoSeg&&/\bprompt\s*\(/.test(__memoSeg))
   fails.push("メモ帳 フォルダ作成等にpromptが残っている（シート入力にすること）");
  if(__memoSeg&&!(__memoSeg.includes("folderCreateSheetHTML")&&__memoSeg.includes("folder-create-name")))

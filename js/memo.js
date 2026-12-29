@@ -835,8 +835,7 @@ function mmRowHTML(x,showPath){
   +(x.pinned?'<span class="mm2-badge mm2-badge-pin" role="img" aria-label="ピン留め" title="📌 ピン留め（概要の上に固定）">📌</span>':"")
   +(mmFav(x)?'<span class="mm2-badge mm2-badge-fav" role="img" aria-label="お気に入り" title="♥ お気に入り（お気に入りタブに集まる）">♥</span>':"")
   +((x.stars||0)>0?'<span class="mm2-badge mm2-badge-stars" role="img" aria-label="重要度 '+(x.stars||0)+'／5" title="★ 重要度 '+(x.stars||0)+'／5（お気に入りとは別）">★'+(x.stars||0)+'</span>':"")+'</span>'
-  +(metaSub?'<small class="mm2-meta mm2-meta-sub">'+mmHighlight(metaSub)+'</small>':"")+'</span></button>'
-  +'<button type="button" class="vault-link mm2-more" aria-label="メモ「'+esc(x.title||"無題のメモ")+'」のメニュー" onclick="openMemoMenu(\'note\',\''+x.id+'\')">…</button>',x.color);
+  +(metaSub?'<small class="mm2-meta mm2-meta-sub">'+mmHighlight(metaSub)+'</small>':"")+'</span></button>',x.color);
 }
 /* 64: 件数は直下だけでなく中フォルダの中身まで含めて出す */
 function mmFolderCounts(f){
@@ -860,8 +859,7 @@ function mmFolderRowHTML(f,showPath){
  const sub=subParts.length?'<small class="mm2-meta mm2-subfolder-meta">'+esc(subParts.join(" ・ "))+'</small>':"";
  return mmSwipeWrap("folder",f.id,'<button type="button" class="mm2-main" aria-label="フォルダ「'+esc(f.name)+'」を開く（メモ'+c.total+'件'+(c.subFolders?'・中フォルダ'+c.subFolders+'個':'')+'）" onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}mmOpenFolder(\''+f.id+'\')">'+mmIcon(f)
   +'<span class="mm2-text"><span class="mm2-title-row"><b>'+mmHighlight(f.name)+'</b></span>'+sub+'</span>'
-  +'<span class="mm2-folder-count" aria-hidden="true">'+c.total+'</span><span class="mm2-chev" aria-hidden="true">›</span></button>'
-  +'<button type="button" class="vault-link mm2-more" aria-label="フォルダ「'+esc(f.name)+'」のメニュー（名前変更・削除）" onclick="openMemoMenu(\'folder\',\''+f.id+'\')">…</button>',f.color);
+  +'<span class="mm2-folder-count" aria-hidden="true">'+c.total+'</span><span class="mm2-chev" aria-hidden="true">›</span></button>',f.color);
 }
 /* 62・63・66: 多い時は先頭だけ出して圧迫しない（全部見る／閉じる） */
 function mmLimitedSectionHTML(title,rowsArr,limit,openKey,empty){
@@ -960,8 +958,7 @@ function mmSubHeadHTML(title){
 }
 function mmFolderListHTML(){
  const rows=aliveFolders("memo").map(f=>mmSwipeWrap("folder",f.id,'<button type="button" class="mm2-main" aria-label="フォルダ「'+esc(f.name)+'」を開く" onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}mmOpenFolder(\''+f.id+'\')">'+mmIcon(f)
-  +'<span class="mm2-text"><span class="mm2-title-row"><b>'+esc(folderPath(f.id))+'</b></span><small class="mm2-meta">'+esc(mmFolderMeta(f,false))+'</small></span></button>'
-  +'<button type="button" class="vault-link mm2-more" aria-label="フォルダ「'+esc(f.name)+'」のメニュー（名前変更・削除）" onclick="openMemoMenu(\'folder\',\''+f.id+'\')">…</button>'));
+  +'<span class="mm2-text"><span class="mm2-title-row"><b>'+esc(folderPath(f.id))+'</b></span><small class="mm2-meta">'+esc(mmFolderMeta(f,false))+'</small></span></button>'));
  return mmPageHTML(mmLimitedSectionHTML("フォルダ",rows,10,"mmFolderListOpen","フォルダがありません。")
   ,mmSubHeadHTML("フォルダ"))+(ui.memoMenu?memoMenuHTML():"")+(ui.memoListMenu?memoListMenuHTML():"")+(ui.mmFolderRename?mmFolderRenameHTML():"");
 }
@@ -1293,12 +1290,12 @@ function mmEditHTML(){
   +'</div>'
   /* 書式バーは下に固定（Folino） */
   +'<div class="mm2-tools" role="toolbar" aria-label="書式">'
-  +'<button type="button" class="btn mm2-tool" aria-label="太字" onclick="mmFormatWrap(\'**\',\'**\')"><b>B</b></button>'
-  +'<button type="button" class="btn mm2-tool" aria-label="斜体" onclick="mmFormatWrap(\'*\',\'*\')"><i>I</i></button>'
-  +'<button type="button" class="btn mm2-tool" aria-label="下線" onclick="mmFormatWrap(\'<u>\',\'</u>\')"><u>U</u></button>'
-  +'<button type="button" class="btn mm2-tool" aria-label="取り消し線" onclick="mmFormatWrap(\'~~\',\'~~\')"><s>S</s></button>'
-  +'<button type="button" class="btn mm2-tool" aria-label="箇条書き" onclick="mmInsertList()">☰ リスト</button>'
-  +'<button type="button" class="btn mm2-tool" onclick="mmInsertCheck()">☑ チェック</button>'
+  +'<button type="button" class="mm2-tool" aria-label="太字" onclick="mmFormatWrap(\'**\',\'**\')"><b>B</b></button>'
+  +'<button type="button" class="mm2-tool" aria-label="斜体" onclick="mmFormatWrap(\'*\',\'*\')"><i>I</i></button>'
+  +'<button type="button" class="mm2-tool" aria-label="下線" onclick="mmFormatWrap(\'<u>\',\'</u>\')"><u>U</u></button>'
+  +'<button type="button" class="mm2-tool" aria-label="取り消し線" onclick="mmFormatWrap(\'~~\',\'~~\')"><s>S</s></button>'
+  +'<button type="button" class="mm2-tool" aria-label="箇条書き" onclick="mmInsertList()">☰ リスト</button>'
+  +'<button type="button" class="mm2-tool" onclick="mmInsertCheck()">☑ チェック</button>'
   +'</div>'
   /* v812: メモのフッターは編集画面でも固定して動かさない */
   +'<div class="mm2-foot mm2-edit-foot">'+mmNavHTML()+'</div>'
@@ -1317,11 +1314,10 @@ function mmEditSearchNext(){
 }
 function mmEditMenuHTML(){
  const x=ui.mmEdit||{};const id=x.id||"";
- const item=(label,fn,cls)=>'<button type="button" class="btn mm2-edit-menu-item '+(cls||"")+'" onclick="'+fn+'">'+label+'</button>';
+ const item=(icon,label,fn,cls)=>'<button type="button" class="btn mm2-edit-menu-item '+(cls||"")+'" onclick="'+fn+'"><span class="mm2-menu-label">'+label+'</span><span class="mm2-menu-icon" aria-hidden="true">'+icon+'</span></button>';
  const top=(icon,label,fn,on)=>'<button type="button" class="btn mm2-menu-top-item" aria-pressed="'+!!on+'" onclick="'+fn+'"><span aria-hidden="true">'+icon+'</span>'+label+'</button>';
  const recent=mmNotes().filter(n=>!n.deletedAt&&n.id!==id).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,5);
- return '<div class="mm-overlay mm2-menu" onclick="if(event.target===this){ui.mmEditMenu=false;ui.mmRecentOpen=false;render()}"><div class="mm-sheet mm-action-sheet mm2-edit-menu-sheet" role="menu" aria-label="メモのメニュー">'
-  +'<div class="app-sheet-head"><button type="button" class="btn sheet-close" onclick="ui.mmEditMenu=false;ui.mmRecentOpen=false;render()">閉じる</button><b>'+esc(x.title||"無題のメモ")+'</b></div>'
+ return '<div class="mm-overlay mm2-menu mm2-popover-wrap" onclick="if(event.target===this){ui.mmEditMenu=false;ui.mmRecentOpen=false;render()}"><div class="mm-sheet mm-action-sheet mm2-edit-menu-sheet mm2-popover" role="menu" aria-label="メモのメニュー">'
   +'<div class="mm2-menu-scroll">'
   +'<div class="mm2-menu-top3">'
   +top("📌",x.pinned?"ピン留め解除":"ピン留め","mmEditTogglePin()",x.pinned)
@@ -1329,28 +1325,28 @@ function mmEditMenuHTML(){
   +top("↗","共有","mmEditShare()",false)
   +'</div>'
   +'<div class="mm2-menu-group">'
-  +item("🕘 最近使ったメモ"+(ui.mmRecentOpen?" ⌄":" ›"),"ui.mmRecentOpen=!ui.mmRecentOpen;render()")
-  +(ui.mmRecentOpen?(recent.length?recent.map(n=>item("　"+esc(n.title||"無題のメモ"),"mmOpenRecent('"+n.id+"')","mm2-recent-item")).join(""):'<p class="muted mm2-menu-empty">最近使ったメモはまだありません。</p>'):"")
+  +item("🕘","最近使ったメモ"+(ui.mmRecentOpen?" ⌄":" ›"),"ui.mmRecentOpen=!ui.mmRecentOpen;render()")
+  +(ui.mmRecentOpen?(recent.length?recent.map(n=>item("›",esc(n.title||"無題のメモ"),"mmOpenRecent('"+n.id+"')","mm2-recent-item")).join(""):'<p class="muted mm2-menu-empty">最近使ったメモはまだありません。</p>'):"")
   +'</div>'
   +'<div class="mm2-menu-group">'
-  +item("📁 コピーと移動","mmEditCopyMove()")
+  +item("📁","コピーと移動","mmEditCopyMove()")
   /* v820: 不要項目は出さない */
-  +item("☑ チェックリストに変換","mmEditToChecklist()")
+  +item("☑","チェックリストに変換","mmEditToChecklist()")
   +'</div>'
   +'<div class="mm2-menu-group">'
   +'<div class="mm-sec">🎨 色</div><div class="mm2-color-row">'
   +["#30d158","#ff9500","#0062cc","#dc2626","#e8b34b","#5a5a5e",""].map(c=>'<button type="button" class="mm2-color-dot" aria-label="色'+(c||"なし")+'" style="background:'+(c||"transparent")+'" onclick="mmEditColor(\''+c+'\')">'+(c?"":"なし")+'</button>').join("")
   +'</div>'
-  +item(x.locked?"🔓 ロックを解除":"🔒 ロックを追加","mmEditToggleLock()")
+  +item(x.locked?"🔓":"🔒",x.locked?"ロックを解除":"ロックを追加","mmEditToggleLock()")
   +'</div>'
   +'<div class="mm2-menu-group">'
-  +item("📋 テキストをコピー","ui.mmEditMenu=false;mmCopyMemo();render()")
-  +item("⬇ ファイルとしてエクスポート","mmEditExport()")
+  +item("📋","テキストをコピー","ui.mmEditMenu=false;mmCopyMemo();render()")
+  +item("⬇","ファイルとしてエクスポート","mmEditExport()")
   /* v820: 不要項目は出さない */
-  +item("ℹ 詳細","ui.mmEditMenu=false;ui.mmRecentOpen=false;ui.mmEditDetail=true;render()")
+  +item("ℹ","詳細","ui.mmEditMenu=false;ui.mmRecentOpen=false;ui.mmEditDetail=true;render()")
   +'</div>'
   +'</div>'
-  +(id?item("🗑 ゴミ箱に移動","ui.mmEditMenu=false;ui.mmRecentOpen=false;mmDelete('"+id+"')","mm2-menu-delete"):"")
+  +(id?'<div class="mm2-menu-group mm2-menu-delete-card">'+item("🗑","ゴミ箱に移動","ui.mmEditMenu=false;ui.mmRecentOpen=false;mmDelete(\'"+id+"\')","mm2-menu-delete")+'</div>':"")
   +'</div></div>';
 }
 function mmOpenRecent(id){
