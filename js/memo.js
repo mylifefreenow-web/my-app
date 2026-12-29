@@ -807,7 +807,7 @@ function memoMenuHTML(){
    +'<button class="btn" onclick="saveRenameInline(\''+kind+"','"+id+'\')">保存</button></div>';
   if(!isF)h+='<div class="mm-sec">★ 重要度（♥お気に入りとは別）</div><div>'+starHTML("notes",id,item.stars)+"</div>";
   if(!isF)h+='<button class="btn" onclick="mmToggleFav(\''+id+'\');ui.memoMenu=null;render()">'+(mmFav(item)?"♥ お気に入りから外す":"♥ お気に入りに追加")+"</button>";
-  h+='<div class="mm-sec">🎨 色（背景まで反映）</div><div class="mm2-color-row">'
+  h+='<div class="mm-sec">🎨 '+(isF?"フォルダの色（なし＝自動の色）":"色（背景まで反映）")+'</div><div class="mm2-color-row">'
    +["#30d158","#ff9500","#0062cc","#dc2626","#e8b34b","#5a5a5e",""].map(c=>mmColorDotHTML(c,"setMemoColor('"+kind+"','"+id+"','"+c+"');ui.memoMenu=null;render()")).join("")+'</div>';
   h+='<button class="btn" onclick="toggleLockMemo(\''+kind+"','"+id+'\')">'
    +(locked?"ロックを解除":"ロックする")+"</button>";
@@ -1169,7 +1169,8 @@ function mmFolderRowHTML(f,showPath){
  const sub=subParts.length?'<small class="mm2-meta mm2-subfolder-meta">'+esc(subParts.join(" ・ "))+'</small>':"";
  return mmSwipeWrap("folder",f.id,'<button type="button" class="mm2-main" oncontextmenu="event.preventDefault();openMemoMenu(\'folder\',\''+f.id+'\')" aria-label="フォルダ「'+esc(f.name)+'」を開く（メモ'+c.total+'件'+(c.subFolders?'・中フォルダ'+c.subFolders+'個':'')+'）" onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}mmOpenFolder(\''+f.id+'\')">'+mmIcon(f)
   +'<span class="mm2-text"><span class="mm2-title-row"><b>'+mmHighlight(f.name)+'</b></span>'+sub+'</span>'
-  +'<span class="mm2-folder-count" aria-hidden="true">'+c.total+'</span><span class="mm2-chev" aria-hidden="true">›</span></button>',f.color);
+  +'<span class="mm2-folder-count" aria-hidden="true">'+c.total+'</span><span class="mm2-chev" aria-hidden="true">›</span></button>'
+  +'<button type="button" class="mm2-folder-open-btn" aria-label="フォルダ「'+esc(f.name)+'」の色・名前変更などのメニュー" onclick="openMemoMenu(\'folder\',\''+f.id+'\')">⋯</button>',f.color);
 }
 /* 62・63・66: 多い時は先頭だけ出して圧迫しない（全部見る／閉じる） */
 function mmLimitedSectionHTML(title,rowsArr,limit,openKey,empty){
@@ -1204,6 +1205,7 @@ function mmFolderExpandHTML(f,depth){
   +'<span class="mm2-text"><span class="mm2-title-row"><b>'+mmHighlight(f.name)+'</b></span>'
   +(c.subFolders?'<small class="mm2-meta mm2-subfolder-meta">📁 中フォルダ'+c.subFolders+'個</small>':"")+'</span>'
   +'<span class="mm2-folder-count" aria-hidden="true">'+c.total+'</span><span class="mm2-chev mm2-expand-chev" aria-hidden="true">'+(open?"▲":"▼")+'</span></button>'
+  +'<button type="button" class="mm2-folder-open-btn" aria-label="フォルダ「'+esc(f.name)+'」の色・名前変更などのメニュー" onclick="openMemoMenu(\'folder\',\''+f.id+'\')">⋯</button>'
   +'<button type="button" class="mm2-folder-open-btn" aria-label="フォルダ「'+esc(f.name)+'」のページを開く" onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}mmOpenFolder(\''+f.id+'\')">›</button>',f.color);
  if(!open)return head;
  const kids=folderChildren(f.id,"memo");
@@ -1315,7 +1317,8 @@ function mmSubHeadHTML(title){
 }
 function mmFolderListHTML(){
  const rows=aliveFolders("memo").map(f=>mmSwipeWrap("folder",f.id,'<button type="button" class="mm2-main" aria-label="フォルダ「'+esc(f.name)+'」を開く" onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}mmOpenFolder(\''+f.id+'\')">'+mmIcon(f)
-  +'<span class="mm2-text"><span class="mm2-title-row"><b>'+esc(folderPath(f.id))+'</b></span><small class="mm2-meta">'+esc(mmFolderMeta(f,false))+'</small></span></button>'));
+  +'<span class="mm2-text"><span class="mm2-title-row"><b>'+esc(folderPath(f.id))+'</b></span><small class="mm2-meta">'+esc(mmFolderMeta(f,false))+'</small></span></button>'
+  +'<button type="button" class="mm2-folder-open-btn" aria-label="フォルダ「'+esc(f.name)+'」の色・名前変更などのメニュー" onclick="openMemoMenu(\'folder\',\''+f.id+'\')">⋯</button>'));
  return mmPageHTML(mmLimitedSectionHTML("フォルダ",rows,10,"mmFolderListOpen","フォルダがありません。")
   ,mmSubHeadHTML("フォルダ"))+(ui.memoMenu?memoMenuHTML():"")+(ui.memoListMenu?memoListMenuHTML():"")+(ui.mmFolderRename?mmFolderRenameHTML():"");
 }
@@ -1393,7 +1396,7 @@ function mmSettingsHTML(){
  let h='<h3 class="mm2-sec">環境設定</h3><div class="mm2-card"><div class="mm2-empty-box">'
   +pulldownHTML("文字の大きさ",normalizeFontScale(data.display&&data.display.fontScale),FONT_SCALE_OPTIONS,"setFontScale(this.value)")
   +'<label class="field"><span>背景色（外観テーマ）</span><select onchange="setBgTheme(this.value)">'+BG_THEMES.map(([id,name])=>'<option value="'+id+'"'+(bgTheme()===id?" selected":"")+">"+name+"</option>").join("")+"</select></label>"
-  +'<div class="switchrow"><label class="switch"><input type="checkbox" '+((!data.display||data.display.autoNightDark!==false)?"checked":"")+' onchange="setAutoNightDark(this.checked)"><span class="track"></span></label><span>夜の表示（22時〜朝6時は自動で暗くする）</span></div>'
+  /* v891: 夜の表示はMY LIFE本体設定にあるため、メモ帳設定からは削除（重複） */
   +'</div></div>';
  h+='<h3 class="mm2-sec">保存</h3><div class="mm2-card"><div class="mm2-empty-box">'
   +'<div class="switchrow"><label class="switch"><input type="checkbox" '+(mmAutosaveOn()?"checked":"")+' onchange="setMmAutosave(this.checked)"><span class="track"></span></label><span>自動保存（タイトル・本文。OFFの時は完了で保存）</span></div>'
@@ -1668,15 +1671,25 @@ function mmEditSearchNext(){
  const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);window._mmSavedRange=r.cloneRange();
 }
 /* v838: 分類は…メニューのカード群に置く（本文下にくっつけない・他画面と共通の置き場所） */
+/* v891: 分類（フォルダ・タグ・ピン・重要度）は変えた瞬間に編集中データへ同期する。
+   …メニューを閉じると再描画で選択欄が消え、未同期の値は旧値に戻っていた（重要度が0に戻る原因） */
+function mmSyncClassify(){
+ if(!ui.mmEdit)return;
+ const fo=document.getElementById("mm-folder"),tg=document.getElementById("mm-tags"),pn=document.getElementById("mm-pin"),st=document.getElementById("mm-stars");
+ if(fo)ui.mmEdit.folderId=fo.value;
+ if(tg)ui.mmEdit.tags=mmParseTags(tg.value);
+ if(pn)ui.mmEdit.pinned=!!pn.checked;
+ if(st)ui.mmEdit.stars=Math.max(0,Math.min(5,Number(st.value)||0));
+}
 function mmClassifyHTML(x){
  const opts='<option value="">なし</option>'+aliveFolders("memo").map(f=>'<option value="'+f.id+'"'+((x.folderId||"")===f.id?" selected":"")+'>'+esc(folderPath(f.id))+'</option>').join("");
  return '<div class="mm2-menu-group mm2-classify-group"><div class="mm-sec">📁 フォルダ・タグ・お気に入り</div><div class="mm2-classify-card">'
-  +'<label class="vault-field"><span>フォルダ</span><select id="mm-folder" onchange="mmSyncEditFolderLabel(this.value);mmAutosave()">'+opts+'</select></label>'
+  +'<label class="vault-field"><span>フォルダ</span><select id="mm-folder" onchange="mmSyncClassify();mmSyncEditFolderLabel(this.value);mmAutosave()">'+opts+'</select></label>'
   +'<button type="button" class="btn add-row-btn mm2-new-folder" onclick="mmAddFolder(true)">📁 フォルダを作成して選ぶ</button>'
-  +'<label class="vault-field"><span>タグ</span><input id="mm-tags" placeholder="スペースかカンマ区切り（空白入りは「買い物 メモ」）" value="'+esc(mmFormatTags(x.tags))+'" oninput="mmAutosave()"></label>'
+  +'<label class="vault-field"><span>タグ</span><input id="mm-tags" placeholder="スペースかカンマ区切り（空白入りは「買い物 メモ」）" value="'+esc(mmFormatTags(x.tags))+'" oninput="mmSyncClassify();mmAutosave()"></label>'
   +'<label class="vault-row"><span class="grow">♥ お気に入り（お気に入りタブに集まる）</span><input type="checkbox" id="mm-fav"'+(mmFavLive(x)?" checked":"")+' onchange="mmSyncFav(this.checked);mmAutosave()"></label>'
-  +'<label class="vault-row"><span class="grow">📌 ピン留め（概要の上に固定）</span><input type="checkbox" id="mm-pin"'+(x.pinned?" checked":"")+' onchange="mmAutosave()"></label>'
-  +'<label class="vault-field"><span>★ 重要度（♥お気に入りとは別）</span><select id="mm-stars" onchange="mmAutosave()">'
+  +'<label class="vault-row"><span class="grow">📌 ピン留め（概要の上に固定）</span><input type="checkbox" id="mm-pin"'+(x.pinned?" checked":"")+' onchange="mmSyncClassify();mmAutosave()"></label>'
+  +'<label class="vault-field"><span>★ 重要度（♥お気に入りとは別）</span><select id="mm-stars" onchange="mmSyncClassify();mmAutosave()">'
   +[0,1,2,3,4,5].map(v=>'<option value="'+v+'"'+(((x.stars||0)===v)?" selected":"")+'>'+(v?"★".repeat(v)+"（"+v+"／5）":"★なし（0／5）")+'</option>').join("")+'</select></label>'
   +'</div></div>';
 }
@@ -1685,7 +1698,7 @@ function mmEditMenuHTML(){
  const item=(icon,label,fn,cls)=>'<button type="button" class="btn mm2-edit-menu-item '+(cls||"")+'" onclick="'+fn+'"><span class="mm2-menu-label">'+label+'</span><span class="mm2-menu-icon" aria-hidden="true">'+icon+'</span></button>';
  const top=(icon,label,fn,on)=>'<button type="button" class="btn mm2-menu-top-item" aria-pressed="'+!!on+'" onclick="'+fn+'"><span class="mm2-menu-top-icon" aria-hidden="true">'+icon+'</span><span class="mm2-menu-top-label">'+label+'</span></button>';
  const recent=mmNotes().filter(n=>!n.deletedAt&&n.id!==id).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,5);
- return '<div class="mm-overlay mm2-menu mm2-popover-wrap" onclick="if(event.target===this){ui.mmEditMenu=false;ui.mmRecentOpen=false;render()}"><div class="mm-sheet mm-action-sheet mm2-edit-menu-sheet mm2-popover" role="menu" aria-label="メモのメニュー">'
+ return '<div class="mm-overlay mm2-menu mm2-popover-wrap" onclick="if(event.target===this){mmSyncFormOnly();ui.mmEditMenu=false;ui.mmRecentOpen=false;render()}"><div class="mm-sheet mm-action-sheet mm2-edit-menu-sheet mm2-popover" role="menu" aria-label="メモのメニュー">'
   +'<div class="mm2-menu-scroll">'
   +'<div class="mm2-menu-top3">'
   +top("📌",x.pinned?"ピン留め解除":"ピン留め","mmEditTogglePin()",x.pinned)

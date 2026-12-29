@@ -1943,6 +1943,13 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v890: チュートリアル削除判定（本体・設定・案内・監査対象から外れていること） */
   if(typeof TUTORIAL_STAGES!=="undefined"||typeof TUTORIAL_GROUPS!=="undefined"||typeof tutorialSettingsHTML!=="undefined"||typeof tutorialBannerHTML!=="undefined"||typeof tutorialClearHTML!=="undefined"||typeof goTutorialStage!=="undefined"||typeof autoStages!=="undefined"||typeof markStage!=="undefined"||typeof markStageSave!=="undefined"||typeof auditTutorialCheck!=="undefined"||typeof auditFlowCheck!=="function"||AUDIT_CRITERIA.counts.flow!==17||String(appHeadHTML).includes('tutorial'+'Banner')||String(render).includes('tutorial'+'Popup')||__cssFlat.includes('.tutorial-'+'popup')||__cssFlat.includes('.tutorial-'+'link'))
    fails.push('チュートリアル削除 v890判定: 本体／設定／案内／監査対象の削除が揃っていない作り');
+  /* v891: 5件修正判定（左合わせ・カレンダー年月・メモ夜設定削除・フォルダ色入口・重要度保存） */
+  if(!String(calendarHTML).includes('String(y).slice(-2)')||String(mmSettingsHTML).includes('夜の表示（22時')
+   ||typeof mmSyncClassify!=="function"||!String(mmClassifyHTML).includes('mmSyncClassify()')
+   ||!String(mmFolderExpandHTML).includes('色・名前変更などのメニュー')
+   ||!__cssFlat.includes('.sched-full.sched-repeat-acc.switchrow{padding-left:13px}')
+   ||!__cssFlat.includes('.month-label{flex:1;display:flex;flex-direction:column'))
+   fails.push('5件修正 v891判定: 左合わせ／カレンダー年月／メモ夜設定削除／フォルダ色入口／重要度保存が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

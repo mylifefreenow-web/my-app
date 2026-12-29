@@ -81,7 +81,9 @@ function calendarHTML(selDate,cal){
  const month=(cal&&cal.month)||ui.calMonth,moveFn=(cal&&cal.move)||"moveCal",pickFn=(cal&&cal.pick)||"pickSchedDate",maxDate=(cal&&cal.max)||"",compact=!!(cal&&cal.compact);
  const[y,m]=month.split("-").map(Number);
  const first=new Date(y,m-1,1),last=new Date(y,m,0).getDate();
- let h=compact?'<div class="cal-nav"><button type="button" class="cal-nav-btn" onclick="'+moveFn+'(-1)">◀ 前の月</button><b class="month-label">'+y+"年"+m+'月</b><button type="button" class="cal-nav-btn" onclick="'+moveFn+'(1)">次の月 ▶</button></div>':'<div class="btns align-center"><button type="button" class="btn" onclick="'+moveFn+'(-1)">◀ 前の月</button><b class="month-label">'+y+"年"+m+'月</b><button type="button" class="btn" onclick="'+moveFn+'(1)">次の月 ▶</button></div>';
+ /* v891: 年月は2桁年を上・月を下に積む（2026年12月だと前後ボタンに被って切れたため） */
+ const ymLabel='<b class="month-label" aria-label="'+y+'年'+m+'月"><span aria-hidden="true">'+String(y).slice(-2)+'</span><span aria-hidden="true">'+m+'月</span></b>';
+ let h=compact?'<div class="cal-nav"><button type="button" class="cal-nav-btn" onclick="'+moveFn+'(-1)">◀ 前の月</button>'+ymLabel+'<button type="button" class="cal-nav-btn" onclick="'+moveFn+'(1)">次の月 ▶</button></div>':'<div class="btns align-center"><button type="button" class="btn" onclick="'+moveFn+'(-1)">◀ 前の月</button>'+ymLabel+'<button type="button" class="btn" onclick="'+moveFn+'(1)">次の月 ▶</button></div>';
  h+='<div class="cal">'+[...DOW].map((d,i)=>'<span class="dow '+(i===0?"sun":i===6?"sat":"")+'">'+d+"</span>").join("");
  for(let i=0;i<first.getDay();i++)h+="<span></span>";
  for(let d=1;d<=last;d++){
@@ -173,7 +175,7 @@ function schedFormHTML(){
  }
  if(ui.schedCalOpen)h+='<div class="field"><span>'+(target==="end"?"終了日を変更":"開始日を変更")+'（タップで選択）</span>'+calendarHTML(target==="end"?f.endDate:f.date)+"</div>";
  const repeatName={none:"繰り返さない",daily:"毎日",weekdays:"平日のみ",weekly:"毎週",biweekly:"2週間ごと",fourweekly:"4週間ごと",monthly:"毎月",yearly:"毎年"}[f.repeat]||f.repeat;
- h+='<details class="acc card-outline" '+((ui.schedRepeatOpen||f.repeat!=="none"||f.skipHolidays)?"open":"")+' ontoggle="ui.schedRepeatOpen=this.open"><summary><span id="sched-repeat-summary">繰り返し：'+repeatName+(f.skipHolidays?"・祭日は表示しない":"")+'</span></summary><div class="inner">'
+ h+='<details class="acc card-outline sched-repeat-acc" '+((ui.schedRepeatOpen||f.repeat!=="none"||f.skipHolidays)?"open":"")+' ontoggle="ui.schedRepeatOpen=this.open"><summary><span id="sched-repeat-summary">繰り返し：'+repeatName+(f.skipHolidays?"・祭日は表示しない":"")+'</span></summary><div class="inner">'
   +'<select onchange="setSchedRepeat(this.value,this)">'
   +[["none","繰り返さない"],["daily","毎日"],["weekdays","平日のみ"],["weekly","毎週"],["biweekly","2週間ごと"],["fourweekly","4週間ごと"],["monthly","毎月"],["yearly","毎年"]].map(([id,name])=>'<option value="'+id+'"'+(f.repeat===id?" selected":"")+">"+name+"</option>").join("")+"</select>"
   +'<div class="switchrow"><label class="switch"><input type="checkbox" '+(f.skipHolidays?"checked":"")+' onchange="setSkipHolidays(this)"><span class="track"></span></label>'
