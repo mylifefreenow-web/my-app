@@ -262,6 +262,8 @@ function auditStaticCheck(text){
   fails.push("メモ帳 v833判定: OCRの入口・日本語英数字・元画像破棄・確認後反映の指定が欠けている");
  if(__memoSeg.includes("mm2-menu-"+"settings")||__memoSeg.includes("mm2-menu-delete-"+"card")||!__memoSeg.includes("mm2-detail-onepage")||!__cssFlat.includes(".mm2-detail-onepage{width:min(420px")||!__cssFlat.includes("max-height:none;overflow:hidden")||!__memoSeg.includes("function mmFavLive(")||!__memoSeg.includes("mmFavBadgeHTML(x")||!__memoSeg.includes("mmSyncFav(this.checked)")||!__cssFlat.includes(".mm2-fav-badge.is-on{color:var(--pal-d70015)}"))
   fails.push("メモ帳 v834判定: ゴミ箱の別カード分離・メモメニュー設定・詳細の分断が残っている");
+ if(__memoSeg.includes("function mmNote"+"Icon")||__memoSeg.includes("mmNote"+"Icon(x)")||__memoSeg.includes("M4 6h16"))
+  fails.push("メモ帳 v835判定: 一覧左の色付き4本線が残っている");
  if(__memoSeg&&/\bprompt\s*\(/.test(__memoSeg))
   fails.push("メモ帳 フォルダ作成等にpromptが残っている（シート入力にすること）");
  if(__memoSeg&&!(__memoSeg.includes("folderCreateSheetHTML")&&__memoSeg.includes("folder-create-name")))

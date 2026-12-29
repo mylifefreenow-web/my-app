@@ -1799,6 +1799,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v834: メモメニュー整理（ゴミ箱は直前カード統合・設定はメインのみ・詳細1ページ固定・類似共通） */
   if(String(mmEditMenuHTML).includes('mm2-menu-settings')||String(mmEditMenuHTML).includes('mm2-menu-delete-card')||String(mmEditMenuHTML).indexOf('詳細')>String(mmEditMenuHTML).indexOf('ゴミ箱に移動')||!String(mmEditDetailHTML).includes('mm2-detail-onepage')||!__cssFlat.includes('.mm2-menu.mm-sheet.mm2-detail-onepage{width:min(420px,calc(100vw-24px));max-height:none;overflow:hidden')||String(memoMenuHTML).includes('mm2-menu-settings')||String(memoMenuHTML).includes('mm2-menu-delete-card')||!String(memoMenuHTML).includes('メモを削除（ゴミ箱へ）')||!String(mmEditHTML).includes('mmFavBadgeHTML(x')||typeof mmFavLive!=='function'||typeof mmSyncFav!=='function'||!String(mmEditDetailHTML).includes('mmFavLive(x)')||!String(noteEditorHTML).includes('mmFavBadgeHTML(n')||!__cssFlat.includes('.mm2-fav-badge.is-on{color:var(--pal-d70015)}'))
    fails.push('メモ帳 v834判定: ゴミ箱の別カード分離・メモメニュー設定・詳細の分断が残っている');
+  /* v835: メモ一覧左の色付き4本線削除判定 */
+  if(typeof mmNoteIcon!=="undefined"||String(mmRowHTML).includes('mmNoteIcon')||String(mmTrashHTML).includes('mmNoteIcon')||String(mmRowHTML).includes('M4 6'+'h16'))
+   fails.push('メモ帳 v835判定: 一覧左の色付き4本線が残っている');
   /* v822: 専用設定ページ左揃え判定（共通ボタンの中央寄せが残らない） */
   if(!__cssFlat.includes('.mm2-edit-menu-item{width:100%;min-height:52px;justify-content:flex-start;text-align:left}')||!__cssFlat.includes('.mm2-settings.btn{justify-content:flex-start;text-align:left}')||!String(mmSettingsHTML).includes('mm2-settings'))
    fails.push('メモ帳 設定左揃え判定: 専用設定ページの項目が左揃えでない作り');

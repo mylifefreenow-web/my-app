@@ -799,11 +799,7 @@ function mmIcon(folder){
  /* v810 Folino: 四角い塗りアイコンをやめ、色付きの線だけフォルダに */
  return '<span class="mm2-emoji mm2-line-icon '+mmLineCls(String((f&&f.id)||"")+name)+'"'+(f&&f.color?' style="color:'+esc(f.color)+'"':"")+' aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>';
 }
-function mmNoteIcon(x){
- /* v810 Folino: メモは色付きの横線アイコン（画像なし） */
- const key=x?String(x.id||"")+String(x.title||""):"memo";
- return '<span class="mm2-emoji mm2-line-icon '+mmLineCls(key)+'"'+(x&&x.color?' style="color:'+esc(x.color)+'"':"")+' aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 10h16M4 14h16M4 18h9"/></svg></span>';
-}
+/* v835: メモ一覧左の色付き4本線は削除（タイトルを左端から出す。フォルダの絵は残す） */
 /* 61・69・70: 📌ピン留め（概要の上に固定）／♥お気に入り（お気に入りタブ）／★重要度（0〜5）は別物。
    お気に入りは fav だけを見る。旧データは今お気に入りに出ている分を fav へ移して消さない */
 function mmFav(n){if(!n)return false;return n.fav!==undefined?!!n.fav:!!(n.pinned||(n.stars||0)>=4)}
@@ -980,8 +976,7 @@ function mmRowHTML(x,showPath){
  /* v815: 本文プレビューは出さない（書いて保存して削除がメイン）。フォルダ名・タグだけ残す */
  const metaSub=[showPath&&f?"📁 "+folderPath(x.folderId):"",(x.tags||[]).map(t=>"#"+t).join(" ")].filter(Boolean).join(" ・");
  const selBox=ui.mmSelect?'<label class="mm2-sel"><input type="checkbox" aria-label="メモ「'+esc(x.title||"無題のメモ")+'」を選ぶ" '+((ui.mmSel&&ui.mmSel[x.id])?"checked":"")+' onchange="mmToggleSel(\''+x.id+'\')"></label>':"";
- return mmSwipeWrap("note",x.id,selBox+'<button type="button" class="mm2-main" aria-label="メモ「'+esc(x.title||"無題のメモ")+'」を開く" onclick="if(ui.mmSelect){mmToggleSel(\''+x.id+'\');return}if(ui._rowSwipeAt&&Date.now()-ui._rowSwipeAt<700)return;if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}mmEdit(\''+x.id+'\')">'+mmNoteIcon(x)
-  +'<span class="mm2-text"><span class="mm2-title-row"><b>'+mmHighlight(x.title||"無題のメモ")+'</b>'
+ return mmSwipeWrap("note",x.id,selBox+'<button type="button" class="mm2-main" aria-label="メモ「'+esc(x.title||"無題のメモ")+'」を開く" onclick="if(ui.mmSelect){mmToggleSel(\''+x.id+'\');return}if(ui._rowSwipeAt&&Date.now()-ui._rowSwipeAt<700)return;if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}mmEdit(\''+x.id+'\')"><span class="mm2-text"><span class="mm2-title-row"><b>'+mmHighlight(x.title||"無題のメモ")+'</b>'
   +(x.pinned?'<span class="mm2-badge mm2-badge-pin" role="img" aria-label="ピン留め" title="📌 ピン留め（概要の上に固定）">📌</span>':"")
   +(mmFav(x)?'<span class="mm2-badge mm2-badge-fav" role="img" aria-label="お気に入り" title="♥ お気に入り（お気に入りタブに集まる）">♥</span>':"")
   +((x.stars||0)>0?'<span class="mm2-badge mm2-badge-stars" role="img" aria-label="重要度 '+(x.stars||0)+'／5" title="★ 重要度 '+(x.stars||0)+'／5（お気に入りとは別）">★'+(x.stars||0)+'</span>':"")+'</span>'
@@ -1163,8 +1158,7 @@ function mmTrashHTML(){
   +'<div class="mm2-trash-actions"><button type="button" class="btn mm2-trash-btn mm2-restore-btn" aria-label="フォルダ「'+esc(f.name)+'」をゴミ箱から戻す" onclick="restoreMemoItem(\'folder\',\''+f.id+'\')">↩ 戻す</button>'
   +'<button type="button" class="btn mm2-trash-btn mm2-purge-btn" aria-label="フォルダ「'+esc(f.name)+'」を完全に削除する（戻せません）" onclick="purgeMemoItem(\'folder\',\''+f.id+'\')">完全削除（戻せません）</button></div></div>'}).join("");
  const trash=mmTrashNotes().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
- const rows=trash.map(x=>'<div class="mm2-trash-item"><div class="mm2-row"><label class="mm2-sel"><input type="checkbox" aria-label="メモ「'+esc(x.title||"無題のメモ")+'」を完全削除の対象に選ぶ" '+((ui.mmTrashSel&&ui.mmTrashSel["note:"+x.id])?"checked":"")+' onchange="mmTrashToggleSel(\'note:'+x.id+'\',this.checked)"></label><button type="button" class="mm2-main" aria-expanded="'+(ui.mmTrashView===x.id)+'" aria-label="ゴミ箱のメモ「'+esc(x.title||"無題のメモ")+'」の中身を'+(ui.mmTrashView===x.id?"閉じる":"開く")+'" onclick="mmTrashOpen(\''+x.id+'\')">'+mmNoteIcon(x)
-  +'<span class="mm2-text"><span class="mm2-title-row"><b>'+esc(x.title||"無題のメモ")+'</b></span></span><span class="mm2-chev">'+(ui.mmTrashView===x.id?"⌄":"›")+'</span></button></div>'
+ const rows=trash.map(x=>'<div class="mm2-trash-item"><div class="mm2-row"><label class="mm2-sel"><input type="checkbox" aria-label="メモ「'+esc(x.title||"無題のメモ")+'」を完全削除の対象に選ぶ" '+((ui.mmTrashSel&&ui.mmTrashSel["note:"+x.id])?"checked":"")+' onchange="mmTrashToggleSel(\'note:'+x.id+'\',this.checked)"></label><button type="button" class="mm2-main" aria-expanded="'+(ui.mmTrashView===x.id)+'" aria-label="ゴミ箱のメモ「'+esc(x.title||"無題のメモ")+'」の中身を'+(ui.mmTrashView===x.id?"閉じる":"開く")+'" onclick="mmTrashOpen(\''+x.id+'\')"><span class="mm2-text"><span class="mm2-title-row"><b>'+esc(x.title||"無題のメモ")+'</b></span></span><span class="mm2-chev">'+(ui.mmTrashView===x.id?"⌄":"›")+'</span></button></div>'
   +mmTrashDetailHTML(x)
   /* 82: 完全削除は赤地・白文字で、戻すと色ではっきり分ける */
   +'<div class="mm2-trash-actions"><button type="button" class="btn mm2-trash-btn mm2-restore-btn" aria-label="メモ「'+esc(x.title||"無題のメモ")+'」をゴミ箱から戻す" onclick="mmRestore(\''+x.id+'\')">↩ 戻す</button>'
