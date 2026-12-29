@@ -217,6 +217,8 @@ function auditStaticCheck(text){
   fails.push("メモ帳 編集左ずれ判定: 中央寄せ変形が残っている");
  if(!__cssFlat.includes(".mm2-create-dock{position:relative;flex:none")||!__cssFlat.includes(".mm2-menu-delete{position:sticky;bottom:0")||!text.includes("mm2-meta-sub"))
   fails.push("メモ帳 v814判定: ＋重なり・編集メニュー見切れ・プレビューの指定が欠けている");
+ if(!__cssFlat.includes(".mm2-create-item{width:100%;min-height:52px;display:flex;align-items:center;justify-content:flex-start"))
+  fails.push("メモ帳 v815判定: 作成メニューの左揃え指定が欠けている");
  if(__cssFlat.includes("content-visibility"))
   fails.push("メモ帳 一覧不可視判定: content-visibilityが残っている（行が空白になるため禁止）");
  if(text.includes('(!ui.memoView||ui.memoView==='+'"edit")'))

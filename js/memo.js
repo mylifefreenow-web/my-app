@@ -816,8 +816,7 @@ function mmSwipeWrap(kind,id,inner){
 }
 function mmRowHTML(x,showPath){
  const f=x.folderId?byId(data.folders,x.folderId):null;
- const preview=(x.body||"").replace(/\s+/g," ").trim().slice(0,60);
- const metaMain=preview||(x.updatedAt?"更新 "+mmDateLabel(x.updatedAt):"");
+ /* v815: 本文プレビューは出さない（書いて保存して削除がメイン）。フォルダ名・タグだけ残す */
  const metaSub=[showPath&&f?"📁 "+folderPath(x.folderId):"",(x.tags||[]).map(t=>"#"+t).join(" ")].filter(Boolean).join(" ・");
  const selBox=ui.mmSelect?'<label class="mm2-sel"><input type="checkbox" aria-label="メモ「'+esc(x.title||"無題のメモ")+'」を選ぶ" '+((ui.mmSel&&ui.mmSel[x.id])?"checked":"")+' onchange="mmToggleSel(\''+x.id+'\')"></label>':"";
  return mmSwipeWrap("note",x.id,selBox+'<button type="button" class="mm2-main" aria-label="メモ「'+esc(x.title||"無題のメモ")+'」を開く" onclick="if(ui.mmSelect){mmToggleSel(\''+x.id+'\');return}if(ui._rowSwipeAt&&Date.now()-ui._rowSwipeAt<700)return;if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}mmEdit(\''+x.id+'\')">'+mmNoteIcon(x)
@@ -825,7 +824,7 @@ function mmRowHTML(x,showPath){
   +(x.pinned?'<span class="mm2-badge mm2-badge-pin" role="img" aria-label="ピン留め" title="📌 ピン留め（概要の上に固定）">📌</span>':"")
   +(mmFav(x)?'<span class="mm2-badge mm2-badge-fav" role="img" aria-label="お気に入り" title="♥ お気に入り（お気に入りタブに集まる）">♥</span>':"")
   +((x.stars||0)>0?'<span class="mm2-badge mm2-badge-stars" role="img" aria-label="重要度 '+(x.stars||0)+'／5" title="★ 重要度 '+(x.stars||0)+'／5（お気に入りとは別）">★'+(x.stars||0)+'</span>':"")+'</span>'
-  +'<small class="mm2-meta">'+mmHighlight(metaMain)+'</small>'+(metaSub?'<small class="mm2-meta mm2-meta-sub">'+mmHighlight(metaSub)+'</small>':"")+'</span></button>'
+  +(metaSub?'<small class="mm2-meta mm2-meta-sub">'+mmHighlight(metaSub)+'</small>':"")+'</span></button>'
   +'<button type="button" class="vault-link mm2-more" aria-label="メモ「'+esc(x.title||"無題のメモ")+'」のメニュー" onclick="openMemoMenu(\'note\',\''+x.id+'\')">…</button>');
 }
 /* 64: 件数は直下だけでなく中フォルダの中身まで含めて出す */
@@ -982,7 +981,7 @@ function mmTrashHTML(){
   +'<button type="button" class="btn mm2-trash-btn mm2-purge-btn" aria-label="フォルダ「'+esc(f.name)+'」を完全に削除する（戻せません）" onclick="purgeMemoItem(\'folder\',\''+f.id+'\')">完全削除（戻せません）</button></div></div>'}).join("");
  const trash=mmTrashNotes().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
  const rows=trash.map(x=>'<div class="mm2-trash-item"><div class="mm2-row"><button type="button" class="mm2-main" aria-expanded="'+(ui.mmTrashView===x.id)+'" aria-label="ゴミ箱のメモ「'+esc(x.title||"無題のメモ")+'」の中身を'+(ui.mmTrashView===x.id?"閉じる":"開く")+'" onclick="mmTrashOpen(\''+x.id+'\')">'+mmNoteIcon(x)
-  +'<span class="mm2-text"><span class="mm2-title-row"><b>'+esc(x.title||"無題のメモ")+'</b></span><small class="mm2-meta">'+esc((x.body||"").replace(/\s+/g," ").slice(0,60))+'</small></span><span class="mm2-chev">'+(ui.mmTrashView===x.id?"⌄":"›")+'</span></button></div>'
+  +'<span class="mm2-text"><span class="mm2-title-row"><b>'+esc(x.title||"無題のメモ")+'</b></span></span><span class="mm2-chev">'+(ui.mmTrashView===x.id?"⌄":"›")+'</span></button></div>'
   +mmTrashDetailHTML(x)
   /* 82: 完全削除は赤地・白文字で、戻すと色ではっきり分ける */
   +'<div class="mm2-trash-actions"><button type="button" class="btn mm2-trash-btn mm2-restore-btn" aria-label="メモ「'+esc(x.title||"無題のメモ")+'」をゴミ箱から戻す" onclick="mmRestore(\''+x.id+'\')">↩ 戻す</button>'

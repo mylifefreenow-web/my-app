@@ -1718,6 +1718,11 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    fails.push('メモ帳 編集メニュー判定: ゴミ箱に移動が下部で見切れる作り');
   if(!String(mmRowHTML).includes('mm2-meta-sub'))
    fails.push('メモ帳 プレビュー判定: フォルダ名が省略で消える作り');
+  /* v815: 作成メニュー左揃え・本文プレビューなし判定 */
+  if(!__cssFlat.includes('.mm2-create-item{width:100%;min-height:52px;display:flex;align-items:center;justify-content:flex-start'))
+   fails.push('メモ帳 作成メニュー判定: フォルダ/チェックリスト/テキストが左揃えでない作り');
+  if(String(mmRowHTML).includes('preview')||String(mmRowHTML).includes('metaMain'))
+   fails.push('メモ帳 プレビュー判定: 一覧に本文プレビューが残っている作り');
   if(__cssFlat.includes('content-visibility'))
    fails.push('メモ帳 一覧不可視判定: content-visibilityが残っている（行が空白になるため禁止）');
   if(!/\.mm2-edit\{[^}]*width:min\(520px,100%\)/.test(__cssFlat))
