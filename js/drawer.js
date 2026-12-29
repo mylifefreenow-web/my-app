@@ -237,7 +237,7 @@ function render(){applyPresetSet617();
   const badge=id==="memotodo"?bd.todo:bd[id];
   return '<button data-tab="'+id+'" class="dock-btn '+(cls||"")+(active?" on":"")+'" onclick="go(\''+id+'\')"><span class="ico">'+icon+"</span>"+name+badgeHTML(badge)+"</button>";
  };
- const _presetDockHTML=(function(){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(a&&a.slotA){return ["A","B","C","D"].map(function(L){return '<button class="dock-btn'+(a.active==="slot"+L?" on":"")+'" onclick="presetDockTap(\''+L+'\')" oncontextmenu="event.preventDefault();ui.presetList=true;render();return false"><span class="ico">⇄</span>'+((a.names&&a.names[L])||({A:"Main",B:"Record",C:"Money",D:"予備"}[L]))+"</button>"}).join("")}}catch(e){}return ""})();const _dockHTML=dockTabs().map(id=>{const o=dockItem(id);
+ const _presetDockHTML=(function(){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(a&&a.slotA){return ["A","B","C","D"].map(function(L){return '<button class="dock-btn'+(a.active==="slot"+L?" on":"")+'" onclick="presetDockTap(\''+L+'\')"><span class="ico">⇄</span>'+((a.names&&a.names[L])||({A:"Main",B:"Record",C:"Money",D:"予備"}[L]))+"</button>"}).join("")}}catch(e){}return ""})();const _dockHTML=dockTabs().map(id=>{const o=dockItem(id);
   const active=id==="quickadd"?ui.quickAdd:id==="homebtn"?tab==="home":tab===id;
   const act=id==="quickadd"?"ui.quickAdd=true;render()":"go('"+(id==="homebtn"?"home":id)+"')";
   if(id==="homebtn")return '<button class="home-circle-btn" onclick="homeRipple(event);'+act+'" aria-label="ホーム"><span class="home-circle-ring"></span></button>';
@@ -249,7 +249,7 @@ function render(){applyPresetSet617();
  if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
  const prevExSheet=appEl&&appEl.querySelector?appEl.querySelector(".app-sheet.ex-sheet"):null;
  const prevExScroll=prevExSheet?prevExSheet.scrollTop:null;
- try{$("app").innerHTML=warn+(ui.dupCheck?dupCheckHTML():"")+(typeof tutorialClearHTML==="function"?tutorialClearHTML():"")+(ui.tutorialPopup?'<div class="tutorial-popup" onclick="ui.tutorialPopup=null;render()">チュートリアル成功！<br><small>'+esc(ui.tutorialPopup)+'</small></div>':"")+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"")+(ui.folderCreate?folderCreateSheetHTML():"")+(ui.presetList?presetListHTML():"")+quickAddHTML()+(ui.imgView?imageViewerHTML():"");
+ try{$("app").innerHTML=warn+(ui.dupCheck?dupCheckHTML():"")+(typeof tutorialClearHTML==="function"?tutorialClearHTML():"")+(ui.tutorialPopup?'<div class="tutorial-popup" onclick="ui.tutorialPopup=null;render()">チュートリアル成功！<br><small>'+esc(ui.tutorialPopup)+'</small></div>':"")+(views[tab]||views.home)()+(ui.weightForm?weightSheetHTML():"")+(ui.lpMenu?lpMenuHTML():"")+(ui.folderCreate?folderCreateSheetHTML():"")+quickAddHTML()+(ui.imgView?imageViewerHTML():"");
   if(prevExScroll!==null&&appEl.querySelector){const ns=appEl.querySelector(".app-sheet.ex-sheet");if(ns){ns.scrollTop=prevExScroll;ns.scrollLeft=0}}}
  catch(err){$("app").innerHTML=warn+'<div class="card"><h2 class="h2">⚠️ 表示エラー</h2><p class="muted">'+esc(err&&err.message||err)+'</p><button type="button" class="btn primary full" onclick="go(\'home\')">ホームへ戻る</button></div>'}
  if(typeof window!=="undefined"&&window.scrollX)window.scrollTo(0,window.scrollY||0);
@@ -607,12 +607,13 @@ function timelineDayTap(date){
 
 
 function applyPresetSet617(){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(a&&a._set768)return;if(!a)a={active:"slotA"};a.iconsA=["日付・時刻","水","NOW","今日の進み具合","天気","朝の確認リスト","一言"];a.iconsB=["予定","食事","運動","メモ帳","連絡帳"];a.iconsC=["お金","簡易家計簿","小口現金"];a.iconsD=["傾向と対策","設定","パスワード"];a.slotA="focus";a.slotB="icons";a.slotC="record";a.slotD="simple";a.names={A:"Main",B:"Record",C:"Money",D:"予備"};delete a.iconsE;delete a.slotE;if(!["slotA","slotB","slotC","slotD"].includes(a.active))a.active="slotA";a._set617=1;a._set654=1;a._set704=1;a._set768=1;localStorage.setItem("mylife-arrange-lab",JSON.stringify(a))}catch(e){}}
-function closePresetList(){ui.presetList=false;render()}
-function presetDockTap(L){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null")||{};if(a.active==="slot"+L){ui.presetList=true;render()}else setArrangeSlot(L)}catch(e){setArrangeSlot(L)}}
-function presetListHTML(){var a={};try{a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null")||{}}catch(e){}
- const P={standard:"標準",icons:"アイコン優先",focus:"今日フォーカス",record:"記録重視",simple:"シンプル"};
- const rows=["A","B","C","D"].map(function(L){var name=(a.names&&a.names[L])||({A:"Main",B:"Record",C:"Money",D:"予備"}[L]);var cnt=Array.isArray(a["icons"+L])?a["icons"+L].length:0;var cur=a.active==="slot"+L;
-  return '<button type="button" class="btn full u-m4" onclick="ui.presetList=false;setArrangeSlot(\''+L+'\')"><span class="folder-pick-main">'+esc(name)+(cur?" ✓":"")+'</span><span class="folder-pick-sub">'+esc(P[a["slot"+L]]||"")+"・"+cnt+'件</span></button>'}).join("");
- return editSheetHTML("配置を選ぶ","closePresetList()",rows+'<button type="button" class="btn full" onclick="location.href=\'arrange-lab.html?v='+APP_VERSION+'\'">配置を編集</button>')}
-
-function setArrangeSlot(L){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null")||{};a.active="slot"+L;localStorage.setItem("mylife-arrange-lab",JSON.stringify(a));toast("配置 "+((a.names&&a.names[L])||({A:"Main",B:"Record",C:"Money",D:"予備"}[L]))+" に切り替えました");render()}catch(e){}}
+/* v828: フッター4ページ共通。現在ページの再タップ／長押しでも配置シートは出さず、1回タップでそのページのトップへ直接遷移する */
+const PRESET_DOCK_SLOTS=["A","B","C","D"];
+function presetDockTap(L){
+ if(!PRESET_DOCK_SLOTS.includes(L))return;
+ ui.presetList=false;ui.drawerOpen=false;ui._drawerShown=false;ui.quickAdd=false;ui.lpMenu=null;ui.folderCreate=false;ui.weightForm=null;ui.imgView=null;ui.headMenu=false;
+ if(ui.mmEdit){if(typeof mmFlush==="function")mmFlush();ui.mmEdit=null;ui.mmEditMenu=false;ui.mmRecentOpen=false}
+ setArrangeSlot(L,true);
+ go("home");
+}
+function setArrangeSlot(L,silent){try{var a=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null")||{};a.active="slot"+L;localStorage.setItem("mylife-arrange-lab",JSON.stringify(a));if(!silent){toast("配置 "+((a.names&&a.names[L])||({A:"Main",B:"Record",C:"Money",D:"予備"}[L]))+" に切り替えました");render()}}catch(e){}}

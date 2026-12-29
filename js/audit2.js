@@ -250,6 +250,8 @@ function auditStaticCheck(text){
   fails.push("メモ帳 v827判定: 保存停止1行・入力スペース改善の指定が欠けている");
  if(!text.includes("mm2-popover-wrap")||!__cssFlat.includes(".mm2-popover-wrap{align-items:flex-start;justify-content:flex-end")||!__cssFlat.includes(".mm2-popover.mm2-color-row{flex-wrap:nowrap"))
   fails.push("メモ帳 v827判定: ポップオーバー指定が欠けている");
+ if(!text.includes('const PRESET_DOCK_SLOTS=["A","B","C","D"]')||!text.includes('function presetDockTap(L)')||text.includes('ui.presetList'+'=true')||text.includes('function presetList'+'HTML')||!text.includes('配置を編集<small>Main／Record／Money／予備の配置</small>'))
+  fails.push("フッター v828判定: 1タップ直接遷移・配置シート削除・左メニュー配置を編集の指定が欠けている");
  if(__memoSeg&&/\bprompt\s*\(/.test(__memoSeg))
   fails.push("メモ帳 フォルダ作成等にpromptが残っている（シート入力にすること）");
  if(__memoSeg&&!(__memoSeg.includes("folderCreateSheetHTML")&&__memoSeg.includes("folder-create-name")))

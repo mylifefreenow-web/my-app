@@ -1394,7 +1394,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   ['連絡先長押しメニュー','contacts',()=>{ui.lpMenu={kind:'contact',id:__mechTempContact.id};render()},()=>{ui.lpMenu=null;render()}],
    ['口座履歴シート','finance',()=>{const a=data.accounts.find(x=>!x.archived)||data.accounts[0];if(!a)return 'skip';ui.finAccountId=a.id;ui.finAccountPeriod='month';render()},()=>{ui.finAccountId=null;render()}],
    ['カテゴリ履歴シート','finance',()=>{const c=data.expenseCats[0];if(!c)return 'skip';ui.finCatId=c.id;ui.finCatType='expense';ui.finCatPeriod='month';render()},()=>{ui.finCatId=null;render()}],
-   ['配置を選ぶシート','home',()=>{ui.presetList=true;render()},()=>{ui.presetList=false;render()}],
+   ['フォルダ作成シート','home',()=>{ui.folderCreate=true;render()},()=>{ui.folderCreate=false;render()}],
    ['朝の確認リストシート','home',()=>{ui.morningOpen=true;render()},()=>{ui.morningOpen=false;render()}],
    ['借入入力シート','finance',()=>{ui.finTab='debt';openDebtAdd()},()=>{ui.debtFormOpen=false;ui.debtForm=null;ui.finTab='money';render()}]
  ];
@@ -1776,6 +1776,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    fails.push('メモ帳 入力スペース判定: 入力中ナビ非表示・本文最大化・ドック常時表示の指定が欠けている');
   if(!String(mmEditMenuHTML).includes('mm2-popover')||!String(mmEditMenuHTML).includes('mm2-menu-label')||!__cssFlat.includes('.mm2-popover-wrap{align-items:flex-start;justify-content:flex-end')||!__cssFlat.includes('.mm2-popover.mm2-color-row{flex-wrap:nowrap')||!__cssFlat.includes('.mm2-popover.mm2-menu-delete{color:var(--pal-d70015)}'))
    fails.push('メモ帳 ポップオーバー判定: 右上フローティング・左テキスト右アイコン・色1行・ゴミ箱赤字独立の指定が欠けている');
+  /* v828: フッター4ページ1タップ遷移判定（再タップ／長押しで配置シートを出さない・配置を編集は左メニュー） */
+  if(!String(presetDockTap).includes('PRESET_DOCK_SLOTS.includes(L)')||!String(presetDockTap).includes('go("home")')||String(presetDockTap).includes('ui.presetList'+'=true')||String(render).includes('presetListHTML')||typeof presetListHTML!=="undefined"||!String(drawerHTML).includes('配置を編集'))
+   fails.push('フッター判定: 1回タップで各トップへ直接遷移せず配置シートが出る／配置を編集の左メニュー入口がない作り');
   /* v822: 専用設定ページ左揃え判定（共通ボタンの中央寄せが残らない） */
   if(!__cssFlat.includes('.mm2-edit-menu-item{width:100%;min-height:52px;justify-content:flex-start;text-align:left}')||!__cssFlat.includes('.mm2-settings.btn{justify-content:flex-start;text-align:left}')||!String(mmSettingsHTML).includes('mm2-settings'))
    fails.push('メモ帳 設定左揃え判定: 専用設定ページの項目が左揃えでない作り');
