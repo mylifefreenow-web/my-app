@@ -1874,6 +1874,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v859: Lv.4重要分（下部ナビ16px・薄い文字のコントラスト・バッジ16px・タップ44px）判定 */
   if(!__cssFlat.includes('.vault-nav button{flex:1;min-width:0;white-space:nowrap;border:none;background:none;border-radius:999px;padding:8px 0;font-size:16px;letter-spacing:-3px')||!__cssFlat.includes('.mm2-nav button{font-size:16px;font-weight:400;color:var(--pal-5b6b82)')||!__cssFlat.includes('.vault-list-card .muted{color:var(--vault-muted)}')||!__cssFlat.includes('.mm2-badge{min-width:24px;height:24px;font-size:16px}')||!__cssFlat.includes('.btn.small{min-height:44px')||!__cssFlat.includes('.draghandle{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px'))
    fails.push('Lv.4 v859判定: 下部ナビ16px／薄い文字のコントラスト／バッジ16px／タップ44pxが揃っていない作り');
+  /* v861: Lv.3（コントラスト）判定 */
+  if(!__cssFlat.includes('--faint:#5b6b82')||!__cssFlat.includes('--vault-gray:#6e6e73')||!__cssFlat.includes('--vault-iosblue:#0062cc')||__cssFlat.includes('--faint:#8a99b0')||__cssFlat.includes('--vault-gray:#8E8E93'))
+   fails.push('Lv.3 v861判定: 薄い文字・保管庫ラベル・青文字のコントラストが揃っていない作り');
   /* v860: Lv.4残り（食事改行・連絡帳ドック被り・青塗り・朝主役）判定 */
   if(!String(mealTopHTML).includes('meal-sub-btn')||!__cssFlat.includes('.meal-sub-btn{flex:none;white-space:nowrap}')||!__cssFlat.includes('.vault-edit .vault-add{position:fixed;left:18px;right:18px;bottom:calc(96px')||__cssFlat.includes('.btn.vault-add{background:var(--vault-navy)')||String(morningListHTML).includes('btn primary'))
    fails.push('Lv.4 v860判定: 食事統計/食品の改行防止／保存ボタンのドック回避／青の大きな塗りつぶし解消／朝の確認リスト主役なしが揃っていない作り');
