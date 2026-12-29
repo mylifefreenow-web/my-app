@@ -1865,6 +1865,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v855: 再描画でメモ一覧スクロールを保持する判定 */
   if(!String(render).includes('prevMmScroll')||!String(render).includes('.mm2-scroll'))
    fails.push('スワイプ v855判定: 再描画でメモ一覧のスクロール位置が保持されない作り');
+  /* v856: 概要のフォルダ全体展開／メモ全体展開判定 */
+  if(typeof mmToggleAllFolders!=='function'||typeof mmToggleAllMemos!=='function'||typeof mmExpandSectionHTML!=='function'||!String(memoHTML).includes('mmExpandSectionHTML("フォルダ"')||!String(memoHTML).includes('"memo")')||!String(mmRowHTML).includes('mm2-excerpt-full')||!__cssFlat.includes('.mm2-expand-all-btn{flex:none;min-height:44px'))
+   fails.push('メモ帳 v856判定: 概要のフォルダ全体展開／メモ全体展開（全部展開ボタン・本文全体表示）がない作り');
   /* v822: 専用設定ページ左揃え判定（共通ボタンの中央寄せが残らない） */
   if(!__cssFlat.includes('.mm2-edit-menu-item{width:100%;min-height:52px;justify-content:flex-start;text-align:left}')||!__cssFlat.includes('.mm2-settings.btn{justify-content:flex-start;text-align:left}')||!String(mmSettingsHTML).includes('mm2-settings'))
    fails.push('メモ帳 設定左揃え判定: 専用設定ページの項目が左揃えでない作り');
