@@ -77,15 +77,12 @@ function celebrate(msg,opts){
  opts=opts||{};
  /* 保存失敗中はお祝い（成功表示）を出さず、警告に差し替える */
  if(saveFailed){showSaveFailureToast();return}
- const lines=["やったね！","いい調子⭐","記録できたね！","おつかれさま⭐"];
- const line=lines[Math.floor(Math.random()*lines.length)];
  $("toast").innerHTML='<div class="celebrate" role="status">'
-  +'<div class="grow-min0"><b>'+line+'</b><div class="weight-700">'+esc(msg)+'</div><span class="saved-mark">保存しました ✓</span></div>'
-  +'<span class="star">⭐</span>'
+  +'<span class="saved-mark">✓</span> 保存しました'
   +(opts.undo?'<button type="button" class="btn u-flexnone"  onclick="undoQuick()">取り消す</button>':"")
   +"</div>";
  if(celebrateTimer)clearTimeout(celebrateTimer);
- celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";if(typeof ui!=="undefined")ui.lastQuick=null},opts.undo?3000:1000);
+ celebrateTimer=setTimeout(()=>{$("toast").innerHTML="";if(typeof ui!=="undefined")ui.lastQuick=null},opts.undo?3000:500);
 }
 function undoDeleteToast(items){
  if(__auditSuppressDialogs>0){__auditDialogSeen.push("undoDeleteToast");return}

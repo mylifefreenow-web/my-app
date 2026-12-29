@@ -1837,6 +1837,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v846: 色見本ドットのルール6誤判定・チュートリアル光る場所・旧メモ帳取り込み入口判定 */
   if(!tutorialGlowWords(79).includes('設定・絞り込みを開く')||!tutorialGlowWords(134).includes('設定・絞り込みを開く')||!String(mmSettingsHTML).includes('旧メモ帳から取り込む')||!String(mmSettingsHTML).includes('importOldMemoFile(this)'))
    fails.push('メモ帳 v846判定: ゴミ箱・旧メモ帳取り込みの入口（概要☰→設定）が光らない／設定に取り込み入口がない作り');
+  /* v847: トーストは緑✓ 保存しましただけ・星なし・0.5秒判定 */
+  if(!String(celebrate).includes('saved-mark')||!String(celebrate).includes('✓</span> 保存しました')||String(celebrate).includes('⭐')||String(celebrate).includes('いい'+'調子')||!String(celebrate).includes('opts.undo?3000:500'))
+   fails.push('トースト v847判定: 緑✓ 保存しましただけ・星なし・0.5秒でない作り');
   /* v822: 専用設定ページ左揃え判定（共通ボタンの中央寄せが残らない） */
   if(!__cssFlat.includes('.mm2-edit-menu-item{width:100%;min-height:52px;justify-content:flex-start;text-align:left}')||!__cssFlat.includes('.mm2-settings.btn{justify-content:flex-start;text-align:left}')||!String(mmSettingsHTML).includes('mm2-settings'))
    fails.push('メモ帳 設定左揃え判定: 専用設定ページの項目が左揃えでない作り');
