@@ -270,6 +270,8 @@ function auditStaticCheck(text){
   fails.push("メモ帳 v837判定: すべてのメモ一覧がサンプルに揃っていない作り");
  if(!text.includes("function mmClassifyHTML(")||!text.includes("mmClassifyHTML(x)")||!text.includes("フォルダ・タグ・お気に入り")||text.includes("mm2-classify>"+"summary")||!__cssFlat.includes(".mm2-popover.mm2-classify-card{padding:4px12px12px}")||!text.includes("ui.mmEdit.folderId")||!text.includes("ui.mmEdit.tags"))
   fails.push("メモ帳 v838判定: 分類が本文下にくっついている／…メニューのカード群でない作り");
+ if(typeof window!=="undefined"&&window.__arrangeLabText&&(window.__arrangeLabText.includes('id='+'"badge"')||window.__arrangeLabText.includes('render'+'Badge')||!window.__arrangeLabText.includes('id='+'"seg"')||!window.__arrangeLabText.includes('対象ページ')))
+  fails.push("arrange-lab v839判定: 対象ページカード下に要約テキストが残っている作り");
  if(__memoSeg&&/\bprompt\s*\(/.test(__memoSeg))
   fails.push("メモ帳 フォルダ作成等にpromptが残っている（シート入力にすること）");
  if(__memoSeg&&!(__memoSeg.includes("folderCreateSheetHTML")&&__memoSeg.includes("folder-create-name")))
@@ -350,6 +352,7 @@ async function auditFetchSelf(){
  let text=await res.text();
  const refs=[...text.matchAll(/(?:src|href)="((?:css|js)\/[^"?]+)(?:\?v=[^"]*)?"/g)].map(m=>m[1]);
  window.__auditCssText='';window.__auditJsText='';for(const ref of refs){try{const r2=await fetch(ref+"?audit="+Date.now(),{cache:"no-store"});if(r2.ok){const t2=await r2.text();text+="\n/* "+ref+" */\n"+t2;if(ref.endsWith('.css'))window.__auditCssText+=t2+'\n';else window.__auditJsText+=t2+'\n'}}catch(e){}}
+ try{const r3=await fetch("arrange-lab.html?audit="+Date.now(),{cache:"no-store"});if(r3.ok)window.__arrangeLabText=await r3.text()}catch(e){}
  if(!text.includes("MY LIFE")||!text.includes("APP_VERSION"))throw new Error("本体らしくない内容を取得");
  const m=text.match(/APP_VERSION="(v[0-9.]+)"/);
  const r=auditAnalyzeText(text,"index.html（自動取得）");

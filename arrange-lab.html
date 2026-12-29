@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>arrange-lab</title>
 <style>body{--blue:#0a84ff;font-family:-apple-system,sans-serif;margin:16px;background:#f2f2f7;color:#111}h1{font-size:22px}.card{background:#fff;border-radius:16px;padding:14px;margin:12px 0}.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.seg button{min-height:56px;border-radius:12px;border:1px solid #ddd;background:#fff;font-size:16px;text-align:left;padding:10px 12px}.seg button.on{background:var(--blue);color:#fff;border-color:var(--blue)}.seg small{display:block;font-size:14px;opacity:.75;margin-top:2px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.mini{font:inherit;color:#111;background:#eef6ff;border:2px solid var(--blue);border-radius:12px;padding:8px 4px;text-align:center;font-size:16px;line-height:1.25;min-height:56px;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere}.block{background:#f2f2f7;border-radius:12px;padding:12px;margin:8px 0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid #ddd;border-radius:14px;padding:12px;margin:8px 0}.row.on{border-color:var(--blue);background:#eef6ff}.text{flex:1;min-width:0;display:flex;flex-direction:column}.text b{font-size:17px}.text small{font-size:16px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.check{flex-shrink:0;width:28px;text-align:center;font-size:20px;color:var(--blue)}.actions{display:flex;gap:10px}.actions button{flex:1;min-height:56px;border-radius:14px;border:0;font-size:17px}.save{background:var(--blue);color:#fff}.note{font-size:15px;color:#666;margin:8px 0 0}</style></head>
 <body><h1>arrange-lab</h1>
-<div class="card"><b>対象ページ</b><div class="seg" id="seg" style="margin-top:10px"></div><div id="badge" style="font-size:16px;margin-top:10px"></div></div>
+<div class="card"><b>対象ページ</b><div class="seg" id="seg" style="margin-top:10px"></div></div>
 <div class="card" id="names"></div>
 <div class="card"><b id="previewTitle">プレビュー</b><div id="preview"></div></div>
 <details class="card"><summary id="listSum">構成 ▸</summary><div id="list"></div></details>
@@ -49,9 +49,6 @@ try{st=normalize(JSON.parse(localStorage.getItem("mylife-arrange-lab")))}catch(e
 function curPage(){return st.pages[st.activePage]||st.pages.main}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function presetOf(page){return P.find(x=>x[0]===page.preset)||P[0]}
-function renderBadge(){
- document.getElementById("badge").textContent=PAGES.map(def=>st.pages[def.id].name+": "+presetOf(st.pages[def.id])[1]+"（"+st.pages[def.id].icons.length+"件）").join(" / ");
-}
 function render(){
  const page=curPage(),pre=presetOf(page),curIcons=page.icons;
  /* 対象ページ選択リスト（Main／Record／Money／予備） */
@@ -59,8 +56,7 @@ function render(){
   const pg=st.pages[def.id];
   return '<button type="button" class="seg-btn'+(st.activePage===def.id?" on":"")+'" data-page-id="'+def.id+'" aria-pressed="'+(st.activePage===def.id)+'" onclick="selectPage(\''+def.id+'\')"><span id="seg-name-'+def.id+'">'+esc(pg.name)+'</span><small>'+esc(presetOf(pg)[1])+"・"+pg.icons.length+'件</small></button>';
  }).join("");
- renderBadge();
- /* 名前（対象ページと連動。入力中は選択リストとバッジだけ即時更新し、フォーカスを失わない） */
+ /* 名前（対象ページと連動。入力中は選択リストだけ即時更新し、フォーカスを失わない） */
  document.getElementById("names").innerHTML="<b>名前</b><div style=\"display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px\">"
   +PAGES.map(def=>'<label style="display:flex;align-items:center;gap:8px;min-width:0"><span style="flex-shrink:0">'+esc(def.name)+'</span><input data-page-id="'+def.id+'" value="'+esc(st.pages[def.id].name)+'" style="flex:1;min-width:0;font-size:17px;padding:12px;border:1px solid #ddd;border-radius:12px;box-sizing:border-box" oninput="setName(\''+def.id+'\',this.value)"></label>').join("")
   +"</div>";
@@ -87,7 +83,6 @@ function setName(id,value){
  st.pages[id].name=value;
  const el=document.getElementById("seg-name-"+id);
  if(el)el.textContent=value.trim()||PAGES.find(x=>x.id===id).name;
- renderBadge();
 }
 function setPreset(preset){curPage().preset=preset;render()}
 function toggleIcon(i){

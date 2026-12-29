@@ -1813,6 +1813,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v838: 分類を本文下から…メニューのカード群へ（他と合わせる）判定 */
   if(String(mmEditHTML).includes('mm2-classify')||String(mmEditHTML).includes('mm-'+'folder')||typeof mmClassifyHTML!=='function'||!String(mmEditMenuHTML).includes('mmClassifyHTML(x)')||!String(mmClassifyHTML).includes('フォルダ・タグ・お気に入り')||!String(mmClassifyHTML).includes('mm-'+'folder')||!String(mmClassifyHTML).includes('mm-'+'tags')||!String(mmReadForm).includes('ui.mmEdit.folderId')||!String(mmReadForm).includes('ui.mmEdit.tags')||__cssFlat.includes('.mm2-classify>'+'summary')||!__cssFlat.includes('.mm2-popover.mm2-classify-card{padding:4px12px12px}'))
    fails.push('メモ帳 v838判定: フォルダ・タグ・お気に入りが本文下にくっついている／…メニューのカード群でない／閉じた時の分類保持がない作り');
+  /* v839: arrange-lab対象ページ下の要約テキスト削除判定（本体を取得できた時） */
+  if(typeof window!=="undefined"&&window.__arrangeLabText&&(window.__arrangeLabText.includes('id='+'"badge"')||window.__arrangeLabText.includes('render'+'Badge')||!window.__arrangeLabText.includes('id='+'"seg"')||!window.__arrangeLabText.includes('対象ページ')||!window.__arrangeLabText.includes('seg-btn')))
+   fails.push('arrange-lab v839判定: 対象ページカード下に要約テキストが残っている／選択カードがない作り');
   /* v822: 専用設定ページ左揃え判定（共通ボタンの中央寄せが残らない） */
   if(!__cssFlat.includes('.mm2-edit-menu-item{width:100%;min-height:52px;justify-content:flex-start;text-align:left}')||!__cssFlat.includes('.mm2-settings.btn{justify-content:flex-start;text-align:left}')||!String(mmSettingsHTML).includes('mm2-settings'))
    fails.push('メモ帳 設定左揃え判定: 専用設定ページの項目が左揃えでない作り');
