@@ -1416,22 +1416,23 @@ function mmSettingsHTML(){
  /* v842: 本体設定への入口はメイン側だけ */
  return mmPageHTML('<div class="mm2-settings">'+h+"</div>",mmSubHeadHTML("設定"));
 }
+/* v884: メモ旧画面整理。Todo・リスト・旧編集・旧設定・アーカイブは現役
+   （新メモ帳に同等機能なし、消すと機能が無くなる）ため本体は残し、
+   旧画面の振り分けだけを1関数へ集約。新画面へ移行できたらここごと外す。 */
+function memoLegacyScreensHTML(){
+ const s=memoSettings();let h='<div class="mm-wrap" style="--mmfs:'+s.fontScale+'">';
+ if(ui.memoView==="edit")h+=noteEditorHTML();
+ else if(ui.memoView==="settings")h+=memoSettingsHTML();
+ else if(ui.memoView==="archive")h+=memoArchiveHTML();
+ else h+=memoMainHTML();
+ if(ui.memoMenu)h+=memoMenuHTML();
+ if(ui.memoListMenu)h+=memoListMenuHTML();
+ if(ui.memoCreate)h+=memoCreateSheetHTML();
+ if(ui.hlDetailItem)h+=hlDetailSheetHTML();
+ return h+"</div>";
+}
 function memoHTML(){
- /* v876: 旧画面削除19。連絡帳旧画面は削除済み。メモ側はTodo・リスト・旧編集・旧設定・アーカイブが
-    現役（新画面に同等機能なし）のため、振り分けだけここへ移して残す */
- if(tab==="todo"||ui.memoView==="edit"||ui.memoView==="settings"||ui.memoView==="archive"){
-  const s=memoSettings();let h='<div class="mm-wrap" style="--mmfs:'+s.fontScale+'">';
-  if(ui.memoView==="edit")h+=noteEditorHTML();
-  else if(ui.memoView==="settings")h+=memoSettingsHTML();
-  else if(ui.memoView==="trash")h+=memoTrashHTML();
-  else if(ui.memoView==="archive")h+=memoArchiveHTML();
-  else h+=memoMainHTML();
-  if(ui.memoMenu)h+=memoMenuHTML();
-  if(ui.memoListMenu)h+=memoListMenuHTML();
-  if(ui.memoCreate)h+=memoCreateSheetHTML();
-  if(ui.hlDetailItem)h+=hlDetailSheetHTML();
-  return h+"</div>";
- }
+ if(tab==="todo"||ui.memoView==="edit"||ui.memoView==="settings"||ui.memoView==="archive")return memoLegacyScreensHTML();
  if(ui.memoView==="trash"){ui.memoView=null;ui.mmTab="trash"}
  if(ui.mmFav){ui.mmTab="fav";ui.mmFav=false}
  if(ui.mmTrash){ui.mmTab="trash";ui.mmTrash=false}

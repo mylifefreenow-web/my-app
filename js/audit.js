@@ -1940,6 +1940,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v883: 起動エラー判定（applyCustomHolidaysはbootより前に読まれるcoreにある） */
   if(typeof applyCustomHolidays!=="function"||!String(applyCustomHolidays).includes('customHolidays'))
    fails.push('起動エラー v883判定: カスタム祝日の起動時反映が揃っていない作り');
+  /* v884: 次のやること判定（メモ旧画面の振り分け集約・本体は現役のため保持） */
+  if(typeof memoLegacyScreensHTML!=="function"||!String(memoHTML).includes('memoLegacyScreensHTML()')||typeof memoMainHTML!=="function"||typeof memoArchiveHTML!=="function"||typeof memoSettingsHTML!=="function")
+   fails.push('次のやること v884判定: メモ旧画面の振り分け集約／現役保持が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
