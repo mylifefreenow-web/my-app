@@ -284,6 +284,8 @@ function auditStaticCheck(text){
   fails.push("メモ帳 v844判定: かなり大きい削除・フッター固定・楕円なし色だけ・全てのメモの指定が欠けている");
  if(!__cssFlat.includes(".mm2-menu.mm2-menu-delete{position:static;box-shadow:none}")||!__cssFlat.includes(".mm-tool-slot{overflow:hidden;max-width:100%")||!__cssFlat.includes(".mm2-scroll{padding-bottom:24px;scroll-padding-bottom:24px}"))
   fails.push("メモ帳 v845判定: 長押し重なり・下部タブ重なり・ツールバーはみ出しの指定が欠けている");
+ if(!text.includes('if(n===79||n===134)return["設定・絞り込みを開く"]')||(text.match(/旧メモ帳から取り込む/g)||[]).length<2||!text.includes(".mm2-color-dot,.vault-color-dot"))
+  fails.push("メモ帳 v846判定: 色見本ドット例外・チュートリアル光る場所・旧メモ帳取り込み入口の指定が欠けている");
  if(__memoSeg&&/\bprompt\s*\(/.test(__memoSeg))
   fails.push("メモ帳 フォルダ作成等にpromptが残っている（シート入力にすること）");
  if(__memoSeg&&!(__memoSeg.includes("folderCreateSheetHTML")&&__memoSeg.includes("folder-create-name")))

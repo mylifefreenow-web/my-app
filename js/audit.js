@@ -1456,7 +1456,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   __fixed.forEach(f=>{/* 背景レイヤー(app-sheet-back z-index:69)はシート(z-index:70)の下にあるため隠していない。シートより上にある場合だけFAILにする */ if(f.classList.contains('app-sheet-back')&&sheetRoot&&(parseInt(getComputedStyle(sheetRoot).zIndex,10)||0)>(parseInt(getComputedStyle(f).zIndex,10)||0))return;const rf=f.getBoundingClientRect();[...__titles,...__exitBtns(document)].forEach(t=>{if(f.contains(t)||t.contains(f))return;const rt=t.getBoundingClientRect();if(!(rt.width>0&&rt.height>0))return;const ox=Math.min(rf.right,rt.right)-Math.max(rf.left,rt.left),oy=Math.min(rf.bottom,rt.bottom)-Math.max(rf.top,rt.top);if(ox>4&&oy>4)fails.push(label+': 固定要素が隠す 「'+(f.innerText||f.className||'').toString().trim().slice(0,16)+'」×「'+(t.innerText||'').trim().slice(0,16)+'」 '+Math.round(ox)+'x'+Math.round(oy))})});
   const __navEl=document.getElementById('nav');if(__navEl&&!sheetRoot){const __nr=__navEl.getBoundingClientRect();const __main=document.querySelector('main,.page');const __pad=__main?parseFloat(getComputedStyle(__main).paddingBottom)||0:0;if(__nr.height>0&&__pad<__nr.height)fails.push(label+': 固定要素がコンテンツを隠す（下余白'+Math.round(__pad)+'px<ドック'+Math.round(__nr.height)+'px）')}
   els.forEach(e=>{const r=e.getBoundingClientRect();if(r.width>=44&&r.height>=44)return;if(tapExceptions.some(([sel])=>e.matches(sel))){tapExempt++;return}fails.push(label+': タップ領域 '+Math.round(r.width)+'x'+Math.round(r.height)+' '+(e.innerText||e.getAttribute('aria-label')||e.tagName).trim().slice(0,16)+'['+e.className+']')});
-  els.forEach(e=>{if(!e.matches('.colorbtn,.mm-colorbtn,.todo-color,.helpbtn'))return;const r=e.getBoundingClientRect();const ratio=Math.max(r.width,r.height)/Math.max(1,Math.min(r.width,r.height));if(ratio>1.15)fails.push(label+': 丸ボタンの縦横比 '+Math.round(r.width)+'x'+Math.round(r.height)+' 比率'+ratio.toFixed(2)+' '+(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,16)+'['+e.className+']')});
+  els.forEach(e=>{if(!e.matches('.colorbtn,.mm-colorbtn,.todo-color,.mm2-color-dot,.vault-color-dot,.helpbtn'))return;const r=e.getBoundingClientRect();const ratio=Math.max(r.width,r.height)/Math.max(1,Math.min(r.width,r.height));if(ratio>1.15)fails.push(label+': 丸ボタンの縦横比 '+Math.round(r.width)+'x'+Math.round(r.height)+' 比率'+ratio.toFixed(2)+' '+(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,16)+'['+e.className+']')});
   els.forEach(e=>{const txt=(e.innerText||'').trim();if(!txt)return;const st=getComputedStyle(e);let bg=st.backgroundColor,node=e;try{const pb=getComputedStyle(e,'::before').backgroundColor;if(pb&&pb!=='rgba(0, 0, 0, 0)'&&pb!=='transparent'&&(bg==='rgba(0, 0, 0, 0)'||bg==='transparent'))bg=pb}catch(_){}while((bg==='rgba(0, 0, 0, 0)'||bg==='transparent')&&node.parentElement){node=node.parentElement;bg=getComputedStyle(node).backgroundColor}const l1=lum(st.color),l2=lum(bg);if(l1==null||l2==null)return;const ratio=(Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);const fs=parseFloat(st.fontSize)||0;const bold=(parseInt(st.fontWeight,10)||400)>=700;const large=fs>=24||(bold&&fs>=18.66);const need=large?3:4.5;if(ratio<need)fails.push(label+': コントラスト'+ratio.toFixed(2)+'(基準'+need+') '+txt.slice(0,16)+' '+st.color+'/'+bg)});
   const textEls=sheetRoot?[...sheetRoot.querySelectorAll('*')]:[...document.querySelectorAll('#app *,#nav *')];
   textEls.forEach(e=>{if(e.namespaceURI&&e.namespaceURI.includes('svg'))return;if(!e.childNodes||![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))return;const r=e.getBoundingClientRect(),st=getComputedStyle(e);if(!(r.width>0&&r.height>0)||st.visibility==='hidden'||st.display==='none')return;const fs=parseFloat(st.fontSize);const fw=parseInt(st.fontWeight,10)||400;if(![400,600,700].includes(fw))fails.push(label+': 文字の太さ'+fw+' '+(e.innerText||'').trim().slice(0,16)+'['+e.className+']（統一は400/600/700）');if(!(fs<16))return;if(fontExceptions.some(([sel])=>e.closest(sel))){fontExempt++;return}fails.push(label+': 文字サイズ'+fs+'px '+(e.innerText||'').trim().slice(0,16)+'['+e.className+']')});
@@ -1517,7 +1517,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    __btns.forEach(e=>{const t=(e.innerText||e.getAttribute('aria-label')||'').trim();const st=getComputedStyle(e);const r=e.getBoundingClientRect();
     if(!String(e.className).trim()&&!e.closest('#nav,.seg,.segment,.head-menu-row'))fails.push(label+': ルール8 共通クラスなしボタン「'+t.slice(0,12)+'」');
     if(__isBlue(st.backgroundColor)&&r.width>=160&&r.height>=44&&!e.classList.contains('on'))fails.push(label+': ルール5 青の大きな塗りつぶし「'+t.slice(0,12)+'」'+Math.round(r.width)+'x'+Math.round(r.height));
-    if(e.matches('.colorbtn,.mm-colorbtn,.todo-color'))return;
+    if(e.matches('.colorbtn,.mm-colorbtn,.todo-color,.mm2-color-dot,.vault-color-dot'))return; /* v846: 色見本ドットは色そのものが意味（ルール6対象外、他の色見本と同じ） */
     const redOk=/削除|ゴミ箱|警告|中止|エラー|不足|期限切れ|危険/.test(t)||e.classList.contains('danger')||e.classList.contains('delete');
     if((__isRed(st.backgroundColor)||__isRed(st.color))&&!redOk)fails.push(label+': ルール6 赤の用途外「'+t.slice(0,12)+'」['+e.className+']');
     const greenOk=e.closest('.switch,.toggle')||e.classList.contains('on')||/完了|済|成功|達成/.test(t);
@@ -1613,7 +1613,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    }
    /* アイコンのみ要素のコントラスト（非文字は基準3。色見本ボタンは色そのものが意味のため対象外） */
    els.forEach(e=>{const t=(e.innerText||'').trim();if(t&&!/^[←→↑↓✕×＋+−\-？?☰≡…🗑️↻🔍›‹]$/.test(t))return;
-    if(e.matches('.colorbtn,.mm-colorbtn,.todo-color,input,select,textarea'))return;
+    if(e.matches('.colorbtn,.mm-colorbtn,.todo-color,.mm2-color-dot,.vault-color-dot,input,select,textarea'))return;
     if(!e.querySelector('svg')&&!e.getAttribute('aria-label')&&!t)return;
     const st=getComputedStyle(e);let bg=st.backgroundColor,node=e;
     while((bg==='rgba(0, 0, 0, 0)'||bg==='transparent')&&node.parentElement){node=node.parentElement;bg=getComputedStyle(node).backgroundColor}
@@ -1834,6 +1834,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v845: 実機監査Lv.6/Lv.5（タップ判定・長押し重なり・下部タブ・ツールバーはみ出し）判定 */
   if(!__cssFlat.includes('.mm2-menu.mm2-menu-delete{position:static;box-shadow:none}')||!__cssFlat.includes('.mm-tool-slot{overflow:hidden;max-width:100%')||!__cssFlat.includes('.mm2-scroll{padding-bottom:24px;scroll-padding-bottom:24px}'))
    fails.push('メモ帳 v845判定: 長押し削除がstickyで重なる／ツールバーがはみ出す／最後の行が下部タブに隠れる作り');
+  /* v846: 色見本ドットのルール6誤判定・チュートリアル光る場所・旧メモ帳取り込み入口判定 */
+  if(!tutorialGlowWords(79).includes('設定・絞り込みを開く')||!tutorialGlowWords(134).includes('設定・絞り込みを開く')||!String(mmSettingsHTML).includes('旧メモ帳から取り込む')||!String(mmSettingsHTML).includes('importOldMemoFile(this)'))
+   fails.push('メモ帳 v846判定: ゴミ箱・旧メモ帳取り込みの入口（概要☰→設定）が光らない／設定に取り込み入口がない作り');
   /* v822: 専用設定ページ左揃え判定（共通ボタンの中央寄せが残らない） */
   if(!__cssFlat.includes('.mm2-edit-menu-item{width:100%;min-height:52px;justify-content:flex-start;text-align:left}')||!__cssFlat.includes('.mm2-settings.btn{justify-content:flex-start;text-align:left}')||!String(mmSettingsHTML).includes('mm2-settings'))
    fails.push('メモ帳 設定左揃え判定: 専用設定ページの項目が左揃えでない作り');

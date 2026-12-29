@@ -266,7 +266,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.845";
+const APP_VERSION="v10.40.846";
 const APP_BUILD="2026/12/22 20:53";
 /* v830: arrange-lab共通データ。ページIDで名前・構成・表示アイコンを紐づける。
    pages{main/record/money/reserve:{name,preset,icons}}＋activePageが正。
@@ -452,7 +452,7 @@ function tutorialGlowWords(n){
  if(n===125)return["チュートリアル"];
  if(n===129)return["夜","表示"];
  if(n===133)return["＋と戻る","ボタンの設定"];
- if(n===79||n===134)return["ゴミ箱","メモを追加"];
+ if(n===79||n===134)return["設定・絞り込みを開く"]; /* v846: ゴミ箱・旧メモ帳取り込みは概要右上☰→設定ページの中 */
  if(n===135)return["連絡先を追加","＋"];
  if(n===139)return["予定"];
  if(n===141)return["週間リセット","リセット"];

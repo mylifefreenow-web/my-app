@@ -1439,6 +1439,7 @@ function mmSettingsHTML(){
   +row("🏷 タグ","mmSetTab('tag')")
   +row("📥 未分類のメモ","mmOpenUnfiled()")
   +row("💾 バックアップと復元","go('backup')")
+  +'<label class="btn full">📥 旧メモ帳から取り込む<input type="file" accept=".json,application/json" hidden onchange="importOldMemoFile(this)"></label>'
   +'</div>';
  h+='<h3 class="mm2-sec">自動バックアップ（my-data）</h3><div class="mm2-card"><div class="mm2-empty-box">'+cloudBackupHTML()+'</div></div>';
  /* v842: 本体設定への入口はメイン側だけ */
