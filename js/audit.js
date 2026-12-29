@@ -1902,7 +1902,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   if(String(vaultCatListHTML).includes('編集は後回し')||String(vaultTagListHTML).includes('編集は後回し')||!String(vaultCatListHTML).includes('vaultRenameCat')||!String(vaultTagListHTML).includes('vaultRenameTag')||!String(vaultHTML).includes('vaultSelBarHTML')||String(vaultHTML).includes('0件を選択中'))
    fails.push('パスワード v869判定: 編集（名前変更・削除・並び替え）／選択（一括操作）の中身が揃っていない作り');
   /* v870: 高3〜10判定 */
-  if(!String(vaultUnlock).includes('master-required')||String(vaultHTML).includes('何も入れなくても開ける')||String(vaultHTML).includes('f.label,f.value')||!String(linkKeyHTML).includes('type="password"')||!String(notifySettingsHTML).includes('type="password"')||!String(ctEditHTML).includes('ct2-address')||!String(ctEditHTML).includes('ct2-closure')||String(contactSheetHTML).includes('まずフォルダを作ってください')||!String(save).includes('__IDB_SAVE_FAILED')||!String(backupJSON).includes('photosExcluded')||!String(mmOcrLoadEngine).includes('unpkg'))
+  if(!String(vaultUnlock).includes('master-required')||String(vaultHTML).includes('何も入れなくても開ける')||String(vaultHTML).includes('f.label,f.value')||!String(linkKeyHTML).includes('type="password"')||!String(notifySettingsHTML).includes('type="password"')||!String(ctEditHTML).includes('ct2-address')||!String(ctEditHTML).includes('ct2-closure')||String(contactSheetHTML).includes('まずフォルダを作ってください')||!String(typeof __mechOrigSave!=='undefined'?__mechOrigSave:save).includes('__IDB_SAVE_FAILED')||!String(backupJSON).includes('photosExcluded')||!String(mmOcrLoadEngine).includes('unpkg'))
    fails.push('高3〜10 v870判定: マスター必須／検索値除外／鍵伏字／連絡帳欄／フォルダ任意／IDB失敗表示／写真除外明示／OCR予備CDNが揃っていない作り');
   /* v871: 中11〜25判定 */
   if(!String(checkNewVersion).includes('document.hidden')||!String(countOtherAccess).includes('onLine')||typeof enhanceA11y!=="function"||!String(enhanceA11y).includes('role')||!String(enhanceA11y).includes('詳細メニュー')||typeof contactsLegacyHTML!=="undefined"||typeof memoLegacyHTML!=="undefined"||__cssFlat.includes('font-size:9px')||__cssFlat.includes('min-height:36px')||__cssFlat.includes('min-height:38px')||__cssFlat.includes('min-height:40px'))
@@ -1911,7 +1911,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   if(typeof ctSearchInput!=="function"||!String(ctSearchInput).includes('_ctComposing')||typeof vaultSearchInput!=="function"||!String(vaultSearchInput).includes('_vaultComposing')||!String(mmMarkUnsaved).includes('mmDraftSet')||!String(bentoProposalHTML).includes('set-sagyosho-bento')||!String(registerBentoProposal).includes('set-sagyosho-bento')||typeof HOLIDAYS==="undefined"||!HOLIDAYS['2027-01-01']||!HOLIDAYS['2031-01-01']||String(APP_BUILD).includes('2026/12/22'))
    fails.push('低26〜30 v872判定: 検索変換中ガード／下書き自動保持／ID照合／祝日2027・2031／ビルド日時が揃っていない作り');
   /* v873: 簡単な残り25・22・23判定 */
-  if(__cssFlat.includes('min-height:41px')||(__cssFlat.match(/\.chip\{/g)||[]).length!==2||AUDIT_CRITERIA.lint.important!==31||AUDIT_CRITERIA.lint.inline!==30||!__cssFlat.includes('.vault-dot-c4'))
+  if(__cssFlat.includes('min-height:41px')||(__cssFlat.match(/(^|\})\.chip\{/g)||[]).length!==2||AUDIT_CRITERIA.lint.important!==31||AUDIT_CRITERIA.lint.inline!==30||!__cssFlat.includes('.vault-dot-c4'))
    fails.push('簡単な残り v873判定: タップ44px／chip重複集約／Lint上限31・30が揃っていない作り');
   /* v875: divボタン化判定 */
   if(!String(budgetDebitsHTML).includes('<button type="button" class="row rowtap"')||!String(timelineHTML).includes('<button type="button" class="timeline-item"')||!String(enhanceA11y).includes(':not(.mm-overlay)'))
@@ -1928,6 +1928,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v879: Lv.3コントラスト判定（夜の›・フォルダ開く・長押し削除・v859判定空白） */
   if(!__cssFlat.includes('.mm2-chev{font-size:20px;font-weight:400;color:var(--blue-d)')||!__cssFlat.includes('.mm2-folder-open-btn{flex:none;width:44px;min-height:44px;border:none;background:none;color:var(--blue-d)')||!__cssFlat.includes('html[data-bg-theme=dark].mm2-folder-open-btn{color:var(--pal-409cff)}')||!__cssFlat.includes('.mm2-popover.mm2-menu-delete{position:static;flex:none;margin:0;box-shadow:none;background:var(--surface)'))
    fails.push('Lv.3 v879判定: 夜の›・フォルダ開く・長押し削除のコントラストが揃っていない作り');
+  /* v880: 監査前リスト判定（☰44px・削除改行なし・全面シート高さ・v870/v873判定材料・z-index集約） */
+  if(!__cssFlat.includes('.mm2-top-icons.mm2-top-icon{width:44px;height:44px}')||!__cssFlat.includes('.mm2-menu-delete{color:var(--pal-d70015);white-space:nowrap}')||!__cssFlat.includes('.app-sheet.fin-full{inset:0;height:100dvh;max-height:100dvh')||!__cssFlat.includes('.mm-overlay,.fullscreen-panel{z-index:80}'))
+   fails.push('監査前リスト v880判定: ☰44px／削除改行なし／全面シート高さ／z-index集約が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
