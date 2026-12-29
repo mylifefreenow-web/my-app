@@ -254,23 +254,23 @@ copyText(lines.join("\n"));
 /* へそくり（独立ページ。記録は既存の data.simpleBudget.hesokuri を引き継ぎ、お金・簡易家計簿・残高計算には一切混ぜない） */
 function bentoProposalHTML(now){
  if(!bentoProposalVisible(now))return "";
- const set=data.mealSets.find(x=>x.name==="作業所B弁当");
+ const set=data.mealSets.find(x=>x.id==="set-sagyosho-bento")||data.mealSets.find(x=>x.name==="作業所B弁当");
  const kcal=set?Math.round(set.items.reduce((sum,i)=>sum+i.kcal*i.qty,0)):774;
  return '<div class="banner row-wrap-10">'
-  +'<span class="grow-min">今日は作業所Bの日。作業所B弁当（'+num(kcal)+'kcal）を昼に記録する？'+helpBtn("bento")+'</span>'
+  +'<span class="grow-min">今日は作業所Bの日。'+esc(set?set.name:"作業所B弁当")+'（'+num(kcal)+'kcal）を昼に記録する？'+helpBtn("bento")+'</span>'
   +'<button type="button" class="btn primary" onclick="registerBentoProposal()">記録する</button>'
   +'<button type="button" class="btn" onclick="dismissBentoProposal()">今日はしない</button>'
   +helpBox("bento")+'</div>';
 }
 function registerBentoProposal(){
- const set=data.mealSets.find(x=>x.name==="作業所B弁当");
+ const set=data.mealSets.find(x=>x.id==="set-sagyosho-bento")||data.mealSets.find(x=>x.name==="作業所B弁当");
  if(!set){toast("セット「作業所B弁当」が見つかりません");return}
  const rec={id:uid(),date:today(),type:"lunch",items:JSON.parse(JSON.stringify(set.items)).map(i=>({...i,sourceSetName:set.name})),
   price:0,accountId:"",txId:"",deletedAt:null};
  data.meals.push(rec);
  ui.lastQuick={kind:"meal",id:rec.id};
  save();render();
- celebrate("「作業所B弁当」を昼ごはんに登録しました",{undo:true});
+ celebrate("「"+set.name+"」を昼ごはんに登録しました",{undo:true});
 }
 function dismissBentoProposal(){
  bentoDismissedData()[today()]=true;

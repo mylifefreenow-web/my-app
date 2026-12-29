@@ -2203,7 +2203,10 @@ function mmSyncFormOnly(){
 }
 function mmMarkUnsaved(){
  clearTimeout(window._mmAuto);
- if(!mmAutosaveOn())mmSetSaveState("未保存（自動保存OFF・完了で保存）","unsaved");
+ if(!mmAutosaveOn()){mmSetSaveState("未保存（自動保存OFF・完了で保存／下書きは自動で残ります）","unsaved");
+  /* v872 低27: 本体は保存しない（自動保存OFFの決定どおり）が、下書きだけ残して
+     完了忘れ・再起動で書いた途中を失わない。保存時に下書きは消える（mmFlush） */
+  window._mmAuto=setTimeout(()=>{const f=mmReadForm();if(f&&(f.title||f.body.trim())){mmDraftSet(f);save()}},800)}
 }
 function mmAutosave(){
  mmBodyGrow();mmHistRecord();mmEnsureSelectionVisible();

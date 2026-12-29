@@ -1,3 +1,5 @@
+/* v872 低26: 変換中は再描画せず、カーソル位置を覚えて戻す（メモ検索と同型） */
+function ctSearchInput(el){ui.ctQ=el.value;ui._ctQSel=[el.selectionStart,el.selectionEnd];if(ui._ctComposing)return;clearTimeout(window._ctq);window._ctq=setTimeout(()=>{if(ui._ctComposing)return;render();const e=document.querySelector('.ct-list input[type=search]');if(e){e.focus();const s=ui._ctQSel||[e.value.length,e.value.length];try{e.setSelectionRange(Math.min(s[0],e.value.length),Math.min(s[1],e.value.length))}catch(err){}}},300)}
 function contactsLegacyHTML(){
  const curId=validFolderId(ui.contactFolderId,"contacts")?ui.contactFolderId:"";
  if(ui.contactFolderId&&!curId)ui.contactFolderId="";
@@ -184,7 +186,7 @@ function contactsHTML(){
  const catCard=c=>{const n=data.contacts.filter(x=>!x.deletedAt&&(x.category||"その他")===c).length;return '<button type="button" class="vault-cat-card'+(cat===c?" on":"")+'" onclick="ctOpenCat(decodeURIComponent(\''+vaultEnc(c)+'\'))">'+ctIcon(c)+'<span>'+esc(c)+'</span><small class="muted">'+n+'件</small></button>'}; /* v868: カテゴリは中身画面へ開く・件数表示 */
  let h='<div class="card vault-list-card ct-list"><div class="vault-head"><h2 class="h2">'+(ui.ctTrash?"ゴミ箱":"連絡帳")+' <small class="muted">'+(ui.ctTrash?trash.length:aliveN)+'件</small></h2>'
   +'<button type="button" class="vault-plus" aria-label="連絡先を追加" onclick="ctNew()">＋</button></div>'
-  +'<input type="search" aria-label="検索" placeholder="検索" value="'+esc(ui.ctQ||"")+'" oninput="ui.ctQ=this.value;clearTimeout(window._ctq);window._ctq=setTimeout(()=>{render();const e=document.querySelector(\'.ct-list input[type=search]\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},300)">'
+  +'<input type="search" aria-label="検索" placeholder="検索" value="'+esc(ui.ctQ||"")+'" oninput="ctSearchInput(this)" oncompositionstart="ui._ctComposing=true;clearTimeout(window._ctq)" oncompositionend="ui._ctComposing=false;ctSearchInput(this)">'
   +'<div class="vault-filter-row"><button type="button" class="vault-filter-chip" onclick="ui.ctTab=\'cat\';render()">カテゴリ ⌄</button><button type="button" class="vault-filter-chip" onclick="ui.ctTab=\'tag\';render()">タグ ⌄</button><button type="button" class="vault-filter-chip'+(ui.ctFav?" on":"")+'" onclick="ui.ctFav=!ui.ctFav;render()">☆ お気に入り</button></div>'
   +'<div class="vault-cats">'+ctCats().map(catCard).join("")+'</div>'
   +'<button type="button" class="btn primary full vault-add" onclick="ctNew()">＋ 連絡先を追加</button>';
