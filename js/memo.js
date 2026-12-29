@@ -397,6 +397,7 @@ function noteEditorHTML(){
   +'<input type="text" class="mm-title flex-2-min" id="mm-title" aria-label="タイトル" placeholder="タイトル" value="'+esc(n.title||"")+'" '
   +(locked?"readonly":"")+' oninput="memoTitleInput(this)" onfocus="memoTitleFocus(this)">'
   +'<span class="mm-save-badge" id="mm-savestate"></span>'
+  +mmFavBadgeHTML(n,"mmToggleFav('"+n.id+"')")
   +'<button class="btn u-flexnone"  onclick="trashMemoItem(\'note\',\''+n.id+'\')">🗑</button></div>';
  h+='<div class="mm-editor-scroll mm-edit-scroll-region">';
  h+='<div class="mm-tools">'+starHTML("notes",n.id,n.stars)
@@ -806,6 +807,10 @@ function mmNoteIcon(x){
 /* 61・69・70: 📌ピン留め（概要の上に固定）／♥お気に入り（お気に入りタブ）／★重要度（0〜5）は別物。
    お気に入りは fav だけを見る。旧データは今お気に入りに出ている分を fav へ移して消さない */
 function mmFav(n){if(!n)return false;return n.fav!==undefined?!!n.fav:!!(n.pinned||(n.stars||0)>=4)}
+/* v834: お気に入りは共通フラグfavだけを見る。編集中はui.mmEditを正とし、ヘッダー♥・分類・…・詳細で食い違わせない */
+function mmFavLive(x){if(ui.mmEdit&&x&&((x.id&&x.id===ui.mmEdit.id)||x===ui.mmEdit))return mmFav(ui.mmEdit);return mmFav(x)}
+function mmFavBadgeHTML(x,fn){const on=mmFavLive(x);return '<button type="button" class="mm2-edit-icon mm2-fav-badge'+(on?" is-on":" is-off")+'" aria-label="'+(on?"お気に入りから外す":"お気に入りに追加")+'" aria-pressed="'+on+'" title="'+(on?"♥ お気に入り":"お気に入りに追加")+'" onclick="'+fn+'">'+(on?"♥":"♡")+'</button>'}
+function mmSyncFav(on){if(ui.mmEdit)ui.mmEdit.fav=!!on;const f=document.getElementById("mm-fav");if(f)f.checked=!!on;const b=document.querySelector(".mm2-fav-badge");if(b){b.className="mm2-edit-icon mm2-fav-badge "+(on?"is-on":"is-off");b.textContent=on?"♥":"♡";b.setAttribute("aria-pressed",!!on);b.setAttribute("aria-label",on?"お気に入りから外す":"お気に入りに追加");b.title=on?"♥ お気に入り":"お気に入りに追加"}}
 function mmMigrateFav(){
  let changed=false;
  for(const n of data.notes)if(n.fav===undefined){n.fav=!!(n.pinned||(n.stars||0)>=4);changed=true}
@@ -1404,6 +1409,7 @@ function mmEditHTML(){
  return '<div class="card vault-edit mm2-edit'+(x.color?" mm2-has-color":"")+'"'+mmColorStyle(x.color)+'>'
   +'<div class="vault-edit-head"><button type="button" class="vault-x" aria-label="戻る" onclick="mmCloseEdit()">‹ 戻る</button>'
   +'<span class="mm2-edit-folder">'+esc(folderName)+'</span>'
+  +mmFavBadgeHTML(x,"mmEditToggleFav()")
   +'<button type="button" class="mm2-edit-icon" aria-label="画像をテキスト化（OCR）" onclick="mmOcrOpen(\'new\')">📷</button>'
   +'<button type="button" class="mm2-edit-icon" aria-label="本文を検索" aria-expanded="'+!!ui.mmEditSearchOpen+'" onclick="ui.mmEditSearchOpen=!ui.mmEditSearchOpen;ui._focusId=\'mm-edit-q\';render()">🔍</button>'
   +'<button type="button" class="mm2-edit-icon" aria-label="メモのメニュー" aria-haspopup="menu" onclick="mmFlush();ui.mmEditMenu=true;render()">…</button>'
@@ -1427,7 +1433,7 @@ function mmEditHTML(){
   +'<label class="vault-field"><span>フォルダ</span><select id="mm-folder" onchange="mmSyncEditFolderLabel(this.value);mmAutosave()">'+opts+'</select></label>'
   +'<button type="button" class="btn add-row-btn mm2-new-folder" onclick="mmAddFolder(true)">📁 フォルダを作成して選ぶ</button>'
   +'<label class="vault-field"><span>タグ</span><input id="mm-tags" placeholder="スペースかカンマ区切り（空白入りは「買い物 メモ」）" value="'+esc(mmFormatTags(x.tags))+'" oninput="mmAutosave()"></label>'
-  +'<label class="vault-row"><span class="grow">♥ お気に入り（お気に入りタブに集まる）</span><input type="checkbox" id="mm-fav"'+(mmFav(x)?" checked":"")+' onchange="mmAutosave()"></label>'
+  +'<label class="vault-row"><span class="grow">♥ お気に入り（お気に入りタブに集まる）</span><input type="checkbox" id="mm-fav"'+(mmFavLive(x)?" checked":"")+' onchange="mmSyncFav(this.checked);mmAutosave()"></label>'
   +'<label class="vault-row"><span class="grow">📌 ピン留め（概要の上に固定）</span><input type="checkbox" id="mm-pin"'+(x.pinned?" checked":"")+' onchange="mmAutosave()"></label>'
   +'<label class="vault-field"><span>★ 重要度（♥お気に入りとは別・付け外しで変わりません）</span><select id="mm-stars" onchange="mmAutosave()">'
   +[0,1,2,3,4,5].map(v=>'<option value="'+v+'"'+(((x.stars||0)===v)?" selected":"")+'>'+(v?"★".repeat(v)+"（"+v+"／5）":"★なし（0／5）")+'</option>').join("")+'</select></label>'
@@ -1463,7 +1469,7 @@ function mmEditMenuHTML(){
   +'<div class="mm2-menu-scroll">'
   +'<div class="mm2-menu-top3">'
   +top("📌",x.pinned?"ピン留め解除":"ピン留め","mmEditTogglePin()",x.pinned)
-  +top("☆",mmFav(x)?"お気に入り解除":"お気に入り","mmEditToggleFav()",mmFav(x))
+  +top(mmFavLive(x)?"♥":"☆",mmFavLive(x)?"お気に入り解除":"お気に入り","mmEditToggleFav()",mmFavLive(x))
   +top("↗","共有","mmEditShare()",false)
   +'</div>'
   +'<div class="mm2-menu-group">'
@@ -1487,10 +1493,10 @@ function mmEditMenuHTML(){
   +item("⬇","ファイルとしてエクスポート","mmEditExport()")
   /* v820: 不要項目は出さない */
   +item("ℹ","詳細","ui.mmEditMenu=false;ui.mmRecentOpen=false;ui.mmEditDetail=true;render()")
-  +item("⚙","設定","ui.mmEditMenu=false;ui.mmRecentOpen=false;mmSetTab('mmsettings')","mm2-menu-settings")
+  /* v834: ゴミ箱は別カードにせず直前カードの末尾行へ統合。設定はメモメニューから削除し概要☰／メインページ側のみ */
+  +(id?item("🗑","ゴミ箱に移動","ui.mmEditMenu=false;ui.mmRecentOpen=false;mmDelete(\'"+id+"\')","mm2-menu-delete"):"")
   +'</div>'
   +'</div>'
-  +(id?'<div class="mm2-menu-group mm2-menu-delete-card">'+item("🗑","ゴミ箱に移動","ui.mmEditMenu=false;ui.mmRecentOpen=false;mmDelete(\'"+id+"\')","mm2-menu-delete")+'</div>':"")
   +'</div></div>';
 }
 function mmOpenRecent(id){
@@ -1501,16 +1507,23 @@ function mmOpenRecent(id){
 function mmEditDetailHTML(){
  const x=ui.mmEdit||{};const body=x.body||"";
  const _live=x.id?byId(data.notes,x.id):null;const _fid=_live?_live.folderId:x.folderId;
- return '<div class="mm-overlay mm2-menu" onclick="if(event.target===this){ui.mmEditDetail=false;render()}"><div class="mm-sheet mm-action-sheet" role="dialog" aria-label="メモの詳細">'
+ /* v834: 詳細はページ分割せず1ページ構成で固定表示（スクロールで分断しない） */
+ const row=(k,v)=>'<div class="mm2-detail-row"><span>'+k+'</span><b>'+esc(v)+'</b></div>';
+ return '<div class="mm-overlay mm2-menu mm2-detail-wrap" onclick="if(event.target===this){ui.mmEditDetail=false;render()}"><div class="mm-sheet mm-action-sheet mm2-detail-sheet mm2-detail-onepage" role="dialog" aria-label="メモの詳細">'
   +'<div class="app-sheet-head"><button type="button" class="btn sheet-close" onclick="ui.mmEditDetail=false;render()">閉じる</button><b>詳細</b></div>'
-  +'<p class="muted">タイトル：'+esc(x.title||"無題のメモ")+'<br>フォルダ：'+esc(_fid?folderPath(_fid):"フォルダなし")
-  +'<br>タグ：'+esc((x.tags||[]).map(t=>"#"+t).join(" ")||"なし")
-  +'<br>作成：'+esc(x.createdAt?mmDateFull(x.createdAt):"記録なし")+'<br>更新：'+esc(x.updatedAt?mmDateFull(x.updatedAt):"記録なし")
-  +'<br>'+((body.trim().match(/\S+/g)||[]).length)+'語・'+body.length+'文字</p></div></div>';
+  +'<div class="mm2-detail-body">'
+  +row("タイトル",x.title||"無題のメモ")
+  +row("フォルダ",_fid?folderPath(_fid):"フォルダなし")
+  +row("タグ",(x.tags||[]).map(t=>"#"+t).join(" ")||"なし")
+  +row("お気に入り",mmFavLive(x)?"♥ あり":"なし")
+  +row("作成",x.createdAt?mmDateFull(x.createdAt):"記録なし")
+  +row("更新",x.updatedAt?mmDateFull(x.updatedAt):"記録なし")
+  +row("文字数",((body.trim().match(/\S+/g)||[]).length)+"語・"+body.length+"文字")
+  +'</div></div></div>';
 }
 function mmEditSync(){mmFlush();return ui.mmEdit||{}}
 function mmEditTogglePin(){const x=mmEditSync();x.pinned=!x.pinned;const pin=document.getElementById("mm-pin");if(pin)pin.checked=x.pinned;mmFlush();ui.mmEditMenu=false;render()}
-function mmEditToggleFav(){const x=mmEditSync();x.fav=!mmFav(x);const f=document.getElementById("mm-fav");if(f)f.checked=x.fav;mmFlush();ui.mmEditMenu=false;render()}
+function mmEditToggleFav(){const x=mmEditSync();mmSyncFav(!mmFavLive(x));mmFlush();ui.mmEditMenu=false;render()}
 async function mmEditShare(){
  const x=mmEditSync();const text=[x.title||"",x.body||""].filter(Boolean).join("\n\n");
  ui.mmEditMenu=false;
