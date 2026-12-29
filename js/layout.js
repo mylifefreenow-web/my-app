@@ -93,12 +93,6 @@ function homeIconPlacement(layout){
  return place;
 }
 function homeLayoutFits(layout){return !!homeIconPlacement(layout)}
-function setHomeIconSize(id,size){
- const layout=homeLayout(),it=layout.apps.find(x=>x.id===id);if(!it)return;
- const old=it.size;it.size=size;
- if(!homeLayoutFits(layout)){it.size=old;toast("ここに広げる空きスペースがありません。周りのアイコンを移動してからお試しください。");render();return}
- data.homeLayout=layout;save();render();toast("サイズを変更しました");
-}
 function homeLayout(){
  const norm=(list,defs)=>{
   const out=[],seen=new Set();
@@ -145,9 +139,6 @@ function toggleHomeLayoutItem(kind,id,el){
 const HOME_APP_GROUPS=[["計画・記録",["schedule","meal","exercise","memo","trend"]],
  ["暮らし",["finance","budget","hesokuri","contacts"]],
  ["管理・その他",["settings"]]];
-function homeSwitchHTML(kind,id,visible,label){
- return '<div class="switch home-switch'+(visible?" on":"")+'" role="switch" aria-checked="'+!!visible+'" aria-label="'+esc(label)+'をホームに表示" data-key="'+esc(kind+":"+id)+'" onclick="event.stopPropagation();toggleHomeLayoutItem('+jsArg(kind)+','+jsArg(id)+',this)"><span class="track"></span></div>';
-}
 function homeWidgetHTML(id){
  if(id==="datetime"){
   

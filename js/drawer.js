@@ -60,12 +60,6 @@ function liveBarHTML(kind,label,value,sub){
   +'<span class="lb-sub" id="livebar-sub">'+(sub||"")+'</span></div>'
   +'<div class="lb-value" id="livebar-value">'+value+'</div></div>';
 }
-function setLiveBar(label,value,sub){
- const l=$("livebar-label"),v=$("livebar-value"),s=$("livebar-sub");
- if(l&&label!==null)l.textContent=label;
- if(v&&value!==null)v.textContent=value;
- if(s&&sub!==null)s.textContent=sub||"";
-}
 function mealBarHTML(){
  const f=ui.mealForm||{};
  return liveBarHTML("kcal","いまの合計",num(mealFormKcal())+" kcal",

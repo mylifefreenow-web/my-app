@@ -25,18 +25,6 @@ function moveMemoItem(kind,id,targetId){
  item.sortOrder=nextMemoSortOrder(targetId||"");
  item.updatedAt=Date.now();ui.memoMenu=null;save();toast("移動しました");render();
 }
-function shiftMemoItem(kind,id,dir){
- const item=memoItem(kind,id);if(!item||item.locked)return;
- const parentId=kind==="folder"?(item.parentId||""):(item.folderId||"");
- const sibs=memoChildren(parentId);
- const idx=sibs.findIndex(x=>x.kind===kind&&x.item.id===id);
- const next=idx+dir;
- if(idx<0||next<0||next>=sibs.length)return;
- const tmp=sibs[idx];sibs[idx]=sibs[next];sibs[next]=tmp;
- sibs.forEach((x,i)=>{x.item.sortOrder=i});
- memoSettings().sortMode="manual";
- item.updatedAt=Date.now();ui.memoMenu=null;save();render();
-}
 /* ---------- ゴミ箱・アーカイブ ---------- */
 function memoTrashItems(){
  const out=[];
@@ -297,32 +285,6 @@ function folderDescIds(id){
  return out;
 }
 /* v10.2.6: リスト（フォルダ）の名前変更・移動・削除。中のものは既存のゴミ箱の仕組みで一緒に隠れ、戻せる */
-function openFolderEdit(id){
- const f=byId(data.folders,id);
- if(!f||f.deletedAt)return;
- ui.folderEdit={id:f.id,name:f.name,parentId:f.parentId||""};
- ui.todoMenuOpen=false;render();
-}
-function closeFolderEdit(){ui.folderEdit=null;render()}
-function syncFolderEdit(){
- if(!ui.folderEdit)return;
- const feName=$("fe-name")||$("fe-name-contact");if(feName)ui.folderEdit.name=feName.value;
- if($("fe-parent"))ui.folderEdit.parentId=$("fe-parent").value;
-}
-function saveFolderEdit(){
- syncFolderEdit();
- const e=ui.folderEdit,f=e&&byId(data.folders,e.id);
- if(!f||f.deletedAt){ui.folderEdit=null;render();return}
- if(f.locked){warnToast("ロック中は変更できません。先にロックを解除してください。");return}
- const name=(e.name||"").trim();
- if(!name){toast("名前を入力してください");return}
- const parentId=e.parentId||"";
- if(parentId&&(!validFolderId(parentId,folderScope(f))||folderDescIds(f.id).has(parentId))){
-  warnToast("そのフォルダの中へは移動できません。");return;
- }
- f.name=name;f.parentId=parentId;f.updatedAt=Date.now();
- save();toast("保存しました");render();
-}
 function deleteFolderEdit(){
  const e=ui.folderEdit,f=e&&byId(data.folders,e.id);
  if(!f||f.deletedAt){ui.folderEdit=null;render();return}
@@ -347,29 +309,6 @@ function deleteFolderEdit(){
  if(ids.has(ui.noteFolderId))ui.noteFolderId="";
  save();toast("ゴミ箱へ移しました");render();
 }
-function folderEditHTML(){
- const e=ui.folderEdit;
- if(!e)return "";
- const f=byId(data.folders,e.id);
- if(!f||f.deletedAt)return "";
- const isContact=folderScope(f)==="contacts";
- const desc=folderDescIds(f.id);
- let h='<div class="mm-overlay mm-overlay-top" onclick="if(event.target===this)closeFolderEdit()"><div class="mm-sheet" role="dialog" aria-label="フォルダを編集">'
-  +(isContact?"<h3>"+esc(f.name)+"</h3>":"<h3>フォルダを編集</h3>");
- if(f.locked){
-  h+='<p class="muted">「'+esc(f.name)+'」はロック中です。名前変更・移動・削除は、メモページでロックを解除してからできます。</p>';
- }else{
-  h+=(isContact?'<div class="btns mm-rename-row"><input type="text" id="fe-name-contact" value="'+esc(e.name||"")+'"><button type="button" class="btn" onclick="saveFolderEdit()">保存</button></div>'+((f.stars||0)?'<p class="muted">重要度 '+'★'.repeat(f.stars)+'</p>':''):'<label class="field"><span>名前</span><input type="text" id="fe-name" value="'+esc(e.name||"")+'" onkeydown="if(event.key===\'Enter\'&&!event.isComposing)saveFolderEdit()"></label>')
-   +'<div class="field"><span>入れるフォルダ</span><input type="hidden" id="fe-parent" value="'+esc(e.parentId||"")+'"><button type="button" class="btn full" onclick="syncFolderEdit();ui.folderPick={target:\'folderEdit\',scope:\''+folderScope(f)+'\',exclude:\''+f.id+'\'};render()">'+(e.parentId?"📁 "+esc(folderPath(e.parentId)):"なし（トップ）")+'</button></div>'
-   +(isContact
-    ?'<div class="btns"><button type="button" class="btn btn-redtext" onclick="deleteFolderEdit()">ゴミ箱へ</button></div>'
-    :'<button type="button" class="btn primary" onclick="saveFolderEdit()">保存</button>'
-     +'<button type="button" class="btn u-mt14"  onclick="deleteFolderEdit()">このフォルダを削除（ゴミ箱へ）</button>')
-   +'<p class="muted">削除しても中身は消えず、フォルダごとゴミ箱へ移ります。ゴミ箱から戻せます。</p>';
- }
- h+='<div class="mm-editor-actions"><button type="button" class="btn" onclick="closeFolderEdit()">‹ 戻る</button></div></div></div>';
- return h+(ui.folderPick&&ui.folderPick.target==="folderEdit"?folderPickSheetHTML():"");
-}
 
 /* Todoは削除済み */
 function nextTodoSortOrder(){return 1}
@@ -377,8 +316,6 @@ function sortTodos(a){return a}
 function toggleTodo(){}
 function editTodo(){}
 function deleteTodo(){}
-function openTodoFolder(){}
-function todoBack(){}
 
 /* ----- 連絡帳 ----- */
 function contactCatsSorted(){return [...(data.contactCats||[])].sort((a,b)=>(a.order||0)-(b.order||0)||String(a.name||"").localeCompare(String(b.name||""),"ja"))}

@@ -288,12 +288,6 @@ function syncRichFromDOM(){
  const el=$("mm-rich");
  if(el)memoBodyInput(el);
 }
-function memoFormat(cmd,value){
- const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
- const el=$("mm-rich");if(el)el.focus();
- if(document.execCommand)document.execCommand(cmd,false,value||null);
- syncRichFromDOM();
-}
 function memoInsertText(s){
  const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
  if(n.kind==="list"){
@@ -736,28 +730,6 @@ async function mmOcrApply(mode){
   ui.mmEdit=_tmp;mmMarkUnsaved();
  }
  mmOcrDiscard();render();toast("本文に追記しました");
-}
-function memoAddImages(input){
- const files=[...(input.files||[])];input.value="";
- if(!files.length)return;
- let pending=files.length,added=0;
- const done=()=>{pending--;if(pending<=0&&added){render();toast("画像を"+added+"枚追加しました")}};
- files.forEach(file=>{
-  const img=new Image();const url=URL.createObjectURL(file);
-  img.onload=()=>{
-   const scale=Math.min(1,720/img.width);
-   const cv=document.createElement("canvas");
-   cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);
-   cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
-   URL.revokeObjectURL(url);
-   const n=byId(data.notes,ui.editNoteId);if(!n){done();return}
-   syncRichFromDOM();
-   n.html=String(n.html||"")+'<div><img src="'+cv.toDataURL("image/jpeg",0.72)+'" alt="メモの画像"></div>';
-   n.body=htmlToText(n.html);touchNote(n);added++;done();
-  };
-  img.onerror=()=>{URL.revokeObjectURL(url);done()};
-  img.src=url;
- });
 }
 function memoDeleteImage(el){
  if(!cfm("この画像を削除しますか？",()=>memoDeleteImage(el)))return;
@@ -1533,10 +1505,6 @@ function memoHTML(){
  return mmPageHTML(h,head)+(ui.memoMenu?memoMenuHTML():"")+(ui.memoListMenu?memoListMenuHTML():"")+(ui.mmFolderRename?mmFolderRenameHTML():"");
 }
 /* 67: フォルダ名変更は見えるボタンから直接開けるシートにする */
-function mmRenameFolderOpen(id){
- const f=byId(data.folders,id);if(!f)return;
- ui.mmFolderRename={id};ui._focusId="mm-folder-rename-name";render();
-}
 function mmFolderRenameHTML(){
  const r=ui.mmFolderRename;if(!r)return "";
  const f=byId(data.folders,r.id);if(!f)return "";
@@ -2276,30 +2244,6 @@ function mmSave(){
  if(mmFinishEdit()){toast("保存完了");render();mmRestoreScroll()}
 }
 /* 59・60: 本文へのリンク／チェック行／日付（シンプルな入口だけ） */
-function mmInsertAtCursor(text){
- const b=mmRichEl();if(!b)return;
- mmHistSnapshot();mmRestoreSelection(b);
- if(!mmExec("insertText",text)){b.innerHTML=sanitizeHTML((b.innerHTML||"")+esc(text))}
- mmSaveSelection();mmAfterRichInput();
-}
-function mmInsertCheck(){
- const b=mmRichEl();if(!b)return;
- const t=mmBodyText(b);
- mmInsertAtCursor((t&&!t.endsWith("\n")?"\n":"")+"☐ ");
-}
-function mmToggleCheckLine(){
- const b=mmRichEl();if(!b)return;
- const t=mmBodyText(b);
- let next=null;
- if(t.includes("☐ "))next=t.replace("☐ ","☑ ");
- else if(t.includes("☑ "))next=t.replace("☑ ","☐ ");
- if(next==null){toast("チェック行にカーソルを置いてください");return}
- mmHistSnapshot();b.innerHTML=mmBodyHtmlFromText(next);b.focus();mmAfterRichInput();
-}
-function mmInsertDate(){
- const d=new Date(),pad=x=>String(x).padStart(2,"0");
- mmInsertAtCursor(d.getFullYear()+"/"+pad(d.getMonth()+1)+"/"+pad(d.getDate())+"（"+DOW[d.getDay()]+"）");
-}
 function mmInsertLink(){
  const labelEl=document.getElementById("mm-link-label"),urlEl=document.getElementById("mm-link-url");
  let u=((urlEl?urlEl.value:"")||"").trim();

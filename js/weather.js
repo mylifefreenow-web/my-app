@@ -1,7 +1,3 @@
-function nowTimeStr(now){
- now=now||new Date();
- return String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
-}
 /* ---------- v7.1.0: 天気（Open-Meteo、キー不要。結果は3時間キャッシュ） ---------- */
 const WEATHER_TTL_MS=3*60*60*1000;      /* キャッシュの有効時間（3時間） */
 const WEATHER_RETRY_MS=10*60*1000;      /* 失敗したら10分は自動で再試行しない */

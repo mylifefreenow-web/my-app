@@ -549,8 +549,4 @@ function rememberStrengthLoad(typeId,loadKg){
  const t=byId(data.exTypes,typeId),kg=Number(loadKg)||0;
  if(t&&t.kind==="strength"&&kg>0)t.lastLoadKg=kg;
 }
-function strengthLoadLabel(t){
- const kg=lastStrengthLoad(t);
- return kg>0?"前回 "+kg+"kg":"前回 未記録";
-}
 /* v10.16.0: 決まった選択肢から選ぶ場所はプルダウンに揃える */

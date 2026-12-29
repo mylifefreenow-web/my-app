@@ -602,7 +602,6 @@ function confirmShop(extraItems){
  if(!save()){render();return false}
  celebrate("買い物をお金に記録しました");render();return true;
 }
-function openShopping(){ui.finFormOpen=false;ui.shopOpen=true;ui.barMode="shop";tab="finance";render();try{const el=document.getElementById("shopping-section");if(el)el.scrollIntoView({behavior:reduceMotionOn()?"auto":"smooth",block:"start"})}catch(e){}}
 
 /* ---------- v4.0.0: 今日の進み具合・いつもの記録・文字サイズ ---------- */
 function applyFontScale(){

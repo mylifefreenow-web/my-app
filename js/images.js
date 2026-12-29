@@ -165,7 +165,6 @@ function migrateTopNotes(){
  const orphans=data.notes.filter(n=>!n.deletedAt&&n.folderId&&!folderExists(n.folderId));
  for(const n of orphans)n.folderId="";
 }
-function defaultNoteFolderId(){return validFolderId(ui.noteFolderId,"memo")?ui.noteFolderId:ensureMemoFolder()}
 function folderPath(id){return folderChain(id).map(f=>f.name).join(" / ")}
 /* ---------- 書式付き本文（サニタイズ） ---------- */
 function memoEscText(s){
@@ -546,15 +545,6 @@ const oldRest=rest.filter(s=>!SETUP_NEW_STEP_IDS.includes(s.id));
 if(!oldRest.length&&(g.doneSteps.length||data.balanceGuideDone))
 return rest.filter(s=>!SETUP_NEW_STEP_IDS.includes(s.id));
 return rest;
-}
-function startSetupGuide(force){
-const g=setupGuideData();
-if(force){g.skipped={};g.doneSteps=[];save()}
-const queue=(force?setupSteps():setupRemainingSteps()).map(s=>s.id);
-if(!queue.length){toast("初期設定は全部終わっています⭐");return}
-ui.setupGuide={queue,i:0};
-tab="home";ui.drawerOpen=false;render();window.scrollTo(0,0);
-const el=document.getElementById("setup-input");if(el)el.focus();
 }
 const MANUAL_SECTIONS=[
 ["ホーム","2列タイルの画面です。タイルをタップすると、その下に詳細が大きく開きます。上の方に今の天気と気温（設定のプロフィールで県・市を入れると出ます）があり、「1時間ごとの天気を見る」で時刻・天気・降水・気温・風の横スクロール表が開きます。タイルはかんたん入力への記録、いつもの記録、今日の進み具合（今日のバランスと週の振り返りもこの中）、次の予定、残高、体重です。朝は「朝の確認リスト」も出ます。保存に失敗すると画面の上に警告が出ます。"],
