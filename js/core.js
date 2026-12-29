@@ -382,18 +382,18 @@ h+='<div class="row wrap"><span class="grow u-tal" ><b>'
 +(it.done?"✓ ":"")+esc(it.name)+'</b><small>'+esc(it.detail)+'</small></span>';
 if(it.id==="weight"&&!it.done)
 h+='<input type="text" inputmode="decimal" id="morning-weight" placeholder="kg" oninput="formatWeightInput(this)" class="width-96" aria-label="今日の体重">'
-+'<button type="button" class="btn primary" onclick="addWeight(\'morning-weight\')">記録</button>';
++'<button type="button" class="btn" onclick="addWeight(\'morning-weight\')">記録</button>';
 else if(it.id==="water"&&!it.done)
 h+='<button type="button" class="btn" onclick="addWater(1)">＋1杯</button>';
 else if(it.id==="schedule"&&!it.done)
 h+='<button type="button" class="btn" onclick="go(\'schedule\')">見る</button>'
-+'<button type="button" class="btn primary" onclick="morningCheck(\'schedule\')">確認した</button>';
++'<button type="button" class="btn" onclick="morningCheck(\'schedule\')">確認した</button>';
 else if(it.id==="todo"&&!it.done)
 h+='<button type="button" class="btn" onclick="go(\'todo\')">見る</button>'
-+'<button type="button" class="btn primary" onclick="morningCheck(\'todo\')">確認した</button>';
++'<button type="button" class="btn" onclick="morningCheck(\'todo\')">確認した</button>';
 else if(it.id==="eve"&&!it.done)
 h+='<button type="button" class="btn" onclick="go(\'schedule\')">見る</button>'
-+'<button type="button" class="btn primary" onclick="morningCheck(\'eve\')">確認した</button>';
++'<button type="button" class="btn" onclick="morningCheck(\'eve\')">確認した</button>';
 h+="</div>";
 if(it.id==="schedule"&&it.list.length)
 h+=it.list.map(o=>{const done=(o.sched.doneDates||[]).includes(today());

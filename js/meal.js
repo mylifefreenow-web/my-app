@@ -55,8 +55,8 @@ function mealTopHTML(){
  /* v10.6.0: 予定ページと同じく、下の＋から食事の種類を選んで入力する */
  h+='<div class="u-flex-gap10">'
   +'<button type="button" class="btn add-row-btn" aria-label="食事を記録" onclick="openMealAdd()">＋ 食事を記録</button>'
-  +'<button type="button" class="btn" onclick="openMealStats()">📊 統計</button>'
-  +'<button type="button" class="btn" onclick="openMealFoods()">🥗 食品</button>'
+  +'<button type="button" class="btn meal-sub-btn" onclick="openMealStats()">📊 統計</button>'
+  +'<button type="button" class="btn meal-sub-btn" onclick="openMealFoods()">🥗 食品</button>'
   +'<span class="muted">合計 '+num(mealKcalOn(ui.mealDate))+'kcal</span>'
   +"</div>";
  if(ui.mealAddOpen)h+=mealAddSheetHTML(meals);

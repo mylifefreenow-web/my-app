@@ -1874,6 +1874,9 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v859: Lv.4重要分（下部ナビ16px・薄い文字のコントラスト・バッジ16px・タップ44px）判定 */
   if(!__cssFlat.includes('.vault-nav button{flex:1;min-width:0;white-space:nowrap;border:none;background:none;border-radius:999px;padding:8px 0;font-size:16px;letter-spacing:-3px')||!__cssFlat.includes('.mm2-nav button{font-size:16px;font-weight:400;color:var(--pal-5b6b82)')||!__cssFlat.includes('.vault-list-card .muted{color:var(--vault-muted)}')||!__cssFlat.includes('.mm2-badge{min-width:24px;height:24px;font-size:16px}')||!__cssFlat.includes('.btn.small{min-height:44px')||!__cssFlat.includes('.draghandle{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px'))
    fails.push('Lv.4 v859判定: 下部ナビ16px／薄い文字のコントラスト／バッジ16px／タップ44pxが揃っていない作り');
+  /* v860: Lv.4残り（食事改行・連絡帳ドック被り・青塗り・朝主役）判定 */
+  if(!String(mealTopHTML).includes('meal-sub-btn')||!__cssFlat.includes('.meal-sub-btn{flex:none;white-space:nowrap}')||!__cssFlat.includes('.vault-edit .vault-add{position:fixed;left:18px;right:18px;bottom:calc(96px')||__cssFlat.includes('.btn.vault-add{background:var(--vault-navy)')||String(morningListHTML).includes('btn primary'))
+   fails.push('Lv.4 v860判定: 食事統計/食品の改行防止／保存ボタンのドック回避／青の大きな塗りつぶし解消／朝の確認リスト主役なしが揃っていない作り');
   /* v857: 横断検索にパスワード項目（開錠中のみ・パスワード値自体は検索対象外）判定 */
   if(!String(searchHTML).includes('["vault","パスワード"]')||!String(globalSearch).includes('_vaultItems')||!String(searchResultsHTML).includes('パスワード（')||!String(goSearchResult).includes('kind==="vault"'))
    fails.push('横断検索 v857判定: 種類にパスワード／開錠中の保管庫検索／結果表示／遷移が揃っていない作り');
