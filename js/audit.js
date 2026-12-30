@@ -2806,6 +2806,15 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['会議室を取得して確認',typeof window!=="undefined"&&typeof window.__diaryText==="string"&&window.__diaryText.length>0],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v940Checks)if(!__ok)fails.push('公開文 v940判定: '+__n+' が揃っていない作り');
+  /* v941判定: 復元往復で元記録へ戻り、鍵・保管庫平文を出さない経路 */
+  const __v941Checks=[
+   ['バックアップから鍵除外',String(backupJSON).includes('delete d.notifyKey')&&String(backupJSON).includes('delete d.linkKey')&&String(backupJSON).includes('backupSummary(d)')],
+   ['復元前に件数・照合番号確認',String(applyImport).includes('validateBackupData(obj.data)')&&String(applyImport).includes('backupHash(obj.data)===summary.hash')&&String(applyImport).includes('stashBeforeRestore()')],
+   ['端末内の鍵を保持',String(applyImport).includes('__keepKeys')&&String(applyImport).includes('data.linkKey=__keepKeys.linkKey')&&String(applyImport).includes('data.notifyKey=__keepKeys.notifyKey')],
+   ['復元時に保管庫を閉じる',String(applyImport).includes('vaultLock()')&&String(vaultSave).includes('cipher:vaultB64(cipher)')],
+   ['世代検証と復元入口',String(backupGenerationVerify).includes('照合番号（ハッシュ）が中身と合いません')&&String(restoreBackupGeneration).includes('applyImport(g.text)')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v941Checks)if(!__ok)fails.push('復元往復 v941判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
