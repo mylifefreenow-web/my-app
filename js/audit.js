@@ -2424,6 +2424,12 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['同種行の状態はトグル側',__cssFlat.includes('.switchrow:has(>.switch-state)>.switch{margin-left:0}')],
    ['基準・件数不変',AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29&&AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273]];
   for(const [__n,__ok] of __v910Checks)if(!__ok)fails.push('終日トグル v910判定: '+__n+' が揃っていない作り');
+  /* v911判定: 終日のすぐ横にトグル（右端ではない） */
+  const __v911Checks=[
+   ['終日の次がトグル',String(schedFormHTML).includes('switchrow sched-allday"><span>終日</span><label class="switch">')],
+   ['右端寄せ解除',__cssFlat.includes('.sched-full.switchrow.sched-allday{justify-content:flex-start}.sched-full.switchrow.sched-allday>.switch{order:0;margin-left:0}')],
+   ['基準・件数不変',AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29&&AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273]];
+  for(const [__n,__ok] of __v911Checks)if(!__ok)fails.push('終日横トグル v911判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
