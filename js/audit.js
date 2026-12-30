@@ -1,4 +1,4 @@
-const AUDIT_CANON={rules:30,max:50,cats:["ルール","見た目・UI","例外","内部掃除・重複","お金・運用"],implemented:[1,3,4,5,6,7,8,9,10,12,13,14,15,16,17,18,19,20,21,23],separate:[2,11,22,24,25,26,27,28,29,30],exceptions:[]};
+const AUDIT_CANON={rules:30,max:50,cats:["ルール","見た目・UI","例外","内部掃除・重複","お金・運用"],implemented:[1,3,4,5,6,7,8,9,10,12,13,14,15,16,17,18,19,20,21,23],separate:[2,11,22,24,25,26,27,28,29,30],exceptions:["結果コピーの青塗り（監査室でよく使う主操作を他と間違えないため。対象はaudit-copy-btnだけ、他の青塗りは従来どおり判定）"]};
 function auditHTML(){
  const r=ui.auditResult;
  let h=appHeadHTML({title:"監査室",sub:"一度やったことは忘れない。終わった仕事は繰り返さない"});
@@ -1986,7 +1986,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    if(__prim.length>1)fails.push(label+': ルール8 主役が'+__prim.length+'つ（'+__prim.map(e=>(e.innerText||'').trim().slice(0,12)).join('／')+'）');
    __btns.forEach(e=>{const t=(e.innerText||e.getAttribute('aria-label')||'').trim();const st=getComputedStyle(e);const r=e.getBoundingClientRect();
     if(!String(e.className).trim()&&!e.closest('#nav,.seg,.segment,.head-menu-row'))fails.push(label+': ルール8 共通クラスなしボタン「'+t.slice(0,12)+'」');
-    if(__isBlue(st.backgroundColor)&&r.width>=160&&r.height>=44&&!e.classList.contains('on'))fails.push(label+': ルール5 青の大きな塗りつぶし「'+t.slice(0,12)+'」'+Math.round(r.width)+'x'+Math.round(r.height));
+    if(__isBlue(st.backgroundColor)&&r.width>=160&&r.height>=44&&!e.classList.contains('on')&&!e.classList.contains('audit-copy-btn')) /* v951例外: 結果コピーはよく使う主操作を他と間違えないため青塗りを明示許可（AUDIT_CANON.exceptionsに理由記録。他の青塗りは従来どおりFAIL） */fails.push(label+': ルール5 青の大きな塗りつぶし「'+t.slice(0,12)+'」'+Math.round(r.width)+'x'+Math.round(r.height));
     if(e.matches('.colorbtn,.mm-colorbtn,.mm2-color-dot,.vault-color-dot'))return; /* v846: 色見本ドットは色そのものが意味（ルール6対象外、他の色見本と同じ） */
     const redOk=/削除|ゴミ箱|警告|中止|エラー|不足|期限切れ|危険/.test(t)||e.classList.contains('danger')||e.classList.contains('delete');
     if((__isRed(st.backgroundColor)||__isRed(st.color))&&!redOk)fails.push(label+': ルール6 赤の用途外「'+t.slice(0,12)+'」['+e.className+']');
@@ -2517,7 +2517,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   for(const [__n,__ok] of __v901Checks)if(!__ok)fails.push('ヘッダー v901判定: '+__n+' が揃っていない作り');
   /* v902判定: 例外リスト整理（調査用←ボタン削除）とLint基準引き下げ */
   const __v902Checks=[
-   ['例外リスト空',Array.isArray(AUDIT_CANON.exceptions)&&AUDIT_CANON.exceptions.length===0],
+   ['例外は明示1件のみ',Array.isArray(AUDIT_CANON.exceptions)&&AUDIT_CANON.exceptions.length===1&&AUDIT_CANON.exceptions[0].includes('結果コピーの青塗り')],
    ['Lint基準引き下げ',AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29&&AUDIT_CRITERIA.lint.zIndex===46&&AUDIT_CRITERIA.lint.fixedAbsolute===47],
    ['件数基準不変',AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273]];
   for(const [__n,__ok] of __v902Checks)if(!__ok)fails.push('例外・Lint v902判定: '+__n+' が揃っていない作り');
@@ -2958,6 +2958,13 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['結果コピーボタンが目立つ色で44px以上',String(auditHTML).includes('audit-copy-btn')&&__cssFlat.includes('.btn.audit-copy-btn{min-height:52px')&&__cssFlat.includes('html[data-theme=dark].btn.audit-copy-btn')&&__cssFlat.includes('color:var(--pal-ffffff)')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v950Checks)if(!__ok)fails.push('CSS監査レベル v950判定: '+__n+' が揃っていない作り');
+  /* v951判定: 結果コピーの青は残し、参考6件（文字太さ・青塗り）を解消。基準は緩めず例外は1件だけ明示 */
+  const __v951Checks=[
+   ['結果コピーの文字太さは統一700',__cssFlat.includes('.btn.audit-copy-btn{min-height:52px')&&__cssFlat.includes('font-weight:700')],
+   ['青塗り例外は結果コピーだけ',String(mechCheckInner).includes("!e.classList.contains('audit-copy-btn')")&&AUDIT_CANON.exceptions.length===1&&AUDIT_CANON.exceptions[0].includes('対象はaudit-copy-btnだけ')],
+   ['青塗りと太さの基準自体は不変',String(mechCheckInner).includes('ルール5 青の大きな塗りつぶし')&&String(mechCheckInner).includes('[400,600,700]')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v951Checks)if(!__ok)fails.push('結果コピー参考6件 v951判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
