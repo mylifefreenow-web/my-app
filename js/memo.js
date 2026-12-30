@@ -888,6 +888,8 @@ function mmFav(n){if(!n)return false;return n.fav!==undefined?!!n.fav:!!(n.pinne
 /* v834: お気に入りは共通フラグfavだけを見る。編集中はui.mmEditを正とし、ヘッダー♥・分類・…・詳細で食い違わせない */
 function mmFavLive(x){if(ui.mmEdit&&x&&((x.id&&x.id===ui.mmEdit.id)||x===ui.mmEdit))return mmFav(ui.mmEdit);return mmFav(x)}
 function mmFavBadgeHTML(x,fn){const on=mmFavLive(x);return '<button type="button" class="mm2-edit-icon mm2-fav-badge'+(on?" is-on":" is-off")+'" aria-label="'+(on?"お気に入りから外す":"お気に入りに追加")+'" aria-pressed="'+on+'" title="'+(on?"♥ お気に入り":"お気に入りに追加")+'" onclick="'+fn+'">'+(on?"♥":"♡")+'</button>'}
+/* v916: ヘッダー📌ピン留め（♡の並び）。中は色付き＋薄い地、解除中はグレーで一目で分かる */
+function mmPinBadgeHTML(x){const on=!!(ui.mmEdit&&x&&((x.id&&x.id===ui.mmEdit.id)||x===ui.mmEdit)?ui.mmEdit.pinned:x&&x.pinned);return '<button type="button" class="mm2-edit-icon mm2-pin-badge'+(on?" is-on":" is-off")+'" aria-label="'+(on?"ピン留めを解除":"ピン留めする")+'" aria-pressed="'+on+'" title="'+(on?"📌 ピン留め中":"ピン留めする")+'" onclick="mmEditTogglePin()">📌</button>'}
 function mmSyncFav(on){if(ui.mmEdit)ui.mmEdit.fav=!!on;const f=document.getElementById("mm-fav");if(f)f.checked=!!on;const b=document.querySelector(".mm2-fav-badge");if(b){b.className="mm2-edit-icon mm2-fav-badge "+(on?"is-on":"is-off");b.textContent=on?"♥":"♡";b.setAttribute("aria-pressed",!!on);b.setAttribute("aria-label",on?"お気に入りから外す":"お気に入りに追加");b.title=on?"♥ お気に入り":"お気に入りに追加"}}
 function mmMigrateFav(){
  let changed=false;
@@ -901,8 +903,8 @@ function mmTrashNotes(){return data.notes.filter(n=>n.kind!=="list"&&!n.archived
    混乱するため。保存は「完了」（旧編集は「保存」）を押した時だけ。
    慣れたらメモ帳設定のスイッチでONに戻せる */
 function mmAutosaveOn(){return !!(data.display&&data.display.mmAutosave)}
-function setMmAutosave(on){if(!data.display||typeof data.display!=="object")data.display={};data.display.mmAutosave=!!on;save();toast(on?"自動保存をONにしました":"自動保存をOFFにしました（完了で保存）");render()}
-function mmSaveStateDefault(){return mmAutosaveOn()?"自動保存：入力すると保存します":"自動保存OFF：完了で保存します"}
+function setMmAutosave(on){if(!data.display||typeof data.display!=="object")data.display={};data.display.mmAutosave=!!on;save();toast(on?"自動保存をONにしました":"自動保存をOFFにしました（「保存」で保存）");render()}
+function mmSaveStateDefault(){return mmAutosaveOn()?"自動保存：入力すると保存します":"自動保存OFF：「保存」で保存します"}
 function mmTabNow(){return ["overview","fav","all","folder","tag","trash","mmsettings"].includes(ui.mmTab)?ui.mmTab:"overview"}
 /* 21: タブを押したら検索を消す（タグから検索へ入る時だけ keepQ で残す） */
 function mmSetTab(t,keepQ){if(ui.mmEdit&&!ui._mmLeaveApproved){mmRequestLeaveEdit({type:"tab",t:t,keepQ:!!keepQ});return}ui._mmLeaveApproved=false;ui._swipeOpenKey=null;ui._rowSwipeAt=0;if(ui.mmEdit){ui.mmEdit=null}ui.mmCreateOpen=false;ui.mmTab=t;ui.mmFav=false;ui.mmTrash=false;ui.mmUnfiled=false;ui.mmSelect=false;ui.mmSel={};ui.mmMemoExpandAll=false;if(!keepQ){ui.mmQ="";ui._mmSavedQ="";ui.mmTag=""}ui.noteFolderId=""; /* v817: 概要タブでもフォルダから出て全体に戻る */render();const sc=document.querySelector('.mm2-scroll');if(sc)sc.scrollTop=0}
@@ -1374,7 +1376,7 @@ function mmSettingsHTML(){
   /* v891: 夜の表示はMY LIFE本体設定にあるため、メモ帳設定からは削除（重複） */
   +'</div></div>';
  h+='<h3 class="mm2-sec">保存</h3><div class="mm2-card"><div class="mm2-empty-box">'
-  +'<div class="switchrow"><label class="switch"><input type="checkbox" '+(mmAutosaveOn()?"checked":"")+' onchange="setMmAutosave(this.checked)"><span class="track"></span></label><span>自動保存（タイトル・本文。OFFの時は完了で保存）</span></div>'
+  +'<div class="switchrow"><label class="switch"><input type="checkbox" '+(mmAutosaveOn()?"checked":"")+' onchange="setMmAutosave(this.checked)"><span class="track"></span></label><span>自動保存（タイトル・本文。OFFの時は「保存」で保存）</span></div>'
   +'</div></div>';
  h+='<h3 class="mm2-sec">メモの表示</h3><div class="mm2-card">'
   +sortOpt(mmSortMode()==="updated","並び順：変更日","mmSetSort('updated')")
@@ -1602,10 +1604,11 @@ function mmEditHTML(){
   +'<div class="vault-edit-head edit-head-common"><button type="button" class="vault-x" aria-label="戻る" onclick="mmCloseEdit()">‹ 戻る</button>'
   +'<span class="edit-head-spacer" aria-hidden="true"></span>'
   +mmFavBadgeHTML(x,"mmEditToggleFav()")
+  +mmPinBadgeHTML(x)
   +'<button type="button" class="mm2-edit-icon" aria-label="画像をテキスト化（OCR）" onclick="mmOcrOpen(\'new\')">📷</button>'
   +'<button type="button" class="mm2-edit-icon" aria-label="本文を検索" aria-expanded="'+!!ui.mmEditSearchOpen+'" onclick="ui.mmEditSearchOpen=!ui.mmEditSearchOpen;ui._focusId=\'mm-edit-q\';render()">🔍</button>'
   +'<button type="button" class="mm2-edit-icon" aria-label="メモのメニュー" aria-haspopup="menu" onclick="mmSyncFormOnly();ui.mmEditMenu=true;render()">…</button>'
-  +'<button type="button" class="vault-save-top" onclick="mmSave()">完了</button></div>'
+  +'<button type="button" class="vault-save-top" onclick="mmSave()">保存</button></div>'
   +(ui.mmEditSearchOpen?'<div class="mm2-edit-search"><input id="mm-edit-q" type="search" aria-label="本文を検索" placeholder="本文を検索…" value="'+esc(ui.mmEditQ||"")+'" oninput="ui.mmEditQ=this.value;mmEditSearchCount()"><span id="mm-edit-q-count" class="muted"></span><button type="button" class="btn" onclick="mmEditSearchNext()">次へ</button></div>':"")
   /* v825: タイトルは固定。メッセージを書く本文のところからスクロール */
   +'<div class="mm2-edit-fixed-title">'
@@ -2157,7 +2160,7 @@ function mmSyncFormOnly(){
 }
 function mmMarkUnsaved(){
  clearTimeout(window._mmAuto);
- if(!mmAutosaveOn()){mmSetSaveState("未保存（自動保存OFF・完了で保存／下書きは自動で残ります）","unsaved");
+ if(!mmAutosaveOn()){mmSetSaveState("未保存（自動保存OFF・「保存」で保存／下書きは自動で残ります）","unsaved");
   /* v872 低27: 本体は保存しない（自動保存OFFの決定どおり）が、下書きだけ残して
      完了忘れ・再起動で書いた途中を失わない。保存時に下書きは消える（mmFlush） */
   window._mmAuto=setTimeout(()=>{const f=mmReadForm();if(f&&(f.title||f.body.trim())){mmDraftSet(f);save()}},800)}
