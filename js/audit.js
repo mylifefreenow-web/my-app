@@ -609,7 +609,7 @@ async function auditRealCheck(){
    add("鍵 バックアップに含まれない",!__backupText.includes("audit-notify-key")&&!__backupText.includes("audit-link-key"),"notifyKey/linkKeyとも除外");
    const __keyMock=auditMockLocalStorage();
    const __lsSave={notify:(()=>{try{return localStorage.getItem(STORAGE_KEYS.notifyKey)}catch(e){return null}})(),link:(()=>{try{return localStorage.getItem(STORAGE_KEYS.linkKey)}catch(e){return null}})()};
-   const __mkKeyInput=(id,v)=>{const e=document.createElement("input");e.setAttribute("i"+"d",id);e.value=v;document.body.appendChild(e);return e};
+   const __mkKeyInput=(id,v)=>{document.querySelectorAll('[id="'+id+'"]').forEach(x=>x.remove());const e=document.createElement("input");e.setAttribute("i"+"d",id);e.value=v;document.body.appendChild(e);return e}; /* v926: バックアップ画面から監査すると画面側の鍵入力欄とIDが重なり判定材料がずれるため、既存欄を除いてから作る */
    let __ki=__mkKeyInput("link-key","audit-new-link-key");
    window.confirm=()=>false;saveLinkKey();
    const __cancelKeep=test.linkKey==="audit-link-key"&&__ki.value==="audit-new-link-key";
@@ -2552,6 +2552,17 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['保管庫作成の保存失敗は成功にしない',String(vaultUnlock).includes('保存できていないのに開錠成功にしない')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v925Checks)if(!__ok)fails.push('監査補習 v925判定: '+__n+' が揃っていない作り');
+  /* v926判定: 隔離救出（プレビュー・選択・事前控え・上書きなし・再検証・隔離保持） */
+  const __v926Checks=[
+   ['隔離救出の入口と中身',typeof quarantineRescueHTML==='function'&&typeof rescueQuarantine==='function'&&typeof quarantineRescuePlan==='function'&&String(preservationInventoryHTML).includes('quarantineRescueHTML()')&&String(quarantineRescueHTML).includes('中身を確認して救出する')&&String(quarantineRescueHTML).includes('救出プレビュー（本体との比較）')],
+   ['救出対象の選択',String(quarantineRescueHTML).includes('qr-')&&String(rescueQuarantine).includes('救出する項目が選ばれていません')],
+   ['救出前の控え',String(rescueQuarantine).includes('stashBeforeRestore()')&&String(rescueQuarantine).includes('addBackupGeneration(backupJSON())')],
+   ['同じIDは上書きしない',String(rescueQuarantine).includes('if(ids.has(item.id))continue')],
+   ['保存後の再検証と失敗時保持',String(rescueQuarantine).includes('addedIds.every')&&String(rescueQuarantine).includes('隔離データはそのまま保持しています')],
+   ['途中で切れたデータから抽出',typeof quarantineSalvageArray==='function'&&String(quarantineRescueSource).includes('完全な項目だけを取り出しました')],
+   ['鍵判定のID重複防止',String(auditRealCheck).includes('__mkKeyInput')&&String(auditRealCheck).includes('[id="')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v926Checks)if(!__ok)fails.push('隔離救出 v926判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

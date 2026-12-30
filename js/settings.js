@@ -89,6 +89,155 @@ async function exportBackup(){
   done();
  }
 }
+
+/* v926 隔離救出: 隔離データは勝手に本体へ戻さない。中身確認→本体と比較→救出対象を選択→
+   救出前に控えを作る→同じIDは上書きせず新しい項目だけ追加→保存後に読み戻して再検証する。
+   失敗しても隔離データ（元内容）はそのまま保持する */
+const QUARANTINE_RESCUE_COLLECTIONS=[["folders","フォルダ"],["notes","メモ・リスト"],["contacts","連絡帳"],["schedules","予定"],["transactions","お金"],["meals","食事"],["exLogs","運動"],["weights","体重"],["debits","引き落とし"]];
+function quarantineSalvageArray(raw,key){
+ const out=[];const marker='"'+key+'"';let at=raw.indexOf(marker);
+ while(at>=0){
+  let i=raw.indexOf("[",at+marker.length);if(i<0)break;
+  i++;
+  while(i<raw.length){
+   while(i<raw.length&&/[\s,]/.test(raw[i]))i++;
+   if(raw[i]!=="{")break;
+   let depth=0,inStr=false,escNext=false,start=i;
+   for(;i<raw.length;i++){
+    const ch=raw[i];
+    if(inStr){if(escNext)escNext=false;else if(ch==="\\")escNext=true;else if(ch==='"')inStr=false;continue}
+    if(ch==='"')inStr=true;else if(ch==="{")depth++;else if(ch==="}"){depth--;if(depth===0){i++;break}}
+   }
+   if(depth!==0)break;
+   try{const item=JSON.parse(raw.slice(start,i));if(item&&typeof item==="object"&&!Array.isArray(item))out.push(item)}catch(e){}
+  }
+  if(out.length)break;
+  at=raw.indexOf(marker,at+marker.length);
+ }
+ return out;
+}
+function quarantineRescueSource(entry){
+ const raw=String((entry&&entry.raw)||"");
+ let parsed=null;try{parsed=JSON.parse(raw)}catch(e){}
+ if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed)){
+  if(parsed.format==="mylife-rebuild-backup"&&parsed.data&&typeof parsed.data==="object")return {data:parsed.data,how:"バックアップ形式として読めました"};
+  return {data:parsed,how:"記録データとして読めました"};
+ }
+ const data={};let found=0;
+ for(const [key] of QUARANTINE_RESCUE_COLLECTIONS){const items=quarantineSalvageArray(raw,key);if(items.length){data[key]=items;found+=items.length}}
+ return {data:found?data:null,how:found?"途中で切れたデータから、完全な項目だけを取り出しました":"救出できる完全な項目は見つかりませんでした"};
+}
+function quarantineRescuePlan(entry){
+ const src=quarantineRescueSource(entry);
+ const rows=[];
+ for(const [key,label] of QUARANTINE_RESCUE_COLLECTIONS){
+  const items=src.data&&Array.isArray(src.data[key])?src.data[key].filter(x=>x&&typeof x==="object"&&!Array.isArray(x)):[];
+  const valid=items.filter(x=>typeof x.id==="string"&&x.id);
+  const current=Array.isArray(data[key])?data[key]:[];
+  const byId=new Map(current.filter(x=>x&&typeof x.id==="string").map(x=>[x.id,x]));
+  let fresh=0,same=0,conflict=0;
+  for(const x of valid){
+   if(!byId.has(x.id))fresh++;
+   else if(JSON.stringify(byId.get(x.id))===JSON.stringify(x))same++;
+   else conflict++;
+  }
+  rows.push({key,label,total:items.length,valid:valid.length,invalid:items.length-valid.length,fresh,same,conflict,items:valid});
+ }
+ return {how:src.how,rows,freshTotal:rows.reduce((n,r)=>n+r.fresh,0)};
+}
+function quarantineRescueHTML(){
+ const list=typeof quarantineList==="function"?quarantineList():[];
+ if(!list.length)return '<h3>隔離データの救出</h3><p class="muted">隔離した壊れたデータはありません。</p>';
+ const open=Number(window.__quarantinePreview);
+ const rows=list.map((q,i)=>{
+  const plan=quarantineRescuePlan(q);
+  const lines=["隔離"+(i+1)+"件目："+(q.at?dateTimeLabel(q.at):"日時不明")+"／版："+(q.appVersion||"不明")+"／発生元："+(q.source||"不明"),
+   "理由："+(q.error||"不明")+"／容量："+new Blob([String(q.raw||"")]).size+"バイト",
+   plan.how+"。新しく救出できる項目："+plan.freshTotal+"件（本体にある項目は上書きしません）"];
+  if(q.rescuedAt)lines.push("救出済み："+dateTimeLabel(q.rescuedAt)+"（"+(q.rescuedCount||0)+"件。元の隔離データはそのまま保持しています）");
+  let h='<p class="muted pre-line-text">'+esc(lines.join("\n"))+'</p>'
+   +'<button class="btn full" onclick="toggleQuarantinePreview('+i+')">'+(open===i?"救出プレビューを閉じる":"中身を確認して救出する")+'</button>'
+   +'<button class="btn full" onclick="exportQuarantine('+i+')">隔離データを別名で書き出す</button>';
+  if(open===i){
+   const detail=plan.rows.filter(r=>r.total>0).map(r=>
+    '<label class="vault-row"><span class="grow">'+esc(r.label)+'：隔離内'+r.total+'件／新しく救出できる'+r.fresh+'件／本体に同じもの'+r.same+'件／同じIDで中身が違う'+r.conflict+'件（上書きしません）'+(r.invalid?"／IDが無く救出できない"+r.invalid+"件":"")+'</span>'
+    +'<input type="checkbox" id="qr-'+i+'-'+r.key+'" aria-label="'+esc(r.label)+'を救出対象に選ぶ"'+(r.fresh?" checked":" disabled")+'></label>').join("");
+   h+='<p class="muted">救出プレビュー（本体との比較）。選んだ種類の、新しく救出できる項目だけを本体へ追加します。同じIDの項目は上書きせず、隔離データ自体も消しません。救出の前に、今の記録の控えを作ります。</p>'
+    +(detail||'<p class="muted">救出できる項目はありません。隔離データはそのまま保持し、別名で書き出して残せます。</p>')
+    +(plan.freshTotal?'<button class="btn full" onclick="rescueQuarantine('+i+')">選んだ項目を救出する</button>':"");
+  }
+  return h;
+ }).join("");
+ return '<h3>隔離データの救出</h3><p class="muted">隔離データは勝手に本体へ戻しません。中身を確認し、本体と比べて、救出する種類を選んでから追加します。</p>'+rows;
+}
+function toggleQuarantinePreview(i){
+ window.__quarantinePreview=Number(window.__quarantinePreview)===Number(i)?-1:Number(i);
+ render();
+}
+function exportQuarantine(i){
+ if(window.__TEMP_MODE){tempModeBlock();return}
+ const q=quarantineList()[Number(i)||0];
+ if(!q){toast("隔離データが見つかりませんでした");render();return}
+ const blob=new Blob([String(q.raw||"")],{type:"application/json"});
+ const name="MYLIFE_quarantine_"+backupFileStamp()+"_"+APP_VERSION+".json";
+ const file=new File([blob],name,{type:"application/json"});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  navigator.share({files:[file]}).then(()=>toast("隔離データを書き出しました")).catch(()=>toast("書き出しをキャンセルしました"));
+ }else{
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast("隔離データを書き出しました");
+ }
+}
+async function rescueQuarantine(i){
+ if(window.__TEMP_MODE){tempModeBlock();return}
+ const idx=Number(i)||0;
+ const q=quarantineList()[idx];
+ if(!q){toast("隔離データが見つかりませんでした");render();return}
+ const plan=quarantineRescuePlan(q);
+ const selected=plan.rows.filter(r=>{const el=document.getElementById("qr-"+idx+"-"+r.key);return r.fresh>0&&(!el||el.checked)});
+ const total=selected.reduce((n,r)=>n+r.fresh,0);
+ if(!total){warnToast("救出する項目が選ばれていません");return}
+ const detail=selected.map(r=>r.label+" "+r.fresh+"件").join("・");
+ if(!cfm("隔離データから救出します。\n\n"+detail+"\n\n本体にある同じIDの項目は上書きしません。救出の前に今の記録の控えを作り、隔離データ自体も消しません。よろしいですか？",()=>rescueQuarantine(idx)))return;
+ if(!(await stashBeforeRestore())&&!cfm("救出前の控えを残せませんでした（容量不足の可能性があります）。控えなしで救出を続けますか？",()=>rescueQuarantine(idx)))return;
+ try{addBackupGeneration(backupJSON())}catch(e){}
+ const before=JSON.parse(JSON.stringify(data));
+ const addedIds=[];
+ for(const r of selected){
+  if(!Array.isArray(data[r.key]))data[r.key]=[];
+  const ids=new Set(data[r.key].filter(x=>x&&typeof x.id==="string").map(x=>x.id));
+  for(const item of r.items){
+   if(ids.has(item.id))continue;
+   const copy=JSON.parse(JSON.stringify(item));
+   if(r.key==="notes"){delete copy.due;delete copy.dueTime;delete copy.todoDone;
+    if(copy.folderId&&!data.folders.some(f=>f&&f.id===copy.folderId)&&!selected.some(s=>s.key==="folders"&&s.items.some(f=>f.id===copy.folderId)))copy.folderId="";}
+   data[r.key].push(copy);ids.add(copy.id);addedIds.push([r.key,copy.id]);
+  }
+ }
+ const saved=save();
+ let verified=false;
+ if(saved){
+  try{
+   const stored=JSON.parse(localStorage.getItem(KEY)||"null");
+   verified=!!stored&&addedIds.every(([key,id])=>Array.isArray(stored[key])&&stored[key].some(x=>x&&x.id===id));
+  }catch(e){verified=false}
+ }
+ if(!saved||!verified){
+  data=before;
+  try{save()}catch(e){}
+  render();
+  warnToast("救出を保存できませんでした。変更は取り消されています。隔離データはそのまま保持しています");
+  return;
+ }
+ try{
+  const list=quarantineList();
+  if(list[idx]&&list[idx].raw===q.raw){list[idx].rescuedAt=new Date().toISOString();list[idx].rescuedCount=(Number(list[idx].rescuedCount)||0)+addedIds.length;
+   localStorage.setItem(STORAGE_KEYS.quarantine,JSON.stringify(list.slice(0,5)))}
+ }catch(e){}
+ render();
+ showBackupCountsPopup("隔離データから救出しました",backupCounts(data),"救出した項目："+detail+"（合計"+addedIds.length+"件）。\n保存後に読み戻して、全て残っていることを確認しました。\n隔離データ自体は消さずに保持しています。救出前の控えも端末の中に残っています。");
+}
+
 /* v919 工程0: 事故直後の保全。読むだけで書き換えず、今あるものを別名で書き出す */
 function preservationInfo(label,obj){
  if(!obj||!obj.data)return label+"：なし／読めません";
@@ -111,6 +260,7 @@ function preservationInventoryHTML(){
  return '<div class="card"><h3>事故直後の保全</h3><p class="muted">一覧は読むだけで書き換えません。復元する前に、今あるものを別名で書き出してください（壊れていても捨てません）。</p><p class="muted pre-line-text">'+esc(lines.join("\n"))+'</p>'
  +'<button class="btn full" onclick="exportPreservation()">今の記録を別名で書き出す</button>'
  +backupGenerationsCompareHTML()
+ +quarantineRescueHTML()
  +(backupGenerationsList().some(g=>g.verified)?'<button class="btn full" onclick="restoreBackupGeneration(0)">最新の検証済み世代から復元</button>':"")
  +'</div>';
 }
