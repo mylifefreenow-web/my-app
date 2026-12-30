@@ -446,24 +446,32 @@ async function auditFocusCheck(){
   window.__LOAD_FAILED=false;
   add("data.focus.stash-and-restore","重点2 控えが空で潰れず読み込み失敗時でも復元を保存できる",
    stashKept&&restoreOk,"控え保持="+stashKept+" 復元保存="+restoreOk,"データ",["js/settings.js","js/audit2.js","js/ui.js"]);
-  /* 3: 保管庫暗号化往復（ダミーマスターのみ・本物のパスワードは読まない） */
+  /* 3: 保管庫暗号化往復（入力なし自動開錠・本物のパスワードは読まない） */
   data=auditSeed();ensureFields();_vaultFail=0;_vaultWaitUntil=0;
   let vaultOk=false,vaultReason="";
   try{
-   const opened=await vaultUnlock("audit-dummy-master");
-   if(!opened||!Array.isArray(_vaultItems))throw new Error("開錠できませんでした（暗号化が使えない環境では未確認。成功扱いにしない）");
+   const opened=await vaultUnlock();
+   if(!opened||!Array.isArray(_vaultItems))throw new Error("自動で開けませんでした（暗号化が使えない環境では未確認。成功扱いにしない）");
    _vaultItems.push({id:"fc-v1",service:"監査ダミー",user:"dummy",pass:"dummy-pass-896",cat:"その他",tags:[],fav:false,deletedAt:null,createdAt:Date.now()});
    const savedOk=await vaultSave();
    const cipherText=JSON.stringify(data.vault||{});
+   const deviceMode=data.vault&&data.vault.mode==="device";
    vaultLock();_vaultFail=0;_vaultWaitUntil=0;
-   const wrongOk=await vaultUnlock("audit-wrong-master");
-   _vaultFail=0;_vaultWaitUntil=0;
-   const reopened=await vaultUnlock("audit-dummy-master");
-   vaultOk=opened&&savedOk===true&&!cipherText.includes("dummy-pass-896")&&wrongOk===false&&reopened&&_vaultItems.length===1&&_vaultItems[0].id==="fc-v1";
-   vaultReason="作成="+opened+" 保存="+savedOk+" 平文露出="+cipherText.includes("dummy-pass-896")+" 誤マスター="+wrongOk+" 再開錠件数="+(_vaultItems?_vaultItems.length:"-");
+   const reopened=await vaultUnlock();
+   const reopenCount=_vaultItems?_vaultItems.length:"-";
+   vaultLock();
+   const __devSave=localStorage.getItem(STORAGE_KEYS.vaultDeviceKey);
+   localStorage.removeItem(STORAGE_KEYS.vaultDeviceKey);
+   const cipherBefore=JSON.stringify(data.vault||{});
+   const noKeyOk=await vaultUnlock();
+   const cipherKept=JSON.stringify(data.vault||{})===cipherBefore;
+   if(__devSave!==null)localStorage.setItem(STORAGE_KEYS.vaultDeviceKey,__devSave);
+   const restoredOk=await vaultUnlock();
+   vaultOk=opened&&savedOk===true&&deviceMode&&!cipherText.includes("dummy-pass-896")&&reopened&&reopenCount===1&&noKeyOk===false&&cipherKept&&restoredOk&&_vaultItems.length===1&&_vaultItems[0].id==="fc-v1";
+   vaultReason="作成="+opened+" 保存="+savedOk+" 端末方式="+deviceMode+" 平文露出="+cipherText.includes("dummy-pass-896")+" 自動再開錠件数="+reopenCount+" 鍵材料なし開錠="+noKeyOk+" 暗号文保持="+cipherKept+" 戻して再開錠="+restoredOk;
   }catch(e){vaultReason="実行エラー: "+(e&&e.message?e.message:e)}
-  add("vault.focus.crypto-roundtrip","重点3 保管庫の暗号化→保存→ロック→開錠往復（誤マスター拒否・平文なし）",
-   vaultOk,vaultReason,"保管庫・暗号化",["js/trend.js","js/ui.js"]);
+  add("vault.focus.crypto-roundtrip","重点3 保管庫の暗号化→保存→ロック→自動開錠往復（入力なし・平文なし・鍵材料なしでは開かず暗号文保持）",
+   vaultOk,vaultReason,"保管庫・暗号化",["js/trend.js","js/core.js","js/ui.js"]);
   /* 4: お金連携上書き */
   data=auditSeed();data.linkKey="audit-focus-key";ensureFields();
   data.accounts=[{id:"fc-acc",name:"監査口座",initial:0,archived:false}];data.transactions=[];
@@ -2355,8 +2363,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   if(String(vaultCatListHTML).includes('編集は後回し')||String(vaultTagListHTML).includes('編集は後回し')||!String(vaultCatListHTML).includes('vaultRenameCat')||!String(vaultTagListHTML).includes('vaultRenameTag')||!String(vaultHTML).includes('vaultSelBarHTML')||String(vaultHTML).includes('0件を選択中'))
    fails.push('パスワード v869判定: 編集（名前変更・削除・並び替え）／選択（一括操作）の中身が揃っていない作り');
   /* v870: 高3〜10判定 */
-  if(!String(vaultUnlock).includes('master-required')||String(vaultHTML).includes('何も入れなくても開ける')||String(vaultHTML).includes('f.label,f.value')||!String(linkKeyHTML).includes('type="password"')||!String(notifySettingsHTML).includes('type="password"')||!String(ctEditHTML).includes('ct2-address')||!String(ctEditHTML).includes('ct2-closure')||String(contactSheetHTML).includes('まずフォルダを作ってください')||!String(typeof __mechOrigSave!=='undefined'?__mechOrigSave:save).includes('__IDB_SAVE_FAILED')||!String(backupJSON).includes('photosExcluded')||!String(mmOcrLoadEngine).includes('unpkg'))
-   fails.push('高3〜10 v870判定: マスター必須／検索値除外／鍵伏字／連絡帳欄／フォルダ任意／IDB失敗表示／写真除外明示／OCR予備CDNが揃っていない作り');
+  if(!String(vaultUnlock).includes('vaultDeviceSecret')||!String(vaultUnlock).includes('mode==="device"')||String(vaultHTML).includes('何も入れなくても開ける')||String(vaultHTML).includes('f.label,f.value')||!String(linkKeyHTML).includes('type="password"')||!String(notifySettingsHTML).includes('type="password"')||!String(ctEditHTML).includes('ct2-address')||!String(ctEditHTML).includes('ct2-closure')||String(contactSheetHTML).includes('まずフォルダを作ってください')||!String(typeof __mechOrigSave!=='undefined'?__mechOrigSave:save).includes('__IDB_SAVE_FAILED')||!String(backupJSON).includes('photosExcluded')||!String(mmOcrLoadEngine).includes('unpkg'))
+   fails.push('高3〜10 v870判定: 自動開錠／検索値除外／鍵伏字／連絡帳欄／フォルダ任意／IDB失敗表示／写真除外明示／OCR予備CDNが揃っていない作り');
   /* v871: 中11〜25判定 */
   if(!String(checkNewVersion).includes('document.hidden')||!String(countOtherAccess).includes('onLine')||typeof enhanceA11y!=="function"||!String(enhanceA11y).includes('role')||!String(enhanceA11y).includes('詳細メニュー')||typeof contactsLegacyHTML!=="undefined"||typeof memoLegacyHTML!=="undefined"||__cssFlat.includes('font-size:9px')||__cssFlat.includes('min-height:36px')||__cssFlat.includes('min-height:38px')||__cssFlat.includes('min-height:40px'))
    fails.push('中11〜25 v871判定: 更新間隔／外部取得／a11y補強／旧画面集約／小さい文字・タップ領域が揃っていない作り');
@@ -2671,7 +2679,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v925判定: 監査補習（モック送信だけ許可・開錠失敗を落とさない・css二重計数防止） */
   const __v925Checks=[
    ['監査モック送信だけ許可',String(cloudBackupNow).includes('__AUDIT_STORAGE_BLOCK&&!window.__AUDIT_CLOUD_MOCK')&&String(auditReal200Check).includes('__AUDIT_CLOUD_MOCK=true')&&String(auditFocusCheck).includes('__AUDIT_CLOUD_MOCK=true')],
-   ['開錠失敗で落とさない',String(auditFocusCheck).includes('開錠できませんでした（暗号化が使えない環境では未確認')],
+   ['開錠失敗で落とさない',String(auditFocusCheck).includes('自動で開けませんでした（暗号化が使えない環境では未確認')],
    ['css二重計数防止',String(mechCheckInner).includes('__cssBase.includes(t)')],
    ['空seedは写し内だけ許可',String(saveGuardReason).includes('saveRecordTotal(candidate)===0&&!window.__SAVE_GUARD_ALLOW_ONCE&&!window.__AUDIT_STORAGE_BLOCK')],
    ['保管庫作成の保存失敗は成功にしない',String(vaultUnlock).includes('保存できていないのに開錠成功にしない')],
@@ -2815,6 +2823,15 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['世代検証と復元入口',String(backupGenerationVerify).includes('照合番号（ハッシュ）が中身と合いません')&&String(restoreBackupGeneration).includes('applyImport(g.text)')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v941Checks)if(!__ok)fails.push('復元往復 v941判定: '+__n+' が揃っていない作り');
+  /* v942判定: 保存は暗号化必須・マスター入力なしで自動で開く */
+  const __v942Checks=[
+   ['端末内だけの鍵材料',String(vaultDeviceSecret).includes('STORAGE_KEYS.vaultDeviceKey')&&STORAGE_KEYS.vaultDeviceKey===KEY+"-vault-device-key"],
+   ['自動開錠と画面入口',String(vaultUnlock).includes('mode==="device"')&&String(vaultHTML).includes('vaultAutoOpen()')&&!String(vaultHTML).includes('マスターパスワードを設定してね')],
+   ['既存暗号文を壊さない移行',String(vaultMigrateToDevice).includes('data.vault=before')&&String(vaultUnlock).includes('_vaultNeedsLegacy=true')],
+   ['鍵材料なしでは上書きしない',String(vaultUnlock).includes('_vaultDeviceMissing=true')&&String(vaultSave).includes('cipher:vaultB64(cipher)')],
+   ['バックアップへ鍵材料を出さない',!String(backupJSON).includes('vaultDeviceKey')&&String(backupJSON).includes('delete d.linkKey')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v942Checks)if(!__ok)fails.push('自動開錠 v942判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

@@ -409,9 +409,10 @@ function purgeSched(id){
  data.schedules=data.schedules.filter(y=>y.id!==id);save();if(_px)syncScheduleNotify(_px);render();
 }
 /* ===== 画面: 予定 ===== */
-/* パスワード保管庫（予備用）。中身はマスターパスで暗号化して保存する。
-   テスト中はマスター未設定（null）でも入れる。 */
-let _vaultKey=null,_vaultItems=null,_vaultCats=null,_vaultTags=null,_vaultFail=0,_vaultWaitUntil=0;
+/* パスワード保管庫（予備用）。中身は暗号化して保存し、マスター入力なしで自動で開く。
+   鍵材料は端末内だけに別保存し、記録データとバックアップには入れない。
+   旧方式の暗号文は壊さず、開けた時点で新方式へ移行する。 */
+let _vaultKey=null,_vaultItems=null,_vaultCats=null,_vaultTags=null,_vaultFail=0,_vaultWaitUntil=0,_vaultAutoTried="",_vaultNeedsLegacy=false,_vaultDeviceMissing=false;
 const VAULT_DEFAULT_TAGS=[["一時的","#2E9E5B"],["古い","#8E8E93"],["よく使う","#007AFF"],["重要","#FF3B30"],["共有中","#FF9500"]];
 function vaultEnc(s){return encodeURIComponent(s).replace(/'/g,'%27')}
 const VAULT_CAT_ICONS={"すべて":["🗂","#8E8E93"],"銀行":["🏦","#007AFF"],"SNS":["💬","#AF52DE"],"ショッピング":["🛍","#FF9500"],"通信・電話":["📱","#30B0C7"],"飲食店・店舗":["🍽","#FF3B30"],"公共・行政":["🏛","#5856D6"],"サブスク・娯楽":["🎬","#FF2D55"],"カード・決済":["💳","#636366"],"その他":["🔖","#A2845E"]};
@@ -422,52 +423,89 @@ async function vaultDerive(master,salt){
  const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(master||""),"PBKDF2",false,["deriveKey"]);
  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:210000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
 }
+function vaultDeviceSecret(create){
+ try{
+  let v=localStorage.getItem(STORAGE_KEYS.vaultDeviceKey)||"";
+  if(!v&&create){v=vaultB64(crypto.getRandomValues(new Uint8Array(32)));localStorage.setItem(STORAGE_KEYS.vaultDeviceKey,v)}
+  return v;
+ }catch(e){return ""}
+}
 async function vaultSave(){
  if(!_vaultKey||!data.vault||!data.vault.salt)return false; /* v893: 鍵やsaltが無い時は無言で成功扱いせず、既存の暗号文を上書きしない */
  const iv=crypto.getRandomValues(new Uint8Array(12));
  const plain=new TextEncoder().encode(JSON.stringify({items:_vaultItems,cats:_vaultCats,tags:_vaultTags||[]}));
  const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},_vaultKey,plain);
- data.vault={v:1,salt:data.vault.salt,iv:vaultB64(iv),cipher:vaultB64(cipher),masterSet:!!data.vault?.masterSet};
+ const mode=data.vault.mode==="device"?"device":undefined;
+ data.vault={v:mode?2:(data.vault.v||1),...(mode?{mode}:{}),salt:data.vault.salt,iv:vaultB64(iv),cipher:vaultB64(cipher),masterSet:mode?false:!!data.vault.masterSet};
  return save();
+}
+async function vaultMigrateToDevice(){
+ /* 開けた旧暗号文を、端末内だけの鍵材料で暗号化し直す。失敗したら旧暗号文へ戻す。 */
+ const before=data.vault;
+ const secret=vaultDeviceSecret(true);
+ if(!secret)return false;
+ try{
+  _vaultKey=await vaultDerive(secret,vaultUnb64(before.salt));
+  data.vault={v:2,mode:"device",salt:before.salt,masterSet:false};
+  if(!await vaultSave())throw new Error("migrate-save");
+  _vaultNeedsLegacy=false;_vaultDeviceMissing=false;return true;
+ }catch(e){data.vault=before;return false}
 }
 async function vaultUnlock(master){
  master=master||"";
  const now=Date.now();
- if(now<_vaultWaitUntil){toast("少し待ってから試してね");return false}
+ if(master&&now<_vaultWaitUntil){toast("少し待ってから試してね");return false}
  try{
-  if(!master)throw new Error("master-required"); /* v870: 空文字では開けない。未設定時は入力したマスターで設定・移行する */
   if(data.vault&&(!data.vault.cipher||!data.vault.salt))throw new Error("vault-incomplete"); /* v893: 欠けた保管庫を空で初期化して上書きしない */
   if(!data.vault){
+   const secret=vaultDeviceSecret(true);
+   if(!secret)throw new Error("vault-device-key");
    const salt=crypto.getRandomValues(new Uint8Array(16));
-   _vaultKey=await vaultDerive(master,salt);
+   _vaultKey=await vaultDerive(secret,salt);
    _vaultItems=[];_vaultCats=[...VAULT_DEFAULT_CATS];_vaultTags=[];
-   data.vault={v:1,salt:vaultB64(salt),masterSet:true};
-   if(!await vaultSave()){_vaultKey=null;_vaultItems=null;_vaultCats=null;_vaultTags=null;return false} /* v925: 保存できていないのに開錠成功にしない（誤マスターで新規作成扱いになるのを防ぐ） */
-   _vaultFail=0;return true;
+   data.vault={v:2,mode:"device",salt:vaultB64(salt),masterSet:false};
+   if(!await vaultSave()){_vaultKey=null;_vaultItems=null;_vaultCats=null;_vaultTags=null;data.vault=null;return false} /* 保存できていないのに開錠成功にしない */
+   _vaultFail=0;_vaultNeedsLegacy=false;_vaultDeviceMissing=false;return true;
   }
-  const candidates=data.vault.masterSet?[master]:[master,"","null"];
-  let plain=null;
-  for(const cand of candidates){
-   try{
-    _vaultKey=await vaultDerive(cand,vaultUnb64(data.vault.salt));
-    plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:vaultUnb64(data.vault.iv)},_vaultKey,vaultUnb64(data.vault.cipher));
-    if(cand!==master){_vaultKey=await vaultDerive(master,vaultUnb64(data.vault.salt));data.vault.masterSet=true;}
-    break;
-   }catch(e){plain=null}
+  let plain=null,legacyOpened=false;
+  if(data.vault.mode==="device"){
+   const secret=vaultDeviceSecret(false);
+   if(!secret){_vaultDeviceMissing=true;_vaultKey=null;return false} /* 別端末・鍵材料なしでは開けない。暗号文は上書きしない */
+   _vaultKey=await vaultDerive(secret,vaultUnb64(data.vault.salt));
+   plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:vaultUnb64(data.vault.iv)},_vaultKey,vaultUnb64(data.vault.cipher));
+  }else{
+   const candidates=data.vault.masterSet?(master?[master]:[]):[master,"","null"].filter((x,i,a)=>a.indexOf(x)===i);
+   if(!candidates.length){_vaultNeedsLegacy=true;_vaultKey=null;return false} /* 旧方式は初回だけ旧入力で開けて移行する */
+   for(const cand of candidates){
+    try{
+     _vaultKey=await vaultDerive(cand,vaultUnb64(data.vault.salt));
+     plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:vaultUnb64(data.vault.iv)},_vaultKey,vaultUnb64(data.vault.cipher));
+     legacyOpened=true;break;
+    }catch(e){plain=null}
+   }
+   if(!plain)throw new Error("decrypt");
   }
-  if(!plain)throw new Error("decrypt");
   const obj=JSON.parse(new TextDecoder().decode(plain));
   if(!Array.isArray(obj.items))throw new Error("vault-items"); /* v893: items欠落を空で上書きしない */
   _vaultItems=obj.items;_vaultCats=(Array.isArray(obj.cats)?obj.cats:[...VAULT_DEFAULT_CATS]).slice().sort((a,b)=>VAULT_DEFAULT_CATS.indexOf(a)-VAULT_DEFAULT_CATS.indexOf(b));
   _vaultTags=obj.tags||[];
-  _vaultFail=0;if(candidates.includes(""))await vaultSave(); /* v870: 旧・空文字暗号を入力マスターへ移行して保存 */return true;
+  _vaultFail=0;_vaultDeviceMissing=false;
+  if(legacyOpened)await vaultMigrateToDevice(); /* 移行できなくても開けた中身は使え、旧暗号文は残る */
+  return true;
  }catch(e){
-  _vaultKey=null;_vaultFail++;
-  if(_vaultFail>=4)_vaultWaitUntil=Date.now()+Math.min(60000,(_vaultFail-3)*15000);
+  _vaultKey=null;
+  if(master){_vaultFail++;if(_vaultFail>=4)_vaultWaitUntil=Date.now()+Math.min(60000,(_vaultFail-3)*15000)}
   return false;
  }
 }
-function vaultLock(){_vaultKey=null;_vaultItems=null;_vaultCats=null;_vaultTags=null;ui.vaultOpen=null;ui.vaultEdit=null;ui.vaultPick=null;ui.vaultTab=null;ui.vaultTrash=false;ui.vaultFav=false;ui.vaultQ='';ui.vaultCatOpen=null;ui.vaultTagOpen=null;ui.vaultSelect=false;ui.vaultSel=null;ui.vaultCatEdit=false;ui.vaultTagEdit=false}
+function vaultAutoOpen(){
+ if(_vaultItems||typeof tab==="undefined"||tab!=="vault")return;
+ const sig=data.vault?String(data.vault.mode||"legacy")+":"+(data.vault.iv||"")+":"+(data.vault.cipher||"").length:"new";
+ if(_vaultAutoTried===sig)return;
+ _vaultAutoTried=sig;
+ setTimeout(async()=>{const ok=await vaultUnlock();if(ok&&typeof tab!=="undefined"&&tab==="vault")render();else if(!ok&&typeof tab!=="undefined"&&tab==="vault")render()},0);
+}
+function vaultLock(){_vaultKey=null;_vaultItems=null;_vaultCats=null;_vaultTags=null;_vaultAutoTried="";ui.vaultOpen=null;ui.vaultEdit=null;ui.vaultPick=null;ui.vaultTab=null;ui.vaultTrash=false;ui.vaultFav=false;ui.vaultQ='';ui.vaultCatOpen=null;ui.vaultTagOpen=null;ui.vaultSelect=false;ui.vaultSel=null;ui.vaultCatEdit=false;ui.vaultTagEdit=false}
 function vaultGen(len,symbols){
  const chars="abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789"+(symbols?"!@#$%&*+-=?":"");
  const a=crypto.getRandomValues(new Uint32Array(len||16));
@@ -561,11 +599,19 @@ function vaultFilterViewHTML(kind,name){
 }
 function vaultHTML(){
  if(!_vaultItems){
-  const set=data.vault&&data.vault.masterSet;
-  return '<div class="card"><h2 class="h2">パスワード</h2>'
-   +'<p class="muted">'+(set?"マスターパスワードを入れてね":"マスターパスワードを設定してね。忘れると中身は戻せません")+'</p>'
-   +'<label class="field"><span>マスターパスワード</span><span class="vault-pass-wrap"><input type="password" id="vault-master" autocomplete="current-password"><button type="button" class="vault-eye" aria-label="表示切替" onclick="vaultEye(\'vault-master\')">👁</button></span></label>'
-   +'<button type="button" class="btn primary full u-mt8" onclick="vaultOpen()">'+"開く"+'</button></div>';
+  if(data.vault&&data.vault.mode!=="device"&&data.vault.masterSet){
+   return '<div class="card"><h2 class="h2">パスワード</h2>'
+    +'<p class="muted">以前の方式で保存されています。初回だけ以前の入力で開けると、次からは自動で開きます。</p>'
+    +'<label class="field"><span>以前の入力</span><span class="vault-pass-wrap"><input type="password" id="vault-master" autocomplete="current-password"><button type="button" class="vault-eye" aria-label="表示切替" onclick="vaultEye(\'vault-master\')">👁</button></span></label>'
+    +'<button type="button" class="btn primary full u-mt8" onclick="vaultOpen()">開く</button></div>';
+  }
+  if(_vaultDeviceMissing){
+   return '<div class="card"><h2 class="h2">パスワード</h2>'
+    +'<p class="muted">この端末では自動で開けません。保存されている中身は消していません。元の端末で開いてください。</p>'
+    +'<button type="button" class="btn primary full u-mt8" onclick="_vaultAutoTried=\'\';_vaultDeviceMissing=false;render()">もう一度試す</button></div>';
+  }
+  vaultAutoOpen();
+  return '<div class="card"><h2 class="h2">パスワード</h2><p class="muted">開いています…</p></div>';
  }
  if(ui.vaultPick)return vaultPickHTML();
  if(ui.vaultTab==="cat")return vaultCatListHTML();
@@ -739,7 +785,7 @@ function vaultEditHTML(){
 }
 async function vaultOpen(){
  const m=document.getElementById("vault-master")?.value||"";
- if(await vaultUnlock(m)){toast("開きました");render()}else toast(m?"マスターパスワードが違います":"マスターパスワードを入れてね（空では開けません）");
+ if(await vaultUnlock(m)){toast("開きました");render()}else toast(m?"入力が違います":"以前の入力を入れてね");
 }
 function vaultNew(encCat){ui.vaultEdit={service:"",userId:"",password:"",url:"",cat:(encCat?decodeURIComponent(encCat):"")||_vaultCats[0],folder:"",tags:[],memo:"",fields:[]};render()}
 function vaultEdit(id){ui.vaultEdit=JSON.parse(JSON.stringify(_vaultItems.find(x=>x.id===id)));render()}
