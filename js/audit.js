@@ -2462,6 +2462,15 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['ピン留め状態表示',typeof mmPinBadgeHTML==='function'&&String(mmPinBadgeHTML).includes('aria-pressed')&&String(mmPinBadgeHTML).includes('mmEditTogglePin()')&&__cssFlat.includes('.mm2-pin-badge.is-off{filter:grayscale(1);opacity:.45}')&&__cssFlat.includes('.mm2-pin-badge.is-on{background:var(--tint-warm)}')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92]];
   for(const [__n,__ok] of __v916Checks)if(!__ok)fails.push('メモ編集上部 v916判定: '+__n+' が揃っていない作り');
+  /* v917判定: OCR青枠／アウト判定・改行保持 */
+  const __v917Checks=[
+   ['カメラ青枠入口',String(mmOcrHTML).includes('mmOcrCameraOpen()')&&String(mmOcrHTML).includes('青枠判定')&&typeof mmOcrCameraOpen==='function'&&typeof mmOcrCameraCapture==='function'],
+   ['青枠とアウト表示',String(mmOcrCameraOpen).includes('青枠：認識できそうです')&&String(mmOcrCameraOpen).includes('アウト：')&&__cssFlat.includes('.mm-ocr-cam-frame.is-ok{border-color:var(--pal-0a84ff)}')&&__cssFlat.includes('.mm-ocr-verdict.is-ok{border-color:var(--pal-0a84ff)}')],
+   ['映像判定と理由',typeof mmOcrFrameStats==='function'&&typeof mmOcrFrameJudge==='function'&&String(mmOcrFrameJudge).includes('ぼやけています')&&String(mmOcrFrameJudge).includes('紙が枠に入っていない')],
+   ['結果の品質判定',typeof mmOcrQuality==='function'&&String(mmOcrQuality).includes('文字化けが多い')&&String(mmOcrHTML).includes('アウト：認識が不十分です')],
+   ['改行・空行保持',typeof mmOcrLinesFromData==='function'&&String(mmOcrLinesFromData).includes('bbox')&&!String(mmOcrNormalize).includes('\\n{3,}')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92]];
+  for(const [__n,__ok] of __v917Checks)if(!__ok)fails.push('OCR青枠 v917判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

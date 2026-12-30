@@ -561,7 +561,78 @@ function noteEditorHTML(){
 let mmOcrState=null;
 function mmOcrDiscard(){if(mmOcrState){if(mmOcrState.url)URL.revokeObjectURL(mmOcrState.url);if(mmOcrState.canvas){mmOcrState.canvas.width=0;mmOcrState.canvas.height=0}mmOcrState.attachData="";mmOcrState.file=null;mmOcrState=null}ui.mmOcr=null}
 function mmOcrNormalize(text){
- return String(text||"").replace(/\r\n?/g,"\n").split("\n").map(line=>line.replace(/[ \t]+$/,"").replace(/ {3,}/g,"  ")).join("\n").replace(/\n{3,}/g,"\n\n").trim();
+/* v917: 改行・空行は圧縮しない（段落の空きをそのまま残す）。前後の空行だけ落とす */
+return String(text||"").replace(/\r\n?/g,"\n").split("\n").map(line=>line.replace(/[ \t]+$/,"").replace(/ {3,}/g," ")).join("\n").replace(/^\n+/,"").replace(/\n+$/,"");
+}
+function mmOcrLinesFromData(data){
+/* v917: 行の位置（bbox）から改行と段落の空行を再構成する。行間が広い所は空行を入れる */
+const lines=(data&&Array.isArray(data.lines)?data.lines:[]).filter(l=>l&&String(l.text||"").trim());
+if(!lines.length)return mmOcrNormalize(data?data.text:"");
+const hs=lines.map(l=>l.bbox?Math.max(1,(l.bbox.y1||0)-(l.bbox.y0||0)):0).filter(Boolean).sort((a,b)=>a-b);
+const med=hs.length?hs[Math.floor(hs.length/2)]:0;
+let out="",prev=null;
+for(const l of lines){
+const t=String(l.text).replace(/[ \t]+$/,"");
+if(prev&&l.bbox&&prev.bbox&&med){
+const gap=(l.bbox.y0||0)-(prev.bbox.y1||0);
+out+="\n"+(gap>med*1.7?"\n":"")+(gap>med*2.9?"\n":"");
+}else if(prev)out+="\n";
+out+=t;prev=l;
+}
+return mmOcrNormalize(out);
+}
+function mmOcrQuality(text,data){
+/* v917: 認識できたか（青枠）／アウトかの判定。信頼度・日本語らしさ・文字化け率で見る */
+const t=String(text||""),chars=t.replace(/\s/g,"");
+const lines=t.split("\n").filter(x=>x.trim());
+const jp=(chars.match(/[\u3040-\u30ff\u3400-\u9fff]/g)||[]).length;
+const alnum=(chars.match(/[0-9A-Za-z０-９Ａ-Ｚａ-ｚ]/g)||[]).length;
+const garble=(chars.match(/[^\u3040-\u30ff\u3400-\u9fff0-9A-Za-z０-９Ａ-Ｚａ-ｚ、。・：；！？「」『』（）()\[\]¥￥円%％.,:;!?\/+\-=~〜ー…]/g)||[]).length;
+let conf=(data&&typeof data.confidence==="number")?data.confidence:null;
+if(conf==null&&data&&Array.isArray(data.lines)&&data.lines.length){
+const cs=data.lines.map(l=>l.confidence).filter(c=>typeof c==="number");
+if(cs.length)conf=cs.reduce((a,b)=>a+b,0)/cs.length;
+}
+const ratio=chars.length?(jp+alnum)/chars.length:0;
+const garbleRatio=chars.length?garble/chars.length:1;
+const reasons=[];
+if(chars.length<10)reasons.push("読み取れた文字が少なすぎます");
+if(conf!=null&&conf<50)reasons.push("信頼度が低い（"+Math.round(conf)+"%）");
+if(ratio<0.55)reasons.push("日本語・数字として読めていない文字が多い");
+if(garbleRatio>0.35)reasons.push("文字化けが多い");
+const ok=!reasons.length;
+return{ok:ok,verdict:ok?"青枠":"アウト",confidence:conf==null?null:Math.round(conf),lines:lines.length,chars:chars.length,reasons:reasons};
+}
+function mmOcrFrameStats(img){
+/* v917: カメラ映像の明るさ・コントラスト・ぼやけ・紙らしさ・文字らしさを測る */
+const d=img&&img.data,w=img?img.width:0,h=img?img.height:0;
+if(!d||!w||!h)return null;
+const gray=new Float32Array(w*h);let sum=0,dark=0,bright=0;
+for(let i=0,p=0;i<d.length;i+=4,p++){
+const g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];gray[p]=g;sum+=g;
+if(g<110)dark++;if(g>180)bright++;
+}
+const mean=sum/(w*h);let varSum=0,grad=0,gradN=0;
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+const p=y*w+x,diff=gray[p]-mean;varSum+=diff*diff;
+if(x+1<w){grad+=Math.abs(gray[p+1]-gray[p]);gradN++}
+if(y+1<h){grad+=Math.abs(gray[p+w]-gray[p]);gradN++}
+}
+return{mean:mean,sd:Math.sqrt(varSum/(w*h)),sharp:gradN?grad/gradN:0,darkRatio:dark/(w*h),brightRatio:bright/(w*h)};
+}
+function mmOcrFrameJudge(st){
+/* v917: 青枠（認識できそう）／アウト（理由付き）の判定。閾値は目安で、それでも撮る逃げ道を残す */
+if(!st)return{ok:false,verdict:"アウト",reasons:["映像を測れていません"]};
+const reasons=[];
+if(st.mean<70)reasons.push("暗いです。明るい場所で撮ってください");
+if(st.mean>245)reasons.push("明るすぎます。反射を避けてください");
+if(st.sd<28)reasons.push("文字と紙の差が弱いです。近づいて大きく写してください");
+if(st.sharp<5)reasons.push("ぼやけています。止めてピントを合わせてください");
+if(st.darkRatio<0.008)reasons.push("文字がほとんど見えていません。紙を枠に入れてください");
+if(st.darkRatio>0.5)reasons.push("暗い部分が多すぎます。紙全体を枠に入れてください");
+if(st.brightRatio<0.12)reasons.push("紙が枠に入っていないようです");
+const ok=!reasons.length;
+return{ok:ok,verdict:ok?"青枠":"アウト",reasons:reasons};
 }
 function mmOcrOpen(source){
  if(source==="new"&&ui.mmEdit)mmSyncFormOnly();
@@ -573,17 +644,22 @@ function mmOcrHTML(){
  const o=ui.mmOcr;if(!o)return "";
  let body="";
  if(o.step==="choose"){
-  body='<p class="muted">家電の取説・役所資料などを読み取ります。元画像は保存しません。</p>'
+  body='<p class="muted">家電の取説・役所資料などを読み取ります。元画像は保存しません。カメラでは、ちゃんと認識できそうな時だけ青枠になり、ダメな時はアウトと理由が出ます。</p>'
    +'<label class="vault-row"><span class="grow">画像も添付する（任意）</span><input type="checkbox" id="mm-ocr-attach" onchange="ui.mmOcr.attach=this.checked"></label>'
-   +'<button type="button" class="btn add-row-btn" onclick="mmOcrPick(false)">📷 撮影・画像を選ぶ</button>'
+   +'<button type="button" class="btn add-row-btn" onclick="mmOcrCameraOpen()">📷 カメラで撮る（青枠判定）</button>'
+   +'<button type="button" class="btn add-row-btn" onclick="mmOcrPick(false)">🖼 撮影・画像を選ぶ</button>'
    +'<button type="button" class="btn add-row-btn" onclick="mmOcrCancel()">キャンセル</button>';
  }else if(o.step==="busy"){
   body='<p class="muted" role="status">'+esc(o.progress||"読み取り中…")+'</p>'
    +'<button type="button" class="btn add-row-btn" onclick="mmOcrCancel()">キャンセル</button>';
  }else if(o.step==="result"){
-  body='<label class="vault-field"><span>抽出結果（確認・修正できます）</span><textarea id="mm-ocr-text" rows="12" aria-label="OCR抽出結果">'+esc(o.text)+'</textarea></label>'
-   +'<button type="button" class="btn add-row-btn" onclick="mmOcrApply(\'append\')">本文に追記</button>'
-   +'<button type="button" class="btn add-row-btn" onclick="mmOcrApply(\'new\')">新規メモ作成</button>'
+  const q=o.quality||mmOcrQuality(o.text,null);
+  body='<div class="mm-ocr-verdict '+(q.ok?"is-ok":"is-out")+'" role="status"><b>'+(q.ok?"青枠：認識できました":"アウト：認識が不十分です")+'</b>'
+   +'<small>'+q.lines+'行・'+q.chars+'文字'+(q.confidence!=null?"・信頼度"+q.confidence+"%":"")+(q.ok?"。改行を保って読み取りました":("。"+esc(q.reasons.join("／"))+"。撮り直すか、直してから使ってください"))+'</small></div>'
+   +'<label class="vault-field"><span>抽出結果（確認・修正できます）</span><textarea id="mm-ocr-text" rows="12" aria-label="OCR抽出結果">'+esc(o.text)+'</textarea></label>'
+   +(q.ok?"":'<button type="button" class="btn add-row-btn" onclick="mmOcrCameraOpen()">📷 もう一度カメラで撮る</button>')
+   +'<button type="button" class="btn add-row-btn" onclick="mmOcrApply(\'append\')">'+(q.ok?"本文に追記":"このまま本文に追記")+'</button>'
+   +'<button type="button" class="btn add-row-btn" onclick="mmOcrApply(\'new\')">'+(q.ok?"新規メモ作成":"このまま新規メモ作成")+'</button>'
    +'<button type="button" class="btn add-row-btn" onclick="mmOcrApply(\'copy\')">コピー</button>'
    +'<button type="button" class="btn add-row-btn" onclick="mmOcrCancel()">キャンセル</button>';
  }else{
@@ -595,6 +671,7 @@ function mmOcrHTML(){
   +'<div class="app-sheet-head"><button type="button" class="btn sheet-close" onclick="mmOcrCancel()">閉じる</button><b>画像をテキスト化（OCR）</b></div>'+body+'</div></div>';
 }
 function mmOcrCancel(){
+ mmOcrCameraClose();
  if(mmOcrState)mmOcrState.cancelled=true;
  mmOcrDiscard();render();toast("画像は保存していません");
 }
@@ -617,51 +694,162 @@ function mmOcrLoadEngine(){
  })();
  return window.__mmOcrEngine;
 }
+function mmOcrPreprocess(src){
+/* v917: 小さい画像は拡大し、グレースケール＋コントラストで文字を立たせる */
+let cv=src;
+const longSide=Math.max(src.width,src.height);
+if(longSide>0&&longSide<1800){
+const scale=Math.min(2.5,1800/longSide),up=document.createElement("canvas");
+up.width=Math.round(src.width*scale);up.height=Math.round(src.height*scale);
+const uctx=up.getContext("2d");uctx.fillStyle="#fff";uctx.fillRect(0,0,up.width,up.height);
+uctx.imageSmoothingEnabled=true;uctx.drawImage(src,0,0,up.width,up.height);cv=up;
+}
+try{
+const ctx=cv.getContext("2d",{willReadFrequently:true});
+const img=ctx.getImageData(0,0,cv.width,cv.height),d=img.data;
+let sum=0;const n=cv.width*cv.height;
+for(let i=0;i<d.length;i+=4)sum+=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+const mean=n?sum/n:128;
+for(let i=0;i<d.length;i+=4){
+let g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+g=Math.max(0,Math.min(255,mean+(g-mean)*1.3));
+d[i]=g;d[i+1]=g;d[i+2]=g;
+}
+ctx.putImageData(img,0,0);
+}catch(e){}
+return cv;
+}
 async function mmOcrRecognize(canvas,onProgress){
- const T=await mmOcrLoadEngine();
- const result=await T.recognize(canvas,"jpn+eng",{
-  logger:m=>{if(onProgress&&m&&m.status)onProgress(m.status==="recognizing text"?"読み取り中… "+Math.round((m.progress||0)*100)+"%":"準備中…")},
-  preserve_interword_spaces:"1",tessedit_pageseg_mode:"6"
- });
- return mmOcrNormalize(result&&result.data?result.data.text:"");
+const T=await mmOcrLoadEngine();
+const result=await T.recognize(mmOcrPreprocess(canvas),"jpn+eng",{
+logger:m=>{if(onProgress&&m&&m.status)onProgress(m.status==="recognizing text"?"読み取り中… "+Math.round((m.progress||0)*100)+"%":"準備中…")},
+preserve_interword_spaces:"1",tessedit_pageseg_mode:"6"
+});
+const data=result?result.data:null;
+const text=mmOcrLinesFromData(data);
+return{text:text,quality:mmOcrQuality(text,data)};
+}
+let mmOcrCam=null;
+function mmOcrCameraClose(){
+if(!mmOcrCam)return;
+const cam=mmOcrCam;mmOcrCam=null;
+if(cam.timer)clearInterval(cam.timer);
+if(cam.stream)cam.stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});
+if(cam.root&&cam.root.parentNode)cam.root.parentNode.removeChild(cam.root);
+}
+async function mmOcrCameraOpen(){
+/* v917: ライブカメラ。認識できそうな時だけ青枠、ダメならアウト＋理由。シャッターは青枠の時だけ主役 */
+const source=(ui.mmOcr&&ui.mmOcr.source)||"new";
+const attach=!!(ui.mmOcr&&ui.mmOcr.attach);
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+toast("この端末ではカメラ画面を開けません。画像を選んでください");return;
+}
+mmOcrCameraClose();
+const root=document.createElement("div");
+root.className="receipt-camera mm-ocr-cam";root.setAttribute("role","dialog");root.setAttribute("aria-label","OCRカメラ");
+root.innerHTML='<div class="mm-ocr-cam-top"><button type="button" class="mm-ocr-cam-close">‹ 戻る</button><b>文字を撮る</b><span class="mm-ocr-cam-spacer"></span></div>'
++'<div class="mm-ocr-cam-frame is-out" id="mm-ocr-cam-frame"></div>'
++'<div class="mm-ocr-cam-status is-out" id="mm-ocr-cam-status" role="status">アウト：カメラを準備しています</div>'
++'<div class="mm-ocr-cam-bar"><button type="button" class="mm-ocr-cam-force">それでも撮る</button>'
++'<button type="button" class="mm-ocr-cam-shutter" aria-label="撮影する" disabled></button>'
++'<span class="mm-ocr-cam-spacer"></span></div>';
+document.body.appendChild(root);
+const video=document.createElement("video");
+video.setAttribute("playsinline","");video.muted=true;video.autoplay=true;
+root.insertBefore(video,root.firstChild);
+const cam={root:root,video:video,stream:null,timer:null,streak:0,ok:false,source:source,attach:attach};
+mmOcrCam=cam;
+root.querySelector(".mm-ocr-cam-close").onclick=()=>{mmOcrCameraClose();render()};
+root.querySelector(".mm-ocr-cam-shutter").onclick=()=>mmOcrCameraCapture(false);
+root.querySelector(".mm-ocr-cam-force").onclick=()=>mmOcrCameraCapture(true);
+try{
+cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}},audio:false});
+if(mmOcrCam!==cam){cam.stream.getTracks().forEach(t=>t.stop());return}
+video.srcObject=cam.stream;await video.play();
+}catch(e){
+mmOcrCameraClose();
+ui.mmOcr={step:"error",source:source,attach:false,text:"",progress:"カメラを開けませんでした。許可を確認するか、画像を選んでください"};render();return;
+}
+const sample=document.createElement("canvas");sample.width=160;sample.height=120;
+const sctx=sample.getContext("2d",{willReadFrequently:true});
+cam.timer=setInterval(()=>{
+if(mmOcrCam!==cam||!video.videoWidth)return;
+try{
+sctx.drawImage(video,0,0,sample.width,sample.height);
+const judge=mmOcrFrameJudge(mmOcrFrameStats(sctx.getImageData(0,0,sample.width,sample.height)));
+cam.streak=judge.ok?cam.streak+1:0;
+cam.ok=cam.streak>=3;
+const frame=root.querySelector("#mm-ocr-cam-frame"),status=root.querySelector("#mm-ocr-cam-status"),shutter=root.querySelector(".mm-ocr-cam-shutter");
+if(frame)frame.className="mm-ocr-cam-frame "+(cam.ok?"is-ok":"is-out");
+if(status){
+status.className="mm-ocr-cam-status "+(cam.ok?"is-ok":"is-out");
+status.textContent=cam.ok?"青枠：認識できそうです。撮影してください":("アウト："+(judge.reasons[0]||"認識できそうにありません"));
+}
+if(shutter)shutter.disabled=!cam.ok;
+}catch(e){}
+},350);
+}
+function mmOcrCameraCapture(force){
+const cam=mmOcrCam;if(!cam||!cam.video.videoWidth)return;
+if(!force&&!cam.ok){toast("アウトの間は撮影できません。青枠になるまで合わせてください");return}
+const cv=document.createElement("canvas");
+cv.width=cam.video.videoWidth;cv.height=cam.video.videoHeight;
+const ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);
+ctx.drawImage(cam.video,0,0,cv.width,cv.height);
+const source=cam.source,attach=cam.attach;
+mmOcrCameraClose();
+mmOcrHandleCanvas(cv,source,attach);
+}
+async function mmOcrHandleCanvas(cv,source,attach){
+mmOcrDiscard();
+mmOcrState={source:source,attach:attach,file:null,url:"",canvas:cv,attachData:"",cancelled:false};
+ui.mmOcr={step:"busy",source:source,attach:attach,text:"",progress:"読み取り中…"};render();
+const state=mmOcrState;
+try{
+if(attach){
+const as=Math.min(1,720/cv.width),ac=document.createElement("canvas");
+ac.width=Math.round(cv.width*as);ac.height=Math.round(cv.height*as);
+ac.getContext("2d").drawImage(cv,0,0,ac.width,ac.height);
+state.attachData=ac.toDataURL("image/jpeg",0.72);ac.width=0;ac.height=0;
+}
+const got=await mmOcrRecognize(cv,p=>{if(!state.cancelled&&ui.mmOcr){ui.mmOcr.progress=p;const el=document.querySelector(".mm-ocr-sheet .muted");if(el)el.textContent=p}});
+if(state.cancelled)return;
+cv.width=0;cv.height=0;state.canvas=null;
+if(!got.text)throw new Error("アウト：文字を読み取れませんでした。明るい場所で、文字が大きく写るように撮ってください");
+ui.mmOcr={step:"result",source:source,attach:attach,text:got.text,quality:got.quality,progress:""};render();
+}catch(e){
+if(state.cancelled)return;
+const msg=e&&e.message?e.message:"読み取りに失敗しました";
+mmOcrDiscard();
+ui.mmOcr={step:"error",source:source,attach:false,text:"",progress:msg};render();
+}
 }
 async function mmOcrHandleFile(file){
- const source=(ui.mmOcr&&ui.mmOcr.source)||"new";
- const attach=!!(ui.mmOcr&&ui.mmOcr.attach);
- mmOcrDiscard();
- mmOcrState={source:source,attach:attach,file:file,url:"",canvas:null,attachData:"",cancelled:false};
- ui.mmOcr={step:"busy",source:source,attach:attach,text:"",progress:"画像を準備中…"};render();
- const state=mmOcrState;
- try{
-  if(!file||!/^image\//.test(file.type||""))throw new Error("画像ファイルを選んでください");
-  state.url=URL.createObjectURL(file);
-  const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(new Error("画像を開けませんでした"));i.src=state.url});
-  if(state.cancelled)return;
-  const scale=Math.min(1,2000/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height));
-  const cv=document.createElement("canvas");
-  cv.width=Math.max(1,Math.round((img.naturalWidth||img.width)*scale));
-  cv.height=Math.max(1,Math.round((img.naturalHeight||img.height)*scale));
-  const ctx=cv.getContext("2d",{willReadFrequently:true});
-  ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0,cv.width,cv.height);
-  state.canvas=cv;
-  if(attach){
-   const as=Math.min(1,720/cv.width),ac=document.createElement("canvas");
-   ac.width=Math.round(cv.width*as);ac.height=Math.round(cv.height*as);
-   ac.getContext("2d").drawImage(cv,0,0,ac.width,ac.height);
-   state.attachData=ac.toDataURL("image/jpeg",0.72);ac.width=0;ac.height=0;
-  }
-  URL.revokeObjectURL(state.url);state.url="";state.file=null;
-  const text=await mmOcrRecognize(cv,p=>{if(!state.cancelled&&ui.mmOcr){ui.mmOcr.progress=p;const el=document.querySelector(".mm-ocr-sheet .muted");if(el)el.textContent=p}});
-  if(state.cancelled)return;
-  cv.width=0;cv.height=0;state.canvas=null;
-  if(!text)throw new Error("文字を読み取れませんでした。明るい場所で、文字が大きく写るように撮ってください");
-  ui.mmOcr={step:"result",source:source,attach:attach,text:text,progress:""};render();
- }catch(e){
-  if(state.cancelled)return;
-  const msg=e&&e.message?e.message:"読み取りに失敗しました";
-  mmOcrDiscard();
-  ui.mmOcr={step:"error",source:source,attach:false,text:"",progress:msg};render();
- }
+const source=(ui.mmOcr&&ui.mmOcr.source)||"new";
+const attach=!!(ui.mmOcr&&ui.mmOcr.attach);
+ui.mmOcr={step:"busy",source:source,attach:attach,text:"",progress:"画像を準備中…"};render();
+try{
+if(!file||!/^image\//.test(file.type||""))throw new Error("画像ファイルを選んでください");
+let bmp=null,url="";
+if(window.createImageBitmap){try{bmp=await createImageBitmap(file,{imageOrientation:"from-image"})}catch(e){bmp=null}}
+let img=bmp;
+if(!img){
+url=URL.createObjectURL(file);
+img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error("画像を開けませんでした"));im.src=url});
+}
+const iw=img.width||img.naturalWidth,ih=img.height||img.naturalHeight;
+const scale=Math.min(1,2400/Math.max(iw,ih));
+const cv=document.createElement("canvas");
+cv.width=Math.max(1,Math.round(iw*scale));cv.height=Math.max(1,Math.round(ih*scale));
+const ctx=cv.getContext("2d",{willReadFrequently:true});
+ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0,cv.width,cv.height);
+if(url)URL.revokeObjectURL(url);
+if(bmp&&bmp.close)bmp.close();
+await mmOcrHandleCanvas(cv,source,attach);
+}catch(e){
+mmOcrDiscard();
+ui.mmOcr={step:"error",source:source,attach:false,text:"",progress:e&&e.message?e.message:"読み取りに失敗しました"};render();
+}
 }
 function mmOcrTextFromSheet(){const el=document.getElementById("mm-ocr-text");return mmOcrNormalize(el?el.value:((ui.mmOcr&&ui.mmOcr.text)||""))}
 function mmOcrAppendToNote(note,text,attachData){
