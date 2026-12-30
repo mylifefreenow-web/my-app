@@ -327,6 +327,7 @@ function auditGateJudge(parts){
  checkReal("実動作（その他）",parts.real,false);
  checkReal("流れ・保管庫監査",parts.flow,false);
  checkReal("現実パターン監査",parts.real200,false);
+ checkReal("回帰テスト",parts.regression,true);
  if(parts.startupOk===false)stop.push("起動不可: "+(parts.startupReason||"画面が表示されていない"));
  if(parts.fetchError)stop.push("起動確認不可: 本体取得失敗 "+parts.fetchError);
  if(parts.mech){
@@ -357,7 +358,7 @@ function auditLevelItems(parts,gate){
  (gate.stopReasons||[]).forEach(t=>push(t,true));
  if(parts.mech)parts.mech.fails.forEach(t=>push(t,false));
  if(parts.staticCheck)parts.staticCheck.fails.forEach(t=>push(t,false));
- [parts.money,parts.real,parts.flow,parts.real200].forEach(r=>{if(r)r.results.filter(x=>!x.ok).forEach(x=>push(x.name+"："+x.reason,false))});
+ [parts.money,parts.real,parts.flow,parts.real200,parts.regression].forEach(r=>{if(r)r.results.filter(x=>!x.ok).forEach(x=>push(x.name+"："+x.reason,false))});
  return items.sort((a,b)=>b.lv-a.lv);
 }
 async function auditSha256(text){
@@ -420,7 +421,7 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
  auditDialogGuardStart();
  const _prog=async(n,label)=>{ui._auditProgress={step:n,total:6,label:label,startedAt:_auditStartedAt,prevMs:_prevMs};render();auditProgressTick();await new Promise(r=>setTimeout(r,30))};
  try{
- const sections=[],summary=[];let money=null,real=null,mech=null,staticCheck=null,flow=null,real200=null,fetched=null,fetchError="";
+ const sections=[],summary=[];let money=null,real=null,mech=null,staticCheck=null,flow=null,real200=null,regression=null,fetched=null,fetchError="";const _storageHashAtAuditStart=auditStorageHash();
  const realSummary=(label,res)=>label+" 合格"+res.pass+" FAIL"+res.fail+(res.fail?"\n"+res.results.filter(x=>!x.ok).map(x=>"FAIL "+x.name+"："+x.reason).join("\n"):"");
  await _prog(1,"実動作チェック（お金）");
  try{money=auditMoneyCheck();sections.push("[1 実動作チェック（お金）]\n"+realSummary("お金",money));summary.push("1 実動作（お金）：合格"+money.pass+" FAIL"+money.fail)}
@@ -451,13 +452,15 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
  await _prog(6,"現実パターン監査");
  try{real200=await auditReal200Check();sections.push("[6 現実パターン監査]\n内訳 "+real200.breakdown+" 合計"+(real200.pass+real200.fail)+"件\n"+realSummary("現実パターン",real200));summary.push("6 現実パターン監査：合格"+real200.pass+" FAIL"+real200.fail)}
  catch(e){const msg=e&&e.message?e.message:String(e);sections.push("[6 現実パターン監査]\n失敗："+msg);summary.push("6 現実パターン監査：失敗 "+msg);real200={pass:0,fail:1,results:[{name:"実行エラー",ok:false,reason:msg}]}}
+ try{regression=auditRegressionCheck(_storageHashAtAuditStart);sections.push("[8 回帰テスト（データ消失）]\n"+realSummary("回帰テスト",regression));summary.push("8 回帰テスト：合格"+regression.pass+" FAIL"+regression.fail)}
+ catch(e){const msg=e&&e.message?e.message:String(e);sections.push("[8 回帰テスト（データ消失）]\n失敗："+msg);summary.push("8 回帰テスト：失敗 "+msg);regression={pass:0,fail:1,results:[{name:"実行エラー",ok:false,reason:msg}]}}
  const __dialogCheck=auditDialogGuardEnd(true);
  const __dialogOk=!__dialogCheck||__dialogCheck.residual.length===0;
  sections.push("[7 ダイアログ残存]\n"+(__dialogOk?"監査中に止めたダイアログ"+(__dialogCheck?__dialogCheck.seen.length:0)+"件、終了後に残存なし":"FAIL "+__dialogCheck.residual.join(" / ")));
  summary.push("7 ダイアログ残存："+(__dialogOk?"なし":"FAIL"+__dialogCheck.residual.length));
- const gate=auditGateJudge({money:money,real:real,mech:mech,staticCheck:staticCheck,flow:flow,real200:real200,fetchedVersion:fetched?fetched.fetchedVersion:"",fetchError:fetchError,startupOk:startupOk,startupReason:startupOk?"":"#appに表示がない"});
- ui.auditGate=gate;const _levels=auditLevelItems({money:money,real:real,mech:mech,staticCheck:staticCheck,flow:flow,real200:real200},gate);ui.auditLevels=_levels;
- const _failTotal=(money?money.fail:0)+(real?real.fail:0)+(mech?mech.fails.length:0)+(staticCheck?staticCheck.fails.length:0)+(flow?flow.fail:0)+(real200?real200.fail:0);
+ const gate=auditGateJudge({money:money,real:real,mech:mech,staticCheck:staticCheck,flow:flow,real200:real200,regression:regression,fetchedVersion:fetched?fetched.fetchedVersion:"",fetchError:fetchError,startupOk:startupOk,startupReason:startupOk?"":"#appに表示がない"});
+ ui.auditGate=gate;const _levels=auditLevelItems({money:money,real:real,mech:mech,staticCheck:staticCheck,flow:flow,real200:real200,regression:regression},gate);ui.auditLevels=_levels;
+ const _failTotal=(money?money.fail:0)+(real?real.fail:0)+(mech?mech.fails.length:0)+(staticCheck?staticCheck.fails.length:0)+(flow?flow.fail:0)+(real200?real200.fail:0)+(regression?regression.fail:0);
  const _warnTotal=(mech?mech.warns.length:0)+(staticCheck?staticCheck.warnings.length:0);const _noteTotal=(mech&&mech.notes?mech.notes.length:0);
  let _prev=null;try{_prev=JSON.parse(localStorage.getItem(KEY+"-audit-summary-prev")||"null")}catch(e){}
  ui.auditSummary={at:new Date().toLocaleString('ja-JP'),version:APP_VERSION,verdict:gate.verdict,fail:_failTotal,warn:_warnTotal,note:_noteTotal,prevFail:(_prev&&typeof _prev.fail==="number")?_prev.fail:null,diff:(_prev&&typeof _prev.fail==="number")?_failTotal-_prev.fail:null,chars:0,lines:summary.map(t=>({kind:(/FAIL[1-9]|失敗/.test(t)?"fail":(/警告[1-9]/.test(t)?"warn":"pass")),text:t})).concat(gate.warnings.map(t=>({kind:"warn",text:t})))};

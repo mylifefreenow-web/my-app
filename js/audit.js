@@ -84,6 +84,47 @@ function auditDialogGuardEnd(force){
  cfmClear();
  return {seen:__auditDialogSeen.slice(),residual:residual};
 }
+/* v894: データ消失の回帰テスト3件だけ（余計なルール・上限は増やさない）。
+   1・2はlocalStorageモック内だけで実行し本物を触らない。モック不可なら本物で実行せずFAIL。
+   3は監査開始時点（引数、無ければこの検査開始時点）の本物保存領域ハッシュとの一致。 */
+function auditRegressionCheck(storageHashAtAuditStart){
+ const results=[];const add=(name,ok,reason)=>results.push({name,ok:!!ok,reason:String(reason||"")});
+ const real=data;const realHash=auditDataHash(real);
+ const startHash=(storageHashAtAuditStart!=null?storageHashAtAuditStart:auditStorageHash());
+ const saved={loadFailed:window.__LOAD_FAILED,idbReady:window.__IDB_READY,bootValid:window.__BOOT_LOCAL_VALID,pending:window.__PENDING_SAVE,storageOK:storageOK,saveFailed:saveFailed,lastPersisted:lastPersistedText,excluded:normalizeExcludedCount,excludedByKey:normalizeExcludedByKey};
+ auditDialogGuardStart();
+ const mock=auditMockLocalStorage();
+ try{
+  if(!mock){add("回帰1 読み込み失敗・壊れた結果でseed上書きなし",false,"localStorageモック不可のため本物では未実行");add("回帰2 IDB確認前・控えなしでsaveが書かない",false,"localStorageモック不可のため本物では未実行")}
+  else{
+   /* 1: "null"（JSONとして読めるが中身が壊れている）→保存停止・保存領域不変。壊れた型も正規化だけで書かない */
+   localStorage.setItem(KEY,"null");window.__IDB_READY=true;window.__BOOT_LOCAL_VALID=false;window.__LOAD_FAILED=false;
+   data=normalizeData(JSON.parse("null"));
+   const r1=save();const afterNull=localStorage.getItem(KEY);
+   const broken=JSON.stringify({notes:"壊れた型",schedules:[{id:"rg-s1",title:"予定"}],contacts:[]});
+   localStorage.setItem(KEY,broken);window.__LOAD_FAILED=false;
+   data=normalizeData(JSON.parse(broken));
+   const afterBroken=localStorage.getItem(KEY);
+   add("回帰1 読み込み失敗・壊れた結果でseed上書きなし",r1===false&&afterNull==="null"&&afterBroken===broken&&data.schedules.length===1,"null保存="+r1+" 保存領域="+(afterNull==="null"?"不変":"変化")+" 壊れた型="+(afterBroken===broken?"不変":"変化"));
+   /* 2: IDB確認前で控えなし／壊れた控えの両方でsave()が保存領域へ書かない */
+   localStorage.removeItem(KEY);window.__IDB_READY=false;window.__BOOT_LOCAL_VALID=false;window.__LOAD_FAILED=false;window.__PENDING_SAVE=false;
+   data=seed();data.notes.push({id:"rg-n1",title:"回帰メモ",body:"x",kind:"note",items:[],deletedAt:null});
+   save();const afterNoBackup=localStorage.getItem(KEY);
+   localStorage.setItem(KEY,"null");save();const afterBrokenBackup=localStorage.getItem(KEY);
+   add("回帰2 IDB確認前・控えなしでsaveが書かない",afterNoBackup===null&&afterBrokenBackup==="null","控えなし="+(afterNoBackup===null?"書込みなし":"書込みあり")+" 壊れた控え="+(afterBrokenBackup==="null"?"不変":"変化"));
+  }
+ }catch(e){add("回帰 実行エラー",false,e&&e.message?e.message:e)}
+ finally{
+  if(mock)mock.restore();
+  data=real;window.__LOAD_FAILED=saved.loadFailed;window.__IDB_READY=saved.idbReady;window.__BOOT_LOCAL_VALID=saved.bootValid;window.__PENDING_SAVE=saved.pending;
+  storageOK=saved.storageOK;saveFailed=saved.saveFailed;lastPersistedText=saved.lastPersisted;normalizeExcludedCount=saved.excluded;normalizeExcludedByKey=saved.excludedByKey;
+  auditDialogGuardEnd();
+ }
+ add("回帰3 監査実行で本物の保存データを書き換えない",data===real&&auditDataHash(real)===realHash&&auditStorageHash()===startHash,"保存領域 "+startHash+" -> "+auditStorageHash());
+ const pass=results.filter(x=>x.ok).length;
+ ui.auditRegression={at:new Date().toLocaleString("ja-JP"),results:results,pass:pass,fail:results.length-pass};
+ return ui.auditRegression;
+}
 function auditMoneyCheck(){
  const results=[];const add=(name,ok,reason)=>results.push({name,ok:!!ok,reason:String(reason||"")});
  const real=data;const hashBefore=auditDataHash(real);const storageHashBefore=auditStorageHash();
@@ -1972,6 +2013,10 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ||!String(vaultUnlock).includes('vault-incomplete')||!String(vaultUnlock).includes('vault-items')
    ||!String(vaultSave).includes('return false')||!String(vaultCommit).includes('保存できませんでした'))
    fails.push('読み込み穴 v893判定: seed上書き自動保存停止／起動直後入力合流／保管庫初期化停止が揃っていない作り');
+  /* v894: データ消失回帰3件判定（読み込み失敗seed上書きなし／IDB確認前saveガード／監査storage不変） */
+  if(typeof auditRegressionCheck!=="function"||!String(auditRegressionCheck).includes('auditMockLocalStorage')
+   ||!String(autoAuditCombined).includes('auditRegressionCheck(')||!String(autoAuditCombined).includes('回帰テスト'))
+   fails.push('回帰テスト v894判定: 回帰3件が自動監査に組み込まれていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
