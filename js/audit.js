@@ -35,8 +35,8 @@ let __wakeLock=null,__autoAuditLog=[],__lastAuditText=(()=>{try{return localStor
    買い物メモ連携の不正入力検査9件追加で現実パターン248→257（負金額・0円・小数・不正日付・存在しない日付・明細なし・batchIdなし・null混入・同一batchId）
    v10.40.365で文字大の測定を主要5画面から全26画面＋ドックタブへ拡大し、機械チェック89→111画面。
    基準指紋はこの件数変更のみで変わる（緩める変更ではない） */
-const AUDIT_CRITERIA=Object.freeze({contrastText:4.5,contrastLarge:3,contrastIcon:3,tapMin:44,fontMin:16,cardGapMin:7.5,cardGapMax:32,lint:Object.freeze({cssColor:98,important:31,inline:30,zIndex:47,fixedAbsolute:49}),counts:Object.freeze({money:10,real:53,mechScreens:102,flow:17,realPatterns:273})});
-const AUDIT_CRITERIA_FINGERPRINT_EXPECTED="168f0419-273"; /* v10.40.890: チュートリアル削除に伴い監査対象から外し、件数基準tutorial:21を流れ・保管庫flow:17へ変更（指紋5b551eb0-277→168f0419-273。チュートリアル固有6件を外し、予定・お金・食事・メモ連絡帳・バックアップ復元・保管庫・本物データ不変の17件は残す。機能削除に伴う件数変更で、残す検査の基準は緩めていない）。v10.40.888: 現実パターンの「内訳（実数）」自己確認を合格件数から外し基準274→273（指紋3e2fec85-277→5b551eb0-277。検査を減らす変更ではなく、分類ごとの想定件数より減ったらFAIL・内訳合計と表示件数の不一致もFAILにする締める変更）。v10.40.873: Lint実数important40→31・inline31→30のため上限54→31・31→30へ下げた（旧7f17d05b-277。緩める変更ではなく締める変更。他の基準値は不変）。v10.40.853: インラインstyle共通化で実数46→31件のため上限34→31へ下げた（旧36c69290-277。緩める変更ではなく締める変更。他の基準値は不変）。v10.40.766: 保管庫チェック追加で実動作52→53（旧b83fe5dd-277、想定指紋の更新漏れをv796監査で修正。基準値の緩和ではなく検査追加に伴う件数変更）。v10.40.700: パスワード保管庫追加で機械99→102画面（旧22480a9a-276）。v10.40.695: かんたん入力削除で機械102→99画面・実動作53→52・現実282→274（旧7a68e1ad-277）。v10.40.692: 読み上げ・体調睡眠削除で機械114→102画面・現実294→282（旧614bae9f-277）。緩める変更ではなく機能削除に伴う件数変更。v10.40.423: CSS整理で実数が直書きカラー121・important56まで下がったため上限122→121、57→56（旧fe0b4eb8-277）。Lint上限を下げるのみで緩める変更ではない。他の基準値は不変 */
+const AUDIT_CRITERIA=Object.freeze({contrastText:4.5,contrastLarge:3,contrastIcon:3,tapMin:44,fontMin:16,cardGapMin:7.5,cardGapMax:32,lint:Object.freeze({cssColor:98,important:31,inline:30,zIndex:47,fixedAbsolute:49}),counts:Object.freeze({money:10,real:53,mechScreens:102,flow:17,realPatterns:273,focus:10})});
+const AUDIT_CRITERIA_FINGERPRINT_EXPECTED="3d37e80c-284"; /* v10.40.898: 重点検査へ連絡帳・メモ帳の不足5件を追加し件数基準focus:10を新設（指紋168f0419-273→3d37e80c-284。検査追加に伴う件数変更で、既存基準は緩めていない）。v10.40.890: チュートリアル削除に伴い監査対象から外し、件数基準tutorial:21を流れ・保管庫flow:17へ変更（指紋5b551eb0-277→168f0419-273。チュートリアル固有6件を外し、予定・お金・食事・メモ連絡帳・バックアップ復元・保管庫・本物データ不変の17件は残す。機能削除に伴う件数変更で、残す検査の基準は緩めていない）。v10.40.888: 現実パターンの「内訳（実数）」自己確認を合格件数から外し基準274→273（指紋3e2fec85-277→5b551eb0-277。検査を減らす変更ではなく、分類ごとの想定件数より減ったらFAIL・内訳合計と表示件数の不一致もFAILにする締める変更）。v10.40.873: Lint実数important40→31・inline31→30のため上限54→31・31→30へ下げた（旧7f17d05b-277。緩める変更ではなく締める変更。他の基準値は不変）。v10.40.853: インラインstyle共通化で実数46→31件のため上限34→31へ下げた（旧36c69290-277。緩める変更ではなく締める変更。他の基準値は不変）。v10.40.766: 保管庫チェック追加で実動作52→53（旧b83fe5dd-277、想定指紋の更新漏れをv796監査で修正。基準値の緩和ではなく検査追加に伴う件数変更）。v10.40.700: パスワード保管庫追加で機械99→102画面（旧22480a9a-276）。v10.40.695: かんたん入力削除で機械102→99画面・実動作53→52・現実282→274（旧7a68e1ad-277）。v10.40.692: 読み上げ・体調睡眠削除で機械114→102画面・現実294→282（旧614bae9f-277）。緩める変更ではなく機能削除に伴う件数変更。v10.40.423: CSS整理で実数が直書きカラー121・important56まで下がったため上限122→121、57→56（旧fe0b4eb8-277）。Lint上限を下げるのみで緩める変更ではない。他の基準値は不変 */
 function auditCriteriaFingerprint(c){const t=JSON.stringify(c||AUDIT_CRITERIA);let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")+"-"+t.length}
 const AUDIT_LINT_BASELINE=AUDIT_CRITERIA.lint;
 /* 重複IDの既知例外（理由付き）。ここにない静的重複IDはFAIL */
@@ -269,10 +269,12 @@ async function auditFocusCheck(){
  const results=[];const add=(id,name,ok,reason,category,files)=>results.push({id:id,name:name,ok:!!ok,reason:String(reason||""),level:6,gate:"stop",category:category,files:files});
  const real=data;const hashBefore=auditDataHash(real);
  const savedVault={key:_vaultKey,items:_vaultItems,cats:_vaultCats,tags:_vaultTags,fail:_vaultFail,wait:_vaultWaitUntil};
- const orig={ghLink:ghLink,scheduleLinkBalances:scheduleLinkBalances,render:render};
+ const orig={ghLink:ghLink,scheduleLinkBalances:scheduleLinkBalances,render:render,toast:toast};
+ const savedUi={mmEdit:ui.mmEdit,ctEdit:ui.ctEdit,mmSel:ui.mmSel,mmSelect:ui.mmSelect,contactForm:ui.contactForm};
+ let fcBox=null;const fcToasts=[];
  auditDialogGuardStart();
  try{
-  scheduleLinkBalances=()=>{};render=()=>{};
+  scheduleLinkBalances=()=>{};render=()=>{};toast=m=>{fcToasts.push(String(m))};
   /* 1: 自動バックアップ上書き */
   const goodData=seed();for(let i=0;i<12;i++)goodData.notes.push({id:"fc-g"+i,title:"良品"+i,body:"x",kind:"note",items:[],deletedAt:null});
   const goodObj={format:"mylife-rebuild-backup",version:1,exportedAt:new Date().toISOString(),data:goodData};
@@ -326,9 +328,76 @@ async function auditFocusCheck(){
    &&String(ghLink).length>=0&&typeof cloudBackupGuardReason==="function";
   add("money.focus.link-overwrite","重点4 お金連携残高を空・全ゼロで上書きしない",
    guard4&&zeroSent===false&&balPut===0,"送信="+zeroSent+" PUT="+balPut+"件","お金",["js/audit3.js","js/finance.js"]);
+
+  /* 5〜9: 連絡帳・メモ帳の不足5件（写しデータのみ・本物は読まない） */
+  data=seed();ensureFields();data.display=data.display||{};data.display.mmAutosave=false;
+  data.folders=[{id:"fc-f1",name:"監査フォルダ",parentId:"",scope:"memo",deletedAt:null,archived:false,locked:false,tags:[],color:"",sortOrder:0,updatedAt:Date.now()}];
+  data.notes=[{id:"fc-n1",title:"既存メモ",body:"本文",html:"",kind:"note",items:[],folderId:"",tags:[],pinned:false,fav:false,stars:0,deletedAt:null,archived:false,updatedAt:Date.now()-1000}];
+  fcBox=document.createElement("div");fcBox.style.display="none";
+  /* 入力欄は実DOMで作る（静的検査の重複ID判定に文字列で引っかからないため） */
+  const fcEl=(tag,id)=>{const e=document.createElement(tag);e.id=id;fcBox.appendChild(e);return e};
+  fcEl("input","mm2-title");fcEl("div","mm-body").contentEditable="true";
+  ["ct2-name","ct2-phone","ct2-address","ct2-hours","ct2-person","ct2-url","ct2-fare","ct2-departure","ct2-closure","ct-tags"].forEach(id=>fcEl("input",id));
+  fcEl("textarea","ct2-memo");fcEl("input","ct-fav").type="checkbox";
+  const fcCatSel=fcEl("select","ct-cat");
+  ["その他","医療・薬局"].forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;fcCatSel.appendChild(o)});
+  const fcBulkSel=fcEl("select","mm-bulk-folder");
+  [["","なし"],["fc-f1","監査フォルダ"]].forEach(([v,n])=>{const o=document.createElement("option");o.value=v;o.textContent=n;fcBulkSel.appendChild(o)});
+  document.body.appendChild(fcBox);
+  const fcSetMemo=(id,title,body,folderId)=>{ui.mmEdit={id:id||"",title:title,body:body,folderId:folderId||"",tags:[],pinned:false,fav:false,stars:0};
+   document.getElementById("mm2-title").value=title;document.getElementById("mm-body").textContent=body;};
+  /* 5: 新規メモの下書きが既存メモの保存で消えない */
+  mmDraftSet({id:"",title:"新規の下書き",body:"書きかけ",folderId:"",tags:[],pinned:false,fav:false,stars:0});
+  mmDraftSet({id:"fc-n1",title:"既存メモ",body:"本文2",folderId:"",tags:[],pinned:false,fav:false,stars:0});
+  fcSetMemo("fc-n1","既存メモ","本文2","");
+  const fcFlush1=mmFlush();
+  const fcDraft=mmDraftGet("new");
+  add("memo.focus.draft-kept","重点5 メモの下書きが既存メモの保存で消えない",
+   fcFlush1&&!!fcDraft&&fcDraft.title==="新規の下書き","下書き="+(fcDraft?fcDraft.title:"なし"),"メモ帳",["js/memo.js"]);
+  /* 6: 自動保存OFFの時は「完了」で保存される（入力だけでは本体に入らない） */
+  fcSetMemo("","完了で保存","完了本文","");
+  const fcBefore=data.notes.length;
+  mmAutosave(); /* OFF時は下書きだけ・本体は増えない */
+  const fcNotYet=data.notes.length===fcBefore&&!data.notes.some(n=>n.title==="完了で保存");
+  const fcDone=mmFlush();
+  add("memo.focus.autosave-off-complete","重点6 自動保存OFFの時は「完了」で保存される",
+   fcNotYet&&fcDone&&data.notes.some(n=>n.title==="完了で保存"&&n.body.includes("完了本文")),
+   "入力直後未保存="+fcNotYet+" 完了保存="+fcDone,"メモ帳",["js/memo.js"]);
+  /* 7: フォルダ移動でメモが消えない */
+  const fcMoveNote=data.notes.find(n=>n.title==="完了で保存");
+  ui.mmSel={};if(fcMoveNote)ui.mmSel[fcMoveNote.id]=true;
+  document.getElementById("mm-bulk-folder").value="fc-f1";
+  mmBulkMove();
+  const fcMoved=fcMoveNote?byId(data.notes,fcMoveNote.id):null;
+  add("memo.focus.folder-move-kept","重点7 フォルダ移動でメモが消えない",
+   !!fcMoved&&fcMoved.folderId==="fc-f1"&&!fcMoved.deletedAt&&mmNotes().some(n=>n.id===fcMoved.id),
+   "移動後="+(fcMoved?fcMoved.folderId:"なし"),"メモ帳",["js/memo.js"]);
+  /* 8: 連絡帳で保存できていないのに完了と出ない */
+  ensureContactCats();
+  const fcSetContact=(id,name,cat)=>{ui.ctEdit={id:id||"",name:name,category:cat,tags:[],fav:false};
+   document.getElementById("ct2-name").value=name;document.getElementById("ct-cat").value=cat;};
+  fcToasts.length=0;
+  fcSetContact("fc-missing","消えた連絡先","その他");
+  ctSave();
+  add("contacts.focus.no-false-complete","重点8 連絡帳で保存できていないのに完了と出ない",
+   !fcToasts.includes("保存完了")&&fcToasts.some(m=>m.includes("保存できませんでした"))&&!data.contacts.some(c=>c.id==="fc-missing"),
+   "表示="+fcToasts.join("/"),"連絡帳",["js/contacts.js"]);
+  /* 9: カテゴリが巻き戻らない（新編集→旧画面で開いても同じ） */
+  const fcCatA=data.contactCats.find(c=>c.name==="その他"),fcCatB=data.contactCats.find(c=>c.name==="医療・薬局");
+  data.contacts=[{id:"fc-c1",name:"監査連絡先",phone:"",memo:"",category:"その他",categoryId:fcCatA?fcCatA.id:"",folderId:"",tags:[],fav:false,stars:0,deletedAt:null,updatedAt:Date.now()}];
+  fcSetContact("fc-c1","監査連絡先","医療・薬局");
+  ctSave();
+  const fcContact=byId(data.contacts,"fc-c1");
+  editContact("fc-c1"); /* 旧画面を開く */
+  add("contacts.focus.category-kept","重点9 連絡帳のカテゴリが巻き戻らない",
+   !!fcContact&&fcContact.category==="医療・薬局"&&!!fcCatB&&fcContact.categoryId===fcCatB.id
+    &&contactCatName(fcContact)==="医療・薬局"&&!!ui.contactForm&&ui.contactForm.category==="医療・薬局",
+   "カテゴリ="+(fcContact?fcContact.category+"/"+contactCatName(fcContact):"なし"),"連絡帳",["js/contacts.js","js/todo.js"]);
  }catch(e){add("data.focus.error","重点検査 実行エラー",false,e&&e.message?e.message:e,"データ",["js/audit.js"])}
  finally{
-  ghLink=orig.ghLink;scheduleLinkBalances=orig.scheduleLinkBalances;render=orig.render;
+  ghLink=orig.ghLink;scheduleLinkBalances=orig.scheduleLinkBalances;render=orig.render;toast=orig.toast;
+  if(fcBox&&fcBox.parentNode)fcBox.parentNode.removeChild(fcBox);
+  ui.mmEdit=savedUi.mmEdit;ui.ctEdit=savedUi.ctEdit;ui.mmSel=savedUi.mmSel;ui.mmSelect=savedUi.mmSelect;ui.contactForm=savedUi.contactForm;
   data=real;window.__LOAD_FAILED=false;
   _vaultKey=savedVault.key;_vaultItems=savedVault.items;_vaultCats=savedVault.cats;_vaultTags=savedVault.tags;_vaultFail=savedVault.fail;_vaultWaitUntil=savedVault.wait;
   auditDialogGuardEnd();
@@ -2263,6 +2332,15 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['auditStateRecord越境記録',String(auditStateRecord).includes('lastCrossBoundary')&&String(auditStateRecord).includes('auditCrossBoundary(')],
    ['越境通知表示',String(autoAuditCombined).includes('越境差分')]];
   for(const [__n,__ok] of __v897Checks)if(!__ok)fails.push('越境差分 v897判定: '+__n+' が揃っていない作り');
+  /* v898判定: 連絡帳・メモ帳の不足5件を重点へ追加（件数基準focus:10） */
+  const __v898Checks=[
+   ['件数基準focus10',AUDIT_CRITERIA.counts.focus===10],
+   ['重点5下書き',String(auditFocusCheck).includes('memo.focus.draft-kept')],
+   ['重点6完了保存',String(auditFocusCheck).includes('memo.focus.autosave-off-complete')],
+   ['重点7フォルダ移動',String(auditFocusCheck).includes('memo.focus.folder-move-kept')],
+   ['重点8保存完了誤表示なし',String(auditFocusCheck).includes('contacts.focus.no-false-complete')&&String(ctSave).includes('保存できませんでした')],
+   ['重点9カテゴリ巻き戻りなし',String(auditFocusCheck).includes('contacts.focus.category-kept')&&String(ctSave).includes('categoryId')]];
+  for(const [__n,__ok] of __v898Checks)if(!__ok)fails.push('重点不足 v898判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

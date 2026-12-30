@@ -237,8 +237,10 @@ function ctSave(){
   category:document.getElementById("ct-cat").value,
   tags:document.getElementById("ct-tags").value.split(",").map(s=>s.trim()).filter(Boolean),
   fav,stars:fav?5:0,updatedAt:Date.now()};
- if(x.id){const c=byId(data.contacts,x.id);if(c)Object.assign(c,vals)}
- else data.contacts.push({id:uid(),categoryId:"",folderId:"",address:"",hours:"",person:"",url:"",fareOneWay:null,departure:"",closure:"",deletedAt:null,createdAt:Date.now(),...vals});
+ const _cat=(typeof ensureContactCats==="function"?ensureContactCats():data.contactCats||[]).find(c=>c.name===vals.category);
+ vals.categoryId=_cat?_cat.id:(x.categoryId||""); /* v898: 旧画面はcategoryIdを見るため名前とそろえる（巻き戻り防止） */
+ if(x.id){const c=byId(data.contacts,x.id);if(!c){toast("保存できませんでした（連絡先が見つかりません）");return}Object.assign(c,vals)}
+ else data.contacts.push({id:uid(),folderId:"",deletedAt:null,createdAt:Date.now(),...vals});
  ui.ctEdit=null;save();toast("保存完了");render();
 }
 function ctToggleFav(id){const c=byId(data.contacts,id);if(!c)return;c.fav=!ctFav(c);c.stars=c.fav?5:0;c.updatedAt=Date.now();save();render()}

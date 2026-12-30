@@ -1606,7 +1606,6 @@ function mmDraftFresh(id,note){
 function mmDraftSet(form){
  const box=mmDraftBox();
  box[form.id||"new"]={form:JSON.parse(JSON.stringify(form)),savedAt:new Date().toISOString()};
- if(form.id)delete box["new"];
 }
 function mmDraftClear(id){
  const key=id!==undefined?id:((ui.mmEdit&&ui.mmEdit.id)||"new");
@@ -2166,7 +2165,7 @@ function mmFlush(){
   data.notes.push(n);
  }
  ui.mmEdit={...ui.mmEdit,...vals,id:n.id};
- const _box=mmDraftBox();delete _box[n.id];delete _box["new"]; /* v843: 保存したら下書きは残さない */
+ const _box=mmDraftBox();if(f.id)delete _box[n.id];else delete _box["new"]; /* v898: 保存したメモの下書きだけ消す（新規の下書きを既存保存で消さない） */
  const ok=save();
  ui.mmSaveFailed=ok===false;
  const d=new Date();
