@@ -443,7 +443,7 @@ function confirmReceiptPaste(){
  save();celebrate("レシート"+n+"件・"+yen(total)+"をお金に記録しました");render();
 }
 /* ---------- 運動 ---------- */
-function ensureExForm(){if(!ui.exForm)ui.exForm={id:"",date:ui.exDate,kind:"cardio",typeId:"walk",minutes:20,loadKg:"",sets:3,reps:10}}
+function ensureExForm(){if(!ui.exForm)ui.exForm={id:"",date:ui.exDate,kind:"cardio",typeId:"walk",minutes:20,loadKg:"",sets:3,reps:20}}
 function exFormKcal(){ensureExForm();const f=ui.exForm,t=byId(data.exTypes,f.typeId);if(!t)return 0;
  return exerciseKcal(t,Number(f.minutes)||0,Number(f.loadKg)||0,Number(f.sets)||0,Number(f.reps)||0)}
 function openExForm(kind){
@@ -452,7 +452,7 @@ function openExForm(kind){
   ui.exForm=JSON.parse(JSON.stringify(dr.form));ui._draftRestored="ex";
  }else{
   const first=data.exTypes.find(t=>!t.archived&&t.kind===kind);
-  ui.exForm={id:"",date:ui.exDate,kind,typeId:first?first.id:"",minutes:20,loadKg:kind==="strength"&&first?(lastStrengthLoad(first)||""):"",sets:3,reps:10};
+  ui.exForm={id:"",date:ui.exDate,kind,typeId:first?first.id:"",minutes:20,loadKg:kind==="strength"&&first?(lastStrengthLoad(first)||""):"",sets:3,reps:20};
   ui._draftRestored="";
  }
  ui.exAddOpen=false;ui.exFormOpen=true;tab="exercise";render();
@@ -639,7 +639,7 @@ function saveEx(continueInput){
    const doneIds=new Set(alive(data.exLogs).filter(e=>e.date===f.date&&e.kind==="strength").map(e=>e.typeId));
    nextType=data.exTypes.find(t=>!t.archived&&t.kind==="strength"&&!doneIds.has(t.id))||nextType;
   }
-  ui.exForm={id:"",date:f.date,kind:f.kind,typeId:nextType?nextType.id:f.typeId,minutes:f.minutes,loadKg:f.kind==="strength"&&nextType?(lastStrengthLoad(nextType)||""):"",sets:f.sets,reps:f.reps};
+  ui.exForm={id:"",date:f.date,kind:f.kind,typeId:nextType?nextType.id:f.typeId,minutes:f.minutes,loadKg:f.kind==="strength"&&nextType?(lastStrengthLoad(nextType)||""):"",sets:f.sets,reps:f.kind==="strength"?20:f.reps};
   ui.exFormOpen=true;
  }else{ui.exForm=null;ui.exFormOpen=false}
  save();celebrate(continueInput&&!wasEdit?"運動を登録しました。続けて入力できます":"運動を登録しました（"+num(kcal)+"kcal消費）");render();

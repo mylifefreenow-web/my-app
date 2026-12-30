@@ -365,7 +365,7 @@ function discardDraft(kind){
  else if(kind==="meal"&&ui.mealForm)ui.mealForm={id:"",date:ui.mealForm.date,type:ui.mealForm.type,items:[],photo:""};
  else if(kind==="ex"&&ui.exForm){
   const kindEx=ui.exForm.kind,first=data.exTypes.find(t=>!t.archived&&t.kind===kindEx);
-  ui.exForm={id:"",date:ui.exForm.date,kind:kindEx,typeId:first?first.id:"",minutes:20,loadKg:"",sets:3,reps:10};
+  ui.exForm={id:"",date:ui.exForm.date,kind:kindEx,typeId:first?first.id:"",minutes:20,loadKg:"",sets:3,reps:20};
  }
  else if(kind==="contact"){ui.contactForm=null;ensureContactForm()}
  else if(kind==="memo"){ui.memoCreate=null}

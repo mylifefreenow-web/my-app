@@ -2395,6 +2395,14 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['バーと凡例が同じ色',__cssFlat.includes('.calbal-bar-base{fill:var(--calbal-base)}')&&__cssFlat.includes('.calbal-dot.base{background:var(--calbal-base)}')],
    ['基準・件数不変',AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29&&AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273]];
   for(const [__n,__ok] of __v906Checks)if(!__ok)fails.push('基本消費色 v906判定: '+__n+' が揃っていない作り');
+  /* v907判定: 筋トレ初期値20回（保存済み・下書きは上書きしない）とlivebarはみ出し防止 */
+  const __v907Checks=[
+   ['新規初期値20回',String(openExForm).includes('sets:3,reps:20')&&String(ensureExForm).includes('sets:3,reps:20')&&String(discardDraft).includes('sets:3,reps:20')],
+   ['続けて入力も20回',String(saveEx).includes('reps:f.kind==="strength"?20:f.reps')],
+   ['保存済み編集は上書きしない',String(editEx).includes('reps:e.reps||10')],
+   ['livebar収め方',__cssFlat.includes('.edit-sheet.livebar{box-sizing:border-box;max-width:100%;overflow:hidden}')&&__cssFlat.includes('.edit-sheet.lb-value{flex:none;min-width:0;font-size:26px;padding-right:2px}')],
+   ['基準・件数不変',AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29&&AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273]];
+  for(const [__n,__ok] of __v907Checks)if(!__ok)fails.push('筋トレ初期値・livebar v907判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
