@@ -182,10 +182,7 @@ function navBadges(now){
   schedule,meal,exercise,exerciseOnly};
 }
 function badgeLabel(n){return n>9?"9+":String(n)}
-function badgeHTML(n){
- if(!n||n<=0)return"";
- return '<span class="navbadge" aria-label="未完了'+n+'件">'+badgeLabel(n)+"</span>";
-}
+/* v932整理候補3: 参照ゼロのbadgeHTMLを削除（バッジ表示はdrawer-badge/menubadge側で生成） */
 /* v10.2.0: 下からの編集シート（予定と同じ方式を他カテゴリにも） */
 function editSheetHTML(title,closeFn,inner,deleteFn,extraClass){
  const saveRe=/<button type="button" class="btn savebtn"[^>]*>[^<]*<\/button>/;

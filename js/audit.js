@@ -2678,6 +2678,16 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['正規化で入れ物を消さない',String(migrateDefaults).includes('mmEditById')],
    ['基準・件数不変',AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29&&AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273]];
   for(const [__n,__ok] of __v931Checks)if(!__ok)fails.push('下書き判定 v931判定: '+__n+' が揃っていない作り');
+  /* v932判定: 整理候補3〜6の安全分（共通化・外部css判定・完全同一CSS・audit3本体戻し） */
+  const __src932=window.__auditSourceText||"";const __seg932=name=>{const m=__src932.match(new RegExp("/\\* "+name.replace(/[./]/g,"\\$&")+" \\*/\\n([\\s\\S]*?)(?=\\n/\\* (?:css|js)/|$)"));return m?m[1]:""};
+  const __v932Checks=[
+   ['fetchWithTimeoutは共通定義1つ',(__src932.match(new RegExp("function fetch"+"WithTimeout","g"))||[]).length===1&&__seg932("js/ui.js").includes("function fetch"+"WithTimeout")],
+   ['参照ゼロbadgeHTMLなし',typeof badgeHTML==="undefined"],
+   ['未使用CSSは外部css含む',String(auditAnalyzeText).includes('css/base.css')&&String(auditAnalyzeText).includes('css/screens.css')&&String(auditAnalyzeText).includes('history')],
+   ['完全同一CSSの重複なし',((window.__auditCssText||"").match(/body\.memo-fixed-screen \.mm-editor\{display:flex/g)||[]).length===1&&((window.__auditCssText||"").match(/(^|\n)\.app-tile\{color:var\(--pal-000000\)\}/g)||[]).length===1],
+   ['バックアップ小部品はsettings側',__seg932("js/settings.js").includes('function backupCounts')&&__seg932("js/settings.js").includes('function backupHash')&&!__seg932("js/audit3.js").includes('function backupCounts')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v932Checks)if(!__ok)fails.push('整理候補 v932判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

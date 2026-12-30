@@ -39,7 +39,7 @@ function auditAdviceItems(r){
  add("内部掃除・重複","インラインstyle"+(r.inline?r.inline+"か所":"は基準"+AUDIT_CRITERIA.lint.inline+"か所以下")+"の理由：進み具合の幅％・色・位置など動的な値が中心。固定分は少しずつクラスへ移す。増えたら静的検査FAIL");
  add("内部掃除・重複","静的Lint基準：直書きカラー"+AUDIT_CRITERIA.lint.cssColor+"／!important"+AUDIT_CRITERIA.lint.important+"／インラインstyle"+AUDIT_CRITERIA.lint.inline+"。増えたらFAIL、直したら基準も下げる");
  if(r.unusedFnNames&&r.unusedFnNames.length)add("内部掃除・重複","未使用関数候補："+r.unusedFnNames.join("、"));
- if(r.unusedCssNames&&r.unusedCssNames.length)add("内部掃除・重複","未使用CSS候補："+r.unusedCssNames.slice(0,20).join("、"));
+ if(r.unusedCssNames&&r.unusedCssNames.length)add("内部掃除・重複","未使用CSS候補："+r.unusedCssNames.length+"件（外部css含む・動的生成は除外・先頭20件）"+r.unusedCssNames.slice(0,20).join("、"));
  add("内部掃除・重複","重複IDは全件分類済み（bf-は残高不足パネルの分岐、data-bud-idは予算項目ごとに一意、mm-url-openは条件分岐と置き換えのみ）。分類にない重複IDが増えたら静的検査FAIL、実DOMの同時重複は機械チェックFAIL");
  add("内部掃除・重複","動的クラスsize-1x2・size-2x2はホーム変形で動的に生成して使うため、静的には未使用に見えても削除しない");
  add("内部掃除・重複","同じ言葉："+((r.sameWords||[]).join(" / ")||"監査後に表示"));
@@ -67,7 +67,7 @@ function auditAnalyzeText(text,name){
   important:(text.match(/!important/g)||[]).length,
   inline:(text.match(new RegExp("style"+"=","g"))||[]).length,dupIds:dup.size,
   unusedFnNames:[...text.matchAll(/function\s+([A-Za-z_$][\w$]*)\s*\(/g)].map(m=>m[1]).filter(n=>(text.match(new RegExp('\\b'+n+'\\b','g'))||[]).length<=1),
-  hash:[...text].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,0).toString(16),unusedCssNames:(()=>{const styles=[...text.matchAll(new RegExp("<"+"style[^>]*>([\\s\\S]*?)</"+"style>","g"))].map(m=>m[1]).join(' ');return [...new Set([...styles.matchAll(/\.([A-Za-z][\w-]*)/g)].map(m=>m[1]))].filter(c=>(text.match(new RegExp(c,'g'))||[]).length<=1).filter(c=>!['fillRect','jpg','searchParams','fromEntries','recognize','getSeconds','isContentEditable','toUpperCase','getRegistrations','unregister','length','prototype','jsdelivr'].includes(c))})(),dupIdNames:[...dup],sameWords:['お金','戻る','閉じる','保存'].map(w=>w+':'+(text.split(w).length-1)),deadButtons:(text.match(/<button[^>]*onclick=""/g)||[]).length,moneyEntrances:['transferSourceId','validateTxBalance','showDupCheck'].map(w=>w+':'+(text.split(w).length-1))};
+  hash:[...text].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,0).toString(16),unusedCssNames:(()=>{const seg=name=>{const m=text.match(new RegExp("/\\* "+name.replace(/[./]/g,"\\$&")+" \\*/\\n([\\s\\S]*?)(?=\\n/\\* (?:css|js)/|$)"));return m?m[1]:""};const styles=[...text.matchAll(new RegExp("<"+"style[^>]*>([\\s\\S]*?)</"+"style>","g"))].map(m=>m[1]).join('\n')+"\n"+seg("css/base.css")+"\n"+seg("css/screens.css");const nonCss=text.replace(/\/\* css\/[^ ]+ \*\/\n[\s\S]*?(?=\n\/\* (?:css|js)\/|$)/g,"").replace(/\/\* js\/history\.js \*\/\n[\s\S]*?(?=\n\/\* (?:css|js)\/|$)/,"");const clean=styles.replace(/\/\*[\s\S]*?\*\//g,"");const classes=new Set();for(const m of clean.matchAll(/([^{}]+)\{/g))for(const c of m[1].matchAll(/\.([A-Za-z_][\w-]*)/g))classes.add(c[1]);const used=c=>{if(new RegExp("(^|[^A-Za-z0-9_-])"+c.replace(/-/g,"\\-")+"([^A-Za-z0-9_-]|$)").test(nonCss))return true;const p=c.replace(/-?\d+$/,"");return p!==c&&p.length>=2&&(nonCss.includes(p+"-")||nonCss.includes("'"+p+"'+")||nonCss.includes('"'+p+'"+'))};return [...classes].filter(c=>!used(c))})(),dupIdNames:[...dup],sameWords:['お金','戻る','閉じる','保存'].map(w=>w+':'+(text.split(w).length-1)),deadButtons:(text.match(/<button[^>]*onclick=""/g)||[]).length,moneyEntrances:['transferSourceId','validateTxBalance','showDupCheck'].map(w=>w+':'+(text.split(w).length-1))};
  try{const prev=JSON.parse(localStorage.getItem(KEY+"-audit-prev")||"null");
   /* v889: 差分比較は固定文字列nameでなく版・hashで判定する。同一監査内の2回目の取得（prevが今回の1回目で上書き済み・hash一致）では、1回目に出した差分を保持し上書きしない */
   const __sameAsPrev=!!(prev&&prev.hash===ui.auditResult.hash);
@@ -411,7 +411,7 @@ function auditStaticSummary(r){
  "容量："+r.size+"（text.length） 行数："+r.lines+" ug番号："+r.ug+"件",
  "!"+"important："+r.important+"個 インラインstyle："+r.inline+"か所 重複ID（分類済み）："+r.dupIds+"件（"+((r.dupIdNames||[]).join("、")||"なし")+"）",
  "未使用関数候補："+((r.unusedFnNames||[]).join("、")||"なし"),
- "未使用CSS候補："+((r.unusedCssNames||[]).slice(0,20).join("、")||"なし"),
+ "未使用CSS候補："+((r.unusedCssNames||[]).length?(r.unusedCssNames.length+"件（外部css含む・動的生成は除外・先頭20件）"+r.unusedCssNames.slice(0,20).join("、")):"なし"),
  "同じ言葉："+((r.sameWords||[]).join(" / ")),
  "押せないボタン候補："+(r.deadButtons||0)+"件 お金の入口："+((r.moneyEntrances||[]).join(" / ")),
  (ui.auditDiff||"")+" 判定："+(ui.auditVerdict||"未判定")].join("\n");

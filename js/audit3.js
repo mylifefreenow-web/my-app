@@ -221,7 +221,7 @@ function clearKeyField(field,lsKey,label){
 }
 function saveNotifyKey(){saveKeyField("notify-key","notifyKey",STORAGE_KEYS.notifyKey,"予定の自動通知の鍵",v=>{if(v){syncAllScheduleNotify();syncWaterNotify();syncDailyNotify();syncMoneyNotify()}})}
 function clearNotifyKey(){clearKeyField("notifyKey",STORAGE_KEYS.notifyKey,"予定の自動通知の鍵")}
-function fetchWithTimeout(url,opts,ms){const c=(typeof AbortController!=="undefined")?new AbortController():null;const t=c?setTimeout(()=>{try{c.abort()}catch(e){}},ms||10000):null;return fetch(url,Object.assign({},opts||{},c?{signal:c.signal}:{})).finally(()=>{if(t)clearTimeout(t)})} /* v927 */
+/* v932整理候補6: fetchWithTimeoutは共通部品としてjs/ui.jsへ移動 */
 async function osApi(method,path,payload){
  if(!data.notifyKey){try{data.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||""}catch(e){}}const key=(data.notifyKey||"").trim();if(!key)return null;
  const auth=key.startsWith("Key ")?key:"Key "+key;
@@ -901,72 +901,7 @@ for(const j in d.morningChecks[k])if(typeof d.morningChecks[k][j]!=="boolean")re
 }
 return null;
 }
-/* v10.4.1: バックアップ名に時刻まで入れ、同じ日に何度保存しても上書きしにくくする */
-function backupFileStamp(){
- const d=new Date(),pad=x=>String(x).padStart(2,"0");
- return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())
-  +"-"+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds());
-}
-/* v10.14.0: バックアップ時に種類ごとの件数と中身の照合番号を一緒に入れ、
-    復元したときに「本当に全部戻ったか」を件数と照合番号で確かめられるようにする。 */
-const BACKUP_COUNT_LABELS={schedules:"予定",meals:"食事",mealItems:"食事の品目",exLogs:"運動",transactions:"お金",weights:"体重",waterDays:"水（日数）",waterCups:"水（杯）",notes:"メモ",lists:"リスト",contacts:"連絡帳",folders:"フォルダ",debits:"引き落とし",debtPayments:"返済",savingsItems:"貯金",photos:"写真",trash:"ゴミ箱"};
-function backupCounts(d){
- d=d&&typeof d==="object"?d:{};
- const arr=k=>Array.isArray(d[k])?d[k].filter(x=>x&&typeof x==="object"):[];
- const alive=k=>arr(k).filter(x=>!x.deletedAt);
- const notes=alive("notes");
- const meals=alive("meals");
- const water=d.water&&typeof d.water==="object"&&!Array.isArray(d.water)?d.water:{};
- const waterValues=Object.values(water).map(v=>Number(v)||0).filter(v=>v>0);
- const trashKeys=["transactions","meals","exLogs","schedules","notes","contacts","folders"];
- return {
-  schedules:alive("schedules").length,
-  meals:meals.length,
-  mealItems:meals.reduce((n,m)=>n+(Array.isArray(m.items)?m.items.length:0),0),
-  exLogs:alive("exLogs").length,
-  transactions:alive("transactions").length,
-  weights:alive("weights").length,
-  waterDays:waterValues.length,
-  waterCups:waterValues.reduce((n,v)=>n+v,0),
-  notes:notes.filter(x=>x.kind!=="list").length,
-  lists:notes.filter(x=>x.kind==="list").length,
-  contacts:alive("contacts").length,
-  folders:alive("folders").length,
-  debits:alive("debits").length,
-  debtPayments:d.debt&&Array.isArray(d.debt.payments)?d.debt.payments.length:0,
-  savingsItems:d.savings&&Array.isArray(d.savings.items)?d.savings.items.length:(d.savings&&Array.isArray(d.savings.records)&&d.savings.records.length?1:0),
-  photos:meals.filter(m=>typeof m.photo==="string"&&(m.photo.indexOf("data:image/")===0||m.photo.indexOf("idb:")===0)).length,
-  trash:trashKeys.reduce((n,k)=>n+arr(k).filter(x=>x.deletedAt).length,0)
- };
-}
-function backupCountsTotal(c){
- return ["schedules","meals","exLogs","transactions","weights","notes","lists","contacts","debits","debtPayments","savingsItems"]
-  .reduce((n,k)=>n+(Number(c&&c[k])||0),0);
-}
-function backupCountsText(c){
- c=c||{};
- const n=k=>Number(c[k])||0;
- return "予定 "+n("schedules")+"件・食事 "+n("meals")+"件（品目 "+n("mealItems")+"）\n"
-  +"運動 "+n("exLogs")+"件・お金 "+n("transactions")+"件\n"
-  +"体重 "+n("weights")+"件・水 "+n("waterDays")+"日分（"+n("waterCups")+"杯）\n"
-  +"メモ "+n("notes")+"件・リスト "+n("lists")+"件\n"
-  +"連絡帳 "+n("contacts")+"件・フォルダ "+n("folders")+"件\n"
-  +"引き落とし "+n("debits")+"件・返済 "+n("debtPayments")+"件・貯金 "+n("savingsItems")+"件\n"
-  +"写真 "+n("photos")+"枚・ゴミ箱 "+n("trash")+"件\n"
-  +"記録の合計 "+backupCountsTotal(c)+"件";
-}
-function backupHash(d){
- const text=JSON.stringify(d||{});
- let h1=0xdeadbeef,h2=0x41c6ce57;
- for(let i=0;i<text.length;i++){
-  const ch=text.charCodeAt(i);
-  h1=Math.imul(h1^ch,2654435761);
-  h2=Math.imul(h2^ch,1597334677);
- }
- h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
- h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
- return (h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0");
-}
+/* v932整理候補6: バックアップ件数・照合番号・ファイル名時刻は本体のjs/settings.jsへ移動 */
 /* v883: applyCustomHolidaysはjs/core.jsへ移動（起動時に使うため） */
 function addCustomHoliday(){const d=document.getElementById("ch-date").value;const n=document.getElementById("ch-name").value.trim();
  const r=document.getElementById("ch-repeat").checked;if(!d||!n){warnToast("日付と祝日名を入れてください");return}

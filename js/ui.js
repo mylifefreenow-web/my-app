@@ -757,3 +757,5 @@ function enhanceA11y(root){
   if(!window.__a11yKeyBound){window.__a11yKeyBound=true;document.addEventListener("keydown",e=>{const el=e.target;if(el&&el.getAttribute&&el.getAttribute("role")==="button"&&el.tagName!=="BUTTON"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();el.click()}})}
  }catch(e){}
 }
+/* v932整理候補3・6: 通信の時間切れは共通部品1つに統一（天気・通知・連携・監査取得で共用。既定10秒） */
+function fetchWithTimeout(url,opts,ms){const c=(typeof AbortController!=="undefined")?new AbortController():null;const t=c?setTimeout(()=>{try{c.abort()}catch(e){}},ms||10000):null;return fetch(url,Object.assign({},opts||{},c?{signal:c.signal}:{})).finally(()=>{if(t)clearTimeout(t)})} /* v927 */

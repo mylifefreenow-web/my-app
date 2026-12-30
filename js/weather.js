@@ -56,14 +56,7 @@ function refreshWeather(){
  render();
  fetchWeather(true);
 }
-/* v10.4.0: 天気取得が返ってこないときに待ち続けないよう、8秒で打ち切る */
-async function fetchWithTimeout(url,ms){
- if(typeof AbortController==="undefined")return fetch(url);
- const controller=new AbortController();
- const timer=setTimeout(()=>{try{controller.abort()}catch(e){}},ms||8000);
- try{return await fetch(url,{signal:controller.signal})}
- finally{clearTimeout(timer)}
-}
+/* v932整理候補3: fetchWithTimeoutはjs/ui.jsの共通定義1つに統一（従来も後読みの定義で上書きされ、実効は10秒上限だった） */
 async function fetchWeather(manual){
  const w=weatherPlace(),key=weatherKey();
  try{
