@@ -2366,6 +2366,12 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['Lint基準引き下げ',AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29&&AUDIT_CRITERIA.lint.zIndex===46&&AUDIT_CRITERIA.lint.fixedAbsolute===47],
    ['件数基準不変',AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.counts.mechScreens===102]];
   for(const [__n,__ok] of __v902Checks)if(!__ok)fails.push('例外・Lint v902判定: '+__n+' が揃っていない作り');
+  /* v903判定: 機械チェック静的Lintの表示・判定を正本基準参照へ統一（旧基準直書きの二重管理解消） */
+  const __v903Checks=[
+   ['Lint表示は正本参照',String(mechCheckInner).includes('AUDIT_LINT_BASELINE.zIndex')&&String(mechCheckInner).includes('AUDIT_LINT_BASELINE.fixedAbsolute')],
+   ['旧直書き判定なし',!String(mechCheckInner).includes('z>'+'47')&&!String(mechCheckInner).includes('fx>'+'49')],
+   ['Lint基準・件数基準不変',AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29&&AUDIT_CRITERIA.lint.zIndex===46&&AUDIT_CRITERIA.lint.fixedAbsolute===47&&AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.counts.mechScreens===102]];
+  for(const [__n,__ok] of __v903Checks)if(!__ok)fails.push('静的Lint基準参照 v903判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
@@ -2473,7 +2479,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
  notes.push('ルール一部判定・残り未確認: 3余白は左右のみ（上下・部品間は未確認）、15空画面の文言の短さ、20バッジが必要かどうかの要否');
  notes.push('ルール29・30判定: 29は監査結果に未確認・警告を明記する仕組みがあるか、30はルールが30件＋予備31〜50の形で上限を超えていないかを静的検査で判定');
  notes.push('iPhoneっぽさ判定範囲: 1文字の階層（タイトル・副題の濃さ・行間）・2余白のリズム（カード内余白・間隔・左端）・3区切り線（細さ・薄さ・二重・最後の行）・4押した感触（:active・タップハイライト・ズーム待ち）・5セーフエリア（viewport-fit・env()・ドック/シート位置）・6ダークモード（夜の背景/カード/文字の階層・color-scheme・OS追従）。感触そのものは実機未確認');
- notes.push('ドック見た目: 赤タブ・青文字・丸←被りを機械判定済み（通常/夜）。感触そのものは実機未確認');notes.push('ボタン再発防止: 基準外クラス・高さ上書き検知'+btnBad+'件');notes.push('静的Lint: 直書きカラー'+hex.length+'件（ユニーク'+new Set(hex.map(x=>x.toLowerCase())).size+'） z-index'+z+'件 fixed/absolute'+fx+'件（基準'+AUDIT_LINT_BASELINE.cssColor+'/47/49、差分のみFAIL）');if(hex.length>AUDIT_LINT_BASELINE.cssColor)fails.push('静的Lint差分: 直書きカラー+'+(hex.length-AUDIT_LINT_BASELINE.cssColor));if(z>47)fails.push('静的Lint差分: z-index+'+(z-47));if(fx>49)fails.push('静的Lint差分: fixed/absolute+'+(fx-49));
+ notes.push('ドック見た目: 赤タブ・青文字・丸←被りを機械判定済み（通常/夜）。感触そのものは実機未確認');notes.push('ボタン再発防止: 基準外クラス・高さ上書き検知'+btnBad+'件');notes.push('静的Lint: 直書きカラー'+hex.length+'件（ユニーク'+new Set(hex.map(x=>x.toLowerCase())).size+'） z-index'+z+'件 fixed/absolute'+fx+'件（基準'+AUDIT_LINT_BASELINE.cssColor+'/'+AUDIT_LINT_BASELINE.zIndex+'/'+AUDIT_LINT_BASELINE.fixedAbsolute+'、差分のみFAIL）');if(hex.length>AUDIT_LINT_BASELINE.cssColor)fails.push('静的Lint差分: 直書きカラー+'+(hex.length-AUDIT_LINT_BASELINE.cssColor));if(z>AUDIT_LINT_BASELINE.zIndex)fails.push('静的Lint差分: z-index+'+(z-AUDIT_LINT_BASELINE.zIndex));if(fx>AUDIT_LINT_BASELINE.fixedAbsolute)fails.push('静的Lint差分: fixed/absolute+'+(fx-AUDIT_LINT_BASELINE.fixedAbsolute));
  if(__lastAuditLogTag&&!(__lastAuditLogTag.startsWith('<AUDIT_LOG>')&&__lastAuditLogTag.trimEnd().endsWith('</AUDIT_LOG>')))fails.push('ログ形式: AUDIT_LOG前後位置不正');
  const uniqFails=[...new Set(fails)];
  ui.mech={at:new Date().toLocaleString('ja-JP'),checked:checked,uniq:uniq.size,screens:screens.length,sheets:sheets.length,fails:uniqFails,warns:warns,notes:notes,filter:ui.mechFilter||'all',q:ui.mechQ||''};
