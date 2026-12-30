@@ -207,7 +207,7 @@ const AUDIT_FILE_AREAS={"index.html":"入口","css/base.css":"共通CSS","css/sc
  "js/drawer.js":"共通・画面振り分け","js/search.js":"検索","js/debt.js":"お金・借入","js/budget.js":"お金・予算",
  "js/weather.js":"天気","js/layout.js":"配置","js/input.js":"入力","js/ui.js":"共通UI","js/images.js":"画像・ヘルプ",
  "js/core.js":"共通・保存","js/boot.js":"共通・起動","js/audit.js":"監査","js/audit2.js":"監査",
- "js/audit3.js":"監査・設定・プロフ","js/home.js":"ホーム"};
+ "js/audit3.js":"監査（移行済み）","js/home.js":"ホーム"};
 const AUDIT_COMMON_FILES=["css/base.css","css/screens.css","js/core.js","js/ui.js","js/boot.js","js/drawer.js"];
 const AUDIT_COMPANION_FILES=["index.html","js/apps.js","js/history.js"]; /* 版上げ随伴（版番号・履歴・対象宣言） */
 function auditCrossBoundary(changedFiles,version,hasPrev){
@@ -2473,7 +2473,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   const __v897Checks=[
    ['AUDIT_UPDATE_SCOPE宣言',typeof AUDIT_UPDATE_SCOPE!=="undefined"&&!!AUDIT_UPDATE_SCOPE.version&&Array.isArray(AUDIT_UPDATE_SCOPE.areas)],
    ['auditCrossBoundary',typeof auditCrossBoundary==="function"&&String(auditCrossBoundary).includes('共通経由の玉突き候補')&&String(auditCrossBoundary).includes('無関係な越境候補')],
-   ['領域対応表',typeof AUDIT_FILE_AREAS==="object"&&AUDIT_FILE_AREAS["js/schedule.js"]==="予定"&&String(AUDIT_FILE_AREAS["js/audit3.js"]).includes('プロフ')],
+   ['領域対応表',typeof AUDIT_FILE_AREAS==="object"&&AUDIT_FILE_AREAS["js/schedule.js"]==="予定"&&String(AUDIT_FILE_AREAS["js/audit3.js"]).includes('移行済み')],
    ['auditStateRecord越境記録',String(auditStateRecord).includes('lastCrossBoundary')&&String(auditStateRecord).includes('auditCrossBoundary(')],
    ['越境通知表示',String(autoAuditCombined).includes('越境差分')]];
   for(const [__n,__ok] of __v897Checks)if(!__ok)fails.push('越境差分 v897判定: '+__n+' が揃っていない作り');
@@ -2772,6 +2772,16 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['入口と中身',String(render).includes('trialLockHTML(_trial)')&&String(trialLockHTML).includes('利用期限が終了しました')&&String(trialLockHTML).includes('記録データは削除していません')&&String(trialLockHTML).includes('trialSaveOwnerKey()')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92]];
   for(const [__n,__ok] of __v936Checks)if(!__ok)fails.push('期限ロック v936判定: '+__n+' が揃っていない作り');
+  /* v937判定: audit3残り移動（本体は既存ファイルへ、audit3は説明だけ） */
+  const __src937=window.__auditSourceText||"";const __seg937=name=>{const m=__src937.match(new RegExp("/\\* "+name.replace(/[./]/g,"\\$&")+" \\*/\\n([\\s\\S]*?)(?=\\n/\\* (?:css|js)/|$)"));return m?m[1]:""};
+  const __v937Checks=[
+   ['設定・バックアップはsettings側',__seg937("js/settings.js").includes('function settingsHTML')&&__seg937("js/settings.js").includes('function backupPageHTML')&&__seg937("js/settings.js").includes('function cloudBackupNow')&&__seg937("js/settings.js").includes('function validateBackupData')],
+   ['CSV・画像照合はfinance側',__seg937("js/finance.js").includes('function csvTestHTML')&&__seg937("js/finance.js").includes('function imageAuditHTML')],
+   ['通知・鍵はui側',__seg937("js/ui.js").includes('function syncScheduleNotify')&&__seg937("js/ui.js").includes('function saveKeyField')],
+   ['audit3に本体なし',!__seg937("js/audit3.js").includes('function settingsHTML')&&!__seg937("js/audit3.js").includes('function backupPageHTML')&&!__seg937("js/audit3.js").includes('function syncScheduleNotify')&&__seg937("js/audit3.js").includes('説明だけ残す')],
+   ['入口と中身の関数あり',typeof settingsHTML==="function"&&typeof backupPageHTML==="function"&&typeof csvTestHTML==="function"&&typeof imageAuditHTML==="function"&&typeof notifySettingsHTML==="function"],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v937Checks)if(!__ok)fails.push('audit3残り移動 v937判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
