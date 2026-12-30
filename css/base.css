@@ -1,9 +1,5 @@
 /* 固定色パレット（テーマで変わらない色を一か所に集約） */
-:root{--pal-000000:#000000;--pal-111111:#000000;--pal-1c1c1e:#1c1c1e;--pal-2c2c2e:#1c1c1e;--pal-34c759:#30d158;--pal-3a3428:#1c1c1e;--pal-8a6d2f:#8a6d2f;--pal-e5e5ea:#eef3fb;--pal-e8b34b:#d3ae4e;--pal-e8c15a:#d3ae4e;--pal-f0d9a0:#d8d0bf;--pal-ff9500:#ff9500;--pal-ffffff:#ffffff;--pal-0062cc:#004c99;--pal-0a84ff:#0062cc;--pal-30d158:#30d158;--pal-38383a:#374151;--pal-5a5a5e:#374151;--pal-636366:#374151;--pal-664d03:#664d03;--pal-409cff:#38bdf8;--pal-98989f:#8a99b0;--pal-b07a1e:#8a6d2f;--pal-dc2626:#b42318;--pal-f2f2f7:#f2f2f7;--pal-d70015:#d70015;--pal-ff6961:#ff6961;--pal-d3e0ee:#d3e0ee;--pal-5b6b82:#5b6b82;--cat-red:#c05a55;--cat-orange:#ff9500;--cat-gold:#d3ae4e;--cat-yellow:#e8c15a;--cat-green:#3da97c;--cat-teal:#3d9dbd;--cat-blue:#3d9dbd;--cat-purple:#8a76d6;--cat-pink:#d97bb5;--cat-gray:#8a99b0;--red-d:#c05a55;--blue-d:#004c99;--yellow:#d3ae4e;--yellow-d:#d3ae4e;--ok:#0f766e;--warn:var(--pal-e8c15a);--err:var(--pal-d70015);--tint-blue:#eef3fb;--tint-warm:#eef3fb;--fs-body:16px;}
-@media(prefers-color-scheme:dark){:root{--red-d:var(--cat-red);--blue-d:var(--pal-409cff);--yellow:var(--pal-e8c15a);--yellow-d:var(--pal-e8b34b);--ok:var(--pal-34c759);--warn:var(--pal-e8c15a);--err:var(--pal-ff6961);}}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg);color:var(--ink);font:var(--fs-body)/1.6 var(--font);margin:0;-webkit-text-size-adjust:100%;overscroll-behavior-x:none;overscroll-behavior-y:none;}
-body{padding:env(safe-area-inset-top) env(safe-area-inset-left) 0 env(safe-area-inset-right)}
 button,input,select,textarea,summary{font:inherit;color:inherit;touch-action:manipulation}
 .page{width:100%;margin:0 auto;overflow-x:clip}
 .top{display:flex;align-items:center;}
@@ -14,7 +10,6 @@ button,input,select,textarea,summary{font:inherit;color:inherit;touch-action:man
 .card{max-width:100%;min-width:0}
 
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
-.stats small{display:block}
 
 .pos{color:var(--ok)}.neg{color:var(--err)}
 /* v10.11.4: 返済パターン例は、パターンごとにグレーの濃さを変えた枠で見分けやすくする */
@@ -25,46 +20,35 @@ button,input,select,textarea,summary{font:inherit;color:inherit;touch-action:man
 .btn:active{box-shadow:none}
 
 .btn.yellow{background:var(--tint-warm);color:var(--pal-8a6d2f);box-shadow:0 3px 0 var(--line)}
-.btn.full{display:block;}
 .btns{max-width:100%}.chips{display:flex;flex-wrap:wrap;}
 .scrollrow{display:flex;overflow-x:auto;max-width:100%;min-width:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.scrollrow::-webkit-scrollbar{display:none}
 .scrollrow .chip{flex:none;border-radius:999px}
 .minrow{flex-wrap:wrap;margin:2px 0 4px;max-width:100%}
 .minrow .chip{flex:1 1 64px;border-radius:999px}
 .setgrid{display:grid;margin-top:6px}
-.setcard{touch-action:manipulation;text-align:left;border-top:5px solid var(--pal-e8c15a);cursor:pointer;color:inherit;min-width:0}
+.setcard{touch-action:manipulation;text-align:left;cursor:pointer;color:inherit;min-width:0}
 .setcard:active{box-shadow:0 1px 0 var(--line)}
-.setcard .settotal{border-top:2px dashed var(--line);text-align:right}
-.field,.field>span{display:block;}
+.setcard .settotal{text-align:right}
+.stats small,.btn.full,.field,.field>span{display:block;}
 input[type=text],input[type=number],input[type=date],textarea,select{width:100%;}
 .row{display:flex;align-items:center;width:100%;background:none;border:0;cursor:pointer;color:inherit}
 .row:last-child{border-bottom:0}
 .row .grow{flex:1;min-width:0}
-.row small{display:block;text-wrap:balance;word-break:keep-all}
 .chev{font-size:28px}
 
-details.acc>summary{cursor:pointer;list-style:none;line-height:1.4;transition:color .15s,background .15s}
-details.acc[open]{box-shadow:0 3px 0 var(--line)}
 details.acc[open]>summary{color:var(--blue-d);font-weight:700;background:linear-gradient(90deg,color-mix(in srgb,var(--blue) 10%,transparent),transparent);padding-left:10px;border-radius:12px}
-details.acc[open]>summary::before{content:""}
-details.acc>summary::-webkit-details-marker{display:none}
 details.acc>summary::after{content:"▸";float:right;transition:transform .15s}
-details.acc[open]>summary::after{transform:rotate(90deg)}
 /* grid2は入力欄の2列配置（メモのグリッド表示ではない）。削除するとフォームが崩れる */
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
-.catbtn{border-top:6px solid var(--c);cursor:pointer;}
 .catbtn:active{box-shadow:none}
-.catbtn b{display:block;font-size:19px}.catbtn{color:var(--sub)}
+.catbtn b{display:block;font-size:19px}.catbtn{cursor:pointer;color:var(--sub)}
 
 .datenav{display:flex;align-items:center;gap:10px;}
 .datenav .navbtn{flex:none;border:0;background:var(--surface);box-shadow:0 3px 0 var(--line);font-weight:700;cursor:pointer;color:inherit}
-.datenav .navbtn:active{box-shadow:none}
 .datenav .datelabel{flex:1;text-align:center;font-weight:700;min-width:0}
 .mealcard{border-bottom:6px solid var(--c);}
 .mealcard b{line-height:1.35;}
 .mealcard .done{color:var(--ok);font-weight:700}
-.bigtotal{font-weight:700;}
 .mealband{display:block;width:100%;text-align:left;border:0;cursor:pointer;color:inherit;background:var(--tint-warm);}
 
 .mealband .mi{display:flex;justify-content:space-between;gap:10px;font-weight:700;}
@@ -73,7 +57,6 @@ details.acc[open]>summary::after{transform:rotate(90deg)}
 .mealrec-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 
 .mealrec-head .kcal{font-weight:700;white-space:nowrap}.progress{background:var(--line);overflow:hidden}
-.progress i{display:block;height:100%;width:var(--p,0%);background:var(--ok);transition:width .3s}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;max-width:100%}
 .cal .dow{font-weight:700;padding:4px 0}
 .cal button{border:0;background:none;border-radius:50%;aspect-ratio:1;font-weight:700;cursor:pointer;font-size:16px;color:inherit;min-width:0;width:100%;padding:2px 0;overflow:hidden}
@@ -82,7 +65,6 @@ details.acc[open]>summary::after{transform:rotate(90deg)}
 .cal button.holiday{color:var(--err);background:color-mix(in srgb,var(--err) 10%,transparent)}
 .cal button .holname{display:block;font-size:11px;line-height:1.1;font-weight:700;color:var(--err);white-space:nowrap;overflow:hidden}
 
-.nowcard{background:var(--surface);color:var(--ink);border-top:6px solid var(--blue);}
 .nowcard .nowrow{display:flex;justify-content:space-between;align-items:baseline}
 .nowcard .nowlabel{letter-spacing:.18em;font-weight:700;}
 .nowcard .nowtitle{font-weight:700;line-height:1.15;}
@@ -91,19 +73,16 @@ details.acc[open]>summary::after{transform:rotate(90deg)}
 .nowcard .nextbox{border-left:5px solid var(--blue);padding-left:14px;font-weight:700}
 .seg{display:flex;gap:4px;}
 .seg button{flex:1;min-width:0;border:0;background:none;font-size:16px;color:var(--sub);cursor:pointer}
-.seg button.on{color:var(--ink);}
+.nowcard,.seg button.on{color:var(--ink);}
 .fab{right:18px;line-height:1;cursor:pointer;}
 .fab:active{box-shadow:0 1px 0 var(--red-d)}
-.switchrow{display:flex;align-items:center;gap:12px;font-weight:700}.switchrow>.switch{order:3;margin-left:auto}.switchrow>.switch-state{order:2}.switchrow:has(>.switch-state)>.switch{margin-left:0}
-.switch{position:relative;width:58px;height:34px;flex:none}
+.switchrow{display:flex;align-items:center;gap:12px;font-weight:700}.switchrow>.switch{order:3;margin-left:auto}.switch{position:relative;width:58px;height:34px;flex:none}
 .switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer}
 .switch .track{position:absolute;inset:0;border-radius:999px;transition:.15s}
 .switch .track::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:var(--ios-card);box-shadow:0 2px 5px rgba(0,0,0,.25);transition:.15s}
-.switch input:checked+.track::after{left:27px}
-.formactions{position:sticky;border-top:2px solid var(--line);z-index:5}
+.formactions{position:sticky;z-index:5}
 /* 5. 空状態 / 6. 数字と単位 */
 .empty{text-align:center;}
-.bignum{font-weight:700;}
 .homelink{display:flex;align-items:center;width:100%;text-align:left;margin:0 0 var(--gap);cursor:pointer;color:inherit}
 .homelink:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
 .homelink .grow{flex:1;min-width:0}.homelink small{color:var(--sub);display:block;font-weight:700}
@@ -113,15 +92,14 @@ input.invalid{border-color:var(--err)!important;outline:3px solid color-mix(in s
 .formhead{display:flex;align-items:center;gap:12px;}
 .formhead .backbtn{flex:none;border-radius:50%;border:0;background:var(--surface);box-shadow:0 3px 0 var(--line);font-weight:700;cursor:pointer;color:inherit}
 .formhead h2{margin:0;}
-.schedform .bigtitle{font-weight:700;}
+.bigtotal,.bignum,.schedform .bigtitle{font-weight:700;}
 .dtgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:100%}
 .dtbox{border:2px solid var(--line);min-width:0;overflow:hidden}
 .dtbox .dtlabel{font-weight:700;color:var(--sub);}
 .dtbox .dtdate{width:100%;border:0;background:var(--bg);border-radius:12px;font-weight:700;cursor:pointer;color:inherit}
-.dtbox .dtdate.on{outline:3px solid var(--blue)}
 .dtbox.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,var(--surface))}
 .dtbox .dttime{width:100%;border:0;background:none;border-radius:10px;padding:4px 6px 2px;font-weight:700;font-size:16px;cursor:pointer;margin:0;color:var(--sub);text-align:center}
-.dtbox .dttime.on{outline:3px solid var(--blue)}
+.dtbox .dtdate.on,.dtbox .dttime.on{outline:3px solid var(--blue)}
 .colorrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .colorbtn{flex:none;width:44px;height:44px;aspect-ratio:1;border-radius:50%;border:3px solid rgba(0,0,0,.08);cursor:pointer;padding:0}
 .colorbtn.on{outline:4px solid var(--ink);outline-offset:2px}
@@ -133,7 +111,6 @@ input.invalid{border-color:var(--err)!important;outline:3px solid color-mix(in s
 .schedrow small{margin-top:2px;line-height:1.5;overflow-wrap:anywhere}
 
 .schedtap{background:none;border:0;padding:2px 0;margin:0;color:inherit;font:inherit;text-align:left;cursor:pointer;min-width:0}
-.schedtap small{display:block;color:var(--sub);font-weight:700}
 .schedtap b{display:block;font-size:19px;line-height:1.35;overflow-wrap:anywhere}
 
 .schedrow.done{opacity:.72}
@@ -152,9 +129,8 @@ input.invalid{border-color:var(--err)!important;outline:3px solid color-mix(in s
 .tagchip.sched{background:var(--ios-blue-fill);color:var(--pal-ffffff)}
 
 .sun{color:var(--err)}.sat{color:var(--blue)}
-.nav{position:fixed;bottom:0;border-top:3px solid var(--line);display:flex;overflow:hidden}
+.nav{position:fixed;display:flex;overflow:hidden}
 .nav button{font-weight:700;color:var(--sub);padding:5px 8px;border-radius:14px;cursor:pointer;scroll-snap-align:center}
-.nav button .ico{display:block;}
 /* v4.4.0: SNS風未読バッジ（済んだら消える） */
 .navbadge,.drawer-badge{position:absolute;border-radius:999px;background:var(--pal-dc2626);color:var(--pal-ffffff);font-weight:700;text-align:center;box-shadow:0 0 0 2px var(--surface);pointer-events:none}
 .prog{position:relative}
@@ -163,12 +139,11 @@ input.invalid{border-color:var(--err)!important;outline:3px solid color-mix(in s
 .balancefix .bf-title{font-size:18px;font-weight:700;color:var(--err);margin:0 0 4px}
 .balancefix p{margin:4px 0}
 .banner{background:var(--tint-warm);border-radius:16px;font-weight:700}
-@media(prefers-color-scheme:dark){.banner{background:var(--pal-3a3428);color:var(--pal-f0d9a0)}.btn.yellow{color:var(--pal-e8c15a)}}
+@media(prefers-color-scheme:dark){.banner{background:var(--pal-3a3428);}.btn.yellow{color:var(--pal-e8c15a)}}
 .qty{display:inline-flex;align-items:center;gap:8px}
 .qty button{border-radius:50%;border:0;background:var(--tint-warm);color:var(--pal-8a6d2f);font-weight:700;font-size:20px;box-shadow:0 3px 0 var(--yellow-d);cursor:pointer}
-table{width:100%;max-width:100%;border-collapse:collapse}td,th{word-break:break-word;border-bottom:1.5px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
-.toast-warn{white-space:normal;overflow:visible;text-overflow:clip;border-radius:18px;line-height:1.5;padding:12px 16px}
-.toast{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(57px + env(safe-area-inset-bottom));min-height:44px;max-width:calc(100vw - 48px);box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:6px 14px;font-size:16px;font-weight:700;text-align:center;animation:pop .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table{width:100%;max-width:100%;border-collapse:collapse}td,th{word-break:break-word;border-bottom:1.5px solid var(--line);text-align:right}.toast-warn{white-space:normal;overflow:visible;text-overflow:clip;border-radius:18px;line-height:1.5;padding:12px 16px}
+.toast{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);min-height:44px;max-width:calc(100vw - 48px);box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:6px 14px;font-size:16px;font-weight:700;text-align:center;animation:pop .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .livebar{left:12px;right:12px;max-width:532px;background:var(--surface);color:var(--ink);border:2px solid var(--line);display:flex;align-items:center;gap:12px;box-shadow:0 6px 18px rgba(38,50,77,.16);animation:pop .2s}
 .livebar.kcal{border-left:6px solid var(--blue)}
 .livebar.money{border-left:6px solid var(--ok)}
@@ -185,7 +160,6 @@ table{width:100%;max-width:100%;border-collapse:collapse}td,th{word-break:break-
 .fin-balance .fb-after.neg{color:var(--red)}
 .fin-balance .fb-warn{color:var(--red);font-weight:700;margin-top:4px}
 .draghandle{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;touch-action:none;cursor:grab;font-size:22px;padding:2px 8px 2px 2px;color:var(--sub);user-select:none;-webkit-user-select:none;vertical-align:middle}
-.folderwrap.dragging{opacity:.45}
 .folderwrap.dragover{outline:3px dashed var(--blue);outline-offset:2px;border-radius:var(--r)}
 .stars{display:inline-flex;flex-direction:row;gap:1px;vertical-align:middle}
 .starbtn{border:0;background:none;cursor:pointer;font-size:20px;line-height:1;color:var(--sub)}
@@ -194,36 +168,29 @@ html[data-theme=dark] .starbtn.on,html[data-bg-theme="dark"] .starbtn.on{color:v
 .finding{border-left:5px solid var(--blue);background:var(--tint-blue);border-radius:14px;}
 .finding.good{border-left-color:var(--ok)}
 .finding.warn{border-left-color:var(--warn);background:var(--tint-warm)}
-.finding b{display:block}
 .finding p{margin:4px 0;color:var(--sub)}
 .okline{color:var(--ok);font-weight:700;}
-.overline{font-weight:700;}
 @keyframes pop{from{transform:scale(.9);opacity:0}}
 
 /* ---------- ナビゲーション（v3.2.1: 左ドロワー・連絡帳単独ページ） ---------- */
 .menubtn{flex:none;border:0;background:var(--surface);box-shadow:0 3px 0 var(--line);font-weight:700;cursor:pointer;color:inherit;line-height:1}
-.menubtn:active{box-shadow:none}
 .setbtn{flex:none;border:0;background:var(--surface);box-shadow:0 3px 0 var(--line);cursor:pointer;color:inherit;line-height:1}
-.setbtn:active{box-shadow:none}
+.datenav .navbtn:active,.menubtn:active,.setbtn:active{box-shadow:none}
 /* v10.10.5: 左の丸はひとつだけの○。右のゴミ箱（40px）と同じ大きさ・高さ */
 .schedcheck{flex:none;align-self:center;display:grid;place-items:center;padding:0;border-radius:50%;font-weight:700;cursor:pointer;line-height:1}
 /* v854: 全画面固定の共通宣言を1か所へ集約（値・詳細度は従来どおり） */
 .drawer-wrap,.mm-overlay,.update-popup-wrap,.app-sheet-back,.photoviewer,.receipt-camera{position:fixed;inset:0}
 .drawer-wrap{z-index:50;pointer-events:none}
-.drawer-bg{position:absolute;inset:0;transition:opacity .25s;pointer-events:none}.drawer-wrap.open .drawer-bg{pointer-events:auto}
-.drawer{position:absolute;left:0;top:0;bottom:0;background:var(--surface);color:var(--ink);box-shadow:8px 0 28px rgba(38,50,77,.25);transform:translateX(-105%);transition:transform .25s ease;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:calc(14px + env(safe-area-inset-top)) 14px calc(120px + env(safe-area-inset-bottom))}
+.drawer-bg{position:absolute;inset:0;transition:opacity .25s;pointer-events:none}.drawer{position:absolute;left:0;top:0;bottom:0;background:var(--surface);color:var(--ink);box-shadow:8px 0 28px rgba(38,50,77,.25);transform:translateX(-105%);transition:transform .25s ease;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:calc(14px + env(safe-area-inset-top)) 14px calc(120px + env(safe-area-inset-bottom))}
 .drawer-wrap.open{pointer-events:auto}
-.drawer-wrap.open .drawer-bg{opacity:1}
+.drawer-wrap.open .drawer-bg{pointer-events:auto;opacity:1}
 .drawer-wrap.open .drawer{transform:none}
 .drawer-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-.drawer-head .logo{animation:none}
 .drawer-head b{display:block;line-height:1.2}
-.drawer-head small{color:var(--sub);}
 .drawer-close{margin-left:auto;width:44px;height:44px;flex:none;border-radius:50%;border:0;background:var(--bg);box-shadow:0 3px 0 var(--line);font-size:20px;font-weight:700;cursor:pointer;color:inherit}
 .drawer-item{width:100%;border:0;background:none;cursor:pointer;color:inherit;}
 
 .drawer-item.on{color:inherit}
-.drawer-item .grow{flex:1;min-width:0}
 .drawer-item small{display:block;word-break:keep-all;overflow-wrap:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--sub);font-weight:700}
 .drawer-badge{top:-6px;right:-6px;height:auto;box-shadow:none;padding:0 6px;line-height:18px;min-width:18px}
 .drawer-foot{color:var(--sub);font-weight:700;margin:18px 4px 0;border-top:2px solid var(--line);padding-top:12px}
@@ -232,19 +199,16 @@ html[data-theme=dark] .starbtn.on,html[data-bg-theme="dark"] .starbtn.on{color:v
 .mm-wrap{font-size:calc(16px*var(--mmfs,1))}
 
 .mm-bar{display:flex;flex-wrap:wrap;}
-.mm-bar .btn{flex:1;min-width:0}
 .mm-toolbar{flex-wrap:wrap;}
 .mm-toolbar .btn{flex:1;}
 .mm-crumb{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-weight:700}
 .mm-crumb .path{overflow:hidden;text-overflow:ellipsis;}
 .mm-row{display:flex;align-items:center;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .mm-row:last-child{border-bottom:0}
-.mm-row .mm-name{flex:1;min-width:0;}
+.drawer-item .grow,.mm-bar .btn,.mm-row .mm-name{flex:1;min-width:0;}
 .mm-row .mm-meta,.mm-row .mm-stars{flex:none;}
 .mm-dot{width:12px;height:12px;border-radius:50%;flex:none}
 .mm-menu-btn{border:0;cursor:pointer;flex:none;}
-.mm-hl>summary{cursor:pointer;font-weight:700;list-style:none}
-.mm-hl>summary::-webkit-details-marker{display:none}
 .mm-overlay{display:flex;align-items:flex-end;justify-content:center}
 .mm-sheet{background:var(--surface);color:var(--ink);overflow:auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:pop .2s}
 .mm-sheet h3{margin:0 0 12px;font-size:1.2em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -255,17 +219,14 @@ html[data-theme=dark] .starbtn.on,html[data-bg-theme="dark"] .starbtn.on{color:v
 .sw-red{background:var(--cat-red)}.sw-orange{background:var(--cat-orange)}.sw-gold{background:var(--cat-gold)}.sw-yellow{background:var(--cat-yellow)}.sw-green{background:var(--cat-green)}.sw-teal{background:var(--cat-teal)}.sw-blue{background:var(--cat-blue)}.sw-purple{background:var(--cat-purple)}.sw-pink{background:var(--cat-pink)}.sw-gray{background:var(--cat-gray)}
 .pulldown-select.ex-load-select{color:var(--muted);text-align:center;border-color:var(--line)}
 .pulldown-select.ex-load-select.is-on{border-color:var(--cat-red)}
-.mm-title{font-weight:700;}
 .mm-tools{display:flex;flex-wrap:wrap;align-items:center;}
 .mm-tools .btn{min-height:44px;padding:6px 12px}
 .mm-rtbar{display:flex;overflow-x:auto;margin:0 0 10px;scrollbar-width:none}
-.mm-rtbar::-webkit-scrollbar{display:none}
 .mm-rtbar button,.mm-rtbar select{flex:none;font-weight:700;cursor:pointer;color:inherit}
 .mm-rtbar input[type=color]{flex:none;width:48px;padding:4px;background:var(--surface)}
 .mm-rich{outline:0;font-size:1.08em;white-space:pre-wrap;word-break:break-word;}
 .mm-rich:empty:before{content:attr(data-placeholder);color:var(--sub)}
 .mm-rich h1,.mm-rich h2,.mm-rich h3{margin:.5em 0 .25em;line-height:1.3}
-.mm-rich blockquote{border-left:5px solid var(--blue);color:var(--sub)}
 .mm-rich a{color:var(--blue-d);text-decoration:underline}
 .mm-rich ul,.mm-rich ol{white-space:normal;margin:.4em 0;padding-left:1.6em}
 .mm-savestate{padding-top:10px;margin-top:10px}
@@ -281,7 +242,7 @@ html[data-theme=dark] .starbtn.on,html[data-bg-theme="dark"] .starbtn.on{color:v
 .helpbtn:active{transform:translateY(2px)}
 .helpbtn[aria-expanded="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 .helpbox{display:none;background:var(--tint-blue);border-left:5px solid var(--blue);border-radius:14px;font-weight:700;text-align:left}
-.helpbox.open{display:block}
+.finding b,.helpbox.open{display:block}
 .helpbox p{margin:3px 0}
 .h2 .helpbtn,summary .helpbtn{margin-top:-3px}
 .field>span .helpbtn{margin-top:-2px}
@@ -291,29 +252,23 @@ html[data-theme=dark] .starbtn.on,html[data-bg-theme="dark"] .starbtn.on{color:v
 /* カードタイトルの半端な改行防止：名前は1行、「何食べた？」等の添え書きは小さく1行 */
 .mealcard,.excard{display:flex;}
 
-.mealcard small,.excard small{display:block;white-space:nowrap}
 
 /* ---------- v4.0.0: 進み具合・いつもの記録・ご褒美・文字サイズ・見出し固定 ---------- */
 .formhead{position:sticky;top:0;z-index:12;background:var(--bg);box-shadow:0 2px 0 var(--line)}
 .mm-editor-head{position:sticky;z-index:12;}
 .progrow{display:flex;margin:0 0 var(--gap)}
-.prog{flex:1;min-width:0;background:var(--surface);cursor:pointer;color:inherit;text-align:center}
 .prog:active{box-shadow:0 1px 0 var(--line)}
 .progdot{border-radius:50%;display:grid;place-items:center;font-weight:700;margin:0 auto 4px}
-.prog.on .progdot{background:var(--ok)}
 .prog b{display:block;line-height:1.3;}
 .prog small{display:block;color:var(--sub);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .numpadkeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:8px 0 4px}
 .numpadkey{touch-action:manipulation;-webkit-user-select:none;user-select:none;font-weight:700;border:0;background:var(--surface);box-shadow:0 3px 0 var(--line);cursor:pointer;color:inherit;padding:4px 2px}
-.numpadkey:active{box-shadow:none}
 .numpadkey.fn{background:var(--tint-blue);color:var(--blue-d);font-size:19px}
-.celebrate{pointer-events:auto;position:fixed;left:16px;right:16px;bottom:calc(178px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;border:2px solid var(--yellow);display:flex;gap:12px;align-items:center;animation:celepop .35s ease-out}
+.celebrate{pointer-events:auto;position:fixed;left:16px;right:16px;max-width:528px;margin:0 auto;border:2px solid var(--yellow);display:flex;gap:12px;align-items:center;animation:celepop .35s ease-out}
 @keyframes celepop{0%{transform:translateY(16px) scale(.94);opacity:0}60%{transform:translateY(-3px) scale(1.02);opacity:1}100%{transform:none;opacity:1}}
 @keyframes starpop{0%{transform:scale(.3) rotate(-30deg)}60%{transform:scale(1.35) rotate(12deg)}100%{transform:scale(1)}}
 html[data-font="large"]{--fs-body:18px;}
-html[data-font="large"] .btn,html[data-font="large"] .row b{font-size:18px}
-html[data-font="large"] .muted{font-size:16px}
 @media(prefers-reduced-motion:reduce){.celebrate{animation:none}}
 
 /* ---------- v4.4.0: 全画面スッキリ化（無駄に大きい要素を一段詰める。タップの大きさと主役の数字は維持） ---------- */
@@ -324,7 +279,6 @@ html[data-font="large"] .muted{font-size:16px}
 .menubtn,.setbtn{width:44px;height:44px;font-size:21px}
 .formhead{margin:0 -14px;padding:8px 14px 10px}
 .formhead .backbtn{width:44px;height:44px;font-size:22px}
-.formhead h2{font-weight:700}
 .datenav{margin:0 0 12px}
 .datenav .navbtn{width:46px;height:46px;font-size:24px;}
 .datenav .datelabel{font-size:22px}
@@ -335,94 +289,73 @@ html[data-font="large"] .muted{font-size:16px}
 
 .mealband{padding:8px 12px;margin-top:6px;}
 .mealband .mi{line-height:1.65}
-.mealrec-head b,.mealrec-head .kcal{font-size:18px}
+html[data-font="large"] .btn,html[data-font="large"] .row b,.mealrec-head b,.mealrec-head .kcal{font-size:18px}
 
 .nowcard .nowtitle{font-size:22px;min-width:0;overflow-wrap:anywhere;word-break:keep-all;letter-spacing:0}
-.nowcard .nextbox{font-size:16px}
-.nowcard .nextbox b{font-size:19px}
+html[data-font="large"] .muted,.nowcard .nextbox{font-size:16px}
 .seg{margin:0 0 10px;}
 .switchrow{padding:8px 2px}
 .schedform{padding:16px}
 .dtgrid{gap:10px;margin:4px 0 10px}
 .schedrow{padding:10px 2px}
 
-details.acc>summary{padding:11px 0}
 details.acc .inner{padding-bottom:10px}
 .homelink{padding:12px var(--pad)}
 
-.drawer-head .logo{width:42px;height:42px;font-size:24px}
-.drawer-head b{font-size:19px}
+.drawer-head .logo{animation:none;width:42px;height:42px;font-size:24px}
+.nowcard .nextbox b,.drawer-head b{font-size:19px}
 
-.progrow{gap:8px}
-.prog{padding:8px 4px 6px;border-radius:16px}
+.prog{flex:1;min-width:0;background:var(--surface);cursor:pointer;color:inherit;text-align:center;padding:8px 4px 6px;border-radius:16px}
 .progdot{width:26px;height:26px;font-size:16px}
-.numpadkeys{gap:8px}
+.progrow,.numpadkeys{gap:8px}
 .numpadkey{border-radius:14px}
 .finding{padding:10px 12px;margin:8px 0}
 .okline,.overline{font-size:17px}
 th,td{padding:6px 4px}
 .banner{padding:10px 12px;margin-bottom:11px}
 .helpbox{margin:6px 0 10px}
-.nav button{min-width:70px;}
 .livebar{padding:8px 14px;border-radius:16px}
 .livebar-spacer{height:76px}
 .toast,.celebrate{bottom:calc(170px + env(safe-area-inset-bottom))}
 .celebrate{padding:10px 14px;}
-html[data-font="large"] .mealcard b,html[data-font="large"] .excard b{font-size:21px}
 
 /* ---------- v5.0.0: Switchゲーム風メニュー（リスト→大きく詳細） ---------- */
-:root{--panel:color-mix(in srgb,var(--surface) 88%,transparent);--cursor:var(--cat-teal)}
-@media(prefers-color-scheme:dark){:root{--panel:color-mix(in srgb,var(--surface) 90%,transparent);--cursor:var(--pal-409cff)}}
 .page{max-width:600px;padding:14px 16px calc(112px + env(safe-area-inset-bottom))}
 
-.card,details.acc,.homelink,.nowcard{background:var(--panel);border-radius:22px;}
+.card,details.acc,.homelink,.nowcard{border-radius:22px;}
 
 @keyframes menuopen{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .menubadge{flex:none;background:var(--pal-dc2626);color:var(--pal-ffffff);font-weight:700;text-align:center}
-details.acc>summary{letter-spacing:.02em}
-.row:active{background:color-mix(in srgb,var(--cursor) 10%,transparent);}
-.drawer-item.on{outline:0;background:color-mix(in srgb,var(--cursor) 12%,transparent)}
+.drawer-item.on{background:color-mix(in srgb,var(--cursor) 12%,transparent)}
 
 /* ---------- v5.3.0: レイアウト崩れ対策（横並びで入力欄・ボタンが潰れない） ---------- */
 .btns .btn{flex:1 1 0;min-width:fit-content}
 .btns input,.btns select{flex:1 1 140px;min-width:0;width:auto}
-.btns>b{min-width:0}
 
-.row .btn{flex:none}
 .row>input{flex:none;max-width:45%}
-.row>b{flex:none;white-space:nowrap}
 .row .grow{overflow-wrap:anywhere}
-.top>div,.formhead>h2{min-width:0}
-.top .logo,.ver{flex:none}
-.ver{white-space:nowrap}
 
 .mealband .mi span:first-child{min-width:0;overflow-wrap:anywhere}
-.mealband .mi small{flex:none;white-space:nowrap}
-.banner .btn{flex:none}
+.row>b,.mealband .mi small{flex:none;white-space:nowrap}
+.row .btn,.top .logo,.ver,.banner .btn{flex:none}
 
 /* ---------- v5.8.0: 夜の自動ダーク（22時〜朝6時） ---------- */
-html[data-theme=dark]{--red:var(--pal-ff6961);--red-d:var(--cat-red);--blue:var(--pal-409cff);--blue-d:var(--pal-409cff);--yellow:var(--pal-e8c15a);--yellow-d:var(--pal-e8b34b);--ok:var(--pal-34c759);--warn:var(--pal-e8c15a);--err:var(--pal-ff6961);--cursor:var(--pal-409cff)}
 
 html[data-theme=dark] .btn.yellow{color:var(--pal-e8c15a)}
-html[data-theme=dark] .qty button{background:var(--pal-3a3428);color:var(--pal-f0d9a0)}
 /* ---------- v5.8.0: アイコンの統一感（大きさと左端を揃える） ---------- */
-.ico{display:inline-block;}.u-mt6{margin-top:6px}.depth-0{margin-left:0}.depth-1{margin-left:18px}.depth-2{margin-left:36px}.depth-3{margin-left:54px}.depth-4{margin-left:72px}.depth-5{margin-left:90px}.paypay-topup-0{background:var(--tint-blue);color:var(--pal-000000)}.paypay-topup-1{background:var(--tint-warm);color:var(--pal-000000)}.paypay-topup-2{background:var(--bg);color:var(--pal-000000)}
+.u-mt6{margin-top:6px}.switchrow:has(>.switch-state)>.switch,.depth-0{margin-left:0}.depth-1{margin-left:18px}.depth-2{margin-left:36px}.depth-3{margin-left:54px}.depth-4{margin-left:72px}.depth-5{margin-left:90px}.paypay-topup-0{background:var(--tint-blue);color:var(--pal-000000)}.paypay-topup-1{background:var(--tint-warm);color:var(--pal-000000)}.paypay-topup-2{background:var(--bg);color:var(--pal-000000)}
 
-.mm-row .mm-ico{display:inline-block;}
-.catbtn .ico{display:block;}
+.ico,.mm-row .mm-ico{display:inline-block;}
 
 /* ---------- v5.8.0: 色だけに頼らない表示 ---------- */
-.chip.on{outline:2px solid color-mix(in srgb,var(--c,var(--red)) 65%,transparent);}
-.progress i{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.28) 0 6px,transparent 6px 12px)}
 
 .progdot{border:2px solid var(--line);color:var(--sub);background:var(--surface)}
-.prog.on .progdot{border-color:var(--ok);color:var(--pal-ffffff)}
-.neg{font-weight:700}
+.prog.on .progdot{background:var(--ok);border-color:var(--ok);color:var(--pal-ffffff)}
+.overline,.mm-title,.neg{font-weight:700}
 .cal button.holiday{font-weight:700;text-decoration:underline}
 /* ---------- v5.8.0: 下書きバナー・長押しメニュー ---------- */
 .draftbanner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--tint-warm);border:2px dashed var(--yellow-d);border-radius:16px;padding:10px 14px;margin:0 0 12px;font-weight:700}
 .draftbanner .grow{flex:1;min-width:160px}
-.lpmenu .mm-sheet .btn{text-align:left}
 .row[data-lp]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .mealband{-webkit-touch-callout:none}
 
@@ -431,49 +364,40 @@ html[data-hand=left] .fab{left:18px;right:auto}
 html[data-hand=right] .fab{right:18px;left:auto}
 html[data-hand=left] .btns>.btn.primary{order:-1}
 html[data-hand=right] .btns{flex-direction:row-reverse}
-html[data-hand=left] .toast,html[data-hand=left] .celebrate{text-align:left}
+th:first-child,td:first-child,.lpmenu .mm-sheet .btn,html[data-hand=left] .toast,html[data-hand=left] .celebrate{text-align:left}
 html[data-hand=right] .toast,html[data-hand=right] .celebrate{text-align:right}
 html[data-motion=reduce] *,html[data-motion=reduce] *::before,html[data-motion=reduce] *::after{animation:none!important;transition:none!important;scroll-behavior:auto}
 .pinrow{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .pinbtn{flex:1 1 30%;font-weight:700;border:2px solid var(--yellow-d);background:var(--tint-warm);color:inherit;cursor:pointer;box-shadow:0 3px 0 var(--line)}
-.pinbtn:active{box-shadow:none}
+.numpadkey:active,.pinbtn:active{box-shadow:none}
 .numpad{margin:8px 0}
 
 /* ---------- v5.8.3: ホーム上部の検索ボタン（左手で押しやすい左側） ---------- */
-.top{gap:8px}
 
 .top .ver{flex:none}
-@media(max-width:430px){.top{gap:8px}.top .logo{width:38px;height:38px;font-size:22px;border-radius:12px}.top .ver{padding:2px 8px;font-size:16px}}
+@media(max-width:430px){.top .logo{width:38px;height:38px;font-size:22px;border-radius:12px}.top .ver{padding:2px 8px;font-size:16px}}
 
 /* ---------- v5.8.4: 入力画面の下部ボタンの重なり修正（縦2段→横並び1段） ---------- */
-html{scroll-padding-bottom:200px}
-.formactions{background:var(--surface);border:2px solid var(--line);box-shadow:0 8px 22px rgba(38,50,77,.16);margin:14px -6px 0}
 .formactions .btn.full{width:auto;min-width:0;margin-top:0}
-.formactions .btn.danger.full{order:3}
 /* v7.0.3: 削除ボタンは固定ボタン欄の中に入れる（外だと欄が重なってタップが届かない） */
-.formactions .btn.wide.full{order:4}
 .formactions .formerr,.formactions .mm-savestate{flex:1 1 100%}
 html[data-hand=left] .formactions .btn.primary.full,html[data-hand=right] .formactions .btn.primary.full{width:auto;margin:0}
-html[data-hand=right] .formactions .btn.primary.full{order:2}
-html[data-hand=right] .formactions .btn.danger.full{order:3}
 .card:has(>.formactions){padding-bottom:22px}
 
 /* ---------- v5.8.5: キーボード表示時に登録ボタン欄が入力欄へ重ならない ---------- */
-.formactions{bottom:calc(138px + env(safe-area-inset-bottom))}
+.formactions{background:var(--surface);border:2px solid var(--line);box-shadow:0 8px 22px rgba(38,50,77,.16);margin:14px -6px 0;bottom:calc(138px + env(safe-area-inset-bottom))}
 
-.formactions .btn,.formactions .btn.primary{box-shadow:0 3px 0 var(--line)}
+details.acc[open],.formactions .btn,.formactions .btn.primary{box-shadow:0 3px 0 var(--line)}
 .formactions .btn:active{box-shadow:0 1px 0 var(--line)}
 .formactions .btn.primary:active{box-shadow:0 1px 0 var(--red-d)}
 /* 入力欄フォーカス中（キーボード表示中）は固定を外し、フォーム末尾の通常位置に戻す */
 html.kb-open .formactions{position:static;box-shadow:none}
 /* リアルタイム表示バーはキーボード中だけ小さくして重なりを減らす */
 html.kb-open .livebar{bottom:calc(66px + env(safe-area-inset-bottom));padding:5px 10px;border-radius:14px}
-html.kb-open .livebar .lb-value{font-size:21px}
+html[data-font="large"] .mealcard b,html[data-font="large"] .excard b,html.kb-open .livebar .lb-value{font-size:21px}
 html.kb-open .livebar .lb-sub{display:block;font-size:16px}
 
 /* ---------- v5.9.0: 見た目だけの改善20項目（機能・データは不変） ---------- */
-:root{--r:18px;--r-input:13px;--bar-h:14px;
- --faint:#5b6b82;--line-soft:color-mix(in srgb,var(--line) 60%,transparent)}
 /* 2. 数字を等幅寄りに（桁でガタつかない） */
 body,.bignum,.stats b,.lb-value,.bigtotal,input,textarea{font-variant-numeric:tabular-nums}
 /* 1. 余白のリズム統一 */
@@ -485,7 +409,7 @@ details.acc{padding:2px var(--pad)}
 .card,details.acc,.nowcard,.catbtn,.prog{border:1px solid var(--line-soft);box-shadow:0 2px 0 var(--line-soft)}
 /* 9. 見出しの階層整理 */
 
-.formhead h2{font-size:22px}
+.formhead h2{font-weight:700;font-size:22px}
 /* 14. 文字色の3階層（本文=ink／補助=sub／薄い=faint） */
 
 .chev,details.acc>summary::after,.empty p{color:var(--faint)}
@@ -494,48 +418,40 @@ details.acc{padding:2px var(--pad)}
 .unit{font-weight:700;margin-left:2px}
 /* 4・5. チップの大きさ統一＋選択中は✓と太枠 */
 
-.chip.on{outline-width:2.5px}
 /* 12. ボタンの角丸統一 */
 .setcard,.mealband,.pinbtn,.seg,.datenav .navbtn,.menubtn,.setbtn,.backbtn{border-radius:14px}
 /* 13. 押したときの沈み込み統一（動きを減らす設定では無効） */
 
 /* 7. 下部メニューの選択印（小さな丸印） */
-.nav button{position:relative;padding-bottom:10px}
-.nav button.on::after{content:"";position:absolute;left:50%;border-radius:50%;transform:translateX(-50%)}
+.nav button{min-width:70px;position:relative;padding-bottom:10px}
 /* 15. バッジの位置と形統一 */
 .navbadge,.progbadge,.menubadge{min-width:20px;height:20px;line-height:16px;padding:0 5px;border-radius:8px;font-size:11px;border:2px solid var(--surface);box-sizing:border-box}
 .navbadge{top:3px;right:5px}
 .progbadge{top:6px;right:6px}
 .menubadge{line-height:16px}
 /* 10. 区切り線を薄く短く（文字の開始位置から） */
-.row{position:relative;}
 .row::after{content:"";position:absolute;left:46px;right:0;bottom:0;height:1px;background:var(--line)}
-.row:last-child::after{display:none}
 /* 11. アイコンの背景を統一（薄い角丸） */
 .ico{background:var(--tint-blue);}
-.catbtn .ico{margin-bottom:6px}
+.catbtn .ico{display:block;margin-bottom:6px}
 
 /* 16. バー類の太さと角丸統一 */
 .progress{height:var(--bar-h);border-radius:999px}
-.progress i{border-radius:999px}
+.progress i{display:block;height:100%;width:var(--p,0%);background:var(--ok);transition:width .3s;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.28) 0 6px,transparent 6px 12px);border-radius:999px}
 /* 17. 入力欄の見た目統一 */
 input[type=text],input[type=number],input[type=date],input[type=time],textarea,select{border:1.5px solid var(--line);border-radius:var(--r-input);background:var(--surface)}
 input[type=text]:focus,input[type=number]:focus,input[type=date]:focus,input[type=time]:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 24%,transparent)}
 /* 18. スクロールバーを隠す */
-*{scrollbar-width:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;scrollbar-width:none}
 *::-webkit-scrollbar{display:none;width:0;height:0}
 /* 8. 空の表示（かんたん入力の一言つき・短く統一） */
-.empty p{font-weight:700;}
 /* 20. ダーク表示の色調整（白すぎる部分を落とす） */
-@media(prefers-color-scheme:dark){:root{--faint:var(--pal-98989f);--tint-blue:var(--pal-111111);--tint-warm:var(--pal-3a3428)}}
-html[data-theme=dark]{--faint:var(--pal-98989f);--tint-blue:var(--pal-111111);--tint-warm:var(--pal-3a3428);--panel:color-mix(in srgb,var(--surface) 90%,transparent)}
 html[data-theme=dark] .btn.primary{background:var(--ios-fill);color:var(--ios-blue)}
 
 /* ---------- v6.0.0: ホームは2列タイル（縦長解消・詳細は行の下に全幅） ---------- */
-.top{padding:8px 2px 12px}
+.top{gap:8px;padding:8px 2px 12px}
 
 .tilerow{display:grid;grid-template-columns:1fr 1fr;}
-.tilerow.solo .menutile{grid-column:1/-1}
 .menutile{position:relative;display:flex;align-items:center;gap:8px;min-height:76px;padding:11px 12px;
  background:var(--panel);border:1.5px solid var(--line-soft);border-radius:18px;
  box-shadow:0 3px 10px rgba(43,54,80,.05);color:inherit;font:inherit;text-align:left;cursor:pointer;
@@ -552,7 +468,7 @@ html[data-theme=dark] .btn.primary{background:var(--ios-fill);color:var(--ios-bl
 .menutile .mchev{position:absolute;right:9px;bottom:5px;color:var(--faint);font-size:16px;line-height:1;transition:transform .2s}
 .menutile.open{border-color:color-mix(in srgb,var(--cursor) 60%,var(--line));
  background:color-mix(in srgb,var(--cursor) 10%,var(--panel));
- outline:2px solid color-mix(in srgb,var(--cursor) 55%,transparent);}
+ }
 .menutile.open .mchev{transform:rotate(90deg);color:var(--cursor)}
 
 html[data-motion=reduce] .menutile:active{transform:none}
@@ -604,9 +520,8 @@ html[data-font="large"] .mm-search input[type=search]{font-size:18px;padding-top
 /* メモ：ハイライト（ピン留め・重要） */
 .mm-hl{background:var(--panel);border:1.5px solid var(--line-soft);border-radius:18px;
  box-shadow:0 3px 10px rgba(43,54,80,.05);}
-.mm-hl>summary{font-size:16px;letter-spacing:.01em}
 .mm-hl>summary::after{content:"▸";float:right;color:var(--faint);transition:transform .15s}
-.mm-hl[open]>summary::after{transform:rotate(90deg)}
+details.acc[open]>summary::after,.mm-hl[open]>summary::after{transform:rotate(90deg)}
 /* メモ：パンくず（現在地は目立たせる） */
 .mm-crumb .path{flex:1;min-width:0;background:color-mix(in srgb,var(--blue) 24%,var(--surface));
  border:1.5px solid color-mix(in srgb,var(--blue) 55%,transparent);border-radius:14px;padding:7px 13px;
@@ -614,10 +529,8 @@ html[data-font="large"] .mm-search input[type=search]{font-size:18px;padding-top
  white-space:normal;overflow-wrap:anywhere}
 /* メモ：一覧と行 */
 
-.mm-row{position:relative;border-bottom:0;}
+.row,.mm-row{position:relative;}
 .mm-row::after{content:"";position:absolute;left:60px;right:6px;bottom:0;height:1px;background:var(--line-soft)}
-.mm-row:last-child::after{display:none}
-.mm-row:active{background:color-mix(in srgb,var(--cursor) 10%,transparent)}
 .mm-row .mm-ico{overflow:hidden;white-space:nowrap}
 .mm-row .mm-ico.is-folder{background:var(--tint-warm)}
 .mm-row .mm-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
@@ -635,11 +548,10 @@ html[data-font="large"] .mm-search input[type=search]{font-size:18px;padding-top
 .mm-toolbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:2px}
 .mm-toolbar .btn{min-height:44px;border-radius:14px;background:var(--panel);
  border:1.5px solid var(--line-soft);box-shadow:0 2px 0 var(--line-soft);padding:6px 2px;min-width:0}
-.mm-toolbar .btn:disabled{opacity:.45}
+.folderwrap.dragging,.mm-toolbar .btn:disabled{opacity:.45}
 /* メモ：エディタ */
 .mm-editor{margin:0 0 12px}
 .mm-editor-head{background:var(--panel);box-shadow:0 1px 0 var(--line-soft);padding:4px 0 10px}
-.mm-editor-head .btn{border-radius:14px;min-height:48px}
 .mm-title{border:1.5px solid transparent;background:color-mix(in srgb,var(--tint-blue) 65%,transparent);
  border-radius:14px;letter-spacing:.01em}
 .mm-title:focus{outline:none;border-color:var(--blue);background:var(--surface);
@@ -652,9 +564,8 @@ html[data-font="large"] .mm-search input[type=search]{font-size:18px;padding-top
  padding:9px 2px;gap:8px}
 .mm-rtbar button,.mm-rtbar select{border:1.5px solid var(--line-soft);background:var(--bg);
  border-radius:12px;font-size:.92em}
-.mm-rtbar input[type=color]{border:1.5px solid var(--line-soft);border-radius:12px;}
 .mm-rich{line-height:1.85;}
-.mm-rich blockquote{border-left:4px solid color-mix(in srgb,var(--blue) 55%,transparent);
+.mm-rich blockquote{
  border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--tint-blue) 55%,transparent);
  }
 .mm-savestate{border-top:1px solid var(--line-soft);color:var(--faint);font-size:.82em}
@@ -665,7 +576,7 @@ html[data-font="large"] .mm-search input[type=search]{font-size:18px;padding-top
 .mm-item.done input[type=text]{color:var(--faint)}
 .mm-locked{border-left:5px solid var(--yellow);border-radius:14px}
 .mm-sheet{border-radius:20px 20px 0 0}
-.mm-sheet .btn{border-radius:14px;min-height:48px}
+.mm-editor-head .btn,.mm-sheet .btn{border-radius:14px;min-height:48px}
 
 .schedcheck{color:var(--sub);
  }
@@ -678,21 +589,16 @@ html[data-motion=reduce] .schedcheck{transition:none}
 .schedacts .btn.small{padding:2px 11px;border-radius:10px;background:var(--bg);min-height:44px}
 .schedacts .btn.small.danger{background:var(--bg);box-shadow:none}
 .sched-tabs{display:flex;gap:6px;overflow-x:hidden;padding:2px 2px 10px}
-.sched-tabs::-webkit-scrollbar{display:none}
 .sched-tab{flex:1 1 0;min-width:0;border:1.5px solid var(--line-soft);background:var(--surface);color:var(--sub);border-radius:999px;padding:7px 4px;font:inherit;font-weight:700;cursor:pointer;min-height:44px;white-space:nowrap}
 .sched-tab b{color:var(--faint,var(--sub));font-weight:700;margin-left:6px}
 .sched-tab.on{background:var(--ios-blue-fill);border-color:var(--ios-blue-fill);color:var(--pal-ffffff)}
-.sched-tab.on b{color:var(--pal-ffffff)}
 .sched-subbar{display:flex;align-items:center;gap:8px;margin:0 0 6px}
-.sched-subbar .sp{flex:1}
 .sched-list{background:var(--surface);border-radius:18px;padding:2px 14px;margin:0 0 12px}
 .row.schedline2{align-items:flex-start;gap:12px;padding:14px 2px;border-bottom:1px solid var(--line-soft,var(--line))}
 .row.schedline2:last-child{border-bottom:0}
-.row.schedline2::after{display:none}
 .schedtap2{display:block;width:100%;text-align:left;background:none;border:0;padding:2px 0;font:inherit;color:inherit;cursor:pointer;min-width:0}
 .schedtap2 b{font-weight:700;line-height:1.5;overflow-wrap:anywhere}
 .schedtap2 .duesmall{display:block;margin-top:2px;color:var(--sub);font-weight:700}
-.row.schedline2.done .schedtap2{opacity:.55}
 .row.schedline2.done .schedtap2 b{text-decoration:line-through}
 /* v10.3.3: 完了した予定は小さく薄く、名前と時刻に横線 */
 .row.schedline2.done.scheddone{align-items:center;gap:10px;padding:7px 2px}
@@ -711,15 +617,14 @@ html[data-motion=reduce] .schedcheck{transition:none}
 .schedcheck::before{content:"";position:absolute;left:50%;top:50%;z-index:-1;width:24px;height:24px;transform:translate(-50%,-50%);border-radius:50%;border:2.5px solid var(--checkc,color-mix(in srgb,var(--blue) 45%,var(--line)));background:color-mix(in srgb,var(--tint-blue) 60%,transparent);box-sizing:border-box}
 .schedcheck.done{background:transparent;color:var(--pal-ffffff);font-size:16px;box-shadow:none}
 .schedcheck.done::before{background:color-mix(in srgb,var(--checkc,var(--ok)) 55%,var(--pal-000000));border-color:color-mix(in srgb,var(--checkc,var(--ok)) 55%,var(--pal-000000))}
-.row.schedline2.done.scheddone .schedcheck{font-size:16px}
 .row.schedline2.done.scheddone .schedcheck::before{width:20px;height:20px;border-width:2px}
 .sched-rangehead{display:flex;align-items:center;gap:8px;margin:14px 2px 4px;font-weight:700;color:var(--sub)}
 .app-sheet-back{z-index:69}
 .app-sheet{position:fixed;bottom:0;backdrop-filter:none;border-radius:20px 20px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom));overflow-y:auto;padding-bottom:calc(90px + env(safe-area-inset-bottom));}
 .app-sheet:not(.fin-full):not(.sched-full):not(.full-select)::before,.mm-sheet::before{content:"";position:absolute;top:6px;left:50%;transform:translateX(-50%);width:36px;height:5px;border-radius:999px;background:var(--line);pointer-events:none}
 .app-sheet-head{margin-bottom:8px}
-.app-sheet-head b{font-size:16px}
-.app-sheet-head .sp{flex:1}
+.row.schedline2.done.scheddone .schedcheck,.app-sheet-head b{font-size:16px}
+.sched-subbar .sp,.app-sheet-head .sp{flex:1}
 .app-sheet .iconbtn{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line-soft);background:var(--bg);font-size:20px;cursor:pointer;color:inherit}
 
 .app-sheet .savebtn{flex:1;width:auto;min-height:50px;border-radius:16px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px;}
@@ -728,13 +633,11 @@ html[data-motion=reduce] .schedcheck{transition:none}
 .edit-sheet .card{background:none;box-shadow:none;margin:0;padding:0;border-radius:0}
 .edit-sheet .formactions{margin-left:0;margin-right:0}
 .edit-sheet .livebar{position:sticky;left:auto;right:auto;margin:10px 0 0;z-index:6}
-.edit-sheet .livebar-spacer{display:none}
 .edit-sheet .app-sheet-head{position:sticky;top:-14px;background:var(--bg);padding:8px 0 6px;margin:-14px 0 6px;z-index:7}
 .rowtap{cursor:pointer}
 .rowtap:active{background:var(--tint-blue)}
 /* v10.2.1: 運動・食事カードの記録表示がはみ出さないよう改行を許可 */
 .mealcard,.excard{min-width:0;overflow:hidden}
-.mealcard small,.excard small{max-width:100%}
 .mealcard .done,.excard .done{white-space:normal;overflow-wrap:anywhere;line-height:1.5}
 
 /* ---------- v6.2.0: メモ帳＋重要項目を表面に ---------- */
@@ -749,7 +652,6 @@ html[data-motion=reduce] .schedcheck{transition:none}
 /* ---------- v6.3.0: 下部メニューのメモ帳 ---------- */
 .nav button[data-tab="memoTab"]{min-width:92px}
 .memo-seg{margin:0 0 12px}
-.memo-seg button{position:relative;}
 /* ---------- v6.3.1: チップを一段小さく（大きすぎるとダサくなるため） ---------- */
 .scrollrow{gap:8px;padding:6px 2px}
 .scrollrow .chip{min-height:44px;min-width:54px;padding:8px 14px;font-size:16px;white-space:nowrap;overflow-wrap:normal}
@@ -757,21 +659,17 @@ html[data-motion=reduce] .schedcheck{transition:none}
 .minrow .chip{min-height:44px;min-width:0;padding:7px 4px;white-space:nowrap;overflow-wrap:normal}
 /* v10.8.1: 時刻の横スクロールは開いたときに今の時刻（既存の時刻があればその時刻）付近から。シート内でも横に動かせるようにする */
 .hourrow{position:relative;touch-action:pan-x pan-y}
-.scrollrow .chip.on::before,.minrow .chip.on::before{content:""}
 .seg button{padding:8px 2px;min-height:44px}
-.memo-seg button{font-size:16px;padding:9px 2px}
+.memo-seg button{position:relative;font-size:16px;padding:9px 2px}
 .numpadkey{min-height:50px;font-size:21px}
-.pinbtn{min-height:48px;}
 html[data-font="large"] .chip{min-height:44px;padding:7px 14px;}
 html[data-font="large"] .scrollrow .chip{min-height:48px;padding:8px 15px;font-size:17px}
-html[data-font="large"] .minrow{grid-template-columns:repeat(2,minmax(0,1fr))}
-html[data-font="large"] .minrow .chip{min-height:48px;}
+.pinbtn,html[data-font="large"] .minrow .chip{min-height:48px;}
 html[data-font="large"] .memo-seg button{font-size:18px;padding:11px 2px}
 @media(max-width:380px){.minrow .chip{padding:7px 2px}}
 /* ---------- v6.4.1: 運動カードの説明文を外して詰める ---------- */
 .excard{min-height:92px;padding:12px 14px}
 
-html[data-font="large"] .excard{min-height:100px}
 /* ---------- v6.4.2: NOWカードの大きな現在時刻を外して詰める ---------- */
 .nowcard{padding:12px var(--pad)}
 .nowcard .nowtitle{margin:4px 0 2px}
@@ -786,7 +684,6 @@ html[data-font="large"] .excard{min-height:100px}
 .debt-input{border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface)}
 .fin-head .apphead{position:static;margin:0 -16px 2px;box-shadow:none}
 .fin-head .chips{margin:0}
-.apphead-title h1,.apphead-title h2{margin:0;line-height:1.2;}
 
 .apphead .ver{margin:0;padding:0 6px;background:none;box-shadow:none;white-space:nowrap}
 .apphead .menubtn,.apphead .setbtn{width:44px;height:44px;font-size:20px}
@@ -798,16 +695,13 @@ html[data-font="large"] .apphead-title h1,html[data-font="large"] .apphead-title
 
 /* キーボード表示中は固定を外し、入力欄の見える範囲を狭めない（v5.8.5の挙動維持） */
 /* キーボード表示中もヘッダーは固定 */
-.mm-editor-head{top:64px}
 
 /* ---------- v6.6.0: 見た目・操作感10項目（Switch風の直感操作、機能・データは不変） ---------- */
 /* 1. 改行の総点検: 見出し・ボタンはきれいな位置で折る/1行に収める */
-body{line-break:strict}
 h1,h2,h3,.h2,details.acc>summary,.empty p,p,li{text-wrap:balance}
 
 p,.muted,.helpbox{text-wrap:pretty}
 .btn,.chip,.seg button,.nav button,.pinbtn,.mm-toolbar .btn{white-space:nowrap;overflow-wrap:normal}
-.btn.full{white-space:normal;text-wrap:balance}
 .row .grow b,.schedrow .grow b,.setcard .setname{overflow-wrap:anywhere;line-height:1.35}
 .menutile .mmain b,.prog b,.mealcard b,.excard b,.catbtn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
@@ -816,16 +710,14 @@ input[type=text],input[type=number],input[type=date],input[type=time],input[type
  min-height:48px;padding:10px 12px;font-size:16px;line-height:1.35}
 textarea{padding:10px 12px;line-height:1.55}
 .field{margin:0 0 10px}
-.field>span{margin-bottom:4px}
 .schedform .bigtitle{font-size:19px;padding:10px 12px;border-radius:14px}
 .dtbox{padding:10px;border-width:2px;border-radius:14px}
 .dtbox .dtdate{padding:8px 6px;font-size:16px;margin:5px 0}
 .mm-search input[type=search]{padding:9px 16px 9px 42px}
 .mm-title{font-size:1.18em;padding:10px 12px}
 .mm-rtbar button,.mm-rtbar select{min-height:44px;padding:4px 10px}
-.mm-rtbar input[type=color]{height:40px}
+.mm-rtbar input[type=color]{border:1.5px solid var(--line-soft);border-radius:12px;height:40px}
 html[data-font="large"] input[type=text],html[data-font="large"] input[type=number],html[data-font="large"] input[type=date],html[data-font="large"] input[type=time],html[data-font="large"] input[type=search],html[data-font="large"] select{min-height:48px;height:48px;font-size:18px}
-html[data-font="large"] textarea{font-size:18px}
 /* 3. 選択カーソルの強化: 選んでいる/開いている/触れている項目に同じ青枠 */
 .menutile.open,.drawer-item.on,.nav button.on,.prog.on{
  outline:2.5px solid color-mix(in srgb,var(--cursor) 75%,transparent);outline-offset:-2.5px}
@@ -852,13 +744,11 @@ button:focus-visible,[tabindex]:focus-visible,summary:focus-visible,a:focus-visi
 .ico,.schedrow .ico,.drawer-item .ico,.mm-row .mm-ico,.menutile .mico{
  width:38px;height:38px;line-height:38px;font-size:23px;border-radius:12px;text-align:center;flex:none}
 .catbtn .ico{width:42px;height:42px;line-height:42px;font-size:26px;border-radius:14px}
-.nav button .ico{width:auto;height:30px;line-height:30px;font-size:25px;background:none}
-.row,.mm-row,.drawer-item,.homelink{gap:10px}
+.nav button .ico{display:block;width:auto;height:30px;line-height:30px;font-size:25px;background:none}
 .drawer-item{padding:9px 10px;}
 /* 7. 余白の最終調整: 縦12px・横10pxのリズム */
-:root{--gap:12px;--pad:15px}
 .card,details.acc,.nowcard{margin:0 0 var(--gap)}
-.grid2,.tilerow{gap:10px}
+.row,.mm-row,.drawer-item,.homelink,.grid2,.tilerow{gap:10px}
 .chips{gap:8px;margin:5px 0}
 .card p{margin:5px 0}
 /* 8. 数字の見せ場: 主役の数字だけ大きく、説明は小さく */
@@ -870,28 +760,24 @@ button:focus-visible,[tabindex]:focus-visible,summary:focus-visible,a:focus-visi
 html[data-font="large"] .bignum,html[data-font="large"] .bigtotal{font-size:42px}
 /* 9. 下部メニューの選択印: 丸印＋アイコン少し拡大 */
 .nav button .ico{transition:transform .15s ease-out}
-.nav button.on{font-weight:700}
 .nav button.on .ico{transform:translateY(-1px) scale(1.14)}
-.nav button.on::after{width:7px;height:7px;bottom:3px;background:var(--cursor)}
+.nav button.on::after{content:"";position:absolute;left:50%;border-radius:50%;transform:translateX(-50%);width:7px;height:7px;bottom:3px;background:var(--cursor)}
 /* 10. 空の画面: かんたん入力の一言で短く、大きな空白を作らない */
 .empty{padding:10px 8px}
-.empty p{margin:0 0 8px;}
+.empty p{font-weight:700;margin:0 0 8px;}
 .empty .btn{min-width:160px;min-height:44px}
 /* 動きを減らす設定・OS低減時は動きを止める（上の統一より優先） */
 html[data-motion=reduce] .page-in,html[data-motion=reduce] .page-in-prev,html[data-motion=reduce] .menudetail{animation:none}
 html[data-motion=reduce] *:active{transform:none!important}
-html[data-motion=reduce] .nav button.on .ico{transform:none}
 @media(prefers-reduced-motion:reduce){
  .page-in,.page-in-prev,.menudetail,.logo{animation:none}
- *:active{transform:none}
- .nav button .ico{transition:none}
- .nav button.on .ico{transform:none}
+  .nav button .ico{transition:none}
+ *:active,.nav button.on .ico{transform:none}
 }
 
 /* v7.0.0: 食事写真・貼り付け確認 */
 
 .photoviewer{background:rgba(10,14,20,.86);z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
-.photoviewer img{max-width:100%;border-radius:16px}
 
 input[type=file]{width:100%;padding:8px 0}
 /* v7.2.0: レシート写真OCR */
@@ -905,11 +791,10 @@ input[type=file]{width:100%;padding:8px 0}
 .receipt-camera video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 /* v7.0.2: ヘッダー日付に西暦・和暦（全幅で省略なし）＋バージョン太字 */
-html{scroll-padding-top:62px}
+html{scroll-padding-bottom:200px;scroll-padding-top:62px}
 .apphead{display:block}
 .apphead-row{display:flex;}
 .apphead .ver{font-weight:700;color:var(--ink);line-height:1.15;letter-spacing:.02em}
-.drawer-head small{font-weight:700}
 .mm-editor-head{top:calc(56px + env(safe-area-inset-top))}
 
 /* v10.5.3: 導線（各ページの「次の一手」と朝の確認への入口） */
@@ -948,7 +833,7 @@ html{scroll-padding-top:62px}
 .weather-hourly-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0;
  -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;
  scrollbar-width:none}
-.weather-hourly-scroll::-webkit-scrollbar{display:none}
+.scrollrow::-webkit-scrollbar,details.acc>summary::-webkit-details-marker,.mm-hl>summary::-webkit-details-marker,.mm-rtbar::-webkit-scrollbar,.row:last-child::after,.mm-row:last-child::after,.sched-tabs::-webkit-scrollbar,.row.schedline2::after,.edit-sheet .livebar-spacer,.weather-hourly-scroll::-webkit-scrollbar{display:none}
 .weather-hourly{border-collapse:separate;border-spacing:0;min-width:100%;}
 .weather-hourly th,.weather-hourly td{min-width:58px;max-width:58px;padding:6px 3px;
  text-align:center;vertical-align:middle;border-bottom:2px solid var(--line);
@@ -968,7 +853,7 @@ html[data-font="large"] .weather-hourly th,html[data-font="large"] .weather-hour
 /* ---------- v7.1.1: 設定画面などの全幅ボタンの高さ・余白を統一 ---------- */
 /* 保存ボタンだけ大きく見え、下のボタンに影が重なって見えた問題への対応。
    主ボタンは色だけで区別し、大きさは他の全幅ボタンと同系統にする。 */
-.btn.full{line-height:1.4;
+.btn.full{white-space:normal;text-wrap:balance;line-height:1.4;
  margin-top:10px;border-radius:14px;box-shadow:0 3px 0 var(--line)}
 .btn.primary.full{box-shadow:0 3px 0 var(--line)}
 .btn.danger.full{box-shadow:inset 0 0 0 2px var(--err),0 3px 0 var(--line)}
@@ -987,10 +872,9 @@ html[data-font="large"] details.acc .inner>details.acc>summary{min-height:52px;f
 .debit-row{align-items:center;gap:8px;padding:8px 2px;cursor:default}
 details.acc.debit-page[open]>summary{top:calc(-10px - env(safe-area-inset-top));margin:0 -14px;padding:calc(18px + env(safe-area-inset-top)) 18px 14px 164px;background:var(--bg);border-bottom:1px solid var(--line);border-radius:0;overflow:hidden;opacity:1;z-index:6;box-shadow:0 2px 0 var(--bg)}
 details.acc.debit-page[open]>.inner{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-.debit-row .overline,.debit-row .okline{white-space:nowrap}
+.ver,.debit-row .overline,.debit-row .okline{white-space:nowrap}
 .debit-add{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:4;background:var(--bg);padding:8px 0}
-.debit-row::after{left:2px}
-.debit-row .grow{min-width:0}
+.btns>b,.top>div,.formhead>h2,.debit-row .grow{min-width:0}
 .debit-row .debit-title{display:flex;align-items:baseline;gap:8px;min-width:0}
 .debit-row .debit-title b{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}
 .debit-row .debit-when{flex:none;font-weight:700;color:var(--blue-d);white-space:nowrap}
@@ -1007,8 +891,6 @@ details.acc.debit-more .inner{padding-bottom:12px}
 details.acc.usable-acc>summary{display:flex;align-items:center;gap:10px;min-height:56px;padding:12px 0}
 details.acc.usable-acc>summary::after{margin-left:2px;float:none;flex:none}
 details.acc.usable-acc .usable-label{flex:1;min-width:0;line-height:1.35}
-details.acc.usable-acc .usable-label small{display:block;color:var(--sub);font-weight:700}
-details.acc.usable-acc .usable-amount{flex:none;font-weight:700;white-space:nowrap}
 html[data-font="large"] details.acc.usable-acc .usable-amount{font-size:28px}
 
 /* ---------- v7.4.0: このアプリについて・エラーの記録 ---------- */
@@ -1032,7 +914,7 @@ html[data-font="large"] details.acc.usable-acc .usable-amount{font-size:28px}
 .audit-progress-fill[data-step="6"]{width:92%}
 .about-row .about-v.ng{color:var(--err)}
 .err-item{padding:9px 2px;border-bottom:1.5px solid color-mix(in srgb,var(--line) 70%,transparent)}
-.err-item .err-when{color:var(--sub);font-weight:700}
+.drawer-head small,.err-item .err-when{color:var(--sub);font-weight:700}
 .err-item .err-msg{margin-top:2px;overflow-wrap:anywhere;line-height:1.5}
 
 /* v8.4.0: 設定画面のグループ見出し */
@@ -1045,7 +927,7 @@ html[data-font="large"] .set-group,html[data-font="large"] .fin-group{font-size:
 .hist-date{margin:14px 2px 2px;color:var(--sub);font-weight:700}
 .hist-date:first-child{margin-top:2px}
 .hist-item{display:flex;gap:10px;
- border-bottom:1.5px solid color-mix(in srgb,var(--line) 70%,transparent)}
+ }
 .hist-item .hist-ver{flex:none;min-width:52px;font-weight:700;color:var(--ink)}
 .hist-item .hist-text{color:var(--sub);overflow-wrap:anywhere}
 
@@ -1053,8 +935,6 @@ html[data-font="large"] .set-group,html[data-font="large"] .fin-group{font-size:
 .nowcard{background:linear-gradient(180deg,color-mix(in srgb,var(--blue) 14%,var(--tint-blue)),color-mix(in srgb,var(--blue) 6%,var(--surface)))}
 .nowcard .nowlabel{color:var(--blue-d)}
 /* v8.7.3: iOSの日付入力が最小幅で列からはみ出し、隣の欄と重なるのを防ぐ */
-.grid2>*{min-width:0}
-.field input,.field select,.field textarea{min-width:0;max-width:100%}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;width:100%;min-width:0}
 /* v9.0.0: 家計簿入力画面の整理（セクション分け・チップ格子・残高バーとの重なり解消） */
 .finform{padding-top:6px;padding-bottom:10px}
@@ -1071,13 +951,11 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;width:
 .finform .helpbtn{width:22px;height:22px;min-width:22px;margin-left:2px;border-width:1.5px}
 .finform .chips{margin:0 0 6px}
 .finform .chip{min-height:44px;padding:6px 10px;white-space:normal;line-height:1.3;}
-.fin-type{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.fin-type .chip{font-weight:700}
 .fin-amount-head{justify-content:space-between}
 .fin-amount-head .finsec-title{display:flex;align-items:center;gap:6px}
 
 .finform #ff-amount{font-size:22px;font-weight:700;min-height:52px;text-align:right;padding-right:16px}
-.fin-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fin-type,.fin-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 
 .fin-datememo{display:grid;grid-template-columns:minmax(0,158px) minmax(0,1fr);gap:10px}
 .fin-datememo .field{margin:0}
@@ -1090,7 +968,6 @@ html[data-font="large"] .finform .chip{min-height:44px}
 /* v9.0.1: 登録・保存・やめる・削除等のボタン欄を一回り小さく */
 .formactions{padding:6px;border-radius:14px}
 .formactions .btn{min-height:48px;padding:8px 10px;line-height:1.3;border-radius:12px}
-.formactions .btn.danger.full,.formactions .btn.wide.full{flex:1 1 44%}
 .formactions:not(:has(.wide)) .btn.danger.full{flex:1 1 100%}
 .btn.full{min-height:44px;padding:7px 14px;}
 html[data-font="large"] .formactions .btn,html[data-font="large"] .btn.full{min-height:48px;}
@@ -1098,34 +975,30 @@ html[data-font="large"] .formactions .btn,html[data-font="large"] .btn.full{min-
 .formactions .btn.sub{min-height:48px;padding:8px 6px;flex:1 1 30%;opacity:.92}
 html[data-font="large"] .formactions .btn.sub{min-height:44px;}
 /* v9.0.4: 登録ボタンが折り返さない幅を確保し、補助ボタンは次の行へ */
-.formactions .btn.wide.sub.full{flex:1 1 44%}
+.formactions .btn.danger.full,.formactions .btn.wide.full,.formactions .btn.wide.sub.full{flex:1 1 44%}
 /* v10.2.5: 削除ボタンを少し大きくし、保存と間隔を空けて誤タップを防ぐ */
 .formactions .btn.danger.sub.full{min-height:48px;padding:8px 10px;margin-top:14px}
-html[data-font="large"] .formactions .btn.danger.sub.full{min-height:52px;}
 /* v10.2.6: 食事カードの「何食べた？」を削除し、1行分詰める */
 /* v10.2.7: 食事・運動カードはアイコンの横に名前、記録表示は下の行 */
 .mealcard,.excard{flex-direction:row;flex-wrap:wrap;align-content:flex-start;column-gap:10px;row-gap:4px}
-.mealcard .ico,.excard .ico{margin-bottom:0}
 .mealcard b,.excard b{margin:0;flex:1;min-width:0}
-.mealcard small,.excard small{flex-basis:100%}
+.mealcard small,.excard small{display:block;white-space:nowrap;max-width:100%;flex-basis:100%}
 .mealcard{min-height:92px}
-html[data-font="large"] .mealcard{min-height:100px}
+html[data-font="large"] .excard,html[data-font="large"] .mealcard{min-height:100px}
 /* v10.3.8: チップ選択で幅が変わらず並びが動かないよう、✓の場所を常に確保し太さもそろえる */
-.chip.on{font-weight:700}
 .chip::before{content:"✓ ";visibility:hidden}
 .chip.on::before{content:"✓ ";visibility:visible}
-.scrollrow .chip::before,.minrow .chip::before{content:""}
 /* v10.3.11: 下からの編集シートが画面幅からはみ出さないようにする（全シート共通） */
 
 .app-sheet .card,.app-sheet .field,.mm-sheet .field{min-width:0;max-width:100%}
 .app-sheet input,.app-sheet select,.app-sheet textarea,.mm-sheet input,.mm-sheet select,.mm-sheet textarea,.app-sheet .chips,.mm-sheet .chips{max-width:100%}
-.app-sheet .chip,.mm-sheet .chip,.edit-sheet .livebar,.edit-sheet .livebar>*{min-width:0}
+.grid2>*,.app-sheet .chip,.mm-sheet .chip,.edit-sheet .livebar,.edit-sheet .livebar>*{min-width:0}
 /* v10.3.13: 有酸素・筋トレの入力シートは同じ高さ・同じバランスにそろえ、揺れないようにする */
 .app-sheet.ex-sheet{display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto}
 .ex-sheet>.card{flex:1 0 auto;display:flex;flex-direction:column;min-width:0}
 .ex-sheet .formactions{margin-top:auto}
 .ex-sheet .livebar{animation:none;flex:none}
-.ex-sheet .chip:active{transform:none}
+html[data-motion=reduce] .nav button.on .ico,.ex-sheet .chip:active{transform:none}
 
 /* v10.3.12: 入力シート表示中は背景をスクロールさせない（全シート共通） */
 html.sheet-open,body.sheet-open{overflow:hidden;overscroll-behavior:none}
@@ -1133,28 +1006,26 @@ html.sheet-open,body.sheet-open{overflow:hidden;overscroll-behavior:none}
 .app-sheet-back,.photoviewer,.receipt-camera,.update-popup-wrap{touch-action:none;overscroll-behavior:none}
 /* v10.5.4: 下部ボタン行（保存する／戻る／削除）の高さをそろえ、幅のバランスを整える */
 .formactions>.btn{margin-top:0;line-height:1.3;flex:1 1 0;}
-.formactions>.btn.wide{min-height:44px;}
-html[data-font="large"] .formactions>.btn{min-height:52px;}
+html[data-font="large"] .formactions .btn.danger.sub.full,html[data-font="large"] .formactions>.btn{min-height:52px;}
 html[data-font="large"] .formactions>.btn.wide{min-height:48px;}
 /* v10.10.3: 補助ボタン（セットに保存等）が同じ行に入り込んで「戻る」が潰れないよう、
    主な3つ（保存する・戻る・削除）は1行目で幅を確保し、補助ボタンは2行目に回す */
 .formactions>.btn.primary{flex:1.3 1 32%}
 .formactions>.btn:not(.primary):not(.danger):not(.wide){flex:1 1 24%}
-.formactions>.btn.wide{flex:1 1 44%}
+.formactions>.btn.wide{min-height:44px;flex:1 1 44%}
 /* v10.10.7: 入力シートの登録・戻るボタンは内容に重ねず、シートの末尾に置く。
    お金用に192px浮かせる古い指定でカテゴリの上に重なっていたため、全シート共通で固定を外す。
    金額・カロリーのバー（livebar）は入力中に数字が見えるよう下部表示のまま */
-.edit-sheet .formactions{position:static;bottom:auto}
+.edit-sheet .formactions{position:static;}
 
 /* v10.11.0: 絵文字見直し＋カテゴリ等の文字は左寄せ。
    サブタイトル・カテゴリ見出しはタイトルより目立たせすぎず、段落のように小綺麗に */
 
 .finform .chip{text-align:left;justify-content:flex-start;padding-left:12px;--c:var(--line-soft)}
 .finform .chip.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
-.fin-cats .chip,.fin-type .chip{text-align:left}
 .catbtn,.mealcard,.excard{text-align:left;align-items:flex-start}
 .h2{letter-spacing:.01em;margin:0 0 8px;text-align:left}
-details.acc>summary{text-align:left}
+details.acc>summary{cursor:pointer;list-style:none;line-height:1.4;transition:color .15s,background .15s;padding:11px 0;letter-spacing:.02em;text-align:left}
 .fin-group,.set-group,.drawer-sec,.menu-label{text-align:left;font-weight:700;color:var(--sub);letter-spacing:.05em;margin:18px 2px 7px}
 .fin-group{font-weight:700;color:var(--ink);letter-spacing:0;margin:24px 2px 6px}
 details.acc.fin-tint-a{background:color-mix(in srgb,var(--surface) 92%,var(--cat-teal))}
@@ -1163,14 +1034,12 @@ details.acc.fin-tint-b{background:color-mix(in srgb,var(--surface) 92%,var(--cat
 details.acc.fin-page[open]{position:fixed;inset:0;z-index:42;margin:0;border-radius:0;overflow-y:auto;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom))}
 details.acc.fin-page[open]>summary{position:sticky;top:0;background:var(--bg);z-index:5;padding:18px 4px 18px 150px;border-bottom:2px solid var(--line);font-size:20px}
 details.acc.fin-page[open]>summary::after{content:"✕ 閉じる";position:absolute;left:4px;top:50%;transform:translateY(-50%);width:auto;white-space:nowrap;word-break:keep-all;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:8px 18px;font-size:16px;font-weight:700}
-.dow-sat{color:var(--ios-blue)}.dow-sun{color:var(--ios-red)}.empty-guide{position:fixed;left:16px;right:16px;top:38%;z-index:900;margin:0 auto;width:max-content;max-width:86vw;background:var(--surface);color:var(--ink);border:2px solid var(--pal-ff9500);border-radius:18px;padding:20px 24px;font-size:18px;font-weight:700;text-align:center;line-height:1.6;box-shadow:0 12px 32px rgba(0,0,0,.22);cursor:pointer}.empty-guide span{display:block}
-.fin-bal-acc{margin:6px 0 0}details.acc.fin-bal-acc>summary{display:none}.fin-bal-acc .inner{padding-bottom:2px}.fin-bal-acc .row{padding:7px 2px;line-height:1.2;min-height:44px}.fin-bal-head{font-size:17px;font-weight:700;margin:10px 4px 4px}.meal-input-sheet .formactions{position:sticky;bottom:0;background:var(--surface);padding:8px 0}.mm-overlay.memo-add-full{background:var(--surface)}.memo-add-full .mm-sheet{background:var(--surface);box-shadow:none}.memo-add-grid{grid-template-columns:1fr 1fr 1fr}.memo-add-grid .catbtn{justify-content:center}.fin-two{display:flex;gap:12px;margin-top:8px}.fin-two>.btn.fin-gray-btn{flex:1;margin:0;background:var(--tint-blue);color:var(--ink);text-align:center;justify-content:center;font-weight:700;padding-left:8px;font-size:17px;border:1.5px solid var(--line)}.fin-two>details.acc.fin-page.debit-page{flex:1;margin:0;min-width:0;background:var(--tint-blue);padding:0;border:1.5px solid var(--pal-111111)}.debit-page{overflow:hidden}.fin-two>details.acc.fin-page.debit-page>summary{background:var(--tint-blue);color:var(--ink);margin:0;font-weight:700;padding:14px 8px;font-size:17px;text-align:center}.debit-page>summary{border-radius:inherit}.fin-two>details.acc.fin-page.debit-page[open],.fin-two>details.acc.fin-page.debit-page[open]>summary{background:var(--surface)}
+.dow-sat{color:var(--ios-blue)}.dow-sun{color:var(--ios-red)}.empty-guide{position:fixed;left:16px;right:16px;top:38%;z-index:900;margin:0 auto;width:max-content;max-width:86vw;background:var(--surface);color:var(--ink);border:2px solid var(--pal-ff9500);border-radius:18px;padding:20px 24px;font-size:18px;font-weight:700;text-align:center;line-height:1.6;box-shadow:0 12px 32px rgba(0,0,0,.22);cursor:pointer}.fin-bal-acc{margin:6px 0 0}.fin-bal-acc .inner{padding-bottom:2px}.fin-bal-acc .row{padding:7px 2px;line-height:1.2;min-height:44px}.fin-bal-head{font-size:17px;font-weight:700;margin:10px 4px 4px}.meal-input-sheet .formactions{position:sticky;bottom:0;background:var(--surface);padding:8px 0}.memo-add-full .mm-sheet{background:var(--surface);box-shadow:none}.fin-two{display:flex;gap:12px;margin-top:8px}.fin-two>.btn.fin-gray-btn{flex:1;margin:0;background:var(--tint-blue);color:var(--ink);text-align:center;justify-content:center;font-weight:700;padding-left:8px;font-size:17px;border:1.5px solid var(--line)}.fin-two>details.acc.fin-page.debit-page{flex:1;margin:0;min-width:0;background:var(--tint-blue);padding:0;border:1.5px solid var(--pal-111111)}.debit-page{overflow:hidden}.fin-two>details.acc.fin-page.debit-page>summary{background:var(--tint-blue);color:var(--ink);margin:0;font-weight:700;padding:14px 8px;font-size:17px;text-align:center}.debit-page>summary{border-radius:inherit}.mm-overlay.memo-add-full,.fin-two>details.acc.fin-page.debit-page[open],.fin-two>details.acc.fin-page.debit-page[open]>summary{background:var(--surface)}
 details.acc>summary .muted{font-size:17px}
 .sheet-close{flex:none;white-space:nowrap;border-radius:999px;font-weight:700;cursor:pointer}
 .daysec{text-align:left;font-weight:700;padding:6px 10px}
-.field>span,.finsec-head,.page-guide,.row,.mm-row,.drawer-item{text-align:left;}
+.fin-cats .chip,.fin-type .chip,.field>span,.finsec-head,.page-guide,.row,.mm-row,.drawer-item{text-align:left;}
 
-html[data-font="large"] .h2{font-size:19px}
 
 /* v844: 文字の大きさ4段階（かなり小さい／小さい／普通／大きい）。かなり大きい削除。
    小さい側は全体zoomで縮めるが、100dvhも一緒に縮んで固定フッターが上へ動くため、
@@ -1189,17 +1058,12 @@ html[data-font-level="small2"] body.memo-list-fixed,html[data-font-level="small2
 .read-group.alt{background:color-mix(in srgb,var(--ink) 4%,var(--surface));
  border-left-color:color-mix(in srgb,var(--ink) 22%,transparent)}
 .read-group p{margin:0 0 5px;line-height:1.75;word-break:auto-phrase;overflow-wrap:anywhere}
-.read-group p:last-child{margin-bottom:0}
 .readable-groups.single .read-group{border:0;border-left:0;border-radius:0;padding:0;background:transparent}
 .helpbox{line-height:1.75;padding:11px 12px}
 .helpbox .read-group{background:color-mix(in srgb,var(--surface) 62%,transparent)}
-.helpbox .read-group.alt{background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
-.notice-bubble .read-group{background:color-mix(in srgb,var(--surface) 58%,transparent)}
-.notice-bubble .read-group.alt{background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
-body .notice-bubble>p:last-child{margin-bottom:0}
+.mealcard .ico,.excard .ico,.read-group p:last-child,body .notice-bubble>p:last-child{margin-bottom:0}
 
-.finding-readable .read-group{background:color-mix(in srgb,var(--surface) 58%,transparent)}
-.finding-readable .read-group.alt{background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
+.notice-bubble .read-group,.finding-readable .read-group{background:color-mix(in srgb,var(--surface) 58%,transparent)}
 .page-guide{align-items:flex-start;line-height:1.65}
 .guide-lines{display:grid;gap:2px;min-width:0}
 .guide-line{display:block;word-break:auto-phrase;overflow-wrap:anywhere}
@@ -1208,25 +1072,24 @@ body .notice-bubble>p:last-child{margin-bottom:0}
 .banner{line-height:1.7}
 .hist-item{padding:8px 9px;margin:4px 0;border:1px solid color-mix(in srgb,var(--line) 72%,transparent);
  border-radius:12px;background:color-mix(in srgb,var(--surface) 72%,transparent);line-height:1.65}
-.hist-item.alt{background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
+.helpbox .read-group.alt,.notice-bubble .read-group.alt,.finding-readable .read-group.alt,.hist-item.alt{background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
 .hist-text{line-height:1.65;word-break:auto-phrase}
 .manual-section:nth-of-type(even){background:color-mix(in srgb,var(--ink) 3%,var(--surface))}
 .manual-head{font-weight:700;color:var(--ink)}
 .manual-line{padding-left:1em;text-indent:-1em}
 /* v10.12.0: メモ画面は検索・件数つき折りたたみ行・間隔を空けたシンプルな行 */
 .mm-hl{margin:0 0 8px;padding:0 14px}
-.mm-hl>summary{padding:12px 0}
+.mm-hl>summary{cursor:pointer;font-weight:700;list-style:none;font-size:16px;letter-spacing:.01em;padding:12px 0}
 .mm-hl .inner{display:grid;gap:8px;padding-bottom:12px}
 .mm-list{background:transparent;border:0;padding:0;margin:0 0 12px}
-.mm-row::after{display:none}
 /* v10.12.1: フォルダ／メモ／リストを絵で見分ける。フォルダは ›＋フォルダの絵、メモはメモの絵、右に … */
 .mm-row .mm-chev{flex:none;width:20px;text-align:center;color:var(--blue);font-size:28px;font-weight:700;line-height:1}
 .mm-row .mm-ico{flex:none;width:38px;height:auto;line-height:1.2;text-align:center;font-size:29px;background:none;border-radius:0}
 .mm-row .mm-menu-btn{font-size:22px;font-weight:700;letter-spacing:1px;color:var(--sub)}
 /* v10.12.2: メモ追加シートはメモ／リスト／フォルダの3つを横並びにしてバランスを取る */
-.memo-add-grid{display:grid;gap:10px}
+.memo-add-grid{grid-template-columns:1fr 1fr 1fr;display:grid;gap:10px}
 .memo-add-grid .mealcard{min-height:104px;padding:14px 10px}
-.memo-add-grid .mealcard b{font-size:19px}
+html[data-font="large"] .h2,.memo-add-grid .mealcard b{font-size:19px}
 .memo-add-grid .mealcard small{white-space:normal;line-height:1.5}
 /* v10.12.3: 文字を小さくする段階（bodyのzoom）でもシートが画面幅いっぱいに広がるようにする。
    vw/vh単位はzoom分だけ縮んで右に空白が残るため、シート類は%基準にそろえる */
@@ -1234,7 +1097,7 @@ body .notice-bubble>p:last-child{margin-bottom:0}
 .mm-sheet{max-height:86%}
 .app-sheet.ex-sheet{height:88%;max-height:88%}
 .drawer{width:100%} /* v867: 左メニュー全面 */
-.photoviewer img{max-height:78%}
+.photoviewer img{max-width:100%;border-radius:16px;max-height:78%}
 
 /* v10.16.0: 入力で画面が横にずれないよう、シートと入力欄を画面幅の中に収める */
 html,body{overflow-x:clip;max-width:100%}
@@ -1265,15 +1128,13 @@ input,select,textarea{font-size:max(16px,1em)!important}
 .timeline-item{position:relative;padding:9px 0;border-bottom:1px solid var(--line-soft,var(--line))}
 .timeline-item:last-child{border-bottom:0}
 .timeline-item::before{content:"";position:absolute;left:-30px;top:15px;width:13px;height:13px;border-radius:50%;background:var(--surface);border:3px solid var(--blue)}
-.timeline-time{display:block;color:var(--sub);font-weight:700}
+.schedtap small,details.acc.usable-acc .usable-label small,.timeline-time{display:block;color:var(--sub);font-weight:700}
 .timeline-title{display:block;font-weight:700;line-height:1.4}
 .timeline-sub{color:var(--sub);font-weight:700;line-height:1.5}
 .record-cal{display:grid;grid-template-columns:repeat(7,1fr);margin-top:10px}
-.record-cal .dow{text-align:center;}
 .record-day{color:inherit;cursor:pointer;}
-.record-day.on{border-color:var(--blue);}
 .record-day .dots{display:flex;justify-content:center;gap:3px;}
-.record-day .dot{width:7px;height:7px;border-radius:50%}.record-day.today{outline-offset:-3px}.record-today-label,.record-holiday-label{display:block;font-size:16px;margin-top:2px;white-space:nowrap;}.record-today-label{color:var(--blue-d);font-weight:700}.record-holiday-label{font-weight:700}
+.record-day .dot{width:7px;height:7px;border-radius:50%}.record-day.today{outline-offset:-3px}.record-today-label,.record-holiday-label{display:block;font-size:16px;margin-top:2px;white-space:nowrap;}.record-today-label{color:var(--blue-d);font-weight:700}.nav button.on,.fin-type .chip,.chip.on,.record-holiday-label{font-weight:700}
 
 .timeline-nav{grid-template-columns:92px minmax(0,1fr) 92px;}
 .timeline-nav .btn{min-height:44px;padding:6px 4px;}
@@ -1293,28 +1154,22 @@ input,select,textarea{font-size:max(16px,1em)!important}
 .update-popup.version-only b{font-size:16px;font-weight:600;margin:0}
 
 .nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border:0;border-radius:999px;padding:6px 10px;}
-.nav button{flex:1}
 
-.app-tiles{display:grid;grid-template-columns:1fr 1fr;}
-.app-tile{text-align:left;padding:18px;min-height:118px;color:var(--pal-111111);cursor:pointer}
-.app-tile b{display:block;margin:8px 0 4px}
-.app-tile small{line-height:1.5}
+.app-tile{text-align:left;padding:18px;min-height:118px;cursor:pointer}
 .quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .quick-tile{text-align:left;color:var(--ink);cursor:pointer}
-.quick-tile b{display:block;margin-bottom:4px}
-.quick-tile small{font-weight:700}
 
-.nav button{min-height:56px}
+.nav button{flex:1;min-height:56px}
 .nav button:active{transform:scale(.96)}
 
 .mm-overlay .mm-sheet{width:100%}
 
 .h2{line-height:1.35}
 .card{padding:18px;margin:0 0 16px}
-.field>span{color:var(--ink)}
+.field>span{margin-bottom:4px;color:var(--ink)}
 .muted{line-height:1.65}
 
-.record-day{font-weight:700}
+.quick-tile small,.record-day{font-weight:700}
 
 body .backbtn{background:var(--pal-ffffff);color:var(--pal-111111);font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 /* v10.27.56: 保存・戻る・削除は同じスタイル */
@@ -1323,20 +1178,16 @@ body .backbtn{background:var(--pal-ffffff);color:var(--pal-111111);font-weight:7
 .savebtn{min-height:48px;font-size:16px;font-weight:700;border-radius:16px;}
 
 /* v10.28.0: iPhone設定画面風 */
-html[data-theme=dark]{--bg:var(--pal-000000);--surface:var(--pal-1c1c1e);--ink:var(--pal-ffffff);--sub:var(--pal-98989f);--line:var(--pal-38383a);color-scheme:dark}
-body{letter-spacing:-.01em}
 .top h1{font-size:22px;font-weight:700;letter-spacing:0}
 .h2{font-size:20px;font-weight:700}
 .h3{font-size:17px;font-weight:600}
-.field>span,details.acc>summary{font-weight:600}
 
-.row{border-bottom:0;font-size:17px}
 
 input[type=text],input[type=number],input[type=date],textarea,select{border:0;background:var(--bg);}
 /* v10.28.2: 一覧行をiPhone設定風に */
-.row{padding:14px 2px;min-height:56px}
-.row b{font-weight:600}
-.row small{color:var(--sub);margin-top:2px}
+.row{border-bottom:0;font-size:17px;padding:14px 2px;min-height:56px}
+.field>span,details.acc>summary,.row b{font-weight:600}
+.row small{display:block;text-wrap:balance;word-break:keep-all;color:var(--sub);margin-top:2px}
 .chev{color:var(--blue);font-weight:700;line-height:1;flex:none}
 /* v10.28.3: iPhone風をさらに */
 .switch input:checked+.track{background:var(--toggle-green)}
@@ -1345,7 +1196,6 @@ input[type=text],input[type=number],input[type=date],textarea,select{border:0;ba
 .seg button{border-radius:999px;font-weight:600}
 .seg button.on{background:var(--pal-ffffff);box-shadow:0 2px 8px rgba(0,0,0,.12);outline:0}
 html[data-theme=dark] .seg{background:var(--pal-2c2c2e)}
-html[data-theme=dark] .seg button.on{background:var(--pal-636366)}
 .nav{box-shadow:0 8px 28px rgba(0,0,0,.14)}
 html[data-theme=dark] .nav{background:rgba(28,28,30,.85)}
 .edit-sheet{border-radius:20px 20px 0 0}
@@ -1354,26 +1204,22 @@ html[data-theme=dark] .nav{background:rgba(28,28,30,.85)}
 /* v10.28.4: かんたん入力はLINE風 */
 .notice-bubble{border-radius:16px}
 /* v10.28.5: 大カテゴリ名 */
-.group-label,.menu-label{font-size:22px;font-weight:700;letter-spacing:0}
 /* v10.28.6: かんたん入力のトークを下まで */
 /* v10.28.9: ページタイトルを大きく太く */
-.apphead-title h1,.apphead-title h2{letter-spacing:0}
 /* v10.28.10: タイトル/サブタイトル再確認 */
-.app-tile b{font-size:21px;font-weight:700}
-.app-tile small{font-weight:400;color:var(--pal-5b6b82)}
+.app-tile b{display:block;margin:8px 0 4px;font-size:21px;font-weight:700}
+.app-tile small{line-height:1.5;font-weight:400;color:var(--pal-5b6b82)}
 /* v10.28.11: 大カテゴリとボックスを詰める */
 /* v10.28.12: ホーム全体を詰める */
 .card,details.acc{margin-bottom:10px}
-.tilerow{gap:10px;}
 .home-top>*{margin-bottom:8px}
 /* v10.28.13: タイトルとボックスの距離 */
-.group-label,.menu-label{line-height:1.15;}
-.tilerow{margin-top:0}
+.tilerow{gap:10px;margin-top:0}
 /* v10.28.15: さらに詰める */
 
-.group-label,.menu-label{margin:10px 2px 0}
+.group-label,.menu-label{font-size:22px;font-weight:700;letter-spacing:0;line-height:1.15;margin:10px 2px 0}
 .tilerow{margin-bottom:6px}
-.app-tiles{margin-top:4px}
+.app-tiles{display:grid;grid-template-columns:1fr 1fr;margin-top:4px}
 /* v10.28.16: メモは縦並び行 */
 .mm-list{display:grid;gap:8px}
 .mm-row{border:1px solid var(--line);}
@@ -1387,34 +1233,29 @@ html[data-theme=dark] .nav{background:rgba(28,28,30,.85)}
 /* v10.28.30: 水バー改良 */
 .homewater{display:flex;flex-wrap:nowrap;white-space:nowrap;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;font-weight:700;font-size:16px}
 .homewater-track{flex:1 1 auto;min-width:60px;height:12px;background:var(--line);border-radius:99px;}
-.homewater-track i{display:block;height:100%;width:var(--p,0%);background:var(--cat-teal);}
 .homewater-btn{flex:1;min-width:44px;min-height:44px;border:0;border-radius:999px;background:var(--pal-d3e0ee);color:var(--pal-111111);font-size:22px;font-weight:700}
 .homewater-btn.plus{background:var(--ios-fill);color:var(--ios-blue)}
 /* v10.28.31: 水ノルマ線 */
 .homewater-track{position:relative;overflow:visible}
-.homewater-track i{border-radius:99px}
+.homewater-track i{display:block;height:100%;width:var(--p,0%);background:var(--cat-teal);border-radius:99px}
 .homewater-track em{position:absolute;left:var(--mark,0%);top:-4px;bottom:-4px;width:3px;background:#c05a55;border-radius:99px}
 /* v10.28.35: 振り返りの縦幅 */
 .review-acc>summary{padding:20px 18px}
 .review-acc .inner{padding:18px}
 /* v10.28.37: ボタン配置 */
-.fab{bottom:calc(104px + env(safe-area-inset-bottom))}
 .btns{margin-top:10px}
 main,.page{padding-bottom:300px}
-body.memo-fixed-screen{overflow:hidden;height:100dvh}
 body.memo-fixed-screen .page{height:100dvh;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;padding:0 14px calc(84px + env(safe-area-inset-bottom))}
 body.memo-fixed-screen .mm-wrap{flex:1;min-height:0;height:100%;display:flex;flex-direction:column}
 .mm-screen{display:flex;flex-direction:column;height:100%;min-height:0;flex:1}
-.mm-fixed-top{flex:none}
 .mm-fixed-top .apphead{background:var(--ios-blue-fill);color:var(--pal-ffffff);margin:0 -14px;padding:10px 14px 8px;border-radius:0;position:static}
-.mm-fixed-top .apphead h2{color:var(--pal-ffffff)}
 .mm-fixed-top .apphead .menubtn{background:transparent;color:var(--pal-ffffff)}
 
 .mm-highlights{max-height:38dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .mm-fixed-top .mm-hl .inner{max-height:none;overflow:visible}
 .mm-highlights .mm-row{flex-wrap:nowrap}
 .mm-highlights .mm-main{flex:1;min-width:0}
-.mm-highlights .mm-menu-btn,.mm-highlights .mm-stars{flex:none}
+.mm-fixed-top,.mm-highlights .mm-menu-btn,.mm-highlights .mm-stars{flex:none}
 .mm-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 0 12px}
 .mm-fixed-bottom{flex:none;position:relative;z-index:70;padding:8px 0 4px 70px;border-top:1px solid var(--line);background:var(--bg)}
 .mm-fixed-bottom .mm-toolbar{margin:0}
@@ -1424,21 +1265,18 @@ body.memo-fixed-screen .mm-wrap{flex:1;min-height:0;height:100%;display:flex;fle
 .mm-overlay.mm-overlay-top{align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 12px)}
 .mm-overlay.mm-overlay-top .mm-sheet{border-radius:20px;max-height:calc(100dvh - env(safe-area-inset-top) - 120px)}
 .mm-editor{background:transparent;border:0;padding:0}
-.mm-editor .memo-autosave-note,.mm-editor .mm-duebox{display:none}
-.mm-editor .mm-rich{border:0;background:transparent;border-radius:0;}
+details.acc.fin-bal-acc>summary,.mm-row::after,.mm-editor .memo-autosave-note,.mm-editor .mm-duebox{display:none}
 .mm-editor .formactions{display:flex;align-items:center;gap:10px}
-.mm-editor .formactions .btn{flex:none;width:auto;}
-.mm-editor .mm-savestate{order:2}
-.mm-editor .formactions .btn{background:var(--surface);color:var(--ink);min-height:44px;padding:8px 16px}
+.switchrow>.switch-state,html[data-hand=right] .formactions .btn.primary.full,.mm-editor .mm-savestate{order:2}
+.mm-editor .formactions .btn{flex:none;width:auto;background:var(--surface);color:var(--ink);min-height:44px;padding:8px 16px}
 .mm-editor-head .btn.danger{flex:none;width:56px}
 
-.mm-editor .mm-rich{min-height:34dvh}
+.mm-editor .mm-rich{border:0;background:transparent;border-radius:0;min-height:34dvh}
 .mm-action-sheet{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.mm-action-sheet h3,.mm-action-sheet .mm-sec,.mm-action-sheet .mm-colors,.mm-action-sheet .btns,.mm-action-sheet .muted,.mm-action-sheet>.app-sheet-head,.mm-action-sheet>div{grid-column:1/-1}
+.tilerow.solo .menutile,.mm-action-sheet h3,.mm-action-sheet .mm-sec,.mm-action-sheet .mm-colors,.mm-action-sheet .btns,.mm-action-sheet .muted,.mm-action-sheet>.app-sheet-head,.mm-action-sheet>div{grid-column:1/-1}
 .mm-action-sheet .btn{min-height:44px;margin:0;padding:8px 12px}
 .mm-action-sheet .mm-sec{margin:4px 0 0}
 .mm-search{display:flex;gap:6px;align-items:center}
-.mm-search input{flex:1;min-width:0}
 .mm-search .btn{flex:none;min-height:44px}
 /* v932整理候補5: 完全同一の規則はcss/screens.css側に残し、こちらは削除 */
 body.memo-fixed-screen .mm-editor .formactions{flex:none;margin:0;padding:8px 0 0}
@@ -1448,20 +1286,19 @@ body.memo-fixed-screen .mm-editor .formactions{flex:none;margin:0;padding:8px 0 
 .mm-editor>.mm-editor-actions{order:5}
 .mm-editor-actions .mm-savestate{display:none}
 .mm-save-badge{display:none;flex:none;white-space:nowrap;background:var(--pal-d3e0ee);border:1px solid #38bdf8;color:var(--blue-d);border-radius:999px;padding:4px 8px;font-size:12px;font-weight:700}
-.mm-save-badge.show{display:block}
-.memo-add-grid .catbtn{min-height:48px;padding:8px 6px;align-items:center;align-content:center;text-align:center}.memo-add-grid .catbtn b{text-align:center}
+.empty-guide span,.mm-save-badge.show{display:block}
+.memo-add-grid .catbtn{justify-content:center;min-height:48px;padding:8px 6px;align-items:center;align-content:center;text-align:center}.record-cal .dow,.memo-add-grid .catbtn b{text-align:center}
 .grid2 .catbtn.mealcard{min-height:48px;padding:8px 6px}
 .mm-toolbar-slim .btn{flex:none;padding:8px 18px}
 #rename-input,#contact-rename-input{flex:1;min-width:0;border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 12px;font-size:16px;color:var(--ink)}
 .hl-row{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--pal-ffffff);border-top:1px solid var(--pal-d3e0ee)}
-.hl-main{flex:1;min-width:0}.hl-title{font-weight:700;color:var(--pal-111111)}.hl-sub{color:var(--pal-5b6b82);font-size:16px}
-.hl-btn{flex:none;background:var(--pal-ffffff);border:2px solid var(--pal-0062cc);color:var(--pal-0062cc);border-radius:12px;padding:10px 12px;font-weight:700}
+.mm-search input,.hl-main{flex:1;min-width:0}.hl-title{font-weight:700;color:var(--pal-111111)}.hl-sub{color:var(--pal-5b6b82);font-size:16px}
 
 .hl-title,.hl-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hl-btn{white-space:nowrap}
+.hl-btn{flex:none;background:var(--pal-ffffff);border:2px solid var(--pal-0062cc);color:var(--pal-0062cc);border-radius:12px;padding:10px 12px;font-weight:700;white-space:nowrap}
 
 .hl-card{background:var(--pal-d3e0ee);padding:14px;color:#374151;line-height:1.7}
-.field input,.field select,.field textarea{border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 12px}
+.field input,.field select,.field textarea{min-width:0;max-width:100%;border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 12px}
 .mm-rename-row{grid-column:1/-1;display:flex;gap:8px}.mm-rename-row .btn{flex:none}
 .mm-editor .mm-tools{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:6px 0;scrollbar-width:none}
 .mm-editor .mm-tools .btn{flex:none;min-height:44px;padding:4px 10px}
@@ -1474,7 +1311,7 @@ body.memo-fixed-screen .mm-editor .formactions{flex:none;margin:0;padding:8px 0 
 /* v10.28.134: 読む文字は全部16px以上（バッジ数字とカレンダーの祝日名だけ除く） */
 .sub,.btn.small,.dtbox .dtlabel,.schedrow small,.schedtap small,.daysec,.daysec .cnt,.tagchip,.nav button,.livebar .lb-label,.livebar .lb-sub,.fin-balance .fb-head,.fin-balance .fb-warn,.fin-balance .fb-row,.drawer-sec,.drawer-foot,.helpbox,.prog b,.prog small,.ver,.apphead .ver,.nowcard .nowlabel,.menu-label,.menutile .mmain b,.menutile .mmain small,.mm-bar .btn,.mm-toolbar .btn,.mm-tools .btn.small,.sched-tab,.schedtap2 b,.schedtap2 .duesmall,.row.schedline2.done.scheddone .schedtap2 b,.row.schedline2.done.scheddone .schedtap2 .duesmall,.row.schedline2.done.scheddone .sched-delbtn,.chip,.minrow .chip,.pinbtn,.home-top .pinbtn,.stats small,.lb-label,.lb-sub,.empty p,input[type=file],.page-guide,.weatherline .wmain,.weatherline .wmain small,.weather-detail-note,.weather-hourly,.weather-hourly small,.debit-summary,.debit-row small,details.acc.debit-more>summary,details.acc.usable-acc .usable-label small,.err-item .err-when,.hist-date,.hist-item,.finform .fin-confirm-row .fc-label,.finsec-head,.finform .helpbtn,.finform .chip,.fin-type .chip,.fin-datememo .field>span,.formactions .btn,.btn.full,.formactions .btn.sub,.formactions .btn.danger.sub.full,.formactions>.btn,.formactions>.btn.wide,details.acc>summary,.row small,.field>span,.switch-state,.toast.undo-toast button,.timeline-time,.timeline-sub,.record-cal .dow,.timeline-nav .btn,.timeline-nav-title small,.saved-mark,.app-tile small,.mm-row .mm-meta,.menudetail-close .btn,.edit-sheet,.set-group,.drawer-badge{font-size:16px}
 .fin-group{font-size:21px}
-html[data-font="large"] .sub,html[data-font="large"] .btn.small,html[data-font="large"] .dtbox .dtlabel,html[data-font="large"] .schedrow small,html[data-font="large"] .schedtap small,html[data-font="large"] .daysec,html[data-font="large"] .daysec .cnt,html[data-font="large"] .tagchip,html[data-font="large"] .nav button,html[data-font="large"] .livebar .lb-label,html[data-font="large"] .livebar .lb-sub,html[data-font="large"] .fin-balance .fb-head,html[data-font="large"] .fin-balance .fb-warn,html[data-font="large"] .fin-balance .fb-row,html[data-font="large"] .drawer-sec,html[data-font="large"] .drawer-foot,html[data-font="large"] .helpbox,html[data-font="large"] .prog b,html[data-font="large"] .prog small,html[data-font="large"] html[data-font="large"] .ver,html[data-font="large"] .apphead .ver,html[data-font="large"] .nowcard .nowlabel,html[data-font="large"] .menu-label,html[data-font="large"] .menutile .mmain b,html[data-font="large"] .menutile .mmain small,html[data-font="large"] .mm-bar .btn,html[data-font="large"] .mm-toolbar .btn,html[data-font="large"] .mm-tools .btn.small,html[data-font="large"] html[data-font="large"] .sched-tab,html[data-font="large"] .schedtap2 b,html[data-font="large"] .schedtap2 .duesmall,html[data-font="large"] .row.schedline2.done.scheddone .schedtap2 b,html[data-font="large"] .row.schedline2.done.scheddone .schedtap2 .duesmall,html[data-font="large"] .row.schedline2.done.scheddone .sched-delbtn,html[data-font="large"] .chip,html[data-font="large"] .minrow .chip,html[data-font="large"] .pinbtn,html[data-font="large"] .home-top .pinbtn,html[data-font="large"] .stats small,html[data-font="large"] .lb-label,html[data-font="large"] .lb-sub,html[data-font="large"] .empty p,html[data-font="large"] input[type=file],html[data-font="large"] .page-guide,html[data-font="large"] .weatherline .wmain,html[data-font="large"] .weatherline .wmain small,html[data-font="large"] .weather-detail-note,html[data-font="large"] .weather-hourly,html[data-font="large"] .weather-hourly small,html[data-font="large"] .debit-summary,html[data-font="large"] .debit-row small,html[data-font="large"] details.acc.debit-more>summary,html[data-font="large"] details.acc.usable-acc .usable-label small,html[data-font="large"] .err-item .err-when,html[data-font="large"] .hist-date,html[data-font="large"] .hist-item,html[data-font="large"] .finform .fin-confirm-row .fc-label,html[data-font="large"] .finsec-head,html[data-font="large"] .finform .helpbtn,html[data-font="large"] .finform .chip,html[data-font="large"] .fin-type .chip,html[data-font="large"] .fin-datememo .field>span,html[data-font="large"] .formactions .btn,html[data-font="large"] .btn.full,html[data-font="large"] .formactions .btn.sub,html[data-font="large"] .formactions .btn.danger.sub.full,html[data-font="large"] .formactions>.btn,html[data-font="large"] .formactions>.btn.wide,html[data-font="large"] details.acc>summary,html[data-font="large"] .row small,html[data-font="large"] .field>span,html[data-font="large"] .switch-state,html[data-font="large"] .toast.undo-toast button,html[data-font="large"] .timeline-time,html[data-font="large"] .timeline-sub,html[data-font="large"] .record-cal .dow,html[data-font="large"] .timeline-nav .btn,html[data-font="large"] .timeline-nav-title small,html[data-font="large"] .saved-mark,html[data-font="large"] .app-tile small,html[data-font="large"] .mm-row .mm-meta,html[data-font="large"] .menudetail-close .btn,html[data-font="large"] .edit-sheet,html[data-font="large"] .set-group,html[data-font="large"] .drawer-badge{font-size:18px}
+html[data-font="large"] textarea,html[data-font="large"] .sub,html[data-font="large"] .btn.small,html[data-font="large"] .dtbox .dtlabel,html[data-font="large"] .schedrow small,html[data-font="large"] .schedtap small,html[data-font="large"] .daysec,html[data-font="large"] .daysec .cnt,html[data-font="large"] .tagchip,html[data-font="large"] .nav button,html[data-font="large"] .livebar .lb-label,html[data-font="large"] .livebar .lb-sub,html[data-font="large"] .fin-balance .fb-head,html[data-font="large"] .fin-balance .fb-warn,html[data-font="large"] .fin-balance .fb-row,html[data-font="large"] .drawer-sec,html[data-font="large"] .drawer-foot,html[data-font="large"] .helpbox,html[data-font="large"] .prog b,html[data-font="large"] .prog small,html[data-font="large"] html[data-font="large"] .ver,html[data-font="large"] .apphead .ver,html[data-font="large"] .nowcard .nowlabel,html[data-font="large"] .menu-label,html[data-font="large"] .menutile .mmain b,html[data-font="large"] .menutile .mmain small,html[data-font="large"] .mm-bar .btn,html[data-font="large"] .mm-toolbar .btn,html[data-font="large"] .mm-tools .btn.small,html[data-font="large"] html[data-font="large"] .sched-tab,html[data-font="large"] .schedtap2 b,html[data-font="large"] .schedtap2 .duesmall,html[data-font="large"] .row.schedline2.done.scheddone .schedtap2 b,html[data-font="large"] .row.schedline2.done.scheddone .schedtap2 .duesmall,html[data-font="large"] .row.schedline2.done.scheddone .sched-delbtn,html[data-font="large"] .chip,html[data-font="large"] .minrow .chip,html[data-font="large"] .pinbtn,html[data-font="large"] .home-top .pinbtn,html[data-font="large"] .stats small,html[data-font="large"] .lb-label,html[data-font="large"] .lb-sub,html[data-font="large"] .empty p,html[data-font="large"] input[type=file],html[data-font="large"] .page-guide,html[data-font="large"] .weatherline .wmain,html[data-font="large"] .weatherline .wmain small,html[data-font="large"] .weather-detail-note,html[data-font="large"] .weather-hourly,html[data-font="large"] .weather-hourly small,html[data-font="large"] .debit-summary,html[data-font="large"] .debit-row small,html[data-font="large"] details.acc.debit-more>summary,html[data-font="large"] details.acc.usable-acc .usable-label small,html[data-font="large"] .err-item .err-when,html[data-font="large"] .hist-date,html[data-font="large"] .hist-item,html[data-font="large"] .finform .fin-confirm-row .fc-label,html[data-font="large"] .finsec-head,html[data-font="large"] .finform .helpbtn,html[data-font="large"] .finform .chip,html[data-font="large"] .fin-type .chip,html[data-font="large"] .fin-datememo .field>span,html[data-font="large"] .formactions .btn,html[data-font="large"] .btn.full,html[data-font="large"] .formactions .btn.sub,html[data-font="large"] .formactions .btn.danger.sub.full,html[data-font="large"] .formactions>.btn,html[data-font="large"] .formactions>.btn.wide,html[data-font="large"] details.acc>summary,html[data-font="large"] .row small,html[data-font="large"] .field>span,html[data-font="large"] .switch-state,html[data-font="large"] .toast.undo-toast button,html[data-font="large"] .timeline-time,html[data-font="large"] .timeline-sub,html[data-font="large"] .record-cal .dow,html[data-font="large"] .timeline-nav .btn,html[data-font="large"] .timeline-nav-title small,html[data-font="large"] .saved-mark,html[data-font="large"] .app-tile small,html[data-font="large"] .mm-row .mm-meta,html[data-font="large"] .menudetail-close .btn,html[data-font="large"] .edit-sheet,html[data-font="large"] .set-group,html[data-font="large"] .drawer-badge{font-size:18px}
 
 /* v10.28.148: どのページからでも送れるフィードバック */
 
@@ -1501,8 +1338,8 @@ html[data-font="large"] .sub,html[data-font="large"] .btn.small,html[data-font="
 .mm-editor{display:flex;flex-direction:column}
 .mm-editor>.mm-editor-head{order:1}
 .mm-editor>.mm-tools,.mm-editor>.mm-locked{order:2}
-.mm-editor>.mm-rtbar{order:3}
-.mm-editor>.mm-rich,.mm-editor>.mm-item,.mm-editor>.mm-imgbox{order:4}
+.formactions .btn.danger.full,html[data-hand=right] .formactions .btn.danger.full,.mm-editor>.mm-rtbar{order:3}
+.formactions .btn.wide.full,.mm-editor>.mm-rich,.mm-editor>.mm-item,.mm-editor>.mm-imgbox{order:4}
 .mm-editor>.chips{order:5}
 .mm-editor>.mm-duebox{order:6}
 .mm-editor>.mm-urlbox{order:7}
@@ -1519,7 +1356,7 @@ html[data-font="large"] .sub,html[data-font="large"] .btn.small,html[data-font="
 /* v10.28.156: 送信保留ページ */
 
 /* v10.28.160: 実質あと使える額だけ大きく */
-details.acc.usable-acc .usable-amount{font-size:32px}
+details.acc.usable-acc .usable-amount{flex:none;font-weight:700;white-space:nowrap;font-size:32px}
 details.acc.usable-acc .usable-label{font-size:20px;font-weight:700}
 
 /* v10.28.194: 全画面のボタン・余白・改行を統一 */
@@ -1528,7 +1365,6 @@ details.acc.usable-acc .usable-label{font-size:20px;font-weight:700}
 .btns>.btn{min-width:0}
 .formactions{flex-wrap:wrap;align-items:stretch;}
 .formactions>.btn{min-width:0;white-space:normal}
-.card>p.muted:last-child{margin-bottom:0}
 
 /* v10.28.198: 家計簿の選択ボタンと長いカテゴリ名を統一 */
 .finform .fin-type .chip,.fin-type .chip{ text-align:center; justify-content:center; padding-left:8px; padding-right:8px; white-space:normal; overflow-wrap:anywhere; line-height:1.3; min-height:48px; }
@@ -1538,7 +1374,6 @@ details.acc.usable-acc .usable-label{font-size:20px;font-weight:700}
 .fin-full>.card>.formactions{margin-top:14px}
 /* v10.28.199: 残高不足の警告を残高カードより前面に出し、閉じるボタンが必ず押せるようにする */
 .balancefix{position:relative;z-index:8}
-.app-sheet.fin-full:has(.balancefix) .fin-balance{position:static}
 /* v10.28.199: アプリページのタイルを小さくし、アイコンの横にタイトルを置いて1行減らす */
 .app-tiles{gap:8px}
 .app-tiles .app-tile{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;row-gap:1px;align-items:center;padding:10px 12px;min-height:0;border-radius:16px}
@@ -1547,7 +1382,7 @@ details.acc.usable-acc .usable-label{font-size:20px;font-weight:700}
 .app-tiles .app-tile small{grid-column:1/-1;grid-row:2;margin:0;font-size:16px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* v10.28.201: インサイトの4つのボックスの文字を見やすく */
 .quick-tile{padding:12px 12px}
-.quick-tile b{font-size:16px;line-height:1.35}
+.quick-tile b{display:block;margin-bottom:4px;font-size:16px;line-height:1.35}
 .quick-tile small{color:var(--ink);opacity:.85;font-size:16px;line-height:1.4}
 /* v10.28.201: 簡易家計簿 */
 .budrow{display:flex;align-items:center;gap:6px;margin:5px 0}
@@ -1562,8 +1397,7 @@ details.acc.usable-acc .usable-label{font-size:20px;font-weight:700}
 .heso-day{margin:14px 2px 2px;color:var(--ios-sub);font-weight:600}
 .heso-day:first-of-type{margin-top:4px}
 .heso-list .heso-row{gap:8px;padding:8px 2px;min-height:52px;text-align:left}
-.heso-list .heso-row::after{left:2px}
-.heso-list .heso-row .grow small{margin-top:0}
+.debit-row::after,.heso-list .heso-row::after{left:2px}
 .heso-detail{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px 12px;color:var(--ios-sub)}
 .heso-del-link{flex:none;min-height:44px;padding:6px 4px;border:0;background:none;color:var(--ios-red);font-weight:600;cursor:pointer}
 .heso-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.heso-cell{background:var(--ios-fill);border-radius:12px;padding:8px 6px;text-align:center;min-width:0}.heso-cell small{display:block;color:var(--ios-sub)}.heso-cell b{display:block;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.heso-meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-variant-numeric:tabular-nums}.heso-rank{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.heso-rank span{background:var(--ios-fill);border-radius:999px;padding:4px 10px;font-variant-numeric:tabular-nums}
@@ -1578,21 +1412,19 @@ details.acc.usable-acc .usable-label{font-size:20px;font-weight:700}
 .heso-tiles{display:grid;grid-template-columns:1fr;gap:8px}
 .heso-tile{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;background:var(--ios-fill);border:0;border-radius:14px;padding:10px 14px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;min-width:0;box-sizing:border-box}
 .heso-tile-main{min-width:0;text-align:left}
-.heso-tile:active{opacity:.55}
 .heso-tile b{display:block;overflow-wrap:anywhere;line-height:1.3}
 .heso-tile .heso-tile-amt{flex:none;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .heso-tile small{display:block;color:var(--ios-sub);margin-top:2px;overflow-wrap:anywhere}
 .heso-more{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;margin-top:10px;padding:10px 2px 2px;border:0;border-top:1px solid var(--ios-line);background:none;color:var(--ios-blue);font-weight:600;cursor:pointer;text-align:left}
-.heso-more:active{opacity:.55}
 .heso-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .heso-balbox{min-width:0;display:flex;align-items:baseline;gap:10px;flex-wrap:nowrap;white-space:nowrap}body.heso-fixed-screen .budget-card{padding:10px 12px;margin-bottom:8px}
 .heso-bal-actions{display:flex;gap:8px;flex:none}
 .heso-bal-btn{min-height:44px;padding:6px 12px;border:0;border-radius:999px;background:var(--ios-fill);color:var(--ios-blue);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
-.heso-bal-btn:active{opacity:.55}
+.row.schedline2.done .schedtap2,.heso-tile:active,.heso-more:active,.heso-bal-btn:active{opacity:.55}
 .heso-reset-btn{color:var(--ios-sub)}
 .heso-add-pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .heso-add-pills>.chip{width:100%;min-width:0;min-height:48px;padding:6px 2px;border-radius:999px;background:var(--ios-fill);color:var(--ios-blue);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;box-sizing:border-box}
-.heso-add-pills>.chip::before,.heso-add-pills>.chip.on::before{content:""}
+details.acc[open]>summary::before,.scrollrow .chip.on::before,.minrow .chip.on::before,.scrollrow .chip::before,.minrow .chip::before,.heso-add-pills>.chip::before,.heso-add-pills>.chip.on::before{content:""}
 .heso-add-pills>.chip.on{background:var(--ios-blue);color:var(--ios-card);outline-offset:-2px}
 .heso-add-confirm{margin-top:10px}
 .heso-add-btn{display:block;width:100%;min-height:52px;border-radius:14px;font-weight:700;padding:10px 16px;background:var(--ios-fill);color:var(--ios-blue);box-shadow:inset 0 0 0 1px var(--ios-line);text-align:center;font-variant-numeric:tabular-nums;box-sizing:border-box}
@@ -1602,23 +1434,21 @@ details.acc.usable-acc .usable-label{font-size:20px;font-weight:700}
 .swipe-wrap{--swipe-w:164px;display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:100%;min-width:0;overflow:hidden;border-radius:14px;box-sizing:border-box}
 .swipe-actions{grid-area:1/1;justify-self:end;align-self:stretch;width:var(--swipe-w);display:flex;align-items:stretch;gap:6px;padding:4px;box-sizing:border-box;visibility:hidden;opacity:0;transform:translateX(24px) scale(.92);transition:opacity .25s,transform .3s cubic-bezier(.22,1,.36,1)}.swipe-wrap:has(.swipe-open) .swipe-actions{visibility:visible;opacity:1;transform:none}
 .swipe-act{flex:1 1 0;width:auto;min-width:0;min-height:44px;align-self:stretch;border:0;border-radius:14px;color:var(--pal-ffffff);font:inherit;font-size:16px;font-weight:700;cursor:pointer;white-space:nowrap}
-.swipe-act.gray{background:var(--pal-636366)}.swipe-act.red{background:var(--pal-d70015)}
+html[data-theme=dark] .seg button.on,.swipe-act.gray{background:var(--pal-636366)}.swipe-act.red{background:var(--pal-d70015)}
 .swipe-front{grid-area:1/1;justify-self:start;position:relative;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;transition:width .3s cubic-bezier(.22,1,.36,1),margin-right .3s cubic-bezier(.22,1,.36,1);background:var(--bg);touch-action:pan-y}
 .swipe-wrap .swipe-front.swipe-open{transform:none;width:calc(100% - var(--swipe-w));margin-right:var(--swipe-w)}
 .swipe-front .grow,.swipe-front .mm-main,.swipe-front .mm-name,.swipe-front .schedtap2,.swipe-front .mm2-main,.swipe-front .mm2-text{flex:1 1 auto;min-width:0;overflow:hidden}
 .swipe-front .grow b,.swipe-front .grow small,.swipe-front .mm-name,.swipe-front .mm-meta,.swipe-front .schedtap2 b,.swipe-front .schedtap2 .duesmall{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.swipe-front .chev,.swipe-front .mm-chev,.swipe-front .mm2-chev,.swipe-front .mm2-folder-count,.swipe-front .mm2-row-side,.swipe-front .sched-delbtn,.swipe-front .trash-check,.swipe-front .schedcheck,.swipe-front .mm-ico,.swipe-front .mm2-type-icon,.swipe-front .btn{flex:none}
-.heso-list .swipe-front,.schedline2.swipe-front,.rowtap.swipe-front,.mealband.swipe-front{background:var(--surface)}.food-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px}.food-tab{flex:none;min-height:44px;padding:8px 16px;border:0;border-radius:999px;background:var(--ios-fill);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}.food-tab.on{background:var(--pal-0062cc);color:var(--pal-ffffff)}.food-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:2px 0 180px}.food-card{min-height:92px;border:0;border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;padding:10px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 1px 0 var(--line)}.food-card:active{transform:scale(.97)}.food-card b{font-size:16px;line-height:1.25;text-wrap:balance;overflow-wrap:anywhere}.food-card small{color:var(--sub)}.food-qty{align-self:flex-end;font-size:28px;font-weight:800;color:var(--ios-red);line-height:1}.meal-confirm-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}.meal-confirm-row .qty{display:flex;align-items:center;gap:8px;flex:none}.meal-confirm-row .qty button{width:44px;height:44px;min-width:44px;min-height:44px;max-width:44px;max-height:44px;padding:0;flex:none;border-radius:50%;background:var(--bg);color:var(--blue);box-shadow:none;font-size:20px}.meal-confirm-row .qty b{min-width:24px;text-align:center}.meal-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.meal-confirm-actions .btn{width:100%;min-height:52px}
-body.heso-fixed-screen{overflow:hidden;height:100dvh}
+.heso-list .swipe-front,.schedline2.swipe-front,.rowtap.swipe-front,.mealband.swipe-front{background:var(--surface)}.food-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px}.food-tab{flex:none;min-height:44px;padding:8px 16px;border:0;border-radius:999px;background:var(--ios-fill);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}.food-tab.on{background:var(--pal-0062cc);color:var(--pal-ffffff)}.food-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:2px 0 180px}.food-card{min-height:92px;border:0;border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;padding:10px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 1px 0 var(--line)}.food-card b{font-size:16px;line-height:1.25;text-wrap:balance;overflow-wrap:anywhere}.food-qty{align-self:flex-end;font-size:28px;font-weight:800;color:var(--ios-red);line-height:1}.meal-confirm-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}.meal-confirm-row .qty{display:flex;align-items:center;gap:8px;flex:none}.meal-confirm-row .qty button{width:44px;height:44px;min-width:44px;min-height:44px;max-width:44px;max-height:44px;padding:0;flex:none;border-radius:50%;background:var(--bg);color:var(--blue);box-shadow:none;font-size:20px}.meal-confirm-row .qty b{min-width:24px;text-align:center}.meal-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.meal-confirm-actions .btn{width:100%;min-height:52px}
+body.memo-fixed-screen,body.heso-fixed-screen{overflow:hidden;height:100dvh}
 body.heso-fixed-screen .page{height:100dvh;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;padding:10px 16px calc(84px + env(safe-area-inset-bottom))}
-body.heso-fixed-screen .page>*{flex:none}
+.swipe-front .chev,.swipe-front .mm-chev,.swipe-front .mm2-chev,.swipe-front .mm2-folder-count,.swipe-front .mm2-row-side,.swipe-front .sched-delbtn,.swipe-front .trash-check,.swipe-front .schedcheck,.swipe-front .mm-ico,.swipe-front .mm2-type-icon,.swipe-front .btn,body.heso-fixed-screen .page>*{flex:none}
 body.heso-fixed-screen .heso-form{flex:none;overflow:visible}
 body.heso-fixed-screen .heso-quick{flex:1 1 auto;min-height:0;overflow-y:auto;margin-bottom:0;-webkit-overflow-scrolling:touch}
 .app-sheet.heso-sheet{background:var(--surface);opacity:1}
 
 .heso-tabs button{min-height:44px;padding:4px 2px}
 .heso-pick-field{width:100%;border:0;background:transparent;font:inherit;color:inherit;cursor:pointer;text-align:left;box-sizing:border-box}
-.heso-pick-field:active{opacity:.55}
 .heso-pick-val{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
 .heso-pick-val.is-empty{color:var(--ink);font-weight:700;text-align:right}
 .heso-pick-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
@@ -1629,7 +1459,7 @@ body.heso-fixed-screen .heso-quick{flex:1 1 auto;min-height:0;overflow-y:auto;ma
 .heso-pick-list{background:var(--ios-fill);border-radius:14px;overflow:hidden;margin-top:8px}
 .heso-pick-row{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 14px;border:0;background:transparent;font:inherit;color:inherit;cursor:pointer;text-align:left;box-sizing:border-box}
 .heso-pick-row+.heso-pick-row,.heso-pick-editrow+.heso-pick-editrow{box-shadow:inset 0 1px 0 var(--ios-line)}
-.heso-pick-row:active{opacity:.55}
+.heso-pick-field:active,.heso-pick-row:active{opacity:.55}
 .heso-pick-check{flex:none;width:24px;color:var(--ios-blue);font-weight:700;text-align:center}
 .heso-pick-editrow{display:flex;align-items:center;gap:6px;padding:6px 10px}
 .heso-pick-editrow input{flex:1;min-width:0;min-height:44px;padding:6px 10px;border:0;border-radius:10px;background:var(--ios-card);color:inherit;font:inherit;box-sizing:border-box}
@@ -1637,13 +1467,14 @@ body.heso-fixed-screen .heso-quick{flex:1 1 auto;min-height:0;overflow-y:auto;ma
 .heso-pick-del{color:var(--ios-red)}
 .heso-cal{margin-top:10px;padding-bottom:4px}.heso-cal .cal button:disabled{opacity:.35;cursor:default}.heso-cal .cal-nav{display:flex;align-items:center;gap:8px;margin-bottom:6px}.heso-cal .cal-nav-btn{flex:none;min-height:44px;padding:4px 12px;border:0;border-radius:12px;background:var(--ios-fill);color:var(--ios-blue);font:inherit;font-size:16px;font-weight:600;cursor:pointer;white-space:nowrap}.heso-cal .cal{gap:2px}.heso-cal .cal button{aspect-ratio:auto;height:44px;min-height:44px;padding:0}
 .mm-overlay,.fullscreen-panel{z-index:80}
-.mm-sheet .mm-editor-actions{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:5}.catbtn.mealcard{min-height:64px}.fab{pointer-events:auto;position:relative;z-index:66}
+.mm-sheet .mm-editor-actions{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:5}.catbtn.mealcard{min-height:64px}.fab{bottom:calc(104px + env(safe-area-inset-bottom));pointer-events:auto;position:relative;z-index:66}
 .app-sheet{z-index:90!important;background:var(--surface)!important;color:var(--ink);opacity:1;visibility:visible}
 .acc ul{line-height:1.7;margin:0;padding:0}.acc li{word-break:keep-all;overflow-wrap:anywhere;background:var(--surface);border-radius:12px;list-style:none;white-space:pre-line;border-bottom:1px solid var(--border);margin:0;padding:2px 12px;line-height:1.35}
 
 /* v10.29.0: iPhone標準アプリ風デザイン統一（最終レイヤー）
    トークン集約。important指定は追加しない。影はFAB・モーダル・トーストのみ。 */
-:root{
+:root{--pal-000000:#000000;--pal-111111:#000000;--pal-1c1c1e:#1c1c1e;--pal-2c2c2e:#1c1c1e;--pal-34c759:#30d158;--pal-3a3428:#1c1c1e;--pal-8a6d2f:#8a6d2f;--pal-e5e5ea:#eef3fb;--pal-e8b34b:#d3ae4e;--pal-e8c15a:#d3ae4e;--pal-f0d9a0:#d8d0bf;--pal-ff9500:#ff9500;--pal-ffffff:#ffffff;--pal-0062cc:#004c99;--pal-0a84ff:#0062cc;--pal-30d158:#30d158;--pal-38383a:#374151;--pal-5a5a5e:#374151;--pal-636366:#374151;--pal-664d03:#664d03;--pal-409cff:#38bdf8;--pal-98989f:#8a99b0;--pal-b07a1e:#8a6d2f;--pal-dc2626:#b42318;--pal-f2f2f7:#f2f2f7;--pal-d70015:#d70015;--pal-ff6961:#ff6961;--pal-d3e0ee:#d3e0ee;--pal-5b6b82:#5b6b82;--cat-red:#c05a55;--cat-orange:#ff9500;--cat-gold:#d3ae4e;--cat-yellow:#e8c15a;--cat-green:#3da97c;--cat-teal:#3d9dbd;--cat-blue:#3d9dbd;--cat-purple:#8a76d6;--cat-pink:#d97bb5;--cat-gray:#8a99b0;--red-d:#c05a55;--blue-d:#004c99;--yellow:#d3ae4e;--yellow-d:#d3ae4e;--ok:#0f766e;--warn:var(--pal-e8c15a);--err:var(--pal-d70015);--tint-blue:#eef3fb;--tint-warm:#eef3fb;--fs-body:16px;--panel:color-mix(in srgb,var(--surface) 88%,transparent);--cursor:var(--cat-teal);--r:18px;--r-input:13px;--bar-h:14px;
+ --faint:#5b6b82;--line-soft:color-mix(in srgb,var(--line) 60%,transparent);--gap:12px;--pad:15px;
 
  --radius-button:11px;
  --radius-card:16px;
@@ -1660,22 +1491,20 @@ html[data-theme="dark"]{
  --header-home-fill:rgba(174,174,178,.12);
 }
 @media(prefers-color-scheme:dark){
- :root{--header-home-ring:rgba(174,174,178,.5);--header-home-fill:rgba(174,174,178,.12)}
+ :root{--red-d:var(--cat-red);--blue-d:var(--pal-409cff);--yellow:var(--pal-e8c15a);--yellow-d:var(--pal-e8b34b);--ok:var(--pal-34c759);--warn:var(--pal-e8c15a);--err:var(--pal-ff6961);--panel:color-mix(in srgb,var(--surface) 90%,transparent);--cursor:var(--pal-409cff);--faint:var(--pal-98989f);--tint-blue:var(--pal-111111);--tint-warm:var(--pal-3a3428);--header-home-ring:rgba(174,174,178,.5);--header-home-fill:rgba(174,174,178,.12)}
 }
-body{font-family:var(--font)}
 /* カード・シート類の角丸を16pxへ、影を外し境界線で区切る */
 .card,details.acc,.mm-list,.mm-editor,.homelink,.catbtn,.app-tile,.quick-tile,.setcard{
  border-radius:var(--radius-card);box-shadow:none;
 }
 .card.accent,.card.red,.card.yellow{border-left:var(--border-width) solid var(--line)}
 /* ボタン・入力欄 */
-.btn:active{filter:brightness(.96)}
 .chip{touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:pointer;max-width:100%;padding:6px 13px;font-weight:600;box-shadow:none}
-.chip:active{transform:scale(.97)}
+.food-card:active,.chip:active{transform:scale(.97)}
 input[type=text],input[type=number],input[type=date],textarea,select{border-radius:var(--radius-button)}
 /* 見出し: 色付き縦線を外し、階層で見せる */
 .h2{border-left:0;padding-left:0}
-.group-label,.menu-label{color:var(--sub)}
+.food-card small,.group-label,.menu-label{color:var(--sub)}
 /* 影は浮遊要素だけ */
 
 .mm-sheet,.app-sheet{box-shadow:0 -8px 28px rgba(0,0,0,.18)}
@@ -1701,7 +1530,7 @@ input[type=text],input[type=number],input[type=date],textarea,select{border-radi
  box-shadow:inset 0 1px 3px rgba(0,0,0,.14),inset 0 0 0 3px rgba(255,255,255,.35),0 0 0 3px var(--header-home-fill),0 0 0 5px color-mix(in srgb,var(--header-home-ring) 55%,transparent);
 }
 .nav .home-circle-btn{flex:1;width:auto;}
-.nav .home-circle-btn:only-child{margin-bottom:0}
+.card>p.muted:last-child,.nav .home-circle-btn:only-child{margin-bottom:0}
 .nav .home-circle-ring{pointer-events:none;width:56px;height:56px;border-width:3px;box-shadow:inset 0 1px 2px rgba(0,0,0,.08),inset 0 0 0 4px rgba(255,255,255,.35),0 0 0 4px var(--header-home-fill),0 0 0 6px color-mix(in srgb,var(--header-home-ring) 35%,transparent)}
 .nav .home-circle-btn:active{transform:none}
 .nav .home-circle-btn:active .home-circle-ring{pointer-events:none;border-width:4px;box-shadow:inset 0 1px 3px rgba(0,0,0,.14),inset 0 0 0 4px rgba(255,255,255,.35),0 0 0 4px var(--header-home-fill),0 0 0 7px color-mix(in srgb,var(--header-home-ring) 55%,transparent)}
@@ -1710,14 +1539,12 @@ html.full-sheet-open .nav .home-circle-btn{visibility:hidden;pointer-events:none
 /* ◯タップ時の波紋: 指で隠れても分かるよう外側へ広がって消える（約0.35秒） */
 .home-ripple{position:fixed;z-index:600;pointer-events:none;border-radius:var(--radius-pill);border:3px solid var(--header-home-ring);box-sizing:border-box;transform:translate(-50%,-50%) scale(.55);opacity:.75;animation:home-ripple .35s ease-out forwards}
 @keyframes home-ripple{to{transform:translate(-50%,-50%) scale(1.9);opacity:0}}
-.apphead .menubtn,.apphead .setbtn,.apphead .backbtn{min-width:44px;min-height:44px}
 /* ◯追加で狭くなるヘッダーは、タイトル側を詰めて3ボタンの押しやすさを優先する */
 .apphead-row{gap:4px}
 
 /* タップ領域の底上げ（見た目は変えず、操作領域だけ広げる） */
-.helpbtn{position:relative}
 .helpbtn::after{content:"";position:absolute;inset:-8px;border-radius:var(--radius-pill)}
-.mm-menu-btn{min-width:44px;min-height:44px}
+.apphead .menubtn,.apphead .setbtn,.apphead .backbtn,.mm-menu-btn{min-width:44px;min-height:44px}
 .starbtn{padding:8px 3px}
 .mm-sheet .starbtn{flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:0}
 .qty button{width:44px;height:44px;min-width:44px;min-height:44px;max-width:44px;max-height:44px;padding:0;flex:none}
@@ -1736,7 +1563,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue);outl
 .home-app{border:0;background:none;padding:4px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;-webkit-tap-highlight-color:transparent}
 .home-app:active{transform:scale(.95);filter:brightness(.96)}
 .home-app-ico{position:relative;display:grid;place-items:center;}
-.home-app.size-1x2{grid-column:span 2}.home-app.size-2x2{grid-column:span 2;grid-row:span 2}.home-app.wide-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:10px;align-items:flex-start;text-align:left}.home-app.wide-card .home-app-label{font-size:16px}.home-app-info{font-size:16px;color:var(--sub)}
+.home-app.size-1x2{grid-column:span 2}.home-app.size-2x2{grid-column:span 2;grid-row:span 2}.home-app.wide-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:10px;align-items:flex-start;text-align:left}.home-app-info{font-size:16px;color:var(--sub)}
 .home-app-label{font-weight:700;color:var(--ink);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.4px}
 
 /* 下部ナビ4項目のバランス */
@@ -1759,7 +1586,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue);outl
 
 .audit-result{max-height:92vh;line-height:1.35}
 
-.helpbtn{aspect-ratio:1/1;flex:0 0 44px}
+.helpbtn{position:relative;aspect-ratio:1/1;flex:0 0 44px}
 
 /* v932整理候補5: 完全同一の規則はcss/screens.css側に残し、こちらは削除 */
 
@@ -1769,4 +1596,3 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue);outl
 button.row{font:inherit;}
 button.timeline-item{display:block;width:100%;background:none;border:0;border-bottom:1px solid var(--line-soft,var(--line));font:inherit;color:inherit;text-align:left;cursor:pointer}
 .timeline-sub{display:block}
-.vault-item-head{cursor:pointer}

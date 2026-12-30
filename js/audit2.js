@@ -234,7 +234,7 @@ function auditStaticCheck(text){
  const __fixedOk=__cssFlat.includes("body.memo-list-fixed{overflow:hidden")
   &&__cssFlat.includes(".mm2-scroll{flex:1;min-height:0;overflow-y:auto")
   &&__cssFlat.includes(".mm2-foot{display:flex;align-items:center;gap:10px;padding-top:8px")
-  &&__cssFlat.includes(".mm2-nav{position:static;background:var(--surface);color:var(--ink)}");
+  &&__cssFlat.includes(".mm2-nav{position:static;color:var(--ink)}")&&__cssFlat.includes(".mm2-nav{background:var(--surface);border:none");
  if(!__fixedOk)
   fails.push("メモ帳 下部タブ重なり判定: 一枚固定（body固定・一覧スクロール・フッター固定）の指定が欠けている");
  if(!text.includes("function mmTrashNotes()")||!text.includes("mm2-edit-foot")||!text.includes("rowSwipePointerDown")||!__cssFlat.includes(".mm-overlay{background:rgba(0,0,0,.28)"))
@@ -298,9 +298,9 @@ function auditStaticCheck(text){
   fails.push("メモ帳 v838判定: 分類が本文下にくっついている／…メニューのカード群でない作り");
  if(typeof window!=="undefined"&&window.__arrangeLabText&&(window.__arrangeLabText.includes('id='+'"badge"')||window.__arrangeLabText.includes('render'+'Badge')||!window.__arrangeLabText.includes('id='+'"seg"')||!window.__arrangeLabText.includes('対象ページ')))
   fails.push("arrange-lab v839判定: 対象ページカード下に要約テキストが残っている作り");
- if(!__cssFlat.includes(".swipe-wrap{--swipe-w:164px;display:grid;grid-template-columns:minmax(0,1fr)")||!__cssFlat.includes(".swipe-front.swipe-open{transform:none;width:calc(100%-var(--swipe-w));margin-right:var(--swipe-w)}")||!__cssFlat.includes(".mm2-swipe{--swipe-w:84px}")||!text.includes("function rowSwipeApply(")||!text.includes("function rowSwipeReset(")||!text.includes("function rowSwipeCloseOthers(")||!text.includes("__swipeScrollClose")||!text.includes('data-swipe-w="84"'))
+ if(!__cssFlat.includes(".swipe-wrap{--swipe-w:164px;display:grid;grid-template-columns:minmax(0,1fr)")||!__cssFlat.includes(".swipe-front.swipe-open{transform:none;width:calc(100%-var(--swipe-w));margin-right:var(--swipe-w)}")||!__cssFlat.includes(".mm2-swipe{--swipe-w:84px;overflow:hidden;min-width:0}")||!text.includes("function rowSwipeApply(")||!text.includes("function rowSwipeReset(")||!text.includes("function rowSwipeCloseOthers(")||!text.includes("__swipeScrollClose")||!text.includes('data-swipe-w="84"'))
   fails.push("スワイプ v840判定: 共通スワイプ行（縮む・省略・一体化・解除で戻る）の指定が欠けている");
- if(!text.includes("mm2-overlay-open")||!text.includes("function mmToolBlocked(")||!text.includes("mmToolBlocked()")||!__cssFlat.includes(".mm2-edit.mm-overlay{z-index:400;pointer-events:auto}")||!__cssFlat.includes(".mm2-edit.mm2-overlay-open.mm-tool-slot"))
+ if(!text.includes("mm2-overlay-open")||!text.includes("function mmToolBlocked(")||!text.includes("mmToolBlocked()")||!__cssFlat.includes(".mm2-edit.mm-overlay{left:0;right:0;transform:none;z-index:400;pointer-events:auto}")||!__cssFlat.includes(".mm2-edit.mm2-overlay-open.mm-tool-slot"))
   fails.push("メモ帳 v841判定: 詳細表示中に裏のツールボタンへタップが通る作り");
  if(!text.includes("function mmPinAccordionHTML(")||!text.includes("function mmSelectPageHTML(")||text.includes("function mmSetView"+"Mode(")||text.includes("function quickAdd"+"Layout(")||__memoSeg.includes("mm2-view-"+"icon")||__memoSeg.includes("グリ"+"ッド表示")||__memoSeg.includes("MY LIFE全体の設定")||!text.includes("選択（リスト）")||!text.includes("if(ui.mmSelect)return mmSelectPageHTML()")||__cssFlat.includes(".mm2-"+"grid")||!__cssFlat.includes(".mm2-pin-toggle{display:flex"))
   fails.push("メモ帳 v842判定: グリッドが残っている／設定整理・ピン留めアコーディオン・選ぶ統合（リスト式）の指定が欠けている");
