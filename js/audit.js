@@ -12,6 +12,7 @@ function auditHTML(){
  +(ui.auditLevels?('<h3 class="h3">今すぐ直す '+(ui.auditLevels.filter(x=>x.lv>=5).length)+'件／後回しでいい '+(ui.auditLevels.filter(x=>x.lv<=3).length)+'件</h3>'+ui.auditLevels.slice(0,5).map(x=>'<p class="audit-line"><span class="lv-badge lv'+x.lv+'">Lv.'+x.lv+'</span> '+esc(x.text)+'<br><small>'+esc(x.fix)+'</small></p>').join('')):'')+(_sum?('<h3 class="h3">結果の要約（コピー前）</h3><p>'+esc(_sum.at)+'／'+esc(_sum.version)+'／全文'+_sum.chars+'文字</p><p>FAIL合計'+_sum.fail+'件／警告'+_sum.warn+'件／注記'+(_sum.note||0)+'件／前回との差分：'+(_sum.prevFail==null?'前回なし':('FAIL '+_sum.prevFail+'→'+_sum.fail+'（'+(_sum.diff>0?'+':'')+_sum.diff+'）'))+'</p><div><button type="button" class="btn u-mt8" '+_dis+' onclick="auditFilterSet(\'all\')">全部</button> <button type="button" class="btn u-mt8" '+_dis+' onclick="auditFilterSet(\'fail\')">FAILのみ</button></div>'+_sum.lines.filter(x=>_flt!=='fail'||x.kind==='fail').map(x=>'<p class="audit-line '+x.kind+'">'+(x.kind==='fail'?'FAIL ':x.kind==='warn'?'警告 ':'合格 ')+esc(x.text)+'</p>').join('')+(_flt==='fail'&&!_sum.lines.some(x=>x.kind==='fail')?'<p class="audit-line pass">FAILはありません</p>':'')):'')
  +'<button type="button" class="btn full u-mt8" '+_dis+' onclick="copyLastAudit()">結果コピー</button></div>';
  h+=auditEvidenceHTML();
+ h+=morningAuditHTML();
  h+='<details class="acc"><summary>ルール・監査条件の一覧（畳んであります）</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyAll()">詳しい検査をコピーしてモコに投げる</button>'+AUDIT_ADVICE_CATS.map(c=>'<details class="acc"><summary>'+esc(c)+'</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\''+c+'\')">'+esc(c)+'をコピー</button><ul>'+auditAdviceItems(r).filter(x=>x.cat===c).map(x=>'<li>'+esc(x.text)+'</li>').join('')+'</ul></div></details>').join('')+'</div></details>';
  h+='<details class="acc"><summary>監査室の取説</summary><div class="inner"><ol><li>自動監査フル開始を押す</li><li>公開前ゲート判定を見る</li><li>結果コピーしてモコに投げる</li></ol></div></details>';
  return h;
@@ -304,6 +305,72 @@ function auditEvidenceHTML(){
  h+='<button type="button" class="btn full u-mt8" onclick="auditEvidenceCopyAll()">全件の要約をコピー</button></div>';
  return h;
 }
+
+
+/* 朝監査管理（v934）: 既定OFF。ONの時だけ、設定時刻を過ぎて
+   その日まだ実行していなければ、アプリ表示中に監査フルを1回実行する。
+   自動修復はしない（結果は監査証拠に残るだけ）。 */
+function morningAuditRead(){
+ const def={enabled:false,time:"07:00",lastRunDate:"",lastRunAt:""};
+ try{const o=JSON.parse(localStorage.getItem(STORAGE_KEYS.morningAudit)||"null");
+  if(o&&typeof o==="object")return{enabled:o.enabled===true,
+   time:/^\d{2}:\d{2}$/.test(o.time||"")?o.time:def.time,
+   lastRunDate:typeof o.lastRunDate==="string"?o.lastRunDate:"",
+   lastRunAt:typeof o.lastRunAt==="string"?o.lastRunAt:""};
+ }catch(e){}
+ return def;
+}
+function morningAuditWrite(cfg){
+ try{localStorage.setItem(STORAGE_KEYS.morningAudit,JSON.stringify(cfg));return true}catch(e){return false}
+}
+function morningAuditSetEnabled(on){
+ const cfg=morningAuditRead();cfg.enabled=on===true;
+ if(!morningAuditWrite(cfg)){warnToast("朝監査の設定を保存できませんでした");render();return}
+ toast(cfg.enabled?"朝監査をONにしました":"朝監査をOFFにしました");render();
+}
+function morningAuditSetTime(v){
+ if(!/^\d{2}:\d{2}$/.test(v||"")){warnToast("時刻の形が正しくありません");render();return}
+ const cfg=morningAuditRead();cfg.time=v;
+ if(!morningAuditWrite(cfg)){warnToast("朝監査の設定を保存できませんでした");render();return}
+ toast("朝監査の時刻を"+v+"にしました");render();
+}
+function morningAuditDue(cfg,now){
+ if(!cfg||cfg.enabled!==true)return false;
+ const d=now||new Date();
+ const today=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+ if(cfg.lastRunDate===today)return false;
+ const hm=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+ return hm>=cfg.time;
+}
+function morningAuditCheck(){
+ const cfg=morningAuditRead();
+ if(!morningAuditDue(cfg))return false;
+ if(typeof ui!=="undefined"&&ui._auditRunning)return false;
+ if(typeof document!=="undefined"){
+  if(document.visibilityState==="hidden")return false;
+  if(document.querySelector(".app-sheet,.mm-overlay,.drawer-wrap.open"))return false;
+  const ae=document.activeElement;
+  if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName||""))return false;
+ }
+ if(typeof autoAuditCombined!=="function")return false;
+ const d=new Date();
+ cfg.lastRunDate=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+ cfg.lastRunAt=d.toISOString();
+ if(!morningAuditWrite(cfg))return false;
+ autoAuditCombined();
+ return true;
+}
+function morningAuditHTML(){
+ const cfg=morningAuditRead();
+ let h='<div class="card"><h2 class="h2">朝監査管理</h2>'
+  +'<p class="muted">既定はOFFです。ONにすると、設定時刻を過ぎてその日まだ実行していない時に、アプリ表示中に自動監査フルを1回実行します。自動修復はしません（結果は監査証拠に残ります）</p>'
+  +'<div class="switchrow"><span>朝監査</span><label class="switch"><input type="checkbox" '+(cfg.enabled?"checked":"")+' onchange="morningAuditSetEnabled(this.checked)" aria-label="朝監査のオンオフ"><span class="track"></span></label><span class="switch-state">'+(cfg.enabled?"ON":"OFF")+'</span></div>'
+  +'<div class="switchrow u-mt12"><span>実行時刻</span><input type="time" value="'+esc(cfg.time)+'" onchange="morningAuditSetTime(this.value)" aria-label="朝監査の実行時刻"></div>'
+  +'<p class="muted">状態：'+(cfg.enabled?("ON・毎日"+esc(cfg.time)+"以降に1回"):"OFF（実行しません）")
+  +'／前回実行：'+(cfg.lastRunAt?esc(cfg.lastRunAt.slice(0,16).replace("T"," ")):"未実施")+'</p></div>';
+ return h;
+}
+if(typeof window!=="undefined"&&window.setInterval){setInterval(()=>{try{morningAuditCheck()}catch(e){}},60000);setTimeout(()=>{try{morningAuditCheck()}catch(e){}},5000)}
 
 function auditStateRead(){try{const o=JSON.parse(localStorage.getItem(STORAGE_KEYS.auditState)||"null");return o&&typeof o==="object"?o:null}catch(e){return null}}
 function auditStateRecord(input){
@@ -2696,6 +2763,14 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['動的生成の除外判定',String(auditAnalyzeText).includes('is-')&&String(auditAnalyzeText).includes('className')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v933Checks)if(!__ok)fails.push('未使用CSS v933判定: '+__n+' が揃っていない作り');
+  /* v934判定: アプリ内朝監査管理（既定OFF・時刻・オンオフ・自動修復なし） */
+  const __v934Checks=[
+   ['朝監査の入口と中身',String(auditHTML).includes('morningAuditHTML()')&&String(morningAuditHTML).includes('朝監査管理')&&String(morningAuditHTML).includes('morningAuditSetEnabled')&&String(morningAuditHTML).includes('morningAuditSetTime')],
+   ['既定OFF',String(morningAuditRead).includes('enabled:false')&&String(morningAuditRead).includes('o.enabled===true')],
+   ['期限判定はON時のみ',morningAuditDue({enabled:false,time:'00:00',lastRunDate:''})===false&&morningAuditDue({enabled:true,time:'00:00',lastRunDate:''})===true],
+   ['自動修復なし',String(morningAuditCheck).includes('autoAuditCombined()')&&!String(morningAuditCheck).includes('save(')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v934Checks)if(!__ok)fails.push('朝監査 v934判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
