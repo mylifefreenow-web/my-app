@@ -412,7 +412,7 @@ function purgeSched(id){
 /* パスワード保管庫（予備用）。中身は暗号化して保存し、マスター入力なしで自動で開く。
    鍵材料は端末内だけに別保存し、記録データとバックアップには入れない。
    旧方式の暗号文は壊さず、開けた時点で新方式へ移行する。 */
-let _vaultKey=null,_vaultItems=null,_vaultCats=null,_vaultTags=null,_vaultFail=0,_vaultWaitUntil=0,_vaultAutoTried="",_vaultNeedsLegacy=false,_vaultDeviceMissing=false;
+let _vaultKey=null,_vaultItems=null,_vaultCats=null,_vaultTags=null,_vaultFail=0,_vaultWaitUntil=0,_vaultAutoTried="",_vaultNeedsLegacy=false,_vaultDeviceMissing=false,_vaultOpenFailed=false;
 const VAULT_DEFAULT_TAGS=[["一時的","#2E9E5B"],["古い","#8E8E93"],["よく使う","#007AFF"],["重要","#FF3B30"],["共有中","#FF9500"]];
 function vaultEnc(s){return encodeURIComponent(s).replace(/'/g,'%27')}
 const VAULT_CAT_ICONS={"すべて":["🗂","#8E8E93"],"銀行":["🏦","#007AFF"],"SNS":["💬","#AF52DE"],"ショッピング":["🛍","#FF9500"],"通信・電話":["📱","#30B0C7"],"飲食店・店舗":["🍽","#FF3B30"],"公共・行政":["🏛","#5856D6"],"サブスク・娯楽":["🎬","#FF2D55"],"カード・決済":["💳","#636366"],"その他":["🔖","#A2845E"]};
@@ -439,8 +439,8 @@ async function vaultSave(){
  data.vault={v:mode?2:(data.vault.v||1),...(mode?{mode}:{}),salt:data.vault.salt,iv:vaultB64(iv),cipher:vaultB64(cipher),masterSet:mode?false:!!data.vault.masterSet};
  return save();
 }
-async function vaultMigrateToDevice(){
- /* 開けた旧暗号文を、端末内だけの鍵材料で暗号化し直す。失敗したら旧暗号文へ戻す。 */
+async function vaultMigrateToDevice(legacyKey){
+ /* 開けた旧暗号文を、端末内だけの鍵材料で暗号化し直す。失敗したら旧暗号文と旧鍵へ戻す（鍵だけ新しい方式のまま残すと次の保存で開けなくなる）。 */
  const before=data.vault;
  const secret=vaultDeviceSecret(true);
  if(!secret)return false;
@@ -448,8 +448,8 @@ async function vaultMigrateToDevice(){
   _vaultKey=await vaultDerive(secret,vaultUnb64(before.salt));
   data.vault={v:2,mode:"device",salt:before.salt,masterSet:false};
   if(!await vaultSave())throw new Error("migrate-save");
-  _vaultNeedsLegacy=false;_vaultDeviceMissing=false;return true;
- }catch(e){data.vault=before;return false}
+  _vaultNeedsLegacy=false;_vaultDeviceMissing=false;_vaultOpenFailed=false;return true;
+ }catch(e){data.vault=before;_vaultKey=legacyKey||null;return false}
 }
 async function vaultUnlock(master){
  master=master||"";
@@ -465,7 +465,7 @@ async function vaultUnlock(master){
    _vaultItems=[];_vaultCats=[...VAULT_DEFAULT_CATS];_vaultTags=[];
    data.vault={v:2,mode:"device",salt:vaultB64(salt),masterSet:false};
    if(!await vaultSave()){_vaultKey=null;_vaultItems=null;_vaultCats=null;_vaultTags=null;data.vault=null;return false} /* 保存できていないのに開錠成功にしない */
-   _vaultFail=0;_vaultNeedsLegacy=false;_vaultDeviceMissing=false;return true;
+   _vaultFail=0;_vaultNeedsLegacy=false;_vaultDeviceMissing=false;_vaultOpenFailed=false;return true;
   }
   let plain=null,legacyOpened=false;
   if(data.vault.mode==="device"){
@@ -489,11 +489,12 @@ async function vaultUnlock(master){
   if(!Array.isArray(obj.items))throw new Error("vault-items"); /* v893: items欠落を空で上書きしない */
   _vaultItems=obj.items;_vaultCats=(Array.isArray(obj.cats)?obj.cats:[...VAULT_DEFAULT_CATS]).slice().sort((a,b)=>VAULT_DEFAULT_CATS.indexOf(a)-VAULT_DEFAULT_CATS.indexOf(b));
   _vaultTags=obj.tags||[];
-  _vaultFail=0;_vaultDeviceMissing=false;
-  if(legacyOpened)await vaultMigrateToDevice(); /* 移行できなくても開けた中身は使え、旧暗号文は残る */
+  _vaultFail=0;_vaultDeviceMissing=false;_vaultOpenFailed=false;
+  if(legacyOpened)await vaultMigrateToDevice(_vaultKey); /* 移行できなくても開けた中身は使え、旧暗号文は残る */
   return true;
  }catch(e){
   _vaultKey=null;
+  if(!master&&!_vaultNeedsLegacy&&!_vaultDeviceMissing)_vaultOpenFailed=true; /* v943: 開けない時は「開いています…」で止めず理由と再試行を出す */
   if(master){_vaultFail++;if(_vaultFail>=4)_vaultWaitUntil=Date.now()+Math.min(60000,(_vaultFail-3)*15000)}
   return false;
  }
@@ -505,7 +506,7 @@ function vaultAutoOpen(){
  _vaultAutoTried=sig;
  setTimeout(async()=>{const ok=await vaultUnlock();if(ok&&typeof tab!=="undefined"&&tab==="vault")render();else if(!ok&&typeof tab!=="undefined"&&tab==="vault")render()},0);
 }
-function vaultLock(){_vaultKey=null;_vaultItems=null;_vaultCats=null;_vaultTags=null;_vaultAutoTried="";ui.vaultOpen=null;ui.vaultEdit=null;ui.vaultPick=null;ui.vaultTab=null;ui.vaultTrash=false;ui.vaultFav=false;ui.vaultQ='';ui.vaultCatOpen=null;ui.vaultTagOpen=null;ui.vaultSelect=false;ui.vaultSel=null;ui.vaultCatEdit=false;ui.vaultTagEdit=false}
+function vaultLock(){_vaultOpenFailed=false;_vaultKey=null;_vaultItems=null;_vaultCats=null;_vaultTags=null;_vaultAutoTried="";ui.vaultOpen=null;ui.vaultEdit=null;ui.vaultPick=null;ui.vaultTab=null;ui.vaultTrash=false;ui.vaultFav=false;ui.vaultQ='';ui.vaultCatOpen=null;ui.vaultTagOpen=null;ui.vaultSelect=false;ui.vaultSel=null;ui.vaultCatEdit=false;ui.vaultTagEdit=false}
 function vaultGen(len,symbols){
  const chars="abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789"+(symbols?"!@#$%&*+-=?":"");
  const a=crypto.getRandomValues(new Uint32Array(len||16));
@@ -565,7 +566,7 @@ function vaultSettingsHTML(){
  const row=(icon,color,label,right,fn)=>'<button type="button" class="vault-pick-row" onclick="'+fn+'">'+vaultRowIconHTML(color,icon)+'<span class="grow"><b>'+label+'</b></span><span class="muted">'+right+'</span><span>›</span></button>';
  return '<div class="card vault-list-card"><div class="vault-head"><h2 class="h2">設定</h2></div>'
  +'<p class="muted"><b>セキュリティ</b></p><div class="vault-form-card">'
- +row("🔒","#3A3A3C","パスコードロック","オフ","vaultLock();render()")
+ +row("🔒","#3A3A3C","暗号化保存","入力なしで自動で開く","toast('保存は暗号化され、この端末では入力なしで自動で開きます')")
  +row("🪄","#5856D6","パスワード生成","","toast(\'追加画面の生成ボタンから作れるよ\')")
  +row("🗂","#A2845E","テンプレート","10個","ui.vaultPick=\'templates\';render()")
  +'</div><p class="muted"><b>クリップボード</b></p><div class="vault-form-card">'
@@ -609,6 +610,11 @@ function vaultHTML(){
    return '<div class="card"><h2 class="h2">パスワード</h2>'
     +'<p class="muted">この端末では自動で開けません。保存されている中身は消していません。元の端末で開いてください。</p>'
     +'<button type="button" class="btn primary full u-mt8" onclick="_vaultAutoTried=\'\';_vaultDeviceMissing=false;render()">もう一度試す</button></div>';
+  }
+  if(_vaultOpenFailed){
+   return '<div class="card"><h2 class="h2">パスワード</h2>'
+    +'<p class="muted">この端末では開けませんでした。保存されている中身は消していません。元の端末で開くか、もう一度試してください。</p>'
+    +'<button type="button" class="btn primary full u-mt8" onclick="_vaultAutoTried=\'\';_vaultOpenFailed=false;render()">もう一度試す</button></div>';
   }
   vaultAutoOpen();
   return '<div class="card"><h2 class="h2">パスワード</h2><p class="muted">開いています…</p></div>';

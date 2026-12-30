@@ -2832,6 +2832,13 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['バックアップへ鍵材料を出さない',!String(backupJSON).includes('vaultDeviceKey')&&String(backupJSON).includes('delete d.linkKey')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v942Checks)if(!__ok)fails.push('自動開錠 v942判定: '+__n+' が揃っていない作り');
+  /* v943判定: 開けない時に理由と再試行を出し、移行失敗で鍵を取り違えない */
+  const __v943Checks=[
+   ['開けない時は理由表示',String(vaultUnlock).includes('_vaultOpenFailed=true')&&String(vaultHTML).includes('開けませんでした')&&String(vaultHTML).includes('もう一度試す')],
+   ['移行失敗で旧鍵へ戻す',String(vaultMigrateToDevice).includes('_vaultKey=legacyKey')&&String(vaultUnlock).includes('vaultMigrateToDevice(_vaultKey)')],
+   ['設定表示が実態と合う',String(vaultSettingsHTML).includes('暗号化保存')&&String(vaultSettingsHTML).includes('入力なしで自動で開く')&&!String(vaultSettingsHTML).includes('パスコードロック')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v943Checks)if(!__ok)fails.push('暗号化続き v943判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
