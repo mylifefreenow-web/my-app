@@ -2512,6 +2512,13 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['印付きは本物へ保存不可',String(saveGuardReason).includes('__mylife_audit_test__')&&String(saveGuardReason).includes('監査用データ（識別印付き）')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v920Checks)if(!__ok)fails.push('監査分離 v920判定: '+__n+' が揃っていない作り');
+  /* v921判定: 工程3保存前検証と読み戻し（二段階保存） */
+  const __v921Checks=[
+   ['二段階保存',String(writeMainStorage).includes('-save-tmp')&&String(writeMainStorage).includes('一時保存の読み戻しが一致しない')&&String(writeMainStorage).includes('読み戻しの件数・世代が一致しない')],
+   ['失敗時は直前維持',String(writeMainStorage).includes('localStorage.setItem(KEY,existingRaw)')&&String(writeMainStorage).includes('removeItem(tmpKey)')],
+   ['保存前検証強化',String(saveGuardReason).includes('"debits"')&&String(saveGuardReason).includes('記録の世代番号が正しくない')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v921Checks)if(!__ok)fails.push('保存前検証 v921判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
