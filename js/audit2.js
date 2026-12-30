@@ -234,7 +234,7 @@ function auditStaticCheck(text){
  const __fixedOk=__cssFlat.includes("body.memo-list-fixed{overflow:hidden")
   &&__cssFlat.includes(".mm2-scroll{flex:1;min-height:0;overflow-y:auto")
   &&__cssFlat.includes(".mm2-foot{display:flex;align-items:center;gap:10px;padding-top:8px")
-  &&__cssFlat.includes(".mm2-nav{margin-top:0;position:static");
+  &&__cssFlat.includes(".mm2-nav{position:static;background:var(--surface);color:var(--ink)}");
  if(!__fixedOk)
   fails.push("メモ帳 下部タブ重なり判定: 一枚固定（body固定・一覧スクロール・フッター固定）の指定が欠けている");
  if(!text.includes("function mmTrashNotes()")||!text.includes("mm2-edit-foot")||!text.includes("rowSwipePointerDown")||!__cssFlat.includes(".mm-overlay{background:rgba(0,0,0,.28)"))
@@ -260,11 +260,11 @@ function auditStaticCheck(text){
  const __memoSeg=(text.match(/\/\* js\/memo\.js \*\/\n([\s\S]*?)(?=\n\/\* (?:css|js)\/|$)/)||[])[1]||"";
  if(__memoSeg&&(__memoSeg.includes("お気に入りはまだありません")||__memoSeg.includes("ショートカットを作成")||__memoSeg.includes("mmEditPrint")||!__memoSeg.includes("hideHead")||!__memoSeg.includes("mm2-overview-menu")||!__memoSeg.includes("function mmSettingsHTML(")||!__memoSeg.includes("環境設定")||!__memoSeg.includes("データ管理")||!__memoSeg.includes("h=favs.length")||!__memoSeg.includes("all.length?mmDateGroupedHTML(all)")))
   fails.push("メモ帳 v820/v821判定: お気に入り0件コメント・すべてのメモ／お気に入り見出し件数・概要右上三本線・フッター押し出し・ショートカット/印刷の指定が残っている");
- if(!__cssFlat.includes(".mm2-edit-menu-item{width:100%;min-height:52px;justify-content:flex-start;text-align:left}")||!text.includes("mm2-settings"))
+ if(!__cssFlat.includes(".mm2-edit-menu-item{width:100%;justify-content:flex-start;text-align:left}")||!text.includes("mm2-settings"))
   fails.push("メモ帳 v822判定: 専用設定ページ左揃えの指定が欠けている");
  if(!text.includes("function mmDraftFresh(")||!text.includes("mmDraftFresh(id,n)"))
   fails.push("メモ帳 v823判定: 古い下書きで原本を上書きしない指定が欠けている");
- if(!text.includes("MM_MAX_FOLDER_DEPTH=3")||!text.includes("フォルダは3階層までです。4階層目は作れません")||!text.includes("mmCrumbHTML(curId)")||!__cssFlat.includes(".mm2-row.mm2-has-color{background:color-mix")||!__cssFlat.includes("overflow-wrap:anywhere"))
+ if(!text.includes("MM_MAX_FOLDER_DEPTH=3")||!text.includes("フォルダは3階層までです。4階層目は作れません")||!text.includes("mmCrumbHTML(curId)")||!__cssFlat.includes(".mm2-row.mm2-has-color,.mm2-card.mm2-row.swipe-front.mm2-has-color{background:color-mix")||!__cssFlat.includes("overflow-wrap:anywhere"))
   fails.push("メモ帳 v824判定: 3階層制限・パンくず・検索経路・色背景の指定が欠けている");
  if(!text.includes("mm2-edit-fixed-title")||!__cssFlat.includes(".mm2-edit{top:0;")||!__cssFlat.includes(".mm2-edit-fixed-title{flex:none}"))
   fails.push("メモ帳 v825判定: 編集画面を上まで引き上げ・タイトル固定の指定が欠けている");
@@ -272,7 +272,7 @@ function auditStaticCheck(text){
   fails.push("メモ帳 v826判定: キーボードで編集画面をキーボード上まで縮める指定が欠けている");
  if(__memoSeg&&__memoSeg.includes("vault-link mm2-more"))
   fails.push("メモ帳 v827判定: フォルダ・メモ右端の…が残っている");
- if(!text.includes('{window.visualViewport.addEventListener("resize"')||!__cssFlat.includes("html.kb-open.mm2-edit-foot{display:none}")||!__cssFlat.includes(".mm-edit-scroll-region{flex:1;min-height:0;overflow-y:auto")||!__cssFlat.includes("html.kb-open.mm-edit-scroll-region{padding-bottom:calc(var(--kb-h,0px)+72px)")||!__cssFlat.includes("field-sizing:content")||__cssFlat.includes(".mm2-body-wrap{flex:1;min-height:180px")||!text.includes("function mmBodyGrow(")||!text.includes("mm-editor-scroll mm-edit-scroll-region")||!__cssFlat.includes("html.kb-open.mm2-edit.mm2-tools{position:fixed")||!text.includes("function mmToolbarHTML(")||!text.includes("mmToolAction")||!__cssFlat.includes(".mm-tool-row{display:flex"))
+ if(!text.includes('{window.visualViewport.addEventListener("resize"')||!__cssFlat.includes("html.kb-open.mm2-edit-foot,html.kb-openbody:has(.mm2-edit).nav,html.kb-openbody.memo-fixed-screen:has(.mm-editor).nav{display:none}")||!__cssFlat.includes(".mm-edit-scroll-region{flex:1;min-height:0;overflow-y:auto")||!__cssFlat.includes("html.kb-open.mm-edit-scroll-region{padding-bottom:calc(var(--kb-h,0px)+72px)")||!__cssFlat.includes("field-sizing:content")||__cssFlat.includes(".mm2-body-wrap{flex:1;min-height:180px")||!text.includes("function mmBodyGrow(")||!text.includes("mm-editor-scroll mm-edit-scroll-region")||!__cssFlat.includes("html.kb-open.mm2-edit.mm2-tools{position:fixed")||!text.includes("function mmToolbarHTML(")||!text.includes("mmToolAction")||!__cssFlat.includes(".mm-tool-row{display:flex"))
   fails.push("メモ帳 v829判定: 保存停止1行・タイトル下1スクロール・本文枠固定高なし・書式バー直上固定の指定が欠けている");
  if(!text.includes("mm2-popover-wrap")||!__cssFlat.includes(".mm2-popover-wrap{align-items:flex-start;justify-content:flex-end")||!__cssFlat.includes(".mm2-popover.mm2-color-row{flex-wrap:nowrap"))
   fails.push("メモ帳 v827判定: ポップオーバー指定が欠けている");
@@ -308,7 +308,7 @@ function auditStaticCheck(text){
   fails.push("メモ帳 v843判定: 選択フッター移動・自動保存OFF・フォルダ展開・書き溜めだけ表面の指定が欠けている");
  if(text.includes('["large2","かなり'+'大きい"]')||!text.includes('全てのメモ')||__memoSeg.includes('すべて'+"のメモ")||!__cssFlat.includes(".mm2-navbutton.on{background:transparent;color:var(--pal-0062cc);font-weight:400}")||!__cssFlat.includes("height:calc(100dvh/.93)")||!__cssFlat.includes("height:calc(100dvh/.86)")||__cssFlat.includes("zoom:1."+"08"))
   fails.push("メモ帳 v844判定: かなり大きい削除・フッター固定・楕円なし色だけ・全てのメモの指定が欠けている");
- if(!__cssFlat.includes(".mm2-menu.mm2-menu-delete{position:static;box-shadow:none}")||!__cssFlat.includes(".mm-tool-slot{overflow:hidden;max-width:100%")||!__cssFlat.includes(".mm2-scroll{padding-bottom:24px;scroll-padding-bottom:24px}"))
+ if(!__cssFlat.includes(".mm2-menu.mm2-menu-delete{position:static;box-shadow:none}")||!__cssFlat.includes(".mm-tool-slot,.mm2-edit.mm2-tools{overflow:hidden;max-width:100%")||!__cssFlat.includes(".mm2-scroll{padding-bottom:24px;scroll-padding-bottom:24px}"))
   fails.push("メモ帳 v845判定: 長押し重なり・下部タブ重なり・ツールバーはみ出しの指定が欠けている");
  if((text.match(/旧メモ帳から取り込む/g)||[]).length<2||!text.includes(".mm2-color-dot,.vault-color-dot"))
   fails.push("メモ帳 v846判定: 色見本ドット例外・旧メモ帳取り込み入口の指定が欠けている");
