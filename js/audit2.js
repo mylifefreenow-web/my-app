@@ -305,7 +305,7 @@ function auditStaticSummaryText(s){
  return ["onclick "+s.onclickCount+"件・呼び出し先"+s.callKinds+"種 未定義"+s.undef.length+"件",
  "go()遷移先欠け "+s.goMissing.length+"件（views "+s.viewKeys.length+"画面、動的遷移"+s.goDynamic+"件は全件分類済み・入口検証あり）",
  "重複ID 静的"+s.dupStatic.length+"件 分類済み"+(s.dupDynamic.length+s.dupExcepted.length)+"件（実DOMの重複は機械チェックで判定）",
- "静的Lint 直書きカラー"+s.lint.cssColor+"/"+s.baseline.cssColor+" !"+"important"+s.lint.important+"/"+s.baseline.important+" インラインstyle"+s.lint.inline+"/"+s.baseline.inline+"（基準はv10.40.359時点、増えたらFAIL・直したら基準も下げる）",
+ "静的Lint 直書きカラー"+s.lint.cssColor+"/"+s.baseline.cssColor+" !"+"important"+s.lint.important+"/"+s.baseline.important+" インラインstyle"+s.lint.inline+"/"+s.baseline.inline+"（基準は実数に合わせて引き下げ済み・v10.40.902で直書き92／important31／インライン29、増えたらFAIL・直したら基準も下げる）",
  (s.fails.length?"FAIL:\n"+s.fails.join("\n"):"FAIL: なし"),
  (s.warnings.length?"警告:\n"+s.warnings.join("\n"):"警告: なし")].join("\n");
 }
