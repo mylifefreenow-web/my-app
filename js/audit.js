@@ -2764,6 +2764,14 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['既定OFF',String(morningAuditRead).includes('enabled:false')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92]];
   for(const [__n,__ok] of __v935Checks)if(!__ok)fails.push('朝の自動修復管理 v935判定: '+__n+' が揃っていない作り');
+  /* v936判定: 期限ロック7日（鍵所有端末だけ例外・データ削除なし） */
+  const __v936Checks=[
+   ['7日と専用キー',TRIAL_LOCK_DAYS===7&&STORAGE_KEYS.trialLock===KEY+"-trial-lock"],
+   ['鍵所有で例外',String(trialOwnerDevice).includes('STORAGE_KEYS.linkKey')&&String(trialLockState).includes('locked:!owner')],
+   ['初回から7日でロック',String(trialLockState).includes('TRIAL_LOCK_DAYS*24*60*60*1000')&&String(trialLockState).includes('effective>=expires')],
+   ['入口と中身',String(render).includes('trialLockHTML(_trial)')&&String(trialLockHTML).includes('利用期限が終了しました')&&String(trialLockHTML).includes('記録データは削除していません')&&String(trialLockHTML).includes('trialSaveOwnerKey()')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92]];
+  for(const [__n,__ok] of __v936Checks)if(!__ok)fails.push('期限ロック v936判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

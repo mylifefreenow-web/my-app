@@ -214,7 +214,9 @@ function homeRipple(ev){
 }
 /* v877: render削減15。同じHTMLならDOMを作り直さない（スクロール・フォーカス・入力途中を保持） */
 let _lastNavHTML=null,_lastAppHTML=null;
-function render(){try{applyPresetSet617()}catch(e){}
+function render(){
+ try{const _trial=trialLockState();if(_trial.locked){const _app=$("app"),_nav=$("nav"),_drawer=$("drawer-root");if(_nav){_nav.innerHTML="";_nav.style.display="none"}if(_drawer)_drawer.innerHTML="";if(_app)_app.innerHTML=trialLockHTML(_trial);_lastAppHTML=null;_lastNavHTML="";return}else{const _nav=$("nav");if(_nav)_nav.style.display=""}}catch(e){}
+ try{applyPresetSet617()}catch(e){}
  if(typeof document!=="undefined"&&document.body&&document.body.classList)document.body.classList.toggle("memo-fixed-screen",((tab==="memo"||tab==="list")&&ui.memoView==="edit")||tab==="contacts");document.body.classList.toggle("memo-list-fixed",tab==="memo"&&!ui.mmEdit&&ui.memoView!=="edit"&&ui.memoView!=="settings"&&ui.memoView!=="archive") /* v807: 新メモ一覧は通常スクロール。旧固定画面は旧編集だけ */;document.body.classList.toggle("heso-fixed-screen",tab==="hesokuri"&&ui._hesoTab!=="history"&&ui._hesoTab!=="stats");
  try{applyFontScale()}catch(e){}try{applyNightTheme()}catch(e){}try{applyDisplayPrefs()}catch(e){}try{persistDrafts()}catch(e){}
  let bd;try{bd=navBadges()}catch(e){bd={home:0,weight:0,water:0,waterCups:0,waterTargetCups:0,schedule:0,meal:0,exercise:0,exerciseOnly:0}}

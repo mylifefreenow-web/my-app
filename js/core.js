@@ -4,9 +4,49 @@ const SWIPE_W=164;
    天気機能を使う場合のみ、設定した都道府県・市区町村を外部の天気サービス（Open-Meteo）へ送る。 */
 const KEY="mylife-rebuild-v1";
 /* 保存キー正本（値は従来と完全一致・移行なし） */
-const STORAGE_KEYS=Object.freeze({main:KEY,linkKey:"mylife-link-key",notifyKey:"mylife-notify-key",tapLog:"mylife-taplog",arrangeLab:"mylife-arrange-lab",cloudBackupError:"mylife-cloud-backup-error",beforeUpdate:KEY+"-before-update",beforeRestore:KEY+"-before-restore",auditPrevSource:KEY+"-audit-prev-source",auditState:KEY+"-audit-state",auditEvidence:KEY+"-audit-evidence",morningAudit:KEY+"-morning-audit",quarantine:KEY+"-quarantine",backupGenerations:KEY+"-backup-generations"});
+const STORAGE_KEYS=Object.freeze({main:KEY,linkKey:"mylife-link-key",notifyKey:"mylife-notify-key",tapLog:"mylife-taplog",arrangeLab:"mylife-arrange-lab",cloudBackupError:"mylife-cloud-backup-error",beforeUpdate:KEY+"-before-update",beforeRestore:KEY+"-before-restore",auditPrevSource:KEY+"-audit-prev-source",auditState:KEY+"-audit-state",auditEvidence:KEY+"-audit-evidence",morningAudit:KEY+"-morning-audit",trialLock:KEY+"-trial-lock",quarantine:KEY+"-quarantine",backupGenerations:KEY+"-backup-generations"});
 /* データ形式の版。アプリの版とは分けて管理し、通常データとバックアップの両方に記録する。
    復元時はこの値が無くても（旧バックアップ）そのまま読み込める。 */
+/* v936 期限ロック: my-data鍵を保存した端末だけ例外。他端末は初回起動から7日後に
+   画面だけロックし、記録データは削除・初期化しない。簡単な期限ロックのため、
+   端末側の保存を消す・時計を戻す等の回避までは防がない。 */
+const TRIAL_LOCK_DAYS=7;
+function trialOwnerDevice(){
+ try{return !!String((typeof data!=="undefined"&&data&&data.linkKey)||localStorage.getItem(STORAGE_KEYS.linkKey)||"").trim()}catch(e){return false}
+}
+function trialLockState(nowMs){
+ const now=Number.isFinite(Number(nowMs))?Number(nowMs):Date.now();
+ let rec=null;try{rec=JSON.parse(localStorage.getItem(STORAGE_KEYS.trialLock)||"null")}catch(e){}
+ let first=rec&&Number(rec.firstSeenAt),last=rec&&Number(rec.lastSeenAt);
+ if(!Number.isFinite(first)||first<=0){first=now;last=now}
+ if(!Number.isFinite(last)||last<first)last=first;
+ const effective=Math.max(now,last);
+ const expires=first+TRIAL_LOCK_DAYS*24*60*60*1000;
+ if(!rec||rec.firstSeenAt!==first||effective-last>=60000){
+  try{localStorage.setItem(STORAGE_KEYS.trialLock,JSON.stringify({schema:1,firstSeenAt:first,lastSeenAt:effective}))}catch(e){}
+ }
+ const owner=trialOwnerDevice();
+ return{owner,firstSeenAt:first,lastSeenAt:effective,expiresAt:expires,remainingMs:Math.max(0,expires-effective),locked:!owner&&effective>=expires};
+}
+function trialLockDateLabel(ms){
+ const d=new Date(ms);return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日 "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+}
+function trialLockHTML(state){
+ const st=state||trialLockState();
+ return '<div class="card"><h1 class="h2">利用期限が終了しました</h1>'
+  +'<p class="muted">この端末では初回起動から7日が過ぎたため、MY LIFEを開けません。期限は'+esc(trialLockDateLabel(st.expiresAt))+'でした。</p>'
+  +'<p class="muted">記録データは削除していません。my-dataの鍵を保存した端末だけが例外です。</p>'
+  +'<div class="row key-row"><input id="trial-link-key" aria-label="連携キー" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" class="secret-input" placeholder="my-dataの鍵"><button type="button" class="btn" onclick="trialSaveOwnerKey()">鍵を保存して開く</button></div>'
+  +'<button type="button" class="btn full u-mt12" onclick="render()">再確認</button></div>';
+}
+function trialSaveOwnerKey(){
+ const el=document.getElementById("trial-link-key");const v=el?el.value.trim():"";
+ if(!v){if(typeof warnToast==="function")warnToast("my-dataの鍵が入っていません");return}
+ data.linkKey=v;try{localStorage.setItem(STORAGE_KEYS.linkKey,v)}catch(e){}
+ if(typeof save==="function")save();
+ if(typeof toast==="function")toast("鍵を保存しました");
+ if(typeof render==="function")render();
+}
 const DATA_SCHEMA_VERSION=6;
 /* v923 工程6: 壊れたデータは削除・初期化・空置換せず、元内容を隔離保存する（日時・版・エラー付き） */
 function quarantineBrokenData(raw,error,source){
