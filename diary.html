@@ -2114,5 +2114,25 @@ function diaryTag(tag,btn){
  window.scrollTo({top:0,behavior:'smooth'});
 }
 </script>
+<style>
+.entry{display:flex;gap:12px}
+.entry .avatar{flex:0 0 44px;width:44px;height:44px;border-radius:50%;background:#e8e8ed;color:#333;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
+.entry .xbody{flex:1;min-width:0}
+.entry .who{font-weight:700}
+@media(prefers-color-scheme:dark){.entry .avatar{background:#2c2c2e;color:#fff}}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ document.querySelectorAll('.entry').forEach(function(e){
+  if(e.querySelector('.avatar'))return;
+  var who=e.querySelector('.who');
+  var name=who?who.textContent.trim().charAt(0):'?';
+  var av=document.createElement('div');av.className='avatar';av.textContent=name;
+  var body=document.createElement('div');body.className='xbody';
+  while(e.firstChild)body.appendChild(e.firstChild);
+  e.appendChild(av);e.appendChild(body);
+ });
+});
+</script>
 </body>
 </html>
