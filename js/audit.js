@@ -2430,6 +2430,15 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['右端寄せ解除',__cssFlat.includes('.sched-full.switchrow.sched-allday{justify-content:flex-start}.sched-full.switchrow.sched-allday>.switch{order:0;margin-left:0}')],
    ['基準・件数不変',AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29&&AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273]];
   for(const [__n,__ok] of __v911Checks)if(!__ok)fails.push('終日横トグル v911判定: '+__n+' が揃っていない作り');
+  /* v912判定: 戻るボタンと本日の重なり解消（本日は別行）・連絡先はアプリ内リスト選択（OSポップアップなし） */
+  const __v912Checks=[
+   ['本日は別行',String(schedSheetHTML).includes('sched-today sub-bold-block')&&!String(schedSheetHTML).includes('<small class="sub-bold-block">')],
+   ['本日行の中央寄せ',__cssFlat.includes('.sched-full.sched-today{text-align:center')],
+   ['連絡先はnative selectなし',!String(schedFormHTML).includes('id="sf-contact"')&&String(schedFormHTML).includes('sched-contact-btn')&&String(schedFormHTML).includes('sched-contact-list')],
+   ['連絡先選択の関数',typeof toggleSchedContact==='function'&&typeof pickSchedContact==='function'&&String(pickSchedContact).includes('ui.schedContactOpen=false')],
+   ['今日の予定も保存',!String(saveSched).includes('if(f.date>today())save()')&&String(saveSched).includes('save();celebrate')],
+   ['基準・件数不変',AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29&&AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273]];
+  for(const [__n,__ok] of __v912Checks)if(!__ok)fails.push('重なり修正 v912判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

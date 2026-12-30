@@ -72,11 +72,14 @@ function schedSheetHTML(){
  ensureSchedForm();const f=ui.schedForm;
  return '<div class="app-sheet-back" onclick="closeSchedForm()"></div>'
   +'<div class="app-sheet sched-full" role="dialog" aria-label="'+(f.id?"予定を編集":"予定を追加")+'">'
-  +'<div class="app-sheet-head"><button type="button" class="btn sheet-close" onclick="closeSchedForm()">‹ 戻る</button><span><b>'+(f.id?"予定を編集":"予定を追加")+'</b><small class="sub-bold-block">本日：'+esc(fullDateLabel(today()))+'</small></span></div>'
+  +'<div class="app-sheet-head"><button type="button" class="btn sheet-close" onclick="closeSchedForm()">‹ 戻る</button><span><b>'+(f.id?"予定を編集":"予定を追加")+'</b></span></div>'
+  +'<div class="sched-today sub-bold-block">本日：'+esc(fullDateLabel(today()))+'</div>'
   +schedFormHTML().replace(/<button type="button" class="btn savebtn"[^>]*>[^<]*<\/button>/,m=>'<div class="sheet-actions-row-16">'+(f.id?'<button type="button" class="iconbtn" aria-label="この予定を削除" onclick="deleteSched()">🗑</button>':'')+m+'</div>')+"</div>";
 }
-function openSchedForm(){const _dr=getDraft("sched");const dr=_dr&&!_dr.form.id?_dr:null;ui.schedForm=dr?JSON.parse(JSON.stringify(dr.form)):null;ui._draftRestored=dr?"sched":"";ui.schedCalTarget="start";ui.schedCalOpen=false;ensureSchedForm();ui.schedFormOpen=true;ui.schedDetail=null;ui.calMonth=ui.schedForm.date.slice(0,7);ui._focusId="sf-title";render()}
-function closeSchedForm(){clearDraft("sched");ui.schedForm=null;ui.schedFormOpen=false;ui.schedCalOpen=false;render()}
+function openSchedForm(){const _dr=getDraft("sched");const dr=_dr&&!_dr.form.id?_dr:null;ui.schedForm=dr?JSON.parse(JSON.stringify(dr.form)):null;ui._draftRestored=dr?"sched":"";ui.schedCalTarget="start";ui.schedCalOpen=false;ensureSchedForm();ui.schedFormOpen=true;ui.schedDetail=null;ui.calMonth=ui.schedForm.date.slice(0,7);ui.schedContactOpen=false;ui._focusId="sf-title";render()}
+function closeSchedForm(){clearDraft("sched");ui.schedForm=null;ui.schedFormOpen=false;ui.schedCalOpen=false;ui.schedContactOpen=false;render()}
+function toggleSchedContact(){syncSchedInputs();ui.schedContactOpen=!ui.schedContactOpen;render()}
+function pickSchedContact(id){syncSchedInputs();ensureSchedForm();ui.schedForm.contactId=id;ui.schedContactOpen=false;render()}
 function calendarHTML(selDate,cal){
  const month=(cal&&cal.month)||ui.calMonth,moveFn=(cal&&cal.move)||"moveCal",pickFn=(cal&&cal.pick)||"pickSchedDate",maxDate=(cal&&cal.max)||"",compact=!!(cal&&cal.compact);
  const[y,m]=month.split("-").map(Number);
@@ -187,9 +190,16 @@ function schedFormHTML(){
   +'</div></div>';
  h+='<label class="field"><span>種類</span><select onchange="pickSchedCat(this.value)">'+sortByUsage(data.schedCats.filter(c=>!c.archived),"schedCats").map(c=>'<option value="'+c.id+'"'+(f.catId===c.id?" selected":"")+">"+esc(c.name)+"</option>").join("")+"</select></label>";
  const contact=byId(data.contacts,f.contactId);
- h+='<label class="field"><span>連絡先（任意）</span><select id="sf-contact" onchange="syncSchedInputs();ui.schedForm.contactId=this.value;render()"><option value="">選択してください</option>'
-  +alive(data.contacts).filter(c=>!c.archived).sort((a,b)=>normJP(a.name).localeCompare(normJP(b.name),"ja")).map(c=>'<option value="'+c.id+'"'+(f.contactId===c.id?" selected":"")+">"+esc(c.name)+"</option>").join("")
-  +"</select></label>";
+ const contactOpts=alive(data.contacts).filter(c=>!c.archived).sort((a,b)=>normJP(a.name).localeCompare(normJP(b.name),"ja"));
+ h+='<div class="field"><span>連絡先（任意）</span>'
+  +'<button type="button" class="sched-contact-btn" aria-expanded="'+(!!ui.schedContactOpen)+'" onclick="toggleSchedContact()"><span>'+esc(contact?contact.name:"選択してください")+'</span><span aria-hidden="true">⌄</span></button>';
+ if(ui.schedContactOpen){
+  h+='<div class="sched-contact-list" role="listbox" aria-label="連絡先を選択">'
+   +'<button type="button" class="sched-contact-opt" onclick="pickSchedContact(\'\')">'+(!f.contactId?"✓ ":"")+'選択しない</button>'
+   +(contactOpts.length?contactOpts.map(c=>'<button type="button" class="sched-contact-opt" onclick="pickSchedContact(\''+c.id+'\')">'+(f.contactId===c.id?"✓ ":"")+esc(c.name)+'</button>').join(""):'<div class="sched-contact-empty">連絡先がまだありません</div>')
+   +'</div>';
+ }
+ h+='</div>';
  if(contact)h+='<button type="button" class="banner banner-left" onclick="openContactDetail(\''+contact.id+'\')">'+esc(contactClosureWarning(contact,f.date)||("連絡先："+contact.name+(contact.hours?"　時間："+contact.hours:"")))+"</button>";
  h+='<label class="field"><span>メモ（任意）</span><input type="text" id="sf-memo" value="'+esc(f.memo)+'"></label>';
  h+='<div class="formerr" id="sf-error" role="alert"></div>'
@@ -268,7 +278,7 @@ function saveSched(){
  bumpUsage("schedCats",f.catId);clearDraft("sched");
  ui.schedForm=null;ui.schedFormOpen=false;
  syncScheduleNotify(f.id?byId(data.schedules,f.id):data.schedules[data.schedules.length-1]);
- if(f.date>today())save();celebrate("予定を保存しました");render();
+ save();celebrate("予定を保存しました");render(); /* v912: 今日・過去日の予定も保存する（未来日だけ保存していたため再読み込みで消えていた） */
 }
 function editSched(id){const s=byId(data.schedules,id);if(!s)return;ui.schedForm={skipHolidays:false,allDay:false,color:"",endDate:s.date,...s};draftSnapSet("sched",ui.schedForm);const _dr=draftForEdit("sched",id);if(_dr){ui.schedForm=_dr;ui._draftRestored="sched"}ui.schedCalTarget="start";ui.schedCalOpen=false;ui.schedFormOpen=true;ui.schedDetail=null;ui.calMonth=s.date.slice(0,7);tab="schedule";ui._focusId="sf-title";render()}
 function deleteSched(){const x=ui.schedForm&&byId(data.schedules,ui.schedForm.id);if(!x)return;if(!confirmDelete("予定「"+x.title+"」"+(isValidDateString(x.date)?"（"+dateLabel(x.date)+(x.time?" "+x.time:"")+"）":""),"予定名と日時が消えます",undefined,()=>deleteSched()))return;x.deletedAt=new Date().toISOString();syncScheduleNotify(x);ui.schedForm=null;ui.schedFormOpen=false;ui.schedDetail=null;save();toast("ゴミ箱へ移しました");render()}
