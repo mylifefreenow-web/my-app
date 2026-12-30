@@ -662,7 +662,7 @@ function restoreTrash(kind,id){
 function purgeTrash(kind,id){const x=byId(data[kind],id);if(!cfm("「"+((x&&(x.title||x.name||x.text||x.memo||x.date))||"記録")+"」を完全に削除しますか？元に戻せません。",()=>purgeTrash(kind,id)))return;data[kind]=data[kind].filter(x=>x.id!==id);save();render()}
 /* v10.3.10: ゴミ箱の一括削除（確認してから全件完全に削除） */
 function purgeAllTrash(){
- const kinds=["transactions","meals","exLogs","schedules","notes","contacts","folders"]; /* 旧Todoは保持 */
+ const kinds=["transactions","meals","exLogs","schedules","notes","contacts","folders"];
  const n=kinds.reduce((a,k)=>a+(data[k]||[]).filter(x=>x.deletedAt).length,0);
  if(!n){toast("ゴミ箱は空です");return}
  if(!cfm("ゴミ箱の中身 "+n+"件を全部完全に削除しますか？\n元に戻せません。",()=>purgeAllTrash()))return;
@@ -685,7 +685,7 @@ async function restoreFromIDB(){
   warnToast("IndexedDBからの復旧に失敗しました\n"+msg+"\n現在のデータはそのままです。");
  }
 }
-async function deleteAll(){const n=alive(data.transactions).length+alive(data.meals).length+alive(data.exLogs).length+alive(data.schedules).length+alive(data.notes).length+alive(data.todos).length+alive(data.contacts).length+alive(data.weights).length+Object.keys(data.water||{}).length+alive(data.debt.payments).length+alive(data.savings.items).length+alive(data.debits).length;if(!cfm("すべての記録（約"+n+"件）を完全に削除しますか？元に戻せません。",()=>deleteAll()))return;
+async function deleteAll(){const n=alive(data.transactions).length+alive(data.meals).length+alive(data.exLogs).length+alive(data.schedules).length+alive(data.notes).length+alive(data.contacts).length+alive(data.weights).length+Object.keys(data.water||{}).length+alive(data.debt.payments).length+alive(data.savings.items).length+alive(data.debits).length;if(!cfm("すべての記録（約"+n+"件）を完全に削除しますか？元に戻せません。",()=>deleteAll()))return;
  if(!cfm("最終確認です。本当に削除してよいですか？\nこの操作は取り消せません。",()=>deleteAll()))return;
  const keep={display:data.display,notifyKey:data.notifyKey||"",linkKey:data.linkKey||""};try{if(!keep.notifyKey)keep.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||"";if(!keep.linkKey)keep.linkKey=localStorage.getItem(STORAGE_KEYS.linkKey)||""}catch(e){}
  /* 初期化で記録が消えても予約が残って届かないよう、先に全予約を消す */
@@ -741,12 +741,14 @@ function validateBackupData(d){
  if(!isObj(d))return"データ本体がオブジェクトではありません";
  if(!isObj(d.profile))return"プロフィール（profile）がありません";
  const arrays=["accounts","incomeCats","expenseCats","transactions","foods","mealSets","meals",
-  "exTypes","exLogs","schedCats","schedules","weights","folders","notes","todos","contacts"];
+  "exTypes","exLogs","schedCats","schedules","weights","folders","notes","contacts"];
  for(const k of arrays){
   if(!Array.isArray(d[k]))return"「"+k+"」が配列ではありません";
   for(const x of d[k])if(!isObj(x))return"「"+k+"」の中身が不正です";
   const __ids=new Set();for(const x of d[k]){if(typeof x.id==="string"&&x.id){if(__ids.has(x.id))return"「"+k+"」に同じIDが重複しています";__ids.add(x.id)}} /* v904: 同一ID重複ファイルで二重化しない */
  }
+ /* v914: 旧バックアップのtodosは受け付ける（復元時に完全削除）。形だけ確認 */
+ if(d.todos!==undefined&&!Array.isArray(d.todos))return"「todos」が配列ではありません";
  for(const k of["memoCats","memoTpls"])
   if(d[k]!==undefined&&!Array.isArray(d[k]))return"「"+k+"」が配列ではありません";
  for(const a of d.accounts){
@@ -768,17 +770,10 @@ function validateBackupData(d){
  for(const m of d.meals){if(m.date!==undefined&&!isValidDateString(m.date))return"食事データの日付が不正です";
   if(!Array.isArray(m.items))return"食事データが不正です";
   if(m.photo!==undefined&&m.photo!==""&&(typeof m.photo!=="string"||!(m.photo.indexOf("data:image/")===0||m.photo.indexOf("idb:")===0)||m.photo.length>2000000))return"食事の写真データが不正です"}
- for(const k of["folders","notes","todos","contacts"])
+ for(const k of["folders","notes","contacts"])
   for(const x of d[k])if(typeof x.id!=="string"||!x.id)return"「"+k+"」のIDが不正です";
  for(const f of d.folders)if(f.scope!==undefined&&!["memo","contacts"].includes(f.scope))return"フォルダの用途データが不正です";
- for(const t of d.todos){
-  if(t.due!==undefined&&t.due!==""&&!isValidDateString(t.due))return"旧Todoの期限データが不正です";
-  if(t.dueTime!==undefined&&t.dueTime!==""&&(typeof t.dueTime!=="string"||!/^\d{2}:\d{2}$/.test(t.dueTime)))return"旧Todoの期限データが不正です";
- }
- for(const n of d.notes){
-  if(n.due!==undefined&&n.due!==""&&!isValidDateString(n.due))return"メモの期限データが不正です";
-  if(n.dueTime!==undefined&&n.dueTime!==""&&(typeof n.dueTime!=="string"||!/^\d{2}:\d{2}$/.test(n.dueTime)))return"メモの期限データが不正です";
-  if(n.todoDone!==undefined&&typeof n.todoDone!=="boolean")return"メモの完了データが不正です";
+ for(const n of d.notes){ /* v914: 旧メモ期限フィールドは受け付けて復元時に除去 */
   if(n.url!==undefined&&(typeof n.url!=="string"||(n.url&&!normalizeUrl(n.url))))return"メモのURLデータが不正です";
  }
  if(d.profile.prefecture!==undefined&&typeof d.profile.prefecture!=="string")return"プロフィールの都道府県が不正です";
@@ -904,7 +899,7 @@ function backupFileStamp(){
 }
 /* v10.14.0: バックアップ時に種類ごとの件数と中身の照合番号を一緒に入れ、
     復元したときに「本当に全部戻ったか」を件数と照合番号で確かめられるようにする。 */
-const BACKUP_COUNT_LABELS={schedules:"予定",meals:"食事",mealItems:"食事の品目",exLogs:"運動",transactions:"お金",weights:"体重",waterDays:"水（日数）",waterCups:"水（杯）",notes:"メモ",lists:"リスト",todos:"旧Todo（保持）",contacts:"連絡帳",folders:"フォルダ",debits:"引き落とし",debtPayments:"返済",savingsItems:"貯金",photos:"写真",trash:"ゴミ箱"};
+const BACKUP_COUNT_LABELS={schedules:"予定",meals:"食事",mealItems:"食事の品目",exLogs:"運動",transactions:"お金",weights:"体重",waterDays:"水（日数）",waterCups:"水（杯）",notes:"メモ",lists:"リスト",contacts:"連絡帳",folders:"フォルダ",debits:"引き落とし",debtPayments:"返済",savingsItems:"貯金",photos:"写真",trash:"ゴミ箱"};
 function backupCounts(d){
  d=d&&typeof d==="object"?d:{};
  const arr=k=>Array.isArray(d[k])?d[k].filter(x=>x&&typeof x==="object"):[];
@@ -913,7 +908,7 @@ function backupCounts(d){
  const meals=alive("meals");
  const water=d.water&&typeof d.water==="object"&&!Array.isArray(d.water)?d.water:{};
  const waterValues=Object.values(water).map(v=>Number(v)||0).filter(v=>v>0);
- const trashKeys=["transactions","meals","exLogs","schedules","notes","todos","contacts","folders"];
+ const trashKeys=["transactions","meals","exLogs","schedules","notes","contacts","folders"];
  return {
   schedules:alive("schedules").length,
   meals:meals.length,
@@ -925,7 +920,6 @@ function backupCounts(d){
   waterCups:waterValues.reduce((n,v)=>n+v,0),
   notes:notes.filter(x=>x.kind!=="list").length,
   lists:notes.filter(x=>x.kind==="list").length,
-  todos:alive("todos").length,
   contacts:alive("contacts").length,
   folders:alive("folders").length,
   debits:alive("debits").length,
@@ -936,7 +930,7 @@ function backupCounts(d){
  };
 }
 function backupCountsTotal(c){
- return ["schedules","meals","exLogs","transactions","weights","notes","lists","todos","contacts","debits","debtPayments","savingsItems"]
+ return ["schedules","meals","exLogs","transactions","weights","notes","lists","contacts","debits","debtPayments","savingsItems"]
   .reduce((n,k)=>n+(Number(c&&c[k])||0),0);
 }
 function backupCountsText(c){
@@ -945,7 +939,7 @@ function backupCountsText(c){
  return "予定 "+n("schedules")+"件・食事 "+n("meals")+"件（品目 "+n("mealItems")+"）\n"
   +"運動 "+n("exLogs")+"件・お金 "+n("transactions")+"件\n"
   +"体重 "+n("weights")+"件・水 "+n("waterDays")+"日分（"+n("waterCups")+"杯）\n"
-  +"メモ "+n("notes")+"件・リスト "+n("lists")+"件・旧Todo（保持） "+n("todos")+"件\n"
+  +"メモ "+n("notes")+"件・リスト "+n("lists")+"件\n"
   +"連絡帳 "+n("contacts")+"件・フォルダ "+n("folders")+"件\n"
   +"引き落とし "+n("debits")+"件・返済 "+n("debtPayments")+"件・貯金 "+n("savingsItems")+"件\n"
   +"写真 "+n("photos")+"枚・ゴミ箱 "+n("trash")+"件\n"

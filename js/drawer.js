@@ -41,7 +41,7 @@ function duplicateNote(id){
  const n=byId(data.notes,id);if(!n||n.locked)return;
  const sibs=data.notes.filter(x=>(x.folderId||"")===(n.folderId||"")&&typeof x.sortOrder==="number");
  const copy=JSON.parse(JSON.stringify(n));
- copy.id=uid();copy.title=(n.title||"無題のメモ")+"（コピー）";copy.pinned=false;copy.due="";copy.dueTime="";copy.todoDone=false;
+ copy.id=uid();copy.title=(n.title||"無題のメモ")+"（コピー）";copy.pinned=false;
  copy.deletedAt=null;copy.updatedAt=Date.now();
  copy.sortOrder=(sibs.length?Math.max(...sibs.map(x=>x.sortOrder)):1000)+1;
  data.notes.push(copy);ui.memoMenu=null;save();toast("メモを複製しました");render();
@@ -435,7 +435,7 @@ function backupReminder(now){
  /* v10.28.201: スキップを押した日から7日間は、お知らせを出さない */
  const skip=String(data.backupSkipUntil||"");
  if(/^\d{4}-\d{2}-\d{2}$/.test(skip)&&dstr(now)<skip)return null;
- const hasRecords=["transactions","meals","exLogs","schedules","notes","todos","contacts"]
+ const hasRecords=["transactions","meals","exLogs","schedules","notes","contacts"]
   .some(k=>Array.isArray(data[k])&&data[k].length)||data.weights.length>0;
  if(!data.lastBackupAt)return hasRecords?{days:null,never:true}:null;
  const last=String(data.lastBackupAt).slice(0,10);
@@ -495,7 +495,7 @@ function searchResultsHTML(){
  if(kind!=="all"&&kind!=="meal")r.meals=[];
  if(kind!=="all"&&kind!=="exercise")r.exercises=[];
  if(kind!=="all"&&kind!=="vault")r.vaults=[];
- r.notes=r.notes.filter(n=>inPeriod(n.due||""));
+ r.notes=r.notes.filter(n=>inPeriod(n.updatedAt?new Date(n.updatedAt).toISOString().slice(0,10):"")); /* v914: 期限削除に伴い更新日で期間判定 */
  r.schedules=r.schedules.filter(x=>inPeriod(x.date));
  r.transactions=r.transactions.filter(t=>inPeriod(t.date));
  r.meals=r.meals.filter(m=>inPeriod(m.date));r.exercises=r.exercises.filter(e=>inPeriod(e.date));

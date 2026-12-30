@@ -3,7 +3,7 @@ function backupSummary(d){
  const counts=backupCounts(d);
  return {counts,total:backupCountsTotal(counts),hashVersion:1,hash:backupHash(d)};
 }
-function backupJSON(){const d=JSON.parse(JSON.stringify(data));delete d.notifyKey;delete d.linkKey;let photosExcluded=0;for(const m of d.meals||[]){if(m.photo)photosExcluded++;delete m.photo}return JSON.stringify({format:"mylife-rebuild-backup",version:1,appVersion:APP_VERSION,schemaVersion:DATA_SCHEMA_VERSION,exportedAt:new Date().toISOString(),photosExcluded,photosNote:"食事写真は容量のためバックアップに含まれません",summary:backupSummary(d),data:d},null,2)} /* v870: 写真除外を明示 */
+function backupJSON(){const d=JSON.parse(JSON.stringify(data));delete d.notifyKey;delete d.linkKey;delete d.todos;for(const n of d.notes||[]){delete n.due;delete n.dueTime;delete n.todoDone}let photosExcluded=0;for(const m of d.meals||[]){if(m.photo)photosExcluded++;delete m.photo}return JSON.stringify({format:"mylife-rebuild-backup",version:1,appVersion:APP_VERSION,schemaVersion:DATA_SCHEMA_VERSION,exportedAt:new Date().toISOString(),photosExcluded,photosNote:"食事写真は容量のためバックアップに含まれません",summary:backupSummary(d),data:d},null,2)} /* v870: 写真除外を明示 */
 function showBackupCountsPopup(title,counts,note){
  const msg=backupCountsText(counts)+(note?"\n\n"+note:"");
  if(typeof showUpdatePopup==="function")showUpdatePopup(title,msg,false);else toast(title);
@@ -188,7 +188,7 @@ function removeDefaultFixFolder(){
  if(!targets.length)return;
  const targetIds=new Set(targets.map(f=>f.id));
  const hasChild=data.folders.some(f=>f&&!f.deletedAt&&targetIds.has(f.parentId));
- const hasItem=["notes","todos","contacts"].some(k=>Array.isArray(data[k])&&data[k].some(x=>x&&!x.deletedAt&&targetIds.has(x.folderId)));
+ const hasItem=["notes","contacts"].some(k=>Array.isArray(data[k])&&data[k].some(x=>x&&!x.deletedAt&&targetIds.has(x.folderId)));
  if(hasChild||hasItem)return;
  data.folders=data.folders.filter(f=>!targetIds.has(f.id));
 }
@@ -445,7 +445,7 @@ setupGuideData();morningChecksData();
  }
  for(const n of data.notes)if(typeof n.stars!=="number")n.stars=0;
  for(const c of data.contacts)if(typeof c.stars!=="number")c.stars=0;
- /* v3.0.0: メモ帳設計への移行（既存のフォルダ・メモ・旧Todo・連絡先はそのまま） */
+ /* v3.0.0: メモ帳設計への移行（既存のフォルダ・メモ・連絡先はそのまま） */
  memoSettings();
  for(const f of data.folders){
   if(typeof f.archived!=="boolean")f.archived=false;
@@ -472,30 +472,12 @@ setupGuideData();morningChecksData();
    n.sortOrder=1000+noteOrderByFolder[key];
   }
   if(n.folderId&&!folderExists(n.folderId))n.folderId="";
-  /* v6.2.0: メモの期限フィールドを保存形として保持（表示・連携は削除） */
-  if(typeof n.due!=="string"||(n.due&&!isValidDateString(n.due)))n.due="";
-  if(typeof n.dueTime!=="string"||(n.dueTime&&!/^\d{2}:\d{2}$/.test(n.dueTime)))n.dueTime="";
-  if(!n.due)n.dueTime="";
-  if(typeof n.todoDone!=="boolean")n.todoDone=false;
+  /* v914: メモの期限フィールドは完全削除（旧バックアップ・旧保存形からも除去） */
+  delete n.due;delete n.dueTime;delete n.todoDone;
   if(typeof n.url!=="string")n.url="";
  });
- /* v3.2.1: 旧Todoデータの保存形を保持（機能は削除、データは消さない） */
- const legacyOrderByFolder={};
- data.todos.forEach((t,i)=>{
-  if(typeof t.stars!=="number")t.stars=0;
-  if(typeof t.color!=="string")t.color="";
-  if(!["none","daily","weekly","monthly"].includes(t.repeat))t.repeat="none";
-  if(typeof t.due!=="string"||(t.due&&!isValidDateString(t.due)))t.due="";
-  if(typeof t.dueTime!=="string"||(t.dueTime&&!/^\d{2}:\d{2}$/.test(t.dueTime)))t.dueTime="";
-  if(!t.due)t.dueTime="";
-  if(typeof t.done!=="boolean")t.done=!!t.done;
-  if(typeof t.sortOrder!=="number"){
-   const key=t.folderId||"";
-   legacyOrderByFolder[key]=(legacyOrderByFolder[key]||0)+1;
-   t.sortOrder=legacyOrderByFolder[key];
-  }
-  if(typeof t.updatedAt!=="number")t.updatedAt=Date.now()+i;
- });
+ /* v914: 旧Todoデータは完全削除（テストデータのため保持しない） */
+ delete data.todos;
  for(const c of data.contacts)if(typeof c.updatedAt!=="number")c.updatedAt=Date.now();
  /* v10.3.0: 連絡先に住所・営業時間・担当者を「無ければ追加」で移行 */
  for(const c of data.contacts)for(const k of["address","hours","person","url"])if(typeof c[k]!=="string")c[k]="";
@@ -542,7 +524,7 @@ setupGuideData();morningChecksData();
    order++;
    data.notes.push({id,folderId:"",title,body:"",html:"",kind:"list",items:[],url:"",stars:0,pinned:false,
     archived:false,locked:false,tags:[],color:"",catId:"",fromTpl:false,sortOrder:order,
-    updatedAt:Date.now(),deletedAt:null,due:"",dueTime:"",todoDone:false});
+    updatedAt:Date.now(),deletedAt:null});
   }
   data.defaultListsDone=true;
  }

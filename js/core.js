@@ -232,7 +232,7 @@ function seed(){return{
   {id:"quick-bangohan",kind:"mealSet",setId:"set-bangohan",setName:"晩ごはん",mealType:"dinner",label:"晩ごはん",icon:"🌙"},
   {id:"quick-walk30",kind:"exercise",exTypeId:"walk",minutes:30,label:"散歩30分",icon:"🏃"}],
  water:{},display:{fontScale:"normal",autoNightDark:true,handMode:"left",reduceMotion:false,memoTodoSide:"memo",swipeNav:true},homePins:[],homeLayout:{maxRows:3,widgets:[{id:"weather",visible:false},{id:"progress",visible:false},{id:"quickmemo",visible:false}],apps:[{id:"schedule",visible:false,size:"1x1"},{id:"meal",visible:false},{id:"exercise",visible:false},{id:"memo",visible:false},{id:"trend",visible:false},{id:"finance",visible:false},{id:"budget",visible:false},{id:"contacts",visible:false},{id:"quickinput",visible:false},{id:"settings",visible:false}]},
- fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:0,payments:[]},savings:{items:[],goal:0,sort:"updated"},setupGuide:{skipped:{},doneSteps:[]},morningChecks:{},bentoDismissed:{},debits:[],usage:{},drafts:{},weatherCache:null,lastBackupAt:"",backupSkipUntil:"",simpleBudget:{items:[]},lightWorkKcalDone:false,defaultListsDone:true,defaultContactFoldersDone:true,folders:[],notes:[],todos:[],contacts:[],contactCats:[],contactCatsSeeded:false,memoCats:[],memoTpls:[],pendingSends:[]
+ fixedDismissed:{},hogo:{rentAid:0,livingAid:0,kanriEstimate:0},debt:{principal:0,payments:[]},savings:{items:[],goal:0,sort:"updated"},setupGuide:{skipped:{},doneSteps:[]},morningChecks:{},bentoDismissed:{},debits:[],usage:{},drafts:{},weatherCache:null,lastBackupAt:"",backupSkipUntil:"",simpleBudget:{items:[]},lightWorkKcalDone:false,defaultListsDone:true,defaultContactFoldersDone:true,folders:[],notes:[],contacts:[],contactCats:[],contactCatsSeeded:false,memoCats:[],memoTpls:[],pendingSends:[]
 }}
 let storageOK=true;
 /* v10.4.0: 保存データの一部が壊れていても（null・文字列など）起動できるよう、
@@ -250,16 +250,18 @@ function normalizeData(d,quiet){
   if(Array.isArray(s[k])&&!Array.isArray(d[k])){drop(k,1);d[k]=s[k]}
   else if(isObj(s[k])&&!isObj(d[k])){drop(k,1);d[k]=s[k]}
  }
- for(const k of["folders","notes","todos","contacts","memoCats","memoTpls"])
+ for(const k of["folders","notes","contacts","memoCats","memoTpls"])
   if(!Array.isArray(d[k])){drop(k,1);d[k]=[]}
  /* 配列の中にnull等が混ざっていると移行処理で落ちるため、オブジェクト以外を取り除く */
  for(const k of["accounts","incomeCats","expenseCats","transactions","foods","mealSets","meals",
   "exTypes","exLogs","schedCats","schedules","weights","quickRecords",
-  "debits","folders","notes","todos","contacts","memoCats","memoTpls"])
+  "debits","folders","notes","contacts","memoCats","memoTpls"])
   if(Array.isArray(d[k])){const before=d[k].length;d[k]=d[k].filter(isObj);drop(k,before-d[k].length)}
  for(const x of d.mealSets)if(!Array.isArray(x.items))x.items=[];for(const x of d.meals)if(!Array.isArray(x.items)){drop("meals.items",1);x.items=[]}
  if(!isObj(d.shoppingCart)||!Array.isArray(d.shoppingCart.items)){drop("shoppingCart",1);d.shoppingCart=s.shoppingCart}
  delete d.sleepLogs;delete d.sleepPending;delete d.conditionLogs;
+ /* v914: 旧Todoはテストデータのため完全削除。メモの期限フィールドも除去し、他の記録は触らない */
+ delete d.todos;for(const n of d.notes){delete n.due;delete n.dueTime;delete n.todoDone}
  if(!Array.isArray(d.debt.payments)){drop("debt.payments",1);d.debt.payments=[]}
  if(!isObj(d.savings)||(!Array.isArray(d.savings.items)&&!Array.isArray(d.savings.records))){drop("savings.items",1);d.savings={items:[]}}
  if(!isObj(d.setupGuide.skipped)){drop("setupGuide.skipped",1);d.setupGuide.skipped={}}
@@ -279,7 +281,7 @@ function load(){try{const raw=localStorage.getItem(KEY);window.__BOOT_LOCAL_RAW=
 let data=load();
 /* v3.2.1: ゴミ箱の自動削除（削除から30日経過で完全削除）。
    対象はお金・食事・運動・予定・メモ・リスト・連絡帳・フォルダ。
-   旧Todoデータ（data.todos）は機能削除後も保存形として保持し、自動削除しない。 */
+   旧Todoデータはv914で完全削除済み（移行時に除去）。 */
 function purgeOldTrash(){
  const limit=addDays(today(),-30);
  const expired=x=>!!(x&&x.deletedAt&&String(x.deletedAt).slice(0,10)<limit);

@@ -1001,7 +1001,7 @@ async function auditReal200Check(){
   test.exLogs[0].deletedAt=new Date().toISOString();
   add("健康","運動削除で消費カロリー集計が戻る",exKcalOn(D)===0,"kcal"+exKcalOn(D));
 
-  /* ---------- メモ・連絡帳 26件（旧Todo保持確認を含む） ---------- */
+  /* ---------- メモ・連絡帳 26件（旧Todo完全削除確認を含む） ---------- */
   reset(10000);
   test.folders=[{id:"fd1",name:"仕事",kind:"memo",deletedAt:null}];
   test.notes=[{id:"n1",folderId:"fd1",title:"中のメモ",body:"本文",kind:"note",items:[],deletedAt:null}];
@@ -1014,8 +1014,10 @@ async function auditReal200Check(){
   test.notes[0].deletedAt=new Date().toISOString();
   add("メモ","削除済みメモは検索に出ない",(globalSearch("中のメモ").notes||[]).length===1,"検索"+(globalSearch("中のメモ").notes||[]).length);
   reset(10000);
-  test.todos=[{id:"td1",text:"旧Todo保持確認",done:false,due:D,deletedAt:null}];
-  add("メモ","旧Todoデータは保持され検索に出ない",test.todos.length===1&&!("todos" in globalSearch("旧Todo保持確認")),"件数"+test.todos.length);
+  test.todos=[{id:"td1",text:"旧Todo削除確認",done:false,due:D,deletedAt:null}];
+  test.notes=[{id:"keep1",title:"残るメモ",body:"本文",kind:"note",items:[],due:D,dueTime:"10:00",todoDone:true,deletedAt:null}];
+  ensureFields();
+  add("メモ","旧Todoは完全削除され他のメモは残る",!("todos" in test)&&test.notes.length===1&&test.notes[0].title==="残るメモ"&&!("due" in test.notes[0])&&!("todoDone" in test.notes[0])&&!("todos" in globalSearch("旧Todo削除確認")),"メモ"+test.notes.length);
   add("メモ","予定画面にTodo節がない",!scheduleHTML().includes("Todo"),"");
   add("メモ","Todo入口が遷移先にない",!GO_VALID_DESTS.includes("todo")&&typeof toggleTodo==="undefined"&&typeof editTodo==="undefined","");
   reset(10000);
@@ -1303,7 +1305,7 @@ async function auditReal200Check(){
     ui.memoCreate=null;resumeDraft("memo");
     add("保存","メモ作成の下書きが復元できる",ui.memoCreate&&ui.memoCreate.title==="監査メモ下書き","");
     discardDraft("memo");
-    test.notes=[{id:"note-edit",title:"期限メモ",body:"本文",html:"本文",kind:"note",items:[],folderId:"",stars:0,pinned:false,archived:false,locked:false,tags:[],color:"",due:D,dueTime:"",todoDone:false,deletedAt:null,updatedAt:Date.now()}];
+    test.notes=[{id:"note-edit",title:"編集メモ",body:"本文",html:"本文",kind:"note",items:[],folderId:"",stars:0,pinned:false,archived:false,locked:false,tags:[],color:"",deletedAt:null,updatedAt:Date.now()}];
     openNote("note-edit");persistDrafts();
     add("保存","メモ編集中が下書き案内に残る",!!(test.drafts.memoEdit&&test.drafts.memoEdit.form.id==="note-edit"),"");
     ui.memoView="";ui.editNoteId="";resumeDraft("memoEdit");
@@ -1501,7 +1503,7 @@ async function auditReal200Check(){
   reset();test.weights=test.weights||[];test.weights.push({date:D,kg:61});const wn=test.weights.length;test.weights.pop();add("追加分","14 体重削除で件数整合",test.weights.length===wn-1,"n="+test.weights.length);
   reset();test.memos=test.memos||[];test.memos.push({id:"a30",title:"監査メモ",body:"保持"});const rt=JSON.parse(JSON.stringify(test));add("追加分","15 メモ再読み込み保持",rt.memos.some(m=>m.id==="a30"),"memos="+rt.memos.length);
   test.memos=test.memos.filter(m=>m.id!=="a30");add("追加分","16 メモ削除維持",!JSON.parse(JSON.stringify(test)).memos.some(m=>m.id==="a30"),"ok");
-  reset();test.todos=[{id:"t30",text:"旧Todo",done:false,deletedAt:null}];add("追加分","17 旧Todo保持",JSON.parse(JSON.stringify(test)).todos.some(t=>t.id==="t30"),"n="+test.todos.length);
+  reset();test.todos=[{id:"t30",text:"旧Todo",done:false,deletedAt:null}];test.notes=[{id:"keep30",title:"残る",kind:"note",items:[],due:D,todoDone:true,deletedAt:null}];ensureFields();add("追加分","17 旧Todo完全削除・他は残る",!("todos" in JSON.parse(JSON.stringify(test)))&&test.notes.some(n=>n.id==="keep30"&&!("due" in n)),"notes="+test.notes.length);
   add("追加分","18 旧Todoは朝・予定に出ない",!morningItems().some(i=>i.id==="todo")&&!scheduleHTML().includes("Todo"),"ok");
   reset();test.contacts=test.contacts||[];test.contacts.push({id:"c30",name:"監査連絡先"});add("追加分","19 連絡先追加",test.contacts.some(c=>c.id==="c30"),"n="+test.contacts.length);
   add("追加分","20 連絡先検索",test.contacts.filter(c=>String(c.name).includes("監査")).length>=1,"hit");
@@ -2436,13 +2438,13 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['今日の予定も保存',!String(saveSched).includes('if(f.date>today())save()')&&String(saveSched).includes('save();celebrate')],
    ['基準・件数不変',AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29&&AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273]];
   for(const [__n,__ok] of __v912Checks)if(!__ok)fails.push('重なり修正 v912判定: '+__n+' が揃っていない作り');
-  /* v913判定: Todo削除（入口・節・検索なし、旧データ保持、機械99画面） */
+  /* v913判定: Todo削除（入口・節・検索なし、機械99画面）＋v914旧データ完全削除 */
   const __v913Checks=[
    ['Todo遷移先なし',!GO_VALID_DESTS.includes('todo')&&GO_VALID_DESTS.includes('memoTab')],
    ['Todo関数なし',typeof toggleTodo==='undefined'&&typeof editTodo==='undefined'&&typeof deleteTodo==='undefined'&&typeof allTodoItems==='undefined'],
    ['予定・朝にTodoなし',!String(scheduleHTML).includes('Todo')&&!String(morningItems).includes('"todo"')],
    ['検索にTodoなし',!String(globalSearch).includes('data.todos')&&!String(searchHTML).includes('Todo')],
-   ['旧データ保持',String(purgeOldTrash).includes('"notes","contacts"')&&!String(purgeOldTrash).includes('"todos"')],
+   ['旧データ完全削除',String(migrateDefaults).includes('delete data.todos')&&String(normalizeData).includes('delete d.todos')],
    ['バナー折り返し',__cssFlat.includes('.banner.row-center-gap{flex-wrap:wrap}')],
    ['機械99画面',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.counts.focus===10]];
   for(const [__n,__ok] of __v913Checks)if(!__ok)fails.push('Todo削除 v913判定: '+__n+' が揃っていない作り');

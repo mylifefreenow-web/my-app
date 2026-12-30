@@ -172,7 +172,7 @@ function createNote(kind,opts){
  const n={id:uid(),folderId,title:opts.title||(kind==="list"?"新しいリスト":"無題のメモ"),
   body:"",html:"",kind:kind||"note",items:opts.items||[],url:opts.url||"",stars:0,pinned:false,fav:false,archived:false,
   locked:false,tags:[],color:"",catId:opts.catId||"",fromTpl:!!opts.fromTpl,
-  sortOrder:nextMemoSortOrder(folderId),updatedAt:Date.now(),deletedAt:null,due:"",dueTime:"",todoDone:false};
+  sortOrder:nextMemoSortOrder(folderId),updatedAt:Date.now(),deletedAt:null};
  data.notes.push(n);ui._draftNoteId=opts.draft?n.id:"";if(!opts.draft)save();
  ui._selectMemoTitle=true;
  openNote(n.id);
@@ -442,7 +442,7 @@ function mmPasteItem(targetFolderId){
  const now=Date.now();let made=0;
  const pasteNote=(src,folderId,samePlace)=>{
   const copy=JSON.parse(JSON.stringify(src));
-  copy.id=uid();copy.folderId=folderId||"";copy.pinned=false;copy.due="";copy.dueTime="";copy.todoDone=false;
+  copy.id=uid();copy.folderId=folderId||"";copy.pinned=false;
   copy.deletedAt=null;copy.createdAt=now;copy.updatedAt=now;
   if(samePlace)copy.title=(src.title||"無題のメモ")+"（コピー）";
   data.notes.push(copy);made++;return copy;
@@ -664,7 +664,7 @@ async function mmOcrApply(mode){
  }
  if(mode==="new"){
   const now=Date.now();
-  const note={id:uid(),createdAt:now,updatedAt:now,kind:"note",items:[],url:"",archived:false,locked:false,color:"",catId:"",fromTpl:false,sortOrder:data.notes.length,deletedAt:null,due:"",dueTime:"",todoDone:false,
+  const note={id:uid(),createdAt:now,updatedAt:now,kind:"note",items:[],url:"",archived:false,locked:false,color:"",catId:"",fromTpl:false,sortOrder:data.notes.length,deletedAt:null,
    title:(text.split("\n").map(x=>x.trim()).find(Boolean)||"OCRメモ").slice(0,40),body:text,html:sanitizeHTML(mmBodyHtmlFromText(text)+(attachData?'<div><img src="'+attachData+'" alt="メモの画像"></div>':"")),
    folderId:ui.noteFolderId||"",tags:[],pinned:false,fav:false,stars:0};
   data.notes.push(note);mmOcrDiscard();
@@ -2113,7 +2113,7 @@ function mmFlush(){
  let n=f.id?byId(data.notes,f.id):null;
  if(n)Object.assign(n,vals);
  else{
-  n={id:uid(),createdAt:Date.now(),kind:"note",items:[],url:"",archived:false,locked:false,color:"",catId:"",fromTpl:false,sortOrder:data.notes.length,deletedAt:null,due:"",dueTime:"",todoDone:false,...vals};
+  n={id:uid(),createdAt:Date.now(),kind:"note",items:[],url:"",archived:false,locked:false,color:"",catId:"",fromTpl:false,sortOrder:data.notes.length,deletedAt:null,...vals};
   data.notes.push(n);
  }
  ui.mmEdit={...ui.mmEdit,...vals,id:n.id};
