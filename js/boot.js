@@ -37,19 +37,20 @@ bootStep("IndexedDB読み込み開始",()=>initFromIDB());
 }
 
 
-try{window.__tapLog=JSON.parse(localStorage.getItem('mylife-taplog')||'[]')}catch(e){window.__tapLog=[]}
-document.addEventListener('click',function(e){
-  try{
+window.__tapLog=[];window.__tapLogEnabled=false;try{localStorage.removeItem(STORAGE_KEYS.tapLog)}catch(e){}
+window.tapLogToggle=function(){window.__tapLogEnabled=!window.__tapLogEnabled;window.__tapLog=[];try{localStorage.removeItem(STORAGE_KEYS.tapLog)}catch(e){}if(typeof toast==='function')toast(window.__tapLogEnabled?'タップ記録ON':'タップ記録OFF');if(typeof render==='function')render()};
+document.addEventListener('click',function(e){if(!window.__tapLogEnabled)return;
+  if(!window.__tapLogEnabled)return;try{
     var el=document.elementFromPoint(e.clientX,e.clientY);
-    var __before=document.body.innerHTML.length;setTimeout(function(){try{window.__tapLog.push({type:'after300',changed:document.body.innerHTML.length!==__before});localStorage.setItem('mylife-taplog',JSON.stringify(window.__tapLog.slice(-50)))}catch(err){}},300);window.__tapLog.push({t:new Date().toISOString(),type:'click',x:e.clientX,y:e.clientY,target:(e.target.tagName+'.'+(e.target.className||'')),hit:el?(el.tagName+'.'+(el.className||'')):'なし',text:(e.target.closest&&e.target.closest('button')?(e.target.innerText||'').slice(0,30):'')});
-    if(window.__tapLog.length>50)window.__tapLog.shift();try{localStorage.setItem('mylife-taplog',JSON.stringify(window.__tapLog))}catch(e){}
+    var __before=document.body.innerHTML.length;setTimeout(function(){try{window.__tapLog.push({type:'after300',changed:document.body.innerHTML.length!==__before});localStorage.setItem(STORAGE_KEYS.tapLog,JSON.stringify(window.__tapLog.slice(-50)))}catch(err){}},300);window.__tapLog.push({t:new Date().toISOString(),type:'click',x:e.clientX,y:e.clientY,target:(e.target.tagName+'.'+(e.target.className||'')),hit:el?(el.tagName+'.'+(el.className||'')):'なし',text:(e.target.closest&&e.target.closest('button')?(e.target.innerText||'').slice(0,30):'')});
+    if(window.__tapLog.length>50)window.__tapLog.shift();try{localStorage.setItem(STORAGE_KEYS.tapLog,JSON.stringify(window.__tapLog))}catch(e){}
   }catch(err){window.__tapLog.push({error:String(err)})}
 },true);
 window.tapLogText=function(){return window.__tapLog.map(function(r){return JSON.stringify(r)}).join('\n')};
 
 window.showTapLog=function(){var txt=window.tapLogText?window.tapLogText():'記録なし';var d=document.createElement('div');d.className='taplog-overlay';d.innerHTML='<button type="button" class="taplog-btn" onclick="this.parentNode.remove()">閉じる</button> <button type="button" class="taplog-btn" id="tapcopy">コピー</button><pre class="taplog-pre">'+txt.replace(/</g,'&lt;')+'</pre>';document.body.appendChild(d);document.getElementById('tapcopy').onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(txt);if(typeof toast==='function')toast('コピーしました')}};
 
-document.addEventListener('pointercancel',function(e){try{window.__tapLog.push({t:new Date().toISOString(),type:'pointercancel'});localStorage.setItem('mylife-taplog',JSON.stringify(window.__tapLog.slice(-50)))}catch(err){}},true);
-window.addEventListener('error',function(e){try{window.__tapLog.push({t:new Date().toISOString(),type:'error',msg:String(e.message||'').slice(0,80)});localStorage.setItem('mylife-taplog',JSON.stringify(window.__tapLog.slice(-50)))}catch(err){}});
+document.addEventListener('pointercancel',function(e){if(!window.__tapLogEnabled)return;try{window.__tapLog.push({t:new Date().toISOString(),type:'pointercancel'});localStorage.setItem(STORAGE_KEYS.tapLog,JSON.stringify(window.__tapLog.slice(-50)))}catch(err){}},true);
+window.addEventListener('error',function(e){if(!window.__tapLogEnabled)return;try{window.__tapLog.push({t:new Date().toISOString(),type:'error',msg:String(e.message||'').slice(0,80)});localStorage.setItem(STORAGE_KEYS.tapLog,JSON.stringify(window.__tapLog.slice(-50)))}catch(err){}});
 
-document.addEventListener('pointerdown',function(e){try{var el=document.elementFromPoint(e.clientX,e.clientY);window.__tapLog.push({type:'pointerdown',target:e.target.tagName+'.'+(e.target.className||''),hit:el?el.tagName+'.'+(el.className||''):'なし'});localStorage.setItem('mylife-taplog',JSON.stringify(window.__tapLog.slice(-50)))}catch(err){}},true);
+document.addEventListener('pointerdown',function(e){if(!window.__tapLogEnabled)return;try{var el=document.elementFromPoint(e.clientX,e.clientY);window.__tapLog.push({type:'pointerdown',target:e.target.tagName+'.'+(e.target.className||''),hit:el?el.tagName+'.'+(el.className||''):'なし'});localStorage.setItem(STORAGE_KEYS.tapLog,JSON.stringify(window.__tapLog.slice(-50)))}catch(err){}},true);

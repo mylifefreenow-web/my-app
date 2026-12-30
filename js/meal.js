@@ -286,7 +286,7 @@ function saveMeal(continueInput){ensureMealForm();const __f=ui.mealForm;if(__f.i
  /* 保存失敗時は save() の共通警告が出て、成功表示は抑止される */
  celebrate(continueInput&&!wasEdit?"食事を登録しました。続けて入力できます":"食事を登録しました");render();
 }
-function editMeal(id){const m=byId(data.meals,id);if(!m)return;ui.mealDate=m.date;ui.mealForm={id:m.id,date:m.date,type:m.type,items:JSON.parse(JSON.stringify(m.items)),photo:"",inputKind:""};draftSnapSet("meal",ui.mealForm);const _dr=draftForEdit("meal",id);if(_dr){ui.mealForm=_dr;ui.mealDate=_dr.date||m.date;ui._draftRestored="meal"}ui.mealAddOpen=false;ui.mealView="form";const jump=tab!=="meal";tab="meal";render();if(jump)window.scrollTo(0,0)}
+function editMeal(id){const m=byId(data.meals,id);if(!m)return;ui.mealDate=m.date;ui.mealForm={id:m.id,date:m.date,type:m.type,items:JSON.parse(JSON.stringify(m.items)),photo:m.photo||"",inputKind:""};draftSnapSet("meal",ui.mealForm);const _dr=draftForEdit("meal",id);if(_dr){ui.mealForm=_dr;ui.mealDate=_dr.date||m.date;ui._draftRestored="meal"}ui.mealAddOpen=false;ui.mealView="form";const jump=tab!=="meal";tab="meal";render();if(jump)window.scrollTo(0,0)}
 function deleteMeal(){
  const m=ui.mealForm&&byId(data.meals,ui.mealForm.id);if(!m)return;
  let also=false;

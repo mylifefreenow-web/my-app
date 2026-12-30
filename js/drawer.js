@@ -616,7 +616,7 @@ function timelineDayTap(date){
 
 
 
-function applyPresetSet617(){try{var raw=JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null");if(raw&&raw._set830&&raw.pages)return;var a=arrangeNormalize(raw);a._set617=1;a._set654=1;a._set704=1;a._set768=1;a._set830=1;arrangeWrite(a)}catch(e){}}
+function applyPresetSet617(){try{var raw=JSON.parse(localStorage.getItem(STORAGE_KEYS.arrangeLab)||"null");if(raw&&raw._set830&&raw.pages)return;var a=arrangeNormalize(raw);a._set617=1;a._set654=1;a._set704=1;a._set768=1;a._set830=1;arrangeWrite(a)}catch(e){}}
 /* v828: フッター4ページ共通。現在ページの再タップ／長押しでも配置シートは出さず、1回タップでそのページのトップへ直接遷移する */
 const PRESET_DOCK_SLOTS=["A","B","C","D"];
 function presetDockTap(L){

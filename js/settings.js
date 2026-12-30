@@ -55,7 +55,7 @@ async function applyImport(text){
  if(!cfm("この内容で復元します。\n\n"+backupCountsText(expected)+"\n\n"+checkNote+"\n現在のデータをすべて置き換えます。復元前の記録は、この端末の中に控えとして残ります。よろしいですか？",()=>applyImport(text)))return;
  if(!(await stashBeforeRestore())&&!cfm("端末の中に控えを残せませんでした（容量不足の可能性があります）。控えなしで復元を続けますか？",()=>applyImport(text)))return;
  const __keepKeys={notifyKey:data.notifyKey||"",linkKey:data.linkKey||""};
- try{if(!__keepKeys.notifyKey)__keepKeys.notifyKey=localStorage.getItem("mylife-notify-key")||"";if(!__keepKeys.linkKey)__keepKeys.linkKey=localStorage.getItem("mylife-link-key")||""}catch(e){}
+ try{if(!__keepKeys.notifyKey)__keepKeys.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||"";if(!__keepKeys.linkKey)__keepKeys.linkKey=localStorage.getItem(STORAGE_KEYS.linkKey)||""}catch(e){}
  data=obj.data;delete data.notifyKey;delete data.linkKey;
  if(__keepKeys.notifyKey)data.notifyKey=__keepKeys.notifyKey;
  if(__keepKeys.linkKey)data.linkKey=__keepKeys.linkKey;
@@ -83,11 +83,10 @@ async function applyImport(text){
  }
 }
 /* v8.4.0: 復元前の控えはダウンロード画面を出さず、端末の中（localStorage）に残す */
-const BEFORE_RESTORE_KEY="mylife-rebuild-v1-before-restore";
-async function stashBeforeRestore(){try{localStorage.setItem(BEFORE_RESTORE_KEY,backupJSON());return true}catch(e){return false}}
+async function stashBeforeRestore(){try{localStorage.setItem(STORAGE_KEYS.beforeRestore,backupJSON());return true}catch(e){return false}}
 function beforeRestoreInfo(){
  try{
-  const raw=localStorage.getItem(BEFORE_RESTORE_KEY);
+  const raw=localStorage.getItem(STORAGE_KEYS.beforeRestore);
   if(!raw)return null;
   const obj=JSON.parse(raw);
   if(!obj||obj.format!=="mylife-rebuild-backup"||!obj.data)return null;
@@ -104,6 +103,20 @@ function beforeRestoreHTML(){
 function restoreBeforeRestore(){
  const info=beforeRestoreInfo();
  if(!info){toast("復元前の控えが見つかりませんでした");render();return}
+ applyImport(JSON.stringify(info));
+}
+function beforeUpdateInfo(){
+ try{const raw=localStorage.getItem(STORAGE_KEYS.beforeUpdate);if(!raw)return null;const obj=JSON.parse(raw);return obj&&obj.format==="mylife-rebuild-backup"&&obj.data?obj:null}catch(e){return null}
+}
+function beforeUpdateHTML(){
+ const info=beforeUpdateInfo();if(!info)return "";
+ const when=info.exportedAt?dateTimeLabel(info.exportedAt):"";
+ return '<p class="muted u-mt12">更新前の控えが端末の中にあります'+(when?"（"+esc(when)+"）":"")+'。記録が消えたら、ここから戻せます。</p>'
+  +'<button class="btn full" onclick="restoreBeforeUpdate()">更新前の控えに戻す</button>';
+}
+function restoreBeforeUpdate(){
+ const info=beforeUpdateInfo();
+ if(!info){toast("更新前の控えが見つかりませんでした");render();return}
  applyImport(JSON.stringify(info));
 }
 function importBackup(input){

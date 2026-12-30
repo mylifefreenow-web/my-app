@@ -186,7 +186,7 @@ async function autoNotifyOnLaunch(){
  try{
   if(window._notifyBusy)return;
   if(!("Notification" in window)||Notification.permission!=="granted")return;
-  if(!data.notifyKey){try{data.notifyKey=localStorage.getItem("mylife-notify-key")||""}catch(e){}}
+  if(!data.notifyKey){try{data.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||""}catch(e){}}
   if(!data.notifyKey)return;
   if(typeof navigator!=="undefined"&&navigator.onLine===false)return;
   try{if(localStorage.getItem(KEY+"-notify-auto")===today())return}catch(e){}
@@ -218,10 +218,10 @@ function clearKeyField(field,lsKey,label){
  if(!cfm("保存済みの"+label+"を消しますか？",()=>clearKeyField(field,lsKey,label)))return;
  data[field]="";try{localStorage.removeItem(lsKey)}catch(e){}save();toast("鍵を消しました");render();
 }
-function saveNotifyKey(){saveKeyField("notify-key","notifyKey","mylife-notify-key","予定の自動通知の鍵",v=>{if(v){syncAllScheduleNotify();syncWaterNotify();syncDailyNotify();syncMoneyNotify()}})}
-function clearNotifyKey(){clearKeyField("notifyKey","mylife-notify-key","予定の自動通知の鍵")}
+function saveNotifyKey(){saveKeyField("notify-key","notifyKey",STORAGE_KEYS.notifyKey,"予定の自動通知の鍵",v=>{if(v){syncAllScheduleNotify();syncWaterNotify();syncDailyNotify();syncMoneyNotify()}})}
+function clearNotifyKey(){clearKeyField("notifyKey",STORAGE_KEYS.notifyKey,"予定の自動通知の鍵")}
 async function osApi(method,path,payload){
- if(!data.notifyKey){try{data.notifyKey=localStorage.getItem("mylife-notify-key")||""}catch(e){}}const key=(data.notifyKey||"").trim();if(!key)return null;
+ if(!data.notifyKey){try{data.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||""}catch(e){}}const key=(data.notifyKey||"").trim();if(!key)return null;
  const auth=key.startsWith("Key ")?key:"Key "+key;
  const r=await fetch("https://api.onesignal.com"+path,{method,headers:{"Content-Type":"application/json","Authorization":auth},body:payload?JSON.stringify(payload):undefined});
  if(!r.ok)return null;
@@ -241,7 +241,7 @@ async function cancelNotifyIds(ids){
  return failed;
 }
 async function syncScheduleNotifyInner(s){
- if(!data.notifyKey){try{data.notifyKey=localStorage.getItem("mylife-notify-key")||""}catch(e){}}if(!s||!data.notifyKey)return;
+ if(!data.notifyKey){try{data.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||""}catch(e){}}if(!s||!data.notifyKey)return;
  const old=s.notifyIds||[];s.notifyIds=[];
  s.notifyIds.push(...await cancelNotifyIds(old));
  /* OFF・削除済みでも、既存の予約は上で消してから終わる */
@@ -272,7 +272,7 @@ async function syncScheduleNotifyInner(s){
 }
 function syncWaterNotify(){return notifyQueued(()=>syncWaterNotifyInner())}
 async function syncWaterNotifyInner(){
- if(!data.notifyKey){try{data.notifyKey=localStorage.getItem("mylife-notify-key")||""}catch(e){}}
+ if(!data.notifyKey){try{data.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||""}catch(e){}}
  if(!data.notifyKey)return;
  const old=data.waterNotifyIds||[];data.waterNotifyIds=[];
  data.waterNotifyIds.push(...await cancelNotifyIds(old));
@@ -287,7 +287,7 @@ async function syncWaterNotifyInner(){
 }
 function syncDailyNotify(){return notifyQueued(()=>syncDailyNotifyInner())}
 async function syncDailyNotifyInner(){
- if(!data.notifyKey){try{data.notifyKey=localStorage.getItem("mylife-notify-key")||""}catch(e){}}
+ if(!data.notifyKey){try{data.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||""}catch(e){}}
  if(!data.notifyKey)return;
  const old=data.dailyNotifyIds||[];data.dailyNotifyIds=[];
  data.dailyNotifyIds.push(...await cancelNotifyIds(old));
@@ -307,7 +307,7 @@ async function syncDailyNotifyInner(){
 }
 function syncMoneyNotify(){return notifyQueued(()=>syncMoneyNotifyInner())}
 async function syncMoneyNotifyInner(){
- if(!data.notifyKey){try{data.notifyKey=localStorage.getItem("mylife-notify-key")||""}catch(e){}}
+ if(!data.notifyKey){try{data.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||""}catch(e){}}
  if(!data.notifyKey)return;
  const old=data.moneyNotifyIds||[];data.moneyNotifyIds=[];
  data.moneyNotifyIds.push(...await cancelNotifyIds(old));
@@ -327,8 +327,8 @@ async function syncMoneyNotifyInner(){
  save();
 }
 /* 買い物メモ連携: 非公開repo my-data の link/queue.json と link/balances.json */
-function saveLinkKey(){saveKeyField("link-key","linkKey","mylife-link-key","連携の鍵")}
-function clearLinkKey(){clearKeyField("linkKey","mylife-link-key","連携の鍵")}
+function saveLinkKey(){saveKeyField("link-key","linkKey",STORAGE_KEYS.linkKey,"連携の鍵")}
+function clearLinkKey(){clearKeyField("linkKey",STORAGE_KEYS.linkKey,"連携の鍵")}
 async function ghLink(method,path,obj){
  const key=cloudBackupKey();if(!cloudBackupOwnerOnly())return null; /* my-dataへの通信は鍵の所有者のみ */
  const r=await fetch("https://api.github.com/repos/mylifefreenow-web/my-data/contents/"+path,{method,headers:{Authorization:"Bearer "+key,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:obj?JSON.stringify(obj):undefined});
@@ -400,7 +400,7 @@ function cloudBackupHour(){const v=Number(data.cloudBackupHour);return Number.is
 function cloudBackupBytes(text){try{return new TextEncoder().encode(text).length}catch(e){return unescape(encodeURIComponent(text)).length}}
 function cloudBackupSizeLabel(bytes){const n=Number(bytes);if(!isFinite(n)||n<=0)return"";if(n<1024)return Math.round(n)+"B";if(n<1024*1024)return"約"+Math.round(n/1024)+"KB";return"約"+(n/1024/1024).toFixed(1)+"MB"}
 let _cloudBackupBusy=false;
-function cloudBackupKey(){if(!data.linkKey){try{data.linkKey=localStorage.getItem("mylife-link-key")||""}catch(e){}}return (data.linkKey||"").trim()}
+function cloudBackupKey(){if(!data.linkKey){try{data.linkKey=localStorage.getItem(STORAGE_KEYS.linkKey)||""}catch(e){}}return (data.linkKey||"").trim()}
 /* my-dataへのバックアップ・復元は鍵の所有者のみ。鍵がこの端末に保存されていない人は、
    自動・手動・復元のいずれもできず、ファイルへの手動バックアップだけ使える。 */
 function cloudBackupOwnerOnly(){return !!cloudBackupKey()}
@@ -431,7 +431,7 @@ async function cloudBackupNow(manual){
   if(manual)render()
   return true;
  }catch(e){
-  try{localStorage.setItem("mylife-cloud-backup-error",new Date().toISOString()+" "+(e&&e.message||e))}catch(_){}
+  try{localStorage.setItem(STORAGE_KEYS.cloudBackupError,new Date().toISOString()+" "+(e&&e.message||e))}catch(_){}
   if(manual)toast("バックアップできませんでした: "+(e&&e.message||e));
   return false;
  }finally{_cloudBackupBusy=false}
@@ -450,7 +450,7 @@ async function cloudRestore(){
  finally{_cloudBackupBusy=false}
 }
 function linkKeyHTML(){
- try{if(!data.linkKey)data.linkKey=localStorage.getItem("mylife-link-key")||""}catch(e){}
+ try{if(!data.linkKey)data.linkKey=localStorage.getItem(STORAGE_KEYS.linkKey)||""}catch(e){}
  return '<div class="card"><h3>連携の鍵</h3>'
  +'<p class="muted">買い物メモ・my-data自動バックアップ用（スマホの中だけ）。保存済みの鍵は、確認してから上書き・消去できます。</p>'
  +'<div class="row key-row"><input id="link-key" aria-label="連携キー" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" class="secret-input" placeholder="github_pat_…" value="'+esc(data.linkKey||"")+'"><button type="button" class="btn" onclick="saveLinkKey()">保存</button>'+(data.linkKey?'<button type="button" class="btn danger" onclick="clearLinkKey()">消す</button>':"")+'</div>'
@@ -476,7 +476,7 @@ setInterval(()=>{try{if(!ui._auditRunning&&cloudBackupOwnerOnly()&&cloudBackupDu
 function notifySettingsHTML(){
  const p=notifyPrefs();
  const perm=("Notification" in window)?Notification.permission:"unsupported";
- try{if(!data.notifyKey)data.notifyKey=localStorage.getItem("mylife-notify-key")||"";if(!data.linkKey)data.linkKey=localStorage.getItem("mylife-link-key")||""}catch(e){}
+ try{if(!data.notifyKey)data.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||"";if(!data.linkKey)data.linkKey=localStorage.getItem(STORAGE_KEYS.linkKey)||""}catch(e){}
  const sw=(on,fn)=>'<label class="switch"><input type="checkbox" '+(on?"checked":"")+' onchange="'+fn+'"><span class="track"></span></label>';
  const row=(name,on,fn)=>'<div class="switchrow switchrow-compact"><span class="flex-1">'+name+'</span>'+sw(on,fn)+'</div>';
  let h='<div class="card card-pad-sm">';
@@ -665,7 +665,7 @@ async function restoreFromIDB(){
 }
 async function deleteAll(){const n=alive(data.transactions).length+alive(data.meals).length+alive(data.exLogs).length+alive(data.schedules).length+alive(data.notes).length+alive(data.todos).length+alive(data.contacts).length+alive(data.weights).length+Object.keys(data.water||{}).length+alive(data.debt.payments).length+alive(data.savings.items).length+alive(data.debits).length;if(!cfm("すべての記録（約"+n+"件）を完全に削除しますか？元に戻せません。",()=>deleteAll()))return;
  if(!cfm("最終確認です。本当に削除してよいですか？\nこの操作は取り消せません。",()=>deleteAll()))return;
- const keep={display:data.display,notifyKey:data.notifyKey||"",linkKey:data.linkKey||""};try{if(!keep.notifyKey)keep.notifyKey=localStorage.getItem("mylife-notify-key")||"";if(!keep.linkKey)keep.linkKey=localStorage.getItem("mylife-link-key")||""}catch(e){}
+ const keep={display:data.display,notifyKey:data.notifyKey||"",linkKey:data.linkKey||""};try{if(!keep.notifyKey)keep.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||"";if(!keep.linkKey)keep.linkKey=localStorage.getItem(STORAGE_KEYS.linkKey)||""}catch(e){}
  /* 初期化で記録が消えても予約が残って届かないよう、先に全予約を消す */
  const _allIds=[...(data.schedules||[]).flatMap(x=>x.notifyIds||[]),...(data.waterNotifyIds||[]),...(data.dailyNotifyIds||[]),...(data.moneyNotifyIds||[])];
  if(keep.notifyKey&&_allIds.length){data.notifyKey=keep.notifyKey;await notifyQueued(()=>cancelNotifyIds(_allIds))}
@@ -972,7 +972,7 @@ return '<h2>バックアップと復元</h2>'
 +'<div class="card"><h3>健康状態</h3><p>IndexedDB：'+(window.__LOAD_FAILED?"エラー":"正常")+'<br>データ容量：約 '+(bytes/1048576).toFixed(2)+'MB<br>ストレージ：<span id="storage-estimate">確認中…</span><br>記録合計：'+backupCountsTotal(c)+'件</p><p class="muted pre-line-text">'+esc(backupCountsText(c))+'</p></div>'
 +linkKeyHTML()
 +'<div class="card"><h3>自動バックアップ（my-data）</h3>'+cloudBackupHTML()+'</div>'
-+'<div class="card"><h3>手動バックアップ・復元</h3>'
++'<div class="card"><h3>手動バックアップ・復元</h3><p class="muted">食事写真はバックアップに含まれません。復元しても写真は戻りません。</p>'
 +'<p class="muted">最終バックアップ：'+(data.lastBackupAt?dateTimeLabel(data.lastBackupAt):"まだありません")
 +'／自動バックアップ：'+(data.lastAutoBackupAt?dateTimeLabel(data.lastAutoBackupAt):"まだありません")
 +'／復元確認：'+(data.lastRestoreAt?dateTimeLabel(data.lastRestoreAt):"まだありません")+'</p>'
@@ -982,7 +982,7 @@ return '<h2>バックアップと復元</h2>'
 +'<button class="btn full" onclick="copyBackup()">バックアップをコピー</button>'
 +'<label class="field u-mt10" ><span>貼り付けて復元</span><textarea id="paste-backup-page" placeholder="コピーしたバックアップを貼り付け"></textarea></label>'
 +'<button class="btn full" onclick="pasteImport(\'paste-backup-page\')">貼り付けから復元</button>'
-+beforeRestoreHTML()+'</div>'
++beforeRestoreHTML()+beforeUpdateHTML()+'</div>'
 +backupManualHTML()
 +'<button class="btn full" onclick="go(\'settings\')">‹ 戻る</button>'}
 function backupManualHTML(){return '<div class="card"><h3>手動バックアップの手順</h3>'

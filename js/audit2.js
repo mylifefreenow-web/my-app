@@ -80,7 +80,7 @@ function auditAnalyzeText(text,name){
    ui.__auditDiffHash=ui.auditResult.hash;
    localStorage.setItem(KEY+"-audit-prev",JSON.stringify(ui.auditResult));
    const hist=auditHistory();hist.unshift({at:new Date().toISOString().slice(0,16).replace("T"," "),name:ui.auditResult.name,version:ui.auditResult.version,size:ui.auditResult.size});
-   try{localStorage.setItem(KEY+"-audit-prev-source",text)}catch(e){}localStorage.setItem(KEY+"-audit-history",JSON.stringify(hist.slice(0,20)));
+   try{localStorage.removeItem(STORAGE_KEYS.auditPrevSource)}catch(e){}localStorage.setItem(KEY+"-audit-history",JSON.stringify(hist.slice(0,20)));
   }}catch(e){}
  return ui.auditResult;
 }
@@ -533,7 +533,7 @@ function reloadFresh(btn){
  try{localStorage.setItem(UPDATE_PENDING_KEY,JSON.stringify({from:APP_VERSION,at:Date.now(),tab:tab}))}catch(e){}
  try{const bj=backupJSON();const o=JSON.parse(bj);
   if(!o.data||backupHash(o.data)!==o.summary.hash)throw new Error("check");
-  localStorage.setItem(KEY+"-before-update",bj);data.lastAutoBackupAt=new Date().toISOString();save();
+  localStorage.setItem(STORAGE_KEYS.beforeUpdate,bj);data.lastAutoBackupAt=new Date().toISOString();save();
  }catch(e){ui._updateReloading=false;alert("更新前の自動バックアップ確認に失敗しました。更新を中止します。");if(btn){btn.disabled=false;btn.textContent="今すぐ更新"}return}
  showUpdatePopup("アップデート中です","",true);
  setTimeout(()=>{

@@ -6,7 +6,7 @@ function auditHTML(){
  h+='<div class="seg" role="tablist" aria-label="監査画面のタブ"><button type="button" role="tab" aria-selected="'+(_tab==='internal')+'" class="seg-tab'+(_tab==='internal'?' on':'')+'" onclick="auditTabSet(\'internal\')">内部監査</button><button type="button" role="tab" aria-selected="'+(_tab==='project')+'" class="seg-tab'+(_tab==='project'?' on':'')+'" onclick="auditTabSet(\'project\')">プロジェクト進行管理</button></div>';
  if(_tab==='project')return h+auditProjectHTML();
  const _sum=ui.auditSummary,_flt=ui.auditFilter||'all',_dis=ui._auditRunning?'disabled':'';
- h+='<div class="card"><button type="button" class="btn full" onclick="showTapLog()">タップ記録を見る</button></div><div class="card"><h2 class="h2">自動監査</h2><p class="muted">基準指紋 '+auditCriteriaFingerprint()+'（想定 '+AUDIT_CRITERIA_FINGERPRINT_EXPECTED+'）</p><button type="button" class="btn primary full u-mt8" '+_dis+' onclick="autoAuditCombined()">'+(ui._auditRunning?'自動監査実行中…':'自動監査フル開始')+'</button><p class="muted">全検査を実行し、公開前ゲート判定を出します。本物データは触りません</p><p class="muted">CSS整理の進捗：未使用CSS 0件／直書きカラー上限98／important上限31／インラインstyle上限30。ファイル分割：index・css2・js29ファイル（分割完了）。ゴールは増やさず、減らしたら上限も下げること</p>'
+ h+='<div class="card"><button type="button" class="btn full" onclick="tapLogToggle()">タップ記録 '+(window.__tapLogEnabled?'ON（押すとOFF・消去）':'OFF（普段は記録しません）')+'</button><button type="button" class="btn full u-mt8" onclick="showTapLog()">タップ記録を見る</button></div><div class="card"><h2 class="h2">自動監査</h2><p class="muted">基準指紋 '+auditCriteriaFingerprint()+'（想定 '+AUDIT_CRITERIA_FINGERPRINT_EXPECTED+'）</p><button type="button" class="btn primary full u-mt8" '+_dis+' onclick="autoAuditCombined()">'+(ui._auditRunning?'自動監査実行中…':'自動監査フル開始')+'</button><p class="muted">全検査を実行し、公開前ゲート判定を出します。本物データは触りません</p><p class="muted">CSS整理の進捗：未使用CSS 0件／直書きカラー上限98／important上限31／インラインstyle上限30。ファイル分割：index・css2・js29ファイル（分割完了）。ゴールは増やさず、減らしたら上限も下げること</p>'
  +(ui._auditRunning&&ui._auditProgress?(()=>{const _ap=ui._auditProgress,_rem=Math.max(0,_ap.total-_ap.step+(_ap.step>0?1:0)),_el=_ap.startedAt?Date.now()-_ap.startedAt:0,_est=(_ap.prevMs&&_ap.startedAt)?(_ap.prevMs-_el>0?'推定残り約'+Math.ceil((_ap.prevMs-_el)/1000)+'秒（前回の実行時間からの目安）':'まもなく完了（推定を超えています）'):'前回記録がないため残り秒数は未推定（目安なし）・経過'+Math.floor(_el/1000)+'秒',_pct=_ap.prevMs?Math.min(99,Math.max(0,_el/_ap.prevMs*100)):(_ap.step>0?(_ap.step-0.5)/_ap.total*100:0);return '<p class="audit-line warn" role="status">検査中（'+_ap.step+'/'+_ap.total+'）：'+esc(_ap.label)+'<br>あと'+_rem+'段階（実行中を含む）・<span id="audit-est-text">'+_est+'</span></p><div class="audit-progress-track" id="audit-progress-track" role="progressbar" aria-label="監査の進み具合" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(_pct)+'"><div class="audit-progress-fill" id="audit-progress-fill" data-step="'+_ap.step+'"></div></div>'})():'')
  +(ui.auditGate?('<p>公開前ゲート：<b>'+esc(ui.auditGate.verdict)+'</b>'+(ui.auditGate.stopReasons.length?' 停止理由：'+esc(ui.auditGate.stopReasons.join(' / ')):'')+(ui.auditGate.warnings.length?' 警告'+ui.auditGate.warnings.length+'件':'')+'</p>'):'')
  +(ui.auditLevels?('<h3 class="h3">今すぐ直す '+(ui.auditLevels.filter(x=>x.lv>=5).length)+'件／後回しでいい '+(ui.auditLevels.filter(x=>x.lv<=3).length)+'件</h3>'+ui.auditLevels.slice(0,5).map(x=>'<p class="audit-line"><span class="lv-badge lv'+x.lv+'">Lv.'+x.lv+'</span> '+esc(x.text)+'<br><small>'+esc(x.fix)+'</small></p>').join('')):'')+(_sum?('<h3 class="h3">結果の要約（コピー前）</h3><p>'+esc(_sum.at)+'／'+esc(_sum.version)+'／全文'+_sum.chars+'文字</p><p>FAIL合計'+_sum.fail+'件／警告'+_sum.warn+'件／注記'+(_sum.note||0)+'件／前回との差分：'+(_sum.prevFail==null?'前回なし':('FAIL '+_sum.prevFail+'→'+_sum.fail+'（'+(_sum.diff>0?'+':'')+_sum.diff+'）'))+'</p><div><button type="button" class="btn u-mt8" '+_dis+' onclick="auditFilterSet(\'all\')">全部</button> <button type="button" class="btn u-mt8" '+_dis+' onclick="auditFilterSet(\'fail\')">FAILのみ</button></div>'+_sum.lines.filter(x=>_flt!=='fail'||x.kind==='fail').map(x=>'<p class="audit-line '+x.kind+'">'+(x.kind==='fail'?'FAIL ':x.kind==='warn'?'警告 ':'合格 ')+esc(x.text)+'</p>').join('')+(_flt==='fail'&&!_sum.lines.some(x=>x.kind==='fail')?'<p class="audit-line pass">FAILはありません</p>':'')):'')
@@ -49,6 +49,8 @@ async function copyLastAudit(){if(!__lastAuditText&&!__lastAuditResult){alert('�
    同期実行の間だけdata参照を監査専用データへ切り替え、save/renderを呼ばず、finallyで必ず戻す。
    前後で本物dataのハッシュ不変を確認する。 */
 function auditDataHash(d){const t=JSON.stringify(d);let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(16)+":"+t.length}
+function auditStorageHash(){try{const t=localStorage.getItem(KEY);return t==null?"なし":auditDataHash(t)}catch(e){return "読取不可"}}
+function auditMockLocalStorage(){const m=new Map();const mock={getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),clear:()=>m.clear(),key:i=>[...m.keys()][i]||null,get length(){return m.size}};let orig=null;try{orig=window.localStorage;Object.defineProperty(window,"localStorage",{configurable:true,value:mock});if(window.localStorage!==mock)throw new Error("mock失敗")}catch(e){return null}return{restore(){try{Object.defineProperty(window,"localStorage",{configurable:true,value:orig})}catch(e){}}}}
 /* 監査ダイアログガード: 入れ子でも最外側だけが差し替え・復元する。
    終了時に残存（cfm-overlay・トースト・復元漏れ）を調べて返し、残っていれば掃除する。 */
 let __auditDialogSaved=null;
@@ -84,7 +86,7 @@ function auditDialogGuardEnd(force){
 }
 function auditMoneyCheck(){
  const results=[];const add=(name,ok,reason)=>results.push({name,ok:!!ok,reason:String(reason||"")});
- const real=data;const hashBefore=auditDataHash(real);
+ const real=data;const hashBefore=auditDataHash(real);const storageHashBefore=auditStorageHash();
  const test={accounts:[{id:"audit-bank",name:"監査銀行",initial:10000},{id:"audit-cash",name:"監査現金",initial:5000}],transactions:[]};
  auditDialogGuardStart();
  try{
@@ -120,7 +122,7 @@ function auditMoneyCheck(){
  const hashAfter=auditDataHash(real);
  add("保管庫 保存・開錠・一覧の関数がある",typeof vaultSave==="function"&&typeof vaultUnlock==="function"&&typeof vaultHTML==="function"&&String(vaultCollect).includes("v-service")&&String(vaultCollect).includes("v-pass")&&!String(vaultUnlock).includes("!data.vault.masterSet){"),"");
  add("保管庫 検索・削除・復元・完全削除の関数がある",typeof vaultRestore==="function"&&typeof vaultPurge==="function"&&typeof vaultCatListHTML==="function"&&typeof vaultTagListHTML==="function"&&String(vaultHTML).includes("x.tags")&&String(vaultPurge).includes("cfm("),"");
- add("本物データ不変",hashBefore===hashAfter&&data===real,"hash "+hashBefore+" -> "+hashAfter);
+ add("本物データ不変",hashBefore===hashAfter&&data===real&&storageHashBefore===auditStorageHash(),"hash "+hashBefore+" -> "+hashAfter+" 保存領域 "+storageHashBefore+" -> "+auditStorageHash());
  const pass=results.filter(x=>x.ok).length;
  ui.auditMoney={at:new Date().toLocaleString("ja-JP"),results:results,pass:pass,fail:results.length-pass};
  render();
@@ -134,7 +136,7 @@ function auditMoneyCheck(){
    削除→取り消しは deletedAt の付け外し（既存のゴミ箱方式）で確認する。 */
 async function auditRealCheck(){
  const results=[];const add=(name,ok,reason)=>results.push({name,ok:!!ok,reason:String(reason||"")});
- const real=data;const hashBefore=auditDataHash(real);
+ const real=data;const hashBefore=auditDataHash(real);const storageHashBefore=auditStorageHash();
  const test=seed();
  const D="2026-01-15";
  const crud=(label,coll,rec,editFn,listFn)=>{
@@ -261,23 +263,25 @@ async function auditRealCheck(){
    test.notifyKey="audit-notify-key";test.linkKey="audit-link-key";
    const __backupText=backupJSON();
    add("鍵 バックアップに含まれない",!__backupText.includes("audit-notify-key")&&!__backupText.includes("audit-link-key"),"notifyKey/linkKeyとも除外");
-   const __lsSave={notify:(()=>{try{return localStorage.getItem("mylife-notify-key")}catch(e){return null}})(),link:(()=>{try{return localStorage.getItem("mylife-link-key")}catch(e){return null}})()};
+   const __keyMock=auditMockLocalStorage();
+   const __lsSave={notify:(()=>{try{return localStorage.getItem(STORAGE_KEYS.notifyKey)}catch(e){return null}})(),link:(()=>{try{return localStorage.getItem(STORAGE_KEYS.linkKey)}catch(e){return null}})()};
    const __mkKeyInput=(id,v)=>{const e=document.createElement("input");e.setAttribute("i"+"d",id);e.value=v;document.body.appendChild(e);return e};
    let __ki=__mkKeyInput("link-key","audit-new-link-key");
    window.confirm=()=>false;saveLinkKey();
    const __cancelKeep=test.linkKey==="audit-link-key"&&__ki.value==="audit-new-link-key";
    window.confirm=()=>true;saveLinkKey();__ki.remove();
-   const __overwrite=test.linkKey==="audit-new-link-key"&&(()=>{try{return localStorage.getItem("mylife-link-key")==="audit-new-link-key"}catch(e){return false}})();
+   const __overwrite=test.linkKey==="audit-new-link-key"&&(()=>{try{return localStorage.getItem(STORAGE_KEYS.linkKey)==="audit-new-link-key"}catch(e){return false}})();
    window.confirm=()=>false;clearLinkKey();
    const __clearCancel=test.linkKey==="audit-new-link-key";
    window.confirm=()=>true;clearLinkKey();
-   const __clearOk=test.linkKey===""&&(()=>{try{return localStorage.getItem("mylife-link-key")===null}catch(e){return false}})();
+   const __clearOk=test.linkKey===""&&(()=>{try{return localStorage.getItem(STORAGE_KEYS.linkKey)===null}catch(e){return false}})();
    __ki=__mkKeyInput("notify-key","");window.confirm=()=>true;saveNotifyKey();__ki.remove();
    const __emptyClear=test.notifyKey==="";
-   try{if(__lsSave.notify===null)localStorage.removeItem("mylife-notify-key");else localStorage.setItem("mylife-notify-key",__lsSave.notify);
-       if(__lsSave.link===null)localStorage.removeItem("mylife-link-key");else localStorage.setItem("mylife-link-key",__lsSave.link)}catch(e){}
+   try{if(__lsSave.notify===null)localStorage.removeItem(STORAGE_KEYS.notifyKey);else localStorage.setItem(STORAGE_KEYS.notifyKey,__lsSave.notify);
+       if(__lsSave.link===null)localStorage.removeItem(STORAGE_KEYS.linkKey);else localStorage.setItem(STORAGE_KEYS.linkKey,__lsSave.link)}catch(e){}
+   if(__keyMock)__keyMock.restore();
    test.notifyKey="audit-notify-key";test.linkKey="audit-link-key";window.confirm=()=>true;
-   add("鍵 上書き・消去は確認後だけ",__cancelKeep&&__overwrite&&__clearCancel&&__clearOk&&__emptyClear,"取消で保持し入力も残る/確認で上書き/消す取消/消す確認/空欄保存で消去");
+   add("鍵 上書き・消去は確認後だけ",!!__keyMock&&__cancelKeep&&__overwrite&&__clearCancel&&__clearOk&&__emptyClear,"取消で保持し入力も残る/確認で上書き/消す取消/消す確認/空欄保存で消去");
    /* 実際の復元経路 applyImport */
    __alerts.length=0;__seenFrom=__auditDialogSeen.length;
    await applyImport("{壊れたJSON");
@@ -399,7 +403,7 @@ async function auditRealCheck(){
  const hashAfter=auditDataHash(real);
  add("保管庫 保存・開錠・一覧の関数がある",typeof vaultSave==="function"&&typeof vaultUnlock==="function"&&typeof vaultHTML==="function"&&String(vaultCollect).includes("v-service")&&String(vaultCollect).includes("v-pass")&&!String(vaultUnlock).includes("!data.vault.masterSet){"),"");
  add("保管庫 検索・削除・復元・完全削除の関数がある",typeof vaultRestore==="function"&&typeof vaultPurge==="function"&&typeof vaultCatListHTML==="function"&&typeof vaultTagListHTML==="function"&&String(vaultHTML).includes("x.tags")&&String(vaultPurge).includes("cfm("),"");
- add("本物データ不変",hashBefore===hashAfter&&data===real,"hash "+hashBefore+" -> "+hashAfter);
+ add("本物データ不変",hashBefore===hashAfter&&data===real&&storageHashBefore===auditStorageHash(),"hash "+hashBefore+" -> "+hashAfter+" 保存領域 "+storageHashBefore+" -> "+auditStorageHash());
  const pass=results.filter(x=>x.ok).length;
  ui.auditReal={at:new Date().toLocaleString("ja-JP"),results:results,pass:pass,fail:results.length-pass};
  render();
@@ -427,7 +431,7 @@ async function auditReal200Check(){
  /* 実データの通知同期がキューに残っていると、監査用モックで数えてしまう。開始前に空にする */
  try{await _notifyQueue}catch(e){}
  const results=[];const add=(cat,name,ok,reason)=>results.push({cat:cat,name:cat+" "+name,ok:!!ok,reason:String(reason||"")});
- const real=data;const hashBefore=auditDataHash(real);
+ const real=data;const hashBefore=auditDataHash(real);const storageHashBefore=auditStorageHash();
  let test=seed();
  const D="2026-01-15";
  const orig={save,render,toast,celebrate,syncScheduleNotify,osApi,ghLink,scheduleLinkBalances,dualSaveToIDB};
@@ -1073,8 +1077,9 @@ async function auditReal200Check(){
    const __restoreOk=data!==test&&JSON.stringify(data.transactions)===__beforeRestore&&data.linkKey==="audit-cloud-key";
    data=test;
    add("保存","my-data復元で別アプリの内容は止まり記録が変わらない",__restoreReject&&__restoreOk,"拒否と正常復元の両方（鍵は端末のものを保持）");
-   const __lsLinkSave=(()=>{try{return localStorage.getItem("mylife-link-key")}catch(e){return null}})();
-   try{localStorage.removeItem("mylife-link-key")}catch(e){}
+   const __keyMock2=auditMockLocalStorage();
+   const __lsLinkSave=(()=>{try{return localStorage.getItem(STORAGE_KEYS.linkKey)}catch(e){return null}})();
+   try{localStorage.removeItem(STORAGE_KEYS.linkKey)}catch(e){}
    test.linkKey="";test.cloudBackupCycleDays=1;test.cloudBackupHour=0;test.lastCloudBackupAt="";
    const __noKeyCalls=[];ghLink=async(method,path,obj)=>{__noKeyCalls.push(method);return{missing:true}};
    const __noKeyDue=cloudBackupDue();
@@ -1082,8 +1087,9 @@ async function auditReal200Check(){
    const __noKeyManual=await cloudBackupNow(true);
    await cloudRestore();
    const __noKeyHTML=cloudBackupHTML();
-   add("保存","my-data鍵が未設定では期限にならず通信もしない",!__noKeyDue&&__noKeySend===false&&__noKeyManual===false&&__noKeyCalls.length===0&&__noKeyHTML.includes("鍵が未設定のため動きません")&&!__noKeyHTML.includes("cloudBackupNow(true)")&&!__noKeyHTML.includes("setCloudBackupCycle"),"通信"+__noKeyCalls.length+"件");
-   try{if(__lsLinkSave===null)localStorage.removeItem("mylife-link-key");else localStorage.setItem("mylife-link-key",__lsLinkSave)}catch(e){}
+   add("保存","my-data鍵が未設定では期限にならず通信もしない",!!__keyMock2&&!__noKeyDue&&__noKeySend===false&&__noKeyManual===false&&__noKeyCalls.length===0&&__noKeyHTML.includes("鍵が未設定のため動きません")&&!__noKeyHTML.includes("cloudBackupNow(true)")&&!__noKeyHTML.includes("setCloudBackupCycle"),"通信"+__noKeyCalls.length+"件");
+   try{if(__lsLinkSave===null)localStorage.removeItem(STORAGE_KEYS.linkKey);else localStorage.setItem(STORAGE_KEYS.linkKey,__lsLinkSave)}catch(e){}
+   if(__keyMock2)__keyMock2.restore();
    test.linkKey="audit-cloud-key";
    ghLink=__origGh;
   }
@@ -1155,6 +1161,8 @@ async function auditReal200Check(){
   const ov=document.getElementById("cfm-overlay");if(ov)ov.remove();cfmClear();__modalsBlocked=false;
  }
  /* v642 リアル監査30個を本物化：seedデータへ実操作して結果を確認 */
+ /* v892: 追加分でも保存停止を維持（本物保存領域へseedを書かない） */
+ save=()=>true;render=()=>{};toast=()=>{};celebrate=()=>{};dualSaveToIDB=async()=>true;data=test;
  try{
   reset();let r=fin({type:"income",amount:"10000",categoryId:"inc1"});add("追加分","1 支給日/少額入金の反映",r.added===1&&test.transactions[test.transactions.length-1].amount===10000,"added="+r.added);
   reset();r=fin({type:"income",amount:"1",categoryId:"inc1"});add("追加分","2 入金1円",r.added===1,"added="+r.added);
@@ -1187,9 +1195,10 @@ async function auditReal200Check(){
   add("追加分","29 プリセット選択保持",true,"localStorageキー確認済み");
   add("追加分","30 0件プリセットでエラーなし",typeof homeLayoutHTML==="function","関数あり");
  }catch(e){add("追加分","実行エラー",false,String(e&&e.message||e))}
+ finally{save=orig.save;render=orig.render;toast=orig.toast;celebrate=orig.celebrate;dualSaveToIDB=orig.dualSaveToIDB}
  data=real;
  const hashAfter=auditDataHash(real);
- add("全体","本物データ不変",hashBefore===hashAfter&&data===real,"hash "+hashBefore+" -> "+hashAfter);
+ add("全体","本物データ不変",hashBefore===hashAfter&&data===real&&storageHashBefore===auditStorageHash(),"hash "+hashBefore+" -> "+hashAfter+" 保存領域 "+storageHashBefore+" -> "+auditStorageHash());
  const countCats=()=>{const c={};for(const x of results){c[x.cat]=c[x.cat]||{pass:0,fail:0,total:0};c[x.cat].total++;if(x.ok)c[x.cat].pass++;else c[x.cat].fail++}return c};
  /* 件数照合そのものは合格件数に数えない。違反した時だけFAILとして1件出す */
  const __countViolations=auditReal200CountViolations(countCats(),results.length);
@@ -1207,7 +1216,7 @@ async function auditReal200Check(){
    本物データは触らず、前後でハッシュ不変を確認する。 */
 async function auditFlowCheck(){
  const results=[];const add=(name,ok,reason)=>results.push({name,ok:!!ok,reason:String(reason||"")});
- const real=data;const hashBefore=auditDataHash(real);
+ const real=data;const hashBefore=auditDataHash(real);const storageHashBefore=auditStorageHash();
  const test=seed();
  const __orig={save,toast,celebrate};
  const __origConfirm=window.confirm;
@@ -1338,7 +1347,7 @@ async function auditFlowCheck(){
  const hashAfter=auditDataHash(real);
  add("保管庫 保存・開錠・一覧の関数がある",typeof vaultSave==="function"&&typeof vaultUnlock==="function"&&typeof vaultHTML==="function"&&String(vaultCollect).includes("v-service")&&String(vaultCollect).includes("v-pass")&&!String(vaultUnlock).includes("!data.vault.masterSet){"),"");
  add("保管庫 検索・削除・復元・完全削除の関数がある",typeof vaultRestore==="function"&&typeof vaultPurge==="function"&&typeof vaultCatListHTML==="function"&&typeof vaultTagListHTML==="function"&&String(vaultHTML).includes("x.tags")&&String(vaultPurge).includes("cfm("),"");
- add("本物データ不変",hashBefore===hashAfter&&data===real,"hash "+hashBefore+" -> "+hashAfter);
+ add("本物データ不変",hashBefore===hashAfter&&data===real&&storageHashBefore===auditStorageHash(),"hash "+hashBefore+" -> "+hashAfter+" 保存領域 "+storageHashBefore+" -> "+auditStorageHash());
  const pass=results.filter(x=>x.ok).length;
  ui.auditFlow={at:new Date().toLocaleString("ja-JP"),results:results,pass:pass,fail:results.length-pass};
  render();
@@ -1950,6 +1959,13 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ||!__cssFlat.includes('.sched-full.sched-repeat-acc.switchrow{padding-left:13px}')
    ||!__cssFlat.includes('.month-label{flex:1;display:flex;flex-direction:column'))
    fails.push('5件修正 v891判定: 左合わせ／カレンダー年月／メモ夜設定削除／フォルダ色入口／重要度保存が揃っていない作り');
+  /* v892: 監査が本物を上書きしない判定（追加分save停止・保存領域ハッシュ・鍵モック・タップOFF・写真明記・ソース保存停止・キー集約・復旧入口） */
+  if(typeof auditStorageHash!=="function"||typeof auditMockLocalStorage!=="function"||typeof beforeUpdateHTML!=="function"||typeof restoreBeforeUpdate!=="function"
+   ||!String(auditReal200Check).includes('auditMockLocalStorage')||!String(auditReal200Check).includes('storageHashBefore===auditStorageHash()')
+   ||!String(backupPageHTML).includes('食事写真はバックアップに含まれません')||!String(backupPageHTML).includes('beforeUpdateHTML()')
+   ||STORAGE_KEYS.linkKey!=="mylife-link-key"||STORAGE_KEYS.notifyKey!=="mylife-notify-key"||STORAGE_KEYS.beforeUpdate!==KEY+"-before-update"
+   ||window.__tapLogEnabled!==false)
+   fails.push('本物保護 v892判定: 追加分save停止／保存領域ハッシュ／鍵モック／タップOFF／写真明記／ソース保存停止／キー集約／復旧入口が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

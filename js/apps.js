@@ -263,7 +263,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.891";
+const APP_VERSION="v10.40.892";
 const APP_BUILD="2026/12/30 03:20";
 /* v830: arrange-lab共通データ。ページIDで名前・構成・表示アイコンを紐づける。
    pages{main/record/money/reserve:{name,preset,icons}}＋activePageが正。
@@ -303,7 +303,7 @@ function arrangeNormalize(a){
  return out;
 }
 function arrangeRead(){
- try{return arrangeNormalize(JSON.parse(localStorage.getItem("mylife-arrange-lab")||"null"))}
+ try{return arrangeNormalize(JSON.parse(localStorage.getItem(STORAGE_KEYS.arrangeLab)||"null"))}
  catch(e){return arrangeNormalize(null)}
 }
 function arrangeCurrentPage(a){
@@ -312,7 +312,7 @@ function arrangeCurrentPage(a){
 }
 function arrangeWrite(a){
  const st=arrangeNormalize(a);
- try{localStorage.setItem("mylife-arrange-lab",JSON.stringify(st))}catch(e){}
+ try{localStorage.setItem(STORAGE_KEYS.arrangeLab,JSON.stringify(st))}catch(e){}
  return st;
 }
 
