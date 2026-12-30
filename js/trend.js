@@ -449,12 +449,12 @@ async function vaultDerive(master,salt){
  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:210000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
 }
 async function vaultSave(){
- if(!_vaultKey)return;
+ if(!_vaultKey||!data.vault||!data.vault.salt)return false; /* v893: 鍵やsaltが無い時は無言で成功扱いせず、既存の暗号文を上書きしない */
  const iv=crypto.getRandomValues(new Uint8Array(12));
  const plain=new TextEncoder().encode(JSON.stringify({items:_vaultItems,cats:_vaultCats,tags:_vaultTags||[]}));
  const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},_vaultKey,plain);
  data.vault={v:1,salt:data.vault.salt,iv:vaultB64(iv),cipher:vaultB64(cipher),masterSet:!!data.vault?.masterSet};
- save();
+ return save();
 }
 async function vaultUnlock(master){
  master=master||"";
@@ -462,7 +462,8 @@ async function vaultUnlock(master){
  if(now<_vaultWaitUntil){toast("少し待ってから試してね");return false}
  try{
   if(!master)throw new Error("master-required"); /* v870: 空文字では開けない。未設定時は入力したマスターで設定・移行する */
-  if(!data.vault||!data.vault.cipher){
+  if(data.vault&&(!data.vault.cipher||!data.vault.salt))throw new Error("vault-incomplete"); /* v893: 欠けた保管庫を空で初期化して上書きしない */
+  if(!data.vault){
    const salt=crypto.getRandomValues(new Uint8Array(16));
    _vaultKey=await vaultDerive(master,salt);
    _vaultItems=[];_vaultCats=[...VAULT_DEFAULT_CATS];_vaultTags=[];
@@ -481,7 +482,8 @@ async function vaultUnlock(master){
   }
   if(!plain)throw new Error("decrypt");
   const obj=JSON.parse(new TextDecoder().decode(plain));
-  _vaultItems=obj.items||[];_vaultCats=(obj.cats||[...VAULT_DEFAULT_CATS]).slice().sort((a,b)=>VAULT_DEFAULT_CATS.indexOf(a)-VAULT_DEFAULT_CATS.indexOf(b));
+  if(!Array.isArray(obj.items))throw new Error("vault-items"); /* v893: items欠落を空で上書きしない */
+  _vaultItems=obj.items;_vaultCats=(Array.isArray(obj.cats)?obj.cats:[...VAULT_DEFAULT_CATS]).slice().sort((a,b)=>VAULT_DEFAULT_CATS.indexOf(a)-VAULT_DEFAULT_CATS.indexOf(b));
   _vaultTags=obj.tags||[];
   _vaultFail=0;if(candidates.includes(""))await vaultSave(); /* v870: 旧・空文字暗号を入力マスターへ移行して保存 */return true;
  }catch(e){
@@ -800,7 +802,7 @@ async function vaultCommit(){
  _vaultTags=(_vaultTags||[]).filter(g=>!g.startsWith("!")||!(x.tags||[]).includes(g.slice(1)));(x.tags||[]).forEach(g=>{if(!_vaultTags.includes(g))_vaultTags.push(g)});
  if(x.id){Object.assign(_vaultItems.find(y=>y.id===x.id),x,{updatedAt:now})}
  else{_vaultItems.push({...x,id:"v"+now,createdAt:now,updatedAt:now,order:_vaultItems.length})}
- ui.vaultEdit=null;await vaultSave();toast("保存完了");render();
+ const ok=await vaultSave();if(!ok){toast("保存できませんでした");render();return}ui.vaultEdit=null;toast("保存完了");render();
 }
 async function vaultDelete(id){
  if(!cfm("パスワードを削除\nゴミ箱に移動します。復元できます。",()=>vaultDelete(id)))return;

@@ -23,7 +23,7 @@ function showSaveFailureToast(){
 }
 function save(){
  try{scheduleLinkBalances()}catch(e){}
- if(!window.__IDB_READY)window.__PENDING_SAVE=true; /* v878: IDB準備前でも端末内の控えへ実際に書き、失敗を成功扱いしない */
+ if(!window.__IDB_READY){window.__PENDING_SAVE=true;if(!window.__BOOT_LOCAL_VALID)return true; /* v893: 起動時の控えが無い/壊れている時はIDBの本物を確認するまで書かない（seedで上書きしない）。入力はメモリに保持し、initFromIDBで合流して保存する */}
  if(window.__LOAD_FAILED){try{warnToast("記録の読み込みに失敗したため、保存を止めています。設定のバックアップと復元から復元してください。")}catch(e){}return false}
  try{
   if(!Number.isFinite(Number(data.schemaVersion)))data.schemaVersion=DATA_SCHEMA_VERSION;

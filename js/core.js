@@ -245,7 +245,7 @@ function normalizeData(d,quiet){
  const isObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
  const excluded={};
  const drop=(k,n)=>{if(n>0)excluded[k]=(excluded[k]||0)+n};
- if(!isObj(d)){normalizeExcludedCount=Math.max(normalizeExcludedCount,1);return seed()}
+ if(!isObj(d)){normalizeExcludedCount=Math.max(normalizeExcludedCount,1);if(!quiet){window.__LOAD_FAILED=true;storageOK=false;try{logAppError("読み込み","記録の形が正しくないため、保存を止めて起動しました（上書きしません）")}catch(e){}}return seed()}
  const s=seed();
  for(const k in s){
   if(d[k]===undefined){d[k]=s[k];continue}
@@ -277,7 +277,7 @@ function normalizeData(d,quiet){
  }
  return d;
 }
-function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return seed();return normalizeData(JSON.parse(raw))}catch(e){storageOK=false;window.__LOAD_FAILED=true;return seed()}}
+function load(){try{const raw=localStorage.getItem(KEY);window.__BOOT_LOCAL_RAW=raw;if(!raw)return seed();const parsed=JSON.parse(raw);window.__BOOT_LOCAL_VALID=!!parsed&&typeof parsed==="object"&&!Array.isArray(parsed);return normalizeData(parsed)}catch(e){storageOK=false;window.__LOAD_FAILED=true;window.__BOOT_LOCAL_VALID=false;return seed()}}
 let data=load();
 /* v3.2.1: ゴミ箱の自動削除（削除から30日経過で完全削除）。
    対象はお金・食事・運動・予定・メモ・リスト・Todo・連絡帳・フォルダのすべて。

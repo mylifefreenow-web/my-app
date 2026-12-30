@@ -1966,6 +1966,12 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ||STORAGE_KEYS.linkKey!=="mylife-link-key"||STORAGE_KEYS.notifyKey!=="mylife-notify-key"||STORAGE_KEYS.beforeUpdate!==KEY+"-before-update"
    ||window.__tapLogEnabled!==false)
    fails.push('本物保護 v892判定: 追加分save停止／保存領域ハッシュ／鍵モック／タップOFF／写真明記／ソース保存停止／キー集約／復旧入口が揃っていない作り');
+  /* v893: 読み込み穴3件判定（seed自動保存なし・起動直後入力の合流・保管庫初期化なし） */
+  if(!String(normalizeData).includes('__LOAD_FAILED=true')||String(initFromIDB).includes('normalizeExcludedCount>0&&!window.__LOAD_FAILED)save()')
+   ||!String(save).includes('__BOOT_LOCAL_VALID')||!String(initFromIDB).includes('__BOOT_LOCAL_VALID')
+   ||!String(vaultUnlock).includes('vault-incomplete')||!String(vaultUnlock).includes('vault-items')
+   ||!String(vaultSave).includes('return false')||!String(vaultCommit).includes('保存できませんでした'))
+   fails.push('読み込み穴 v893判定: seed上書き自動保存停止／起動直後入力合流／保管庫初期化停止が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

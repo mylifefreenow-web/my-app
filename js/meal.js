@@ -339,14 +339,28 @@ async function initFromIDB(){
   try{localData=localRaw?JSON.parse(localRaw):null}catch(e){}
   let idbData=null;
   try{idbData=all["__data__"]?JSON.parse(all["__data__"]):null}catch(e){try{logAppError("読み込み","IndexedDBの記録を読めなかったため、端末内の控えを使います")}catch(_){}}
-  if(window.__PENDING_SAVE){
+  const isObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
+  if(!isObj(localData))localData=null;
+  if(!isObj(idbData))idbData=null;
+  if(window.__PENDING_SAVE&&!window.__BOOT_LOCAL_VALID&&idbData){
+   /* v893: 控えが無い/壊れている状態の起動直後入力は、IDBの本物を土台に合流する（seedで上書きしない） */
+   const pending=data;data=normalizeData(idbData);
+   for(const k in pending){
+    if(Array.isArray(pending[k])&&Array.isArray(data[k])){
+     const ids=new Set(data[k].map(x=>x&&x.id));
+     for(const item of pending[k])if(item&&typeof item==="object"&&item.id&&!ids.has(item.id))data[k].push(item);
+    }
+   }
+   if(pending.vault&&!data.vault)data.vault=pending.vault;
+   window.__LOAD_FAILED=false;storageOK=true;ensureFields();
+  }else if(window.__PENDING_SAVE){
    /* 起動直後の入力を、後から読み込んだ古い記録で上書きしない */
    ensureFields();
   }else if(chooseSavedSource(localData,idbData)==="idb"){
-   data=normalizeData(idbData);ensureFields();lastPersistedText=all["__data__"];
+   data=normalizeData(idbData);window.__LOAD_FAILED=false;storageOK=true;ensureFields();lastPersistedText=all["__data__"];
    try{localStorage.setItem(KEY,all["__data__"])}catch(e){}
   }else if(localData){
-   data=normalizeData(localData);ensureFields();lastPersistedText=localRaw;
+   data=normalizeData(localData);window.__LOAD_FAILED=false;storageOK=true;ensureFields();lastPersistedText=localRaw;
    await dualSaveToIDB(localRaw);
   }else{
    ensureFields();
@@ -358,7 +372,7 @@ async function initFromIDB(){
  window.__IDB_READY=true;
  try{
   if(window.__PENDING_SAVE){window.__PENDING_SAVE=false;save()}
-  else if(normalizeExcludedCount>0&&!window.__LOAD_FAILED)save(); /* 修復済みを保存し、次回起動で同じ除外を繰り返さない */
+  /* v893: 読み込み時の修復（除外・初期値化）は自動保存しない。保存領域の元データはそのまま残し、利用者の明示的な保存でだけ確定する */
  }catch(e){try{logAppError("保存","起動後の保存に失敗しました："+((e&&e.message)||e))}catch(_){}}
  try{render()}catch(e){try{tab="home";if(typeof _lastAppHTML!=="undefined")_lastAppHTML=null;render()}catch(_){showBootRecovery(e)}}
 }
