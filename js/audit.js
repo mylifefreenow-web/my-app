@@ -2498,7 +2498,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   for(const [__n,__ok] of __v918Checks)if(!__ok)fails.push('参考5件 v918判定: '+__n+' が揃っていない作り');
   /* v919判定: 工程0保全一覧・別名書き出し／工程1保存入口1本化 */
   const __v919Checks=[
-   ['保存入口1本化',typeof writeMainStorage==='function'&&typeof saveGuardReason==='function'&&String(typeof __mechOrigSave!=='undefined'?__mechOrigSave:save).includes('writeMainStorage(text)')&&String(writeMainStorage).includes('localStorage.getItem(KEY)!==text')],
+   ['保存入口1本化',typeof writeMainStorage==='function'&&typeof saveGuardReason==='function'&&String(typeof __mechOrigSave!=='undefined'?__mechOrigSave:save).includes('writeMainStorage(text)')&&String(writeMainStorage).includes('__LAST_SAVE_VERIFY')],
    ['空・破損・形式不明を保留',String(saveGuardReason).includes('空の記録で今の記録を上書きしない')&&String(writeMainStorage).includes('途中で切れている')&&String(saveGuardReason).includes('新しい形式の記録')],
    ['IDBも同じ検証',String(dualSaveToIDB).includes('saveGuardReason(candidate,existing,{allowSameSeq:true})')&&String(initFromIDB).includes('writeMainStorage(all["__data__"],{reconcile:true})')],
    ['保全一覧と別名書き出し',typeof preservationInventoryHTML==='function'&&typeof exportPreservation==='function'&&String(backupPageHTML).includes('preservationInventoryHTML()')&&String(exportPreservation).includes('MYLIFE_preserve_')&&String(preservationInventoryHTML).includes('読むだけで書き換えません')],
@@ -2535,6 +2535,13 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['保全一覧に世代と隔離',String(preservationInventoryHTML).includes('バックアップ世代：')&&String(preservationInventoryHTML).includes('隔離した壊れたデータ：')&&String(preservationInventoryHTML).includes('restoreBackupGeneration(0)')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v923Checks)if(!__ok)fails.push('世代管理・隔離 v923判定: '+__n+' が揃っていない作り');
+  /* v924判定: 工程1公開版照合は報告書側／工程2保存後再読み込み検証・工程3世代比較・工程4異常検知 */
+  const __v924Checks=[
+   ['保存後読み戻し検証',typeof saveTextHash==='function'&&String(writeMainStorage).includes('__LAST_SAVE_VERIFY')&&String(writeMainStorage).includes('保存後の読み戻し検証')&&String(dualSaveToIDB).includes('__LAST_IDB_VERIFY')&&String(dualSaveToIDB).includes('IndexedDB保存後の読み戻し検証')],
+   ['世代比較',typeof backupGenerationsCompareHTML==='function'&&String(backupGenerationsCompareHTML).includes('バックアップ世代の比較')&&String(backupGenerationsCompareHTML).includes('検証結果：')&&String(backupGenerationsCompareHTML).includes('記録件数が大幅に減っています')&&String(preservationInventoryHTML).includes('backupGenerationsCompareHTML()')],
+   ['異常検知',typeof saveAnomalyReason==='function'&&String(saveAnomalyReason).includes('記録件数が大幅に減る保存')&&String(saveAnomalyReason).includes('保存元が不明な書き込み')&&String(saveGuardReason).includes('saveAnomalyReason(candidate,existing,opts)')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v924Checks)if(!__ok)fails.push('保存検証・世代比較・異常検知 v924判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

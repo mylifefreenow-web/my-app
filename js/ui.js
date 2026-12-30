@@ -23,6 +23,19 @@ function showSaveFailureToast(){
 }
 /* v919 工程1: 本体保存の入口を1本化。空・破損・形式不明・未来スキーマは正式データへ上書きせず保留にする */
 function saveRecordTotal(d){if(!d||typeof d!=="object"||Array.isArray(d))return 0;let n=0;for(const k of["schedules","meals","exLogs","transactions","weights","notes","contacts","folders","debits"])if(Array.isArray(d[k]))n+=d[k].length;if(d.water&&typeof d.water==="object")n+=Object.keys(d.water).length;return n}
+function saveTextHash(text){let h1=0x811c9dc5,h2=0x01000193;const s=String(text||"");for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,0x01000193)>>>0;h2=Math.imul(h2+c,0x85ebca6b)>>>0}return ("00000000"+h1.toString(16)).slice(-8)+("00000000"+h2.toString(16)).slice(-8)}
+/* v924 工程4異常検知: 件数急減・保存元不明は通常保存を止めて正常データを保護する（復元・監査写し・起動照合は除く） */
+function saveAnomalyReason(candidate,existing,opts){
+ opts=opts||{};
+ if(window.__AUDIT_STORAGE_BLOCK||window.__SAVE_GUARD_ALLOW_ONCE||opts.reconcile)return "";
+ const src=candidate&&candidate._saveMeta&&candidate._saveMeta.source;
+ if(src!==undefined&&src!==""&&["通常","復元","監査","自動処理"].indexOf(src)<0)return "保存元が不明な書き込みのため、保存を保留しました。今の記録はそのままです";
+ if(existing&&typeof existing==="object"&&!Array.isArray(existing)){
+  const before=saveRecordTotal(existing),after=saveRecordTotal(candidate);
+  if(before>=10&&after<before/2)return "記録件数が大幅に減る保存（"+before+"件→"+after+"件）のため、保存異常として保留しました。今の記録はそのままです。意図した削除なら、バックアップを取ってから少しずつ消してください";
+ }
+ return "";
+}
 function saveVersionTuple(v){const m=String(v||"").match(/v(\d+)\.(\d+)\.(\d+)/);return m?[Number(m[1]),Number(m[2]),Number(m[3])]:null}
 function saveGuardReason(candidate,existing,opts){
  opts=opts||{};
@@ -40,6 +53,7 @@ function saveGuardReason(candidate,existing,opts){
   const cv=saveVersionTuple(candidate._saveMeta&&candidate._saveMeta.appVersion),ev=saveVersionTuple(existing._saveMeta&&existing._saveMeta.appVersion);
   if(cv&&ev&&(cv[0]<ev[0]||(cv[0]===ev[0]&&(cv[1]<ev[1]||(cv[1]===ev[1]&&cv[2]<ev[2])))))return "新しい版で保存された記録のため、この画面からの保存を停止しました。画面を更新してください";
  }
+ const anomaly=saveAnomalyReason(candidate,existing,opts);if(anomaly)return anomaly;
  if(Number(candidate.schemaVersion)>DATA_SCHEMA_VERSION)return "新しい形式の記録のため、この版では保存を保留しました";
  if(existing&&typeof existing==="object"&&!Array.isArray(existing)&&saveRecordTotal(existing)>0&&saveRecordTotal(candidate)===0&&!window.__SAVE_GUARD_ALLOW_ONCE)return "空の記録で今の記録を上書きしないため、保存を保留しました";
  return "";
@@ -63,7 +77,12 @@ function writeMainStorage(text,opts){
  }catch(e){try{localStorage.removeItem(tmpKey)}catch(_){}throw e}
  try{
   localStorage.setItem(KEY,text);
-  if(localStorage.getItem(KEY)!==text)throw new Error("保存内容を確認できませんでした");
+  /* v924 工程2保存後再読み込み検証: 件数・世代・ハッシュが一致しない保存は成功扱いにしない */
+  const verifyText=localStorage.getItem(KEY);
+  let verifyObj=null;try{verifyObj=JSON.parse(verifyText)}catch(e){}
+  const verifyOk=verifyText===text&&!!verifyObj&&saveRecordTotal(verifyObj)===saveRecordTotal(candidate)&&Number(verifyObj._saveSeq||0)===Number(candidate._saveSeq||0)&&saveTextHash(verifyText)===saveTextHash(text);
+  window.__LAST_SAVE_VERIFY={ok:verifyOk,at:new Date().toISOString(),count:saveRecordTotal(candidate),seq:Number(candidate._saveSeq||0),hash:saveTextHash(text),source:(candidate._saveMeta&&candidate._saveMeta.source)||""};
+  if(!verifyOk)throw new Error("保存後の読み戻し検証（件数・世代・照合番号）が一致しないため、保存を成功扱いにしませんでした");
  }catch(e){
   try{if(existingRaw===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,existingRaw)}catch(_){}
   try{localStorage.removeItem(tmpKey)}catch(_){}

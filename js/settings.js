@@ -21,7 +21,7 @@ function backupGenerationsList(){
   return a.filter(x=>x&&typeof x.text==="string").map(x=>{
    let obj=null;try{obj=JSON.parse(x.text)}catch(e){}
    const v=obj?backupGenerationVerify(obj,x.text):{ok:false,reason:"読めません"};
-   return {text:x.text,at:x.at||(obj&&obj.exportedAt)||"",appVersion:x.appVersion||(obj&&obj.appVersion)||"",verified:!!v.ok,reason:v.reason||"",counts:v.counts||null,total:v.total||0,hash:v.hash||"",bytes:v.bytes||new Blob([x.text]).size};
+   return {text:x.text,at:x.at||(obj&&obj.exportedAt)||"",appVersion:x.appVersion||(obj&&obj.appVersion)||"",verified:!!v.ok,reason:v.reason||"",counts:v.counts||null,total:v.total||0,hash:v.hash||"",bytes:v.bytes||new Blob([x.text]).size,seq:(obj&&obj.data&&obj.data._saveMeta&&obj.data._saveMeta.seq)||(obj&&obj.data&&obj.data._saveSeq)||0,source:(obj&&obj.data&&obj.data._saveMeta&&obj.data._saveMeta.source)||""};
   });
  }catch(e){return[]}
 }
@@ -38,6 +38,19 @@ function addBackupGeneration(text){
   catch(e){list=list.slice(0,2);localStorage.setItem(STORAGE_KEYS.backupGenerations,JSON.stringify(list))}
   return true;
  }catch(e){return false}
+}
+/* v924 工程3: バックアップ世代の比較。復元前に対象世代を確認でき、件数急減を警告する。正常な世代は自動削除・上書きしない */
+function backupGenerationsCompareHTML(){
+ const list=backupGenerationsList();
+ if(!list.length)return '<p class="muted">バックアップ世代はまだありません。手動バックアップを保存すると、検証済みの世代がここに残ります。</p>';
+ const rows=list.map((g,i)=>{
+  const older=list[i+1];
+  const dropWarn=older&&older.total>=10&&g.total<older.total/2;
+  const lines=["第"+(i+1)+"世代（"+(i===0?"最新":"")+"）","保存日時："+(g.at?dateTimeLabel(g.at):"不明")+"／版："+(g.appVersion||"不明")+"／保存世代番号："+(g.seq||"不明")+"／保存元："+(g.source||"不明"),"記録"+g.total+"件（メモ"+((g.counts&&g.counts.notes)||0)+"件）／容量"+g.bytes+"バイト／照合番号："+(g.hash||"なし"),"検証結果："+(g.verified?"PASS（復元できます）":"FAIL（復元できません）"+(g.reason?"／理由："+g.reason:""))];
+  if(dropWarn)lines.push("⚠ 前の世代より記録件数が大幅に減っています（"+older.total+"件→"+g.total+"件）。復元する前に中身を確認してください");
+  return '<p class="muted pre-line-text">'+esc(lines.join("\n"))+'</p>'+(g.verified?'<button class="btn full" onclick="restoreBackupGeneration('+i+')">この世代から復元</button>':'<p class="muted">この世代は未検証のため復元できません</p>');
+ }).join("");
+ return '<h3>バックアップ世代の比較</h3><p class="muted">復元する前に、世代ごとの件数・容量・照合番号・検証結果を比べてください。正常な世代は自動で削除・上書きしません（最大3世代）。</p>'+rows;
 }
 function restoreBackupGeneration(i){
  const list=backupGenerationsList();
@@ -97,6 +110,7 @@ function preservationInventoryHTML(){
  ];
  return '<div class="card"><h3>事故直後の保全</h3><p class="muted">一覧は読むだけで書き換えません。復元する前に、今あるものを別名で書き出してください（壊れていても捨てません）。</p><p class="muted pre-line-text">'+esc(lines.join("\n"))+'</p>'
  +'<button class="btn full" onclick="exportPreservation()">今の記録を別名で書き出す</button>'
+ +backupGenerationsCompareHTML()
  +(backupGenerationsList().some(g=>g.verified)?'<button class="btn full" onclick="restoreBackupGeneration(0)">最新の検証済み世代から復元</button>':"")
  +'</div>';
 }

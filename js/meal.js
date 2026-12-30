@@ -320,6 +320,12 @@ function dualSaveToIDB(text){
    let dataSeq=0;try{dataSeq=Number(JSON.parse(text)._saveSeq)||0}catch(e){}
    const seq=Math.max(prevSeq+1,dataSeq,Date.now());
    await idbPutMany([["__data__",text],["__data_meta__",{seq:seq,updatedAt:new Date().toISOString(),version:APP_VERSION}]]);
+   /* v924 工程2: IndexedDBも保存後に読み直し、内容・件数・世代・照合番号を検証する */
+   const verifyAll=await idbAll();const verifyText=verifyAll["__data__"];
+   let verifyObj=null;try{verifyObj=JSON.parse(verifyText)}catch(e){}
+   const verifyOk=verifyText===text&&!!verifyObj&&typeof saveRecordTotal==="function"&&saveRecordTotal(verifyObj)===saveRecordTotal(candidate)&&Number(verifyObj._saveSeq||0)===Number(candidate._saveSeq||0)&&(typeof saveTextHash!=="function"||saveTextHash(verifyText)===saveTextHash(text));
+   window.__LAST_IDB_VERIFY={ok:verifyOk,at:new Date().toISOString(),count:typeof saveRecordTotal==="function"?saveRecordTotal(candidate):0,seq:Number(candidate._saveSeq||0),hash:typeof saveTextHash==="function"?saveTextHash(text):""};
+   if(!verifyOk)throw new Error("IndexedDB保存後の読み戻し検証が一致しませんでした（端末内の控えは保存済み）");
    window.__IDB_SAVE_FAILED=false;
   }catch(e){window.__IDB_SAVE_FAILED=true;try{logAppError("二重保存","IndexedDBへの保存に失敗しました："+((e&&e.message)||e))}catch(_){}throw e}
  });
