@@ -2606,6 +2606,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['全コピーボタン常時表示',String(mmToolbarHTML).includes('mm-copy-all')&&String(mmToolbarHTML).includes('本文を全部選択してコピー')&&String(mmToolbarHTML).includes('mmSelectAllCopy()')],
    ['空行を圧縮しない抽出',typeof mmBodyTextExact==='function'&&String(mmSelectAllCopy).includes('mmBodyTextExact(el)')&&!String(mmBodyTextExact).includes('\\n{3,}')],
    ['選択してからコピー',String(mmSelectAllCopy).indexOf('selectAll();')>=0&&String(mmSelectAllCopy).indexOf('selectAll();')<String(mmSelectAllCopy).indexOf('copyText(text,done)')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92]]; 
   for(const [__n,__ok] of __v915Checks)if(!__ok)fails.push('全コピー v915判定: '+__n+' が揃っていない作り');
   /* v916判定: メモ編集上部「保存」＋♡並びピン留め（状態色） */
@@ -2613,6 +2615,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['保存ボタン文言',String(mmEditHTML).includes('onclick="mmSave()">保存</button>')&&!String(mmEditHTML).includes('>完了</button>')],
    ['ピン留めが♡の並び',String(mmEditHTML).indexOf('mmFavBadgeHTML(x')<String(mmEditHTML).indexOf('mmPinBadgeHTML(x)')&&String(mmEditHTML).indexOf('mmPinBadgeHTML(x)')<String(mmEditHTML).indexOf('画像をテキスト化（OCR）')],
    ['ピン留め状態表示',typeof mmPinBadgeHTML==='function'&&String(mmPinBadgeHTML).includes('aria-pressed')&&String(mmPinBadgeHTML).includes('mmEditTogglePin()')&&__cssFlat.includes('.mm2-pin-badge.is-off{filter:grayscale(1);opacity:.45}')&&__cssFlat.includes('.mm2-pin-badge.is-on{background:var(--tint-warm)}')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92]];
   for(const [__n,__ok] of __v916Checks)if(!__ok)fails.push('メモ編集上部 v916判定: '+__n+' が揃っていない作り');
   /* v917判定: OCR青枠／アウト判定・改行保持 */
@@ -2622,12 +2626,16 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['映像判定と理由',typeof mmOcrFrameStats==='function'&&typeof mmOcrFrameJudge==='function'&&String(mmOcrFrameJudge).includes('ぼやけています')&&String(mmOcrFrameJudge).includes('紙が枠に入っていない')],
    ['結果の品質判定',typeof mmOcrQuality==='function'&&String(mmOcrQuality).includes('文字化けが多い')&&String(mmOcrHTML).includes('アウト：認識が不十分です')],
    ['改行・空行保持',typeof mmOcrLinesFromData==='function'&&String(mmOcrLinesFromData).includes('bbox')&&!String(mmOcrNormalize).includes('\\n{3,}')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92]];
   for(const [__n,__ok] of __v917Checks)if(!__ok)fails.push('OCR青枠 v917判定: '+__n+' が揃っていない作り');
   /* v918判定: 参考5件（食事セット名ラベルは件数バッジでない・終日トグルは横配置が正） */
   const __v918Checks=[
    ['セット名はラベル',String(mealBandHTML).includes('class="setlabel"')&&!String(mealBandHTML).includes('setbadge')&&__cssFlat.includes('.mealband.setlabel{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis')],
    ['終日は横配置で判定',String(schedFormHTML).includes('switchrow sched-allday"><span>終日</span><label class="switch">')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v918Checks)if(!__ok)fails.push('参考5件 v918判定: '+__n+' が揃っていない作り');
   /* v919判定: 工程0保全一覧・別名書き出し／工程1保存入口1本化 */
@@ -2637,6 +2645,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['IDBも同じ検証',String(dualSaveToIDB).includes('saveGuardReason(candidate,existing,{allowSameSeq:true})')&&String(initFromIDB).includes('writeMainStorage(all["__data__"],{reconcile:true})')],
    ['保全一覧と別名書き出し',typeof preservationInventoryHTML==='function'&&typeof exportPreservation==='function'&&String(backupPageHTML).includes('preservationInventoryHTML()')&&String(exportPreservation).includes('MYLIFE_preserve_')&&String(preservationInventoryHTML).includes('読むだけで書き換えません')],
    ['監査中は自動上書き停止',String(cloudBackupNow).includes('__AUDIT_STORAGE_BLOCK')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v919Checks)if(!__ok)fails.push('保存入口 v919判定: '+__n+' が揃っていない作り');
   /* v920判定: 工程2監査分離（専用写し・開始前検証フェイルセーフ・識別印） */
@@ -2644,6 +2654,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['識別印と監査用seed',typeof auditSeed==='function'&&typeof auditHasTestMark==='function'&&auditHasTestMark(auditSeed())&&!auditHasTestMark(seed())],
    ['開始前検証',typeof auditIsolationVerify==='function'&&String(auditStorageGuardStart).includes('auditIsolationVerify()')&&String(auditStorageGuardStart).includes('監査分離を確認できません')&&String(autoAuditCombined).includes('auditStorageGuardStart()')],
    ['印付きは本物へ保存不可',String(saveGuardReason).includes('__mylife_audit_test__')&&String(saveGuardReason).includes('監査用データ（識別印付き）')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v920Checks)if(!__ok)fails.push('監査分離 v920判定: '+__n+' が揃っていない作り');
   /* v921判定: 工程3保存前検証と読み戻し（二段階保存） */
@@ -2651,6 +2663,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['二段階保存',String(writeMainStorage).includes('-save-tmp')&&String(writeMainStorage).includes('一時保存の読み戻しが一致しない')&&String(writeMainStorage).includes('読み戻しの件数・世代が一致しない')],
    ['失敗時は直前維持',String(writeMainStorage).includes('localStorage.setItem(KEY,existingRaw)')&&String(writeMainStorage).includes('removeItem(tmpKey)')],
    ['保存前検証強化',String(saveGuardReason).includes('"debits"')&&String(saveGuardReason).includes('記録の世代番号が正しくない')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v921Checks)if(!__ok)fails.push('保存前検証 v921判定: '+__n+' が揃っていない作り');
   /* v922判定: 工程4古いタブ・古い版・自動処理対策 */
@@ -2658,6 +2672,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['世代・版・保存元・日時・件数を記録',String(typeof __mechOrigSave!=='undefined'?__mechOrigSave:save).includes('_saveMeta={seq:data._saveSeq,appVersion:APP_VERSION,source:__saveSource,at:data._savedAt,count:saveRecordTotal(data)}')],
    ['古い世代は上書き不可',String(saveGuardReason).includes('新しい記録が別の画面で保存されているため')&&String(saveGuardReason).includes('新しい版で保存された記録のため')],
    ['自動処理中は通常保存不可',String(typeof __mechOrigSave!=='undefined'?__mechOrigSave:save).includes('__AUTO_PROCESS_BUSY')&&String(typeof __mechOrigSave!=='undefined'?__mechOrigSave:save).includes('自動処理中のため、保存を保留しました')&&String(cloudBackupNow).includes('__AUTO_PROCESS_BUSY')&&String(importShoppingQueue).includes('__AUTO_PROCESS_BUSY')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v922Checks)if(!__ok)fails.push('古いタブ対策 v922判定: '+__n+' が揃っていない作り');
   /* v923判定: 工程5バックアップ世代管理／工程6壊れたデータの隔離 */
@@ -2667,6 +2683,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['控えは検証済みのみ',String(stashGuarded).includes('backupGenerationVerify(incomingObj,text)')&&String(stashGuarded).includes('未検証データで正常な控えを上書きしない')],
    ['隔離保存',typeof quarantineBrokenData==='function'&&typeof quarantineList==='function'&&String(quarantineBrokenData).includes('STORAGE_KEYS.quarantine')&&String(applyImport).includes('元の内容は隔離して残しました')],
    ['保全一覧に世代と隔離',String(preservationInventoryHTML).includes('バックアップ世代：')&&String(preservationInventoryHTML).includes('隔離した壊れたデータ：')&&String(preservationInventoryHTML).includes('restoreBackupGeneration(0)')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v923Checks)if(!__ok)fails.push('世代管理・隔離 v923判定: '+__n+' が揃っていない作り');
   /* v924判定: 工程1公開版照合は報告書側／工程2保存後再読み込み検証・工程3世代比較・工程4異常検知 */
@@ -2674,6 +2692,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['保存後読み戻し検証',typeof saveTextHash==='function'&&String(writeMainStorage).includes('__LAST_SAVE_VERIFY')&&String(writeMainStorage).includes('保存後の読み戻し検証')&&String(dualSaveToIDB).includes('__LAST_IDB_VERIFY')&&String(dualSaveToIDB).includes('IndexedDB保存後の読み戻し検証')],
    ['世代比較',typeof backupGenerationsCompareHTML==='function'&&String(backupGenerationsCompareHTML).includes('バックアップ世代の比較')&&String(backupGenerationsCompareHTML).includes('検証結果：')&&String(backupGenerationsCompareHTML).includes('記録件数が大幅に減っています')&&String(preservationInventoryHTML).includes('backupGenerationsCompareHTML()')],
    ['異常検知',typeof saveAnomalyReason==='function'&&String(saveAnomalyReason).includes('記録件数が大幅に減る保存')&&String(saveAnomalyReason).includes('保存元が不明な書き込み')&&String(saveGuardReason).includes('saveAnomalyReason(candidate,existing,opts)')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v924Checks)if(!__ok)fails.push('保存検証・世代比較・異常検知 v924判定: '+__n+' が揃っていない作り');
   /* v925判定: 監査補習（モック送信だけ許可・開錠失敗を落とさない・css二重計数防止） */
@@ -2683,6 +2703,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['css二重計数防止',String(mechCheckInner).includes('__cssBase.includes(t)')],
    ['空seedは写し内だけ許可',String(saveGuardReason).includes('saveRecordTotal(candidate)===0&&!window.__SAVE_GUARD_ALLOW_ONCE&&!window.__AUDIT_STORAGE_BLOCK')],
    ['保管庫作成の保存失敗は成功にしない',String(vaultUnlock).includes('保存できていないのに開錠成功にしない')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v925Checks)if(!__ok)fails.push('監査補習 v925判定: '+__n+' が揃っていない作り');
   /* v926判定: 隔離救出（プレビュー・選択・事前控え・上書きなし・再検証・隔離保持） */
@@ -2694,6 +2716,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['保存後の再検証と失敗時保持',String(rescueQuarantine).includes('addedIds.every')&&String(rescueQuarantine).includes('隔離データはそのまま保持しています')],
    ['途中で切れたデータから抽出',typeof quarantineSalvageArray==='function'&&String(quarantineRescueSource).includes('完全な項目だけを取り出しました')],
    ['鍵判定のID重複防止',String(auditRealCheck).includes('__mkKeyInput')&&String(auditRealCheck).includes('[id="')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v926Checks)if(!__ok)fails.push('隔離救出 v926判定: '+__n+' が揃っていない作り');
   /* v927判定: 監査が止まる原因（無期限待ち）の上限 */
@@ -2705,6 +2729,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['二重保存・コピーの上限',String(autoAuditCombined).includes('auditWithTimeout(dualSaveQueue,8000')&&String(autoAuditCombined).includes('auditWithTimeout(navigator.clipboard.writeText')],
    ['機械チェック待ちの上限',String(mechCheckInner).includes('setTimeout(fin,400)')],
    ['仕上げ段階の表示',String(autoAuditCombined).includes('重点検査・回帰・仕上げ')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v927Checks)if(!__ok)fails.push('監査停止対策 v927判定: '+__n+' が揃っていない作り');
   /* v928判定: 更新ボタンが押せない（控え失敗で更新に閉じ込められる）対策 */
@@ -2714,6 +2740,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['2回目で控えなし更新',String(reloadFresh).includes('_updateForceArmed')&&String(reloadFresh).includes('控えなしで更新する')&&String(versionHTML).includes('控えなしで更新する')],
    ['自動更新は警告を繰り返さない',String(reloadFresh).includes('自動更新（btnなし）は警告を繰り返さず')],
    ['未検証で控えを上書きしない維持',String(stashGuarded).includes('未検証データで正常な控えを上書きしない')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v928Checks)if(!__ok)fails.push('更新ボタン v928判定: '+__n+' が揃っていない作り');
   /* v929判定: 監査証拠の一元管理（正本1キー・直近10件・入口と中身・旧記録引き継ぎ） */
@@ -2724,6 +2752,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['旧記録からの引き継ぎ',String(auditEvidenceRead).includes('旧記録からの引き継ぎ')&&String(auditEvidenceRead).includes('-audit-last-text')],
    ['終了後に証拠を記録',String(autoAuditCombined).includes('auditEvidenceRecord(')&&String(autoAuditCombined).includes('seedLocal:__seedLocalOk')],
    ['前回比較は証拠優先',String(autoAuditCombined).includes('auditEvidenceRead().runs[0]')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v929Checks)if(!__ok)fails.push('監査証拠 v929判定: '+__n+' が揃っていない作り');
   /* v930判定: 5分類集計の例外は文字列検索でなく実際の例外リスト件数 */
@@ -2731,6 +2761,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['例外は実リスト件数',String(autoAuditCombined).includes('例外 "+AUDIT_CANON.exceptions.length+"件')],
    ['注記の文字列検索なし',!String(autoAuditCombined).includes('...(mech.notes||[])].filter')],
    ['例外リストは正本参照',Array.isArray(AUDIT_CANON.exceptions)],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v930Checks)if(!__ok)fails.push('例外集計 v930判定: '+__n+' が揃っていない作り');
   /* v931判定: 下書きなし(mmEditById空の入れ物)で控え検証が不正にならない */
@@ -2747,6 +2779,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['未使用CSSは外部css含む',String(auditAnalyzeText).includes('css/base.css')&&String(auditAnalyzeText).includes('css/screens.css')&&String(auditAnalyzeText).includes('history')],
    ['完全同一CSSの重複なし',((window.__auditCssText||"").match(/body\.memo-fixed-screen \.mm-editor\{display:flex/g)||[]).length===1&&((window.__auditCssText||"").match(/(^|\n)\.app-tile,html\[data-theme=dark\] \.app-tile\{color:var\(--pal-000000\)\}/g)||[]).length===1],
    ['バックアップ小部品はsettings側',__seg932("js/settings.js").includes('function backupCounts')&&__seg932("js/settings.js").includes('function backupHash')&&!__seg932("js/audit3.js").includes('function backupCounts')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v932Checks)if(!__ok)fails.push('整理候補 v932判定: '+__n+' が揃っていない作り');
   /* v933判定: 未使用CSS候補102件のうち動的生成6件を除く96件を削除 */
@@ -2755,6 +2789,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['未使用CSS96件削除済み',__dead933.every(c=>!(window.__auditCssText||"").includes('.'+c+'{')&&!(window.__auditCssText||"").includes('.'+c+','))],
    ['動的生成クラスは保持',(window.__auditCssText||"").includes('.mm2-savestate.is-saving')&&(window.__auditCssText||"").includes('.mm2-savestate.is-saved')&&(window.__auditCssText||"").includes('.vault-dot-c0')&&(window.__auditCssText||"").includes('.vault-dot-c3')],
    ['動的生成の除外判定',String(auditAnalyzeText).includes('is-')&&String(auditAnalyzeText).includes('className')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v933Checks)if(!__ok)fails.push('未使用CSS v933判定: '+__n+' が揃っていない作り');
   /* v934判定: アプリ内朝監査管理（既定OFF・時刻・オンオフ・自動修復なし） */
@@ -2763,6 +2799,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['既定OFF',String(morningAuditRead).includes('enabled:false')&&String(morningAuditRead).includes('o.enabled===true')],
    ['期限判定はON時のみ',morningAuditDue({enabled:false,time:'00:00',lastRunDate:''})===false&&morningAuditDue({enabled:true,time:'00:00',lastRunDate:''})===true],
    ['自動修復・監査を実行しない',morningAuditCheck()===false&&String(morningAuditHTML).includes('伝わる仕組みは未確認')&&String(morningAuditHTML).includes('定期修復ジョブは再開せず')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v934Checks)if(!__ok)fails.push('朝監査 v934判定: '+__n+' が揃っていない作り');
   /* v935判定: 朝の自動修復管理は設定のみ（既定OFF・伝達未確認・ジョブ未再開） */
@@ -2770,6 +2808,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['設定のみで実行しない',morningAuditCheck()===false],
    ['伝達未確認とジョブ未再開を明記',String(morningAuditHTML).includes('Museへ伝わる仕組みは未確認')&&String(morningAuditHTML).includes('定期修復ジョブは再開せず')],
    ['既定OFF',String(morningAuditRead).includes('enabled:false')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92]];
   for(const [__n,__ok] of __v935Checks)if(!__ok)fails.push('朝の自動修復管理 v935判定: '+__n+' が揃っていない作り');
   /* v936判定: 利用期間の管理（データ削除なし） */
@@ -2778,6 +2818,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['管理対象の例外',String(trialOwnerDevice).includes('linkKeyOwnerVerified')&&String(trialLockState).includes('locked:!owner')],
    ['期間終了で停止',String(trialLockState).includes('TRIAL_LOCK_DAYS*24*60*60*1000')&&String(trialLockState).includes('effective>=expires')],
    ['入口と中身',String(render).includes('trialLockHTML(_trial)')&&String(trialLockHTML).includes('利用期限が終了しました')&&String(trialLockHTML).includes('記録データは削除していません')&&String(trialLockHTML).includes('trialSaveOwnerKey()')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92]];
   for(const [__n,__ok] of __v936Checks)if(!__ok)fails.push('利用期間 v936判定: '+__n+' が揃っていない作り');
   /* v937判定: audit3残り移動（本体は既存ファイルへ、audit3は説明だけ） */
@@ -2788,6 +2830,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['通知・鍵はui側',__seg937("js/ui.js").includes('function syncScheduleNotify')&&__seg937("js/ui.js").includes('function saveKeyField')],
    ['audit3に本体なし',!__seg937("js/audit3.js").includes('function settingsHTML')&&!__seg937("js/audit3.js").includes('function backupPageHTML')&&!__seg937("js/audit3.js").includes('function syncScheduleNotify')&&__seg937("js/audit3.js").includes('説明だけ残す')],
    ['入口と中身の関数あり',typeof settingsHTML==="function"&&typeof backupPageHTML==="function"&&typeof csvTestHTML==="function"&&typeof imageAuditHTML==="function"&&typeof notifySettingsHTML==="function"],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v937Checks)if(!__ok)fails.push('audit3残り移動 v937判定: '+__n+' が揃っていない作り');
   /* v938判定: 管理用表示の整理 */
@@ -2797,6 +2841,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['表示条件・通常動作・保存しない',String(keyEntryUpdateTap).includes('_keyEntryTapCount>=7')&&String(keyEntryUpdateTap).includes('_keyEntryRevealed=true')&&String(keyEntryUpdateTap).includes('go("version")')&&String(keyEntryUpdateTap).includes('go("backup")')&&!String(keyEntryUpdateTap).includes('localStorage')],
    ['確認済みだけ例外',String(trialOwnerDevice).includes('linkKeyOwnerVerified')&&String(linkKeyOwnerVerified).includes('linkKeyDigest(key)')&&String(verifyLinkKeyConnection).includes('repos/mylifefreenow-web/my-data')&&String(verifyLinkKeyConnection).includes('markLinkKeyVerified')&&String(trialLockState).includes('locked:!owner')],
    ['既存端末移行',String(ensureLinkKeyVerificationMigration).includes('method:key?"legacy":""')&&String(saveLinkKey).includes('clearLinkKeyVerified')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v938Checks)if(!__ok)fails.push('管理用表示 v938判定: '+__n+' が揃っていない作り');
   /* v939判定: CSS重複の安全統合（後方で全上書き43件削除・隣接同一5件統合） */
@@ -2804,6 +2850,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['隣接統合済み',__cssFlat.includes(':root{--pal-000000:#000000')&&__cssFlat.includes('--fs-body:16px;--panel:')&&__cssFlat.includes('td,th{word-break:break-word;border-bottom:')&&__cssFlat.includes('.mm2-nav{position:static;color:var(--ink)}')],
    ['全上書きの旧規則なし',!__cssFlat.includes('.vault-bar.on{background:#de7a00}')&&!__cssFlat.includes('.mm2-search-wrap{display:flex;align-items:center;gap:4px;margin:8px 0}')&&!__cssFlat.includes('.mm2-nav button.on{background:var(--pal-0062cc);color:var(--pal-ffffff)}')],
    ['後方の現役規則あり',__cssFlat.includes('.vault-bar.on{background:#34C759}')&&__cssFlat.includes('.lv3{background:var(--pal-e8c15a);color:var(--pal-000000)}')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v939Checks)if(!__ok)fails.push('CSS重複安全統合 v939判定: '+__n+' が揃っていない作り');
   /* v940判定: 公開文に具体的な操作手順を書かない */
@@ -2812,6 +2860,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   const __v940Checks=[
    ['公開文に具体手順なし',!__secretPhrases940.some(x=>__publicText940.includes(x))],
    ['会議室を取得して確認',typeof window!=="undefined"&&typeof window.__diaryText==="string"&&window.__diaryText.length>0],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v940Checks)if(!__ok)fails.push('公開文 v940判定: '+__n+' が揃っていない作り');
   /* v941判定: 復元往復で元記録へ戻り、鍵・保管庫平文を出さない経路 */
@@ -2821,6 +2871,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['端末内の鍵を保持',String(applyImport).includes('__keepKeys')&&String(applyImport).includes('data.linkKey=__keepKeys.linkKey')&&String(applyImport).includes('data.notifyKey=__keepKeys.notifyKey')],
    ['復元時に保管庫を閉じる',String(applyImport).includes('vaultLock()')&&String(vaultSave).includes('cipher:vaultB64(cipher)')],
    ['世代検証と復元入口',String(backupGenerationVerify).includes('照合番号（ハッシュ）が中身と合いません')&&String(restoreBackupGeneration).includes('applyImport(g.text)')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v941Checks)if(!__ok)fails.push('復元往復 v941判定: '+__n+' が揃っていない作り');
   /* v942判定: 保存は暗号化必須・マスター入力なしで自動で開く */
@@ -2830,6 +2882,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['既存暗号文を壊さない移行',String(vaultMigrateToDevice).includes('data.vault=before')&&String(vaultUnlock).includes('_vaultNeedsLegacy=true')],
    ['鍵材料なしでは上書きしない',String(vaultUnlock).includes('_vaultDeviceMissing=true')&&String(vaultSave).includes('cipher:vaultB64(cipher)')],
    ['バックアップへ鍵材料を出さない',!String(backupJSON).includes('vaultDeviceKey')&&String(backupJSON).includes('delete d.linkKey')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v942Checks)if(!__ok)fails.push('自動開錠 v942判定: '+__n+' が揃っていない作り');
   /* v943判定: 開けない時に理由と再試行を出し、移行失敗で鍵を取り違えない */
@@ -2837,6 +2891,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['開けない時は理由表示',String(vaultUnlock).includes('_vaultOpenFailed=true')&&String(vaultHTML).includes('開けませんでした')&&String(vaultHTML).includes('もう一度試す')],
    ['移行失敗で旧鍵へ戻す',String(vaultMigrateToDevice).includes('_vaultKey=legacyKey')&&String(vaultUnlock).includes('vaultMigrateToDevice(_vaultKey)')],
    ['設定表示が実態と合う',String(vaultSettingsHTML).includes('暗号化保存')&&String(vaultSettingsHTML).includes('入力なしで自動で開く')&&!String(vaultSettingsHTML).includes('パスコードロック')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v943Checks)if(!__ok)fails.push('暗号化続き v943判定: '+__n+' が揃っていない作り');
   /* v944判定: CSS重複の続き（効いていない旧宣言の削除・隣接同一本文の束ね） */
@@ -2844,6 +2900,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['隣接同一本文を束ねた',__cssFlat.includes('.field,.field>span{display:block;}')&&__cssFlat.includes('.mm-row.mm-meta,.mm-row.mm-stars{flex:none;}')],
    ['効いていない旧宣言なし',!__cssFlat.includes('.mm-row{}')&&!__cssFlat.includes('animation:pop.2s;border-radius:999px;white-space:nowrap')],
    ['後方の現役規則あり',__cssFlat.includes('.toast,.celebrate{background:var(--pal-000000);color:var(--pal-ffffff);border-radius:999px')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v944Checks)if(!__ok)fails.push('CSS重複続き v944判定: '+__n+' が揃っていない作り');
   /* v945判定: CSS重複の続き（変数参照覆いの削除・競合しない統合） */
@@ -2851,6 +2909,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['部分集合セレクタ削除済み',__cssFlat.includes('.btn.primary,.btn.red,.btn.save,.btn.submit,.savebtn,.app-sheet.savebtn{')&&!__cssFlat.includes('.btn.primary:hover')],
    ['変数参照覆いの旧宣言なし・現役あり',!__cssFlat.includes('.nav{position:fixed;bottom:0')&&__cssFlat.includes('bottom:calc(10px+env(safe-area-inset-bottom))')],
    ['同一本文の束ねあり',__cssFlat.includes('.field,.field>span{display:block;}')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v945Checks)if(!__ok)fails.push('CSS重複続き v945判定: '+__n+' が揃っていない作り');
   /* v946判定: CSS重複の続き（競合判定の正確化・並び順違い同一本文） */
@@ -2859,8 +2919,22 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['並び順違い同一本文の束ねあり',__cssFlat.includes('.homelinksmall,.schedtapsmall,details.acc.usable-acc.usable-labelsmall,.timeline-time{display:block;color:var(--sub);font-weight:700}')],
    ['同一本文の束ねあり2',__cssFlat.includes('.nav>button,.u-flex1{flex:1}')],
    ['CSS整理システムあり',typeof auditCssCleanup==='function'&&String(auditCssCleanup).includes('winnerDiff')&&String(auditStaticSummaryText).includes('CSS整理')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v946Checks)if(!__ok)fails.push('CSS重複続き v946判定: '+__n+' が揃っていない作り');
+  /* v947判定: Gemini合流（Lint直結・色/z階層・Dタグ） */
+  const __v947Checks=[
+   ['A/C・B/D境界とDタグ5種あり',typeof auditCssCleanup==='function'&&String(auditCssCleanup).includes('deadKinds')&&String(auditCssCleanup).includes('bodyRemaining')&&['値有効性不明','動的クラス由来','状態依存','文脈条件依存','省略形展開不能'].every(x=>String(auditCssCleanup).includes(x))&&String(auditStaticSummaryText).includes('Dタグ')],
+   ['Lintラチェットあり',String(auditCssCleanup).includes('lintRatchet')&&String(auditStaticCheck).includes('CSS整理Lintラチェット')],
+   ['色役割とz階層・stackingあり',String(auditCssCleanup).includes('definitionRoles')&&String(auditCssCleanup).includes('stacking')&&String(auditStaticSummaryText).includes('base ')&&String(auditStaticSummaryText).includes('sticky ')&&String(auditStaticSummaryText).includes('stacking文脈候補')],
+   ['インライン判定あり',String(auditCssCleanup).includes('inlineGenerated')&&String(auditCssCleanup).includes('inlineUnknown')&&String(auditStaticSummaryText).includes('静的見た目候補')],
+   ['84状態見落としあり',String(auditCssCleanup).includes('blindSpots')&&String(auditStaticSummaryText).includes('84状態の見落とし')],
+   ['判定表示6点あり',String(auditStaticCheck).includes('整理時FAIL')&&String(auditStaticCheck).includes('通常は参考・別枠')&&String(auditStaticCheck).includes('CSS整理D警告')&&String(auditStaticCheck).includes('明示承認')&&String(auditStaticSummaryText).includes('色サマリー')&&String(auditStaticSummaryText).includes('zサマリー')&&String(auditStaticSummaryText).includes('除外理由の質')],
+   ['合格条件8点とClaude8点あり',String(auditStaticSummaryText).includes('合格条件8点')&&String(auditStaticSummaryText).includes('削減数は条件にせず')&&String(auditStaticSummaryText).includes('対象外・停止条件')&&String(auditStaticSummaryText).includes('迷ったらD化')&&String(auditStaticSummaryText).includes('実機前は手動バックアップ必須')],
+   ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v947Checks)if(!__ok)fails.push('CSS整理システム v947判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
