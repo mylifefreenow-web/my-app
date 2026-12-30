@@ -816,8 +816,8 @@ function clearKeyField(field,lsKey,label){
  if(!cfm("保存済みの"+label+"を消しますか？",()=>clearKeyField(field,lsKey,label)))return;
  data[field]="";try{localStorage.removeItem(lsKey)}catch(e){}save();toast("鍵を消しました");render();
 }
-function saveNotifyKey(){saveKeyField("notify-key","notifyKey",STORAGE_KEYS.notifyKey,"予定の自動通知の鍵",v=>{if(v){syncAllScheduleNotify();syncWaterNotify();syncDailyNotify();syncMoneyNotify()}})}
-function clearNotifyKey(){clearKeyField("notifyKey",STORAGE_KEYS.notifyKey,"予定の自動通知の鍵")}
+function saveNotifyKey(){if(!keyEntryRevealed())return;saveKeyField("notify-key","notifyKey",STORAGE_KEYS.notifyKey,"予定の自動通知の鍵",v=>{if(v){syncAllScheduleNotify();syncWaterNotify();syncDailyNotify();syncMoneyNotify()}})}
+function clearNotifyKey(){if(!keyEntryRevealed())return;clearKeyField("notifyKey",STORAGE_KEYS.notifyKey,"予定の自動通知の鍵")}
 /* v932整理候補6: fetchWithTimeoutは共通部品としてjs/ui.jsへ移動 */
 async function osApi(method,path,payload){
  if(!data.notifyKey){try{data.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||""}catch(e){}}const key=(data.notifyKey||"").trim();if(!key)return null;

@@ -752,7 +752,9 @@ async function auditRealCheck(){
    const __clearCancel=test.linkKey==="audit-new-link-key";
    window.confirm=()=>true;clearLinkKey();
    const __clearOk=test.linkKey===""&&(()=>{try{return localStorage.getItem(STORAGE_KEYS.linkKey)===null}catch(e){return false}})();
+   const __keyRevealSave=keyEntryRevealed();_keyEntryRevealed=true;
    __ki=__mkKeyInput("notify-key","");window.confirm=()=>true;saveNotifyKey();__ki.remove();
+   _keyEntryRevealed=__keyRevealSave;
    const __emptyClear=test.notifyKey==="";
    try{if(__lsSave.notify===null)localStorage.removeItem(STORAGE_KEYS.notifyKey);else localStorage.setItem(STORAGE_KEYS.notifyKey,__lsSave.notify);
        if(__lsSave.link===null)localStorage.removeItem(STORAGE_KEYS.linkKey);else localStorage.setItem(STORAGE_KEYS.linkKey,__lsSave.link)}catch(e){}
@@ -2935,6 +2937,12 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['Manus・DeepSeek表示あり',String(auditStaticSummaryText).includes('3層比較・主張範囲')&&String(auditStaticSummaryText).includes('D上限')&&String(auditStaticSummaryText).includes('未確認4層')&&String(auditStaticSummaryText).includes('FAIL時は基準版へ戻す')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v947Checks)if(!__ok)fails.push('CSS整理システム v947判定: '+__n+' が揃っていない作り');
+  /* v948判定: 通知の鍵は通常画面では出さない */
+  const __v948Checks=[
+   ['通知設定の表示条件',String(notifySettingsHTML).includes('if(keyEntryRevealed())')&&String(notifySettingsHTML).includes('id="notify-'+'key"')&&String(notifySettingsHTML).includes('saveNotifyKey()')&&String(notifySettingsHTML).includes('clearNotifyKey()')],
+   ['保存・消去の誤操作防止',String(saveNotifyKey).includes('if(!keyEntryRevealed())return')&&String(clearNotifyKey).includes('if(!keyEntryRevealed())return')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v948Checks)if(!__ok)fails.push('通知の鍵 v948判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
