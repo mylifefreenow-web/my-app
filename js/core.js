@@ -7,13 +7,9 @@ const KEY="mylife-rebuild-v1";
 const STORAGE_KEYS=Object.freeze({main:KEY,linkKey:"mylife-link-key",notifyKey:"mylife-notify-key",tapLog:"mylife-taplog",arrangeLab:"mylife-arrange-lab",cloudBackupError:"mylife-cloud-backup-error",beforeUpdate:KEY+"-before-update",beforeRestore:KEY+"-before-restore",auditPrevSource:KEY+"-audit-prev-source",auditState:KEY+"-audit-state",auditEvidence:KEY+"-audit-evidence",morningAudit:KEY+"-morning-audit",trialLock:KEY+"-trial-lock",linkKeyVerified:KEY+"-link-key-verified",quarantine:KEY+"-quarantine",backupGenerations:KEY+"-backup-generations"});
 /* データ形式の版。アプリの版とは分けて管理し、通常データとバックアップの両方に記録する。
    復元時はこの値が無くても（旧バックアップ）そのまま読み込める。 */
-/* v936 期限ロック: my-data鍵を保存した端末だけ例外。他端末は初回起動から7日後に
-   画面だけロックし、記録データは削除・初期化しない。簡単な期限ロックのため、
-   端末側の保存を消す・時計を戻す等の回避までは防がない。 */
+/* 利用期間の管理。期間終了時も記録データは削除・初期化しない。 */
 const TRIAL_LOCK_DAYS=7;
-/* v938 鍵入口は普段非表示。ヘッダーの更新ボタンを7回タップした時だけ、
-   その起動中だけ表示する（保存しない）。通常タップは従来どおりバージョン画面へ。
-   鍵所有端末の例外判定は従来どおり。 */
+/* 管理用表示は通常は控えめにし、表示状態は保存しない。 */
 let _keyEntryTapCount=0,_keyEntryTapAt=0,_keyEntryRevealed=false;
 function keyEntryRevealed(){return _keyEntryRevealed}
 function keyEntryUpdateTap(){
@@ -40,9 +36,7 @@ function linkKeyVerifiedRecord(){
  try{const o=JSON.parse(localStorage.getItem(STORAGE_KEYS.linkKeyVerified)||"null");return o&&typeof o==="object"?o:null}catch(e){return null}
 }
 function ensureLinkKeyVerificationMigration(){
- /* v938初回だけ移行判定する。その時点で保存済みの鍵は既存まりお端末として
-    検証済みにし、ロックしない。鍵が無い端末も移行済みとして記録するため、
-    後から適当な文字列を保存しても所有端末にはならない。 */
+ /* 初回だけ既存状態を移行判定する。 */
  let rec=linkKeyVerifiedRecord();if(rec)return rec;
  const key=currentLinkKey();const now=Date.now();
  rec={schema:1,migratedAt:now,digest:key?linkKeyDigest(key):"",verifiedAt:key?now:0,method:key?"legacy":""};
@@ -88,9 +82,9 @@ function trialLockDateLabel(ms){
 function trialLockHTML(state){
  const st=state||trialLockState();
  return '<div class="card"><h1 class="h2">利用期限が終了しました</h1>'
-  +'<p class="muted">この端末では初回起動から7日が過ぎたため、MY LIFEを開けません。期限は'+esc(trialLockDateLabel(st.expiresAt))+'でした。</p>'
+  +'<p class="muted">この端末では利用期間が終了したため、MY LIFEを開けません。期限は'+esc(trialLockDateLabel(st.expiresAt))+'でした。</p>'
   +'<p class="muted">記録データは削除していません。</p>'
-  +(keyEntryRevealed()?'<div class="row key-row"><input id="trial-link-key" aria-label="連携キー" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" class="secret-input" placeholder="my-dataの鍵"><button type="button" class="btn" onclick="trialSaveOwnerKey()">鍵を確認して開く</button></div>':"")
+  +(keyEntryRevealed()?'<div class="row key-row"><input id="trial-link-key" aria-label="連携キー" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" class="secret-input" placeholder="入力"><button type="button" class="btn" onclick="trialSaveOwnerKey()">確認して開く</button></div>':"")
   +'<div class="head-menu-row"><button type="button" class="head-menu-btn'+((typeof ui!=="undefined"&&ui._newVer)?' update-ready':'')+'" aria-label="バージョンと更新" onclick="keyEntryUpdateTap()">'+esc((typeof ui!=="undefined"&&ui._newVer)?"更新":"v"+String(typeof APP_VERSION!=="undefined"?APP_VERSION:"").split(".").pop())+'</button></div>'
   +'<button type="button" class="btn full u-mt12" onclick="render()">再確認</button></div>';
 }
@@ -106,12 +100,12 @@ async function verifyLinkKeyConnection(){
 }
 async function trialSaveOwnerKey(){
  const el=document.getElementById("trial-link-key");const v=el?el.value.trim():"";
- if(!v){if(typeof warnToast==="function")warnToast("my-dataの鍵が入っていません");return}
+ if(!v){if(typeof warnToast==="function")warnToast("入力されていません");return}
  data.linkKey=v;try{localStorage.setItem(STORAGE_KEYS.linkKey,v)}catch(e){}
  clearLinkKeyVerified();
  if(typeof save==="function")save();
  const ok=await verifyLinkKeyConnection();
- if(typeof toast==="function")toast(ok?"接続確認できました":"接続確認できませんでした");
+ if(typeof toast==="function")toast(ok?"確認できました":"確認できませんでした");
  if(typeof render==="function")render();
  return ok;
 }

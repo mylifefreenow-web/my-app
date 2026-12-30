@@ -399,6 +399,7 @@ async function auditFetchSelf(){
  const __parts=await Promise.all(refs.map(async ref=>{try{const r2=await fetchWithTimeout(ref+"?audit="+Date.now(),{cache:"no-store"},10000);if(r2.ok)return[ref,await r2.text()]}catch(e){}return[ref,null]}));
  for(const [ref,t2] of __parts){if(t2==null)continue;__fileHashes[ref]=auditDataHash(t2);text+="\n/* "+ref+" */\n"+t2;if(ref.endsWith('.css'))window.__auditCssText+=t2+'\n';else window.__auditJsText+=t2+'\n'}
  try{const r3=await fetchWithTimeout("arrange-lab.html?audit="+Date.now(),{cache:"no-store"},10000);if(r3.ok)window.__arrangeLabText=await r3.text()}catch(e){}
+ try{const r4=await fetchWithTimeout("diary.html?audit="+Date.now(),{cache:"no-store"},10000);window.__diaryText=r4.ok?await r4.text():""}catch(e){window.__diaryText=""}
  if(!text.includes("MY LIFE")||!text.includes("APP_VERSION"))throw new Error("本体らしくない内容を取得");
  const m=text.match(/APP_VERSION="(v[0-9.]+)"/);
  const r=auditAnalyzeText(text,"index.html（自動取得）");

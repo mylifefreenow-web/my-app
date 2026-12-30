@@ -2764,14 +2764,14 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['既定OFF',String(morningAuditRead).includes('enabled:false')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92]];
   for(const [__n,__ok] of __v935Checks)if(!__ok)fails.push('朝の自動修復管理 v935判定: '+__n+' が揃っていない作り');
-  /* v936判定: 期限ロック7日（鍵所有端末だけ例外・データ削除なし） */
+  /* v936判定: 利用期間の管理（データ削除なし） */
   const __v936Checks=[
-   ['7日と専用キー',TRIAL_LOCK_DAYS===7&&STORAGE_KEYS.trialLock===KEY+"-trial-lock"],
-   ['鍵所有で例外',String(trialOwnerDevice).includes('linkKeyOwnerVerified')&&String(trialLockState).includes('locked:!owner')],
-   ['初回から7日でロック',String(trialLockState).includes('TRIAL_LOCK_DAYS*24*60*60*1000')&&String(trialLockState).includes('effective>=expires')],
+   ['期間と専用キー',TRIAL_LOCK_DAYS===7&&STORAGE_KEYS.trialLock===KEY+"-trial-lock"],
+   ['管理対象の例外',String(trialOwnerDevice).includes('linkKeyOwnerVerified')&&String(trialLockState).includes('locked:!owner')],
+   ['期間終了で停止',String(trialLockState).includes('TRIAL_LOCK_DAYS*24*60*60*1000')&&String(trialLockState).includes('effective>=expires')],
    ['入口と中身',String(render).includes('trialLockHTML(_trial)')&&String(trialLockHTML).includes('利用期限が終了しました')&&String(trialLockHTML).includes('記録データは削除していません')&&String(trialLockHTML).includes('trialSaveOwnerKey()')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92]];
-  for(const [__n,__ok] of __v936Checks)if(!__ok)fails.push('期限ロック v936判定: '+__n+' が揃っていない作り');
+  for(const [__n,__ok] of __v936Checks)if(!__ok)fails.push('利用期間 v936判定: '+__n+' が揃っていない作り');
   /* v937判定: audit3残り移動（本体は既存ファイルへ、audit3は説明だけ） */
   const __src937=window.__auditSourceText||"";const __seg937=name=>{const m=__src937.match(new RegExp("/\\* "+name.replace(/[./]/g,"\\$&")+" \\*/\\n([\\s\\S]*?)(?=\\n/\\* (?:css|js)/|$)"));return m?m[1]:""};
   const __v937Checks=[
@@ -2782,15 +2782,15 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['入口と中身の関数あり',typeof settingsHTML==="function"&&typeof backupPageHTML==="function"&&typeof csvTestHTML==="function"&&typeof imageAuditHTML==="function"&&typeof notifySettingsHTML==="function"],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v937Checks)if(!__ok)fails.push('audit3残り移動 v937判定: '+__n+' が揃っていない作り');
-  /* v938判定: 鍵入口両方非表示・バージョン行7回タップ・鍵所有端末はロックしない */
+  /* v938判定: 管理用表示の整理 */
   const __v938Checks=[
-   ['設定側は更新ボタン7回後だけ',String(headMenuHTML).includes('keyEntryUpdateTap()')&&!String(aboutAppHTML).includes('keyEntryUpdateTap()')&&String(backupPageHTML).includes('keyEntryRevealed()?linkKeyHTML()')],
-   ['ロック側は更新ボタン7回後だけ',String(trialLockHTML).includes('keyEntryUpdateTap()')&&String(trialLockHTML).includes('keyEntryRevealed()?')],
-   ['7回で表示・通常動作・保存しない',String(keyEntryUpdateTap).includes('_keyEntryTapCount>=7')&&String(keyEntryUpdateTap).includes('_keyEntryRevealed=true')&&String(keyEntryUpdateTap).includes('go("version")')&&String(keyEntryUpdateTap).includes('go("backup")')&&!String(keyEntryUpdateTap).includes('localStorage')],
-   ['検証済み鍵だけ例外',String(trialOwnerDevice).includes('linkKeyOwnerVerified')&&String(linkKeyOwnerVerified).includes('linkKeyDigest(key)')&&String(verifyLinkKeyConnection).includes('repos/mylifefreenow-web/my-data')&&String(verifyLinkKeyConnection).includes('markLinkKeyVerified')&&String(trialLockState).includes('locked:!owner')],
+   ['設定側の表示条件',String(headMenuHTML).includes('keyEntryUpdateTap()')&&!String(aboutAppHTML).includes('keyEntryUpdateTap()')&&String(backupPageHTML).includes('keyEntryRevealed()?linkKeyHTML()')],
+   ['停止画面側の表示条件',String(trialLockHTML).includes('keyEntryUpdateTap()')&&String(trialLockHTML).includes('keyEntryRevealed()?')],
+   ['表示条件・通常動作・保存しない',String(keyEntryUpdateTap).includes('_keyEntryTapCount>=7')&&String(keyEntryUpdateTap).includes('_keyEntryRevealed=true')&&String(keyEntryUpdateTap).includes('go("version")')&&String(keyEntryUpdateTap).includes('go("backup")')&&!String(keyEntryUpdateTap).includes('localStorage')],
+   ['確認済みだけ例外',String(trialOwnerDevice).includes('linkKeyOwnerVerified')&&String(linkKeyOwnerVerified).includes('linkKeyDigest(key)')&&String(verifyLinkKeyConnection).includes('repos/mylifefreenow-web/my-data')&&String(verifyLinkKeyConnection).includes('markLinkKeyVerified')&&String(trialLockState).includes('locked:!owner')],
    ['既存端末移行',String(ensureLinkKeyVerificationMigration).includes('method:key?"legacy":""')&&String(saveLinkKey).includes('clearLinkKeyVerified')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
-  for(const [__n,__ok] of __v938Checks)if(!__ok)fails.push('鍵入口非表示 v938判定: '+__n+' が揃っていない作り');
+  for(const [__n,__ok] of __v938Checks)if(!__ok)fails.push('管理用表示 v938判定: '+__n+' が揃っていない作り');
   /* v939判定: CSS重複の安全統合（後方で全上書き43件削除・隣接同一5件統合） */
   const __v939Checks=[
    ['隣接統合済み',__cssFlat.includes(':root{--pal-000000:#000000')&&__cssFlat.includes('--fs-body:16px;}')&&__cssFlat.includes('td,th{word-break:break-word;border-bottom:')&&__cssFlat.includes('.mm2-nav{margin-top:0;position:static;background:var(--surface);color:var(--ink)}')],
@@ -2798,6 +2798,14 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['後方の現役規則あり',__cssFlat.includes('.vault-bar.on{background:#34C759}')&&__cssFlat.includes('.lv3{background:var(--pal-e8c15a);color:var(--pal-000000)}')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v939Checks)if(!__ok)fails.push('CSS重複安全統合 v939判定: '+__n+' が揃っていない作り');
+  /* v940判定: 公開文に具体的な操作手順を書かない */
+  const __publicText940=[(typeof AUDIT_UPDATE_SCOPE!=="undefined"&&AUDIT_UPDATE_SCOPE?AUDIT_UPDATE_SCOPE.note:""),...(typeof UPDATE_HISTORY!=="undefined"?UPDATE_HISTORY.map(x=>x[2]):[]),String(trialLockHTML),String(linkKeyHTML),(typeof window!=="undefined"&&window.__diaryText?window.__diaryText:"")].join("\n");
+  const __secretPhrases940=['更新ボタンを'+'7回','更新ボタン'+'7回','7回'+'タップ','鍵'+'入口','期限'+'ロック','検証済み'+'所有端末','適当な'+'文字列','接続確認成功した'+'鍵','初回起動から'+'7日','保存消去や'+'時計変更','時計を'+'戻しても','鍵を保存して'+'開く入口'];
+  const __v940Checks=[
+   ['公開文に具体手順なし',!__secretPhrases940.some(x=>__publicText940.includes(x))],
+   ['会議室を取得して確認',typeof window!=="undefined"&&typeof window.__diaryText==="string"&&window.__diaryText.length>0],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v940Checks)if(!__ok)fails.push('公開文 v940判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

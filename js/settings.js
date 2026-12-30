@@ -1148,7 +1148,7 @@ async function cloudRestore(){
 function linkKeyHTML(){
  try{if(!data.linkKey)data.linkKey=localStorage.getItem(STORAGE_KEYS.linkKey)||""}catch(e){}
  return '<div class="card"><h3>連携の鍵</h3>'
- +'<p class="muted">買い物メモ・my-data自動バックアップ用（スマホの中だけ）。保存済みの鍵は、確認してから上書き・消去できます。保存だけでは所有端末にならず、接続テストでmy-dataへ接続確認できた鍵だけ検証済みになります。</p>'
+ +'<p class="muted">買い物メモ・my-data自動バックアップ用（スマホの中だけ）。保存済みの鍵は、確認してから上書き・消去できます。</p>'
  +'<div class="row key-row"><input id="link-key" aria-label="連携キー" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" class="secret-input" placeholder="github_pat_…" value="'+esc(data.linkKey||"")+'"><button type="button" class="btn" onclick="saveLinkKey()">保存</button>'+(data.linkKey?'<button type="button" class="btn danger" onclick="clearLinkKey()">消す</button>':"")+'</div>'
  +'<button type="button" class="btn full u-mt10" onclick="testLink()">接続テスト</button><button type="button" class="btn full u-mt8" onclick="importShoppingQueue(true)">買い物を取り込む</button></div>';
 }
