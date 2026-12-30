@@ -395,8 +395,8 @@ setupGuideData();morningChecksData();
   data.exTypes.forEach((t,i)=>{if(t.kind==="cardio")idx=i});
   data.exTypes.splice(idx+1,0,{id:"light_work",name:"軽作業",kind:"cardio",met:1.5,part:"座っての軽い作業",archived:false});
  }
- /* v6.3.0: メモ・Todo一体化で最後に開いていた側を「無ければ追加」で移行 */
- if(!["memo","list","todo"].includes(data.display.memoTodoSide))data.display.memoTodoSide="memo";
+ /* v6.3.0: メモ帳で最後に開いていた面を「無ければ追加」で移行 */
+ if(!["memo","list"].includes(data.display.memoTodoSide))data.display.memoTodoSide="memo"; /* 旧todoはmemoへ */
  /* v7.1.0: プロフィールの県・市と天気キャッシュを「無ければ追加」で移行 */
  if(!data.profile||typeof data.profile!=="object")data.profile={};
  if(typeof data.profile.prefecture!=="string")data.profile.prefecture="";
@@ -414,7 +414,7 @@ setupGuideData();morningChecksData();
  if(!data.drafts||typeof data.drafts!=="object"||Array.isArray(data.drafts))data.drafts={};
  for(const k in data.drafts)if(!data.drafts[k]||typeof data.drafts[k]!=="object"||!data.drafts[k].form||typeof data.drafts[k].form!=="object")delete data.drafts[k];
  /* v10.2.13: 既存フォルダの用途を振り分ける。連絡先が入っているフォルダと
-    「連絡帳」フォルダ（とその子）は連絡帳用、それ以外はメモ・Todo用。
+    「連絡帳」フォルダ（とその子）は連絡帳用、それ以外はメモ用。
     フォルダや中身は消さず、表示先だけを分ける。 */
  {
   const contactFolderIds=new Set();
@@ -445,7 +445,7 @@ setupGuideData();morningChecksData();
  }
  for(const n of data.notes)if(typeof n.stars!=="number")n.stars=0;
  for(const c of data.contacts)if(typeof c.stars!=="number")c.stars=0;
- /* v3.0.0: メモ帳設計への移行（既存のフォルダ・メモ・Todo・連絡先はそのまま） */
+ /* v3.0.0: メモ帳設計への移行（既存のフォルダ・メモ・旧Todo・連絡先はそのまま） */
  memoSettings();
  for(const f of data.folders){
   if(typeof f.archived!=="boolean")f.archived=false;
@@ -472,15 +472,15 @@ setupGuideData();morningChecksData();
    n.sortOrder=1000+noteOrderByFolder[key];
   }
   if(n.folderId&&!folderExists(n.folderId))n.folderId="";
-  /* v6.2.0: メモの期限（Todo一体化）を「無ければ追加」で移行 */
+  /* v6.2.0: メモの期限フィールドを保存形として保持（表示・連携は削除） */
   if(typeof n.due!=="string"||(n.due&&!isValidDateString(n.due)))n.due="";
   if(typeof n.dueTime!=="string"||(n.dueTime&&!/^\d{2}:\d{2}$/.test(n.dueTime)))n.dueTime="";
   if(!n.due)n.dueTime="";
   if(typeof n.todoDone!=="boolean")n.todoDone=false;
   if(typeof n.url!=="string")n.url="";
  });
- /* v3.2.1: Todo単独ページ用に★重要度・手動並び順を「無ければ追加」で移行 */
- const todoOrderByFolder={};
+ /* v3.2.1: 旧Todoデータの保存形を保持（機能は削除、データは消さない） */
+ const legacyOrderByFolder={};
  data.todos.forEach((t,i)=>{
   if(typeof t.stars!=="number")t.stars=0;
   if(typeof t.color!=="string")t.color="";
@@ -491,8 +491,8 @@ setupGuideData();morningChecksData();
   if(typeof t.done!=="boolean")t.done=!!t.done;
   if(typeof t.sortOrder!=="number"){
    const key=t.folderId||"";
-   todoOrderByFolder[key]=(todoOrderByFolder[key]||0)+1;
-   t.sortOrder=todoOrderByFolder[key];
+   legacyOrderByFolder[key]=(legacyOrderByFolder[key]||0)+1;
+   t.sortOrder=legacyOrderByFolder[key];
   }
   if(typeof t.updatedAt!=="number")t.updatedAt=Date.now()+i;
  });

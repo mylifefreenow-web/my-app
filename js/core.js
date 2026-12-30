@@ -127,15 +127,14 @@ const today=()=>dstr(new Date());
 /* ---------- 画面状態 ---------- */
 let tab="home";
 let ui={finMonth:today().slice(0,7),mealDate:today(),exDate:today(),schedRange:"today",
- finForm:null,mealForm:null,exForm:null,schedForm:null,schedFormOpen:false,schedDetail:null,schedMenuOpen:false,schedEditList:false,schedView:"list",finFormOpen:false,exFormOpen:false,exAddOpen:false,mealAddOpen:false,memoAddOpen:false,todoAddOpen:false,contactAddOpen:false,calMonth:today().slice(0,7),draft:null,trendDays:7,noteFolderId:"",contactQuery:"",noteForm:null,contactForm:null,
- drawerOpen:false,weightPeriod:"month",weightOpen:false,todoFolderId:"",todoQuery:"",todoFilter:"all",todoSort:"due",todoForm:null,todoDoneOpen:false,todoFormOpen:false,todoMenuOpen:false,todoView:"list",todoListForm:null,todoEditList:false,todoCalMonth:today().slice(0,7),
+ finForm:null,mealForm:null,exForm:null,schedForm:null,schedFormOpen:false,schedDetail:null,schedMenuOpen:false,schedEditList:false,schedView:"list",finFormOpen:false,exFormOpen:false,exAddOpen:false,mealAddOpen:false,memoAddOpen:false,contactAddOpen:false,calMonth:today().slice(0,7),draft:null,trendDays:7,noteFolderId:"",contactQuery:"",noteForm:null,contactForm:null,
+ drawerOpen:false,weightPeriod:"month",weightOpen:false,
  contactFolderId:"",contactSort:"pri",folderEdit:null,exportMonth:today().slice(0,7),setupGuide:null,homeOpen:"",weatherOpen:false};
-const TABS=[["home","🏠","ホーム"],["schedule","📅","予定"],["meal","🍚","食事"],["exercise","🏃","運動"],["finance","👛","お金"],["memotodo","📝","メモ帳"],["contacts","📇","連絡帳"],["settings","⚙️","プロフィール"],["settings2","⚙️","設定"]];
-/* v6.3.0: メモとTodoは下部メニュー・ドロワーで1項目。内部の画面は memo / todo のままで、
-   最後に開いていた側を data.display.memoTodoSide に覚える */
-function memoTodoSide(){const v=data.display&&data.display.memoTodoSide;return (v==="todo"||v==="list")?v:"memo"}
-function rememberMemoTodoSide(side){
- if(side!=="memo"&&side!=="list"&&side!=="todo")return;
+const TABS=[["home","🏠","ホーム"],["schedule","📅","予定"],["meal","🍚","食事"],["exercise","🏃","運動"],["finance","👛","お金"],["memoTab","📝","メモ帳"],["contacts","📇","連絡帳"],["settings","⚙️","プロフィール"],["settings2","⚙️","設定"]];
+/* v913: Todo削除。メモ帳はフォルダ／メモの2面だけ。旧保存値 memoTodoSide は互換のため読み、todo は memo へ寄せる */
+function memoSide(){const v=data.display&&data.display.memoTodoSide;return v==="list"?"list":"memo"}
+function rememberMemoSide(side){
+ if(side!=="memo"&&side!=="list")return;
  if(!data.display||typeof data.display!=="object")data.display={};
  if(data.display.memoTodoSide!==side){data.display.memoTodoSide=side;save()}
 }
@@ -144,10 +143,9 @@ function setMemoSeg(v){
  if(tab!=="memo"){go("memo");ui.memoSeg=v;render();return}
  render();window.scrollTo(0,0);
 }
-function memoTodoSegHTML(){
- const n=navBadges().todo;
- const seg=tab==="todo"?"todo":(ui.memoSeg==="memo"?"memo":"folder");
- return '<div class="seg memotodo-seg" role="tablist" aria-label="フォルダとメモとTodoの切り替え">'
+function memoSegHTML(){
+ const seg=ui.memoSeg==="memo"?"memo":"folder";
+ return '<div class="seg memo-seg" role="tablist" aria-label="フォルダとメモの切り替え">'
   +'<button type="button" role="tab" aria-selected="'+(seg==="folder")+'" class="seg-btn'+(seg==="folder"?" on":"")+'" onclick="setMemoSeg(\'folder\')">フォルダ</button>'
   +'<button type="button" role="tab" aria-selected="'+(seg==="memo")+'" class="seg-btn'+(seg==="memo"?" on":"")+'" onclick="setMemoSeg(\'memo\')">メモ</button>'
   +'</div>';
@@ -280,12 +278,12 @@ function normalizeData(d,quiet){
 function load(){try{const raw=localStorage.getItem(KEY);window.__BOOT_LOCAL_RAW=raw;if(!raw)return seed();const parsed=JSON.parse(raw);window.__BOOT_LOCAL_VALID=!!parsed&&typeof parsed==="object"&&!Array.isArray(parsed);return normalizeData(parsed)}catch(e){storageOK=false;window.__LOAD_FAILED=true;window.__BOOT_LOCAL_VALID=false;return seed()}}
 let data=load();
 /* v3.2.1: ゴミ箱の自動削除（削除から30日経過で完全削除）。
-   対象はお金・食事・運動・予定・メモ・リスト・Todo・連絡帳・フォルダのすべて。
-   フォルダが期限切れの場合は中身（サブフォルダ・メモ・Todo・連絡先）も一緒に消す。 */
+   対象はお金・食事・運動・予定・メモ・リスト・連絡帳・フォルダ。
+   旧Todoデータ（data.todos）は機能削除後も保存形として保持し、自動削除しない。 */
 function purgeOldTrash(){
  const limit=addDays(today(),-30);
  const expired=x=>!!(x&&x.deletedAt&&String(x.deletedAt).slice(0,10)<limit);
- for(const k of["transactions","meals","exLogs","schedules","notes","todos","contacts"])
+ for(const k of["transactions","meals","exLogs","schedules","notes","contacts"])
   if(Array.isArray(data[k]))data[k]=data[k].filter(x=>!expired(x));
  if(Array.isArray(data.folders)){
   const folderIds=new Set(data.folders.filter(expired).map(f=>f.id));
@@ -294,14 +292,14 @@ function purgeOldTrash(){
    while(changed){changed=false;
     for(const f of data.folders)if(!folderIds.has(f.id)&&folderIds.has(f.parentId)){folderIds.add(f.id);changed=true}}
    data.folders=data.folders.filter(f=>!folderIds.has(f.id));
-   for(const k of["notes","todos","contacts"])
+   for(const k of["notes","contacts"])
     if(Array.isArray(data[k]))data[k]=data[k].filter(x=>!folderIds.has(x.folderId));
   }
  }
 }
 purgeOldTrash();
 /* v7.5.1: 保存失敗を全経路で共通に扱う。
-   お金・予定・運動・食事・メモ・Todo・連絡帳・設定・記録等は
+   お金・予定・運動・食事・メモ・連絡帳・設定・記録等は
    すべてこの save() を通る。失敗時は成否を返し、警告バナーを出し続け、
    成功トースト／お祝い表示を出さない（toast/celebrate 側で抑止）。
    保存方式は localStorage のまま変更しない。 */
@@ -350,7 +348,6 @@ now=now||new Date();
 const t=dstr(now);
 const checks=morningChecksData()[t]||{};
 const todays=occurrencesOn(t);
-const todos=sortTodos(allTodoItems().filter(x=>!x.done&&x.due&&x.due<=t));
 const w=data.weights.find(x=>x.date===t);
 const eve=eveNotices(t);
 const items=[
@@ -358,9 +355,7 @@ const items=[
 {id:"water",icon:"💧",name:"水",done:waterCupsOn(t)>=1,
 detail:waterCupsOn(t)+"杯／目安"+waterTarget().cups+"杯"},
 {id:"schedule",icon:"📅",name:"今日の予定",done:todays.length===0||!!checks.schedule,
-detail:todays.length?"今日の予定 "+todays.length+"件":"今日の予定はありません",list:todays},
-{id:"todo",icon:"✅",name:"Todo",done:todos.length===0||!!checks.todo,
-detail:todos.length?"期限切れ・今日まで "+todos.length+"件":"期限のものはありません",list:todos}
+detail:todays.length?"今日の予定 "+todays.length+"件":"今日の予定はありません",list:todays}
 ];
 if(eve.length)items.push({id:"eve",icon:"",
 name:"明日は"+eve.map(n=>n.kind).join("・")+"の日",done:!!checks.eve,
@@ -393,9 +388,6 @@ h+='<button type="button" class="btn" onclick="addWater(1)">＋1杯</button>';
 else if(it.id==="schedule"&&!it.done)
 h+='<button type="button" class="btn" onclick="go(\'schedule\')">見る</button>'
 +'<button type="button" class="btn" onclick="morningCheck(\'schedule\')">確認した</button>';
-else if(it.id==="todo"&&!it.done)
-h+='<button type="button" class="btn" onclick="go(\'todo\')">見る</button>'
-+'<button type="button" class="btn" onclick="morningCheck(\'todo\')">確認した</button>';
 else if(it.id==="eve"&&!it.done)
 h+='<button type="button" class="btn" onclick="go(\'schedule\')">見る</button>'
 +'<button type="button" class="btn" onclick="morningCheck(\'eve\')">確認した</button>';
@@ -403,13 +395,6 @@ h+="</div>";
 if(it.id==="schedule"&&it.list.length)
 h+=it.list.map(o=>{const done=(o.sched.doneDates||[]).includes(today());
 return '<button type="button" class="schedtap indent-block" aria-label="予定の詳細を開く" onclick="openSchedDetail(\''+o.sched.id+"','"+today()+"')\">"+'<span class="tagchip sched">予定</span> <small class="inline">'+esc(schedTimeText(o))+'</small> <b class="sched-inline-title'+(done?" done-title":"")+'">'+(done?"✓ ":"")+esc(o.sched.title)+(done?' <span class="scheddone-label">✓ 完了</span>':"")+'</b></button>' }).join("");
-if(it.id==="todo"&&it.list.length){
-h+=it.list.slice(0,5).map(x=>'<div class="row todorow indent-pad">'
-+'<button type="button" class="todocheck" aria-label="Todoを完了にする" onclick="toggleTodo(\''+x.id+'\')"></button>'
-+'<button type="button" class="grow todotap" onclick="editTodo(\''+x.id+'\')">'+(x.isMemo?'<span class="tagchip memo">メモ</span>':'<span class="tagchip todo">Todo</span>')+' <b class="font-16">'+esc(x.text||"")+"</b>"
-+'<small class="'+(x.due<today()?"due-over":"due-today")+'">'+(x.due<today()?"⚠️ 期限切れ（期限："+dateLabel(x.due)+(x.dueTime?" "+x.dueTime:"")+"）":"期限：今日まで"+(x.dueTime?" "+x.dueTime:""))+"</small></button></div>").join("");
-if(it.list.length>5)h+='<p class="muted indent">ほか'+(it.list.length-5)+"件</p>";
-}
 }
 if(items.every(i=>i.done))h+='<p class="okline">全部済んでいます⭐</p>';
 return h+"</div>";

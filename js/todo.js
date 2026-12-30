@@ -30,7 +30,6 @@ function memoTrashItems(){
  const out=[];
  for(const f of data.folders)if(f.deletedAt)out.push({kind:"folder",item:f});
  for(const n of data.notes)if(n.deletedAt)out.push({kind:"note",item:n});
- for(const t of data.todos)if(t.deletedAt)out.push({kind:"todo",item:t});
  for(const c of data.contacts)if(c.deletedAt)out.push({kind:"contact",item:c});
  return out.sort((a,b)=>String(b.item.deletedAt).localeCompare(String(a.item.deletedAt)));
 }
@@ -59,19 +58,18 @@ function trashMemoItem(kind,id){
  save();render();undoDeleteToast([{coll:kind==="folder"?"folders":"notes",id}]);
 }
 function restoreMemoItem(kind,id){
- const arr={folder:data.folders,note:data.notes,todo:data.todos,contact:data.contacts}[kind];
+ const arr={folder:data.folders,note:data.notes,contact:data.contacts}[kind];
  const item=byId(arr,id);if(!item)return;
  item.deletedAt=null;
  if(kind==="folder"&&item.parentId&&(!folderExists(item.parentId)||inTrashFolder(item.parentId)))item.parentId="";
  if(kind==="note"&&item.folderId&&(!folderExists(item.folderId)||inTrashFolder(item.folderId)))item.folderId="";
  if(kind==="contact"&&!validFolderId(item.folderId,"contacts"))item.folderId=ensureContactFolder();
- if(kind==="todo"&&item.folderId&&!folderExists(item.folderId))item.folderId="";
  
  save();toast("ゴミ箱から戻しました");render();
 }
 function purgeMemoItem(kind,id,skipConfirm){
  if(!skipConfirm){
-  const arr={folder:data.folders,note:data.notes,todo:data.todos,contact:data.contacts}[kind];
+  const arr={folder:data.folders,note:data.notes,contact:data.contacts}[kind];
   const item=arr?byId(arr,id):null;
   if(!cfm(memoTrashLabel(kind,item)+"を完全に削除しますか？"+(kind==="folder"?"\n中身も一緒に完全に削除されます。":"")+"\nゴミ箱からも消え、戻せません。",()=>purgeMemoItem(kind,id,skipConfirm)))return;
  }
@@ -82,10 +80,9 @@ function purgeMemoItem(kind,id,skipConfirm){
    for(const f of data.folders)if(!folderIds.has(f.id)&&folderIds.has(f.parentId)){folderIds.add(f.id);changed=true}}
   data.folders=data.folders.filter(f=>!folderIds.has(f.id));
   data.notes=data.notes.filter(n=>!folderIds.has(n.folderId));
-  data.todos=data.todos.filter(t=>!folderIds.has(t.folderId));
   data.contacts=data.contacts.filter(c=>!folderIds.has(c.folderId));
  }else{
-  const key={note:"notes",todo:"todos",contact:"contacts"}[kind];
+  const key={note:"notes",contact:"contacts"}[kind];
   data[key]=data[key].filter(x=>x.id!==id);
  }
  save();render();
@@ -107,7 +104,7 @@ function memoTrashHTML(){
  if(!items.length)h+='<p class="muted pad-row">ゴミ箱は空です。</p>';
  for(const{kind,item}of items){
   const icon="";
-  const name=kind==="folder"?item.name:kind==="note"?(item.title||"無題のメモ"):kind==="todo"?item.text:item.name;
+  const name=kind==="folder"?item.name:kind==="note"?(item.title||"無題のメモ"):item.name;
   const selKey="memo:"+kind+":"+item.id;
   const swipeKey="mtrash:"+kind+":"+item.id;
   h+='<div class="swipe-wrap"><div class="swipe-actions"><button type="button" class="swipe-act gray" aria-label="復元" onclick="ui._swipeOpenKey=null;restoreMemoItem(\''+kind+"','"+item.id+'\')">復元</button><button type="button" class="swipe-act red" aria-label="完全削除" onclick="ui._swipeOpenKey=null;purgeMemoItem(\''+kind+"','"+item.id+'\')">削除</button></div>'
@@ -137,7 +134,7 @@ function memoArchiveHTML(){
 }
 /* ---------- メモ帳の設定・カテゴリ・定番リスト・バックアップ ---------- */
 const MEMO_MANUAL=`■ 基本
-・上の切り替えは「メモ／リスト／Todo」の3つです。リストはリスト画面に集まります
+・上の切り替えは「フォルダ／メモ」の2つです。リストはリスト画面に集まります
 ・下の「＋」から、メモ画面ではメモ・リスト・フォルダ、リスト画面ではリストを作成します
 ・フォルダやメモを長押し（または右の「⋯」）で、名前変更・移動・ゴミ箱・ロックなどのメニューが開きます
 ・フォルダとメモは左の ☰ をドラッグで並び替えできます
@@ -278,7 +275,7 @@ function deleteMemoTpl(id){
  data.memoTpls=(data.memoTpls||[]).filter(t=>t.id!==id);
  save();render();
 }
-/* ---------- Todo単独ページ＆連絡帳単独ページ（v3.2.1） ---------- */
+/* ---------- 連絡帳単独ページ ---------- */
 function pageHeadHTML(icon,title,sub){
  return appHeadHTML({title:icon+" "+title,sub:sub});
 }
@@ -296,30 +293,19 @@ function deleteFolderEdit(){
   warnToast("ロック中のものが含まれています。ロックを解除してください。");return;
  }
  const ids=folderDescIds(f.id);
- const nTodo=alive(data.todos).filter(t=>ids.has(t.folderId)).length;
- const nNote=alive(data.notes).filter(n=>ids.has(n.folderId)).length;
+  const nNote=alive(data.notes).filter(n=>ids.has(n.folderId)).length;
  const nContact=alive(data.contacts).filter(c=>ids.has(c.folderId)).length;
  const nSub=aliveFolders(folderScope(f)).filter(x=>x.id!==f.id&&ids.has(x.id)).length;
  const parts=[];
- if(nTodo)parts.push("Todo "+nTodo+"件");
  if(nNote)parts.push("メモ "+nNote+"件");
  if(nContact)parts.push("連絡先 "+nContact+"件");
  if(nSub)parts.push("子フォルダ "+nSub+"件");
  if(!cfm("「"+f.name+"」を削除しますか？",()=>deleteFolderEdit()))return;
  f.deletedAt=new Date().toISOString();f.updatedAt=Date.now();
- ui.folderEdit=null;ui.todoMenuOpen=false;
- if(ids.has(ui.todoFolderId))ui.todoFolderId="";
- if(ids.has(ui.contactFolderId))ui.contactFolderId="";
+ ui.folderEdit=null; if(ids.has(ui.contactFolderId))ui.contactFolderId="";
  if(ids.has(ui.noteFolderId))ui.noteFolderId="";
  save();toast("ゴミ箱へ移しました");render();
 }
-
-/* Todoは削除済み */
-function nextTodoSortOrder(){return 1}
-function sortTodos(a){return a}
-function toggleTodo(){}
-function editTodo(){}
-function deleteTodo(){}
 
 /* ----- 連絡帳 ----- */
 function contactCatsSorted(){return [...(data.contactCats||[])].sort((a,b)=>(a.order||0)-(b.order||0)||String(a.name||"").localeCompare(String(b.name||""),"ja"))}

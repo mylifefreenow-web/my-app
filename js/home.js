@@ -2,7 +2,6 @@ function homeHTML(){
  const b=balanceToday(),ms=monthSummary(today().slice(0,7));
  /* ホームの「次の予定」では、終了時刻を過ぎた今日の予定は出さない（進行中は残す） */
  const todays=occurrencesOn(today()).filter(o=>occurrenceEnd(o)>new Date());
- const todayTodos=todosForDay(today());
  const totalBal=data.accounts.filter(a=>!a.archived).reduce((s,a)=>s+balanceOf(a.id),0);
  const mainAccs=["cash","bank","paypay"].map(id=>byId(data.accounts,id)).filter(a=>a&&!a.archived);
  const{ongoing,next}=nowNextSched();
@@ -39,7 +38,6 @@ function homeHTML(){
   schedSummary="次の予定はありません・今日の予定 "+todays.length+"件";
   schedDetail+='<h2 class="h2">次の予定はありません</h2>';
  }
- if(todayTodos.length)schedSummary+="・Todo "+todayTodos.length+"件";
  schedDetail+='<div class="daysec sched">今日の予定<span class="cnt">'+todays.length+'件</span></div>';
  if(todays.length){
   schedDetail+=todays.map(o=>{
@@ -47,8 +45,6 @@ function homeHTML(){
    return '<div class="row schedrow'+(done?" done":"")+'"><button type="button" class="grow schedtap" aria-label="予定の詳細を開く" onclick="openSchedDetail(\''+o.sched.id+"','"+today()+"')\">"+'<small>'+esc(schedTimeText(o))+(done?'　<span class="scheddone-label">✓ 完了</span>':"")+'</small><b class="'+(done?"done-title":"")+'">'+(done?"✓ ":"")+esc(o.sched.title)+'</b></button></div>';
   }).join("");
  }else schedDetail+='<p class="muted">今日の残りの予定はありません。</p>';
- schedDetail+='<div class="daysec todo">Todo（期限）<span class="cnt">'+todayTodos.length+'件</span></div>';
- schedDetail+=todayTodos.length?"":'<p class="muted">期限のTodoはありません。</p>';
  schedDetail+='<button type="button" class="btn full" onclick="go(\'schedule\')">予定ページを開く</button></div>';
  /* 残高の詳細 */
  const um=usableMoney(today().slice(0,7));
@@ -67,7 +63,7 @@ function homeHTML(){
  const openId=ui.homeOpen||"";
  const todayItems=[];
  if(morningVisible())todayItems.push({id:"morning",icon:"🌅",title:"朝の確認リスト",
-  summary:"あと"+morningRemaining()+"件（体重・水・予定・Todo）",detail:morningListHTML(),badge:morningRemaining()});
+  summary:"あと"+morningRemaining()+"件（体重・水・予定）",detail:morningListHTML(),badge:morningRemaining()});
  /* v10.7.0: ホームのタイルを減らし、今日のバランスと週の振り返りは
     「今日の進み具合」の詳細の中にまとめる（タップで見られる形は維持） */
  todayItems.push({id:"progress",icon:"✅",title:"今日の進み具合",

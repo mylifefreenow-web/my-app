@@ -4,12 +4,6 @@ function deleteTxById(id){
  if(ui.finForm&&ui.finForm.id===id){ui.finForm=null;ui.finFormOpen=false}
  save();render();undoDeleteToast([{coll:"transactions",id}]);
 }
-function duplicateTodo(id){
- const t=byId(data.todos,id);if(!t)return;
- data.todos.push({...JSON.parse(JSON.stringify(t)),id:uid(),done:false,
-  sortOrder:nextTodoSortOrder(t.folderId||""),deletedAt:null,updatedAt:Date.now()});
- save();toast("Todoを複製しました");render();
-}
 function duplicateMeal(id){
  const m=byId(data.meals,id);if(!m)return;
  data.meals.push({id:uid(),date:ui.mealDate||today(),type:m.type,
@@ -184,16 +178,15 @@ function navBadges(now){
   .filter(([type,at])=>hour>=at&&!alive(data.meals).some(m=>m.date===t&&m.type===type)).length;
  const exerciseOnly=(hour>=17&&!alive(data.exLogs).some(e=>e.date===t))?1:0;
  const exercise=exerciseOnly+water;
- const todo=allTodoItems().filter(x=>!x.done&&x.due&&x.due<=t).length;
  return{home,weight,water,waterCups:waterCupsOn(t),waterTargetCups:waterTarget().cups,
-  schedule,meal,exercise,exerciseOnly,todo};
+  schedule,meal,exercise,exerciseOnly};
 }
 function badgeLabel(n){return n>9?"9+":String(n)}
 function badgeHTML(n){
  if(!n||n<=0)return"";
  return '<span class="navbadge" aria-label="未完了'+n+'件">'+badgeLabel(n)+"</span>";
 }
-/* v10.2.0: 下からの編集シート（Todo・予定と同じ方式を他カテゴリにも） */
+/* v10.2.0: 下からの編集シート（予定と同じ方式を他カテゴリにも） */
 function editSheetHTML(title,closeFn,inner,deleteFn,extraClass){
  const saveRe=/<button type="button" class="btn savebtn"[^>]*>[^<]*<\/button>/;
  let body=inner;
@@ -227,7 +220,7 @@ let _lastNavHTML=null,_lastAppHTML=null;
 function render(){try{applyPresetSet617()}catch(e){}
  if(typeof document!=="undefined"&&document.body&&document.body.classList)document.body.classList.toggle("memo-fixed-screen",((tab==="memo"||tab==="list")&&ui.memoView==="edit")||tab==="contacts");document.body.classList.toggle("memo-list-fixed",tab==="memo"&&!ui.mmEdit&&ui.memoView!=="edit"&&ui.memoView!=="settings"&&ui.memoView!=="archive") /* v807: 新メモ一覧は通常スクロール。旧固定画面は旧編集だけ */;document.body.classList.toggle("heso-fixed-screen",tab==="hesokuri"&&ui._hesoTab!=="history"&&ui._hesoTab!=="stats");
  try{applyFontScale()}catch(e){}try{applyNightTheme()}catch(e){}try{applyDisplayPrefs()}catch(e){}try{persistDrafts()}catch(e){}
- let bd;try{bd=navBadges()}catch(e){bd={home:0,weight:0,water:0,waterCups:0,waterTargetCups:0,schedule:0,meal:0,exercise:0,exerciseOnly:0,todo:0}}
+ let bd;try{bd=navBadges()}catch(e){bd={home:0,weight:0,water:0,waterCups:0,waterTargetCups:0,schedule:0,meal:0,exercise:0,exerciseOnly:0}}
  const _presetDockHTML=(function(){try{var a=arrangeRead();return ARRANGE_PAGES.map(function(pg){return '<button class="dock-btn'+(a.activePage===pg.id?" on":"")+'" data-page-id="'+pg.id+'" onclick="presetDockTap(\''+pg.slot+'\')"><span class="ico">⇄</span>'+esc(a.pages[pg.id].name)+"</button>"}).join("")}catch(e){}return ""})();const _dockHTML=dockTabs().map(id=>{const o=dockItem(id);
   const active=id==="quickadd"?ui.quickAdd:id==="homebtn"?tab==="home":tab===id;
   const act=id==="quickadd"?"ui.quickAdd=true;render()":"go('"+(id==="homebtn"?"home":id)+"')";
@@ -235,7 +228,7 @@ function render(){try{applyPresetSet617()}catch(e){}
   return '<button class="dock-btn'+(active?" on":"")+'" onclick="'+act+'"><span class="ico">'+iosBadge(id,30)+'</span>'+esc(o[2])+'</button>'});const _navHTML='<button class="home-circle-btn" onclick="homeRipple(event);go(\'home\')" aria-label="ホーム"><span class="home-circle-ring"></span></button>'+_presetDockHTML+"";if(_navHTML!==_lastNavHTML||!$("nav").childNodes.length){$("nav").innerHTML=_navHTML;_lastNavHTML=_navHTML}
  $("nav").style.cssText=dockTabs().length===1&&dockTabs()[0]==="homebtn"?"background:transparent;border:0;box-shadow:none;bottom:calc(2px + env(safe-area-inset-bottom));padding-top:0;padding-bottom:0":"";
  const warn=saveFailureBannerHTML();
- const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,todo:memoHTML,contacts:contactsHTML,settings:settingsHTML,settings2:settingsHTML,trend:trendHTML,vault:vaultHTML,search:searchHTML,timeline:timelineHTML,apps:appsHTML,budget:budgetHTML,hesokuri:hesokuriPageHTML,kaigishitsu:kaigishitsuHTML,audit:auditHTML,version:versionHTML,backup:backupPageHTML};
+ const views={home:homeHTML,schedule:scheduleHTML,meal:mealHTML,exercise:exerciseHTML,finance:financeHTML,memo:memoHTML,list:memoHTML,contacts:contactsHTML,settings:settingsHTML,settings2:settingsHTML,trend:trendHTML,vault:vaultHTML,search:searchHTML,timeline:timelineHTML,apps:appsHTML,budget:budgetHTML,hesokuri:hesokuriPageHTML,kaigishitsu:kaigishitsuHTML,audit:auditHTML,version:versionHTML,backup:backupPageHTML};
  const appEl=$("app");
  if(appEl&&ui._lastTab!==tab){ui._lastTab=tab;if(appEl.classList){appEl.classList.remove("page-in","page-in-prev");void appEl.offsetWidth;appEl.classList.add(ui._swipeDir<0?"page-in-prev":"page-in");ui._swipeDir=0}}
  const prevExSheet=appEl&&appEl.querySelector?appEl.querySelector(".app-sheet.ex-sheet"):null;
@@ -470,7 +463,7 @@ function skipBackupReminder(){
 function goBackup(){go("backup")}
 function globalSearch(q){
  const s=normJP(String(q||"").trim());
- if(!s)return{notes:[],schedules:[],transactions:[],contacts:[],todos:[],meals:[],exercises:[],vaults:[]};
+ if(!s)return{notes:[],schedules:[],transactions:[],contacts:[],meals:[],exercises:[],vaults:[]};
  const hit=text=>normJP(text).includes(s);
  const notes=data.notes.filter(n=>noteVisible(n)&&hit((n.title||"")+" "+notePlainText(n)+" "+(n.tags||[]).map(t=>"#"+t).join(" "))).slice(0,20);
  const schedules=alive(data.schedules).filter(x=>hit((x.title||"")+" "+(x.memo||""))).slice(0,20);
@@ -479,11 +472,10 @@ function globalSearch(q){
   return hit((t.memo||"")+" "+(cat?cat.name:"")+" "+accName(t.accountId)+" "+t.amount+" "+t.date);
  }).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20);
  const contacts=alive(data.contacts).filter(c=>hit((c.name||"")+" "+(c.phone||"")+" "+(c.address||"")+" "+(c.hours||"")+" "+(c.person||"")+" "+(c.url||"")+" "+(contactFareOneWay(c)?"片道 "+contactFareOneWay(c)+" 往復 "+contactFareOneWay(c)*2:"")+" "+(c.memo||""))).slice(0,20);
- const todos=alive(data.todos).filter(t=>hit(t.text||"")).slice(0,20);
  const meals=alive(data.meals).filter(m=>hit(mealTypeName(m.type)+" "+(m.items||[]).map(i=>i.name).join(" ")+" "+m.date)).slice(0,20);
  const exercises=alive(data.exLogs).filter(e=>{const t=byId(data.exTypes,e.typeId);return hit((t?t.name:"")+" "+e.date)}).slice(0,20);
  const vaults=(typeof _vaultItems!=="undefined"&&_vaultItems?_vaultItems:[]).filter(x=>!x.deletedAt&&hit((x.service||"")+" "+(x.userId||"")+" "+(x.cat||"")+" "+(x.url||"")+" "+(x.folder||"")+" "+(x.tags||[]).join(" ")+" "+(x.memo||"")+" "+(x.fields||[]).map(f=>f.label).join(" "))).slice(0,20);
- return{notes,schedules,transactions,contacts,todos,meals,exercises,vaults};
+ return{notes,schedules,transactions,contacts,meals,exercises,vaults};
 }
 function searchResultsHTML(){
  const q=String(ui.searchQuery||"").trim();
@@ -496,27 +488,26 @@ function searchResultsHTML(){
   if(period==="3month")return d>=addDays(today(),-90)&&d<=today();
   if(period==="half")return d>=addDays(today(),-182)&&d<=today();
   return period==="month"?String(d).slice(0,7)===ym:String(d).slice(0,4)===yy};
- if(kind!=="all"&&kind!=="memotodo")r.notes=[];
+ if(kind!=="all"&&kind!=="memo")r.notes=[];
  if(kind!=="all"&&kind!=="schedule")r.schedules=[];
  if(kind!=="all"&&kind!=="transaction")r.transactions=[];
  if(kind!=="all"&&kind!=="contact")r.contacts=[];
- if(kind!=="all"&&kind!=="memotodo")r.todos=[];
  if(kind!=="all"&&kind!=="meal")r.meals=[];
  if(kind!=="all"&&kind!=="exercise")r.exercises=[];
  if(kind!=="all"&&kind!=="vault")r.vaults=[];
  r.notes=r.notes.filter(n=>inPeriod(n.due||""));
  r.schedules=r.schedules.filter(x=>inPeriod(x.date));
  r.transactions=r.transactions.filter(t=>inPeriod(t.date));
- r.todos=r.todos.filter(t=>inPeriod(t.due||""));r.meals=r.meals.filter(m=>inPeriod(m.date));r.exercises=r.exercises.filter(e=>inPeriod(e.date));
+ r.meals=r.meals.filter(m=>inPeriod(m.date));r.exercises=r.exercises.filter(e=>inPeriod(e.date));
  if(period!=="all"){r.contacts=[];r.vaults=[]}
  if(kind==="vault"&&(typeof _vaultItems==="undefined"||!_vaultItems))return '<div class="card"><h2 class="h2">パスワード（ロック中）</h2><button type="button" class="row" onclick="go(\'vault\')"><span class="grow u-tal"><b>開錠すると検索できます</b><small>パスワード画面へ</small></span><span class="chev">›</span></button></div>';
- const total=r.notes.length+r.schedules.length+r.transactions.length+r.contacts.length+r.todos.length+r.meals.length+r.exercises.length+r.vaults.length;
+ const total=r.notes.length+r.schedules.length+r.transactions.length+r.contacts.length+r.meals.length+r.exercises.length+r.vaults.length;
  if(!total)return emptyHTML("「"+esc(q)+"」は見つかりませんでした。");
  const row=(icon,title,sub,kind,id)=>'<button type="button" class="row" onclick="goSearchResult(\''+kind+"','"+id+'\')">'
   +'<span class="grow u-tal" ><b>'+esc(title)+"</b><small>"+esc(sub)+'</small></span><span class="chev">›</span></button>';
  let h="";
  if(r.notes.length)h+='<div class="card"><h2 class="h2">メモ（'+r.notes.length+'件）</h2>'
-  +r.notes.map(n=>row(n.kind==="list"?"☑️":"📝",n.title||"無題のメモ",(n.due?("期限 "+dateLabel(n.due)+(n.dueTime?" "+n.dueTime:"")+(n.todoDone?"・完了":"")+"／"):"")+notePlainText(n).slice(0,60),"note",n.id)).join("")+"</div>";
+  +r.notes.map(n=>row(n.kind==="list"?"☑️":"📝",n.title||"無題のメモ",notePlainText(n).slice(0,60),"note",n.id)).join("")+"</div>";
  if(r.schedules.length)h+='<div class="card"><h2 class="h2">予定（'+r.schedules.length+'件）</h2>'
   +r.schedules.map(x=>row("📅",x.title,dateLabel(x.date)+(x.time?" "+x.time:"")+(x.memo?"・"+x.memo:""),"schedule",x.id)).join("")+"</div>";
  if(r.transactions.length)h+='<div class="card"><h2 class="h2">お金（'+r.transactions.length+'件）</h2>'
@@ -527,8 +518,6 @@ function searchResultsHTML(){
     return row("👛",title,dateLabel(t.date)+"・"+accName(t.accountId)+(t.memo?"・"+t.memo:""),"transaction",t.id)}).join("")+"</div>";
  if(r.contacts.length)h+='<div class="card"><h2 class="h2">連絡帳（'+r.contacts.length+'件）</h2>'
   +r.contacts.map(c=>row("👤",c.name,(c.phone||"電話番号なし")+(c.memo?"・"+c.memo:""),"contact",c.id)).join("")+"</div>";
- if(r.todos.length)h+='<div class="card"><h2 class="h2">Todo（'+r.todos.length+'件）</h2>'
-  +r.todos.map(t=>row(t.done?"✅":"⬜",t.text,(t.done?"完了":"未完了")+(t.due?"・期限 "+dateLabel(t.due)+(t.dueTime?" "+t.dueTime:""):""),"todo",t.id)).join("")+"</div>";
  if(r.meals.length)h+='<div class="card"><h2 class="h2">食事（'+r.meals.length+'件）</h2>'
   +r.meals.map(m=>row("🍚",mealTypeName(m.type)+" "+num(mealKcalOf(m))+"kcal",dateLabel(m.date)+"・"+(m.items||[]).map(i=>i.name).join("・"),"meal",m.id)).join("")+"</div>";
  if(r.exercises.length)h+='<div class="card"><h2 class="h2">運動（'+r.exercises.length+'件）</h2>'
@@ -567,9 +556,6 @@ function timelineItems(date){
   const cat=t.type==="transfer"?null:byId(t.type==="income"?data.incomeCats:data.expenseCats,t.categoryId);
   items.push({time:"お金",sort:"20:00",kind:"お金",title:(cat?cat.name:t.type==="transfer"?"振替":"その他")+" "+yen(t.amount),sub:accName(t.accountId)+(t.memo?"・"+t.memo:""),go:"finance"});
  }
- for(const t of allTodoItems().filter(x=>x.due===date)){
-  items.push({time:t.dueTime||"期限",sort:t.dueTime||"09:00",kind:"Todo",title:t.text,sub:t.done?"完了":"未完了",go:"todo"});
- }
  const cups=waterCupsOn(date);
  if(cups)items.push({time:"水",sort:"21:00",kind:"水",title:cups+"杯",sub:"目安 "+waterTarget().cups+"杯",go:"exercise"});
  for(const w of (data.weights||[]).filter(x=>x.date===date)){
@@ -578,12 +564,12 @@ function timelineItems(date){
  return items.sort((a,b)=>a.sort.localeCompare(b.sort));
 }
 const TIMELINE_FILTERS=[
- ["all","すべて"],["schedule","予定"],["meal","食事"],["exercise","運動"],["finance","お金"],["health","体調"],["todo","Todo"]
+ ["all","すべて"],["schedule","予定"],["meal","食事"],["exercise","運動"],["finance","お金"],["health","体調"]
 ];
 function timelineItemsFiltered(date,filter){
  const items=timelineItems(date);
  if(!filter||filter==="all")return items;
- const kinds={schedule:["予定"],meal:["食事"],exercise:["運動"],finance:["お金"],health:["水","体重"],todo:["Todo"]};
+ const kinds={schedule:["予定"],meal:["食事"],exercise:["運動"],finance:["お金"],health:["水","体重"]};
  const allowed=kinds[filter]||[];
  return items.filter(it=>allowed.includes(it.kind));
 }

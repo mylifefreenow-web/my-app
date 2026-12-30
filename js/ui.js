@@ -2,7 +2,7 @@
 function mmDotHTML(color){return '<span class="mm-dot" style="background:'+esc(color)+'"></span>'}
 function mmColorDotHTML(c,onclick){return '<button type="button" class="mm2-color-dot" aria-label="色'+(c||"なし")+'" style="background:'+(c||"transparent")+'" onclick="'+onclick+'">'+(c?"":"なし")+'</button>'}
 function progressBarHTML(pct,cls,bg,tag){tag=tag||"div";return '<'+tag+' class="'+cls+'"><i style="--p:'+pct+'%'+(bg?';background:'+bg:"")+'"></i></'+tag+'>'}
-function todoCheckHTML(done,color,label,onclick){return '<button type="button" class="todocheck'+(done?" done":"")+'" style="--checkc:'+color+'" aria-label="'+label+'" onclick="'+onclick+'">'+(done?"✓":"")+'</button>'}
+function schedCheckHTML(done,color,label,onclick){return '<button type="button" class="schedcheck'+(done?" done":"")+'" style="--checkc:'+color+'" aria-label="'+label+'" onclick="'+onclick+'">'+(done?"✓":"")+'</button>'}
 function vaultRowIconHTML(color,icon){return '<span class="vault-row-icon" style="background:'+color+'">'+icon+'</span>'}
 function vaultColorDotHTML(c,on,onclick){return '<button type="button" class="vault-color-dot'+(on?" on":"")+'" style="background:'+c+'" onclick="'+onclick+'"></button>'}
 function homeAppIcoHTML(id,badge){return '<span class="home-app-ico" style="background:'+(IOS_ICON_COLORS[id]||"#8E8E93")+'">'+iosSVG(id,34)+(badge||"")+'</span>'}
@@ -62,10 +62,7 @@ function undoComplete(){
  const st=ui._undoComplete;ui._undoComplete=null;
  if($("toast"))$("toast").innerHTML="";
  if(!st)return;
- if(st.kind==="todo"){
-  if(isMemoTodoId(st.id)){const n=byId(data.notes,st.id.slice(5));if(n){n.todoDone=st.done;n.updatedAt=Date.now()}}
-  else{const t=byId(data.todos,st.id);if(t){t.done=st.done;t.due=st.due;t.updatedAt=Date.now()}}
- }else if(st.kind==="sched"){
+ if(st.kind==="sched"){
   const sc=byId(data.schedules,st.id);
   if(sc){sc.doneDates=(sc.doneDates||[]).filter(d=>d!==st.date);syncScheduleNotify(sc)}
  }
@@ -226,7 +223,6 @@ function rowSwipeEnd(ev,kind,id,date){
  /* v849: ゆっくり引いても、最終位置が40px以上左なら開いたまま。時間で閉じない */
  const finalOffset=(st.base||0)+dx;
  const willOpen=Math.abs(dy)<60&&(finalOffset<=-40||(dx<0&&vel<-.35&&finalOffset<=-16));
- if(kind==="todo"&&willOpen){if(st.el)rowSwipeReset(st.el,false);deleteTodo(id);return}
  if(!willOpen){ui._swipeOpenKey=null;if(st.el){rowSwipeReset(st.el,false);setTimeout(()=>{if(st.el.isConnected)render()},300)}return}
  const key=kind==="sched"?"sched:"+id+":"+date:kind==="memo"?"memo:"+date+":"+id:kind+":"+id;
  ui._swipeOpenKey=key;ui._swipeOpenedAt=Date.now();
@@ -243,7 +239,7 @@ function trashSelBarHTML(scope,total){
   +'<button type="button" class="btn" '+(n?"":"disabled")+' onclick="bulkRestoreTrash(\''+scope+'\')">選んだものを戻す</button>'
   +'<button type="button" class="btn" '+(n?"":"disabled")+' onclick="bulkPurgeTrash(\''+scope+'\')">選んだものを完全に削除</button></div>';
 }
-function trashCollOf(kind){return {folder:"folders",note:"notes",todo:"todos",contact:"contacts",sched:"schedules"}[kind]||""}
+function trashCollOf(kind){return {folder:"folders",note:"notes",contact:"contacts",sched:"schedules"}[kind]||""}
 function bulkRestoreTrash(scope){
  const keys=trashSelKeys(scope);if(!keys.length)return;
  let n=0;

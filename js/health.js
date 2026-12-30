@@ -42,7 +42,7 @@ const HELP_TEXT={
  weight:"733のように連続で打つと、73.3と自動で小数点が入ります。今日の分は、朝と夕方で変わっても確認なしで上書き更新できます。日付を選ぶと、過去の体重も記録できます（初期値は今日）。体重は毎日だいたい同じ時間に測ると比べやすくなります。1日で少し増減しても、水分などで変わるので、数日の流れを見てください。",
  trend:"直近の食事・運動・体重から、目標に近づいているかを見ます。✅は良い流れ、⚠️は見直すとよい点、ℹ️は知っておくとよいことです。数字は目安です。基礎代謝や運動消費も推定値なので、体調が気になるときは医師などに相談してください。",
   countdown:"イベント・病院・注射・更新など、種類で対象にした予定を1年先まで見られます。予定の種類で、カウントダウンに入れるかどうかを変えられます。",
- schedRange:"今日・明日・1週間・今月・来月で絞って見られます。「予定」と「Todo（期限）」に分かれて出ます。Todoの○をタップすると完了になり、Todoページにも反映されます。期限切れのTodoは今日のところに出ます。下の＋で予定を追加し、予定をタップすると下から編集シートが開きます。",
+ schedRange:"今日・明日・1週間・今月・来月で絞って見られます。下の＋で予定を追加し、予定をタップすると下から編集シートが開きます。○をタップすると完了になります。",
  schedDateTime:"開始か終了の日付を押すとカレンダーが開きます。時刻は1時間ごとの横スクロール（今の時間から表示します）で時を選び、時を選ぶと「○時ちょうど（:00）」になり、分は下の「+15分／+30分／+45分」で足せます。選んでいる側（開始／終了）に入ります。時刻が決まっていない予定は「時刻なし」で大丈夫です。",
  schedRepeat:"同じ予定をくり返すときに使います。例：作業所Bなら「平日のみ」。祭日は表示しないをONにすると、祝日の回は予定に出ません。",
  schedKind:"よく使う種類は前に出てきます。種類で色とアイコンが決まります。病院・注射・更新などは、カウントダウンにも出せます。種類は設定で追加・変更できます。",
@@ -65,12 +65,9 @@ const HELP_TEXT={
  charge:"チャージは振替として記録します。業務スーパー・エコスとPASMOは現金のみ、PayPayは銀行口座からの手動チャージです。例：現金1,000円を業務スーパーに入れると、現金が1,000円減り、業務スーパーが1,000円増えます。使ったときは支出で記録してください。",
  shopping:"買い物カートは、買うものを先に入れておいて、買ったら支出として登録する欄です。開くと「どこで買いますか？」から始まり、店→品名・個数・金額→カテゴリ→確認の順に進みます。選択肢にない店は「その他」を押して店名を入力できます。個数は1〜5個から選べ、金額は個数に合わせてその場で合計されます。例：「コンビニ・あんぱん2個・120円・食費」。確認画面で「食費に240円計上します」と出て、「決定」を押すとお金へ記録されます。品名の横の削除ボタンで消せます。",
  memoPin:"ピン留めすると、大切なメモが上の「ピン留め」に集まります。★4つ以上の重要なフォルダとメモは、メモページを開いたらすぐ見える上の「重要」に出ます（折りたたみの中には隠れません）。",
- memoDue:"メモに期限を付けると、そのメモがTodoリストにも出ます（「メモ」の印つき）。メモ自体は消えません。Todo側で完了にチェックを入れると、メモ側にも「完了」が付きます。期限を外すとTodoからは消えます。予定ページ・ホーム・朝の確認リスト・バッジにも一緒に出ます。",
  memoLock:"ロックすると、間違って編集・移動・削除できなくなります。パスワードではありません。「ロック解除」を押すと、いつでも解除できます。",
  memoArchive:"アーカイブは、消さずに普段の一覧から隠す場所です。あとで戻せます。もう要らないものはゴミ箱へ入れてください。",
  memoTools:"文字を選んで太字・色・見出し・箇条書きなどを付けられます。「日付」と「時刻」ボタンは今日の日付と今の時刻を入れます。入力すると自動で保存されます。",
- todoDue:"期限を入れると、期限切れ・今日まで・明日までが分かりやすく出ます。期限の時刻も予定と同じチップで入れられます（時刻なしでも大丈夫です）。期限のあるTodoは予定ページにも「Todo（期限）」として出て、どちらで完了にしても連動します。期限を付けたメモも「メモ」の印つきでここに出ます。タップするとメモが開き、完了チェックはメモ側にも反映されます。決まっていないものは「期限なし」で大丈夫です。",
- todoStars:"★が多いほど大切なTodoです。重要度順に並べ替えると、★の多いものが上に来ます。同じ星をもう一度押すと解除できます。",
  contactFolder:"連絡先はフォルダの中に作ります。病院・ヘルパー事業所・訪問看護・作業所B・市役所・スーパー・薬局のフォルダを用意しています。住所・営業時間・担当者・URL・片道の運賃も入れられます（往復は×2で自動表示）。フォルダは後から増やせます。",
  settingsProfile:"生まれ年・身長・体重・目標体重から、摂取カロリーの目安を計算します。体重が変わったら、ホームか設定で記録し直してください。都道府県・市区町村を入れると、ホームにその場所の今日の天気が出ます。天気の取得のときだけ、県・市の名前が天気サービス（Open-Meteo）に送られます。住所の番地までは入れないでください。",
  weather:"プロフィールの都道府県・市区町村の天気です。ウェザーニュースのデータではなく、無料の天気サービス（Open-Meteo）から取得します。今の天気と気温が出て、「1時間ごとの天気を見る」を押すと、時刻・天気・降水量と降水確率・気温・風の表が開き、横にスクロールできます。結果は端末の中に保存して3時間は再利用するので、毎回は通信しません。右のボタンで今すぐ更新できます。通信できないときは、前回の天気か、短い案内が出ます。",
@@ -90,14 +87,14 @@ const HELP_TEXT={
  weekly:"先週（月曜〜日曜）の体重の変化・運動した回数・食費・収支をまとめたものです。日曜の夜から月曜の朝にかけては、ホームに大きく出ます。それ以外の日は、開閉式の中でいつでも見られます。",
  fixedCost:"家賃・管理費・サブスクなど、毎月同じ金額の支払いを見つけたら提案します。直近の月と、その前2か月のうちどちらかで同額だったものだけです。電気代のように金額が変わるものは提案しません。勝手に記録はせず、「記録する」を押したときだけお金に入ります。「今月はしない」を押すと、その月はもう出ません。",
  forecast:"月末の合計残高の見通しです。今の合計残高から、残りの日数分の支出ペース（家賃・サブスクなどの固定費を除いた、今月の1日あたりの支出）と、まだ記録していない固定費の提案分を引いて計算します。これから入る収入は入れていないので、少し厳しめの目安です。例：あと10日で1日1,000円ペースなら、約10,000円減る見込みです。",
- globalSearch:"メモ・予定・お金・連絡帳・Todoをまとめて探せます。例：「タバコ」と入れると、メモもお金の記録も出ます。結果を押すと、その記録の画面へ移動します。ひらがなとカタカナの違いは気にしなくて大丈夫です。",
+ globalSearch:"メモ・予定・お金・連絡帳をまとめて探せます。例：「タバコ」と入れると、メモもお金の記録も出ます。結果を押すと、その記録の画面へ移動します。ひらがなとカタカナの違いは気にしなくて大丈夫です。",
  backupReminder:"最後にバックアップしてから7日以上たつと、ホームでお知らせします。記録はこの端末の中だけにあるので、月に1回くらいのバックアップが安心です。バックアップを保存すると、お知らせは消えます。",
  setupGuide:"残高・プロフィール（生まれ年・身長・今の体重・目標体重・県・市）・食費予算・生活保護費の内訳・返済の元金を、かんたん入力で一問一答で順番に入れる入口です。県・市はトップ画面の天気に、生活保護費の内訳は使えるお金の計算に使います。終わっていない項目だけが出て、全部終わると入口は消えます。スキップもでき、設定からいつでも再実行できます。例：現金の残高に3000と入れると、現金残高が3,000円に合います。",
  aboutApp:"バージョンとビルド（作られた日時）、最後に保存できた時刻、記録がこの端末に保存できているか、保存容量の目安が見られます。「更新を確認して再読み込み」は、古い画面が残っているときに、キャッシュを避けて読み直すボタンです。画面右上のバージョン番号の下にある「更新」ボタンでも同じことができます。押すと「アップデート中です」と出て、読み直したあとに「更新完了」と今のバージョンが表示されます。バージョンが変わっていないときは、そのことも表示されます。どちらも記録は消えません。",
  errorLog:"実機で出たエラーの記録です。日時と内容が新しい順に並びます。個人情報は入れない形で保存され、バックアップにも含まれません。直してほしいときは「コピーする」でコピーして、モコのチャットに貼ってください。",
  updateHistory:"これまでの主な更新を、西暦の日付つきで新しい順にまとめた記録です。過去にこんな作業をしました、という振り返り用です。「コピーする」で記録全体をコピーして、他の場所に貼り付けられます。",
  manual:"各ページの使い方を短くまとめた取説です。項目ごとの細かい説明は、各画面の「？」ボタンでも見られます。",
-morning:"朝に、体重・水・今日の予定・Todoをまとめて確認するリストです。予定とTodoは分けて出ます。体重と水はその場で記録でき、Todoは○で完了にできます。全部済むとホームから消えます。下のメニューの赤い数字（バッジ）とも連動しています。",
+morning:"朝に、体重・水・今日の予定をまとめて確認するリストです。体重と水はその場で記録できます。全部済むとホームから消えます。",
 exportText:"月のお金（収入・支出・カテゴリ別・口座残高）と体重の推移を、文章でコピーできます。メモアプリやChatGPTに貼り付ける用です。金額や体重が含まれるので、送る前に確認してください。",
 myos:"週の振り返りを、My OS（自分だけのWikipedia）の記録に貼れる一文に変換します。コピーしてMy OSの記録欄に貼ると、年表にも反映されやすい形になっています。",
 deviceCheck:"音声入力やドラッグなど、実機でしか分からない動作の確認リストです。試せたら「確認する」を押してチェックしてください。チェックは保存されます。",
@@ -138,10 +135,9 @@ function drawerItemHTML(icon,name,sub,onclick,active,badge,homeId,homeKind){
 }
 function drawerHTML(){
  const bd=navBadges();
- const overdue=allTodoItems().filter(t=>!t.done&&t.due&&t.due<today()).length;
  const subs={home:"今日のバランス",schedule:"予定・カウントダウン",meal:"朝・昼・夜・間食",
   exercise:bd.water?"有酸素・筋トレ・水分":"有酸素・筋トレ",finance:"残高・引き落とし",
-  memotodo:overdue?"メモ帳・Todo（期限切れ "+overdue+"件）":"メモ帳・やることと期限",
+  memoTab:"メモ帳・フォルダとメモ",
   contacts:"電話番号とフォルダ",settings:"体重とプロフィール"};
  let h='<div class="drawer-wrap'+(ui._drawerShown?" open":"")+'" id="drawer-wrap">'
   +'<div class="drawer-bg" onclick="closeDrawer()"></div>'
@@ -152,13 +148,13 @@ function drawerHTML(){
   +'<div class="drawer-item"><span class="rel-flexnone">'+iosBadge("now",29)+'</span><span class="grow">日付・時刻<small>壁時計風ウィジェット</small></span></div>'
   +'<div class="drawer-sec">メニュー</div>';
  const _presetNames=(()=>{try{return arrangeCurrentPage(arrangeRead()).icons}catch(e){return null}})();for(const[id,icon,name]of TABS.filter(t=>!_presetNames||_presetNames.includes(t[2])||t[0]==="home").filter(t=>t[0]!=="settings"&&t[0]!=="settings2")){
-  const active=id==="memotodo"?(tab==="memo"||tab==="list"||tab==="todo"):tab===id;
-  const badge=id==="memotodo"?bd.todo:bd[id];
+  const active=id==="memoTab"?(tab==="memo"||tab==="list"):tab===id;
+  const badge=bd[id];
   if(id==="home"){h+='<div class="drawer-item'+(active?" on":"")+'"><button type="button" class="drawer-main" onclick="drawerGo(\'home\')">'+'<span class="rel-flexnone">'+iosBadge("home",29)+(badge?'<span class="drawer-badge">'+badgeLabel(badge)+'</span>':"")+'</span><span class="grow">一言<small>ホームの一言</small></span>'+'<span class="chev">›</span></button></div>';continue}
-  h+=drawerItemHTML(icon,name,subs[id]||"","drawerGo('"+id+"')",active,badge?badgeLabel(badge):"",id==="memotodo"?"memo":id);
+  h+=drawerItemHTML(icon,name,subs[id]||"","drawerGo('"+id+"')",active,badge?badgeLabel(badge):"",id==="memoTab"?"memo":id);
  }
  h+='<div class="drawer-sec">ウィジェット</div>'
-  +drawerItemHTML("🌅","朝の確認リスト","あと"+morningRemaining()+"件（体重・水・予定・Todo）","openMorning()",tab==="home"&&ui.homeOpen==="morning",badgeLabel(morningRemaining()),"morning","widgets")
+  +drawerItemHTML("🌅","朝の確認リスト","あと"+morningRemaining()+"件（体重・水・予定）","openMorning()",tab==="home"&&ui.homeOpen==="morning",badgeLabel(morningRemaining()),"morning","widgets")
   +drawerItemHTML("🌤️","天気","1時間ごとの天気","drawerWeather()",false,"","weather","widgets")
   +drawerItemHTML("🕐","NOW","次の予定","drawerGo('schedule')",tab==="schedule","","now","widgets")
   +drawerItemHTML("💧","水","今日の水分","drawerGo('exercise')",tab==="exercise","","water","widgets")
@@ -167,7 +163,7 @@ function drawerHTML(){
   +drawerItemHTML("🔑","パスワード","予備の保管庫","drawerGo('vault')",tab==="vault","","vault")
   +drawerItemHTML("📈","傾向と対策","食事・運動・体重の判定","drawerGo('trend')",tab==="trend","","trend")
   +drawerItemHTML("🕐","1日のタイムライン","予定・食事・運動・お金","drawerGo('timeline')",tab==="timeline","")
-  +drawerItemHTML("🔍","横断検索","メモ・予定・お金・連絡帳・Todo","drawerGo('search')",tab==="search","")
+  +drawerItemHTML("🔍","横断検索","メモ・予定・お金・連絡帳","drawerGo('search')",tab==="search","")
   +drawerItemHTML("📒","簡易家計簿","目安の計算・コピー","drawerGo('budget')",tab==="budget","","budget")
   +drawerItemHTML("🐷","小口現金","現金の使いすぎ管理","drawerGo('hesokuri')",tab==="hesokuri","","hesokuri")
   +'<div class="drawer-sec">プロフィール/設定</div>'
@@ -398,7 +394,7 @@ function lpStart(ev,kind,id){
  if(t&&t.closest){
   if(t.closest("input,select,textarea,a,.draghandle,.mm-menu-btn"))return;
   const btn=t.closest("button");
-  if(btn&&!(btn.classList&&(btn.classList.contains("todotap")||btn.classList.contains("mealband"))))return;
+  if(btn&&!(btn.classList&&(btn.classList.contains("schedtap2")||btn.classList.contains("mealband"))))return;
  }
  lpCancel();
  lpStartPos={x:ev.clientX||0,y:ev.clientY||0};
@@ -419,7 +415,6 @@ function closeLpMenu(){ui.lpMenu=null;render()}
 function lpItem(kind,id){
  if(kind==="sched")return byId(data.schedules,id);
  if(kind==="tx")return byId(data.transactions,id);
- if(kind==="todo")return byId(data.todos,id);
  if(kind==="meal")return byId(data.meals,id);
  if(kind==="ex")return byId(data.exLogs,id);
  if(kind==="contact")return byId(data.contacts,id);
@@ -431,7 +426,6 @@ function lpTitle(kind,x){
   const cat=x.type==="transfer"?null:byId(x.type==="income"?data.incomeCats:data.expenseCats,x.categoryId);
   return "👛 "+(x.type==="transfer"?"振替":(cat?cat.name:"その他"))+" "+yen(x.amount);
  }
- if(kind==="todo")return "✅ "+x.text;
  if(kind==="meal")return "🍚 "+mealTypeName(x.type)+" "+num(mealKcalOf(x))+"kcal";
  if(kind==="ex"){const t=byId(data.exTypes,x.typeId);return "🏃 "+(t?t.name:"運動")+" "+num(x.kcal)+"kcal"}
  if(kind==="contact")return x.name;
@@ -470,7 +464,6 @@ function lpAction(action){
  if(action==="edit"){
   if(kind==="sched")editSched(id);
   else if(kind==="tx")editFin(id);
-  else if(kind==="todo")editTodo(id);
  else if(kind==="meal")editMeal(id);
  else if(kind==="exercise")editEx(id);
   else if(kind==="meal")editMeal(id);
@@ -479,14 +472,12 @@ function lpAction(action){
  }else if(action==="dup"){
   if(kind==="sched")duplicateSched(id);
   else if(kind==="tx")duplicateTx(id);
-  else if(kind==="todo")duplicateTodo(id);
   else if(kind==="meal")duplicateMeal(id);
   else if(kind==="ex")duplicateEx(id);
   else if(kind==="contact")duplicateContact(id);
  }else if(action==="del"){
   if(kind==="sched")deleteSchedById(id);
   else if(kind==="tx")deleteTxById(id);
-  else if(kind==="todo")deleteTodo(id);
   else if(kind==="meal")deleteMealById(id);
   else if(kind==="ex")deleteExById(id);
   else if(kind==="contact")deleteContact(id);

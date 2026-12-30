@@ -256,9 +256,9 @@ function schedRow(o){
  const cat=byId(data.schedCats,s.catId);
  const swipeKey="sched:"+s.id+":"+o.date;
  return '<div class="swipe-wrap"><div class="swipe-actions"><button type="button" class="swipe-act gray" aria-label="予定を編集" onclick="ui._swipeOpenKey=null;editSched(\''+s.id+'\')">編集</button><button type="button" class="swipe-act red" aria-label="この予定を削除" onclick="ui._swipeOpenKey=null;deleteSchedById(\''+s.id+'\')">削除</button></div>'
- +'<div class="row todoline2 swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+(done?" done scheddone":"")+'"'+lpAttrs("sched",s.id)+' ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'sched\',\''+s.id+'\',\''+o.date+'\')" ontouchcancel="rowSwipeCancel()">'
-  +todoCheckHTML(done,schedColor(s),done?"完了を取り消す":"完了にする","toggleDone('"+s.id+"','"+o.date+"')")
-  +'<span class="grow"><button type="button" class="todotap2" aria-label="予定を編集" onclick="editSched(\''+s.id+"')\">"
+ +'<div class="row schedline2 swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+(done?" done scheddone":"")+'"'+lpAttrs("sched",s.id)+' ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'sched\',\''+s.id+'\',\''+o.date+'\')" ontouchcancel="rowSwipeCancel()">'
+  +schedCheckHTML(done,schedColor(s),done?"完了を取り消す":"完了にする","toggleDone('"+s.id+"','"+o.date+"')")
+  +'<span class="grow"><button type="button" class="schedtap2" aria-label="予定を編集" onclick="editSched(\''+s.id+"')\">"
   +"<b>"+esc(s.title)+"</b>"
   +'<span class="duesmall">'+esc(schedTimeText(o))+(cat&&cat.name!=="ふつう"?"　"+esc(cat.name):"")
   +(()=>{const c=byId(data.contacts,s.contactId);return c?"　<button type=\"button\" class=\"chip\" onclick=\"event.stopPropagation();openContactDetail(\'"+c.id+"\')\">📇 "+esc(c.name)+"</button>"+(contactClosureWarning(c)?"　⚠️休業メモあり":""):""})()
@@ -305,23 +305,7 @@ function toggleDone(id,date){
  save();syncScheduleNotify(s);render();
  if(i<0)undoCompleteToast("完了にしました",{kind:"sched",id,date});
 }
-/* ---------- v5.5.0: Todoと予定の相互連動 ---------- */
-/* ---------- v6.2.0: メモ・Todo一体化（期限つきメモはTodoにも出る） ---------- */
-function isMemoTodoId(id){return typeof id==="string"&&id.startsWith("memo:")}
-function noteDueValid(n){return !!n&&typeof n.due==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(n.due)}
-function allTodoItems(){return []}
-function clearMemoDue(id){
- const n=byId(data.notes,id);if(!n)return;
- if(n.locked){toast("ロック中のメモです。メモを開いて解除してください");return}
- n.due="";n.dueTime="";n.todoDone=false;n.updatedAt=Date.now();
- save();toast("期限を外しました（Todoから消えます）");render();
-}
-function todosForDay(date){
- const t=today();
- return sortTodos(allTodoItems().filter(x=>!x.done&&x.due&&(date===t?x.due<=t:x.due===date)));
-}
 function daySectionsHTML(date,occ,showEmpty){
- const todos=todosForDay(date);
  let h="";
  if(occ.length||showEmpty){
   h+='<div class="daysec sched">予定<span class="cnt">'+occ.length+'件</span></div>';
@@ -335,10 +319,6 @@ function daySectionsHTML(date,occ,showEmpty){
     return line+schedRow(o);
    }).join("");
   }else h+='<p class="muted margin-6-2">予定はありません。</p>';
- }
- if(todos.length||showEmpty){
-  h+='<div class="daysec todo">Todo（期限）<span class="cnt">'+todos.length+'件</span></div>';
-  h+=todos.length?"":'<p class="muted margin-6-2">期限のTodoはありません。</p>';
  }
  return h;
 }
@@ -369,7 +349,7 @@ function nowCardHTML(){
   const cat=byId(data.schedCats,ongoing.sched.catId);
   const remainMins=Math.max(0,Math.ceil((ongoing.end-now)/60000));
   const remain=remainMins>=1440?Math.floor(remainMins/1440)+"日"+Math.floor(remainMins%1440/60)+"時間":remainMins>=60?Math.floor(remainMins/60)+"時間"+(remainMins%60)+"分":remainMins+"分";
-    h+='<div class="row-center-12">'+todoCheckHTML(false,schedColor(ongoing.sched),"完了にする","toggleDone('"+ongoing.sched.id+"','"+ongoing.date+"')")+'<div class="nowtitle u-flex1" >'+esc(ongoing.sched.title)+'</div><button type="button" class="rowtrash" aria-label="ゴミ箱へ" onclick="deleteSchedById(\''+ongoing.sched.id+'\')">🗑</button></div>' 
+    h+='<div class="row-center-12">'+schedCheckHTML(false,schedColor(ongoing.sched),"完了にする","toggleDone('"+ongoing.sched.id+"','"+ongoing.date+"')")+'<div class="nowtitle u-flex1" >'+esc(ongoing.sched.title)+'</div><button type="button" class="rowtrash" aria-label="ゴミ箱へ" onclick="deleteSchedById(\''+ongoing.sched.id+'\')">🗑</button></div>' 
    +'<div class="nextbox">いまの予定です（あと'+remain+'）　'
    +(ongoing.sched.time||"")+(ongoing.sched.endTime?"〜"+ongoing.sched.endTime:"")+'</div>';
  }else{
@@ -395,19 +375,19 @@ function schedRangeDates(range){
 function schedTrashHTML(){
  const items=data.schedules.filter(x=>x.deletedAt)
   .sort((a,b)=>String(b.deletedAt).localeCompare(String(a.deletedAt)));
- let h='<div class="todo-subbar"><button class="btn" onclick="ui.schedView=\'list\';render()">‹ 戻る</button>'
+ let h='<div class="sched-subbar"><button class="btn" onclick="ui.schedView=\'list\';render()">‹ 戻る</button>'
   +'<b>ゴミ箱 '+items.length+"件</b>"
   +(items.length?'<button class="btn" onclick="purgeAllSchedTrash()">全部削除</button>':"")+"</div>"
   +'<p class="muted">削除から30日たつと、自動で完全に削除されます。</p>'
-  +(items.length?trashSelBarHTML("sched",items.length):"")+'<div class="todo-list">';
+  +(items.length?trashSelBarHTML("sched",items.length):"")+'<div class="sched-list">';
  if(!items.length)h+=emptyHTML("ゴミ箱は空です。");
  for(const x of items){
   const selKey="sched:sched:"+x.id;
   const swipeKey="strash:"+x.id;
   h+='<div class="swipe-wrap"><div class="swipe-actions"><button type="button" class="swipe-act gray" aria-label="戻す" onclick="ui._swipeOpenKey=null;restoreSched(\''+x.id+'\')">戻す</button><button type="button" class="swipe-act red" aria-label="完全に削除" onclick="ui._swipeOpenKey=null;purgeSched(\''+x.id+'\')">削除</button></div>'
-   +'<div class="row todoline2 swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'strash\',\''+x.id+'\')" ontouchcancel="rowSwipeCancel()"><input type="checkbox" class="trash-check" aria-label="選ぶ" '+(trashSelData()[selKey]?"checked":"")+' onchange="toggleTrashSel(\''+selKey+'\',this.checked)"><span class="grow u-tal" ><b>'+esc(x.title)+"</b>"
+   +'<div class="row schedline2 swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'strash\',\''+x.id+'\')" ontouchcancel="rowSwipeCancel()"><input type="checkbox" class="trash-check" aria-label="選ぶ" '+(trashSelData()[selKey]?"checked":"")+' onchange="toggleTrashSel(\''+selKey+'\',this.checked)"><span class="grow u-tal" ><b>'+esc(x.title)+"</b>"
    +'<span class="duesmall">'+esc(String(x.deletedAt).slice(0,10))+" に削除</span></span>"
-   +'<span class="todoacts"><button class="btn" onclick="restoreSched(\''+x.id+'\')">戻す</button>'
+   +'<span class="schedacts"><button class="btn" onclick="restoreSched(\''+x.id+'\')">戻す</button>'
    +'<button class="btn" onclick="purgeSched(\''+x.id+'\')">完全に削除</button></span></div></div>';
  }
  return h+"</div>";

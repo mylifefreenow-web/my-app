@@ -65,7 +65,6 @@ function memoTrashLabel(kind,item){
  if(!item)return "記録";
  if(kind==="folder")return "フォルダ「"+(item.name||"")+"」";
  if(kind==="note")return (item.kind==="list"?"リスト":"メモ")+"「"+(item.title||"無題のメモ")+"」";
- if(kind==="todo")return "Todo「"+(item.text||"")+"」";
  if(kind==="contact")return "連絡先「"+(item.name||"")+"」";
  return "「"+(item.title||item.name||item.text||"記録")+"」";
 }

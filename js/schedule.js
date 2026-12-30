@@ -3,17 +3,17 @@ function scheduleHTML(){
  let h=appHeadHTML({title:"📅 予定"});
  /* 上部タブ（今日・明日・1週間・今月・来月＋＋） */
  const ranges=[["today","今日"],["tomorrow","明日"],["week","1週間"],["month","今月"],["nextmonth","来月"]];
- h+='<div class="todo-tabs" role="tablist" aria-label="予定の期間">'
+ h+='<div class="sched-tabs" role="tablist" aria-label="予定の期間">'
   +ranges.map(([id,name])=>{
     const n=schedRangeDates(id).reduce((a,d)=>a+occurrencesOn(d).length,0);
-    return '<button type="button" class="todo-tab'+(ui.schedRange===id?" on":"")+'" '
+    return '<button type="button" class="sched-tab'+(ui.schedRange===id?" on":"")+'" '
      +'onclick="ui.schedRange=\''+id+'\';ui.schedView=\'list\';render()">'+name+"<b>"+n+"</b></button>";
    }).join("")
   +'</div>';
  if(ui.schedView==="trash")return h+schedTrashHTML()+(ui.schedFormOpen?schedSheetHTML():"");
  h+=nowCardHTML();
  /* 編集／その他 */
- h+='<div class="todo-subbar">'
+ h+='<div class="sched-subbar">'
   +'<button class="btn'+(ui.schedEditList?" blue":"")+'" aria-expanded="'+(!!ui.schedEditList)+'" onclick="ui.schedEditList=!ui.schedEditList;render()">編集</button>'
   +'<span class="sp"></span>'
   +'<button class="btn sched-trash-btn" onclick="ui.schedView=\'trash\';render()">ゴミ箱</button><button class="btn" onclick="go(\'timeline\')">タイムライン</button>'
@@ -37,9 +37,9 @@ function scheduleHTML(){
   const[y,m]=ym.split("-");
   h+='<details class="acc card-outline" '+(first?"open":"")+'><summary>'+y+"年"+Number(m)+"月（"+groups[ym].length+'件）</summary><div class="inner">'
    +groups[ym].map(o=>{const days=diffDays(today(),o.date);
-     return '<div class="row todoline2'+(o.done?" done scheddone":"")+'">'
-      +todoCheckHTML(o.done,schedColor(o.sched),"完了の切替","toggleDone('"+o.sched.id+"','"+o.date+"')")
-      +'<span class="grow"><button type="button" class="todotap2" aria-label="予定を編集" onclick="editSched(\''+o.sched.id+"')\">"
+     return '<div class="row schedline2'+(o.done?" done scheddone":"")+'">'
+      +schedCheckHTML(o.done,schedColor(o.sched),"完了の切替","toggleDone('"+o.sched.id+"','"+o.date+"')")
+      +'<span class="grow"><button type="button" class="schedtap2" aria-label="予定を編集" onclick="editSched(\''+o.sched.id+"')\">"
       +"<b>"+esc(o.sched.title)+"</b>"
       +'<span class="duesmall">'+esc(dateLabel(o.date))+"　"+esc(schedTimeText(o))
       +(o.done?"　✓ 完了":"　"+(days===0?"今日！":"あと"+days+"日"))+"</span></button></span>"
@@ -49,20 +49,20 @@ function scheduleHTML(){
  }
  h+="</div></details>";
  const dates=schedRangeDates(ui.schedRange);
- const rangeTitle={today:"今日の予定とTodo",tomorrow:"明日の予定とTodo",week:"1週間の予定とTodo",month:"今月の予定とTodo",nextmonth:"来月の予定とTodo"}[ui.schedRange];
- h+='<div class="todo-donehead"><span>'+rangeTitle+"</span>"+helpBtn("schedRange")+"</div>"+helpBox("schedRange");
+ const rangeTitle={today:"今日の予定",tomorrow:"明日の予定",week:"1週間の予定",month:"今月の予定",nextmonth:"来月の予定"}[ui.schedRange];
+ h+='<div class="sched-rangehead"><span>'+rangeTitle+"</span>"+helpBtn("schedRange")+"</div>"+helpBox("schedRange");
  const singleDay=dates.length===1;
  let any=false,body="";
  for(const dd of dates){
-  const occ=occurrencesOn(dd),todos=todosForDay(dd);
-  if(!singleDay&&!occ.length&&!todos.length&&!HOLIDAYS[dd])continue;
+  const occ=occurrencesOn(dd);
+  if(!singleDay&&!occ.length&&!HOLIDAYS[dd])continue;
   any=true;
   if(!singleDay)body+='<div class="daydate">'+dateLabel(dd)+(dd===today()?"（今日）":"")+"</div>";
   if(HOLIDAYS[dd]&&!singleDay)body+='<p class="muted error-bold">'+"🎌 "+HOLIDAYS[dd]+"</p>";
   body+=daySectionsHTML(dd,occ,singleDay);
  }
- if(!any)body=emptyHTML("まだ予定も期限のTodoもありません。",'<button class="btn primary" onclick="openSchedForm()">＋ 予定を追加</button>');
- h+='<div class="todo-list">'+body+"</div>";
+ if(!any)body=emptyHTML("まだ予定はありません。",'<button class="btn primary" onclick="openSchedForm()">＋ 予定を追加</button>');
+ h+='<div class="sched-list">'+body+"</div>";
  /* 下部：＋（左利き向けに左寄せ）とゴミ箱 */
  h+='<button type="button" class="btn add-row-btn" onclick="openSchedForm()">＋ 予定を追加</button>';
  if(ui.schedFormOpen)h+=schedSheetHTML();

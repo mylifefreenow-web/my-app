@@ -35,7 +35,7 @@ function sortedFolders(arr){
   return folderOrderValue(a)-folderOrderValue(b);
  });
 }
-/* v10.2.13: フォルダの用途を分ける（メモ・Todo用 / 連絡帳用）。
+/* v10.2.13: フォルダの用途を分ける（メモ用 / 連絡帳用）。
    既存フォルダは移行時に中身から振り分け、データ自体は消さない。 */
 function folderScope(f){return f&&f.scope==="contacts"?"contacts":"memo"}
 function folderChildren(parentId,scope){
@@ -59,7 +59,7 @@ function memoMainHTML(){
   +'<button class="btn" onclick="openMemoMenu(\'folder\',\''+curId+'\')">⋯</button>'
   +'<button class="btn" aria-label="設定" onclick="ui.memoView=\'settings\';render()">⚙️</button></div>';
  if(!inFolder){
- h+=memoTodoSegHTML();
+ h+=memoSegHTML();
  h+='<div class="mm-search"><input type="search" id="memo-q" aria-label="検索" placeholder="'+(isListPage?"リストを検索（名前・中身・#タグ）":"検索（フォルダ名・タイトル・本文・#タグ）")+'" value="'+esc(ui.memoQuery||"")+'" '
    +'oninput="ui.memoQuery=this.value;render();const e=document.getElementById(\'memo-q\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}">'
   +'<button class="btn" aria-label="設定" onclick="ui.memoView=\'settings\';render()">⚙️</button></div>';
@@ -213,7 +213,7 @@ function memoListMenuHTML(){
 function openNote(id){
  const n=byId(data.notes,id);if(!n||n.deletedAt)return;
  ui.editNoteId=id;ui._noteSnapshot=JSON.stringify({...n,updatedAt:0});ui._noteUpdatedAt=n.updatedAt;ui.memoView="edit";ui.memoDueOpen=false;ui.memoUrlOpen=false;ui.memoSaveState=saveFailed?"⚠️ 保存できていません":"保存済み";
- tab=n.kind==="list"?"list":"memo";rememberMemoTodoSide(tab);render();window.scrollTo(0,0);
+ tab=n.kind==="list"?"list":"memo";rememberMemoSide(tab);render();window.scrollTo(0,0);
  if(ui._selectMemoTitle){ui._selectMemoTitle=false;if(!n.locked){ui._focusId="mm-title";render()}}
 }
 function memoTitleFocus(el){
@@ -470,52 +470,6 @@ function mmPasteItem(targetFolderId){
  }
  ui.memoMenu=null;save();toast("貼り付けました（"+made+"件）");render();
 }
-function noteDueBoxHTML(n,locked){
- const has=noteDueValid(n);
- const open=!!ui.memoDueOpen;
- const sum=has?dateLabel(n.due)+(n.dueTime?" "+n.dueTime:"")+(n.todoDone?"・✓ 完了":""):"なし";
- let h='<div class="mm-duebox"><button type="button" class="mm-fold-head" aria-expanded="'+open+'" onclick="ui.memoDueOpen=!ui.memoDueOpen;render()">'
-  +'<span>⏰ 期限（Todo）</span><span class="mm-fold-sum">'+esc(sum)+'</span>'
-  +'<span class="mm-fold-toggle">'+(open?"閉じる ▲":"開く ▼")+'</span></button>';
- if(!open)return h+"</div>";
- h+='<div class="mm-due-head u-mt8" >'
-  +(has?(n.todoDone?'<span class="mm-due-done">✓ 完了</span>':'<span class="tagchip memo">Todoに出ています</span>'):'<span class="muted u-fw700" >付けるとTodoリストにも出ます</span>')
-  +helpBtn("memoDue")+'</div>'+helpBox("memoDue");
- h+='<div class="mm-due-fields">'
-  +'<input type="date" id="mm-due" aria-label="期限の日付" value="'+esc(has?n.due:"")+'"'+(locked?" disabled":"")
-  +' onchange="setNoteDue(true)">'
-  +'<input type="time" id="mm-duetime" aria-label="期限の時刻（任意）" value="'+esc(has?(n.dueTime||""):"")+'"'+(locked?" disabled":"")
-  +' onchange="setNoteDue(true)"></div>';
- h+='<div class="btns">'
-  +[["今日",today()],["明日",addDays(today(),1)],["1週間後",addDays(today(),7)]]
-   .map(([label,v])=>'<button type="button" class="chip'+(has&&n.due===v?" on":"")+' chip-gold" onclick="setNoteDueQuick(\''+v+'\')"'+(locked?" disabled":"")+'>'+label+'</button>').join("")
-  +(has?'<button type="button" class="btn" onclick="toggleNoteTodoDone()"'+(locked?" disabled":"")+'>'+(n.todoDone?"未完了に戻す":"✓ 完了にする")+'</button>'
-       +'<button type="button" class="btn" onclick="clearMemoDue(\''+n.id+'\')"'+(locked?" disabled":"")+'>期限を外す</button>':"")
-  +'</div>';
- if(has)h+='<p class="muted u-mt8">期限：'+dateLabel(n.due)+(n.dueTime?" "+esc(n.dueTime):"")
-  +'。Todoリスト・予定ページ・ホームにも出ます。</p>';
- return h+"</div>";
-}
-function setNoteDue(fromInput){
- const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
- const dEl=$("mm-due"),tEl=$("mm-duetime");
- const due=dEl?dEl.value:"",dueTime=tEl?tEl.value:"";
- if(due&&!/^\d{4}-\d{2}-\d{2}$/.test(due)){warnToast("期限の日付が不正です");render();return}
- if(dueTime&&!/^\d{2}:\d{2}$/.test(dueTime)){warnToast("期限の時刻が不正です");render();return}
- n.due=due;n.dueTime=due?dueTime:"";
- if(!due)n.todoDone=false;
- touchNote(n);
- /* 時刻・日付を選んでいる途中で再描画するとピッカーが閉じてしまうため、入力欄からの変更では描画しない */
- if(!fromInput)render();
-}
-function setNoteDueQuick(v){
- const n=byId(data.notes,ui.editNoteId);if(!n||n.locked)return;
- n.due=v;touchNote(n);render();
-}
-function toggleNoteTodoDone(){
- const n=byId(data.notes,ui.editNoteId);if(!n||n.locked||!noteDueValid(n))return;
- n.todoDone=!n.todoDone;touchNote(n);render();
-}
 function noteEditorHTML(){
  const n=byId(data.notes,ui.editNoteId);
  if(!n)return memoHeadHTML("📒 メモ帳")+'<div class="card"><p class="muted">メモが見つかりません。</p>'
@@ -538,7 +492,6 @@ function noteEditorHTML(){
   +'<button class="btn" onclick="toggleArchiveMemo(\'note\',\''+n.id+'\')" title="アーカイブ">📦</button>'
   +'<button class="btn" onclick="toggleLockMemo(\'note\',\''+n.id+'\')" title="ロック">'+(locked?"🔒":"🔓")+"</button>"+helpBtn("memoTools")+"</div>"+helpBox("memoTools")+'<div class="memo-autosave-note">自動保存OFF：タイトル・本文は下の「保存」で保存します</div>';
  if(locked)h+='<div class="mm-locked">ロック中です。編集するには「ロック解除」をタップしてください。</div>';
- h+=noteDueBoxHTML(n,locked);
  h+='<div class="mm-duebox mm-urlbox u-mt10" >'
   +'<button type="button" class="mm-fold-head" aria-expanded="'+(!!ui.memoUrlOpen)+'" onclick="ui.memoUrlOpen=!ui.memoUrlOpen;render()">'
   +'<span>URL</span><span class="mm-fold-sum">'+esc(n.url||"なし")+'</span>'
@@ -1419,7 +1372,7 @@ function mmSettingsHTML(){
  /* v842: 本体設定への入口はメイン側だけ */
  return mmPageHTML('<div class="mm2-settings">'+h+"</div>",mmSubHeadHTML("設定"));
 }
-/* v884: メモ旧画面整理。Todo・リスト・旧編集・旧設定・アーカイブは現役
+/* v884: メモ旧画面整理。リスト・旧編集・旧設定・アーカイブは現役
    （新メモ帳に同等機能なし、消すと機能が無くなる）ため本体は残し、
    旧画面の振り分けだけを1関数へ集約。新画面へ移行できたらここごと外す。 */
 function memoLegacyScreensHTML(){
@@ -1435,7 +1388,7 @@ function memoLegacyScreensHTML(){
  return h+"</div>";
 }
 function memoHTML(){
- if(tab==="todo"||ui.memoView==="edit"||ui.memoView==="settings"||ui.memoView==="archive")return memoLegacyScreensHTML();
+ if(false||ui.memoView==="edit"||ui.memoView==="settings"||ui.memoView==="archive")return memoLegacyScreensHTML();
  if(ui.memoView==="trash"){ui.memoView=null;ui.mmTab="trash"}
  if(ui.mmFav){ui.mmTab="fav";ui.mmFav=false}
  if(ui.mmTrash){ui.mmTab="trash";ui.mmTrash=false}

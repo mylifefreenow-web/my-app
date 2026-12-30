@@ -13,11 +13,6 @@ function starPickerHTML(formKey,value){
   +"</span></div>";
 }
 function syncStarForm(formKey){
- if(formKey==="todoForm"&&ui.todoForm){
-  if($("td-text"))ui.todoForm.text=$("td-text").value;
-  if($("td-due"))ui.todoForm.due=$("td-due").value;
-  if($("td-folder"))ui.todoForm.folderId=$("td-folder").value;
- }
  if(formKey==="contactForm"&&ui.contactForm){
   if($("ct-name"))ui.contactForm.name=$("ct-name").value;
   if($("ct-phone"))ui.contactForm.phone=$("ct-phone").value;
@@ -323,7 +318,7 @@ function memoRowHTML(entry,opts){
  const cat=!isF&&item.catId?(byId(data.memoCats||[],item.catId)||{}).name:"";
  const upd=!isF&&item.updatedAt?(()=>{const d=new Date(item.updatedAt);
   return (d.getMonth()+1)+"月"+d.getDate()+"日 更新"})():"";
- const dueMeta=!isF&&noteDueValid(item)?("期限 "+dateLabel(item.due)+(item.dueTime?" "+item.dueTime:"")+(item.todoDone?"・完了":"")):"";
+ const dueMeta="";
  const meta=["",dueMeta,cat?"["+cat+"]":"",(item.tags&&item.tags.length)?"#"+item.tags.join(" #"):""].filter(Boolean).join("　");
  const click=isF?"openMemoFolder("+jsArg(item.id)+")":"openNote("+jsArg(item.id)+")";
  const swipeKey="memo:"+kind+":"+item.id,swipeOpen=ui._swipeOpenKey===swipeKey;
@@ -427,7 +422,7 @@ function highlightsHTML(){
 function memoHeadHTML(title){
  return appHeadHTML({title:title});
 }
-/* ===== 画面: メモ・Todo・連絡帳 ===== */
+/* ===== 画面: メモ・連絡帳 ===== */
 function manageListHTML(title,items,kind,plain){
  return '<details class="acc" id="manage-'+kind+'"'+(ui.openManage===kind?" open":"")+'><summary>'+title+helpBtn("categories--"+kind)+'</summary><div class="inner">'+helpBox("categories--"+kind)
  +'<button class="btn full" onclick="addMaster(\''+kind+'\')">追加する</button>'
@@ -573,8 +568,7 @@ const MANUAL_SECTIONS=[
 ["食事","下の＋をタップして朝・昼・夜・間食を選ぶと、下からその食事だけの入力シートが開きます。記録をタップすると編集シートが開きます。セット（作業所B弁当など）や食品タップでカロリーを入れられ、食事写真は現在付けられません。品名とカロリーの文章を貼ってまとめて記録もできます。お金の記録はお金の買い物カートやレシート読み取りでどうぞ。"],
 ["運動","下の＋を押すと有酸素・筋トレを選ぶシートが開き、選ぶとそれぞれ専用の入力シートが開きます。記録をタップすると編集シートが開きます。時間や重量を入れると消費カロリーがその場で分かります。水（水分）の記録もこのページにあります。"],
 ["お金","残高・今月の収支・食費予算・月末の見通しが見られます。赤い＋で下からシートが開き、まず種類（収入・支出・振替。最初は何も選ばれていません）を選ぶと金額・カテゴリ・口座の入力が出て記録でき、記録をタップすると編集シートが開きます。金額は入力欄に入れます。PayPay・PASMO・スーパーのチャージ（業務スーパー・エコスは現金のみ）、買い物カート（買うものを先に入れておいて、買ったら支出として登録する欄。店→品名・個数・金額→カテゴリ→確認の順に進み、決定で計上）、レシート読み取り（撮影すると品名・カテゴリ・値段・支払い方法を読み取ります）、引き落とし日、タバコ・自販機の集計、予算タブ（使えるお金・食費の月予算・生活保護の内訳）、返済タブ、貯金（目安入力）タブ、データタブ（今月の収支・カテゴリ別・月末の見通し・記録・固定費・集計）（項目ごとの現在の金額・毎月の目安、1年後などの見込み、目標額、＋1,000円、更新日順・金額順。個人の目安で家計簿・残高には反映されません）、固定費の提案もあります。残高が足りない記録は、間違い防止のため登録できません。PayPayが足りないときは、不足分を銀行口座からチャージして支払う一括記録もできます。"],
-["メモ・Todo","下のメニューの「メモ・Todo」から開き、上部の切り替えでメモ・リスト・Todoを行き来できます。最後に開いていた側が次も開きます。メモ画面はフォルダとメモだけ、リスト（チェックリスト）はリスト画面に集まります。ピン留め、★の重要度、タグ、ロック、アーカイブ、ゴミ箱があります。入力すると自動で保存されます。メモに期限を付けるとTodoリストにも出て、完了も連動します。★4つ以上の重要なフォルダとメモはメモ画面の上、重要なリストはリスト画面の上の「重要」にすぐ見える形で出ます。"],
-["Todo","「メモ・Todo」の上部の切り替えで開く、やることの一覧です。期限を入れると期限切れ・今日まで・明日までが分かり、★で重要度も付けられます。フォルダで分けることもできます。リストの名前変更や削除は、リストを選んで「リスト編集」か、「その他」の各リストの「編集」からできます。期限を付けたメモも「メモ」の印つきでここに出ます。"],
+["メモ帳","下のメニューの「メモ帳」から開きます。フォルダとメモ、リスト（チェックリスト）が集まるリスト画面があります。ピン留め、★の重要度、タグ、ロック、アーカイブ、ゴミ箱があります。★4つ以上の重要なフォルダとメモは上の「重要」にすぐ見える形で出ます。"],
 ["連絡帳","連絡先をフォルダの中に作ります。名前・電話・メモで検索でき、「電話」ボタンで電話をかけられます。連絡先をタップすると、下から編集シートが開きます。フォルダの名前変更や削除は、フォルダの「編集」からできます。"],
 ["設定","プロフィール（県・市は天気に使います）、初期残高、カテゴリや食品の管理、文字の大きさ、取説、記録の書き出し、実機確認チェックリスト、アイコンは1つだけ（別アイコンを作らない案内）、ChatGPT相談、このアプリについて、アップデート記録、エラーの記録、バックアップと復元、ゴミ箱があります。記録はこの端末の中だけにあるので、月に1回くらいのバックアップが安心です。"]
 ];

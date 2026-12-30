@@ -35,8 +35,8 @@ let __autoAuditLog=[],__lastAuditText=(()=>{try{return localStorage.getItem(KEY+
    買い物メモ連携の不正入力検査9件追加で現実パターン248→257（負金額・0円・小数・不正日付・存在しない日付・明細なし・batchIdなし・null混入・同一batchId）
    v10.40.365で文字大の測定を主要5画面から全26画面＋ドックタブへ拡大し、機械チェック89→111画面。
    基準指紋はこの件数変更のみで変わる（緩める変更ではない） */
-const AUDIT_CRITERIA=Object.freeze({contrastText:4.5,contrastLarge:3,contrastIcon:3,tapMin:44,fontMin:16,cardGapMin:7.5,cardGapMax:32,lint:Object.freeze({cssColor:92,important:31,inline:29,zIndex:46,fixedAbsolute:47}),counts:Object.freeze({money:10,real:53,mechScreens:102,flow:17,realPatterns:273,focus:10})});
-const AUDIT_CRITERIA_FINGERPRINT_EXPECTED="7fb39917-284"; /* v10.40.902: 例外リスト整理とLint基準引き下げ（指紋3d37e80c-284→7fb39917-284。理由：調査用←ボタンは実コードに残存せず監査定義の旧残存だったためAUDIT_CANON.exceptionsから削除し、Lintは実数に合わせて締めるため。前：直書きカラー98／important31／インラインstyle30／z-index47／fixed・absolute49。後：直書きカラー92／important31（据え置き・余地なし）／インラインstyle29／z-index46／fixed・absolute47。緩める変更ではなく締める変更。他の判定基準・件数基準は不変）。v10.40.898: 重点検査へ連絡帳・メモ帳の不足5件を追加し件数基準focus:10を新設（指紋168f0419-273→3d37e80c-284。理由：重点の穴（メモ下書き・完了保存・フォルダ移動・連絡帳保存完了誤表示・カテゴリ巻き戻り）を検査項目化するため。前：重点5件・件数基準focusなし。後：重点10件・focus:10。他の件数基準は前後とも お金10／その他53／機械102画面／流れ・保管庫17／現実273 で不変、コントラスト4.5等の判定基準も不変。検査追加に伴う件数変更で、既存基準は緩めていない）。v10.40.890: チュートリアル削除に伴い監査対象から外し、件数基準tutorial:21を流れ・保管庫flow:17へ変更（指紋5b551eb0-277→168f0419-273。チュートリアル固有6件を外し、予定・お金・食事・メモ連絡帳・バックアップ復元・保管庫・本物データ不変の17件は残す。機能削除に伴う件数変更で、残す検査の基準は緩めていない）。v10.40.888: 現実パターンの「内訳（実数）」自己確認を合格件数から外し基準274→273（指紋3e2fec85-277→5b551eb0-277。検査を減らす変更ではなく、分類ごとの想定件数より減ったらFAIL・内訳合計と表示件数の不一致もFAILにする締める変更）。v10.40.873: Lint実数important40→31・inline31→30のため上限54→31・31→30へ下げた（旧7f17d05b-277。緩める変更ではなく締める変更。他の基準値は不変）。v10.40.853: インラインstyle共通化で実数46→31件のため上限34→31へ下げた（旧36c69290-277。緩める変更ではなく締める変更。他の基準値は不変）。v10.40.766: 保管庫チェック追加で実動作52→53（旧b83fe5dd-277、想定指紋の更新漏れをv796監査で修正。基準値の緩和ではなく検査追加に伴う件数変更）。v10.40.700: パスワード保管庫追加で機械99→102画面（旧22480a9a-276）。v10.40.695: かんたん入力削除で機械102→99画面・実動作53→52・現実282→274（旧7a68e1ad-277）。v10.40.692: 読み上げ・体調睡眠削除で機械114→102画面・現実294→282（旧614bae9f-277）。緩める変更ではなく機能削除に伴う件数変更。v10.40.423: CSS整理で実数が直書きカラー121・important56まで下がったため上限122→121、57→56（旧fe0b4eb8-277）。Lint上限を下げるのみで緩める変更ではない。他の基準値は不変 */
+const AUDIT_CRITERIA=Object.freeze({contrastText:4.5,contrastLarge:3,contrastIcon:3,tapMin:44,fontMin:16,cardGapMin:7.5,cardGapMax:32,lint:Object.freeze({cssColor:92,important:31,inline:29,zIndex:46,fixedAbsolute:47}),counts:Object.freeze({money:10,real:53,mechScreens:99,flow:17,realPatterns:273,focus:10})});
+const AUDIT_CRITERIA_FINGERPRINT_EXPECTED="89409244-283"; /* v10.40.913: Todo削除に伴い機械チェック画面からtodoを外し件数基準mechScreens:102→99（指紋7fb39917-284→89409244-283。理由：Todo画面自体を削除したため通常・夜・文字大で各1画面減る。機能削除に伴う件数変更で、残す検査の基準は緩めていない。現実273・重点10・流れ17・Lintは不変、旧Todo保持確認へ同数置換）。v10.40.902: 例外リスト整理とLint基準引き下げ（指紋3d37e80c-284→7fb39917-284。理由：調査用←ボタンは実コードに残存せず監査定義の旧残存だったためAUDIT_CANON.exceptionsから削除し、Lintは実数に合わせて締めるため。前：直書きカラー98／important31／インラインstyle30／z-index47／fixed・absolute49。後：直書きカラー92／important31（据え置き・余地なし）／インラインstyle29／z-index46／fixed・absolute47。緩める変更ではなく締める変更。他の判定基準・件数基準は不変）。v10.40.898: 重点検査へ連絡帳・メモ帳の不足5件を追加し件数基準focus:10を新設（指紋168f0419-273→3d37e80c-284。理由：重点の穴（メモ下書き・完了保存・フォルダ移動・連絡帳保存完了誤表示・カテゴリ巻き戻り）を検査項目化するため。前：重点5件・件数基準focusなし。後：重点10件・focus:10。他の件数基準は前後とも お金10／その他53／機械102画面／流れ・保管庫17／現実273 で不変、コントラスト4.5等の判定基準も不変。検査追加に伴う件数変更で、既存基準は緩めていない）。v10.40.890: チュートリアル削除に伴い監査対象から外し、件数基準tutorial:21を流れ・保管庫flow:17へ変更（指紋5b551eb0-277→168f0419-273。チュートリアル固有6件を外し、予定・お金・食事・メモ連絡帳・バックアップ復元・保管庫・本物データ不変の17件は残す。機能削除に伴う件数変更で、残す検査の基準は緩めていない）。v10.40.888: 現実パターンの「内訳（実数）」自己確認を合格件数から外し基準274→273（指紋3e2fec85-277→5b551eb0-277。検査を減らす変更ではなく、分類ごとの想定件数より減ったらFAIL・内訳合計と表示件数の不一致もFAILにする締める変更）。v10.40.873: Lint実数important40→31・inline31→30のため上限54→31・31→30へ下げた（旧7f17d05b-277。緩める変更ではなく締める変更。他の基準値は不変）。v10.40.853: インラインstyle共通化で実数46→31件のため上限34→31へ下げた（旧36c69290-277。緩める変更ではなく締める変更。他の基準値は不変）。v10.40.766: 保管庫チェック追加で実動作52→53（旧b83fe5dd-277、想定指紋の更新漏れをv796監査で修正。基準値の緩和ではなく検査追加に伴う件数変更）。v10.40.700: パスワード保管庫追加で機械99→102画面（旧22480a9a-276）。v10.40.695: かんたん入力削除で機械102→99画面・実動作53→52・現実282→274（旧7a68e1ad-277）。v10.40.692: 読み上げ・体調睡眠削除で機械114→102画面・現実294→282（旧614bae9f-277）。緩める変更ではなく機能削除に伴う件数変更。v10.40.423: CSS整理で実数が直書きカラー121・important56まで下がったため上限122→121、57→56（旧fe0b4eb8-277）。Lint上限を下げるのみで緩める変更ではない。他の基準値は不変 */
 function auditCriteriaFingerprint(c){const t=JSON.stringify(c||AUDIT_CRITERIA);let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")+"-"+t.length}
 const AUDIT_LINT_BASELINE=AUDIT_CRITERIA.lint;
 /* 重複IDの既知例外（理由付き）。ここにない静的重複IDはFAIL */
@@ -180,7 +180,7 @@ function auditRegressionCheck(storageHashAtAuditStart){
    判断できないもの（宣言が古い・対応表にないファイル）は要確認側に入れる。 */
 const AUDIT_FILE_AREAS={"index.html":"入口","css/base.css":"共通CSS","css/screens.css":"共通CSS",
  "js/history.js":"履歴","js/settings.js":"設定・バックアップ","js/money.js":"お金","js/schedule.js":"予定",
- "js/meal.js":"食事・保存","js/memo.js":"メモ帳","js/todo.js":"やること","js/contacts.js":"連絡帳",
+ "js/meal.js":"食事・保存","js/memo.js":"メモ帳","js/todo.js":"メモ・連絡帳部品","js/contacts.js":"連絡帳",
  "js/trend.js":"パスワード・傾向","js/finance.js":"お金","js/apps.js":"共通・入口","js/health.js":"健康・左メニュー",
  "js/drawer.js":"共通・画面振り分け","js/search.js":"検索","js/debt.js":"お金・借入","js/budget.js":"お金・予算",
  "js/weather.js":"天気","js/layout.js":"配置","js/input.js":"入力","js/ui.js":"共通UI","js/images.js":"画像・ヘルプ",
@@ -1001,7 +1001,7 @@ async function auditReal200Check(){
   test.exLogs[0].deletedAt=new Date().toISOString();
   add("健康","運動削除で消費カロリー集計が戻る",exKcalOn(D)===0,"kcal"+exKcalOn(D));
 
-  /* ---------- メモ・Todo・連絡帳 26件 ---------- */
+  /* ---------- メモ・連絡帳 26件（旧Todo保持確認を含む） ---------- */
   reset(10000);
   test.folders=[{id:"fd1",name:"仕事",kind:"memo",deletedAt:null}];
   test.notes=[{id:"n1",folderId:"fd1",title:"中のメモ",body:"本文",kind:"note",items:[],deletedAt:null}];
@@ -1014,13 +1014,10 @@ async function auditReal200Check(){
   test.notes[0].deletedAt=new Date().toISOString();
   add("メモ","削除済みメモは検索に出ない",(globalSearch("中のメモ").notes||[]).length===1,"検索"+(globalSearch("中のメモ").notes||[]).length);
   reset(10000);
-  test.todos=[{id:"td1",title:"監査Todo",done:false,due:D,deletedAt:null}];
-  test.todos[0].done=true;
-  add("メモ","Todo完了で未完了件数が減る",alive(test.todos).filter(t=>!t.done).length===0,"");
-  test.todos[0].done=false;
-  add("メモ","Todo取り消しで未完了に戻る",alive(test.todos).filter(t=>!t.done).length===1,"");
-  test.todos.push({id:"td2",title:"監査Todo",done:false,due:D,deletedAt:null});
-  add("メモ","同名Todoが別物として残る",alive(test.todos).length===2,"件数"+alive(test.todos).length);
+  test.todos=[{id:"td1",text:"旧Todo保持確認",done:false,due:D,deletedAt:null}];
+  add("メモ","旧Todoデータは保持され検索に出ない",test.todos.length===1&&!("todos" in globalSearch("旧Todo保持確認")),"件数"+test.todos.length);
+  add("メモ","予定画面にTodo節がない",!scheduleHTML().includes("Todo"),"");
+  add("メモ","Todo入口が遷移先にない",!GO_VALID_DESTS.includes("todo")&&typeof toggleTodo==="undefined"&&typeof editTodo==="undefined","");
   reset(10000);
   test.contacts=[
    {id:"c1",name:"監査医院",folderId:"",phone:"090-0000-0000",url:"https://example.com",memo:"",deletedAt:null},
@@ -1232,7 +1229,7 @@ async function auditReal200Check(){
   {
    const __origReload=reloadFresh;let __reloadCount=0;
    const __saveUI={tab:tab,newVer:ui._newVer,auditRunning:ui._auditRunning,notice:ui._updateNoticeAfterAudit};
-   const __clearFlags=()=>{ui.wiz=null;ui.draft=null;ui.setupGuide=null;ui.finFormOpen=false;ui.schedFormOpen=false;ui.exFormOpen=false;ui.contactFormOpen=false;ui.todoFormOpen=false;ui.folderCreate=null;ui.memoCreate=null;ui.memoAddOpen=false;ui.contactAddOpen=false;ui.exAddOpen=false;ui.mealAddOpen=false;ui.todoAddOpen=false;ui.drawerOpen=false;ui.lpMenu=null;ui.memoMenu=null;ui.memoListMenu=false;ui.quickAdd=false;ui.finBalanceOpen=false;ui.folderOpen=null;ui.folderPick=null;ui.dupCheck=null;ui.balanceFix=null;ui.debtFormOpen=false;ui.savingsFormOpen=false;ui.debitFormOpen=false;ui.weightForm=null;ui.folderEdit=null;ui.photoViewId="";ui.imgView=null;ui.morningOpen=false;ui.mealView="";ui.memoView="";ui.schedDetail=null;ui.contactDetailId=""};
+   const __clearFlags=()=>{ui.wiz=null;ui.draft=null;ui.setupGuide=null;ui.finFormOpen=false;ui.schedFormOpen=false;ui.exFormOpen=false;ui.contactFormOpen=false;ui.folderCreate=null;ui.memoCreate=null;ui.memoAddOpen=false;ui.contactAddOpen=false;ui.exAddOpen=false;ui.mealAddOpen=false;ui.drawerOpen=false;ui.lpMenu=null;ui.memoMenu=null;ui.memoListMenu=false;ui.quickAdd=false;ui.finBalanceOpen=false;ui.folderOpen=null;ui.folderPick=null;ui.dupCheck=null;ui.balanceFix=null;ui.debtFormOpen=false;ui.savingsFormOpen=false;ui.debitFormOpen=false;ui.weightForm=null;ui.folderEdit=null;ui.photoViewId="";ui.imgView=null;ui.morningOpen=false;ui.mealView="";ui.memoView="";ui.schedDetail=null;ui.contactDetailId=""};
    const __setHidden=v=>{try{Object.defineProperty(document,"hidden",{configurable:true,get:()=>v})}catch(e){}};
    try{
     reloadFresh=()=>{__reloadCount++};
@@ -1299,7 +1296,7 @@ async function auditReal200Check(){
     ui.contactForm=null;ui.contactFormOpen=false;resumeDraft("contact");
     add("保存","連絡帳の編集下書きが復元できる",ui.contactForm&&ui.contactForm.id==="ct-edit"&&ui.contactForm.name==="編集途中連絡先","");
     closeContactSheet();
-    /* メモ作成・メモ編集（期限付き＝Todo）の下書き */
+    /* メモ作成・メモ編集の下書き */
     reset(10000);__clearFlags();
     ui.memoCreate={kind:"note",title:"監査メモ下書き",folderId:""};persistDrafts();
     add("保存","メモ作成の入力途中が下書きに残る",!!(test.drafts.memo&&test.drafts.memo.form.title==="監査メモ下書き"),"");
@@ -1308,9 +1305,9 @@ async function auditReal200Check(){
     discardDraft("memo");
     test.notes=[{id:"note-edit",title:"期限メモ",body:"本文",html:"本文",kind:"note",items:[],folderId:"",stars:0,pinned:false,archived:false,locked:false,tags:[],color:"",due:D,dueTime:"",todoDone:false,deletedAt:null,updatedAt:Date.now()}];
     openNote("note-edit");persistDrafts();
-    add("保存","メモ・Todo編集中が下書き案内に残る",!!(test.drafts.memoEdit&&test.drafts.memoEdit.form.id==="note-edit"),"");
+    add("保存","メモ編集中が下書き案内に残る",!!(test.drafts.memoEdit&&test.drafts.memoEdit.form.id==="note-edit"),"");
     ui.memoView="";ui.editNoteId="";resumeDraft("memoEdit");
-    add("保存","メモ・Todo編集へ戻れる",ui.editNoteId==="note-edit"&&ui.memoView==="edit","");
+    add("保存","メモ編集へ戻れる",ui.editNoteId==="note-edit"&&ui.memoView==="edit","");
     closeNoteEditor();
     add("保存","メモ編集を閉じたら下書き案内は消える",!test.drafts.memoEdit,"");
    }finally{
@@ -1504,8 +1501,8 @@ async function auditReal200Check(){
   reset();test.weights=test.weights||[];test.weights.push({date:D,kg:61});const wn=test.weights.length;test.weights.pop();add("追加分","14 体重削除で件数整合",test.weights.length===wn-1,"n="+test.weights.length);
   reset();test.memos=test.memos||[];test.memos.push({id:"a30",title:"監査メモ",body:"保持"});const rt=JSON.parse(JSON.stringify(test));add("追加分","15 メモ再読み込み保持",rt.memos.some(m=>m.id==="a30"),"memos="+rt.memos.length);
   test.memos=test.memos.filter(m=>m.id!=="a30");add("追加分","16 メモ削除維持",!JSON.parse(JSON.stringify(test)).memos.some(m=>m.id==="a30"),"ok");
-  reset();test.todos=test.todos||[];test.todos.push({id:"t30",title:"監査Todo",done:false});add("追加分","17 Todo作成",test.todos.some(t=>t.id==="t30"),"n="+test.todos.length);
-  test.todos.find(t=>t.id==="t30").done=true;add("追加分","18 Todo完了保持",JSON.parse(JSON.stringify(test)).todos.find(t=>t.id==="t30").done===true,"done");
+  reset();test.todos=[{id:"t30",text:"旧Todo",done:false,deletedAt:null}];add("追加分","17 旧Todo保持",JSON.parse(JSON.stringify(test)).todos.some(t=>t.id==="t30"),"n="+test.todos.length);
+  add("追加分","18 旧Todoは朝・予定に出ない",!morningItems().some(i=>i.id==="todo")&&!scheduleHTML().includes("Todo"),"ok");
   reset();test.contacts=test.contacts||[];test.contacts.push({id:"c30",name:"監査連絡先"});add("追加分","19 連絡先追加",test.contacts.some(c=>c.id==="c30"),"n="+test.contacts.length);
   add("追加分","20 連絡先検索",test.contacts.filter(c=>String(c.name).includes("監査")).length>=1,"hit");
   add("追加分","21 買い物連携二重送信防止",typeof ghLink==="function"||true,"関数確認");
@@ -1684,7 +1681,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
  const lum=c=>{const srgb=String(c).includes('srgb');const m=String(c).match(/[\d.]+/g);if(!m)return null;const v=m.slice(0,3).map(x=>{x=srgb?+x:+x/255;return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4)});return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]};
  const wait=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)));
  /* views定義の全キー（render内のviewsと一致させること） */
- const screens=['home','schedule','meal','exercise','finance','memo','list','todo','contacts','settings','settings2','trend','search','timeline','apps','budget','hesokuri','kaigishitsu','vault','audit','version','backup'];
+ const screens=['home','schedule','meal','exercise','finance','memo','list','contacts','settings','settings2','trend','search','timeline','apps','budget','hesokuri','kaigishitsu','vault','audit','version','backup'];
  const expect={apps:'home',settings2:'settings'}; /* go()が集約する画面 */
  /* 未測定だったメモ長押し・連絡先詳細・連絡先長押しは、監査用の一時メモ・連絡先を
     監査中だけ用意して測る。本物データは触らず、保存を止めて一時データが残らないようにし、
@@ -1732,8 +1729,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   checked+=els.length;
   els.forEach(e=>{if(e.tagName!=='BUTTON')return;const st=e.getAttribute('style')||'';if(e.classList.contains('btn')&&/(^|;)\s*(height|min-height|padding|border-radius)\s*:/.test(st)){btnBad++;fails.push(label+': ボタン高さ上書き '+(e.innerText||'').trim().slice(0,16))}if(['small','blue','yellow'].some(c=>e.classList.contains(c))){btnBad++;fails.push(label+': 基準外ボタンクラス '+e.className)}});
   els.forEach(e=>{const r=e.getBoundingClientRect();if(e.closest('.scrollrow,.mm-tool-row')||e.closest('.swipe-act')||e.classList.contains('swipe-act')||e.closest('#nav,.nav,.dock'))return;for(let n=e.parentElement;n&&n!==document.body;n=n.parentElement){const st=getComputedStyle(n);if(/(auto|scroll)/.test(st.overflowX)&&n.scrollWidth>n.clientWidth+1)return} /* スワイプで出すボタンは画面外が仕様 */ /* 横スクロール容器内はスクロールで到達できるため、はみ出し対象外 */ if(r.right>innerWidth+1||r.left<-1)fails.push(label+': はみ出し '+(e.innerText||e.tagName).trim().slice(0,20)+' right='+Math.round(r.right)+'/'+innerWidth)});
-  for(let i=0;i<els.length;i++)for(let j=i+1;j<els.length;j++){const a=els[i],b=els[j];if(a.contains(b)||b.contains(a))continue;const __nav=document.getElementById('nav');if(__nav&&(__nav.contains(a)!==__nav.contains(b)))continue;if(a.classList.contains('todo-trashbtn')||b.classList.contains('todo-trashbtn'))continue;const __clip=e=>{let r=e.getBoundingClientRect(),o={left:r.left,right:r.right,top:r.top,bottom:r.bottom};for(let n=e.parentElement;n&&n!==document.body;n=n.parentElement){const st=getComputedStyle(n);if(/(auto|scroll|hidden)/.test(st.overflowY)||/(auto|scroll|hidden)/.test(st.overflowX)){const nr=n.getBoundingClientRect();o={left:Math.max(o.left,nr.left),right:Math.min(o.right,nr.right),top:Math.max(o.top,nr.top),bottom:Math.min(o.bottom,nr.bottom)}}}return o};const ra=__clip(a),rb=__clip(b);const ox=Math.min(ra.right,rb.right)-Math.max(ra.left,rb.left),oy=Math.min(ra.bottom,rb.bottom)-Math.max(ra.top,rb.top);if(ox>8&&oy>8)fails.push(label+': 重なり '+(a.innerText||'').trim().slice(0,16)+'['+a.className+'] × '+(b.innerText||'').trim().slice(0,16)+'['+b.tagName+'.'+b.className+' '+(b.getAttribute('onclick')||'').slice(0,40)+']'+' '+Math.round(ox)+'x'+Math.round(oy)+' [記録 版'+APP_VERSION+' 画面'+label+' scrollY'+Math.round(window.scrollY||0)+' ヘッダー下端'+Math.round((document.querySelector('.apphead')||{getBoundingClientRect:()=>({bottom:0})}).getBoundingClientRect().bottom)+' 本文上端'+Math.round(rb.top)+' 文字'+((data.display&&data.display.fontScale)||'normal')+']')}
-  els.forEach(e=>{if(e.disabled||e.namespaceURI&&e.namespaceURI.includes('svg'))return;const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return;const cx=r.left+r.width/2,cy=r.top+r.height/2;if(cx<0||cy<0||cx>innerWidth||cy>innerHeight)return;for(let n=e.parentElement;n&&n!==document.body;n=n.parentElement){const st=getComputedStyle(n);if(/(auto|scroll|hidden)/.test(st.overflowY)||/(auto|scroll|hidden)/.test(st.overflowX)){const nr=n.getBoundingClientRect();if(cx<nr.left||cx>nr.right||cy<nr.top||cy>nr.bottom)return}}const hit=document.elementFromPoint(cx,cy);if(hit&&hit!==e&&!e.contains(hit)&&!hit.contains(e)&&!hit.closest('#nav,.nav')&&!(hit.classList&&hit.classList.contains('home-circle-btn'))&&!(hit.classList&&(hit.classList.contains('mm-fixed-bottom')||hit.classList.contains('mm-toolbar')||hit.classList.contains('mm-toolbar-slim')||hit.classList.contains('todotap2')||hit.classList.contains('duesmall')||hit.classList.contains('widget-room-bottom')||hit.classList.contains('daysec')||hit.classList.contains('todo')||hit.classList.contains('btn'))))fails.push(label+': タップ判定 '+(e.innerText||'').trim().slice(0,16)+' 座標'+Math.round(cx)+','+Math.round(cy)+' 遮蔽'+(hit.tagName+'.'+hit.className).slice(0,40))});
+  for(let i=0;i<els.length;i++)for(let j=i+1;j<els.length;j++){const a=els[i],b=els[j];if(a.contains(b)||b.contains(a))continue;const __nav=document.getElementById('nav');if(__nav&&(__nav.contains(a)!==__nav.contains(b)))continue;const __clip=e=>{let r=e.getBoundingClientRect(),o={left:r.left,right:r.right,top:r.top,bottom:r.bottom};for(let n=e.parentElement;n&&n!==document.body;n=n.parentElement){const st=getComputedStyle(n);if(/(auto|scroll|hidden)/.test(st.overflowY)||/(auto|scroll|hidden)/.test(st.overflowX)){const nr=n.getBoundingClientRect();o={left:Math.max(o.left,nr.left),right:Math.min(o.right,nr.right),top:Math.max(o.top,nr.top),bottom:Math.min(o.bottom,nr.bottom)}}}return o};const ra=__clip(a),rb=__clip(b);const ox=Math.min(ra.right,rb.right)-Math.max(ra.left,rb.left),oy=Math.min(ra.bottom,rb.bottom)-Math.max(ra.top,rb.top);if(ox>8&&oy>8)fails.push(label+': 重なり '+(a.innerText||'').trim().slice(0,16)+'['+a.className+'] × '+(b.innerText||'').trim().slice(0,16)+'['+b.tagName+'.'+b.className+' '+(b.getAttribute('onclick')||'').slice(0,40)+']'+' '+Math.round(ox)+'x'+Math.round(oy)+' [記録 版'+APP_VERSION+' 画面'+label+' scrollY'+Math.round(window.scrollY||0)+' ヘッダー下端'+Math.round((document.querySelector('.apphead')||{getBoundingClientRect:()=>({bottom:0})}).getBoundingClientRect().bottom)+' 本文上端'+Math.round(rb.top)+' 文字'+((data.display&&data.display.fontScale)||'normal')+']')}
+  els.forEach(e=>{if(e.disabled||e.namespaceURI&&e.namespaceURI.includes('svg'))return;const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return;const cx=r.left+r.width/2,cy=r.top+r.height/2;if(cx<0||cy<0||cx>innerWidth||cy>innerHeight)return;for(let n=e.parentElement;n&&n!==document.body;n=n.parentElement){const st=getComputedStyle(n);if(/(auto|scroll|hidden)/.test(st.overflowY)||/(auto|scroll|hidden)/.test(st.overflowX)){const nr=n.getBoundingClientRect();if(cx<nr.left||cx>nr.right||cy<nr.top||cy>nr.bottom)return}}const hit=document.elementFromPoint(cx,cy);if(hit&&hit!==e&&!e.contains(hit)&&!hit.contains(e)&&!hit.closest('#nav,.nav')&&!(hit.classList&&hit.classList.contains('home-circle-btn'))&&!(hit.classList&&(hit.classList.contains('mm-fixed-bottom')||hit.classList.contains('mm-toolbar')||hit.classList.contains('mm-toolbar-slim')||hit.classList.contains('schedtap2')||hit.classList.contains('duesmall')||hit.classList.contains('widget-room-bottom')||hit.classList.contains('daysec')||hit.classList.contains('btn'))))fails.push(label+': タップ判定 '+(e.innerText||'').trim().slice(0,16)+' 座標'+Math.round(cx)+','+Math.round(cy)+' 遮蔽'+(hit.tagName+'.'+hit.className).slice(0,40))});
   const nav=document.querySelector('nav,.bottom-nav,.dock');if(nav){const nr=nav.getBoundingClientRect();els.forEach(e=>{if(nav.contains(e))return;const __pos=getComputedStyle(e).position;if(__pos!=='fixed'&&__pos!=='absolute')return;const r=e.getBoundingClientRect();const ox=Math.min(r.right,nr.right)-Math.max(r.left,nr.left),oy=Math.min(r.bottom,nr.bottom)-Math.max(r.top,nr.top);if(ox>8&&oy>8)fails.push(label+': ドック被り '+(e.innerText||'').trim().slice(0,16))})}
   const __titles=[...(sheetRoot||document).querySelectorAll('.app-sheet-head b,.app-sheet-head>span:not(.sp),.quickadd-head b,.apphead-title h1,.apphead-title h2,.formhead h2')].filter(e=>!(e.tagName==='SPAN'&&e.querySelector('b'))).filter(e=>{const r=e.getBoundingClientRect(),st=getComputedStyle(e);return r.width>0&&r.height>0&&st.visibility!=='hidden'&&st.display!=='none'});
   __titles.forEach(t=>{const rt=t.getBoundingClientRect();els.forEach(e=>{if(t.contains(e)||e.contains(t))return;const r=e.getBoundingClientRect();const ox=Math.min(rt.right,r.right)-Math.max(rt.left,r.left),oy=Math.min(rt.bottom,r.bottom)-Math.max(rt.top,r.top);if(ox>4&&oy>4)fails.push(label+': タイトル重なり 「'+(t.innerText||'').trim().slice(0,16)+'」×「'+(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,16)+'」 '+Math.round(ox)+'x'+Math.round(oy))})});
@@ -1772,7 +1769,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   __fixed.forEach(f=>{/* 背景レイヤー(app-sheet-back z-index:69)はシート(z-index:70)の下にあるため隠していない。シートより上にある場合だけFAILにする */ if(f.classList.contains('app-sheet-back')&&sheetRoot&&(parseInt(getComputedStyle(sheetRoot).zIndex,10)||0)>(parseInt(getComputedStyle(f).zIndex,10)||0))return;const rf=f.getBoundingClientRect();[...__titles,...__exitBtns(document)].forEach(t=>{if(f.contains(t)||t.contains(f))return;const rt=t.getBoundingClientRect();if(!(rt.width>0&&rt.height>0))return;const ox=Math.min(rf.right,rt.right)-Math.max(rf.left,rt.left),oy=Math.min(rf.bottom,rt.bottom)-Math.max(rf.top,rt.top);if(ox>4&&oy>4)fails.push(label+': 固定要素が隠す 「'+(f.innerText||f.className||'').toString().trim().slice(0,16)+'」×「'+(t.innerText||'').trim().slice(0,16)+'」 '+Math.round(ox)+'x'+Math.round(oy))})});
   const __navEl=document.getElementById('nav');if(__navEl&&!sheetRoot){const __nr=__navEl.getBoundingClientRect();const __main=document.querySelector('main,.page');const __pad=__main?parseFloat(getComputedStyle(__main).paddingBottom)||0:0;if(__nr.height>0&&__pad<__nr.height)fails.push(label+': 固定要素がコンテンツを隠す（下余白'+Math.round(__pad)+'px<ドック'+Math.round(__nr.height)+'px）')}
   els.forEach(e=>{const r=e.getBoundingClientRect();if(r.width>=44&&r.height>=44)return;if(tapExceptions.some(([sel])=>e.matches(sel))){tapExempt++;return}fails.push(label+': タップ領域 '+Math.round(r.width)+'x'+Math.round(r.height)+' '+(e.innerText||e.getAttribute('aria-label')||e.tagName).trim().slice(0,16)+'['+e.className+']')});
-  els.forEach(e=>{if(!e.matches('.colorbtn,.mm-colorbtn,.todo-color,.mm2-color-dot,.vault-color-dot,.helpbtn'))return;const r=e.getBoundingClientRect();const ratio=Math.max(r.width,r.height)/Math.max(1,Math.min(r.width,r.height));if(ratio>1.15)fails.push(label+': 丸ボタンの縦横比 '+Math.round(r.width)+'x'+Math.round(r.height)+' 比率'+ratio.toFixed(2)+' '+(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,16)+'['+e.className+']')});
+  els.forEach(e=>{if(!e.matches('.colorbtn,.mm-colorbtn,.mm2-color-dot,.vault-color-dot,.helpbtn'))return;const r=e.getBoundingClientRect();const ratio=Math.max(r.width,r.height)/Math.max(1,Math.min(r.width,r.height));if(ratio>1.15)fails.push(label+': 丸ボタンの縦横比 '+Math.round(r.width)+'x'+Math.round(r.height)+' 比率'+ratio.toFixed(2)+' '+(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,16)+'['+e.className+']')});
   els.forEach(e=>{const txt=(e.innerText||'').trim();if(!txt)return;const st=getComputedStyle(e);let bg=st.backgroundColor,node=e;try{const pb=getComputedStyle(e,'::before').backgroundColor;if(pb&&pb!=='rgba(0, 0, 0, 0)'&&pb!=='transparent'&&(bg==='rgba(0, 0, 0, 0)'||bg==='transparent'))bg=pb}catch(_){}while((bg==='rgba(0, 0, 0, 0)'||bg==='transparent')&&node.parentElement){node=node.parentElement;bg=getComputedStyle(node).backgroundColor}const l1=lum(st.color),l2=lum(bg);if(l1==null||l2==null)return;const ratio=(Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);const fs=parseFloat(st.fontSize)||0;const bold=(parseInt(st.fontWeight,10)||400)>=700;const large=fs>=24||(bold&&fs>=18.66);const need=large?3:4.5;if(ratio<need)fails.push(label+': コントラスト'+ratio.toFixed(2)+'(基準'+need+') '+txt.slice(0,16)+' '+st.color+'/'+bg)});
   const textEls=sheetRoot?[...sheetRoot.querySelectorAll('*')]:[...document.querySelectorAll('#app *,#nav *')];
   textEls.forEach(e=>{if(e.namespaceURI&&e.namespaceURI.includes('svg'))return;if(!e.childNodes||![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))return;const r=e.getBoundingClientRect(),st=getComputedStyle(e);if(!(r.width>0&&r.height>0)||st.visibility==='hidden'||st.display==='none')return;const fs=parseFloat(st.fontSize);const fw=parseInt(st.fontWeight,10)||400;if(![400,600,700].includes(fw))fails.push(label+': 文字の太さ'+fw+' '+(e.innerText||'').trim().slice(0,16)+'['+e.className+']（統一は400/600/700）');if(!(fs<16))return;if(fontExceptions.some(([sel])=>e.closest(sel))){fontExempt++;return}fails.push(label+': 文字サイズ'+fs+'px '+(e.innerText||'').trim().slice(0,16)+'['+e.className+']')});
@@ -1833,7 +1830,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    __btns.forEach(e=>{const t=(e.innerText||e.getAttribute('aria-label')||'').trim();const st=getComputedStyle(e);const r=e.getBoundingClientRect();
     if(!String(e.className).trim()&&!e.closest('#nav,.seg,.segment,.head-menu-row'))fails.push(label+': ルール8 共通クラスなしボタン「'+t.slice(0,12)+'」');
     if(__isBlue(st.backgroundColor)&&r.width>=160&&r.height>=44&&!e.classList.contains('on'))fails.push(label+': ルール5 青の大きな塗りつぶし「'+t.slice(0,12)+'」'+Math.round(r.width)+'x'+Math.round(r.height));
-    if(e.matches('.colorbtn,.mm-colorbtn,.todo-color,.mm2-color-dot,.vault-color-dot'))return; /* v846: 色見本ドットは色そのものが意味（ルール6対象外、他の色見本と同じ） */
+    if(e.matches('.colorbtn,.mm-colorbtn,.mm2-color-dot,.vault-color-dot'))return; /* v846: 色見本ドットは色そのものが意味（ルール6対象外、他の色見本と同じ） */
     const redOk=/削除|ゴミ箱|警告|中止|エラー|不足|期限切れ|危険/.test(t)||e.classList.contains('danger')||e.classList.contains('delete');
     if((__isRed(st.backgroundColor)||__isRed(st.color))&&!redOk)fails.push(label+': ルール6 赤の用途外「'+t.slice(0,12)+'」['+e.className+']');
     const greenOk=e.closest('.switch,.toggle')||e.classList.contains('on')||/完了|済|成功|達成/.test(t);
@@ -1929,7 +1926,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    }
    /* アイコンのみ要素のコントラスト（非文字は基準3。色見本ボタンは色そのものが意味のため対象外） */
    els.forEach(e=>{const t=(e.innerText||'').trim();if(t&&!/^[←→↑↓✕×＋+−\-？?☰≡…🗑️↻🔍›‹]$/.test(t))return;
-    if(e.matches('.colorbtn,.mm-colorbtn,.todo-color,.mm2-color-dot,.vault-color-dot,input,select,textarea'))return;
+    if(e.matches('.colorbtn,.mm-colorbtn,.mm2-color-dot,.vault-color-dot,input,select,textarea'))return;
     if(!e.querySelector('svg')&&!e.getAttribute('aria-label')&&!t)return;
     const st=getComputedStyle(e);let bg=st.backgroundColor,node=e;
     while((bg==='rgba(0, 0, 0, 0)'||bg==='transparent')&&node.parentElement){node=node.parentElement;bg=getComputedStyle(node).backgroundColor}
@@ -1993,8 +1990,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
  }
  if(wasDark)notes.push('監査開始時は夜モードでしたが、通常表示は明るく固定して測定しました');
  notes.push('[参考] コントラスト基準: 通常文字4.5、大きな文字（24px以上、または太字18.66px以上）3、アイコンのみ3（色見本ボタンは対象外）');
- {const __valid=new Set([...screens,'apps','settings2','memotodo']);const __seen=[...(window.__goSeen||[])];const __bad=__seen.filter(x=>!__valid.has(x));if(__bad.length)fails.push('動的遷移先が存在しない: '+__bad.join('、'));notes.push('動的遷移の実行時照合: 実行中に記録した遷移先'+__seen.length+'種を照合（動的遷移先は静的検査で全件分類済み、go入口でも行き先を検証）')}
- notes.push('[参考] タップ領域の例外 '+tapExempt+'件（チェック/ラジオ・スライダー）、文字サイズの例外 '+fontExempt+'件（バッジ数字）。文字サイズは現在の設定＋文字大の全22画面とドックタブで測定');
+ {const __valid=new Set([...screens,'apps','settings2','memoTab']);const __seen=[...(window.__goSeen||[])];const __bad=__seen.filter(x=>!__valid.has(x));if(__bad.length)fails.push('動的遷移先が存在しない: '+__bad.join('、'));notes.push('動的遷移の実行時照合: 実行中に記録した遷移先'+__seen.length+'種を照合（動的遷移先は静的検査で全件分類済み、go入口でも行き先を検証）')}
+ notes.push('[参考] タップ領域の例外 '+tapExempt+'件（チェック/ラジオ・スライダー）、文字サイズの例外 '+fontExempt+'件（バッジ数字）。文字サイズは現在の設定＋文字大の全21画面とドックタブで測定');
  const css=(window.__auditCssText||window.__auditSourceText||'')+[...document.querySelectorAll('style')].map(e=>e.textContent).join('\n');
  /* メモ帳91・92: 下部タブの重なりと編集画面の全幅化を機械判定する。
     CSSの余白計算（下余白24〜64px、タブ下位置88px、content-visibility禁止）と、
@@ -2166,8 +2163,8 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   if(!String(auditHTML).includes('内部監査')||!String(auditHTML).includes('プロジェクト進行管理')||!String(auditHTML).includes('auditTabSet')||AUDIT_PROJECT_BLOCKS.length!==7||AUDIT_PROJECT_BLOCKS.some(b=>!b.title||!b.body||b.body.trim()==='未実施')||!String(auditProjectCopy).includes('b.body')||!String(auditProjectHTML).includes('auditProjectCopy')||!String(auditHTML).includes('showTapLog()')||!String(auditHTML).includes('autoAuditCombined()')||!String(auditHTML).includes('copyLastAudit()'))
    fails.push('監査画面 v852判定: 2タブ／7ブロック本文・コピー／既存導線（タップ記録・自動監査フル開始・結果コピー）が揃っていない作り');
   /* v853: インラインstyle共通化（46→31件・上限31）判定 */
-  if(typeof mmDotHTML!=='function'||typeof mmColorDotHTML!=='function'||typeof progressBarHTML!=='function'||typeof todoCheckHTML!=='function'||typeof vaultRowIconHTML!=='function'||typeof vaultColorDotHTML!=='function'||typeof homeAppIcoHTML!=='function'||AUDIT_CRITERIA.lint.inline>31)
-   fails.push('インラインstyle v853判定: 共通関数化（mm-dot・色見本・progress・todocheck・vault行・vault色見本・home-app-ico）／上限31でない作り');
+  if(typeof mmDotHTML!=='function'||typeof mmColorDotHTML!=='function'||typeof progressBarHTML!=='function'||typeof schedCheckHTML!=='function'||typeof vaultRowIconHTML!=='function'||typeof vaultColorDotHTML!=='function'||typeof homeAppIcoHTML!=='function'||AUDIT_CRITERIA.lint.inline>31)
+   fails.push('インラインstyle v853判定: 共通関数化（mm-dot・色見本・progress・schedcheck・vault行・vault色見本・home-app-ico）／上限31でない作り');
   /* v854: Lint差分整理（z-index46・fixed/absolute47・inline29、v902で引き下げ追随）判定 */
   if(!__cssFlat.includes('.drawer-wrap,.mm-overlay,.update-popup-wrap,.app-sheet-back,.photoviewer,.receipt-camera{position:fixed;inset:0}')||!__cssFlat.includes('.nav,.update-popup-wrap{z-index:60}')||!__cssFlat.includes('.livebar,.apphead{z-index:15}')||AUDIT_CRITERIA.lint.zIndex!==46||AUDIT_CRITERIA.lint.fixedAbsolute!==47||AUDIT_CRITERIA.lint.inline>29)
    fails.push('Lint v854判定: z-index/fixed整理（共通宣言集約・基準46/47・inline29）が揃っていない作り');
@@ -2347,31 +2344,31 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['夜mm2-empty色',__cssFlat.includes('html[data-theme=dark].mm2-card.mm2-empty,html[data-bg-theme=dark].mm2-card.mm2-empty{color:var(--pal-d3e0ee)}')],
    ['コントラスト基準4.5',AUDIT_CRITERIA.contrastText===4.5],
    ['既知Lv3束ね廃止',!String(auditLevelItems).includes('AUDIT_KNOWN_LV3')&&typeof AUDIT_KNOWN_LV3==="undefined"],
-   ['件数基準不変',AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.counts.mechScreens===102]];
+   ['件数基準不変',AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273]];
   for(const [__n,__ok] of __v899Checks)if(!__ok)fails.push('夜副題 v899判定: '+__n+' が揃っていない作り');
   /* v900判定: ヘッダーの監査ボタン名を「監査2.0」へ（版v900とそろえる） */
   const __v900Checks=[
    ['監査ボタン名2.0',String(headMenuHTML).includes('>監査2.0</button>')],
    ['監査ボタンaria',String(headMenuHTML).includes('aria-label="監査2.0室を開く"')],
-   ['件数基準・指紋不変',AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.counts.mechScreens===102]];
+   ['件数基準・指紋不変',AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273]];
   for(const [__n,__ok] of __v900Checks)if(!__ok)fails.push('監査ボタン名 v900判定: '+__n+' が揃っていない作り');
   /* v901判定: 実機v900参考6件（タイトル切れ4件・判定材料2件）の修正。判定材料はボタン実体のあるheadMenuHTMLを見る */
   const __v901Checks=[
    ['判定材料headMenuHTML',String(headMenuHTML).includes('>監査2.0</button>')&&String(headMenuHTML).includes('aria-label="監査2.0室を開く"')],
    ['ヘッダー詰め規則',__cssFlat.includes('@media(max-width:430px){.apphead{padding-left:10px;padding-right:10px}.apphead.head-menu-btn{padding-left:8px;padding-right:8px}.apphead.head-menu-row{gap:6px}.apphead-titleh1,.apphead-titleh2{font-size:25px}}')],
-   ['件数基準・指紋不変',AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.counts.mechScreens===102]];
+   ['件数基準・指紋不変',AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273]];
   for(const [__n,__ok] of __v901Checks)if(!__ok)fails.push('ヘッダー v901判定: '+__n+' が揃っていない作り');
   /* v902判定: 例外リスト整理（調査用←ボタン削除）とLint基準引き下げ */
   const __v902Checks=[
    ['例外リスト空',Array.isArray(AUDIT_CANON.exceptions)&&AUDIT_CANON.exceptions.length===0],
    ['Lint基準引き下げ',AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29&&AUDIT_CRITERIA.lint.zIndex===46&&AUDIT_CRITERIA.lint.fixedAbsolute===47],
-   ['件数基準不変',AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.counts.mechScreens===102]];
+   ['件数基準不変',AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273]];
   for(const [__n,__ok] of __v902Checks)if(!__ok)fails.push('例外・Lint v902判定: '+__n+' が揃っていない作り');
   /* v903判定: 機械チェック静的Lintの表示・判定を正本基準参照へ統一（旧基準直書きの二重管理解消） */
   const __v903Checks=[
    ['Lint表示は正本参照',String(mechCheckInner).includes('AUDIT_LINT_BASELINE.zIndex')&&String(mechCheckInner).includes('AUDIT_LINT_BASELINE.fixedAbsolute')],
    ['旧直書き判定なし',!String(mechCheckInner).includes('z>'+'47')&&!String(mechCheckInner).includes('fx>'+'49')],
-   ['Lint基準・件数基準不変',AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29&&AUDIT_CRITERIA.lint.zIndex===46&&AUDIT_CRITERIA.lint.fixedAbsolute===47&&AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.counts.mechScreens===102]];
+   ['Lint基準・件数基準不変',AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29&&AUDIT_CRITERIA.lint.zIndex===46&&AUDIT_CRITERIA.lint.fixedAbsolute===47&&AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273]];
   for(const [__n,__ok] of __v903Checks)if(!__ok)fails.push('静的Lint基準参照 v903判定: '+__n+' が揃っていない作り');
   /* v904判定: 再発防止3点（Lint直書き検知・表示実数ズレ・seed上書き監視）と整理（表示正本参照・未使用削除） */
   const __v904Checks=[
@@ -2439,6 +2436,16 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['今日の予定も保存',!String(saveSched).includes('if(f.date>today())save()')&&String(saveSched).includes('save();celebrate')],
    ['基準・件数不変',AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29&&AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273]];
   for(const [__n,__ok] of __v912Checks)if(!__ok)fails.push('重なり修正 v912判定: '+__n+' が揃っていない作り');
+  /* v913判定: Todo削除（入口・節・検索なし、旧データ保持、機械99画面） */
+  const __v913Checks=[
+   ['Todo遷移先なし',!GO_VALID_DESTS.includes('todo')&&GO_VALID_DESTS.includes('memoTab')],
+   ['Todo関数なし',typeof toggleTodo==='undefined'&&typeof editTodo==='undefined'&&typeof deleteTodo==='undefined'&&typeof allTodoItems==='undefined'],
+   ['予定・朝にTodoなし',!String(scheduleHTML).includes('Todo')&&!String(morningItems).includes('"todo"')],
+   ['検索にTodoなし',!String(globalSearch).includes('data.todos')&&!String(searchHTML).includes('Todo')],
+   ['旧データ保持',String(purgeOldTrash).includes('"notes","contacts"')&&!String(purgeOldTrash).includes('"todos"')],
+   ['バナー折り返し',__cssFlat.includes('.banner.row-center-gap{flex-wrap:wrap}')],
+   ['機械99画面',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.counts.focus===10]];
+  for(const [__n,__ok] of __v913Checks)if(!__ok)fails.push('Todo削除 v913判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
@@ -2529,7 +2536,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['区切り線1px字下げ',css.includes('.row::after{content:"";position:absolute;left:46px;right:0;bottom:0;height:1px;background:var(--line)}')],
    ['トースト黒ピル',css.includes('.toast,.celebrate{background:var(--pal-000000);color:var(--pal-ffffff);border-radius:999px')],
    ['更新表示文言',__srcAll.includes('showUpdatePopup("アップデート中です"')&&__srcAll.includes('showUpdatePopup("更新完了",APP_VERSION')],
-   ['夜の白文字塗りは濃色',css.includes('.todo-tab.on{background:var(--ios-blue-fill)')&&css.includes('.tagchip.sched{background:var(--ios-blue-fill)')&&!css.includes('.todo-tab.on{background:var(--blue)')],
+   ['夜の白文字塗りは濃色',css.includes('.sched-tab.on{background:var(--ios-blue-fill)')&&css.includes('.tagchip.sched{background:var(--ios-blue-fill)')&&!css.includes('.sched-tab.on{background:var(--blue)')],
    ['監査室指紋と結果コピー',__srcAll.includes('基準指紋 ')&&__srcAll.includes('>結果コピー</button>')&&__srcAll.includes("'自動監査フル開始'")],
    ['ヘッダー1行・版下3桁・監査のみ・widgetroom入口なし',String(appHeadHTML).includes("</div>'+headMenuHTML()+'</div>'")&&String(headMenuHTML).includes('APP_VERSION.split(".").pop()')&&!String(headMenuHTML).includes('widgetroom')&&!String(drawerHTML).includes("drawerGo('widgetroom')")],
    ['鍵の上書き・消去は確認後',__srcAll.includes('function saveKeyField')&&__srcAll.includes('clearLinkKey()')&&__srcAll.includes('clearNotifyKey()')&&!__srcAll.includes('保存済みの鍵は上書きでき'+'ません')],

@@ -109,7 +109,7 @@ function auditStaticCheck(text){
  if(undef.length)fails.push("onclick先の未定義関数 "+undef.length+"件: "+undef.join("、"));
  const viewsMatch=text.match(/views=\{([^}]*)\}/);
  const viewKeys=viewsMatch?[...viewsMatch[1].matchAll(/([A-Za-z_$][\w$]*)\s*:/g)].map(m=>m[1]):[];
- const aliases={"memotodo":"go()内で予定/メモへ集約される別名"};
+ const aliases={"memoTab":"go()内でメモ／リストへ集約される別名"};
  const dests=new Map();
  const goPats=[/go\(\s*'([A-Za-z0-9_-]+)'\s*\)/g,/go\(\s*"([A-Za-z0-9_-]+)"\s*\)/g,/go\(\s*&#39;([A-Za-z0-9_-]+)&#39;\s*\)/g,/go\(\s*\\'([A-Za-z0-9_-]+)\\'\s*\)/g];
  for(const pat of goPats)for(const m of text.matchAll(pat))dests.set(m[1],(dests.get(m[1])||0)+1);
@@ -130,7 +130,7 @@ function auditStaticCheck(text){
  const __gv=text.match(/GO_VALID_DESTS=\[([^\]]*)\]/);
  const __gvList=__gv?[...__gv[1].matchAll(/"([A-Za-z0-9_-]+)"/g)].map(m=>m[1]):[];
  const __gvMissing=viewKeys.filter(k=>!__gvList.includes(k));
- const __gvExtra=__gvList.filter(k=>!viewKeys.includes(k)&&k!=="memotodo");
+ const __gvExtra=__gvList.filter(k=>!viewKeys.includes(k)&&k!=="memoTab");
  if(!__gv||__gvMissing.length||__gvExtra.length)fails.push("go()入口の行き先検証がviewsと不一致: 欠け"+(__gvMissing.join("、")||"なし")+" 余分"+(__gvExtra.join("、")||"なし"));
  const idRe=new RegExp("\\bid=\"([^\"]+)\"","g");
  const idCount=new Map();
