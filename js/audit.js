@@ -1514,7 +1514,7 @@ async function auditReal200Check(){
 
   /* my-data自動バックアップ: ghLink差し替えで送信内容・失敗時・期限・復元拒否を確認（実送信はしない） */
   {
-   reset(10000);test.linkKey="audit-cloud-key";test.lastCloudBackupAt="";test.lastCloudBackupBytes=0;
+   reset(10000);test.linkKey="audit-cloud-key";markLinkKeyVerified("audit");test.lastCloudBackupAt="";test.lastCloudBackupBytes=0;
    const __calls=[];const __origGh=ghLink;
    ghLink=async(method,path,obj)=>{__calls.push({method,path,obj});return method==="GET"?{missing:true}:{content:{sha:"x"}}};
    window.__AUDIT_CLOUD_MOCK=true;const __okSend=await cloudBackupNow(false);window.__AUDIT_CLOUD_MOCK=false;
@@ -2767,7 +2767,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v936判定: 期限ロック7日（鍵所有端末だけ例外・データ削除なし） */
   const __v936Checks=[
    ['7日と専用キー',TRIAL_LOCK_DAYS===7&&STORAGE_KEYS.trialLock===KEY+"-trial-lock"],
-   ['鍵所有で例外',String(trialOwnerDevice).includes('STORAGE_KEYS.linkKey')&&String(trialLockState).includes('locked:!owner')],
+   ['鍵所有で例外',String(trialOwnerDevice).includes('linkKeyOwnerVerified')&&String(trialLockState).includes('locked:!owner')],
    ['初回から7日でロック',String(trialLockState).includes('TRIAL_LOCK_DAYS*24*60*60*1000')&&String(trialLockState).includes('effective>=expires')],
    ['入口と中身',String(render).includes('trialLockHTML(_trial)')&&String(trialLockHTML).includes('利用期限が終了しました')&&String(trialLockHTML).includes('記録データは削除していません')&&String(trialLockHTML).includes('trialSaveOwnerKey()')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92]];
@@ -2782,6 +2782,15 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['入口と中身の関数あり',typeof settingsHTML==="function"&&typeof backupPageHTML==="function"&&typeof csvTestHTML==="function"&&typeof imageAuditHTML==="function"&&typeof notifySettingsHTML==="function"],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v937Checks)if(!__ok)fails.push('audit3残り移動 v937判定: '+__n+' が揃っていない作り');
+  /* v938判定: 鍵入口両方非表示・バージョン行7回タップ・鍵所有端末はロックしない */
+  const __v938Checks=[
+   ['設定側は更新ボタン7回後だけ',String(headMenuHTML).includes('keyEntryUpdateTap()')&&!String(aboutAppHTML).includes('keyEntryUpdateTap()')&&String(backupPageHTML).includes('keyEntryRevealed()?linkKeyHTML()')],
+   ['ロック側は更新ボタン7回後だけ',String(trialLockHTML).includes('keyEntryUpdateTap()')&&String(trialLockHTML).includes('keyEntryRevealed()?')],
+   ['7回で表示・通常動作・保存しない',String(keyEntryUpdateTap).includes('_keyEntryTapCount>=7')&&String(keyEntryUpdateTap).includes('_keyEntryRevealed=true')&&String(keyEntryUpdateTap).includes('go("version")')&&String(keyEntryUpdateTap).includes('go("backup")')&&!String(keyEntryUpdateTap).includes('localStorage')],
+   ['検証済み鍵だけ例外',String(trialOwnerDevice).includes('linkKeyOwnerVerified')&&String(linkKeyOwnerVerified).includes('linkKeyDigest(key)')&&String(verifyLinkKeyConnection).includes('repos/mylifefreenow-web/my-data')&&String(verifyLinkKeyConnection).includes('markLinkKeyVerified')&&String(trialLockState).includes('locked:!owner')],
+   ['既存端末移行',String(ensureLinkKeyVerificationMigration).includes('method:key?"legacy":""')&&String(saveLinkKey).includes('clearLinkKeyVerified')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v938Checks)if(!__ok)fails.push('鍵入口非表示 v938判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

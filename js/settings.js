@@ -1000,8 +1000,8 @@ function weeklyResetLabel(nowMs,kind){
   +"（"+remain+"）";
 }
 /* 買い物メモ連携: 非公開repo my-data の link/queue.json と link/balances.json */
-function saveLinkKey(){saveKeyField("link-key","linkKey",STORAGE_KEYS.linkKey,"連携の鍵")}
-function clearLinkKey(){clearKeyField("linkKey",STORAGE_KEYS.linkKey,"連携の鍵")}
+function saveLinkKey(){const before=currentLinkKey();saveKeyField("link-key","linkKey",STORAGE_KEYS.linkKey,"連携の鍵",v=>{if(v!==before)clearLinkKeyVerified()})}
+function clearLinkKey(){clearKeyField("linkKey",STORAGE_KEYS.linkKey,"連携の鍵");if(!currentLinkKey())clearLinkKeyVerified()}
 async function ghLink(method,path,obj){
  const key=cloudBackupKey();if(!cloudBackupOwnerOnly())return null; /* my-dataへの通信は鍵の所有者のみ */
  const r=await fetchWithTimeout("https://api.github.com/repos/mylifefreenow-web/my-data/contents/"+path,{method,headers:{Authorization:"Bearer "+key,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:obj?JSON.stringify(obj):undefined},15000); /* v927: 連携通信の無期限待ち防止 */
@@ -1012,7 +1012,7 @@ function b64enc(t){return btoa(unescape(encodeURIComponent(t)))}
 function b64dec(t){return decodeURIComponent(escape(atob(String(t||"").replace(/\n/g,""))))}
 async function ghGetJSON(path){const j=await ghLink("GET",path);if(!j||j.missing)return{data:null,sha:null};return{data:JSON.parse(b64dec(j.content)),sha:j.sha}}
 async function ghPutJSON(path,obj,sha,msg){const body={message:msg,content:b64enc(JSON.stringify(obj,null,2))};if(sha)body.sha=sha;return ghLink("PUT",path,body)}
-async function testLink(){try{const j=await ghLink("GET","link/queue.json");toast(j?"接続できました":"鍵がありません")}catch(e){toast("接続できません: "+e.message)}}
+async function testLink(){try{const ok=await verifyLinkKeyConnection();toast(ok?"接続できました":"接続できませんでした");render();return ok}catch(e){toast("接続できません: "+e.message);return false}}
 let _linkBalTimer=null;
 function scheduleLinkBalances(){if(!data||!data.linkKey)return;clearTimeout(_linkBalTimer);_linkBalTimer=setTimeout(()=>{writeLinkBalances().catch(()=>{})},4000)}
 /* v896: お金連携の上書き防止。空・全ゼロで既存の非ゼロ残高を潰さない */
@@ -1086,7 +1086,7 @@ let _cloudBackupBusy=false;
 function cloudBackupKey(){if(!data.linkKey){try{data.linkKey=localStorage.getItem(STORAGE_KEYS.linkKey)||""}catch(e){}}return (data.linkKey||"").trim()}
 /* my-dataへのバックアップ・復元は鍵の所有者のみ。鍵がこの端末に保存されていない人は、
    自動・手動・復元のいずれもできず、ファイルへの手動バックアップだけ使える。 */
-function cloudBackupOwnerOnly(){return !!cloudBackupKey()}
+function cloudBackupOwnerOnly(){return linkKeyOwnerVerified()}
 function cloudBackupDue(now){
  if(!cloudBackupOwnerOnly())return false; /* 鍵が未設定の端末では期限にならない */
  const cycle=cloudBackupCycleDays();if(!cycle)return false;
@@ -1148,7 +1148,7 @@ async function cloudRestore(){
 function linkKeyHTML(){
  try{if(!data.linkKey)data.linkKey=localStorage.getItem(STORAGE_KEYS.linkKey)||""}catch(e){}
  return '<div class="card"><h3>連携の鍵</h3>'
- +'<p class="muted">買い物メモ・my-data自動バックアップ用（スマホの中だけ）。保存済みの鍵は、確認してから上書き・消去できます。</p>'
+ +'<p class="muted">買い物メモ・my-data自動バックアップ用（スマホの中だけ）。保存済みの鍵は、確認してから上書き・消去できます。保存だけでは所有端末にならず、接続テストでmy-dataへ接続確認できた鍵だけ検証済みになります。</p>'
  +'<div class="row key-row"><input id="link-key" aria-label="連携キー" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" class="secret-input" placeholder="github_pat_…" value="'+esc(data.linkKey||"")+'"><button type="button" class="btn" onclick="saveLinkKey()">保存</button>'+(data.linkKey?'<button type="button" class="btn danger" onclick="clearLinkKey()">消す</button>':"")+'</div>'
  +'<button type="button" class="btn full u-mt10" onclick="testLink()">接続テスト</button><button type="button" class="btn full u-mt8" onclick="importShoppingQueue(true)">買い物を取り込む</button></div>';
 }
@@ -1604,7 +1604,7 @@ setTimeout(fillStorageEstimate,0);
 return '<h2>バックアップと復元</h2>'
 +'<div class="card"><h3>健康状態</h3><p>IndexedDB：'+(window.__LOAD_FAILED?"エラー":"正常")+'<br>データ容量：約 '+(bytes/1048576).toFixed(2)+'MB<br>ストレージ：<span id="storage-estimate">確認中…</span><br>記録合計：'+backupCountsTotal(c)+'件</p><p class="muted pre-line-text">'+esc(backupCountsText(c))+'</p></div>'
 +preservationInventoryHTML()
-+linkKeyHTML()
++(keyEntryRevealed()?linkKeyHTML():"")
 +'<div class="card"><h3>自動バックアップ（my-data）</h3>'+cloudBackupHTML()+'</div>'
 +'<div class="card"><h3>手動バックアップ・復元</h3><p class="muted">食事写真はバックアップに含まれません。復元しても写真は戻りません。</p>'
 +'<p class="muted">最終バックアップ：'+(data.lastBackupAt?dateTimeLabel(data.lastBackupAt):"まだありません")
