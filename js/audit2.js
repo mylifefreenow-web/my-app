@@ -495,11 +495,19 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
    .forEach(t=>_stateItems.push({id:"mech:"+auditDataHash(t),ok:false,level:auditLevelOf(t,false),category:"機械チェック",files:[]}));
   _auditState=auditStateRecord({version:APP_VERSION,at:new Date().toISOString(),mode:"full",fingerprint:auditCriteriaFingerprint(),
    fileHashes:fetched?fetched.fileHashes:null,counts:{executed:_stateItems.length,resting:0,pass:_stateItems.filter(x=>x.ok).length,fail:_stateItems.filter(x=>!x.ok).length},items:_stateItems});
+  const _cb=_auditState.crossBoundary||{notices:[],inside:[],companion:[],common:[],outside:[],targetAreas:[],targetFiles:[],status:""};
   sections.push("[10 監査状態（KEY-audit-state）]\n実行"+_stateItems.length+"件／お休み0件"
    +"\n前回から変わったファイル："+(_auditState.changedFiles.length?_auditState.changedFiles.join("、"):"なし（初回記録または差分なし）")
+   +"\n越境差分（要確認通知・公開停止ではない）：対象="+( _cb.targetAreas.length?_cb.targetAreas.join("・"):"宣言なし")+(_cb.targetFiles.length?"（"+_cb.targetFiles.join("、")+"）":"")
+   +"／対象内="+(_cb.inside.length?_cb.inside.join("、"):"なし")
+   +"／版上げ随伴="+(_cb.companion.length?_cb.companion.join("、"):"なし")
+   +"／共通経由の玉突き候補="+(_cb.common.length?_cb.common.join("、"):"なし")
+   +"／対象外="+(_cb.outside.length?_cb.outside.join("、"):"なし")
+   +"／判定="+_cb.status
+   +(_cb.notices.length?"\n"+_cb.notices.join("\n"):"")
    +"\n棚卸し・黄信号・赤信号："+(_auditState.notices.length?"\n"+_auditState.notices.join("\n"):"なし")
    +"\nサンプル1件："+JSON.stringify(_auditState.sample));
-  summary.push("10 監査状態：記録済み"+(_auditState.notices.length?" 通知"+_auditState.notices.length+"件":""));
+  summary.push("10 監査状態：記録済み"+(_auditState.notices.length?" 通知"+_auditState.notices.length+"件":"")+(_cb.notices.length?" 越境要確認"+_cb.notices.length+"件":""));
  }catch(e){sections.push("[10 監査状態（KEY-audit-state）]\n記録失敗："+(e&&e.message?e.message:e))}
  const head=["自動監査結果",
   "検査日時："+new Date().toLocaleString('ja-JP'),

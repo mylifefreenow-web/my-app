@@ -169,6 +169,49 @@ function auditRegressionCheck(storageHashAtAuditStart){
    failStreak: 修正・再監査でも連続で直らない回数。5回=黄信号、10回=赤信号（切り口変更・例外判定を促す）。
    どちらもPASSまたは意図的維持（handling:"intentional"）でリセット。同じ版の再実行では数え直さない。 */
 const AUDIT_KNOWN_LV3={id:"ui.contrast.night.memo.empty-subtitle",level:3,category:"見た目・UI",files:["js/memo.js","css/base.css","css/screens.css"],screens:["memo","list"],text:"ピン留めしたメモがここに出ます。",value:3.57,threshold:4.5,handling:"history-search"};
+/* v897 越境差分検知（要確認通知のみ・公開停止にはしない）:
+   前回監査完了時のファイルhashと比べ、変わったファイルを
+   対象内／版上げ随伴／共通経由の玉突き候補／無関係な越境候補 に切り分ける。
+   共通ファイルの変更は対象外領域へ見た目・描画が波及しうる（玉突き候補）。
+   対象外領域のファイル自体の変更は共通経由では説明できない（無関係な越境候補）。
+   対象宣言はhistory.jsのAUDIT_UPDATE_SCOPE（版ごとに更新。宣言ファイル自体は随伴）。
+   判断できないもの（宣言が古い・対応表にないファイル）は要確認側に入れる。 */
+const AUDIT_FILE_AREAS={"index.html":"入口","css/base.css":"共通CSS","css/screens.css":"共通CSS",
+ "js/history.js":"履歴","js/settings.js":"設定・バックアップ","js/money.js":"お金","js/schedule.js":"予定",
+ "js/meal.js":"食事・保存","js/memo.js":"メモ帳","js/todo.js":"やること","js/contacts.js":"連絡帳",
+ "js/trend.js":"パスワード・傾向","js/finance.js":"お金","js/apps.js":"共通・入口","js/health.js":"健康・左メニュー",
+ "js/drawer.js":"共通・画面振り分け","js/search.js":"検索","js/debt.js":"お金・借入","js/budget.js":"お金・予算",
+ "js/weather.js":"天気","js/layout.js":"配置","js/input.js":"入力","js/ui.js":"共通UI","js/images.js":"画像・ヘルプ",
+ "js/core.js":"共通・保存","js/boot.js":"共通・起動","js/audit.js":"監査","js/audit2.js":"監査",
+ "js/audit3.js":"監査・設定・プロフ","js/home.js":"ホーム"};
+const AUDIT_COMMON_FILES=["css/base.css","css/screens.css","js/core.js","js/ui.js","js/boot.js","js/drawer.js"];
+const AUDIT_COMPANION_FILES=["index.html","js/apps.js","js/history.js"]; /* 版上げ随伴（版番号・履歴・対象宣言） */
+function auditCrossBoundary(changedFiles,version,hasPrev){
+ const scope=(typeof AUDIT_UPDATE_SCOPE!=="undefined"&&AUDIT_UPDATE_SCOPE)?AUDIT_UPDATE_SCOPE:null;
+ const detail={version:version,scopeVersion:scope?scope.version:"",targetAreas:scope?(scope.areas||[]):[],
+  targetFiles:scope?(scope.files||[]):[],note:scope?(scope.note||""):"",
+  changedFiles:(changedFiles||[]).slice(),inside:[],companion:[],common:[],outside:[],notices:[],status:""};
+ if(!hasPrev){detail.status="初回記録のため判定なし（前回hashなし）";return detail}
+ if(!scope||scope.version!==version){
+  detail.status="対象宣言が古いため切り分け不可";
+  detail.notices.push("要確認（越境）: 今回触る対象の宣言が古い（宣言 "+(scope?scope.version:"なし")+"／実行中 "+version+"）。history.jsのAUDIT_UPDATE_SCOPEを更新してください。変わったファイル："+(detail.changedFiles.join("、")||"なし"));
+  return detail;
+ }
+ for(const f of detail.changedFiles){
+  const area=AUDIT_FILE_AREAS[f]||"不明";
+  const label=f+"（"+area+"）";
+  if(AUDIT_COMPANION_FILES.includes(f))detail.companion.push(label);
+  else if(detail.targetFiles.includes(f)||detail.targetAreas.includes(area))detail.inside.push(label);
+  else if(AUDIT_COMMON_FILES.includes(f))detail.common.push(label);
+  else detail.outside.push(label);
+ }
+ for(const x of detail.common)
+  detail.notices.push("要確認（越境・共通経由の玉突き候補）: "+x+" が対象宣言の外で変わっています。対象外の領域（プロフ等）へ見た目・描画が波及していないか確認してください（意図した変更なら対象宣言のfilesへ明記）");
+ for(const x of detail.outside)
+  detail.notices.push("要確認（越境・無関係な越境候補）: "+x+" が対象（"+(detail.targetAreas.join("・")||"宣言なし")+"）の外で変わっています。共通CSS経由では説明できない直接変更です");
+ detail.status=detail.notices.length?("要確認通知"+detail.notices.length+"件（公開停止ではない）"):"越境なし";
+ return detail;
+}
 function auditStateRead(){try{const o=JSON.parse(localStorage.getItem(STORAGE_KEYS.auditState)||"null");return o&&typeof o==="object"?o:null}catch(e){return null}}
 function auditStateRecord(input){
  const prev=auditStateRead()||{schema:1,items:{},history:[]};
@@ -207,14 +250,18 @@ function auditStateRecord(input){
  }
  const prevHashes=(prev.lastCompletedAudit&&prev.lastCompletedAudit.fileHashes)||{};
  const fileHashes=input.fileHashes||prevHashes;
- const changedFiles=Object.keys(fileHashes).filter(k=>prevHashes[k]&&prevHashes[k]!==fileHashes[k])
+ const changedFiles=Object.keys(fileHashes).filter(k=>prevHashes[k]!==fileHashes[k])
   .concat(Object.keys(prevHashes).filter(k=>!(k in fileHashes)));
+ /* v897: 越境差分は要確認通知のみ。ゲート（公開停止）には入れない */
+ const crossBoundary=auditCrossBoundary(changedFiles,version,Object.keys(prevHashes).length>0);
+ crossBoundary.at=at;
  const state={schema:1,updatedAt:at,
   lastCompletedAudit:{version:version,at:at,mode:input.mode||"full",fingerprint:input.fingerprint||"",fileHashes:fileHashes,counts:input.counts||{}},
+  lastCrossBoundary:crossBoundary,
   items:items,history:history.slice(-50)};
  try{localStorage.setItem(STORAGE_KEYS.auditState,JSON.stringify(state))}catch(e){}
  const sample=items[AUDIT_KNOWN_LV3.id]||Object.values(items)[0]||null;
- return {state:state,notices:notices,changedFiles:changedFiles,sample:sample};
+ return {state:state,notices:notices,changedFiles:changedFiles,sample:sample,crossBoundary:crossBoundary};
 }
 /* v896 重点不足4点の検査項目化（すべてLv.6・公開停止固定。本物は触らない）:
    1自動バックアップ上書き 2控え潰れ・復元保存 3保管庫暗号化往復 4お金連携上書き */
@@ -2208,6 +2255,14 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['お金連携上書き防止',typeof linkBalancesGuardReason==="function"&&String(writeLinkBalances).includes('linkBalancesGuardReason')],
    ['PUT404成功扱いなし',String(ghLink).includes('method==="GET"')]];
   for(const [__n,__ok] of __v896Checks)if(!__ok)fails.push('監査状態 v896判定: '+__n+' が揃っていない作り');
+  /* v897判定: 越境差分検知（対象宣言・領域対応・共通経由/無関係の切り分け・要確認通知） */
+  const __v897Checks=[
+   ['AUDIT_UPDATE_SCOPE宣言',typeof AUDIT_UPDATE_SCOPE!=="undefined"&&!!AUDIT_UPDATE_SCOPE.version&&Array.isArray(AUDIT_UPDATE_SCOPE.areas)],
+   ['auditCrossBoundary',typeof auditCrossBoundary==="function"&&String(auditCrossBoundary).includes('共通経由の玉突き候補')&&String(auditCrossBoundary).includes('無関係な越境候補')],
+   ['領域対応表',typeof AUDIT_FILE_AREAS==="object"&&AUDIT_FILE_AREAS["js/schedule.js"]==="予定"&&String(AUDIT_FILE_AREAS["js/audit3.js"]).includes('プロフ')],
+   ['auditStateRecord越境記録',String(auditStateRecord).includes('lastCrossBoundary')&&String(auditStateRecord).includes('auditCrossBoundary(')],
+   ['越境通知表示',String(autoAuditCombined).includes('越境差分')]];
+  for(const [__n,__ok] of __v897Checks)if(!__ok)fails.push('越境差分 v897判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
