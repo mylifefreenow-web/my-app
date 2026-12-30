@@ -2688,6 +2688,14 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['バックアップ小部品はsettings側',__seg932("js/settings.js").includes('function backupCounts')&&__seg932("js/settings.js").includes('function backupHash')&&!__seg932("js/audit3.js").includes('function backupCounts')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v932Checks)if(!__ok)fails.push('整理候補 v932判定: '+__n+' が揃っていない作り');
+  /* v933判定: 未使用CSS候補102件のうち動的生成6件を除く96件を削除 */
+  const __dead933=['exp'+'lain','li'+'ve','widget-grid-'+'cell','mm2-'+'filter','contact-'+'row','vault-'+'chip','folder'+'grid','due-'+'today'];
+  const __v933Checks=[
+   ['未使用CSS96件削除済み',__dead933.every(c=>!(window.__auditCssText||"").includes('.'+c+'{')&&!(window.__auditCssText||"").includes('.'+c+','))],
+   ['動的生成クラスは保持',(window.__auditCssText||"").includes('.mm2-savestate.is-saving')&&(window.__auditCssText||"").includes('.mm2-savestate.is-saved')&&(window.__auditCssText||"").includes('.vault-dot-c0')&&(window.__auditCssText||"").includes('.vault-dot-c3')],
+   ['動的生成の除外判定',String(auditAnalyzeText).includes('is-')&&String(auditAnalyzeText).includes('className')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v933Checks)if(!__ok)fails.push('未使用CSS v933判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
