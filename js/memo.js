@@ -391,23 +391,45 @@ function memoPaste(ev){
  if(isNew){mmAutosave();mmWordCount();mmToolSyncActive()}
  else syncRichFromDOM();
 }
-/* v843: 長文を全部選択してコピー（本文全部をプレーンテキストで） */
+/* v915: 本文を空行も含めてそのまま取り出す（mmBodyTextの3行以上空行の圧縮を使わない） */
+function mmBodyTextExact(el){
+ const b=el||mmRichEl();if(!b)return "";
+ if(typeof b.value==="string"&&b.tagName==="TEXTAREA")return b.value;
+ let out="";
+ const blockTags={DIV:1,P:1,H1:1,H2:1,H3:1,BLOCKQUOTE:1,LI:1,UL:1,OL:1,PRE:1};
+ const walk=node=>{
+  if(node.nodeType===3){out+=String(node.nodeValue||"").replace(/\u200b/g,"");return}
+  if(node.nodeType!==1)return;
+  const tag=node.tagName;
+  if(tag==="BR"){out+="\n";return}
+  if(tag==="HR"){if(out&&!out.endsWith("\n"))out+="\n";out+="---\n";return}
+  const block=!!blockTags[tag];
+  if(block&&out&&!out.endsWith("\n"))out+="\n";
+  for(const child of node.childNodes)walk(child);
+  if(block&&out&&!out.endsWith("\n"))out+="\n";
+ };
+ for(const child of b.childNodes)walk(child);
+ return out;
+}
+/* v843/v915: ボタンひとつで長文を全部選択してコピー（空行含む本文全部をプレーンテキストで） */
 function mmSelectAllCopy(){
  const isNew=!!document.getElementById("mm-body");
  const el=isNew?document.getElementById("mm-body"):document.getElementById("mm-rich");
  let text="";
- if(el)text=mmBodyText(el);
+ if(el)text=mmBodyTextExact(el);
  else if(ui.mmEdit)text=ui.mmEdit.body||"";
  else{const n=byId(data.notes,ui.editNoteId);text=n?(n.body||htmlToText(n.html||"")):""}
- if(!text.trim()){toast("コピーする本文がありません");return}
- if(isNew)mmSyncFormOnly(); /* 再描画で未保存の本文が消えないよう同期（保存はしない） */
- ui.mmEditMenu=false;ui.memoMenu=null;render();
- const selectAll=()=>{const b=document.getElementById(isNew?"mm-body":"mm-rich");if(!b)return;b.focus();let done=false;try{done=!!(document.execCommand&&document.execCommand("selectAll"))}catch(e){}if(!done){try{const r=document.createRange();r.selectNodeContents(b);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);window._mmSavedRange=r.cloneRange()}catch(e){}}};
- setTimeout(()=>{
-  if(typeof copyText==="function")copyText(text);
-  else if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>toast("全部コピーしました")).catch(()=>toast("コピーできませんでした"));
-  setTimeout(selectAll,60); /* コピー後に選択し直し、選択範囲が残るようにする */
- },0);
+ if(!text){toast("コピーする本文がありません");return}
+ if(isNew)mmSyncFormOnly(); /* 未保存の本文を同期（保存はしない） */
+ const hadMenu=!!(ui.mmEditMenu||ui.memoMenu);
+ ui.mmEditMenu=false;ui.memoMenu=null;
+ if(hadMenu)render(); /* メニューから押した時だけ閉じる。再描画で選択・スクロールを壊さない */
+ const selectAll=()=>{const b=document.getElementById(isNew?"mm-body":"mm-rich");if(!b)return false;b.focus();try{const r=document.createRange();r.selectNodeContents(b);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);window._mmSavedRange=r.cloneRange();return true}catch(e){try{return !!(document.execCommand&&document.execCommand("selectAll"))}catch(e2){return false}}};
+ selectAll();
+ const done=()=>{toast("全部コピーしました");setTimeout(selectAll,60)};
+ if(typeof copyText==="function")copyText(text,done);
+ else if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(()=>toast("コピーできませんでした"));
+ else toast("コピーできませんでした");
 }
 /* v843: フォルダ・メモのコピペ（コピーした時点の中身を、貼り付け先へ複製する） */
 function mmCopyItem(kind,id){
@@ -1893,6 +1915,7 @@ if(typeof document!=="undefined"&&document.addEventListener&&!window._mmSelHook)
 function mmToolbarHTML(old){
  const btn=(action,label,aria)=>'<button type="button" class="mm2-tool" data-tool="'+action+'" aria-label="'+aria+'" aria-pressed="false" title="'+aria+'" onclick="mmToolAction(\''+action+'\')">'+label+'</button>';
  return '<div class="mm-tool-slot"><div class="mm2-tools mm-tool-common mm-tool-one-row'+(old?" mm-rtbar":"")+'" role="toolbar" aria-label="書式" onpointerdown="mmToolPointerDown(event)">'
+  +'<button type="button" class="mm2-tool mm-copy-all" aria-label="本文を全部選択してコピー" title="本文を全部選択してコピー" onclick="mmSelectAllCopy()">📋 全コピー</button>'
   +'<div class="mm-tool-row">'
   +btn("undo","↩","元に戻す")+btn("redo","↪","やり直す")
   +btn("bold","<b>B</b>","太字")+btn("italic","<i>I</i>","斜体")+btn("underline","<u>U</u>","下線")

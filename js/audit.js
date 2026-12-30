@@ -2448,6 +2448,13 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['バナー折り返し',__cssFlat.includes('.banner.row-center-gap{flex-wrap:wrap}')],
    ['機械99画面',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.counts.focus===10]];
   for(const [__n,__ok] of __v913Checks)if(!__ok)fails.push('Todo削除 v913判定: '+__n+' が揃っていない作り');
+  /* v915判定: メモ本文ボタンひとつ全選択コピー（常時表示・空行保持） */
+  const __v915Checks=[
+   ['全コピーボタン常時表示',String(mmToolbarHTML).includes('mm-copy-all')&&String(mmToolbarHTML).includes('本文を全部選択してコピー')&&String(mmToolbarHTML).includes('mmSelectAllCopy()')],
+   ['空行を圧縮しない抽出',typeof mmBodyTextExact==='function'&&String(mmSelectAllCopy).includes('mmBodyTextExact(el)')&&!String(mmBodyTextExact).includes('\\n{3,}')],
+   ['選択してからコピー',String(mmSelectAllCopy).indexOf('selectAll();')>=0&&String(mmSelectAllCopy).indexOf('selectAll();')<String(mmSelectAllCopy).indexOf('copyText(text,done)')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92]]; 
+  for(const [__n,__ok] of __v915Checks)if(!__ok)fails.push('全コピー v915判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
