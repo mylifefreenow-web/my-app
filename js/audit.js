@@ -307,9 +307,10 @@ function auditEvidenceHTML(){
 }
 
 
-/* 朝監査管理（v934）: 既定OFF。ONの時だけ、設定時刻を過ぎて
-   その日まだ実行していなければ、アプリ表示中に監査フルを1回実行する。
-   自動修復はしない（結果は監査証拠に残るだけ）。 */
+/* 朝の自動修復管理（v934→v935）: アプリ内で自動修復の時刻と
+   オンオフを決める設定。既定OFF。この設定がMuseへ伝わる仕組みは
+   未確認のため、ONにしても定期修復ジョブは再開せず、
+   自動修復も監査も実行しない。設定はこの端末内にだけ保存する。 */
 function morningAuditRead(){
  const def={enabled:false,time:"07:00",lastRunDate:"",lastRunAt:""};
  try{const o=JSON.parse(localStorage.getItem(STORAGE_KEYS.morningAudit)||"null");
@@ -325,14 +326,14 @@ function morningAuditWrite(cfg){
 }
 function morningAuditSetEnabled(on){
  const cfg=morningAuditRead();cfg.enabled=on===true;
- if(!morningAuditWrite(cfg)){warnToast("朝監査の設定を保存できませんでした");render();return}
- toast(cfg.enabled?"朝監査をONにしました":"朝監査をOFFにしました");render();
+ if(!morningAuditWrite(cfg)){warnToast("朝の自動修復の設定を保存できませんでした");render();return}
+ toast(cfg.enabled?"朝の自動修復をONにしました（伝達は未確認）":"朝の自動修復をOFFにしました");render();
 }
 function morningAuditSetTime(v){
  if(!/^\d{2}:\d{2}$/.test(v||"")){warnToast("時刻の形が正しくありません");render();return}
  const cfg=morningAuditRead();cfg.time=v;
- if(!morningAuditWrite(cfg)){warnToast("朝監査の設定を保存できませんでした");render();return}
- toast("朝監査の時刻を"+v+"にしました");render();
+ if(!morningAuditWrite(cfg)){warnToast("朝の自動修復の設定を保存できませんでした");render();return}
+ toast("朝の自動修復の時刻を"+v+"にしました");render();
 }
 function morningAuditDue(cfg,now){
  if(!cfg||cfg.enabled!==true)return false;
@@ -343,34 +344,19 @@ function morningAuditDue(cfg,now){
  return hm>=cfg.time;
 }
 function morningAuditCheck(){
- const cfg=morningAuditRead();
- if(!morningAuditDue(cfg))return false;
- if(typeof ui!=="undefined"&&ui._auditRunning)return false;
- if(typeof document!=="undefined"){
-  if(document.visibilityState==="hidden")return false;
-  if(document.querySelector(".app-sheet,.mm-overlay,.drawer-wrap.open"))return false;
-  const ae=document.activeElement;
-  if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName||""))return false;
- }
- if(typeof autoAuditCombined!=="function")return false;
- const d=new Date();
- cfg.lastRunDate=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
- cfg.lastRunAt=d.toISOString();
- if(!morningAuditWrite(cfg))return false;
- autoAuditCombined();
- return true;
+ /* 設定がMuseへ伝わる仕組みは未確認。定期修復ジョブは再開せず、
+    アプリ内でも自動修復・監査は実行しない（設定の保存だけ）。 */
+ return false;
 }
 function morningAuditHTML(){
  const cfg=morningAuditRead();
- let h='<div class="card"><h2 class="h2">朝監査管理</h2>'
-  +'<p class="muted">既定はOFFです。ONにすると、設定時刻を過ぎてその日まだ実行していない時に、アプリ表示中に自動監査フルを1回実行します。自動修復はしません（結果は監査証拠に残ります）</p>'
-  +'<div class="switchrow"><span>朝監査</span><label class="switch"><input type="checkbox" '+(cfg.enabled?"checked":"")+' onchange="morningAuditSetEnabled(this.checked)" aria-label="朝監査のオンオフ"><span class="track"></span></label><span class="switch-state">'+(cfg.enabled?"ON":"OFF")+'</span></div>'
-  +'<div class="switchrow u-mt12"><span>実行時刻</span><input type="time" value="'+esc(cfg.time)+'" onchange="morningAuditSetTime(this.value)" aria-label="朝監査の実行時刻"></div>'
-  +'<p class="muted">状態：'+(cfg.enabled?("ON・毎日"+esc(cfg.time)+"以降に1回"):"OFF（実行しません）")
-  +'／前回実行：'+(cfg.lastRunAt?esc(cfg.lastRunAt.slice(0,16).replace("T"," ")):"未実施")+'</p></div>';
+ let h='<div class="card"><h2 class="h2">朝の自動修復管理</h2>'
+  +'<p class="muted">アプリ内で自動修復の時刻とオンオフを決める設定です。既定はOFFです。この設定がMuseへ伝わる仕組みは未確認のため、ONにしても定期修復ジョブは再開せず、自動修復も監査も実行しません。設定はこの端末内にだけ保存されます</p>'
+  +'<div class="switchrow"><span>朝の自動修復</span><label class="switch"><input type="checkbox" '+(cfg.enabled?"checked":"")+' onchange="morningAuditSetEnabled(this.checked)" aria-label="朝の自動修復のオンオフ"><span class="track"></span></label><span class="switch-state">'+(cfg.enabled?"ON":"OFF")+'</span></div>'
+  +'<div class="switchrow u-mt12"><span>実行時刻</span><input type="time" value="'+esc(cfg.time)+'" onchange="morningAuditSetTime(this.value)" aria-label="朝の自動修復の時刻"></div>'
+  +'<p class="muted">状態：'+(cfg.enabled?("ON・毎日"+esc(cfg.time)+"（伝達は未確認・ジョブ未再開）"):"OFF（実行しません）")+'</p></div>';
  return h;
 }
-if(typeof window!=="undefined"&&window.setInterval){setInterval(()=>{try{morningAuditCheck()}catch(e){}},60000);setTimeout(()=>{try{morningAuditCheck()}catch(e){}},5000)}
 
 function auditStateRead(){try{const o=JSON.parse(localStorage.getItem(STORAGE_KEYS.auditState)||"null");return o&&typeof o==="object"?o:null}catch(e){return null}}
 function auditStateRecord(input){
@@ -2765,12 +2751,19 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   for(const [__n,__ok] of __v933Checks)if(!__ok)fails.push('未使用CSS v933判定: '+__n+' が揃っていない作り');
   /* v934判定: アプリ内朝監査管理（既定OFF・時刻・オンオフ・自動修復なし） */
   const __v934Checks=[
-   ['朝監査の入口と中身',String(auditHTML).includes('morningAuditHTML()')&&String(morningAuditHTML).includes('朝監査管理')&&String(morningAuditHTML).includes('morningAuditSetEnabled')&&String(morningAuditHTML).includes('morningAuditSetTime')],
+   ['朝監査の入口と中身',String(auditHTML).includes('morningAuditHTML()')&&String(morningAuditHTML).includes('朝の自動修復管理')&&String(morningAuditHTML).includes('morningAuditSetEnabled')&&String(morningAuditHTML).includes('morningAuditSetTime')],
    ['既定OFF',String(morningAuditRead).includes('enabled:false')&&String(morningAuditRead).includes('o.enabled===true')],
    ['期限判定はON時のみ',morningAuditDue({enabled:false,time:'00:00',lastRunDate:''})===false&&morningAuditDue({enabled:true,time:'00:00',lastRunDate:''})===true],
-   ['自動修復なし',String(morningAuditCheck).includes('autoAuditCombined()')&&!String(morningAuditCheck).includes('save(')],
+   ['自動修復・監査を実行しない',morningAuditCheck()===false&&String(morningAuditHTML).includes('伝わる仕組みは未確認')&&String(morningAuditHTML).includes('定期修復ジョブは再開せず')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v934Checks)if(!__ok)fails.push('朝監査 v934判定: '+__n+' が揃っていない作り');
+  /* v935判定: 朝の自動修復管理は設定のみ（既定OFF・伝達未確認・ジョブ未再開） */
+  const __v935Checks=[
+   ['設定のみで実行しない',morningAuditCheck()===false],
+   ['伝達未確認とジョブ未再開を明記',String(morningAuditHTML).includes('Museへ伝わる仕組みは未確認')&&String(morningAuditHTML).includes('定期修復ジョブは再開せず')],
+   ['既定OFF',String(morningAuditRead).includes('enabled:false')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92]];
+  for(const [__n,__ok] of __v935Checks)if(!__ok)fails.push('朝の自動修復管理 v935判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
