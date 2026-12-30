@@ -255,7 +255,7 @@ function auditStaticCheck(text){
   fails.push("メモ帳 一覧不可視判定: content-visibilityが残っている（行が空白になるため禁止）");
  if(text.includes('(!ui.memoView||ui.memoView==='+'"edit")'))
   fails.push("メモ帳 一覧不可視判定: 新一覧に旧固定画面（memo-fixed-screen）が効く条件が残っている");
- if(!/\.mm2-edit\{[^}]*width:min\(520px,100%\)/.test(__cssFlat)||!__cssFlat.includes(".mm2-menu.mm-sheet{width:min(520px,calc(100%-24px))"))
+ if(!/\.mm2-edit\{[^}]*width:min\(520px,100%\)/.test(__cssFlat)||!__cssFlat.includes(".mm2-menu.mm-sheet{width:min(520px,100%);margin:0auto"))
   fails.push("メモ帳 編集画面・メニューの全幅判定: 幅上限520pxの指定が欠けている");
  const __memoSeg=(text.match(/\/\* js\/memo\.js \*\/\n([\s\S]*?)(?=\n\/\* (?:css|js)\/|$)/)||[])[1]||"";
  if(__memoSeg&&(__memoSeg.includes("お気に入りはまだありません")||__memoSeg.includes("ショートカットを作成")||__memoSeg.includes("mmEditPrint")||!__memoSeg.includes("hideHead")||!__memoSeg.includes("mm2-overview-menu")||!__memoSeg.includes("function mmSettingsHTML(")||!__memoSeg.includes("環境設定")||!__memoSeg.includes("データ管理")||!__memoSeg.includes("h=favs.length")||!__memoSeg.includes("all.length?mmDateGroupedHTML(all)")))

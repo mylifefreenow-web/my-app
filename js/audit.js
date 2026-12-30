@@ -2238,7 +2238,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   const __editSrc=String(mmEditHTML);
   if(!__cssFlat.includes('html.kb-open.mm2-edit-foot{display:none}')||!__cssFlat.includes('.mm-edit-scroll-region{flex:1;min-height:0;overflow-y:auto')||!__cssFlat.includes('html.kb-open.mm-edit-scroll-region{padding-bottom:calc(var(--kb-h,0px)+72px)')||!__cssFlat.includes('.mm2-edit.mm2-body{field-sizing:content;height:auto;min-height:38dvh;max-height:none;overflow:hidden')||__cssFlat.includes('.mm2-body-wrap{flex:1;min-height:180px')||!__cssFlat.includes('html.kb-open.mm2-edit.mm2-tools{position:fixed')||!__cssFlat.includes('bottom:calc(var(--kb-h,0px)+6px)')||!__cssFlat.includes('html.kb-openbody:has(.mm2-edit).nav')||!__cssFlat.includes('display:none}')||typeof mmBodyGrow!=='function'||!__editSrc.includes('mm-edit-scroll-region')||!(__editSrc.indexOf('mm-body')<__editSrc.indexOf('mm2-wordcount')&&__editSrc.indexOf('mm2-wordcount')<__editSrc.indexOf('mm2-savestate'))||!String(noteEditorHTML).includes('mm-editor-scroll mm-edit-scroll-region')||!String(mmEditHTML).includes('mmToolbarHTML()')||!String(noteEditorHTML).includes('mmToolbarHTML(true)')||typeof mmToolAction!=='function'||!String(mmToolbarHTML).includes('data-tool')||String(mmToolbarHTML).includes('取り消し線'))
    fails.push('メモ帳 入力スペース判定: タイトル下1スクロール（本文→文字数・自動保存→分類）・bottom paddingだけキーボード分・書式バー直上固定・フッター非表示・旧編集共通化の指定が欠けている');
-  if(!String(mmEditMenuHTML).includes('mm2-popover')||!String(mmEditMenuHTML).includes('mm2-menu-label')||!__cssFlat.includes('.mm2-popover-wrap{align-items:flex-start;justify-content:flex-end')||!__cssFlat.includes('.mm2-popover.mm2-color-row{flex-wrap:nowrap')||!__cssFlat.includes('.mm2-popover.mm2-menu-delete{color:var(--pal-d70015)}'))
+  if(!String(mmEditMenuHTML).includes('mm2-popover')||!String(mmEditMenuHTML).includes('mm2-menu-label')||!__cssFlat.includes('.mm2-popover-wrap{align-items:flex-start;justify-content:flex-end')||!__cssFlat.includes('.mm2-popover.mm2-color-row{flex-wrap:nowrap')||!__cssFlat.includes('.mm2-popover.mm2-menu-delete{position:static;flex:none;margin:0;box-shadow:none;background:var(--surface);color:var(--pal-d70015)}'))
    fails.push('メモ帳 ポップオーバー判定: 右上フローティング・左テキスト右アイコン・色1行・ゴミ箱赤字独立の指定が欠けている');
   /* v828: フッター4ページ1タップ遷移判定（再タップ／長押しで配置シートを出さない・配置を編集は左メニュー） */
   if(!String(presetDockTap).includes('PRESET_DOCK_SLOTS.includes(L)')||!String(presetDockTap).includes('go("home")')||String(presetDockTap).includes('ui.presetList'+'=true')||String(render).includes('presetListHTML')||typeof presetListHTML!=="undefined"||!String(drawerHTML).includes('配置を編集'))
@@ -2791,6 +2791,13 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['既存端末移行',String(ensureLinkKeyVerificationMigration).includes('method:key?"legacy":""')&&String(saveLinkKey).includes('clearLinkKeyVerified')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v938Checks)if(!__ok)fails.push('鍵入口非表示 v938判定: '+__n+' が揃っていない作り');
+  /* v939判定: CSS重複の安全統合（後方で全上書き43件削除・隣接同一5件統合） */
+  const __v939Checks=[
+   ['隣接統合済み',__cssFlat.includes(':root{--pal-000000:#000000')&&__cssFlat.includes('--fs-body:16px;}')&&__cssFlat.includes('td,th{word-break:break-word;border-bottom:')&&__cssFlat.includes('.mm2-nav{margin-top:0;position:static;background:var(--surface);color:var(--ink)}')],
+   ['全上書きの旧規則なし',!__cssFlat.includes('.vault-bar.on{background:#de7a00}')&&!__cssFlat.includes('.mm2-search-wrap{display:flex;align-items:center;gap:4px;margin:8px 0}')&&!__cssFlat.includes('.mm2-nav button.on{background:var(--pal-0062cc);color:var(--pal-ffffff)}')],
+   ['後方の現役規則あり',__cssFlat.includes('.vault-bar.on{background:#34C759}')&&__cssFlat.includes('.lv3{background:var(--pal-e8c15a);color:var(--pal-000000)}')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v939Checks)if(!__ok)fails.push('CSS重複安全統合 v939判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
@@ -2813,7 +2820,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    fails.push('メモ帳 一覧不可視判定: content-visibilityが残っている（行が空白になるため禁止）');
   if(!/\.mm2-edit\{[^}]*width:min\(520px,100%\)/.test(__cssFlat))
    fails.push('メモ帳 編集画面の全幅判定: .mm2-edit の幅上限520pxがない');
-  if(!__cssFlat.includes('.mm2-menu.mm-sheet{width:min(520px,calc(100%-24px))'))
+  if(!__cssFlat.includes('.mm2-menu.mm-sheet{width:min(520px,100%);margin:0auto'))
    fails.push('メモ帳 メニューの全幅判定: .mm2-menu .mm-sheet の幅上限520pxがない');
   if(!__cssFlat.includes('body.memo-fixed-screen.toast')||!__cssFlat.includes('bottom:calc(180px'))
    fails.push('メモ帳 トースト重なり判定: 下部タブとドックの上（下180px）に出す指定がない');
