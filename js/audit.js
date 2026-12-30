@@ -2333,7 +2333,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   if(!__cssFlat.includes('body.btn.update-now-btn{font-weight:700;background:var(--bg);color:var(--ink);border:0}')||__cssFlat.includes('.update-now-btn{background:var(--pal-000000)'))
    fails.push('バージョン v858判定: 今すぐ更新ボタンが下のボタンと同じ薄グレーでない作り');
   /* v859: Lv.4重要分（下部ナビ16px・薄い文字のコントラスト・バッジ16px・タップ44px）判定 */
-  if(!__cssFlat.includes('.vault-nav{display:grid;grid-template-columns:repeat(3,1fr)')||!__cssFlat.includes('.mm2-navbutton{gap:1px;font-size:16px;font-weight:400;color:var(--pal-5b6b82)')||!__cssFlat.includes('.vault-list-card.muted{color:var(--vault-muted)}')||!__cssFlat.includes('.mm2-badge{min-width:24px;height:24px;font-size:16px}')||!__cssFlat.includes('.btn.small{min-height:44px')||!__cssFlat.includes('.draghandle{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px'))
+  if(!__cssFlat.includes('.vault-nav{display:grid;grid-template-columns:repeat(3,1fr)')||!__cssFlat.includes('.mm2-navbutton{gap:1px;font-size:16px;font-weight:400;color:var(--pal-5b6b82)')||!__cssFlat.includes('.vault-list-card.muted{color:var(--vault-muted)}')||!__cssFlat.includes('.mm2-badge{flex:none;min-width:24px;height:24px;font-size:16px}')||!__cssFlat.includes('.btn.small{min-height:44px')||!__cssFlat.includes('.draghandle{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px'))
    fails.push('Lv.4 v859判定: 下部ナビ16px／薄い文字のコントラスト／バッジ16px／タップ44pxが揃っていない作り');
   /* v861: Lv.3（コントラスト）判定 */
   if(!__cssFlat.includes('--faint:#5b6b82')||!__cssFlat.includes('--vault-gray:#6e6e73')||!__cssFlat.includes('--vault-iosblue:#0062cc')||__cssFlat.includes('--faint:#8a99b0')||__cssFlat.includes('--vault-gray:#8E8E93'))
@@ -2598,7 +2598,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['予定・朝にTodoなし',!String(scheduleHTML).includes('Todo')&&!String(morningItems).includes('"todo"')],
    ['検索にTodoなし',!String(globalSearch).includes('data.todos')&&!String(searchHTML).includes('Todo')],
    ['旧データ完全削除',String(migrateDefaults).includes('delete data.todos')&&String(normalizeData).includes('delete d.todos')],
-   ['バナー折り返し',__cssFlat.includes('.banner.row-center-gap,.wrap{flex-wrap:wrap}')],
+   ['バナー折り返し',__cssFlat.includes('.banner.row-center-gap,.wrap,.mm2-chips{flex-wrap:wrap}')],
    ['機械99画面',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.counts.focus===10]];
   for(const [__n,__ok] of __v913Checks)if(!__ok)fails.push('Todo削除 v913判定: '+__n+' が揃っていない作り');
   /* v915判定: メモ本文ボタンひとつ全選択コピー（常時表示・空行保持） */
@@ -2853,6 +2853,14 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['同一本文の束ねあり',__cssFlat.includes('.field,.field>span{display:block;}')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v945Checks)if(!__ok)fails.push('CSS重複続き v945判定: '+__n+' が揃っていない作り');
+  /* v946判定: CSS重複の続き（競合判定の正確化・並び順違い同一本文） */
+  const __v946Checks=[
+   ['同一セレクタ統合あり',__cssFlat.includes('.mm-toolbar{flex-wrap:wrap;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:2px}')&&!__cssFlat.includes('.mm-toolbar{flex-wrap:wrap;}')],
+   ['並び順違い同一本文の束ねあり',__cssFlat.includes('.homelinksmall,.schedtapsmall,details.acc.usable-acc.usable-labelsmall,.timeline-time{display:block;color:var(--sub);font-weight:700}')],
+   ['同一本文の束ねあり2',__cssFlat.includes('.nav>button,.u-flex1{flex:1}')],
+   ['CSS整理システムあり',typeof auditCssCleanup==='function'&&String(auditCssCleanup).includes('winnerDiff')&&String(auditStaticSummaryText).includes('CSS整理')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v946Checks)if(!__ok)fails.push('CSS重複続き v946判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

@@ -88,6 +88,219 @@ function auditAnalyzeText(text,name){
    保証する: onclick先の関数定義があること、go()の文字指定遷移先がviewsにあること、
    静的重複IDがないこと、Lint件数が基準以下であること。
    保証しない: 動的に決まる遷移先・ID・関数名、実機の見え方、動作の正しさ。 */
+/* v946 CSS整理システム: 消してよい／残すべき判定と計算値差分を監査に載せる。
+   消してよい = 後方宣言に覆われて効いていない宣言（dead）と、間の宣言と競合せず
+   統合できる同一セレクタ／同一本文（宣言の並び順違い含む）の組。
+   残すべき = 統合すると間の宣言との順序が意味を持ち、見た目が変わり得る重複。
+   計算値差分 = 整理を模擬適用した前後で、文脈・セレクタ・プロパティ（省略形は
+   個別指定へ展開）ごとのカスケード勝者が一致するか照合した差分数。
+   競合判定は省略形が実際にリセットする範囲だけを見る（接頭辞が同じだけでは
+   競合にしない。flexはflex-wrapを、borderはborder-radiusをリセットしない）。 */
+function auditCssCleanup(cssText){
+ const stripC=s=>{let o='',i=0;while(i<s.length){if(s.startsWith('/*',i)){let j=s.indexOf('*/',i+2);if(j<0)j=s.length-2;o+=' '.repeat(j+2-i);i=j+2}else if(s[i]==='"'||s[i]==="'"){let q=s[i],j=i+1;while(j<s.length){if(s[j]==='\\')j+=2;else if(s[j]===q){j++;break}else j++}o+=s.slice(i,j);i=j}else{o+=s[i];i++}}return o};
+ const splitTop=(s,sep)=>{const parts=[];let start=0,dp=0,db=0,q=null;for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c==='\\')i++;else if(c===q)q=null;continue}if(c==='"'||c==="'")q=c;else if(c==='(')dp++;else if(c===')')dp--;else if(c==='[')db++;else if(c===']')db--;else if(c===sep&&dp===0&&db===0){parts.push(s.slice(start,i));start=i+1}}parts.push(s.slice(start));return parts};
+ const findColon=s=>{let dp=0,db=0,q=null;for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c==='\\')i++;else if(c===q)q=null;continue}if(c==='"'||c==="'")q=c;else if(c==='(')dp++;else if(c===')')dp--;else if(c==='[')db++;else if(c===']')db--;else if(c===':'&&dp===0&&db===0)return i}return -1};
+ const normSel=s=>s.trim().replace(/\s+/g,' ').replace(/\s*([>+~])\s*/g,'$1');
+ const normCtx=s=>s.trim().replace(/\s+/g,' ').replace(/\s*([():,])\s*/g,'$1');
+ const rules=[];let order=0;
+ const parseDecls=body=>{const decls=[];for(const seg of splitTop(stripC(body),';')){if(!seg.trim())continue;const ci=findColon(seg);if(ci<0)continue;
+   const prop=seg.slice(0,ci).trim().toLowerCase();let value=seg.slice(ci+1).trim(),important=false;
+   const m=value.match(/!\s*important\s*$/i);if(m){important=true;value=value.slice(0,m.index).trim()}
+   decls.push({prop:prop,value:value,important:important});}return decls};
+ const parseList=(text,context,inKeyframes)=>{
+  const clean=stripC(text);let i=0;
+  while(i<clean.length){
+   while(i<clean.length&&/[\s;]/.test(clean[i]))i++;
+   if(i>=clean.length)break;
+   const start=i;let dp=0,db=0,q=null,found=-1,kind=null;
+   for(let j=i;j<clean.length;j++){const c=clean[j];
+    if(q){if(c==='\\')j++;else if(c===q)q=null;continue}
+    if(c==='"'||c==="'")q=c;else if(c==='(')dp++;else if(c===')')dp--;
+    else if(c==='[')db++;else if(c===']')db--;
+    else if(dp===0&&db===0&&c==='{'){found=j;kind='block';break}
+    else if(dp===0&&db===0&&c===';'){found=j;kind='stmt';break}}
+   if(found<0)break;
+   const prelude=clean.slice(start,found).trim();
+   if(kind==='stmt'){i=found+1;continue}
+   let depth=1;q=null;let j=found+1;
+   for(;j<clean.length;j++){const c=clean[j];
+    if(q){if(c==='\\')j++;else if(c===q)q=null;continue}
+    if(c==='"'||c==="'")q=c;else if(c==='{')depth++;else if(c==='}'){depth--;if(depth===0)break}}
+   const body=text.slice(found+1,j);
+   if(prelude.startsWith('@')){
+    const name=(prelude.match(/^@([\w-]+)/)||[])[1]||'';
+    if(name==='media'||name==='supports'||name==='layer'||name==='container'||name==='scope')
+     parseList(body,context.concat([normCtx(prelude)]),false);
+    else if(name.endsWith('keyframes'))parseList(body,context.concat([normCtx(prelude)]),true);
+   }else if(!inKeyframes){
+    rules.push({selectors:splitTop(stripC(prelude),',').map(normSel).filter(Boolean),
+     decls:parseDecls(body),context:context,order:order++});
+   }
+   i=j+1;
+  }};
+ parseList(cssText||'',[],false);
+ const RESET={
+  background:['background-color','background-image','background-position','background-size','background-repeat','background-origin','background-clip','background-attachment'],
+  border:['border-width','border-style','border-color','border-top','border-right','border-bottom','border-left','border-top-width','border-top-style','border-top-color','border-right-width','border-right-style','border-right-color','border-bottom-width','border-bottom-style','border-bottom-color','border-left-width','border-left-style','border-left-color','border-image','border-image-source','border-image-slice','border-image-width','border-image-outset','border-image-repeat'],
+  'border-top':['border-top-width','border-top-style','border-top-color'],'border-right':['border-right-width','border-right-style','border-right-color'],
+  'border-bottom':['border-bottom-width','border-bottom-style','border-bottom-color'],'border-left':['border-left-width','border-left-style','border-left-color'],
+  'border-width':['border-top-width','border-right-width','border-bottom-width','border-left-width'],
+  'border-style':['border-top-style','border-right-style','border-bottom-style','border-left-style'],
+  'border-color':['border-top-color','border-right-color','border-bottom-color','border-left-color'],
+  'border-radius':['border-top-left-radius','border-top-right-radius','border-bottom-right-radius','border-bottom-left-radius'],
+  font:['font-style','font-variant','font-weight','font-stretch','font-size','line-height','font-family','font-size-adjust','font-kerning','font-feature-settings','font-variation-settings','font-optical-sizing','font-language-override','font-palette','font-variant-numeric'],
+  flex:['flex-grow','flex-shrink','flex-basis'],'flex-flow':['flex-direction','flex-wrap'],
+  transition:['transition-property','transition-duration','transition-timing-function','transition-delay','transition-behavior'],
+  animation:['animation-name','animation-duration','animation-timing-function','animation-delay','animation-iteration-count','animation-direction','animation-fill-mode','animation-play-state','animation-timeline','animation-range'],
+  outline:['outline-width','outline-style','outline-color'],'list-style':['list-style-type','list-style-position','list-style-image'],
+  'text-decoration':['text-decoration-line','text-decoration-style','text-decoration-color','text-decoration-thickness'],
+  'grid-column':['grid-column-start','grid-column-end'],'grid-row':['grid-row-start','grid-row-end'],
+  'grid-area':['grid-row-start','grid-column-start','grid-row-end','grid-column-end'],
+  'grid-template':['grid-template-rows','grid-template-columns','grid-template-areas'],
+  grid:['grid-template-rows','grid-template-columns','grid-template-areas','grid-auto-rows','grid-auto-columns','grid-auto-flow','grid-column-gap','grid-row-gap'],
+  margin:['margin-top','margin-right','margin-bottom','margin-left'],padding:['padding-top','padding-right','padding-bottom','padding-left'],
+  inset:['top','right','bottom','left'],overflow:['overflow-x','overflow-y'],gap:['row-gap','column-gap'],
+  'place-items':['align-items','justify-items'],'place-content':['align-content','justify-content'],'place-self':['align-self','justify-self']};
+ const LH2={};for(const sh of Object.keys(RESET))for(const l of RESET[sh])(LH2[l]=LH2[l]||[]).push(sh);
+ const ALIAS={};const alias=(a,b)=>{(ALIAS[a]=ALIAS[a]||new Set()).add(b);(ALIAS[b]=ALIAS[b]||new Set()).add(a)};
+ for(const pair of [['margin-block-start','margin-top'],['margin-block-end','margin-bottom'],['margin-inline-start','margin-left'],['margin-inline-end','margin-right'],
+  ['padding-block-start','padding-top'],['padding-block-end','padding-bottom'],['padding-inline-start','padding-left'],['padding-inline-end','padding-right'],
+  ['inset-block-start','top'],['inset-block-end','bottom'],['inset-inline-start','left'],['inset-inline-end','right'],
+  ['inline-size','width'],['block-size','height'],['min-inline-size','min-width'],['min-block-size','min-height'],['max-inline-size','max-width'],['max-block-size','max-height'],
+  ['-webkit-user-select','user-select'],['-webkit-appearance','appearance'],['-webkit-backdrop-filter','backdrop-filter'],
+  ['overflow-block','overflow-y'],['overflow-inline','overflow-x'],
+  ['scroll-padding-inline','scroll-padding-left'],['scroll-padding-inline','scroll-padding-right'],
+  ['overscroll-behavior-x','overscroll-behavior'],['overscroll-behavior-y','overscroll-behavior'],
+  ['white-space','text-wrap']])alias(pair[0],pair[1]);
+ const expandCache=new Map();
+ const expand=prop=>{if(expandCache.has(prop))return expandCache.get(prop);
+  const s=new Set([prop]);for(const x of RESET[prop]||[])s.add(x);
+  for(const x of Array.from(s))for(const y of ALIAS[x]||[])s.add(y);
+  expandCache.set(prop,s);return s};
+ const safeValue=v=>!/var\s*\(|env\s*\(|attr\s*\(|-(webkit|moz|ms|o)-|expression\s*\(/i.test(v);
+ const coverOk=v=>safeValue(v)||(/var\s*\(|env\s*\(|color-mix\s*\(/.test(v)&&!/-(webkit|moz|ms|o)-/.test(v.replace(/var\s*\([^)]*\)/g,'')));
+ const ctxCovers=(later,earlier)=>later.length===0||later.join('|')===earlier.join('|');
+ /* 消してよい: 後方宣言に覆われて効いていない宣言 */
+ const bySelProp=new Map();
+ rules.forEach((r,ri)=>{for(const sel of r.selectors)for(const d of r.decls){
+  const k=sel+'\n'+d.prop;if(!bySelProp.has(k))bySelProp.set(k,[]);bySelProp.get(k).push({ri:ri,rule:r,decl:d})}});
+ const covers=(ri,r,d,sel,prop)=>(bySelProp.get(sel+'\n'+prop)||[]).some(c=>
+  c.decl!==d&&(c.decl.important||!d.important)&&coverOk(c.decl.value)&&
+  (c.ri===ri?r.decls.indexOf(c.decl)>r.decls.indexOf(d):c.ri>ri&&ctxCovers(c.rule.context,r.context)));
+ const deadSet=new Set();let dead=0;
+ rules.forEach((r,ri)=>{for(const d of r.decls){
+  let isDead=r.selectors.every(sel=>covers(ri,r,d,sel,d.prop));
+  if(!isDead&&LH2[d.prop])isDead=r.selectors.every(sel=>LH2[d.prop].some(sh=>covers(ri,r,d,sel,sh)));
+  if(!isDead&&RESET[d.prop])isDead=RESET[d.prop].every(l=>r.selectors.every(sel=>covers(ri,r,d,sel,l)));
+  if(isDead){dead++;deadSet.add(d)}}});
+ /* 詳細度・重ならない判定 */
+ const specificity=sel=>{let a=0,b=0,c=0,s=sel.replace(/:where\([^)]*\)/g,'');
+  const funcs=Array.from(s.matchAll(/:(is|not|has|matches)\(([^)]*)\)/g));
+  for(const f of funcs){const args=f[2].split(',').map(x=>specificity(x.trim()));
+   args.sort((x,y)=>y[0]-x[0]||y[1]-x[1]||y[2]-x[2]);
+   if(args[0]){a+=args[0][0];b+=args[0][1];c+=args[0][2]}}
+  s=s.replace(/:(is|not|has|matches)\([^)]*\)/g,'');
+  a+=(s.match(/#[\w-]+/g)||[]).length;b+=(s.match(/\.[\w-]+/g)||[]).length;
+  b+=(s.match(/\[[^\]]*\]/g)||[]).length;c+=(s.match(/::[\w-]+/g)||[]).length;
+  s=s.replace(/::[\w-]+/g,'');b+=(s.match(/:[\w-]+/g)||[]).length;
+  c+=s.split(/[\s>+~]+/).filter(Boolean).filter(p=>/^[a-zA-Z][\w-]*/.test(p)).length;
+  return [a,b,c]};
+ const specCache=new Map();
+ const spec=sel=>{if(!specCache.has(sel))specCache.set(sel,specificity(sel));return specCache.get(sel)};
+ const specEq=(x,y)=>x[0]===y[0]&&x[1]===y[1]&&x[2]===y[2];
+ const pseudoEl=sel=>{const m=sel.match(/::([\w-]+)/);return m?m[1]:''};
+ const compounds=sel=>sel.split(/[\s>+~]+/).filter(Boolean);
+ const attrEqs=sel=>{const m={};for(const x of sel.matchAll(/\[([\w-]+)(?:\s*[*^$|~]?=\s*"?([\w-]+)"?)?\]/g)){if(x[2])m[x[1]]=x[2]}return m};
+ const disjoint=(s1,s2)=>{
+  const c1=compounds(s1),c2=compounds(s2),r1=c1[c1.length-1]||'',r2=c2[c2.length-1]||'';
+  const t1=(r1.match(/^[a-zA-Z][\w-]*/)||[])[0],t2=(r2.match(/^[a-zA-Z][\w-]*/)||[])[0];
+  if(t1&&t2&&t1.toLowerCase()!==t2.toLowerCase())return true;
+  const i1=(r1.match(/#([\w-]+)/)||[])[1],i2=(r2.match(/#([\w-]+)/)||[])[1];
+  if(i1&&i2&&i1!==i2)return true;
+  for(const pair of [[c1[0]||'',c2[0]||''],[r1,r2]]){
+   const ax=attrEqs(pair[0]),ay=attrEqs(pair[1]);
+   for(const k in ax)if(ay[k]&&ay[k]!==ax[k])return true}
+  const nots=s=>Array.from(s.matchAll(/:not\(\.([\w-]+)\)/g)).map(m=>m[1]);
+  const classes=s=>Array.from(s.replace(/:not\([^)]*\)/g,'').matchAll(/\.([\w-]+)/g)).map(m=>m[1]);
+  if(nots(r1).some(c=>classes(r2).includes(c)))return true;
+  if(nots(r2).some(c=>classes(r1).includes(c)))return true;
+  return false};
+ const normVal=v=>v.replace(/\s+/g,'').replace(/\b0(px|em|rem|%|vh|vw|ms|s|deg)\b/g,'0').toLowerCase();
+ const canMove=(list,from,to,movedSelectors,decls)=>{
+  const moved=decls.map(d=>({d:d,exp:expand(d.prop)}));
+  for(let i=from+1;i<to;i++){const r=list[i];
+   for(const d2 of r.decls){const exp2=expand(d2.prop);
+    for(const mv of moved){
+     if(mv.d.important!==d2.important)continue;
+     let ov=false;for(const x of mv.exp)if(exp2.has(x)){ov=true;break}
+     if(!ov)continue;
+     if(mv.d.prop===d2.prop&&normVal(mv.d.value)===normVal(d2.value))continue;
+     for(const ms of movedSelectors)for(const is2 of r.selectors){
+      if(pseudoEl(ms)!==pseudoEl(is2))continue;
+      if(disjoint(ms,is2))continue;
+      if(specEq(spec(ms),spec(is2)))return false;
+     }}}}
+  return true};
+ const bodyKey=r=>{
+  const exps=r.decls.map(d=>expand(d.prop));
+  for(let i=0;i<exps.length;i++)for(let j=i+1;j<exps.length;j++)
+   for(const x of exps[i])if(exps[j].has(x))return '\u0000noncanon'+r.order;
+  return r.decls.map(d=>d.prop+':'+d.value.replace(/\s+/g,' ')+(d.important?'!':'')).sort().join(';')};
+ const groupStats=keyFn=>{const m=new Map();
+  for(const r of rules){const k=keyFn(r);if(k===null)continue;m.set(k,(m.get(k)||0)+1)}
+  let g=0,e=0;for(const v of m.values())if(v>1){g++;e+=v-1}return {groups:g,extra:e}};
+ const sameStats=groupStats(r=>r.context.join('|')+'\n'+r.selectors.join(','));
+ const bodyStats=groupStats(r=>r.decls.length?r.context.join('|')+'\n'+bodyKey(r):null);
+ /* 整理の模擬適用: dead削除→統合可を繰り返し統合し、カスケード勝者を照合 */
+ const winnerMap=list=>{const m=new Map();
+  for(const r of list)for(const sel of r.selectors)for(const d of r.decls)
+   for(const p of expand(d.prop)){
+    const k=r.context.join('|')+'\n'+sel+'\n'+p;
+    const cur=m.get(k);
+    if(!cur||d.important||!cur.important)m.set(k,{value:normVal(d.value),important:d.important,prop:d.prop})}
+  return m};
+ const beforeWinners=winnerMap(rules);
+ let sim=rules.map(r=>({selectors:r.selectors.slice(),decls:r.decls.filter(d=>!deadSet.has(d)),context:r.context,order:r.order}))
+  .filter(r=>r.decls.length);
+ let mergableSame=0,mergableBody=0;
+ for(let iter=0;iter<500;iter++){
+  let did=false;
+  for(const mode of ['same','body']){
+   const groups=new Map();
+   sim.forEach((r,i)=>{let k;
+    if(mode==='same')k=r.context.join('|')+'\n'+r.selectors.join(',');
+    else{if(!r.decls.length)return;k=r.context.join('|')+'\n'+bodyKey(r)}
+    if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i)});
+   let merged=false;
+   for(const idxs of groups.values()){
+    if(idxs.length<2)continue;
+    for(let a=0;a<idxs.length-1&&!merged;a++){
+     const rf=sim[idxs[a]],rt=sim[idxs[a+1]];
+     if(mode==='body'&&rf.selectors.join(',')===rt.selectors.join(','))continue;
+     if(!canMove(sim,idxs[a],idxs[a+1],rf.selectors,rf.decls))continue;
+     if(mode==='same'){rt.decls=rf.decls.concat(rt.decls);mergableSame++}
+     else{rt.selectors=rf.selectors.concat(rt.selectors);mergableBody++}
+     sim.splice(idxs[a],1);merged=true;did=true;
+    }
+    if(merged)break;
+   }
+   if(did)break;
+  }
+  if(!did)break;
+ }
+ const afterWinners=winnerMap(sim);
+ let winnerDiff=0;const diffExamples=[];
+ for(const entry of beforeWinners){
+  const k=entry[0],v=entry[1],w=afterWinners.get(k);
+  /* 省略形の勝者は個別指定の勝者として現れるため、値の表記差は同値判定で吸収する */
+  if(!w||w.important!==v.important||normVal(w.value)!==normVal(v.value)){
+   winnerDiff++;if(diffExamples.length<5)diffExamples.push(k.replace(/\n/g,' ')+' '+v.prop+':'+v.value+' -> '+(w?w.prop+':'+w.value:'なし'))}}
+ for(const k of afterWinners.keys())if(!beforeWinners.has(k)){winnerDiff++;if(diffExamples.length<5)diffExamples.push('追加 '+k.replace(/\n/g,' '))}
+ return {rules:rules.length,decls:rules.reduce((a,r)=>a+r.decls.length,0),
+  groups:sameStats.groups,extra:sameStats.extra,bodyGroups:bodyStats.groups,bodyExtra:bodyStats.extra,
+  dead:dead,mergableSame:mergableSame,mergableBody:mergableBody,
+  keepExtra:sameStats.extra-mergableSame,winnerDiff:winnerDiff,diffExamples:diffExamples};
+}
 function auditStaticCheck(text){
  const fails=[],warnings=[];
  const defined=new Set();
@@ -158,6 +371,12 @@ function auditStaticCheck(text){
  for(const k of Object.keys(lint)){
   if(lint[k]>AUDIT_LINT_BASELINE[k])fails.push("静的Lint増加: "+lintLabels[k]+" "+lint[k]+"件（基準"+AUDIT_LINT_BASELINE[k]+"、+"+(lint[k]-AUDIT_LINT_BASELINE[k])+"）");
  }
+ /* v946 CSS整理システム: 消してよい候補が残っていたらFAIL、残すべき重複と計算値差分は要約に出す */
+ const cssCleanup=auditCssCleanup(cssText);
+ if(cssCleanup.dead||cssCleanup.mergableSame||cssCleanup.mergableBody)
+  fails.push("CSS整理判定: 消してよい候補が残っている（効いていない宣言"+cssCleanup.dead+"件・統合可 同一セレクタ"+cssCleanup.mergableSame+"件／同一本文"+cssCleanup.mergableBody+"件）。証明できる分だけ統合すること");
+ if(cssCleanup.winnerDiff)
+  fails.push("CSS整理判定: 整理模擬で計算値差分"+cssCleanup.winnerDiff+"件（"+cssCleanup.diffExamples.join(" / ")+"）");
  /* v904 再発防止（既存ルールの範囲・3点のみ）:
     1 Lint基準の直書き検知 2 表示と実数のズレ検知 3 seed上書き監視の仕組みが残っているか。
     版判定のピン留め（AUDIT_CRITERIA.lint.*と数値の比較）は独立照合として対象外。
@@ -318,13 +537,14 @@ function auditStaticCheck(text){
   fails.push("メモ帳 フォルダ作成シート（folderCreateSheetHTML）が見つからない");
  const __fp=auditCriteriaFingerprint();
  if(__fp!==AUDIT_CRITERIA_FINGERPRINT_EXPECTED)fails.push("監査基準が想定と違う: 指紋 "+__fp+"（想定 "+AUDIT_CRITERIA_FINGERPRINT_EXPECTED+"）。基準を変えた場合は理由と前後値の明記と想定指紋の更新が必要");
- return {at:new Date().toLocaleString("ja-JP"),fails:fails,warnings:warnings,undef:undef,goMissing:goMissing,goDynamic:goDynamic,viewKeys:viewKeys,onclickCount:onclickCount,callKinds:callNames.size,dupStatic:dupStatic,dupDynamic:dupDynamic,dupExcepted:dupExcepted,lint:lint,baseline:Object.assign({},AUDIT_LINT_BASELINE)};
+ return {at:new Date().toLocaleString("ja-JP"),fails:fails,warnings:warnings,undef:undef,goMissing:goMissing,goDynamic:goDynamic,viewKeys:viewKeys,onclickCount:onclickCount,callKinds:callNames.size,dupStatic:dupStatic,dupDynamic:dupDynamic,dupExcepted:dupExcepted,lint:lint,baseline:Object.assign({},AUDIT_LINT_BASELINE),cssCleanup:cssCleanup};
 }
 function auditStaticSummaryText(s){
  return ["onclick "+s.onclickCount+"件・呼び出し先"+s.callKinds+"種 未定義"+s.undef.length+"件",
  "go()遷移先欠け "+s.goMissing.length+"件（views "+s.viewKeys.length+"画面、動的遷移"+s.goDynamic+"件は全件分類済み・入口検証あり）",
  "重複ID 静的"+s.dupStatic.length+"件 分類済み"+(s.dupDynamic.length+s.dupExcepted.length)+"件（実DOMの重複は機械チェックで判定）",
  "静的Lint 直書きカラー"+s.lint.cssColor+"/"+s.baseline.cssColor+" !"+"important"+s.lint.important+"/"+s.baseline.important+" インラインstyle"+s.lint.inline+"/"+s.baseline.inline+"（基準は実数に合わせて引き下げ済み・増えたらFAIL・直したら基準も下げる）",
+ (s.cssCleanup?"CSS整理: 規則"+s.cssCleanup.rules+"件・同一セレクタ重複"+s.cssCleanup.groups+"種（余分"+s.cssCleanup.extra+"件）・同一本文"+s.cssCleanup.bodyGroups+"種（余分"+s.cssCleanup.bodyExtra+"件）／消してよい候補"+(s.cssCleanup.dead+s.cssCleanup.mergableSame+s.cssCleanup.mergableBody)+"件（効いていない宣言"+s.cssCleanup.dead+"・統合可 同一セレクタ"+s.cssCleanup.mergableSame+"／同一本文"+s.cssCleanup.mergableBody+"）／残すべき"+s.cssCleanup.keepExtra+"件（間の宣言と競合し統合すると見た目が変わり得る）／計算値差分"+s.cssCleanup.winnerDiff+"件（整理模擬前後のカスケード勝者照合）":"CSS整理: 未実行"),
  (s.fails.length?"FAIL:\n"+s.fails.join("\n"):"FAIL: なし"),
  (s.warnings.length?"警告:\n"+s.warnings.join("\n"):"警告: なし")].join("\n");
 }
