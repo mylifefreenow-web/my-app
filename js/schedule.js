@@ -158,7 +158,7 @@ function schedFormHTML(){
  const target=ui.schedCalTarget==="end"?"end":"start";
  let h=draftBannerHTML("sched")+'<div class="schedform">';
  h+='<label class="field"><span>予定名</span><input type="text" class="bigtitle" id="sf-title" value="'+esc(f.title)+'" placeholder="入力してください"></label>';
- h+='<div class="switchrow"><label class="switch"><input type="checkbox" '+(f.allDay?"checked":"")+' onchange="syncSchedInputs();ui.schedForm.allDay=this.checked;render()"><span class="track"></span></label><span>終日</span><span class="switch-state">'+(f.allDay?"ON":"OFF")+'</span></div>';
+ h+='<div class="switchrow"><label class="switch"><input type="checkbox" aria-label="終日" '+(f.allDay?"checked":"")+' onchange="syncSchedInputs();ui.schedForm.allDay=this.checked;render()"><span class="track"></span></label><span>終日</span></div>';
  const dtBox=(label,dateVal,timeVal,which)=>{
   let s='<div class="dtbox'+(target===which?" on":"")+'"><div class="dtlabel">'+label+'</div>';
   s+='<button type="button" class="dtdate'+(target===which?" on":"")+'" onclick="pickCalTarget(\''+which+"')\">"+dateLabel(dateVal)+"</button>";

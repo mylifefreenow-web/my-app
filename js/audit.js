@@ -2418,6 +2418,12 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['色名で区別',String(schedFormHTML).includes("'オレンジ','金','黄'")],
    ['基準・件数不変',AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29&&AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273]];
   for(const [__n,__ok] of __v909Checks)if(!__ok)fails.push('色丸 v909判定: '+__n+' が揃っていない作り');
+  /* v910判定: 終日行は終日とトグルだけ（ON/OFF文字なし）、同種行は状態文字をトグル側へ寄せる */
+  const __v910Checks=[
+   ['終日行にON/OFF文字なし',String(schedFormHTML).includes('aria-label="終日"')&&!String(schedFormHTML).includes('<span>終日</span><span class="switch-state">')],
+   ['同種行の状態はトグル側',__cssFlat.includes('.switchrow:has(>.switch-state)>.switch{margin-left:0}')],
+   ['基準・件数不変',AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29&&AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273]];
+  for(const [__n,__ok] of __v910Checks)if(!__ok)fails.push('終日トグル v910判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
