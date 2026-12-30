@@ -2672,6 +2672,12 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['例外リストは正本参照',Array.isArray(AUDIT_CANON.exceptions)],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v930Checks)if(!__ok)fails.push('例外集計 v930判定: '+__n+' が揃っていない作り');
+  /* v931判定: 下書きなし(mmEditById空の入れ物)で控え検証が不正にならない */
+  const __v931Checks=[
+   ['空の入れ物は下書きなしで正常',String(validateBackupData).includes('mmEditById')],
+   ['正規化で入れ物を消さない',String(migrateDefaults).includes('mmEditById')],
+   ['基準・件数不変',AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29&&AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273]];
+  for(const [__n,__ok] of __v931Checks)if(!__ok)fails.push('下書き判定 v931判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

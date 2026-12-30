@@ -674,7 +674,13 @@ setupGuideData();morningChecksData();
  if(!data.usage||typeof data.usage!=="object"||Array.isArray(data.usage))data.usage={};
  for(const k in data.usage)if(!data.usage[k]||typeof data.usage[k]!=="object"||Array.isArray(data.usage[k]))data.usage[k]={};
  if(!data.drafts||typeof data.drafts!=="object"||Array.isArray(data.drafts))data.drafts={};
- for(const k in data.drafts)if(!data.drafts[k]||typeof data.drafts[k]!=="object"||!data.drafts[k].form||typeof data.drafts[k].form!=="object")delete data.drafts[k];
+ for(const k in data.drafts){
+  /* v931: mmEditByIdはメモidごとの入れ物（空=下書きなし）。丸ごと消すと本物のメモ下書きまで消えるため中身だけ掃除する */
+  if(k==="mmEditById"){
+   if(!data.drafts[k]||typeof data.drafts[k]!=="object"||Array.isArray(data.drafts[k])){delete data.drafts[k];continue}
+   for(const id in data.drafts[k])if(!data.drafts[k][id]||typeof data.drafts[k][id]!=="object"||!data.drafts[k][id].form||typeof data.drafts[k][id].form!=="object")delete data.drafts[k][id];
+  }else if(!data.drafts[k]||typeof data.drafts[k]!=="object"||!data.drafts[k].form||typeof data.drafts[k].form!=="object")delete data.drafts[k];
+ }
  /* v10.2.13: 既存フォルダの用途を振り分ける。連絡先が入っているフォルダと
     「連絡帳」フォルダ（とその子）は連絡帳用、それ以外はメモ用。
     フォルダや中身は消さず、表示先だけを分ける。 */

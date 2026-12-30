@@ -872,7 +872,14 @@ function validateBackupData(d){
  }
  if(d.drafts!==undefined){
   if(!isObj(d.drafts))return"下書きデータが不正です";
-  for(const k in d.drafts)if(!isObj(d.drafts[k])||!isObj(d.drafts[k].form))return"下書きデータが不正です";
+  for(const k in d.drafts){
+   /* v931: メモ編集下書き(mmEditById)はメモidごとの入れ物で、空の入れ物は下書きなし。
+      他の下書き(kind->{form})と形が違うため、中身ごとに検証する */
+   if(k==="mmEditById"){
+    if(!isObj(d.drafts[k]))return"下書きデータが不正です";
+    for(const id in d.drafts[k])if(!isObj(d.drafts[k][id])||!isObj(d.drafts[k][id].form))return"下書きデータが不正です";
+   }else if(!isObj(d.drafts[k])||!isObj(d.drafts[k].form))return"下書きデータが不正です";
+  }
  }
  if(d.water!==undefined){
   if(!isObj(d.water))return"水分データが不正です";
