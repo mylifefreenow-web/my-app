@@ -2277,11 +2277,11 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   if(typeof TUTORIAL_STAGES!=="undefined"||typeof TUTORIAL_GROUPS!=="undefined"||typeof tutorialSettingsHTML!=="undefined"||typeof tutorialBannerHTML!=="undefined"||typeof tutorialClearHTML!=="undefined"||typeof goTutorialStage!=="undefined"||typeof autoStages!=="undefined"||typeof markStage!=="undefined"||typeof markStageSave!=="undefined"||typeof auditTutorialCheck!=="undefined"||typeof auditFlowCheck!=="function"||AUDIT_CRITERIA.counts.flow!==17||String(appHeadHTML).includes('tutorial'+'Banner')||String(render).includes('tutorial'+'Popup')||__cssFlat.includes('.tutorial-'+'popup')||__cssFlat.includes('.tutorial-'+'link'))
    fails.push('チュートリアル削除 v890判定: 本体／設定／案内／監査対象の削除が揃っていない作り');
   /* v891: 5件修正判定（左合わせ・カレンダー年月・メモ夜設定削除・フォルダ色入口・重要度保存） */
-  if(!String(calendarHTML).includes('String(y).slice(-2)')||String(mmSettingsHTML).includes('夜の表示（22時')
+  if(!String(calendarHTML).includes("'年</span><span aria-hidden=\"true\">'")||String(calendarHTML).includes('slice(-2)')||String(mmSettingsHTML).includes('夜の表示（22時')
    ||typeof mmSyncClassify!=="function"||!String(mmClassifyHTML).includes('mmSyncClassify()')
    ||!String(mmFolderExpandHTML).includes('色・名前変更などのメニュー')
    ||!__cssFlat.includes('.sched-full.sched-repeat-acc.switchrow{padding-left:13px}')
-   ||!__cssFlat.includes('.month-label{flex:1;display:flex;flex-direction:column'))
+   ||!__cssFlat.includes('b.month-label{flex:1;display:flex;flex-direction:column'))
    fails.push('5件修正 v891判定: 左合わせ／カレンダー年月／メモ夜設定削除／フォルダ色入口／重要度保存が揃っていない作り');
   /* v892: 監査が本物を上書きしない判定（追加分save停止・保存領域ハッシュ・鍵モック・タップOFF・写真明記・ソース保存停止・キー集約・復旧入口） */
   if(typeof auditStorageHash!=="function"||typeof auditMockLocalStorage!=="function"||typeof beforeUpdateHTML!=="function"||typeof restoreBeforeUpdate!=="function"
@@ -2403,6 +2403,13 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['livebar収め方',__cssFlat.includes('.edit-sheet.livebar{box-sizing:border-box;max-width:100%;overflow:hidden}')&&__cssFlat.includes('.edit-sheet.lb-value{flex:none;min-width:0;font-size:26px;padding-right:2px}')],
    ['基準・件数不変',AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29&&AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273]];
   for(const [__n,__ok] of __v907Checks)if(!__ok)fails.push('筋トレ初期値・livebar v907判定: '+__n+' が揃っていない作り');
+  /* v908判定: 予定カレンダー年月を2026年／12月の2段で表示（記録カレンダーと揃える・2桁年なし・基準不変） */
+  const __v908Checks=[
+   ['年月は4桁年＋月',String(calendarHTML).includes("'年</span><span aria-hidden=\"true\">'")&&!String(calendarHTML).includes('slice(-2)')],
+   ['年月ラベル幅',__cssFlat.includes('b.month-label{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;white-space:nowrap;min-width:80px')],
+   ['記録カレンダーも4桁年',String(timelineHTML).includes('y+"年"+m')],
+   ['基準・件数不変',AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29&&AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273]];
+  for(const [__n,__ok] of __v908Checks)if(!__ok)fails.push('予定カレンダー年月 v908判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

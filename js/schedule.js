@@ -81,8 +81,8 @@ function calendarHTML(selDate,cal){
  const month=(cal&&cal.month)||ui.calMonth,moveFn=(cal&&cal.move)||"moveCal",pickFn=(cal&&cal.pick)||"pickSchedDate",maxDate=(cal&&cal.max)||"",compact=!!(cal&&cal.compact);
  const[y,m]=month.split("-").map(Number);
  const first=new Date(y,m-1,1),last=new Date(y,m,0).getDate();
- /* v891: 年月は2桁年を上・月を下に積む（2026年12月だと前後ボタンに被って切れたため） */
- const ymLabel='<b class="month-label" aria-label="'+y+'年'+m+'月"><span aria-hidden="true">'+String(y).slice(-2)+'</span><span aria-hidden="true">'+m+'月</span></b>';
+ /* v908: 年月は2026年を上・12月を下に積む（記録カレンダーの2026年12月と揃える。前後ボタンは縮んで切れない） */
+ const ymLabel='<b class="month-label" aria-label="'+y+'年'+m+'月"><span aria-hidden="true">'+y+'年</span><span aria-hidden="true">'+m+'月</span></b>';
  let h=compact?'<div class="cal-nav"><button type="button" class="cal-nav-btn" onclick="'+moveFn+'(-1)">◀ 前の月</button>'+ymLabel+'<button type="button" class="cal-nav-btn" onclick="'+moveFn+'(1)">次の月 ▶</button></div>':'<div class="btns align-center"><button type="button" class="btn" onclick="'+moveFn+'(-1)">◀ 前の月</button>'+ymLabel+'<button type="button" class="btn" onclick="'+moveFn+'(1)">次の月 ▶</button></div>';
  h+='<div class="cal">'+[...DOW].map((d,i)=>'<span class="dow '+(i===0?"sun":i===6?"sat":"")+'">'+d+"</span>").join("");
  for(let i=0;i<first.getDay();i++)h+="<span></span>";
