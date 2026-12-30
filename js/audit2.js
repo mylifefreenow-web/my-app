@@ -408,7 +408,9 @@ function auditCssCleanup(cssText,fullText){
  const lintBaseline={cssColor:89,important:31,inline:29,zIndex:42,fixedAbsolute:45};
  const lintRatchet=Object.keys(lintBaseline).filter(k=>full&&lintActual[k]!==lintBaseline[k])
   .map(k=>k+' 実数'+lintActual[k]+'／記録'+lintBaseline[k]+(lintActual[k]>lintBaseline[k]?'（増加）':'（減少・基準引き下げ漏れ）'));
- return {rules:rules.length,decls:rules.reduce((a,r)=>a+r.decls.length,0),
+ const __braceText=stripC(String(cssText||'')).replace(/"([^"\\]|\\.)*"|'([^'\\]|\\.)*'/g,'');
+ const syntaxDiff=Math.abs((__braceText.match(/\{/g)||[]).length-(__braceText.match(/\}/g)||[]).length);
+ return {syntaxDiff:syntaxDiff,rules:rules.length,decls:rules.reduce((a,r)=>a+r.decls.length,0),
   groups:sameStats.groups,extra:sameStats.extra,bodyGroups:bodyStats.groups,bodyExtra:bodyStats.extra,
   dead:dead,mergableSame:mergableSame,mergableBody:mergableBody,
   keepExtra:sameStats.extra-mergableSame,keepClassified:keepClassified,keepTags:keepTags,
@@ -501,12 +503,42 @@ function auditStaticCheck(text){
  const __cleanupMode=!!(__scope&&Array.isArray(__scope.areas)&&__scope.areas.includes("CSS整理"));
  const __abCount=cssCleanup.dead+cssCleanup.mergableSame+cssCleanup.mergableBody;
  cssCleanup.judgement={mode:__cleanupMode?"整理時":"通常",abSeverity:__cleanupMode?"FAIL":"参考（別枠）",dSeverity:"警告（参考・別枠）",lintApproval:"明示承認が必要",exclusionQuality:"理由あり・代替確認あり／見落としは未確認"};
+ const __lintApproval=__scope&&__scope.lintApproval;
+ const __lintApproved=!!(__lintApproval&&__lintApproval.approvedBy&&__lintApproval.reason&&__lintApproval.before&&__lintApproval.after&&Object.keys(cssCleanup.lintBaseline).every(k=>cssCleanup.lintActual[k]<=cssCleanup.lintBaseline[k]));
+ const __lintOver=Object.keys(cssCleanup.lintBaseline).filter(k=>cssCleanup.lintActual[k]>cssCleanup.lintBaseline[k]);
+ const __lintUnder=Object.keys(cssCleanup.lintBaseline).filter(k=>cssCleanup.lintActual[k]<cssCleanup.lintBaseline[k]);
+ const __levelDetails={6:[],5:[],4:[],3:[],2:[],1:[]};
+ if(cssCleanup.syntaxDiff)__levelDetails[6].push("括弧・構文不整合"+cssCleanup.syntaxDiff+"件");
+ if(cssCleanup.winnerDiff)__levelDetails[6].push("計算値差分"+cssCleanup.winnerDiff+"件");
+ if(cssCleanup.keepClassified+cssCleanup.unknown!==cssCleanup.keepExtra)__levelDetails[6].push("C/D仕分け合計不一致");
+ if(cssCleanup.bodyKeep+cssCleanup.bodyUnknown!==cssCleanup.bodyRemaining)__levelDetails[6].push("同一本文仕分け合計不一致");
+ if(Object.values(cssCleanup.zLayers).reduce((a,b)=>a+b,0)!==cssCleanup.lintActual.zIndex)__levelDetails[6].push("z階層合計不一致");
+ if(cssCleanup.inline.dynamic+cssCleanup.inline.generated+cssCleanup.inline.static+cssCleanup.inline.unknown!==cssCleanup.inline.total)__levelDetails[6].push("インライン分類合計不一致");
+ if(__lintUnder.length&&!__lintApproved)__levelDetails[6].push("承認なしLint基準変更（"+__lintUnder.join("・")+"）");
+ __lintOver.forEach(k=>__levelDetails[5].push("Lint上限超過 "+k+" "+cssCleanup.lintActual[k]+"/"+cssCleanup.lintBaseline[k]));
+ if(__cleanupMode&&__abCount)__levelDetails[5].push("整理完了ゲート A/B残存"+__abCount+"件");
+ if(cssCleanup.unknown||cssCleanup.bodyUnknown)__levelDetails[4].push("D警告 同一セレクタ"+cssCleanup.unknown+"件・同一本文"+cssCleanup.bodyUnknown+"件（"+Object.entries(cssCleanup.unknownTags).map(x=>x[0]+x[1]).join("・")+"／"+Object.entries(cssCleanup.bodyUnknownTags).map(x=>x[0]+x[1]).join("・")+"）");
+ if(cssCleanup.stacking.rules)__levelDetails[4].push("stacking文脈・z衝突疑い"+cssCleanup.stacking.rules+"規則");
+ if(cssCleanup.inline.static)__levelDetails[3].push("静的見た目候補インライン"+cssCleanup.inline.static+"件");
+ if(cssCleanup.color.tokenCandidates)__levelDetails[3].push("トークン化候補"+cssCleanup.color.tokenCandidates+"件");
+ if(cssCleanup.color.nearColorPairs)__levelDetails[3].push("近い色"+cssCleanup.color.nearColors+"色"+cssCleanup.color.nearColorPairs+"組");
+ if(__lintUnder.length&&__lintApproved)__levelDetails[3].push("Lint基準引き下げ候補（明示承認あり）");
+ __levelDetails[2].push("84状態の見落とし"+cssCleanup.blindSpots.length+"種（"+cssCleanup.blindSpots.join("・")+"）");
+ __levelDetails[2].push("未確認4層（実機表示タップ／実運用保存復元／Pages外部連携／長期環境差）");
+ __levelDetails[1].push("C競合証明 同一セレクタ"+cssCleanup.keepClassified+"件・同一本文"+cssCleanup.bodyKeep+"件");
+ __levelDetails[1].push("除外理由と数の記録（理由なし除外は不可）");
+ __levelDetails[1].push("差分サマリー 計算値差分"+cssCleanup.winnerDiff+"件・A"+cssCleanup.dead+"件・B"+(cssCleanup.mergableSame+cssCleanup.mergableBody)+"件");
+ cssCleanup.levels={counts:{6:__levelDetails[6].length,5:__levelDetails[5].length,4:__levelDetails[4].length,3:__levelDetails[3].length,2:__levelDetails[2].length,1:__levelDetails[1].length},details:__levelDetails};
+ cssCleanup.levelSummary="CSS監査レベル：Lv.6:"+cssCleanup.levels.counts[6]+" / Lv.5:"+cssCleanup.levels.counts[5]+"（通常モード）｜Lv.4:"+cssCleanup.levels.counts[4]+" / Lv.3:"+cssCleanup.levels.counts[3]+"（あとで・別枠）｜Lv.2:"+cssCleanup.levels.counts[2]+" / Lv.1:"+cssCleanup.levels.counts[1]+"（参考・別枠）";
+ cssCleanup.levelDetail="CSS監査レベル詳細: "+[6,5,4,3,2,1].map(lv=>"Lv."+lv+" "+(__levelDetails[lv].length?__levelDetails[lv].join("、"):"なし")).join("／");
  if(__abCount){
   const msg="CSS整理判定: A/B候補が残っている（A効いていない宣言"+cssCleanup.dead+"件・B統合可 同一セレクタ"+cssCleanup.mergableSame+"件／同一本文"+cssCleanup.mergableBody+"件）。証明できる分だけ統合すること";
   if(__cleanupMode)fails.push(msg+"（整理時FAIL）");else references.push(msg+"（通常は参考・別枠）");
  }
  if(cssCleanup.unknown||cssCleanup.bodyUnknown)
   references.push("CSS整理D警告（参考・別枠）: 同一セレクタD"+cssCleanup.unknown+"件（"+Object.entries(cssCleanup.unknownTags).map(x=>x[0]+x[1]).join("・")+"）・同一本文D"+cssCleanup.bodyUnknown+"件（"+Object.entries(cssCleanup.bodyUnknownTags).map(x=>x[0]+x[1]).join("・")+"）。自動削除せず合格にも含めない");
+ if(cssCleanup.syntaxDiff)
+  fails.push("CSS整理判定: 括弧・構文不整合"+cssCleanup.syntaxDiff+"件");
  if(cssCleanup.winnerDiff)
   fails.push("CSS整理判定: 整理模擬で計算値差分"+cssCleanup.winnerDiff+"件（"+cssCleanup.diffExamples.join(" / ")+"）");
  if(cssCleanup.keepClassified+cssCleanup.unknown!==cssCleanup.keepExtra)
@@ -518,8 +550,8 @@ function auditStaticCheck(text){
  if(cssCleanup.inline.dynamic+cssCleanup.inline.generated+cssCleanup.inline.static+cssCleanup.inline.unknown!==cssCleanup.inline.total)
   fails.push("CSS整理判定: インラインstyle分類の合計が実数と一致しない");
  if(cssCleanup.lintRatchet.length){
-  const __approval=__scope&&__scope.lintApproval;
-  const __approved=!!(__approval&&__approval.approvedBy&&__approval.reason&&__approval.before&&__approval.after&&Object.keys(cssCleanup.lintBaseline).every(k=>cssCleanup.lintActual[k]<=cssCleanup.lintBaseline[k]));
+  const __approval=__lintApproval;
+  const __approved=__lintApproved;
   const msg="CSS整理Lintラチェット: "+cssCleanup.lintRatchet.join("、")+"。増加は戻すこと。減少で記録基準を下げる時は明示承認（承認者・理由・前後値）が必要";
   if(__approved)references.push(msg+"（明示承認あり："+__approval.approvedBy+"／"+__approval.reason+"）");
   else fails.push(msg);
@@ -694,11 +726,13 @@ function auditStaticSummaryText(s){
  (s.cssCleanup?"CSS整理: 規則"+s.cssCleanup.rules+"件・同一セレクタ重複"+s.cssCleanup.groups+"種（余分"+s.cssCleanup.extra+"件）・同一本文"+s.cssCleanup.bodyGroups+"種（余分"+s.cssCleanup.bodyExtra+"件）／A消してよい"+s.cssCleanup.dead+"件（同名覆い"+s.cssCleanup.deadKinds.exact+"・省略形覆い"+s.cssCleanup.deadKinds.shorthandCover+"・省略形リセット覆い"+s.cssCleanup.deadKinds.resetCover+"）・Bまとめてよい"+(s.cssCleanup.mergableSame+s.cssCleanup.mergableBody)+"件（同一セレクタ"+s.cssCleanup.mergableSame+"／同一本文"+s.cssCleanup.mergableBody+"）／C残すべき"+s.cssCleanup.keepClassified+"件（"+Object.entries(s.cssCleanup.keepTags).map(x=>x[0]+x[1]).join("・")+"）・D分からない"+s.cssCleanup.unknown+"件（Dタグ "+Object.entries(s.cssCleanup.unknownTags).map(x=>x[0]+x[1]).join("・")+"、自動削除せず合格にも含めない）／同一本文の残り"+s.cssCleanup.bodyRemaining+"件（C競合証明"+s.cssCleanup.bodyKeep+"件・D"+s.cssCleanup.bodyUnknown+"件："+Object.entries(s.cssCleanup.bodyUnknownTags).map(x=>x[0]+x[1]).join("・")+"）／計算値差分"+s.cssCleanup.winnerDiff+"件（整理模擬前後のカスケード勝者照合）／84状態の見落とし: "+s.cssCleanup.blindSpots.join("・"):"CSS整理: 未実行"),
  (s.cssCleanup?"CSS整理Lint（静的範囲）: 直書きカラー"+s.cssCleanup.lintActual.cssColor+"/"+s.cssCleanup.lintBaseline.cssColor+"（ユニーク"+s.cssCleanup.color.unique+"色、定義"+s.cssCleanup.color.definition+"・使用"+s.cssCleanup.color.usage+"・未分類"+s.cssCleanup.color.unclassified+"、使用役割 背景"+s.cssCleanup.color.usageByCategory["背景"]+"／文字"+s.cssCleanup.color.usageByCategory["文字"]+"／枠"+s.cssCleanup.color.usageByCategory["枠"]+"／アクセント"+s.cssCleanup.color.usageByCategory["アクセント"]+"／影"+s.cssCleanup.color.usageByCategory["影"]+"／状態色"+s.cssCleanup.color.usageByCategory["状態色"]+"／その他"+s.cssCleanup.color.usageByCategory["その他"]+"、定義役割 背景"+s.cssCleanup.color.definitionRoles["背景"]+"／文字"+s.cssCleanup.color.definitionRoles["文字"]+"／枠"+s.cssCleanup.color.definitionRoles["枠"]+"／アクセント"+s.cssCleanup.color.definitionRoles["アクセント"]+"／状態色"+s.cssCleanup.color.definitionRoles["状態色"]+"／その他"+s.cssCleanup.color.definitionRoles["その他"]+"、既存変数と同値の使用"+s.cssCleanup.color.tokenCandidates+"件、近い色"+s.cssCleanup.color.nearColors+"色"+s.cssCleanup.color.nearColorPairs+"組） important指定"+s.cssCleanup.lintActual.important+"/"+s.cssCleanup.lintBaseline.important+" インラインstyle"+s.cssCleanup.lintActual.inline+"/"+s.cssCleanup.lintBaseline.inline+"（動的計算"+s.cssCleanup.inline.dynamic+"・全体生成"+s.cssCleanup.inline.generated+"・静的見た目候補"+s.cssCleanup.inline.static+"・判定不能"+s.cssCleanup.inline.unknown+"） z-index"+s.cssCleanup.lintActual.zIndex+"/"+s.cssCleanup.lintBaseline.zIndex+"（base "+s.cssCleanup.zLayers.base+"・sticky "+s.cssCleanup.zLayers.sticky+"・header "+s.cssCleanup.zLayers.header+"・dock "+s.cssCleanup.zLayers.dock+"・sheet "+s.cssCleanup.zLayers.sheet+"・toast "+s.cssCleanup.zLayers.toast+"・dialog "+s.cssCleanup.zLayers.dialog+"、stacking文脈候補"+s.cssCleanup.stacking.rules+"規則：isolation "+s.cssCleanup.stacking.isolation+"・transform "+s.cssCleanup.stacking.transform+"・opacity "+s.cssCleanup.stacking.opacity+"・filter "+s.cssCleanup.stacking.filter+"・fixed/sticky+z "+s.cssCleanup.stacking.positionZ+"・その他 "+s.cssCleanup.stacking.other+"） fixed/absolute"+s.cssCleanup.lintActual.fixedAbsolute+"/"+s.cssCleanup.lintBaseline.fixedAbsolute+"（増減どちらも記録基準の更新漏れとしてFAIL）":"CSS整理Lint: 未実行"),
  (s.cssCleanup?"CSS整理判定表示: "+s.cssCleanup.judgement.mode+"／A/Bは"+s.cssCleanup.judgement.abSeverity+"・Dは"+s.cssCleanup.judgement.dSeverity+"・Lint基準変更は"+s.cssCleanup.judgement.lintApproval:"CSS整理判定表示: 未実行"),
+ (s.cssCleanup&&s.cssCleanup.levelSummary?s.cssCleanup.levelSummary:"CSS監査レベル：未実行"),
+ (s.cssCleanup&&s.cssCleanup.levelDetail?s.cssCleanup.levelDetail:"CSS監査レベル詳細: 未実行"),
  (s.cssCleanup?"色サマリー: 合計"+s.cssCleanup.color.total+"件・ユニーク"+s.cssCleanup.color.unique+"色・定義"+s.cssCleanup.color.definition+"・使用"+s.cssCleanup.color.usage+"・未分類"+s.cssCleanup.color.unclassified+"・トークン化候補"+s.cssCleanup.color.tokenCandidates+"件・近い色"+s.cssCleanup.color.nearColors+"色"+s.cssCleanup.color.nearColorPairs+"組／zサマリー: z-index"+s.cssCleanup.lintActual.zIndex+"件（base "+s.cssCleanup.zLayers.base+"・sticky "+s.cssCleanup.zLayers.sticky+"・header "+s.cssCleanup.zLayers.header+"・dock "+s.cssCleanup.zLayers.dock+"・sheet "+s.cssCleanup.zLayers.sheet+"・toast "+s.cssCleanup.zLayers.toast+"・dialog "+s.cssCleanup.zLayers.dialog+"）・stacking文脈候補"+s.cssCleanup.stacking.rules+"規則":"色/zサマリー: 未実行"),
  (s.cssCleanup?"除外理由の質: 内容が増えた状態は理由あり・横はみ出しだけ代替確認／時刻で変わる要素は理由あり・時刻依存として除外／84状態の見落とし"+s.cssCleanup.blindSpots.length+"種は未確認として表示し差分0件に含めない／理由なし除外は不可":"除外理由の質: 未実行"),
  (s.cssCleanup?"合格条件8点: 対象特定／分類合計とDタグ／Lint承認と色zインライン合計／84状態差分0と除外理由／見落としと実機未確認明記／構文・テスト46・合成／最後の監査フル／読み戻しとZIP報告書証拠コピーボックス。削減数は条件にせず差分ゼロと証拠完全性で判定":"合格条件8点: 未実行"),
  (s.cssCleanup?"対象外・停止条件: 買い物メモ・smoke・保存形・暗号化・画面デザイン・色トークン実置換・z値変更・インラインクラス化は対象外。差分1件以上・監査FAIL・指紋理由なき変化・読み戻し不一致・本物データ変化・基準版移動で停止。迷ったらD化。実機前は手動バックアップ必須":"対象外・停止条件: 未実行"),
- (s.cssCleanup?"3層比較・主張範囲: 静的カスケード勝者／実ブラウザ84状態計算値と矩形／最後の自動監査フル。差分0件は固定84状態と除外範囲内だけの主張。D上限は同一セレクタ137・同一本文182、期限は次回CSS整理時まで。未確認4層は実機表示タップ／実運用保存復元／Pages外部連携／長期環境差で、合格に含めない。FAIL時は基準版へ戻す":"3層比較・主張範囲: 未実行"),
+ (s.cssCleanup?"3層比較・主張範囲: 静的カスケード勝者／実ブラウザ84状態計算値と矩形／最後の自動監査フル。差分0件は固定84状態と除外範囲内だけの主張。D上限は同一セレクタ138・同一本文182、期限は次回CSS整理時まで。未確認4層は実機表示タップ／実運用保存復元／Pages外部連携／長期環境差で、合格に含めない。FAIL時は基準版へ戻す":"3層比較・主張範囲: 未実行"),
  (s.references&&s.references.length?"参考（別枠）:\n"+s.references.join("\n"):"参考（別枠）: なし"),
  (s.fails.length?"FAIL:\n"+s.fails.join("\n"):"FAIL: なし"),
  (s.warnings.length?"警告:\n"+s.warnings.join("\n"):"警告: なし")].join("\n");
@@ -742,6 +776,8 @@ function auditGateJudge(parts){
 function auditLevelOf(text,gateStop){
  const t=String(text||"");
  if(gateStop||/公開停止|データ破損|お金.*FAIL|押せない|タップ判定|重なり|起動不可/.test(t))return 6;
+ if(/CSS整理判定: (括弧・構文不整合|整理模擬で計算値差分|C\/D仕分け|同一本文のB\/D境界|z階層の合計|インラインstyle分類の合計)|CSS整理Lintラチェット:.*減少/.test(t))return 6;
+ if(/CSS整理判定: A\/B候補.*整理時FAIL|CSS整理Lintラチェット:.*増加|静的Lint増加/.test(t))return 5;
  if(/実動作.*FAIL|画面崩れ|表示されていない|遷移先不一致|はみ出し/.test(t))return 5;
  if(/文字サイズ|主役が2つ|導線|出口|戻る|閉じる/.test(t))return 4;
  if(/コントラスト/.test(t))return 3;
