@@ -438,7 +438,7 @@ function auditProgressTick(){
 function auditProgressTimerStart(){auditProgressTimerStop();auditProgressTick();ui._auditTimer=setInterval(auditProgressTick,250)}
 async function autoAuditCombined(){/* 実動作（お金＋その他）→機械チェック→静的検査。既知: 長時間実行後の自動コピーは権限切れで失敗することがある。再コピーボタンで回収する */
  if(ui._auditRunning){toast("自動監査を実行中です");return}
- ui._auditRunning=true;ui.__auditDiffHash=null;let _prevMs=null;try{const _v=Number(localStorage.getItem(KEY+"-audit-duration-prev"));if(_v>0)_prevMs=_v}catch(e){}
+ ui._auditRunning=true;ui.__auditDiffHash=null;let _prevMs=null;try{const _ev0=auditEvidenceRead().runs[0];if(_ev0&&_ev0.durationMs>0)_prevMs=_ev0.durationMs;else{const _v=Number(localStorage.getItem(KEY+"-audit-duration-prev"));if(_v>0)_prevMs=_v}}catch(e){}
  try{await auditWithTimeout(dualSaveQueue,8000,"二重保存")}catch(e){} /* v927: 二重保存が返らない場合も監査開始を止めない（開始時ハッシュ照合で守る） */ /* 監査前に積まれた二重保存を先に流し、開始時点の実状態を固定する */
  const _storageHashAtAuditStart=auditStorageHash();
  const _idbHashAtAuditStart=await auditIdbDataHash();
@@ -503,14 +503,14 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
  ui.auditGate=gate;const _levels=auditLevelItems({money:money,real:real,mech:mech,staticCheck:staticCheck,flow:flow,real200:real200,regression:regression,focus:focus},gate);ui.auditLevels=_levels;
  const _failTotal=(money?money.fail:0)+(real?real.fail:0)+(mech?mech.fails.length:0)+(staticCheck?staticCheck.fails.length:0)+(flow?flow.fail:0)+(real200?real200.fail:0)+(regression?regression.fail:0)+(focus?focus.fail:0);
  const _warnTotal=(mech?mech.warns.length:0)+(staticCheck?staticCheck.warnings.length:0);const _noteTotal=(mech&&mech.notes?mech.notes.length:0);
- let _prev=null;try{_prev=JSON.parse(localStorage.getItem(KEY+"-audit-summary-prev")||"null")}catch(e){}
+ let _prev=null;try{const _evPrev=auditEvidenceRead().runs[0];if(_evPrev&&typeof _evPrev.fail==="number")_prev={fail:_evPrev.fail,at:_evPrev.at,version:_evPrev.version};else _prev=JSON.parse(localStorage.getItem(KEY+"-audit-summary-prev")||"null")}catch(e){}
  ui.auditSummary={at:new Date().toLocaleString('ja-JP'),version:APP_VERSION,verdict:gate.verdict,fail:_failTotal,warn:_warnTotal,note:_noteTotal,prevFail:(_prev&&typeof _prev.fail==="number")?_prev.fail:null,diff:(_prev&&typeof _prev.fail==="number")?_failTotal-_prev.fail:null,chars:0,lines:summary.map(t=>({kind:(/FAIL[1-9]|失敗/.test(t)?"fail":(/警告[1-9]/.test(t)?"warn":"pass")),text:t})).concat(gate.warnings.map(t=>({kind:"warn",text:t})))};
  try{localStorage.setItem(KEY+"-audit-summary-prev",JSON.stringify({fail:_failTotal,at:ui.auditSummary.at,version:APP_VERSION}))}catch(e){}
  try{localStorage.setItem(KEY+"-audit-duration-prev",String(Math.max(1,Date.now()-_auditStartedAt)))}catch(e){}
  auditProgressTimerStop();
  ui._auditProgress=null;
  ui._auditRunning=false;
- const __fpNow=auditCriteriaFingerprint();let __fpPrev=null;try{__fpPrev=localStorage.getItem(KEY+"-audit-criteria-fingerprint")}catch(e){}
+ const __fpNow=auditCriteriaFingerprint();let __fpPrev=null;try{const _evFp=auditEvidenceRead().runs[0];__fpPrev=(_evFp&&_evFp.fingerprint&&_evFp.fingerprint!=="不明")?_evFp.fingerprint:localStorage.getItem(KEY+"-audit-criteria-fingerprint")}catch(e){}
  const __fpChanged=__fpPrev&&__fpPrev!==__fpNow;
  try{localStorage.setItem(KEY+"-audit-criteria-fingerprint",__fpNow)}catch(e){}
  /* v896: 監査終了後の別処理で KEY-audit-state へ記録（監査中は書かない。回帰3対象は本体KEYのみで監査メタは対象外） */
@@ -536,6 +536,7 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
    +(_cb.notices.length?"\n"+_cb.notices.join("\n"):"")
    +"\n棚卸し・黄信号・赤信号："+(_auditState.notices.length?"\n"+_auditState.notices.join("\n"):"なし")
    +"\nサンプル1件："+JSON.stringify(_auditState.sample));
+  sections[sections.length-1]+="\n証拠保存：監査室「監査証拠」へ直近10件を1か所に保存（正本は監査証拠キー、旧キーは互換ミラー。全文は直近3回まで）";
   summary.push("10 監査状態：記録済み"+(_auditState.notices.length?" 通知"+_auditState.notices.length+"件":"")+(_cb.notices.length?" 越境要確認"+_cb.notices.length+"件":""));
  }catch(e){sections.push("[10 監査状態（KEY-audit-state）]\n記録失敗："+(e&&e.message?e.message:e))}
  const head=["自動監査結果",
@@ -553,6 +554,25 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
  const __base=head+"\n\n"+sections.join("\n\n");let __len=__base.length;while(true){const __t=__base.replace("__LEN__",String(__len));if(__t.length===__len){__lastAuditText=__t;break}__len=__t.length}
  if(ui.auditSummary)ui.auditSummary.chars=__lastAuditText.length;
  try{localStorage.setItem(KEY+"-audit-last-text",__lastAuditText)}catch(e){}
+ /* v929: 監査証拠の一元管理（遮断解除後の別処理。失敗しても結果全文と旧キーは残る） */
+ let _evSaved=null;
+ try{const _cb2=(_auditState&&_auditState.crossBoundary)||{};
+  _evSaved=auditEvidenceRecord({at:new Date().toLocaleString('ja-JP'),atIso:new Date().toISOString(),version:APP_VERSION,
+   fetchedVersion:fetched?(fetched.fetchedVersion||"不明"):"取得失敗",fingerprint:__fpNow,sha:sha,
+   lines:fetched?fetched.lines:null,bytes:byteSize,gate:gate.verdict,stopReasons:gate.stopReasons,warnings:gate.warnings,
+   fail:_failTotal,warn:_warnTotal,note:_noteTotal,durationMs:Math.max(1,Date.now()-_auditStartedAt),
+   counts:{money:money?{pass:money.pass,fail:money.fail}:null,real:real?{pass:real.pass,fail:real.fail}:null,
+    mech:mech?{screens:mech.uniq,checked:mech.checked,fail:mech.fails.length,warn:mech.warns.length}:null,
+    static:staticCheck?{fail:staticCheck.fails.length,warn:staticCheck.warnings.length}:null,
+    flow:flow?{pass:flow.pass,fail:flow.fail}:null,real200:real200?{pass:real200.pass,fail:real200.fail}:null,
+    focus:focus?{pass:focus.pass,fail:focus.fail}:null,regression:regression?{pass:regression.pass,fail:regression.fail}:null},
+   seedLocal:__seedLocalOk,seedIdb:__seedIdbReadable?__seedIdbOk:null,
+   crossStatus:_cb2.status||"不明",crossNotices:(_cb2.notices||[]).length,
+   changedFiles:_auditState?_auditState.changedFiles:[],
+   unverified:[].concat(__seedIdbReadable?[]:["IndexedDBのseed上書き監視（読取不可）"],fetchError?["本体取得（"+fetchError+"）"]:[],["実機の見た目・タップ感","保存→再読み込み→復元（実機）","暗号化・実機残存・ブラウザ10種・クラウド中身の実機分"]),
+   textChars:__lastAuditText.length,textHash:auditDataHash(__lastAuditText),text:__lastAuditText});
+ }catch(e){_evSaved={ok:false}}
+ if(ui.auditSummary)ui.auditSummary.evidenceSaved=_evSaved;
  let copied=false;try{await auditWithTimeout(navigator.clipboard.writeText(__lastAuditText),3000,"結果コピー");copied=true}catch(e){} /* v927: コピーが返らず仕上げで止まる防止 */
  alert("自動監査結果\n公開前ゲート："+gate.verdict+(gate.stopReasons.length?"\n停止理由: "+gate.stopReasons.join("\n"):"")+"\n"+summary.join("\n")+"\n全文"+__lastAuditText.length+"文字は"+(copied?"コピー済みです":"監査室の「結果コピー」でコピーできます"));
  go('audit');

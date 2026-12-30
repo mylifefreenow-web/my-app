@@ -4,7 +4,7 @@ const SWIPE_W=164;
    天気機能を使う場合のみ、設定した都道府県・市区町村を外部の天気サービス（Open-Meteo）へ送る。 */
 const KEY="mylife-rebuild-v1";
 /* 保存キー正本（値は従来と完全一致・移行なし） */
-const STORAGE_KEYS=Object.freeze({main:KEY,linkKey:"mylife-link-key",notifyKey:"mylife-notify-key",tapLog:"mylife-taplog",arrangeLab:"mylife-arrange-lab",cloudBackupError:"mylife-cloud-backup-error",beforeUpdate:KEY+"-before-update",beforeRestore:KEY+"-before-restore",auditPrevSource:KEY+"-audit-prev-source",auditState:KEY+"-audit-state",quarantine:KEY+"-quarantine",backupGenerations:KEY+"-backup-generations"});
+const STORAGE_KEYS=Object.freeze({main:KEY,linkKey:"mylife-link-key",notifyKey:"mylife-notify-key",tapLog:"mylife-taplog",arrangeLab:"mylife-arrange-lab",cloudBackupError:"mylife-cloud-backup-error",beforeUpdate:KEY+"-before-update",beforeRestore:KEY+"-before-restore",auditPrevSource:KEY+"-audit-prev-source",auditState:KEY+"-audit-state",auditEvidence:KEY+"-audit-evidence",quarantine:KEY+"-quarantine",backupGenerations:KEY+"-backup-generations"});
 /* データ形式の版。アプリの版とは分けて管理し、通常データとバックアップの両方に記録する。
    復元時はこの値が無くても（旧バックアップ）そのまま読み込める。 */
 const DATA_SCHEMA_VERSION=6;

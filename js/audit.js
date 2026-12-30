@@ -11,6 +11,7 @@ function auditHTML(){
  +(ui.auditGate?('<p>公開前ゲート：<b>'+esc(ui.auditGate.verdict)+'</b>'+(ui.auditGate.stopReasons.length?' 停止理由：'+esc(ui.auditGate.stopReasons.join(' / ')):'')+(ui.auditGate.warnings.length?' 警告'+ui.auditGate.warnings.length+'件':'')+'</p>'):'')
  +(ui.auditLevels?('<h3 class="h3">今すぐ直す '+(ui.auditLevels.filter(x=>x.lv>=5).length)+'件／後回しでいい '+(ui.auditLevels.filter(x=>x.lv<=3).length)+'件</h3>'+ui.auditLevels.slice(0,5).map(x=>'<p class="audit-line"><span class="lv-badge lv'+x.lv+'">Lv.'+x.lv+'</span> '+esc(x.text)+'<br><small>'+esc(x.fix)+'</small></p>').join('')):'')+(_sum?('<h3 class="h3">結果の要約（コピー前）</h3><p>'+esc(_sum.at)+'／'+esc(_sum.version)+'／全文'+_sum.chars+'文字</p><p>FAIL合計'+_sum.fail+'件／警告'+_sum.warn+'件／注記'+(_sum.note||0)+'件／前回との差分：'+(_sum.prevFail==null?'前回なし':('FAIL '+_sum.prevFail+'→'+_sum.fail+'（'+(_sum.diff>0?'+':'')+_sum.diff+'）'))+'</p><div><button type="button" class="btn u-mt8" '+_dis+' onclick="auditFilterSet(\'all\')">全部</button> <button type="button" class="btn u-mt8" '+_dis+' onclick="auditFilterSet(\'fail\')">FAILのみ</button></div>'+_sum.lines.filter(x=>_flt!=='fail'||x.kind==='fail').map(x=>'<p class="audit-line '+x.kind+'">'+(x.kind==='fail'?'FAIL ':x.kind==='warn'?'警告 ':'合格 ')+esc(x.text)+'</p>').join('')+(_flt==='fail'&&!_sum.lines.some(x=>x.kind==='fail')?'<p class="audit-line pass">FAILはありません</p>':'')):'')
  +'<button type="button" class="btn full u-mt8" '+_dis+' onclick="copyLastAudit()">結果コピー</button></div>';
+ h+=auditEvidenceHTML();
  h+='<details class="acc"><summary>ルール・監査条件の一覧（畳んであります）</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyAll()">詳しい検査をコピーしてモコに投げる</button>'+AUDIT_ADVICE_CATS.map(c=>'<details class="acc"><summary>'+esc(c)+'</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\''+c+'\')">'+esc(c)+'をコピー</button><ul>'+auditAdviceItems(r).filter(x=>x.cat===c).map(x=>'<li>'+esc(x.text)+'</li>').join('')+'</ul></div></details>').join('')+'</div></details>';
  h+='<details class="acc"><summary>監査室の取説</summary><div class="inner"><ol><li>自動監査フル開始を押す</li><li>公開前ゲート判定を見る</li><li>結果コピーしてモコに投げる</li></ol></div></details>';
  return h;
@@ -103,7 +104,7 @@ function auditStorageGuardEnd(flushMeta){
  const g=__auditStorageGuard;__auditStorageGuard=null;window.__AUDIT_STORAGE_BLOCK=false;
  try{Object.defineProperty(window,"localStorage",{configurable:true,value:g.realLocal})}catch(e){}
  try{Object.defineProperty(window,"sessionStorage",{configurable:true,value:g.realSession})}catch(e){}
- if(flushMeta){const meta=[KEY+"-audit-prev",KEY+"-audit-history",KEY+"-audit-summary-prev",KEY+"-audit-duration-prev",KEY+"-audit-criteria-fingerprint",KEY+"-audit-last-text"];
+ if(flushMeta){const meta=[KEY+"-audit-prev",KEY+"-audit-history",KEY+"-audit-summary-prev",KEY+"-audit-duration-prev",KEY+"-audit-criteria-fingerprint",KEY+"-audit-last-text",STORAGE_KEYS.auditEvidence];
   for(const k of meta)try{if(g.localMap.has(k))g.realLocal.setItem(k,g.localMap.get(k))}catch(e){}
   try{if(!g.localMap.has(STORAGE_KEYS.auditPrevSource))g.realLocal.removeItem(STORAGE_KEYS.auditPrevSource)}catch(e){}}
 }
@@ -234,6 +235,76 @@ function auditCrossBoundary(changedFiles,version,hasPrev){
  detail.status=detail.notices.length?("要確認通知"+detail.notices.length+"件（公開停止ではない）"):"越境なし";
  return detail;
 }
+
+/* v929 監査証拠の一元管理: 散らばっていた監査結果メタ（全文・前回FAIL・所要時間・指紋・
+   監査状態の要約）を STORAGE_KEYS.auditEvidence 1キーへ集約し、直近10回を正本として残す。
+   全文は直近3回だけ保持し、それ以前は要約・文字数・照合番号だけ残す（容量対策）。
+   旧キー（-audit-last-text等）は互換ミラーとして書き続け、読みは証拠を優先する。
+   記録に本物の記録・パスワード・連絡先・鍵は入れない（版・日時・合否・件数・hashのみ＋監査結果全文）。
+   監査中は書かず、終了後（遮断解除後）に別処理で記録する。保存失敗でも監査結果は消さない。 */
+function auditEvidenceRead(){
+ try{const o=JSON.parse(localStorage.getItem(STORAGE_KEYS.auditEvidence)||"null");
+  if(o&&Array.isArray(o.runs))return {schema:1,runs:o.runs.filter(x=>x&&typeof x==="object")};
+ }catch(e){}
+ /* 旧記録からの引き継ぎ（読むだけ・書き換えない） */
+ try{const t=localStorage.getItem(KEY+"-audit-last-text")||"";
+  if(t){let prev=null;try{prev=JSON.parse(localStorage.getItem(KEY+"-audit-summary-prev")||"null")}catch(e){}
+   const vm=t.match(/バージョン（実行中）：(v[0-9.]+)/),sm=t.match(/SHA256：([0-9a-f]{16,})/),fm=t.match(/監査基準指紋：([0-9a-f]+-\d+)/),dm=t.match(/検査日時：([^\n]+)/);
+   return {schema:1,runs:[{legacy:true,at:dm?dm[1]:"日時不明（旧記録）",version:vm?vm[1]:(prev?prev.version:"不明"),fetchedVersion:"不明（旧記録）",fingerprint:fm?fm[1]:"不明",sha:sm?sm[1]:"不明",gate:/公開前ゲート：公開可/.test(t)?"公開可":(/公開前ゲート：公開停止/.test(t)?"公開停止":"不明"),fail:prev&&typeof prev.fail==="number"?prev.fail:null,warn:null,note:null,counts:{},seedLocal:null,seedIdb:null,crossStatus:"不明（旧記録）",changedFiles:[],unverified:["旧記録からの引き継ぎのため内訳は未確認"],textChars:t.length,textHash:auditDataHash(t),text:t}]};
+  }}catch(e){}
+ return {schema:1,runs:[]};
+}
+function auditEvidenceRecord(run){
+ const ev=auditEvidenceRead();
+ const runs=[run].concat(ev.runs.filter(x=>!x.legacy)).slice(0,10);
+ runs.forEach((x,i)=>{if(i>=3&&x.text){x.text="";x.textDropped=true}});
+ const tryWrite=list=>{try{localStorage.setItem(STORAGE_KEYS.auditEvidence,JSON.stringify({schema:1,updatedAt:run.atIso||"",runs:list}));return true}catch(e){return false}};
+ if(tryWrite(runs))return {ok:true,kept:runs.length,textKept:runs.filter(x=>x.text).length};
+ /* 容量不足: 全文を最新1回だけにして再試行、それでも駄目なら直近5回の要約だけ */
+ const slim=runs.map((x,i)=>i===0?x:Object.assign({},x,{text:"",textDropped:true}));
+ if(tryWrite(slim))return {ok:true,kept:slim.length,textKept:1,slimmed:true};
+ const mini=slim.slice(0,5).map(x=>Object.assign({},x,{text:"",textDropped:true}));
+ if(tryWrite(mini))return {ok:true,kept:mini.length,textKept:0,slimmed:true};
+ return {ok:false,kept:0,textKept:0};
+}
+function auditEvidenceSummaryLine(x){
+ const c=x.counts||{};
+ const part=(label,v)=>v?label+" "+(v.pass!=null?"合格"+v.pass+" ":"")+"FAIL"+v.fail:"";
+ const parts=[part("お金",c.money),part("その他",c.real),c.mech?("機械"+c.mech.screens+"画面 FAIL"+c.mech.fail):"",part("流れ・保管庫",c.flow),part("現実",c.real200),part("重点",c.focus),part("回帰",c.regression)].filter(Boolean).join("／");
+ return "版 "+x.version+"／SHA256 "+x.sha+"／指紋 "+x.fingerprint+"／"+x.at+"／公開前ゲート "+x.gate
+  +"／FAIL合計 "+(x.fail==null?"不明":x.fail+"件")+"・警告 "+(x.warn==null?"不明":x.warn+"件")
+  +(parts?"／"+parts:"")+"／seed上書き監視 本体"+(x.seedLocal==null?"未確認":x.seedLocal?"一致":"不一致")+"・IndexedDB"+(x.seedIdb==null?"未確認":x.seedIdb?"一致":"不一致")
+  +"／越境 "+(x.crossStatus||"不明")+"／全文"+x.textChars+"文字（照合 "+x.textHash+(x.text?"・全文保持":"・全文は容量対策で要約のみ")+"）"
+  +"／未確認："+((x.unverified&&x.unverified.length)?x.unverified.join("、"):"なし");
+}
+async function auditEvidenceCopy(i){
+ const x=auditEvidenceRead().runs[i];if(!x){alert("その回の監査証拠がありません");return}
+ const t=x.text?x.text:("自動監査結果（要約のみ・全文は容量対策で保持していません）\n"+auditEvidenceSummaryLine(x));
+ try{await navigator.clipboard.writeText(t);toast("監査証拠をコピーしました（"+t.length+"文字）",{ms:500,force:true})}
+ catch(e){alert("コピーできませんでした（"+t.length+"文字）")}
+}
+async function auditEvidenceCopyAll(){
+ const runs=auditEvidenceRead().runs;
+ if(!runs.length){alert("まだ監査証拠がありません");return}
+ const t="監査証拠（直近"+runs.length+"件・新しい順）\n"+runs.map((x,i)=>(i+1)+". "+auditEvidenceSummaryLine(x)).join("\n");
+ try{await navigator.clipboard.writeText(t);toast("監査証拠の要約をコピーしました（"+t.length+"文字）",{ms:500,force:true})}
+ catch(e){alert("コピーできませんでした（"+t.length+"文字）")}
+}
+function auditEvidenceHTML(){
+ const runs=auditEvidenceRead().runs;
+ let h='<div class="card"><h2 class="h2">監査証拠（直近10件）</h2>'
+  +'<p class="muted">自動監査の結果を1か所に残します。全文は直近3回まで、それ以前は要約と照合番号だけ残ります</p>';
+ if(!runs.length)return h+'<p class="muted">まだ証拠がありません（未実施）。自動監査フルを実行するとここに残ります</p></div>';
+ h+=runs.map((x,i)=>'<p class="audit-line '+(x.fail?"fail":"pass")+'">'+esc(x.at)+'／'+esc(x.version)+'／公開前ゲート '+esc(x.gate)
+  +'／FAIL '+(x.fail==null?"不明":x.fail+"件")+'・警告 '+(x.warn==null?"不明":x.warn+"件")
+  +'<br><small>指紋 '+esc(x.fingerprint)+'／SHA256 '+esc(String(x.sha).slice(0,12))+'…／全文'+x.textChars+'文字'+(x.text?"（全文保持）":"（要約のみ）")
+  +'／seed本体'+(x.seedLocal==null?"未確認":x.seedLocal?"一致":"不一致")+'・IndexedDB'+(x.seedIdb==null?"未確認":x.seedIdb?"一致":"不一致")
+  +(x.legacy?"／旧記録からの引き継ぎ":"")+'</small></p>'
+  +'<button type="button" class="btn full u-mt8" onclick="auditEvidenceCopy('+i+')">'+esc(x.version)+' の結果をコピー</button>').join("");
+ h+='<button type="button" class="btn full u-mt8" onclick="auditEvidenceCopyAll()">全件の要約をコピー</button></div>';
+ return h;
+}
+
 function auditStateRead(){try{const o=JSON.parse(localStorage.getItem(STORAGE_KEYS.auditState)||"null");return o&&typeof o==="object"?o:null}catch(e){return null}}
 function auditStateRecord(input){
  const prev=auditStateRead()||{schema:1,items:{},history:[]};
@@ -2584,6 +2655,16 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['未検証で控えを上書きしない維持',String(stashGuarded).includes('未検証データで正常な控えを上書きしない')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v928Checks)if(!__ok)fails.push('更新ボタン v928判定: '+__n+' が揃っていない作り');
+  /* v929判定: 監査証拠の一元管理（正本1キー・直近10件・入口と中身・旧記録引き継ぎ） */
+  const __v929Checks=[
+   ['証拠の正本キー',STORAGE_KEYS.auditEvidence===KEY+"-audit-evidence"&&typeof auditEvidenceRecord==="function"&&String(auditEvidenceRecord).includes('slice(0,10)')],
+   ['全文は直近3回まで',String(auditEvidenceRecord).includes('i>=3')&&String(auditEvidenceRecord).includes('textDropped')],
+   ['監査室の入口と中身',String(auditHTML).includes('auditEvidenceHTML()')&&String(auditEvidenceHTML).includes('監査証拠（直近10件）')&&String(auditEvidenceHTML).includes('全件の要約をコピー')],
+   ['旧記録からの引き継ぎ',String(auditEvidenceRead).includes('旧記録からの引き継ぎ')&&String(auditEvidenceRead).includes('-audit-last-text')],
+   ['終了後に証拠を記録',String(autoAuditCombined).includes('auditEvidenceRecord(')&&String(autoAuditCombined).includes('seedLocal:__seedLocalOk')],
+   ['前回比較は証拠優先',String(autoAuditCombined).includes('auditEvidenceRead().runs[0]')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v929Checks)if(!__ok)fails.push('監査証拠 v929判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
