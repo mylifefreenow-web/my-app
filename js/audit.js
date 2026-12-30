@@ -2665,6 +2665,13 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['前回比較は証拠優先',String(autoAuditCombined).includes('auditEvidenceRead().runs[0]')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v929Checks)if(!__ok)fails.push('監査証拠 v929判定: '+__n+' が揃っていない作り');
+  /* v930判定: 5分類集計の例外は文字列検索でなく実際の例外リスト件数 */
+  const __v930Checks=[
+   ['例外は実リスト件数',String(autoAuditCombined).includes('例外 "+AUDIT_CANON.exceptions.length+"件')],
+   ['注記の文字列検索なし',!String(autoAuditCombined).includes('...(mech.notes||[])].filter')],
+   ['例外リストは正本参照',Array.isArray(AUDIT_CANON.exceptions)],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v930Checks)if(!__ok)fails.push('例外集計 v930判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
