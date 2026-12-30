@@ -68,7 +68,6 @@ function weightCardHTML(){
   +weightChart()+weightListHTML(14)+"</div></details></div>";
 }
 /* ---------- v10.30.0: HOMEウィジェット＋4列アプリアイコン ---------- */
-const HOME_WIDGET_LAYOUT={now:"wide",water:"wide"};
 const HOME_WIDGETS=[["datetime","日付・時刻"],["morning","朝の確認"],["weather","天気"],["now","NOW"],["water","水"],["progress","今日の進み具合"]];
 const HOME_APPS=[["schedule","📅","予定","#ffe1e1"],["meal","🍚","食事","#ffe4cf"],["exercise","🏃","運動","#dff3e6"],
  ["memo","📝","メモ","#fff0c2"],["trend","✨","傾向と対策","#e6defc"],["finance","👛","お金","#dbeafe"],
@@ -136,9 +135,6 @@ function toggleHomeLayoutItem(kind,id,el){
  if(nd&&keepScroll!==null)nd.scrollTop=keepScroll;
  if(window.scrollTo)window.scrollTo(0,keepY);
 }
-const HOME_APP_GROUPS=[["計画・記録",["schedule","meal","exercise","memo","trend"]],
- ["暮らし",["finance","budget","hesokuri","contacts"]],
- ["管理・その他",["settings"]]];
 function homeWidgetHTML(id){
  if(id==="datetime"){
   

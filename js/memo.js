@@ -1453,7 +1453,6 @@ function memoHTML(){
  const q=(ui.mmQ||"").trim().toLowerCase();
  const exactTag=ui.mmTag||(q.startsWith("#")&&q.length>1?(ui.mmQ||"").trim().slice(1):"");
  const alive=mmNotes().filter(x=>!x.deletedAt);
- const byUpd=(a,b)=>(b.updatedAt||0)-(a.updatedAt||0);
  let h='',head='';
  if(exactTag){
   const hits=mmSortNotes(alive.filter(x=>(x.tags||[]).includes(exactTag)));

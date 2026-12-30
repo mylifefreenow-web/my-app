@@ -3,7 +3,7 @@ function auditAdviceItems(r){
  const a=[];const add=(cat,text)=>a.push({cat:cat,text:text});
  const __rules50=["ルール1 読む文字は16px以上。フォントはシステムフォント（-apple-system）に統一し、太さは本文400・強調600・タイトル700だけ（800/900/bold混在禁止）","ルール2 タップ領域は44×44px以上","ルール3 余白16px基準、カード角丸10〜16px","ルール4 背景は薄グレー、カードは白、区切り線は細く薄く","ルール5 青は文字・アイコンの色。大きな塗りつぶしにしない","ルール6 赤は削除・警告だけ、緑はトグルだけ","ルール7 シートは全画面・背景不透明・タイトル中央太字。出口は左上に統一（戻る系「‹ 戻る」、閉じる系「閉じる」か「✕ 閉じる」、キャンセルは「キャンセル」）。保存等の主役は右上、✕は右上のみ","ルール8 ボタンは共通クラスだけ。1画面に主役1つ","ルール9 アイコンは単色バッジ＋白記号、線の太さを揃える","ルール10 下ドック固定、コンテンツが隠れない余白","ルール11 夜モードでも同じ階層で読める（コントラスト4.5以上）","ルール12 入力欄はラベルと値、プレースホルダで説明しない","ルール13 選択は1画面1つ。戻るは左上「‹ 戻る」に統一し、文言も揃える。ドックは下固定","ルール14 削除確認は短く1行、取り消し3秒","ルール15 空画面は「何もない」と次の行動だけ","ルール16 保存・読み込み中は小さく示す、画面全体を止めない","ルール17 数字は等幅、金額は右揃え・カンマ区切り","ルール18 日付・時刻はiPhone形式に寄せる","ルール19 アニメーションは短く、意味のある動きだけ","ルール20 バッジ・通知は必要なものだけ","ルール21 設定は一覧形式、トグル右端、矢印は遷移行だけ","ルール22 記録を消さない。削除は取り消せる","ルール23 保存結果を知らせる。失敗は成功に見せない（完了1秒）","ルール24 お金は残高不足で登録しない、二重登録しない","ルール25 バックアップと復元で件数・金額が一致する","ルール26 更新しても記録が消えない","ルール27 同じ処理は入口が違っても同じ結果","ルール28 空欄・長文・引用符・絵文字でも壊れない","ルール29 確認していないことを完了と言わない。未確認と書く","ルール30 ルールを増やす前に、監査で判定できるか決める","ルール31〜50 予備（空欄）。上限50、超えたら足す前に1つ消すか統合する"];__rules50.forEach(x=>add("ルール",x));
  /* 見た目・UI: 判定済みは機械チェック111画面・静的検査で判定している分 */
- add("見た目・UI","判定済み（機械111画面）：コントラスト通常4.5／大きな文字3、タップ44px、文字16px、太さ400・600・700、フォント統一");
+ add("見た目・UI","判定済み（機械"+AUDIT_CRITERIA.counts.mechScreens+"画面）：コントラスト通常4.5／大きな文字3、タップ44px、文字16px、太さ400・600・700、フォント統一");
  add("見た目・UI","判定済み：出口は左上・文言統一、タイトルとボタンの重なり、横はみ出し、改行切れ・半端な改行、丸ボタンの縦横比");
  add("見た目・UI","判定済み：夜モードと文字大（全27画面＋ドックタブ）、ヘッダーはタイトル行＋カプセル1段、ドック・固定要素の被り、シート背景不透明・角丸・掴みバー・タイトル中央太字");
  add("見た目・UI","判定済み（共通スタイル）：背景薄グレー・カード白・枠線原則なし、主ボタンは薄グレー＋青文字、赤は削除・警告のみ、緑はトグルのみ、カード角丸16px、区切り線1px字下げ、トースト黒ピル完了1秒／取り消し3秒");
@@ -158,6 +158,25 @@ function auditStaticCheck(text){
  for(const k of Object.keys(lint)){
   if(lint[k]>AUDIT_LINT_BASELINE[k])fails.push("静的Lint増加: "+lintLabels[k]+" "+lint[k]+"件（基準"+AUDIT_LINT_BASELINE[k]+"、+"+(lint[k]-AUDIT_LINT_BASELINE[k])+"）");
  }
+ /* v904 再発防止（既存ルールの範囲・3点のみ）:
+    1 Lint基準の直書き検知 2 表示と実数のズレ検知 3 seed上書き監視の仕組みが残っているか。
+    版判定のピン留め（AUDIT_CRITERIA.lint.*と数値の比較）は独立照合として対象外。
+    履歴文（js/history.js）は過去記録のため対象外。 */
+ const __segOf=name=>{const m=text.match(new RegExp("/\\* "+name.replace(/[./]/g,"\\$&")+" \\*/\\n([\\s\\S]*?)(?=\\n/\\* (?:css|js)/|$)"));return m?m[1]:""};
+ const __auditSeg=__segOf("js/audit.js")+"\n"+__segOf("js/audit2.js");
+ const __lintHard=[/(直書きカラー上限|important上限|インラインstyle上限|Lint上限)\d/,/基準\d+\/\d+\/\d+/,/\b(z|fx)>\d+/,/(cssColor|zIndex|fixedAbsolute)>\d+/]
+  .filter(re=>re.test(__auditSeg));
+ if(__lintHard.length)fails.push("Lint基準の直書きが監査コードに残っている（正本AUDIT_LINT_BASELINE参照へ寄せること）: "+__lintHard.length+"種");
+ const __jsRefs=(text.match(/src="js\/[^"]+"/g)||[]).length;
+ const __cssRefs=(text.match(/href="css\/[^"]+"/g)||[]).length;
+ const __dispJs=__auditSeg.match(/js(\d+)ファイル/);
+ const __dispCss=__auditSeg.match(/css(\d+)・/);
+ if(!__dispJs||Number(__dispJs[1])!==__jsRefs||!__dispCss||Number(__dispCss[1])!==__cssRefs)
+  fails.push("監査室表示のファイル数が実数と違う: 表示 css"+(__dispCss?__dispCss[1]:"?")+"・js"+(__dispJs?__dispJs[1]:"?")+"ファイル／実数 css"+__cssRefs+"・js"+__jsRefs+"ファイル");
+ if(!__auditSeg.includes("直書きカラー上限'+AUDIT_LINT_BASELINE.cssColor")||!__auditSeg.includes("important上限'+AUDIT_LINT_BASELINE.important")||!__auditSeg.includes("インラインstyle上限'+AUDIT_LINT_BASELINE.inline"))
+  fails.push("監査室表示のLint上限が正本参照でない（表示と基準のズレ防止）");
+ if(!text.includes("auditStorageGuardStart")||!text.includes("__AUDIT_STORAGE_BLOCK")||!text.includes("回帰3 監査実行で本物の保存データを書き換えない")||!text.includes("auditIdbDataHash")||!text.includes("seed上書き監視"))
+  fails.push("seed上書き監視の仕組み（実ストレージ遮断・IndexedDB遮断・回帰3・終了時ハッシュ照合）が欠けている");
  /* ルール29: 確認していないことを完了と言わない。監査結果に警告・未確認を明記する仕組みが
     消えていないかを判定する */
  if(!text.includes("ゲート警告：")||!text.includes("理由と前後値の明記が必要")||!text.includes("ルール29 確認していないことを完了と言わない。未確認と書く"))
@@ -305,7 +324,7 @@ function auditStaticSummaryText(s){
  return ["onclick "+s.onclickCount+"件・呼び出し先"+s.callKinds+"種 未定義"+s.undef.length+"件",
  "go()遷移先欠け "+s.goMissing.length+"件（views "+s.viewKeys.length+"画面、動的遷移"+s.goDynamic+"件は全件分類済み・入口検証あり）",
  "重複ID 静的"+s.dupStatic.length+"件 分類済み"+(s.dupDynamic.length+s.dupExcepted.length)+"件（実DOMの重複は機械チェックで判定）",
- "静的Lint 直書きカラー"+s.lint.cssColor+"/"+s.baseline.cssColor+" !"+"important"+s.lint.important+"/"+s.baseline.important+" インラインstyle"+s.lint.inline+"/"+s.baseline.inline+"（基準は実数に合わせて引き下げ済み・v10.40.902で直書き92／important31／インライン29、増えたらFAIL・直したら基準も下げる）",
+ "静的Lint 直書きカラー"+s.lint.cssColor+"/"+s.baseline.cssColor+" !"+"important"+s.lint.important+"/"+s.baseline.important+" インラインstyle"+s.lint.inline+"/"+s.baseline.inline+"（基準は実数に合わせて引き下げ済み・増えたらFAIL・直したら基準も下げる）",
  (s.fails.length?"FAIL:\n"+s.fails.join("\n"):"FAIL: なし"),
  (s.warnings.length?"警告:\n"+s.warnings.join("\n"):"警告: なし")].join("\n");
 }
@@ -417,7 +436,9 @@ function auditProgressTimerStart(){auditProgressTimerStop();auditProgressTick();
 async function autoAuditCombined(){/* 実動作（お金＋その他）→機械チェック→静的検査。既知: 長時間実行後の自動コピーは権限切れで失敗することがある。再コピーボタンで回収する */
  if(ui._auditRunning){toast("自動監査を実行中です");return}
  ui._auditRunning=true;ui.__auditDiffHash=null;let _prevMs=null;try{const _v=Number(localStorage.getItem(KEY+"-audit-duration-prev"));if(_v>0)_prevMs=_v}catch(e){}
+ try{await dualSaveQueue}catch(e){} /* 監査前に積まれた二重保存を先に流し、開始時点の実状態を固定する */
  const _storageHashAtAuditStart=auditStorageHash();
+ const _idbHashAtAuditStart=await auditIdbDataHash();
  if(!auditStorageGuardStart()){ui._auditRunning=false;alert("自動監査を中止しました：実ストレージを遮断できないため、本物データを守れません");return null}
  const _auditStartedAt=Date.now();
  ui._auditProgress={step:0,total:6,label:"開始しています",startedAt:_auditStartedAt,prevMs:_prevMs};render();
@@ -458,12 +479,21 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
  catch(e){const msg=e&&e.message?e.message:String(e);sections.push("[6 現実パターン監査]\n失敗："+msg);summary.push("6 現実パターン監査：失敗 "+msg);real200={pass:0,fail:1,results:[{name:"実行エラー",ok:false,reason:msg}]}}
  try{focus=await auditFocusCheck();sections.push("[9 重点検査（Lv.6公開停止固定）]\n"+realSummary("重点検査",focus));summary.push("9 重点検査：合格"+focus.pass+" FAIL"+focus.fail)}
  catch(e){const msg=e&&e.message?e.message:String(e);sections.push("[9 重点検査（Lv.6公開停止固定）]\n失敗："+msg);summary.push("9 重点検査：失敗 "+msg);focus={pass:0,fail:1,results:[{name:"実行エラー",ok:false,reason:msg,level:6}]}}
- try{regression=auditRegressionCheck(_storageHashAtAuditStart);sections.push("[8 回帰テスト（データ消失）]\n"+realSummary("回帰テスト",regression));summary.push("8 回帰テスト：合格"+regression.pass+" FAIL"+regression.fail)}
- catch(e){const msg=e&&e.message?e.message:String(e);sections.push("[8 回帰テスト（データ消失）]\n失敗："+msg);summary.push("8 回帰テスト：失敗 "+msg);regression={pass:0,fail:1,results:[{name:"実行エラー",ok:false,reason:msg}]}}
+ try{regression=auditRegressionCheck(_storageHashAtAuditStart)}
+ catch(e){const msg=e&&e.message?e.message:String(e);regression={pass:0,fail:1,results:[{name:"実行エラー",ok:false,reason:msg}]}}
  const __dialogCheck=auditDialogGuardEnd(true);
  auditStorageGuardEnd(true); /* 検査区間終了。ここから先は監査結果メタだけ実ストレージへ書く */
+ /* v904 seed上書き監視: 遮断解除直後に本体保存領域とIndexedDBが開始時と一致するか最終照合。
+    ずれていたら回帰FAILとして公開停止側に入れる。IndexedDBが読めない環境は未確認と明記し合格に数えない */
+ const __seedLocalOk=auditStorageHash()===_storageHashAtAuditStart;
+ const __idbHashAtAuditEnd=await auditIdbDataHash();
+ const __seedIdbReadable=_idbHashAtAuditStart!=="読取不可"&&__idbHashAtAuditEnd!=="読取不可";
+ const __seedIdbOk=!__seedIdbReadable||__idbHashAtAuditEnd===_idbHashAtAuditStart;
+ if(!__seedLocalOk||!__seedIdbOk){regression.results.push({name:"seed上書き監視 監査終了時の保存領域が開始時と違う",ok:false,reason:"本体 "+_storageHashAtAuditStart+" -> "+auditStorageHash()+"／IndexedDB "+_idbHashAtAuditStart+" -> "+__idbHashAtAuditEnd});regression.fail++}
+ sections.push("[8 回帰テスト（データ消失）]\n"+realSummary("回帰テスト",regression));summary.push("8 回帰テスト：合格"+regression.pass+" FAIL"+regression.fail);
  const __dialogOk=!__dialogCheck||__dialogCheck.residual.length===0;
- sections.push("[7 ダイアログ残存]\n"+(__dialogOk?"監査中に止めたダイアログ"+(__dialogCheck?__dialogCheck.seen.length:0)+"件、終了後に残存なし":"FAIL "+__dialogCheck.residual.join(" / ")));
+ sections.push("[7 ダイアログ残存]\n"+(__dialogOk?"監査中に止めたダイアログ"+(__dialogCheck?__dialogCheck.seen.length:0)+"件、終了後に残存なし":"FAIL "+__dialogCheck.residual.join(" / "))
+  +"\nseed上書き監視：本体保存領域は開始時と"+(__seedLocalOk?"一致":"不一致（FAIL）")+"、IndexedDBは"+(__seedIdbReadable?(__seedIdbOk?"開始時と一致":"開始時と不一致（FAIL）"):"読取不可のため未確認"));
  summary.push("7 ダイアログ残存："+(__dialogOk?"なし":"FAIL"+__dialogCheck.residual.length));
  const gate=auditGateJudge({money:money,real:real,mech:mech,staticCheck:staticCheck,flow:flow,real200:real200,regression:regression,focus:focus,fetchedVersion:fetched?fetched.fetchedVersion:"",fetchError:fetchError,startupOk:startupOk,startupReason:startupOk?"":"#appに表示がない"});
  ui.auditGate=gate;const _levels=auditLevelItems({money:money,real:real,mech:mech,staticCheck:staticCheck,flow:flow,real200:real200,regression:regression,focus:focus},gate);ui.auditLevels=_levels;

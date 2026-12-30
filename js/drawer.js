@@ -228,11 +228,6 @@ function render(){try{applyPresetSet617()}catch(e){}
  if(typeof document!=="undefined"&&document.body&&document.body.classList)document.body.classList.toggle("memo-fixed-screen",((tab==="memo"||tab==="list")&&ui.memoView==="edit")||tab==="contacts");document.body.classList.toggle("memo-list-fixed",tab==="memo"&&!ui.mmEdit&&ui.memoView!=="edit"&&ui.memoView!=="settings"&&ui.memoView!=="archive") /* v807: 新メモ一覧は通常スクロール。旧固定画面は旧編集だけ */;document.body.classList.toggle("heso-fixed-screen",tab==="hesokuri"&&ui._hesoTab!=="history"&&ui._hesoTab!=="stats");
  try{applyFontScale()}catch(e){}try{applyNightTheme()}catch(e){}try{applyDisplayPrefs()}catch(e){}try{persistDrafts()}catch(e){}
  let bd;try{bd=navBadges()}catch(e){bd={home:0,weight:0,water:0,waterCups:0,waterTargetCups:0,schedule:0,meal:0,exercise:0,exerciseOnly:0,todo:0}}
- const navBtn=([id,icon,name],cls)=>{
-  const active=id==="memotodo"?(tab==="memo"||tab==="list"||tab==="todo"):tab===id;
-  const badge=id==="memotodo"?bd.todo:bd[id];
-  return '<button data-tab="'+id+'" class="dock-btn '+(cls||"")+(active?" on":"")+'" onclick="go(\''+id+'\')"><span class="ico">'+icon+"</span>"+name+badgeHTML(badge)+"</button>";
- };
  const _presetDockHTML=(function(){try{var a=arrangeRead();return ARRANGE_PAGES.map(function(pg){return '<button class="dock-btn'+(a.activePage===pg.id?" on":"")+'" data-page-id="'+pg.id+'" onclick="presetDockTap(\''+pg.slot+'\')"><span class="ico">⇄</span>'+esc(a.pages[pg.id].name)+"</button>"}).join("")}catch(e){}return ""})();const _dockHTML=dockTabs().map(id=>{const o=dockItem(id);
   const active=id==="quickadd"?ui.quickAdd:id==="homebtn"?tab==="home":tab===id;
   const act=id==="quickadd"?"ui.quickAdd=true;render()":"go('"+(id==="homebtn"?"home":id)+"')";

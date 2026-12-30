@@ -379,14 +379,12 @@ async function initFromIDB(){
  try{render()}catch(e){try{tab="home";if(typeof _lastAppHTML!=="undefined")_lastAppHTML=null;render()}catch(_){showBootRecovery(e)}}
 }
 /* ----- 貼り付け分解（共通） ----- */
-const normDigits=s=>String(s||"").replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
 const RECEIPT_STORE_WORDS=["自販機","コンビニ","業務スーパー","エコス","スーパー","ドラッグストア","100円ショップ","イオン","マックスバリュ","西友","ライフ","サミット","OKストア","業務用スーパー"];
 const RECEIPT_CAT_ALIAS={"食材":"食費","食品":"食費","飲み物":"食費","お菓子":"食費","洗剤":"雑費","日用品":"雑費","タバコ":"雑費","たばこ":"雑費","電気代":"電気","ガス代":"ガス","水道代":"水道","電話代":"通信費","携帯代":"通信費","電車代":"交通費","バス代":"交通費"};
 /* v7.2.1: レシート文字・店名から支払い方法を推定する。
    明示された支払い方法を店名より優先し、推定理由も確認画面へ返す。 */
 
 /* ----- v7.2.0: レシート写真OCR（ブラウザ内・Tesseract.js） ----- */
-let receiptOcrLibPromise=null;
 
 /* ----- v7.3.0: レシート撮影画面（緑枠ガイド） ----- */
 let receiptCameraState={open:false,stream:null,timer:null,ready:false,candidate:null,streak:0,busy:false,overlay:null};

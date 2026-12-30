@@ -58,6 +58,7 @@ async function applyImport(text){
  try{if(!__keepKeys.notifyKey)__keepKeys.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||"";if(!__keepKeys.linkKey)__keepKeys.linkKey=localStorage.getItem(STORAGE_KEYS.linkKey)||""}catch(e){}
  const __wasLoadFailed=!!window.__LOAD_FAILED; /* v896: 読み込み失敗時でも、検証済み復元だけは保存できる */
  data=obj.data;delete data.notifyKey;delete data.linkKey;
+ if(typeof vaultLock==="function")vaultLock(); /* v904: 開錠中メモリ（旧項目・旧鍵）を復元先へ持ち越さない。持ち越すと次の保存で復元先の暗号文を旧鍵で上書きし開けなくなる */
  if(__keepKeys.notifyKey)data.notifyKey=__keepKeys.notifyKey;
  if(__keepKeys.linkKey)data.linkKey=__keepKeys.linkKey;
  ensureFields();

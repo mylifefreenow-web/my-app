@@ -444,7 +444,6 @@ function fmtErrWhen(iso){
    読み直したあとに「更新完了（バージョン）」を表示する。
    バージョンが変わっていない場合も、そのことが分かる表示にする。 */
 const UPDATE_PENDING_KEY=KEY+"-update-pending";
-const LAST_VERSION_KEY=KEY+"-last-version";
 function showUpdatePopup(title,msg,waiting){
  /* 監査中は画面に出さない。監査が実際の復元経路を通ると
     「復元しましたが、件数が違います」等の結果ポップアップが実機に残ってしまうため */

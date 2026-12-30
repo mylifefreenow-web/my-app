@@ -78,7 +78,7 @@ function toast(msg,opts){
   &&/しました|できました|完了|終わった|達成|記録済み|保存済み|登録済み|おやすみなさい/.test(String(msg))){
   showSaveFailureToast();return;
  }
- if(celebrateTimer)clearTimeout(celebrateTimer);$("toast").innerHTML='<div class="toast">'+(/しました|できました|完了|記録済み|保存済み|登録済み/.test(String(msg))?"✓ ":"")+esc(msg)+"</div>";const done=/しました|できました|完了|終わった|達成|記録済み|保存済み|登録済み/.test(String(msg));celebrateTimer=setTimeout(()=>$("toast").innerHTML="",String(msg).startsWith("配置 ")?500:done?1000:2600)}
+ if(celebrateTimer)clearTimeout(celebrateTimer);$("toast").innerHTML='<div class="toast">'+(/しました|できました|完了|記録済み|保存済み|登録済み/.test(String(msg))?"✓ ":"")+esc(msg)+"</div>";const done=/しました|できました|完了|終わった|達成|記録済み|保存済み|登録済み/.test(String(msg));celebrateTimer=setTimeout(()=>$("toast").innerHTML="",opts&&Number.isFinite(opts.ms)?opts.ms:String(msg).startsWith("配置 ")?500:done?1000:2600)}
 /* v874: alert廃止。警告は長め・改行ありで表示する */
 function warnToast(msg){
  if(__auditSuppressDialogs>0){__auditDialogSeen.push("warnToast:"+String(msg));return}

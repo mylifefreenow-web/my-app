@@ -183,6 +183,7 @@ async function requestNotifyPermission(btn){
  window._notifyBusy=false;render();
 }
 async function autoNotifyOnLaunch(){
+ if(window.__AUDIT_STORAGE_BLOCK)return; /* v904: 監査中は通知予約・保存をしない */
  try{
   if(window._notifyBusy)return;
   if(!("Notification" in window)||Notification.permission!=="granted")return;
@@ -397,7 +398,7 @@ async function importShoppingQueue(manual){
  }catch(e){if(manual)toast("連携エラー: "+e.message)}
  finally{_linkImporting=false}
 }
-setTimeout(()=>{try{importShoppingQueue(false)}catch(e){}},3000);
+setTimeout(()=>{try{if(!ui._auditRunning)importShoppingQueue(false)}catch(e){}},3000); /* v904: 監査開始と重なったら取り込みをしない（監査の模擬呼び出しは本体で受ける） */
 /* my-data自動フルバックアップ: 非公開repo my-data の backup/mylife/latest.json へ上書き保存する。
    過去分はGitHub側の履歴に残る。鍵は端末内だけに保存し、バックアップ本体には含めない。
    鍵が未設定の端末では期限判定・自動送信・手動送信・復元のいずれも動かない。
@@ -744,6 +745,7 @@ function validateBackupData(d){
  for(const k of arrays){
   if(!Array.isArray(d[k]))return"「"+k+"」が配列ではありません";
   for(const x of d[k])if(!isObj(x))return"「"+k+"」の中身が不正です";
+  const __ids=new Set();for(const x of d[k]){if(typeof x.id==="string"&&x.id){if(__ids.has(x.id))return"「"+k+"」に同じIDが重複しています";__ids.add(x.id)}} /* v904: 同一ID重複ファイルで二重化しない */
  }
  for(const k of["memoCats","memoTpls"])
   if(d[k]!==undefined&&!Array.isArray(d[k]))return"「"+k+"」が配列ではありません";
