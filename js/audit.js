@@ -1716,7 +1716,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['借入入力シート','finance',()=>{ui.finTab='debt';openDebtAdd()},()=>{ui.debtFormOpen=false;ui.debtForm=null;ui.finTab='money';render()}]
  ];
  const tapExceptions=[['input[type=checkbox],input[type=radio]','チェック/ラジオはラベル行で押す前提'],['input[type=range]','スライダーはつまみ操作']];
- const fontExceptions=[['.navbadge,.drawer-badge,.ios-badge,.menubadge,.progbadge,.setbadge,.mm-save-badge','バッジ数字は読む文字の例外']];
+ const fontExceptions=[['.navbadge,.drawer-badge,.ios-badge,.menubadge,.progbadge,.mm-save-badge','バッジ数字は読む文字の例外']];
  const measure=(label,sheetRoot)=>{
   uniq.add(label);
   /* 出口検査: シートはシート内に、画面はドック/戻る/閉じるのいずれか必須（シート表示中はドックが隠れるため） */
@@ -1845,11 +1845,11 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    if(!sheetRoot){const nav=document.getElementById('nav');if(nav&&__vis(nav)&&getComputedStyle(nav).position!=='fixed')fails.push(label+': ルール10 ドックが固定でない position='+getComputedStyle(nav).position)}
    [...scope.querySelectorAll('input,textarea')].filter(__vis).forEach(e=>{if(!e.placeholder)return;if(e.getAttribute('aria-label')||e.closest('label')||(e.id&&document.querySelector('label[for="'+e.id+'"]')))return;fails.push(label+': ルール12 ラベルなし入力「'+e.placeholder.slice(0,16)+'」')});
    [...scope.querySelectorAll('[class*="amt"],[class*="amount"]')].filter(__vis).forEach(e=>{const fvn=getComputedStyle(e).fontVariantNumeric;if(!fvn||!/tabular-nums/.test(fvn))fails.push(label+': ルール17 金額が等幅でない ['+e.className+']')});
-   [...scope.querySelectorAll('.switchrow')].filter(__vis).forEach(row=>{const sw=row.querySelector('.switch,input[type=checkbox]');if(!sw)return;const rr=row.getBoundingClientRect(),sr2=sw.getBoundingClientRect();if(rr.width>0&&sr2.width>0&&rr.right-sr2.right>24)fails.push(label+': ルール21 トグルが右端でない「'+(row.innerText||'').trim().slice(0,12)+'」')});
+   [...scope.querySelectorAll('.switchrow')].filter(__vis).forEach(row=>{const sw=row.querySelector('.switch,input[type=checkbox]');if(!sw)return;const rr=row.getBoundingClientRect(),sr2=sw.getBoundingClientRect();if(!(rr.width>0&&sr2.width>0))return;if(row.classList.contains('sched-allday')){const lb=row.querySelector('span');const lr=lb?lb.getBoundingClientRect():null;const gap=lr?sr2.left-lr.right:999;if(!(gap>=-2&&gap<=24))fails.push(label+': ルール21 終日トグルが終日の横でない（間隔'+Math.round(gap)+'px）');return}if(rr.right-sr2.right>24)fails.push(label+': ルール21 トグルが右端でない「'+(row.innerText||'').trim().slice(0,12)+'」')});
    [...scope.querySelectorAll('.chev')].filter(__vis).forEach(e=>{if(!e.closest('button,a,[onclick]'))fails.push(label+': ルール21 矢印が遷移行以外にある「'+((e.parentElement&&e.parentElement.innerText)||'').trim().slice(0,12)+'」')});
    const __actionBtns=sheetRoot?__btns:__btns.filter(e=>e.closest('#app'));
    if(/まだ[^。]{0,24}ありません|何もありません/.test(scope.innerText||'')&&!__actionBtns.length)fails.push(label+': ルール15 空画面に次の行動がない');
-   [...scope.querySelectorAll('.navbadge,.drawer-badge,.ios-badge,.menubadge,.progbadge,.setbadge')].filter(__vis).forEach(e=>{const t=(e.innerText||'').trim();if(t.length>3)fails.push(label+': ルール20 バッジ表示が長い「'+t.slice(0,8)+'」')});
+   [...scope.querySelectorAll('.navbadge,.drawer-badge,.ios-badge,.menubadge,.progbadge')].filter(__vis).forEach(e=>{const t=(e.innerText||'').trim();if(t.length>3)fails.push(label+': ルール20 バッジ表示が長い「'+t.slice(0,8)+'」')});
    /* ルール判定追加（v10.40.348）: 余白・シート高さ・バッジ白記号・選択1つ・空画面・金額・バッジ中身・読み込み・日付 */
    if(!sheetRoot){const __page=document.querySelector('.page');if(__page&&__vis(__page)){const __ps=getComputedStyle(__page),__pl=parseFloat(__ps.paddingLeft)||0,__pr=parseFloat(__ps.paddingRight)||0;if(__pl>0&&(__pl<12||__pl>20||Math.abs(__pl-__pr)>2))fails.push(label+': ルール3 余白16px基準でない 左右'+Math.round(__pl)+'/'+Math.round(__pr)+'px')}}
    if(sheetRoot){const __sr2=sheetRoot.getBoundingClientRect();if(__sr2.height>0&&innerHeight>0&&(__sr2.height>innerHeight+2||__sr2.top<-2))fails.push(label+': ルール7 シート高さが画面を超える '+Math.round(__sr2.height)+'/'+innerHeight)}
@@ -2471,6 +2471,12 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['改行・空行保持',typeof mmOcrLinesFromData==='function'&&String(mmOcrLinesFromData).includes('bbox')&&!String(mmOcrNormalize).includes('\\n{3,}')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92]];
   for(const [__n,__ok] of __v917Checks)if(!__ok)fails.push('OCR青枠 v917判定: '+__n+' が揃っていない作り');
+  /* v918判定: 参考5件（食事セット名ラベルは件数バッジでない・終日トグルは横配置が正） */
+  const __v918Checks=[
+   ['セット名はラベル',String(mealBandHTML).includes('class="setlabel"')&&!String(mealBandHTML).includes('setbadge')&&__cssFlat.includes('.mealband.setlabel{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis')],
+   ['終日は横配置で判定',String(schedFormHTML).includes('switchrow sched-allday"><span>終日</span><label class="switch">')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v918Checks)if(!__ok)fails.push('参考5件 v918判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

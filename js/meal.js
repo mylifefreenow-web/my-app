@@ -23,7 +23,7 @@ function mealBandHTML(m){
  const swipeKey="meal:"+m.id;
  const band='<div class="swipe-wrap"><div class="swipe-actions"><button type="button" class="swipe-act gray" aria-label="食事を編集" onclick="ui._swipeOpenKey=null;editMeal(\''+m.id+'\')">編集</button><button type="button" class="swipe-act red" aria-label="この食事を削除" onclick="ui._swipeOpenKey=null;deleteMealById(\''+m.id+'\')">削除</button></div>'
  +'<button type="button" class="mealband swipe-front'+(ui._swipeOpenKey===swipeKey?" swipe-open":"")+'"'+lpAttrs("meal",m.id)+' onclick="if(ui._swipeOpenKey){ui._swipeOpenKey=null;render();return}editMeal(\''+m.id+'\')" ontouchstart="rowSwipeStart(event)" ontouchmove="rowSwipeMove(event)" ontouchend="rowSwipeEnd(event,\'meal\',\''+m.id+'\')" ontouchcancel="rowSwipeCancel()">'
-  +(setNames.length?'<span class="setbadge">⭐ '+esc(setNames.join("・"))+'</span>':"")
+  +(setNames.length?'<span class="setlabel">⭐ '+esc(setNames.join("・"))+'</span>':"")
   +m.items.map(i=>'<span class="mi"><span>'+esc(i.name)+' <small>'+esc(mealItemQtyLabel(i))+'</small></span><span>'+num(i.kcal*i.qty)+'kcal</span></span>').join("")
   +'<span class="mi"><span></span><span onclick="event.stopPropagation();deleteMealById(\''+m.id+'\')">🗑</span></span>'
   +(m.price?'<span class="mi"><small>購入 '+yen(m.price)+'（'+esc(accName(m.accountId))+'）</small><small></small></span>':"")
