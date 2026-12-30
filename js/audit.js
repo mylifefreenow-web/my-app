@@ -2381,6 +2381,13 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['未使用定義の削除',typeof HOME_WIDGET_LAYOUT==='undefined'&&typeof HOME_APP_GROUPS==='undefined'&&typeof LAST_VERSION_KEY==='undefined'],
    ['基準・件数不変',AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29&&AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273]];
   for(const [__n,__ok] of __v904Checks)if(!__ok)fails.push('再発防止・整理 v904判定: '+__n+' が揃っていない作り');
+  /* v905判定: 今日のカロリー収支カード（円は実進捗・色の意味統一・内訳バー） */
+  const __v905Checks=[
+   ['収支カードの実体',typeof calorieBalanceHTML==='function'&&String(calorieBalanceHTML).includes('摂取目安の進捗')&&String(calorieBalanceHTML).includes('消費カロリーの内訳')&&String(calorieBalanceHTML).includes('stroke-dasharray')],
+   ['傾向と対策へ接続',String(trendHTML).includes('calorieBalanceHTML(o)')&&String(trendHTML).includes('今日のカロリー収支')],
+   ['カードCSS',__cssFlat.includes('.calbal-ring-fill')&&__cssFlat.includes('.calbal-bar-ex')],
+   ['基準・件数不変',AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29&&AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273]];
+  for(const [__n,__ok] of __v905Checks)if(!__ok)fails.push('カロリー収支 v905判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

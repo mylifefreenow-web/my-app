@@ -43,9 +43,9 @@ function balanceCardHTML(b){
  let h='<div class="card accent cursor-pointer" role="button" tabindex="0" onclick="go(\'trend\')"><h2 class="h2">今日のバランス'+helpBtn("balance")+'</h2>'+helpBox("balance");
  if(b.ready){
   h+='<div class="stats">'
-   +'<div><small>摂取</small><b>'+kcalHTML(b.intake)+'</b></div>'
+   +'<div><small>摂取</small><b class="calbal-in">'+kcalHTML(b.intake)+'</b></div>'
    +'<div><small>消費</small><b>'+kcalHTML(b.consumption)+'</b></div>'
-   +'<div><small>差し引き</small><b class="'+(b.diff>0?"neg":"pos")+'">'+(b.diff>=0?"+":"−")+num(Math.abs(b.diff))+'</b></div></div>';
+   +'<div><small>収支</small><b class="'+(b.remain===null?"":b.remain<0?"neg":"pos")+'">'+(b.diff>=0?"+":"−")+num(Math.abs(b.diff))+'<span class="unit">kcal</span></b></div></div>';
   if(b.target!==null)h+='<p class="'+(b.remain>=0?"okline":"overline")+'">摂取の目安 '+num(b.target)+'kcal → '+(b.remain>=0?"あと "+num(b.remain)+"kcal 食べれる":num(-b.remain)+"kcal オーバー")+"</p>";
   h+=noticeBubbleHTML(explainBalance());
   h+='<p class="muted">タップで「傾向と対策」を見る ›</p>';

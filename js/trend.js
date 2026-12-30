@@ -18,15 +18,9 @@ function trendHTML(){
   +'<button type="button" class="quick-tile" onclick="go(\'timeline\')"><b>🕐 タイムライン</b><small>日ごとの記録</small></button>'
   +'</div></div></details>';
  /* 今日のバランス */
- h+='<details class="acc" open><summary>今日のバランス</summary><div class="inner">'+helpBtn("balance")+helpBox("balance");
+ h+='<details class="acc" open><summary>今日のカロリー収支</summary><div class="inner">'+helpBtn("balance")+helpBox("balance");
  if(o.ready){
-  h+='<div class="stats">'
-   +'<div><small>摂取</small><b>'+num(o.intake)+'<small class="inline-16">kcal</small></b></div>'
-   +'<div><small>消費</small><b>'+num(o.expenditure)+'<small class="inline-16">kcal</small></b></div>'
-   +'<div><small>差し引き</small><b class="'+(o.net>0?"neg":"pos")+'">'+(o.net>=0?"+":"−")+num(Math.abs(o.net))+"</b></div></div>";
-  h+='<p class="muted">消費 ＝ 基本 '+num(o.base)+'（基礎代謝＋日常の活動）＋ 運動 '+num(o.exercise)+"kcal</p>";
-  if(o.targetIntake!==null)h+='<p class="'+(o.remaining>=0?"okline":"overline")+'">摂取の目安 '+num(o.targetIntake)+'kcal → '
-   +(o.remaining>=0?"あと "+num(o.remaining)+"kcal 食べれる":num(-o.remaining)+"kcal オーバー")+"</p>";
+  h+=calorieBalanceHTML(o);
   h+=noticeBubbleHTML(explainBalance());
  }else{
   h+='<div class="banner">「'+o.missing.join("・")+'」を入れると、消費カロリーと目安が出ます。</div>'

@@ -132,6 +132,55 @@ function explainBalance(){
  return lines;
 }
 
+/* v905: 今日のカロリー収支カード（傾向と対策の詳細表示）。
+   色の意味を統一：青＝摂取（入る）、黒＝消費（出る）、青灰＝基本消費、
+   緑＝運動・目安内、赤＝目安オーバー。目安が無い時は収支を色で判定しない。
+   円は摂取／目安の実進捗だけを描く（100%超えは満タン＋赤＋実%表示）。
+   inline style・直書き色・absoluteは増やさない（SVG属性とCSS変数で描く）。 */
+function calorieBalanceHTML(o){
+ const over=o.remaining!==null&&o.remaining<0;
+ const netCls=o.targetIntake===null?"calbal-ink":over?"calbal-over":"calbal-ok";
+ const stat=(label,value,cls)=>'<div><small>'+label+'</small><b class="'+cls+'">'+value+'</b><small class="calbal-unit">kcal</small></div>';
+ let h='<div class="calbal"><div class="calbal-stats">'
+  +stat("摂取",num(o.intake),"calbal-in")
+  +stat("消費",num(o.expenditure),"calbal-ink")
+  +stat("収支",(o.net>=0?"+":"−")+num(Math.abs(o.net)),netCls)
+  +'</div>';
+ if(o.targetIntake!==null&&o.targetIntake>0){
+  const pct=o.intake/o.targetIntake*100,pctShow=Math.round(pct);
+  const ringPct=Math.min(100,Math.max(0,pct)),circ=2*Math.PI*52;
+  const filled=(circ*ringPct/100).toFixed(1);
+  h+='<div class="calbal-sec"><h3 class="calbal-h">摂取目安の進捗</h3><div class="calbal-ringrow">'
+   +'<svg class="calbal-ring" viewBox="0 0 120 120" role="img" aria-label="摂取目安の'+pctShow+'パーセント">'
+   +'<circle class="calbal-ring-track" cx="60" cy="60" r="52"></circle>'
+   +'<circle class="calbal-ring-fill'+(over?" over":"")+'" cx="60" cy="60" r="52" stroke-dasharray="'+filled+' '+circ.toFixed(1)+'" transform="rotate(-90 60 60)"></circle>'
+   +'<text class="calbal-ring-pct" x="60" y="62" text-anchor="middle">'+pctShow+'%</text>'
+   +'<text class="calbal-ring-sub" x="60" y="84" text-anchor="middle">目安比</text></svg>'
+   +'<div class="calbal-ring-side"><div class="calbal-frac">'+num(o.intake)+' <span class="calbal-slash">/ '+num(o.targetIntake)+' kcal</span></div>'
+   +'<p class="muted calbal-note">摂取済み／1日の目安</p>'
+   +(over
+     ?'<p class="calbal-remain over">'+num(-o.remaining)+' kcal オーバー</p><p class="muted calbal-note">目安を超えた分</p>'
+     :'<p class="calbal-remain">あと '+num(o.remaining)+' kcal</p><p class="muted calbal-note">目安までの残り</p>')
+   +'</div></div></div>';
+ }else{
+  h+='<p class="muted calbal-note">目標体重を入れると、摂取の目安と残りが出ます。</p>';
+ }
+ const exp=o.expenditure||0;
+ const baseW=exp?Math.round(o.base/exp*1000)/10:0;
+ const basePct=exp?Math.round(o.base/exp*100):0,exPct=exp?100-basePct:0;
+ h+='<div class="calbal-sec"><h3 class="calbal-h">消費カロリーの内訳</h3>'
+  +'<div class="calbal-bar-row"><span>基本消費</span><b>'+num(o.base)+' kcal</b></div>'
+  +'<svg class="calbal-bar" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="基本'+basePct+'パーセント、運動'+exPct+'パーセント">'
+  +'<rect class="calbal-bar-base" x="0" y="0" width="'+baseW+'" height="10"></rect>'
+  +(o.exercise>0?'<rect class="calbal-bar-ex" x="'+baseW+'" y="0" width="'+(Math.round((100-baseW)*10)/10)+'" height="10"></rect>':"")
+  +'</svg>'
+  +'<div class="calbal-bar-labels"><span>基本 '+basePct+'%</span><span>運動 '+exPct+'%</span></div>'
+  +'<div class="calbal-legend"><span><i class="calbal-dot base"></i>基本代謝＋日常活動</span>'
+  +'<span><i class="calbal-dot ex"></i>運動 '+num(o.exercise)+' kcal</span></div>'
+  +'</div></div>';
+ return h;
+}
+
 /* ---------- v10.28.201: 簡易家計簿（目安のメモ。ほかの画面・計算には一切反映しない） ---------- */
 function budgetData(){
 if(!data.simpleBudget||typeof data.simpleBudget!=="object"||Array.isArray(data.simpleBudget))data.simpleBudget={items:[]};
