@@ -2350,10 +2350,16 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   for(const [__n,__ok] of __v899Checks)if(!__ok)fails.push('夜副題 v899判定: '+__n+' が揃っていない作り');
   /* v900判定: ヘッダーの監査ボタン名を「監査2.0」へ（版v900とそろえる） */
   const __v900Checks=[
-   ['監査ボタン名2.0',String(appHeadHTML).includes('>監査2.0</button>')],
-   ['監査ボタンaria',String(appHeadHTML).includes('aria-label="監査2.0室を開く"')],
+   ['監査ボタン名2.0',String(headMenuHTML).includes('>監査2.0</button>')],
+   ['監査ボタンaria',String(headMenuHTML).includes('aria-label="監査2.0室を開く"')],
    ['件数基準・指紋不変',AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.counts.mechScreens===102]];
   for(const [__n,__ok] of __v900Checks)if(!__ok)fails.push('監査ボタン名 v900判定: '+__n+' が揃っていない作り');
+  /* v901判定: 実機v900参考6件（タイトル切れ4件・判定材料2件）の修正。判定材料はボタン実体のあるheadMenuHTMLを見る */
+  const __v901Checks=[
+   ['判定材料headMenuHTML',String(headMenuHTML).includes('>監査2.0</button>')&&String(headMenuHTML).includes('aria-label="監査2.0室を開く"')],
+   ['ヘッダー詰め規則',__cssFlat.includes('@media(max-width:430px){.apphead{padding-left:10px;padding-right:10px}.apphead.head-menu-btn{padding-left:8px;padding-right:8px}.apphead.head-menu-row{gap:6px}.apphead-titleh1,.apphead-titleh2{font-size:25px}}')],
+   ['件数基準・指紋不変',AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.counts.mechScreens===102]];
+  for(const [__n,__ok] of __v901Checks)if(!__ok)fails.push('ヘッダー v901判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
