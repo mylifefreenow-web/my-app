@@ -36,7 +36,7 @@ let __wakeLock=null,__autoAuditLog=[],__lastAuditText=(()=>{try{return localStor
    v10.40.365で文字大の測定を主要5画面から全26画面＋ドックタブへ拡大し、機械チェック89→111画面。
    基準指紋はこの件数変更のみで変わる（緩める変更ではない） */
 const AUDIT_CRITERIA=Object.freeze({contrastText:4.5,contrastLarge:3,contrastIcon:3,tapMin:44,fontMin:16,cardGapMin:7.5,cardGapMax:32,lint:Object.freeze({cssColor:98,important:31,inline:30,zIndex:47,fixedAbsolute:49}),counts:Object.freeze({money:10,real:53,mechScreens:102,flow:17,realPatterns:273,focus:10})});
-const AUDIT_CRITERIA_FINGERPRINT_EXPECTED="3d37e80c-284"; /* v10.40.898: 重点検査へ連絡帳・メモ帳の不足5件を追加し件数基準focus:10を新設（指紋168f0419-273→3d37e80c-284。検査追加に伴う件数変更で、既存基準は緩めていない）。v10.40.890: チュートリアル削除に伴い監査対象から外し、件数基準tutorial:21を流れ・保管庫flow:17へ変更（指紋5b551eb0-277→168f0419-273。チュートリアル固有6件を外し、予定・お金・食事・メモ連絡帳・バックアップ復元・保管庫・本物データ不変の17件は残す。機能削除に伴う件数変更で、残す検査の基準は緩めていない）。v10.40.888: 現実パターンの「内訳（実数）」自己確認を合格件数から外し基準274→273（指紋3e2fec85-277→5b551eb0-277。検査を減らす変更ではなく、分類ごとの想定件数より減ったらFAIL・内訳合計と表示件数の不一致もFAILにする締める変更）。v10.40.873: Lint実数important40→31・inline31→30のため上限54→31・31→30へ下げた（旧7f17d05b-277。緩める変更ではなく締める変更。他の基準値は不変）。v10.40.853: インラインstyle共通化で実数46→31件のため上限34→31へ下げた（旧36c69290-277。緩める変更ではなく締める変更。他の基準値は不変）。v10.40.766: 保管庫チェック追加で実動作52→53（旧b83fe5dd-277、想定指紋の更新漏れをv796監査で修正。基準値の緩和ではなく検査追加に伴う件数変更）。v10.40.700: パスワード保管庫追加で機械99→102画面（旧22480a9a-276）。v10.40.695: かんたん入力削除で機械102→99画面・実動作53→52・現実282→274（旧7a68e1ad-277）。v10.40.692: 読み上げ・体調睡眠削除で機械114→102画面・現実294→282（旧614bae9f-277）。緩める変更ではなく機能削除に伴う件数変更。v10.40.423: CSS整理で実数が直書きカラー121・important56まで下がったため上限122→121、57→56（旧fe0b4eb8-277）。Lint上限を下げるのみで緩める変更ではない。他の基準値は不変 */
+const AUDIT_CRITERIA_FINGERPRINT_EXPECTED="3d37e80c-284"; /* v10.40.898: 重点検査へ連絡帳・メモ帳の不足5件を追加し件数基準focus:10を新設（指紋168f0419-273→3d37e80c-284。理由：重点の穴（メモ下書き・完了保存・フォルダ移動・連絡帳保存完了誤表示・カテゴリ巻き戻り）を検査項目化するため。前：重点5件・件数基準focusなし。後：重点10件・focus:10。他の件数基準は前後とも お金10／その他53／機械102画面／流れ・保管庫17／現実273 で不変、コントラスト4.5等の判定基準も不変。検査追加に伴う件数変更で、既存基準は緩めていない）。v10.40.890: チュートリアル削除に伴い監査対象から外し、件数基準tutorial:21を流れ・保管庫flow:17へ変更（指紋5b551eb0-277→168f0419-273。チュートリアル固有6件を外し、予定・お金・食事・メモ連絡帳・バックアップ復元・保管庫・本物データ不変の17件は残す。機能削除に伴う件数変更で、残す検査の基準は緩めていない）。v10.40.888: 現実パターンの「内訳（実数）」自己確認を合格件数から外し基準274→273（指紋3e2fec85-277→5b551eb0-277。検査を減らす変更ではなく、分類ごとの想定件数より減ったらFAIL・内訳合計と表示件数の不一致もFAILにする締める変更）。v10.40.873: Lint実数important40→31・inline31→30のため上限54→31・31→30へ下げた（旧7f17d05b-277。緩める変更ではなく締める変更。他の基準値は不変）。v10.40.853: インラインstyle共通化で実数46→31件のため上限34→31へ下げた（旧36c69290-277。緩める変更ではなく締める変更。他の基準値は不変）。v10.40.766: 保管庫チェック追加で実動作52→53（旧b83fe5dd-277、想定指紋の更新漏れをv796監査で修正。基準値の緩和ではなく検査追加に伴う件数変更）。v10.40.700: パスワード保管庫追加で機械99→102画面（旧22480a9a-276）。v10.40.695: かんたん入力削除で機械102→99画面・実動作53→52・現実282→274（旧7a68e1ad-277）。v10.40.692: 読み上げ・体調睡眠削除で機械114→102画面・現実294→282（旧614bae9f-277）。緩める変更ではなく機能削除に伴う件数変更。v10.40.423: CSS整理で実数が直書きカラー121・important56まで下がったため上限122→121、57→56（旧fe0b4eb8-277）。Lint上限を下げるのみで緩める変更ではない。他の基準値は不変 */
 function auditCriteriaFingerprint(c){const t=JSON.stringify(c||AUDIT_CRITERIA);let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")+"-"+t.length}
 const AUDIT_LINT_BASELINE=AUDIT_CRITERIA.lint;
 /* 重複IDの既知例外（理由付き）。ここにない静的重複IDはFAIL */
@@ -168,7 +168,7 @@ function auditRegressionCheck(storageHashAtAuditStart){
    skipCount: Lv.1〜2と既知Lv.3の放置回数。ゲート昇格なし。5回/10回で棚卸し候補を1行通知。
    failStreak: 修正・再監査でも連続で直らない回数。5回=黄信号、10回=赤信号（切り口変更・例外判定を促す）。
    どちらもPASSまたは意図的維持（handling:"intentional"）でリセット。同じ版の再実行では数え直さない。 */
-const AUDIT_KNOWN_LV3={id:"ui.contrast.night.memo.empty-subtitle",level:3,category:"見た目・UI",files:["js/memo.js","css/base.css","css/screens.css"],screens:["memo","list"],text:"ピン留めしたメモがここに出ます。",value:3.57,threshold:4.5,handling:"history-search"};
+/* v899: 夜メモ副題コントラストはCSS修正で4.5以上（計算7.69）になったため、既知Lv.3束ね・履歴検索送りは廃止。再発したら通常のLv.3として出る */
 /* v897 越境差分検知（要確認通知のみ・公開停止にはしない）:
    前回監査完了時のファイルhashと比べ、変わったファイルを
    対象内／版上げ随伴／共通経由の玉突き候補／無関係な越境候補 に切り分ける。
@@ -260,7 +260,7 @@ function auditStateRecord(input){
   lastCrossBoundary:crossBoundary,
   items:items,history:history.slice(-50)};
  try{localStorage.setItem(STORAGE_KEYS.auditState,JSON.stringify(state))}catch(e){}
- const sample=items[AUDIT_KNOWN_LV3.id]||Object.values(items)[0]||null;
+ const sample=Object.values(items)[0]||null;
  return {state:state,notices:notices,changedFiles:changedFiles,sample:sample,crossBoundary:crossBoundary};
 }
 /* v896 重点不足4点の検査項目化（すべてLv.6・公開停止固定。本物は触らない）:
@@ -2317,7 +2317,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['STORAGE_KEYS.auditState',STORAGE_KEYS.auditState===KEY+"-audit-state"],
    ['auditStateRecord',typeof auditStateRecord==="function"&&String(auditStateRecord).includes('skipCount')&&String(auditStateRecord).includes('failStreak')],
    ['auditFocusCheck組込',typeof auditFocusCheck==="function"&&String(autoAuditCombined).includes('auditFocusCheck(')&&String(autoAuditCombined).includes('auditStateRecord(')],
-   ['Lv3既知ID束ね',String(auditLevelItems).includes('AUDIT_KNOWN_LV3.id')],
+   ['Lv3既知束ね廃止',!String(auditLevelItems).includes('AUDIT_KNOWN_LV3')],
    ['自動バックアップ上書き防止',String(cloudBackupNow).includes('cloudBackupGuardReason')],
    ['控え潰れ防止',typeof stashGuarded==="function"&&String(stashBeforeRestore).includes('stashGuarded')],
    ['復元保存',String(applyImport).includes('__wasLoadFailed')],
@@ -2341,6 +2341,13 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['重点8保存完了誤表示なし',String(auditFocusCheck).includes('contacts.focus.no-false-complete')&&String(ctSave).includes('保存できませんでした')],
    ['重点9カテゴリ巻き戻りなし',String(auditFocusCheck).includes('contacts.focus.category-kept')&&String(ctSave).includes('categoryId')]];
   for(const [__n,__ok] of __v898Checks)if(!__ok)fails.push('重点不足 v898判定: '+__n+' が揃っていない作り');
+  /* v899判定: 夜メモ副題コントラスト（既存変数・夜だけ・基準4.5不変・既知束ね廃止） */
+  const __v899Checks=[
+   ['夜mm2-empty色',__cssFlat.includes('html[data-theme=dark].mm2-card.mm2-empty,html[data-bg-theme=dark].mm2-card.mm2-empty{color:var(--pal-d3e0ee)}')],
+   ['コントラスト基準4.5',AUDIT_CRITERIA.contrastText===4.5],
+   ['既知Lv3束ね廃止',!String(auditLevelItems).includes('AUDIT_KNOWN_LV3')&&typeof AUDIT_KNOWN_LV3==="undefined"],
+   ['件数基準不変',AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.counts.mechScreens===102]];
+  for(const [__n,__ok] of __v899Checks)if(!__ok)fails.push('夜副題 v899判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

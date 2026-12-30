@@ -357,13 +357,8 @@ function auditLevelItems(parts,gate){
  const items=[];
  const push=(text,stop,meta)=>{const lv=meta&&meta.level!=null?meta.level:auditLevelOf(text,stop);items.push(Object.assign({lv:lv,text:String(text),fix:lv>=6?"今すぐ直す":lv===5?"優先して直す":lv===4?"次に直す":lv===3?"履歴・検索で追う":"参考"},meta||{}))};
  (gate.stopReasons||[]).forEach(t=>push(t,true));
- /* v896: 夜メモ副題コントラスト2件は同根のため1件に束ねて履歴・検索送り（コード修正なし） */
- let knownLv3Screens=0;
- if(parts.mech)parts.mech.fails.forEach(t=>{
-  if(/コントラスト/.test(t)&&t.includes(AUDIT_KNOWN_LV3.text)){knownLv3Screens++;return}
-  push(t,false)});
- if(knownLv3Screens)push("夜/memo・夜/list 副題コントラスト"+AUDIT_KNOWN_LV3.value+"「"+AUDIT_KNOWN_LV3.text+"」（履歴・検索対象 "+AUDIT_KNOWN_LV3.id+"、"+knownLv3Screens+"画面）",false,
-  {id:AUDIT_KNOWN_LV3.id,level:3,category:AUDIT_KNOWN_LV3.category,files:AUDIT_KNOWN_LV3.files,known:true,handling:"history-search",value:AUDIT_KNOWN_LV3.value,screens:AUDIT_KNOWN_LV3.screens});
+ /* v899: 夜メモ副題は修正済みのため既知束ねは廃止。再発したら通常Lv.3で出す */
+ if(parts.mech)parts.mech.fails.forEach(t=>push(t,false));
  if(parts.staticCheck)parts.staticCheck.fails.forEach(t=>push(t,false));
  [parts.money,parts.real,parts.flow,parts.real200,parts.regression,parts.focus].forEach(r=>{if(r)r.results.filter(x=>!x.ok).forEach(x=>push(x.name+"："+x.reason,!!x.level&&x.level>=6,x.id?{id:x.id,level:x.level,category:x.category,files:x.files}:null))});
  return items.sort((a,b)=>b.lv-a.lv);
@@ -491,7 +486,7 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
   [["money",money],["real",real],["flow",flow],["real200",real200],["regression",regression],["focus",focus]].forEach(([src,res])=>{
    if(res)res.results.forEach(x=>_stateItems.push({id:x.id||(src+":"+x.name),ok:x.ok,level:x.level!=null?x.level:(src==="focus"||src==="regression"?6:undefined),category:x.category||src,files:x.files||[]}))});
   _levels.filter(x=>x.id).forEach(x=>{if(!_stateItems.some(y=>y.id===x.id))_stateItems.push({id:x.id,ok:false,level:x.lv,category:x.category,files:x.files,known:x.known,handling:x.handling,value:x.value,screens:x.screens})});
-  (mech?mech.fails:[]).filter(t=>!(/コントラスト/.test(t)&&t.includes(AUDIT_KNOWN_LV3.text)))
+  (mech?mech.fails:[])
    .forEach(t=>_stateItems.push({id:"mech:"+auditDataHash(t),ok:false,level:auditLevelOf(t,false),category:"機械チェック",files:[]}));
   _auditState=auditStateRecord({version:APP_VERSION,at:new Date().toISOString(),mode:"full",fingerprint:auditCriteriaFingerprint(),
    fileHashes:fetched?fetched.fileHashes:null,counts:{executed:_stateItems.length,resting:0,pass:_stateItems.filter(x=>x.ok).length,fail:_stateItems.filter(x=>!x.ok).length},items:_stateItems});
