@@ -2500,7 +2500,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   const __v919Checks=[
    ['保存入口1本化',typeof writeMainStorage==='function'&&typeof saveGuardReason==='function'&&String(typeof __mechOrigSave!=='undefined'?__mechOrigSave:save).includes('writeMainStorage(text)')&&String(writeMainStorage).includes('localStorage.getItem(KEY)!==text')],
    ['空・破損・形式不明を保留',String(saveGuardReason).includes('空の記録で今の記録を上書きしない')&&String(writeMainStorage).includes('途中で切れている')&&String(saveGuardReason).includes('新しい形式の記録')],
-   ['IDBも同じ検証',String(dualSaveToIDB).includes('saveGuardReason(candidate,existing)')&&String(initFromIDB).includes('writeMainStorage(all["__data__"])')],
+   ['IDBも同じ検証',String(dualSaveToIDB).includes('saveGuardReason(candidate,existing,{allowSameSeq:true})')&&String(initFromIDB).includes('writeMainStorage(all["__data__"],{reconcile:true})')],
    ['保全一覧と別名書き出し',typeof preservationInventoryHTML==='function'&&typeof exportPreservation==='function'&&String(backupPageHTML).includes('preservationInventoryHTML()')&&String(exportPreservation).includes('MYLIFE_preserve_')&&String(preservationInventoryHTML).includes('読むだけで書き換えません')],
    ['監査中は自動上書き停止',String(cloudBackupNow).includes('__AUDIT_STORAGE_BLOCK')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
@@ -2519,6 +2519,13 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['保存前検証強化',String(saveGuardReason).includes('"debits"')&&String(saveGuardReason).includes('記録の世代番号が正しくない')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v921Checks)if(!__ok)fails.push('保存前検証 v921判定: '+__n+' が揃っていない作り');
+  /* v922判定: 工程4古いタブ・古い版・自動処理対策 */
+  const __v922Checks=[
+   ['世代・版・保存元・日時・件数を記録',String(typeof __mechOrigSave!=='undefined'?__mechOrigSave:save).includes('_saveMeta={seq:data._saveSeq,appVersion:APP_VERSION,source:__saveSource,at:data._savedAt,count:saveRecordTotal(data)}')],
+   ['古い世代は上書き不可',String(saveGuardReason).includes('新しい記録が別の画面で保存されているため')&&String(saveGuardReason).includes('新しい版で保存された記録のため')],
+   ['自動処理中は通常保存不可',String(typeof __mechOrigSave!=='undefined'?__mechOrigSave:save).includes('__AUTO_PROCESS_BUSY')&&String(typeof __mechOrigSave!=='undefined'?__mechOrigSave:save).includes('自動処理中のため、保存を保留しました')&&String(cloudBackupNow).includes('__AUTO_PROCESS_BUSY')&&String(importShoppingQueue).includes('__AUTO_PROCESS_BUSY')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v922Checks)if(!__ok)fails.push('古いタブ対策 v922判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

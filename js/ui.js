@@ -23,23 +23,33 @@ function showSaveFailureToast(){
 }
 /* v919 工程1: 本体保存の入口を1本化。空・破損・形式不明・未来スキーマは正式データへ上書きせず保留にする */
 function saveRecordTotal(d){if(!d||typeof d!=="object"||Array.isArray(d))return 0;let n=0;for(const k of["schedules","meals","exLogs","transactions","weights","notes","contacts","folders","debits"])if(Array.isArray(d[k]))n+=d[k].length;if(d.water&&typeof d.water==="object")n+=Object.keys(d.water).length;return n}
-function saveGuardReason(candidate,existing){
+function saveVersionTuple(v){const m=String(v||"").match(/v(\d+)\.(\d+)\.(\d+)/);return m?[Number(m[1]),Number(m[2]),Number(m[3])]:null}
+function saveGuardReason(candidate,existing,opts){
+ opts=opts||{};
  if(!candidate||typeof candidate!=="object"||Array.isArray(candidate))return "記録の形が正しくないため、保存を保留しました";
  for(const k of["schedules","meals","exLogs","transactions","weights","notes","contacts","folders","debits"])if(candidate[k]!==undefined&&!Array.isArray(candidate[k]))return "記録の一部（"+k+"）の形が正しくないため、保存を保留しました";
  for(const k of["water","profile","settings","display"])if(candidate[k]!==undefined&&(!candidate[k]||typeof candidate[k]!=="object"||Array.isArray(candidate[k])))return "記録の一部（"+k+"）の形が正しくないため、保存を保留しました";
  if(candidate.schemaVersion!==undefined&&(!Number.isFinite(Number(candidate.schemaVersion))||Number(candidate.schemaVersion)<0))return "記録の形式番号が正しくないため、保存を保留しました";
  if(candidate._saveSeq!==undefined&&(!Number.isFinite(Number(candidate._saveSeq))||Number(candidate._saveSeq)<0))return "記録の世代番号が正しくないため、保存を保留しました";
+ if(candidate._saveMeta!==undefined&&(!candidate._saveMeta||typeof candidate._saveMeta!=="object"||Array.isArray(candidate._saveMeta)))return "記録の保存情報の形が正しくないため、保存を保留しました";
  if(candidate.__auditTest&&candidate.__auditTest.mark==="__mylife_audit_test__"&&!window.__AUDIT_STORAGE_BLOCK)return "監査用データ（識別印付き）のため、本物の記録へ保存を保留しました";
+ /* v922 工程4: 古いタブ・古い版は新しい世代を上書きできない（監査写し・検証済み復元・起動時照合は除く） */
+ if(existing&&typeof existing==="object"&&!Array.isArray(existing)&&!window.__SAVE_GUARD_ALLOW_ONCE&&!window.__AUDIT_STORAGE_BLOCK&&!opts.reconcile){
+  const cs=Number(candidate._saveSeq),es=Number(existing._saveSeq);
+  if(Number.isFinite(cs)&&Number.isFinite(es)&&es>0&&cs<=es&&!(opts.allowSameSeq&&cs===es))return "新しい記録が別の画面で保存されているため、この画面からの保存を停止しました。画面を更新してください";
+  const cv=saveVersionTuple(candidate._saveMeta&&candidate._saveMeta.appVersion),ev=saveVersionTuple(existing._saveMeta&&existing._saveMeta.appVersion);
+  if(cv&&ev&&(cv[0]<ev[0]||(cv[0]===ev[0]&&(cv[1]<ev[1]||(cv[1]===ev[1]&&cv[2]<ev[2])))))return "新しい版で保存された記録のため、この画面からの保存を停止しました。画面を更新してください";
+ }
  if(Number(candidate.schemaVersion)>DATA_SCHEMA_VERSION)return "新しい形式の記録のため、この版では保存を保留しました";
  if(existing&&typeof existing==="object"&&!Array.isArray(existing)&&saveRecordTotal(existing)>0&&saveRecordTotal(candidate)===0&&!window.__SAVE_GUARD_ALLOW_ONCE)return "空の記録で今の記録を上書きしないため、保存を保留しました";
  return "";
 }
 /* v921 工程3: 二段階保存。一時保存へ書き、読み戻し検証が成功した場合だけ正式データへ反映する。失敗時は直前の正常データを維持する */
-function writeMainStorage(text){
+function writeMainStorage(text,opts){
  let candidate=null,existing=null,existingRaw=null;
  try{candidate=JSON.parse(text)}catch(e){throw new Error("保存内容が途中で切れているため、保存を保留しました")}
  try{existingRaw=localStorage.getItem(KEY);existing=existingRaw?JSON.parse(existingRaw):null}catch(e){existing=null}
- const reason=saveGuardReason(candidate,existing);
+ const reason=saveGuardReason(candidate,existing,opts);
  if(reason)throw new Error(reason);
  const tmpKey=KEY+"-save-tmp";
  try{
@@ -47,7 +57,7 @@ function writeMainStorage(text){
   const tmpText=localStorage.getItem(tmpKey);
   if(tmpText!==text)throw new Error("一時保存の読み戻しが一致しないため、保存を保留しました");
   let readBack=null;try{readBack=JSON.parse(tmpText)}catch(e){throw new Error("一時保存が途中で切れているため、保存を保留しました")}
-  const reason2=saveGuardReason(readBack,existing);
+  const reason2=saveGuardReason(readBack,existing,opts);
   if(reason2)throw new Error(reason2);
   if(saveRecordTotal(readBack)!==saveRecordTotal(candidate)||Number(readBack.schemaVersion||0)!==Number(candidate.schemaVersion||0)||Number(readBack._saveSeq||0)!==Number(candidate._saveSeq||0))throw new Error("読み戻しの件数・世代が一致しないため、保存を保留しました");
  }catch(e){try{localStorage.removeItem(tmpKey)}catch(_){}throw e}
@@ -67,9 +77,13 @@ function save(){
  try{scheduleLinkBalances()}catch(e){}
  if(!window.__IDB_READY){window.__PENDING_SAVE=true;if(!window.__BOOT_LOCAL_VALID)return true; /* v893: 起動時の控えが無い/壊れている時はIDBの本物を確認するまで書かない（seedで上書きしない）。入力はメモリに保持し、initFromIDBで合流して保存する */}
  if(window.__LOAD_FAILED){try{warnToast("記録の読み込みに失敗したため、保存を止めています。設定のバックアップと復元から復元してください。")}catch(e){}return false}
+ const __saveSource=window.__SAVE_SOURCE||(window.__SAVE_GUARD_ALLOW_ONCE?"復元":window.__AUDIT_STORAGE_BLOCK?"監査":"通常");
+ if(window.__AUTO_PROCESS_BUSY>0&&__saveSource==="通常"&&!window.__AUDIT_STORAGE_BLOCK){try{warnToast("自動処理中のため、保存を保留しました。少し待ってからもう一度保存してください")}catch(e){}return false} /* v922 工程4: 自動処理中は通常保存を受け付けない（入力は画面に残す） */
  try{
   if(!Number.isFinite(Number(data.schemaVersion)))data.schemaVersion=DATA_SCHEMA_VERSION;
-  data._savedAt=Date.now();data._saveSeq=(Number(data._saveSeq)||0)+1;const text=JSON.stringify(data);
+  data._savedAt=Date.now();data._saveSeq=(Number(data._saveSeq)||0)+1;
+  data._saveMeta={seq:data._saveSeq,appVersion:APP_VERSION,source:__saveSource,at:data._savedAt,count:saveRecordTotal(data)}; /* v922 工程4: 世代・版・保存元・日時・件数を記録 */
+  const text=JSON.stringify(data);
   writeMainStorage(text);
   try{Promise.resolve(dualSaveToIDB(text)).catch(e=>{window.__IDB_SAVE_FAILED=true;try{logAppError("二重保存","IndexedDBへの保存に失敗しました（端末内の控えは保存済み）："+((e&&e.message)||e))}catch(_){}})}catch(e){window.__IDB_SAVE_FAILED=true} /* v870: IDB失敗を握りつぶさない */
   storageOK=true;saveFailed=false;

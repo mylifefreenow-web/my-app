@@ -315,7 +315,7 @@ function dualSaveToIDB(text){
   try{
    const all=await idbAll();
    let candidate=null,existing=null;try{candidate=JSON.parse(text)}catch(e){throw new Error("保存内容が途中で切れているため、IndexedDBへの保存を保留しました")}try{existing=all["__data__"]?JSON.parse(all["__data__"]):null}catch(e){}
-   const guardReason=typeof saveGuardReason==="function"?saveGuardReason(candidate,existing):"";if(guardReason)throw new Error(guardReason);
+   const guardReason=typeof saveGuardReason==="function"?saveGuardReason(candidate,existing,{allowSameSeq:true}):"";if(guardReason)throw new Error(guardReason);
    const prevSeq=(all["__data_meta__"]&&all["__data_meta__"].seq)||0;
    let dataSeq=0;try{dataSeq=Number(JSON.parse(text)._saveSeq)||0}catch(e){}
    const seq=Math.max(prevSeq+1,dataSeq,Date.now());
@@ -362,7 +362,7 @@ async function initFromIDB(){
    ensureFields();
   }else if(chooseSavedSource(localData,idbData)==="idb"){
    data=normalizeData(idbData);window.__LOAD_FAILED=false;storageOK=true;ensureFields();
-   try{writeMainStorage(all["__data__"])}catch(e){lastPersistedText=all["__data__"]}
+   try{writeMainStorage(all["__data__"],{reconcile:true})}catch(e){lastPersistedText=all["__data__"]}
   }else if(localData){
    data=normalizeData(localData);window.__LOAD_FAILED=false;storageOK=true;ensureFields();lastPersistedText=localRaw;
    await dualSaveToIDB(localRaw);
