@@ -57,11 +57,26 @@ async function auditIdbDataHash(){try{if(typeof idbAll!=="function")return "読�
    IndexedDB書き込みはmeal.js側が__AUDIT_STORAGE_BLOCKで止める。
    終了後に実ストレージへ戻すのは監査結果メタ（前回比較・履歴）だけ。 */
 let __auditStorageGuard=null;
+/* v920 工程2 監査分離: テストデータ識別印。本物保存入口(ui.js saveGuardReason)が
+   印付きを遮断外で拒否する。監査写し(overlay)にも印を付け、終了時メタflush対象外。 */
+const AUDIT_TEST_MARK="__mylife_audit_test__";
+function auditMarkData(d){if(d&&typeof d==="object"&&!Array.isArray(d))d.__auditTest={mark:AUDIT_TEST_MARK,at:new Date().toISOString(),version:(typeof APP_VERSION!=="undefined"?APP_VERSION:"")};return d}
+function auditSeed(){return auditMarkData(seed())}
+function auditHasTestMark(d){return !!(d&&typeof d==="object"&&d.__auditTest&&d.__auditTest.mark===AUDIT_TEST_MARK)}
+function auditIsolationVerify(){const g=__auditStorageGuard;if(!g||window.__AUDIT_STORAGE_BLOCK!==true)return false;
+ if(window.localStorage===g.realLocal||window.sessionStorage===g.realSession)return false;
+ const probe=g.localMap.get(KEY+"-audit-overlay");
+ if(!probe||!String(probe).startsWith(AUDIT_TEST_MARK))return false;
+ try{if(g.realLocal.getItem(KEY+"-audit-overlay")===probe)return false}catch(e){return false}
+ if(typeof idbPutMany!=="function"||!String(idbPutMany).includes("__AUDIT_STORAGE_BLOCK"))return false;
+ if(typeof idbClear!=="function"||!String(idbClear).includes("__AUDIT_STORAGE_BLOCK"))return false;
+ if(typeof dualSaveToIDB!=="function"||!String(dualSaveToIDB).includes("__AUDIT_STORAGE_BLOCK"))return false;
+ return true}
 function auditStorageOverlay(real){const m=new Map();try{for(let i=0;i<real.length;i++){const k=real.key(i);if(k!=null)m.set(k,real.getItem(k))}}catch(e){}
  const mock={getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(String(k),String(v)),removeItem:k=>m.delete(String(k)),clear:()=>m.clear(),key:i=>[...m.keys()][i]||null,get length(){return m.size}};
  return{map:m,mock:mock}}
 function auditStorageGuardStart(){
- if(__auditStorageGuard){__auditStorageGuard.depth++;return true}
+ if(__auditStorageGuard){if(!auditIsolationVerify())return false;__auditStorageGuard.depth++;return true}
  let realLocal=null,realSession=null;
  try{
   realLocal=window.localStorage;realSession=window.sessionStorage;
@@ -70,7 +85,11 @@ function auditStorageGuardStart(){
   Object.defineProperty(window,"sessionStorage",{configurable:true,value:so.mock});
   if(window.localStorage!==lo.mock||window.sessionStorage!==so.mock)throw new Error("storage遮断不可");
   __auditStorageGuard={depth:1,realLocal:realLocal,realSession:realSession,localMap:lo.map,sessionMap:so.map};
-  window.__AUDIT_STORAGE_BLOCK=true;return true;
+  window.__AUDIT_STORAGE_BLOCK=true;
+  const probe=AUDIT_TEST_MARK+":"+Date.now();
+  lo.mock.setItem(KEY+"-audit-overlay",probe);so.mock.setItem(KEY+"-audit-overlay",probe);
+  if(!auditIsolationVerify())throw new Error("監査分離を確認できません");
+  return true;
  }catch(e){
   try{if(realLocal)Object.defineProperty(window,"localStorage",{configurable:true,value:realLocal})}catch(_){}
   try{if(realSession)Object.defineProperty(window,"sessionStorage",{configurable:true,value:realSession})}catch(_){}
@@ -145,7 +164,7 @@ function auditRegressionCheck(storageHashAtAuditStart){
    add("回帰1 読み込み失敗・壊れた結果でseed上書きなし",r1===false&&afterNull==="null"&&afterBroken===broken&&data.schedules.length===1,"null保存="+r1+" 保存領域="+(afterNull==="null"?"不変":"変化")+" 壊れた型="+(afterBroken===broken?"不変":"変化"));
    /* 2: IDB確認前で控えなし／壊れた控えの両方でsave()が保存領域へ書かない */
    localStorage.removeItem(KEY);window.__IDB_READY=false;window.__BOOT_LOCAL_VALID=false;window.__LOAD_FAILED=false;window.__PENDING_SAVE=false;
-   data=seed();data.notes.push({id:"rg-n1",title:"回帰メモ",body:"x",kind:"note",items:[],deletedAt:null});
+   data=auditSeed();data.notes.push({id:"rg-n1",title:"回帰メモ",body:"x",kind:"note",items:[],deletedAt:null});
    save();const afterNoBackup=localStorage.getItem(KEY);
    localStorage.setItem(KEY,"null");save();const afterBrokenBackup=localStorage.getItem(KEY);
    add("回帰2 IDB確認前・控えなしでsaveが書かない",afterNoBackup===null&&afterBrokenBackup==="null","控えなし="+(afterNoBackup===null?"書込みなし":"書込みあり")+" 壊れた控え="+(afterBrokenBackup==="null"?"不変":"変化"));
@@ -278,12 +297,12 @@ async function auditFocusCheck(){
  try{
   scheduleLinkBalances=()=>{};render=()=>{};toast=m=>{fcToasts.push(String(m))};
   /* 1: 自動バックアップ上書き */
-  const goodData=seed();for(let i=0;i<12;i++)goodData.notes.push({id:"fc-g"+i,title:"良品"+i,body:"x",kind:"note",items:[],deletedAt:null});
+  const goodData=auditSeed();for(let i=0;i<12;i++)goodData.notes.push({id:"fc-g"+i,title:"良品"+i,body:"x",kind:"note",items:[],deletedAt:null});
   const goodObj={format:"mylife-rebuild-backup",version:1,exportedAt:new Date().toISOString(),data:goodData};
-  const emptyObj={format:"mylife-rebuild-backup",version:1,exportedAt:new Date().toISOString(),data:seed()};
+  const emptyObj={format:"mylife-rebuild-backup",version:1,exportedAt:new Date().toISOString(),data:auditSeed()};
   const guard1=cloudBackupGuardReason(emptyObj,goodObj)!==""&&cloudBackupGuardReason(goodObj,goodObj)===""
    &&cloudBackupGuardReason({exportedAt:"2020-01-01T00:00:00Z",data:goodData},goodObj)!=="";
-  data=seed();data.linkKey="audit-focus-key";ensureFields();
+  data=auditSeed();data.linkKey="audit-focus-key";ensureFields();
   let putCount=0;
   ghLink=async(method,path)=>{if(method==="PUT")putCount++;if(method==="GET")return{content:b64enc(JSON.stringify(goodObj)),sha:"s1"};return{content:{sha:"x"}}};
   const sentEmpty=await cloudBackupNow(false);
@@ -291,9 +310,9 @@ async function auditFocusCheck(){
    guard1&&sentEmpty===false&&putCount===0,"送信="+sentEmpty+" PUT="+putCount+"件","データ",["js/audit3.js","js/settings.js"]);
   /* 2: 控え潰れ・復元保存 */
   localStorage.setItem(STORAGE_KEYS.beforeRestore,JSON.stringify(goodObj));
-  data=seed();ensureFields();
+  data=auditSeed();ensureFields();
   const stashKept=await stashBeforeRestore()&&JSON.parse(localStorage.getItem(STORAGE_KEYS.beforeRestore)).data.notes.length===12;
-  const restoreData=seed();restoreData.notes.push({id:"fc-r1",title:"復元メモ",body:"x",kind:"note",items:[],deletedAt:null});
+  const restoreData=auditSeed();restoreData.notes.push({id:"fc-r1",title:"復元メモ",body:"x",kind:"note",items:[],deletedAt:null});
   const restoreText=JSON.stringify({format:"mylife-rebuild-backup",version:1,exportedAt:new Date().toISOString(),summary:backupSummary(restoreData),data:restoreData});
   window.__LOAD_FAILED=true;window.__IDB_READY=true;window.__BOOT_LOCAL_VALID=false;
   await applyImport(restoreText);
@@ -303,7 +322,7 @@ async function auditFocusCheck(){
   add("data.focus.stash-and-restore","重点2 控えが空で潰れず読み込み失敗時でも復元を保存できる",
    stashKept&&restoreOk,"控え保持="+stashKept+" 復元保存="+restoreOk,"データ",["js/settings.js","js/audit2.js","js/ui.js"]);
   /* 3: 保管庫暗号化往復（ダミーマスターのみ・本物のパスワードは読まない） */
-  data=seed();ensureFields();_vaultFail=0;_vaultWaitUntil=0;
+  data=auditSeed();ensureFields();_vaultFail=0;_vaultWaitUntil=0;
   let vaultOk=false,vaultReason="";
   try{
    const opened=await vaultUnlock("audit-dummy-master");
@@ -320,7 +339,7 @@ async function auditFocusCheck(){
   add("vault.focus.crypto-roundtrip","重点3 保管庫の暗号化→保存→ロック→開錠往復（誤マスター拒否・平文なし）",
    vaultOk,vaultReason,"保管庫・暗号化",["js/trend.js","js/ui.js"]);
   /* 4: お金連携上書き */
-  data=seed();data.linkKey="audit-focus-key";ensureFields();
+  data=auditSeed();data.linkKey="audit-focus-key";ensureFields();
   data.accounts=[{id:"fc-acc",name:"監査口座",initial:0,archived:false}];data.transactions=[];
   let balPut=0;
   ghLink=async(method)=>{if(method==="PUT")balPut++;if(method==="GET")return{content:b64enc(JSON.stringify({updatedAt:new Date().toISOString(),balances:{"fc-acc":5000}})),sha:"s2"};return{content:{sha:"x"}}};
@@ -332,7 +351,7 @@ async function auditFocusCheck(){
    guard4&&zeroSent===false&&balPut===0,"送信="+zeroSent+" PUT="+balPut+"件","お金",["js/audit3.js","js/finance.js"]);
 
   /* 5〜9: 連絡帳・メモ帳の不足5件（写しデータのみ・本物は読まない） */
-  data=seed();ensureFields();data.display=data.display||{};data.display.mmAutosave=false;
+  data=auditSeed();ensureFields();data.display=data.display||{};data.display.mmAutosave=false;
   data.folders=[{id:"fc-f1",name:"監査フォルダ",parentId:"",scope:"memo",deletedAt:null,archived:false,locked:false,tags:[],color:"",sortOrder:0,updatedAt:Date.now()}];
   data.notes=[{id:"fc-n1",title:"既存メモ",body:"本文",html:"",kind:"note",items:[],folderId:"",tags:[],pinned:false,fav:false,stars:0,deletedAt:null,archived:false,updatedAt:Date.now()-1000}];
   fcBox=document.createElement("div");fcBox.style.display="none";
@@ -462,7 +481,7 @@ function auditMoneyCheck(){
 async function auditRealCheck(){
  const results=[];const add=(name,ok,reason)=>results.push({name,ok:!!ok,reason:String(reason||"")});
  const real=data;const hashBefore=auditDataHash(real);const storageHashBefore=auditStorageHash();
- const test=seed();
+ const test=auditSeed();
  const D="2026-01-15";
  const crud=(label,coll,rec,editFn,listFn)=>{
   test[coll].push(rec);
@@ -756,7 +775,7 @@ async function auditReal200Check(){
  try{await _notifyQueue}catch(e){}
  const results=[];const add=(cat,name,ok,reason)=>results.push({cat:cat,name:cat+" "+name,ok:!!ok,reason:String(reason||"")});
  const real=data;const hashBefore=auditDataHash(real);const storageHashBefore=auditStorageHash();
- let test=seed();
+ let test=auditSeed();
  const D="2026-01-15";
  const orig={save,render,toast,celebrate,syncScheduleNotify,osApi,ghLink,scheduleLinkBalances,dualSaveToIDB};
  const origAlert=window.alert,origConfirm=window.confirm,origPrompt=window.prompt;
@@ -765,7 +784,7 @@ async function auditReal200Check(){
  const osCalls=[],ghCalls=[];
  let lsMock=null,lsOrig=null;
  const reset=(initial)=>{
-  test=seed();data=test;
+  test=auditSeed();data=test;
   for(const a of test.accounts)a.initial=(initial==null?10000:initial);
   test.drafts={};ui.finForm=null;ui.finFormOpen=false;ui.schedForm=null;ui.schedFormOpen=false;
   ui.mealForm=null;ui.mealView="";ui.exForm=null;ui.exFormOpen=false;ui.wiz=null;ui.draft=null;
@@ -1540,7 +1559,7 @@ async function auditReal200Check(){
 async function auditFlowCheck(){
  const results=[];const add=(name,ok,reason)=>results.push({name,ok:!!ok,reason:String(reason||"")});
  const real=data;const hashBefore=auditDataHash(real);const storageHashBefore=auditStorageHash();
- const test=seed();
+ const test=auditSeed();
  const __orig={save,toast,celebrate};
  const __origConfirm=window.confirm;
  const __tabSave=tab;
@@ -2486,6 +2505,13 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['監査中は自動上書き停止',String(cloudBackupNow).includes('__AUDIT_STORAGE_BLOCK')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v919Checks)if(!__ok)fails.push('保存入口 v919判定: '+__n+' が揃っていない作り');
+  /* v920判定: 工程2監査分離（専用写し・開始前検証フェイルセーフ・識別印） */
+  const __v920Checks=[
+   ['識別印と監査用seed',typeof auditSeed==='function'&&typeof auditHasTestMark==='function'&&auditHasTestMark(auditSeed())&&!auditHasTestMark(seed())],
+   ['開始前検証',typeof auditIsolationVerify==='function'&&String(auditStorageGuardStart).includes('auditIsolationVerify()')&&String(auditStorageGuardStart).includes('監査分離を確認できません')&&String(autoAuditCombined).includes('auditStorageGuardStart()')],
+   ['印付きは本物へ保存不可',String(saveGuardReason).includes('__mylife_audit_test__')&&String(saveGuardReason).includes('監査用データ（識別印付き）')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v920Checks)if(!__ok)fails.push('監査分離 v920判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

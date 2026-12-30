@@ -26,6 +26,7 @@ function saveRecordTotal(d){if(!d||typeof d!=="object"||Array.isArray(d))return 
 function saveGuardReason(candidate,existing){
  if(!candidate||typeof candidate!=="object"||Array.isArray(candidate))return "記録の形が正しくないため、保存を保留しました";
  for(const k of["schedules","meals","exLogs","transactions","weights","notes","contacts","folders"])if(candidate[k]!==undefined&&!Array.isArray(candidate[k]))return "記録の一部（"+k+"）の形が正しくないため、保存を保留しました";
+ if(candidate.__auditTest&&candidate.__auditTest.mark==="__mylife_audit_test__"&&!window.__AUDIT_STORAGE_BLOCK)return "監査用データ（識別印付き）のため、本物の記録へ保存を保留しました";
  if(Number(candidate.schemaVersion)>DATA_SCHEMA_VERSION)return "新しい形式の記録のため、この版では保存を保留しました";
  if(existing&&typeof existing==="object"&&!Array.isArray(existing)&&saveRecordTotal(existing)>0&&saveRecordTotal(candidate)===0&&!window.__SAVE_GUARD_ALLOW_ONCE)return "空の記録で今の記録を上書きしないため、保存を保留しました";
  return "";
