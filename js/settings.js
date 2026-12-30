@@ -339,17 +339,24 @@ async function applyImport(text){
 /* v896: 控え潰れ防止。空・大幅減少の内容で既存の良品の控えを上書きしない（既存を残してtrue） */
 function stashGuarded(key,text){
  try{
-  let incomingObj=null;try{incomingObj=JSON.parse(text)}catch(e){return false}
-  if(!incomingObj||incomingObj.format!=="mylife-rebuild-backup"||!incomingObj.data||typeof incomingObj.data!=="object"||Array.isArray(incomingObj.data))return false;
+  window.__LAST_STASH_REASON="";
+  let incomingObj=null;try{incomingObj=JSON.parse(text)}catch(e){window.__LAST_STASH_REASON="控えの内容が途中で切れています";return false}
+  if(!incomingObj||incomingObj.format!=="mylife-rebuild-backup"||!incomingObj.data||typeof incomingObj.data!=="object"||Array.isArray(incomingObj.data)){window.__LAST_STASH_REASON="控えの形が正しくありません";return false}
   const existingRaw=localStorage.getItem(key);
   const __verify=backupGenerationVerify(incomingObj,text);
-  if(!__verify.ok)return false; /* 未検証データで正常な控えを上書きしない */
+  if(!__verify.ok){window.__LAST_STASH_REASON=__verify.reason||"控えの検証に失敗しました";return false} /* 未検証データで正常な控えを上書きしない */
   if(existingRaw){let existing=null,incoming=null;try{existing=JSON.parse(existingRaw)}catch(e){}try{incoming=JSON.parse(text)}catch(e){}
    if(existing&&incoming&&typeof cloudBackupGuardReason==="function"&&cloudBackupGuardReason(incoming,existing))return true;}
-  localStorage.setItem(key,text);
+  try{localStorage.setItem(key,text)}
+  catch(e){ /* v928: 容量不足で更新が止まらないよう、古い監査ソースと古い世代（最新1世代は残す）を空けて1回だけ再試行 */
+   try{localStorage.removeItem(STORAGE_KEYS.auditPrevSource)}catch(_){}
+   try{const __g=JSON.parse(localStorage.getItem(STORAGE_KEYS.backupGenerations)||"[]");if(Array.isArray(__g)&&__g.length>1)localStorage.setItem(STORAGE_KEYS.backupGenerations,JSON.stringify(__g.slice(0,1)))}catch(_){}
+   try{localStorage.setItem(key,text)}
+   catch(e2){window.__LAST_STASH_REASON="端末内の保存容量が不足しています（控えを置く空きがありません）";return false}
+  }
   try{addBackupGeneration(text)}catch(e){}
   return true;
- }catch(e){return false}
+ }catch(e){window.__LAST_STASH_REASON=String((e&&e.message)||e||"控えの保存に失敗しました");return false}
 }
 async function stashBeforeRestore(){return stashGuarded(STORAGE_KEYS.beforeRestore,backupJSON())}
 function beforeRestoreInfo(){

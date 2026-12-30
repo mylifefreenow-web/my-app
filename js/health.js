@@ -27,7 +27,7 @@ function setDockTab(i,id){
 function versionHTML(){
  return appHeadHTML({title:"バージョン"})
   +'<div class="card wrap-anywhere"><p>現在のバージョン: <b>'+APP_VERSION+'</b></p>'
-  +'<button type="button" class="btn full update-now-btn" onclick="reloadFresh(this)">今すぐ更新</button>'
+  +'<button type="button" class="btn full update-now-btn" onclick="reloadFresh(this)">'+(ui._updateForceArmed?"控えなしで更新する":"今すぐ更新")+'</button>'
   +'<button type="button" class="btn full u-mt8"  onclick="go(&#39;kaigishitsu&#39;)">会議室を開く</button><button type="button" class="btn full u-mt8" onclick="go(&#39;audit&#39;)">監査室を開く</button>'
   +'<button type="button" class="btn full u-mt8"  onclick="copySpecSheet()">仕様書をコピー</button>'
   +'<button type="button" class="btn full u-mt8"  onclick="go(&#39;home&#39;)">閉じる</button></div>'

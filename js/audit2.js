@@ -601,9 +601,22 @@ function reloadFresh(btn){
  try{sessionStorage.setItem(UPDATE_PENDING_KEY,JSON.stringify({from:APP_VERSION,at:Date.now(),tab:tab}))}catch(e){}
  try{localStorage.setItem(UPDATE_PENDING_KEY,JSON.stringify({from:APP_VERSION,at:Date.now(),tab:tab}))}catch(e){}
  try{const bj=backupJSON();const o=JSON.parse(bj);
-  if(!o.data||backupHash(o.data)!==o.summary.hash)throw new Error("check");
-  if(!stashGuarded(STORAGE_KEYS.beforeUpdate,bj))throw new Error("stash");data.lastAutoBackupAt=new Date().toISOString();save(); /* v896: 空データで更新前の控えを潰さない */
- }catch(e){ui._updateReloading=false;alert("更新前の自動バックアップ確認に失敗しました。更新を中止します。");if(btn){btn.disabled=false;btn.textContent="今すぐ更新"}return}
+  if(!o.data||backupHash(o.data)!==o.summary.hash)throw new Error("控えの照合番号が中身と合いません");
+  if(!stashGuarded(STORAGE_KEYS.beforeUpdate,bj))throw new Error(window.__LAST_STASH_REASON||"控えを保存できませんでした");data.lastAutoBackupAt=new Date().toISOString();save(); /* v896: 空データで更新前の控えを潰さない */
+  ui._updateForceArmed=0;
+ }catch(e){
+  /* v928: 控えが作れないだけで更新できないまま閉じ込めない。理由を出し、手動の2回目だけ控えなしで更新できる。
+     自動更新（btnなし）は警告を繰り返さず静かに見送る（次回確認で再試行） */
+  const __reason=String((e&&e.message)||e||"控えを確認できませんでした");
+  const __armed=btn&&ui._updateForceArmed&&Date.now()-ui._updateForceArmed<120000;
+  if(!__armed){
+   ui._updateReloading=false;
+   if(btn){btn.disabled=false;ui._updateForceArmed=Date.now();btn.textContent="控えなしで更新する";alert("更新前の控えを作れませんでした。理由："+__reason+"\n更新自体は記録を消しません。先に手動バックアップを取るのがおすすめです。もう一度ボタンを押すと、控えを作らずに更新します。")}
+   return;
+  }
+  ui._updateForceArmed=0;
+  try{logAppError("更新","更新前の控えなしで更新しました。理由："+__reason)}catch(_){}
+ }
  showUpdatePopup("アップデート中です","",true);
  setTimeout(()=>{
   try{

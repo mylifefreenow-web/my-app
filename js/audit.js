@@ -2575,6 +2575,15 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['仕上げ段階の表示',String(autoAuditCombined).includes('重点検査・回帰・仕上げ')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v927Checks)if(!__ok)fails.push('監査停止対策 v927判定: '+__n+' が揃っていない作り');
+  /* v928判定: 更新ボタンが押せない（控え失敗で更新に閉じ込められる）対策 */
+  const __v928Checks=[
+   ['控え失敗の理由表示',String(stashGuarded).includes('__LAST_STASH_REASON')&&String(reloadFresh).includes('更新前の控えを作れませんでした。理由：')],
+   ['容量不足の空き確保と再試行',String(stashGuarded).includes('auditPrevSource')&&String(stashGuarded).includes('__g.slice(0,1)')&&String(stashGuarded).includes('保存容量が不足しています')],
+   ['2回目で控えなし更新',String(reloadFresh).includes('_updateForceArmed')&&String(reloadFresh).includes('控えなしで更新する')&&String(versionHTML).includes('控えなしで更新する')],
+   ['自動更新は警告を繰り返さない',String(reloadFresh).includes('自動更新（btnなし）は警告を繰り返さず')],
+   ['未検証で控えを上書きしない維持',String(stashGuarded).includes('未検証データで正常な控えを上書きしない')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v928Checks)if(!__ok)fails.push('更新ボタン v928判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
