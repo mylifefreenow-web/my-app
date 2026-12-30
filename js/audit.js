@@ -160,6 +160,137 @@ function auditRegressionCheck(storageHashAtAuditStart){
  ui.auditRegression={at:new Date().toLocaleString("ja-JP"),results:results,pass:pass,fail:results.length-pass};
  return ui.auditRegression;
 }
+/* v896 第1段階: KEY-audit-state（連続合格・hash差分・履歴・skipCount/failStreak）。
+   分離方法: 監査中は実ストレージ遮断の写しだけを読み、記録は監査終了後（遮断解除後）に
+   別処理 auditStateRecord() で専用キー STORAGE_KEYS.auditState へ明示的に書く。
+   回帰3の判定対象は本体キー KEY のみで、この監査メタキーは対象外（明記）。
+   本物の記録・パスワード・連絡先・鍵は入れない（項目ID・版・日時・合否・hash・件数のみ）。
+   skipCount: Lv.1〜2と既知Lv.3の放置回数。ゲート昇格なし。5回/10回で棚卸し候補を1行通知。
+   failStreak: 修正・再監査でも連続で直らない回数。5回=黄信号、10回=赤信号（切り口変更・例外判定を促す）。
+   どちらもPASSまたは意図的維持（handling:"intentional"）でリセット。同じ版の再実行では数え直さない。 */
+const AUDIT_KNOWN_LV3={id:"ui.contrast.night.memo.empty-subtitle",level:3,category:"見た目・UI",files:["js/memo.js","css/base.css","css/screens.css"],screens:["memo","list"],text:"ピン留めしたメモがここに出ます。",value:3.57,threshold:4.5,handling:"history-search"};
+function auditStateRead(){try{const o=JSON.parse(localStorage.getItem(STORAGE_KEYS.auditState)||"null");return o&&typeof o==="object"?o:null}catch(e){return null}}
+function auditStateRecord(input){
+ const prev=auditStateRead()||{schema:1,items:{},history:[]};
+ const items=prev.items&&typeof prev.items==="object"?prev.items:{};
+ const history=Array.isArray(prev.history)?prev.history:[];
+ const version=input.version,at=input.at||new Date().toISOString();
+ const notices=[];
+ for(const it of input.items||[]){
+  if(!it||!it.id)continue;
+  const e=items[it.id]||{id:it.id,streak:0,skipCount:0,failStreak:0,failCount:0};
+  e.level=it.level!=null?it.level:e.level;e.category=it.category||e.category||"";e.files=it.files||e.files||[];
+  if(it.handling)e.handling=it.handling;
+  const intentional=e.handling==="intentional";
+  if(it.ok){
+   if(e.lastPassVersion!==version)e.streak=(e.streak||0)+1;
+   e.lastPassVersion=version;e.lastPassAt=at;e.skipCount=0;e.failStreak=0;e.status=intentional?"intentional":"pass";
+  }else{
+   const counted=e.lastCountedVersion===version;
+   if(!counted){
+    e.lastCountedVersion=version;e.failCount=(e.failCount||0)+1;e.streak=0;
+    if(intentional){e.skipCount=0;e.failStreak=0}
+    else if(it.known||it.handling==="history-search"||(it.level!=null&&it.level<=2))e.skipCount=(e.skipCount||0)+1;
+    else e.failStreak=(e.failStreak||0)+1;
+    const recurrence=!!e.lastPassAt&&!!e.lastFailAt;
+    e.recurrence=recurrence;
+    history.push({id:it.id,version:version,at:at,level:e.level,category:e.category,recurrence:recurrence,status:intentional?"intentional":(it.known?"known":"fail")});
+   }
+   e.lastFailVersion=version;e.lastFailAt=at;e.status=intentional?"intentional":(it.known?"known":"fail");
+   if(it.value!=null)e.value=it.value;if(it.screens)e.screens=it.screens;
+  }
+  items[it.id]=e;
+  if(e.skipCount>=10)notices.push("棚卸し候補（10回スルー）: "+it.id+" skipCount="+e.skipCount);
+  else if(e.skipCount>=5)notices.push("棚卸し候補（5回スルー）: "+it.id+" skipCount="+e.skipCount);
+  if(e.failStreak>=10)notices.push("赤信号（10回連続FAIL）: "+it.id+" failStreak="+e.failStreak+" 今の修繕ルートを止めて切り口変更・別案・例外判定を検討");
+  else if(e.failStreak>=5)notices.push("黄信号（5回連続FAIL）: "+it.id+" failStreak="+e.failStreak+" 直し方や測定基準のズレを疑う");
+ }
+ const prevHashes=(prev.lastCompletedAudit&&prev.lastCompletedAudit.fileHashes)||{};
+ const fileHashes=input.fileHashes||prevHashes;
+ const changedFiles=Object.keys(fileHashes).filter(k=>prevHashes[k]&&prevHashes[k]!==fileHashes[k])
+  .concat(Object.keys(prevHashes).filter(k=>!(k in fileHashes)));
+ const state={schema:1,updatedAt:at,
+  lastCompletedAudit:{version:version,at:at,mode:input.mode||"full",fingerprint:input.fingerprint||"",fileHashes:fileHashes,counts:input.counts||{}},
+  items:items,history:history.slice(-50)};
+ try{localStorage.setItem(STORAGE_KEYS.auditState,JSON.stringify(state))}catch(e){}
+ const sample=items[AUDIT_KNOWN_LV3.id]||Object.values(items)[0]||null;
+ return {state:state,notices:notices,changedFiles:changedFiles,sample:sample};
+}
+/* v896 重点不足4点の検査項目化（すべてLv.6・公開停止固定。本物は触らない）:
+   1自動バックアップ上書き 2控え潰れ・復元保存 3保管庫暗号化往復 4お金連携上書き */
+async function auditFocusCheck(){
+ const results=[];const add=(id,name,ok,reason,category,files)=>results.push({id:id,name:name,ok:!!ok,reason:String(reason||""),level:6,gate:"stop",category:category,files:files});
+ const real=data;const hashBefore=auditDataHash(real);
+ const savedVault={key:_vaultKey,items:_vaultItems,cats:_vaultCats,tags:_vaultTags,fail:_vaultFail,wait:_vaultWaitUntil};
+ const orig={ghLink:ghLink,scheduleLinkBalances:scheduleLinkBalances,render:render};
+ auditDialogGuardStart();
+ try{
+  scheduleLinkBalances=()=>{};render=()=>{};
+  /* 1: 自動バックアップ上書き */
+  const goodData=seed();for(let i=0;i<12;i++)goodData.notes.push({id:"fc-g"+i,title:"良品"+i,body:"x",kind:"note",items:[],deletedAt:null});
+  const goodObj={format:"mylife-rebuild-backup",version:1,exportedAt:new Date().toISOString(),data:goodData};
+  const emptyObj={format:"mylife-rebuild-backup",version:1,exportedAt:new Date().toISOString(),data:seed()};
+  const guard1=cloudBackupGuardReason(emptyObj,goodObj)!==""&&cloudBackupGuardReason(goodObj,goodObj)===""
+   &&cloudBackupGuardReason({exportedAt:"2020-01-01T00:00:00Z",data:goodData},goodObj)!=="";
+  data=seed();data.linkKey="audit-focus-key";ensureFields();
+  let putCount=0;
+  ghLink=async(method,path)=>{if(method==="PUT")putCount++;if(method==="GET")return{content:b64enc(JSON.stringify(goodObj)),sha:"s1"};return{content:{sha:"x"}}};
+  const sentEmpty=await cloudBackupNow(false);
+  add("data.focus.cloud-backup-overwrite","重点1 自動バックアップが空・古いデータで良品を上書きしない",
+   guard1&&sentEmpty===false&&putCount===0,"送信="+sentEmpty+" PUT="+putCount+"件","データ",["js/audit3.js","js/settings.js"]);
+  /* 2: 控え潰れ・復元保存 */
+  localStorage.setItem(STORAGE_KEYS.beforeRestore,JSON.stringify(goodObj));
+  data=seed();ensureFields();
+  const stashKept=await stashBeforeRestore()&&JSON.parse(localStorage.getItem(STORAGE_KEYS.beforeRestore)).data.notes.length===12;
+  const restoreData=seed();restoreData.notes.push({id:"fc-r1",title:"復元メモ",body:"x",kind:"note",items:[],deletedAt:null});
+  const restoreText=JSON.stringify({format:"mylife-rebuild-backup",version:1,exportedAt:new Date().toISOString(),summary:backupSummary(restoreData),data:restoreData});
+  window.__LOAD_FAILED=true;window.__IDB_READY=true;window.__BOOT_LOCAL_VALID=false;
+  await applyImport(restoreText);
+  const restoreOk=data.notes.some(n=>n.id==="fc-r1")&&window.__LOAD_FAILED===false
+   &&String(localStorage.getItem(KEY)||"").includes("fc-r1");
+  window.__LOAD_FAILED=false;
+  add("data.focus.stash-and-restore","重点2 控えが空で潰れず読み込み失敗時でも復元を保存できる",
+   stashKept&&restoreOk,"控え保持="+stashKept+" 復元保存="+restoreOk,"データ",["js/settings.js","js/audit2.js","js/ui.js"]);
+  /* 3: 保管庫暗号化往復（ダミーマスターのみ・本物のパスワードは読まない） */
+  data=seed();ensureFields();_vaultFail=0;_vaultWaitUntil=0;
+  let vaultOk=false,vaultReason="";
+  try{
+   const opened=await vaultUnlock("audit-dummy-master");
+   _vaultItems.push({id:"fc-v1",service:"監査ダミー",user:"dummy",pass:"dummy-pass-896",cat:"その他",tags:[],fav:false,deletedAt:null,createdAt:Date.now()});
+   const savedOk=await vaultSave();
+   const cipherText=JSON.stringify(data.vault||{});
+   vaultLock();_vaultFail=0;_vaultWaitUntil=0;
+   const wrongOk=await vaultUnlock("audit-wrong-master");
+   _vaultFail=0;_vaultWaitUntil=0;
+   const reopened=await vaultUnlock("audit-dummy-master");
+   vaultOk=opened&&savedOk===true&&!cipherText.includes("dummy-pass-896")&&wrongOk===false&&reopened&&_vaultItems.length===1&&_vaultItems[0].id==="fc-v1";
+   vaultReason="作成="+opened+" 保存="+savedOk+" 平文露出="+cipherText.includes("dummy-pass-896")+" 誤マスター="+wrongOk+" 再開錠件数="+(_vaultItems?_vaultItems.length:"-");
+  }catch(e){vaultReason="実行エラー: "+(e&&e.message?e.message:e)}
+  add("vault.focus.crypto-roundtrip","重点3 保管庫の暗号化→保存→ロック→開錠往復（誤マスター拒否・平文なし）",
+   vaultOk,vaultReason,"保管庫・暗号化",["js/trend.js","js/ui.js"]);
+  /* 4: お金連携上書き */
+  data=seed();data.linkKey="audit-focus-key";ensureFields();
+  data.accounts=[{id:"fc-acc",name:"監査口座",initial:0,archived:false}];data.transactions=[];
+  let balPut=0;
+  ghLink=async(method)=>{if(method==="PUT")balPut++;if(method==="GET")return{content:b64enc(JSON.stringify({updatedAt:new Date().toISOString(),balances:{"fc-acc":5000}})),sha:"s2"};return{content:{sha:"x"}}};
+  const zeroSent=await writeLinkBalances();
+  const guard4=linkBalancesGuardReason({"fc-acc":0},{balances:{"fc-acc":5000}})!==""
+   &&linkBalancesGuardReason({"fc-acc":5000},{balances:{"fc-acc":5000}})===""
+   &&String(ghLink).length>=0&&typeof cloudBackupGuardReason==="function";
+  add("money.focus.link-overwrite","重点4 お金連携残高を空・全ゼロで上書きしない",
+   guard4&&zeroSent===false&&balPut===0,"送信="+zeroSent+" PUT="+balPut+"件","お金",["js/audit3.js","js/finance.js"]);
+ }catch(e){add("data.focus.error","重点検査 実行エラー",false,e&&e.message?e.message:e,"データ",["js/audit.js"])}
+ finally{
+  ghLink=orig.ghLink;scheduleLinkBalances=orig.scheduleLinkBalances;render=orig.render;
+  data=real;window.__LOAD_FAILED=false;
+  _vaultKey=savedVault.key;_vaultItems=savedVault.items;_vaultCats=savedVault.cats;_vaultTags=savedVault.tags;_vaultFail=savedVault.fail;_vaultWaitUntil=savedVault.wait;
+  auditDialogGuardEnd();
+ }
+ add("data.focus.real-unchanged","重点検査で本物データ不変",data===real&&auditDataHash(real)===hashBefore,"hash "+hashBefore+" -> "+auditDataHash(real),"データ",["js/audit.js"]);
+ const pass=results.filter(x=>x.ok).length;
+ ui.auditFocus={at:new Date().toLocaleString("ja-JP"),results:results,pass:pass,fail:results.length-pass};
+ return ui.auditFocus;
+}
 function auditMoneyCheck(){
  const results=[];const add=(name,ok,reason)=>results.push({name,ok:!!ok,reason:String(reason||"")});
  const real=data;const hashBefore=auditDataHash(real);const storageHashBefore=auditStorageHash();
@@ -2065,6 +2196,18 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   if(typeof auditRegressionCheck!=="function"||!String(auditRegressionCheck).includes('auditMockLocalStorage')
    ||!String(autoAuditCombined).includes('auditRegressionCheck(')||!String(autoAuditCombined).includes('回帰テスト'))
    fails.push('回帰テスト v894判定: 回帰3件が自動監査に組み込まれていない作り');
+  /* v896判定: audit-state分離・Lv6固定・Lv3束ね・重点4点・skipCount/failStreak（欠けた条件を1行ずつ） */
+  const __v896Checks=[
+   ['STORAGE_KEYS.auditState',STORAGE_KEYS.auditState===KEY+"-audit-state"],
+   ['auditStateRecord',typeof auditStateRecord==="function"&&String(auditStateRecord).includes('skipCount')&&String(auditStateRecord).includes('failStreak')],
+   ['auditFocusCheck組込',typeof auditFocusCheck==="function"&&String(autoAuditCombined).includes('auditFocusCheck(')&&String(autoAuditCombined).includes('auditStateRecord(')],
+   ['Lv3既知ID束ね',String(auditLevelItems).includes('AUDIT_KNOWN_LV3.id')],
+   ['自動バックアップ上書き防止',String(cloudBackupNow).includes('cloudBackupGuardReason')],
+   ['控え潰れ防止',typeof stashGuarded==="function"&&String(stashBeforeRestore).includes('stashGuarded')],
+   ['復元保存',String(applyImport).includes('__wasLoadFailed')],
+   ['お金連携上書き防止',typeof linkBalancesGuardReason==="function"&&String(writeLinkBalances).includes('linkBalancesGuardReason')],
+   ['PUT404成功扱いなし',String(ghLink).includes('method==="GET"')]];
+  for(const [__n,__ok] of __v896Checks)if(!__ok)fails.push('監査状態 v896判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

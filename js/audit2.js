@@ -328,6 +328,7 @@ function auditGateJudge(parts){
  checkReal("流れ・保管庫監査",parts.flow,false);
  checkReal("現実パターン監査",parts.real200,false);
  checkReal("回帰テスト",parts.regression,true);
+ checkReal("重点検査（Lv.6公開停止固定）",parts.focus,true); /* v896 */
  if(parts.startupOk===false)stop.push("起動不可: "+(parts.startupReason||"画面が表示されていない"));
  if(parts.fetchError)stop.push("起動確認不可: 本体取得失敗 "+parts.fetchError);
  if(parts.mech){
@@ -354,11 +355,17 @@ function auditLevelOf(text,gateStop){
 }
 function auditLevelItems(parts,gate){
  const items=[];
- const push=(text,stop)=>{const lv=auditLevelOf(text,stop);items.push({lv:lv,text:String(text),fix:lv>=6?"今すぐ直す":lv===5?"優先して直す":lv===4?"次に直す":lv===3?"後回しでOK":"参考"})};
+ const push=(text,stop,meta)=>{const lv=meta&&meta.level!=null?meta.level:auditLevelOf(text,stop);items.push(Object.assign({lv:lv,text:String(text),fix:lv>=6?"今すぐ直す":lv===5?"優先して直す":lv===4?"次に直す":lv===3?"履歴・検索で追う":"参考"},meta||{}))};
  (gate.stopReasons||[]).forEach(t=>push(t,true));
- if(parts.mech)parts.mech.fails.forEach(t=>push(t,false));
+ /* v896: 夜メモ副題コントラスト2件は同根のため1件に束ねて履歴・検索送り（コード修正なし） */
+ let knownLv3Screens=0;
+ if(parts.mech)parts.mech.fails.forEach(t=>{
+  if(/コントラスト/.test(t)&&t.includes(AUDIT_KNOWN_LV3.text)){knownLv3Screens++;return}
+  push(t,false)});
+ if(knownLv3Screens)push("夜/memo・夜/list 副題コントラスト"+AUDIT_KNOWN_LV3.value+"「"+AUDIT_KNOWN_LV3.text+"」（履歴・検索対象 "+AUDIT_KNOWN_LV3.id+"、"+knownLv3Screens+"画面）",false,
+  {id:AUDIT_KNOWN_LV3.id,level:3,category:AUDIT_KNOWN_LV3.category,files:AUDIT_KNOWN_LV3.files,known:true,handling:"history-search",value:AUDIT_KNOWN_LV3.value,screens:AUDIT_KNOWN_LV3.screens});
  if(parts.staticCheck)parts.staticCheck.fails.forEach(t=>push(t,false));
- [parts.money,parts.real,parts.flow,parts.real200,parts.regression].forEach(r=>{if(r)r.results.filter(x=>!x.ok).forEach(x=>push(x.name+"："+x.reason,false))});
+ [parts.money,parts.real,parts.flow,parts.real200,parts.regression,parts.focus].forEach(r=>{if(r)r.results.filter(x=>!x.ok).forEach(x=>push(x.name+"："+x.reason,!!x.level&&x.level>=6,x.id?{id:x.id,level:x.level,category:x.category,files:x.files}:null))});
  return items.sort((a,b)=>b.lv-a.lv);
 }
 async function auditSha256(text){
@@ -373,13 +380,13 @@ async function auditFetchSelf(){
  if(!res.ok)throw new Error("本体取得失敗 "+res.status);
  let text=await res.text();
  const refs=[...text.matchAll(/(?:src|href)="((?:css|js)\/[^"?]+)(?:\?v=[^"]*)?"/g)].map(m=>m[1]);
- window.__auditCssText='';window.__auditJsText='';for(const ref of refs){try{const r2=await fetch(ref+"?audit="+Date.now(),{cache:"no-store"});if(r2.ok){const t2=await r2.text();text+="\n/* "+ref+" */\n"+t2;if(ref.endsWith('.css'))window.__auditCssText+=t2+'\n';else window.__auditJsText+=t2+'\n'}}catch(e){}}
+ window.__auditCssText='';window.__auditJsText='';const __fileHashes={"index.html":auditDataHash(text)};for(const ref of refs){try{const r2=await fetch(ref+"?audit="+Date.now(),{cache:"no-store"});if(r2.ok){const t2=await r2.text();__fileHashes[ref]=auditDataHash(t2);text+="\n/* "+ref+" */\n"+t2;if(ref.endsWith('.css'))window.__auditCssText+=t2+'\n';else window.__auditJsText+=t2+'\n'}}catch(e){}}
  try{const r3=await fetch("arrange-lab.html?audit="+Date.now(),{cache:"no-store"});if(r3.ok)window.__arrangeLabText=await r3.text()}catch(e){}
  if(!text.includes("MY LIFE")||!text.includes("APP_VERSION"))throw new Error("本体らしくない内容を取得");
  const m=text.match(/APP_VERSION="(v[0-9.]+)"/);
  const r=auditAnalyzeText(text,"index.html（自動取得）");
  r.fetchedVersion=m?m[1]:"不明";
- r.sourceText=text;window.__auditSourceText=text;
+ r.sourceText=text;r.fileHashes=__fileHashes;window.__auditSourceText=text;
  return r;
 }
 function auditStaticSummary(r){
@@ -423,7 +430,7 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
  auditDialogGuardStart();
  const _prog=async(n,label)=>{ui._auditProgress={step:n,total:6,label:label,startedAt:_auditStartedAt,prevMs:_prevMs};render();auditProgressTick();await new Promise(r=>setTimeout(r,30))};
  try{
- const sections=[],summary=[];let money=null,real=null,mech=null,staticCheck=null,flow=null,real200=null,regression=null,fetched=null,fetchError="";
+ const sections=[],summary=[];let money=null,real=null,mech=null,staticCheck=null,flow=null,real200=null,regression=null,focus=null,fetched=null,fetchError="";
  const realSummary=(label,res)=>label+" 合格"+res.pass+" FAIL"+res.fail+(res.fail?"\n"+res.results.filter(x=>!x.ok).map(x=>"FAIL "+x.name+"："+x.reason).join("\n"):"");
  await _prog(1,"実動作チェック（お金）");
  try{money=auditMoneyCheck();sections.push("[1 実動作チェック（お金）]\n"+realSummary("お金",money));summary.push("1 実動作（お金）：合格"+money.pass+" FAIL"+money.fail)}
@@ -454,6 +461,8 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
  await _prog(6,"現実パターン監査");
  try{real200=await auditReal200Check();sections.push("[6 現実パターン監査]\n内訳 "+real200.breakdown+" 合計"+(real200.pass+real200.fail)+"件\n"+realSummary("現実パターン",real200));summary.push("6 現実パターン監査：合格"+real200.pass+" FAIL"+real200.fail)}
  catch(e){const msg=e&&e.message?e.message:String(e);sections.push("[6 現実パターン監査]\n失敗："+msg);summary.push("6 現実パターン監査：失敗 "+msg);real200={pass:0,fail:1,results:[{name:"実行エラー",ok:false,reason:msg}]}}
+ try{focus=await auditFocusCheck();sections.push("[9 重点検査（Lv.6公開停止固定）]\n"+realSummary("重点検査",focus));summary.push("9 重点検査：合格"+focus.pass+" FAIL"+focus.fail)}
+ catch(e){const msg=e&&e.message?e.message:String(e);sections.push("[9 重点検査（Lv.6公開停止固定）]\n失敗："+msg);summary.push("9 重点検査：失敗 "+msg);focus={pass:0,fail:1,results:[{name:"実行エラー",ok:false,reason:msg,level:6}]}}
  try{regression=auditRegressionCheck(_storageHashAtAuditStart);sections.push("[8 回帰テスト（データ消失）]\n"+realSummary("回帰テスト",regression));summary.push("8 回帰テスト：合格"+regression.pass+" FAIL"+regression.fail)}
  catch(e){const msg=e&&e.message?e.message:String(e);sections.push("[8 回帰テスト（データ消失）]\n失敗："+msg);summary.push("8 回帰テスト：失敗 "+msg);regression={pass:0,fail:1,results:[{name:"実行エラー",ok:false,reason:msg}]}}
  const __dialogCheck=auditDialogGuardEnd(true);
@@ -461,9 +470,9 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
  const __dialogOk=!__dialogCheck||__dialogCheck.residual.length===0;
  sections.push("[7 ダイアログ残存]\n"+(__dialogOk?"監査中に止めたダイアログ"+(__dialogCheck?__dialogCheck.seen.length:0)+"件、終了後に残存なし":"FAIL "+__dialogCheck.residual.join(" / ")));
  summary.push("7 ダイアログ残存："+(__dialogOk?"なし":"FAIL"+__dialogCheck.residual.length));
- const gate=auditGateJudge({money:money,real:real,mech:mech,staticCheck:staticCheck,flow:flow,real200:real200,regression:regression,fetchedVersion:fetched?fetched.fetchedVersion:"",fetchError:fetchError,startupOk:startupOk,startupReason:startupOk?"":"#appに表示がない"});
- ui.auditGate=gate;const _levels=auditLevelItems({money:money,real:real,mech:mech,staticCheck:staticCheck,flow:flow,real200:real200,regression:regression},gate);ui.auditLevels=_levels;
- const _failTotal=(money?money.fail:0)+(real?real.fail:0)+(mech?mech.fails.length:0)+(staticCheck?staticCheck.fails.length:0)+(flow?flow.fail:0)+(real200?real200.fail:0)+(regression?regression.fail:0);
+ const gate=auditGateJudge({money:money,real:real,mech:mech,staticCheck:staticCheck,flow:flow,real200:real200,regression:regression,focus:focus,fetchedVersion:fetched?fetched.fetchedVersion:"",fetchError:fetchError,startupOk:startupOk,startupReason:startupOk?"":"#appに表示がない"});
+ ui.auditGate=gate;const _levels=auditLevelItems({money:money,real:real,mech:mech,staticCheck:staticCheck,flow:flow,real200:real200,regression:regression,focus:focus},gate);ui.auditLevels=_levels;
+ const _failTotal=(money?money.fail:0)+(real?real.fail:0)+(mech?mech.fails.length:0)+(staticCheck?staticCheck.fails.length:0)+(flow?flow.fail:0)+(real200?real200.fail:0)+(regression?regression.fail:0)+(focus?focus.fail:0);
  const _warnTotal=(mech?mech.warns.length:0)+(staticCheck?staticCheck.warnings.length:0);const _noteTotal=(mech&&mech.notes?mech.notes.length:0);
  let _prev=null;try{_prev=JSON.parse(localStorage.getItem(KEY+"-audit-summary-prev")||"null")}catch(e){}
  ui.auditSummary={at:new Date().toLocaleString('ja-JP'),version:APP_VERSION,verdict:gate.verdict,fail:_failTotal,warn:_warnTotal,note:_noteTotal,prevFail:(_prev&&typeof _prev.fail==="number")?_prev.fail:null,diff:(_prev&&typeof _prev.fail==="number")?_failTotal-_prev.fail:null,chars:0,lines:summary.map(t=>({kind:(/FAIL[1-9]|失敗/.test(t)?"fail":(/警告[1-9]/.test(t)?"warn":"pass")),text:t})).concat(gate.warnings.map(t=>({kind:"warn",text:t})))};
@@ -475,6 +484,23 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
  const __fpNow=auditCriteriaFingerprint();let __fpPrev=null;try{__fpPrev=localStorage.getItem(KEY+"-audit-criteria-fingerprint")}catch(e){}
  const __fpChanged=__fpPrev&&__fpPrev!==__fpNow;
  try{localStorage.setItem(KEY+"-audit-criteria-fingerprint",__fpNow)}catch(e){}
+ /* v896: 監査終了後の別処理で KEY-audit-state へ記録（監査中は書かない。回帰3対象は本体KEYのみで監査メタは対象外） */
+ let _auditState=null;
+ try{
+  const _stateItems=[];
+  [["money",money],["real",real],["flow",flow],["real200",real200],["regression",regression],["focus",focus]].forEach(([src,res])=>{
+   if(res)res.results.forEach(x=>_stateItems.push({id:x.id||(src+":"+x.name),ok:x.ok,level:x.level!=null?x.level:(src==="focus"||src==="regression"?6:undefined),category:x.category||src,files:x.files||[]}))});
+  _levels.filter(x=>x.id).forEach(x=>{if(!_stateItems.some(y=>y.id===x.id))_stateItems.push({id:x.id,ok:false,level:x.lv,category:x.category,files:x.files,known:x.known,handling:x.handling,value:x.value,screens:x.screens})});
+  (mech?mech.fails:[]).filter(t=>!(/コントラスト/.test(t)&&t.includes(AUDIT_KNOWN_LV3.text)))
+   .forEach(t=>_stateItems.push({id:"mech:"+auditDataHash(t),ok:false,level:auditLevelOf(t,false),category:"機械チェック",files:[]}));
+  _auditState=auditStateRecord({version:APP_VERSION,at:new Date().toISOString(),mode:"full",fingerprint:auditCriteriaFingerprint(),
+   fileHashes:fetched?fetched.fileHashes:null,counts:{executed:_stateItems.length,resting:0,pass:_stateItems.filter(x=>x.ok).length,fail:_stateItems.filter(x=>!x.ok).length},items:_stateItems});
+  sections.push("[10 監査状態（KEY-audit-state）]\n実行"+_stateItems.length+"件／お休み0件"
+   +"\n前回から変わったファイル："+(_auditState.changedFiles.length?_auditState.changedFiles.join("、"):"なし（初回記録または差分なし）")
+   +"\n棚卸し・黄信号・赤信号："+(_auditState.notices.length?"\n"+_auditState.notices.join("\n"):"なし")
+   +"\nサンプル1件："+JSON.stringify(_auditState.sample));
+  summary.push("10 監査状態：記録済み"+(_auditState.notices.length?" 通知"+_auditState.notices.length+"件":""));
+ }catch(e){sections.push("[10 監査状態（KEY-audit-state）]\n記録失敗："+(e&&e.message?e.message:e))}
  const head=["自動監査結果",
   "検査日時："+new Date().toLocaleString('ja-JP'),
   "バージョン（実行中）："+APP_VERSION,
@@ -539,7 +565,7 @@ function reloadFresh(btn){
  try{localStorage.setItem(UPDATE_PENDING_KEY,JSON.stringify({from:APP_VERSION,at:Date.now(),tab:tab}))}catch(e){}
  try{const bj=backupJSON();const o=JSON.parse(bj);
   if(!o.data||backupHash(o.data)!==o.summary.hash)throw new Error("check");
-  localStorage.setItem(STORAGE_KEYS.beforeUpdate,bj);data.lastAutoBackupAt=new Date().toISOString();save();
+  if(!stashGuarded(STORAGE_KEYS.beforeUpdate,bj))throw new Error("stash");data.lastAutoBackupAt=new Date().toISOString();save(); /* v896: 空データで更新前の控えを潰さない */
  }catch(e){ui._updateReloading=false;alert("更新前の自動バックアップ確認に失敗しました。更新を中止します。");if(btn){btn.disabled=false;btn.textContent="今すぐ更新"}return}
  showUpdatePopup("アップデート中です","",true);
  setTimeout(()=>{

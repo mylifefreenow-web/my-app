@@ -56,11 +56,14 @@ async function applyImport(text){
  if(!(await stashBeforeRestore())&&!cfm("端末の中に控えを残せませんでした（容量不足の可能性があります）。控えなしで復元を続けますか？",()=>applyImport(text)))return;
  const __keepKeys={notifyKey:data.notifyKey||"",linkKey:data.linkKey||""};
  try{if(!__keepKeys.notifyKey)__keepKeys.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||"";if(!__keepKeys.linkKey)__keepKeys.linkKey=localStorage.getItem(STORAGE_KEYS.linkKey)||""}catch(e){}
+ const __wasLoadFailed=!!window.__LOAD_FAILED; /* v896: 読み込み失敗時でも、検証済み復元だけは保存できる */
  data=obj.data;delete data.notifyKey;delete data.linkKey;
  if(__keepKeys.notifyKey)data.notifyKey=__keepKeys.notifyKey;
  if(__keepKeys.linkKey)data.linkKey=__keepKeys.linkKey;
  ensureFields();
+ if(__wasLoadFailed){window.__LOAD_FAILED=false;window.__BOOT_LOCAL_VALID=true}
  const saved=save();
+ if(!saved&&__wasLoadFailed)window.__LOAD_FAILED=true;
  const actual=backupCounts(data);
  /* 初期フォルダ追加などの移行で増える分は「件数が違う」警告にしない。
     復元前データに同じ正規化・移行を掛けた複製の件数を期待値にする。
@@ -83,7 +86,16 @@ async function applyImport(text){
  }
 }
 /* v8.4.0: 復元前の控えはダウンロード画面を出さず、端末の中（localStorage）に残す */
-async function stashBeforeRestore(){try{localStorage.setItem(STORAGE_KEYS.beforeRestore,backupJSON());return true}catch(e){return false}}
+/* v896: 控え潰れ防止。空・大幅減少の内容で既存の良品の控えを上書きしない（既存を残してtrue） */
+function stashGuarded(key,text){
+ try{
+  const existingRaw=localStorage.getItem(key);
+  if(existingRaw){let existing=null,incoming=null;try{existing=JSON.parse(existingRaw)}catch(e){}try{incoming=JSON.parse(text)}catch(e){}
+   if(existing&&incoming&&typeof cloudBackupGuardReason==="function"&&cloudBackupGuardReason(incoming,existing))return true;}
+  localStorage.setItem(key,text);return true;
+ }catch(e){return false}
+}
+async function stashBeforeRestore(){return stashGuarded(STORAGE_KEYS.beforeRestore,backupJSON())}
 function beforeRestoreInfo(){
  try{
   const raw=localStorage.getItem(STORAGE_KEYS.beforeRestore);

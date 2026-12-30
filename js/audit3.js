@@ -332,7 +332,7 @@ function clearLinkKey(){clearKeyField("linkKey",STORAGE_KEYS.linkKey,"連携の�
 async function ghLink(method,path,obj){
  const key=cloudBackupKey();if(!cloudBackupOwnerOnly())return null; /* my-dataへの通信は鍵の所有者のみ */
  const r=await fetch("https://api.github.com/repos/mylifefreenow-web/my-data/contents/"+path,{method,headers:{Authorization:"Bearer "+key,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:obj?JSON.stringify(obj):undefined});
- if(r.status===404)return{missing:true};
+ if(r.status===404&&method==="GET")return{missing:true}; /* v896: PUT404を成功扱いしない */
  const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||r.status);return j;
 }
 function b64enc(t){return btoa(unescape(encodeURIComponent(t)))}
@@ -342,11 +342,21 @@ async function ghPutJSON(path,obj,sha,msg){const body={message:msg,content:b64en
 async function testLink(){try{const j=await ghLink("GET","link/queue.json");toast(j?"接続できました":"鍵がありません")}catch(e){toast("接続できません: "+e.message)}}
 let _linkBalTimer=null;
 function scheduleLinkBalances(){if(!data||!data.linkKey)return;clearTimeout(_linkBalTimer);_linkBalTimer=setTimeout(()=>{writeLinkBalances().catch(()=>{})},4000)}
+/* v896: お金連携の上書き防止。空・全ゼロで既存の非ゼロ残高を潰さない */
+function linkBalancesGuardReason(balances,curData){
+ const vals=Object.values(balances||{}).map(Number);
+ if(!vals.length)return "口座が無いため連携残高を送りません";
+ const curVals=curData&&curData.balances?Object.values(curData.balances).map(Number):[];
+ if(curVals.some(v=>v!==0)&&vals.every(v=>v===0))return "全ゼロの連携残高で既存残高を上書きしません";
+ return "";
+}
 async function writeLinkBalances(){
- if(!data.linkKey)return;
+ if(!data.linkKey||window.__LOAD_FAILED||window.__TEMP_MODE)return false;
  const balances={};for(const a of data.accounts.filter(a=>!a.archived))balances[a.id]=balanceOf(a.id);
  const cur=await ghGetJSON("link/balances.json");
+ if(linkBalancesGuardReason(balances,cur.data))return false;
  await ghPutJSON("link/balances.json",{updatedAt:new Date().toISOString(),balances},cur.sha,"balances");
+ return true;
 }
 let _linkImporting=false;
 async function importShoppingQueue(manual){
@@ -415,6 +425,17 @@ function cloudBackupDue(now){
 }
 function setCloudBackupCycle(v){if(!cloudBackupOwnerOnly()){toast("my-dataへのバックアップは鍵の所有者のみです");render();return}data.cloudBackupCycleDays=[0,1,3,7].includes(Number(v))?Number(v):1;save();toast(data.cloudBackupCycleDays?"自動バックアップの周期を保存しました":"自動バックアップは手動のみにしました");render();if(cloudBackupOwnerOnly()&&cloudBackupDue())cloudBackupNow(false)}
 function setCloudBackupHour(v){if(!cloudBackupOwnerOnly()){toast("my-dataへのバックアップは鍵の所有者のみです");render();return}const n=Number(v);data.cloudBackupHour=Number.isInteger(n)&&n>=0&&n<=23?n:9;save();toast("自動バックアップの時刻を保存しました");render();if(cloudBackupOwnerOnly()&&cloudBackupDue())cloudBackupNow(false)}
+/* v896: 自動バックアップ上書き防止。空・大幅減少・古い内容で良品を潰さない */
+function backupRecordTotal(obj){try{return obj&&obj.data?backupCountsTotal(backupCounts(obj.data)):0}catch(e){return 0}}
+function cloudBackupGuardReason(newObj,existingObj){
+ if(!existingObj||!existingObj.data)return "";
+ const nt=backupRecordTotal(newObj),et=backupRecordTotal(existingObj);
+ if(et>0&&nt===0)return "空のバックアップで既存の良品を上書きしません";
+ if(et>=10&&nt<et/2)return "記録が大幅に減ったバックアップ（"+et+"件→"+nt+"件）で既存の良品を上書きしません";
+ const ne=Date.parse(newObj&&newObj.exportedAt||""),ee=Date.parse(existingObj.exportedAt||"");
+ if(ee&&ne&&ne<ee)return "古いバックアップで新しい良品を上書きしません";
+ return "";
+}
 async function cloudBackupNow(manual){
  if(_cloudBackupBusy)return false;
  if(window.__TEMP_MODE||window.__LOAD_FAILED){if(manual)toast("この表示ではバックアップできません");return false}
@@ -424,7 +445,7 @@ async function cloudBackupNow(manual){
  try{
   const text=backupJSON();const bytes=cloudBackupBytes(text);
   if(text.includes(key))throw new Error("鍵が含まれているため中止しました");
-  const put=async()=>{const cur=await ghLink("GET",CLOUD_BACKUP_PATH);const body={message:"MY LIFE backup "+new Date().toISOString(),content:b64enc(text)};if(cur&&!cur.missing&&cur.sha)body.sha=cur.sha;return ghLink("PUT",CLOUD_BACKUP_PATH,body)};
+  const put=async()=>{const cur=await ghLink("GET",CLOUD_BACKUP_PATH);if(cur&&!cur.missing&&cur.content){let existing=null;try{existing=JSON.parse(b64dec(cur.content))}catch(e){}const reason=cloudBackupGuardReason(JSON.parse(text),existing);if(reason)throw new Error(reason)}const body={message:"MY LIFE backup "+new Date().toISOString(),content:b64enc(text)};if(cur&&!cur.missing&&cur.sha)body.sha=cur.sha;return ghLink("PUT",CLOUD_BACKUP_PATH,body)};
   try{await put()}catch(e){await put()} /* sha競合などの時は取り直して1回だけ再試行 */
   data.lastCloudBackupAt=new Date().toISOString();data.lastBackupAt=data.lastCloudBackupAt;data.lastCloudBackupBytes=bytes;save();
   toast("my-dataへバックアップしました（"+cloudBackupSizeLabel(bytes)+"）");
