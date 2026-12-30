@@ -2388,6 +2388,13 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['カードCSS',__cssFlat.includes('.calbal-ring-fill')&&__cssFlat.includes('.calbal-bar-ex')],
    ['基準・件数不変',AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29&&AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273]];
   for(const [__n,__ok] of __v905Checks)if(!__ok)fails.push('カロリー収支 v905判定: '+__n+' が揃っていない作り');
+  /* v906判定: 基本消費色を昼は濃く夜は明るく（既存変数のみ・配置不変・基準不変） */
+  const __v906Checks=[
+   ['昼の基本消費色',__cssFlat.includes('.calbal{--calbal-base:var(--pal-38383a)}')],
+   ['夜の基本消費色',__cssFlat.includes('html[data-theme=dark].calbal,html[data-bg-theme=dark].calbal{--calbal-base:var(--pal-98989f)}')],
+   ['バーと凡例が同じ色',__cssFlat.includes('.calbal-bar-base{fill:var(--calbal-base)}')&&__cssFlat.includes('.calbal-dot.base{background:var(--calbal-base)}')],
+   ['基準・件数不変',AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29&&AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273]];
+  for(const [__n,__ok] of __v906Checks)if(!__ok)fails.push('基本消費色 v906判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
