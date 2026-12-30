@@ -150,7 +150,7 @@ function timePickerHTML(curTime,hourFn,minFn,noneCall,pendingHour){
 function pickSchedTime(which,t){syncSchedInputs();ensureSchedForm();if(which==="start")ui.schedForm.time=t;else ui.schedForm.endTime=t;render()}
 function pickSchedHour(which,hh){ensureSchedForm();pickSchedTime(which,fmtTime(hh,0))}
 function pickSchedMinute(which,mm){ensureSchedForm();const cur=which==="end"?ui.schedForm.endTime:ui.schedForm.time;const p=parseTimeParts(cur);pickSchedTime(which,fmtTime(p?p.h:new Date().getHours(),mm))}
-const SCHED_COLORS=["#c05a55","#d3ae4e","#d3ae4e","#d3ae4e","#3da97c","#3d9dbd","#3d9dbd","#8a76d6","#d97bb5","#8a99b0"];
+const SCHED_COLORS=["#c05a55","#ff9500","#d3ae4e","#e8c15a","#3da97c","#3d9dbd","#3d9dbd","#8a76d6","#d97bb5","#8a99b0"];
 function schedFormHTML(){
  ensureSchedForm();const f=ui.schedForm;
  if(!f.endDate)f.endDate=f.date;
@@ -183,7 +183,7 @@ function schedFormHTML(){
   +"</div></details>";
  h+='<div class="field"><span>色</span><div class="colorrow">'
   +'<button type="button" class="colorbtn auto'+(!f.color?" on":"")+'" title="種類の色" onclick="syncSchedInputs();ui.schedForm.color=\'\';render()">色</button>'
-  +SCHED_COLORS.map((c,i)=>'<button type="button" class="colorbtn'+(f.color===c?" on":"")+' '+['sw-red','sw-orange','sw-gold','sw-yellow','sw-green','sw-teal','sw-blue','sw-purple','sw-pink','sw-gray'][i]+'" aria-label="色 '+c+'" onclick="syncSchedInputs();ui.schedForm.color=\''+c+"';render()\"></button>").join("")
+  +SCHED_COLORS.map((c,i)=>'<button type="button" class="colorbtn'+(f.color===c?" on":"")+' '+['sw-red','sw-orange','sw-gold','sw-yellow','sw-green','sw-teal','sw-blue','sw-purple','sw-pink','sw-gray'][i]+'" aria-label="色 '+['赤','オレンジ','金','黄','緑','青緑','青','紫','ピンク','灰'][i]+'" onclick="syncSchedInputs();ui.schedForm.color=\''+c+"';render()\"></button>").join("")
   +'</div></div>';
  h+='<label class="field"><span>種類</span><select onchange="pickSchedCat(this.value)">'+sortByUsage(data.schedCats.filter(c=>!c.archived),"schedCats").map(c=>'<option value="'+c.id+'"'+(f.catId===c.id?" selected":"")+">"+esc(c.name)+"</option>").join("")+"</select></label>";
  const contact=byId(data.contacts,f.contactId);
