@@ -2965,6 +2965,13 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['青塗りと太さの基準自体は不変',String(mechCheckInner).includes('ルール5 青の大きな塗りつぶし')&&String(mechCheckInner).includes('[400,600,700]')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v951Checks)if(!__ok)fails.push('結果コピー参考6件 v951判定: '+__n+' が揃っていない作り');
+  /* v952判定: メモ帳（過去の経緯・7件）は例外・未確認から外しゴミ箱案件として整理。記録データは削除しない */
+  const __v952Checks=[
+   ['例外にメモ帳7件を含まない',AUDIT_CANON.exceptions.length===1&&!AUDIT_CANON.exceptions.some(x=>x.includes('メモ帳'))],
+   ['監査表示にゴミ箱案件の明記あり',String(mechCheckInner).includes('案件整理: メモ帳（過去の経緯・7件）は例外・未確認から外し、'+'ゴミ箱案件として処理済み')],
+   ['履歴に整理の記録あり',Array.isArray(UPDATE_HISTORY)&&UPDATE_HISTORY[0]&&UPDATE_HISTORY[0][1]==='v10.40.952'&&UPDATE_HISTORY[0][2].includes('ゴミ箱'+'案件')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v952Checks)if(!__ok)fails.push('メモ帳7件整理 v952判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
@@ -3069,6 +3076,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   __common.forEach(([label,ok])=>{if(!ok)fails.push('共通スタイル: '+label+'が基準と違う')});
   notes.push('共通スタイル判定: 配色変数・主ボタン・カード角丸・ヘッダータイトル/ボタンnowrap・シート角丸/掴みバー・区切り線・トースト黒ピル・更新表示文言・監査室指紋/結果コピー・待ち受けの日付時刻とヘッダーに日付なしを静的判定（実機の見た目は未確認）')}
  notes.push('ルール判定範囲（正本AUDIT_CANON）: ルール'+AUDIT_CANON.rules+'件・上限'+AUDIT_CANON.max+'件／実装済み '+AUDIT_CANON.implemented.join('・')+'（'+AUDIT_CANON.implemented.length+'件）／別枠 '+AUDIT_CANON.separate.join('・')+'（'+AUDIT_CANON.separate.length+'件）／例外 '+(AUDIT_CANON.exceptions.length?AUDIT_CANON.exceptions.join('・'):'なし'));
+ notes.push('案件整理: メモ帳（過去の経緯・7件）は例外・未確認から外し、ゴミ箱案件として処理済み（記録データの削除・初期化は行わない）');
  notes.push('ルール一部判定・残り未確認: 3余白は左右のみ（上下・部品間は未確認）、15空画面の文言の短さ、20バッジが必要かどうかの要否');
  notes.push('ルール29・30判定: 29は監査結果に未確認・警告を明記する仕組みがあるか、30はルールが30件＋予備31〜50の形で上限を超えていないかを静的検査で判定');
  notes.push('iPhoneっぽさ判定範囲: 1文字の階層（タイトル・副題の濃さ・行間）・2余白のリズム（カード内余白・間隔・左端）・3区切り線（細さ・薄さ・二重・最後の行）・4押した感触（:active・タップハイライト・ズーム待ち）・5セーフエリア（viewport-fit・env()・ドック/シート位置）・6ダークモード（夜の背景/カード/文字の階層・color-scheme・OS追従）。感触そのものは実機未確認');
