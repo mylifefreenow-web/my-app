@@ -221,17 +221,18 @@ function clearKeyField(field,lsKey,label){
 }
 function saveNotifyKey(){saveKeyField("notify-key","notifyKey",STORAGE_KEYS.notifyKey,"予定の自動通知の鍵",v=>{if(v){syncAllScheduleNotify();syncWaterNotify();syncDailyNotify();syncMoneyNotify()}})}
 function clearNotifyKey(){clearKeyField("notifyKey",STORAGE_KEYS.notifyKey,"予定の自動通知の鍵")}
+function fetchWithTimeout(url,opts,ms){const c=(typeof AbortController!=="undefined")?new AbortController():null;const t=c?setTimeout(()=>{try{c.abort()}catch(e){}},ms||10000):null;return fetch(url,Object.assign({},opts||{},c?{signal:c.signal}:{})).finally(()=>{if(t)clearTimeout(t)})} /* v927 */
 async function osApi(method,path,payload){
  if(!data.notifyKey){try{data.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||""}catch(e){}}const key=(data.notifyKey||"").trim();if(!key)return null;
  const auth=key.startsWith("Key ")?key:"Key "+key;
- const r=await fetch("https://api.onesignal.com"+path,{method,headers:{"Content-Type":"application/json","Authorization":auth},body:payload?JSON.stringify(payload):undefined});
+ const r=await fetchWithTimeout("https://api.onesignal.com"+path,{method,headers:{"Content-Type":"application/json","Authorization":auth},body:payload?JSON.stringify(payload):undefined},10000); /* v927: 通知通信が返らないと通知キューが詰まり監査6/6で止まる */
  if(!r.ok)return null;
  return r.json().catch(()=>null);
 }
 /* 通知同期は直列化する。並行実行すると古い予約の削除と新規予約が交錯して二重予約になり、
    予約IDも上書きされて消せなくなるため。 */
 let _notifyQueue=Promise.resolve();
-function notifyQueued(fn){const run=_notifyQueue.then(fn,fn);_notifyQueue=run.catch(()=>{});return run}
+function notifyQueued(fn){const run=_notifyQueue.then(fn,fn);const guarded=auditWithTimeout(run,15000,"通知同期");_notifyQueue=guarded.catch(()=>{});return guarded} /* v927: 1件返らないと後続全部が詰まるためキュー自体にも上限 */
 function syncScheduleNotify(s){return notifyQueued(()=>syncScheduleNotifyInner(s))}
 async function cancelNotifyIds(ids){
  const failed=[];
@@ -332,7 +333,7 @@ function saveLinkKey(){saveKeyField("link-key","linkKey",STORAGE_KEYS.linkKey,"�
 function clearLinkKey(){clearKeyField("linkKey",STORAGE_KEYS.linkKey,"連携の鍵")}
 async function ghLink(method,path,obj){
  const key=cloudBackupKey();if(!cloudBackupOwnerOnly())return null; /* my-dataへの通信は鍵の所有者のみ */
- const r=await fetch("https://api.github.com/repos/mylifefreenow-web/my-data/contents/"+path,{method,headers:{Authorization:"Bearer "+key,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:obj?JSON.stringify(obj):undefined});
+ const r=await fetchWithTimeout("https://api.github.com/repos/mylifefreenow-web/my-data/contents/"+path,{method,headers:{Authorization:"Bearer "+key,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:obj?JSON.stringify(obj):undefined},15000); /* v927: 連携通信の無期限待ち防止 */
  if(r.status===404&&method==="GET")return{missing:true}; /* v896: PUT404を成功扱いしない */
  const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||r.status);return j;
 }

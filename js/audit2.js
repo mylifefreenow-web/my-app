@@ -390,12 +390,15 @@ async function auditSha256(text){
  }catch(e){return "計算不可（"+(e&&e.message?e.message:e)+"）"}
 }
 async function auditFetchSelf(){
- const res=await fetch(location.pathname+"?audit="+Date.now(),{cache:"no-store"});
+ /* v927: 取得が返らないと監査が止まるため各取得に上限。css/jsは並行取得して順番は保つ */
+ const res=await fetchWithTimeout(location.pathname+"?audit="+Date.now(),{cache:"no-store"},10000);
  if(!res.ok)throw new Error("本体取得失敗 "+res.status);
  let text=await res.text();
  const refs=[...text.matchAll(/(?:src|href)="((?:css|js)\/[^"?]+)(?:\?v=[^"]*)?"/g)].map(m=>m[1]);
- window.__auditCssText='';window.__auditJsText='';const __fileHashes={"index.html":auditDataHash(text)};for(const ref of refs){try{const r2=await fetch(ref+"?audit="+Date.now(),{cache:"no-store"});if(r2.ok){const t2=await r2.text();__fileHashes[ref]=auditDataHash(t2);text+="\n/* "+ref+" */\n"+t2;if(ref.endsWith('.css'))window.__auditCssText+=t2+'\n';else window.__auditJsText+=t2+'\n'}}catch(e){}}
- try{const r3=await fetch("arrange-lab.html?audit="+Date.now(),{cache:"no-store"});if(r3.ok)window.__arrangeLabText=await r3.text()}catch(e){}
+ window.__auditCssText='';window.__auditJsText='';const __fileHashes={"index.html":auditDataHash(text)};
+ const __parts=await Promise.all(refs.map(async ref=>{try{const r2=await fetchWithTimeout(ref+"?audit="+Date.now(),{cache:"no-store"},10000);if(r2.ok)return[ref,await r2.text()]}catch(e){}return[ref,null]}));
+ for(const [ref,t2] of __parts){if(t2==null)continue;__fileHashes[ref]=auditDataHash(t2);text+="\n/* "+ref+" */\n"+t2;if(ref.endsWith('.css'))window.__auditCssText+=t2+'\n';else window.__auditJsText+=t2+'\n'}
+ try{const r3=await fetchWithTimeout("arrange-lab.html?audit="+Date.now(),{cache:"no-store"},10000);if(r3.ok)window.__arrangeLabText=await r3.text()}catch(e){}
  if(!text.includes("MY LIFE")||!text.includes("APP_VERSION"))throw new Error("本体らしくない内容を取得");
  const m=text.match(/APP_VERSION="(v[0-9.]+)"/);
  const r=auditAnalyzeText(text,"index.html（自動取得）");
@@ -423,7 +426,7 @@ function auditProgressTick(){
  let pct;
  if(ap.prevMs){
   const remainMs=ap.prevMs-elapsed;
-  if(el)el.textContent=remainMs>0?"推定残り約"+Math.ceil(remainMs/1000)+"秒（前回の実行時間からの目安）":"まもなく完了（推定を超えています）";
+  if(el)el.textContent=remainMs>0?"推定残り約"+Math.ceil(remainMs/1000)+"秒（前回の実行時間からの目安）":"まもなく完了（推定を超えています・経過"+Math.floor(elapsed/1000)+"秒）";
   pct=Math.min(99,Math.max(0,elapsed/ap.prevMs*100));
  }else{
   if(el)el.textContent="前回記録がないため残り秒数は未推定（目安なし）・経過"+Math.floor(elapsed/1000)+"秒";
@@ -436,7 +439,7 @@ function auditProgressTimerStart(){auditProgressTimerStop();auditProgressTick();
 async function autoAuditCombined(){/* 実動作（お金＋その他）→機械チェック→静的検査。既知: 長時間実行後の自動コピーは権限切れで失敗することがある。再コピーボタンで回収する */
  if(ui._auditRunning){toast("自動監査を実行中です");return}
  ui._auditRunning=true;ui.__auditDiffHash=null;let _prevMs=null;try{const _v=Number(localStorage.getItem(KEY+"-audit-duration-prev"));if(_v>0)_prevMs=_v}catch(e){}
- try{await dualSaveQueue}catch(e){} /* 監査前に積まれた二重保存を先に流し、開始時点の実状態を固定する */
+ try{await auditWithTimeout(dualSaveQueue,8000,"二重保存")}catch(e){} /* v927: 二重保存が返らない場合も監査開始を止めない（開始時ハッシュ照合で守る） */ /* 監査前に積まれた二重保存を先に流し、開始時点の実状態を固定する */
  const _storageHashAtAuditStart=auditStorageHash();
  const _idbHashAtAuditStart=await auditIdbDataHash();
  if(!auditStorageGuardStart()){ui._auditRunning=false;alert("自動監査を中止しました：実ストレージを遮断できないため、本物データを守れません");return null}
@@ -477,6 +480,7 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
  await _prog(6,"現実パターン監査");
  try{real200=await auditReal200Check();sections.push("[6 現実パターン監査]\n内訳 "+real200.breakdown+" 合計"+(real200.pass+real200.fail)+"件\n"+realSummary("現実パターン",real200));summary.push("6 現実パターン監査：合格"+real200.pass+" FAIL"+real200.fail)}
  catch(e){const msg=e&&e.message?e.message:String(e);sections.push("[6 現実パターン監査]\n失敗："+msg);summary.push("6 現実パターン監査：失敗 "+msg);real200={pass:0,fail:1,results:[{name:"実行エラー",ok:false,reason:msg}]}}
+ await _prog(6,"重点検査・回帰・仕上げ");
  try{focus=await auditFocusCheck();sections.push("[9 重点検査（Lv.6公開停止固定）]\n"+realSummary("重点検査",focus));summary.push("9 重点検査：合格"+focus.pass+" FAIL"+focus.fail)}
  catch(e){const msg=e&&e.message?e.message:String(e);sections.push("[9 重点検査（Lv.6公開停止固定）]\n失敗："+msg);summary.push("9 重点検査：失敗 "+msg);focus={pass:0,fail:1,results:[{name:"実行エラー",ok:false,reason:msg,level:6}]}}
  try{regression=auditRegressionCheck(_storageHashAtAuditStart)}
@@ -549,7 +553,7 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
  const __base=head+"\n\n"+sections.join("\n\n");let __len=__base.length;while(true){const __t=__base.replace("__LEN__",String(__len));if(__t.length===__len){__lastAuditText=__t;break}__len=__t.length}
  if(ui.auditSummary)ui.auditSummary.chars=__lastAuditText.length;
  try{localStorage.setItem(KEY+"-audit-last-text",__lastAuditText)}catch(e){}
- let copied=false;try{await navigator.clipboard.writeText(__lastAuditText);copied=true}catch(e){}
+ let copied=false;try{await auditWithTimeout(navigator.clipboard.writeText(__lastAuditText),3000,"結果コピー");copied=true}catch(e){} /* v927: コピーが返らず仕上げで止まる防止 */
  alert("自動監査結果\n公開前ゲート："+gate.verdict+(gate.stopReasons.length?"\n停止理由: "+gate.stopReasons.join("\n"):"")+"\n"+summary.join("\n")+"\n全文"+__lastAuditText.length+"文字は"+(copied?"コピー済みです":"監査室の「結果コピー」でコピーできます"));
  go('audit');
  if(ui._newVer){ui._updateNoticeAfterAudit=false;maybeAutoUpdate()}

@@ -51,7 +51,8 @@ async function copyLastAudit(){if(!__lastAuditText&&!__lastAuditResult){alert('�
 function auditDataHash(d){const t=JSON.stringify(d);let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(16)+":"+t.length}
 function auditStorageHash(){try{const st=(typeof __auditStorageGuard!=="undefined"&&__auditStorageGuard)?__auditStorageGuard.realLocal:localStorage;const t=st.getItem(KEY);return t==null?"なし":auditDataHash(t)}catch(e){return "読取不可"}}
 /* v904 seed上書き監視: IndexedDB側の本体(__data__)ハッシュ。読めない環境では読取不可として照合しない（合格に数えない） */
-async function auditIdbDataHash(){try{if(typeof idbAll!=="function")return "読取不可";const all=await idbAll();const t=all["__data__"];return t==null?"なし":auditDataHash(t)}catch(e){return "読取不可"}}
+function auditWithTimeout(p,ms,label){return Promise.race([Promise.resolve(p),new Promise((_,rej)=>setTimeout(()=>rej(new Error((label||"処理")+"が時間切れになりました（"+Math.round(ms/1000)+"秒）")),ms))])} /* v927: 無期限待ちをFAIL/未確認へ落として監査を止めない */
+async function auditIdbDataHash(){try{if(typeof idbAll!=="function")return "読取不可";const all=await auditWithTimeout(idbAll(),8000,"IndexedDB読取");const t=all["__data__"];return t==null?"なし":auditDataHash(t)}catch(e){return "読取不可"}}
 /* v895: 監査中は実localStorage/sessionStorageへ一切書かない。開始時点で全キーを
    メモリ上の写しへ移し、監査中の読み書きは写しだけに行う（finallyの復元頼みにしない）。
    IndexedDB書き込みはmeal.js側が__AUDIT_STORAGE_BLOCKで止める。
@@ -773,7 +774,7 @@ function auditReal200CountViolations(cats,total,expected){
    本物データは触らず、前後でハッシュ不変を確認する。保存・通知・連携の外部送信は止める。 */
 async function auditReal200Check(){
  /* 実データの通知同期がキューに残っていると、監査用モックで数えてしまう。開始前に空にする */
- try{await _notifyQueue}catch(e){}
+ try{await auditWithTimeout(_notifyQueue,8000,"通知キュー")}catch(e){} /* v927: 実通知の通信待ちで現実パターン開始が止まらないよう上限付き。通信自体もosApiで10秒上限 */
  const results=[];const add=(cat,name,ok,reason)=>results.push({cat:cat,name:cat+" "+name,ok:!!ok,reason:String(reason||"")});
  const real=data;const hashBefore=auditDataHash(real);const storageHashBefore=auditStorageHash();
  let test=auditSeed();
@@ -1701,7 +1702,7 @@ async function mechCheck(silent){auditDialogGuardStart();try{return await mechCh
 async function mechCheckInner(silent){/* 全画面+シート+夜モード。コントラスト通常4.5/大きな文字3、タップ44px、文字16px。判定範囲などの注意書きは注記（notes）、未測定のような本物の警告だけ警告（warns）に分ける */
  const fails=[],warns=[],notes=[];let checked=0,btnBad=0,tapExempt=0,fontExempt=0;const uniq=new Set();
  const lum=c=>{const srgb=String(c).includes('srgb');const m=String(c).match(/[\d.]+/g);if(!m)return null;const v=m.slice(0,3).map(x=>{x=srgb?+x:+x/255;return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4)});return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]};
- const wait=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)));
+ const wait=()=>new Promise(r=>{let done=false;const fin=()=>{if(done)return;done=true;r()};setTimeout(fin,400);requestAnimationFrame(()=>setTimeout(fin,60))}); /* v927: 画面が裏に回るとrAFが来ず機械チェックが止まるため上限付き */
  /* views定義の全キー（render内のviewsと一致させること） */
  const screens=['home','schedule','meal','exercise','finance','memo','list','contacts','settings','settings2','trend','search','timeline','apps','budget','hesokuri','kaigishitsu','vault','audit','version','backup'];
  const expect={apps:'home',settings2:'settings'}; /* go()が集約する画面 */
@@ -2563,6 +2564,17 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['鍵判定のID重複防止',String(auditRealCheck).includes('__mkKeyInput')&&String(auditRealCheck).includes('[id="')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v926Checks)if(!__ok)fails.push('隔離救出 v926判定: '+__n+' が揃っていない作り');
+  /* v927判定: 監査が止まる原因（無期限待ち）の上限 */
+  const __v927Checks=[
+   ['通知・連携通信の上限',typeof fetchWithTimeout==='function'&&String(osApi).includes('fetchWithTimeout')&&String(ghLink).includes('fetchWithTimeout')],
+   ['通知キューの上限',String(auditReal200Check).includes('auditWithTimeout(_notifyQueue,8000')&&String(notifyQueued).includes('auditWithTimeout(run,15000')],
+   ['IndexedDBの上限',String(idbOpen).includes('onblocked')&&String(auditIdbDataHash).includes('auditWithTimeout(idbAll(),8000')],
+   ['本体取得の上限と並行取得',String(auditFetchSelf).includes('fetchWithTimeout')&&String(auditFetchSelf).includes('Promise.all')],
+   ['二重保存・コピーの上限',String(autoAuditCombined).includes('auditWithTimeout(dualSaveQueue,8000')&&String(autoAuditCombined).includes('auditWithTimeout(navigator.clipboard.writeText')],
+   ['機械チェック待ちの上限',String(mechCheckInner).includes('setTimeout(fin,400)')],
+   ['仕上げ段階の表示',String(autoAuditCombined).includes('重点検査・回帰・仕上げ')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v927Checks)if(!__ok)fails.push('監査停止対策 v927判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
