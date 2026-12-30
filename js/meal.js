@@ -303,13 +303,15 @@ function deleteMeal(){
 
 /* v10.28.39: 写真をIndexedDBへ */
 function idbOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open("mylife-photos",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
-async function idbPutMany(entries){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction("photos","readwrite");const store=tx.objectStore("photos");for(const [id,val] of entries)store.put(val,id);tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new Error("IndexedDBの保存が中断されました"))})}
+async function idbPutMany(entries){if(window.__AUDIT_STORAGE_BLOCK)return true; /* v895: 監査中は実IndexedDBへ書かない */const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction("photos","readwrite");const store=tx.objectStore("photos");for(const [id,val] of entries)store.put(val,id);tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new Error("IndexedDBの保存が中断されました"))})}
 async function idbAll(){const db=await idbOpen();return new Promise((res,rej)=>{const out={};const cur=db.transaction("photos").objectStore("photos").openCursor();cur.onsuccess=()=>{const c=cur.result;if(c){out[c.key]=c.value;c.continue()}else res(out)};cur.onerror=()=>rej(cur.error)})}
-async function idbClear(){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction("photos","readwrite");tx.objectStore("photos").clear();tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error||new Error("IndexedDBの削除に失敗しました"));tx.onabort=()=>rej(tx.error||new Error("IndexedDBの削除が中断されました"))})}
+async function idbClear(){if(window.__AUDIT_STORAGE_BLOCK)return true; /* v895: 監査中は実IndexedDBを消さない */const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction("photos","readwrite");tx.objectStore("photos").clear();tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error||new Error("IndexedDBの削除に失敗しました"));tx.onabort=()=>rej(tx.error||new Error("IndexedDBの削除が中断されました"))})}
 /* v10.28.42: 通常記録の二重保存（直列化） */
 let dualSaveQueue=Promise.resolve();
 function dualSaveToIDB(text){
+ if(window.__AUDIT_STORAGE_BLOCK)return Promise.resolve(true); /* v895: 監査中は二重保存を実IndexedDBへ流さない */
  dualSaveQueue=dualSaveQueue.then(async()=>{
+  if(window.__AUDIT_STORAGE_BLOCK)return; /* 監査前に積まれた分も監査中は書かない */
   try{
    const all=await idbAll();
    const prevSeq=(all["__data_meta__"]&&all["__data_meta__"].seq)||0;

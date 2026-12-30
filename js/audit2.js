@@ -415,13 +415,15 @@ function auditProgressTimerStart(){auditProgressTimerStop();auditProgressTick();
 async function autoAuditCombined(){/* 実動作（お金＋その他）→機械チェック→静的検査。既知: 長時間実行後の自動コピーは権限切れで失敗することがある。再コピーボタンで回収する */
  if(ui._auditRunning){toast("自動監査を実行中です");return}
  ui._auditRunning=true;ui.__auditDiffHash=null;let _prevMs=null;try{const _v=Number(localStorage.getItem(KEY+"-audit-duration-prev"));if(_v>0)_prevMs=_v}catch(e){}
+ const _storageHashAtAuditStart=auditStorageHash();
+ if(!auditStorageGuardStart()){ui._auditRunning=false;alert("自動監査を中止しました：実ストレージを遮断できないため、本物データを守れません");return null}
  const _auditStartedAt=Date.now();
  ui._auditProgress={step:0,total:6,label:"開始しています",startedAt:_auditStartedAt,prevMs:_prevMs};render();
  auditProgressTimerStart();
  auditDialogGuardStart();
  const _prog=async(n,label)=>{ui._auditProgress={step:n,total:6,label:label,startedAt:_auditStartedAt,prevMs:_prevMs};render();auditProgressTick();await new Promise(r=>setTimeout(r,30))};
  try{
- const sections=[],summary=[];let money=null,real=null,mech=null,staticCheck=null,flow=null,real200=null,regression=null,fetched=null,fetchError="";const _storageHashAtAuditStart=auditStorageHash();
+ const sections=[],summary=[];let money=null,real=null,mech=null,staticCheck=null,flow=null,real200=null,regression=null,fetched=null,fetchError="";
  const realSummary=(label,res)=>label+" 合格"+res.pass+" FAIL"+res.fail+(res.fail?"\n"+res.results.filter(x=>!x.ok).map(x=>"FAIL "+x.name+"："+x.reason).join("\n"):"");
  await _prog(1,"実動作チェック（お金）");
  try{money=auditMoneyCheck();sections.push("[1 実動作チェック（お金）]\n"+realSummary("お金",money));summary.push("1 実動作（お金）：合格"+money.pass+" FAIL"+money.fail)}
@@ -455,6 +457,7 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
  try{regression=auditRegressionCheck(_storageHashAtAuditStart);sections.push("[8 回帰テスト（データ消失）]\n"+realSummary("回帰テスト",regression));summary.push("8 回帰テスト：合格"+regression.pass+" FAIL"+regression.fail)}
  catch(e){const msg=e&&e.message?e.message:String(e);sections.push("[8 回帰テスト（データ消失）]\n失敗："+msg);summary.push("8 回帰テスト：失敗 "+msg);regression={pass:0,fail:1,results:[{name:"実行エラー",ok:false,reason:msg}]}}
  const __dialogCheck=auditDialogGuardEnd(true);
+ auditStorageGuardEnd(true); /* 検査区間終了。ここから先は監査結果メタだけ実ストレージへ書く */
  const __dialogOk=!__dialogCheck||__dialogCheck.residual.length===0;
  sections.push("[7 ダイアログ残存]\n"+(__dialogOk?"監査中に止めたダイアログ"+(__dialogCheck?__dialogCheck.seen.length:0)+"件、終了後に残存なし":"FAIL "+__dialogCheck.residual.join(" / ")));
  summary.push("7 ダイアログ残存："+(__dialogOk?"なし":"FAIL"+__dialogCheck.residual.length));
@@ -492,7 +495,7 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
  go('audit');
  if(ui._newVer){ui._updateNoticeAfterAudit=false;maybeAutoUpdate()}
  return gate;
- }finally{if(ui._auditRunning){auditProgressTimerStop();ui._auditProgress=null;ui._auditRunning=false;try{auditDialogGuardEnd(true)}catch(e){}}}
+ }finally{try{auditStorageGuardEnd(true)}catch(e){}if(ui._auditRunning){auditProgressTimerStop();ui._auditProgress=null;ui._auditRunning=false;try{auditDialogGuardEnd(true)}catch(e){}}}
 }
 
 function auditHistory(){

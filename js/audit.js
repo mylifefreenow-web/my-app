@@ -49,7 +49,42 @@ async function copyLastAudit(){if(!__lastAuditText&&!__lastAuditResult){alert('�
    同期実行の間だけdata参照を監査専用データへ切り替え、save/renderを呼ばず、finallyで必ず戻す。
    前後で本物dataのハッシュ不変を確認する。 */
 function auditDataHash(d){const t=JSON.stringify(d);let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(16)+":"+t.length}
-function auditStorageHash(){try{const t=localStorage.getItem(KEY);return t==null?"なし":auditDataHash(t)}catch(e){return "読取不可"}}
+function auditStorageHash(){try{const st=(typeof __auditStorageGuard!=="undefined"&&__auditStorageGuard)?__auditStorageGuard.realLocal:localStorage;const t=st.getItem(KEY);return t==null?"なし":auditDataHash(t)}catch(e){return "読取不可"}}
+/* v895: 監査中は実localStorage/sessionStorageへ一切書かない。開始時点で全キーを
+   メモリ上の写しへ移し、監査中の読み書きは写しだけに行う（finallyの復元頼みにしない）。
+   IndexedDB書き込みはmeal.js側が__AUDIT_STORAGE_BLOCKで止める。
+   終了後に実ストレージへ戻すのは監査結果メタ（前回比較・履歴）だけ。 */
+let __auditStorageGuard=null;
+function auditStorageOverlay(real){const m=new Map();try{for(let i=0;i<real.length;i++){const k=real.key(i);if(k!=null)m.set(k,real.getItem(k))}}catch(e){}
+ const mock={getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(String(k),String(v)),removeItem:k=>m.delete(String(k)),clear:()=>m.clear(),key:i=>[...m.keys()][i]||null,get length(){return m.size}};
+ return{map:m,mock:mock}}
+function auditStorageGuardStart(){
+ if(__auditStorageGuard){__auditStorageGuard.depth++;return true}
+ let realLocal=null,realSession=null;
+ try{
+  realLocal=window.localStorage;realSession=window.sessionStorage;
+  const lo=auditStorageOverlay(realLocal),so=auditStorageOverlay(realSession);
+  Object.defineProperty(window,"localStorage",{configurable:true,value:lo.mock});
+  Object.defineProperty(window,"sessionStorage",{configurable:true,value:so.mock});
+  if(window.localStorage!==lo.mock||window.sessionStorage!==so.mock)throw new Error("storage遮断不可");
+  __auditStorageGuard={depth:1,realLocal:realLocal,realSession:realSession,localMap:lo.map,sessionMap:so.map};
+  window.__AUDIT_STORAGE_BLOCK=true;return true;
+ }catch(e){
+  try{if(realLocal)Object.defineProperty(window,"localStorage",{configurable:true,value:realLocal})}catch(_){}
+  try{if(realSession)Object.defineProperty(window,"sessionStorage",{configurable:true,value:realSession})}catch(_){}
+  __auditStorageGuard=null;window.__AUDIT_STORAGE_BLOCK=false;return false;
+ }
+}
+function auditStorageGuardEnd(flushMeta){
+ if(!__auditStorageGuard)return;
+ if(--__auditStorageGuard.depth>0)return;
+ const g=__auditStorageGuard;__auditStorageGuard=null;window.__AUDIT_STORAGE_BLOCK=false;
+ try{Object.defineProperty(window,"localStorage",{configurable:true,value:g.realLocal})}catch(e){}
+ try{Object.defineProperty(window,"sessionStorage",{configurable:true,value:g.realSession})}catch(e){}
+ if(flushMeta){const meta=[KEY+"-audit-prev",KEY+"-audit-history",KEY+"-audit-summary-prev",KEY+"-audit-duration-prev",KEY+"-audit-criteria-fingerprint",KEY+"-audit-last-text"];
+  for(const k of meta)try{if(g.localMap.has(k))g.realLocal.setItem(k,g.localMap.get(k))}catch(e){}
+  try{if(!g.localMap.has(STORAGE_KEYS.auditPrevSource))g.realLocal.removeItem(STORAGE_KEYS.auditPrevSource)}catch(e){}}
+}
 function auditMockLocalStorage(){const m=new Map();const mock={getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),clear:()=>m.clear(),key:i=>[...m.keys()][i]||null,get length(){return m.size}};let orig=null;try{orig=window.localStorage;Object.defineProperty(window,"localStorage",{configurable:true,value:mock});if(window.localStorage!==mock)throw new Error("mock失敗")}catch(e){return null}return{restore(){try{Object.defineProperty(window,"localStorage",{configurable:true,value:orig})}catch(e){}}}}
 /* 監査ダイアログガード: 入れ子でも最外側だけが差し替え・復元する。
    終了時に残存（cfm-overlay・トースト・復元漏れ）を調べて返し、残っていれば掃除する。 */
@@ -2007,12 +2042,25 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ||STORAGE_KEYS.linkKey!=="mylife-link-key"||STORAGE_KEYS.notifyKey!=="mylife-notify-key"||STORAGE_KEYS.beforeUpdate!==KEY+"-before-update"
    ||window.__tapLogEnabled!==false)
    fails.push('本物保護 v892判定: 追加分save停止／保存領域ハッシュ／鍵モック／タップOFF／写真明記／ソース保存停止／キー集約／復旧入口が揃っていない作り');
-  /* v893: 読み込み穴3件判定（seed自動保存なし・起動直後入力の合流・保管庫初期化なし） */
-  if(!String(normalizeData).includes('__LOAD_FAILED=true')||String(initFromIDB).includes('normalizeExcludedCount>0&&!window.__LOAD_FAILED)save()')
-   ||!String(save).includes('__BOOT_LOCAL_VALID')||!String(initFromIDB).includes('__BOOT_LOCAL_VALID')
-   ||!String(vaultUnlock).includes('vault-incomplete')||!String(vaultUnlock).includes('vault-items')
-   ||!String(vaultSave).includes('return false')||!String(vaultCommit).includes('保存できませんでした'))
-   fails.push('読み込み穴 v893判定: seed上書き自動保存停止／起動直後入力合流／保管庫初期化停止が揃っていない作り');
+  /* v893: 読み込み穴3件判定（seed自動保存なし・起動直後入力の合流・保管庫初期化なし）。
+     saveは機械チェック中だけ差し替え中（save=()=>{}）のため、差し替え前の本体を見る。
+     どれが欠けたか1行ずつ出す。 */
+  const __v893Checks=[
+   ['normalizeDataに__LOAD_FAILED=true',String(normalizeData).includes('__LOAD_FAILED=true')],
+   ['initFromIDBに修復の自動保存なし',!String(initFromIDB).includes('normalizeExcludedCount>0&&!window.__LOAD_FAILED)save()')],
+   ['save本体に__BOOT_LOCAL_VALID',String(__mechOrigSave).includes('__BOOT_LOCAL_VALID')],
+   ['initFromIDBに__BOOT_LOCAL_VALID',String(initFromIDB).includes('__BOOT_LOCAL_VALID')],
+   ['vaultUnlockにvault-incomplete',String(vaultUnlock).includes('vault-incomplete')],
+   ['vaultUnlockにvault-items',String(vaultUnlock).includes('vault-items')],
+   ['vaultSaveにreturn false',String(vaultSave).includes('return false')],
+   ['vaultCommitに保存できませんでした',String(vaultCommit).includes('保存できませんでした')]];
+  for(const [__n,__ok] of __v893Checks)if(!__ok)fails.push('読み込み穴 v893判定: '+__n+' が揃っていない作り');
+  /* v895: 監査中は実ストレージ完全遮断（local/sessionは写し、IDB書き込み停止）判定 */
+  if(typeof auditStorageGuardStart!=="function"||typeof auditStorageGuardEnd!=="function"
+   ||!String(autoAuditCombined).includes('auditStorageGuardStart()')||!String(autoAuditCombined).includes('auditStorageGuardEnd(true)')
+   ||!String(idbPutMany).includes('__AUDIT_STORAGE_BLOCK')||!String(idbClear).includes('__AUDIT_STORAGE_BLOCK')
+   ||!String(dualSaveToIDB).includes('__AUDIT_STORAGE_BLOCK'))
+   fails.push('監査遮断 v895判定: 監査中の実localStorage/sessionStorage/IndexedDB書き込み遮断が揃っていない作り');
   /* v894: データ消失回帰3件判定（読み込み失敗seed上書きなし／IDB確認前saveガード／監査storage不変） */
   if(typeof auditRegressionCheck!=="function"||!String(auditRegressionCheck).includes('auditMockLocalStorage')
    ||!String(autoAuditCombined).includes('auditRegressionCheck(')||!String(autoAuditCombined).includes('回帰テスト'))
