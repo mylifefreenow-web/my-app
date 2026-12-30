@@ -342,7 +342,7 @@ async function initFromIDB(){
   const localRaw=localStorage.getItem(KEY);let localData=null;
   try{localData=localRaw?JSON.parse(localRaw):null}catch(e){}
   let idbData=null;
-  try{idbData=all["__data__"]?JSON.parse(all["__data__"]):null}catch(e){try{logAppError("読み込み","IndexedDBの記録を読めなかったため、端末内の控えを使います")}catch(_){}}
+  try{idbData=all["__data__"]?JSON.parse(all["__data__"]):null}catch(e){try{quarantineBrokenData(all["__data__"],e,"IndexedDB読み込み")}catch(_){}try{logAppError("読み込み","IndexedDBの記録を読めなかったため、端末内の控えを使います")}catch(_){}}
   const isObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
   if(!isObj(localData))localData=null;
   if(!isObj(idbData))idbData=null;

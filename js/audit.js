@@ -2526,6 +2526,15 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['自動処理中は通常保存不可',String(typeof __mechOrigSave!=='undefined'?__mechOrigSave:save).includes('__AUTO_PROCESS_BUSY')&&String(typeof __mechOrigSave!=='undefined'?__mechOrigSave:save).includes('自動処理中のため、保存を保留しました')&&String(cloudBackupNow).includes('__AUTO_PROCESS_BUSY')&&String(importShoppingQueue).includes('__AUTO_PROCESS_BUSY')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v922Checks)if(!__ok)fails.push('古いタブ対策 v922判定: '+__n+' が揃っていない作り');
+  /* v923判定: 工程5バックアップ世代管理／工程6壊れたデータの隔離 */
+  const __v923Checks=[
+   ['世代検証',typeof backupGenerationVerify==='function'&&String(backupGenerationVerify).includes('照合番号が無いため未検証です')&&String(backupGenerationVerify).includes('件数が中身と合いません')],
+   ['複数世代保持',typeof addBackupGeneration==='function'&&typeof backupGenerationsList==='function'&&String(addBackupGeneration).includes('list.slice(0,3)')&&String(addBackupGeneration).includes('未検証データで正常な世代を上書きしない')],
+   ['控えは検証済みのみ',String(stashGuarded).includes('backupGenerationVerify(incomingObj,text)')&&String(stashGuarded).includes('未検証データで正常な控えを上書きしない')],
+   ['隔離保存',typeof quarantineBrokenData==='function'&&typeof quarantineList==='function'&&String(quarantineBrokenData).includes('STORAGE_KEYS.quarantine')&&String(applyImport).includes('元の内容は隔離して残しました')],
+   ['保全一覧に世代と隔離',String(preservationInventoryHTML).includes('バックアップ世代：')&&String(preservationInventoryHTML).includes('隔離した壊れたデータ：')&&String(preservationInventoryHTML).includes('restoreBackupGeneration(0)')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v923Checks)if(!__ok)fails.push('世代管理・隔離 v923判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');

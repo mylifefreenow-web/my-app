@@ -445,9 +445,11 @@ async function cloudBackupNow(manual){
  _cloudBackupBusy=true;window.__AUTO_PROCESS_BUSY=(window.__AUTO_PROCESS_BUSY||0)+1;
  try{
   const text=backupJSON();const bytes=cloudBackupBytes(text);
+  if(typeof backupGenerationVerify==="function"&&!backupGenerationVerify(JSON.parse(text),text).ok)throw new Error("バックアップの検証に失敗したため、正常な控えを上書きしません");
   if(text.includes(key))throw new Error("鍵が含まれているため中止しました");
   const put=async()=>{const cur=await ghLink("GET",CLOUD_BACKUP_PATH);if(cur&&!cur.missing&&cur.content){let existing=null;try{existing=JSON.parse(b64dec(cur.content))}catch(e){}const reason=cloudBackupGuardReason(JSON.parse(text),existing);if(reason)throw new Error(reason)}const body={message:"MY LIFE backup "+new Date().toISOString(),content:b64enc(text)};if(cur&&!cur.missing&&cur.sha)body.sha=cur.sha;return ghLink("PUT",CLOUD_BACKUP_PATH,body)};
   try{await put()}catch(e){await put()} /* sha競合などの時は取り直して1回だけ再試行 */
+  try{if(typeof addBackupGeneration==="function")addBackupGeneration(text)}catch(e){}
   data.lastCloudBackupAt=new Date().toISOString();data.lastBackupAt=data.lastCloudBackupAt;data.lastCloudBackupBytes=bytes;window.__SAVE_SOURCE="自動処理";try{save()}finally{window.__SAVE_SOURCE=""}
   toast("my-dataへバックアップしました（"+cloudBackupSizeLabel(bytes)+"）");
   if(manual)render()

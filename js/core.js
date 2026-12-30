@@ -4,10 +4,23 @@ const SWIPE_W=164;
    天気機能を使う場合のみ、設定した都道府県・市区町村を外部の天気サービス（Open-Meteo）へ送る。 */
 const KEY="mylife-rebuild-v1";
 /* 保存キー正本（値は従来と完全一致・移行なし） */
-const STORAGE_KEYS=Object.freeze({main:KEY,linkKey:"mylife-link-key",notifyKey:"mylife-notify-key",tapLog:"mylife-taplog",arrangeLab:"mylife-arrange-lab",cloudBackupError:"mylife-cloud-backup-error",beforeUpdate:KEY+"-before-update",beforeRestore:KEY+"-before-restore",auditPrevSource:KEY+"-audit-prev-source",auditState:KEY+"-audit-state"});
+const STORAGE_KEYS=Object.freeze({main:KEY,linkKey:"mylife-link-key",notifyKey:"mylife-notify-key",tapLog:"mylife-taplog",arrangeLab:"mylife-arrange-lab",cloudBackupError:"mylife-cloud-backup-error",beforeUpdate:KEY+"-before-update",beforeRestore:KEY+"-before-restore",auditPrevSource:KEY+"-audit-prev-source",auditState:KEY+"-audit-state",quarantine:KEY+"-quarantine",backupGenerations:KEY+"-backup-generations"});
 /* データ形式の版。アプリの版とは分けて管理し、通常データとバックアップの両方に記録する。
    復元時はこの値が無くても（旧バックアップ）そのまま読み込める。 */
 const DATA_SCHEMA_VERSION=6;
+/* v923 工程6: 壊れたデータは削除・初期化・空置換せず、元内容を隔離保存する（日時・版・エラー付き） */
+function quarantineBrokenData(raw,error,source){
+ try{
+  if(raw===null||raw===undefined||raw==="")return false;
+  const text=typeof raw==="string"?raw:JSON.stringify(raw);
+  let list=[];try{const a=JSON.parse(localStorage.getItem(STORAGE_KEYS.quarantine)||"[]");if(Array.isArray(a))list=a}catch(e){}
+  if(list[0]&&list[0].raw===text&&list[0].source===String(source||""))return true;
+  list.unshift({at:new Date().toISOString(),appVersion:(typeof APP_VERSION!=="undefined"?APP_VERSION:""),source:String(source||""),error:String((error&&error.message)||error||"読み込み失敗").slice(0,300),raw:text});
+  localStorage.setItem(STORAGE_KEYS.quarantine,JSON.stringify(list.slice(0,5)));
+  return true;
+ }catch(e){return false}
+}
+function quarantineList(){try{const a=JSON.parse(localStorage.getItem(STORAGE_KEYS.quarantine)||"[]");return Array.isArray(a)?a.filter(x=>x&&typeof x==="object"):[]}catch(e){return[]}}
 /* 文字の大きさ4段階。かなり大きい（large2）は削除し、旧設定は大きいへ引き継ぐ */
 const FONT_SCALE_OPTIONS=[["small2","かなり小さい"],["small","小さい"],["normal","普通"],["large","大きい"]];
 function normalizeFontScale(v){if(v==="large2")return "large";return FONT_SCALE_OPTIONS.some(o=>o[0]===v)?v:"normal"}
@@ -243,7 +256,7 @@ function normalizeData(d,quiet){
  const isObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
  const excluded={};
  const drop=(k,n)=>{if(n>0)excluded[k]=(excluded[k]||0)+n};
- if(!isObj(d)){normalizeExcludedCount=Math.max(normalizeExcludedCount,1);if(!quiet){window.__LOAD_FAILED=true;storageOK=false;try{logAppError("読み込み","記録の形が正しくないため、保存を止めて起動しました（上書きしません）")}catch(e){}}return seed()}
+ if(!isObj(d)){normalizeExcludedCount=Math.max(normalizeExcludedCount,1);if(!quiet){try{quarantineBrokenData(d,"記録の形が正しくない","読み込み")}catch(e){}window.__LOAD_FAILED=true;storageOK=false;try{logAppError("読み込み","記録の形が正しくないため、保存を止めて起動しました（上書きしません）")}catch(e){}}return seed()}
  const s=seed();
  for(const k in s){
   if(d[k]===undefined){d[k]=s[k];continue}
@@ -277,7 +290,7 @@ function normalizeData(d,quiet){
  }
  return d;
 }
-function load(){try{const raw=localStorage.getItem(KEY);window.__BOOT_LOCAL_RAW=raw;if(!raw)return seed();const parsed=JSON.parse(raw);window.__BOOT_LOCAL_VALID=!!parsed&&typeof parsed==="object"&&!Array.isArray(parsed);return normalizeData(parsed)}catch(e){storageOK=false;window.__LOAD_FAILED=true;window.__BOOT_LOCAL_VALID=false;return seed()}}
+function load(){let raw=null;try{raw=localStorage.getItem(KEY);window.__BOOT_LOCAL_RAW=raw;if(!raw)return seed();const parsed=JSON.parse(raw);window.__BOOT_LOCAL_VALID=!!parsed&&typeof parsed==="object"&&!Array.isArray(parsed);return normalizeData(parsed)}catch(e){try{quarantineBrokenData(raw,e,"読み込み")}catch(_){}storageOK=false;window.__LOAD_FAILED=true;window.__BOOT_LOCAL_VALID=false;return seed()}}
 let data=load();
 /* v3.2.1: ゴミ箱の自動削除（削除から30日経過で完全削除）。
    対象はお金・食事・運動・予定・メモ・リスト・連絡帳・フォルダ。

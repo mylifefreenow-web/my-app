@@ -1,4 +1,51 @@
 function checkBackup(){const c=backupCounts(data);showBackupCountsPopup("バックアップ確認",c,"食事写真は容量のため含まれません（復元で写真は戻りません）。\n照合番号："+backupHash(data)+"\nこの件数で保存・復元できます。")}
+/* v923 工程5: バックアップ世代管理。検証（件数・容量・照合番号・ハッシュ）を通ったものだけ世代に残す */
+function backupGenerationVerify(obj,text){
+ if(!obj||obj.format!=="mylife-rebuild-backup"||!obj.data||typeof obj.data!=="object"||Array.isArray(obj.data))return {ok:false,reason:"バックアップの形が正しくありません"};
+ const err=typeof validateBackupData==="function"?validateBackupData(obj.data):"";
+ if(err)return {ok:false,reason:err};
+ const counts=backupCounts(obj.data),total=backupCountsTotal(counts);
+ const summary=obj.summary&&typeof obj.summary==="object"?obj.summary:null;
+ if(!summary||!summary.counts||!summary.hash)return {ok:false,reason:"照合番号が無いため未検証です",counts:counts,total:total};
+ const diffs=Object.keys(BACKUP_COUNT_LABELS).filter(k=>(Number(summary.counts[k])||0)!==(Number(counts[k])||0));
+ if(diffs.length)return {ok:false,reason:"件数が中身と合いません（"+diffs.join("・")+"）",counts:counts,total:total};
+ const hash=backupHash(obj.data);
+ if(hash!==summary.hash)return {ok:false,reason:"照合番号（ハッシュ）が中身と合いません",counts:counts,total:total,hash:hash};
+ const bytes=text?new Blob([text]).size:0;
+ return {ok:true,reason:"",counts:counts,total:total,hash:hash,bytes:bytes};
+}
+function backupGenerationsList(){
+ try{
+  const a=JSON.parse(localStorage.getItem(STORAGE_KEYS.backupGenerations)||"[]");
+  if(!Array.isArray(a))return [];
+  return a.filter(x=>x&&typeof x.text==="string").map(x=>{
+   let obj=null;try{obj=JSON.parse(x.text)}catch(e){}
+   const v=obj?backupGenerationVerify(obj,x.text):{ok:false,reason:"読めません"};
+   return {text:x.text,at:x.at||(obj&&obj.exportedAt)||"",appVersion:x.appVersion||(obj&&obj.appVersion)||"",verified:!!v.ok,reason:v.reason||"",counts:v.counts||null,total:v.total||0,hash:v.hash||"",bytes:v.bytes||new Blob([x.text]).size};
+  });
+ }catch(e){return[]}
+}
+function addBackupGeneration(text){
+ try{
+  const obj=JSON.parse(text);
+  const v=backupGenerationVerify(obj,text);
+  if(!v.ok)return false; /* 未検証データで正常な世代を上書きしない */
+  let list=[];try{const a=JSON.parse(localStorage.getItem(STORAGE_KEYS.backupGenerations)||"[]");if(Array.isArray(a))list=a.filter(x=>x&&typeof x.text==="string")}catch(e){}
+  if(list[0]){try{const prev=JSON.parse(list[0].text);const pv=backupGenerationVerify(prev,list[0].text);if(pv.ok&&pv.hash===v.hash)return true;if(typeof cloudBackupGuardReason==="function"&&cloudBackupGuardReason(obj,prev))return false}catch(e){}}
+  list.unshift({at:new Date().toISOString(),appVersion:APP_VERSION,text:text});
+  list=list.slice(0,3);
+  try{localStorage.setItem(STORAGE_KEYS.backupGenerations,JSON.stringify(list))}
+  catch(e){list=list.slice(0,2);localStorage.setItem(STORAGE_KEYS.backupGenerations,JSON.stringify(list))}
+  return true;
+ }catch(e){return false}
+}
+function restoreBackupGeneration(i){
+ const list=backupGenerationsList();
+ const g=list[Number(i)||0];
+ if(!g){toast("バックアップ世代が見つかりませんでした");render();return}
+ if(!g.verified){warnToast("この世代は未検証のため復元しません。理由："+g.reason);return}
+ applyImport(g.text);
+}
 function backupSummary(d){
  const counts=backupCounts(d);
  return {counts,total:backupCountsTotal(counts),hashVersion:1,hash:backupHash(d)};
@@ -17,7 +64,7 @@ async function exportBackup(){
  const blob=new Blob([backupJSON()],{type:"application/json"});
  const name="MYLIFE_"+backupFileStamp().slice(0,8)+"_"+APP_VERSION+".json";
  const file=new File([blob],name,{type:"application/json"});
- const done=()=>{data.lastBackupAt=new Date().toISOString();save();
+ const done=()=>{try{addBackupGeneration(backupJSON())}catch(e){}data.lastBackupAt=new Date().toISOString();save();
   render();
   if(!saved)warnToast("バックアップファイルは作りましたが、アプリ内の保存に失敗したため「最終バックアップ日時」は記録されていません。");
   showBackupCountsPopup("バックアップを保存しました",counts,"食事写真は容量のため含まれません（復元で写真は戻りません）。復元したときに、この件数と比べます。");
@@ -44,10 +91,14 @@ function preservationInventoryHTML(){
   preservationInfo("復元前の控え",beforeRestoreInfo()),
   preservationInfo("更新前の控え",beforeUpdateInfo()),
   "クラウド（my-data）：最終送信 "+(data.lastCloudBackupAt?dateTimeLabel(data.lastCloudBackupAt):"記録なし")+"／中身はここでは未確認",
-  "手元のバックアップファイル：この画面では未確認"
+  "手元のバックアップファイル：この画面では未確認",
+  "バックアップ世代："+backupGenerationsList().filter(g=>g.verified).length+"世代（検証済み）／全"+backupGenerationsList().length+"世代",
+  "隔離した壊れたデータ："+(typeof quarantineList==="function"?quarantineList().length:0)+"件（削除せず保持）"
  ];
  return '<div class="card"><h3>事故直後の保全</h3><p class="muted">一覧は読むだけで書き換えません。復元する前に、今あるものを別名で書き出してください（壊れていても捨てません）。</p><p class="muted pre-line-text">'+esc(lines.join("\n"))+'</p>'
- +'<button class="btn full" onclick="exportPreservation()">今の記録を別名で書き出す</button></div>';
+ +'<button class="btn full" onclick="exportPreservation()">今の記録を別名で書き出す</button>'
+ +(backupGenerationsList().some(g=>g.verified)?'<button class="btn full" onclick="restoreBackupGeneration(0)">最新の検証済み世代から復元</button>':"")
+ +'</div>';
 }
 async function exportPreservation(){
  if(window.__TEMP_MODE){tempModeBlock();return}
@@ -67,24 +118,24 @@ async function copyBackup(){
  if(window.__TEMP_MODE){tempModeBlock();return}
  const saved=save();
  const counts=backupCounts(data);
- copyText(backupJSON(),()=>{data.lastBackupAt=new Date().toISOString();save();render();showBackupCountsPopup("バックアップをコピーしました",counts,"食事写真は容量のため含まれません（復元で写真は戻りません）。復元したときに、この件数と比べます。")});
+ copyText(backupJSON(),()=>{try{addBackupGeneration(backupJSON())}catch(e){}data.lastBackupAt=new Date().toISOString();save();render();showBackupCountsPopup("バックアップをコピーしました",counts,"食事写真は容量のため含まれません（復元で写真は戻りません）。復元したときに、この件数と比べます。")});
  if(!saved)warnToast("バックアップはコピーしましたが、アプリ内の保存に失敗したため「最終バックアップ日時」は記録されていません。");
  render();
 }
 async function applyImport(text){
- let obj;try{obj=JSON.parse(text)}catch(e){warnToast("ファイルを読み込めません（JSONではありません）");return}
- if(!obj||obj.format!=="mylife-rebuild-backup"||!obj.data){warnToast("MY LIFE のバックアップファイルではありません");return}
+ let obj;try{obj=JSON.parse(text)}catch(e){try{quarantineBrokenData(text,e,"復元")}catch(_){}warnToast("ファイルを読み込めません（JSONではありません）。元の内容は隔離して残しました");return}
+ if(!obj||obj.format!=="mylife-rebuild-backup"||!obj.data){try{quarantineBrokenData(text,"バックアップの形が正しくない","復元")}catch(_){}warnToast("MY LIFE のバックアップファイルではありません。元の内容は隔離して残しました");return}
  const backupErr=validateBackupData(obj.data);
- if(backupErr){warnToast("バックアップの内容が不正なため、復元を中止しました。\n理由："+backupErr+"\n現在のデータはそのままです。");return}
+ if(backupErr){try{quarantineBrokenData(text,backupErr,"復元")}catch(_){}warnToast("バックアップの内容が不正なため、復元を中止しました。\n理由："+backupErr+"\n現在のデータはそのままです。元の内容は隔離して残しました。");return}
  const summary=obj.summary&&typeof obj.summary==="object"?obj.summary:null;
  const expected=summary&&summary.counts&&typeof summary.counts==="object"?summary.counts:backupCounts(obj.data);
  const hashOk=summary&&summary.hash?backupHash(obj.data)===summary.hash:null;
  if(summary&&summary.counts&&typeof summary.counts==="object"){
   const __actualCounts=backupCounts(obj.data);
   const __countDiffs=Object.keys(BACKUP_COUNT_LABELS).filter(k=>(Number(summary.counts[k])||0)!==(Number(__actualCounts[k])||0));
-  if(__countDiffs.length){warnToast("バックアップの件数が中身と合いません（"+__countDiffs.map(k=>BACKUP_COUNT_LABELS[k]).join("・")+"）。\nファイルが途中で壊れている可能性があるため、復元を中止しました。\n現在のデータはそのままです。");return}
+  if(__countDiffs.length){try{quarantineBrokenData(text,"件数が中身と合わない","復元")}catch(_){}warnToast("バックアップの件数が中身と合いません（"+__countDiffs.map(k=>BACKUP_COUNT_LABELS[k]).join("・")+"）。\nファイルが途中で壊れている可能性があるため、復元を中止しました。\n現在のデータはそのままです。元の内容は隔離して残しました。");return}
  }
- if(hashOk===false){warnToast("バックアップの中身が、保存したときの照合番号と合いません。\nファイルが途中で壊れている可能性があるため、復元を中止しました。\n現在のデータはそのままです。");return}
+ if(hashOk===false){try{quarantineBrokenData(text,"照合番号が中身と合わない","復元")}catch(_){}warnToast("バックアップの中身が、保存したときの照合番号と合いません。\nファイルが途中で壊れている可能性があるため、復元を中止しました。\n現在のデータはそのままです。元の内容は隔離して残しました。");return}
  const checkNote=hashOk===true?"中身の照合番号も合っています。":"古いバックアップのため、照合番号はありません。件数で比べます。";
  if(!cfm("この内容で復元します。\n\n"+backupCountsText(expected)+"\n\n"+checkNote+"\n現在のデータをすべて置き換えます。復元前の記録は、この端末の中に控えとして残ります。よろしいですか？",()=>applyImport(text)))return;
  if(!(await stashBeforeRestore())&&!cfm("端末の中に控えを残せませんでした（容量不足の可能性があります）。控えなしで復元を続けますか？",()=>applyImport(text)))return;
@@ -127,9 +178,13 @@ function stashGuarded(key,text){
   let incomingObj=null;try{incomingObj=JSON.parse(text)}catch(e){return false}
   if(!incomingObj||incomingObj.format!=="mylife-rebuild-backup"||!incomingObj.data||typeof incomingObj.data!=="object"||Array.isArray(incomingObj.data))return false;
   const existingRaw=localStorage.getItem(key);
+  const __verify=backupGenerationVerify(incomingObj,text);
+  if(!__verify.ok)return false; /* 未検証データで正常な控えを上書きしない */
   if(existingRaw){let existing=null,incoming=null;try{existing=JSON.parse(existingRaw)}catch(e){}try{incoming=JSON.parse(text)}catch(e){}
    if(existing&&incoming&&typeof cloudBackupGuardReason==="function"&&cloudBackupGuardReason(incoming,existing))return true;}
-  localStorage.setItem(key,text);return true;
+  localStorage.setItem(key,text);
+  try{addBackupGeneration(text)}catch(e){}
+  return true;
  }catch(e){return false}
 }
 async function stashBeforeRestore(){return stashGuarded(STORAGE_KEYS.beforeRestore,backupJSON())}
