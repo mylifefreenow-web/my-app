@@ -55,7 +55,7 @@ function saveGuardReason(candidate,existing,opts){
  }
  const anomaly=saveAnomalyReason(candidate,existing,opts);if(anomaly)return anomaly;
  if(Number(candidate.schemaVersion)>DATA_SCHEMA_VERSION)return "新しい形式の記録のため、この版では保存を保留しました";
- if(existing&&typeof existing==="object"&&!Array.isArray(existing)&&saveRecordTotal(existing)>0&&saveRecordTotal(candidate)===0&&!window.__SAVE_GUARD_ALLOW_ONCE)return "空の記録で今の記録を上書きしないため、保存を保留しました";
+ if(existing&&typeof existing==="object"&&!Array.isArray(existing)&&saveRecordTotal(existing)>0&&saveRecordTotal(candidate)===0&&!window.__SAVE_GUARD_ALLOW_ONCE&&!window.__AUDIT_STORAGE_BLOCK)return "空の記録で今の記録を上書きしないため、保存を保留しました"; /* v925: 監査の写し内だけは空seed保存を許可（本物は遮断済み。他の監査免除と揃える） */
  return "";
 }
 /* v921 工程3: 二段階保存。一時保存へ書き、読み戻し検証が成功した場合だけ正式データへ反映する。失敗時は直前の正常データを維持する */

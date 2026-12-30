@@ -442,7 +442,8 @@ async function vaultUnlock(master){
    _vaultKey=await vaultDerive(master,salt);
    _vaultItems=[];_vaultCats=[...VAULT_DEFAULT_CATS];_vaultTags=[];
    data.vault={v:1,salt:vaultB64(salt),masterSet:true};
-   await vaultSave();_vaultFail=0;return true;
+   if(!await vaultSave()){_vaultKey=null;_vaultItems=null;_vaultCats=null;_vaultTags=null;return false} /* v925: 保存できていないのに開錠成功にしない（誤マスターで新規作成扱いになるのを防ぐ） */
+   _vaultFail=0;return true;
   }
   const candidates=data.vault.masterSet?[master]:[master,"","null"];
   let plain=null;

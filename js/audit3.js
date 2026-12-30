@@ -439,7 +439,7 @@ function cloudBackupGuardReason(newObj,existingObj){
 }
 async function cloudBackupNow(manual){
  if(_cloudBackupBusy)return false;
- if(window.__TEMP_MODE||window.__LOAD_FAILED||window.__AUDIT_STORAGE_BLOCK){if(manual)toast("この表示ではバックアップできません");return false}
+ if(window.__TEMP_MODE||window.__LOAD_FAILED||(window.__AUDIT_STORAGE_BLOCK&&!window.__AUDIT_CLOUD_MOCK)){if(manual)toast("この表示ではバックアップできません");return false} /* v925: 監査中は自動上書き停止のまま、ghLinkを差し替えた監査モック送信だけ通す（実送信・本物保存は写し側） */
  const key=cloudBackupKey();
  if(!cloudBackupOwnerOnly()){if(manual)toast("my-dataへのバックアップは鍵の所有者のみです");return false}
  _cloudBackupBusy=true;window.__AUTO_PROCESS_BUSY=(window.__AUTO_PROCESS_BUSY||0)+1;

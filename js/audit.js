@@ -305,7 +305,7 @@ async function auditFocusCheck(){
   data=auditSeed();data.linkKey="audit-focus-key";ensureFields();
   let putCount=0;
   ghLink=async(method,path)=>{if(method==="PUT")putCount++;if(method==="GET")return{content:b64enc(JSON.stringify(goodObj)),sha:"s1"};return{content:{sha:"x"}}};
-  const sentEmpty=await cloudBackupNow(false);
+  window.__AUDIT_CLOUD_MOCK=true;const sentEmpty=await cloudBackupNow(false);window.__AUDIT_CLOUD_MOCK=false;
   add("data.focus.cloud-backup-overwrite","重点1 自動バックアップが空・古いデータで良品を上書きしない",
    guard1&&sentEmpty===false&&putCount===0,"送信="+sentEmpty+" PUT="+putCount+"件","データ",["js/audit3.js","js/settings.js"]);
   /* 2: 控え潰れ・復元保存 */
@@ -326,6 +326,7 @@ async function auditFocusCheck(){
   let vaultOk=false,vaultReason="";
   try{
    const opened=await vaultUnlock("audit-dummy-master");
+   if(!opened||!Array.isArray(_vaultItems))throw new Error("開錠できませんでした（暗号化が使えない環境では未確認。成功扱いにしない）");
    _vaultItems.push({id:"fc-v1",service:"監査ダミー",user:"dummy",pass:"dummy-pass-896",cat:"その他",tags:[],fav:false,deletedAt:null,createdAt:Date.now()});
    const savedOk=await vaultSave();
    const cipherText=JSON.stringify(data.vault||{});
@@ -1391,13 +1392,13 @@ async function auditReal200Check(){
    reset(10000);test.linkKey="audit-cloud-key";test.lastCloudBackupAt="";test.lastCloudBackupBytes=0;
    const __calls=[];const __origGh=ghLink;
    ghLink=async(method,path,obj)=>{__calls.push({method,path,obj});return method==="GET"?{missing:true}:{content:{sha:"x"}}};
-   const __okSend=await cloudBackupNow(false);
+   window.__AUDIT_CLOUD_MOCK=true;const __okSend=await cloudBackupNow(false);window.__AUDIT_CLOUD_MOCK=false;
    const __put=__calls.find(c=>c.method==="PUT");
    const __sent=__put?b64dec(__put.obj.content):"";
    add("保存","my-dataへフルバックアップを送り鍵を含めず容量を記録する",__okSend&&__put&&__put.path==="backup/mylife/latest.json"&&__sent.includes("mylife-rebuild-backup")&&!__sent.includes("audit-cloud-key")&&!!test.lastCloudBackupAt&&test.lastCloudBackupBytes===cloudBackupBytes(__sent)&&test.lastCloudBackupBytes>0&&cloudBackupHTML().includes("最終送信：")&&cloudBackupHTML().includes("（"+cloudBackupSizeLabel(test.lastCloudBackupBytes)+"）")&&cloudBackupSizeLabel(512)==="512B"&&cloudBackupSizeLabel(24*1024)==="約24KB"&&cloudBackupSizeLabel(2*1024*1024)==="約2.0MB","path="+(__put&&__put.path)+" 容量="+cloudBackupSizeLabel(test.lastCloudBackupBytes));
    const __beforeFail=JSON.stringify(test.transactions);const __lastBefore=test.lastCloudBackupAt;const __bytesBefore=test.lastCloudBackupBytes;
    ghLink=async()=>{throw new Error("audit offline")};
-   const __okFail=await cloudBackupNow(false);
+   window.__AUDIT_CLOUD_MOCK=true;const __okFail=await cloudBackupNow(false);window.__AUDIT_CLOUD_MOCK=false;
    add("保存","my-data送信失敗でも記録と最終送信日時・容量が壊れない",__okFail===false&&JSON.stringify(test.transactions)===__beforeFail&&test.lastCloudBackupAt===__lastBefore&&test.lastCloudBackupBytes===__bytesBefore,"");
    test.cloudBackupCycleDays=1;test.cloudBackupHour=0;
    test.lastCloudBackupAt=new Date(Date.now()-25*3600*1000).toISOString();
@@ -1425,8 +1426,8 @@ async function auditReal200Check(){
    test.linkKey="";test.cloudBackupCycleDays=1;test.cloudBackupHour=0;test.lastCloudBackupAt="";
    const __noKeyCalls=[];ghLink=async(method,path,obj)=>{__noKeyCalls.push(method);return{missing:true}};
    const __noKeyDue=cloudBackupDue();
-   const __noKeySend=await cloudBackupNow(false);
-   const __noKeyManual=await cloudBackupNow(true);
+   window.__AUDIT_CLOUD_MOCK=true;const __noKeySend=await cloudBackupNow(false);
+   const __noKeyManual=await cloudBackupNow(true);window.__AUDIT_CLOUD_MOCK=false;
    await cloudRestore();
    const __noKeyHTML=cloudBackupHTML();
    add("保存","my-data鍵が未設定では期限にならず通信もしない",!!__keyMock2&&!__noKeyDue&&__noKeySend===false&&__noKeyManual===false&&__noKeyCalls.length===0&&__noKeyHTML.includes("鍵が未設定のため動きません")&&!__noKeyHTML.includes("cloudBackupNow(true)")&&!__noKeyHTML.includes("setCloudBackupCycle"),"通信"+__noKeyCalls.length+"件");
@@ -2013,7 +2014,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
  notes.push('[参考] コントラスト基準: 通常文字4.5、大きな文字（24px以上、または太字18.66px以上）3、アイコンのみ3（色見本ボタンは対象外）');
  {const __valid=new Set([...screens,'apps','settings2','memoTab']);const __seen=[...(window.__goSeen||[])];const __bad=__seen.filter(x=>!__valid.has(x));if(__bad.length)fails.push('動的遷移先が存在しない: '+__bad.join('、'));notes.push('動的遷移の実行時照合: 実行中に記録した遷移先'+__seen.length+'種を照合（動的遷移先は静的検査で全件分類済み、go入口でも行き先を検証）')}
  notes.push('[参考] タップ領域の例外 '+tapExempt+'件（チェック/ラジオ・スライダー）、文字サイズの例外 '+fontExempt+'件（バッジ数字）。文字サイズは現在の設定＋文字大の全21画面とドックタブで測定');
- const css=(window.__auditCssText||window.__auditSourceText||'')+[...document.querySelectorAll('style')].map(e=>e.textContent).join('\n');
+ const __cssBase=(window.__auditCssText||window.__auditSourceText||'');const css=__cssBase+[...document.querySelectorAll('style')].map(e=>e.textContent).filter(t=>!t||!__cssBase.includes(t)).join('\n'); /* v925: 取得済みcssと同一のstyle要素を二重に数えない（Lint・chip判定の二重計数防止） */
  /* メモ帳91・92: 下部タブの重なりと編集画面の全幅化を機械判定する。
     CSSの余白計算（下余白24〜64px、タブ下位置88px、content-visibility禁止）と、
     実レイアウトがある環境では実寸（最後の行とタブ、編集シート幅）でも測る。
@@ -2542,6 +2543,15 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['異常検知',typeof saveAnomalyReason==='function'&&String(saveAnomalyReason).includes('記録件数が大幅に減る保存')&&String(saveAnomalyReason).includes('保存元が不明な書き込み')&&String(saveGuardReason).includes('saveAnomalyReason(candidate,existing,opts)')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v924Checks)if(!__ok)fails.push('保存検証・世代比較・異常検知 v924判定: '+__n+' が揃っていない作り');
+  /* v925判定: 監査補習（モック送信だけ許可・開錠失敗を落とさない・css二重計数防止） */
+  const __v925Checks=[
+   ['監査モック送信だけ許可',String(cloudBackupNow).includes('__AUDIT_STORAGE_BLOCK&&!window.__AUDIT_CLOUD_MOCK')&&String(auditReal200Check).includes('__AUDIT_CLOUD_MOCK=true')&&String(auditFocusCheck).includes('__AUDIT_CLOUD_MOCK=true')],
+   ['開錠失敗で落とさない',String(auditFocusCheck).includes('開錠できませんでした（暗号化が使えない環境では未確認')],
+   ['css二重計数防止',String(mechCheckInner).includes('__cssBase.includes(t)')],
+   ['空seedは写し内だけ許可',String(saveGuardReason).includes('saveRecordTotal(candidate)===0&&!window.__SAVE_GUARD_ALLOW_ONCE&&!window.__AUDIT_STORAGE_BLOCK')],
+   ['保管庫作成の保存失敗は成功にしない',String(vaultUnlock).includes('保存できていないのに開錠成功にしない')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v925Checks)if(!__ok)fails.push('監査補習 v925判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
