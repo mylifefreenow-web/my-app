@@ -21,6 +21,26 @@ function showSaveFailureToast(){
  el.innerHTML='<div class="toast toast-error" role="alert">'+esc(SAVE_FAIL_TEXT)+"</div>";
  celebrateTimer=setTimeout(()=>{el.innerHTML=""},6000);
 }
+/* v919 工程1: 本体保存の入口を1本化。空・破損・形式不明・未来スキーマは正式データへ上書きせず保留にする */
+function saveRecordTotal(d){if(!d||typeof d!=="object"||Array.isArray(d))return 0;let n=0;for(const k of["schedules","meals","exLogs","transactions","weights","notes","contacts","folders","debits"])if(Array.isArray(d[k]))n+=d[k].length;if(d.water&&typeof d.water==="object")n+=Object.keys(d.water).length;return n}
+function saveGuardReason(candidate,existing){
+ if(!candidate||typeof candidate!=="object"||Array.isArray(candidate))return "記録の形が正しくないため、保存を保留しました";
+ for(const k of["schedules","meals","exLogs","transactions","weights","notes","contacts","folders"])if(candidate[k]!==undefined&&!Array.isArray(candidate[k]))return "記録の一部（"+k+"）の形が正しくないため、保存を保留しました";
+ if(Number(candidate.schemaVersion)>DATA_SCHEMA_VERSION)return "新しい形式の記録のため、この版では保存を保留しました";
+ if(existing&&typeof existing==="object"&&!Array.isArray(existing)&&saveRecordTotal(existing)>0&&saveRecordTotal(candidate)===0&&!window.__SAVE_GUARD_ALLOW_ONCE)return "空の記録で今の記録を上書きしないため、保存を保留しました";
+ return "";
+}
+function writeMainStorage(text){
+ let candidate=null,existing=null;
+ try{candidate=JSON.parse(text)}catch(e){throw new Error("保存内容が途中で切れているため、保存を保留しました")}
+ try{const raw=localStorage.getItem(KEY);existing=raw?JSON.parse(raw):null}catch(e){existing=null}
+ const reason=saveGuardReason(candidate,existing);
+ if(reason)throw new Error(reason);
+ localStorage.setItem(KEY,text);
+ if(localStorage.getItem(KEY)!==text)throw new Error("保存内容を確認できませんでした");
+ lastPersistedText=text;
+ return true;
+}
 function save(){
  try{scheduleLinkBalances()}catch(e){}
  if(!window.__IDB_READY){window.__PENDING_SAVE=true;if(!window.__BOOT_LOCAL_VALID)return true; /* v893: 起動時の控えが無い/壊れている時はIDBの本物を確認するまで書かない（seedで上書きしない）。入力はメモリに保持し、initFromIDBで合流して保存する */}
@@ -28,9 +48,7 @@ function save(){
  try{
   if(!Number.isFinite(Number(data.schemaVersion)))data.schemaVersion=DATA_SCHEMA_VERSION;
   data._savedAt=Date.now();data._saveSeq=(Number(data._saveSeq)||0)+1;const text=JSON.stringify(data);
-  localStorage.setItem(KEY,text);
-  if(localStorage.getItem(KEY)!==text)throw new Error("保存内容を確認できませんでした");
-  lastPersistedText=text;
+  writeMainStorage(text);
   try{Promise.resolve(dualSaveToIDB(text)).catch(e=>{window.__IDB_SAVE_FAILED=true;try{logAppError("二重保存","IndexedDBへの保存に失敗しました（端末内の控えは保存済み）："+((e&&e.message)||e))}catch(_){}})}catch(e){window.__IDB_SAVE_FAILED=true} /* v870: IDB失敗を握りつぶさない */
   storageOK=true;saveFailed=false;
   lastSavedAt=new Date().toISOString();

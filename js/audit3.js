@@ -439,7 +439,7 @@ function cloudBackupGuardReason(newObj,existingObj){
 }
 async function cloudBackupNow(manual){
  if(_cloudBackupBusy)return false;
- if(window.__TEMP_MODE||window.__LOAD_FAILED){if(manual)toast("この表示ではバックアップできません");return false}
+ if(window.__TEMP_MODE||window.__LOAD_FAILED||window.__AUDIT_STORAGE_BLOCK){if(manual)toast("この表示ではバックアップできません");return false}
  const key=cloudBackupKey();
  if(!cloudBackupOwnerOnly()){if(manual)toast("my-dataへのバックアップは鍵の所有者のみです");return false}
  _cloudBackupBusy=true;
@@ -987,6 +987,7 @@ function backupPageHTML(){const bytes=new Blob([JSON.stringify(data)]).size;cons
 setTimeout(fillStorageEstimate,0);
 return '<h2>バックアップと復元</h2>'
 +'<div class="card"><h3>健康状態</h3><p>IndexedDB：'+(window.__LOAD_FAILED?"エラー":"正常")+'<br>データ容量：約 '+(bytes/1048576).toFixed(2)+'MB<br>ストレージ：<span id="storage-estimate">確認中…</span><br>記録合計：'+backupCountsTotal(c)+'件</p><p class="muted pre-line-text">'+esc(backupCountsText(c))+'</p></div>'
++preservationInventoryHTML()
 +linkKeyHTML()
 +'<div class="card"><h3>自動バックアップ（my-data）</h3>'+cloudBackupHTML()+'</div>'
 +'<div class="card"><h3>手動バックアップ・復元</h3><p class="muted">食事写真はバックアップに含まれません。復元しても写真は戻りません。</p>'

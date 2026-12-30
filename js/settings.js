@@ -29,6 +29,40 @@ async function exportBackup(){
   done();
  }
 }
+/* v919 工程0: 事故直後の保全。読むだけで書き換えず、今あるものを別名で書き出す */
+function preservationInfo(label,obj){
+ if(!obj||!obj.data)return label+"：なし／読めません";
+ const c=backupCounts(obj.data);
+ return label+"："+(obj.exportedAt?dateTimeLabel(obj.exportedAt):"日時不明")+"／"+(obj.appVersion||"版不明")+"／記録"+backupCountsTotal(c)+"件（メモ"+(c.notes||0)+"件）";
+}
+function preservationInventoryHTML(){
+ let localObj=null;try{const raw=localStorage.getItem(KEY);const d=raw?JSON.parse(raw):null;if(d&&typeof d==="object"&&!Array.isArray(d))localObj={data:d,appVersion:APP_VERSION,exportedAt:d._savedAt?new Date(d._savedAt).toISOString():""}}catch(e){}
+ const lines=[
+  preservationInfo("今の記録",{data:data,appVersion:APP_VERSION,exportedAt:data._savedAt?new Date(data._savedAt).toISOString():""}),
+  preservationInfo("端末内の控え（本体）",localObj),
+  "IndexedDB："+(window.__IDB_READY?"起動時に確認済み（件数はここでは未確認）":"未確認"),
+  preservationInfo("復元前の控え",beforeRestoreInfo()),
+  preservationInfo("更新前の控え",beforeUpdateInfo()),
+  "クラウド（my-data）：最終送信 "+(data.lastCloudBackupAt?dateTimeLabel(data.lastCloudBackupAt):"記録なし")+"／中身はここでは未確認",
+  "手元のバックアップファイル：この画面では未確認"
+ ];
+ return '<div class="card"><h3>事故直後の保全</h3><p class="muted">一覧は読むだけで書き換えません。復元する前に、今あるものを別名で書き出してください（壊れていても捨てません）。</p><p class="muted pre-line-text">'+esc(lines.join("\n"))+'</p>'
+ +'<button class="btn full" onclick="exportPreservation()">今の記録を別名で書き出す</button></div>';
+}
+async function exportPreservation(){
+ if(window.__TEMP_MODE){tempModeBlock();return}
+ const raw=window.__LOAD_FAILED?localStorage.getItem(KEY):null;
+ const text=raw||backupJSON();
+ const blob=new Blob([text||""],{type:"application/json"});
+ const name="MYLIFE_preserve_"+backupFileStamp()+"_"+APP_VERSION+".json";
+ const file=new File([blob],name,{type:"application/json"});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  navigator.share({files:[file]}).then(()=>toast("保全用に書き出しました")).catch(()=>toast("書き出しをキャンセルしました"));
+ }else{
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast("保全用に書き出しました");
+ }
+}
 async function copyBackup(){
  if(window.__TEMP_MODE){tempModeBlock();return}
  const saved=save();
@@ -63,7 +97,7 @@ async function applyImport(text){
  if(__keepKeys.linkKey)data.linkKey=__keepKeys.linkKey;
  ensureFields();
  if(__wasLoadFailed){window.__LOAD_FAILED=false;window.__BOOT_LOCAL_VALID=true}
- const saved=save();
+ window.__SAVE_GUARD_ALLOW_ONCE=true;const saved=save();window.__SAVE_GUARD_ALLOW_ONCE=false;
  if(!saved&&__wasLoadFailed)window.__LOAD_FAILED=true;
  const actual=backupCounts(data);
  /* 初期フォルダ追加などの移行で増える分は「件数が違う」警告にしない。
@@ -90,6 +124,8 @@ async function applyImport(text){
 /* v896: 控え潰れ防止。空・大幅減少の内容で既存の良品の控えを上書きしない（既存を残してtrue） */
 function stashGuarded(key,text){
  try{
+  let incomingObj=null;try{incomingObj=JSON.parse(text)}catch(e){return false}
+  if(!incomingObj||incomingObj.format!=="mylife-rebuild-backup"||!incomingObj.data||typeof incomingObj.data!=="object"||Array.isArray(incomingObj.data))return false;
   const existingRaw=localStorage.getItem(key);
   if(existingRaw){let existing=null,incoming=null;try{existing=JSON.parse(existingRaw)}catch(e){}try{incoming=JSON.parse(text)}catch(e){}
    if(existing&&incoming&&typeof cloudBackupGuardReason==="function"&&cloudBackupGuardReason(incoming,existing))return true;}

@@ -2477,6 +2477,15 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['終日は横配置で判定',String(schedFormHTML).includes('switchrow sched-allday"><span>終日</span><label class="switch">')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v918Checks)if(!__ok)fails.push('参考5件 v918判定: '+__n+' が揃っていない作り');
+  /* v919判定: 工程0保全一覧・別名書き出し／工程1保存入口1本化 */
+  const __v919Checks=[
+   ['保存入口1本化',typeof writeMainStorage==='function'&&typeof saveGuardReason==='function'&&String(typeof __mechOrigSave!=='undefined'?__mechOrigSave:save).includes('writeMainStorage(text)')&&String(writeMainStorage).includes('localStorage.getItem(KEY)!==text')],
+   ['空・破損・形式不明を保留',String(saveGuardReason).includes('空の記録で今の記録を上書きしない')&&String(writeMainStorage).includes('途中で切れている')&&String(saveGuardReason).includes('新しい形式の記録')],
+   ['IDBも同じ検証',String(dualSaveToIDB).includes('saveGuardReason(candidate,existing)')&&String(initFromIDB).includes('writeMainStorage(all["__data__"])')],
+   ['保全一覧と別名書き出し',typeof preservationInventoryHTML==='function'&&typeof exportPreservation==='function'&&String(backupPageHTML).includes('preservationInventoryHTML()')&&String(exportPreservation).includes('MYLIFE_preserve_')&&String(preservationInventoryHTML).includes('読むだけで書き換えません')],
+   ['監査中は自動上書き停止',String(cloudBackupNow).includes('__AUDIT_STORAGE_BLOCK')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v919Checks)if(!__ok)fails.push('保存入口 v919判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
