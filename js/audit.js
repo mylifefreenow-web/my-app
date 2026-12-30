@@ -1755,7 +1755,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    if(__head){const __pt=[...__head.querySelectorAll('.head-menu-btn')].map(e=>(e.innerText||e.textContent||'').trim());
     if(__pt.length!==2)fails.push(label+': ヘッダーボタンが'+__pt.length+'個（版と監査の2個のはず）');
     if(__pt.length===2&&!/^v\d{3}$|^更新$/.test(__pt[0]))fails.push(label+': ヘッダーの版表示「'+__pt[0]+'」（下3桁のはず）');
-    if(__pt.length===2&&__pt[1]!=='監査')fails.push(label+': ヘッダーの2つ目が監査でない「'+__pt[1]+'」');
+    if(__pt.length===2&&__pt[1]!=='監査2.0')fails.push(label+': ヘッダーの2つ目が監査2.0でない「'+__pt[1]+'」');
     if(__pt.some(t=>t.includes('ウィジェット')))fails.push(label+': ヘッダーにウィジェット入口が残っている（左メニューへ移した）'); /* 画面タイトル「ウィジェット」は入口ではないためボタンだけを見る */
     const __titleEl=__head.querySelector('.apphead-title h2');
     if(__titleEl&&__pills.length){const __tr=__titleEl.getBoundingClientRect(),__pr0=__pills[0].getBoundingClientRect();
@@ -2348,6 +2348,12 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['既知Lv3束ね廃止',!String(auditLevelItems).includes('AUDIT_KNOWN_LV3')&&typeof AUDIT_KNOWN_LV3==="undefined"],
    ['件数基準不変',AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.counts.mechScreens===102]];
   for(const [__n,__ok] of __v899Checks)if(!__ok)fails.push('夜副題 v899判定: '+__n+' が揃っていない作り');
+  /* v900判定: ヘッダーの監査ボタン名を「監査2.0」へ（版v900とそろえる） */
+  const __v900Checks=[
+   ['監査ボタン名2.0',String(appHeadHTML).includes('>監査2.0</button>')],
+   ['監査ボタンaria',String(appHeadHTML).includes('aria-label="監査2.0室を開く"')],
+   ['件数基準・指紋不変',AUDIT_CRITERIA.counts.focus===10&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.counts.mechScreens===102]];
+  for(const [__n,__ok] of __v900Checks)if(!__ok)fails.push('監査ボタン名 v900判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
