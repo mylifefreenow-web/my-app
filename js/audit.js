@@ -2943,6 +2943,12 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['保存・消去の誤操作防止',String(saveNotifyKey).includes('if(!keyEntryRevealed())return')&&String(clearNotifyKey).includes('if(!keyEntryRevealed())return')],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v948Checks)if(!__ok)fails.push('通知の鍵 v948判定: '+__n+' が揃っていない作り');
+  /* v949判定: 保管庫の参考6件（カテゴリ名の半端な改行・検索ラベル） */
+  const __v949Checks=[
+   ['保管庫検索にラベルあり',String(vaultHTML).includes('aria-label="検索" placeholder="検索"')],
+   ['カテゴリ名の改行バランスあり',__cssFlat.includes('.vault-tmpl-cardb,.vault-cat-cardspan{font-size:16px;text-wrap:balance}')],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v949Checks)if(!__ok)fails.push('保管庫参考6件 v949判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
