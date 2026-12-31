@@ -133,7 +133,10 @@ function drawerItemHTML(icon,name,sub,onclick,active,badge,homeId,homeKind){
   +(sub?'<small>'+esc(sub)+'</small>':"")+'</span>'
   +'<span class="chev">›</span></button>'+sw+'</div>';
 }
-function drawerHTML(){
+let _chatNew=0,_chatFetchAt=0;
+function chatRoomCheck(){const now=Date.now();if(now-_chatFetchAt<30000)return;_chatFetchAt=now;fetch('https://kaigishitsu.mylife-free-now.workers.dev/api/log').then(r=>r.json()).then(d=>{const seen=localStorage.getItem('chatlog-seen')||'';const log=d.log||[];_chatNew=log.filter(x=>x.at>seen).length;if(ui.drawerOpen)renderDrawer()}).catch(()=>{})}
+function openChatRoom(){localStorage.setItem('chatlog-seen',new Date().toISOString());_chatNew=0;location.href='chat-room.html'}
+function drawerHTML(){chatRoomCheck();
  const bd=navBadges();
  const subs={home:"今日のバランス",schedule:"予定・カウントダウン",meal:"朝・昼・夜・間食",
   exercise:bd.water?"有酸素・筋トレ・水分":"有酸素・筋トレ",finance:"残高・引き落とし",
@@ -160,6 +163,7 @@ function drawerHTML(){
   +drawerItemHTML("💧","水","今日の水分","drawerGo('exercise')",tab==="exercise","","water","widgets")
   +drawerItemHTML("📊","今日の進み具合","今日の達成状況","drawerGo('home')",false,"","progress","widgets")
   +'<div class="drawer-sec">その他</div>'
+  +drawerItemHTML("💬","開発会議室","Geminiと話し合い","openChatRoom()",false,_chatNew?String(_chatNew):"","")
   +drawerItemHTML("🔑","パスワード","予備の保管庫","drawerGo('vault')",tab==="vault","","vault")
   +drawerItemHTML("📈","傾向と対策","食事・運動・体重の判定","drawerGo('trend')",tab==="trend","","trend")
   +drawerItemHTML("🕐","1日のタイムライン","予定・食事・運動・お金","drawerGo('timeline')",tab==="timeline","")
