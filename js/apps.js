@@ -262,7 +262,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.954";
+const APP_VERSION="v10.40.955";
 const APP_BUILD="2026/12/30 03:20";
 /* v830: arrange-lab共通データ。ページIDで名前・構成・表示アイコンを紐づける。
    pages{main/record/money/reserve:{name,preset,icons}}＋activePageが正。
@@ -271,9 +271,9 @@ const ARRANGE_PAGES=[
  {id:"main",slot:"A",name:"Main",preset:"focus",icons:["日付・時刻","水","NOW","今日の進み具合","天気","朝の確認リスト","一言"]},
  {id:"record",slot:"B",name:"Record",preset:"icons",icons:["予定","食事","運動","メモ帳","連絡帳"]},
  {id:"money",slot:"C",name:"Money",preset:"record",icons:["お金","簡易家計簿","小口現金"]},
- {id:"reserve",slot:"D",name:"予備",preset:"simple",icons:["傾向と対策","設定","パスワード"]}];
+ {id:"reserve",slot:"D",name:"予備",preset:"simple",icons:["傾向と対策","設定","パスワード","開発会議室"]}];
 const ARRANGE_PRESETS=["standard","icons","focus","record","simple"];
-const ARRANGE_ICONS=["日付・時刻","一言","予定","食事","運動","お金","メモ帳","連絡帳","朝の確認リスト","天気","NOW","水","今日の進み具合","傾向と対策","簡易家計簿","小口現金","設定","パスワード"];
+const ARRANGE_ICONS=["日付・時刻","一言","予定","食事","運動","お金","メモ帳","連絡帳","朝の確認リスト","天気","NOW","水","今日の進み具合","傾向と対策","簡易家計簿","小口現金","設定","パスワード","開発会議室"];
 function arrangeNormalize(a){
  const src=(a&&typeof a==="object")?a:{};
  const out=Object.assign({},src);
