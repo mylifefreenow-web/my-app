@@ -94,7 +94,7 @@ export default {
       const text = out?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
       try {
         const clean = text.replace(/```json|```/g, "").trim();
-        const parsed0 = JSON.parse(clean); if (Array.isArray(parsed0)) { const cards=parsed0.slice(0,6).map(c=>({from:String(c.from||"Gemini"),to:"user",status:c.status||"OK",diff:Array.isArray(c.diff)?c.diff.slice(0,3):["確認したよ"],decision:String(c.decision||"確認したよ").slice(0,120),turn})); return json({cards}); } const parsed = parsed0;
+        const parsed0 = JSON.parse(clean); if (Array.isArray(parsed0)) { const cards=parsed0.slice(0,6).map(c=>({from:String(c.from||"Gemini"),to:"user",status:c.status||"OK",diff:Array.isArray(c.diff)?c.diff.slice(0,3):["確認したよ"],decision:String(c.decision||"確認したよ").slice(0,120),turn})); return json({cards,detail:{provider:text?"gemini-or-groq":"none",gemini_status:r.status,raw:String(text).slice(0,300)}}); } const parsed = parsed0;
         const reply = { from: "Gemini", to: parsed.to || "モコweb", status: parsed.status || "要確認", diff: Array.isArray(parsed.diff) ? parsed.diff.slice(0,5) : [String(parsed.diff||"")], decision: String(parsed.decision || "返事なし"), turn };
         try { const raw = await env.ENTRIES.get("chatlog"); const log = raw ? JSON.parse(raw) : []; log.push({ at: new Date().toISOString(), room: data.room || "", message: msg, reply }); await env.ENTRIES.put("chatlog", JSON.stringify(log.slice(-100))); } catch (e) {}
         return json(reply);
