@@ -91,7 +91,19 @@ export default {
         out = await r.json().catch(() => ({}));
         if (r.ok) break;
       }
-      const text = out?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+      let text = out?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+      if ((!r.ok || !text) && env.GROQ_API_KEY) {
+        try {
+          const gr = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + env.GROQ_API_KEY },
+            body: JSON.stringify({ model: "openai/gpt-oss-120b", messages: [{ role: "user", content: prompt }] })
+          });
+          const gout = await gr.json().catch(() => ({}));
+          if (gr.ok) text = gout?.choices?.[0]?.message?.content || "";
+          else out = { gemini_status: r.status, groq_status: gr.status, groq: gout };
+        } catch (e) { out = { gemini_status: r.status, groq_error: String(e) }; }
+      }
       try {
         const clean = text.replace(/```json|```/g, "").trim();
         const parsed = JSON.parse(clean);
@@ -99,7 +111,7 @@ export default {
         try { const raw = await env.ENTRIES.get("chatlog"); const log = raw ? JSON.parse(raw) : []; log.push({ at: new Date().toISOString(), room: data.room || "", message: msg, reply }); await env.ENTRIES.put("chatlog", JSON.stringify(log.slice(-100))); } catch (e) {}
         return json(reply);
       } catch (e) {
-        return json({ from: "Gemini", to: "user", status: "保留", diff: ["Gemini返事をJSONとして読めませんでした", "HTTP " + r.status, JSON.stringify(out).slice(0,200)], decision: text.slice(0,120) || "返事なし", turn });
+        return json({ from: msg.from || "Gemini", to: "user", status: "保留", diff: ["今ちょっと混み合ってるよ"], decision: "少し待って、もう一度送ってね", detail: JSON.stringify(out).slice(0,500), turn });
       }
     }
     return json({ ok: true, service: "kaigishitsu" });
