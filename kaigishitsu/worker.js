@@ -80,7 +80,7 @@ export default {
       if (!env.GEMINI_API_KEY) {
         return json({ from: "Gemini", to: "user", status: "保留", diff: ["GEMINI_API_KEY未設定"], decision: "鍵を設定してください", turn });
       }
-      const prompt = "あなたは開発会議室のGeminiです。次のカードに短く返事してください。必ずJSONだけ返してください。形式: {\"from\":\"Gemini\",\"to\":\"モコweb\",\"status\":\"OK|要確認|保留|完了\",\"diff\":[\"短い差分\"],\"decision\":\"1行の結論\",\"turn\":" + turn + "}\n入力: " + JSON.stringify(msg);
+      const prompt = data.batch===6 ? "6人監査チーム（こころ・あかり・結衣・なな・さくら・りん）が順に1言ずつ話す。必ずJSON配列だけ返す。各要素形式:{\"from\":\"名前\",\"to\":\"user\",\"status\":\"OK\",\"diff\":[\"短い差分\"],\"decision\":\"1行\",\"turn\":1} 入力:"+JSON.stringify(msg) : "あなたは開発会議室のGeminiです。次のカードに短く返事してください。必ずJSONだけ返してください。形式: {\"from\":\"Gemini\",\"to\":\"モコweb\",\"status\":\"OK|要確認|保留|完了\",\"diff\":[\"短い差分\"],\"decision\":\"1行の結論\",\"turn\":" + turn + "}\n入力: " + JSON.stringify(msg);
       let r, out;
       for (const model of ["gemini-3.5-flash", "gemini-3.6-flash", "gemini-flash-latest"]) {
         r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
@@ -91,27 +91,15 @@ export default {
         out = await r.json().catch(() => ({}));
         if (r.ok) break;
       }
-      let text = out?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
-      if ((!r.ok || !text) && env.GROQ_API_KEY) {
-        try {
-          const gr = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + env.GROQ_API_KEY },
-            body: JSON.stringify({ model: "openai/gpt-oss-120b", messages: [{ role: "user", content: prompt }] })
-          });
-          const gout = await gr.json().catch(() => ({}));
-          if (gr.ok) text = gout?.choices?.[0]?.message?.content || "";
-          else out = { gemini_status: r.status, groq_status: gr.status, groq: gout };
-        } catch (e) { out = { gemini_status: r.status, groq_error: String(e) }; }
-      }
+      const text = out?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
       try {
         const clean = text.replace(/```json|```/g, "").trim();
-        const parsed = JSON.parse(clean);
+        const parsed0 = JSON.parse(clean); if (Array.isArray(parsed0)) { const cards=parsed0.slice(0,6).map(c=>({from:String(c.from||"Gemini"),to:"user",status:c.status||"OK",diff:Array.isArray(c.diff)?c.diff.slice(0,3):["確認したよ"],decision:String(c.decision||"確認したよ").slice(0,120),turn})); return json({cards}); } const parsed = parsed0;
         const reply = { from: "Gemini", to: parsed.to || "モコweb", status: parsed.status || "要確認", diff: Array.isArray(parsed.diff) ? parsed.diff.slice(0,5) : [String(parsed.diff||"")], decision: String(parsed.decision || "返事なし"), turn };
         try { const raw = await env.ENTRIES.get("chatlog"); const log = raw ? JSON.parse(raw) : []; log.push({ at: new Date().toISOString(), room: data.room || "", message: msg, reply }); await env.ENTRIES.put("chatlog", JSON.stringify(log.slice(-100))); } catch (e) {}
         return json(reply);
       } catch (e) {
-        return json({ from: msg.from || "Gemini", to: "user", status: "保留", diff: ["今ちょっと混み合ってるよ"], decision: "少し待って、もう一度送ってね", detail: JSON.stringify(out).slice(0,500), turn });
+        return json({ from: "Gemini", to: "user", status: "保留", diff: ["Gemini返事をJSONとして読めませんでした", "HTTP " + r.status, JSON.stringify(out).slice(0,200)], decision: text.slice(0,120) || "返事なし", turn });
       }
     }
     return json({ ok: true, service: "kaigishitsu" });
