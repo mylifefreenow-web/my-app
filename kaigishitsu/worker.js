@@ -60,6 +60,31 @@ export default {
       await env.ENTRIES.put("entries", JSON.stringify(list));
       return json({ ok: true, count: list.length });
     }
+
+    if (url.pathname === "/api/route" && request.method === "POST") {
+      let data = {};
+      try { data = await request.json(); } catch (e) {}
+      const msg = data.message || {};
+      const turn = Number(data.turn || msg.turn || 1);
+      if (!env.GEMINI_API_KEY) {
+        return json({ from: "Gemini", to: "user", status: "保留", diff: ["GEMINI_API_KEY未設定"], decision: "鍵を設定してください", turn });
+      }
+      const prompt = "あなたは開発会議室のGeminiです。次のカードに短く返事してください。必ずJSONだけ返してください。形式: {\"from\":\"Gemini\",\"to\":\"モコweb\",\"status\":\"OK|要確認|保留|完了\",\"diff\":[\"短い差分\"],\"decision\":\"1行の結論\",\"turn\":" + turn + "}\n入力: " + JSON.stringify(msg);
+      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      const out = await r.json().catch(() => ({}));
+      const text = out?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+      try {
+        const clean = text.replace(/```json|```/g, "").trim();
+        const parsed = JSON.parse(clean);
+        return json({ from: "Gemini", to: parsed.to || "モコweb", status: parsed.status || "要確認", diff: Array.isArray(parsed.diff) ? parsed.diff.slice(0,5) : [String(parsed.diff||"")], decision: String(parsed.decision || "返事なし"), turn });
+      } catch (e) {
+        return json({ from: "Gemini", to: "user", status: "保留", diff: ["Gemini返事をJSONとして読めませんでした"], decision: text.slice(0,120) || "返事なし", turn });
+      }
+    }
     return json({ ok: true, service: "kaigishitsu" });
   },
 };
