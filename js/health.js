@@ -129,7 +129,7 @@ function drawerItemHTML(icon,name,sub,onclick,active,badge,homeId,homeKind){
  let sw="";
  return '<div class="drawer-item'+(active?" on":"")+'">'
   +'<button type="button" class="drawer-main" onclick="'+onclick+'">'
-  +'<span class="rel-flexnone">'+(name==='開発会議室'?'<span style="display:inline-flex;width:52px;height:29px;border-radius:8px;background:#0a84ff;color:#fff;align-items:center;justify-content:center;font-size:16px">💬</span>':iosBadge(homeId||({"1日のタイムライン":"timeline","横断検索":"search"}[name]||"quickadd"),29))+(badge?'<span class="drawer-badge">'+badge+'</span>':"")+'</span><span class="grow">'+esc(name)
+  +'<span class="rel-flexnone">'+(name==='開発会議室'?'<span class="drawer-chat-badge">💬</span>':iosBadge(homeId||({"1日のタイムライン":"timeline","横断検索":"search"}[name]||"quickadd"),29))+(badge?'<span class="drawer-badge">'+badge+'</span>':"")+'</span><span class="grow">'+esc(name)
   +(sub?'<small>'+esc(sub)+'</small>':"")+'</span>'
   +'<span class="chev">›</span></button>'+sw+'</div>';
 }
