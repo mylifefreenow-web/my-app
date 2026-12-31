@@ -70,12 +70,16 @@ export default {
         return json({ from: "Gemini", to: "user", status: "保留", diff: ["GEMINI_API_KEY未設定"], decision: "鍵を設定してください", turn });
       }
       const prompt = "あなたは開発会議室のGeminiです。次のカードに短く返事してください。必ずJSONだけ返してください。形式: {\"from\":\"Gemini\",\"to\":\"モコweb\",\"status\":\"OK|要確認|保留|完了\",\"diff\":[\"短い差分\"],\"decision\":\"1行の結論\",\"turn\":" + turn + "}\n入力: " + JSON.stringify(msg);
-      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-      });
-      const out = await r.json().catch(() => ({}));
+      let r, out;
+      for (const model of ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-1.5-flash"]) {
+        r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        out = await r.json().catch(() => ({}));
+        if (r.ok) break;
+      }
       const text = out?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
       try {
         const clean = text.replace(/```json|```/g, "").trim();
