@@ -1,3 +1,321 @@
 /* v937: audit3に残っていた本体機能は既存ファイルへ移動済み。
    設定・バックアップ・プロフ・連携はjs/settings.js、CSV・画像照合はjs/finance.js、
-   通知・鍵はjs/ui.js。ファイル数と読み込み順を変えないため、このファイルは説明だけ残す。 */
+   通知・鍵はjs/ui.js。ファイル数と読み込み順を変えないため、このファイルは説明だけ残す。
+   v958: 日々の監査ボタン（いつもの監査／フル監査／監査の履歴）をここへ置く。
+   新規履歴はメモリ内直近20件だけに保持し、本物localStorage/IndexedDBへ書かない。
+   差分判定・自動追加・お休み機能・お休み時の指紋/件数基準は保留で実装しない。 */
+let __dailyAuditHistory=[];
+function dailyAuditSafeText(v){
+ let t=String(v==null?"":v).replace(/\s+/g," ").trim().slice(0,300);
+ t=t.replace(/[A-Za-z0-9_\-]{24,}/g,"[除外]");
+ t=t.replace(/\d{7,}/g,"[除外]");
+ return t;
+}
+function dailyAuditJudge(items){
+ const fail=items.filter(x=>x.status==="fail").length;
+ const notRun=items.filter(x=>x.status==="notrun").length;
+ const unconfirmed=items.filter(x=>x.status==="unconfirmed").length;
+ if(fail>0)return "FAIL";
+ if(notRun>0||unconfirmed>0)return "未完了";
+ return "PASS";
+}
+function dailyAuditCounts(entry){
+ const items=entry.items||[];
+ return {
+  target:items.length,
+  executed:items.filter(x=>x.status==="pass"||x.status==="fail").length,
+  pass:items.filter(x=>x.status==="pass").length,
+  fail:items.filter(x=>x.status==="fail").length,
+  notRun:items.filter(x=>x.status==="notrun").length,
+  unconfirmed:items.filter(x=>x.status==="unconfirmed").length,
+  excluded:(entry.excluded||[]).length
+ };
+}
+function dailyAuditRecord(entry){
+ const clean={
+  kind:entry.kind==="full"?"full":"usual",
+  kindLabel:entry.kind==="full"?"フル監査":"いつもの監査",
+  at:entry.at||new Date().toLocaleString("ja-JP"),
+  atIso:entry.atIso||new Date().toISOString(),
+  version:dailyAuditSafeText(entry.version||APP_VERSION),
+  fetchedVersion:dailyAuditSafeText(entry.fetchedVersion||"未確認"),
+  sha:/^[0-9a-f]{64}$/.test(String(entry.sha||""))?String(entry.sha):dailyAuditSafeText(entry.sha||"未確認"),
+  fingerprint:/^[0-9a-f]+-\d+$/.test(String(entry.fingerprint||""))?String(entry.fingerprint):dailyAuditSafeText(entry.fingerprint||auditCriteriaFingerprint()),
+  verdict:["PASS","FAIL","未完了","中断"].includes(entry.verdict)?entry.verdict:"未完了",
+  gate:dailyAuditSafeText(entry.gate||"対象外"),
+  storageInvariant:entry.storageInvariant===true?true:(entry.storageInvariant===false?false:null),
+  items:(entry.items||[]).map(x=>({
+   id:dailyAuditSafeText(x.id),name:dailyAuditSafeText(x.name),
+   status:["pass","fail","notrun","unconfirmed"].includes(x.status)?x.status:"unconfirmed",
+   reason:dailyAuditSafeText(x.reason)
+  })),
+  excluded:(entry.excluded||[]).map(x=>({id:dailyAuditSafeText(x.id),reason:dailyAuditSafeText(x.reason)})),
+  unverified:(entry.unverified||[]).map(dailyAuditSafeText).filter(Boolean),
+  deviceCheck:"未確認"
+ };
+ __dailyAuditHistory=[clean].concat(__dailyAuditHistory).slice(0,20);
+ return clean;
+}
+function dailyAuditReplaceFirst(entry){
+ __dailyAuditHistory.shift();
+ return dailyAuditRecord(entry);
+}
+function dailyAuditFileName(entry){
+ const d=new Date(entry.atIso||Date.now());
+ const p=n=>String(n).padStart(2,"0");
+ const stamp=d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"_"+p(d.getHours())+p(d.getMinutes());
+ const verdict=entry.verdict==="PASS"?"PASS":(entry.verdict==="FAIL"?"FAIL":(entry.verdict==="中断"?"STOP":"INCOMPLETE"));
+ return "audit_"+stamp+"_"+entry.kind+"_"+entry.version+"_"+verdict+".md";
+}
+function dailyAuditMarkdown(entry){
+ const c=dailyAuditCounts(entry);
+ const lines=[
+  "# MY LIFE 監査結果","",
+  "- 監査種別："+entry.kindLabel,
+  "- 実行日時："+entry.at,
+  "- アプリ版："+entry.version,
+  "- 取得版："+entry.fetchedVersion,
+  "- SHA256："+entry.sha,
+  "- 指紋："+entry.fingerprint+"（想定 "+AUDIT_CRITERIA_FINGERPRINT_EXPECTED+"）",
+  "- 全体判定："+entry.verdict,
+  "- 公開前ゲート："+entry.gate,
+  "- 本物データ不変："+(entry.storageInvariant===true?"一致":(entry.storageInvariant===false?"不一致":"未確認")),
+  "- 実機確認：未確認",
+  "- 対象："+c.target+"件","- 実行："+c.executed+"件","- PASS："+c.pass+"件",
+  "- FAIL："+c.fail+"件","- 未実施："+c.notRun+"件","- 未確認："+c.unconfirmed+"件",
+  "- 対象外："+c.excluded+"件","","## FAIL詳細",""
+ ];
+ const fails=entry.items.filter(x=>x.status==="fail");
+ if(fails.length)fails.forEach(x=>lines.push("- "+x.id+" "+x.name+"："+(x.reason||"理由なし")));
+ else lines.push("- なし");
+ lines.push("","## 未確認事項","");
+ const un=entry.items.filter(x=>x.status==="unconfirmed").map(x=>x.id+" "+x.name+"："+(x.reason||"証拠不足")).concat(entry.unverified||[]);
+ if(un.length)un.forEach(x=>lines.push("- "+x));else lines.push("- なし");
+ lines.push("","## 対象の検査ID","");
+ entry.items.forEach(x=>lines.push("- "+x.id));
+ lines.push("","## 実行した検査ID","");
+ const ran=entry.items.filter(x=>x.status==="pass"||x.status==="fail");
+ if(ran.length)ran.forEach(x=>lines.push("- "+x.id));else lines.push("- なし");
+ lines.push("","## 対象外の検査ID","");
+ if(entry.excluded.length)entry.excluded.forEach(x=>lines.push("- "+x.id+"："+x.reason));else lines.push("- なし");
+ lines.push("","鍵・パスワード・個人情報はホワイトリスト方式で除外しています。PASS全件の細かいログは省いています。");
+ return lines.join("\n");
+}
+function dailyAuditResultHTML(){
+ const e=__dailyAuditHistory[0];
+ if(!e)return '<p class="muted">日々の監査はまだ実行していません（未実施）。履歴はメモリ内直近20件までで、再読み込み・終了で消えます</p>';
+ const c=dailyAuditCounts(e);
+ let h='<h3 class="h3">直近の日々の監査</h3>'
+  +'<p>'+esc(e.kindLabel)+'：<b>'+esc(e.verdict)+'</b>／'+esc(e.at)+'／'+esc(e.version)+'</p>'
+  +'<p>対象'+c.target+'件／実行'+c.executed+'件／PASS'+c.pass+'件／FAIL'+c.fail+'件／未実施'+c.notRun+'件／未確認'+c.unconfirmed+'件／対象外'+c.excluded+'件</p>'
+  +'<p class="muted">指紋 '+esc(e.fingerprint)+'／本物データ不変 '+(e.storageInvariant===true?"一致":(e.storageInvariant===false?"不一致":"未確認"))+'／実機確認 未確認</p>';
+ const fails=e.items.filter(x=>x.status==="fail");
+ if(fails.length)h+=fails.slice(0,10).map(x=>'<p class="audit-line fail">FAIL '+esc(x.name)+'：'+esc(x.reason)+'</p>').join("");
+ const un=e.items.filter(x=>x.status==="unconfirmed");
+ if(un.length)h+=un.slice(0,10).map(x=>'<p class="audit-line warn">未確認 '+esc(x.name)+'：'+esc(x.reason)+'</p>').join("");
+ return h;
+}
+function dailyAuditHistoryHTML(){
+ if(!ui._dailyHistoryOpen)return "";
+ let h='<h3 class="h3">監査の履歴（メモリ内直近20件）</h3>'
+  +'<p class="muted">履歴は本物の保存領域へ書かず、アプリの再読み込み・終了で消えます。残したい回は確認してからMarkdownで書き出してください</p>';
+ if(!__dailyAuditHistory.length)return h+'<p class="muted">まだ履歴がありません（未実施）</p>';
+ h+=__dailyAuditHistory.map((e,i)=>{
+  const c=dailyAuditCounts(e);
+  let s='<p class="audit-line '+(e.verdict==="FAIL"?"fail":(e.verdict==="PASS"?"pass":"warn"))+'">'
+   +esc(e.at)+'／'+esc(e.kindLabel)+'／<b>'+esc(e.verdict)+'</b>／'+esc(e.version)
+   +'<br><small>対象'+c.target+'・実行'+c.executed+'・PASS'+c.pass+'・FAIL'+c.fail+'・未実施'+c.notRun+'・未確認'+c.unconfirmed+'・対象外'+c.excluded+'／実機確認 未確認</small></p>'
+   +'<button type="button" class="btn full u-mt8" onclick="dailyAuditExportConfirm('+i+')">書き出しを確認する</button>';
+  if(ui._dailyExportConfirm===i){
+   s+='<div class="card"><h3 class="h3">書き出し確認</h3>'
+    +'<p>版：'+esc(e.version)+'／日時：'+esc(e.at)+'／判定：'+esc(e.verdict)+'</p>'
+    +'<p>件数：対象'+c.target+'・実行'+c.executed+'・PASS'+c.pass+'・FAIL'+c.fail+'・未実施'+c.notRun+'・未確認'+c.unconfirmed+'・対象外'+c.excluded+'</p>'
+    +'<p>含まれる詳細：概要、FAIL詳細、未確認事項、対象/実行/対象外の検査ID。PASS全件の細かいログは省きます</p>'
+    +'<p class="muted">鍵・パスワード・個人情報はホワイトリスト方式で除外します。ファイル名：'+esc(dailyAuditFileName(e))+'</p>'
+    +'<button type="button" class="btn full u-mt8" onclick="dailyAuditExportDownload('+i+')">Markdownファイルを保存する</button>'
+    +'<button type="button" class="btn full u-mt8" onclick="dailyAuditExportCopy('+i+')">Markdownをコピーする</button>'
+    +'<button type="button" class="btn full u-mt8" onclick="dailyAuditExportCancel()">やめる</button></div>';
+  }
+  return s;
+ }).join("");
+ return h;
+}
+function dailyAuditButtonsHTML(dis){
+ const running=ui._auditRunning;
+ return '<button type="button" class="btn full u-mt8" '+dis+' onclick="dailyAuditRunUsual()">'+(running?'監査実行中…':'いつもの監査')+'</button>'
+  +'<p class="muted">土台＋重点＋回帰を実行します。差分は保留のため対象外として別表示します。本物データは触りません</p>'
+  +'<button type="button" class="btn primary full u-mt8" '+dis+' onclick="dailyAuditRunFull()">'+(running?'自動監査実行中…':'フル監査（自動監査フル開始）')+'</button>'
+  +'<p class="muted">全検査を実行し、公開前ゲート判定を出します。本物データは触りません</p>'
+  +'<button type="button" class="btn full u-mt8" onclick="dailyAuditToggleHistory()">監査の履歴</button>'
+  +'<p class="muted">履歴はメモリ内直近20件までで、再読み込み・終了で消えます</p>'
+  +(ui._dailyAuditProgress?'<p class="audit-line warn" role="status">検査中：'+esc(ui._dailyAuditProgress)+'</p>':'')
+  +dailyAuditResultHTML()+dailyAuditHistoryHTML();
+}
+function dailyAuditToggleHistory(){
+ ui._dailyHistoryOpen=!ui._dailyHistoryOpen;
+ if(!ui._dailyHistoryOpen)ui._dailyExportConfirm=null;
+ render();
+}
+function dailyAuditExportConfirm(i){
+ if(!__dailyAuditHistory[i]){alert("その回の監査履歴がありません");return}
+ ui._dailyHistoryOpen=true;ui._dailyExportConfirm=i;render();
+}
+function dailyAuditExportCancel(){ui._dailyExportConfirm=null;render()}
+async function dailyAuditExportCopy(i){
+ const e=__dailyAuditHistory[i];
+ if(!e){alert("その回の監査履歴がありません");return}
+ const t=dailyAuditMarkdown(e);
+ try{
+  await navigator.clipboard.writeText(t);
+  ui._dailyExportConfirm=null;
+  toast("監査結果Markdownをコピーしました（"+t.length+"文字）",{ms:500,force:true});render();
+ }catch(err){
+  const ta=document.createElement("textarea");
+  ta.value=t;ta.setAttribute("aria-label","監査結果Markdown");
+  document.body.appendChild(ta);ta.select();
+  let ok=false;try{ok=document.execCommand("copy")}catch(_){}
+  ta.remove();
+  if(ok){ui._dailyExportConfirm=null;toast("監査結果Markdownをコピーしました（"+t.length+"文字）",{ms:500,force:true});render()}
+  else alert("コピーできませんでした（"+t.length+"文字）");
+ }
+}
+function dailyAuditExportDownload(i){
+ const e=__dailyAuditHistory[i];
+ if(!e){alert("その回の監査履歴がありません");return}
+ try{
+  const blob=new Blob([dailyAuditMarkdown(e)],{type:"text/markdown;charset=utf-8"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=dailyAuditFileName(e);
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  ui._dailyExportConfirm=null;
+  toast("監査結果Markdownを保存しました",{ms:500,force:true});render();
+ }catch(err){alert("Markdownファイルを保存できませんでした")}
+}
+async function dailyAuditRunUsual(){
+ if(ui._auditRunning){toast("自動監査を実行中です");return}
+ ui._auditRunning=true;
+ ui._dailyAuditProgress="土台検査を開始しています";
+ const startedAt=new Date();
+ dailyAuditRecord({kind:"usual",at:startedAt.toLocaleString("ja-JP"),atIso:startedAt.toISOString(),version:APP_VERSION,verdict:"中断",items:[],excluded:[],unverified:["実行中または中断"]});
+ render();
+ const items=[];
+ const add=(id,name,status,reason)=>items.push({id:id,name:name,status:status,reason:reason||""});
+ const excluded=[
+  {id:"full.money",reason:"いつもの監査の対象外"},
+  {id:"full.real",reason:"いつもの監査の対象外"},
+  {id:"full.mech",reason:"いつもの監査の対象外"},
+  {id:"full.static",reason:"いつもの監査の対象外"},
+  {id:"full.flow",reason:"いつもの監査の対象外"},
+  {id:"full.real200",reason:"いつもの監査の対象外"},
+  {id:"daily.diff",reason:"差分判定は保留のため未実施"}
+ ];
+ let fetched=null,sha="未確認",storageInvariant=null,guardStarted=false;
+ const storageHashStart=auditStorageHash();
+ const idbHashStart=await auditIdbDataHash();
+ try{
+  try{await auditWithTimeout(dualSaveQueue,8000,"二重保存")}catch(e){}
+  if(!auditStorageGuardStart()){
+   add("foundation.storage-isolation","実ストレージ遮断","fail","遮断できないため監査を開始しませんでした");
+   throw new Error("実ストレージを遮断できませんでした");
+  }
+  guardStarted=true;
+  add("foundation.storage-isolation","実ストレージ遮断",auditIsolationVerify()?"pass":"fail","写しだけへ読み書きする状態を確認");
+  auditDialogGuardStart();
+  ui._dailyAuditProgress="土台検査（版・SHA256・指紋）";render();
+  try{
+   fetched=await auditFetchSelf();
+   sha=await auditSha256(fetched.sourceText||"");
+   add("foundation.version","実行版と取得版の一致",fetched.fetchedVersion===APP_VERSION?"pass":"fail","実行中 "+APP_VERSION+"／取得版 "+(fetched.fetchedVersion||"不明"));
+   add("foundation.sha256","SHA256取得",/^[0-9a-f]{64}$/.test(sha)?"pass":"unconfirmed",sha);
+  }catch(e){
+   add("foundation.version","実行版と取得版の一致","unconfirmed",e&&e.message?e.message:String(e));
+   add("foundation.sha256","SHA256取得","unconfirmed","本体取得に失敗");
+  }
+  const fp=auditCriteriaFingerprint();
+  add("foundation.fingerprint","指紋システム実行時チェック",fp===AUDIT_CRITERIA_FINGERPRINT_EXPECTED?"pass":"fail","指紋 "+fp+"／想定 "+AUDIT_CRITERIA_FINGERPRINT_EXPECTED);
+  const appEl=document.getElementById("app");
+  const startupOk=!!appEl&&((appEl.innerText||appEl.textContent||"").trim().length>20);
+  add("foundation.startup","起動・表示",startupOk?"pass":"fail",startupOk?"画面表示あり":"画面表示を確認できません");
+  ui._dailyAuditProgress="重点検査";render();
+  try{
+   const focus=await auditFocusCheck();
+   focus.results.forEach(x=>add(x.id||("focus."+x.name),x.name,x.ok?"pass":"fail",x.reason));
+  }catch(e){add("focus.error","重点検査 実行エラー","fail",e&&e.message?e.message:String(e))}
+  ui._dailyAuditProgress="回帰検査";render();
+  try{
+   const regression=auditRegressionCheck(storageHashStart);
+   regression.results.forEach((x,i)=>add("regression."+(i+1),x.name,x.ok?"pass":"fail",x.reason));
+  }catch(e){add("regression.error","回帰検査 実行エラー","fail",e&&e.message?e.message:String(e))}
+ }catch(e){
+  if(!items.some(x=>x.status==="fail"))add("daily.error","いつもの監査 実行エラー","fail",e&&e.message?e.message:String(e));
+ }finally{
+  try{auditDialogGuardEnd(true)}catch(e){}
+  if(guardStarted){try{auditStorageGuardEnd(false)}catch(e){}}
+ }
+ const localOk=auditStorageHash()===storageHashStart;
+ const idbHashEnd=await auditIdbDataHash();
+ const idbReadable=idbHashStart!=="読取不可"&&idbHashEnd!=="読取不可";
+ const idbOk=idbReadable?idbHashEnd===idbHashStart:null;
+ storageInvariant=localOk&&(idbOk!==false);
+ add("foundation.storage-invariant","保存領域不変判定",localOk?"pass":"fail","本体保存領域は開始時と"+(localOk?"一致":"不一致"));
+ add("foundation.idb-invariant","IndexedDB不変判定",idbReadable?(idbOk?"pass":"fail"):"unconfirmed",idbReadable?("IndexedDBは開始時と"+(idbOk?"一致":"不一致")):"読取不可のため未確認");
+ const verdict=dailyAuditJudge(items);
+ dailyAuditReplaceFirst({
+  kind:"usual",at:startedAt.toLocaleString("ja-JP"),atIso:startedAt.toISOString(),version:APP_VERSION,
+  fetchedVersion:fetched?(fetched.fetchedVersion||"不明"):"取得失敗",sha:sha,
+  fingerprint:auditCriteriaFingerprint(),verdict:verdict,gate:"対象外",
+  storageInvariant:storageInvariant,items:items,excluded:excluded,
+  unverified:["実機の見た目・タップ感","差分判定は保留のため未実施"]
+ });
+ ui._dailyAuditProgress=null;ui._auditRunning=false;ui._dailyHistoryOpen=true;go('audit');
+ alert("いつもの監査："+verdict+"\n対象"+items.length+"件／FAIL"+items.filter(x=>x.status==="fail").length+"件／未確認"+items.filter(x=>x.status==="unconfirmed").length+"件／対象外"+excluded.length+"件\n実機確認は未確認です");
+ return verdict;
+}
+async function dailyAuditRunFull(){
+ if(ui._auditRunning){toast("自動監査を実行中です");return null}
+ const startedAt=new Date();
+ dailyAuditRecord({kind:"full",at:startedAt.toLocaleString("ja-JP"),atIso:startedAt.toISOString(),version:APP_VERSION,verdict:"中断",items:[],excluded:[],unverified:["実行中または中断"]});
+ ui._dailyHistoryOpen=true;render();
+ let gate=null,runError="";
+ try{gate=await autoAuditCombined()}catch(e){runError=e&&e.message?e.message:String(e)}
+ const ev=auditEvidenceRead().runs[0]||null;
+ const counts=ev&&ev.counts?ev.counts:{};
+ const cats=[
+  ["full.money","実動作チェック（お金）",counts.money],
+  ["full.real","実動作チェック（その他）",counts.real],
+  ["full.mech","機械チェック",counts.mech],
+  ["full.static","静的検査",counts.static],
+  ["full.flow","流れ・保管庫監査",counts.flow],
+  ["full.real200","現実パターン監査",counts.real200],
+  ["full.focus","重点検査",counts.focus],
+  ["full.regression","回帰テスト",counts.regression]
+ ];
+ const items=cats.map(([id,name,c])=>{
+  if(!c)return{id:id,name:name,status:"unconfirmed",reason:"件数を取得できませんでした"};
+  const fail=typeof c.fail==="number"?c.fail:0;
+  const pass=typeof c.pass==="number"?c.pass:(typeof c.screens==="number"?c.screens:0);
+  return{id:id,name:name,status:fail>0?"fail":"pass",reason:"合格"+pass+"件／FAIL"+fail+"件"};
+ });
+ if(runError)items.push({id:"full.error",name:"フル監査 実行エラー",status:"fail",reason:runError});
+ if(!gate&&!runError)items.push({id:"full.start",name:"フル監査開始",status:"fail",reason:"実ストレージ遮断などで開始できませんでした"});
+ const fp=auditCriteriaFingerprint();
+ items.push({id:"foundation.fingerprint",name:"指紋システム実行時チェック",status:fp===AUDIT_CRITERIA_FINGERPRINT_EXPECTED?"pass":"fail",reason:"指紋 "+fp+"／想定 "+AUDIT_CRITERIA_FINGERPRINT_EXPECTED});
+ const seedLocal=ev?ev.seedLocal:null;
+ const seedIdb=ev?ev.seedIdb:null;
+ items.push({id:"foundation.storage-invariant",name:"保存領域不変判定",status:seedLocal===true?"pass":(seedLocal===false?"fail":"unconfirmed"),reason:seedLocal===true?"本体保存領域は開始時と一致":(seedLocal===false?"本体保存領域が開始時と不一致":"未確認")});
+ items.push({id:"foundation.idb-invariant",name:"IndexedDB不変判定",status:seedIdb===true?"pass":(seedIdb===false?"fail":"unconfirmed"),reason:seedIdb===true?"IndexedDBは開始時と一致":(seedIdb===false?"IndexedDBが開始時と不一致":"読取不可のため未確認")});
+ let verdict=dailyAuditJudge(items);
+ if(gate&&gate.verdict==="公開停止")verdict="FAIL";
+ else if(verdict==="PASS"&&gate&&gate.verdict!=="公開可")verdict="未完了";
+ dailyAuditReplaceFirst({
+  kind:"full",at:startedAt.toLocaleString("ja-JP"),atIso:startedAt.toISOString(),version:APP_VERSION,
+  fetchedVersion:ev?(ev.fetchedVersion||"不明"):"不明",sha:ev?(ev.sha||"未確認"):"未確認",
+  fingerprint:fp,verdict:verdict,gate:gate?gate.verdict:"未確認",
+  storageInvariant:seedLocal===true&&seedIdb!==false?true:(seedLocal===false||seedIdb===false?false:null),
+  items:items,excluded:[{id:"daily.diff",reason:"差分判定は保留のため未実施"}],
+  unverified:ev&&Array.isArray(ev.unverified)?ev.unverified:["実機の見た目・タップ感"]
+ });
+ ui._dailyHistoryOpen=true;render();
+ return gate;
+}
