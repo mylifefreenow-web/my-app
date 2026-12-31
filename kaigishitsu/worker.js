@@ -78,7 +78,7 @@ export default {
       }
       const prompt = "あなたは開発会議室のGeminiです。次のカードに短く返事してください。必ずJSONだけ返してください。形式: {\"from\":\"Gemini\",\"to\":\"モコweb\",\"status\":\"OK|要確認|保留|完了\",\"diff\":[\"短い差分\"],\"decision\":\"1行の結論\",\"turn\":" + turn + "}\n入力: " + JSON.stringify(msg);
       let r, out;
-      for (const model of ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-1.5-flash"]) {
+      for (const model of ["gemini-3.5-flash", "gemini-3.6-flash", "gemini-flash-latest"]) {
         r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
