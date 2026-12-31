@@ -61,6 +61,13 @@ export default {
       return json({ ok: true, count: list.length });
     }
 
+    if (url.pathname === "/api/models" && request.method === "GET") {
+      if (!env.GEMINI_API_KEY) return json({ error: "GEMINI_API_KEY未設定" }, 503);
+      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models", { headers: { "x-goog-api-key": env.GEMINI_API_KEY } });
+      const out = await r.json().catch(() => ({}));
+      const names = (out.models || []).map(m => m.name).filter(n => String(n).includes("flash"));
+      return json({ status: r.status, models: names });
+    }
     if (url.pathname === "/api/route" && request.method === "POST") {
       let data = {};
       try { data = await request.json(); } catch (e) {}
