@@ -68,7 +68,7 @@ function weightCardHTML(){
   +weightChart()+weightListHTML(14)+"</div></details></div>";
 }
 /* ---------- v10.30.0: HOMEウィジェット＋4列アプリアイコン ---------- */
-const HOME_WIDGETS=[["datetime","日付・時刻"],["morning","朝の確認"],["weather","天気"],["now","NOW"],["water","水"],["progress","今日の進み具合"]];
+const HOME_WIDGETS=[["datetime","日付・時刻"],["morning","朝の確認"],["weather","天気"],["now","NOW"],["water","水"],["progress","今日の進み具合"],["chat","開発会議室"]];
 const HOME_APPS=[["schedule","📅","予定","#ffe1e1"],["meal","🍚","食事","#ffe4cf"],["exercise","🏃","運動","#dff3e6"],
  ["memo","📝","メモ","#fff0c2"],["trend","✨","傾向と対策","#e6defc"],["finance","👛","お金","#dbeafe"],
  ["budget","📒","簡易家計簿","#dff3e6"],["hesokuri","🐷","小口現金","#e6defc"],["contacts","📇","連絡帳","#ffe1e1"],
@@ -162,6 +162,9 @@ function homeWidgetHTML(id){
    +'<h2 class="h2">✅ 今日の進み具合</h2><p class="muted u-mt4">'
    +(st.count>0?"連続記録 "+st.count+"日目":"連続記録はまだ0日")
    +(remain>0?"・未完了 "+remain+"件":"・全部済んでいます")+"・"+bal+'</p></section>';
+ }
+ if(id==="chat"){
+  return '<section class="home-widget card" role="button" tabindex="0" aria-label="開発会議室" onclick="openChatRoom()"><h2 class="h2">💬 開発会議室</h2><p class="muted u-mt4">タップして開く</p></section>';
  }
  return "";
 }
@@ -311,7 +314,7 @@ function dissolveFolder(id){
 }
 function homeLayoutHTML(){
  const layout=homeLayout();
- try{const _page=arrangeCurrentPage(arrangeRead());const names=_page.icons;if(Array.isArray(names)){const map={"予定":"schedule","食事":"meal","運動":"exercise","お金":"finance","メモ帳":"memo","連絡帳":"contacts","傾向と対策":"trend","簡易家計簿":"budget","小口現金":"hesokuri","設定":"settings","パスワード":"vault"};const ids=names.map(n=>map[n]).filter(Boolean);layout.apps.forEach(x=>x.visible=ids.includes(x.id));const wmap={"天気":"weather","NOW":"now","水":"water","今日の進み具合":"progress","朝の確認リスト":"morning","日付・時刻":"datetime"};const wids=names.map(n=>wmap[n]).filter(Boolean);const preset=_page.preset;const blocks={standard:["datetime","progress","weather","now"],icons:["datetime","progress","weather","now"],focus:["datetime","progress","now","weather"],record:["datetime","progress","weather","now"],simple:[]}[preset]||[];window._presetBlocks=wids;window._presetAppOrder=ids;layout.widgets.forEach(x=>x.visible=wids.includes(x.id));layout.maxRows=Math.max(3,Math.ceil(ids.length/4))}}catch(e){}
+ try{const _page=arrangeCurrentPage(arrangeRead());const names=_page.icons;if(Array.isArray(names)){const map={"予定":"schedule","食事":"meal","運動":"exercise","お金":"finance","メモ帳":"memo","連絡帳":"contacts","傾向と対策":"trend","簡易家計簿":"budget","小口現金":"hesokuri","設定":"settings","パスワード":"vault"};const ids=names.map(n=>map[n]).filter(Boolean);layout.apps.forEach(x=>x.visible=ids.includes(x.id));const wmap={"天気":"weather","NOW":"now","水":"water","今日の進み具合":"progress","朝の確認リスト":"morning","日付・時刻":"datetime","開発会議室":"chat"};const wids=names.map(n=>wmap[n]).filter(Boolean);const preset=_page.preset;const blocks={standard:["datetime","progress","weather","now"],icons:["datetime","progress","weather","now"],focus:["datetime","progress","now","weather"],record:["datetime","progress","weather","now"],simple:[]}[preset]||[];window._presetBlocks=wids;window._presetAppOrder=ids;layout.widgets.forEach(x=>x.visible=wids.includes(x.id));layout.maxRows=Math.max(3,Math.ceil(ids.length/4))}}catch(e){}
  let h=(auditAccounts()?'<div class="banner">口座が見つからない記録が'+auditAccounts()+'件あります。お金で確認してください。</div>':'')+holidayExpiryNoticeHTML()+backupReminderHTML();
  const _order=(window._presetBlocks||[]);const _ws=[...layout.widgets].sort((a,b)=>(_order.indexOf(a.id)<0?99:_order.indexOf(a.id))-(_order.indexOf(b.id)<0?99:_order.indexOf(b.id)));for(const x of _ws)if(x.visible)h+=homeWidgetHTML(x.id);
  h+=homeAppGridHTML(layout);
