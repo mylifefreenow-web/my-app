@@ -135,7 +135,7 @@ function drawerItemHTML(icon,name,sub,onclick,active,badge,homeId,homeKind){
 }
 let _chatNew=0,_chatFetchAt=0;
 function chatRoomCheck(){const now=Date.now();if(now-_chatFetchAt<30000)return;_chatFetchAt=now;fetch('https://kaigishitsu.mylife-free-now.workers.dev/api/log').then(r=>r.json()).then(d=>{const seen=localStorage.getItem('chatlog-seen')||'';const log=d.log||[];_chatNew=log.filter(x=>x.at>seen).length;if(ui.drawerOpen)renderDrawer()}).catch(()=>{})}
-function openChatRoom(){localStorage.setItem('chatlog-seen',new Date().toISOString());_chatNew=0;location.href='chat-room.html'}
+function openChatRoom(){localStorage.setItem('chatlog-seen',new Date().toISOString());_chatNew=0;location.href='chat-room.html?v=16'}
 function drawerHTML(){chatRoomCheck();
  const bd=navBadges();
  const subs={home:"今日のバランス",schedule:"予定・カウントダウン",meal:"朝・昼・夜・間食",
