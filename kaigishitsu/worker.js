@@ -68,6 +68,10 @@ export default {
       const names = (out.models || []).map(m => m.name).filter(n => String(n).includes("flash"));
       return json({ status: r.status, models: names });
     }
+    if (url.pathname === "/api/log" && request.method === "GET") {
+      const raw = await env.ENTRIES.get("chatlog");
+      return json({ log: raw ? JSON.parse(raw) : [] });
+    }
     if (url.pathname === "/api/route" && request.method === "POST") {
       let data = {};
       try { data = await request.json(); } catch (e) {}
@@ -91,7 +95,9 @@ export default {
       try {
         const clean = text.replace(/```json|```/g, "").trim();
         const parsed = JSON.parse(clean);
-        return json({ from: "Gemini", to: parsed.to || "モコweb", status: parsed.status || "要確認", diff: Array.isArray(parsed.diff) ? parsed.diff.slice(0,5) : [String(parsed.diff||"")], decision: String(parsed.decision || "返事なし"), turn });
+        const reply = { from: "Gemini", to: parsed.to || "モコweb", status: parsed.status || "要確認", diff: Array.isArray(parsed.diff) ? parsed.diff.slice(0,5) : [String(parsed.diff||"")], decision: String(parsed.decision || "返事なし"), turn };
+        try { const raw = await env.ENTRIES.get("chatlog"); const log = raw ? JSON.parse(raw) : []; log.push({ at: new Date().toISOString(), room: data.room || "", message: msg, reply }); await env.ENTRIES.put("chatlog", JSON.stringify(log.slice(-100))); } catch (e) {}
+        return json(reply);
       } catch (e) {
         return json({ from: "Gemini", to: "user", status: "保留", diff: ["Gemini返事をJSONとして読めませんでした", "HTTP " + r.status, JSON.stringify(out).slice(0,200)], decision: text.slice(0,120) || "返事なし", turn });
       }
