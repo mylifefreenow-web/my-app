@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>開発会議室 チャットルーター v0.3</title>
+<title>開発会議室 チャットルーター v0.4</title>
 <style>
 *{box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#f2f2f7;color:#111;margin:0}
 .wrap{max-width:640px;margin:auto;padding:16px 12px 90px}h1{font-size:17px}.sub{color:#666;font-size:13px}
@@ -15,7 +15,7 @@ details{margin-top:8px;color:#666;font-size:12px}pre{white-space:pre-wrap;backgr
 .interrupt .in{max-width:640px;margin:auto;display:flex;gap:8px;padding:0 18px 0 12px;box-sizing:border-box}input{flex:1;border:1px solid #ddd;border-radius:999px;padding:11px 14px;font-size:15px}
 @media(prefers-color-scheme:dark){body{background:#000;color:#fff}.card{background:#1c1c1e}.diff,.sub,details{color:#aaa}pre{background:#111}input{background:#1c1c1e;color:#fff;border-color:#333}.interrupt{background:rgba(0,0,0,.85)}button{background:#2c2c2e;color:#fff}.primary{background:#0a84ff}}
 </style></head><body><div class="wrap">
-<h1>開発会議室 チャットルーター v0.3</h1>
+<h1>開発会議室 チャットルーター v0.4</h1>
 <div class="sub">Geminiと自動で話せる開発会議室です。割り込み発言を送ると返事がカードになります。</div>
 <div class="card"><div class="avatar">部</div><div class="main"><div class="head"><span class="name">チャット部屋</span></div>
 <div class="actions">
@@ -52,4 +52,8 @@ function paintRooms(){ROOMS.forEach(r=>{const b=document.getElementById('room-'+
 function closeRoom(){add({time:new Date().toLocaleString('ja-JP'),from:'モコweb',to:'user',status:'完了',turn:3,diff:['案件終了'],decision:'部屋を閉じた'})}
 function addChatGPT(){const v=document.getElementById('chatgptText');if(!v.value.trim())return;add({time:new Date().toLocaleString('ja-JP'),from:'ChatGPT',to:'モコweb',status:'要確認',turn:1,diff:['貼り付けられた返事'],decision:v.value.trim()});v.value=''}
 function sendUser(){const v=document.getElementById('inp');if(!v.value.trim())return;const m={time:new Date().toLocaleString('ja-JP'),from:'まりおさん',to:'Gemini',status:'OK',turn:1,diff:['手動割り込み'],decision:v.value.trim()};add(m);autoReplyLoop(m);v.value=''}
-paintRooms();</script></body></html>
+paintRooms();
+let seenLog=new Set();
+async function loadLog(){try{const r=await fetch('https://kaigishitsu.mylife-free-now.workers.dev/api/log');const d=await r.json();(d.log||[]).forEach(x=>{const k=x.at;if(seenLog.has(k))return;seenLog.add(k);const room=x.room||'雑談';if(roomLogs[room]){roomLogs[room].push({...x.message,time:x.at});if(x.reply)roomLogs[room].push({...x.reply,time:x.at})}});render()}catch(e){}}
+loadLog();setInterval(loadLog,10000);
+</script></body></html>
