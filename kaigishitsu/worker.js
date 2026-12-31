@@ -82,7 +82,7 @@ export default {
         const parsed = JSON.parse(clean);
         return json({ from: "Gemini", to: parsed.to || "モコweb", status: parsed.status || "要確認", diff: Array.isArray(parsed.diff) ? parsed.diff.slice(0,5) : [String(parsed.diff||"")], decision: String(parsed.decision || "返事なし"), turn });
       } catch (e) {
-        return json({ from: "Gemini", to: "user", status: "保留", diff: ["Gemini返事をJSONとして読めませんでした"], decision: text.slice(0,120) || "返事なし", turn });
+        return json({ from: "Gemini", to: "user", status: "保留", diff: ["Gemini返事をJSONとして読めませんでした", "HTTP " + r.status, JSON.stringify(out).slice(0,200)], decision: text.slice(0,120) || "返事なし", turn });
       }
     }
     return json({ ok: true, service: "kaigishitsu" });
