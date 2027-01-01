@@ -10,8 +10,8 @@
    v970: 自動追加おためし（別枠）。正式へ自動昇格せず、件数・指紋・合否・公開可否へ影響させない。
    型から選ぶだけ（コード生成なし）。1変更最大3件・1版最大5件。 */
 let __dailyAuditHistory=[];
-function dailyAuditSafeText(v){
- let t=String(v==null?"":v).replace(/\s+/g," ").trim().slice(0,300);
+function dailyAuditSafeText(v,max){
+ let t=String(v==null?"":v).replace(/\s+/g," ").trim().slice(0,max||300);
  t=t.replace(/[A-Za-z0-9_\-]{24,}/g,"[除外]");
  t=t.replace(/\d{7,}/g,"[除外]");
  return t;
@@ -63,7 +63,7 @@ function dailyAuditRecord(entry){
  const clean={
   kind:entry.kind==="full"?"full":"usual",
   kindLabel:entry.kind==="full"?"フル監査":"いつもの監査",
-  at:entry.at||new Date().toLocaleString("ja-JP"),
+  at:entry.at||auditDateLabel(new Date()),
   atIso:entry.atIso||new Date().toISOString(),
   version:dailyAuditSafeText(entry.version||APP_VERSION),
   fetchedVersion:dailyAuditSafeText(entry.fetchedVersion||"未確認"),
@@ -76,7 +76,7 @@ function dailyAuditRecord(entry){
   items:(entry.items||[]).map(x=>({
    id:dailyAuditSafeText(x.id),name:dailyAuditSafeText(x.name),
    status:["pass","fail","notrun","unconfirmed"].includes(x.status)?x.status:"unconfirmed",
-   reason:dailyAuditSafeText(x.reason)
+   reason:dailyAuditSafeText(x.reason,3000)
   })),
   excluded:(entry.excluded||[]).map(x=>({id:dailyAuditSafeText(x.id),reason:dailyAuditSafeText(x.reason)})),
   diff:entry.diff?{status:dailyAuditSafeText(entry.diff.status),changes:(entry.diff.changes||[]).map(dailyAuditSafeText),unknown:(entry.diff.unknown||[]).map(dailyAuditSafeText),note:dailyAuditSafeText(entry.diff.note),candidates:(entry.diff.candidates||[]).map(c=>({place:dailyAuditSafeText(c.place),reason:dailyAuditSafeText(c.reason),priority:dailyAuditSafeText(c.priority),from:(c.from||[]).map(dailyAuditSafeText),status:dailyAuditSafeText(c.status),checks:[...new Set((c.checks||[]).flatMap(k=>Array.isArray(k)?k:[k]))].map(dailyAuditSafeText),checkReason:dailyAuditSafeText(c.checkReason)}))}:null,
@@ -104,14 +104,14 @@ function dailyAuditMarkdown(entry){
  const lines=[
   "# MY LIFE 監査結果","",
   "- 監査種別："+entry.kindLabel,
-  "- 実行日時："+entry.at,
+  "- 実行日時："+auditDateLabel(entry.at),
   "- アプリ版："+entry.version,
   "- 取得版："+entry.fetchedVersion,
   "- SHA256："+entry.sha,
   "- 指紋："+entry.fingerprint+"（想定 "+AUDIT_CRITERIA_FINGERPRINT_EXPECTED+"）",
   "- 全体判定："+dailyAuditDisplayVerdict(entry),
   "- 検査判定："+entry.verdict,
-  "- 公開前ゲート："+entry.gate,
+  "- 公開前ゲート："+entry.gate+(entry.verdict==="FAIL"&&entry.gate==="公開停止"?"（検査FAILが残る間は公開停止。参考・後回しは直す優先度の分類で、公開可の理由ではない）":""),
   "- レベル内訳：今すぐ"+((entry.levelCounts||{}).urgent||0)+"件／後回し"+((entry.levelCounts||{}).later||0)+"件／参考"+((entry.levelCounts||{}).reference||0)+"件",
   "- 本物データ不変："+(entry.storageInvariant===true?"一致":(entry.storageInvariant===false?"不一致":"未確認")),
   "- 実機操作確認済み：未記録（この報告書の記録範囲外。未記録は未実施・FAILではない。まりおさん♡が実機で確認した操作・画面は自動記録しません）","- 実機フル監査実行済み："+(entry.kind==="full"?"この回はフル監査を実行（実行環境が実機かは自動判定しないため未確認）":"未実施（いつもの監査のため）"),"- jsdom確認済み：未記録（この報告書の記録範囲外。未記録は未実施・FAILではない。モコ側の確認は別報告）",
@@ -140,7 +140,7 @@ function dailyAuditMarkdown(entry){
  else lines.push("- なし");
  lines.push("","## 対象外の検査ID","");
  if(entry.excluded.length)entry.excluded.forEach(x=>lines.push("- "+x.id+"："+x.reason));else lines.push("- なし");
- const rst=entry.rest||dailyAuditRestSummary();lines.push("","## お休み機能（別枠・基準件数に含めない）","","- 条件：別版で"+rst.threshold+"回連続PASSでお休み／FAILで復帰して0から数え直し／関連ファイル・領域が変わったら自動復帰して再確認（復帰時は連続PASSを"+(rst.threshold-1)+"回に戻し、再確認PASSで"+rst.threshold+"回に戻って再お休み。13回から10回になるのはFAILではなくこの数え方）","- 対象：いつもの監査の重点・回帰だけ（土台検査とフル監査は休ませない）","- お休み中："+rst.resting.length+"件"+(rst.resting.length?"（"+rst.resting.join("、")+"）":""),"- 今回復帰："+rst.revived.length+"件"+(rst.revived.length?"（"+rst.revived.join("、")+"）":""),"- 次にお休みまで："+(rst.tracking.some(x=>!x.resting)?"あと"+(rst.threshold-Math.max.apply(null,rst.tracking.filter(x=>!x.resting).map(x=>x.streak)))+"回":"対象は全部お休み中"),"- 連続PASS："+(rst.tracking.length?rst.tracking.map(x=>x.id+" "+x.streak+"回"+(x.resting?"・お休み中":"")+((rst.revived||[]).includes(x.id)?"・今回復帰（"+(rst.threshold-1)+"回に戻して再確認PASS）":"")).join("、"):"記録なし"),"- お休み中はPASSにも実行にも数えていません");rst.tracking.filter(x=>x.resting).forEach(x=>lines.push("- お休み詳細 "+x.id+"：最後に実行した版 "+(x.lastVersion||"記録なし（次回実行時に記録）")+"／日時 "+(x.lastAt||"記録なし")+"／結果 "+(x.lastResult||"記録なし")+"／次回復帰条件：関連ファイル・領域の変更、またはフル監査でFAIL／復帰判定："+(x.notRevivedReason||"判定記録なし（次回監査で判定）")));
+ const rst=entry.rest||dailyAuditRestSummary();lines.push("","## お休み機能（別枠・基準件数に含めない）","","- 条件：別版で"+rst.threshold+"回連続PASSでお休み／FAILで復帰して0から数え直し／関連ファイル・領域が変わったら自動復帰して再確認（復帰時は連続PASSを"+(rst.threshold-1)+"回に戻し、再確認PASSで"+rst.threshold+"回に戻って再お休み。13回から10回になるのはFAILではなくこの数え方）","- 対象：いつもの監査の重点・回帰だけ（土台検査とフル監査は休ませない）","- お休み中："+rst.resting.length+"件"+(rst.resting.length?"（"+rst.resting.join("、")+"）":""),"- 今回復帰："+rst.revived.length+"件"+(rst.revived.length?"（"+rst.revived.join("、")+"）":""),"- 次にお休みまで："+(rst.tracking.some(x=>!x.resting)?"あと"+(rst.threshold-Math.max.apply(null,rst.tracking.filter(x=>!x.resting).map(x=>x.streak)))+"回":"対象は全部お休み中"),"- 連続PASS："+(rst.tracking.length?rst.tracking.map(x=>x.id+" "+x.streak+"回"+(x.resting?"・お休み中":"")+((rst.revived||[]).includes(x.id)?"・今回復帰（"+(rst.threshold-1)+"回に戻して再確認PASS）":"")).join("、"):"記録なし"),"- お休み中はPASSにも実行にも数えていません");rst.tracking.filter(x=>x.resting).forEach(x=>lines.push("- お休み詳細 "+x.id+"：最後に実行した版 "+(x.lastVersion||"記録なし（次回実行時に記録）")+"／日時 "+(x.lastAt?auditDateLabel(x.lastAt):"記録なし")+"／結果 "+(x.lastResult||"記録なし")+"／次回復帰条件：関連ファイル・領域の変更、またはフル監査でFAIL／復帰判定："+(x.notRevivedReason||"判定記録なし（次回監査で判定）")));
  const dl=entry.diff||dailyAuditDiffLink();lines.push("","## 差分連動検知（別枠・基準件数に含めない）","","- 判定："+dl.status,"- 変更箇所："+dl.changes.length+"件","- 連動候補："+dl.candidates.length+"件","- PASS："+dl.candidates.filter(c=>c.status==="PASS").length+"件／FAIL："+dl.candidates.filter(c=>c.status==="FAIL").length+"件／未実施："+dl.candidates.filter(c=>c.status==="未実施").length+"件／一部未実施："+dl.candidates.filter(c=>c.status==="一部未実施").length+"件／未確認："+dl.candidates.filter(c=>c.status==="未確認").length+"件","- 対応表にない変更："+dl.unknown.length+"件","- 候補件数の照合：候補"+dl.candidates.length+"件＝PASS・FAIL・未実施・一部未実施・未確認の合計"+(dl.candidates.filter(c=>["PASS","FAIL","未実施","一部未実施","未確認"].includes(c.status)).length)+"件"+(dl.candidates.length===dl.candidates.filter(c=>["PASS","FAIL","未実施","一部未実施","未確認"].includes(c.status)).length?"（一致）":"（不一致・要確認）"));dl.candidates.forEach((c,i)=>{const ck=[...new Set((c.checks||[]).flatMap(k=>Array.isArray(k)?k:[k]))];lines.push("- "+(i+1)+". "+c.place+"（優先度"+c.priority+"）："+c.reason+"／経路 "+([...new Set(c.from)].filter(x=>x!==c.place).join("、")||"変更宣言")+" → "+c.place+"／対応検査："+(ck.join("、")||"なし")+"／結果："+c.status+(c.checkReason?"（"+c.checkReason+"）":""))});dl.unknown.forEach(x=>lines.push("- 未完了："+x));lines.push("- "+dl.note);
  const au=entry.auto||dailyAuditAutoTrial(entry.diff,entry.items,entry.storageInvariant);lines.push("","## 自動追加おためし（別枠・合否に含まない）","","- 状態："+au.status+((au.stopped&&!String(au.status).includes("自動追加だけ停止"))?"（自動追加だけ停止）":""),"- 表示："+au.candidates.length+"件／候補全体 "+(au.total!=null?au.total:au.candidates.length+au.overflow)+"件／非表示 "+au.overflow+"件／正式化保留 "+(au.formalHold||0)+"件／未確認："+au.unconfirmed+"件","- 理由別：FAIL要確認 "+((au.reasonCounts||{})["FAIL要確認"]||0)+"件／未確認 "+((au.reasonCounts||{})["未確認"]||0)+"件／期限切れ "+(au.expired||0)+"件／上限超過 "+au.overflow+"件／既存検査と重複 "+(au.duplicate||0)+"件","- 上限のため今回表示しない："+au.overflow+"件"+(au.overflowPlaces&&au.overflowPlaces.length?"（"+au.overflowPlaces.join("、")+"／理由：上限超過／期限：当版限り・次版で期限切れ）":"")+"。失敗ではありません。新しい失敗パターン（FAIL・対応検査なし・未実施）を既存検査の再確認より先に表示しています","- 正式へ自動昇格しません。件数・指紋・合否・公開可否には影響しません","- 証拠固定：候補ごとに証拠IDを固定し、審査中は内容を凍結します（対象が変わったら次版で期限切れとして記録し直します）","- 対象不明は未確認として記録し、PASSにしません","- 保留理由別："+((au.holdReasons||[]).length?au.holdReasons.map(x=>x.reason+" "+x.count+"件").join("／"):"なし"),"- 異常停止の解除条件："+(au.releaseCondition||"自動再開しません。原因調査と明示的な承認が必要です"),"- 正式化しない維持も正常な終了です（失敗ではありません）");au.candidates.forEach((c,i)=>lines.push("- "+(i+1)+". "+c.place+"（型："+c.template+"・"+c.status+"・"+c.disposition+"・証拠 "+(c.evidenceId||"未固定")+"）："+c.reason+"／変更 "+c.from));if(!au.candidates.length)lines.push("- なし");
  lines.push("","鍵・パスワード・個人情報はホワイトリスト方式で除外しています。PASS全件の細かいログは省いています。");
@@ -330,7 +330,7 @@ function dailyAuditRestUpdate(items,version,opts){
  (items||[]).forEach(x=>{
   if(!DAILY_AUDIT_REST_IDS.includes(x.id))return;
   const e=state.items[x.id]||{streak:0,lastPassVersion:"",lastFailVersion:""};
-  if((x.status==="pass"||x.status==="fail")&&!(opts&&opts.preserveLast)){e.lastVersion=version;e.lastAt=new Date().toLocaleString("ja-JP");e.lastResult=x.status==="pass"?"PASS":"FAIL"}
+  if((x.status==="pass"||x.status==="fail")&&!(opts&&opts.preserveLast)){e.lastVersion=version;e.lastAt=auditDateLabel(new Date());e.lastResult=x.status==="pass"?"PASS":"FAIL"}
   if(x.status==="pass"){
    if(e.lastPassVersion!==version)e.streak=(+e.streak||0)+1;
    e.lastPassVersion=version;
@@ -389,7 +389,7 @@ function dailyAuditRestHTML(){
   +'<p>お休み中 '+r.resting.length+'件／対象 '+DAILY_AUDIT_REST_IDS.length+'件</p>'
   +(active.length?'<p>次にお休みまで：あと'+(r.threshold-maxStreak)+'回（いま'+maxStreak+'/'+r.threshold+'回・'+closest.length+'件）</p>':'<p>対象は全部お休み中です</p>')
   +'<p class="muted">いつもの監査の重点・回帰だけ、別版で10回連続PASSでお休みします。同じ版で何回回しても増えません。FAILで復帰して0から数え直し、関連ファイル・領域が変わったら自動復帰して再確認します（復帰時は連続PASSを9回に戻し、再確認PASSで10回に戻って再お休み。13回から10回になるのはFAILではなくこの数え方です）。土台検査とフル監査は休ませません。お休み中はPASSにも実行にも数えません</p>'
-  +(r.resting.length?'<p class="audit-line warn">お休み中：'+esc(r.resting.join("、"))+'</p>'+r.tracking.filter(x=>x.resting).map(x=>'<p class="muted">'+esc(x.id)+'：最後に実行した版 '+esc(x.lastVersion||'未記録')+'／日時 '+esc(x.lastAt||'未記録')+'／結果 '+esc(x.lastResult||'未記録')+'／次回復帰条件：関連ファイル・領域の変更、またはフル監査でFAIL／復帰判定：'+esc(x.notRevivedReason||'未記録')+'</p>').join(''):'<p class="muted">お休み中の項目はありません</p>');
+  +(r.resting.length?'<p class="audit-line warn">お休み中：'+esc(r.resting.join("、"))+'</p>'+r.tracking.filter(x=>x.resting).map(x=>'<p class="muted">'+esc(x.id)+'：最後に実行した版 '+esc(x.lastVersion||'未記録')+'／日時 '+esc(x.lastAt?auditDateLabel(x.lastAt):'未記録')+'／結果 '+esc(x.lastResult||'未記録')+'／次回復帰条件：関連ファイル・領域の変更、またはフル監査でFAIL／復帰判定：'+esc(x.notRevivedReason||'未記録')+'</p>').join(''):'<p class="muted">お休み中の項目はありません</p>');
 }
 
 /* v970 自動追加おためし（別枠）: 型から選ぶだけ。正式へ自動昇格しない。
@@ -552,7 +552,7 @@ async function dailyAuditRunUsual(){
  ui._auditRunning=true;
  ui._dailyAuditProgress="土台検査を開始しています";
  const startedAt=new Date();
- dailyAuditRecord({kind:"usual",at:startedAt.toLocaleString("ja-JP"),atIso:startedAt.toISOString(),version:APP_VERSION,verdict:"中断",items:[],excluded:[],unverified:["実行中または中断"]});
+ dailyAuditRecord({kind:"usual",at:auditDateLabel(startedAt),atIso:startedAt.toISOString(),version:APP_VERSION,verdict:"中断",items:[],excluded:[],unverified:["実行中または中断"]});
  render();
  const items=[];
  const add=(id,name,status,reason)=>items.push({id:id,name:name,status:status,reason:reason||""});
@@ -622,7 +622,7 @@ async function dailyAuditRunUsual(){
  const verdict=dailyAuditJudge(items);
  const rest=dailyAuditRestUpdate(items,APP_VERSION);rest.revived=[...new Set([].concat(changeRevived,rest.revived||[]))];const rest2=dailyAuditRestSummary(null,rest.revived);rest.tracking=rest2.tracking;rest.resting=rest2.resting;
  dailyAuditReplaceFirst({
-  kind:"usual",at:startedAt.toLocaleString("ja-JP"),atIso:startedAt.toISOString(),version:APP_VERSION,
+  kind:"usual",at:auditDateLabel(startedAt),atIso:startedAt.toISOString(),version:APP_VERSION,
   fetchedVersion:fetched?(fetched.fetchedVersion||"不明"):"取得失敗",sha:sha,
   fingerprint:auditCriteriaFingerprint(),verdict:verdict,gate:"対象外",
   storageInvariant:storageInvariant,items:items,excluded:excluded,rest:rest,diff:(()=>{const df=dailyAuditDiffEvaluate(items);return df})(),auto:dailyAuditAutoTrial(dailyAuditDiffEvaluate(items),items,storageInvariant),
@@ -635,7 +635,7 @@ async function dailyAuditRunUsual(){
 async function dailyAuditRunFull(){
  if(ui._auditRunning){toast("自動監査を実行中です");return null}
  const startedAt=new Date();
- dailyAuditRecord({kind:"full",at:startedAt.toLocaleString("ja-JP"),atIso:startedAt.toISOString(),version:APP_VERSION,verdict:"中断",items:[],excluded:[],unverified:["実行中または中断"]});
+ dailyAuditRecord({kind:"full",at:auditDateLabel(startedAt),atIso:startedAt.toISOString(),version:APP_VERSION,verdict:"中断",items:[],excluded:[],unverified:["実行中または中断"]});
  ui._dailyHistoryOpen=true;render();
  let gate=null,runError="";
  try{gate=await autoAuditCombined()}catch(e){runError=e&&e.message?e.message:String(e)}
@@ -671,7 +671,7 @@ async function dailyAuditRunFull(){
  else if(verdict==="PASS"&&gate&&gate.verdict!=="公開可")verdict="未完了";
  const rest=dailyAuditRestUpdateFull(items,APP_VERSION);
  dailyAuditReplaceFirst({
-  kind:"full",at:startedAt.toLocaleString("ja-JP"),atIso:startedAt.toISOString(),version:APP_VERSION,
+  kind:"full",at:auditDateLabel(startedAt),atIso:startedAt.toISOString(),version:APP_VERSION,
   fetchedVersion:ev?(ev.fetchedVersion||"不明"):"不明",sha:ev?(ev.sha||"未確認"):"未確認",
   fingerprint:fp,verdict:verdict,gate:gate?gate.verdict:"未確認",levelCounts:levelCounts,
   storageInvariant:seedLocal===true&&seedIdb!==false?true:(seedLocal===false||seedIdb===false?false:null),
