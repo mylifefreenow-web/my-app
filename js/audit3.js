@@ -132,7 +132,7 @@ function dailyAuditMarkdown(entry){
  if(ran.length)ran.forEach(x=>lines.push("- "+x.id));else lines.push("- なし");
  lines.push("","## 対象外の検査ID","");
  if(entry.excluded.length)entry.excluded.forEach(x=>lines.push("- "+x.id+"："+x.reason));else lines.push("- なし");
- const rst=entry.rest||dailyAuditRestSummary();lines.push("","## お休み機能（別枠・基準件数に含めない）","","- 条件：別版で"+rst.threshold+"回連続PASSでお休み／FAILで復帰して0から数え直し","- 対象：いつもの監査の重点・回帰だけ（土台検査とフル監査は休ませない）","- お休み中："+rst.resting.length+"件"+(rst.resting.length?"（"+rst.resting.join("、")+"）":""),"- 今回復帰："+rst.revived.length+"件"+(rst.revived.length?"（"+rst.revived.join("、")+"）":""),"- 連続PASS："+(rst.tracking.length?rst.tracking.map(x=>x.id+" "+x.streak+"回"+(x.resting?"・お休み中":"")).join("、"):"記録なし"),"- お休み中はPASSにも実行にも数えていません");
+ const rst=entry.rest||dailyAuditRestSummary();lines.push("","## お休み機能（別枠・基準件数に含めない）","","- 条件：別版で"+rst.threshold+"回連続PASSでお休み／FAILで復帰して0から数え直し","- 対象：いつもの監査の重点・回帰だけ（土台検査とフル監査は休ませない）","- お休み中："+rst.resting.length+"件"+(rst.resting.length?"（"+rst.resting.join("、")+"）":""),"- 今回復帰："+rst.revived.length+"件"+(rst.revived.length?"（"+rst.revived.join("、")+"）":""),"- 次にお休みまで："+(rst.tracking.some(x=>!x.resting)?"あと"+(rst.threshold-Math.max.apply(null,rst.tracking.filter(x=>!x.resting).map(x=>x.streak)))+"回":"対象は全部お休み中"),"- 連続PASS："+(rst.tracking.length?rst.tracking.map(x=>x.id+" "+x.streak+"回"+(x.resting?"・お休み中":"")).join("、"):"記録なし"),"- お休み中はPASSにも実行にも数えていません");
  const dl=entry.diff||dailyAuditDiffLink();lines.push("","## 差分連動検知（別枠・基準件数に含めない）","","- 判定："+dl.status,"- 変更箇所："+dl.changes.length+"件","- 連動候補："+dl.candidates.length+"件","- PASS："+dl.candidates.filter(c=>c.status==="PASS").length+"件／FAIL："+dl.candidates.filter(c=>c.status==="FAIL").length+"件／未実施："+dl.candidates.filter(c=>c.status==="未実施").length+"件／未確認："+dl.candidates.filter(c=>c.status==="未確認").length+"件","- 対応表にない変更："+dl.unknown.length+"件");dl.candidates.forEach((c,i)=>lines.push("- "+(i+1)+". "+c.place+"（優先度"+c.priority+"・"+c.status+"）："+c.reason+"／経路 "+c.from.join("、")+" → "+c.place+"／対応検査 "+((c.checks||[]).join("、")||"なし")+"／"+(c.checkReason||"")));dl.unknown.forEach(x=>lines.push("- 未完了："+x));lines.push("- "+dl.note);
  const au=entry.auto||dailyAuditAutoTrial(entry.diff,entry.items,entry.storageInvariant);lines.push("","## 自動追加おためし（別枠・合否に含まない）","","- 状態："+au.status+(au.stopped?"（自動追加だけ停止）":""),"- 表示：おためし "+au.candidates.length+"件（上限5件）／候補全体 "+(au.total!=null?au.total:au.candidates.length+au.overflow)+"件／未確認："+au.unconfirmed+"件","- 上限のため今回表示しない："+au.overflow+"件"+(au.overflowPlaces&&au.overflowPlaces.length?"（"+au.overflowPlaces.join("、")+"）":"")+"。失敗ではありません。重要な候補（要確認・未確認）を先に表示しています","- 正式へ自動昇格しません。件数・指紋・合否・公開可否には影響しません");au.candidates.forEach((c,i)=>lines.push("- "+(i+1)+". "+c.place+"（型："+c.template+"・"+c.status+"・"+c.disposition+"）："+c.reason+"／変更 "+c.from));if(!au.candidates.length)lines.push("- なし");
  lines.push("","鍵・パスワード・個人情報はホワイトリスト方式で除外しています。PASS全件の細かいログは省いています。");
@@ -339,9 +339,13 @@ function dailyAuditRestUpdateFull(items,version){
 }
 function dailyAuditRestHTML(){
  const r=dailyAuditRestSummary();
+ const active=r.tracking.filter(x=>!x.resting);
+ const maxStreak=active.length?Math.max.apply(null,active.map(x=>x.streak)):0;
+ const closest=active.filter(x=>x.streak===maxStreak);
  return '<h3 class="h3">お休み機能（別枠）</h3>'
   +'<p>お休み中 '+r.resting.length+'件／対象 '+DAILY_AUDIT_REST_IDS.length+'件</p>'
-  +'<p class="muted">いつもの監査の重点・回帰だけ、別版で10回連続PASSでお休みします。FAILで復帰して0から数え直します。土台検査とフル監査は休ませません。お休み中はPASSにも実行にも数えません</p>'
+  +(active.length?'<p>次にお休みまで：あと'+(r.threshold-maxStreak)+'回（いま'+maxStreak+'/'+r.threshold+'回・'+closest.length+'件）</p>':'<p>対象は全部お休み中です</p>')
+  +'<p class="muted">いつもの監査の重点・回帰だけ、別版で10回連続PASSでお休みします。同じ版で何回回しても増えません。FAILで復帰して0から数え直します。土台検査とフル監査は休ませません。お休み中はPASSにも実行にも数えません</p>'
   +(r.resting.length?'<p class="audit-line warn">お休み中：'+esc(r.resting.join("、"))+'</p>':'<p class="muted">お休み中の項目はありません</p>');
 }
 
