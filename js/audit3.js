@@ -3,7 +3,7 @@
    通知・鍵はjs/ui.js。ファイル数と読み込み順を変えないため、このファイルは説明だけ残す。
    v958: 日々の監査ボタン（いつもの監査／フル監査／監査の履歴）をここへ置く。
    新規履歴はメモリ内直近20件だけに保持し、本物localStorage/IndexedDBへ書かない。
-   差分判定・自動追加・お休み機能・お休み時の指紋/件数基準は保留で実装しない。 */
+   v961: 差分連動検知の最小形（変更宣言＋対応表から連動先候補を表示）。基準件数・判定へは混ぜず、候補は未確認として別表示。自動追加・お休み機能・お休み時の指紋/件数基準は保留。 */
 let __dailyAuditHistory=[];
 function dailyAuditSafeText(v){
  let t=String(v==null?"":v).replace(/\s+/g," ").trim().slice(0,300);
@@ -124,6 +124,7 @@ function dailyAuditMarkdown(entry){
  if(ran.length)ran.forEach(x=>lines.push("- "+x.id));else lines.push("- なし");
  lines.push("","## 対象外の検査ID","");
  if(entry.excluded.length)entry.excluded.forEach(x=>lines.push("- "+x.id+"："+x.reason));else lines.push("- なし");
+ const dl=dailyAuditDiffLink();lines.push("","## 差分連動検知（最小形・表示のみ）","","- 判定："+dl.status,"- 変更箇所："+dl.changes.length+"件","- 連動候補："+dl.candidates.length+"件","- 対応表にない変更："+dl.unknown.length+"件");dl.candidates.forEach((c,i)=>lines.push("- "+(i+1)+". "+c.place+"（優先度"+c.priority+"・未確認）："+c.reason+"／経路 "+c.from.join("、")+" → "+c.place));dl.unknown.forEach(x=>lines.push("- 未完了："+x));lines.push("- "+dl.note);
  lines.push("","鍵・パスワード・個人情報はホワイトリスト方式で除外しています。PASS全件の細かいログは省いています。");
  return lines.join("\n");
 }
@@ -173,16 +174,68 @@ function dailyAuditHistoryHTML(){
  }).join("");
  return h;
 }
+
+/* v961 差分連動検知（最小形・表示のみ試運転）
+   変更宣言 AUDIT_UPDATE_SCOPE（history.js）と下の対応表から連動先候補を出す。
+   基準検査の件数・判定・指紋には混ぜない。候補の検査は未実施のため未確認。
+   宣言が古い／対応表にない変更は「未完了」として出し、PASSにしない。 */
+const DIFF_LINK_MAP={
+ "予定":[{place:"プロフィール",reason:"予定と同じ日付表示・共通ヘッダーを使っています",priority:"高"},{place:"ホーム NOWカード",reason:"予定データを表示しています",priority:"高"},{place:"予定通知",reason:"予定時刻を読み取っています",priority:"高"},{place:"連絡先詳細",reason:"予定から開く動線があります",priority:"中"}],
+ "監査":[{place:"監査室",reason:"監査結果・履歴を表示しています",priority:"高"},{place:"設定",reason:"監査・自動修復の設定があります",priority:"中"},{place:"バックアップ",reason:"監査履歴の書き出しと関係します",priority:"中"}],
+ "メモ帳":[{place:"連絡帳",reason:"メモ帳と同仕様の画面です",priority:"高"},{place:"検索",reason:"メモ本文を検索対象にしています",priority:"中"}],
+ "お金":[{place:"予算",reason:"家計簿の金額を集計しています",priority:"高"},{place:"ホーム残高",reason:"残高を表示しています",priority:"高"},{place:"買い物メモ連携",reason:"残高を共有しています",priority:"高"}],
+ "js/audit3.js":[{place:"監査室",reason:"日々の監査ボタンを表示しています",priority:"高"},{place:"監査履歴書き出し",reason:"Markdown生成を担当しています",priority:"中"}],
+ "js/audit.js":[{place:"監査室",reason:"監査画面と基準を表示しています",priority:"高"},{place:"機械チェック",reason:"画面検査の基準を持っています",priority:"高"}],
+ "js/apps.js":[{place:"全画面",reason:"版判定・更新・共通入口を担当しています",priority:"高"},{place:"ホーム",reason:"アイコンとドックを表示しています",priority:"高"}],
+ "index.html":[{place:"全画面",reason:"読み込み順と版を持っています",priority:"高"}],
+ "js/history.js":[{place:"アプデ履歴",reason:"更新履歴と変更宣言を持っています",priority:"中"},{place:"監査室",reason:"変更宣言を差分検知が読みます",priority:"中"}],
+ "css/base.css":[{place:"全画面",reason:"共通CSSのため影響範囲が広いです",priority:"高"}],
+ "css/screens.css":[{place:"全画面",reason:"画面CSSのため影響範囲が広いです",priority:"高"}],
+ "js/core.js":[{place:"全画面",reason:"共通関数・日付表示を担当しています",priority:"高"},{place:"プロフィール",reason:"共通の日付表示を使っています",priority:"高"}],
+ "js/memo.js":[{place:"メモ帳",reason:"メモ画面を担当しています",priority:"高"},{place:"連絡帳",reason:"同仕様の画面です",priority:"中"}]
+};
+function dailyAuditDiffLink(){
+ const scope=(typeof AUDIT_UPDATE_SCOPE!=="undefined")?AUDIT_UPDATE_SCOPE:null;
+ const out={status:"未完了",changes:[],candidates:[],unknown:[],note:""};
+ if(!scope){out.unknown.push("変更宣言がありません");out.note="差分を特定できないため未完了です。フル監査をおすすめします（自動実行はしません）";return out}
+ if(scope.version!==APP_VERSION){out.unknown.push("変更宣言が古いです（宣言 "+scope.version+"／実行中 "+APP_VERSION+"）")}
+ const keys=[].concat(scope.areas||[],scope.files||[]);
+ out.changes=keys.slice();
+ const seen={};
+ keys.forEach(k=>{
+  const list=DIFF_LINK_MAP[k];
+  if(!list){out.unknown.push("対応表にない変更："+k);return}
+  list.forEach(c=>{
+   if(seen[c.place]){seen[c.place].from.push(k);return}
+   const item={place:c.place,reason:c.reason,priority:c.priority,from:[k],status:"未確認"};
+   seen[c.place]=item;out.candidates.push(item);
+  });
+ });
+ const order={"高":0,"中":1,"低":2};
+ out.candidates.sort((a,b)=>(order[a.priority]-order[b.priority])||a.place.localeCompare(b.place,"ja"));
+ out.note=out.unknown.length?"差分を特定できない場所があるため未完了です。フル監査をおすすめします（自動実行はしません）":"候補の検査は未実施のため未確認です。基準検査の件数・判定には混ぜていません";
+ return out;
+}
+function dailyAuditDiffLinkHTML(){
+ const d=dailyAuditDiffLink();
+ let h='<h3 class="h3">差分連動検知（最小形・表示のみ）</h3>'
+  +'<p>判定：<b>'+esc(d.status)+'</b>／変更箇所 '+d.changes.length+'件／連動候補 '+d.candidates.length+'件／対応表にない変更 '+d.unknown.length+'件</p>'
+  +'<p class="muted">変更宣言：'+esc(d.changes.join("、")||"なし")+'</p>';
+ if(d.candidates.length)h+=d.candidates.map((c,i)=>'<p class="audit-line warn">'+(i+1)+'. '+esc(c.place)+'（優先度 '+esc(c.priority)+'・未確認）<br><small>理由：'+esc(c.reason)+'／経路：'+esc(c.from.join("、"))+' → '+esc(c.place)+'</small></p>').join("");
+ if(d.unknown.length)h+=d.unknown.map(x=>'<p class="audit-line fail">'+esc(x)+'</p>').join("");
+ h+='<p class="muted">'+esc(d.note)+'</p>';
+ return h;
+}
 function dailyAuditButtonsHTML(dis){
  const running=ui._auditRunning;
  return '<button type="button" class="btn full u-mt8" '+dis+' onclick="dailyAuditRunUsual()">'+(running?'監査実行中…':'いつもの監査')+'</button>'
-  +'<p class="muted">土台＋重点＋回帰を実行します。差分は保留のため対象外として別表示します。本物データは触りません</p>'
+  +'<p class="muted">土台＋重点＋回帰を実行します。差分連動候補は下に別表示します（基準件数には混ぜません）。本物データは触りません</p>'
   +'<button type="button" class="btn primary full u-mt8" '+dis+' onclick="dailyAuditRunFull()">'+(running?'自動監査実行中…':'フル監査（自動監査フル開始）')+'</button>'
   +'<p class="muted">全検査を実行し、公開前ゲート判定を出します。本物データは触りません</p>'
   +'<button type="button" class="btn full u-mt8" onclick="dailyAuditToggleHistory()">監査の履歴</button>'
   +'<p class="muted">履歴はメモリ内直近20件までで、再読み込み・終了で消えます</p>'
   +(ui._dailyAuditProgress?'<p class="audit-line warn" role="status">検査中：'+esc(ui._dailyAuditProgress)+'</p>':'')
-  +dailyAuditResultHTML()+dailyAuditHistoryHTML();
+  +dailyAuditDiffLinkHTML()+dailyAuditResultHTML()+dailyAuditHistoryHTML();
 }
 function dailyAuditToggleHistory(){
  ui._dailyHistoryOpen=!ui._dailyHistoryOpen;
@@ -241,7 +294,7 @@ async function dailyAuditRunUsual(){
   {id:"full.static",reason:"いつもの監査の対象外"},
   {id:"full.flow",reason:"いつもの監査の対象外"},
   {id:"full.real200",reason:"いつもの監査の対象外"},
-  {id:"daily.diff",reason:"差分判定は保留のため未実施"}
+  {id:"daily.diff",reason:"差分連動候補は表示のみ・検査は未実施のため未確認"}
  ];
  let fetched=null,sha="未確認",storageInvariant=null,guardStarted=false;
  const storageHashStart=auditStorageHash();
@@ -299,7 +352,7 @@ async function dailyAuditRunUsual(){
   fetchedVersion:fetched?(fetched.fetchedVersion||"不明"):"取得失敗",sha:sha,
   fingerprint:auditCriteriaFingerprint(),verdict:verdict,gate:"対象外",
   storageInvariant:storageInvariant,items:items,excluded:excluded,
-  unverified:["実機の見た目・タップ感","差分判定は保留のため未実施"]
+  unverified:["実機の見た目・タップ感","差分連動候補の検査は未実施のため未確認"]
  });
  ui._dailyAuditProgress=null;ui._auditRunning=false;ui._dailyHistoryOpen=true;go('audit');
  alert("いつもの監査："+verdict+"\n対象"+items.length+"件／FAIL"+items.filter(x=>x.status==="fail").length+"件／未確認"+items.filter(x=>x.status==="unconfirmed").length+"件／対象外"+excluded.length+"件\n実機確認は未確認です");
@@ -347,7 +400,7 @@ async function dailyAuditRunFull(){
   fetchedVersion:ev?(ev.fetchedVersion||"不明"):"不明",sha:ev?(ev.sha||"未確認"):"未確認",
   fingerprint:fp,verdict:verdict,gate:gate?gate.verdict:"未確認",levelCounts:levelCounts,
   storageInvariant:seedLocal===true&&seedIdb!==false?true:(seedLocal===false||seedIdb===false?false:null),
-  items:items,excluded:[{id:"daily.diff",reason:"差分判定は保留のため未実施"}],
+  items:items,excluded:[{id:"daily.diff",reason:"差分連動候補は表示のみ・検査は未実施のため未確認"}],
   unverified:ev&&Array.isArray(ev.unverified)?ev.unverified:["実機の見た目・タップ感"]
  });
  ui._dailyHistoryOpen=true;render();
