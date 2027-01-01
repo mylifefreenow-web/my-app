@@ -147,7 +147,7 @@ function drawerHTML(){chatRoomCheck();
   +'<aside class="drawer" aria-label="メニュー">'
   +'<div class="drawer-head"><div class="logo">M</div><div><b>MY LIFE</b><small>'+APP_VERSION+'</small></div>'
   +'<button type="button" class="drawer-close" aria-label="メニューを閉じる" onclick="closeDrawer()">✕</button></div>'
-  +'<div class="drawer-item"><button type="button" class="drawer-main" onclick="location.href=\'arrange-lab.html?v='+APP_VERSION+'\'"><span class="rel-flexnone">'+iosBadge("widgetroom",29)+'</span><span class="grow">配置を編集<small>Main／Record／Money／予備の配置</small></span><span class="chev">›</span></button></div>'
+  +'<div class="drawer-item"><button type="button" class="drawer-main" onclick="location.href=\'arrange-lab.html?v='+APP_VERSION+'\'"><span class="rel-flexnone">'+iosBadge("widgetroom",29)+'</span><span class="grow">配置を編集<small>Main／Record／Money／spareの配置</small></span><span class="chev">›</span></button></div>'
   +'<div class="drawer-item"><span class="rel-flexnone">'+iosBadge("now",29)+'</span><span class="grow">日付・時刻<small>壁時計風ウィジェット</small></span></div>'
   +'<div class="drawer-sec">メニュー</div>';
  const _presetNames=(()=>{try{return arrangeCurrentPage(arrangeRead()).icons}catch(e){return null}})();for(const[id,icon,name]of TABS.filter(t=>!_presetNames||_presetNames.includes(t[2])||t[0]==="home").filter(t=>t[0]!=="settings"&&t[0]!=="settings2")){
@@ -164,7 +164,7 @@ function drawerHTML(){chatRoomCheck();
   +drawerItemHTML("📊","今日の進み具合","今日の達成状況","drawerGo('home')",false,"","progress","widgets")
   +'<div class="drawer-sec">その他</div>'
   +drawerItemHTML("💬","開発会議室","Geminiと話し合い","openChatRoom()",false,_chatNew?String(_chatNew):"","")
-  +drawerItemHTML("🔑","パスワード","予備の保管庫","drawerGo('vault')",tab==="vault","","vault")
+  +drawerItemHTML("🔑","パスワード","spareの保管庫","drawerGo('vault')",tab==="vault","","vault")
   +drawerItemHTML("📈","傾向と対策","食事・運動・体重の判定","drawerGo('trend')",tab==="trend","","trend")
   +drawerItemHTML("🕐","1日のタイムライン","予定・食事・運動・お金","drawerGo('timeline')",tab==="timeline","")
   +drawerItemHTML("🔍","横断検索","メモ・予定・お金・連絡帳","drawerGo('search')",tab==="search","")
