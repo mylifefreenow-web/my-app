@@ -252,7 +252,7 @@ function touchNote(n){
  n.updatedAt=Date.now();const ok=save();
  ui.memoSaveState=ok?"✓ 保存しました":"⚠️ 保存できていません";
  const el=$("mm-savestate");
- if(el){const d=new Date(n.updatedAt);el.textContent=ok?("保存完了 "+(d.getMonth()+1)+"/"+d.getDate()+" "+d.toLocaleTimeString("ja-JP")):"⚠️ 保存できていません";el.classList.add("show")}
+ if(el){const d=new Date(n.updatedAt);el.textContent=ok?("保存完了 "+(d.getMonth()+1)+"月"+d.getDate()+"日 "+d.toLocaleTimeString("ja-JP")):"⚠️ 保存できていません";el.classList.add("show")}
  clearTimeout(window._memoToastTimer);
  window._memoToastTimer=setTimeout(()=>{const e=$("mm-savestate");if(e)e.classList.remove("show")},1400);
 }
@@ -303,7 +303,7 @@ function memoInsertText(s){
 }
 function memoInsertDate(){
  const d=new Date(),pad=x=>String(x).padStart(2,"0");
- memoInsertText(d.getFullYear()+"/"+pad(d.getMonth()+1)+"/"+pad(d.getDate())+"（"+DOW[d.getDay()]+"）");
+ memoInsertText(d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日（"+DOW[d.getDay()]+"）");
 }
 function memoInsertTime(){
  const d=new Date(),pad=x=>String(x).padStart(2,"0");
@@ -1241,13 +1241,13 @@ function mmDateLabel(ts){
  const d=new Date(ts),now=new Date(),pad=x=>String(x).padStart(2,"0");
  const hm=pad(d.getHours())+":"+pad(d.getMinutes());
  if(d.toDateString()===now.toDateString())return "今日 "+hm;
- const y=d.getFullYear()===now.getFullYear()?"":d.getFullYear()+"/";
- return y+(d.getMonth()+1)+"/"+d.getDate()+" "+hm;
+ const y=d.getFullYear()===now.getFullYear()?"":d.getFullYear()+"年";
+ return y+(d.getMonth()+1)+"月"+d.getDate()+"日 "+hm;
 }
 function mmDateFull(ts){
  if(!ts)return "";
  const d=new Date(ts),pad=x=>String(x).padStart(2,"0");
- return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+" "+pad(d.getHours())+":"+pad(d.getMinutes());
+ return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日 "+pad(d.getHours())+":"+pad(d.getMinutes());
 }
 function mmSwipeWrap(kind,id,inner,color){
  const key="memo:"+kind+":"+id;
