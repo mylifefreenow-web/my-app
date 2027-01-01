@@ -85,7 +85,7 @@ var worker_default = {
       const mode = ["gemini","groq","both"].includes(data.mode || data.provider) ? (data.mode || data.provider) : "legacy";
       const GEMINI_STAFF = [["あかり","UI/UX"],["結衣","開発"],["なな","QA"],["さくら","法務セキュリティ"],["こころ","ユーザー視点"],["りん","監督"]];
       const GROQ_STAFF = [["ひかり","UI/UX"],["あおい","開発"],["りこ","QA"],["れい","法務セキュリティ"],["ゆい","ユーザー視点"],["そら","監督"]];
-      const promptFor = (staff) => staff.length + "人会議チーム（" + staff.map(x=>x[1]+"・"+x[0]).join("、") + "）が順に話す。最後の監督は全員の意見をまとめた結論カードにする。監督のdecisionは『決まったこと：…／決まってないこと：…／次に聞きたいこと：…』の形で、まとめきれない所は無理に決めず分けて書く。最後は必ず『まりおさん♡、どう思いますか？』で終える。他の担当は1〜2文。必ずJSON配列だけ返す。各要素形式:{\"from\":\"名前\",\"to\":\"user\",\"status\":\"OK\",\"diff\":[\"短い差分\"],\"decision\":\"本文\",\"turn\":" + turn + "} 入力:" + JSON.stringify(msg);
+      const promptFor = (staff) => staff.length + "人会議チーム（" + staff.map(x=>x[1]+"・"+x[0]).join("、") + "）が順に話す。最後の監督は全員の意見をまとめた結論カードにする。監督のdecisionは『決まったこと：…／決まってないこと：…／次に聞きたいこと：…』の形で、まとめきれない所は無理に決めず分けて書く。最後は必ず『まりおさん♡、どう思いますか？』で終える。他の担当は必ず2文以内（1〜2文、3文以上禁止）。必ずJSON配列だけ返す。各要素形式:{\"from\":\"名前\",\"to\":\"user\",\"status\":\"OK\",\"diff\":[\"短い差分\"],\"decision\":\"本文\",\"turn\":" + turn + "} 入力:" + JSON.stringify(msg);
       const parseCards = (text, staff) => {
         let clean = String(text||"").replace(/```json|```/g,"").trim();
         const a = Math.min(...[clean.indexOf("{"),clean.indexOf("[")].filter(i=>i>=0));
@@ -104,7 +104,7 @@ var worker_default = {
           if (conclusion && !decision.includes("どう思いますか")) decision += " まりおさん♡、どう思いますか？";
           const diff = Array.isArray(c.diff)?c.diff.slice(0,3).map(String):["確認したよ"];
           if (conclusion && !diff.includes("結論")) diff.unshift("結論");
-          return {from:name,to:"user",status:c.status||"OK",diff:diff.slice(0,3),decision:decision.slice(0,conclusion?520:240),turn,conclusion};
+          if(!conclusion){const parts=decision.split(/(?<=。)/).filter(Boolean);if(parts.length>2)decision=parts.slice(0,2).join("")} return {from:name,to:"user",status:c.status||"OK",diff:diff.slice(0,3),decision:decision.slice(0,conclusion?520:240),turn,conclusion};
         });
       };
       const failCard = (provider) => ({from:provider==="groq"?"そら":"りん",to:"user",status:"保留",diff:[provider==="groq"?"Groq側は今返事できません":"Gemini側は今返事できません"],decision:"今ちょっと混み合ってるよ。少し待ってね",turn});
