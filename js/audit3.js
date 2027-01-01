@@ -134,7 +134,7 @@ function dailyAuditMarkdown(entry){
  if(entry.excluded.length)entry.excluded.forEach(x=>lines.push("- "+x.id+"："+x.reason));else lines.push("- なし");
  const rst=entry.rest||dailyAuditRestSummary();lines.push("","## お休み機能（別枠・基準件数に含めない）","","- 条件：別版で"+rst.threshold+"回連続PASSでお休み／FAILで復帰して0から数え直し","- 対象：いつもの監査の重点・回帰だけ（土台検査とフル監査は休ませない）","- お休み中："+rst.resting.length+"件"+(rst.resting.length?"（"+rst.resting.join("、")+"）":""),"- 今回復帰："+rst.revived.length+"件"+(rst.revived.length?"（"+rst.revived.join("、")+"）":""),"- 連続PASS："+(rst.tracking.length?rst.tracking.map(x=>x.id+" "+x.streak+"回"+(x.resting?"・お休み中":"")).join("、"):"記録なし"),"- お休み中はPASSにも実行にも数えていません");
  const dl=entry.diff||dailyAuditDiffLink();lines.push("","## 差分連動検知（別枠・基準件数に含めない）","","- 判定："+dl.status,"- 変更箇所："+dl.changes.length+"件","- 連動候補："+dl.candidates.length+"件","- PASS："+dl.candidates.filter(c=>c.status==="PASS").length+"件／FAIL："+dl.candidates.filter(c=>c.status==="FAIL").length+"件／未実施："+dl.candidates.filter(c=>c.status==="未実施").length+"件／未確認："+dl.candidates.filter(c=>c.status==="未確認").length+"件","- 対応表にない変更："+dl.unknown.length+"件");dl.candidates.forEach((c,i)=>lines.push("- "+(i+1)+". "+c.place+"（優先度"+c.priority+"・"+c.status+"）："+c.reason+"／経路 "+c.from.join("、")+" → "+c.place+"／対応検査 "+((c.checks||[]).join("、")||"なし")+"／"+(c.checkReason||"")));dl.unknown.forEach(x=>lines.push("- 未完了："+x));lines.push("- "+dl.note);
- const au=entry.auto||dailyAuditAutoTrial(entry.diff,entry.items,entry.storageInvariant);lines.push("","## 自動追加おためし（別枠・合否に含まない）","","- 状態："+au.status+(au.stopped?"（自動追加だけ停止）":""),"- おためし候補："+au.candidates.length+"件／上限超過："+au.overflow+"件／未確認："+au.unconfirmed+"件","- 正式へ自動昇格しません。件数・指紋・合否・公開可否には影響しません");au.candidates.forEach((c,i)=>lines.push("- "+(i+1)+". "+c.place+"（型："+c.template+"・"+c.status+"・"+c.disposition+"）："+c.reason+"／変更 "+c.from));if(!au.candidates.length)lines.push("- なし");
+ const au=entry.auto||dailyAuditAutoTrial(entry.diff,entry.items,entry.storageInvariant);lines.push("","## 自動追加おためし（別枠・合否に含まない）","","- 状態："+au.status+(au.stopped?"（自動追加だけ停止）":""),"- 表示：おためし "+au.candidates.length+"件（上限5件）／候補全体 "+(au.total!=null?au.total:au.candidates.length+au.overflow)+"件／未確認："+au.unconfirmed+"件","- 上限のため今回表示しない："+au.overflow+"件"+(au.overflowPlaces&&au.overflowPlaces.length?"（"+au.overflowPlaces.join("、")+"）":"")+"。失敗ではありません。重要な候補（要確認・未確認）を先に表示しています","- 正式へ自動昇格しません。件数・指紋・合否・公開可否には影響しません");au.candidates.forEach((c,i)=>lines.push("- "+(i+1)+". "+c.place+"（型："+c.template+"・"+c.status+"・"+c.disposition+"）："+c.reason+"／変更 "+c.from));if(!au.candidates.length)lines.push("- なし");
  lines.push("","鍵・パスワード・個人情報はホワイトリスト方式で除外しています。PASS全件の細かいログは省いています。");
  return lines.join("\n");
 }
@@ -157,7 +157,7 @@ function dailyAuditResultHTML(){
  if(fails.length)h+=fails.slice(0,10).map(x=>'<p class="audit-line fail">FAIL '+esc(x.name)+'：'+esc(x.reason)+'</p>').join("");
  if(e.diff)h+='<p class="muted">差分連動（別枠）：'+esc(e.diff.status)+'／候補'+e.diff.candidates.length+'件／PASS'+e.diff.candidates.filter(c=>c.status==="PASS").length+'・FAIL'+e.diff.candidates.filter(c=>c.status==="FAIL").length+'・未実施'+e.diff.candidates.filter(c=>c.status==="未実施").length+'・未確認'+e.diff.candidates.filter(c=>c.status==="未確認").length+'</p>'+e.diff.candidates.map(c=>'<p class="audit-line '+(c.status==="FAIL"?"fail":(c.status==="PASS"?"pass":"warn"))+'">差分 '+esc(c.place)+'：'+esc(c.status)+'（'+esc((c.checks||[]).join("、")||"対応検査なし")+'）</p>').join("");
  if(e.rest)h+='<p class="muted">お休み（別枠）：お休み中'+e.rest.resting.length+'件／今回復帰'+e.rest.revived.length+'件（PASS・実行には数えていません）</p>';
- if(e.auto)h+='<p class="muted">自動追加おためし（別枠）：'+esc(e.auto.status)+'／候補'+e.auto.candidates.length+'件／上限超過'+e.auto.overflow+'件（合否に含みません）</p>'+e.auto.candidates.map(c=>'<p class="audit-line '+(c.status==="要確認"?"fail":(c.status==="PASS"?"pass":"warn"))+'">おためし '+esc(c.place)+'：'+esc(c.status)+'（型：'+esc(c.template)+'・'+esc(c.disposition)+'）</p>').join("");
+ if(e.auto)h+='<p class="muted">自動追加おためし（別枠）：'+esc(e.auto.status)+'／表示'+e.auto.candidates.length+'件（上限5件）／上限のため未表示'+e.auto.overflow+'件'+(e.auto.overflowPlaces&&e.auto.overflowPlaces.length?'（'+esc(e.auto.overflowPlaces.join("、"))+'）':'')+'・失敗ではありません（合否に含みません）</p>'+e.auto.candidates.map(c=>'<p class="audit-line '+(c.status==="要確認"?"fail":(c.status==="PASS"?"pass":"warn"))+'">おためし '+esc(c.place)+'：'+esc(c.status)+'（型：'+esc(c.template)+'・'+esc(c.disposition)+'）</p>').join("");
  const un=e.items.filter(x=>x.status==="unconfirmed");
  if(un.length)h+=un.slice(0,10).map(x=>'<p class="audit-line warn">未確認 '+esc(x.name)+'：'+esc(x.reason)+'</p>').join("");
  return h;
@@ -352,7 +352,7 @@ function dailyAuditRestHTML(){
 const AUTO_TRIAL_TEMPLATES=["対応検査なし記録","未実施の再確認","FAILの要確認","対応検査の再確認"];
 const AUTO_TRIAL_PER_CHANGE=3,AUTO_TRIAL_PER_VERSION=5,AUTO_TRIAL_UNCONFIRMED_STOP=3;
 function dailyAuditAutoTrial(diff,items,storageInvariant){
- const out={status:"未実施",stopped:false,overflow:0,unconfirmed:0,candidates:[]};
+ const out={status:"未実施",stopped:false,overflow:0,overflowPlaces:[],total:0,unconfirmed:0,candidates:[]};
  if(storageInvariant===false){out.status="FAIL（保存領域ハッシュ不一致のため自動追加を停止）";out.stopped=true;return out}
  const d=diff||dailyAuditDiffLink();
  const seen={},perChange={};
@@ -360,11 +360,11 @@ function dailyAuditAutoTrial(diff,items,storageInvariant){
   const from=(c.from&&c.from[0])||"変更宣言";
   const key=c.place+"|"+template;
   if(seen[key])return;
-  if((perChange[from]||0)>=AUTO_TRIAL_PER_CHANGE||out.candidates.length>=AUTO_TRIAL_PER_VERSION){out.overflow++;seen[key]=true;return}
+  out.total++;if((perChange[from]||0)>=AUTO_TRIAL_PER_CHANGE||out.candidates.length>=AUTO_TRIAL_PER_VERSION){out.overflow++;out.overflowPlaces.push(c.place);seen[key]=true;return}
   seen[key]=true;perChange[from]=(perChange[from]||0)+1;
   out.candidates.push({id:"auto."+out.candidates.length+"."+template,place:c.place,template:template,from:from,status:status,reason:reason,disposition:"継続（当版限り・次版で期限切れ）",version:APP_VERSION});
  };
- (d.candidates||[]).forEach(c=>{
+ const rank=c=>{if(c.status==="FAIL")return 0;if(!c.checks||!c.checks.length)return 1;if(c.status==="未確認"||c.status==="未実施")return 2;return 3};(d.candidates||[]).slice().sort((a,b)=>rank(a)-rank(b)).forEach(c=>{
   if(!c.checks||!c.checks.length)push(c,AUTO_TRIAL_TEMPLATES[0],"未確認","対応する既存検査がないため自動追加せず未確認として記録");
   else if(c.status==="FAIL")push(c,AUTO_TRIAL_TEMPLATES[2],"要確認","差分連動でFAILのため要確認（正式の合否は止めない）");
   else if(c.status==="未実施")push(c,AUTO_TRIAL_TEMPLATES[1],"未確認","対応検査がこの監査種別で未実施のため未確認");
@@ -375,14 +375,14 @@ function dailyAuditAutoTrial(diff,items,storageInvariant){
  out.unconfirmed+=out.candidates.filter(c=>c.status==="未確認").length;
  if(out.unconfirmed>=AUTO_TRIAL_UNCONFIRMED_STOP){out.stopped=true;out.status="未確認が"+out.unconfirmed+"件のため自動追加だけ停止"}
  else if(out.candidates.some(c=>c.status==="要確認"))out.status="要確認あり";
- else if(out.candidates.length)out.status="おためし候補あり";
+ else if(out.candidates.length)out.status=out.overflow?"おためし"+out.candidates.length+"件表示（上限5件・残り"+out.overflow+"件は上限のため未表示）":"おためし候補あり";
  else out.status="候補なし";
  return out;
 }
 function dailyAuditAutoTrialHTML(){
  const a=dailyAuditAutoTrial(dailyAuditDiffLink(),[],null);
  return '<h3 class="h3">自動追加おためし（別枠）</h3>'
-  +'<p>候補 '+a.candidates.length+'件／上限超過 '+a.overflow+'件</p>'
+  +'<p>表示 '+a.candidates.length+'件（上限5件）／候補全体 '+(a.total!=null?a.total:a.candidates.length+a.overflow)+'件／上限のため未表示 '+a.overflow+'件'+(a.overflowPlaces&&a.overflowPlaces.length?'（'+esc(a.overflowPlaces.join("、"))+'）':'')+'</p><p class="muted">未表示は失敗ではありません。重要な候補（要確認・未確認）を先に表示します</p>'
   +'<p class="muted">正式へ自動昇格しません。件数・指紋・合否・公開可否には影響しません。型から選ぶだけで、コードは自動生成しません。1変更最大3件・1版最大5件です</p>';
 }
 function dailyAuditDiffEvaluate(items){
