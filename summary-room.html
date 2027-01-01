@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>要約プレビュー v1.93</title>
+<title>要約プレビュー v1.94</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100dvh;overflow:hidden}body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#f2f2f7;color:#111;font-size:17px;line-height:1.55}
 .wrap{max-width:720px;height:100dvh;margin:auto;padding:0 12px;display:flex;flex-direction:column}header{flex:0 0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0 7px;border-bottom:1px solid #d8d8de;background:#f2f2f7;z-index:2}
@@ -12,21 +12,25 @@ a.back{flex:0 0 auto;display:inline-block;padding:6px 12px;background:#e5e5ea;bo
 .people{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.person{padding:5px 12px;border-radius:999px;background:#e5e5ea;font-weight:700}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#0a84ff;color:#fff;font-weight:700;font-size:15px}
 .judge{background:#34c759}.empty{color:#555}
 @media(prefers-color-scheme:dark){.person{background:#2c2c2e}body{background:#000;color:#fff}.card{background:#1c1c1e}.latest{background:#2c2c2e}.conclusion{background:#102a43}.updated,.empty{color:#bbb}a.back{background:#2c2c2e}header{background:#000;border-color:#2c2c2e}.head-topic{color:#bbb}}
-</style><style>/* v1.93 state + actions */
+</style><style>/* v1.94 state + actions */
 .state{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:700;border:2px solid #c7c7cc;background:#ececf1;color:#444;margin:6px 0}
 .state.question{background:#fff3d6;color:#7a5200;border-color:#d9a441}
 .state.continue{background:#dff5ee;color:#0b5c46;border-color:#3aa88a}
 .state.conclusion{background:#e3efff;color:#084a8a;border-color:#5b9bd5}
 .conclusion.question{border-color:#d9a441;background:#fff8e6}
 .conclusion.continue{border-color:#3aa88a;background:#eefaf5}
+.conclusion.conclusion{border-color:#5b9bd5;background:#eef6ff}
+.conclusion.reject{border-color:#d98a8a;background:#fdf0f0}
+.state.reject{background:#fbe9e9;color:#7a2e2e;border-color:#d98a8a}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .actions button{font-size:16px;font-weight:700;border:0;border-radius:999px;padding:10px 18px;cursor:pointer}
-.act-adopt,.act-copy{background:#dbeafe;color:#084a8a}
-.act-hold{background:#fff3d6;color:#7a5200}
-.act-reject{background:#f3e2e2;color:#7a2e2e}
-@media(prefers-color-scheme:dark){.state{background:#2c2c2e;color:#ddd}.state.question{background:#4a3a12;color:#ffe1a1}.state.continue{background:#123c30;color:#b8f0dd}.state.conclusion{background:#12304f;color:#c7e2ff}.conclusion.question{background:#3a2f10}.conclusion.continue{background:#0f2f26}}
+.act-adopt,.act-copy,.act-hold,.act-reject{background:#f2f2f7;color:#555}
+.act-on-conclusion{background:#dbeafe;color:#084a8a}
+.act-on-hold{background:#fff3d6;color:#7a5200}
+.act-on-reject{background:#f3e2e2;color:#7a2e2e}
+@media(prefers-color-scheme:dark){.state{background:#2c2c2e;color:#ddd}.state.question{background:#4a3a12;color:#ffe1a1}.state.continue{background:#123c30;color:#b8f0dd}.state.conclusion{background:#12304f;color:#c7e2ff}.conclusion.question{background:#3a2f10}.conclusion.continue{background:#0f2f26}.conclusion.conclusion{background:#0f2a44}.conclusion.reject{background:#3a1515}.state.reject{background:#4a1717;color:#ffc7c7}.act-adopt,.act-copy,.act-hold,.act-reject{background:#2c2c2e;color:#bbb}.act-on-conclusion{background:#12304f;color:#c7e2ff}.act-on-hold{background:#4a3a12;color:#ffe1a1}.act-on-reject{background:#4a1717;color:#ffc7c7}}
 </style></head><body><div class="wrap">
-<header><a class="back" href="chat-room.html">‹ 戻る</a><div class="head-meta" aria-live="polite"><div class="head-room" id="headRoom">要約プレビュー v1.93</div><div class="head-topic" id="headTopic">今の議題：読み込み中…</div></div></header>
+<header><a class="back" href="chat-room.html">‹ 戻る</a><div class="head-meta" aria-live="polite"><div class="head-room" id="headRoom">要約プレビュー v1.94</div><div class="head-topic" id="headTopic">今の議題：読み込み中…</div></div></header>
 <main id="app"></main></div>
 <script>
 const ROOMS=['監査','CSS','会議室','雑談'];
@@ -57,16 +61,23 @@ function conclusionDecidedText(t){
  if(/決まって(い)?ない|未定です|未決定です/.test(d)&&d.length<40)return'';
  return d;
 }
+function supervisorVerdictOf(msg){
+ const t=String(text(msg)||'');
+ const explicit=String((msg&&(msg.supervisorJudgment||msg.verdict))||'');
+ if(/却下|見送り/.test(explicit))return'reject';
+ if(/保留/.test(explicit))return'question';
+ if(/結論|採用/.test(explicit))return'conclusion';
+ const marker=t.match(/監督判断\s*[：:]\s*(結論|保留|却下)/);
+ if(marker)return marker[1]==='結論'?'conclusion':marker[1]==='保留'?'question':'reject';
+ if(/監督判断\s*[：:]\s*却下|却下がいい|却下で|見送るべき|採用しない方がいい|やらない方がいい/.test(t))return'reject';
+ if(conclusionDecidedText(t))return'conclusion';
+ return'question';
+}
 function conclusionStateOf(msg){
- const t=text(msg);
  if(msg&&msg.judgment==='保留')return'question';
  if(msg&&msg.judgment==='採用')return'conclusion';
- if(msg&&msg.judgment==='却下')return'continue';
- const decided=conclusionDecidedText(t);
- const asking=/どう思いますか|次に聞きたい|どうしたい/.test(t);
- if(asking)return'question';
- if(decided)return'conclusion';
- return'continue';
+ if(msg&&msg.judgment==='却下')return'reject';
+ return supervisorVerdictOf(msg);
 }
 function render(){
   const logs=load();const app=document.getElementById('app');
@@ -74,7 +85,7 @@ function render(){
   if(!ROOMS.includes(room)){room=ROOMS.reduce((best,r)=>{const a=Array.isArray(logs[r])?logs[r]:[];const b=Array.isArray(logs[best])?logs[best]:[];return a.length&&(!b.length||String(a[a.length-1]?.time||'')>=String(b[b.length-1]?.time||''))?r:best},'監査')}
   const roomMsgs=Array.isArray(logs[room])?logs[room]:[];
   const topicMsg=[...roomMsgs].reverse().find(m=>m?.topicTitle);
-  document.getElementById('headRoom').textContent=room+'部屋 · 要約 v1.93';
+  document.getElementById('headRoom').textContent=room+'部屋 · 要約 v1.94';
   document.getElementById('headTopic').textContent='今の議題：'+(topicMsg?.topicTitle||'まだありません');
   document.getElementById('headTopic').title=topicMsg?.topicTitle||'';
   app.innerHTML=ROOMS.map(room=>{
@@ -88,18 +99,19 @@ function render(){
       let st='continue',stLabel='状態：議論継続中';
       if(c&&last===c){
         st=conclusionStateOf(c);
-        if(c.judgment==='保留')stLabel='状態：保留中・判断待ち';
+        if(c.judgment==='保留')stLabel='状態：保留・判断：保留';
         else if(c.judgment==='採用')stLabel='状態：結論あり・判断：採用';
-        else if(c.judgment==='却下')stLabel='状態：却下済み・議論継続中';
-        else if(st==='question')stLabel='状態：どうしたい？判断待ち';
+        else if(c.judgment==='却下')stLabel='状態：却下・判断：却下';
+        else if(st==='question')stLabel='状態：保留・判断待ち';
         else if(st==='conclusion')stLabel='状態：結論あり・判断待ち';
-        else stLabel='状態：まだ未定・議論継続中';
+        else if(st==='reject')stLabel='状態：却下・判断待ち';
+        else stLabel='状態：議論継続中';
       }
-      const cIdx=c?msgs.indexOf(c):-1;
+      const cIdx=c?msgs.indexOf(c):-1;const cst=c?conclusionStateOf(c):'';
       return `<div class="topic"><h3>${esc(t.title)}</h3>
       <div class="meta">参加 ${names(t.msgs).length}人・会話 ${t.msgs.length}件</div><div><span class="state ${st}">${esc(stLabel)}</span></div>${people(t.msgs)}
       <div class="latest"><b>直近：${esc(latest?.from||'名無し')}</b><br>${esc(text(latest)||'（本文なし）')}</div>
-      ${c?`<div class="conclusion ${st}"><span class="badge">${st==='conclusion'?'結論':'監督まとめ'}</span> <b>${esc(c.from||'監督')}</b>${c.judgment?` <span class="badge judge">判断：${esc(c.judgment)}</span>`:''}<br>${esc(text(c))}<div class="actions"><button class="act-adopt" data-judge="採用" data-room="${esc(room)}" data-idx="${cIdx}" data-key="${esc(msgKey(room,c,cIdx))}">採用</button><button class="act-hold" data-judge="保留" data-room="${esc(room)}" data-idx="${cIdx}" data-key="${esc(msgKey(room,c,cIdx))}">保留</button><button class="act-reject" data-judge="却下" data-room="${esc(room)}" data-idx="${cIdx}" data-key="${esc(msgKey(room,c,cIdx))}">却下</button><button class="act-copy" data-copy="1" data-room="${esc(room)}" data-idx="${cIdx}" data-key="${esc(msgKey(room,c,cIdx))}">結論をコピー</button></div></div>`:'<p class="empty">監督の結論はまだありません。</p>'}
+      ${c?`<div class="conclusion ${cst}"><span class="badge" style="background:${cst==='conclusion'?'#0a84ff':cst==='question'?'#b06000':cst==='reject'?'#c81e1e':'#666'};color:#fff">${cst==='conclusion'?'結論':cst==='question'?'保留':cst==='reject'?'却下':'監督まとめ'}</span> <b>${esc(c.from||'監督')}</b>${c.judgment?` <span class="badge judge">判断：${esc(c.judgment)}</span>`:''}<br>${esc(text(c))}<div class="actions"><button class="act-adopt${cst==='conclusion'?' act-on-conclusion':''}" data-judge="採用" data-room="${esc(room)}" data-idx="${cIdx}" data-key="${esc(msgKey(room,c,cIdx))}">採用</button><button class="act-hold${cst==='question'?' act-on-hold':''}" data-judge="保留" data-room="${esc(room)}" data-idx="${cIdx}" data-key="${esc(msgKey(room,c,cIdx))}">保留</button><button class="act-reject${cst==='reject'?' act-on-reject':''}" data-judge="却下" data-room="${esc(room)}" data-idx="${cIdx}" data-key="${esc(msgKey(room,c,cIdx))}">却下</button><button class="act-copy${cst==='conclusion'?' act-on-conclusion':''}" data-copy="1" data-room="${esc(room)}" data-idx="${cIdx}" data-key="${esc(msgKey(room,c,cIdx))}">結論をコピー</button></div></div>`:'<p class="empty">監督の結論はまだありません。</p>'}
       </div>`;
     }).join('');
     return `<section class="card"><h2>${esc(room)}</h2><div class="meta">部屋全体 参加 ${names(msgs).length}人・会話 ${msgs.length}件</div>${people(msgs)}${topics}</section>`;
