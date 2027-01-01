@@ -1370,7 +1370,7 @@ async function deleteAll(){const n=alive(data.transactions).length+alive(data.me
  if(!cfm("最終確認です。本当に削除してよいですか？\nこの操作は取り消せません。",()=>deleteAll()))return;
  const keep={display:data.display,notifyKey:data.notifyKey||"",linkKey:data.linkKey||""};try{if(!keep.notifyKey)keep.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||"";if(!keep.linkKey)keep.linkKey=localStorage.getItem(STORAGE_KEYS.linkKey)||""}catch(e){}
  /* 初期化で記録が消えても予約が残って届かないよう、先に全予約を消す */
- const _allIds=[...(data.schedules||[]).flatMap(x=>x.notifyIds||[]),...(data.waterNotifyIds||[]),...(data.dailyNotifyIds||[]),...(data.moneyNotifyIds||[])];
+ const _allIds=[...(data.schedules||[]).flatMap(x=>x.notifyIds||[]),...(data.waterNotifyIds||[]),...(data.dailyNotifyIds||[]),...(data.moneyNotifyIds||[]),...[...notifyKnownIds()]];
  if(keep.notifyKey&&_allIds.length){data.notifyKey=keep.notifyKey;await notifyQueued(()=>cancelNotifyIds(_allIds))}
  data=seed();if(keep.display)data.display=keep.display;if(keep.notifyKey)data.notifyKey=keep.notifyKey;if(keep.linkKey)data.linkKey=keep.linkKey;ensureFields();ui._emptyGuideOff=false;
  if(save()===false){render();return}
