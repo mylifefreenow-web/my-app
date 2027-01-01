@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>要約プレビュー v2.14</title>
+<title>要約プレビュー v2.15</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100dvh;overflow:hidden}body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#f2f2f7;color:#111;font-size:17px;line-height:1.55}
 .wrap{max-width:720px;height:100dvh;margin:auto;padding:0 12px;display:flex;flex-direction:column}header{flex:0 0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0 7px;border-bottom:1px solid #d8d8de;background:#f2f2f7;z-index:2}
@@ -12,7 +12,7 @@ a.back{flex:0 0 auto;display:inline-block;padding:6px 12px;background:#e5e5ea;bo
 .people{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.person{padding:5px 12px;border-radius:999px;background:#e5e5ea;font-weight:700}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#0a84ff;color:#fff;font-weight:700;font-size:15px}
 .judge{background:#34c759}.empty{color:#555}
 @media(prefers-color-scheme:dark){.person{background:#2c2c2e}body{background:#000;color:#fff}.card{background:#1c1c1e}.latest{background:#2c2c2e}.conclusion{background:#102a43}.updated,.empty{color:#bbb}a.back{background:#2c2c2e}header{background:#000;border-color:#2c2c2e}.head-topic{color:#bbb}}
-</style><style>/* v2.14 state + actions */
+</style><style>/* v2.15 state + actions */
 .state{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:700;border:2px solid #c7c7cc;background:#ececf1;color:#444;margin:6px 0}
 .state.question{background:#fff3d6;color:#7a5200;border-color:#d9a441}
 .state.continue{background:#dff5ee;color:#0b5c46;border-color:#3aa88a}
@@ -29,7 +29,7 @@ a.back{flex:0 0 auto;display:inline-block;padding:6px 12px;background:#e5e5ea;bo
 .act-on-hold{background:#fff3d6;color:#7a5200;border-color:#d9a441}
 .act-on-reject{background:#f3e2e2;color:#7a2e2e;border-color:#d98a8a}
 @media(prefers-color-scheme:dark){.state{background:#2c2c2e;color:#ddd}.state.question{background:#4a3a12;color:#ffe1a1}.state.continue{background:#123c30;color:#b8f0dd}.state.conclusion{background:#12304f;color:#c7e2ff}.conclusion.question{background:#3a2f10}.conclusion.continue{background:#0f2f26}.conclusion.conclusion{background:#0f2a44}.conclusion.reject{background:#3a1515}.state.reject{background:#4a1717;color:#ffc7c7}.act-adopt,.act-copy,.act-hold,.act-reject{background:#1c1c1e;color:#ddd;border:2px solid #636366}.act-on-conclusion{background:#12304f;color:#c7e2ff}.act-on-hold{background:#4a3a12;color:#ffe1a1}.act-on-reject{background:#4a1717;color:#ffc7c7}}
-</style><style>/* v2.14 problem fixes */
+</style><style>/* v2.15 problem fixes */
 .card,.topic,.latest,.conclusion{overflow-wrap:break-word!important;word-break:normal!important;line-break:strict;text-wrap:pretty}
 .nb,.person{white-space:nowrap;word-break:keep-all}
 .conclusion.question{border-color:#d9a441!important;background:#fff8e6!important}
@@ -37,7 +37,7 @@ a.back{flex:0 0 auto;display:inline-block;padding:6px 12px;background:#e5e5ea;bo
 .conclusion.conclusion{border-color:#5b9bd5!important;background:#eef6ff!important}
 @media(prefers-color-scheme:dark){.conclusion.question{background:#3a2f10!important}.conclusion.reject{background:#3a1515!important}.conclusion.conclusion{background:#0f2a44!important}}
 </style></head><body><div class="wrap">
-<header><a class="back" href="chat-room.html">‹ 戻る</a><div class="head-meta" aria-live="polite"><div class="head-room" id="headRoom">要約プレビュー v2.14</div><div class="head-topic" id="headTopic">今の議題：読み込み中…</div></div></header>
+<header><a class="back" href="chat-room.html">‹ 戻る</a><div class="head-meta" aria-live="polite"><div class="head-room" id="headRoom">要約プレビュー v2.15</div><div class="head-topic" id="headTopic">今の議題：読み込み中…</div></div></header>
 <main id="app"></main></div>
 <script>
 const ROOMS=['監査','CSS','会議室','雑談'];
@@ -115,7 +115,7 @@ function render(){
   if(!ROOMS.includes(room)){room=ROOMS.reduce((best,r)=>{const a=Array.isArray(logs[r])?logs[r]:[];const b=Array.isArray(logs[best])?logs[best]:[];return a.length&&(!b.length||String(a[a.length-1]?.time||'')>=String(b[b.length-1]?.time||''))?r:best},'監査')}
   const roomMsgs=Array.isArray(logs[room])?logs[room]:[];
   const topicMsg=[...roomMsgs].reverse().find(m=>m?.topicTitle);
-  document.getElementById('headRoom').textContent=room+'部屋 · 要約 v2.14';
+  document.getElementById('headRoom').textContent=room+'部屋 · 要約 v2.15';
   const _ct=/OK\s*\d+\/7/.test(String(topicMsg?.topicTitle||''))?'議題（旧ログ）':(topicMsg?.topicTitle||'まだありません');document.getElementById('headTopic').textContent='今の議題：'+_ct;
   document.getElementById('headTopic').title=topicMsg?.topicTitle||'';
   const _html=[room].map(room=>{
@@ -186,7 +186,7 @@ window.addEventListener('storage',e=>{if(!e.key||e.key==='chatRoomLogs'||e.key==
 setInterval(render,2000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 </script>
-<style>/* v2.14 stats / level / radar */
+<style>/* v2.15 stats / level / radar */
 #statsRow{flex-wrap:wrap}#statsBtn{flex:0 0 auto;height:36px;padding:0 12px;background:#e5e5ea;border:0;border-radius:999px;color:#0a84ff;font-weight:700;font-size:16px;cursor:pointer}
 #statsPanel{flex:0 0 auto;margin:6px 12px 2px;background:#fff;border-radius:16px;padding:12px 14px;max-height:48dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box}
 #statsPanel[hidden]{display:none!important}
@@ -208,7 +208,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()})
 #statsResetBtn{display:block;width:100%;margin:14px 0 2px;padding:12px;border-radius:14px;border:1px solid #e5b4b4;background:#fff;color:#c81e1e;font-size:16px;font-weight:700;cursor:pointer}
 @media(prefers-color-scheme:dark){#statsPanel{background:#1c1c1e;color:#fff}.stats-note,.stat-count{color:#bbb}.stats-group{color:#eee}.stat-row{border-bottom-color:#333}.stat-bar{background:#2c2c2e}.stats-radar{background:#2c2c2e}.stats-recent{color:#ddd}}
 </style>
-<script>/* v2.14 成績・レベル・レーダー（全部屋共通・端末内保存） */
+<script>/* v2.15 成績・レベル・レーダー（全部屋共通・端末内保存） */
 (function(){
 "use strict";
 var KEY='chatRoomStatsV1';
@@ -228,7 +228,7 @@ var SEED={
  'ひかり':[58,58,63,48,62],'あおい':[55,52,68,52,63],'りこ':[48,58,63,72,53],
  'れい':[42,62,72,62,48],'ゆい':[62,68,52,58,58],'そら':[58,72,63,58,82]};
 var AXES=['積極性','協調性','専門性','質問力','提案・まとめ'];
-function blank(){return{attendance:0,adopted:0,questions:0,replies:0,interjections:0,conclusions:0}}
+function blank(){return{attendance:0,adopted:0,questions:0,replies:0,interjections:0,conclusions:0,opposition:0,change:0,adoptedPoints:0}}
 function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.members){if(!Array.isArray(s.seen))s.seen=[];if(!Array.isArray(s.recent))s.recent=[];if(!s.team)s.team={conclusions:0,adoptedTotal:0};if(!Array.isArray(s.baseline))s.baseline=[];if(!Array.isArray(s.seenFp))s.seenFp=[];if(!s.resetAt)s.resetAt=0;return s}}catch(e){}
  return{v:2,members:{},seen:[],recent:[],team:{conclusions:0,adoptedTotal:0},resetAt:0,baseline:[],seenFp:[]}}
 function hashFp(x){var h1=5381,h2=52711;for(var i=0;i<x.length;i++){var c=x.charCodeAt(i);h1=((h1<<5)+h1+c)>>>0;h2=((h2<<5)+h2+c)>>>0}return 'h'+h1.toString(36)+'-'+h2.toString(36)}
@@ -252,7 +252,7 @@ function resetStats(){
  try{alert('成績をリセットしました。全員、採用0／出勤0からです')}catch(e){}
  return true}
 function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
-function member(s,name){if(!s.members[name])s.members[name]=blank();return s.members[name]}
+function member(s,name){if(!s.members[name])s.members[name]=blank();var m=s.members[name];if(typeof m.adoptedPoints!=='number')m.adoptedPoints=Math.min((m.adopted||0)*2,20);['attendance','adopted','questions','replies','interjections','conclusions','opposition','change','adoptedPoints'].forEach(function(k){if(typeof m[k]!=='number'||isNaN(m[k]))m[k]=0});return m}
 function normName(n){n=String(n||'').trim();if(n==='Gemini')n='こころ';return n}
 function knownNames(s){var out=MEMBERS.map(function(m){return m.name});
  Object.keys(s.members).forEach(function(n){if(out.indexOf(n)<0)out.push(n)});return out}
@@ -289,11 +289,18 @@ function record(msg,room){
    else if(msg.kind==='返し')me.replies++;
    else if(msg.kind==='割り込み')me.interjections++;
    if(msg.conclusion)me.conclusions++;
+   var diffText=Array.isArray(msg.diff)?msg.diff.join(' '):String(msg.diff||'');
+   var dup=/既出と同じ意見|新しい視点なし/.test(diffText)||/新しい視点なし/.test(text);
+   if(!dup){
+     if(/反対\s*[：:]/.test(text)||msg.kind==='割り込み'||/ちょっとまった|これだけは言わせて/.test(text))me.opposition++;
+     var chg=text.match(/前回と違う点\s*[：:]\s*([^。\n／]*)/)||text.match(/前回からの変化\s*[：:]\s*([^。\n／]*)/);
+     if(chg&&chg[1].trim()&&!/^(なし|変化なし|特になし|ない|ありません|新しい視点なし)/.test(chg[1].trim()))me.change++;
+   }
  }
  if(msg.conclusion&&spoke){
    var adopted=parseAdopted(msg,s);
    if(adopted.length){
-     adopted.forEach(function(n){member(s,n).adopted++;s.team.adoptedTotal++});
+     adopted.forEach(function(n){var am=member(s,n);am.adopted++;am.adoptedPoints+=12/Math.max(1,adopted.length);s.team.adoptedTotal++});
      s.recent.unshift({sup:from,names:adopted,room:room||'',topic:String(msg.topicTitle||'').slice(0,40),at:Date.now()});
      s.recent=s.recent.slice(0,12);
    }
@@ -313,32 +320,31 @@ function seedFromLogs(){
   Object.keys(all).forEach(function(room){(all[room]||[]).forEach(function(m){record(m,room)})});
  }catch(e){}
 }
-function points(m){return m.adopted*12+m.questions*3+m.replies*3+m.interjections*5+m.conclusions*8+m.attendance}
+/* 厳しい採点：出勤・質問・返し・結論だけでは上がらない。反対・変化と、人数で割った採用だけが効く。旧データの採用は1回2点まで */
+function points(m){var ap=(m.adoptedPoints>0)?m.adoptedPoints:Math.min(m.adopted*2,20);return (m.opposition||0)*6+(m.change||0)*6+ap}
 function calc(s,name){
  var m=s.members[name]||blank();
  var names=knownNames(s);
  var teamAvg=names.reduce(function(a,n){return a+points(s.members[n]||blank())},0)/Math.max(1,names.length);
  var rate=m.attendance?m.adopted/m.attendance:0;
- /* 公平さ：採用率は出勤数で割る。チーム平均の25%を全員に上乗せして、落ちこぼれを作らず全体で引き上げる。新メンバーも最初からチーム分をもらえる */
- var eff=points(m)+rate*30+teamAvg*0.25;
- var lv=Math.min(99,1+Math.floor(Math.sqrt(eff/20)));
- var cur=Math.pow(lv-1,2)*20,next=Math.pow(lv,2)*20;
+ /* 採用率は表示の公平さ用。レベルには出勤・採用率・チーム平均を上乗せしない */
+ var eff=points(m);
+ var lv=Math.min(99,1+Math.floor(Math.sqrt(eff/60)));
+ var cur=Math.pow(lv-1,2)*60,next=Math.pow(lv,2)*60;
  var prog=next>cur?Math.max(0,Math.min(100,(eff-cur)/(next-cur)*100)):100;
  return{m:m,rate:rate,eff:eff,level:lv,progress:prog,teamAvg:teamAvg};
 }
 function radar(s,name){
  var m=s.members[name]||blank();
  var seed=SEED[name]||[50,55,55,50,55];
- var att=Math.max(1,m.attendance);
- var teamLift=Math.min(12,calc(s,name).teamAvg*0.05);
  var v=[
-  seed[0]+Math.min(25,m.attendance*1.2)+m.interjections*4,
-  seed[1]+Math.min(20,m.replies*4)+Math.min(10,m.adopted*2),
-  seed[2]+Math.min(25,(m.attendance?m.adopted/att:0)*40)+Math.min(10,m.conclusions*2),
-  seed[3]+Math.min(30,(m.questions/att)*45),
-  seed[4]+Math.min(25,m.adopted*4)+Math.min(15,m.conclusions*3)
+  seed[0]+Math.min(25,(m.opposition||0)*4),
+  seed[1]+Math.min(20,(m.change||0)*3),
+  seed[2]+Math.min(25,(m.opposition||0)*2+(m.change||0)*2),
+  seed[3]+Math.min(30,(m.opposition||0)*3),
+  seed[4]+Math.min(25,(m.change||0)*4)
  ];
- return v.map(function(x){return Math.max(5,Math.min(100,Math.round(x+teamLift)))});
+ return v.map(function(x){return Math.max(5,Math.min(100,Math.round(x)))});
 }
 function teamRadar(s){var names=knownNames(s);var sum=[0,0,0,0,0];
  names.forEach(function(n){radar(s,n).forEach(function(v,i){sum[i]+=v})});
@@ -361,13 +367,13 @@ function esc2(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){retur
 function panelHTML(){
  var s=load();
  var names=knownNames(s);
- var teamLv=Math.min(99,1+Math.floor(Math.sqrt((names.reduce(function(a,n){return a+calc(s,n).eff},0)/Math.max(1,names.length))/20)));
+ var teamLv=Math.min(99,1+Math.floor(Math.sqrt((names.reduce(function(a,n){return a+calc(s,n).eff},0)/Math.max(1,names.length))/60)));
  var selName=selected&&names.indexOf(selected)>=0?selected:'';
  var vals=selName?radar(s,selName):teamRadar(s);
  var selCalc=selName?calc(s,selName):null;
  var h='<h2>成績・レベル</h2>';
- h+='<div class="stats-team">チーム Lv'+teamLv+'（みんなで引き上げ中）</div>';
- h+='<div class="stats-note">採用率は「採用回数 ÷ 出勤数」で公平に見ます（Gemini／Groqの出勤差で不利になりません）。レベルはチーム平均も上乗せされるので、誰かだけ置いていかれません。名前を押すと性格レーダーが出ます。</div>';
+ h+='<div class="stats-team">チーム Lv'+teamLv+'</div>';
+ h+='<div class="stats-note">採用率は「採用回数 ÷ 出勤数」で公平に見ます（Gemini／Groqの出勤差で不利になりません）。レベルは厳しめです。出勤・質問・返し・結論だけでは上がらず、反対・変化を出した時と、採用された時（採用人数で割ります）だけ上がります。監督も結論だけでは上がりません。名前を押すと性格レーダーが出ます。</div>';
  h+='<div class="stats-radar">'+radarSVG(vals,selName||'チーム平均')+'<div class="stats-axes"><b>'+esc2(selName?selName+' Lv'+selCalc.level:'チーム平均')+'</b><br>'+
    AXES.map(function(a,i){return a+' '+vals[i]}).join('・')+
    (selName?'<br>採用 '+selCalc.m.adopted+'回／出勤 '+selCalc.m.attendance+'回（採用率 '+Math.round(selCalc.rate*100)+'%）':'<br>名前を押すと、その子のレーダーになります')+'</div></div>';
@@ -382,7 +388,7 @@ function panelHTML(){
        '<span class="stat-name">'+esc2(mem.name)+'<small>'+esc2(mem.role)+'</small></span>'+
        '<span class="stat-bar"><i style="width:'+c.progress.toFixed(0)+'%"></i></span>'+
        '<span class="stat-lv">Lv'+c.level+'</span>'+
-       '<span class="stat-count">採用 '+c.m.adopted+'／出勤 '+c.m.attendance+'（'+Math.round(c.rate*100)+'%）・次まで '+Math.round(c.progress)+'%</span></button>';
+       '<span class="stat-count">採用 '+c.m.adopted+'／出勤 '+c.m.attendance+'（'+Math.round(c.rate*100)+'%）・反対 '+(c.m.opposition||0)+'・変化 '+(c.m.change||0)+'・次まで '+Math.round(c.progress)+'%</span></button>';
    });
  });
  if(s.recent&&s.recent.length){
