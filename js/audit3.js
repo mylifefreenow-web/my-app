@@ -19,6 +19,29 @@ function dailyAuditJudge(items){
  if(notRun>0||unconfirmed>0)return "未完了";
  return "PASS";
 }
+function dailyAuditLevelCounts(levels){
+ const list=Array.isArray(levels)?levels:[];
+ return {
+  urgent:list.filter(x=>x.lv>=5).length,
+  later:list.filter(x=>x.lv===4||x.lv===3).length,
+  reference:list.filter(x=>x.lv<=2).length,
+  total:list.length
+ };
+}
+function dailyAuditDisplayVerdict(entry){
+ /* 検査判定（verdict）自体は緩めない。公開可で参考/後回しだけのFAILは、
+    大問題に見えない表示名を別に付け、FAIL件数・詳細はそのまま残す。 */
+ if(!entry)return "未完了";
+ if(entry.gate==="公開停止")return "公開停止（FAIL）";
+ if(entry.verdict!=="FAIL")return entry.verdict;
+ const c=entry.levelCounts||{urgent:0,later:0,reference:0,total:0};
+ const failIds=(entry.items||[]).filter(x=>x.status==="fail").map(x=>x.id);
+ const onlyMechStatic=failIds.length>0&&failIds.every(id=>id==="full.mech"||id==="full.static");
+ if(entry.kind==="full"&&entry.gate==="公開可"&&onlyMechStatic&&c.total>0&&c.urgent===0&&c.later===0&&c.reference>0)return "公開可・参考あり";
+ if(entry.kind==="full"&&entry.gate==="公開可"&&onlyMechStatic&&c.total>0&&c.urgent===0&&c.later>0)return "公開可・後回しあり";
+ if(c.urgent>0)return "FAIL（今すぐ直すあり）";
+ return "FAIL";
+}
 function dailyAuditCounts(entry){
  const items=entry.items||[];
  return {
@@ -43,6 +66,7 @@ function dailyAuditRecord(entry){
   fingerprint:/^[0-9a-f]+-\d+$/.test(String(entry.fingerprint||""))?String(entry.fingerprint):dailyAuditSafeText(entry.fingerprint||auditCriteriaFingerprint()),
   verdict:["PASS","FAIL","未完了","中断"].includes(entry.verdict)?entry.verdict:"未完了",
   gate:dailyAuditSafeText(entry.gate||"対象外"),
+  levelCounts:entry.levelCounts?{urgent:+entry.levelCounts.urgent||0,later:+entry.levelCounts.later||0,reference:+entry.levelCounts.reference||0,total:+entry.levelCounts.total||0}:{urgent:0,later:0,reference:0,total:0},
   storageInvariant:entry.storageInvariant===true?true:(entry.storageInvariant===false?false:null),
   items:(entry.items||[]).map(x=>({
    id:dailyAuditSafeText(x.id),name:dailyAuditSafeText(x.name),
@@ -77,8 +101,10 @@ function dailyAuditMarkdown(entry){
   "- 取得版："+entry.fetchedVersion,
   "- SHA256："+entry.sha,
   "- 指紋："+entry.fingerprint+"（想定 "+AUDIT_CRITERIA_FINGERPRINT_EXPECTED+"）",
-  "- 全体判定："+entry.verdict,
+  "- 全体判定："+dailyAuditDisplayVerdict(entry),
+  "- 検査判定："+entry.verdict,
   "- 公開前ゲート："+entry.gate,
+  "- レベル内訳：今すぐ"+((entry.levelCounts||{}).urgent||0)+"件／後回し"+((entry.levelCounts||{}).later||0)+"件／参考"+((entry.levelCounts||{}).reference||0)+"件",
   "- 本物データ不変："+(entry.storageInvariant===true?"一致":(entry.storageInvariant===false?"不一致":"未確認")),
   "- 実機確認：未確認",
   "- 対象："+c.target+"件","- 実行："+c.executed+"件","- PASS："+c.pass+"件",
@@ -113,7 +139,7 @@ function dailyAuditResultHTML(){
  if(!e)return '<p class="muted">日々の監査はまだ実行していません（未実施）。履歴はメモリ内直近20件までで、再読み込み・終了で消えます</p>';
  const c=dailyAuditCounts(e);
  let h='<h3 class="h3">直近の日々の監査</h3>'
-  +'<p>'+esc(e.kindLabel)+'：<b>'+esc(e.verdict)+'</b>／'+esc(e.at)+'／'+esc(e.version)+'</p>'
+  +'<p>'+esc(e.kindLabel)+'：<b>'+esc(dailyAuditDisplayVerdict(e))+'</b>（検査判定 '+esc(e.verdict)+'）／'+esc(e.at)+'／'+esc(e.version)+'</p>'
   +'<p>対象'+c.target+'件／実行'+c.executed+'件／PASS'+c.pass+'件／FAIL'+c.fail+'件／未実施'+c.notRun+'件／未確認'+c.unconfirmed+'件／対象外'+c.excluded+'件</p>'
   +'<p class="muted">指紋 '+esc(e.fingerprint)+'／本物データ不変 '+(e.storageInvariant===true?"一致":(e.storageInvariant===false?"不一致":"未確認"))+'／実機確認 未確認</p>';
  const fails=e.items.filter(x=>x.status==="fail");
@@ -129,13 +155,13 @@ function dailyAuditHistoryHTML(){
  if(!__dailyAuditHistory.length)return h+'<p class="muted">まだ履歴がありません（未実施）</p>';
  h+=__dailyAuditHistory.map((e,i)=>{
   const c=dailyAuditCounts(e);
-  let s='<p class="audit-line '+(e.verdict==="FAIL"?"fail":(e.verdict==="PASS"?"pass":"warn"))+'">'
-   +esc(e.at)+'／'+esc(e.kindLabel)+'／<b>'+esc(e.verdict)+'</b>／'+esc(e.version)
+  let s='<p class="audit-line '+(dailyAuditDisplayVerdict(e).startsWith("公開可・")?"warn":(e.verdict==="FAIL"?"fail":(e.verdict==="PASS"?"pass":"warn")))+'">'
+   +esc(e.at)+'／'+esc(e.kindLabel)+'／<b>'+esc(dailyAuditDisplayVerdict(e))+'</b>（検査判定 '+esc(e.verdict)+'）／'+esc(e.version)
    +'<br><small>対象'+c.target+'・実行'+c.executed+'・PASS'+c.pass+'・FAIL'+c.fail+'・未実施'+c.notRun+'・未確認'+c.unconfirmed+'・対象外'+c.excluded+'／実機確認 未確認</small></p>'
    +'<button type="button" class="btn full u-mt8" onclick="dailyAuditExportConfirm('+i+')">書き出しを確認する</button>';
   if(ui._dailyExportConfirm===i){
    s+='<div class="card"><h3 class="h3">書き出し確認</h3>'
-    +'<p>版：'+esc(e.version)+'／日時：'+esc(e.at)+'／判定：'+esc(e.verdict)+'</p>'
+    +'<p>版：'+esc(e.version)+'／日時：'+esc(e.at)+'／判定：'+esc(dailyAuditDisplayVerdict(e))+'（検査判定 '+esc(e.verdict)+'）</p>'
     +'<p>件数：対象'+c.target+'・実行'+c.executed+'・PASS'+c.pass+'・FAIL'+c.fail+'・未実施'+c.notRun+'・未確認'+c.unconfirmed+'・対象外'+c.excluded+'</p>'
     +'<p>含まれる詳細：概要、FAIL詳細、未確認事項、対象/実行/対象外の検査ID。PASS全件の細かいログは省きます</p>'
     +'<p class="muted">鍵・パスワード・個人情報はホワイトリスト方式で除外します。ファイル名：'+esc(dailyAuditFileName(e))+'</p>'
@@ -313,12 +339,13 @@ async function dailyAuditRunFull(){
  items.push({id:"foundation.storage-invariant",name:"保存領域不変判定",status:seedLocal===true?"pass":(seedLocal===false?"fail":"unconfirmed"),reason:seedLocal===true?"本体保存領域は開始時と一致":(seedLocal===false?"本体保存領域が開始時と不一致":"未確認")});
  items.push({id:"foundation.idb-invariant",name:"IndexedDB不変判定",status:seedIdb===true?"pass":(seedIdb===false?"fail":"unconfirmed"),reason:seedIdb===true?"IndexedDBは開始時と一致":(seedIdb===false?"IndexedDBが開始時と不一致":"読取不可のため未確認")});
  let verdict=dailyAuditJudge(items);
+ const levelCounts=dailyAuditLevelCounts(typeof ui!=="undefined"?ui.auditLevels:[]);
  if(gate&&gate.verdict==="公開停止")verdict="FAIL";
  else if(verdict==="PASS"&&gate&&gate.verdict!=="公開可")verdict="未完了";
  dailyAuditReplaceFirst({
   kind:"full",at:startedAt.toLocaleString("ja-JP"),atIso:startedAt.toISOString(),version:APP_VERSION,
   fetchedVersion:ev?(ev.fetchedVersion||"不明"):"不明",sha:ev?(ev.sha||"未確認"):"未確認",
-  fingerprint:fp,verdict:verdict,gate:gate?gate.verdict:"未確認",
+  fingerprint:fp,verdict:verdict,gate:gate?gate.verdict:"未確認",levelCounts:levelCounts,
   storageInvariant:seedLocal===true&&seedIdb!==false?true:(seedLocal===false||seedIdb===false?false:null),
   items:items,excluded:[{id:"daily.diff",reason:"差分判定は保留のため未実施"}],
   unverified:ev&&Array.isArray(ev.unverified)?ev.unverified:["実機の見た目・タップ感"]
