@@ -210,7 +210,7 @@ const DIFF_LINK_MAP={
  "運動":[{place:"ホーム運動",reason:"今日の運動を表示しています",priority:"高"},{place:"体重・健康",reason:"運動と体重の記録が並びます",priority:"中"},{place:"運動通知",reason:"運動時刻の通知と関係します",priority:"中"}],
  "連絡帳":[{place:"メモ帳",reason:"連絡帳と同仕様の画面です",priority:"高"},{place:"予定",reason:"予定から連絡先詳細を開きます",priority:"高"},{place:"連絡帳通知",reason:"連絡帳の通知と関係します",priority:"中"}],
  "ホーム":[{place:"予定",reason:"NOWカードに予定を表示します",priority:"高"},{place:"お金",reason:"残高を表示します",priority:"高"},{place:"食事",reason:"今日の食事を表示します",priority:"中"},{place:"運動",reason:"今日の運動を表示します",priority:"中"}],
- "通知":[{place:"予定通知",reason:"予定の通知を予約します",priority:"高"},{place:"設定",reason:"通知のON/OFF設定があります",priority:"高"},{place:"食事通知",reason:"食事の通知を予約します",priority:"中"}],
+ "通知":[{place:"予定通知",reason:"予定の通知を予約します",priority:"高"},{place:"設定",reason:"通知のON/OFF設定があります",priority:"高"},{place:"食事通知",reason:"食事の通知を予約します",priority:"中"},{place:"鍵保持",reason:"通知の鍵を保持します",priority:"高"},{place:"予定",reason:"予定時刻を読み取ります",priority:"高"},{place:"お金",reason:"引き落とし前日の通知と関係します",priority:"中"}],
  "設定":[{place:"通知",reason:"通知設定を持っています",priority:"高"},{place:"ホーム",reason:"表示やドックの設定が反映されます",priority:"高"},{place:"バックアップ",reason:"保存・復元の入口があります",priority:"高"},{place:"監査室",reason:"監査・自動修復の設定があります",priority:"中"}],
  "プロフィール":[{place:"予定",reason:"共通ヘッダー・日付表示を共有しています",priority:"高"},{place:"ホーム",reason:"共通ヘッダーを共有しています",priority:"中"},{place:"設定",reason:"表示設定の影響を受けます",priority:"中"}],
  "予算":[{place:"お金",reason:"家計簿の金額を集計しています",priority:"高"},{place:"ホーム残高",reason:"残高表示と関係します",priority:"中"}],
@@ -233,8 +233,8 @@ const DIFF_LINK_MAP={
  "js/input.js":[{place:"全画面",reason:"入力部品を担当しています",priority:"高"},{place:"テンキー",reason:"金額テンキーを担当しています",priority:"高"},{place:"入力欄",reason:"入力欄の挙動を担当しています",priority:"高"}],
  "js/boot.js":[{place:"全画面",reason:"起動処理を担当しています",priority:"高"}],
  "js/trend.js":[{place:"体重・健康",reason:"推移表示を担当しています",priority:"中"}],
- "js/weather.js":[{place:"ホーム",reason:"天気表示と関係します",priority:"低"}],
- "js/images.js":[{place:"メモ帳",reason:"メモ画像と関係します",priority:"中"}],
+ "js/weather.js":[{place:"天気",reason:"天気表示を担当しています",priority:"中"},{place:"ホーム",reason:"天気表示と関係します",priority:"低"}],
+ "js/images.js":[{place:"画像読み取り",reason:"画像の読み取りを担当しています",priority:"高"},{place:"メモ帳",reason:"メモ画像と関係します",priority:"中"},{place:"お金",reason:"スクリーンショット読み取り候補が家計簿へ入ります",priority:"高"}],
  "js/audit2.js":[{place:"監査室",reason:"フル監査を担当しています",priority:"高"},{place:"機械チェック",reason:"画面検査を実行します",priority:"高"}],
  "保存":[{place:"IndexedDB",reason:"本体データの保存先です",priority:"高"},{place:"localStorage",reason:"控えと設定の保存先です",priority:"高"},{place:"バックアップ",reason:"保存データを書き出します",priority:"高"},{place:"復元",reason:"保存データを読み戻します",priority:"高"},{place:"家計簿",reason:"金額記録の保存と残高に影響します",priority:"高"},{place:"全画面",reason:"全記録の保存に影響します",priority:"高"}],
  "IndexedDB":[{place:"保存",reason:"本体データの読み書きを担当します",priority:"高"},{place:"バックアップ",reason:"書き出し元データです",priority:"高"},{place:"復元",reason:"復元先データです",priority:"高"},{place:"家計簿",reason:"家計簿記録の保存先です",priority:"高"},{place:"初期化",reason:"初期化で消える範囲に影響します",priority:"高"}],
@@ -244,6 +244,11 @@ const DIFF_LINK_MAP={
  "初期化":[{place:"鍵保持",reason:"鍵は初期化でも消えない約束です",priority:"高"},{place:"バックアップ",reason:"初期化前に保存する動線があります",priority:"高"},{place:"復元",reason:"初期化後に戻す動線があります",priority:"高"},{place:"ホーム",reason:"初期表示とドックに影響します",priority:"中"}],
  "鍵保持":[{place:"通知",reason:"通知の鍵を使います",priority:"高"},{place:"買い物メモ連携",reason:"連携の鍵を使います",priority:"高"},{place:"初期化",reason:"初期化でも消えない必要があります",priority:"高"},{place:"バックアップ",reason:"鍵を書き出さない必要があります",priority:"高"}],
  "家計簿":[{place:"お金",reason:"家計簿画面そのものです",priority:"高"},{place:"予算",reason:"金額を集計しています",priority:"高"},{place:"ホーム残高",reason:"残高を表示しています",priority:"高"},{place:"バックアップ",reason:"金額記録を含みます",priority:"高"}],
+ "買い物メモ連携":[{place:"お金",reason:"取り込んだ購入が家計簿へ入ります",priority:"高"},{place:"家計簿",reason:"残高と記録件数に影響します",priority:"高"},{place:"ホーム残高",reason:"共有残高を表示します",priority:"高"},{place:"鍵保持",reason:"連携の鍵を保持します",priority:"高"},{place:"予算",reason:"購入額の集計に影響します",priority:"中"}],
+ "天気":[{place:"ホーム",reason:"天気を表示しています",priority:"中"},{place:"予定",reason:"予定日の天気表示と関係する場合があります",priority:"低"}],
+ "画像読み取り":[{place:"お金",reason:"読み取り候補を確認して家計簿へ登録します",priority:"高"},{place:"家計簿",reason:"金額・口座・日付の候補が記録になります",priority:"高"},{place:"メモ帳",reason:"メモ画像の表示と関係します",priority:"中"},{place:"保存",reason:"元画像を保存しない約束に影響します",priority:"高"}],
+ "CSV":[{place:"お金",reason:"CSV照合の候補が家計簿と比べられます",priority:"高"},{place:"家計簿",reason:"金額・日付の照合に影響します",priority:"高"},{place:"保存",reason:"CSV内容を保存しない約束に影響します",priority:"高"},{place:"バックアップ",reason:"書き出し形式と混同しない必要があります",priority:"中"}],
+ "外部連携":[{place:"買い物メモ連携",reason:"外部アプリとの受け渡しです",priority:"高"},{place:"通知",reason:"外部通知サービスを使います",priority:"高"},{place:"天気",reason:"外部の天気情報を読みます",priority:"中"},{place:"画像読み取り",reason:"外部画像の読み取りと関係します",priority:"中"},{place:"CSV",reason:"外部ファイルの照合と関係します",priority:"中"},{place:"鍵保持",reason:"連携の鍵を保持します",priority:"高"}],
 };
 const DIFF_LINK_CHECKS={
  "プロフィール":["full.mech"],"ホーム NOWカード":["full.mech","foundation.startup"],"予定通知":["full.mech"],"連絡先詳細":["contacts.focus.no-false-complete","contacts.focus.category-kept","full.mech"],
@@ -254,7 +259,8 @@ const DIFF_LINK_CHECKS={
  "運動":["full.mech"],"ホーム運動":["full.mech","foundation.startup"],"運動通知":["full.mech"],
  "予定":["full.mech"],"連絡帳通知":["full.mech"],"通知":["full.mech"],"お金":["full.money"],
  "プロフィール":["full.mech"],"返済":["full.mech"],"貯金":["full.mech"],
- "共通ボタン":["full.mech","full.static"],"共通ヘッダー":["full.mech","full.static"],"シート":["full.mech"],"テンキー":["full.mech","full.money"],"浮遊ボタン":["full.mech"],"タブ":["full.mech"],"カード・タイル":["full.mech","full.static"],"入力欄":["full.mech"],"夜モード":["full.mech"],"文字サイズ":["full.mech","full.static"]
+ "共通ボタン":["full.mech","full.static"],"共通ヘッダー":["full.mech","full.static"],"シート":["full.mech"],"テンキー":["full.mech","full.money"],"浮遊ボタン":["full.mech"],"タブ":["full.mech"],"カード・タイル":["full.mech","full.static"],"入力欄":["full.mech"],"夜モード":["full.mech"],"文字サイズ":["full.mech","full.static"],
+ "天気":["full.mech"],"画像読み取り":["full.mech","full.money"],"CSV":["full.money"],"外部連携":["full.mech"],"鍵保持":["foundation.storage-invariant"],"保存":["foundation.storage-invariant","foundation.idb-invariant"],"IndexedDB":["foundation.idb-invariant"],"localStorage":["foundation.storage-invariant"],"復元":["data.focus.stash-and-restore","regression."],"初期化":["foundation.storage-invariant","foundation.idb-invariant"]
 };
 function dailyAuditDiffEvaluate(items){
  const d=dailyAuditDiffLink();const list=items||[];
