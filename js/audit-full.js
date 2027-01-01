@@ -720,7 +720,7 @@ function auditStaticCheck(text){
   fails.push("メモ帳 フォルダ作成シート（folderCreateSheetHTML）が見つからない");
  const __fp=auditCriteriaFingerprint();
  if(__fp!==AUDIT_CRITERIA_FINGERPRINT_EXPECTED)fails.push("監査基準が想定と違う: 指紋 "+__fp+"（想定 "+AUDIT_CRITERIA_FINGERPRINT_EXPECTED+"）。基準を変えた場合は理由と前後値の明記と想定指紋の更新が必要");
- return {at:new Date().toLocaleString("ja-JP"),fails:fails,warnings:warnings,references:references,undef:undef,goMissing:goMissing,goDynamic:goDynamic,viewKeys:viewKeys,onclickCount:onclickCount,callKinds:callNames.size,dupStatic:dupStatic,dupDynamic:dupDynamic,dupExcepted:dupExcepted,lint:lint,baseline:Object.assign({},AUDIT_LINT_BASELINE),cssCleanup:cssCleanup};
+ return {at:auditDateLabel(new Date()),fails:fails,warnings:warnings,references:references,undef:undef,goMissing:goMissing,goDynamic:goDynamic,viewKeys:viewKeys,onclickCount:onclickCount,callKinds:callNames.size,dupStatic:dupStatic,dupDynamic:dupDynamic,dupExcepted:dupExcepted,lint:lint,baseline:Object.assign({},AUDIT_LINT_BASELINE),cssCleanup:cssCleanup};
 }
 function auditStaticSummaryText(s){
  return ["onclick "+s.onclickCount+"件・呼び出し先"+s.callKinds+"種 未定義"+s.undef.length+"件",
@@ -764,17 +764,19 @@ function auditGateJudge(parts){
  if(parts.startupOk===false)stop.push("起動不可: "+(parts.startupReason||"画面が表示されていない"));
  if(parts.fetchError)stop.push("起動確認不可: 本体取得失敗 "+parts.fetchError);
  if(parts.mech){
-  const __tap=parts.mech.fails.filter(f=>f.includes("タップ判定")||f.includes("重なり"));if(__tap.length)stop.push("主要導線の押下不能・重なりFAIL "+__tap.length+"件: "+__tap.slice(0,5).join(" / "));if(parts.mech.fails.length)warn.push("機械チェックFAIL "+parts.mech.fails.length+"件（公開停止条件ではない）: "+parts.mech.fails.slice(0,5).join(" / ")+(parts.mech.fails.length>5?" ほか"+(parts.mech.fails.length-5)+"件":""));
+  const __tap=parts.mech.fails.filter(f=>f.includes("タップ判定")||f.includes("重なり"));if(__tap.length)stop.push("主要導線の押下不能・重なりFAIL "+__tap.length+"件: "+__tap.slice(0,5).join(" / "));if(parts.mech.fails.length)warn.push("機械チェックFAIL "+parts.mech.fails.length+"件（FAILが残る間は公開停止。参考・後回し分類でも公開可にしない）: "+parts.mech.fails.slice(0,5).join(" / ")+(parts.mech.fails.length>5?" ほか"+(parts.mech.fails.length-5)+"件":""));
  }else warn.push("機械チェック: 未実行");
  if(parts.staticCheck){
-  if(parts.staticCheck.fails.length)warn.push("静的検査FAIL "+parts.staticCheck.fails.length+"件（公開停止条件ではない）: "+parts.staticCheck.fails.join(" / "));
+  if(parts.staticCheck.fails.length)warn.push("静的検査FAIL "+parts.staticCheck.fails.length+"件（FAILが残る間は公開停止。参考・後回し分類でも公開可にしない）: "+parts.staticCheck.fails.join(" / "));
   for(const w of (parts.staticCheck.warnings||[]))warn.push("静的検査警告: "+w);
  }else warn.push("静的検査: 未実行");
  const __cnt=(label,res,min)=>{if(res&&(res.pass+res.fail)<min)warn.push("検査件数が基準より少ない: "+label+" "+(res.pass+res.fail)+"件（基準"+min+"件）。検査を減らしていないか確認")};
  __cnt("実動作（お金）",parts.money,AUDIT_CRITERIA.counts.money);__cnt("実動作（その他）",parts.real,AUDIT_CRITERIA.counts.real);__cnt("流れ・保管庫監査",parts.flow,AUDIT_CRITERIA.counts.flow);__cnt("現実パターン監査",parts.real200,AUDIT_CRITERIA.counts.realPatterns);__cnt("重点検査",parts.focus,AUDIT_CRITERIA.counts.focus);
  if(parts.mech&&parts.mech.uniq<AUDIT_CRITERIA.counts.mechScreens)warn.push("検査件数が基準より少ない: 機械チェック "+parts.mech.uniq+"画面（基準"+AUDIT_CRITERIA.counts.mechScreens+"画面）。検査を減らしていないか確認");
  if(parts.fetchedVersion&&parts.fetchedVersion!==APP_VERSION)warn.push("取得版 "+parts.fetchedVersion+" と実行中 "+APP_VERSION+" が不一致。監査対象と公開ファイルが同じか未確認");
- return {at:new Date().toLocaleString("ja-JP"),verdict:stop.length?"公開停止":"公開可",stopReasons:stop,warnings:warn};
+ const __failTotal=[parts.money,parts.real,parts.flow,parts.real200,parts.regression,parts.focus].reduce((a,r)=>a+(r&&typeof r.fail==="number"?r.fail:0),0)+(parts.mech?parts.mech.fails.length:0)+(parts.staticCheck?parts.staticCheck.fails.length:0);
+ if(__failTotal>0&&!stop.length)stop.push("検査FAIL"+__failTotal+"件が残るため公開停止（参考・後回しは直す優先度の分類で、公開可の理由ではない）");
+ return {at:auditDateLabel(new Date()),verdict:stop.length?"公開停止":"公開可",stopReasons:stop,warnings:warn,failTotal:__failTotal};
 }
 
 function auditLevelOf(text,gateStop){
@@ -920,7 +922,7 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
  const _failTotal=(money?money.fail:0)+(real?real.fail:0)+(mech?mech.fails.length:0)+(staticCheck?staticCheck.fails.length:0)+(flow?flow.fail:0)+(real200?real200.fail:0)+(regression?regression.fail:0)+(focus?focus.fail:0);
  const _warnTotal=(mech?mech.warns.length:0)+(staticCheck?staticCheck.warnings.length:0);const _noteTotal=(mech&&mech.notes?mech.notes.length:0);
  let _prev=null;try{const _evPrev=auditEvidenceRead().runs[0];if(_evPrev&&typeof _evPrev.fail==="number")_prev={fail:_evPrev.fail,at:_evPrev.at,version:_evPrev.version};else _prev=JSON.parse(localStorage.getItem(KEY+"-audit-summary-prev")||"null")}catch(e){}
- ui.auditSummary={at:new Date().toLocaleString('ja-JP'),version:APP_VERSION,verdict:gate.verdict,fail:_failTotal,warn:_warnTotal,note:_noteTotal,prevFail:(_prev&&typeof _prev.fail==="number")?_prev.fail:null,diff:(_prev&&typeof _prev.fail==="number")?_failTotal-_prev.fail:null,chars:0,lines:summary.map(t=>({kind:(/FAIL[1-9]|失敗/.test(t)?"fail":(/警告[1-9]/.test(t)?"warn":"pass")),text:t})).concat(gate.warnings.map(t=>({kind:"warn",text:t})))};
+ ui.auditSummary={at:auditDateLabel(new Date()),version:APP_VERSION,verdict:gate.verdict,fail:_failTotal,warn:_warnTotal,note:_noteTotal,prevFail:(_prev&&typeof _prev.fail==="number")?_prev.fail:null,diff:(_prev&&typeof _prev.fail==="number")?_failTotal-_prev.fail:null,chars:0,lines:summary.map(t=>({kind:(/FAIL[1-9]|失敗/.test(t)?"fail":(/警告[1-9]/.test(t)?"warn":"pass")),text:t})).concat(gate.warnings.map(t=>({kind:"warn",text:t})))};
  try{localStorage.setItem(KEY+"-audit-summary-prev",JSON.stringify({fail:_failTotal,at:ui.auditSummary.at,version:APP_VERSION}))}catch(e){}
  try{localStorage.setItem(KEY+"-audit-duration-prev",String(Math.max(1,Date.now()-_auditStartedAt)))}catch(e){}
  auditProgressTimerStop();
@@ -956,7 +958,7 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
   summary.push("10 監査状態：記録済み"+(_auditState.notices.length?" 通知"+_auditState.notices.length+"件":"")+(_cb.notices.length?" 越境要確認"+_cb.notices.length+"件":""));
  }catch(e){sections.push("[10 監査状態（KEY-audit-state）]\n記録失敗："+(e&&e.message?e.message:e))}
  const head=["自動監査結果",
-  "検査日時："+new Date().toLocaleString('ja-JP'),
+  "検査日時："+auditDateLabel(new Date()),
   "バージョン（実行中）："+APP_VERSION,
   "取得版："+(fetched?(fetched.fetchedVersion||"不明"):"取得失敗"),
   "行数："+(fetched?fetched.lines:"不明")+" 容量："+(byteSize!=null?byteSize+"バイト":(fetched?fetched.size+"文字（バイト数未計算）":"不明")),
@@ -973,13 +975,13 @@ async function autoAuditCombined(){/* 実動作（お金＋その他）→機械
  /* v929: 監査証拠の一元管理（遮断解除後の別処理。失敗しても結果全文と旧キーは残る） */
  let _evSaved=null;
  try{const _cb2=(_auditState&&_auditState.crossBoundary)||{};
-  _evSaved=auditEvidenceRecord({at:new Date().toLocaleString('ja-JP'),atIso:new Date().toISOString(),version:APP_VERSION,
+  _evSaved=auditEvidenceRecord({at:auditDateLabel(new Date()),atIso:new Date().toISOString(),version:APP_VERSION,
    fetchedVersion:fetched?(fetched.fetchedVersion||"不明"):"取得失敗",fingerprint:__fpNow,sha:sha,
    lines:fetched?fetched.lines:null,bytes:byteSize,gate:gate.verdict,stopReasons:gate.stopReasons,warnings:gate.warnings,
    fail:_failTotal,warn:_warnTotal,note:_noteTotal,durationMs:Math.max(1,Date.now()-_auditStartedAt),
-   counts:(()=>{const fd=res=>res&&res.results?res.results.filter(x=>!x.ok).slice(0,20).map(x=>String(x.name||"項目不明")+"：期待・実際＝"+String(x.reason||"理由なし").slice(0,300)):[];return{money:money?{pass:money.pass,fail:money.fail,failDetails:fd(money)}:null,real:real?{pass:real.pass,fail:real.fail,failDetails:fd(real)}:null,
-    mech:mech?{screens:mech.uniq,checked:mech.checked,fail:mech.fails.length,warn:mech.warns.length,failDetails:mech.fails.slice(0,20).map(t=>"項目：期待・実際＝"+String(t).slice(0,300))}:null,
-    static:staticCheck?{fail:staticCheck.fails.length,warn:staticCheck.warnings.length,failDetails:staticCheck.fails.slice(0,20).map(t=>"項目：期待・実際＝"+String(t).slice(0,300))}:null,
+   counts:(()=>{const grp=list=>{const g=new Map();list.forEach(t=>{const str=String(t);const rm=str.match(/ルール\d+[^「：:]*/);const key=rm?rm[0].trim():(str.split(/[：:]/)[0].trim().slice(0,60)||"項目不明");if(!g.has(key))g.set(key,{key:key,count:0,example:str});g.get(key).count++});const arr=[...g.values()];const out=arr.slice(0,20).map(x=>x.key+"："+x.count+"件／例 項目：期待・実際＝"+x.example.slice(0,200));if(arr.length>20)out.push("他"+(arr.length-20)+"ルール・項目は詳細上限のため未表示・FAIL件数には含む");return out};const fd=res=>res&&res.results?grp(res.results.filter(x=>!x.ok).map(x=>String(x.name||"項目不明")+"：期待・実際＝"+String(x.reason||"理由なし"))):[];return{money:money?{pass:money.pass,fail:money.fail,failDetails:fd(money)}:null,real:real?{pass:real.pass,fail:real.fail,failDetails:fd(real)}:null,
+    mech:mech?{screens:mech.uniq,checked:mech.checked,fail:mech.fails.length,warn:mech.warns.length,failDetails:grp(mech.fails)}:null,
+    static:staticCheck?{fail:staticCheck.fails.length,warn:staticCheck.warnings.length,failDetails:grp(staticCheck.fails)}:null,
     flow:flow?{pass:flow.pass,fail:flow.fail,failDetails:fd(flow)}:null,real200:real200?{pass:real200.pass,fail:real200.fail,failDetails:fd(real200)}:null,
     focus:focus?{pass:focus.pass,fail:focus.fail,failDetails:fd(focus)}:null,regression:regression?{pass:regression.pass,fail:regression.fail,failDetails:fd(regression)}:null}})(),
    seedLocal:__seedLocalOk,seedIdb:__seedIdbReadable?__seedIdbOk:null,
