@@ -540,7 +540,7 @@ function fmtErrWhen(iso){
  const d=new Date(iso);
  if(isNaN(d))return String(iso).slice(0,16).replace("T"," ");
  const p=n=>String(n).padStart(2,"0");
- return d.getFullYear()+"/"+p(d.getMonth()+1)+"/"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
+ return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日 "+p(d.getHours())+":"+p(d.getMinutes());
 }
 /* v8.2.4: 更新ボタン。押したら「しばらくお待ちください」を出し、
    読み直したあとに「更新完了（バージョン）」を表示する。
