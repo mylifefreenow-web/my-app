@@ -194,13 +194,47 @@ const DIFF_LINK_MAP={
  "css/base.css":[{place:"全画面",reason:"共通CSSのため影響範囲が広いです",priority:"高"}],
  "css/screens.css":[{place:"全画面",reason:"画面CSSのため影響範囲が広いです",priority:"高"}],
  "js/core.js":[{place:"全画面",reason:"共通関数・日付表示を担当しています",priority:"高"},{place:"プロフィール",reason:"共通の日付表示を使っています",priority:"高"}],
- "js/memo.js":[{place:"メモ帳",reason:"メモ画面を担当しています",priority:"高"},{place:"連絡帳",reason:"同仕様の画面です",priority:"中"}]
+ "js/memo.js":[{place:"メモ帳",reason:"メモ画面を担当しています",priority:"高"},{place:"連絡帳",reason:"同仕様の画面です",priority:"中"}],
+ "食事":[{place:"ホーム食事",reason:"今日の食事を表示しています",priority:"高"},{place:"体重・健康",reason:"食事と体重の記録が並びます",priority:"中"},{place:"食事通知",reason:"食事時刻の通知と関係します",priority:"中"}],
+ "運動":[{place:"ホーム運動",reason:"今日の運動を表示しています",priority:"高"},{place:"体重・健康",reason:"運動と体重の記録が並びます",priority:"中"},{place:"運動通知",reason:"運動時刻の通知と関係します",priority:"中"}],
+ "連絡帳":[{place:"メモ帳",reason:"連絡帳と同仕様の画面です",priority:"高"},{place:"予定",reason:"予定から連絡先詳細を開きます",priority:"高"},{place:"連絡帳通知",reason:"連絡帳の通知と関係します",priority:"中"}],
+ "ホーム":[{place:"予定",reason:"NOWカードに予定を表示します",priority:"高"},{place:"お金",reason:"残高を表示します",priority:"高"},{place:"食事",reason:"今日の食事を表示します",priority:"中"},{place:"運動",reason:"今日の運動を表示します",priority:"中"}],
+ "通知":[{place:"予定通知",reason:"予定の通知を予約します",priority:"高"},{place:"設定",reason:"通知のON/OFF設定があります",priority:"高"},{place:"食事通知",reason:"食事の通知を予約します",priority:"中"}],
+ "設定":[{place:"通知",reason:"通知設定を持っています",priority:"高"},{place:"ホーム",reason:"表示やドックの設定が反映されます",priority:"高"},{place:"バックアップ",reason:"保存・復元の入口があります",priority:"高"},{place:"監査室",reason:"監査・自動修復の設定があります",priority:"中"}],
+ "プロフィール":[{place:"予定",reason:"共通ヘッダー・日付表示を共有しています",priority:"高"},{place:"ホーム",reason:"共通ヘッダーを共有しています",priority:"中"},{place:"設定",reason:"表示設定の影響を受けます",priority:"中"}],
+ "予算":[{place:"お金",reason:"家計簿の金額を集計しています",priority:"高"},{place:"ホーム残高",reason:"残高表示と関係します",priority:"中"}],
+ "返済":[{place:"お金",reason:"お金タブの中の画面です",priority:"中"}],
+ "貯金":[{place:"お金",reason:"お金タブの中の画面です",priority:"中"}],
+ "js/schedule.js":[{place:"予定",reason:"予定画面を担当しています",priority:"高"},{place:"プロフィール",reason:"共通日付表示の影響先です",priority:"高"},{place:"ホーム NOWカード",reason:"予定を表示しています",priority:"高"}],
+ "js/meal.js":[{place:"食事",reason:"食事画面を担当しています",priority:"高"},{place:"ホーム食事",reason:"今日の食事を表示しています",priority:"中"}],
+ "js/health.js":[{place:"運動",reason:"運動・健康画面を担当しています",priority:"高"},{place:"体重・健康",reason:"体重表示と関係します",priority:"高"}],
+ "js/money.js":[{place:"お金",reason:"家計簿画面を担当しています",priority:"高"},{place:"予算",reason:"金額を集計しています",priority:"高"},{place:"ホーム残高",reason:"残高を表示しています",priority:"高"}],
+ "js/contacts.js":[{place:"連絡帳",reason:"連絡帳画面を担当しています",priority:"高"},{place:"予定",reason:"予定から開く動線があります",priority:"中"}],
+ "js/home.js":[{place:"ホーム",reason:"ホーム画面を担当しています",priority:"高"},{place:"予定",reason:"NOWカードに予定を表示します",priority:"中"}],
+ "js/settings.js":[{place:"設定",reason:"設定画面を担当しています",priority:"高"},{place:"通知",reason:"通知設定を持っています",priority:"高"},{place:"バックアップ",reason:"保存・復元の入口があります",priority:"中"}],
+ "js/search.js":[{place:"検索",reason:"検索画面を担当しています",priority:"高"},{place:"メモ帳",reason:"メモ本文を検索します",priority:"中"}],
+ "js/budget.js":[{place:"予算",reason:"予算画面を担当しています",priority:"高"},{place:"お金",reason:"家計簿を集計しています",priority:"中"}],
+ "js/finance.js":[{place:"お金",reason:"お金の計算と関係します",priority:"高"},{place:"予算",reason:"集計と関係します",priority:"中"}],
+ "js/debt.js":[{place:"返済",reason:"返済画面を担当しています",priority:"高"}],
+ "js/layout.js":[{place:"ホーム",reason:"アイコン配置を担当しています",priority:"高"}],
+ "js/drawer.js":[{place:"ホーム",reason:"ドックと左メニューを担当しています",priority:"高"}],
+ "js/ui.js":[{place:"全画面",reason:"共通UI部品を担当しています",priority:"高"}],
+ "js/input.js":[{place:"全画面",reason:"入力部品を担当しています",priority:"高"}],
+ "js/boot.js":[{place:"全画面",reason:"起動処理を担当しています",priority:"高"}],
+ "js/trend.js":[{place:"体重・健康",reason:"推移表示を担当しています",priority:"中"}],
+ "js/weather.js":[{place:"ホーム",reason:"天気表示と関係します",priority:"低"}],
+ "js/images.js":[{place:"メモ帳",reason:"メモ画像と関係します",priority:"中"}],
+ "js/audit2.js":[{place:"監査室",reason:"フル監査を担当しています",priority:"高"},{place:"機械チェック",reason:"画面検査を実行します",priority:"高"}]
 };
 const DIFF_LINK_CHECKS={
  "プロフィール":["full.mech"],"ホーム NOWカード":["full.mech","foundation.startup"],"予定通知":["full.mech"],"連絡先詳細":["contacts.focus.no-false-complete","contacts.focus.category-kept","full.mech"],
  "監査室":["foundation.fingerprint","foundation.storage-invariant","foundation.idb-invariant"],"設定":["full.mech","full.static"],"バックアップ":["data.focus.cloud-backup-overwrite","data.focus.stash-and-restore","regression."],
  "連絡帳":["contacts.focus.no-false-complete","contacts.focus.category-kept"],"検索":["full.mech"],"予算":["full.money"],"ホーム残高":["full.money","foundation.startup"],"買い物メモ連携":["money.focus.link-overwrite"],
- "監査履歴書き出し":["foundation.fingerprint"],"機械チェック":["full.mech"],"全画面":["foundation.startup","full.mech","full.static"],"ホーム":["foundation.startup","full.mech"],"アプデ履歴":["foundation.version"],"メモ帳":["memo.focus.draft-kept","memo.focus.autosave-off-complete","memo.focus.folder-move-kept"]
+ "監査履歴書き出し":["foundation.fingerprint"],"機械チェック":["full.mech"],"全画面":["foundation.startup","full.mech","full.static"],"ホーム":["foundation.startup","full.mech"],"アプデ履歴":["foundation.version"],"メモ帳":["memo.focus.draft-kept","memo.focus.autosave-off-complete","memo.focus.folder-move-kept"],
+ "食事":["full.mech"],"ホーム食事":["full.mech","foundation.startup"],"体重・健康":["full.mech"],"食事通知":["full.mech"],
+ "運動":["full.mech"],"ホーム運動":["full.mech","foundation.startup"],"運動通知":["full.mech"],
+ "予定":["full.mech"],"連絡帳通知":["full.mech"],"通知":["full.mech"],"お金":["full.money"],
+ "プロフィール":["full.mech"],"返済":["full.mech"],"貯金":["full.mech"]
 };
 function dailyAuditDiffEvaluate(items){
  const d=dailyAuditDiffLink();const list=items||[];
