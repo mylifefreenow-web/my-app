@@ -16,7 +16,7 @@ const PAGES=[
  {id:"main",slot:"A",name:"Main",preset:"focus",icons:["日付・時刻","水","NOW","今日の進み具合","天気","朝の確認リスト","一言"]},
  {id:"record",slot:"B",name:"Record",preset:"icons",icons:["予定","食事","運動","メモ帳","連絡帳"]},
  {id:"money",slot:"C",name:"Money",preset:"record",icons:["お金","簡易家計簿","小口現金"]},
- {id:"reserve",slot:"D",name:"予備",preset:"simple",icons:["傾向と対策","設定","パスワード","開発会議室"]}];
+ {id:"reserve",slot:"D",name:"spare",preset:"simple",icons:["傾向と対策","設定","パスワード","開発会議室"]}];
 const ICONS=["日付・時刻","一言","予定","食事","運動","お金","メモ帳","連絡帳","朝の確認リスト","天気","NOW","水","今日の進み具合","傾向と対策","簡易家計簿","小口現金","設定","パスワード","開発会議室"];
 function normalize(a){
  const src=(a&&typeof a==="object")?a:{};
@@ -27,7 +27,8 @@ function normalize(a){
   let icons=Array.isArray(p.icons)?p.icons:(Array.isArray(src["icons"+def.slot])?src["icons"+def.slot]:null);
   icons=icons?[...new Set(icons.filter(x=>ICONS.includes(x)))]:[];
   if(!icons.length)icons=def.icons.slice();
-  const name=String(p.name||(src.names&&src.names[def.slot])||"").trim()||def.name;
+  let name=String(p.name||(src.names&&src.names[def.slot])||"").trim()||def.name;
+  if(def.id==="reserve"&&name==="予備")name="spare"; /* v979: 保存済み「予備」もspare表示へ移行（内部ID reserve/slotDは不変） */
   let preset=p.preset||src["slot"+def.slot]||def.preset;
   if(preset==="today")preset="focus";
   if(!P.some(x=>x[0]===preset))preset=def.preset;
@@ -51,7 +52,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 function presetOf(page){return P.find(x=>x[0]===page.preset)||P[0]}
 function render(){
  const page=curPage(),pre=presetOf(page),curIcons=page.icons;
- /* 対象ページ選択リスト（Main／Record／Money／予備） */
+ /* 対象ページ選択リスト（Main／Record／Money／spare） */
  document.getElementById("seg").innerHTML=PAGES.map(def=>{
   const pg=st.pages[def.id];
   return '<button type="button" class="seg-btn'+(st.activePage===def.id?" on":"")+'" data-page-id="'+def.id+'" aria-pressed="'+(st.activePage===def.id)+'" onclick="selectPage(\''+def.id+'\')"><span id="seg-name-'+def.id+'">'+esc(pg.name)+'</span><small>'+esc(presetOf(pg)[1])+"・"+pg.icons.length+'件</small></button>';
