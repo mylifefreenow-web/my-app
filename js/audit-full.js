@@ -410,10 +410,14 @@ function auditCssCleanup(cssText,fullText){
   .map(k=>k+' 実数'+lintActual[k]+'／記録'+lintBaseline[k]+(lintActual[k]>lintBaseline[k]?'（増加）':'（減少・基準引き下げ漏れ）'));
  const __braceText=stripC(String(cssText||'')).replace(/"([^"\\]|\\.)*"|'([^'\\]|\\.)*'/g,'');
  const syntaxDiff=Math.abs((__braceText.match(/\{/g)||[]).length-(__braceText.match(/\}/g)||[]).length);
+ /* 残すべき余分は、dead削除・同一セレクタ統合・同一本文統合を模擬適用した後の実数で数える。
+    同一本文統合で規則が1件消えると同一セレクタの余分も減るため、元の余分から
+    同一セレクタ統合分だけ引くとC/D仕分け合計と1件ずれて誤FAILになる（v987修正）。 */
+ const simExtra=[...simGroups.values()].reduce((a,idxs)=>a+Math.max(0,idxs.length-1),0);
  return {syntaxDiff:syntaxDiff,rules:rules.length,decls:rules.reduce((a,r)=>a+r.decls.length,0),
   groups:sameStats.groups,extra:sameStats.extra,bodyGroups:bodyStats.groups,bodyExtra:bodyStats.extra,
   dead:dead,mergableSame:mergableSame,mergableBody:mergableBody,
-  keepExtra:sameStats.extra-mergableSame,keepClassified:keepClassified,keepTags:keepTags,
+  keepExtra:simExtra,keepClassified:keepClassified,keepTags:keepTags,
   unknown:unknown,unknownTags:unknownTags,deadKinds:deadKinds,
   bodyRemaining:bodyRemaining,bodyKeep:bodyKeep,bodyKeepTags:bodyKeepTags,bodyUnknown:bodyUnknown,bodyUnknownTags:bodyUnknownTags,
   blindSpots:blindSpots,winnerDiff:winnerDiff,diffExamples:diffExamples,
