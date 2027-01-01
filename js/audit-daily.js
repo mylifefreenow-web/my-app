@@ -245,7 +245,7 @@ const DIFF_LINK_MAP={
  "貯金":[{place:"お金",reason:"お金タブの中の画面です",priority:"中"}],
  "js/schedule.js":[{place:"予定",reason:"予定画面を担当しています",priority:"高"},{place:"プロフィール",reason:"共通日付表示の影響先です",priority:"高"},{place:"ホーム NOWカード",reason:"予定を表示しています",priority:"高"}],
  "js/meal.js":[{place:"食事",reason:"食事画面を担当しています",priority:"高"},{place:"ホーム食事",reason:"今日の食事を表示しています",priority:"中"}],
- "js/health.js":[{place:"運動",reason:"運動・健康画面を担当しています",priority:"高"},{place:"体重・健康",reason:"体重表示と関係します",priority:"高"}],
+ "js/health.js":[{place:"運動",reason:"運動・健康画面を担当しています",priority:"高"},{place:"体重・健康",reason:"体重表示と関係します",priority:"高"},{place:"会議室",reason:"会議室を開く入口ボタンを持っています",priority:"中"}],
  "js/money.js":[{place:"お金",reason:"家計簿画面を担当しています",priority:"高"},{place:"予算",reason:"金額を集計しています",priority:"高"},{place:"ホーム残高",reason:"残高を表示しています",priority:"高"}],
  "js/contacts.js":[{place:"連絡帳",reason:"連絡帳画面を担当しています",priority:"高"},{place:"予定",reason:"予定から開く動線があります",priority:"中"}],
  "js/home.js":[{place:"ホーム",reason:"ホーム画面を担当しています",priority:"高"},{place:"予定",reason:"NOWカードに予定を表示します",priority:"中"}],
@@ -290,6 +290,7 @@ const DIFF_LINK_MAP={
  "自動追加":[{place:"差分連動検知",reason:"怪しい場所の候補を元にします",priority:"高"},{place:"監査履歴",reason:"おためし候補を別枠で記録します",priority:"中"},{place:"判定",reason:"正式の合否に混ぜない出し方に影響します",priority:"高"}],
  "お休み機能":[{place:"いつもの監査",reason:"重点・回帰のお休み判定に影響します",priority:"高"},{place:"フル監査",reason:"フル監査では休ませずFAILで復帰させます",priority:"高"},{place:"監査履歴",reason:"お休み・復帰を別枠で記録します",priority:"中"},{place:"判定",reason:"お休み中をPASS・実行に数えない出し方に影響します",priority:"高"}],
  "差分連動検知":[{place:"監査室",reason:"候補表示があります",priority:"高"},{place:"判定",reason:"候補別判定は別枠で出します",priority:"高"},{place:"監査履歴",reason:"書き出しに別枠で入ります",priority:"中"}],
+ "会議室":[{place:"会議室",reason:"更新報告を表示する画面で、機械チェックの対象画面です",priority:"高"},{place:"アプデ履歴",reason:"会議室の更新報告は更新履歴が元です",priority:"高"},{place:"監査室",reason:"変更宣言と判定表示が会議室の報告と関係します",priority:"中"}],
 };
 const DIFF_LINK_CHECKS={
  "プロフィール":["full.mech"],"ホーム NOWカード":[["foundation.startup","full.mech"]],"予定通知":["full.mech"],"連絡先詳細":[["contacts.focus.no-false-complete","full.focus"],["contacts.focus.category-kept","full.focus"],"full.mech"],
@@ -302,7 +303,7 @@ const DIFF_LINK_CHECKS={
  "プロフィール":["full.mech"],"返済":["full.mech"],"貯金":["full.mech"],
  "共通ボタン":["full.mech","full.static"],"共通ヘッダー":["full.mech","full.static"],"シート":["full.mech"],"テンキー":["full.mech","full.money"],"浮遊ボタン":["full.mech"],"タブ":["full.mech"],"カード・タイル":["full.mech","full.static"],"入力欄":["full.mech"],"夜モード":["full.mech"],"文字サイズ":["full.mech","full.static"],
  "天気":["full.mech"],"画像読み取り":["full.mech","full.money"],"CSV":["full.money"],"外部連携":["full.mech"],"鍵保持":["foundation.storage-invariant"],"保存":["foundation.storage-invariant","foundation.idb-invariant"],"IndexedDB":["foundation.idb-invariant"],"localStorage":["foundation.storage-invariant"],"復元":[["data.focus.stash-and-restore","full.focus"],["regression.","full.regression"]],"初期化":["foundation.storage-invariant","foundation.idb-invariant"],
- "いつもの監査":["foundation.fingerprint","foundation.storage-invariant","foundation.idb-invariant"],"フル監査":["full.mech","full.static","foundation.fingerprint"],"公開前ゲート":["full.mech","full.static"],"指紋":["foundation.fingerprint"],"件数基準":["foundation.fingerprint"],"監査履歴":["foundation.fingerprint"],"判定":["foundation.fingerprint","full.mech","full.static"],"静的検査":["full.static"],"差分連動検知":["foundation.fingerprint"],"起動":[["foundation.startup","full.mech"]],"お休み機能":["foundation.fingerprint"],"自動追加":["foundation.fingerprint"]
+ "いつもの監査":["foundation.fingerprint","foundation.storage-invariant","foundation.idb-invariant"],"フル監査":["full.mech","full.static","foundation.fingerprint"],"公開前ゲート":["full.mech","full.static"],"指紋":["foundation.fingerprint"],"件数基準":["foundation.fingerprint"],"監査履歴":["foundation.fingerprint"],"判定":["foundation.fingerprint","full.mech","full.static"],"静的検査":["full.static"],"差分連動検知":["foundation.fingerprint"],"起動":[["foundation.startup","full.mech"]],"お休み機能":["foundation.fingerprint"],"自動追加":["foundation.fingerprint"],"会議室":["full.mech"]
 };
 
 /* v969 お休み機能（別枠）: 状態は監査メタ専用キーへ、遮断解除後だけ書く。
