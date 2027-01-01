@@ -453,8 +453,10 @@ function dailyAuditButtonsHTML(dis){
   +'<p class="muted">全検査を実行し、公開前ゲート判定を出します。本物データは触りません</p>'
   +'<button type="button" class="btn full u-mt8" onclick="dailyAuditToggleHistory()">監査の履歴</button>'
   +'<p class="muted">履歴はメモリ内直近20件までで、再読み込み・終了で消えます</p>'
-  +(ui._dailyAuditProgress?'<p class="audit-line warn" role="status">検査中：'+esc(ui._dailyAuditProgress)+'</p>':'')
-  +dailyAuditRestHTML()+dailyAuditAutoTrialHTML()+dailyAuditDiffLinkHTML()+dailyAuditResultHTML()+dailyAuditHistoryHTML();
+  +(ui._dailyAuditProgress?'<p class="audit-line warn" role="status">検査中：'+esc(ui._dailyAuditProgress)+'</p>':'');
+}
+function dailyAuditSectionsHTML(){
+ return dailyAuditRestHTML()+dailyAuditAutoTrialHTML()+dailyAuditDiffLinkHTML()+dailyAuditResultHTML()+dailyAuditHistoryHTML();
 }
 function dailyAuditToggleHistory(){
  ui._dailyHistoryOpen=!ui._dailyHistoryOpen;
