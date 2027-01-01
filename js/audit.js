@@ -2989,6 +2989,15 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['履歴にv959記録あり',Array.isArray(UPDATE_HISTORY)&&UPDATE_HISTORY.some(u=>u[1]==='v10.40.959'&&u[2].includes('旧フル監査証拠'))],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v959Checks)if(!__ok)fails.push('監査室の分かりやすさ v959判定: '+__n+' が揃っていない作り');
+  /* v960判定: ルール18日付は年月日表示へ。参考だけFAILは公開可・参考あり表示（検査判定FAILは維持） */
+  const __v960Checks=[
+   ['メモ日付は年月日形式',String(mmDateLabel).includes('月')&&String(mmDateLabel).includes('日')&&!String(mmDateLabel).includes('"/"')&&String(mmDateFull).includes('年月日'.slice(0,1))&&!String(mmDateFull).includes('"/"')],
+   ['参考だけは公開可・参考あり',String(dailyAuditDisplayVerdict).includes('公開可・参考あり')&&String(dailyAuditDisplayVerdict).includes('full.mech')&&String(dailyAuditDisplayVerdict).includes('c.urgent===0')],
+   ['公開停止と今すぐはFAIL維持',String(dailyAuditDisplayVerdict).includes('公開停止（FAIL）')&&String(dailyAuditDisplayVerdict).includes('FAIL（今すぐ直すあり）')],
+   ['コピーに検査判定とレベル内訳',String(dailyAuditMarkdown).includes('検査判定')&&String(dailyAuditMarkdown).includes('レベル内訳')],
+   ['履歴にv960記録あり',Array.isArray(UPDATE_HISTORY)&&UPDATE_HISTORY.some(u=>u[1]==='v10.40.960'&&u[2].includes('公開可・参考あり'))],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v960Checks)if(!__ok)fails.push('日付と判定表示 v960判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
