@@ -9,9 +9,9 @@ h1{font-size:22px;margin:0}.updated{color:#555;font-size:16px;width:100%}
 .meta{font-weight:700}.topic{border-top:1px solid #e5e5ea;padding-top:12px;margin-top:12px}.topic:first-of-type{border-top:0;padding-top:0;margin-top:0}
 .topic h3{font-size:18px;margin:0 0 6px}.latest{background:#f2f2f7;border-radius:14px;padding:12px;margin-top:8px}
 .conclusion{border:3px solid #0a84ff;background:#eef6ff;border-radius:14px;padding:12px;margin-top:10px}
-.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#0a84ff;color:#fff;font-weight:700;font-size:15px}
+.people{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.person{padding:5px 12px;border-radius:999px;background:#e5e5ea;font-weight:700}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#0a84ff;color:#fff;font-weight:700;font-size:15px}
 .judge{background:#34c759}.empty{color:#555}
-@media(prefers-color-scheme:dark){body{background:#000;color:#fff}.card{background:#1c1c1e}.latest{background:#2c2c2e}.conclusion{background:#102a43}.updated,.empty{color:#bbb}a.back{background:#2c2c2e}}
+@media(prefers-color-scheme:dark){.person{background:#2c2c2e}body{background:#000;color:#fff}.card{background:#1c1c1e}.latest{background:#2c2c2e}.conclusion{background:#102a43}.updated,.empty{color:#bbb}a.back{background:#2c2c2e}}
 </style></head><body><div class="wrap">
 <header><a class="back" href="chat-room.html">‹ チャット部屋へ戻る</a><h1>要約プレビュー v1.83</h1><div class="updated" id="updated">読み込み中…</div></header>
 <main id="app"></main></div>
@@ -19,6 +19,7 @@ h1{font-size:22px;margin:0}.updated{color:#555;font-size:16px;width:100%}
 const ROOMS=['監査','CSS','会議室','雑談'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names=a=>[...new Set(a.map(m=>String(m?.from||'').trim()).filter(Boolean).map(n=>n==='Gemini'?'こころ':n))];
+const people=a=>names(a).length?`<div class="people" aria-label="参加者一覧">${names(a).map(n=>`<span class="person">${esc(n)}</span>`).join('')}</div>`:'<p class="empty">参加者はまだいません。</p>';
 const text=m=>String(m?.decision||m?.text||'').trim();
 function load(){try{return JSON.parse(localStorage.getItem('chatRoomLogs')||'{}')||{}}catch(e){return{}}}
 function topicGroups(msgs){
@@ -37,12 +38,12 @@ function render(){
       const conclusions=t.msgs.filter(m=>m?.conclusion);
       const c=conclusions[conclusions.length-1];
       return `<div class="topic"><h3>${esc(t.title)}</h3>
-      <div class="meta">参加 ${names(t.msgs).length}人・会話 ${t.msgs.length}件</div>
+      <div class="meta">参加 ${names(t.msgs).length}人・会話 ${t.msgs.length}件</div>${people(t.msgs)}
       <div class="latest"><b>直近：${esc(latest?.from||'名無し')}</b><br>${esc(text(latest)||'（本文なし）')}</div>
       ${c?`<div class="conclusion"><span class="badge">結論</span> <b>${esc(c.from||'監督')}</b>${c.judgment?` <span class="badge judge">判断：${esc(c.judgment)}</span>`:''}<br>${esc(text(c))}</div>`:'<p class="empty">監督の結論はまだありません。</p>'}
       </div>`;
     }).join('');
-    return `<section class="card"><h2>${esc(room)}</h2><div class="meta">部屋全体 参加 ${names(msgs).length}人・会話 ${msgs.length}件</div>${topics}</section>`;
+    return `<section class="card"><h2>${esc(room)}</h2><div class="meta">部屋全体 参加 ${names(msgs).length}人・会話 ${msgs.length}件</div>${people(msgs)}${topics}</section>`;
   }).join('');
 }
 render();
