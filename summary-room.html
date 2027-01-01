@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>要約プレビュー v2.12</title>
+<title>要約プレビュー v2.13</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100dvh;overflow:hidden}body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#f2f2f7;color:#111;font-size:17px;line-height:1.55}
 .wrap{max-width:720px;height:100dvh;margin:auto;padding:0 12px;display:flex;flex-direction:column}header{flex:0 0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0 7px;border-bottom:1px solid #d8d8de;background:#f2f2f7;z-index:2}
@@ -12,7 +12,7 @@ a.back{flex:0 0 auto;display:inline-block;padding:6px 12px;background:#e5e5ea;bo
 .people{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.person{padding:5px 12px;border-radius:999px;background:#e5e5ea;font-weight:700}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#0a84ff;color:#fff;font-weight:700;font-size:15px}
 .judge{background:#34c759}.empty{color:#555}
 @media(prefers-color-scheme:dark){.person{background:#2c2c2e}body{background:#000;color:#fff}.card{background:#1c1c1e}.latest{background:#2c2c2e}.conclusion{background:#102a43}.updated,.empty{color:#bbb}a.back{background:#2c2c2e}header{background:#000;border-color:#2c2c2e}.head-topic{color:#bbb}}
-</style><style>/* v2.12 state + actions */
+</style><style>/* v2.13 state + actions */
 .state{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:700;border:2px solid #c7c7cc;background:#ececf1;color:#444;margin:6px 0}
 .state.question{background:#fff3d6;color:#7a5200;border-color:#d9a441}
 .state.continue{background:#dff5ee;color:#0b5c46;border-color:#3aa88a}
@@ -29,7 +29,7 @@ a.back{flex:0 0 auto;display:inline-block;padding:6px 12px;background:#e5e5ea;bo
 .act-on-hold{background:#fff3d6;color:#7a5200;border-color:#d9a441}
 .act-on-reject{background:#f3e2e2;color:#7a2e2e;border-color:#d98a8a}
 @media(prefers-color-scheme:dark){.state{background:#2c2c2e;color:#ddd}.state.question{background:#4a3a12;color:#ffe1a1}.state.continue{background:#123c30;color:#b8f0dd}.state.conclusion{background:#12304f;color:#c7e2ff}.conclusion.question{background:#3a2f10}.conclusion.continue{background:#0f2f26}.conclusion.conclusion{background:#0f2a44}.conclusion.reject{background:#3a1515}.state.reject{background:#4a1717;color:#ffc7c7}.act-adopt,.act-copy,.act-hold,.act-reject{background:#1c1c1e;color:#ddd;border:2px solid #636366}.act-on-conclusion{background:#12304f;color:#c7e2ff}.act-on-hold{background:#4a3a12;color:#ffe1a1}.act-on-reject{background:#4a1717;color:#ffc7c7}}
-</style><style>/* v2.12 problem fixes */
+</style><style>/* v2.13 problem fixes */
 .card,.topic,.latest,.conclusion{overflow-wrap:break-word!important;word-break:normal!important;line-break:strict;text-wrap:pretty}
 .nb,.person{white-space:nowrap;word-break:keep-all}
 .conclusion.question{border-color:#d9a441!important;background:#fff8e6!important}
@@ -37,7 +37,7 @@ a.back{flex:0 0 auto;display:inline-block;padding:6px 12px;background:#e5e5ea;bo
 .conclusion.conclusion{border-color:#5b9bd5!important;background:#eef6ff!important}
 @media(prefers-color-scheme:dark){.conclusion.question{background:#3a2f10!important}.conclusion.reject{background:#3a1515!important}.conclusion.conclusion{background:#0f2a44!important}}
 </style></head><body><div class="wrap">
-<header><a class="back" href="chat-room.html">‹ 戻る</a><div class="head-meta" aria-live="polite"><div class="head-room" id="headRoom">要約プレビュー v2.12</div><div class="head-topic" id="headTopic">今の議題：読み込み中…</div></div></header>
+<header><a class="back" href="chat-room.html">‹ 戻る</a><div class="head-meta" aria-live="polite"><div class="head-room" id="headRoom">要約プレビュー v2.13</div><div class="head-topic" id="headTopic">今の議題：読み込み中…</div></div></header>
 <main id="app"></main></div>
 <script>
 const ROOMS=['監査','CSS','会議室','雑談'];
@@ -115,7 +115,7 @@ function render(){
   if(!ROOMS.includes(room)){room=ROOMS.reduce((best,r)=>{const a=Array.isArray(logs[r])?logs[r]:[];const b=Array.isArray(logs[best])?logs[best]:[];return a.length&&(!b.length||String(a[a.length-1]?.time||'')>=String(b[b.length-1]?.time||''))?r:best},'監査')}
   const roomMsgs=Array.isArray(logs[room])?logs[room]:[];
   const topicMsg=[...roomMsgs].reverse().find(m=>m?.topicTitle);
-  document.getElementById('headRoom').textContent=room+'部屋 · 要約 v2.12';
+  document.getElementById('headRoom').textContent=room+'部屋 · 要約 v2.13';
   const _ct=/OK\s*\d+\/7/.test(String(topicMsg?.topicTitle||''))?'議題（旧ログ）':(topicMsg?.topicTitle||'まだありません');document.getElementById('headTopic').textContent='今の議題：'+_ct;
   document.getElementById('headTopic').title=topicMsg?.topicTitle||'';
   const _html=[room].map(room=>{
@@ -186,7 +186,7 @@ window.addEventListener('storage',e=>{if(!e.key||e.key==='chatRoomLogs'||e.key==
 setInterval(render,2000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 </script>
-<style>/* v2.12 stats / level / radar */
+<style>/* v2.13 stats / level / radar */
 #statsRow{flex-wrap:wrap}#statsBtn{flex:0 0 auto;height:36px;padding:0 12px;background:#e5e5ea;border:0;border-radius:999px;color:#0a84ff;font-weight:700;font-size:16px;cursor:pointer}
 #statsPanel{flex:0 0 auto;margin:6px 12px 2px;background:#fff;border-radius:16px;padding:12px 14px;max-height:48dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box}
 #statsPanel[hidden]{display:none!important}
@@ -205,9 +205,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()})
 .stats-radar svg{flex:0 0 auto}
 .stats-axes{font-size:15px;line-height:1.6;min-width:150px;flex:1}
 .stats-recent{font-size:15px;line-height:1.6;color:#333}
+#statsResetBtn{display:block;width:100%;margin:14px 0 2px;padding:12px;border-radius:14px;border:1px solid #e5b4b4;background:#fff;color:#c81e1e;font-size:16px;font-weight:700;cursor:pointer}
 @media(prefers-color-scheme:dark){#statsPanel{background:#1c1c1e;color:#fff}.stats-note,.stat-count{color:#bbb}.stats-group{color:#eee}.stat-row{border-bottom-color:#333}.stat-bar{background:#2c2c2e}.stats-radar{background:#2c2c2e}.stats-recent{color:#ddd}}
 </style>
-<script>/* v2.12 成績・レベル・レーダー（全部屋共通・端末内保存） */
+<script>/* v2.13 成績・レベル・レーダー（全部屋共通・端末内保存） */
 (function(){
 "use strict";
 var KEY='chatRoomStatsV1';
@@ -228,8 +229,28 @@ var SEED={
  'れい':[42,62,72,62,48],'ゆい':[62,68,52,58,58],'そら':[58,72,63,58,82]};
 var AXES=['積極性','協調性','専門性','質問力','提案・まとめ'];
 function blank(){return{attendance:0,adopted:0,questions:0,replies:0,interjections:0,conclusions:0}}
-function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.members)return s}catch(e){}
- return{v:1,members:{},seen:[],recent:[],team:{conclusions:0,adoptedTotal:0}}}
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.members){if(!Array.isArray(s.seen))s.seen=[];if(!Array.isArray(s.recent))s.recent=[];if(!s.team)s.team={conclusions:0,adoptedTotal:0};if(!Array.isArray(s.baseline))s.baseline=[];if(!Array.isArray(s.seenFp))s.seenFp=[];if(!s.resetAt)s.resetAt=0;return s}}catch(e){}
+ return{v:2,members:{},seen:[],recent:[],team:{conclusions:0,adoptedTotal:0},resetAt:0,baseline:[],seenFp:[]}}
+function hashFp(x){var h1=5381,h2=52711;for(var i=0;i<x.length;i++){var c=x.charCodeAt(i);h1=((h1<<5)+h1+c)>>>0;h2=((h2<<5)+h2+c)>>>0}return 'h'+h1.toString(36)+'-'+h2.toString(36)}
+function fingerprints(msg,room){var out=[];if(!msg)return out;
+ if(msg.id)out.push(hashFp(room+'|id:'+String(msg.id)));
+ out.push(hashFp(room+'|'+[msg.time||'',msg.from||'',msg.decision||'',msg.turn||'',msg.topicId||msg.topicTitle||''].join('|')));
+ return out}
+function isErrorCard(msg,text){
+ var diff=Array.isArray(msg&&msg.diff)?msg.diff.join(' '):String((msg&&msg.diff)||'');
+ var all=text+' '+diff;
+ return /混み合|返事なし|通信できません|応答が詰ま|返答の整形でつまず|HTTP\s*\d{3}|\b429\b|quota|rate limit|timeout|エラー[：:]|error[：:]/i.test(all)}
+function collectBaseline(){var set={};
+ function addAll(all){if(!all||typeof all!=='object')return;Object.keys(all).forEach(function(room){(all[room]||[]).forEach(function(m){fingerprints(m,room).forEach(function(f){set[f]=1})})})}
+ try{if(typeof roomLogs!=='undefined')addAll(roomLogs)}catch(e){}
+ try{addAll(JSON.parse(localStorage.getItem('chatRoomLogs')||'null'))}catch(e){}
+ return Object.keys(set)}
+function resetStats(){
+ if(!confirm('成績をリセットしますか？\n全員の採用・出勤が0になります。\n会話ログは消えません。'))return false;
+ var fresh={v:2,members:{},seen:[],recent:[],team:{conclusions:0,adoptedTotal:0},resetAt:Date.now(),baseline:collectBaseline(),seenFp:[]};
+ save(fresh);selected='';renderPanel();
+ try{alert('成績をリセットしました。全員、採用0／出勤0からです')}catch(e){}
+ return true}
 function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 function member(s,name){if(!s.members[name])s.members[name]=blank();return s.members[name]}
 function normName(n){n=String(n||'').trim();if(n==='Gemini')n='こころ';return n}
@@ -251,9 +272,16 @@ function record(msg,room){
  var s=load();
  var id=msg.id?String(msg.id):'';
  if(id&&s.seen.indexOf(id)>=0)return false;
+ var fps=fingerprints(msg,room||'');
+ for(var fj=0;fj<fps.length;fj++){if(s.seenFp.indexOf(fps[fj])>=0)return false}
+ if(s.resetAt){
+   for(var fi=0;fi<fps.length;fi++){if(s.baseline.indexOf(fps[fi])>=0)return false}
+   var mt=Date.parse(msg.time||'');
+   if(!isNaN(mt)&&mt<=s.resetAt)return false;
+ }
  var from=normName(msg.from);
  var text=String(msg.decision||'').trim();
- var spoke=text&&text!=='（黙る）'&&text!=='(黙る)'&&!/混み合/.test(text);
+ var spoke=text&&text!=='（黙る）'&&text!=='(黙る)'&&!isErrorCard(msg,text);
  var changed=false;
  if(from&&!EXCLUDE[from]&&spoke){
    var me=member(s,from);me.attendance++;changed=true;
@@ -273,7 +301,9 @@ function record(msg,room){
    msg.adoptedNames=adopted;
  }
  if(id){s.seen.push(id);if(s.seen.length>3000)s.seen=s.seen.slice(-3000)}
- if(changed||id)save(s);
+ fps.forEach(function(f){if(s.seenFp.indexOf(f)<0)s.seenFp.push(f)});
+ if(s.seenFp.length>20000)s.seenFp=s.seenFp.slice(-20000);
+ save(s);
  return changed;
 }
 function seedFromLogs(){
@@ -361,6 +391,8 @@ function panelHTML(){
  }else{
    h+='<div class="stats-note">まだ採用記録はありません。監督が結論で「採用した意見：名前」と書くと、ここに記録されます。</div>';
  }
+ if(s.resetAt)h+='<div class="stats-note">成績はリセット済みです。リセット前の会話は数えません（会話ログは残っています）。</div>';
+ h+='<button type="button" id="statsResetBtn">成績をリセット</button>';
  return h;
 }
 function renderPanel(){
@@ -369,6 +401,7 @@ function renderPanel(){
  p.querySelectorAll('[data-stat-name]').forEach(function(b){
    b.onclick=function(){selected=(selected===b.dataset.statName?'':b.dataset.statName);renderPanel()};
  });
+ var rb=document.getElementById('statsResetBtn');if(rb)rb.onclick=function(){resetStats()};
 }
 function annotateCards(){
  try{
@@ -426,7 +459,7 @@ function install(){
  window.addEventListener('storage',function(e){if(!e.key||e.key===KEY)renderPanel()});
  setInterval(function(){var p=document.getElementById('statsPanel');if(p&&!p.hidden)renderPanel()},4000);
 }
-window.__chatStats={record:record,load:load,calc:calc,radar:radar,parseAdopted:parseAdopted,renderPanel:renderPanel,panelHTML:panelHTML,seedFromLogs:seedFromLogs};
+window.__chatStats={record:record,load:load,calc:calc,radar:radar,parseAdopted:parseAdopted,renderPanel:renderPanel,panelHTML:panelHTML,seedFromLogs:seedFromLogs,resetStats:resetStats};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
 })();
 </script>
