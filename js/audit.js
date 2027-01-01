@@ -10,7 +10,7 @@ function auditHTML(){
  +(ui._auditRunning&&ui._auditProgress?(()=>{const _ap=ui._auditProgress,_rem=Math.max(0,_ap.total-_ap.step+(_ap.step>0?1:0)),_el=_ap.startedAt?Date.now()-_ap.startedAt:0,_est=(_ap.prevMs&&_ap.startedAt)?(_ap.prevMs-_el>0?'推定残り約'+Math.ceil((_ap.prevMs-_el)/1000)+'秒（前回の実行時間からの目安）':'まもなく完了（推定を超えています）'):'前回記録がないため残り秒数は未推定（目安なし）・経過'+Math.floor(_el/1000)+'秒',_pct=_ap.prevMs?Math.min(99,Math.max(0,_el/_ap.prevMs*100)):(_ap.step>0?(_ap.step-0.5)/_ap.total*100:0);return '<p class="audit-line warn" role="status">検査中（'+_ap.step+'/'+_ap.total+'）：'+esc(_ap.label)+'<br>あと'+_rem+'段階（実行中を含む）・<span id="audit-est-text">'+_est+'</span></p><div class="audit-progress-track" id="audit-progress-track" role="progressbar" aria-label="監査の進み具合" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(_pct)+'"><div class="audit-progress-fill" id="audit-progress-fill" data-step="'+_ap.step+'"></div></div>'})():'')
  +(ui.auditGate?('<p>公開前ゲート：<b>'+esc(ui.auditGate.verdict)+'</b>'+(ui.auditGate.stopReasons.length?' 停止理由：'+esc(ui.auditGate.stopReasons.join(' / ')):'')+(ui.auditGate.warnings.length?' 警告'+ui.auditGate.warnings.length+'件':'')+'</p>'):'')
  +(ui.auditLevels?('<h3 class="h3">今すぐ直す '+(ui.auditLevels.filter(x=>x.lv>=5).length)+'件／後回しでいい '+(ui.auditLevels.filter(x=>x.lv<=3).length)+'件</h3>'+ui.auditLevels.slice(0,5).map(x=>'<p class="audit-line"><span class="lv-badge lv'+x.lv+'">Lv.'+x.lv+'</span> '+esc(x.text)+'<br><small>'+esc(x.fix)+'</small></p>').join('')):'')+(_sum?('<h3 class="h3">結果の要約（コピー前）</h3><p>'+esc(_sum.at)+'／'+esc(_sum.version)+'／全文'+_sum.chars+'文字</p><p>FAIL合計'+_sum.fail+'件／警告'+_sum.warn+'件／注記'+(_sum.note||0)+'件／前回との差分：'+(_sum.prevFail==null?'前回なし':('FAIL '+_sum.prevFail+'→'+_sum.fail+'（'+(_sum.diff>0?'+':'')+_sum.diff+'）'))+'</p><div><button type="button" class="btn u-mt8" '+_dis+' onclick="auditFilterSet(\'all\')">全部</button> <button type="button" class="btn u-mt8" '+_dis+' onclick="auditFilterSet(\'fail\')">FAILのみ</button></div>'+_sum.lines.filter(x=>_flt!=='fail'||x.kind==='fail').map(x=>'<p class="audit-line '+x.kind+'">'+(x.kind==='fail'?'FAIL ':x.kind==='warn'?'警告 ':'合格 ')+esc(x.text)+'</p>').join('')+(_flt==='fail'&&!_sum.lines.some(x=>x.kind==='fail')?'<p class="audit-line pass">FAILはありません</p>':'')):'')
- +'<button type="button" class="btn full u-mt8 audit-copy-btn" '+_dis+' onclick="copyLastAudit()">結果コピー</button></div>';
+ +'<button type="button" class="btn full u-mt8 audit-copy-btn" '+_dis+' onclick="copyLastAudit()">'+(typeof dailyAuditCopyButtonLabel==="function"?dailyAuditCopyButtonLabel():"最新のフル監査結果をコピー")+'</button></div>';
  h+=auditEvidenceHTML();
  h+=morningAuditHTML();
  h+='<details class="acc"><summary>ルール・監査条件の一覧（畳んであります）</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyAll()">詳しい検査をコピーしてモコに投げる</button>'+AUDIT_ADVICE_CATS.map(c=>'<details class="acc"><summary>'+esc(c)+'</summary><div class="inner"><button type="button" class="btn full u-mt8" onclick="auditCopyGenre(\''+c+'\')">'+esc(c)+'をコピー</button><ul>'+auditAdviceItems(r).filter(x=>x.cat===c).map(x=>'<li>'+esc(x.text)+'</li>').join('')+'</ul></div></details>').join('')+'</div></details>';
@@ -45,7 +45,7 @@ const AUDIT_LINT_BASELINE=AUDIT_CRITERIA.lint;
 const AUDIT_DUP_ID_EXCEPTIONS={"mm-url-open":"編集画面と表示画面で別画面・条件分岐のため同時表示なし"};
 function formatAuditLog(results){const lines=['<AUDIT_LOG>','注記: save範囲はフォルダ完了保存まで含む（ステップ最終行より+1になる）'];let prevEnd=null;for(const r of results){const start=(r.saveSeq&&r.saveSeq[0]!=null)?r.saveSeq[0]:'-',end=(r.saveSeq&&r.saveSeq.length&&r.saveSeq[r.saveSeq.length-1]!=null)?r.saveSeq[r.saveSeq.length-1]:'-';const gap=(prevEnd!==null&&typeof start==='number'&&start-prevEnd!==1)?('prev+'+(start-prevEnd)):'none';const st=r.stopped?'STOP':(r.errors&&r.errors.length)?'FAIL':(r.warnings&&r.warnings.length)?'WARN':'OK';lines.push('['+r.folder+'] '+st+' '+r.done+'/'+r.total+' err='+((r.errors||[]).length)+' warn='+((r.warnings||[]).length)+' save='+start+'..'+end+' gap='+gap+' last='+(r.lastTransition||'-'));if(gap!=='none')lines.push('  GAP: '+start+' vs '+prevEnd);(r.errors||[]).forEach(e=>lines.push('  ERR: '+e));(r.warnings||[]).forEach(w=>lines.push('  WARN: '+w));if(typeof end==='number')prevEnd=end;}lines.push('</AUDIT_LOG>');return lines.join('\n')}
 function auditReasonLines(results,limit){const lines=[];(results||[]).forEach(r=>{const e=[...(r.errors||[]),...(r.warnings||[])];if(e.length)lines.push('フォルダ'+r.folder+' ⚠ エラー理由（'+e.length+'件）：'+e.join(' / ').slice(0,limit||300))});return lines}
-async function copyLastAudit(){if(!__lastAuditText&&!__lastAuditResult){alert('まだ自動監査結果がありません');return}let __text=__lastAuditText||'自動監査結果';const __errLines=auditReasonLines(__lastAuditResults.length?__lastAuditResults:(__lastAuditResult?[__lastAuditResult]:[]));if(__errLines.length&&!__text.includes('エラー理由')){if(__text.includes('<AUDIT_LOG>'))__text=__text.replace('<AUDIT_LOG>',__errLines.join('\n')+'\n<AUDIT_LOG>');else __text+='\n'+__errLines.join('\n')}if(!__text.includes('<AUDIT_LOG>'))__text+='\n'+(__lastAuditLogTag||formatAuditLog(__lastAuditResult?[__lastAuditResult]:[]));__lastAuditText=__text;try{await navigator.clipboard.writeText(__text);toast('自動監査結果をコピーしました（全文'+__text.length+'文字）',{ms:500,force:true})}catch(e){const ta=document.createElement('textarea');ta.value=__lastAuditText;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();if(ok)toast('自動監査結果をコピーしました（全文'+__text.length+'文字）',{ms:500,force:true});else alert('コピーできませんでした（全文'+__text.length+'文字）')}}
+async function copyLastAudit(){const __dailyText=(typeof dailyAuditLatestMarkdown==="function")?dailyAuditLatestMarkdown():"";if(__dailyText){try{await navigator.clipboard.writeText(__dailyText);toast('直近の日々の監査をコピーしました（Markdown'+__dailyText.length+'文字）',{ms:500,force:true})}catch(e){const ta=document.createElement('textarea');ta.value=__dailyText;ta.setAttribute('aria-label','直近の日々の監査Markdown');document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();if(ok)toast('直近の日々の監査をコピーしました（Markdown'+__dailyText.length+'文字）',{ms:500,force:true});else alert('コピーできませんでした（Markdown'+__dailyText.length+'文字）')}return}if(!__lastAuditText&&!__lastAuditResult){alert('まだ自動監査結果がありません');return}let __text=__lastAuditText||'自動監査結果';const __errLines=auditReasonLines(__lastAuditResults.length?__lastAuditResults:(__lastAuditResult?[__lastAuditResult]:[]));if(__errLines.length&&!__text.includes('エラー理由')){if(__text.includes('<AUDIT_LOG>'))__text=__text.replace('<AUDIT_LOG>',__errLines.join('\n')+'\n<AUDIT_LOG>');else __text+='\n'+__errLines.join('\n')}if(!__text.includes('<AUDIT_LOG>'))__text+='\n'+(__lastAuditLogTag||formatAuditLog(__lastAuditResult?[__lastAuditResult]:[]));__lastAuditText=__text;try{await navigator.clipboard.writeText(__text);toast('自動監査結果をコピーしました（全文'+__text.length+'文字）',{ms:500,force:true})}catch(e){const ta=document.createElement('textarea');ta.value=__lastAuditText;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();if(ok)toast('自動監査結果をコピーしました（全文'+__text.length+'文字）',{ms:500,force:true});else alert('コピーできませんでした（全文'+__text.length+'文字）')}}
 
 /* 実動作チェック（お金）試作: 本物dataを差し替えずに計算関数へ渡す方法がないため、
    同期実行の間だけdata参照を監査専用データへ切り替え、save/renderを呼ばず、finallyで必ず戻す。
@@ -293,16 +293,16 @@ async function auditEvidenceCopyAll(){
 }
 function auditEvidenceHTML(){
  const runs=auditEvidenceRead().runs;
- let h='<div class="card"><h2 class="h2">監査証拠（直近10件）</h2>'
-  +'<p class="muted">自動監査の結果を1か所に残します。全文は直近3回まで、それ以前は要約と照合番号だけ残ります</p>';
- if(!runs.length)return h+'<p class="muted">まだ証拠がありません（未実施）。自動監査フルを実行するとここに残ります</p></div>';
+ let h='<details class="acc"><summary>旧フル監査証拠（直近10件・畳んであります）</summary><div class="inner"><div class="card"><h2 class="h2">旧フル監査証拠（直近10件）</h2>'
+  +'<p class="muted">以前のフル監査の記録です。普段は畳んであります。全文は直近3回まで、それ以前は要約と照合番号だけ残ります</p>';
+ if(!runs.length)return h+'<p class="muted">まだ証拠がありません（未実施）。自動監査フルを実行するとここに残ります</p></div></div></details>';
  h+=runs.map((x,i)=>'<p class="audit-line '+(x.fail?"fail":"pass")+'">'+esc(x.at)+'／'+esc(x.version)+'／公開前ゲート '+esc(x.gate)
   +'／FAIL '+(x.fail==null?"不明":x.fail+"件")+'・警告 '+(x.warn==null?"不明":x.warn+"件")
   +'<br><small>指紋 '+esc(x.fingerprint)+'／SHA256 '+esc(String(x.sha).slice(0,12))+'…／全文'+x.textChars+'文字'+(x.text?"（全文保持）":"（要約のみ）")
   +'／seed本体'+(x.seedLocal==null?"未確認":x.seedLocal?"一致":"不一致")+'・IndexedDB'+(x.seedIdb==null?"未確認":x.seedIdb?"一致":"不一致")
   +(x.legacy?"／旧記録からの引き継ぎ":"")+'</small></p>'
   +'<button type="button" class="btn full u-mt8" onclick="auditEvidenceCopy('+i+')">'+esc(x.version)+' の結果をコピー</button>').join("");
- h+='<button type="button" class="btn full u-mt8" onclick="auditEvidenceCopyAll()">全件の要約をコピー</button></div>';
+ h+='<button type="button" class="btn full u-mt8" onclick="auditEvidenceCopyAll()">全件の要約をコピー</button></div></div></details>';
  return h;
 }
 
@@ -2750,7 +2750,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   const __v929Checks=[
    ['証拠の正本キー',STORAGE_KEYS.auditEvidence===KEY+"-audit-evidence"&&typeof auditEvidenceRecord==="function"&&String(auditEvidenceRecord).includes('slice(0,10)')],
    ['全文は直近3回まで',String(auditEvidenceRecord).includes('i>=3')&&String(auditEvidenceRecord).includes('textDropped')],
-   ['監査室の入口と中身',String(auditHTML).includes('auditEvidenceHTML()')&&String(auditEvidenceHTML).includes('監査証拠（直近10件）')&&String(auditEvidenceHTML).includes('全件の要約をコピー')],
+   ['監査室の入口と中身',String(auditHTML).includes('auditEvidenceHTML()')&&String(auditEvidenceHTML).includes('旧フル監査証拠（直近10件）')&&String(auditEvidenceHTML).includes('全件の要約をコピー')],
    ['旧記録からの引き継ぎ',String(auditEvidenceRead).includes('旧記録からの引き継ぎ')&&String(auditEvidenceRead).includes('-audit-last-text')],
    ['終了後に証拠を記録',String(autoAuditCombined).includes('auditEvidenceRecord(')&&String(autoAuditCombined).includes('seedLocal:__seedLocalOk')],
    ['前回比較は証拠優先',String(autoAuditCombined).includes('auditEvidenceRead().runs[0]')],
@@ -2982,6 +2982,13 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['履歴にv958記録あり',Array.isArray(UPDATE_HISTORY)&&UPDATE_HISTORY.some(u=>u[1]==='v10.40.958'&&u[2].includes('日々の監査ボタン'))],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v958Checks)if(!__ok)fails.push('日々の監査ボタン v958判定: '+__n+' が揃っていない作り');
+  /* v959判定: 旧証拠は初期折りたたみ、結果コピーは直近の日々の監査を優先 */
+  const __v959Checks=[
+   ['旧フル監査証拠は初期折りたたみ',String(auditEvidenceHTML).includes('<details class="acc">')&&String(auditEvidenceHTML).includes('旧フル監査証拠（直近10件・畳んであります）')&&!String(auditEvidenceHTML).includes('<details class="acc" open')],
+   ['結果コピーは日々の監査優先',String(copyLastAudit).includes('dailyAuditLatestMarkdown')&&String(dailyAuditCopyButtonLabel).includes('直近の日々の監査をコピー')&&String(dailyAuditCopyButtonLabel).includes('最新のフル監査結果をコピー')],
+   ['履歴にv959記録あり',Array.isArray(UPDATE_HISTORY)&&UPDATE_HISTORY.some(u=>u[1]==='v10.40.959'&&u[2].includes('旧フル監査証拠'))],
+   ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
+  for(const [__n,__ok] of __v959Checks)if(!__ok)fails.push('監査室の分かりやすさ v959判定: '+__n+' が揃っていない作り');
   /* v874: alert修正判定 */
   if(typeof warnToast!=="function"||!String(warnToast).includes('toast-warn')||!__cssFlat.includes('.toast-warn{white-space:normal')||String(save).includes('alert(')||String(applyImport).includes('alert('))
    fails.push('alert v874判定: 警告トースト／改行・省略なし表示が揃っていない作り');
@@ -3073,7 +3080,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['トースト黒ピル',css.includes('.toast,.celebrate{background:var(--pal-000000);color:var(--pal-ffffff);border-radius:999px')],
    ['更新表示文言',__srcAll.includes('showUpdatePopup("アップデート中です"')&&__srcAll.includes('showUpdatePopup("更新完了",APP_VERSION')],
    ['夜の白文字塗りは濃色',css.includes('.sched-tab.on{background:var(--ios-blue-fill)')&&css.includes('.tagchip.sched{background:var(--ios-blue-fill)')&&!css.includes('.sched-tab.on{background:var(--blue)')],
-   ['監査室指紋と結果コピー',__srcAll.includes('基準指紋 ')&&__srcAll.includes('>結果コピー</button>')&&__srcAll.includes("'自動監査フル開始'")],
+   ['監査室指紋と結果コピー',__srcAll.includes('基準指紋 ')&&__srcAll.includes('直近の日々の監査をコピー')&&__srcAll.includes('最新のフル監査結果をコピー')&&__srcAll.includes("'自動監査フル開始'")],
    ['ヘッダー1行・版下3桁・監査のみ・widgetroom入口なし',String(appHeadHTML).includes("</div>'+headMenuHTML()+'</div>'")&&String(headMenuHTML).includes('APP_VERSION.split(".").pop()')&&!String(headMenuHTML).includes('widgetroom')&&!String(drawerHTML).includes("drawerGo('widgetroom')")],
    ['鍵の上書き・消去は確認後',__srcAll.includes('function saveKeyField')&&__srcAll.includes('clearLinkKey()')&&__srcAll.includes('clearNotifyKey()')&&!__srcAll.includes('保存済みの鍵は上書きでき'+'ません')],
    ['my-data鍵未設定では動かない',String(cloudBackupDue).includes('if(!cloudBackupOwnerOnly())return false')&&String(cloudBackupHTML).includes('鍵が未設定のため動きません')&&String(cloudBackupHTML).includes('hasKey')&&__srcAll.includes('my-dataへのバックアップは鍵の所有者のみです')],
