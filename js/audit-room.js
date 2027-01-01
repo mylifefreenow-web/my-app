@@ -1,3 +1,4 @@
+function auditDateLabel(v){if(v==null||v==="")return v;let d=v instanceof Date?v:null;if(!d){const m=String(v).match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);if(m)return m[1]+"年"+(+m[2])+"月"+(+m[3])+"日"+(m[4]!=null?" "+m[4]+":"+m[5]+(m[6]!=null?":"+m[6]:""):"");d=new Date(v);if(isNaN(d))return String(v)}return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日 "+d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0")}
 const AUDIT_CANON={rules:30,max:50,cats:["ルール","見た目・UI","例外","内部掃除・重複","お金・運用"],implemented:[1,3,4,5,6,7,8,9,10,12,13,14,15,16,17,18,19,20,21,23],separate:[2,11,22,24,25,26,27,28,29,30],exceptions:["結果コピーの青塗り（監査室でよく使う主操作を他と間違えないため。対象はaudit-copy-btnだけ、他の青塗りは従来どおり判定）"]};
 function auditHTML(){
  const r=ui.auditResult;
@@ -181,7 +182,7 @@ function auditRegressionCheck(storageHashAtAuditStart){
  }
  add("回帰3 監査実行で本物の保存データを書き換えない",data===real&&auditDataHash(real)===realHash&&auditStorageHash()===startHash,"保存領域 "+startHash+" -> "+auditStorageHash());
  const pass=results.filter(x=>x.ok).length;
- ui.auditRegression={at:new Date().toLocaleString("ja-JP"),results:results,pass:pass,fail:results.length-pass};
+ ui.auditRegression={at:auditDateLabel(new Date()),results:results,pass:pass,fail:results.length-pass};
  return ui.auditRegression;
 }
 /* v896 第1段階: KEY-audit-state（連続合格・hash差分・履歴・skipCount/failStreak）。
@@ -272,7 +273,7 @@ function auditEvidenceSummaryLine(x){
  const c=x.counts||{};
  const part=(label,v)=>v?label+" "+(v.pass!=null?"合格"+v.pass+" ":"")+"FAIL"+v.fail:"";
  const parts=[part("お金",c.money),part("その他",c.real),c.mech?("機械"+c.mech.screens+"画面 FAIL"+c.mech.fail):"",part("流れ・保管庫",c.flow),part("現実",c.real200),part("重点",c.focus),part("回帰",c.regression)].filter(Boolean).join("／");
- return "版 "+x.version+"／SHA256 "+x.sha+"／指紋 "+x.fingerprint+"／"+x.at+"／公開前ゲート "+x.gate
+ return "版 "+x.version+"／SHA256 "+x.sha+"／指紋 "+x.fingerprint+"／"+auditDateLabel(x.at)+"／公開前ゲート "+x.gate
   +"／FAIL合計 "+(x.fail==null?"不明":x.fail+"件")+"・警告 "+(x.warn==null?"不明":x.warn+"件")
   +(parts?"／"+parts:"")+"／seed上書き監視 本体"+(x.seedLocal==null?"未確認":x.seedLocal?"一致":"不一致")+"・IndexedDB"+(x.seedIdb==null?"未確認":x.seedIdb?"一致":"不一致")
   +"／越境 "+(x.crossStatus||"不明")+"／全文"+x.textChars+"文字（照合 "+x.textHash+(x.text?"・全文保持":"・全文は容量対策で要約のみ")+"）"
@@ -296,7 +297,7 @@ function auditEvidenceHTML(){
  let h='<details class="acc"><summary>旧フル監査証拠（直近10件・畳んであります）</summary><div class="inner"><div class="card"><h2 class="h2">旧フル監査証拠（直近10件）</h2>'
   +'<p class="muted">以前のフル監査の記録です。普段は畳んであります。全文は直近3回まで、それ以前は要約と照合番号だけ残ります</p>';
  if(!runs.length)return h+'<p class="muted">まだ証拠がありません（未実施）。自動監査フルを実行するとここに残ります</p></div></div></details>';
- h+=runs.map((x,i)=>'<p class="audit-line '+(x.fail?"fail":"pass")+'">'+esc(x.at)+'／'+esc(x.version)+'／公開前ゲート '+esc(x.gate)
+ h+=runs.map((x,i)=>'<p class="audit-line '+(x.fail?"fail":"pass")+'">'+esc(auditDateLabel(x.at))+'／'+esc(x.version)+'／公開前ゲート '+esc(x.gate)
   +'／FAIL '+(x.fail==null?"不明":x.fail+"件")+'・警告 '+(x.warn==null?"不明":x.warn+"件")
   +'<br><small>指紋 '+esc(x.fingerprint)+'／SHA256 '+esc(String(x.sha).slice(0,12))+'…／全文'+x.textChars+'文字'+(x.text?"（全文保持）":"（要約のみ）")
   +'／seed本体'+(x.seedLocal==null?"未確認":x.seedLocal?"一致":"不一致")+'・IndexedDB'+(x.seedIdb==null?"未確認":x.seedIdb?"一致":"不一致")
@@ -559,7 +560,7 @@ async function auditFocusCheck(){
  }
  add("data.focus.real-unchanged","重点検査で本物データ不変",data===real&&auditDataHash(real)===hashBefore,"hash "+hashBefore+" -> "+auditDataHash(real),"データ",["js/audit-room.js"]);
  const pass=results.filter(x=>x.ok).length;
- ui.auditFocus={at:new Date().toLocaleString("ja-JP"),results:results,pass:pass,fail:results.length-pass};
+ ui.auditFocus={at:auditDateLabel(new Date()),results:results,pass:pass,fail:results.length-pass};
  return ui.auditFocus;
 }
 function auditMoneyCheck(){
@@ -602,7 +603,7 @@ function auditMoneyCheck(){
  add("保管庫 検索・削除・復元・完全削除の関数がある",typeof vaultRestore==="function"&&typeof vaultPurge==="function"&&typeof vaultCatListHTML==="function"&&typeof vaultTagListHTML==="function"&&String(vaultHTML).includes("x.tags")&&String(vaultPurge).includes("cfm("),"");
  add("本物データ不変",hashBefore===hashAfter&&data===real&&storageHashBefore===auditStorageHash(),"hash "+hashBefore+" -> "+hashAfter+" 保存領域 "+storageHashBefore+" -> "+auditStorageHash());
  const pass=results.filter(x=>x.ok).length;
- ui.auditMoney={at:new Date().toLocaleString("ja-JP"),results:results,pass:pass,fail:results.length-pass};
+ ui.auditMoney={at:auditDateLabel(new Date()),results:results,pass:pass,fail:results.length-pass};
  render();
  return ui.auditMoney;
 }
@@ -884,7 +885,7 @@ async function auditRealCheck(){
  add("保管庫 検索・削除・復元・完全削除の関数がある",typeof vaultRestore==="function"&&typeof vaultPurge==="function"&&typeof vaultCatListHTML==="function"&&typeof vaultTagListHTML==="function"&&String(vaultHTML).includes("x.tags")&&String(vaultPurge).includes("cfm("),"");
  add("本物データ不変",hashBefore===hashAfter&&data===real&&storageHashBefore===auditStorageHash(),"hash "+hashBefore+" -> "+hashAfter+" 保存領域 "+storageHashBefore+" -> "+auditStorageHash());
  const pass=results.filter(x=>x.ok).length;
- ui.auditReal={at:new Date().toLocaleString("ja-JP"),results:results,pass:pass,fail:results.length-pass};
+ ui.auditReal={at:auditDateLabel(new Date()),results:results,pass:pass,fail:results.length-pass};
  render();
  return ui.auditReal;
 }
@@ -1684,7 +1685,7 @@ async function auditReal200Check(){
  const cats=countCats();
  const breakdown=Object.keys(cats).map(k=>k+cats[k].pass+"/"+cats[k].total).join("・");
  const pass=results.filter(x=>x.ok).length;
- ui.auditReal200={at:new Date().toLocaleString("ja-JP"),results:results,pass:pass,fail:results.length-pass,cats:cats,breakdown:breakdown};
+ ui.auditReal200={at:auditDateLabel(new Date()),results:results,pass:pass,fail:results.length-pass,cats:cats,breakdown:breakdown};
  render();
  return ui.auditReal200;
 }
@@ -1827,7 +1828,7 @@ async function auditFlowCheck(){
  add("保管庫 検索・削除・復元・完全削除の関数がある",typeof vaultRestore==="function"&&typeof vaultPurge==="function"&&typeof vaultCatListHTML==="function"&&typeof vaultTagListHTML==="function"&&String(vaultHTML).includes("x.tags")&&String(vaultPurge).includes("cfm("),"");
  add("本物データ不変",hashBefore===hashAfter&&data===real&&storageHashBefore===auditStorageHash(),"hash "+hashBefore+" -> "+hashAfter+" 保存領域 "+storageHashBefore+" -> "+auditStorageHash());
  const pass=results.filter(x=>x.ok).length;
- ui.auditFlow={at:new Date().toLocaleString("ja-JP"),results:results,pass:pass,fail:results.length-pass};
+ ui.auditFlow={at:auditDateLabel(new Date()),results:results,pass:pass,fail:results.length-pass};
  render();
  return ui.auditFlow;
 }
@@ -3109,7 +3110,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
  notes.push('ドック見た目: 赤タブ・青文字・丸←被りを機械判定済み（通常/夜）。感触そのものは実機未確認');notes.push('ボタン再発防止: 基準外クラス・高さ上書き検知'+btnBad+'件');notes.push('静的Lint: 直書きカラー'+hex.length+'件（ユニーク'+new Set(hex.map(x=>x.toLowerCase())).size+'） z-index'+z+'件 fixed/absolute'+fx+'件（基準'+AUDIT_LINT_BASELINE.cssColor+'/'+AUDIT_LINT_BASELINE.zIndex+'/'+AUDIT_LINT_BASELINE.fixedAbsolute+'、差分のみFAIL）');if(hex.length>AUDIT_LINT_BASELINE.cssColor)fails.push('静的Lint差分: 直書きカラー+'+(hex.length-AUDIT_LINT_BASELINE.cssColor));if(z>AUDIT_LINT_BASELINE.zIndex)fails.push('静的Lint差分: z-index+'+(z-AUDIT_LINT_BASELINE.zIndex));if(fx>AUDIT_LINT_BASELINE.fixedAbsolute)fails.push('静的Lint差分: fixed/absolute+'+(fx-AUDIT_LINT_BASELINE.fixedAbsolute));
  if(__lastAuditLogTag&&!(__lastAuditLogTag.startsWith('<AUDIT_LOG>')&&__lastAuditLogTag.trimEnd().endsWith('</AUDIT_LOG>')))fails.push('ログ形式: AUDIT_LOG前後位置不正');
  const uniqFails=[...new Set(fails)];
- ui.mech={at:new Date().toLocaleString('ja-JP'),checked:checked,uniq:uniq.size,screens:screens.length,sheets:sheets.length,fails:uniqFails,warns:warns,notes:notes,filter:ui.mechFilter||'all',q:ui.mechQ||''};
+ ui.mech={at:auditDateLabel(new Date()),checked:checked,uniq:uniq.size,screens:screens.length,sheets:sheets.length,fails:uniqFails,warns:warns,notes:notes,filter:ui.mechFilter||'all',q:ui.mechQ||''};
  }finally{__mechCleanup()}
  go('audit');return ui.mech;
 }
