@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>要約プレビュー v1.86</title>
+<title>要約プレビュー v1.87</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#f2f2f7;color:#111;font-size:17px;line-height:1.55}
 .wrap{max-width:720px;margin:auto;padding:14px 12px 40px}header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
@@ -12,7 +12,7 @@ h1{font-size:22px;margin:0}.updated{color:#555;font-size:16px;width:100%}
 .people{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.person{padding:5px 12px;border-radius:999px;background:#e5e5ea;font-weight:700}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#0a84ff;color:#fff;font-weight:700;font-size:15px}
 .judge{background:#34c759}.empty{color:#555}
 @media(prefers-color-scheme:dark){.person{background:#2c2c2e}body{background:#000;color:#fff}.card{background:#1c1c1e}.latest{background:#2c2c2e}.conclusion{background:#102a43}.updated,.empty{color:#bbb}a.back{background:#2c2c2e}}
-</style><style>/* v1.86 state + actions */
+</style><style>/* v1.87 state + actions */
 .state{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:700;border:2px solid #c7c7cc;background:#ececf1;color:#444;margin:6px 0}
 .state.question{background:#fff3d6;color:#7a5200;border-color:#d9a441}
 .state.continue{background:#dff5ee;color:#0b5c46;border-color:#3aa88a}
@@ -26,7 +26,7 @@ h1{font-size:22px;margin:0}.updated{color:#555;font-size:16px;width:100%}
 .act-reject{background:#f3e2e2;color:#7a2e2e}
 @media(prefers-color-scheme:dark){.state{background:#2c2c2e;color:#ddd}.state.question{background:#4a3a12;color:#ffe1a1}.state.continue{background:#123c30;color:#b8f0dd}.state.conclusion{background:#12304f;color:#c7e2ff}.conclusion.question{background:#3a2f10}.conclusion.continue{background:#0f2f26}}
 </style></head><body><div class="wrap">
-<header><a class="back" href="chat-room.html">‹ チャット部屋へ戻る</a><h1>要約プレビュー v1.86</h1><div class="updated" id="updated">読み込み中…</div></header>
+<header><a class="back" href="chat-room.html">‹ チャット部屋へ戻る</a><h1>要約プレビュー v1.87</h1><div class="updated" id="updated">読み込み中…</div></header>
 <main id="app"></main></div>
 <script>
 const ROOMS=['監査','CSS','会議室','雑談'];
@@ -34,7 +34,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const names=a=>[...new Set(a.map(m=>String(m?.from||'').trim()).filter(Boolean).map(n=>n==='Gemini'?'こころ':n))];
 const people=a=>names(a).length?`<div class="people" aria-label="参加者一覧">${names(a).map(n=>`<span class="person">${esc(n)}</span>`).join('')}</div>`:'<p class="empty">参加者はまだいません。</p>';
 const text=m=>String(m?.decision||m?.text||'').trim();
-function load(){try{return JSON.parse(localStorage.getItem('chatRoomLogs')||'{}')||{}}catch(e){return{}}}
+function loadJudgments(){try{return JSON.parse(localStorage.getItem('chatRoomJudgments')||'{}')||{}}catch(e){return{}}}
+function msgKey(room,m,i){return m?.id?room+'|'+m.id:room+'|idx'+i+'|'+String(m?.time||'')+'|'+String(m?.from||'')+'|'+String(m?.decision||'').slice(0,80)}
+function load(){let logs={};try{logs=JSON.parse(localStorage.getItem('chatRoomLogs')||'{}')||{}}catch(e){}const js=loadJudgments();Object.keys(logs).forEach(room=>{if(Array.isArray(logs[room]))logs[room].forEach((m,i)=>{const j=js[msgKey(room,m,i)];if(j)m.judgment=j})});return logs}
 function topicGroups(msgs){
   const map=new Map();
   msgs.forEach(m=>{const id=m?.topicId||'__none__';if(!map.has(id))map.set(id,{id,title:m?.topicTitle||'議題なし',msgs:[]});map.get(id).msgs.push(m)});
@@ -62,7 +64,7 @@ function render(){
       return `<div class="topic"><h3>${esc(t.title)}</h3>
       <div class="meta">参加 ${names(t.msgs).length}人・会話 ${t.msgs.length}件</div><div><span class="state ${st}">${esc(stLabel)}</span></div>${people(t.msgs)}
       <div class="latest"><b>直近：${esc(latest?.from||'名無し')}</b><br>${esc(text(latest)||'（本文なし）')}</div>
-      ${c?`<div class="conclusion ${st}"><span class="badge">結論</span> <b>${esc(c.from||'監督')}</b>${c.judgment?` <span class="badge judge">判断：${esc(c.judgment)}</span>`:''}<br>${esc(text(c))}<div class="actions"><button class="act-adopt" data-judge="採用" data-room="${esc(room)}" data-idx="${cIdx}">採用</button><button class="act-hold" data-judge="保留" data-room="${esc(room)}" data-idx="${cIdx}">保留</button><button class="act-reject" data-judge="却下" data-room="${esc(room)}" data-idx="${cIdx}">却下</button><button class="act-copy" data-copy="1" data-room="${esc(room)}" data-idx="${cIdx}">結論をコピー</button></div></div>`:'<p class="empty">監督の結論はまだありません。</p>'}
+      ${c?`<div class="conclusion ${st}"><span class="badge">結論</span> <b>${esc(c.from||'監督')}</b>${c.judgment?` <span class="badge judge">判断：${esc(c.judgment)}</span>`:''}<br>${esc(text(c))}<div class="actions"><button class="act-adopt" data-judge="採用" data-room="${esc(room)}" data-idx="${cIdx}" data-key="${esc(msgKey(room,c,cIdx))}">採用</button><button class="act-hold" data-judge="保留" data-room="${esc(room)}" data-idx="${cIdx}" data-key="${esc(msgKey(room,c,cIdx))}">保留</button><button class="act-reject" data-judge="却下" data-room="${esc(room)}" data-idx="${cIdx}" data-key="${esc(msgKey(room,c,cIdx))}">却下</button><button class="act-copy" data-copy="1" data-room="${esc(room)}" data-idx="${cIdx}" data-key="${esc(msgKey(room,c,cIdx))}">結論をコピー</button></div></div>`:'<p class="empty">監督の結論はまだありません。</p>'}
       </div>`;
     }).join('');
     return `<section class="card"><h2>${esc(room)}</h2><div class="meta">部屋全体 参加 ${names(msgs).length}人・会話 ${msgs.length}件</div>${people(msgs)}${topics}</section>`;
@@ -72,7 +74,7 @@ function save(logs){try{localStorage.setItem('chatRoomLogs',JSON.stringify(logs)
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button[data-judge],button[data-copy]');if(!b)return;
   const logs=load();const msgs=Array.isArray(logs[b.dataset.room])?logs[b.dataset.room]:[];
-  const t=msgs[Number(b.dataset.idx)];if(!t||!t.conclusion)return;
+  let t=msgs.find((m,i)=>msgKey(b.dataset.room,m,i)===b.dataset.key)||msgs[Number(b.dataset.idx)];if(!t||!t.conclusion)return;
   if(b.dataset.copy){
     const txt='結論（'+(t.from||'監督')+'）：'+text(t);
     try{await navigator.clipboard.writeText(txt);alert('結論をコピーしました')}
@@ -80,11 +82,13 @@ document.addEventListener('click',async e=>{
     return;
   }
   const j=b.dataset.judge;t.judgment=j;
-  if(j==='採用'){msgs.forEach(m=>{if(m!==t&&m.conclusion&&m.topicId&&m.topicId===t.topicId&&Number(m.turn||1)===Number(t.turn||1))m.judgment='却下'})}
+  const js=loadJudgments();js[msgKey(b.dataset.room,t,msgs.indexOf(t))]=j;
+  if(j==='採用'){msgs.forEach((m,i)=>{if(m!==t&&m.conclusion&&m.topicId&&m.topicId===t.topicId&&Number(m.turn||1)===Number(t.turn||1)){m.judgment='却下';js[msgKey(b.dataset.room,m,i)]='却下'}})}
+  try{localStorage.setItem('chatRoomJudgments',JSON.stringify(js))}catch(e){alert('判断を保存できませんでした');return}
   save(logs);render();
 });
 render();
-window.addEventListener('storage',e=>{if(!e.key||e.key==='chatRoomLogs')render()});
+window.addEventListener('storage',e=>{if(!e.key||e.key==='chatRoomLogs'||e.key==='chatRoomJudgments')render()});
 setInterval(render,2000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 </script></body></html>
