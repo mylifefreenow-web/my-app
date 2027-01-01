@@ -1209,7 +1209,7 @@ function settingsHTML(){
  if(ui.notifyPage)return h+'<div class="btns"><button type="button" class="btn" onclick="ui.notifyPage=false;render()">‹ 戻る</button></div>'+notifySettingsHTML();
  if(!ui.profilePage)h+='<div class="card"><p class="title-18-strong">モコ（app）<br>'+esc(weeklyResetLabel())+'<br>'+esc(weeklyTokenLabel("app"))+'</p>'
   +'<p class="title-18-strong">モコ（web）<br>'+esc(weeklyResetLabel(null,"web"))+'<br>'+esc(weeklyTokenLabel("web"))+'</p><div class="btns"><button type="button" class="btn" onclick="editWeeklyReset(\'app\')">編集（app）</button><button type="button" class="btn" onclick="pasteWeeklyReset(\'app\')">コピペ（app）</button><button type="button" class="btn" onclick="editWeeklyReset(\'web\')">編集（web）</button><button type="button" class="btn" onclick="pasteWeeklyReset(\'web\')">コピペ（web）</button></div>'
-  +'<p class="muted note-top">週間リセットです。時刻はずれることがあります。残りトークンは自動では取れないので、設定表示の使用割合を編集かコピペで入れると残り割合を出します。入れた時刻も一緒に出ます。</p></div>';
+  +'<p class="muted note-top">週間リセットです。時刻はずれることがあります。<br>残りは、編集かコピペで使用割合を入れると出ます。</p></div>';
  const p=data.profile;
 
  if(ui.profilePage)h+='<details class="acc" open><summary>プロフィールと体重'+helpBtn("settingsProfile")+'</summary><div class="inner">'+helpBox("settingsProfile")
