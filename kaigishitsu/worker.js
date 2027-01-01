@@ -79,47 +79,63 @@ var worker_default = {
     }
     if (url.pathname === "/api/route" && request.method === "POST") {
       let data = {};
-      try {
-        data = await request.json();
-      } catch (e) {
-      }
+      try { data = await request.json(); } catch (e) {}
       const msg = data.message || {};
       const turn = Number(data.turn || msg.turn || 1);
-      if (!env.GEMINI_API_KEY) {
-        return json({ from: "Gemini", to: "user", status: "保留", diff: ["GEMINI_API_KEY未設定"], decision: "鍵を設定してください", turn });
-      }
-      const prompt = data.batch === 6 ? '6人監査チーム（こころ・あかり・結衣・なな・さくら・りん）が順に1言ずつ話す。必ずJSON配列だけ返す。各要素形式:{"from":"名前","to":"user","status":"OK","diff":["短い差分"],"decision":"1行","turn":1} 入力:' + JSON.stringify(msg) : 'あなたは開発会議室のGeminiです。次のカードに短く返事してください。必ずJSONだけ返してください。形式: {"from":"Gemini","to":"モコweb","status":"OK|要確認|保留|完了","diff":["短い差分"],"decision":"1行の結論","turn":' + turn + "}\n入力: " + JSON.stringify(msg);
-      let r, out;
-      for (const model of ["gemini-3.5-flash", "gemini-3.6-flash", "gemini-flash-latest"]) {
-        r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      const mode = ["gemini","groq","both"].includes(data.mode || data.provider) ? (data.mode || data.provider) : "legacy";
+      const GEMINI_STAFF = [["あかり","UI/UX"],["結衣","開発"],["なな","QA"],["さくら","法務セキュリティ"],["こころ","ユーザー視点"],["りん","監督"]];
+      const GROQ_STAFF = [["ひかり","UI/UX"],["あおい","開発"],["りこ","QA"],["れい","法務セキュリティ"],["ゆい","ユーザー視点"],["そら","監督"]];
+      const promptFor = (staff) => staff.length + "人会議チーム（" + staff.map(x=>x[1]+"・"+x[0]).join("、") + "）が順に1〜2文ずつ話す。必ずJSON配列だけ返す。各要素形式:{\"from\":\"名前\",\"to\":\"user\",\"status\":\"OK\",\"diff\":[\"短い差分\"],\"decision\":\"1〜2文\",\"turn\":" + turn + "} 入力:" + JSON.stringify(msg);
+      const parseCards = (text, staff) => {
+        let clean = String(text||"").replace(/```json|```/g,"").trim();
+        const a = Math.min(...[clean.indexOf("{"),clean.indexOf("[")].filter(i=>i>=0));
+        const b = Math.max(clean.lastIndexOf("}"),clean.lastIndexOf("]"));
+        if (isFinite(a) && b>a) clean = clean.slice(a,b+1);
+        let parsed = JSON.parse(clean);
+        if (parsed && !Array.isArray(parsed)) {
+          const arr = parsed.cards || parsed.items || parsed.data || parsed.messages || Object.values(parsed).find(v=>Array.isArray(v)&&v.length&&typeof v[0]==="object");
+          parsed = Array.isArray(arr) ? arr : [parsed];
+        }
+        return staff.map(([name],i)=>{
+          const c = parsed.find(x=>x&&(x.from===name||x.name===name)) || parsed[i] || {};
+          const decision = String(c.decision||c.reply||c.text||c.message||c.content||"").trim();
+          if (!decision) throw new Error("empty decision");
+          return {from:name,to:"user",status:c.status||"OK",diff:Array.isArray(c.diff)?c.diff.slice(0,3).map(String):["確認したよ"],decision:decision.slice(0,240),turn};
         });
-        out = await r.json().catch(() => ({}));
-        if (r.ok) break;
-      }
-      let text = out?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || ""; let groqUsed = false; let groqStatus = null; let groqError = ""; console.log("[kaigishitsu] gemini done", JSON.stringify({ gemini_status: r.status, text_len: text.length, has_groq_key: !!env.GROQ_API_KEY })); if (!text && env.GROQ_API_KEY) { console.log("[kaigishitsu] groq fallback start"); try { const gr = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + env.GROQ_API_KEY }, body: JSON.stringify({ model: "openai/gpt-oss-120b", messages: [{ role: "system", content: "Return only valid JSON in exactly the shape requested. If a JSON array is requested, the top level must be a JSON array of objects, not a single object and not an object wrapping the array. No markdown fences, no explanation, no reasoning text." }, { role: "user", content: data.batch === 6 ? "あなたは監督のりんです。入力に対して1〜2文で短く返してください。JSONオブジェクト1つだけを返してください。形は {\"from\":\"りん\",\"decision\":\"返事\"} です。入力: " + JSON.stringify(msg) : prompt }], temperature: 0.7 }) }); const gout = await gr.json().catch(() => ({})); groqStatus = gr.status; if (!gr.ok) groqError = String(gout?.error?.message || gout?.error || ("http_" + gr.status)).slice(0, 300); console.log("[kaigishitsu] groq response", JSON.stringify({ groq_status: groqStatus, groq_error: groqError })); const _gc = gout?.choices?.[0]?.message?.content; const gtext = Array.isArray(_gc) ? _gc.map((p) => p.text || p.content || "").join("") : (_gc || ""); if (gtext) { text = gtext; groqUsed = true; } console.log("[kaigishitsu] groq done", JSON.stringify({ groq_used: groqUsed, text_len: text.length })); } catch (e) { groqError = String(e && e.message || e).slice(0, 300); console.log("[kaigishitsu] groq error", groqError); } if (!text) { text = JSON.stringify({ from: "りん", decision: "今は返事ができないよ。少し待ってね" }); groqUsed = true; } }
-      try {
-        let clean = text.replace(/```json|```/g, "").trim(); const _s = Math.min(...[clean.indexOf("{"), clean.indexOf("[")].filter((i) => i >= 0)); const _e = Math.max(clean.lastIndexOf("}"), clean.lastIndexOf("]")); if (isFinite(_s) && _e > _s) clean = clean.slice(_s, _e + 1);
-        let parsed0 = JSON.parse(clean); console.log("[kaigishitsu] parse ok", JSON.stringify({ top_type: Array.isArray(parsed0) ? "array" : typeof parsed0, top_len: Array.isArray(parsed0) ? parsed0.length : null, top_keys: parsed0 && typeof parsed0 === "object" && !Array.isArray(parsed0) ? Object.keys(parsed0).slice(0, 20) : [], cards_type: Array.isArray(parsed0?.cards) ? "array:" + parsed0.cards.length : typeof parsed0?.cards, reply_type: typeof parsed0?.reply })); if (parsed0 && !Array.isArray(parsed0)) { const _arr = parsed0.cards || parsed0.items || parsed0.data || parsed0.messages || Object.values(parsed0).find((v) => Array.isArray(v) && v.length && typeof v[0] === "object"); if (Array.isArray(_arr)) parsed0 = _arr; else if (parsed0.reply && typeof parsed0.reply === "object") parsed0 = { ...parsed0, reply: String(parsed0.reply.text || parsed0.reply.content || "") }; } if (data.batch === 6 && groqUsed) { const src = Array.isArray(parsed0) ? parsed0 : [parsed0]; const c = src.find((x) => x && (x.from === "りん" || x.name === "りん")) || src[0] || {}; parsed0 = [{ ...c, from: "りん", to: "user", decision: String(c.decision || c.reply || c.text || c.message || c.content || "確認したよ") }]; console.log("[kaigishitsu] cards diag", JSON.stringify({ count: 1, names: ["りん"], decision_nonempty: 1 })); } else if (data.batch === 6) { const NAMES = ["あかり", "結衣", "なな", "さくら", "こころ", "りん"]; const src = Array.isArray(parsed0) ? parsed0 : [parsed0]; parsed0 = NAMES.map((name, i) => { const c = src.find((x) => x && (x.from === name || x.name === name)) || src[i] || {}; return { ...c, from: name, decision: String(c.decision || c.reply || c.text || c.message || c.content || "") }; }); console.log("[kaigishitsu] cards diag", JSON.stringify({ count: parsed0.length, names: parsed0.map((c) => c.from), decision_nonempty: parsed0.filter((c) => c.decision).length })); }
-        if (Array.isArray(parsed0)) {
-          const cards = parsed0.slice(0, 6).map((c) => ({ from: String(c.from || "Gemini"), to: "user", status: c.status || "OK", diff: Array.isArray(c.diff) ? c.diff.slice(0, 3) : ["確認したよ"], decision: String(c.decision || "確認したよ").slice(0, 120), turn }));
-          if (cards.length) cards[cards.length - 1].to = "user"; return json({ cards,detail: { provider: groqUsed ? "groq" : text ? "gemini" : "none", gemini_status: r.status, groq_status: groqStatus, groq_error: groqError, groq_used: groqUsed, has_groq_key: !!env.GROQ_API_KEY, raw: String(text).slice(0, 300) } });
+      };
+      const failCard = (provider) => ({from:provider==="groq"?"そら":"りん",to:"user",status:"保留",diff:[provider==="groq"?"Groq側は今返事できません":"Gemini側は今返事できません"],decision:"今ちょっと混み合ってるよ。少し待ってね",turn});
+      async function callGemini() {
+        if (!env.GEMINI_API_KEY) return {cards:[failCard("gemini")],status:null,ok:false};
+        let status=null;
+        for (const model of ["gemini-3.5-flash","gemini-3.6-flash","gemini-flash-latest"]) {
+          try {
+            const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},body:JSON.stringify({contents:[{parts:[{text:promptFor(GEMINI_STAFF)}]}]})});
+            status=r.status;
+            const out=await r.json().catch(()=>({}));
+            const text=out?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"";
+            if (r.ok && text) return {cards:parseCards(text,GEMINI_STAFF),status,ok:true};
+          } catch(e) {}
         }
-        const parsed = parsed0;
-        const reply = { from: "Gemini", to: parsed.to || "モコweb", status: parsed.status || "要確認", diff: Array.isArray(parsed.diff) ? parsed.diff.slice(0, 5) : [String(parsed.diff || "")], decision: String(parsed.decision || "返事なし"), turn };
+        return {cards:[failCard("gemini")],status,ok:false};
+      }
+      async function callGroq() {
+        if (!env.GROQ_API_KEY) return {cards:[failCard("groq")],status:null,ok:false};
         try {
-          const raw = await env.ENTRIES.get("chatlog");
-          const log = raw ? JSON.parse(raw) : [];
-          log.push({ at: (/* @__PURE__ */ new Date()).toISOString(), room: data.room || "", message: msg, reply });
-          await env.ENTRIES.put("chatlog", JSON.stringify(log.slice(-100)));
-        } catch (e) {
-        }
-        return json(reply);
-      } catch (e) {
-        return json({ from: "Gemini", to: "user", status: "保留", diff: ["Gemini返事をJSONとして読めませんでした", "HTTP " + r.status, JSON.stringify(out).slice(0, 200)], decision: text.slice(0, 120) || "返事なし", turn });
+          const r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+env.GROQ_API_KEY},body:JSON.stringify({model:"openai/gpt-oss-120b",messages:[{role:"system",content:"Return only a valid JSON array of objects. No markdown fences or explanation."},{role:"user",content:promptFor(GROQ_STAFF)}],temperature:0.7})});
+          const out=await r.json().catch(()=>({}));
+          const c=out?.choices?.[0]?.message?.content;
+          const text=Array.isArray(c)?c.map(p=>p.text||p.content||"").join(""):(c||"");
+          if (r.ok && text) return {cards:parseCards(text,GROQ_STAFF),status:r.status,ok:true};
+          return {cards:[failCard("groq")],status:r.status,ok:false};
+        } catch(e) { return {cards:[failCard("groq")],status:null,ok:false}; }
       }
+      let cards=[], detail={mode,gemini_status:null,groq_status:null,gemini_ok:false,groq_ok:false};
+      if (mode==="gemini") { const g=await callGemini(); cards=g.cards; detail.gemini_status=g.status; detail.gemini_ok=g.ok; }
+      else if (mode==="groq") { const g=await callGroq(); cards=g.cards; detail.groq_status=g.status; detail.groq_ok=g.ok; }
+      else if (mode==="both") { const [g,q]=await Promise.all([callGemini(),callGroq()]); cards=[...g.cards,...q.cards]; detail.gemini_status=g.status; detail.groq_status=q.status; detail.gemini_ok=g.ok; detail.groq_ok=q.ok; }
+      else { const g=await callGemini(); detail.gemini_status=g.status; detail.gemini_ok=g.ok; if(g.ok) cards=g.cards; else { const q=await callGroq(); cards=q.cards; detail.groq_status=q.status; detail.groq_ok=q.ok; } }
+      console.log("[kaigishitsu] route",JSON.stringify({mode,count:cards.length,names:cards.map(c=>c.from),gemini_status:detail.gemini_status,groq_status:detail.groq_status}));
+      return json({cards,detail});
     }
     return json({ ok: true, service: "kaigishitsu" });
   }
