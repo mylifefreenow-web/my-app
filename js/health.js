@@ -31,7 +31,7 @@ function versionHTML(){
   +'<button type="button" class="btn full u-mt8"  onclick="go(&#39;kaigishitsu&#39;)">会議室を開く</button><button type="button" class="btn full u-mt8" onclick="go(&#39;audit&#39;)">監査室を開く</button>'
   +'<button type="button" class="btn full u-mt8"  onclick="copySpecSheet()">仕様書をコピー</button>'
   +'<button type="button" class="btn full u-mt8"  onclick="go(&#39;home&#39;)">閉じる</button></div>'
-  +'<div class="card"><h3>今回の更新内容（'+APP_VERSION+'）</h3><p>'+esc((UPDATE_HISTORY[0]||[])[2]||"")+'</p></div>';
+  +'<div class="card"><h3>今回の更新内容（'+APP_VERSION+'）</h3><p class="report-body">'+esc((UPDATE_HISTORY[0]||[])[2]||"")+'</p></div>';
 }
 function searchBtnHTML(){
  return '<button type="button" class="setbtn searchbtn'+(tab==="search"?" on":"")+'" aria-label="横断検索" title="横断検索" onclick="go(\'search\')">🔍</button>';
