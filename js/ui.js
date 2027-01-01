@@ -764,7 +764,8 @@ function fetchWithTimeout(url,opts,ms){const c=(typeof AbortController!=="undefi
 const NOTIFY_CATS=[["schedule","予定"],["meal","食事"],["water","水"],["weight","体重"],["exercise","運動"],["money","お金"],["memo","メモ"],["contacts","連絡帳"]];
 function notifyPrefs(){if(!data.notify)data.notify={};["schedule","meal","water","weight","exercise","money","memo","contacts"].forEach(k=>{if(data.notify[k]===undefined)data.notify[k]=true});return data.notify}
 function setNotifyPref(id,on){notifyPrefs()[id]=!!on;save();render();if(id==="schedule")syncAllScheduleNotify();if(id==="water")syncWaterNotify();if(id==="weight"||id==="meal"||id==="exercise"||id==="memo"||id==="contacts")syncDailyNotify();if(id==="money")syncMoneyNotify()}
-async function syncAllScheduleNotify(){for(const x of (data.schedules||[]))if(!x.deletedAt||(x.notifyIds||[]).length)await syncScheduleNotify(x)}
+async function syncAllScheduleNotify(){let ok=true;const ids=new Set((data.schedules||[]).map(x=>x.id));for(const x of (data.schedules||[])){if(!x.deletedAt||(x.notifyIds||[]).length||Object.keys(((data.notifySlots||{}).schedule||{})[x.id]||{}).length){if(!await syncScheduleNotify(x))ok=false}}for(const gid of Object.keys(((data.notifySlots||{}).schedule)||{})){if(!ids.has(gid)){if(!await syncNotifySlotsQueued("schedule",gid,[],()=>[],()=>{}))ok=false;if(!Object.keys(data.notifySlots.schedule[gid]||{}).length)delete data.notifySlots.schedule[gid]}}return ok}
+function syncNotifySlotsQueued(kind,group,desired,legacyGet,legacySet){return notifyQueuedKind(kind+":"+group,()=>syncNotifySlots(kind,group,desired,legacyGet,legacySet))}
 async function requestNotifyPermission(btn){
  if(window._notifyBusy)return;window._notifyBusy=true;
  if(btn){btn.disabled=true;btn.textContent="登録し直しています…"}
@@ -773,9 +774,10 @@ async function requestNotifyPermission(btn){
   if(window.OneSignal&&OneSignal.Notifications){const _r=await OneSignal.Notifications.requestPermission();_perm=_r===true?"granted":(("Notification" in window)?Notification.permission:"");try{await OneSignal.User.PushSubscription.optIn()}catch(e2){}}
   else if("Notification" in window){_perm=await Notification.requestPermission()}
   if(_perm==="denied"){toast("通知が許可されていません。設定で許可してください");window._notifyBusy=false;render();return}
-  for(const x of alive(data.schedules))await syncScheduleNotify(x);
-  await syncWaterNotify();await syncDailyNotify();await syncMoneyNotify();
-  toast("通知を登録し直しました");
+  await cleanupOrphanNotify();
+  let _ok=await syncAllScheduleNotify();
+  if(!await syncWaterNotify())_ok=false;if(!await syncDailyNotify())_ok=false;if(!await syncMoneyNotify())_ok=false;
+  toast(_ok?"通知を登録し直しました":"通知を登録し直しました（一部は次回再試行します）");
  }catch(e){toast("通知の許可でエラーになりました")}
  window._notifyBusy=false;render();
 }
@@ -790,9 +792,10 @@ async function autoNotifyOnLaunch(){
   try{if(localStorage.getItem(KEY+"-notify-auto")===today()+"@"+APP_VERSION)return}catch(e){} /* v981: 版が変わったら1回だけ再同期し、OFFの既存予約を消し直す */
   window._notifyBusy=true;
   if(window.OneSignal&&OneSignal.User&&OneSignal.User.PushSubscription){try{await OneSignal.User.PushSubscription.optIn()}catch(e){}}
-  for(const x of alive(data.schedules))await syncScheduleNotify(x);
-  await syncWaterNotify();await syncDailyNotify();await syncMoneyNotify();
-  try{localStorage.setItem(KEY+"-notify-auto",today()+"@"+APP_VERSION)}catch(e){}
+  await cleanupOrphanNotify();
+  let _ok=await syncAllScheduleNotify();
+  if(!await syncWaterNotify())_ok=false;if(!await syncDailyNotify())_ok=false;if(!await syncMoneyNotify())_ok=false;
+  if(_ok)try{localStorage.setItem(KEY+"-notify-auto",today()+"@"+APP_VERSION)}catch(e){}
  }catch(e){}
  window._notifyBusy=false;
 }
@@ -832,9 +835,7 @@ async function osApi(method,path,payload){
 let _notifyQueue=Promise.resolve();
 function notifyQueued(fn){const run=_notifyQueue.then(fn,fn);const guarded=auditWithTimeout(run,15000,"通知同期");_notifyQueue=run.catch(()=>{});return guarded} /* v981: 15秒で呼び出し側は諦めても、キュー自体は実処理の完了まで次を始めない（並行同期で予約IDが上書きされ二重予約になるため） */
 const _notifyKinds={};
-function notifyQueuedKind(kind,fn){const cur=_notifyKinds[kind];if(cur){cur.dirty=true;cur.fn=fn;return cur.promise}const state={dirty:false,fn:fn,promise:null};state.promise=(async()=>{try{do{state.dirty=false;try{await notifyQueued(()=>state.fn())}catch(e){}}while(state.dirty)}finally{delete _notifyKinds[kind]}})();_notifyKinds[kind]=state;return state.promise} /* v981: 同じ種類の同期が重なったら、実行中にもう1回だけ最新設定でやり直す（連打・連続トグルで予約を積み増さない） */
-function notifyTarget(){try{const _id=window.OneSignal&&OneSignal.User&&OneSignal.User.PushSubscription&&OneSignal.User.PushSubscription.id;if(_id)return{include_subscription_ids:[_id]}}catch(e){}return{included_segments:["All"]}} /* v981: この端末の購読だけに送る（古い購読が残っているとAll宛てで同じ通知が何件も届くため）。IDが取れない時だけ従来のAll */
-function syncScheduleNotify(s){return notifyQueuedKind("sched:"+(s&&s.id||""),()=>syncScheduleNotifyInner(s))}
+function notifyQueuedKind(kind,fn){const cur=_notifyKinds[kind];if(cur){cur.dirty=true;cur.fn=fn;return cur.promise}const state={dirty:false,fn:fn,promise:null};state.promise=(async()=>{let result;try{do{state.dirty=false;try{result=await notifyQueued(()=>state.fn())}catch(e){result=false}}while(state.dirty)}finally{delete _notifyKinds[kind]}return result})();_notifyKinds[kind]=state;return state.promise} /* v981: 同じ種類の同期が重なったら、実行中にもう1回だけ最新設定でやり直す（連打・連続トグルで予約を積み増さない） */
 async function cancelNotifyIds(ids){
  const failed=[];
  for(const id of (ids||[])){
@@ -846,89 +847,125 @@ async function cancelNotifyIds(ids){
  }
  return failed;
 }
-async function syncScheduleNotifyInner(s){
- if(!data.notifyKey){try{data.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||""}catch(e){}}if(!s||!data.notifyKey)return;
- const old=s.notifyIds||[];s.notifyIds=[];
- s.notifyIds.push(...await cancelNotifyIds(old));
- /* OFF・削除済みでも、既存の予約は上で消してから終わる */
- if(s.deletedAt||notifyPrefs().schedule===false){save();return}
- const _np=notifyPrefs();
- const now=Date.now(),horizon=now+8*86400e3;
- /* 繰り返しは直近7日分の回を予約する（起動時の再同期で先へ延びる）。完了した回は除く */
- const dates=[];let d=nextOccurrence(s,addDays(today(),-1));
- for(let i=0;i<40&&d;i++){
-  if(new Date(d+"T00:00:00+09:00").getTime()>horizon)break;
-  if(!(s.doneDates||[]).includes(d))dates.push(d);
-  if(!s.repeat||s.repeat==="none")break;
-  d=stepOccurrence(s,d);
- }
- for(const date of dates){
-  const base=new Date(date+"T"+(s.time||"09:00")+":00+09:00");
-  const prev=new Date(date+"T20:00:00+09:00");prev.setDate(prev.getDate()-1);
-  const points=[[_np.schedPrev!==false?prev:null,"明日 "+(s.time||"")+" "+s.title],[_np.sched60!==false?new Date(base-3600e3):null,"1時間後 "+s.title],[_np.sched30!==false?new Date(base-1800e3):null,"30分後 "+s.title],[_np.sched10!==false?new Date(base-600e3):null,"10分後 "+s.title]].filter(x=>x[0]);
-  for(const [when,text] of points){
-   if(when.getTime()<=now||when.getTime()>horizon)continue;
-   try{
-    const r=await osApi("POST","/notifications",{app_id:"946d77b9-5ad9-4314-823c-bd677681be8a",...notifyTarget(),headings:{en:"MY LIFE",ja:"MY LIFE"},contents:{en:text,ja:text},isAnyWeb:true,url:"https://mylifefreenow-web.github.io/my-app/",chrome_web_icon:"https://mylifefreenow-web.github.io/my-app/icon-m-180.png",chrome_web_badge:"https://mylifefreenow-web.github.io/my-app/icon-m-180.png",send_after:when.toISOString()});
-    if(r&&r.id)s.notifyIds.push(r.id);
-   }catch(e){}
+/* v999 通知の重なり修正: 毎日「全部消して全部予約し直す」形をやめ、予約台帳
+   (data.notifySlots) との差分だけを同期する。消し失敗時は新規を積まず、
+   応答が失われた予約は保存済みidempotency_keyで同じ予約として再試行する。
+   宛先はこの端末の購読だけ（All宛てへ落とさない）。 */
+const OS_APP_ID="946d77b9-5ad9-4314-823c-bd677681be8a";
+function notifyTargetId(){try{return (window.OneSignal&&OneSignal.User&&OneSignal.User.PushSubscription&&OneSignal.User.PushSubscription.id)||""}catch(e){return ""}}
+async function waitNotifyTargetId(){for(let i=0;i<20;i++){const id=notifyTargetId();if(id)return id;await new Promise(r=>setTimeout(r,250))}return ""}
+function notifyUuid(){try{if(crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==="x"?r:(r&3|8)).toString(16)})}
+function notifySlotStore(kind,group){if(!data.notifySlots)data.notifySlots={};if(!data.notifySlots[kind])data.notifySlots[kind]={};if(!data.notifySlots[kind][group])data.notifySlots[kind][group]={};return data.notifySlots[kind][group]}
+function notifyKnownIds(){const ids=new Set();for(const x of (data.schedules||[]))for(const id of (x.notifyIds||[]))ids.add(id);for(const k of ["waterNotifyIds","dailyNotifyIds","moneyNotifyIds"])for(const id of (data[k]||[]))ids.add(id);const walk=o=>{if(!o||typeof o!=="object")return;if(o.id&&o.key)ids.add(o.id);for(const v of Object.values(o))walk(v)};walk(data.notifySlots||{});return ids}
+/* 台帳にない未来の予約（IDを失った古い予約・OFFの残り）を一覧から消す */
+function cleanupOrphanNotify(){return notifyQueuedKind("orphan-sweep",()=>cleanupOrphanNotifyInner())}
+async function cleanupOrphanNotifyInner(){
+ if(!data.notifyKey){try{data.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||""}catch(e){}}
+ if(!data.notifyKey)return false;
+ const known=notifyKnownIds(),now=Date.now();let listed=false,cancelled=0;
+ for(let offset=0;offset<500;offset+=50){
+  let r=null;try{r=await osApi("GET","/notifications?app_id="+OS_APP_ID+"&limit=50&offset="+offset+"&kind=1")}catch(e){}
+  if(!r||r._http||!Array.isArray(r.notifications))break;
+  listed=true;
+  for(const n of r.notifications){
+   const when=(+n.send_after||0)*1000;
+   if(!n.id||known.has(n.id)||n.canceled||n.completed_at||when<=now+60000)continue;
+   const head=(n.headings&&(n.headings.ja||n.headings.en))||"";
+   if(head&&head!=="MY LIFE")continue;
+   const failed=await cancelNotifyIds([n.id]);if(!failed.length)cancelled++;
   }
+  if(r.notifications.length<50)break;
+  await new Promise(res=>setTimeout(res,1100)); /* 一覧APIの毎秒上限を避ける */
+ }
+ if(listed){/* 一覧で消した分と重ならないよう、応答待ちの予約は新しい鍵で出し直す */
+  const walk=o=>{if(!o||typeof o!=="object")return;if(o.key&&!o.id)o.key=notifyUuid();for(const v of Object.values(o))walk(v)};
+  walk(data.notifySlots||{});save();
+ }
+ return listed;
+}
+async function syncNotifySlots(kind,group,desired,legacyGet,legacySet){
+ if(!data.notifyKey){try{data.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||""}catch(e){}}
+ if(!data.notifyKey)return false;
+ const slots=notifySlotStore(kind,group);
+ const legacy=legacyGet()||[];
+ if(legacy.length){const failed=await cancelNotifyIds(legacy);legacySet(failed);save();if(failed.length)return false} /* 消せていない古い予約の上に新規を積まない */
+ const want=new Map();for(const d of desired)if(!want.has(d.key))want.set(d.key,d);
+ let blocked=false;
+ for(const [key,slot] of Object.entries(slots)){
+  const d=want.get(key);
+  if(d&&slot.when===d.when&&slot.text===d.text)continue;
+  if(slot.when<=Date.now()){if(Date.now()-slot.when>3600e3)delete slots[key];continue} /* 送信時刻を過ぎた分は消しに行かない */
+  if(slot.id){const failed=await cancelNotifyIds([slot.id]);if(failed.length){blocked=true;continue}}
+  delete slots[key];
  }
  save();
+ if(blocked)return false;
+ const missing=[...want.values()].filter(d=>{const slot=slots[d.key];return !slot||!slot.id});
+ if(!missing.length)return true;
+ const target=await waitNotifyTargetId();
+ if(!target)return false; /* 宛先不明のままAll宛てにしない。次回同期で再試行 */
+ let ok=true;
+ for(const d of missing){
+  let slot=slots[d.key];
+  if(slot&&slot.target&&slot.target!==target&&slot.id){const failed=await cancelNotifyIds([slot.id]);if(failed.length){ok=false;continue}delete slots[d.key];slot=null}
+  if(!slot){slot={id:null,key:notifyUuid(),when:d.when,text:d.text,target};slots[d.key]=slot}
+  slot.when=d.when;slot.text=d.text;slot.target=target;save(); /* 送信前に鍵を保存し、応答消失でも同じ予約として再試行する */
+  try{
+   const payload={app_id:OS_APP_ID,include_subscription_ids:[target],headings:{en:"MY LIFE",ja:"MY LIFE"},contents:{en:d.text,ja:d.text},isAnyWeb:true,url:"https://mylifefreenow-web.github.io/my-app/",send_after:new Date(d.when).toISOString(),idempotency_key:slot.key};
+   if(d.icon){payload.chrome_web_icon=d.icon;payload.chrome_web_badge=d.icon}
+   const r=await osApi("POST","/notifications",payload);
+   if(r&&r.id){slot.id=r.id;save()}else ok=false;
+  }catch(e){ok=false}
+ }
+ save();
+ return ok;
+}
+function syncScheduleNotify(s){return notifyQueuedKind("sched:"+(s&&s.id||""),()=>syncScheduleNotifyInner(s))}
+async function syncScheduleNotifyInner(s){
+ if(!s)return false;
+ const desired=[];
+ if(!s.deletedAt&&notifyPrefs().schedule!==false){
+  const _np=notifyPrefs(),now=Date.now(),horizon=now+8*86400e3,icon="https://mylifefreenow-web.github.io/my-app/icon-m-180.png";
+  const dates=[];let d=nextOccurrence(s,addDays(today(),-1));
+  for(let i=0;i<40&&d;i++){if(new Date(d+"T00:00:00+09:00").getTime()>horizon)break;if(!(s.doneDates||[]).includes(d))dates.push(d);if(!s.repeat||s.repeat==="none")break;d=stepOccurrence(s,d)}
+  for(const date of dates){
+   const base=new Date(date+"T"+(s.time||"09:00")+":00+09:00");
+   const prev=new Date(date+"T20:00:00+09:00");prev.setDate(prev.getDate()-1);
+   const points=[[_np.schedPrev!==false?prev:null,"明日 "+(s.time||"")+" "+s.title],[_np.sched60!==false?new Date(base-3600e3):null,"1時間後 "+s.title],[_np.sched30!==false?new Date(base-1800e3):null,"30分後 "+s.title],[_np.sched10!==false?new Date(base-600e3):null,"10分後 "+s.title]].filter(x=>x[0]);
+   for(const [when,text] of points){const ms=when.getTime();if(ms<=now||ms>horizon)continue;desired.push({key:date+"|"+ms+"|"+text,when:ms,text,icon})}
+  }
+ }
+ return syncNotifySlots("schedule",s.id,desired,()=>s.notifyIds,v=>{s.notifyIds=v});
 }
 function syncWaterNotify(){return notifyQueuedKind("water",()=>syncWaterNotifyInner())}
 async function syncWaterNotifyInner(){
- if(!data.notifyKey){try{data.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||""}catch(e){}}
- if(!data.notifyKey)return;
- const old=data.waterNotifyIds||[];data.waterNotifyIds=[];
- data.waterNotifyIds.push(...await cancelNotifyIds(old));
- if(notifyPrefs().water){const now=Date.now();
-  const _ws=notifyPrefs().waterStart??9,_we=notifyPrefs().waterEnd??21,_wi=notifyPrefs().waterEvery??2;for(let d=0;d<7;d++)for(let hh=_ws;hh<=_we;hh+=_wi){
-   const when=new Date();when.setDate(when.getDate()+d);when.setHours(hh,0,0,0);
-   if(when.getTime()<=now)continue;
-   try{const r=await osApi("POST","/notifications",{app_id:"946d77b9-5ad9-4314-823c-bd677681be8a",...notifyTarget(),headings:{en:"MY LIFE",ja:"MY LIFE"},contents:{en:"水を飲もう",ja:"水を飲もう"},isAnyWeb:true,url:"https://mylifefreenow-web.github.io/my-app/",send_after:when.toISOString()});
-   if(r&&r.id)data.waterNotifyIds.push(r.id)}catch(e){}
-  }}
- save();
+ const desired=[];
+ if(notifyPrefs().water){const now=Date.now(),_ws=notifyPrefs().waterStart??9,_we=notifyPrefs().waterEnd??21,_wi=Math.max(1,notifyPrefs().waterEvery??2);
+  for(let d=0;d<7;d++)for(let hh=_ws;hh<=_we;hh+=_wi){const when=new Date();when.setDate(when.getDate()+d);when.setHours(hh,0,0,0);const ms=when.getTime();if(ms<=now)continue;desired.push({key:ms+"|水を飲もう",when:ms,text:"水を飲もう"})}}
+ return syncNotifySlots("water","main",desired,()=>data.waterNotifyIds,v=>{data.waterNotifyIds=v});
 }
 function syncDailyNotify(){return notifyQueuedKind("daily",()=>syncDailyNotifyInner())}
 async function syncDailyNotifyInner(){
- if(!data.notifyKey){try{data.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||""}catch(e){}}
- if(!data.notifyKey)return;
- const old=data.dailyNotifyIds||[];data.dailyNotifyIds=[];
- data.dailyNotifyIds.push(...await cancelNotifyIds(old));
- const now=Date.now(),pts=[];
- if(notifyPrefs().weight)pts.push([notifyPrefs().weightHour??9,"体重を記録しよう"]);
- if(notifyPrefs().meal){pts.push([notifyPrefs().mealHour0??8,"食事を記録しよう"]);pts.push([notifyPrefs().mealHour1??12,"食事を記録しよう"]);pts.push([notifyPrefs().mealHour2??18,"食事を記録しよう"])}
- if(notifyPrefs().exercise)pts.push([notifyPrefs().exerciseHour??17,"運動を記録しよう"]);
- if(notifyPrefs().memo&&notifyPrefs().memoPrev!==false)pts.push([notifyPrefs().memoHour??20,"メモを見直そう"]);
- if(notifyPrefs().contacts)pts.push([notifyPrefs().contactsHour??19,"連絡帳を見直そう"]);
- for(let d=0;d<7;d++)for(const [hh,text] of pts){
-  const when=new Date();when.setDate(when.getDate()+d);when.setHours(hh,0,0,0);
-  if(when.getTime()<=now)continue;
-  try{const r=await osApi("POST","/notifications",{app_id:"946d77b9-5ad9-4314-823c-bd677681be8a",...notifyTarget(),headings:{en:"MY LIFE",ja:"MY LIFE"},contents:{en:text,ja:text},isAnyWeb:true,url:"https://mylifefreenow-web.github.io/my-app/",send_after:when.toISOString()});
-  if(r&&r.id)data.dailyNotifyIds.push(r.id)}catch(e){}
- }
- save();
+ const desired=[],now=Date.now(),pts=[],p=notifyPrefs();
+ if(p.weight)pts.push([p.weightHour??9,"体重を記録しよう"]);
+ if(p.meal){pts.push([p.mealHour0??8,"食事を記録しよう"]);pts.push([p.mealHour1??12,"食事を記録しよう"]);pts.push([p.mealHour2??18,"食事を記録しよう"])}
+ if(p.exercise)pts.push([p.exerciseHour??17,"運動を記録しよう"]);
+ if(p.memo&&p.memoPrev!==false)pts.push([p.memoHour??20,"メモを見直そう"]);
+ if(p.contacts)pts.push([p.contactsHour??19,"連絡帳を見直そう"]);
+ for(let d=0;d<7;d++)for(const [hh,text] of pts){const when=new Date();when.setDate(when.getDate()+d);when.setHours(hh,0,0,0);const ms=when.getTime();if(ms<=now)continue;desired.push({key:ms+"|"+text,when:ms,text})}
+ return syncNotifySlots("daily","main",desired,()=>data.dailyNotifyIds,v=>{data.dailyNotifyIds=v});
 }
 function syncMoneyNotify(){return notifyQueuedKind("money",()=>syncMoneyNotifyInner())}
 async function syncMoneyNotifyInner(){
- if(!data.notifyKey){try{data.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||""}catch(e){}}
- if(!data.notifyKey)return;
- const old=data.moneyNotifyIds||[];data.moneyNotifyIds=[];
- data.moneyNotifyIds.push(...await cancelNotifyIds(old));
- if(!notifyPrefs().money){save();return}
- const now=Date.now();
- for(const d of (data.debits||[])){
-  for(let m=0;m<2;m++){
+ const desired=[];
+ if(notifyPrefs().money){const now=Date.now();
+  for(const d of (data.debits||[]))for(let m=0;m<2;m++){
    const base=new Date();base.setMonth(base.getMonth()+m);
    const ym=base.getFullYear()+"-"+String(base.getMonth()+1).padStart(2,"0");
    const ds=debitDateInMonth(d,ym);const when=new Date(ds+"T20:00:00");when.setDate(when.getDate()-1);
-   if(when.getTime()<=now)continue;
+   const ms=when.getTime();if(ms<=now)continue;
    const text="明日 "+(d.name||"引き落とし")+(d.amount?" "+num(d.amount)+"円":"");
-   try{const r=await osApi("POST","/notifications",{app_id:"946d77b9-5ad9-4314-823c-bd677681be8a",...notifyTarget(),headings:{en:"MY LIFE",ja:"MY LIFE"},contents:{en:text,ja:text},isAnyWeb:true,url:"https://mylifefreenow-web.github.io/my-app/",send_after:when.toISOString()});
-   if(r&&r.id)data.moneyNotifyIds.push(r.id)}catch(e){}
-  }
- }
- save();
+   desired.push({key:(d.id||d.name||"")+"|"+ms+"|"+text,when:ms,text});
+  }}
+ return syncNotifySlots("money","main",desired,()=>data.moneyNotifyIds,v=>{data.moneyNotifyIds=v});
 }
