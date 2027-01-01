@@ -12,9 +12,17 @@
 let __dailyAuditHistory=[];
 function dailyAuditSafeText(v,max){
  let t=String(v==null?"":v).replace(/\s+/g," ").trim().slice(0,max||300);
+ /* 証拠ID（ev-16進8桁まで）は除外処理の対象から外す。数字が7桁以上並ぶ証拠IDが
+    ev-[除外]a のように壊れないよう、除外の間だけ退避して戻す。 */
+ const evIds=[];t=t.replace(/ev-[0-9a-f]{1,8}(?![0-9a-f])/g,m=>{evIds.push(m);return "\u0001"+(evIds.length-1)+"\u0002"});
  t=t.replace(/[A-Za-z0-9_\-]{24,}/g,"[除外]");
  t=t.replace(/\d{7,}/g,"[除外]");
+ t=t.replace(/\u0001(\d+)\u0002/g,(m,i)=>evIds[+i]||m);
  return t;
+}
+function dailyAuditSafeEvidenceId(v){
+ const t=String(v==null?"":v).trim();
+ return /^ev-[0-9a-f]{1,8}$/.test(t)?t:dailyAuditSafeText(t);
 }
 function dailyAuditJudge(items){
  const fail=items.filter(x=>x.status==="fail").length;
@@ -81,7 +89,7 @@ function dailyAuditRecord(entry){
   excluded:(entry.excluded||[]).map(x=>({id:dailyAuditSafeText(x.id),reason:dailyAuditSafeText(x.reason)})),
   diff:entry.diff?{status:dailyAuditSafeText(entry.diff.status),changes:(entry.diff.changes||[]).map(dailyAuditSafeText),unknown:(entry.diff.unknown||[]).map(dailyAuditSafeText),note:dailyAuditSafeText(entry.diff.note),candidates:(entry.diff.candidates||[]).map(c=>({place:dailyAuditSafeText(c.place),reason:dailyAuditSafeText(c.reason),priority:dailyAuditSafeText(c.priority),from:(c.from||[]).map(dailyAuditSafeText),status:dailyAuditSafeText(c.status),checks:[...new Set((c.checks||[]).flatMap(k=>Array.isArray(k)?k:[k]))].map(dailyAuditSafeText),checkReason:dailyAuditSafeText(c.checkReason)}))}:null,
   rest:entry.rest?{threshold:+entry.rest.threshold||10,resting:(entry.rest.resting||[]).map(dailyAuditSafeText),revived:(entry.rest.revived||[]).map(dailyAuditSafeText),tracking:(entry.rest.tracking||[]).map(x=>({id:dailyAuditSafeText(x.id),streak:+x.streak||0,resting:x.resting===true,lastVersion:dailyAuditSafeText(x.lastVersion||''),lastAt:dailyAuditSafeText(x.lastAt||''),lastResult:dailyAuditSafeText(x.lastResult||''),notRevivedReason:dailyAuditSafeText(x.notRevivedReason||'')}))}:null,
-  auto:entry.auto?{status:dailyAuditSafeText(entry.auto.status),stopped:entry.auto.stopped===true,overflow:+entry.auto.overflow||0,total:+entry.auto.total||0,unconfirmed:+entry.auto.unconfirmed||0,formalHold:+entry.auto.formalHold||0,duplicate:+entry.auto.duplicate||0,expired:+entry.auto.expired||0,reasonCounts:entry.auto.reasonCounts||{},holdReasons:(entry.auto.holdReasons||[]).map(x=>({reason:dailyAuditSafeText(x.reason),count:+x.count||0})),releaseCondition:dailyAuditSafeText(entry.auto.releaseCondition),overflowPlaces:(entry.auto.overflowPlaces||[]).map(dailyAuditSafeText),candidates:(entry.auto.candidates||[]).map(c=>({id:dailyAuditSafeText(c.id),place:dailyAuditSafeText(c.place),template:dailyAuditSafeText(c.template),from:dailyAuditSafeText(c.from),status:dailyAuditSafeText(c.status),reason:dailyAuditSafeText(c.reason),disposition:dailyAuditSafeText(c.disposition),version:dailyAuditSafeText(c.version),evidenceId:dailyAuditSafeText(c.evidenceId),frozen:c.frozen===true,holdReason:dailyAuditSafeText(c.holdReason)}))}:null,
+  auto:entry.auto?{status:dailyAuditSafeText(entry.auto.status),stopped:entry.auto.stopped===true,overflow:+entry.auto.overflow||0,total:+entry.auto.total||0,unconfirmed:+entry.auto.unconfirmed||0,formalHold:+entry.auto.formalHold||0,duplicate:+entry.auto.duplicate||0,expired:+entry.auto.expired||0,reasonCounts:entry.auto.reasonCounts||{},holdReasons:(entry.auto.holdReasons||[]).map(x=>({reason:dailyAuditSafeText(x.reason),count:+x.count||0})),releaseCondition:dailyAuditSafeText(entry.auto.releaseCondition),overflowPlaces:(entry.auto.overflowPlaces||[]).map(dailyAuditSafeText),candidates:(entry.auto.candidates||[]).map(c=>({id:dailyAuditSafeText(c.id),place:dailyAuditSafeText(c.place),template:dailyAuditSafeText(c.template),from:dailyAuditSafeText(c.from),status:dailyAuditSafeText(c.status),reason:dailyAuditSafeText(c.reason),disposition:dailyAuditSafeText(c.disposition),version:dailyAuditSafeText(c.version),evidenceId:dailyAuditSafeEvidenceId(c.evidenceId),frozen:c.frozen===true,holdReason:dailyAuditSafeText(c.holdReason)}))}:null,
   unverified:(entry.unverified||[]).map(dailyAuditSafeText).filter(Boolean),
   deviceCheck:"未確認"
  };
@@ -316,7 +324,7 @@ function dailyAuditRestSummary(state,revived){
  const scope=(typeof AUDIT_UPDATE_SCOPE!=="undefined")?AUDIT_UPDATE_SCOPE:null;
  const scopeKeys=scope&&scope.version===APP_VERSION?[].concat(scope.areas||[],scope.files||[]):[];
  const revivedIds=(revived||[]).slice();
- const tracking=DAILY_AUDIT_REST_IDS.map(id=>{const e=st.items[id]||{};let rel=[];try{rel=DAILY_AUDIT_REST_RELATED[id]||[]}catch(e){}const hit=rel.filter(k=>scopeKeys.includes(k));const wasRevived=revivedIds.includes(id)||e.lastReviveVersion===APP_VERSION;return{id:id,streak:+e.streak||0,resting:(+e.streak||0)>=DAILY_AUDIT_REST_THRESHOLD,lastVersion:e.lastVersion||'',lastAt:e.lastAt||'',lastResult:e.lastResult||'',notRevivedReason:wasRevived?("変更ありで復帰（関連変更："+(hit.join("、")||"変更宣言")+"／連続PASSを"+(DAILY_AUDIT_REST_THRESHOLD-1)+"回に戻して再確認）"):(hit.length?("関連変更（"+hit.join("、")+"）はあるが、この版では既に復帰済みか復帰条件を満たしていない"):"関連変更なしのため復帰していない（変更宣言："+(scopeKeys.join("、")||"なし")+"）")}});
+ const tracking=DAILY_AUDIT_REST_IDS.map(id=>{const e=st.items[id]||{};let rel=[];try{rel=DAILY_AUDIT_REST_RELATED[id]||[]}catch(e){}const hit=rel.filter(k=>scopeKeys.includes(k));const wasRevived=revivedIds.includes(id)||e.lastReviveVersion===APP_VERSION;return{id:id,streak:+e.streak||0,resting:(+e.streak||0)>=DAILY_AUDIT_REST_THRESHOLD,lastVersion:e.lastVersion||'',lastAt:e.lastAt||'',lastResult:e.lastResult||'',notRevivedReason:wasRevived?("変更ありで復帰（関連変更："+(hit.join("、")||"変更宣言")+"／連続PASSを"+(DAILY_AUDIT_REST_THRESHOLD-1)+"回に戻して再確認）"):(hit.length?(((+e.streak||0)<DAILY_AUDIT_REST_THRESHOLD)?("関連変更（"+hit.join("、")+"）はあるが、お休み中ではないため復帰対象ではない"):("関連変更（"+hit.join("、")+"）はあるが、この版の復帰処理は未実行（いつもの監査の実行時に復帰する）")):"関連変更なしのため復帰していない（変更宣言："+(scopeKeys.join("、")||"なし")+"）")}});
  return {threshold:DAILY_AUDIT_REST_THRESHOLD,resting:tracking.filter(x=>x.resting).map(x=>x.id),revived:revivedIds,tracking:tracking};
 }
 function dailyAuditRestIsResting(state,id){
@@ -438,27 +446,42 @@ function dailyAuditAutoTrialHTML(){
   +'<p class="muted">正式化しない維持も正常な終了です（失敗ではありません）</p>';
 }
 function dailyAuditDiffEvaluate(items){
- const d=dailyAuditDiffLink();const list=items||[];
+ const d=dailyAuditDiffLink();
+ /* 監査種別で実行されない対応検査（いつもの監査のfull.*／フル監査のfoundation.version・
+    foundation.startup等）は、同じ版で実行済みのもう一方の監査結果と合わせて判定する。
+    合わせても実行されていない分だけを未実施・一部未実施とし、理由に合算元を明記する。
+    代替検査の組（例：foundation.version／full.static）は、どちらか実行済みなら満たす。 */
+ const merged={};const mergedKinds=[];const currentIds=new Set((items||[]).map(x=>x&&x.id).filter(Boolean));
+ (typeof __dailyAuditHistory!=="undefined"?__dailyAuditHistory:[]).forEach(e=>{
+  if(!e||e.version!==APP_VERSION||!Array.isArray(e.items)||!e.items.length)return;
+  let used=false;
+  e.items.forEach(x=>{if(x&&x.id&&!(x.id in merged)){merged[x.id]=x;if(!currentIds.has(x.id))used=true}});
+  if(used&&e.kindLabel&&!mergedKinds.includes(e.kindLabel))mergedKinds.push(e.kindLabel);
+ });
+ (items||[]).forEach(x=>{if(x&&x.id)merged[x.id]=x});
+ const list=Object.values(merged);
+ const mergeNote=mergedKinds.length?"（同じ版の"+mergedKinds.join("・")+"の結果と合算）":"";
  d.candidates.forEach(c=>{
   c.checks=(DIFF_LINK_CHECKS[c.place]||[]).slice();
   const groups=c.checks.map(k=>Array.isArray(k)?k:[k]);
-  const matched=list.filter(x=>groups.some(g=>g.some(k=>x.id===k||x.id.startsWith(k))));
+  const groupItems=groups.map(g=>list.filter(x=>g.some(k=>x.id===k||x.id.startsWith(k))));
+  const matched=groupItems.flat();
   if(!c.checks.length){c.status="未確認";c.checkReason="対応する既存検査がありません"}
-  else if(matched.some(x=>x.status==="fail")){c.status="FAIL";c.checkReason=matched.filter(x=>x.status==="fail").map(x=>x.id).join("、")+" がFAIL"}
-  else if(groups.flat().some(k=>!list.some(x=>x.id===k||x.id.startsWith(k)))){
-   const missing=[...new Set(groups.flat().filter(k=>!list.some(x=>x.id===k||x.id.startsWith(k))))];
+  else if(matched.some(x=>x.status==="fail")){c.status="FAIL";c.checkReason=[...new Set(matched.filter(x=>x.status==="fail").map(x=>x.id))].join("、")+" がFAIL"+mergeNote}
+  else if(groupItems.some(g=>!g.length)){
+   const missing=[...new Set(groups.filter((g,i)=>!groupItems[i].length).flat())];
    const done=[...new Set(matched.map(x=>x.id))];
-   if(done.length){c.status="一部未実施";c.checkReason="実行済み "+done.join("、")+"／未実施 "+missing.join("、")}
-   else{c.status="未実施";c.checkReason="対応検査はこの監査種別では実行していません（"+missing.join("、")+"）"}
+   if(done.length){c.status="一部未実施";c.checkReason="実行済み "+done.join("、")+"／未実施 "+missing.join("、")+"（同じ版のもう一方の監査を実行すると判定できる）"+mergeNote}
+   else{c.status="未実施";c.checkReason="対応検査はこの監査種別では実行していません（"+missing.join("、")+"。同じ版のもう一方の監査を実行すると判定できる）"+mergeNote}
   }
-  else if(matched.some(x=>x.status==="unconfirmed"||x.status==="notrun")){c.status="未確認";c.checkReason="対応検査に未確認・未実施があります"}
-  else{c.status="PASS";c.checkReason="実行済み "+[...new Set(matched.map(x=>x.id))].join("、")+" がPASS（保証範囲は対応検査の範囲）"}
+  else if(matched.some(x=>x.status==="unconfirmed"||x.status==="notrun")){c.status="未確認";c.checkReason="対応検査に未確認・未実施があります"+mergeNote}
+  else{c.status="PASS";c.checkReason="実行済み "+[...new Set(matched.map(x=>x.id))].join("、")+" がPASS（保証範囲は対応検査の範囲）"+mergeNote}
  });
  if(d.unknown.length)d.status="未完了";
  else if(d.candidates.some(c=>c.status==="FAIL"))d.status="FAIL";
  else if(d.candidates.some(c=>c.status==="未実施"||c.status==="一部未実施"||c.status==="未確認"))d.status="未完了";
  else d.status="PASS";
- d.note=d.unknown.length?"差分を特定できない場所があるため未完了です。フル監査をおすすめします（自動実行はしません）":"差分連動は別枠です。基準検査の件数・判定・指紋には混ぜていません";
+ d.note=d.unknown.length?"差分を特定できない場所があるため未完了です。フル監査をおすすめします（自動実行はしません）":"差分連動は別枠です。基準検査の件数・判定・指紋には混ぜていません。監査種別で実行されない対応検査は、同じ版のもう一方の監査結果と合わせて判定します";
  return d;
 }
 function dailyAuditDiffLink(){
