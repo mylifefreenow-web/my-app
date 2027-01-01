@@ -191,8 +191,18 @@ const DIFF_LINK_MAP={
  "js/apps.js":[{place:"全画面",reason:"版判定・更新・共通入口を担当しています",priority:"高"},{place:"ホーム",reason:"アイコンとドックを表示しています",priority:"高"}],
  "index.html":[{place:"全画面",reason:"読み込み順と版を持っています",priority:"高"}],
  "js/history.js":[{place:"アプデ履歴",reason:"更新履歴と変更宣言を持っています",priority:"中"},{place:"監査室",reason:"変更宣言を差分検知が読みます",priority:"中"}],
- "css/base.css":[{place:"全画面",reason:"共通CSSのため影響範囲が広いです",priority:"高"}],
- "css/screens.css":[{place:"全画面",reason:"画面CSSのため影響範囲が広いです",priority:"高"}],
+ "css/base.css":[{place:"全画面",reason:"共通CSSのため影響範囲が広いです",priority:"高"},{place:"共通ボタン",reason:"基準ボタンの高さ・色・丸みを決めています",priority:"高"},{place:"共通ヘッダー",reason:"日付・曜日・戻る/閉じるの見た目を決めています",priority:"高"},{place:"シート",reason:"追加・編集シートの不透明表示と余白を決めています",priority:"高"},{place:"カード・タイル",reason:"一覧カードとホームタイルの見た目を決めています",priority:"高"},{place:"入力欄",reason:"入力欄の文字・枠・上下中央寄せを決めています",priority:"中"},{place:"夜モード",reason:"夜の色とコントラストに影響します",priority:"高"}],
+ "css/screens.css":[{place:"全画面",reason:"画面CSSのため影響範囲が広いです",priority:"高"},{place:"予定",reason:"予定画面の配置に影響します",priority:"中"},{place:"お金",reason:"お金画面の配置に影響します",priority:"中"},{place:"メモ帳",reason:"メモ一覧・編集の配置に影響します",priority:"中"},{place:"連絡帳",reason:"連絡帳一覧・詳細の配置に影響します",priority:"中"},{place:"ホーム",reason:"アイコン・ウィジェットの配置に影響します",priority:"高"},{place:"監査室",reason:"監査結果の表示に影響します",priority:"中"}],
+ "共通ボタン":[{place:"全画面",reason:"保存・閉じる・戻る・削除など全画面で使います",priority:"高"},{place:"シート",reason:"シート下部の保存ボタンに影響します",priority:"高"}],
+ "共通ヘッダー":[{place:"全画面",reason:"日付・曜日・タイトル表示を共有しています",priority:"高"},{place:"プロフィール",reason:"共通ヘッダーを使っています",priority:"高"},{place:"予定",reason:"共通ヘッダーを使っています",priority:"高"}],
+ "シート":[{place:"予定",reason:"予定の追加・編集シートに影響します",priority:"高"},{place:"お金",reason:"金額入力シートに影響します",priority:"高"},{place:"メモ帳",reason:"メモ編集シートに影響します",priority:"中"},{place:"連絡帳",reason:"連絡先編集シートに影響します",priority:"中"}],
+ "テンキー":[{place:"お金",reason:"金額入力で使います",priority:"高"},{place:"予算",reason:"予算金額入力で使います",priority:"中"},{place:"食事",reason:"数値入力に影響する場合があります",priority:"中"}],
+ "浮遊ボタン":[{place:"全画面",reason:"青＋と浮遊戻るが全画面に出ます",priority:"高"},{place:"ホーム",reason:"ホームの操作ボタンと重なり得ます",priority:"中"},{place:"お金",reason:"合計表示と重なり得ます",priority:"中"}],
+ "タブ":[{place:"お金",reason:"お金/予算/返済/貯金/データのタブに影響します",priority:"高"},{place:"予定",reason:"期間タブに影響します",priority:"中"}],
+ "カード・タイル":[{place:"ホーム",reason:"ウィジェットとアイコン表示に影響します",priority:"高"},{place:"メモ帳",reason:"メモ一覧カードに影響します",priority:"中"},{place:"連絡帳",reason:"連絡先一覧カードに影響します",priority:"中"}],
+ "入力欄":[{place:"全画面",reason:"文字入力のある全画面に影響します",priority:"高"}],
+ "夜モード":[{place:"全画面",reason:"夜の色・コントラストが全画面に影響します",priority:"高"}],
+ "文字サイズ":[{place:"全画面",reason:"16px未満や見切れが全画面に影響します",priority:"高"}],
  "js/core.js":[{place:"全画面",reason:"共通関数・日付表示を担当しています",priority:"高"},{place:"プロフィール",reason:"共通の日付表示を使っています",priority:"高"}],
  "js/memo.js":[{place:"メモ帳",reason:"メモ画面を担当しています",priority:"高"},{place:"連絡帳",reason:"同仕様の画面です",priority:"中"}],
  "食事":[{place:"ホーム食事",reason:"今日の食事を表示しています",priority:"高"},{place:"体重・健康",reason:"食事と体重の記録が並びます",priority:"中"},{place:"食事通知",reason:"食事時刻の通知と関係します",priority:"中"}],
@@ -218,8 +228,8 @@ const DIFF_LINK_MAP={
  "js/debt.js":[{place:"返済",reason:"返済画面を担当しています",priority:"高"}],
  "js/layout.js":[{place:"ホーム",reason:"アイコン配置を担当しています",priority:"高"}],
  "js/drawer.js":[{place:"ホーム",reason:"ドックと左メニューを担当しています",priority:"高"}],
- "js/ui.js":[{place:"全画面",reason:"共通UI部品を担当しています",priority:"高"}],
- "js/input.js":[{place:"全画面",reason:"入力部品を担当しています",priority:"高"}],
+ "js/ui.js":[{place:"全画面",reason:"共通UI部品を担当しています",priority:"高"},{place:"共通ボタン",reason:"共通ボタンの生成・表示を担当しています",priority:"高"},{place:"共通ヘッダー",reason:"共通ヘッダーを担当しています",priority:"高"},{place:"シート",reason:"シート表示を担当しています",priority:"高"},{place:"浮遊ボタン",reason:"青＋と浮遊戻るを担当しています",priority:"高"}],
+ "js/input.js":[{place:"全画面",reason:"入力部品を担当しています",priority:"高"},{place:"テンキー",reason:"金額テンキーを担当しています",priority:"高"},{place:"入力欄",reason:"入力欄の挙動を担当しています",priority:"高"}],
  "js/boot.js":[{place:"全画面",reason:"起動処理を担当しています",priority:"高"}],
  "js/trend.js":[{place:"体重・健康",reason:"推移表示を担当しています",priority:"中"}],
  "js/weather.js":[{place:"ホーム",reason:"天気表示と関係します",priority:"低"}],
@@ -234,7 +244,8 @@ const DIFF_LINK_CHECKS={
  "食事":["full.mech"],"ホーム食事":["full.mech","foundation.startup"],"体重・健康":["full.mech"],"食事通知":["full.mech"],
  "運動":["full.mech"],"ホーム運動":["full.mech","foundation.startup"],"運動通知":["full.mech"],
  "予定":["full.mech"],"連絡帳通知":["full.mech"],"通知":["full.mech"],"お金":["full.money"],
- "プロフィール":["full.mech"],"返済":["full.mech"],"貯金":["full.mech"]
+ "プロフィール":["full.mech"],"返済":["full.mech"],"貯金":["full.mech"],
+ "共通ボタン":["full.mech","full.static"],"共通ヘッダー":["full.mech","full.static"],"シート":["full.mech"],"テンキー":["full.mech","full.money"],"浮遊ボタン":["full.mech"],"タブ":["full.mech"],"カード・タイル":["full.mech","full.static"],"入力欄":["full.mech"],"夜モード":["full.mech"],"文字サイズ":["full.mech","full.static"]
 };
 function dailyAuditDiffEvaluate(items){
  const d=dailyAuditDiffLink();const list=items||[];
