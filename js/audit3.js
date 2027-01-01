@@ -183,17 +183,16 @@ function dailyAuditHistoryHTML(){
    宣言が古い／対応表にない変更は「未完了」として出し、PASSにしない。 */
 const DIFF_LINK_MAP={
  "予定":[{place:"プロフィール",reason:"予定と同じ日付表示・共通ヘッダーを使っています",priority:"高"},{place:"ホーム NOWカード",reason:"予定データを表示しています",priority:"高"},{place:"予定通知",reason:"予定時刻を読み取っています",priority:"高"},{place:"連絡先詳細",reason:"予定から開く動線があります",priority:"中"}],
- "監査":[{place:"監査室",reason:"監査結果・履歴を表示しています",priority:"高"},{place:"設定",reason:"監査・自動修復の設定があります",priority:"中"},{place:"バックアップ",reason:"監査履歴の書き出しと関係します",priority:"中"}],
+ "監査":[{place:"監査室",reason:"監査結果・履歴を表示しています",priority:"高"},{place:"いつもの監査",reason:"土台＋重点＋回帰の判定に影響します",priority:"高"},{place:"フル監査",reason:"全検査と公開前ゲートに影響します",priority:"高"},{place:"機械チェック",reason:"画面検査の判定に影響します",priority:"高"},{place:"静的検査",reason:"ファイル検査の判定に影響します",priority:"高"},{place:"指紋",reason:"基準が変わっていないかの照合に影響します",priority:"高"},{place:"件数基準",reason:"対象件数の数え方に影響します",priority:"高"},{place:"監査履歴",reason:"履歴・書き出しの表示に影響します",priority:"中"},{place:"判定",reason:"PASS/FAIL/未実施/未確認の出し方に影響します",priority:"高"},{place:"公開前ゲート",reason:"公開可/停止の判定に影響します",priority:"高"},{place:"設定",reason:"監査・自動修復の設定があります",priority:"中"},{place:"バックアップ",reason:"監査履歴の書き出しと関係します",priority:"中"}],
  "メモ帳":[{place:"連絡帳",reason:"メモ帳と同仕様の画面です",priority:"高"},{place:"検索",reason:"メモ本文を検索対象にしています",priority:"中"}],
  "お金":[{place:"予算",reason:"家計簿の金額を集計しています",priority:"高"},{place:"ホーム残高",reason:"残高を表示しています",priority:"高"},{place:"買い物メモ連携",reason:"残高を共有しています",priority:"高"}],
- "js/audit3.js":[{place:"監査室",reason:"日々の監査ボタンを表示しています",priority:"高"},{place:"監査履歴書き出し",reason:"Markdown生成を担当しています",priority:"中"}],
- "js/audit.js":[{place:"監査室",reason:"監査画面と基準を表示しています",priority:"高"},{place:"機械チェック",reason:"画面検査の基準を持っています",priority:"高"}],
+ "js/audit3.js":[{place:"監査室",reason:"日々の監査ボタンを表示しています",priority:"高"},{place:"いつもの監査",reason:"いつもの監査の実行と判定を担当しています",priority:"高"},{place:"フル監査",reason:"フル監査の接続と結果表示を担当しています",priority:"高"},{place:"監査履歴",reason:"メモリ内履歴と書き出しを担当しています",priority:"高"},{place:"監査履歴書き出し",reason:"Markdown生成を担当しています",priority:"中"},{place:"判定",reason:"全体判定と別枠判定の表示を担当しています",priority:"高"},{place:"差分連動検知",reason:"連動候補と候補別判定を担当しています",priority:"高"}],
+ "js/audit.js":[{place:"監査室",reason:"監査画面と基準を表示しています",priority:"高"},{place:"機械チェック",reason:"画面検査の基準を持っています",priority:"高"},{place:"静的検査",reason:"静的判定の基準を持っています",priority:"高"},{place:"指紋",reason:"監査基準の指紋計算を持っています",priority:"高"},{place:"件数基準",reason:"対象件数の基準を持っています",priority:"高"},{place:"判定",reason:"レベル判定と例外理由を持っています",priority:"高"},{place:"公開前ゲート",reason:"公開可否の基準と関係します",priority:"高"}],
  "js/apps.js":[{place:"全画面",reason:"版判定・更新・共通入口を担当しています",priority:"高"},{place:"ホーム",reason:"アイコンとドックを表示しています",priority:"高"}],
  "index.html":[{place:"全画面",reason:"読み込み順と版を持っています",priority:"高"}],
  "js/history.js":[{place:"アプデ履歴",reason:"更新履歴と変更宣言を持っています",priority:"中"},{place:"監査室",reason:"変更宣言を差分検知が読みます",priority:"中"}],
  "css/base.css":[{place:"全画面",reason:"共通CSSのため影響範囲が広いです",priority:"高"},{place:"共通ボタン",reason:"基準ボタンの高さ・色・丸みを決めています",priority:"高"},{place:"共通ヘッダー",reason:"日付・曜日・戻る/閉じるの見た目を決めています",priority:"高"},{place:"シート",reason:"追加・編集シートの不透明表示と余白を決めています",priority:"高"},{place:"カード・タイル",reason:"一覧カードとホームタイルの見た目を決めています",priority:"高"},{place:"入力欄",reason:"入力欄の文字・枠・上下中央寄せを決めています",priority:"中"},{place:"夜モード",reason:"夜の色とコントラストに影響します",priority:"高"}],
  "css/screens.css":[{place:"全画面",reason:"画面CSSのため影響範囲が広いです",priority:"高"},{place:"予定",reason:"予定画面の配置に影響します",priority:"中"},{place:"お金",reason:"お金画面の配置に影響します",priority:"中"},{place:"メモ帳",reason:"メモ一覧・編集の配置に影響します",priority:"中"},{place:"連絡帳",reason:"連絡帳一覧・詳細の配置に影響します",priority:"中"},{place:"ホーム",reason:"アイコン・ウィジェットの配置に影響します",priority:"高"},{place:"監査室",reason:"監査結果の表示に影響します",priority:"中"}],
-  "保存":["foundation.storage-invariant","foundation.idb-invariant","data.focus.stash-and-restore","regression."],"IndexedDB":["foundation.idb-invariant","foundation.storage-invariant"],"localStorage":["foundation.storage-invariant"],"復元":["data.focus.stash-and-restore","data.focus.cloud-backup-overwrite","regression."],"初期化":["foundation.storage-invariant","foundation.idb-invariant"],"鍵保持":["foundation.storage-invariant"],"家計簿":["full.money"],
 "共通ボタン":[{place:"全画面",reason:"保存・閉じる・戻る・削除など全画面で使います",priority:"高"},{place:"シート",reason:"シート下部の保存ボタンに影響します",priority:"高"}],
  "共通ヘッダー":[{place:"全画面",reason:"日付・曜日・タイトル表示を共有しています",priority:"高"},{place:"プロフィール",reason:"共通ヘッダーを使っています",priority:"高"},{place:"予定",reason:"共通ヘッダーを使っています",priority:"高"}],
  "シート":[{place:"予定",reason:"予定の追加・編集シートに影響します",priority:"高"},{place:"お金",reason:"金額入力シートに影響します",priority:"高"},{place:"メモ帳",reason:"メモ編集シートに影響します",priority:"中"},{place:"連絡帳",reason:"連絡先編集シートに影響します",priority:"中"}],
@@ -235,7 +234,7 @@ const DIFF_LINK_MAP={
  "js/trend.js":[{place:"体重・健康",reason:"推移表示を担当しています",priority:"中"}],
  "js/weather.js":[{place:"天気",reason:"天気表示を担当しています",priority:"中"},{place:"ホーム",reason:"天気表示と関係します",priority:"低"}],
  "js/images.js":[{place:"画像読み取り",reason:"画像の読み取りを担当しています",priority:"高"},{place:"メモ帳",reason:"メモ画像と関係します",priority:"中"},{place:"お金",reason:"スクリーンショット読み取り候補が家計簿へ入ります",priority:"高"}],
- "js/audit2.js":[{place:"監査室",reason:"フル監査を担当しています",priority:"高"},{place:"機械チェック",reason:"画面検査を実行します",priority:"高"}],
+ "js/audit2.js":[{place:"監査室",reason:"フル監査を担当しています",priority:"高"},{place:"フル監査",reason:"自動監査フルの実行を担当しています",priority:"高"},{place:"機械チェック",reason:"画面検査を実行します",priority:"高"},{place:"静的検査",reason:"ファイル検査を実行します",priority:"高"},{place:"公開前ゲート",reason:"公開可/停止の判定を担当しています",priority:"高"},{place:"監査履歴",reason:"監査証拠の記録と関係します",priority:"中"},{place:"判定",reason:"全体判定の集計を担当しています",priority:"高"}],
  "保存":[{place:"IndexedDB",reason:"本体データの保存先です",priority:"高"},{place:"localStorage",reason:"控えと設定の保存先です",priority:"高"},{place:"バックアップ",reason:"保存データを書き出します",priority:"高"},{place:"復元",reason:"保存データを読み戻します",priority:"高"},{place:"家計簿",reason:"金額記録の保存と残高に影響します",priority:"高"},{place:"全画面",reason:"全記録の保存に影響します",priority:"高"}],
  "IndexedDB":[{place:"保存",reason:"本体データの読み書きを担当します",priority:"高"},{place:"バックアップ",reason:"書き出し元データです",priority:"高"},{place:"復元",reason:"復元先データです",priority:"高"},{place:"家計簿",reason:"家計簿記録の保存先です",priority:"高"},{place:"初期化",reason:"初期化で消える範囲に影響します",priority:"高"}],
  "localStorage":[{place:"保存",reason:"控え・設定・鍵の保存先です",priority:"高"},{place:"鍵保持",reason:"通知・連携の鍵を保持します",priority:"高"},{place:"初期化",reason:"初期化で消える/残る範囲に影響します",priority:"高"},{place:"設定",reason:"設定値の保存先です",priority:"中"}],
@@ -249,6 +248,17 @@ const DIFF_LINK_MAP={
  "画像読み取り":[{place:"お金",reason:"読み取り候補を確認して家計簿へ登録します",priority:"高"},{place:"家計簿",reason:"金額・口座・日付の候補が記録になります",priority:"高"},{place:"メモ帳",reason:"メモ画像の表示と関係します",priority:"中"},{place:"保存",reason:"元画像を保存しない約束に影響します",priority:"高"}],
  "CSV":[{place:"お金",reason:"CSV照合の候補が家計簿と比べられます",priority:"高"},{place:"家計簿",reason:"金額・日付の照合に影響します",priority:"高"},{place:"保存",reason:"CSV内容を保存しない約束に影響します",priority:"高"},{place:"バックアップ",reason:"書き出し形式と混同しない必要があります",priority:"中"}],
  "外部連携":[{place:"買い物メモ連携",reason:"外部アプリとの受け渡しです",priority:"高"},{place:"通知",reason:"外部通知サービスを使います",priority:"高"},{place:"天気",reason:"外部の天気情報を読みます",priority:"中"},{place:"画像読み取り",reason:"外部画像の読み取りと関係します",priority:"中"},{place:"CSV",reason:"外部ファイルの照合と関係します",priority:"中"},{place:"鍵保持",reason:"連携の鍵を保持します",priority:"高"}],
+ "監査室":[{place:"いつもの監査",reason:"監査ボタンと結果表示があります",priority:"高"},{place:"フル監査",reason:"フル監査ボタンと結果表示があります",priority:"高"},{place:"監査履歴",reason:"履歴表示と書き出しがあります",priority:"高"},{place:"差分連動検知",reason:"連動候補の表示があります",priority:"高"}],
+ "いつもの監査":[{place:"指紋",reason:"実行時に指紋を照合します",priority:"高"},{place:"件数基準",reason:"対象20件の数え方に影響します",priority:"高"},{place:"監査履歴",reason:"結果を履歴へ残します",priority:"高"},{place:"判定",reason:"全体判定の出し方に影響します",priority:"高"},{place:"保存",reason:"実ストレージ遮断と不変判定を使います",priority:"高"}],
+ "フル監査":[{place:"機械チェック",reason:"フル監査に含まれます",priority:"高"},{place:"静的検査",reason:"フル監査に含まれます",priority:"高"},{place:"公開前ゲート",reason:"公開可否を判定します",priority:"高"},{place:"指紋",reason:"基準照合を含みます",priority:"高"},{place:"件数基準",reason:"対象11件の数え方に影響します",priority:"高"},{place:"監査履歴",reason:"結果と証拠を残します",priority:"高"},{place:"判定",reason:"全体・検査判定に影響します",priority:"高"}],
+ "機械チェック":[{place:"全画面",reason:"全画面の見た目・操作要素を検査します",priority:"高"},{place:"判定",reason:"FAIL件数とレベル内訳に影響します",priority:"高"},{place:"公開前ゲート",reason:"公開可否と関係します",priority:"高"}],
+ "静的検査":[{place:"全画面",reason:"全ファイルの静的な問題を検査します",priority:"高"},{place:"判定",reason:"FAIL件数に影響します",priority:"高"},{place:"公開前ゲート",reason:"公開可否と関係します",priority:"高"}],
+ "指紋":[{place:"件数基準",reason:"基準変更を検知する照合値です",priority:"高"},{place:"判定",reason:"不一致はPASSにしません",priority:"高"},{place:"いつもの監査",reason:"実行時チェックに含まれます",priority:"高"},{place:"フル監査",reason:"土台検査に含まれます",priority:"高"}],
+ "件数基準":[{place:"指紋",reason:"件数変更は指紋にも表れます",priority:"高"},{place:"判定",reason:"対象・実行・PASS件数の意味に影響します",priority:"高"},{place:"いつもの監査",reason:"対象件数の基準です",priority:"高"},{place:"フル監査",reason:"対象件数の基準です",priority:"高"}],
+ "監査履歴":[{place:"監査履歴書き出し",reason:"Markdown書き出しの元です",priority:"高"},{place:"判定",reason:"過去判定の表示に影響します",priority:"中"},{place:"バックアップ",reason:"書き出しと混同しない必要があります",priority:"中"}],
+ "判定":[{place:"公開前ゲート",reason:"公開可否の表示に影響します",priority:"高"},{place:"監査履歴",reason:"履歴の判定表示に影響します",priority:"高"},{place:"監査室",reason:"結果表示に影響します",priority:"高"}],
+ "公開前ゲート":[{place:"判定",reason:"公開可・参考あり等の表示に影響します",priority:"高"},{place:"監査室",reason:"公開可否を表示します",priority:"高"},{place:"監査履歴",reason:"履歴へ公開可否を残します",priority:"中"}],
+ "差分連動検知":[{place:"監査室",reason:"候補表示があります",priority:"高"},{place:"判定",reason:"候補別判定は別枠で出します",priority:"高"},{place:"監査履歴",reason:"書き出しに別枠で入ります",priority:"中"}],
 };
 const DIFF_LINK_CHECKS={
  "プロフィール":["full.mech"],"ホーム NOWカード":["full.mech","foundation.startup"],"予定通知":["full.mech"],"連絡先詳細":["contacts.focus.no-false-complete","contacts.focus.category-kept","full.mech"],
@@ -260,7 +270,8 @@ const DIFF_LINK_CHECKS={
  "予定":["full.mech"],"連絡帳通知":["full.mech"],"通知":["full.mech"],"お金":["full.money"],
  "プロフィール":["full.mech"],"返済":["full.mech"],"貯金":["full.mech"],
  "共通ボタン":["full.mech","full.static"],"共通ヘッダー":["full.mech","full.static"],"シート":["full.mech"],"テンキー":["full.mech","full.money"],"浮遊ボタン":["full.mech"],"タブ":["full.mech"],"カード・タイル":["full.mech","full.static"],"入力欄":["full.mech"],"夜モード":["full.mech"],"文字サイズ":["full.mech","full.static"],
- "天気":["full.mech"],"画像読み取り":["full.mech","full.money"],"CSV":["full.money"],"外部連携":["full.mech"],"鍵保持":["foundation.storage-invariant"],"保存":["foundation.storage-invariant","foundation.idb-invariant"],"IndexedDB":["foundation.idb-invariant"],"localStorage":["foundation.storage-invariant"],"復元":["data.focus.stash-and-restore","regression."],"初期化":["foundation.storage-invariant","foundation.idb-invariant"]
+ "天気":["full.mech"],"画像読み取り":["full.mech","full.money"],"CSV":["full.money"],"外部連携":["full.mech"],"鍵保持":["foundation.storage-invariant"],"保存":["foundation.storage-invariant","foundation.idb-invariant"],"IndexedDB":["foundation.idb-invariant"],"localStorage":["foundation.storage-invariant"],"復元":["data.focus.stash-and-restore","regression."],"初期化":["foundation.storage-invariant","foundation.idb-invariant"],
+ "いつもの監査":["foundation.fingerprint","foundation.storage-invariant","foundation.idb-invariant"],"フル監査":["full.mech","full.static","foundation.fingerprint"],"公開前ゲート":["full.mech","full.static"],"指紋":["foundation.fingerprint"],"件数基準":["foundation.fingerprint"],"監査履歴":["foundation.fingerprint"],"判定":["foundation.fingerprint","full.mech","full.static"],"静的検査":["full.static"],"差分連動検知":["foundation.fingerprint"]
 };
 function dailyAuditDiffEvaluate(items){
  const d=dailyAuditDiffLink();const list=items||[];
