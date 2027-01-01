@@ -101,6 +101,13 @@ function dailyAuditMarkdown(entry){
  lines.push("","鍵・パスワード・個人情報はホワイトリスト方式で除外しています。PASS全件の細かいログは省いています。");
  return lines.join("\n");
 }
+function dailyAuditLatestMarkdown(){
+ const e=__dailyAuditHistory[0];
+ return e?dailyAuditMarkdown(e):"";
+}
+function dailyAuditCopyButtonLabel(){
+ return __dailyAuditHistory.length?"直近の日々の監査をコピー":"最新のフル監査結果をコピー";
+}
 function dailyAuditResultHTML(){
  const e=__dailyAuditHistory[0];
  if(!e)return '<p class="muted">日々の監査はまだ実行していません（未実施）。履歴はメモリ内直近20件までで、再読み込み・終了で消えます</p>';
