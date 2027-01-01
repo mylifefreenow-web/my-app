@@ -241,7 +241,8 @@ const DIFF_LINK_MAP={
  "js/drawer.js":[{place:"ホーム",reason:"ドックと左メニューを担当しています",priority:"高"}],
  "js/ui.js":[{place:"全画面",reason:"共通UI部品を担当しています",priority:"高"},{place:"共通ボタン",reason:"共通ボタンの生成・表示を担当しています",priority:"高"},{place:"共通ヘッダー",reason:"共通ヘッダーを担当しています",priority:"高"},{place:"シート",reason:"シート表示を担当しています",priority:"高"},{place:"浮遊ボタン",reason:"青＋と浮遊戻るを担当しています",priority:"高"}],
  "js/input.js":[{place:"全画面",reason:"入力部品を担当しています",priority:"高"},{place:"テンキー",reason:"金額テンキーを担当しています",priority:"高"},{place:"入力欄",reason:"入力欄の挙動を担当しています",priority:"高"}],
- "js/boot.js":[{place:"全画面",reason:"起動処理を担当しています",priority:"高"}],
+ "js/boot.js":[{place:"起動",reason:"起動処理を担当しています",priority:"高"},{place:"全画面",reason:"最初の画面表示を担当しています",priority:"高"},{place:"ホーム",reason:"起動直後のホーム表示に影響します",priority:"高"}],
+ "起動":[{place:"起動",reason:"boot.jsの起動処理と読み込み順に影響します",priority:"高"},{place:"全画面",reason:"最初の画面表示に影響します",priority:"高"},{place:"ホーム",reason:"起動直後のホーム表示に影響します",priority:"高"},{place:"監査室",reason:"監査ファイルの読み込み順と関係します",priority:"中"}],
  "js/trend.js":[{place:"体重・健康",reason:"推移表示を担当しています",priority:"中"}],
  "js/weather.js":[{place:"天気",reason:"天気表示を担当しています",priority:"中"},{place:"ホーム",reason:"天気表示と関係します",priority:"低"}],
  "js/images.js":[{place:"画像読み取り",reason:"画像の読み取りを担当しています",priority:"高"},{place:"メモ帳",reason:"メモ画像と関係します",priority:"中"},{place:"お金",reason:"スクリーンショット読み取り候補が家計簿へ入ります",priority:"高"}],
@@ -284,7 +285,7 @@ const DIFF_LINK_CHECKS={
  "プロフィール":["full.mech"],"返済":["full.mech"],"貯金":["full.mech"],
  "共通ボタン":["full.mech","full.static"],"共通ヘッダー":["full.mech","full.static"],"シート":["full.mech"],"テンキー":["full.mech","full.money"],"浮遊ボタン":["full.mech"],"タブ":["full.mech"],"カード・タイル":["full.mech","full.static"],"入力欄":["full.mech"],"夜モード":["full.mech"],"文字サイズ":["full.mech","full.static"],
  "天気":["full.mech"],"画像読み取り":["full.mech","full.money"],"CSV":["full.money"],"外部連携":["full.mech"],"鍵保持":["foundation.storage-invariant"],"保存":["foundation.storage-invariant","foundation.idb-invariant"],"IndexedDB":["foundation.idb-invariant"],"localStorage":["foundation.storage-invariant"],"復元":[["data.focus.stash-and-restore","full.focus"],["regression.","full.regression"]],"初期化":["foundation.storage-invariant","foundation.idb-invariant"],
- "いつもの監査":["foundation.fingerprint","foundation.storage-invariant","foundation.idb-invariant"],"フル監査":["full.mech","full.static","foundation.fingerprint"],"公開前ゲート":["full.mech","full.static"],"指紋":["foundation.fingerprint"],"件数基準":["foundation.fingerprint"],"監査履歴":["foundation.fingerprint"],"判定":["foundation.fingerprint","full.mech","full.static"],"静的検査":["full.static"],"差分連動検知":["foundation.fingerprint"],"お休み機能":["foundation.fingerprint"],"自動追加":["foundation.fingerprint"]
+ "いつもの監査":["foundation.fingerprint","foundation.storage-invariant","foundation.idb-invariant"],"フル監査":["full.mech","full.static","foundation.fingerprint"],"公開前ゲート":["full.mech","full.static"],"指紋":["foundation.fingerprint"],"件数基準":["foundation.fingerprint"],"監査履歴":["foundation.fingerprint"],"判定":["foundation.fingerprint","full.mech","full.static"],"静的検査":["full.static"],"差分連動検知":["foundation.fingerprint"],"起動":[["foundation.startup","full.mech"]],"お休み機能":["foundation.fingerprint"],"自動追加":["foundation.fingerprint"]
 };
 
 /* v969 お休み機能（別枠）: 状態は監査メタ専用キーへ、遮断解除後だけ書く。
