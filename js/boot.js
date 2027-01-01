@@ -28,7 +28,7 @@ if(typeof document!=="undefined"&&document.addEventListener){
 if(typeof window!=="undefined"&&window.setInterval)setInterval(()=>applyNightTheme(),60000);
 const _bootShown=bootStep("最初の画面表示",()=>{applyDeepLink();return true});
 if(!_bootShown)bootStep("ホーム表示への切替",()=>{tab="home";render()});
-setTimeout(()=>{if(typeof checkUpdateResult==="function")checkUpdateResult()},800); /* v882: audit3はbootの後読み込みのため直接参照しない */
+setTimeout(()=>{if(typeof checkUpdateResult==="function")checkUpdateResult()},800); /* v882: audit-dailyはbootの後読み込みのため直接参照しない */
 bootStep("アクセス数",()=>countOtherAccess());
 bootStep("IndexedDB読み込み開始",()=>initFromIDB());
 }catch(e){
