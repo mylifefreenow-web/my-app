@@ -85,7 +85,7 @@ var worker_default = {
       const mode = ["gemini","groq","both"].includes(data.mode || data.provider) ? (data.mode || data.provider) : "legacy";
       const GEMINI_STAFF = [["あかり","UI/UX"],["結衣","開発"],["なな","QA"],["さくら","法務セキュリティ"],["こころ","ユーザー視点"],["りん","監督"]];
       const GROQ_STAFF = [["ひかり","UI/UX"],["あおい","開発"],["りこ","QA"],["れい","法務セキュリティ"],["ゆい","ユーザー視点"],["そら","監督"]];
-      const promptFor = (staff) => staff.length + "人会議チーム（" + staff.map(x=>x[1]+"・"+x[0]).join("、") + "）が順に話す。最後の監督は全員の意見をまとめた結論カードにする。監督のdecisionは必ず『監督判断：結論』『監督判断：保留』『監督判断：却下』のどれか1つで始め、続けて『決まったこと：…／決まってないこと：…／次に聞きたいこと：…』の形にする。決め切れたら結論、まだ決められない・聞きたいことが残るなら保留、進めない方がいいなら却下。まとめきれない所は無理に決めず分けて書く。最後は必ず『まりおさん♡、どう思いますか？』で終える。他の担当は必ず2文以内（1〜2文、3文以上禁止）。必ずJSON配列だけ返す。各要素形式:{\"from\":\"名前\",\"to\":\"user\",\"status\":\"OK\",\"diff\":[\"短い差分\"],\"decision\":\"本文\",\"turn\":" + turn + "} 入力:" + JSON.stringify(msg);
+      const promptFor = (staff) => staff.length + "人会議チーム（" + staff.map(x=>x[1]+"・"+x[0]).join("、") + "）が順に話す。最後の監督は全員の意見をまとめた結論カードにする。監督のdecisionは必ず『監督判断：結論』『監督判断：保留』『監督判断：却下』のどれか1つで始め、続けて『決まったこと：…／決まってないこと：…／次に聞きたいこと：…』の形にする。決め切れたら結論、まだ決められない・聞きたいことが残るなら保留、進めない方がいいなら却下。まとめきれない所は無理に決めず分けて書く。監督判断が結論の時は最後を『こういう結果になりました。まりおさん♡、続けたい時は続きで議論できます。』で区切り、どう思いますかとは聞かない。保留・却下の時は最後に『まりおさん♡、どう思いますか？』と聞く。他の担当は必ず2文以内（1〜2文、3文以上禁止）。必ずJSON配列だけ返す。各要素形式:{\"from\":\"名前\",\"to\":\"user\",\"status\":\"OK\",\"diff\":[\"短い差分\"],\"decision\":\"本文\",\"turn\":" + turn + "} 入力:" + JSON.stringify(msg);
       const parseCards = (text, staff) => {
         let clean = String(text||"").replace(/```json|```/g,"").trim();
         const a = Math.min(...[clean.indexOf("{"),clean.indexOf("[")].filter(i=>i>=0));
@@ -107,7 +107,7 @@ var worker_default = {
             supervisorJudgment = jm ? jm[1] || jm[0] : (/決まったこと\s*[：:]\s*(?!なし|未定|決まって)/.test(decision) ? "結論" : "保留");
             if (!/監督判断\s*[：:]/.test(decision)) decision = "監督判断：" + supervisorJudgment + "／" + decision;
           }
-          if (conclusion && !decision.includes("どう思いますか")) decision += " まりおさん♡、どう思いますか？";
+          if (conclusion && supervisorJudgment === "結論") { decision = decision.replace(/\s*まりおさん♡、どう思いますか？\s*$/, ""); if (!decision.includes("こういう結果になりました")) decision += " こういう結果になりました。"; if (!decision.includes("続きで議論できます")) decision += "まりおさん♡、続けたい時は続きで議論できます。"; } else if (conclusion && !decision.includes("どう思いますか")) decision += " まりおさん♡、どう思いますか？";
           const diff = Array.isArray(c.diff)?c.diff.slice(0,3).map(String):["確認したよ"];
           if (conclusion && !diff.includes("結論")) diff.unshift("結論");
           if(!conclusion){const parts=decision.split(/(?<=。)/).filter(Boolean);if(parts.length>2)decision=parts.slice(0,2).join("")} return {from:name,to:"user",status:c.status||"OK",diff:diff.slice(0,3),decision:decision.slice(0,conclusion?520:240),turn,conclusion,...(conclusion?{supervisorJudgment}:{})};
