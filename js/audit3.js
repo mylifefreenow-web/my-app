@@ -6,7 +6,9 @@
    v962: 差分連動候補先の自動検査。候補ごとに既存検査を対応付け、PASS/FAIL/未実施/未確認を基準件数・判定・指紋と分けて別枠表示。自動追加は保留。
    v969: お休み機能（別枠）。いつもの監査の重点・回帰だけ、別版で10回連続PASSでお休み。
    FAILで復帰し連続PASSは0から数え直す。土台検査とフル監査は休ませない。
-   お休み中はPASSにも実行にも数えず、基準対象・指紋・判定へ混ぜない。 */
+   お休み中はPASSにも実行にも数えず、基準対象・指紋・判定へ混ぜない。
+   v970: 自動追加おためし（別枠）。正式へ自動昇格せず、件数・指紋・合否・公開可否へ影響させない。
+   型から選ぶだけ（コード生成なし）。1変更最大3件・1版最大5件。 */
 let __dailyAuditHistory=[];
 function dailyAuditSafeText(v){
  let t=String(v==null?"":v).replace(/\s+/g," ").trim().slice(0,300);
@@ -79,6 +81,7 @@ function dailyAuditRecord(entry){
   excluded:(entry.excluded||[]).map(x=>({id:dailyAuditSafeText(x.id),reason:dailyAuditSafeText(x.reason)})),
   diff:entry.diff?{status:dailyAuditSafeText(entry.diff.status),changes:(entry.diff.changes||[]).map(dailyAuditSafeText),unknown:(entry.diff.unknown||[]).map(dailyAuditSafeText),note:dailyAuditSafeText(entry.diff.note),candidates:(entry.diff.candidates||[]).map(c=>({place:dailyAuditSafeText(c.place),reason:dailyAuditSafeText(c.reason),priority:dailyAuditSafeText(c.priority),from:(c.from||[]).map(dailyAuditSafeText),status:dailyAuditSafeText(c.status),checks:(c.checks||[]).map(dailyAuditSafeText),checkReason:dailyAuditSafeText(c.checkReason)}))}:null,
   rest:entry.rest?{threshold:+entry.rest.threshold||10,resting:(entry.rest.resting||[]).map(dailyAuditSafeText),revived:(entry.rest.revived||[]).map(dailyAuditSafeText),tracking:(entry.rest.tracking||[]).map(x=>({id:dailyAuditSafeText(x.id),streak:+x.streak||0,resting:x.resting===true}))}:null,
+  auto:entry.auto?{status:dailyAuditSafeText(entry.auto.status),stopped:entry.auto.stopped===true,overflow:+entry.auto.overflow||0,unconfirmed:+entry.auto.unconfirmed||0,candidates:(entry.auto.candidates||[]).map(c=>({id:dailyAuditSafeText(c.id),place:dailyAuditSafeText(c.place),template:dailyAuditSafeText(c.template),from:dailyAuditSafeText(c.from),status:dailyAuditSafeText(c.status),reason:dailyAuditSafeText(c.reason),disposition:dailyAuditSafeText(c.disposition),version:dailyAuditSafeText(c.version)}))}:null,
   unverified:(entry.unverified||[]).map(dailyAuditSafeText).filter(Boolean),
   deviceCheck:"未確認"
  };
@@ -131,6 +134,7 @@ function dailyAuditMarkdown(entry){
  if(entry.excluded.length)entry.excluded.forEach(x=>lines.push("- "+x.id+"："+x.reason));else lines.push("- なし");
  const rst=entry.rest||dailyAuditRestSummary();lines.push("","## お休み機能（別枠・基準件数に含めない）","","- 条件：別版で"+rst.threshold+"回連続PASSでお休み／FAILで復帰して0から数え直し","- 対象：いつもの監査の重点・回帰だけ（土台検査とフル監査は休ませない）","- お休み中："+rst.resting.length+"件"+(rst.resting.length?"（"+rst.resting.join("、")+"）":""),"- 今回復帰："+rst.revived.length+"件"+(rst.revived.length?"（"+rst.revived.join("、")+"）":""),"- 連続PASS："+(rst.tracking.length?rst.tracking.map(x=>x.id+" "+x.streak+"回"+(x.resting?"・お休み中":"")).join("、"):"記録なし"),"- お休み中はPASSにも実行にも数えていません");
  const dl=entry.diff||dailyAuditDiffLink();lines.push("","## 差分連動検知（別枠・基準件数に含めない）","","- 判定："+dl.status,"- 変更箇所："+dl.changes.length+"件","- 連動候補："+dl.candidates.length+"件","- PASS："+dl.candidates.filter(c=>c.status==="PASS").length+"件／FAIL："+dl.candidates.filter(c=>c.status==="FAIL").length+"件／未実施："+dl.candidates.filter(c=>c.status==="未実施").length+"件／未確認："+dl.candidates.filter(c=>c.status==="未確認").length+"件","- 対応表にない変更："+dl.unknown.length+"件");dl.candidates.forEach((c,i)=>lines.push("- "+(i+1)+". "+c.place+"（優先度"+c.priority+"・"+c.status+"）："+c.reason+"／経路 "+c.from.join("、")+" → "+c.place+"／対応検査 "+((c.checks||[]).join("、")||"なし")+"／"+(c.checkReason||"")));dl.unknown.forEach(x=>lines.push("- 未完了："+x));lines.push("- "+dl.note);
+ const au=entry.auto||dailyAuditAutoTrial(entry.diff,entry.items,entry.storageInvariant);lines.push("","## 自動追加おためし（別枠・合否に含まない）","","- 状態："+au.status+(au.stopped?"（自動追加だけ停止）":""),"- おためし候補："+au.candidates.length+"件／上限超過："+au.overflow+"件／未確認："+au.unconfirmed+"件","- 正式へ自動昇格しません。件数・指紋・合否・公開可否には影響しません");au.candidates.forEach((c,i)=>lines.push("- "+(i+1)+". "+c.place+"（型："+c.template+"・"+c.status+"・"+c.disposition+"）："+c.reason+"／変更 "+c.from));if(!au.candidates.length)lines.push("- なし");
  lines.push("","鍵・パスワード・個人情報はホワイトリスト方式で除外しています。PASS全件の細かいログは省いています。");
  return lines.join("\n");
 }
@@ -153,6 +157,7 @@ function dailyAuditResultHTML(){
  if(fails.length)h+=fails.slice(0,10).map(x=>'<p class="audit-line fail">FAIL '+esc(x.name)+'：'+esc(x.reason)+'</p>').join("");
  if(e.diff)h+='<p class="muted">差分連動（別枠）：'+esc(e.diff.status)+'／候補'+e.diff.candidates.length+'件／PASS'+e.diff.candidates.filter(c=>c.status==="PASS").length+'・FAIL'+e.diff.candidates.filter(c=>c.status==="FAIL").length+'・未実施'+e.diff.candidates.filter(c=>c.status==="未実施").length+'・未確認'+e.diff.candidates.filter(c=>c.status==="未確認").length+'</p>'+e.diff.candidates.map(c=>'<p class="audit-line '+(c.status==="FAIL"?"fail":(c.status==="PASS"?"pass":"warn"))+'">差分 '+esc(c.place)+'：'+esc(c.status)+'（'+esc((c.checks||[]).join("、")||"対応検査なし")+'）</p>').join("");
  if(e.rest)h+='<p class="muted">お休み（別枠）：お休み中'+e.rest.resting.length+'件／今回復帰'+e.rest.revived.length+'件（PASS・実行には数えていません）</p>';
+ if(e.auto)h+='<p class="muted">自動追加おためし（別枠）：'+esc(e.auto.status)+'／候補'+e.auto.candidates.length+'件／上限超過'+e.auto.overflow+'件（合否に含みません）</p>'+e.auto.candidates.map(c=>'<p class="audit-line '+(c.status==="要確認"?"fail":(c.status==="PASS"?"pass":"warn"))+'">おためし '+esc(c.place)+'：'+esc(c.status)+'（型：'+esc(c.template)+'・'+esc(c.disposition)+'）</p>').join("");
  const un=e.items.filter(x=>x.status==="unconfirmed");
  if(un.length)h+=un.slice(0,10).map(x=>'<p class="audit-line warn">未確認 '+esc(x.name)+'：'+esc(x.reason)+'</p>').join("");
  return h;
@@ -264,6 +269,7 @@ const DIFF_LINK_MAP={
  "監査履歴":[{place:"監査履歴書き出し",reason:"Markdown書き出しの元です",priority:"高"},{place:"判定",reason:"過去判定の表示に影響します",priority:"中"},{place:"バックアップ",reason:"書き出しと混同しない必要があります",priority:"中"}],
  "判定":[{place:"公開前ゲート",reason:"公開可否の表示に影響します",priority:"高"},{place:"監査履歴",reason:"履歴の判定表示に影響します",priority:"高"},{place:"監査室",reason:"結果表示に影響します",priority:"高"}],
  "公開前ゲート":[{place:"判定",reason:"公開可・参考あり等の表示に影響します",priority:"高"},{place:"監査室",reason:"公開可否を表示します",priority:"高"},{place:"監査履歴",reason:"履歴へ公開可否を残します",priority:"中"}],
+ "自動追加":[{place:"差分連動検知",reason:"怪しい場所の候補を元にします",priority:"高"},{place:"監査履歴",reason:"おためし候補を別枠で記録します",priority:"中"},{place:"判定",reason:"正式の合否に混ぜない出し方に影響します",priority:"高"}],
  "お休み機能":[{place:"いつもの監査",reason:"重点・回帰のお休み判定に影響します",priority:"高"},{place:"フル監査",reason:"フル監査では休ませずFAILで復帰させます",priority:"高"},{place:"監査履歴",reason:"お休み・復帰を別枠で記録します",priority:"中"},{place:"判定",reason:"お休み中をPASS・実行に数えない出し方に影響します",priority:"高"}],
  "差分連動検知":[{place:"監査室",reason:"候補表示があります",priority:"高"},{place:"判定",reason:"候補別判定は別枠で出します",priority:"高"},{place:"監査履歴",reason:"書き出しに別枠で入ります",priority:"中"}],
 };
@@ -278,7 +284,7 @@ const DIFF_LINK_CHECKS={
  "プロフィール":["full.mech"],"返済":["full.mech"],"貯金":["full.mech"],
  "共通ボタン":["full.mech","full.static"],"共通ヘッダー":["full.mech","full.static"],"シート":["full.mech"],"テンキー":["full.mech","full.money"],"浮遊ボタン":["full.mech"],"タブ":["full.mech"],"カード・タイル":["full.mech","full.static"],"入力欄":["full.mech"],"夜モード":["full.mech"],"文字サイズ":["full.mech","full.static"],
  "天気":["full.mech"],"画像読み取り":["full.mech","full.money"],"CSV":["full.money"],"外部連携":["full.mech"],"鍵保持":["foundation.storage-invariant"],"保存":["foundation.storage-invariant","foundation.idb-invariant"],"IndexedDB":["foundation.idb-invariant"],"localStorage":["foundation.storage-invariant"],"復元":[["data.focus.stash-and-restore","full.focus"],["regression.","full.regression"]],"初期化":["foundation.storage-invariant","foundation.idb-invariant"],
- "いつもの監査":["foundation.fingerprint","foundation.storage-invariant","foundation.idb-invariant"],"フル監査":["full.mech","full.static","foundation.fingerprint"],"公開前ゲート":["full.mech","full.static"],"指紋":["foundation.fingerprint"],"件数基準":["foundation.fingerprint"],"監査履歴":["foundation.fingerprint"],"判定":["foundation.fingerprint","full.mech","full.static"],"静的検査":["full.static"],"差分連動検知":["foundation.fingerprint"],"お休み機能":["foundation.fingerprint"]
+ "いつもの監査":["foundation.fingerprint","foundation.storage-invariant","foundation.idb-invariant"],"フル監査":["full.mech","full.static","foundation.fingerprint"],"公開前ゲート":["full.mech","full.static"],"指紋":["foundation.fingerprint"],"件数基準":["foundation.fingerprint"],"監査履歴":["foundation.fingerprint"],"判定":["foundation.fingerprint","full.mech","full.static"],"静的検査":["full.static"],"差分連動検知":["foundation.fingerprint"],"お休み機能":["foundation.fingerprint"],"自動追加":["foundation.fingerprint"]
 };
 
 /* v969 お休み機能（別枠）: 状態は監査メタ専用キーへ、遮断解除後だけ書く。
@@ -337,6 +343,47 @@ function dailyAuditRestHTML(){
   +'<p>お休み中 '+r.resting.length+'件／対象 '+DAILY_AUDIT_REST_IDS.length+'件</p>'
   +'<p class="muted">いつもの監査の重点・回帰だけ、別版で10回連続PASSでお休みします。FAILで復帰して0から数え直します。土台検査とフル監査は休ませません。お休み中はPASSにも実行にも数えません</p>'
   +(r.resting.length?'<p class="audit-line warn">お休み中：'+esc(r.resting.join("、"))+'</p>':'<p class="muted">お休み中の項目はありません</p>');
+}
+
+/* v970 自動追加おためし（別枠）: 型から選ぶだけ。正式へ自動昇格しない。
+   本物IndexedDB/localStorage/バックアップ/クラウドへ書かず、メモリ内履歴だけに記録。
+   ハッシュ不一致（storageInvariant===false）なら自動追加FAILとして停止。
+   未確認が3件以上なら自動追加だけ停止。候補は当版限り（次版で期限切れとして記録し直す）。 */
+const AUTO_TRIAL_TEMPLATES=["対応検査なし記録","未実施の再確認","FAILの要確認","対応検査の再確認"];
+const AUTO_TRIAL_PER_CHANGE=3,AUTO_TRIAL_PER_VERSION=5,AUTO_TRIAL_UNCONFIRMED_STOP=3;
+function dailyAuditAutoTrial(diff,items,storageInvariant){
+ const out={status:"未実施",stopped:false,overflow:0,unconfirmed:0,candidates:[]};
+ if(storageInvariant===false){out.status="FAIL（保存領域ハッシュ不一致のため自動追加を停止）";out.stopped=true;return out}
+ const d=diff||dailyAuditDiffLink();
+ const seen={},perChange={};
+ const push=(c,template,status,reason)=>{
+  const from=(c.from&&c.from[0])||"変更宣言";
+  const key=c.place+"|"+template;
+  if(seen[key])return;
+  if((perChange[from]||0)>=AUTO_TRIAL_PER_CHANGE||out.candidates.length>=AUTO_TRIAL_PER_VERSION){out.overflow++;seen[key]=true;return}
+  seen[key]=true;perChange[from]=(perChange[from]||0)+1;
+  out.candidates.push({id:"auto."+out.candidates.length+"."+template,place:c.place,template:template,from:from,status:status,reason:reason,disposition:"継続（当版限り・次版で期限切れ）",version:APP_VERSION});
+ };
+ (d.candidates||[]).forEach(c=>{
+  if(!c.checks||!c.checks.length)push(c,AUTO_TRIAL_TEMPLATES[0],"未確認","対応する既存検査がないため自動追加せず未確認として記録");
+  else if(c.status==="FAIL")push(c,AUTO_TRIAL_TEMPLATES[2],"要確認","差分連動でFAILのため要確認（正式の合否は止めない）");
+  else if(c.status==="未実施")push(c,AUTO_TRIAL_TEMPLATES[1],"未確認","対応検査がこの監査種別で未実施のため未確認");
+  else if(c.status==="未確認")push(c,AUTO_TRIAL_TEMPLATES[1],"未確認","対応検査に未確認があるため未確認");
+  else if(c.priority==="高")push(c,AUTO_TRIAL_TEMPLATES[3],"PASS","対応検査がPASS（保証範囲は対応検査の範囲）");
+ });
+ (d.unknown||[]).forEach(x=>{out.unconfirmed++});
+ out.unconfirmed+=out.candidates.filter(c=>c.status==="未確認").length;
+ if(out.unconfirmed>=AUTO_TRIAL_UNCONFIRMED_STOP){out.stopped=true;out.status="未確認が"+out.unconfirmed+"件のため自動追加だけ停止"}
+ else if(out.candidates.some(c=>c.status==="要確認"))out.status="要確認あり";
+ else if(out.candidates.length)out.status="おためし候補あり";
+ else out.status="候補なし";
+ return out;
+}
+function dailyAuditAutoTrialHTML(){
+ const a=dailyAuditAutoTrial(dailyAuditDiffLink(),[],null);
+ return '<h3 class="h3">自動追加おためし（別枠）</h3>'
+  +'<p>候補 '+a.candidates.length+'件／上限超過 '+a.overflow+'件</p>'
+  +'<p class="muted">正式へ自動昇格しません。件数・指紋・合否・公開可否には影響しません。型から選ぶだけで、コードは自動生成しません。1変更最大3件・1版最大5件です</p>';
 }
 function dailyAuditDiffEvaluate(items){
  const d=dailyAuditDiffLink();const list=items||[];
@@ -398,7 +445,7 @@ function dailyAuditButtonsHTML(dis){
   +'<button type="button" class="btn full u-mt8" onclick="dailyAuditToggleHistory()">監査の履歴</button>'
   +'<p class="muted">履歴はメモリ内直近20件までで、再読み込み・終了で消えます</p>'
   +(ui._dailyAuditProgress?'<p class="audit-line warn" role="status">検査中：'+esc(ui._dailyAuditProgress)+'</p>':'')
-  +dailyAuditRestHTML()+dailyAuditDiffLinkHTML()+dailyAuditResultHTML()+dailyAuditHistoryHTML();
+  +dailyAuditRestHTML()+dailyAuditAutoTrialHTML()+dailyAuditDiffLinkHTML()+dailyAuditResultHTML()+dailyAuditHistoryHTML();
 }
 function dailyAuditToggleHistory(){
  ui._dailyHistoryOpen=!ui._dailyHistoryOpen;
@@ -519,7 +566,7 @@ async function dailyAuditRunUsual(){
   kind:"usual",at:startedAt.toLocaleString("ja-JP"),atIso:startedAt.toISOString(),version:APP_VERSION,
   fetchedVersion:fetched?(fetched.fetchedVersion||"不明"):"取得失敗",sha:sha,
   fingerprint:auditCriteriaFingerprint(),verdict:verdict,gate:"対象外",
-  storageInvariant:storageInvariant,items:items,excluded:excluded,rest:rest,diff:dailyAuditDiffEvaluate(items),
+  storageInvariant:storageInvariant,items:items,excluded:excluded,rest:rest,diff:(()=>{const df=dailyAuditDiffEvaluate(items);return df})(),auto:dailyAuditAutoTrial(dailyAuditDiffEvaluate(items),items,storageInvariant),
   unverified:["実機の見た目・タップ感","差分連動の保証範囲は対応検査の範囲まで"]
  });
  ui._dailyAuditProgress=null;ui._auditRunning=false;ui._dailyHistoryOpen=true;go('audit');
@@ -569,7 +616,7 @@ async function dailyAuditRunFull(){
   fetchedVersion:ev?(ev.fetchedVersion||"不明"):"不明",sha:ev?(ev.sha||"未確認"):"未確認",
   fingerprint:fp,verdict:verdict,gate:gate?gate.verdict:"未確認",levelCounts:levelCounts,
   storageInvariant:seedLocal===true&&seedIdb!==false?true:(seedLocal===false||seedIdb===false?false:null),
-  items:items,rest:rest,diff:dailyAuditDiffEvaluate(items),excluded:[{id:"daily.diff",reason:"差分連動は別枠で候補ごとに対応検査を判定し、基準件数には含めない"}],
+  items:items,rest:rest,diff:dailyAuditDiffEvaluate(items),auto:dailyAuditAutoTrial(dailyAuditDiffEvaluate(items),items,seedLocal===true&&seedIdb!==false?true:(seedLocal===false||seedIdb===false?false:null)),excluded:[{id:"daily.diff",reason:"差分連動は別枠で候補ごとに対応検査を判定し、基準件数には含めない"}],
   unverified:ev&&Array.isArray(ev.unverified)?ev.unverified:["実機の見た目・タップ感"]
  });
  ui._dailyHistoryOpen=true;render();
