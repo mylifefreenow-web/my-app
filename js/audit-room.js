@@ -2979,7 +2979,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
    ['いつものは土台重点回帰',String(dailyAuditRunUsual).includes('auditStorageGuardStart')&&String(dailyAuditRunUsual).includes('auditFocusCheck')&&String(dailyAuditRunUsual).includes('auditRegressionCheck')&&String(dailyAuditRunUsual).includes('foundation.fingerprint')],
    ['履歴はメモリ内20件',String(dailyAuditRecord).includes('slice(0,20)')&&!String(dailyAuditRecord).includes('localStorage')&&!String(dailyAuditRecord).includes('indexedDB')],
    ['書き出し確認とMarkdownあり',String(dailyAuditHistoryHTML).includes('書き出し確認')&&String(dailyAuditMarkdown).includes('対象外の検査ID')&&String(dailyAuditExportDownload).includes('text/markdown')],
-   ['判定表示あり',String(dailyAuditJudge).includes('未完了')&&String(dailyAuditResultHTML).includes('実機確認 未確認')],
+   ['判定表示あり',String(dailyAuditJudge).includes('未完了')&&String(dailyAuditResultHTML).includes('実機操作確認済み 未記録（記録範囲外・未実施ではない）')&&String(dailyAuditResultHTML).includes('jsdom確認済み 未記録（記録範囲外・未実施ではない）')],
    ['履歴にv958記録あり',Array.isArray(UPDATE_HISTORY)&&UPDATE_HISTORY.some(u=>u[1]==='v10.40.958'&&u[2].includes('日々の監査ボタン'))],
    ['基準・件数不変',AUDIT_CRITERIA.counts.mechScreens===99&&AUDIT_CRITERIA.counts.realPatterns===273&&AUDIT_CRITERIA.lint.cssColor===92&&AUDIT_CRITERIA.lint.important===31&&AUDIT_CRITERIA.lint.inline===29]];
   for(const [__n,__ok] of __v958Checks)if(!__ok)fails.push('日々の監査ボタン v958判定: '+__n+' が揃っていない作り');
