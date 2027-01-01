@@ -2210,5 +2210,28 @@ document.addEventListener('DOMContentLoaded',function(){
  });
 });
 </script>
+<script>/* コントラスト禁止ガード: 黒背景に黒文字・白背景に白文字に限らず、背景色と同じ（近い）文字色など、読めない組み合わせを色を問わず初めから禁止する。
+   文字要素の色と実効背景のコントラスト比が4.5未満なら、黒(#111)か白のうち読める方へ自動で直す。 */
+(function(){if(window.__contrastGuard)return;window.__contrastGuard=1;
+function parse(c){var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;var p=m[1].split(',').map(Number);if(p.length>3&&p[3]===0)return null;return p.slice(0,3)}
+function lum(rgb){var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(rgb[0])+0.7152*f(rgb[1])+0.0722*f(rgb[2])}
+function ratio(a,b){var x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)}
+function bgOf(el){var n=el;while(n&&n!==document.documentElement){var s=getComputedStyle(n);var b=parse(s.backgroundColor);if(b)return b;n=n.parentElement}var dark=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;return dark?[0,0,0]:[255,255,255]}
+var busy=false;
+function fix(){if(busy||!document.body)return;busy=true;try{
+var els=document.body.querySelectorAll('*');
+for(var i=0;i<els.length;i++){var el=els[i];var tag=el.tagName;if(tag==='SCRIPT'||tag==='STYLE'||tag==='IMG'||tag==='SVG'||tag==='PATH')continue;
+var hasText=false;for(var j=0;j<el.childNodes.length;j++){var cn=el.childNodes[j];if(cn.nodeType===3&&cn.textContent.trim()){hasText=true;break}}
+if(!hasText&&(tag!=='INPUT'&&tag!=='TEXTAREA'&&tag!=='SELECT'))continue;
+var s=getComputedStyle(el);if(s.display==='none'||s.visibility==='hidden')continue;
+var fg=parse(s.color);if(!fg)continue;var bg=bgOf(el);
+if(ratio(fg,bg)<4.5){var black=[17,17,17],white=[255,255,255];var pick=ratio(black,bg)>=ratio(white,bg)?'#111111':'#ffffff';el.style.setProperty('color',pick,'important');el.setAttribute('data-contrast-guard','1')}}
+}catch(e){}busy=false}
+var t=null;function schedule(){clearTimeout(t);t=setTimeout(fix,120)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule);else schedule();
+try{new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']})}catch(e){}
+if(window.matchMedia){try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',schedule)}catch(e){}}
+window.__contrastGuardFix=fix;})();
+</script>
 </body>
 </html>
