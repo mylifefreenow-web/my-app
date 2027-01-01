@@ -302,33 +302,88 @@ function deleteMeal(){
    まとめて記録できる形にした。食事写真は縮小して端末内に保存する。 */
 
 /* v10.28.39: 写真をIndexedDBへ */
-function idbOpen(){return new Promise((res,rej)=>{let done=false;const fin=(f,v)=>{if(done)return;done=true;clearTimeout(t);f(v)};const t=setTimeout(()=>fin(rej,new Error("IndexedDBを開く処理が時間切れになりました（他の画面が掴んでいる可能性）")),8000);try{const r=indexedDB.open("mylife-photos",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos");r.onsuccess=()=>fin(res,r.result);r.onerror=()=>fin(rej,r.error);r.onblocked=()=>fin(rej,new Error("IndexedDBが他の画面に掴まれて開けません"))}catch(e){fin(rej,e)}})} /* v927: onblocked無し・無期限待ちで監査が止まる穴を塞ぐ */
-async function idbPutMany(entries){if(window.__AUDIT_STORAGE_BLOCK)return true; /* v895: 監査中は実IndexedDBへ書かない */const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction("photos","readwrite");const store=tx.objectStore("photos");for(const [id,val] of entries)store.put(val,id);tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new Error("IndexedDBの保存が中断されました"))})}
-async function idbAll(){const db=await idbOpen();return new Promise((res,rej)=>{const out={};const cur=db.transaction("photos").objectStore("photos").openCursor();cur.onsuccess=()=>{const c=cur.result;if(c){out[c.key]=c.value;c.continue()}else res(out)};cur.onerror=()=>rej(cur.error)})}
-async function idbClear(){if(window.__AUDIT_STORAGE_BLOCK)return true; /* v895: 監査中は実IndexedDBを消さない */const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction("photos","readwrite");tx.objectStore("photos").clear();tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error||new Error("IndexedDBの削除に失敗しました"));tx.onabort=()=>rej(tx.error||new Error("IndexedDBの削除が中断されました"))})}
+let __idbConn=null,__idbConnPromise=null;
+function __idbSetupConn(db){__idbConn=db;db.onversionchange=()=>{try{db.close()}catch(e){}if(__idbConn===db){__idbConn=null;__idbConnPromise=null}};db.onclose=()=>{if(__idbConn===db){__idbConn=null;__idbConnPromise=null}};return db}
+function __idbOpenOnce(){return new Promise((res,rej)=>{let done=false;const fin=(f,v)=>{if(done){if(f===res&&v&&v.close)try{v.close()}catch(e){}return}done=true;clearTimeout(t);f(v)};const t=setTimeout(()=>{const e=new Error("IndexedDBを開く処理が時間切れになりました（他の画面が掴んでいる可能性）");e.__idbTimeout=true;fin(rej,e)},8000);try{const r=indexedDB.open("mylife-photos",1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains("photos"))r.result.createObjectStore("photos")};r.onsuccess=()=>fin(res,r.result);r.onerror=()=>fin(rej,r.error);r.onblocked=()=>{const e=new Error("IndexedDBが他の画面に掴まれて開けません");e.__idbTimeout=true;fin(rej,e)}}catch(e){fin(rej,e)}})}
+function idbOpen(){ /* v997: onblocked・時間切れ対策は保ち、接続は1本を使い回す。保存のたびに開き直して閉じない接続を増やすと、iPhoneで開く処理自体が詰まって時間切れが連発する */
+ if(__idbConn)return Promise.resolve(__idbConn);
+ if(__idbConnPromise)return __idbConnPromise;
+ __idbConnPromise=(async()=>{
+  try{return __idbSetupConn(await __idbOpenOnce())}
+  catch(e){
+   __idbConnPromise=null;
+   if(!e||!e.__idbTimeout)throw e;
+   /* 時間切れ・掴まれは1回だけ開き直す。失敗した待ちを残して次の保存も全部詰まらせない */
+   await new Promise(r=>setTimeout(r,500));
+   try{return __idbSetupConn(await __idbOpenOnce())}catch(e2){__idbConnPromise=null;throw e2}
+  }
+ })();
+ return __idbConnPromise;
+}
+async function __idbTx(mode,work){
+ for(let attempt=0;;attempt++){
+  const db=await idbOpen();
+  try{
+   return await new Promise((res,rej)=>{
+    let tx;try{tx=db.transaction("photos",mode)}catch(e){rej(e);return}
+    let result;const t=setTimeout(()=>{try{tx.abort()}catch(e){}rej(new Error("IndexedDBの処理が時間切れになりました"))},15000);
+    tx.oncomplete=()=>{clearTimeout(t);res(result)};
+    tx.onerror=()=>{clearTimeout(t);rej(tx.error||new Error("IndexedDBの処理に失敗しました"))};
+    tx.onabort=()=>{clearTimeout(t);rej(tx.error||new Error("IndexedDBの処理が中断されました"))};
+    try{work(tx.objectStore("photos"),v=>{result=v})}catch(e){clearTimeout(t);try{tx.abort()}catch(_){}rej(e)}
+   });
+  }catch(e){
+   const stale=e&&(e.name==="InvalidStateError"||/closing|closed/i.test(String((e&&e.message)||e)));
+   if(!stale||attempt>=1)throw e;
+   if(__idbConn===db){__idbConn=null;__idbConnPromise=null}
+   try{db.close()}catch(_){}
+  }
+ }
+}
+async function idbPutMany(entries){if(window.__AUDIT_STORAGE_BLOCK)return true; /* v895: 監査中は実IndexedDBへ書かない */await __idbTx("readwrite",store=>{for(const [id,val] of entries)store.put(val,id)});return true}
+async function idbGetMany(keys){const out={};await __idbTx("readonly",(store,set)=>{let left=keys.length;if(!left){set(out);return}for(const k of keys){const rq=store.get(k);rq.onsuccess=()=>{out[k]=rq.result;if(--left===0)set(out)}}});return out}
+async function idbAll(){return __idbTx("readonly",(store,set)=>{const out={};const cur=store.openCursor();cur.onsuccess=()=>{const c=cur.result;if(c){out[c.key]=c.value;c.continue()}else set(out)}})}
+async function idbClear(){if(window.__AUDIT_STORAGE_BLOCK)return true; /* v895: 監査中は実IndexedDBを消さない */await __idbTx("readwrite",store=>{store.clear()});return true}
 /* v10.28.42: 通常記録の二重保存（直列化） */
-let dualSaveQueue=Promise.resolve();
+let dualSaveQueue=Promise.resolve(),dualSavePending=null,dualSaveRunning=false;
 function dualSaveToIDB(text){
  if(window.__AUDIT_STORAGE_BLOCK)return Promise.resolve(true); /* v895: 監査中は二重保存を実IndexedDBへ流さない */
- dualSaveQueue=dualSaveQueue.then(async()=>{
-  if(window.__AUDIT_STORAGE_BLOCK)return; /* 監査前に積まれた分も監査中は書かない */
+ const once=async(text)=>{
+  /* v997: 写真まで全部読むidbAllをやめ、本体とメタだけ読む。保存1回で開く・全件読み・書く・全件読みを繰り返さない */
+  const all=await idbGetMany(["__data__","__data_meta__"]);
+  let candidate=null,existing=null;try{candidate=JSON.parse(text)}catch(e){throw new Error("保存内容が途中で切れているため、IndexedDBへの保存を保留しました")}try{existing=all["__data__"]?JSON.parse(all["__data__"]):null}catch(e){}
+  const guardReason=typeof saveGuardReason==="function"?saveGuardReason(candidate,existing,{allowSameSeq:true}):"";if(guardReason)throw new Error(guardReason);
+  const prevSeq=(all["__data_meta__"]&&all["__data_meta__"].seq)||0;
+  let dataSeq=0;try{dataSeq=Number(JSON.parse(text)._saveSeq)||0}catch(e){}
+  const seq=Math.max(prevSeq+1,dataSeq,Date.now());
+  await idbPutMany([["__data__",text],["__data_meta__",{seq:seq,updatedAt:new Date().toISOString(),version:APP_VERSION}]]);
+  /* v924 工程2: IndexedDBも保存後に読み直し、内容・件数・世代・照合番号を検証する */
+  const verifyAll=await idbGetMany(["__data__"]);const verifyText=verifyAll["__data__"];
+  let verifyObj=null;try{verifyObj=JSON.parse(verifyText)}catch(e){}
+  const verifyOk=verifyText===text&&!!verifyObj&&typeof saveRecordTotal==="function"&&saveRecordTotal(verifyObj)===saveRecordTotal(candidate)&&Number(verifyObj._saveSeq||0)===Number(candidate._saveSeq||0)&&(typeof saveTextHash!=="function"||saveTextHash(verifyText)===saveTextHash(text));
+  window.__LAST_IDB_VERIFY={ok:verifyOk,at:new Date().toISOString(),count:typeof saveRecordTotal==="function"?saveRecordTotal(candidate):0,seq:Number(candidate._saveSeq||0),hash:typeof saveTextHash==="function"?saveTextHash(text):""};
+  if(!verifyOk)throw new Error("IndexedDB保存後の読み戻し検証が一致しませんでした（端末内の控えは保存済み）");
+  window.__IDB_SAVE_FAILED=false;
+ };
+ /* 全文保存なので、待っている古い分は最新で置き換える。詰まった列に何十件も積んで、古い分まで全部時間切れ・エラー記録にしない */
+ dualSavePending=text;
+ if(dualSaveRunning)return dualSaveQueue;
+ dualSaveRunning=true;
+ const prev=dualSaveQueue;
+ dualSaveQueue=(async()=>{
+  await Promise.resolve(prev).catch(()=>{});
+  let lastError=null;
   try{
-   const all=await idbAll();
-   let candidate=null,existing=null;try{candidate=JSON.parse(text)}catch(e){throw new Error("保存内容が途中で切れているため、IndexedDBへの保存を保留しました")}try{existing=all["__data__"]?JSON.parse(all["__data__"]):null}catch(e){}
-   const guardReason=typeof saveGuardReason==="function"?saveGuardReason(candidate,existing,{allowSameSeq:true}):"";if(guardReason)throw new Error(guardReason);
-   const prevSeq=(all["__data_meta__"]&&all["__data_meta__"].seq)||0;
-   let dataSeq=0;try{dataSeq=Number(JSON.parse(text)._saveSeq)||0}catch(e){}
-   const seq=Math.max(prevSeq+1,dataSeq,Date.now());
-   await idbPutMany([["__data__",text],["__data_meta__",{seq:seq,updatedAt:new Date().toISOString(),version:APP_VERSION}]]);
-   /* v924 工程2: IndexedDBも保存後に読み直し、内容・件数・世代・照合番号を検証する */
-   const verifyAll=await idbAll();const verifyText=verifyAll["__data__"];
-   let verifyObj=null;try{verifyObj=JSON.parse(verifyText)}catch(e){}
-   const verifyOk=verifyText===text&&!!verifyObj&&typeof saveRecordTotal==="function"&&saveRecordTotal(verifyObj)===saveRecordTotal(candidate)&&Number(verifyObj._saveSeq||0)===Number(candidate._saveSeq||0)&&(typeof saveTextHash!=="function"||saveTextHash(verifyText)===saveTextHash(text));
-   window.__LAST_IDB_VERIFY={ok:verifyOk,at:new Date().toISOString(),count:typeof saveRecordTotal==="function"?saveRecordTotal(candidate):0,seq:Number(candidate._saveSeq||0),hash:typeof saveTextHash==="function"?saveTextHash(text):""};
-   if(!verifyOk)throw new Error("IndexedDB保存後の読み戻し検証が一致しませんでした（端末内の控えは保存済み）");
-   window.__IDB_SAVE_FAILED=false;
-  }catch(e){window.__IDB_SAVE_FAILED=true;try{logAppError("二重保存","IndexedDBへの保存に失敗しました："+((e&&e.message)||e))}catch(_){}throw e}
- });
+   while(dualSavePending!==null){
+    const t=dualSavePending;dualSavePending=null;
+    if(window.__AUDIT_STORAGE_BLOCK)continue; /* 監査前に積まれた分も監査中は書かない */
+    try{await once(t);lastError=null}
+    catch(e){window.__IDB_SAVE_FAILED=true;try{logAppError("二重保存","IndexedDBへの保存に失敗しました："+((e&&e.message)||e))}catch(_){}lastError=e}
+   }
+  }finally{dualSaveRunning=false}
+  if(lastError)throw lastError;
+  return true;
+ })();
  return dualSaveQueue;
 }
 function chooseSavedSource(localData,idbData){
@@ -344,7 +399,7 @@ function chooseSavedSource(localData,idbData){
 async function initFromIDB(){
  try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
  try{
-  const all=await idbAll();
+  const all=await idbGetMany(["__data__"]); /* v997: 起動時も写真まで全部読まない */
   const localRaw=localStorage.getItem(KEY);let localData=null;
   try{localData=localRaw?JSON.parse(localRaw):null}catch(e){}
   let idbData=null;
