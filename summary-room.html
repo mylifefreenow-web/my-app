@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>要約プレビュー v1.89</title>
+<title>要約プレビュー v1.90</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100dvh;overflow:hidden}body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#f2f2f7;color:#111;font-size:17px;line-height:1.55}
 .wrap{max-width:720px;height:100dvh;margin:auto;padding:0 12px;display:flex;flex-direction:column}header{flex:0 0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0 7px;border-bottom:1px solid #d8d8de;background:#f2f2f7;z-index:2}
@@ -12,7 +12,7 @@ a.back{flex:0 0 auto;display:inline-block;padding:6px 12px;background:#e5e5ea;bo
 .people{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.person{padding:5px 12px;border-radius:999px;background:#e5e5ea;font-weight:700}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#0a84ff;color:#fff;font-weight:700;font-size:15px}
 .judge{background:#34c759}.empty{color:#555}
 @media(prefers-color-scheme:dark){.person{background:#2c2c2e}body{background:#000;color:#fff}.card{background:#1c1c1e}.latest{background:#2c2c2e}.conclusion{background:#102a43}.updated,.empty{color:#bbb}a.back{background:#2c2c2e}header{background:#000;border-color:#2c2c2e}.head-topic{color:#bbb}}
-</style><style>/* v1.89 state + actions */
+</style><style>/* v1.90 state + actions */
 .state{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:700;border:2px solid #c7c7cc;background:#ececf1;color:#444;margin:6px 0}
 .state.question{background:#fff3d6;color:#7a5200;border-color:#d9a441}
 .state.continue{background:#dff5ee;color:#0b5c46;border-color:#3aa88a}
@@ -26,7 +26,7 @@ a.back{flex:0 0 auto;display:inline-block;padding:6px 12px;background:#e5e5ea;bo
 .act-reject{background:#f3e2e2;color:#7a2e2e}
 @media(prefers-color-scheme:dark){.state{background:#2c2c2e;color:#ddd}.state.question{background:#4a3a12;color:#ffe1a1}.state.continue{background:#123c30;color:#b8f0dd}.state.conclusion{background:#12304f;color:#c7e2ff}.conclusion.question{background:#3a2f10}.conclusion.continue{background:#0f2f26}}
 </style></head><body><div class="wrap">
-<header><a class="back" href="chat-room.html">‹ 戻る</a><div class="head-meta" aria-live="polite"><div class="head-room" id="headRoom">要約プレビュー v1.89</div><div class="head-topic" id="headTopic">今の議題：読み込み中…</div></div></header>
+<header><a class="back" href="chat-room.html">‹ 戻る</a><div class="head-meta" aria-live="polite"><div class="head-room" id="headRoom">要約プレビュー v1.90</div><div class="head-topic" id="headTopic">今の議題：読み込み中…</div></div></header>
 <main id="app"></main></div>
 <script>
 const ROOMS=['監査','CSS','会議室','雑談'];
@@ -48,7 +48,7 @@ function render(){
   if(!ROOMS.includes(room)){room=ROOMS.reduce((best,r)=>{const a=Array.isArray(logs[r])?logs[r]:[];const b=Array.isArray(logs[best])?logs[best]:[];return a.length&&(!b.length||String(a[a.length-1]?.time||'')>=String(b[b.length-1]?.time||''))?r:best},'監査')}
   const roomMsgs=Array.isArray(logs[room])?logs[room]:[];
   const topicMsg=[...roomMsgs].reverse().find(m=>m?.topicTitle);
-  document.getElementById('headRoom').textContent=room+'部屋 · 要約 v1.89';
+  document.getElementById('headRoom').textContent=room+'部屋 · 要約 v1.90';
   document.getElementById('headTopic').textContent='今の議題：'+(topicMsg?.topicTitle||'まだありません');
   document.getElementById('headTopic').title=topicMsg?.topicTitle||'';
   app.innerHTML=ROOMS.map(room=>{
@@ -59,12 +59,12 @@ function render(){
       const conclusions=t.msgs.filter(m=>m?.conclusion);
       const c=conclusions[conclusions.length-1];
       const last=t.msgs[t.msgs.length-1];
-      let st='continue',stLabel='状態：議論継続中（続きが話せます）';
+      let st='continue',stLabel='状態：議論継続中';
       if(c&&last===c){
-        if(c.judgment==='保留'){st='question';stLabel='状態：保留中・まりおさん♡の判断待ち'}
-        else if(c.judgment){st='conclusion';stLabel='状態：結論あり・判断：'+c.judgment+'（コピーできます）'}
-        else if(t.msgs.some(m=>m?.conclusion&&!m.judgment&&/どう思いますか|次に聞きたい/.test(text(m)))){st='question';stLabel='状態：まりおさん♡はどうしたい？（判断待ち）'}
-        else{st='conclusion';stLabel='状態：結論あり（コピー・判断できます）'}
+        if(c.judgment==='保留'){st='question';stLabel='状態：保留中・判断待ち'}
+        else if(c.judgment){st='conclusion';stLabel='状態：結論あり・判断：'+c.judgment+''}
+        else if(t.msgs.some(m=>m?.conclusion&&!m.judgment&&/どう思いますか|次に聞きたい/.test(text(m)))){st='question';stLabel='状態：どうしたい？判断待ち'}
+        else{st='conclusion';stLabel='状態：結論あり・判断待ち'}
       }
       const cIdx=c?msgs.indexOf(c):-1;
       return `<div class="topic"><h3>${esc(t.title)}</h3>
