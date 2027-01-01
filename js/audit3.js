@@ -274,12 +274,12 @@ const DIFF_LINK_MAP={
  "差分連動検知":[{place:"監査室",reason:"候補表示があります",priority:"高"},{place:"判定",reason:"候補別判定は別枠で出します",priority:"高"},{place:"監査履歴",reason:"書き出しに別枠で入ります",priority:"中"}],
 };
 const DIFF_LINK_CHECKS={
- "プロフィール":["full.mech"],"ホーム NOWカード":["full.mech","foundation.startup"],"予定通知":["full.mech"],"連絡先詳細":["contacts.focus.no-false-complete","contacts.focus.category-kept","full.mech"],
+ "プロフィール":["full.mech"],"ホーム NOWカード":[["foundation.startup","full.mech"]],"予定通知":["full.mech"],"連絡先詳細":[["contacts.focus.no-false-complete","full.focus"],["contacts.focus.category-kept","full.focus"],"full.mech"],
  "監査室":["foundation.fingerprint","foundation.storage-invariant","foundation.idb-invariant"],"設定":["full.mech","full.static"],"バックアップ":[["data.focus.cloud-backup-overwrite","full.focus"],["data.focus.stash-and-restore","full.focus"],["regression.","full.regression"]],
- "連絡帳":["contacts.focus.no-false-complete","contacts.focus.category-kept"],"検索":["full.mech"],"予算":["full.money"],"ホーム残高":["full.money","foundation.startup"],"買い物メモ連携":["money.focus.link-overwrite"],
- "監査履歴書き出し":["foundation.fingerprint"],"機械チェック":["full.mech"],"全画面":["foundation.startup","full.mech","full.static"],"ホーム":["foundation.startup","full.mech"],"アプデ履歴":["foundation.version"],"メモ帳":["memo.focus.draft-kept","memo.focus.autosave-off-complete","memo.focus.folder-move-kept"],
- "食事":["full.mech"],"ホーム食事":["full.mech","foundation.startup"],"体重・健康":["full.mech"],"食事通知":["full.mech"],
- "運動":["full.mech"],"ホーム運動":["full.mech","foundation.startup"],"運動通知":["full.mech"],
+ "連絡帳":[["contacts.focus.no-false-complete","full.focus"],["contacts.focus.category-kept","full.focus"]],"検索":["full.mech"],"予算":["full.money"],"ホーム残高":["full.money",["foundation.startup","full.mech"]],"買い物メモ連携":[["money.focus.link-overwrite","full.focus"]],
+ "監査履歴書き出し":["foundation.fingerprint"],"機械チェック":["full.mech"],"全画面":[["foundation.startup","full.mech"],"full.static"],"ホーム":[["foundation.startup","full.mech"]],"アプデ履歴":[["foundation.version","full.static"]],"メモ帳":[["memo.focus.draft-kept","full.focus"],["memo.focus.autosave-off-complete","full.focus"],["memo.focus.folder-move-kept","full.focus"]],
+ "食事":["full.mech"],"ホーム食事":[["foundation.startup","full.mech"]],"体重・健康":["full.mech"],"食事通知":["full.mech"],
+ "運動":["full.mech"],"ホーム運動":[["foundation.startup","full.mech"]],"運動通知":["full.mech"],
  "予定":["full.mech"],"連絡帳通知":["full.mech"],"通知":["full.mech"],"お金":["full.money"],
  "プロフィール":["full.mech"],"返済":["full.mech"],"貯金":["full.mech"],
  "共通ボタン":["full.mech","full.static"],"共通ヘッダー":["full.mech","full.static"],"シート":["full.mech"],"テンキー":["full.mech","full.money"],"浮遊ボタン":["full.mech"],"タブ":["full.mech"],"カード・タイル":["full.mech","full.static"],"入力欄":["full.mech"],"夜モード":["full.mech"],"文字サイズ":["full.mech","full.static"],
