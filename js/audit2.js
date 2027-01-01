@@ -674,7 +674,7 @@ function auditStaticCheck(text){
   fails.push("メモ帳 v829判定: 保存停止1行・タイトル下1スクロール・本文枠固定高なし・書式バー直上固定の指定が欠けている");
  if(!text.includes("mm2-popover-wrap")||!__cssFlat.includes(".mm2-popover-wrap{align-items:flex-start;justify-content:flex-end")||!__cssFlat.includes(".mm2-popover.mm2-color-row{flex-wrap:nowrap"))
   fails.push("メモ帳 v827判定: ポップオーバー指定が欠けている");
- if(!text.includes('const PRESET_DOCK_SLOTS=["A","B","C","D"]')||!text.includes('function presetDockTap(L)')||text.includes('ui.presetList'+'=true')||text.includes('function presetList'+'HTML')||!text.includes('配置を編集<small>Main／Record／Money／予備の配置</small>'))
+ if(!text.includes('const PRESET_DOCK_SLOTS=["A","B","C","D"]')||!text.includes('function presetDockTap(L)')||text.includes('ui.presetList'+'=true')||text.includes('function presetList'+'HTML')||!text.includes('配置を編集<small>Main／Record／Money／spareの配置</small>'))
   fails.push("フッター v828判定: 1タップ直接遷移・配置シート削除・左メニュー配置を編集の指定が欠けている");
  if(!text.includes("function arrangeNormalize(")||!text.includes('id:"main"')||!text.includes('id:"reserve"')||!text.includes("activePage")||!text.includes("arrangeCurrentPage(arrangeRead())"))
   fails.push("arrange-lab v830判定: ページID紐づけ・共通データ・保存反映の指定が欠けている");
