@@ -132,7 +132,7 @@ var worker_default = {
             const out=await r.json().catch(()=>({}));
             meta={gemini_prompt_chars:prompt.length,gemini_model:model};
             const qids=quotaIdsFromBody(out); if(qids) meta.gemini_quota_ids=qids;
-            if(retry_after==null){ const rd=retryDelayFromBody(out); if(rd){ retry_after=rd.sec; if(rd.capped) meta.gemini_retry_after_capped=true; } }
+            if(retry_after!=null) meta.gemini_retry_source="header"; else { const rd=retryDelayFromBody(out); if(rd){ retry_after=rd.sec; meta.gemini_retry_source="body"; if(rd.capped) meta.gemini_retry_after_capped=true; } }
             if (status===429) break;
             const text=out?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"";
             if (r.ok && text) return {cards:parseCards(text,staff),status,ok:true,retry_after:null,meta};
@@ -150,7 +150,7 @@ var worker_default = {
           const text=Array.isArray(c)?c.map(p=>p.text||p.content||"").join(""):(c||"");
           if (r.ok && text) return {cards:parseCards(text,staff),status:r.status,ok:true,retry_after:null,meta:{groq_prompt_chars:prompt.length,groq_model:model}};
           let retry_after=retryAfterSec(r); const meta={groq_prompt_chars:prompt.length,groq_model:model,...groqErrorMeta(r,out)};
-          if(retry_after==null){ const rd=retryDelayFromBody(out); if(rd){ retry_after=rd.sec; if(rd.capped) meta.groq_retry_after_capped=true; } }
+          if(retry_after!=null) meta.groq_retry_source="header"; else { const rd=retryDelayFromBody(out); if(rd){ retry_after=rd.sec; meta.groq_retry_source="body"; if(rd.capped) meta.groq_retry_after_capped=true; } }
           return {cards:[failCard("groq")],status:r.status,ok:false,retry_after,meta};
         } catch(e) { return {cards:[failCard("groq")],status:null,ok:false,retry_after:null,meta:{groq_prompt_chars:prompt.length,groq_model:model}}; }
       }
