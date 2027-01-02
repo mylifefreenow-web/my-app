@@ -161,15 +161,18 @@ var worker_default = {
       }
       let cards=[], detail={mode,gemini_status:null,groq_status:null,gemini_ok:false,groq_ok:false,retry_after:null,gemini_retry_after:null,groq_retry_after:null};
       const noteRetry=(provider,g)=>{ if(g&&g.meta) Object.assign(detail,g.meta); if(detail.gemini_retry_after_capped||detail.groq_retry_after_capped) detail.retry_after_capped=true; if(g&&g.retry_after){ detail[provider+"_retry_after"]=g.retry_after; detail.retry_after=Math.max(detail.retry_after||0,g.retry_after); } };
-      if (mode==="gemini") { const g=await callGemini(); cards=g.cards; detail.gemini_status=g.status; detail.gemini_ok=g.ok; noteRetry("gemini",g); }
-      else if (mode==="groq") { const g=await callGroq(); cards=g.cards; detail.groq_status=g.status; detail.groq_ok=g.ok; noteRetry("groq",g); }
-      else if (mode==="both") { const [g,q]=await Promise.all([callGemini(),callGroq()]); cards=[...g.cards,...q.cards]; detail.gemini_status=g.status; detail.groq_status=q.status; detail.gemini_ok=g.ok; detail.groq_ok=q.ok; noteRetry("gemini",g); noteRetry("groq",q); }
+      /* 段階の記録: どの段階・担当で何秒かかり、成功/429/時間切れ/失敗かだけを残す（本文・秘密は入れない） */
+      detail.stages=[];
+      const stageCall=async(stage,provider,fn)=>{ const t0=Date.now(); const g=await fn(); const result=g&&g.ok?"ok":(g&&g.meta&&g.meta[provider+"_timeout"]?"timeout":(g&&Number(g.status)===429?"429":"error")); detail.stages.push({stage,provider,ms:Date.now()-t0,result,status:g?g.status:null}); return g; };
+      if (mode==="gemini") { const g=await stageCall("main","gemini",()=>callGemini()); cards=g.cards; detail.gemini_status=g.status; detail.gemini_ok=g.ok; noteRetry("gemini",g); }
+      else if (mode==="groq") { const g=await stageCall("main","groq",()=>callGroq()); cards=g.cards; detail.groq_status=g.status; detail.groq_ok=g.ok; noteRetry("groq",g); }
+      else if (mode==="both") { const [g,q]=await Promise.all([stageCall("main","gemini",()=>callGemini()),stageCall("main","groq",()=>callGroq())]); cards=[...g.cards,...q.cards]; detail.gemini_status=g.status; detail.groq_status=q.status; detail.gemini_ok=g.ok; detail.groq_ok=q.ok; noteRetry("gemini",g); noteRetry("groq",q); }
       else if (mode==="mixed" && phase==="interjection") {
         const prevSup=["りん","そら"].includes(data.mixed_prev_supervisor)?data.mixed_prev_supervisor:"そら";
         const primary=prevSup==="りん"?"gemini":"groq";
-        let g=primary==="gemini"?await callGemini():await callGroq();
+        let g=await stageCall("interjection",primary,()=>primary==="gemini"?callGemini():callGroq());
         detail[primary+"_status"]=g.status; detail[primary+"_ok"]=g.ok; noteRetry(primary,g);
-        if(!g.ok){ const other=primary==="gemini"?"groq":"gemini"; const q=other==="gemini"?await callGemini():await callGroq(); detail[other+"_status"]=q.status; detail[other+"_ok"]=q.ok; noteRetry(other,q); detail.mixed_interjection_fallback=other; g=q; }
+        if(!g.ok){ const other=primary==="gemini"?"groq":"gemini"; const q=await stageCall("fallback",other,()=>other==="gemini"?callGemini():callGroq()); detail[other+"_status"]=q.status; detail[other+"_ok"]=q.ok; noteRetry(other,q); detail.mixed_interjection_fallback=other; g=q; }
         cards=g.cards; detail.mixed=true;
       }
       else if (mode==="mixed") {
@@ -185,7 +188,7 @@ var worker_default = {
         const gemRoles=rotated.slice(0,geminiCount), groqRoles=rotated.slice(geminiCount);
         const gemStaff=gemRoles.map(r=>[BY_ROLE.gemini[r],r]);
         const groqStaff=groqRoles.map(r=>[BY_ROLE.groq[r],r]);
-        const [g,q]=await Promise.all([callGemini(gemStaff,promptMixedNominators(gemStaff),30000),callGroq(groqStaff,promptMixedNominators(groqStaff),30000)]);
+        const [g,q]=await Promise.all([stageCall("nominate","gemini",()=>callGemini(gemStaff,promptMixedNominators(gemStaff),30000)),stageCall("nominate","groq",()=>callGroq(groqStaff,promptMixedNominators(groqStaff),30000))]);
         detail.gemini_status=g.status; detail.groq_status=q.status; detail.gemini_ok=g.ok; detail.groq_ok=q.ok; noteRetry("gemini",g); noteRetry("groq",q);
         const nominators=[...(g.ok?g.cards:[]),...(q.ok?q.cards:[])];
         const votes={"りん":0,"そら":0};
@@ -218,13 +221,13 @@ var worker_default = {
         } else {
           const opinions=nominators.map(c=>({from:c.from,decision:c.decision,supervisorVote:c.supervisorVote||null}));
           let supStaff=[[supName,"監督"]];
-          let s=supProv==="gemini"?await callGemini(supStaff,promptMixedSupervisor(supStaff,opinions),30000):await callGroq(supStaff,promptMixedSupervisor(supStaff,opinions),30000);
+          let s=await stageCall("supervisor",supProv,()=>supProv==="gemini"?callGemini(supStaff,promptMixedSupervisor(supStaff,opinions),30000):callGroq(supStaff,promptMixedSupervisor(supStaff,opinions),30000));
           detail[supProv+"_status"]=s.status; noteRetry(supProv,s);
           if(!s.ok){
             const other=supProv==="gemini"?"groq":"gemini";
             const otherName=other==="gemini"?"りん":"そら";
             const otherStaff=[[otherName,"監督"]];
-            const s2=other==="gemini"?await callGemini(otherStaff,promptMixedSupervisor(otherStaff,opinions),30000):await callGroq(otherStaff,promptMixedSupervisor(otherStaff,opinions),30000);
+            const s2=await stageCall("fallback",other,()=>other==="gemini"?callGemini(otherStaff,promptMixedSupervisor(otherStaff,opinions),30000):callGroq(otherStaff,promptMixedSupervisor(otherStaff,opinions),30000));
             detail[other+"_status"]=s2.status; noteRetry(other,s2);
             if(s2.ok){ detail.mixed_supervisor_fallback=otherName; supName=otherName; supProv=other; supStaff=otherStaff; detail.mixed_supervisor=supName; s=s2; }
           }
@@ -240,11 +243,11 @@ var worker_default = {
           }
         }
       }
-      else { const g=await callGemini(); detail.gemini_status=g.status; detail.gemini_ok=g.ok; noteRetry("gemini",g); if(g.ok) cards=g.cards; else { const q=await callGroq(); cards=q.cards; detail.groq_status=q.status; detail.groq_ok=q.ok; noteRetry("groq",q); } }
+      else { const g=await stageCall("main","gemini",()=>callGemini()); detail.gemini_status=g.status; detail.gemini_ok=g.ok; noteRetry("gemini",g); if(g.ok) cards=g.cards; else { const q=await stageCall("fallback","groq",()=>callGroq()); cards=q.cards; detail.groq_status=q.status; detail.groq_ok=q.ok; noteRetry("groq",q); } }
       console.log("[kaigishitsu] route",JSON.stringify({mode,count:cards.length,names:cards.map(c=>c.from),gemini_status:detail.gemini_status,groq_status:detail.groq_status}));
       return json({cards,detail});
     }
-    return json({ ok: true, service: "kaigishitsu", version: "mixed-v2.64" });
+    return json({ ok: true, service: "kaigishitsu", version: "mixed-v2.65" });
   }
 };
 export {
