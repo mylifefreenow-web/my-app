@@ -24,6 +24,14 @@ function keyEntryUpdateTap(){
  }else if(!locked&&typeof go==="function")go("version");
  return _keyEntryRevealed;
 }
+/* v006 鍵保護: 本体データ側に鍵が無い形（復旧・置換直後）でも、端末内に別保存した鍵を表示・利用へ戻す。値はここでも出さない */
+function fillSavedKeys(){
+ try{
+  if(typeof data==="undefined"||!data)return;
+  if(!data.notifyKey)data.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||"";
+  if(!data.linkKey)data.linkKey=localStorage.getItem(STORAGE_KEYS.linkKey)||"";
+ }catch(e){}
+}
 function currentLinkKey(){
  try{return String((typeof data!=="undefined"&&data&&data.linkKey)||localStorage.getItem(STORAGE_KEYS.linkKey)||"").trim()}catch(e){return ""}
 }
@@ -88,19 +96,34 @@ function trialLockHTML(state){
   +'<div class="head-menu-row"><button type="button" class="head-menu-btn'+((typeof ui!=="undefined"&&ui._newVer)?' update-ready':'')+'" aria-label="バージョンと更新" onclick="keyEntryUpdateTap()">'+esc((typeof ui!=="undefined"&&ui._newVer)?"更新":"v"+String(typeof APP_VERSION!=="undefined"?APP_VERSION:"").split(".").pop())+'</button></div>'
   +'<button type="button" class="btn full u-mt12" onclick="render()">再確認</button></div>';
 }
-async function verifyLinkKeyConnection(){
- const key=currentLinkKey();if(!key)return false;
+async function verifyLinkKeyConnection(candidate){
+ const key=String(candidate==null?currentLinkKey():candidate).trim();if(!key)return false;
  try{
   const r=await fetchWithTimeout("https://api.github.com/repos/mylifefreenow-web/my-data",{method:"GET",headers:{Authorization:"Bearer "+key,Accept:"application/vnd.github+json"}},15000);
   if(!r||!r.ok)return false;
   const j=await r.json().catch(()=>null);
   if(!j||j.full_name!=="mylifefreenow-web/my-data")return false;
+  if(candidate!=null&&key!==currentLinkKey())return true; /* 上書き前の候補確認では、保存済みの鍵と確認済み印を触らない */
   return markLinkKeyVerified("my-data");
  }catch(e){return false}
 }
 async function trialSaveOwnerKey(){
  const el=document.getElementById("trial-link-key");const v=el?el.value.trim():"";
  if(!v){if(typeof warnToast==="function")warnToast("入力されていません");return}
+ const prev=currentLinkKey();
+ if(prev&&v!==prev){
+  /* v006 鍵保護: 保存済みの鍵は、確認ダイアログと接続確認の両方を通った時だけ上書きする。確認できなければ保存済みをそのまま残す */
+  if(typeof cfm==="function"&&!cfm("保存済みの連携の鍵を新しい鍵に上書きしますか？",()=>trialSaveOwnerKey()))return false;
+  const okPrev=await verifyLinkKeyConnection(v);
+  if(!okPrev){if(typeof toast==="function")toast("確認できませんでした（保存済みの鍵はそのままです）");return false}
+  data.linkKey=v;try{localStorage.setItem(STORAGE_KEYS.linkKey,v)}catch(e){}
+  clearLinkKeyVerified();
+  if(typeof save==="function")save();
+  markLinkKeyVerified("my-data");
+  if(typeof toast==="function")toast("確認できました");
+  if(typeof render==="function")render();
+  return true;
+ }
  data.linkKey=v;try{localStorage.setItem(STORAGE_KEYS.linkKey,v)}catch(e){}
  clearLinkKeyVerified();
  if(typeof save==="function")save();
@@ -432,6 +455,7 @@ function rollbackToPersisted(){
   data=lastPersistedText?normalizeData(JSON.parse(lastPersistedText)):seed();
  }catch(e){try{data=seed()}catch(_){}
  }
+ fillSavedKeys(); /* v006: 巻き戻し先に鍵が無くても、別保存の鍵を表示・利用へ戻す（消さない） */
 }
 /* v10.4.1: 最後に保存できた時刻。データ本体には入れず、別キーで保持する
    （保存のたびに記録データ自体を書き換えないため）。 */
