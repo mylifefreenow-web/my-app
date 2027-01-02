@@ -326,6 +326,14 @@ main>div.ai-jump>a[href^="#"]{font-size:13px!important;padding:6px 8px!important
 .latest-zone{margin:18px 0}
 [hidden]{display:none!important}
 </style>
+<style>
+.major-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.major-card{font:inherit;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;cursor:pointer;color:var(--text)}
+.major-card .major-name{display:block;font-size:20px;font-weight:800}
+.major-card .major-note{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.major-card.task{border-top:4px solid #d9930d}
+.major-card.article{border-top:4px solid #537d66}
+</style>
 </head>
 <body>
 <main>
@@ -358,6 +366,10 @@ main>div.ai-jump>a[href^="#"]{font-size:13px!important;padding:6px 8px!important
 <p class="next-main">通知が1通だけになるか、実機で見る</p>
 <p class="next-note">全てONで1通だけ、全OFFで来ないこと。明日持ち越し分です。</p>
 </section>
+<nav class="major-grid" aria-label="大分類">
+<button type="button" class="major-card task" onclick="diaryMajor('task')"><span class="major-name">タスク</span><span class="major-note">やること3件・保留1件</span></button>
+<button type="button" class="major-card article" onclick="diaryMajor('article')"><span class="major-name">記事</span><span class="major-note">新着4件・倉庫108件</span></button>
+</nav>
 <div class="summary-grid" aria-label="サマリー">
 <button type="button" class="summary-card warn" onclick="diarySummary('task')"><span class="sum-label">タスク</span><span class="sum-value">3</span><span class="sum-note">実機で見る分</span></button>
 <button type="button" class="summary-card info" onclick="diarySummary('hold')"><span class="sum-label">保留</span><span class="sum-value">1</span><span class="sum-note">Git変更の照合</span></button>
@@ -458,7 +470,7 @@ main>div.ai-jump>a[href^="#"]{font-size:13px!important;padding:6px 8px!important
 <div class="next" role="button" style="cursor:pointer" onclick="navigator.clipboard.writeText(location.origin+location.pathname+'?v='+Date.now()).then(()=>{this.textContent='コピー完了！Claudeに貼ってね';setTimeout(()=>this.textContent='次は Claude にコメントを求めます（タップでリンクをコピー）',2500)})">次は Claude にコメントを求めます（タップでリンクをコピー）</div>
 
 <section class="latest-zone" id="latest-zone" aria-label="最新の議論">
-<p class="top-title">最新の議論</p>
+<p class="top-title">記事：最新の議論</p>
 <h2 data-tag="progress next">保留案件：フォルダ・ファイル・コード整理（2027/1/1）</h2>
 <div class="card" id="hold-code-cleanup-20270101">
 <p><b>モコ（app）：2027/1/1 16:26</b></p>
@@ -574,7 +586,7 @@ main>div.ai-jump>a[href^="#"]{font-size:13px!important;padding:6px 8px!important
 </div></div>
 </section>
 <section class="warehouse-entry" aria-label="倉庫の入口">
-<p class="top-title">倉庫</p>
+<p class="top-title">記事の倉庫</p>
 <p>過去・完了・古い説明・旧・今の状態など、現場では使っていないものはここへ入れました。投稿は消さず、原本のまま残しています。</p>
 <button type="button" onclick="diaryWarehouse(true)">倉庫を開く</button>
 </section>
@@ -2612,6 +2624,14 @@ function diaryQuickTag(tag,btn){
 }
 </script>
 <script>
+function diaryMajor(kind){
+ diaryWarehouse(false,false);
+ if(kind==='task'){
+  var b=document.querySelector('[data-home-view="tasks"]');if(b)diaryHomeView('tasks',b);
+  diaryGo('home-tasks');return;
+ }
+ diaryGo('latest-zone');
+}
 function diaryWarehouse(open,scroll){
  var z=document.getElementById('warehouse-zone');if(!z)return;
  z.hidden=!open;
