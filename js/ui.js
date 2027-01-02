@@ -763,7 +763,7 @@ function fetchWithTimeout(url,opts,ms){const c=(typeof AbortController!=="undefi
 /* v937 audit3残り移動: 通知・鍵（audit3.jsから無変更で移動） */
 const NOTIFY_CATS=[["schedule","予定"],["meal","食事"],["water","水"],["weight","体重"],["exercise","運動"],["money","お金"],["memo","メモ"],["contacts","連絡帳"]];
 function notifyPrefs(){if(!data.notify)data.notify={};["schedule","meal","water","weight","exercise","money","memo","contacts"].forEach(k=>{if(data.notify[k]===undefined)data.notify[k]=true});return data.notify}
-function setNotifyPref(id,on){notifyPrefs()[id]=!!on;save();render();if(id==="schedule")syncAllScheduleNotify();if(id==="water")syncWaterNotify();if(id==="weight"||id==="meal"||id==="exercise"||id==="memo"||id==="contacts")syncDailyNotify();if(id==="money")syncMoneyNotify();if(!on)cleanupOrphanNotify()} /* v002: OFFにしたら台帳分だけでなく、台帳にない古い予約の2通目以降も裏で削除する。再送・再予約はしない */
+function setNotifyPref(id,on){notifyPrefs()[id]=!!on;save();render();try{localStorage.removeItem(KEY+"-notify-auto")}catch(e){} /* v005: 切り替えたら済み印を消し、閉じても次回起動で同期し直す */let _sync=null;if(id==="schedule")_sync=syncAllScheduleNotify();if(id==="water")_sync=syncWaterNotify();if(id==="weight"||id==="meal"||id==="exercise"||id==="memo"||id==="contacts")_sync=syncDailyNotify();if(id==="money")_sync=syncMoneyNotify();if(!on)Promise.resolve(_sync).then(()=>cleanupOrphanNotify())} /* v002: OFFにしたら台帳分だけでなく、台帳にない古い予約の2通目以降も裏で削除する。再送・再予約はしない。v005: 掃除は台帳削除の後。掃除待ちでOFF削除が遅れて届くのを防ぐ */
 async function syncAllScheduleNotify(){let ok=true;const ids=new Set((data.schedules||[]).map(x=>x.id));for(const x of (data.schedules||[])){if(!x.deletedAt||(x.notifyIds||[]).length||Object.keys(((data.notifySlots||{}).schedule||{})[x.id]||{}).length){if(!await syncScheduleNotify(x))ok=false}}for(const gid of Object.keys(((data.notifySlots||{}).schedule)||{})){if(!ids.has(gid)){if(!await syncNotifySlotsQueued("schedule",gid,[],()=>[],()=>{}))ok=false;if(!Object.keys(data.notifySlots.schedule[gid]||{}).length)delete data.notifySlots.schedule[gid]}}return ok}
 function syncNotifySlotsQueued(kind,group,desired,legacyGet,legacySet){return notifyQueuedKind(kind+":"+group,()=>syncNotifySlots(kind,group,desired,legacyGet,legacySet))}
 async function requestNotifyPermission(btn){
@@ -774,9 +774,10 @@ async function requestNotifyPermission(btn){
   if(window.OneSignal&&OneSignal.Notifications){const _r=await OneSignal.Notifications.requestPermission();_perm=_r===true?"granted":(("Notification" in window)?Notification.permission:"");try{await OneSignal.User.PushSubscription.optIn()}catch(e2){}}
   else if("Notification" in window){_perm=await Notification.requestPermission()}
   if(_perm==="denied"){toast("通知が許可されていません。設定で許可してください");window._notifyBusy=false;render();return}
-  let _ok=await cleanupOrphanNotify();
+  let _ok=true; /* v005: 台帳の差分同期（OFF削除・不足分だけ予約）を先にし、台帳にない2通目以降の掃除は後にする */
   if(!await syncAllScheduleNotify())_ok=false;
   if(!await syncWaterNotify())_ok=false;if(!await syncDailyNotify())_ok=false;if(!await syncMoneyNotify())_ok=false;
+  if(!await cleanupOrphanNotify())_ok=false;
   toast(_ok?"通知を登録し直しました":"通知を登録し直しました（一部は次回再試行します）");
  }catch(e){toast("通知の許可でエラーになりました")}
  window._notifyBusy=false;render();
@@ -792,9 +793,10 @@ async function autoNotifyOnLaunch(){
   try{if(localStorage.getItem(KEY+"-notify-auto")===today()+"@"+APP_VERSION)return}catch(e){} /* v981: 版が変わったら1回だけ再同期し、OFFの既存予約を消し直す */
   window._notifyBusy=true;
   if(window.OneSignal&&OneSignal.User&&OneSignal.User.PushSubscription){try{await OneSignal.User.PushSubscription.optIn()}catch(e){}}
-  let _ok=await cleanupOrphanNotify();
+  let _ok=true; /* v005: 台帳の差分同期を先にし、掃除は後。長い掃除待ちでOFF削除が送信時刻を過ぎるのを防ぐ */
   if(!await syncAllScheduleNotify())_ok=false;
   if(!await syncWaterNotify())_ok=false;if(!await syncDailyNotify())_ok=false;if(!await syncMoneyNotify())_ok=false;
+  if(!await cleanupOrphanNotify())_ok=false;
   if(_ok)try{localStorage.setItem(KEY+"-notify-auto",today()+"@"+APP_VERSION)}catch(e){}
  }catch(e){}
  window._notifyBusy=false;
@@ -878,38 +880,51 @@ async function cleanupOrphanNotifyInner(){
     全件たどり切れない・消し切れない時はfalseを返し、起動時同期の済み印を
     付けない（次回起動で再試行する）。v001: 途中経過を保存して続きから
     掃除し、消し失敗があっても先へ進んで失敗IDだけ次回再試行する */
- const known=notifyKnownIds(),now=Date.now(),horizon=now+32*86400e3;
- const state=notifySweepLoad()||{cursor:new Date(now-60000).toISOString(),failed:[],at:now};
- let cursor=state.cursor,failedIds=[...(state.failed||[])],reachedEnd=false;
+ const known=notifyKnownIds(),now=Date.now(),horizon=now+32*86400e3,nearHorizon=now+48*3600e3;
+ const _savedSweep=notifySweepLoad();const state=_savedSweep||{cursor:new Date(now-60000).toISOString(),failed:[],at:now};
+ let failedIds=[...(state.failed||[])];
  if(failedIds.length)failedIds=await cancelNotifyIds(failedIds);
- for(let page=0;page<120;page++){
-  let r=null;try{r=await osApi("GET","/notifications?app_id="+OS_APP_ID+"&limit=50&kind=1&time_offset="+encodeURIComponent(cursor))}catch(e){}
-  if(!r||r._http||!Array.isArray(r.notifications))break;
-  if(!r.notifications.length){reachedEnd=true;break}
-  let beyond=false;const orphans=[];
-  for(const n of r.notifications){
-   const when=(+n.send_after||0)*1000;
-   if(when>horizon){beyond=true;continue}
-   if(!n.id||known.has(n.id)||n.canceled||n.completed_at||when<=now+60000)continue;
-   const head=(n.headings&&(n.headings.ja||n.headings.en))||"";
-   if(head&&head!=="MY LIFE")continue;
-   orphans.push(n.id);
+ /* v005: 直近48時間は毎回最初から見直す。途中経過カーソルより前の時刻に
+    後から残った古い予約（OFF直後の残り等）を、再開掃除が飛ばして
+    送信時刻を過ぎるのを防ぐ。遠い分は保存カーソルから続きを掃除する */
+ const scan=async(startCursor,until,maxPages)=>{
+  let cursor=startCursor,reachedEnd=false;
+  for(let page=0;page<maxPages;page++){
+   let r=null;try{r=await osApi("GET","/notifications?app_id="+OS_APP_ID+"&limit=50&kind=1&time_offset="+encodeURIComponent(cursor))}catch(e){}
+   if(!r||r._http||!Array.isArray(r.notifications))break;
+   if(!r.notifications.length){reachedEnd=true;break}
+   let beyond=false;const orphans=[];
+   for(const n of r.notifications){
+    const when=(+n.send_after||0)*1000;
+    if(when>until){beyond=true;continue}
+    if(!n.id||known.has(n.id)||n.canceled||n.completed_at||when<=now)continue;
+    const head=(n.headings&&(n.headings.ja||n.headings.en))||"";
+    if(head&&head!=="MY LIFE")continue;
+    orphans.push(n.id);
+   }
+   if(orphans.length)failedIds=[...new Set([...failedIds,...await cancelNotifyIds(orphans)])];
+   if(beyond||r.notifications.length<50){reachedEnd=true;break}
+   const next=r.next_time_offset;
+   if(!next||next===cursor)break;
+   cursor=next;
+   await new Promise(res=>setTimeout(res,1100)); /* 一覧APIの毎秒上限を避ける */
   }
-  if(orphans.length)failedIds=[...new Set([...failedIds,...await cancelNotifyIds(orphans)])];
-  if(beyond||r.notifications.length<50){reachedEnd=true;break} /* v001: 50件未満のページが最後。次カーソルなしで未完了扱いにしない */
-  const next=r.next_time_offset;
-  if(!next||next===cursor)break;
-  cursor=next;
-  notifySweepSave({cursor,failed:failedIds,at:state.at});
-  await new Promise(res=>setTimeout(res,1100)); /* 一覧APIの毎秒上限を避ける */
- }
- const complete=reachedEnd&&!failedIds.length;
+  return{reachedEnd,cursor};
+ };
+ const near=await scan(new Date(now-60000).toISOString(),nearHorizon,40);
+ let cursor=state.cursor,farReached=false;
+ if(near.reachedEnd){
+  const far=await scan(_savedSweep?state.cursor:near.cursor,horizon,120); /* 新規掃除は直近の続きから。途中経過がある時だけ保存カーソルから */
+  cursor=far.cursor;farReached=far.reachedEnd;
+  if(!farReached)notifySweepSave({cursor,failed:failedIds,at:state.at});
+ }else notifySweepSave({cursor:state.cursor,failed:failedIds,at:state.at});
+ const complete=near.reachedEnd&&farReached&&!failedIds.length;
  if(complete){notifySweepSave(null);
   /* 全件掃除できた時だけ、応答待ちの予約は新しい鍵で出し直す。
    掃除し切れていない時に鍵を変えると、残った予約と二重になるため変えない */
   const walk=o=>{if(!o||typeof o!=="object")return;if(o.key&&!o.id)o.key=notifyUuid();for(const v of Object.values(o))walk(v)};
   walk(data.notifySlots||{});save();
- }else notifySweepSave({cursor,failed:failedIds,at:state.at});
+ }else if(near.reachedEnd&&farReached)notifySweepSave({cursor,failed:failedIds,at:state.at});
  return complete;
 }
 /* v001: 同じ枠の通知は同じcollapse指定で出し、万一二重に予約されても
@@ -919,8 +934,8 @@ async function syncNotifySlots(kind,group,desired,legacyGet,legacySet){
  if(!data.notifyKey){try{data.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||""}catch(e){}}
  if(!data.notifyKey)return false;
  const slots=notifySlotStore(kind,group);
- const legacy=legacyGet()||[];
- if(legacy.length){const failed=await cancelNotifyIds(legacy);legacySet(failed);save();if(failed.length)return false} /* 消せていない古い予約の上に新規を積まない */
+ const legacy=legacyGet()||[];let legacyFailed=false;
+ if(legacy.length){const failed=await cancelNotifyIds(legacy);legacySet(failed);save();legacyFailed=failed.length>0} /* v005: 旧予約が消せなくても台帳分の削除は止めない（OFFが届いてしまうため）。新規は積まない */
  const want=new Map();for(const d of desired)if(!want.has(d.key))want.set(d.key,d);
  let blocked=false;
  for(const [key,slot] of Object.entries(slots)){
@@ -931,7 +946,7 @@ async function syncNotifySlots(kind,group,desired,legacyGet,legacySet){
   delete slots[key];
  }
  save();
- if(blocked)return false;
+ if(blocked||legacyFailed)return false; /* 消し失敗時は新規を積まず、次回消し直す */
  const missing=[...want.values()].filter(d=>{const slot=slots[d.key];return !slot||!slot.id});
  if(!missing.length)return true;
  const target=await waitNotifyTargetId();
