@@ -326,23 +326,24 @@ async function __idbTx(mode,work){
   try{
    return await new Promise((res,rej)=>{
     let tx;try{tx=db.transaction("photos",mode)}catch(e){rej(e);return}
-    let result;const t=setTimeout(()=>{try{tx.abort()}catch(e){}rej(new Error("IndexedDBの処理が時間切れになりました"))},15000);
+    let result;const t=setTimeout(()=>{try{tx.abort()}catch(e){}const e=new Error("IndexedDBの処理が時間切れになりました");e.__idbTimeout=true;rej(e)},15000);
     tx.oncomplete=()=>{clearTimeout(t);res(result)};
     tx.onerror=()=>{clearTimeout(t);rej(tx.error||new Error("IndexedDBの処理に失敗しました"))};
     tx.onabort=()=>{clearTimeout(t);rej(tx.error||new Error("IndexedDBの処理が中断されました"))};
-    try{work(tx.objectStore("photos"),v=>{result=v})}catch(e){clearTimeout(t);try{tx.abort()}catch(_){}rej(e)}
+    try{work(tx.objectStore("photos"),v=>{result=v},e=>{clearTimeout(t);rej(e||new Error("IndexedDBの処理に失敗しました"))})}catch(e){clearTimeout(t);try{tx.abort()}catch(_){}rej(e)}
    });
   }catch(e){
    const stale=e&&(e.name==="InvalidStateError"||/closing|closed/i.test(String((e&&e.message)||e)));
-   if(!stale||attempt>=1)throw e;
+   /* v003: 処理の時間切れは接続を張り直して1回だけやり直す。詰まった接続を使い続けると次の保存も全部15秒待って時間切れになり、エラーが何件も重なる。put/get/clearは同じ内容の再実行で安全 */
+   if((!stale&&!(e&&e.__idbTimeout))||attempt>=1)throw e;
    if(__idbConn===db){__idbConn=null;__idbConnPromise=null}
    try{db.close()}catch(_){}
   }
  }
 }
 async function idbPutMany(entries){if(window.__AUDIT_STORAGE_BLOCK)return true; /* v895: 監査中は実IndexedDBへ書かない */await __idbTx("readwrite",store=>{for(const [id,val] of entries)store.put(val,id)});return true}
-async function idbGetMany(keys){const out={};await __idbTx("readonly",(store,set)=>{let left=keys.length;if(!left){set(out);return}for(const k of keys){const rq=store.get(k);rq.onsuccess=()=>{out[k]=rq.result;if(--left===0)set(out)}}});return out}
-async function idbAll(){return __idbTx("readonly",(store,set)=>{const out={};const cur=store.openCursor();cur.onsuccess=()=>{const c=cur.result;if(c){out[c.key]=c.value;c.continue()}else set(out)}})}
+async function idbGetMany(keys){const out={};await __idbTx("readonly",(store,set,fail)=>{let left=keys.length;if(!left){set(out);return}for(const k of keys){const rq=store.get(k);rq.onsuccess=()=>{out[k]=rq.result;if(--left===0)set(out)};rq.onerror=()=>fail(rq.error)}});return out}
+async function idbAll(){return __idbTx("readonly",(store,set,fail)=>{const out={};const cur=store.openCursor();cur.onsuccess=()=>{const c=cur.result;if(c){out[c.key]=c.value;c.continue()}else set(out)};cur.onerror=()=>fail(cur.error)})}
 async function idbClear(){if(window.__AUDIT_STORAGE_BLOCK)return true; /* v895: 監査中は実IndexedDBを消さない */await __idbTx("readwrite",store=>{store.clear()});return true}
 /* v10.28.42: 通常記録の二重保存（直列化） */
 let dualSaveQueue=Promise.resolve(),dualSavePending=null,dualSaveRunning=false;
@@ -378,7 +379,7 @@ function dualSaveToIDB(text){
     const t=dualSavePending;dualSavePending=null;
     if(window.__AUDIT_STORAGE_BLOCK)continue; /* 監査前に積まれた分も監査中は書かない */
     try{await once(t);lastError=null}
-    catch(e){window.__IDB_SAVE_FAILED=true;try{logAppError("二重保存","IndexedDBへの保存に失敗しました："+((e&&e.message)||e))}catch(_){}lastError=e}
+    catch(e){window.__IDB_SAVE_FAILED=true;try{logAppError("二重保存","IndexedDBへの保存に失敗しました："+((e&&e.message)||e));if(e&&typeof e==="object")e.__idbLogged=true}catch(_){}lastError=e}
    }
   }finally{dualSaveRunning=false}
   if(lastError)throw lastError;
