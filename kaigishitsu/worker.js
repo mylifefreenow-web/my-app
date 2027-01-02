@@ -120,14 +120,19 @@ var worker_default = {
       const retryDelayFromBody = (out) => { try { let best=null; let capped=false; const consider=(v)=>{ let n=null; if(typeof v==="number") n=v; else if(typeof v==="string"){ const m=v.trim().match(/^(\d+(?:\.\d+)?)s$/i); if(m) n=Number(m[1]); else { const m2=v.match(/(?:retry|try again)(?:\s+in)?\s*(\d+(?:\.\d+)?)\s*(?:s|sec|seconds?)/i); if(m2) n=Number(m2[1]); } } if(n!=null&&isFinite(n)&&n>0){ if(n>3600) capped=true; const sec=Math.min(3600,Math.ceil(n)); if(best==null||sec>best) best=sec; } }; const walk=(x,depth)=>{ if(x==null||depth>6) return; if(typeof x==="string"){ consider(x); return; } if(Array.isArray(x)){ x.forEach(v=>walk(v,depth+1)); return; } if(typeof x==="object"){ for(const [k,v] of Object.entries(x)){ if(/^(retryDelay|retry_delay|retryAfter|retry_after)$/i.test(k)) consider(v); else if(/^(message|error|details)$/i.test(k)) walk(v,depth+1); } } }; walk(out,0); return best==null?null:{sec:best,capped}; } catch(e) { return null; } };
       const quotaIdsFromBody = (out) => { try { const ids=[]; const walk=(x,depth)=>{ if(x==null||depth>7||ids.length>=5) return; if(Array.isArray(x)){ x.forEach(v=>walk(v,depth+1)); return; } if(typeof x==="object"){ for(const [k,v] of Object.entries(x)){ if(/^(quotaId|quotaMetric)$/.test(k)&&typeof v==="string"&&v){ const id=v.slice(0,160); if(!ids.includes(id)) ids.push(id); } else walk(v,depth+1); } } }; walk(out,0); return ids.length?ids:null; } catch(e) { return null; } };
       const groqErrorMeta = (r,out) => { try { const e=(out&&out.error&&typeof out.error==="object")?out.error:{}; const meta={}; if(e.code!=null&&String(e.code)) meta.groq_error_code=String(e.code).slice(0,80); if(e.message) meta.groq_error_message=String(e.message).replace(/\s+/g," ").slice(0,160); const rl={}; for(const h of ["x-ratelimit-remaining-requests","x-ratelimit-remaining-tokens","x-ratelimit-reset-requests","x-ratelimit-reset-tokens"]){ try{ const v=r&&r.headers&&r.headers.get?r.headers.get(h):null; if(v!=null&&String(v)!=="") rl[h.replace("x-ratelimit-","").replace(/-/g,"_")]=String(v).slice(0,40); }catch(_){} } if(Object.keys(rl).length) meta.groq_ratelimit=rl; return meta; } catch(e) { return {}; } };
+      const fetchTimed = async (url, opts, ms) => { const ctrl = new AbortController(); const timer = setTimeout(() => { try { const e = new Error("provider timeout"); e.name = "TimeoutError"; ctrl.abort(e); } catch (_) { try { ctrl.abort(); } catch (__) {} } }, Math.max(1, ms)); try { return await fetch(url, { ...opts, signal: ctrl.signal }); } finally { clearTimeout(timer); } };
+      const _budget=(def)=>{ const v=Number(env.PROVIDER_TIMEOUT_MS); return isFinite(v)&&v>0?Math.min(def,v):def; };
+      const isTimeoutErr = (e) => !!e && (e.name === "TimeoutError" || e.name === "AbortError" || /timeout|aborted/i.test(String(e.message || "")));
       const failCard = (provider) => ({from:provider==="groq"?"そら":"りん",to:"user",status:"保留",diff:[provider==="groq"?"Groq側は今返事できません":"Gemini側は今返事できません"],decision:"今ちょっと混み合ってるよ。少し待ってね",turn});
-      async function callGemini(staff, promptOverride) {
+      async function callGemini(staff, promptOverride, budgetMs) {
         staff=staff||GEMINI_STAFF; const prompt=promptOverride||promptFor(staff);
         if (!env.GEMINI_API_KEY) return {cards:[failCard("gemini")],status:null,ok:false,retry_after:null,meta:{gemini_prompt_chars:prompt.length}};
         let status=null; let retry_after=null; let meta={gemini_prompt_chars:prompt.length};
+        budgetMs=_budget(budgetMs||45000); const deadline=Date.now()+budgetMs;
         for (const model of ["gemini-3.5-flash","gemini-3.6-flash","gemini-flash-latest"]) {
+          const remain=deadline-Date.now(); if(remain<=50){ meta.gemini_timeout=true; meta.gemini_timeout_ms=budgetMs; break; }
           try {
-            const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+            const r = await fetchTimed("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})},Math.min(20000,remain));
             status=r.status; retry_after=retryAfterSec(r);
             const out=await r.json().catch(()=>({}));
             meta={gemini_prompt_chars:prompt.length,gemini_model:model};
@@ -136,15 +141,15 @@ var worker_default = {
             if (status===429) break;
             const text=out?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"";
             if (r.ok && text) return {cards:parseCards(text,staff),status,ok:true,retry_after:null,meta};
-          } catch(e) { meta={gemini_prompt_chars:prompt.length,gemini_model:model}; }
+          } catch(e) { meta={gemini_prompt_chars:prompt.length,gemini_model:model}; if(isTimeoutErr(e)){ meta.gemini_timeout=true; meta.gemini_timeout_ms=budgetMs; } }
         }
         return {cards:[failCard("gemini")],status,ok:false,retry_after,meta};
       }
-      async function callGroq(staff, promptOverride) {
+      async function callGroq(staff, promptOverride, budgetMs) {
         staff=staff||GROQ_STAFF; const prompt=promptOverride||promptFor(staff); const model="openai/gpt-oss-120b";
         if (!env.GROQ_API_KEY) return {cards:[failCard("groq")],status:null,ok:false,retry_after:null,meta:{groq_prompt_chars:prompt.length,groq_model:model}};
         try {
-          const r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+env.GROQ_API_KEY},body:JSON.stringify({model,messages:[{role:"system",content:"Return only a valid JSON array of objects. No markdown fences or explanation."},{role:"user",content:prompt}],temperature:0.7})});
+          const r=await fetchTimed("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+env.GROQ_API_KEY},body:JSON.stringify({model,messages:[{role:"system",content:"Return only a valid JSON array of objects. No markdown fences or explanation."},{role:"user",content:prompt}],temperature:0.7})},_budget(budgetMs||45000));
           const out=await r.json().catch(()=>({}));
           const c=out?.choices?.[0]?.message?.content;
           const text=Array.isArray(c)?c.map(p=>p.text||p.content||"").join(""):(c||"");
@@ -152,7 +157,7 @@ var worker_default = {
           let retry_after=retryAfterSec(r); const meta={groq_prompt_chars:prompt.length,groq_model:model,...groqErrorMeta(r,out)};
           if(retry_after!=null) meta.groq_retry_source="header"; else { const rd=retryDelayFromBody(out); if(rd){ retry_after=rd.sec; meta.groq_retry_source="body"; if(rd.capped) meta.groq_retry_after_capped=true; } }
           return {cards:[failCard("groq")],status:r.status,ok:false,retry_after,meta};
-        } catch(e) { return {cards:[failCard("groq")],status:null,ok:false,retry_after:null,meta:{groq_prompt_chars:prompt.length,groq_model:model}}; }
+        } catch(e) { const meta={groq_prompt_chars:prompt.length,groq_model:model}; if(isTimeoutErr(e)){ meta.groq_timeout=true; meta.groq_timeout_ms=_budget(budgetMs||45000); } return {cards:[failCard("groq")],status:null,ok:false,retry_after:null,meta}; }
       }
       let cards=[], detail={mode,gemini_status:null,groq_status:null,gemini_ok:false,groq_ok:false,retry_after:null,gemini_retry_after:null,groq_retry_after:null};
       const noteRetry=(provider,g)=>{ if(g&&g.meta) Object.assign(detail,g.meta); if(detail.gemini_retry_after_capped||detail.groq_retry_after_capped) detail.retry_after_capped=true; if(g&&g.retry_after){ detail[provider+"_retry_after"]=g.retry_after; detail.retry_after=Math.max(detail.retry_after||0,g.retry_after); } };
@@ -180,7 +185,7 @@ var worker_default = {
         const gemRoles=rotated.slice(0,geminiCount), groqRoles=rotated.slice(geminiCount);
         const gemStaff=gemRoles.map(r=>[BY_ROLE.gemini[r],r]);
         const groqStaff=groqRoles.map(r=>[BY_ROLE.groq[r],r]);
-        const [g,q]=await Promise.all([callGemini(gemStaff,promptMixedNominators(gemStaff)),callGroq(groqStaff,promptMixedNominators(groqStaff))]);
+        const [g,q]=await Promise.all([callGemini(gemStaff,promptMixedNominators(gemStaff),30000),callGroq(groqStaff,promptMixedNominators(groqStaff),30000)]);
         detail.gemini_status=g.status; detail.groq_status=q.status; detail.gemini_ok=g.ok; detail.groq_ok=q.ok; noteRetry("gemini",g); noteRetry("groq",q);
         const nominators=[...(g.ok?g.cards:[]),...(q.ok?q.cards:[])];
         const votes={"りん":0,"そら":0};
@@ -213,13 +218,13 @@ var worker_default = {
         } else {
           const opinions=nominators.map(c=>({from:c.from,decision:c.decision,supervisorVote:c.supervisorVote||null}));
           let supStaff=[[supName,"監督"]];
-          let s=supProv==="gemini"?await callGemini(supStaff,promptMixedSupervisor(supStaff,opinions)):await callGroq(supStaff,promptMixedSupervisor(supStaff,opinions));
+          let s=supProv==="gemini"?await callGemini(supStaff,promptMixedSupervisor(supStaff,opinions),30000):await callGroq(supStaff,promptMixedSupervisor(supStaff,opinions),30000);
           detail[supProv+"_status"]=s.status; noteRetry(supProv,s);
           if(!s.ok){
             const other=supProv==="gemini"?"groq":"gemini";
             const otherName=other==="gemini"?"りん":"そら";
             const otherStaff=[[otherName,"監督"]];
-            const s2=other==="gemini"?await callGemini(otherStaff,promptMixedSupervisor(otherStaff,opinions)):await callGroq(otherStaff,promptMixedSupervisor(otherStaff,opinions));
+            const s2=other==="gemini"?await callGemini(otherStaff,promptMixedSupervisor(otherStaff,opinions),30000):await callGroq(otherStaff,promptMixedSupervisor(otherStaff,opinions),30000);
             detail[other+"_status"]=s2.status; noteRetry(other,s2);
             if(s2.ok){ detail.mixed_supervisor_fallback=otherName; supName=otherName; supProv=other; supStaff=otherStaff; detail.mixed_supervisor=supName; s=s2; }
           }
@@ -239,7 +244,7 @@ var worker_default = {
       console.log("[kaigishitsu] route",JSON.stringify({mode,count:cards.length,names:cards.map(c=>c.from),gemini_status:detail.gemini_status,groq_status:detail.groq_status}));
       return json({cards,detail});
     }
-    return json({ ok: true, service: "kaigishitsu", version: "mixed-v2.61" });
+    return json({ ok: true, service: "kaigishitsu", version: "mixed-v2.64" });
   }
 };
 export {
