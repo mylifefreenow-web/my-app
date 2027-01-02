@@ -334,7 +334,8 @@ function preservationInventoryHTML(){
 async function exportPreservation(){
  if(window.__TEMP_MODE){tempModeBlock();return}
  const raw=window.__LOAD_FAILED?localStorage.getItem(KEY):null;
- const text=raw||backupJSON();
+ let text=raw||backupJSON();
+ if(raw){try{const o=JSON.parse(raw);if(o&&typeof o==="object"){delete o.notifyKey;delete o.linkKey;if(o.data&&typeof o.data==="object"){delete o.data.notifyKey;delete o.data.linkKey}text=JSON.stringify(o)}}catch(e){}} /* v006: 保全書き出しにも鍵を入れない（読めない壊れた内容は救出のためそのまま） */
  const blob=new Blob([text||""],{type:"application/json"});
  const name="MYLIFE_preserve_"+backupFileStamp()+"_"+APP_VERSION+".json";
  const file=new File([blob],name,{type:"application/json"});
@@ -1356,7 +1357,7 @@ async function restoreFromIDB(){
   const all=await idbAll();
   const t=all["__data__"];
   if(typeof t==="string"&&t){
-   data=normalizeData(JSON.parse(t));ensureFields();
+   data=normalizeData(JSON.parse(t));fillSavedKeys();ensureFields(); /* v006: IndexedDB側に鍵が無くても端末内の鍵を置き換えない */
    if(save()===false){warnToast("復旧後の保存に失敗しました");return}
    render();toast("IndexedDBから復旧しました");
   }else warnToast("復旧データがありません");
