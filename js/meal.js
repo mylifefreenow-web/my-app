@@ -410,7 +410,7 @@ async function initFromIDB(){
   if(!isObj(idbData))idbData=null;
   if(window.__PENDING_SAVE&&!window.__BOOT_LOCAL_VALID&&idbData){
    /* v893: 控えが無い/壊れている状態の起動直後入力は、IDBの本物を土台に合流する（seedで上書きしない） */
-   const pending=data;data=normalizeData(idbData);
+   const pending=data;data=normalizeData(idbData);fillSavedKeys();
    for(const k in pending){
     if(Array.isArray(pending[k])&&Array.isArray(data[k])){
      const ids=new Set(data[k].map(x=>x&&x.id));
@@ -423,10 +423,10 @@ async function initFromIDB(){
    /* 起動直後の入力を、後から読み込んだ古い記録で上書きしない */
    ensureFields();
   }else if(chooseSavedSource(localData,idbData)==="idb"){
-   data=normalizeData(idbData);window.__LOAD_FAILED=false;storageOK=true;ensureFields();
+   data=normalizeData(idbData);fillSavedKeys();window.__LOAD_FAILED=false;storageOK=true;ensureFields();
    try{writeMainStorage(all["__data__"],{reconcile:true})}catch(e){lastPersistedText=all["__data__"]}
   }else if(localData){
-   data=normalizeData(localData);window.__LOAD_FAILED=false;storageOK=true;ensureFields();lastPersistedText=localRaw;
+   data=normalizeData(localData);fillSavedKeys();window.__LOAD_FAILED=false;storageOK=true;ensureFields();lastPersistedText=localRaw;
    await dualSaveToIDB(localRaw);
   }else{
    ensureFields();
