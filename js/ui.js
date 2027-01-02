@@ -806,7 +806,8 @@ setTimeout(autoNotifyOnLaunch,4000);
    キャンセル時はrenderせず、貼った鍵を入力欄に残す。 */
 function saveKeyField(inputId,field,lsKey,label,after){
  const el=$(inputId);if(!el)return;
- const next=el.value.trim(),cur=(data[field]||"").trim();
+ const next=el.value.trim();let cur=(data[field]||"").trim();
+ if(!cur){try{cur=String(localStorage.getItem(lsKey)||"").trim()}catch(e){}} /* v006: 本体側が空でも別保存に鍵があれば、確認なしで上書き・消去しない */
  if(cur&&next!==cur){
   const msg=next?"保存済みの"+label+"を新しい鍵に上書きしますか？":"保存済みの"+label+"を消しますか？";
   if(!cfm(msg,()=>saveKeyField(inputId,field,lsKey,label,after)))return;
@@ -817,7 +818,9 @@ function saveKeyField(inputId,field,lsKey,label,after){
  toast(next?"鍵を保存しました":cur?"鍵を消しました":"鍵が入っていません");render();
 }
 function clearKeyField(field,lsKey,label){
- if(!(data[field]||"").trim()){toast("保存済みの鍵はありません");return}
+ let cur=(data[field]||"").trim();
+ if(!cur){try{cur=String(localStorage.getItem(lsKey)||"").trim()}catch(e){}}
+ if(!cur){toast("保存済みの鍵はありません");return}
  if(!cfm("保存済みの"+label+"を消しますか？",()=>clearKeyField(field,lsKey,label)))return;
  data[field]="";try{localStorage.removeItem(lsKey)}catch(e){}save();toast("鍵を消しました");render();
 }
