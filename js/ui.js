@@ -104,7 +104,7 @@ function save(){
   data._saveMeta={seq:data._saveSeq,appVersion:APP_VERSION,source:__saveSource,at:data._savedAt,count:saveRecordTotal(data)}; /* v922 工程4: 世代・版・保存元・日時・件数を記録 */
   const text=JSON.stringify(data);
   writeMainStorage(text);
-  try{Promise.resolve(dualSaveToIDB(text)).catch(e=>{window.__IDB_SAVE_FAILED=true;try{logAppError("二重保存","IndexedDBへの保存に失敗しました（端末内の控えは保存済み）："+((e&&e.message)||e))}catch(_){}})}catch(e){window.__IDB_SAVE_FAILED=true} /* v870: IDB失敗を握りつぶさない */
+  try{Promise.resolve(dualSaveToIDB(text)).catch(e=>{window.__IDB_SAVE_FAILED=true;if(e&&e.__idbLogged)return;try{logAppError("二重保存","IndexedDBへの保存に失敗しました（端末内の控えは保存済み）："+((e&&e.message)||e))}catch(_){}})}catch(e){window.__IDB_SAVE_FAILED=true} /* v870: IDB失敗を握りつぶさない */
   storageOK=true;saveFailed=false;
   lastSavedAt=new Date().toISOString();
   try{localStorage.setItem(LAST_SAVED_KEY,lastSavedAt)}catch(e){}
