@@ -334,6 +334,7 @@ main>div.ai-jump>a[href^="#"]{font-size:13px!important;padding:6px 8px!important
 .major-card.task{border-top:4px solid #d9930d}
 .major-card.article{border-top:4px solid #537d66}
 </style>
+<style>.new-badge{display:inline-block;background:#d64545;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:1px 9px;margin-left:8px;vertical-align:2px}</style>
 </head>
 <body>
 <main>
@@ -357,7 +358,7 @@ main>div.ai-jump>a[href^="#"]{font-size:13px!important;padding:6px 8px!important
 
 <nav class="section-switch" aria-label="画面の切り替え">
 <button type="button" class="on" data-section="home" onclick="diarySection('home',this)">ホーム</button>
-<button type="button" data-section="comment" onclick="diarySection('comment',this)">コメント</button>
+<button type="button" data-section="comment" onclick="location.href='articles.html'">記事</button>
 <button type="button" data-section="warehouse" onclick="diarySection('warehouse',this)">倉庫</button>
 <button type="button" data-section="top" onclick="diarySection('top',this)">上へ</button>
 </nav>
@@ -368,7 +369,7 @@ main>div.ai-jump>a[href^="#"]{font-size:13px!important;padding:6px 8px!important
 </section>
 <nav class="major-grid" aria-label="大分類">
 <button type="button" class="major-card task" onclick="diaryMajor('task')"><span class="major-name">タスク</span><span class="major-note">やること3件・保留1件</span></button>
-<button type="button" class="major-card article" onclick="diaryMajor('article')"><span class="major-name">記事</span><span class="major-note">新着4件・倉庫108件</span></button>
+<button type="button" class="major-card article" onclick="location.href='articles.html'"><span class="major-name">記事<span class="new-badge" id="article-new-badge" hidden>新着</span></span><span class="major-note">専用ページで見る・新着4件・倉庫115件</span></button>
 </nav>
 <div class="summary-grid" aria-label="サマリー">
 <button type="button" class="summary-card warn" onclick="diarySummary('task')"><span class="sum-label">タスク</span><span class="sum-value">3</span><span class="sum-note">実機で見る分</span></button>
@@ -2656,6 +2657,14 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 window.addEventListener('hashchange',function(){
  if(location.hash){var el=null;try{el=document.querySelector(location.hash)}catch(e){}diaryOpenWarehouseFor(el)}
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ var latest='remaining-20270102-2150',seen='';
+ try{seen=localStorage.getItem('diaryArticlesSeenLatest')||''}catch(e){}
+ var b=document.getElementById('article-new-badge');
+ if(b)b.hidden=(seen===latest);
 });
 </script>
 <script>/* コントラスト禁止ガード: 黒背景に黒文字・白背景に白文字に限らず、背景色と同じ（近い）文字色など、読めない組み合わせを色を問わず初めから禁止する。
