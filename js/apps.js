@@ -262,7 +262,7 @@ function loadAccessCounts(){
 
 /* ---------- 左ドロワーメニュー（v3.2.1） ---------- */
 /* ---------- v6.5.0: 全ページ共通ヘッダー ---------- */
-const APP_VERSION="v10.40.999";
+const APP_VERSION="v11.0.0";
 const APP_BUILD="2026/12/30 03:20";
 /* v830: arrange-lab共通データ。ページIDで名前・構成・表示アイコンを紐づける。
    pages{main/record/money/reserve:{name,preset,icons}}＋activePageが正。
@@ -498,6 +498,6 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().
 setTimeout(checkNewVersion,1500);setInterval(checkNewVersion,60000) /* v871: 15秒→60秒 */;document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkNewVersion()});
 document.addEventListener("focusout",()=>{if(ui._newVer)setTimeout(maybeAutoUpdate,0)});
 function headMenuHTML(){
- return '<div class="head-menu-row"><button type="button" class="head-menu-btn'+(ui._newVer?' update-ready':'')+'" aria-label="バージョンと更新" onclick="keyEntryUpdateTap()">'+(ui._newVer?"更新":"v"+APP_VERSION.split(".").pop())+'</button>'
+ return '<div class="head-menu-row"><button type="button" class="head-menu-btn'+(ui._newVer?' update-ready':'')+'" aria-label="バージョンと更新" onclick="keyEntryUpdateTap()">'+(ui._newVer?"更新":"v"+String(APP_VERSION.split(".").pop()).padStart(3,"0"))+'</button>'
   +'<button type="button" class="head-menu-btn" aria-label="監査2.0室を開く" onclick="go(&#39;audit&#39;)">監査2.0</button></div>';
 }
