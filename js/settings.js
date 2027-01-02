@@ -949,8 +949,28 @@ function histDateLabel(date){
 }
 function scrollHistDate(id){const e=document.getElementById(id);if(e)e.scrollIntoView({behavior:"smooth",block:"start"})}
 function diaryURL(){try{return location.origin+location.pathname.replace(/[^/]*$/,"diary.html")}catch(e){return ""}}
+/* v11.0.7: アップデート記録の未読バッジ。読んだ版だけを端末内に覚え、記録データ・鍵・バックアップには入れない */
+const UPDATE_HISTORY_SEEN_KEY="mylife-rebuild-v1-update-history-seen-version"; /* KEY+"-update-history-seen-version"（settings.jsはcore.jsより先に読まれるため文字列で持つ） */
+function updateHistoryUnreadCount(){
+ try{
+  if(!Array.isArray(UPDATE_HISTORY)||!UPDATE_HISTORY.length)return 0;
+  const seen=localStorage.getItem(UPDATE_HISTORY_SEEN_KEY)||"";
+  if(!seen)return 1;
+  const idx=UPDATE_HISTORY.findIndex(r=>r[1]===seen);
+  return idx<0?1:idx;
+ }catch(e){return 0}
+}
+function updateHistoryBadgeHTML(){
+ const n=updateHistoryUnreadCount();
+ return n?'<span class="menubadge update-history-badge" aria-label="未読'+n+'件">'+(n>9?"9+":n)+'</span>':"";
+}
+function markUpdateHistoryRead(el){
+ if(el&&!el.open)return;
+ try{localStorage.setItem(UPDATE_HISTORY_SEEN_KEY,APP_VERSION)}catch(e){}
+ try{document.querySelectorAll(".update-history-badge").forEach(b=>b.remove())}catch(e){}
+}
 function updateHistoryHTML(){
- let h='<details class="acc"><summary>アップデート記録'+helpBtn("updateHistory")+'</summary><div class="inner">'+helpBox("updateHistory");
+ let h='<details class="acc" ontoggle="markUpdateHistoryRead(this)"><summary>アップデート記録'+updateHistoryBadgeHTML()+helpBtn("updateHistory")+'</summary><div class="inner">'+helpBox("updateHistory");
  h+='<p class="muted">過去にこんな作業をしました。新しい順です。<br>作業開始は2026年12月16日未明（0時ごろの依頼から）で、同日19時台までにv8.7.2まで来ています。今日一日でここまで進みました。</p>';
  h+='<div class="btns margin-10"><button type="button" class="btn" onclick="copyUpdateHistory()">コピーする</button></div>';
  const histDates=[];for(const r of UPDATE_HISTORY){if(!histDates.includes(r[0]))histDates.push(r[0])}
