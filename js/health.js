@@ -31,6 +31,10 @@ function versionHTML(){
   +'<button type="button" class="btn full u-mt8"  onclick="go(&#39;kaigishitsu&#39;)">会議室を開く</button><button type="button" class="btn full u-mt8" onclick="go(&#39;audit&#39;)">監査室を開く</button>'
   +'<button type="button" class="btn full u-mt8"  onclick="copySpecSheet()">仕様書をコピー</button>'
   +'<button type="button" class="btn full u-mt8"  onclick="go(&#39;home&#39;)">閉じる</button></div>'
+  +'<div class="card"><h3>直前の状態に戻す</h3>'
+  +'<p class="muted">直前版のアプリ自体は端末の中に残っていないため、ここから直前版へは戻せません。勝手に初期化もしません。記録がおかしくなった時は、更新前の控えから記録だけ戻せます。</p>'
+  +(typeof beforeUpdateHTML==="function"&&beforeUpdateHTML()?beforeUpdateHTML():'<p class="muted">更新前の控えは端末の中にありません。そのため記録もここからは戻せません。バックアップファイルがある場合は、下のボタンから復元できます。</p>')
+  +'<button type="button" class="btn full u-mt8" onclick="go(&#39;backup&#39;)">バックアップと復元を開く</button></div>'
   +'<div class="card"><h3>今回の更新内容（'+APP_VERSION+'）</h3><p class="report-body">'+esc((UPDATE_HISTORY[0]||[])[2]||"")+'</p></div>';
 }
 function searchBtnHTML(){
@@ -172,7 +176,7 @@ function drawerHTML(){chatRoomCheck();
   +drawerItemHTML("🐷","小口現金","現金の使いすぎ管理","drawerGo('hesokuri')",tab==="hesokuri","","hesokuri")
   +'<div class="drawer-sec">プロフィール/設定</div>'
   +drawerItemHTML("⚙️","プロフィール","体重とプロフィール","drawerGo('settings')",tab==="settings"&&ui.profilePage,"","settings")
-  +drawerItemHTML("⚙️","設定","バックアップ・アプデ記録","drawerGo('settings2')",tab==="settings"&&!ui.profilePage,"","settings2")
+  +drawerItemHTML("⚙️","設定","バックアップ・アプデ記録","drawerGo('settings2')",tab==="settings"&&!ui.profilePage,(typeof updateHistoryUnreadCount==="function"&&updateHistoryUnreadCount()?badgeLabel(updateHistoryUnreadCount()):""),"settings2")
   +'<p class="drawer-foot">記録はこの端末の中に保存されます。<br></p>'
   +'</aside></div>';
  return h;
