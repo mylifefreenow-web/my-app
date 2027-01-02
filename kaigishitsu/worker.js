@@ -163,7 +163,11 @@ var worker_default = {
       const noteRetry=(provider,g)=>{ if(g&&g.meta) Object.assign(detail,g.meta); if(detail.gemini_retry_after_capped||detail.groq_retry_after_capped) detail.retry_after_capped=true; if(g&&g.retry_after){ detail[provider+"_retry_after"]=g.retry_after; detail.retry_after=Math.max(detail.retry_after||0,g.retry_after); } };
       /* 段階の記録: どの段階・担当で何秒かかり、成功/429/時間切れ/失敗かだけを残す（本文・秘密は入れない） */
       detail.stages=[];
-      const stageCall=async(stage,provider,fn)=>{ const t0=Date.now(); const g=await fn(); const result=g&&g.ok?"ok":(g&&g.meta&&g.meta[provider+"_timeout"]?"timeout":(g&&Number(g.status)===429?"429":"error")); detail.stages.push({stage,provider,ms:Date.now()-t0,result,status:g?g.status:null}); return g; };
+      /* 先行表示: stream指定時は段階ごとに返った分をNDJSONで先に送る（最終doneに全件+detail） */
+      const wantStream=data.stream===true; let _emit=()=>{}; let _streamResp=null; let _streamWriter=null;
+      if(wantStream){ const _ts=new TransformStream(); _streamWriter=_ts.writable.getWriter(); const _enc=new TextEncoder(); _emit=(obj)=>{ try{ _streamWriter.write(_enc.encode(JSON.stringify(obj)+"\n")).catch(()=>{}); }catch(e){} }; _streamResp=new Response(_ts.readable,{headers:{...CORS,"Content-Type":"application/x-ndjson; charset=utf-8","Cache-Control":"no-cache"}}); }
+      const stageCall=async(stage,provider,fn)=>{ const t0=Date.now(); const g=await fn(); const result=g&&g.ok?"ok":(g&&g.meta&&g.meta[provider+"_timeout"]?"timeout":(g&&Number(g.status)===429?"429":"error")); detail.stages.push({stage,provider,ms:Date.now()-t0,result,status:g?g.status:null}); if(wantStream&&g&&g.ok&&Array.isArray(g.cards)&&g.cards.length)_emit({type:"cards",stage,provider,cards:g.cards}); return g; };
+      const _runRoute=async()=>{
       if (mode==="gemini") { const g=await stageCall("main","gemini",()=>callGemini()); cards=g.cards; detail.gemini_status=g.status; detail.gemini_ok=g.ok; noteRetry("gemini",g); }
       else if (mode==="groq") { const g=await stageCall("main","groq",()=>callGroq()); cards=g.cards; detail.groq_status=g.status; detail.groq_ok=g.ok; noteRetry("groq",g); }
       else if (mode==="both") { const [g,q]=await Promise.all([stageCall("main","gemini",()=>callGemini()),stageCall("main","groq",()=>callGroq())]); cards=[...g.cards,...q.cards]; detail.gemini_status=g.status; detail.groq_status=q.status; detail.gemini_ok=g.ok; detail.groq_ok=q.ok; noteRetry("gemini",g); noteRetry("groq",q); }
@@ -245,9 +249,12 @@ var worker_default = {
       }
       else { const g=await stageCall("main","gemini",()=>callGemini()); detail.gemini_status=g.status; detail.gemini_ok=g.ok; noteRetry("gemini",g); if(g.ok) cards=g.cards; else { const q=await stageCall("fallback","groq",()=>callGroq()); cards=q.cards; detail.groq_status=q.status; detail.groq_ok=q.ok; noteRetry("groq",q); } }
       console.log("[kaigishitsu] route",JSON.stringify({mode,count:cards.length,names:cards.map(c=>c.from),gemini_status:detail.gemini_status,groq_status:detail.groq_status}));
+      };
+      if(wantStream){ (async()=>{ try{ await _runRoute(); _emit({type:"done",cards,detail}); }catch(e){ _emit({type:"error",error_name:String((e&&e.name)||"Error")}); } try{ await _streamWriter.close(); }catch(e){} })(); return _streamResp; }
+      await _runRoute();
       return json({cards,detail});
     }
-    return json({ ok: true, service: "kaigishitsu", version: "mixed-v2.65" });
+    return json({ ok: true, service: "kaigishitsu", version: "mixed-v2.66" });
   }
 };
 export {
