@@ -2728,7 +2728,7 @@ async function mechCheckInner(silent){/* 全画面+シート+夜モード。コ�
   /* v927判定: 監査が止まる原因（無期限待ち）の上限 */
   const __v927Checks=[
    ['通知・連携通信の上限',typeof fetchWithTimeout==='function'&&String(osApi).includes('fetchWithTimeout')&&String(ghLink).includes('fetchWithTimeout')],
-   ['通知キューの上限',String(auditReal200Check).includes('auditWithTimeout(_notifyQueue,8000')&&String(notifyQueued).includes('auditWithTimeout(run,15000')],
+   ['通知キューの上限',String(auditReal200Check).includes('auditWithTimeout(_notifyQueue,8000')&&String(notifyQueued).includes('auditWithTimeout(run,ms||15000')],
    ['IndexedDBの上限',String(idbOpen).includes('onblocked')&&String(auditIdbDataHash).includes('auditWithTimeout(idbAll(),8000')],
    ['本体取得の上限と並行取得',String(auditFetchSelf).includes('fetchWithTimeout')&&String(auditFetchSelf).includes('Promise.all')],
    ['二重保存・コピーの上限',String(autoAuditCombined).includes('auditWithTimeout(dualSaveQueue,8000')&&String(autoAuditCombined).includes('auditWithTimeout(navigator.clipboard.writeText')],
