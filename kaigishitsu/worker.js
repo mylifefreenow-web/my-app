@@ -115,37 +115,45 @@ var worker_default = {
         });
       };
       const retryAfterSec = (r) => { try { const v = r && r.headers && r.headers.get ? r.headers.get("retry-after") : null; if (!v) return null; const n = Number(v); if (isFinite(n) && n > 0) return Math.ceil(n); const t = Date.parse(v); if (isFinite(t)) { const sec = Math.ceil((t - Date.now()) / 1000); return sec > 0 ? sec : null; } } catch(e) {} return null; };
-      const retryDelayFromBody = (out) => { try { let best=null; const consider=(v)=>{ let n=null; if(typeof v==="number") n=v; else if(typeof v==="string"){ const m=v.trim().match(/^(\d+(?:\.\d+)?)s$/i); if(m) n=Number(m[1]); else { const m2=v.match(/(?:retry|try again)(?:\s+in)?\s*(\d+(?:\.\d+)?)\s*(?:s|sec|seconds?)/i); if(m2) n=Number(m2[1]); } } if(n!=null&&isFinite(n)&&n>0){ const sec=Math.min(3600,Math.ceil(n)); if(best==null||sec>best) best=sec; } }; const walk=(x,depth)=>{ if(x==null||depth>6) return; if(typeof x==="string"){ consider(x); return; } if(Array.isArray(x)){ x.forEach(v=>walk(v,depth+1)); return; } if(typeof x==="object"){ for(const [k,v] of Object.entries(x)){ if(/^(retryDelay|retry_delay|retryAfter|retry_after)$/i.test(k)) consider(v); else if(/^(message|error|details)$/i.test(k)) walk(v,depth+1); } } }; walk(out,0); return best; } catch(e) { return null; } };
+      const retryDelayFromBody = (out) => { try { let best=null; let capped=false; const consider=(v)=>{ let n=null; if(typeof v==="number") n=v; else if(typeof v==="string"){ const m=v.trim().match(/^(\d+(?:\.\d+)?)s$/i); if(m) n=Number(m[1]); else { const m2=v.match(/(?:retry|try again)(?:\s+in)?\s*(\d+(?:\.\d+)?)\s*(?:s|sec|seconds?)/i); if(m2) n=Number(m2[1]); } } if(n!=null&&isFinite(n)&&n>0){ if(n>3600) capped=true; const sec=Math.min(3600,Math.ceil(n)); if(best==null||sec>best) best=sec; } }; const walk=(x,depth)=>{ if(x==null||depth>6) return; if(typeof x==="string"){ consider(x); return; } if(Array.isArray(x)){ x.forEach(v=>walk(v,depth+1)); return; } if(typeof x==="object"){ for(const [k,v] of Object.entries(x)){ if(/^(retryDelay|retry_delay|retryAfter|retry_after)$/i.test(k)) consider(v); else if(/^(message|error|details)$/i.test(k)) walk(v,depth+1); } } }; walk(out,0); return best==null?null:{sec:best,capped}; } catch(e) { return null; } };
+      const quotaIdsFromBody = (out) => { try { const ids=[]; const walk=(x,depth)=>{ if(x==null||depth>7||ids.length>=5) return; if(Array.isArray(x)){ x.forEach(v=>walk(v,depth+1)); return; } if(typeof x==="object"){ for(const [k,v] of Object.entries(x)){ if(/^(quotaId|quotaMetric)$/.test(k)&&typeof v==="string"&&v){ const id=v.slice(0,160); if(!ids.includes(id)) ids.push(id); } else walk(v,depth+1); } } }; walk(out,0); return ids.length?ids:null; } catch(e) { return null; } };
+      const groqErrorMeta = (r,out) => { try { const e=(out&&out.error&&typeof out.error==="object")?out.error:{}; const meta={}; if(e.code!=null&&String(e.code)) meta.groq_error_code=String(e.code).slice(0,80); if(e.message) meta.groq_error_message=String(e.message).replace(/\s+/g," ").slice(0,160); const rl={}; for(const h of ["x-ratelimit-remaining-requests","x-ratelimit-remaining-tokens","x-ratelimit-reset-requests","x-ratelimit-reset-tokens"]){ try{ const v=r&&r.headers&&r.headers.get?r.headers.get(h):null; if(v!=null&&String(v)!=="") rl[h.replace("x-ratelimit-","").replace(/-/g,"_")]=String(v).slice(0,40); }catch(_){} } if(Object.keys(rl).length) meta.groq_ratelimit=rl; return meta; } catch(e) { return {}; } };
       const failCard = (provider) => ({from:provider==="groq"?"そら":"りん",to:"user",status:"保留",diff:[provider==="groq"?"Groq側は今返事できません":"Gemini側は今返事できません"],decision:"今ちょっと混み合ってるよ。少し待ってね",turn});
       async function callGemini() {
-        if (!env.GEMINI_API_KEY) return {cards:[failCard("gemini")],status:null,ok:false,retry_after:null};
-        let status=null; let retry_after=null;
+        const prompt=promptFor(GEMINI_STAFF);
+        if (!env.GEMINI_API_KEY) return {cards:[failCard("gemini")],status:null,ok:false,retry_after:null,meta:{gemini_prompt_chars:prompt.length}};
+        let status=null; let retry_after=null; let meta={gemini_prompt_chars:prompt.length};
         for (const model of ["gemini-3.5-flash","gemini-3.6-flash","gemini-flash-latest"]) {
           try {
-            const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},body:JSON.stringify({contents:[{parts:[{text:promptFor(GEMINI_STAFF)}]}]})});
+            const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
             status=r.status; retry_after=retryAfterSec(r);
             const out=await r.json().catch(()=>({}));
-            if(retry_after==null) retry_after=retryDelayFromBody(out);
+            meta={gemini_prompt_chars:prompt.length,gemini_model:model};
+            const qids=quotaIdsFromBody(out); if(qids) meta.gemini_quota_ids=qids;
+            if(retry_after==null){ const rd=retryDelayFromBody(out); if(rd){ retry_after=rd.sec; if(rd.capped) meta.gemini_retry_after_capped=true; } }
             if (status===429) break;
             const text=out?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"";
             if (r.ok && text) return {cards:parseCards(text,GEMINI_STAFF),status,ok:true,retry_after:null};
-          } catch(e) {}
+          } catch(e) { meta={gemini_prompt_chars:prompt.length,gemini_model:model}; }
         }
-        return {cards:[failCard("gemini")],status,ok:false,retry_after};
+        return {cards:[failCard("gemini")],status,ok:false,retry_after,meta};
       }
       async function callGroq() {
-        if (!env.GROQ_API_KEY) return {cards:[failCard("groq")],status:null,ok:false,retry_after:null};
+        const prompt=promptFor(GROQ_STAFF); const model="openai/gpt-oss-120b";
+        if (!env.GROQ_API_KEY) return {cards:[failCard("groq")],status:null,ok:false,retry_after:null,meta:{groq_prompt_chars:prompt.length,groq_model:model}};
         try {
-          const r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+env.GROQ_API_KEY},body:JSON.stringify({model:"openai/gpt-oss-120b",messages:[{role:"system",content:"Return only a valid JSON array of objects. No markdown fences or explanation."},{role:"user",content:promptFor(GROQ_STAFF)}],temperature:0.7})});
+          const r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+env.GROQ_API_KEY},body:JSON.stringify({model,messages:[{role:"system",content:"Return only a valid JSON array of objects. No markdown fences or explanation."},{role:"user",content:prompt}],temperature:0.7})});
           const out=await r.json().catch(()=>({}));
           const c=out?.choices?.[0]?.message?.content;
           const text=Array.isArray(c)?c.map(p=>p.text||p.content||"").join(""):(c||"");
           if (r.ok && text) return {cards:parseCards(text,GROQ_STAFF),status:r.status,ok:true,retry_after:null};
-          return {cards:[failCard("groq")],status:r.status,ok:false,retry_after:retryAfterSec(r)??retryDelayFromBody(out)};
-        } catch(e) { return {cards:[failCard("groq")],status:null,ok:false,retry_after:null}; }
+          let retry_after=retryAfterSec(r); const meta={groq_prompt_chars:prompt.length,groq_model:model,...groqErrorMeta(r,out)};
+          if(retry_after==null){ const rd=retryDelayFromBody(out); if(rd){ retry_after=rd.sec; if(rd.capped) meta.groq_retry_after_capped=true; } }
+          return {cards:[failCard("groq")],status:r.status,ok:false,retry_after,meta};
+        } catch(e) { return {cards:[failCard("groq")],status:null,ok:false,retry_after:null,meta:{groq_prompt_chars:prompt.length,groq_model:model}}; }
       }
       let cards=[], detail={mode,gemini_status:null,groq_status:null,gemini_ok:false,groq_ok:false,retry_after:null,gemini_retry_after:null,groq_retry_after:null};
-      const noteRetry=(provider,g)=>{ if(g&&g.retry_after){ detail[provider+"_retry_after"]=g.retry_after; detail.retry_after=Math.max(detail.retry_after||0,g.retry_after); } };
+      const noteRetry=(provider,g)=>{ if(g&&g.meta) Object.assign(detail,g.meta); if(detail.gemini_retry_after_capped||detail.groq_retry_after_capped) detail.retry_after_capped=true; if(g&&g.retry_after){ detail[provider+"_retry_after"]=g.retry_after; detail.retry_after=Math.max(detail.retry_after||0,g.retry_after); } };
       if (mode==="gemini") { const g=await callGemini(); cards=g.cards; detail.gemini_status=g.status; detail.gemini_ok=g.ok; noteRetry("gemini",g); }
       else if (mode==="groq") { const g=await callGroq(); cards=g.cards; detail.groq_status=g.status; detail.groq_ok=g.ok; noteRetry("groq",g); }
       else if (mode==="both") { const [g,q]=await Promise.all([callGemini(),callGroq()]); cards=[...g.cards,...q.cards]; detail.gemini_status=g.status; detail.groq_status=q.status; detail.gemini_ok=g.ok; detail.groq_ok=q.ok; noteRetry("gemini",g); noteRetry("groq",q); }
