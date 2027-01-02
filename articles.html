@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>記事｜MY LIFE わくわく大会議室</title>
+<style>
+:root{color-scheme:light;--bg:#f2f5f3;--card:#fff;--text:#1c2420;--muted:#5f6f66;--line:#dbe4de;--accent:#406350;--accent-soft:#e3ebe6;--new:#d64545}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c0f0e;--card:#1a201d;--text:#f2f5f3;--muted:#b8c4bc;--line:rgba(197,215,205,.22);--accent:#9cbba9;--accent-soft:#1d2a23;--new:#ff7b72}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif}
+main{max-width:640px;margin:auto;padding:16px 16px 40px}
+h1{font-size:26px;margin:8px 0 4px}
+.sub{color:var(--muted);margin:0 0 14px}
+.top-actions{display:flex;gap:10px;margin-bottom:14px}
+.top-actions a{flex:1;text-align:center;text-decoration:none;font-weight:700;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text)}
+.search-row{display:flex;gap:8px;margin:14px 0}
+.search-row input{flex:1;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text)}
+.search-row button{font:inherit;font-weight:700;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);cursor:pointer}
+.status{color:var(--muted);font-size:14px;margin:8px 0}
+.article{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0;text-decoration:none;color:var(--text)}
+.article .meta{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.new-badge{display:inline-block;background:var(--new);color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:1px 9px}
+@media(prefers-color-scheme:dark){.new-badge{color:#1a0505}}
+.article h2{font-size:17px;margin:4px 0}
+.article p{margin:0;color:var(--muted);font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.zone{font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:1px 8px}
+footer{margin-top:24px;text-align:center}
+footer button{font:inherit;font-weight:700;min-height:44px;padding:8px 22px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<div class="top-actions">
+<a href="diary.html">← 会議室ホーム</a>
+<a href="diary.html#home-tasks">タスクを見る</a>
+</div>
+<h1>記事</h1>
+<p class="sub">みんなの記事だけを、新しい順に並べています。押すと会議室のその記事へ行きます。</p>
+<div class="search-row">
+<input id="article-search" type="search" placeholder="記事を検索" autocomplete="off" oninput="filterArticles(this.value)">
+<button type="button" onclick="clearArticleSearch()">消す</button>
+</div>
+<p class="status" id="article-status" aria-live="polite">読み込み中…</p>
+<div id="article-list"></div>
+<footer><button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ 上に戻る</button></footer>
+</main>
+<script>
+var ARTICLES=[];
+function parseDate(text){
+ var m=/(202\d)[\/年](\d{1,2})[\/月](\d{1,2})日?(?:\s*\([^)]*\))?\s*(\d{1,2}):(\d{2})/.exec(text||'');
+ if(m)return new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]).getTime();
+ m=/(202\d)[\/年](\d{1,2})[\/月](\d{1,2})/.exec(text||'');
+ if(m)return new Date(+m[1],+m[2]-1,+m[3]).getTime();
+ return 0;
+}
+function fmtDate(ts){
+ if(!ts)return '日付なし';
+ var d=new Date(ts);
+ return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+function articleTitle(el){
+ var who=el.querySelector('.who'),small=el.querySelector('.small'),b=el.querySelector('b');
+ if(who&&b&&b.textContent.trim())return b.textContent.trim().replace(/\s+/g,' ');
+ if(who)return (who.textContent.trim()+(small?' '+small.textContent.trim():'')).replace(/\s+/g,' ');
+ var h=el.querySelector('h2,h3,summary');
+ if(h&&h.textContent.trim())return h.textContent.trim().replace(/\s+/g,' ');
+ if(b&&b.textContent.trim())return b.textContent.trim().replace(/\s+/g,' ');
+ return el.textContent.trim().replace(/\s+/g,' ').slice(0,60);
+}
+function extractArticles(doc){
+ var nodes=[...doc.querySelectorAll('#latest-zone > .card, #warehouse-zone > .card, #warehouse-zone > .entry, #warehouse-zone > article.card, #warehouse-zone > details')];
+ return nodes.filter(function(el){return el.id!=='current-state'}).map(function(el,i){
+  var text=el.textContent.replace(/\s+/g,' ').trim();
+  var title=articleTitle(el);
+  var zone=el.closest('#warehouse-zone')?'倉庫':'最新';
+  return {id:el.id||'',title:title,text:text,ts:parseDate(text.slice(0,300)),zone:zone,order:i,
+   snippet:text.replace(title,'').trim().slice(0,180)};
+ }).sort(function(a,b){return (b.ts-a.ts)||(b.order-a.order)});
+}
+function renderArticles(list){
+ var box=document.getElementById('article-list');box.innerHTML='';
+ var seen='';try{seen=localStorage.getItem('diaryArticlesSeenLatest')||''}catch(e){}
+ list.forEach(function(a,i){
+  var link=document.createElement('a');link.className='article';
+  link.href='diary.html'+(a.id?'#'+encodeURIComponent(a.id):'');
+  var isNew=i<4||(ARTICLES[0]&&a.id===ARTICLES[0].id&&seen!==a.id);
+  link.innerHTML='<span class="meta"></span><h2></h2><p></p>';
+  var meta=link.querySelector('.meta');
+  meta.textContent=fmtDate(a.ts)+' ';
+  var z=document.createElement('span');z.className='zone';z.textContent=a.zone;meta.appendChild(z);
+  if(isNew){var n=document.createElement('span');n.className='new-badge';n.textContent='新着';meta.appendChild(n)}
+  link.querySelector('h2').textContent=a.title;
+  link.querySelector('p').textContent=a.snippet;
+  box.appendChild(link);
+ });
+ document.getElementById('article-status').textContent='記事 '+list.length+'件（新しい順）';
+}
+function filterArticles(q){
+ q=(q||'').trim();
+ renderArticles(q?ARTICLES.filter(function(a){return a.text.indexOf(q)>=0}):ARTICLES);
+}
+function clearArticleSearch(){
+ var i=document.getElementById('article-search');if(i)i.value='';filterArticles('');
+}
+fetch('diary.html?r='+Date.now()).then(function(r){
+ if(!r.ok)throw new Error(r.status);return r.text();
+}).then(function(html){
+ var doc=new DOMParser().parseFromString(html,'text/html');
+ ARTICLES=extractArticles(doc);
+ renderArticles(ARTICLES);
+ if(ARTICLES[0]&&ARTICLES[0].id){
+  try{localStorage.setItem('diaryArticlesSeenLatest',ARTICLES[0].id)}catch(e){}
+ }
+}).catch(function(){
+ document.getElementById('article-status').textContent='記事を読み込めませんでした。会議室ホームから見てください。';
+});
+</script>
+</body>
+</html>
