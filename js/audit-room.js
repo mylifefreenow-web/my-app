@@ -1264,17 +1264,18 @@ async function auditReal200Check(){
    const o=await linkRun([linkBatch({batchId:"batch-dup"}),linkBatch({batchId:"batch-dup"})]);
    add("買い物","買い物メモ連携の同一batchId2件は1件だけ記録され件数表示も1件",o.tx===1&&o.balance===9900&&o.kept.length===0&&o.toasts.some(t=>t.includes("1件取り込みました"))&&!o.toasts.some(t=>t.includes("2件取り込みました")),"記録"+o.tx+" 現金"+o.balance+" queue残"+o.kept.length+" 通知"+o.toasts.join("/"));
   }
+  const slotIds=id=>Object.values(((test.notifySlots||{}).schedule||{})[id]||{}).map(x=>x.id).filter(Boolean);
   reset(10000);test.notifyKey="audit-notify";test.notify={schedule:true};
   osCalls.length=0;
   const futureSched={id:"ns1",title:"通知予定",date:addDays(today(),2),time:"10:00",repeat:"none",doneDates:[],deletedAt:null,notifyIds:[]};
   test.schedules=[futureSched];
   await orig.syncScheduleNotify(futureSched);
   const posts=osCalls.filter(c=>c.method==="POST");
-  add("アラート","予定通知が重複なく予約される",posts.length>=1&&posts.length<=4&&futureSched.notifyIds.length===posts.length,"予約"+posts.length);
+  add("アラート","予定通知が重複なく予約される",posts.length>=1&&posts.length<=4&&slotIds("ns1").length===posts.length&&new Set(slotIds("ns1")).size===posts.length,"予約"+posts.length+" 台帳"+slotIds("ns1").length);
   osCalls.length=0;
   await orig.syncScheduleNotify(futureSched);
   const deletes=osCalls.filter(c=>c.method==="DELETE").length;
-  add("アラート","予定通知の再同期で古い予約を消してから作り直す",deletes===posts.length,"削除"+deletes);
+  add("アラート","予定通知の再同期で消しも再予約もしない",deletes===0&&osCalls.filter(c=>c.method==="POST").length===0&&slotIds("ns1").length===posts.length,"削除"+deletes+" 再予約"+osCalls.filter(c=>c.method==="POST").length);
   futureSched.deletedAt=new Date().toISOString();osCalls.length=0;
   await orig.syncScheduleNotify(futureSched);
   add("アラート","削除した予定の通知は再予約されない",osCalls.filter(c=>c.method==="POST").length===0&&futureSched.notifyIds.length===0,"");
@@ -1299,7 +1300,7 @@ async function auditReal200Check(){
   test.schedules=[dailySched];osCalls.length=0;
   await orig.syncScheduleNotify(dailySched);
   const dailyPosts=osCalls.filter(c=>c.method==="POST");
-  add("アラート","繰り返し予定は直近の回まで予約される",dailyPosts.length>4&&dailySched.notifyIds.length===dailyPosts.length,"予約"+dailyPosts.length);
+  add("アラート","繰り返し予定は直近の回まで予約される",dailyPosts.length>4&&slotIds("ns4").length===dailyPosts.length&&new Set(slotIds("ns4")).size===dailyPosts.length,"予約"+dailyPosts.length+" 台帳"+slotIds("ns4").length);
   const doneSched={id:"ns4b",title:"完了予定",date:addDays(today(),2),time:"10:00",repeat:"none",doneDates:[addDays(today(),2)],deletedAt:null,notifyIds:["done-1"]};
   test.schedules.push(doneSched);osCalls.length=0;
   await orig.syncScheduleNotify(doneSched);
@@ -1309,7 +1310,7 @@ async function auditReal200Check(){
   test.schedules=[concSched];osCalls.length=0;
   await Promise.all([orig.syncScheduleNotify(concSched),orig.syncScheduleNotify(concSched),orig.syncScheduleNotify(concSched)]);
   const concPosts=osCalls.filter(c=>c.method==="POST").length,concDels=osCalls.filter(c=>c.method==="DELETE").length;
-  add("アラート","通知同期を並行実行しても予約が二重に残らない",concSched.notifyIds.length>0&&concSched.notifyIds.length<=4&&new Set(concSched.notifyIds).size===concSched.notifyIds.length&&concDels===concPosts-concSched.notifyIds.length,"予約"+concPosts+" 削除"+concDels+" 残"+concSched.notifyIds.length);
+  add("アラート","通知同期を並行実行しても予約が二重に残らない",slotIds("ns5").length>0&&slotIds("ns5").length<=4&&new Set(slotIds("ns5")).size===slotIds("ns5").length&&concDels===concPosts-slotIds("ns5").length,"予約"+concPosts+" 削除"+concDels+" 残"+slotIds("ns5").length);
   reset(10000);test.notifyKey="audit-notify";test.notify={schedule:true};
   test.schedules=[{id:"ns6",title:"複製元",date:addDays(today(),2),time:"10:00",repeat:"none",doneDates:[],deletedAt:null,notifyIds:["orig-1"]}];
   syncScheduleNotify=orig.syncScheduleNotify;osCalls.length=0;
@@ -1317,7 +1318,7 @@ async function auditReal200Check(){
   await notifyQueued(()=>{});
   syncScheduleNotify=async()=>{};
   const copySched=test.schedules.find(x=>x.id!=="ns6");
-  add("アラート","予定の複製は予約IDを共有せず別に予約される",!!copySched&&!copySched.notifyIds.includes("orig-1")&&copySched.notifyIds.length>0&&byId(test.schedules,"ns6").notifyIds.join()==="orig-1","複製側"+(copySched?copySched.notifyIds.length:-1));
+  add("アラート","予定の複製は予約IDを共有せず別に予約される",!!copySched&&!slotIds(copySched.id).includes("orig-1")&&slotIds(copySched.id).length>0&&byId(test.schedules,"ns6").notifyIds.join()==="orig-1","複製側"+(copySched?slotIds(copySched.id).length:-1));
   reset(10000);test.notifyKey="audit-notify";test.notify={schedule:true};
   const togSched={id:"ns7",title:"切替予定",date:addDays(today(),2),time:"10:00",repeat:"none",doneDates:[],deletedAt:null,notifyIds:["tog-1"]};
   test.schedules=[togSched];
