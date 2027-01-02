@@ -242,6 +242,9 @@ h1+p{margin:4px 0;font-size:15px;line-height:1.55}
 .priority-box li{margin:3px 0}
 .top-link{display:inline-flex;align-items:center;min-height:36px;margin-top:8px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;color:var(--accent);font-size:14px;font-weight:700;text-decoration:none}
 @media(min-width:640px){.priority-grid{grid-template-columns:repeat(3,1fr)}}
+.tpl-rules{margin:6px 0;padding-left:1.3em;font-size:14px;line-height:1.6}
+.tpl-box{white-space:pre-wrap;word-break:break-word;background:var(--bg,#f6f7f9);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;line-height:1.65;font-family:inherit;margin:8px 0}
+
 </style>
 </head>
 <body>
@@ -268,6 +271,7 @@ h1+p{margin:4px 0;font-size:15px;line-height:1.55}
 <nav aria-label="会議室メニュー">
 <a href="#top-now">今の状態</a>
 <a href="#priority-board">優先度</a>
+<a href="#minutes-template">議事録テンプレート</a>
 <a href="#agent-flow">エージェント・フロー</a>
 <a href="#latest-discussion">最新の議論</a>
 <a href="#warehouse">倉庫</a>
@@ -287,6 +291,39 @@ h1+p{margin:4px 0;font-size:15px;line-height:1.55}
 <div class="priority-box"><p class="top-title">後回しでいいこと</p><ul><li>監査の差分／自動追加</li><li>要約同期／バッジ／部屋表示</li><li>他アプリの日常確認</li><li>LINE／イヤホン等</li></ul></div>
 </div>
 <a class="top-link" href="#remaining-20270102-2150">やり残し一覧へ</a>
+</section>
+<section class="top-board" id="minutes-template" aria-label="議事録テンプレート">
+<p class="top-title">議事録・タスクリスト テンプレート</p>
+<p>新しい議事録は、毎回この順番で書きます。結論を一番上に置き、タスクだけ□と担当で分けます。</p>
+<ol class="tpl-rules">
+<li><b>見出しと構造の固定：</b>日付・目的・今回決まったこと・決定事項・決まってないこと・次のタスク・議論メモ・未確認の順番を変えない。</li>
+<li><b>チェックボックスと担当者：</b>タスクだけ頭に「□」を付け、必ず「【担当：〇〇】」と期限を書く。議事録の文章には□を付けない。</li>
+<li><b>結論ファースト：</b>経過や議論は短くし、一番上に「今回決まったこと」を要約して置く。</li>
+</ol>
+<pre class="tpl-box" id="minutes-template-text">【議事録】〇〇について
+日付：YYYY/MM/DD HH:MM
+目的：〇〇を決める
+
+■ 今回決まったこと（結論）
+・〇〇する
+・〇〇しない
+
+■ 決定事項
+・〇〇（理由：〇〇）
+
+■ 決まってないこと
+・〇〇（次に聞く相手：〇〇）
+
+■ 次のタスク
+□ 〇〇する【担当：〇〇】【期限：YYYY/MM/DD】
+□ 〇〇を確認する【担当：〇〇】【期限：YYYY/MM/DD】
+
+■ 議論メモ（短く）
+・〇〇という意見があった
+
+■ 未確認
+・〇〇は実機で未確認</pre>
+<button type="button" class="top-link" onclick="navigator.clipboard.writeText(document.getElementById('minutes-template-text').textContent).then(()=>{this.textContent='コピー完了';setTimeout(()=>this.textContent='テンプレートをコピー',2000)})">テンプレートをコピー</button>
 </section>
 
 <nav class="tagnav" aria-label="会議室タグ">
