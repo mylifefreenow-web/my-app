@@ -173,10 +173,13 @@ var worker_default = {
       else if (mode==="both") { const [g,q]=await Promise.all([stageCall("main","gemini",()=>callGemini()),stageCall("main","groq",()=>callGroq())]); cards=[...g.cards,...q.cards]; detail.gemini_status=g.status; detail.groq_status=q.status; detail.gemini_ok=g.ok; detail.groq_ok=q.ok; noteRetry("gemini",g); noteRetry("groq",q); }
       else if (mode==="mixed" && phase==="interjection") {
         const prevSup=["りん","そら"].includes(data.mixed_prev_supervisor)?data.mixed_prev_supervisor:"そら";
-        const primary=prevSup==="りん"?"gemini":"groq";
+        const _waitsI=data.mixed_waits||{}; const _lateI=(p)=>Number(_waitsI[p])>120;
+        let primary=prevSup==="りん"?"gemini":"groq";
+        /* 遅刻（長い待ち）の担当は呼ばない。次に控えてる子が代わる */
+        if(_lateI(primary)&&!_lateI(primary==="gemini"?"groq":"gemini"))primary=primary==="gemini"?"groq":"gemini";
         let g=await stageCall("interjection",primary,()=>primary==="gemini"?callGemini():callGroq());
         detail[primary+"_status"]=g.status; detail[primary+"_ok"]=g.ok; noteRetry(primary,g);
-        if(!g.ok){ const other=primary==="gemini"?"groq":"gemini"; const q=await stageCall("fallback",other,()=>other==="gemini"?callGemini():callGroq()); detail[other+"_status"]=q.status; detail[other+"_ok"]=q.ok; noteRetry(other,q); detail.mixed_interjection_fallback=other; g=q; }
+        if(!g.ok&&!_lateI(primary==="gemini"?"groq":"gemini")){ const other=primary==="gemini"?"groq":"gemini"; const q=await stageCall("fallback",other,()=>other==="gemini"?callGemini():callGroq()); detail[other+"_status"]=q.status; detail[other+"_ok"]=q.ok; noteRetry(other,q); detail.mixed_interjection_fallback=other; g=q; }
         cards=g.cards; detail.mixed=true;
       }
       else if (mode==="mixed") {
@@ -190,10 +193,22 @@ var worker_default = {
         const offset=(rotation-1)%ROLES.length;
         const rotated=ROLES.map((_,i)=>ROLES[(offset+i)%ROLES.length]);
         const gemRoles=rotated.slice(0,geminiCount), groqRoles=rotated.slice(geminiCount);
-        const gemStaff=gemRoles.map(r=>[BY_ROLE.gemini[r],r]);
-        const groqStaff=groqRoles.map(r=>[BY_ROLE.groq[r],r]);
-        const [g,q]=await Promise.all([stageCall("nominate","gemini",()=>callGemini(gemStaff,promptMixedNominators(gemStaff),30000)),stageCall("nominate","groq",()=>callGroq(groqStaff,promptMixedNominators(groqStaff),30000))]);
-        detail.gemini_status=g.status; detail.groq_status=q.status; detail.gemini_ok=g.ok; detail.groq_ok=q.ok; noteRetry("gemini",g); noteRetry("groq",q);
+        /* 遅刻（長い待ち120秒超）の担当は呼ばない。次に控えてる子が5役職すべてを代わり、
+           遅刻側の役職は順番の最後に回す。全員遅刻なら誰も呼ばない（フロント側で停止・残り保存が正） */
+        const _waits0=data.mixed_waits||{}; const _late=(p)=>Number(_waits0[p])>120;
+        const lateGem=_late("gemini"), lateGroq=_late("groq");
+        detail.mixed_late=[...(lateGem?["gemini"]:[]),...(lateGroq?["groq"]:[])];
+        let gemStaff=gemRoles.map(r=>[BY_ROLE.gemini[r],r]);
+        let groqStaff=groqRoles.map(r=>[BY_ROLE.groq[r],r]);
+        if(lateGem&&!lateGroq){ groqStaff=[...groqRoles.map(r=>[BY_ROLE.groq[r],r]),...gemRoles.map(r=>[BY_ROLE.groq[r],r])]; gemStaff=[]; }
+        else if(lateGroq&&!lateGem){ gemStaff=[...gemRoles.map(r=>[BY_ROLE.gemini[r],r]),...groqRoles.map(r=>[BY_ROLE.gemini[r],r])]; groqStaff=[]; }
+        /* 遅刻は成績に入れず欠席として記録する（名前だけ残す。次の議題では順番は元に戻る） */
+        detail.mixed_absent=[...(lateGem?[...gemRoles.map(r=>BY_ROLE.gemini[r]),"りん"]:[]),...(lateGroq?[...groqRoles.map(r=>BY_ROLE.groq[r]),"そら"]:[])];
+        const _empty={cards:[],status:null,ok:false,retry_after:null,meta:{}};
+        const [g,q]=await Promise.all([
+          lateGem?Promise.resolve(_empty):stageCall("nominate","gemini",()=>callGemini(gemStaff,promptMixedNominators(gemStaff),30000)),
+          lateGroq?Promise.resolve(_empty):stageCall("nominate","groq",()=>callGroq(groqStaff,promptMixedNominators(groqStaff),30000))]);
+        detail.gemini_status=lateGem?null:g.status; detail.groq_status=lateGroq?null:q.status; detail.gemini_ok=!lateGem&&g.ok; detail.groq_ok=!lateGroq&&q.ok; if(!lateGem)noteRetry("gemini",g); if(!lateGroq)noteRetry("groq",q);
         const nominators=[...(g.ok?g.cards:[]),...(q.ok?q.cards:[])];
         const votes={"りん":0,"そら":0};
         nominators.forEach(c=>{ if(c.supervisorVote&&votes[c.supervisorVote]!=null)votes[c.supervisorVote]++; });
@@ -227,7 +242,7 @@ var worker_default = {
           let supStaff=[[supName,"監督"]];
           let s=await stageCall("supervisor",supProv,()=>supProv==="gemini"?callGemini(supStaff,promptMixedSupervisor(supStaff,opinions),30000):callGroq(supStaff,promptMixedSupervisor(supStaff,opinions),30000));
           detail[supProv+"_status"]=s.status; noteRetry(supProv,s);
-          if(!s.ok){
+          if(!s.ok&&!_late(supProv==="gemini"?"groq":"gemini")){
             const other=supProv==="gemini"?"groq":"gemini";
             const otherName=other==="gemini"?"りん":"そら";
             const otherStaff=[[otherName,"監督"]];
@@ -238,7 +253,7 @@ var worker_default = {
           detail[supProv+"_ok"]=!!s.ok||detail[supProv+"_ok"];
           if(s.ok){
             const supCard=s.cards.find(c=>c.conclusion)||s.cards[0];
-            supCard.diff=[...(Array.isArray(supCard.diff)?supCard.diff:[]),"監督指名："+supName+"（りん"+votes["りん"]+"票・そら"+votes["そら"]+"票"+(tieReason?"／"+tieReason:"")+"）"];
+            supCard.diff=[...(Array.isArray(supCard.diff)?supCard.diff:[]),...(detail.mixed_late.length?["遅刻："+detail.mixed_late.map(p=>p==="gemini"?"Gemini":"Groq").join("・")+"は呼ばず、次に控えてる子が代わりました（遅刻分は最後）","欠席（遅刻・成績に入れません）："+detail.mixed_absent.join("・")]:[]),"監督指名："+supName+"（りん"+votes["りん"]+"票・そら"+votes["そら"]+"票"+(tieReason?"／"+tieReason:"")+"）"];
             cards=[...nominators,supCard];
             detail.mixed_expected=[...detail.mixed_staff,supName]; detail.mixed_missing=missing;
           } else {
@@ -254,7 +269,7 @@ var worker_default = {
       await _runRoute();
       return json({cards,detail});
     }
-    return json({ ok: true, service: "kaigishitsu", version: "mixed-v2.66" });
+    return json({ ok: true, service: "kaigishitsu", version: "mixed-v2.79" });
   }
 };
 export {
