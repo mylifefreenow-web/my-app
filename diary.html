@@ -266,9 +266,11 @@ h1+p{margin:4px 0;font-size:15px;line-height:1.55}
 .status-group li,.news-list li{margin:4px 0}
 .news-list a{font-weight:700}
 .news-date{color:var(--muted);font-size:13px}
-.post-fold .post-body{max-height:9.2em;overflow:hidden}
-.post-fold.open .post-body{max-height:none;overflow:visible}
-.post-more{display:inline-flex;align-items:center;min-height:36px;margin-top:10px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--accent);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.post-fold .post-body{max-height:8.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+.post-body>:first-child{margin-top:0}
+.post-fold.open .post-body{max-height:none;overflow:visible;-webkit-mask-image:none;mask-image:none}
+.post-fold{padding-top:12px;padding-bottom:12px}
+.post-more{display:inline-flex;align-items:center;min-height:34px;margin-top:6px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--accent);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
@@ -309,7 +311,7 @@ h1+p{margin:4px 0;font-size:15px;line-height:1.55}
 <button type="button" data-home-view="tasks" onclick="diaryHomeView('tasks',this)">やること</button>
 <button type="button" data-home-view="news" onclick="diaryHomeView('news',this)">新着</button>
 </div></div>
-<p class="home-sub">開いたらまずここ。やることと新着は別々に見ることもできます。投稿は消さず原本として残し、表示だけ最初3〜5行にします。</p>
+<p class="home-sub">開いたらまずここ。やることと新着は別々に見ることもできます。投稿は消さず原本として残し、表示だけ最初5行くらいにします。</p>
 <div class="home-grid">
 <div class="home-panel" id="home-tasks">
 <h2>やること</h2>
@@ -339,7 +341,7 @@ h1+p{margin:4px 0;font-size:15px;line-height:1.55}
 <li><span class="news-date">2027/1/1 22:43</span><br><a href="#audit-count-20270101-2243">監査の数の説明（訂正）</a></li>
 <li><span class="news-date">2027/1/1 22:38</span><br><a href="#hold-diff-git-20270101">保留案件：Git変更の照合</a></li>
 </ul>
-<p class="home-sub">長文は自由に書いてOK。短く見える工夫は表示側でします。下の投稿は最初3〜5行だけ見せ、「もっと読む」で原本全部を開きます。</p>
+<p class="home-sub">長文は自由に書いてOK。短く見える工夫は表示側でします。下の投稿は最初5行くらいだけ見せ、「もっと見る」で原本全部を開きます。</p>
 </div>
 </div>
 </section>
@@ -2437,18 +2439,19 @@ document.addEventListener('DOMContentLoaded',function(){
  posts.forEach(function(post){
   if(post.classList.contains('post-fold'))return;
   var text=(post.textContent||'').replace(/\s+/g,'').trim();
-  if(text.length<=520)return;
+  var blocks=post.querySelectorAll('p,li,h3,h4,pre,table,details,blockquote').length;
+  if(text.length<=150&&blocks<=7)return;
   var host=post.querySelector(':scope > .xbody')||post;
   var body=document.createElement('div');body.className='post-body';
   while(host.firstChild)body.appendChild(host.firstChild);
   host.appendChild(body);
   post.classList.add('post-fold');
   var btn=document.createElement('button');
-  btn.type='button';btn.className='post-more';btn.textContent='もっと読む';
+  btn.type='button';btn.className='post-more';btn.textContent='もっと見る';
   btn.setAttribute('aria-expanded','false');
   btn.addEventListener('click',function(){
    var open=post.classList.toggle('open');
-   btn.textContent=open?'閉じる':'もっと読む';
+   btn.textContent=open?'閉じる':'もっと見る';
    btn.setAttribute('aria-expanded',open?'true':'false');
   });
   host.appendChild(btn);
