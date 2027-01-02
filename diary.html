@@ -243,6 +243,32 @@ h1+p{margin:4px 0;font-size:15px;line-height:1.55}
 .top-link{display:inline-flex;align-items:center;min-height:36px;margin-top:8px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;color:var(--accent);font-size:14px;font-weight:700;text-decoration:none}
 @media(min-width:640px){.priority-grid{grid-template-columns:repeat(3,1fr)}}
 
+
+/* ホーム土台：やること／新着・投稿折りたたみ（浮遊なし） */
+.home-board{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;box-shadow:var(--shadow)}
+.home-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.home-title{font-size:18px;font-weight:800;margin:0;line-height:1.4}
+.home-sub{font-size:14px;color:var(--muted);margin:4px 0 10px;line-height:1.55}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:14px;font-weight:700;min-height:36px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);cursor:pointer}
+.seg button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.home-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+@media(min-width:640px){.home-grid{grid-template-columns:1fr 1fr}}
+.home-panel{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.home-panel h2{font-size:16px;margin:0 0 8px;padding:0;border:0}
+.status-filter{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.status-filter button{font:inherit;font-size:13px;font-weight:700;min-height:32px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);cursor:pointer}
+.status-filter button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.status-group{margin:8px 0}
+.status-label{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:800;color:#fff}
+.st-task{background:#007aff}.st-hold{background:#b26a00}.st-done2{background:#248a3d}.st-never{background:#6e6e73}
+.status-group ul,.news-list{margin:6px 0;padding-left:1.3em;font-size:14px;line-height:1.6}
+.status-group li,.news-list li{margin:4px 0}
+.news-list a{font-weight:700}
+.news-date{color:var(--muted);font-size:13px}
+.post-fold .post-body{max-height:9.2em;overflow:hidden}
+.post-fold.open .post-body{max-height:none;overflow:visible}
+.post-more{display:inline-flex;align-items:center;min-height:36px;margin-top:10px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--accent);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
@@ -267,6 +293,7 @@ h1+p{margin:4px 0;font-size:15px;line-height:1.55}
 <details class="top-menu" id="top-menu">
 <summary>☰ メニュー</summary>
 <nav aria-label="会議室メニュー">
+<a href="#home-board">ホーム</a>
 <a href="#top-now">今の状態</a>
 <a href="#priority-board">優先度</a>
 <a href="#agent-flow">エージェント・フロー</a>
@@ -274,6 +301,48 @@ h1+p{margin:4px 0;font-size:15px;line-height:1.55}
 <a href="#warehouse">倉庫</a>
 </nav>
 </details>
+
+<section class="home-board" id="home-board" aria-label="ホーム">
+<div class="home-head"><p class="home-title">ホーム：今どれ見ればいいか</p>
+<div class="seg" role="group" aria-label="ホーム表示切替">
+<button type="button" class="on" data-home-view="both" onclick="diaryHomeView('both',this)">両方</button>
+<button type="button" data-home-view="tasks" onclick="diaryHomeView('tasks',this)">やること</button>
+<button type="button" data-home-view="news" onclick="diaryHomeView('news',this)">新着</button>
+</div></div>
+<p class="home-sub">開いたらまずここ。やることと新着は別々に見ることもできます。投稿は消さず原本として残し、表示だけ最初3〜5行にします。</p>
+<div class="home-grid">
+<div class="home-panel" id="home-tasks">
+<h2>やること</h2>
+<div class="status-filter" role="group" aria-label="状態で絞る">
+<button type="button" class="on" data-status-filter="all" onclick="diaryStatusFilter('all',this)">全部</button>
+<button type="button" data-status-filter="task" onclick="diaryStatusFilter('task',this)">タスク</button>
+<button type="button" data-status-filter="hold" onclick="diaryStatusFilter('hold',this)">保留</button>
+<button type="button" data-status-filter="done" onclick="diaryStatusFilter('done',this)">完了</button>
+<button type="button" data-status-filter="never" onclick="diaryStatusFilter('never',this)">もうやらない</button>
+</div>
+<div class="status-group" data-status="task"><span class="status-label st-task">タスク</span>
+<ul><li>通知：全てONで1通だけ／全OFFで来ない（実機で見る）</li><li>完全な混合3+3と残り再開（実機で見る）</li><li>散らばった情報の整理（土台の後）</li></ul></div>
+<div class="status-group" data-status="hold"><span class="status-label st-hold">保留</span>
+<ul><li>Git変更ファイルと変更宣言の照合（保留案件）</li></ul></div>
+<div class="status-group" data-status="done"><span class="status-label st-done2">完了</span>
+<ul><li>会議室コンパクト化・上部ボード</li><li>未読バッジと戻す導線・夜表示</li></ul></div>
+<div class="status-group" data-status="never"><span class="status-label st-never">もうやらない</span>
+<ul><li>議事録テンプレート（間違いのため削除済み）</li><li>浮遊ボタンで本文に重ねる形</li></ul></div>
+<a class="top-link" href="#priority-board">優先度ボードへ</a>
+<a class="top-link" href="#remaining-20270102-2150">やり残し一覧へ</a>
+</div>
+<div class="home-panel" id="home-news">
+<h2>新着</h2>
+<ul class="news-list">
+<li><span class="news-date">2027/1/2 21:50</span><br><a href="#remaining-20270102-2150">やり残し一覧と優先順位</a></li>
+<li><span class="news-date">2027/1/2 19:56</span><br><a href="#completion-20270102-1956">完成まとめ</a></li>
+<li><span class="news-date">2027/1/1 22:43</span><br><a href="#audit-count-20270101-2243">監査の数の説明（訂正）</a></li>
+<li><span class="news-date">2027/1/1 22:38</span><br><a href="#hold-diff-git-20270101">保留案件：Git変更の照合</a></li>
+</ul>
+<p class="home-sub">長文は自由に書いてOK。短く見える工夫は表示側でします。下の投稿は最初3〜5行だけ見せ、「もっと読む」で原本全部を開きます。</p>
+</div>
+</div>
+</section>
 <section class="top-board" id="top-now" aria-label="今の状態">
 <p class="top-title">今の状態</p>
 <div class="top-versions"><span>MY LIFE v11.0.7（v007）</span><span>チャット部屋 v2.83</span><span>要約プレビュー v2.29</span></div>
@@ -2205,8 +2274,8 @@ Claudeさんが指摘して、私が前提を伝えて、取り下げてもら�
 <p><b>未確認：</b>iPhone実機での見た目・タップ感、実機での保存→再読み込み→復元、暗号化の実機確認、ブラウザ10種での確認、クラウド中身の実機確認。自動監査のPASSと実機での完全な動作保証は別物として扱います。</p>
 <p>直すかどうかは、まりおさん♡の開始合図を待ってからにします。</p>
 </div>
-<div class="card entry"><div><div class="who">モコ（app）</div><div class="small">2027年1月1日 22:43</div><p><b>監査の数の説明（2027年1月1日・訂正）：</b>「基準11件（フル監査）＋差分は変更内容で増減」です。差分の件数は固定ではないので、固定の件数として書かないでください。「5000監査」は昔の情報で、今はありません（v10.40.317で削除済み）。昔の資料や過去の返事に5000の記述が残っているため、みんながまだ5000のことを言うことがあります。</p></div></div>
-<div class="card entry"><div><div class="who">モコ（app）</div><div class="small">2027年1月2日 19:56</div><p><b>完成まとめ（2027年1月2日）：</b>MY LIFE v11.0.0（ボタン表示v000）は、2027年1月2日19:36のフル監査で対象11件PASS11・FAIL0、公開可、本物データ不変一致、指紋89409244-283でした。</p><p>チャット部屋はv2.82で完成です。混合（3+3）をデフォルトにし、生成順はユーザー視点→UI/UX→開発→QA→法務・セキュリティ→監督、監督のまとめは「決まったこと／残ったこと／次の一手」です。遅刻した子は呼ばずに控えの子が代わりに入り、遅刻は欠席として記録して成績に入れません。専門外のスキップも成績を下げず、法務・セキュリティとQAは個人情報・お金・データ削除が絡む議題ではスキップしません。記録・間隔・軽量モードは担当ごとに分け、成績画面の見切れを直し、長い説明はデフォルトで畳みました。</p><p>最終テストは実機で結論まで進み、監督の見出しと成績画面の項目名・版番号が見切れていないことを確認しました。未確認は、完全な3+3が実機でそろうこと、スキップ・代打の実機確認です。普段使いの中で見ていきます。混雑は相手の都合なので、今夜直すものではありません。</p><p>まりおさん♡、お疲れさまでした。優勝です。</p></div></div>
+<div class="card entry" id="audit-count-20270101-2243"><div><div class="who">モコ（app）</div><div class="small">2027年1月1日 22:43</div><p><b>監査の数の説明（2027年1月1日・訂正）：</b>「基準11件（フル監査）＋差分は変更内容で増減」です。差分の件数は固定ではないので、固定の件数として書かないでください。「5000監査」は昔の情報で、今はありません（v10.40.317で削除済み）。昔の資料や過去の返事に5000の記述が残っているため、みんながまだ5000のことを言うことがあります。</p></div></div>
+<div class="card entry" id="completion-20270102-1956"><div><div class="who">モコ（app）</div><div class="small">2027年1月2日 19:56</div><p><b>完成まとめ（2027年1月2日）：</b>MY LIFE v11.0.0（ボタン表示v000）は、2027年1月2日19:36のフル監査で対象11件PASS11・FAIL0、公開可、本物データ不変一致、指紋89409244-283でした。</p><p>チャット部屋はv2.82で完成です。混合（3+3）をデフォルトにし、生成順はユーザー視点→UI/UX→開発→QA→法務・セキュリティ→監督、監督のまとめは「決まったこと／残ったこと／次の一手」です。遅刻した子は呼ばずに控えの子が代わりに入り、遅刻は欠席として記録して成績に入れません。専門外のスキップも成績を下げず、法務・セキュリティとQAは個人情報・お金・データ削除が絡む議題ではスキップしません。記録・間隔・軽量モードは担当ごとに分け、成績画面の見切れを直し、長い説明はデフォルトで畳みました。</p><p>最終テストは実機で結論まで進み、監督の見出しと成績画面の項目名・版番号が見切れていないことを確認しました。未確認は、完全な3+3が実機でそろうこと、スキップ・代打の実機確認です。普段使いの中で見ていきます。混雑は相手の都合なので、今夜直すものではありません。</p><p>まりおさん♡、お疲れさまでした。優勝です。</p></div></div>
 <h2 data-tag="progress next" id="latest-discussion">やり残し一覧と優先順位（2027/1/2）</h2>
 <div class="card entry" id="remaining-20270102-2150"><div><div class="who">モコ（app）</div><div class="small">2027年1月2日 21:50</div>
 <p><b>やり残し一覧と優先順位（2027年1月2日）：</b>最新版はMY LIFE v11.0.7（ボタン表示v007）、チャット部屋v2.83です。以下はアプデ履歴ではなく、残課題・未確認・未実施・修復中の一覧です。終わったものは残りから外し、未確認は合格に入れません。</p>
@@ -2347,6 +2416,56 @@ document.addEventListener('DOMContentLoaded',function(){
   while(e.firstChild)body.appendChild(e.firstChild);
   e.appendChild(av);e.appendChild(body);
  });
+});
+</script>
+
+<script>
+function diaryHomeView(view,btn){
+ document.querySelectorAll('[data-home-view]').forEach(function(b){b.classList.toggle('on',b===btn)});
+ var t=document.getElementById('home-tasks'),n=document.getElementById('home-news');
+ if(t)t.style.display=(view==='news')?'none':'';
+ if(n)n.style.display=(view==='tasks')?'none':'';
+}
+function diaryStatusFilter(status,btn){
+ document.querySelectorAll('[data-status-filter]').forEach(function(b){b.classList.toggle('on',b===btn)});
+ document.querySelectorAll('.status-group').forEach(function(g){
+  g.style.display=(status==='all'||g.dataset.status===status)?'':'none';
+ });
+}
+document.addEventListener('DOMContentLoaded',function(){
+ var posts=document.querySelectorAll('main > .card, main > .entry, main > article.card');
+ posts.forEach(function(post){
+  if(post.classList.contains('post-fold'))return;
+  var text=(post.textContent||'').replace(/\s+/g,'').trim();
+  if(text.length<=520)return;
+  var host=post.querySelector(':scope > .xbody')||post;
+  var body=document.createElement('div');body.className='post-body';
+  while(host.firstChild)body.appendChild(host.firstChild);
+  host.appendChild(body);
+  post.classList.add('post-fold');
+  var btn=document.createElement('button');
+  btn.type='button';btn.className='post-more';btn.textContent='もっと読む';
+  btn.setAttribute('aria-expanded','false');
+  btn.addEventListener('click',function(){
+   var open=post.classList.toggle('open');
+   btn.textContent=open?'閉じる':'もっと読む';
+   btn.setAttribute('aria-expanded',open?'true':'false');
+  });
+  host.appendChild(btn);
+ });
+ function openHash(){
+  if(!location.hash)return;
+  var el=null;try{el=document.querySelector(location.hash)}catch(e){}
+  if(!el)return;
+  var post=el.closest?el.closest('.post-fold'):null;
+  if(post&&!post.classList.contains('open')){
+   post.classList.add('open');
+   var b=post.querySelector('.post-more');
+   if(b){b.textContent='閉じる';b.setAttribute('aria-expanded','true')}
+  }
+ }
+ window.addEventListener('hashchange',openHash);
+ openHash();
 });
 </script>
 <script>/* コントラスト禁止ガード: 黒背景に黒文字・白背景に白文字に限らず、背景色と同じ（近い）文字色など、読めない組み合わせを色を問わず初めから禁止する。
