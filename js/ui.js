@@ -774,8 +774,8 @@ async function requestNotifyPermission(btn){
   if(window.OneSignal&&OneSignal.Notifications){const _r=await OneSignal.Notifications.requestPermission();_perm=_r===true?"granted":(("Notification" in window)?Notification.permission:"");try{await OneSignal.User.PushSubscription.optIn()}catch(e2){}}
   else if("Notification" in window){_perm=await Notification.requestPermission()}
   if(_perm==="denied"){toast("通知が許可されていません。設定で許可してください");window._notifyBusy=false;render();return}
-  await cleanupOrphanNotify();
-  let _ok=await syncAllScheduleNotify();
+  let _ok=await cleanupOrphanNotify();
+  if(!await syncAllScheduleNotify())_ok=false;
   if(!await syncWaterNotify())_ok=false;if(!await syncDailyNotify())_ok=false;if(!await syncMoneyNotify())_ok=false;
   toast(_ok?"通知を登録し直しました":"通知を登録し直しました（一部は次回再試行します）");
  }catch(e){toast("通知の許可でエラーになりました")}
@@ -792,8 +792,8 @@ async function autoNotifyOnLaunch(){
   try{if(localStorage.getItem(KEY+"-notify-auto")===today()+"@"+APP_VERSION)return}catch(e){} /* v981: 版が変わったら1回だけ再同期し、OFFの既存予約を消し直す */
   window._notifyBusy=true;
   if(window.OneSignal&&OneSignal.User&&OneSignal.User.PushSubscription){try{await OneSignal.User.PushSubscription.optIn()}catch(e){}}
-  await cleanupOrphanNotify();
-  let _ok=await syncAllScheduleNotify();
+  let _ok=await cleanupOrphanNotify();
+  if(!await syncAllScheduleNotify())_ok=false;
   if(!await syncWaterNotify())_ok=false;if(!await syncDailyNotify())_ok=false;if(!await syncMoneyNotify())_ok=false;
   if(_ok)try{localStorage.setItem(KEY+"-notify-auto",today()+"@"+APP_VERSION)}catch(e){}
  }catch(e){}
@@ -862,26 +862,39 @@ function cleanupOrphanNotify(){return notifyQueuedKind("orphan-sweep",()=>cleanu
 async function cleanupOrphanNotifyInner(){
  if(!data.notifyKey){try{data.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||""}catch(e){}}
  if(!data.notifyKey)return false;
- const known=notifyKnownIds(),now=Date.now();let listed=false,cancelled=0;
- for(let offset=0;offset<500;offset+=50){
-  let r=null;try{r=await osApi("GET","/notifications?app_id="+OS_APP_ID+"&limit=50&offset="+offset+"&kind=1")}catch(e){}
+ /* v1000: 一覧はqueued_at降順のため、古い重複予約は新しい予約500件より深い所に
+    埋もれて掃除が届かなかった（実機で水通知が9通以上重複）。send_after昇順の
+    time_offsetで「これから届く予約」だけを全件たどり、台帳にない分を消す。
+    全件たどり切れない・消し切れない時はfalseを返し、起動時同期の済み印を
+    付けない（次回起動で再試行する）。 */
+ const known=notifyKnownIds(),now=Date.now(),horizon=now+32*86400e3;
+ let cursor=new Date(now-60000).toISOString(),complete=false,cancelled=0;
+ for(let page=0;page<120;page++){
+  let r=null;try{r=await osApi("GET","/notifications?app_id="+OS_APP_ID+"&limit=50&kind=1&time_offset="+encodeURIComponent(cursor))}catch(e){}
   if(!r||r._http||!Array.isArray(r.notifications))break;
-  listed=true;
+  if(!r.notifications.length){complete=true;break}
+  let beyond=false,cancelFailed=false;
   for(const n of r.notifications){
    const when=(+n.send_after||0)*1000;
+   if(when>horizon){beyond=true;continue}
    if(!n.id||known.has(n.id)||n.canceled||n.completed_at||when<=now+60000)continue;
    const head=(n.headings&&(n.headings.ja||n.headings.en))||"";
    if(head&&head!=="MY LIFE")continue;
-   const failed=await cancelNotifyIds([n.id]);if(!failed.length)cancelled++;
+   const failed=await cancelNotifyIds([n.id]);if(!failed.length)cancelled++;else cancelFailed=true;
   }
-  if(r.notifications.length<50)break;
+  if(cancelFailed)break;
+  if(beyond){complete=true;break}
+  const next=r.next_time_offset;
+  if(!next||next===cursor)break;
+  cursor=next;
   await new Promise(res=>setTimeout(res,1100)); /* 一覧APIの毎秒上限を避ける */
  }
- if(listed){/* 一覧で消した分と重ならないよう、応答待ちの予約は新しい鍵で出し直す */
+ if(complete){/* 全件掃除できた時だけ、応答待ちの予約は新しい鍵で出し直す。
+   掃除し切れていない時に鍵を変えると、残った予約と二重になるため変えない */
   const walk=o=>{if(!o||typeof o!=="object")return;if(o.key&&!o.id)o.key=notifyUuid();for(const v of Object.values(o))walk(v)};
   walk(data.notifySlots||{});save();
  }
- return listed;
+ return complete;
 }
 async function syncNotifySlots(kind,group,desired,legacyGet,legacySet){
  if(!data.notifyKey){try{data.notifyKey=localStorage.getItem(STORAGE_KEYS.notifyKey)||""}catch(e){}}
