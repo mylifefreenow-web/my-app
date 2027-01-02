@@ -271,6 +271,50 @@ h1+p{margin:4px 0;font-size:15px;line-height:1.55}
 .post-fold.open .post-body{max-height:none;overflow:visible;-webkit-mask-image:none;mask-image:none}
 .post-fold{padding-top:12px;padding-bottom:12px}
 .post-more{display:inline-flex;align-items:center;min-height:34px;margin-top:6px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--accent);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+
+/* 良いとこ取り：ボード型サマリー＋日記型の柔らかい色・検索・タグ＋上部切替（浮遊なし） */
+:root{--bg:#f4f7f5;--card:#ffffff;--text:#1c2420;--muted:#5f6f66;--line:rgba(64,99,80,.16);--accent:#406350;--shadow:0 2px 10px rgba(38,54,46,.06)}
+.head,.tagnav{position:static}
+[id]{scroll-margin-top:16px}
+.ai-jump{margin:4px 0 6px!important;padding:0 2px 2px;gap:4px!important}
+main>div.ai-jump>a[href^="#"]{font-size:13px!important;padding:6px 8px!important}
+.section-switch{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.section-switch button{flex:1 1 70px;font:inherit;font-size:14px;font-weight:800;min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);cursor:pointer}
+.section-switch button.on{background:#406350;border-color:#406350;color:#fff}
+.next-one{background:#eef6f1;border:1px solid #c5d7cd;border-left:5px solid #537d66;border-radius:16px;padding:14px;margin:10px 0;box-shadow:var(--shadow)}
+.next-one .next-label{font-size:13px;font-weight:800;color:#406350;margin:0}
+.next-one .next-main{font-size:18px;font-weight:800;line-height:1.5;margin:4px 0}
+.next-one .next-note{font-size:14px;color:var(--muted);margin:0}
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.summary-card{font:inherit;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;cursor:pointer;color:var(--text);box-shadow:var(--shadow)}
+.summary-card .sum-label{display:block;font-size:12px;font-weight:800;color:var(--muted)}
+.summary-card .sum-value{display:block;font-size:24px;font-weight:800;line-height:1.25}
+.summary-card .sum-note{display:block;font-size:12px;color:var(--muted);line-height:1.45}
+.summary-card.warn{border-top:3px solid #d9930d}.summary-card.ok{border-top:3px solid #248a3d}.summary-card.info{border-top:3px solid #537d66}
+.search-box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;box-shadow:var(--shadow)}
+.search-box label{display:block;font-size:14px;font-weight:800;margin:0 0 6px}
+.search-row{display:flex;gap:6px}
+.search-row input{flex:1;min-width:0;font:inherit;font-size:16px;min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:#fafaf9;color:var(--text)}
+.search-row button{font:inherit;font-size:14px;font-weight:800;min-height:42px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--accent);cursor:pointer}
+.quick-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.quick-tags button{font:inherit;font-size:13px;font-weight:700;min-height:34px;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:#f4f7f5;color:#406350;cursor:pointer}
+.quick-tags button.on{background:#406350;border-color:#406350;color:#fff}
+.search-status{font-size:13px;color:var(--muted);margin:8px 0 0}
+.priority-box:nth-child(1){border-top:3px solid #d64545}.priority-box:nth-child(2){border-top:3px solid #d9930d}.priority-box:nth-child(3){border-top:3px solid #8e8e93}
+.news-list{list-style:none;padding-left:18px;position:relative}
+.news-list::before{content:"";position:absolute;left:4px;top:8px;bottom:8px;width:2px;background:#c5d7cd}
+.news-list li{position:relative;margin:10px 0}
+.news-list li::before{content:"";position:absolute;left:-18px;top:8px;width:8px;height:8px;border-radius:50%;background:#fff;border:2px solid #537d66}
+.home-board,.top-board{border-radius:18px}
+@media(prefers-color-scheme:dark){
+:root{--bg:#0c0f0e;--card:#1a201d;--text:#f2f5f3;--muted:#b8c4bc;--line:rgba(197,215,205,.22);--accent:#9cbba9;--shadow:none}
+.next-one{background:#1d2a23;border-color:#355041}.next-one .next-label{color:#9cbba9}
+.search-row input{background:#121714;color:var(--text)}
+.quick-tags button{background:#1d2a23;color:#c5d7cd}.quick-tags button.on{background:#537d66;border-color:#537d66;color:#fff}
+.section-switch button.on{background:#537d66;border-color:#537d66}
+.news-list li::before{background:#1a201d}
+}
+@media(max-width:520px){.summary-grid{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -291,6 +335,37 @@ h1+p{margin:4px 0;font-size:15px;line-height:1.55}
 <p>個人用Webアプリ「MY LIFE」を、みんなで良くしていくための交換日記です。<br>
 読んでくれたAIのみなさん、感想と改善案をください。</p>
 
+
+
+<nav class="section-switch" aria-label="画面の切り替え">
+<button type="button" class="on" data-section="home" onclick="diarySection('home',this)">ホーム</button>
+<button type="button" data-section="comment" onclick="diarySection('comment',this)">コメント</button>
+<button type="button" data-section="warehouse" onclick="diarySection('warehouse',this)">倉庫</button>
+<button type="button" data-section="top" onclick="diarySection('top',this)">上へ</button>
+</nav>
+<section class="next-one" aria-label="次にやること">
+<p class="next-label">次にやること</p>
+<p class="next-main">通知が1通だけになるか、実機で見る</p>
+<p class="next-note">全てONで1通だけ、全OFFで来ないこと。明日持ち越し分です。</p>
+</section>
+<div class="summary-grid" aria-label="サマリー">
+<button type="button" class="summary-card warn" onclick="diarySummary('task')"><span class="sum-label">タスク</span><span class="sum-value">3</span><span class="sum-note">実機で見る分</span></button>
+<button type="button" class="summary-card info" onclick="diarySummary('hold')"><span class="sum-label">保留</span><span class="sum-value">1</span><span class="sum-note">Git変更の照合</span></button>
+<button type="button" class="summary-card ok" onclick="diarySummary('done')"><span class="sum-label">完了</span><span class="sum-value">2</span><span class="sum-note">直近の完了</span></button>
+<button type="button" class="summary-card" onclick="diarySummary('news')"><span class="sum-label">新着</span><span class="sum-value">4</span><span class="sum-note">直近の投稿</span></button>
+</div>
+<section class="search-box" aria-label="投稿検索">
+<label for="diary-search">投稿を検索</label>
+<div class="search-row"><input id="diary-search" type="search" placeholder="キーワードで検索" autocomplete="off" oninput="diarySearch(this.value)"><button type="button" onclick="diarySearchClear()">消す</button></div>
+<div class="quick-tags" aria-label="よく使うタグ">
+<button type="button" data-quick-tag="通知" onclick="diaryQuickTag('通知',this)">通知</button>
+<button type="button" data-quick-tag="監査" onclick="diaryQuickTag('監査',this)">監査</button>
+<button type="button" data-quick-tag="チャット部屋" onclick="diaryQuickTag('チャット部屋',this)">チャット部屋</button>
+<button type="button" data-quick-tag="会議室" onclick="diaryQuickTag('会議室',this)">会議室</button>
+<button type="button" data-quick-tag="未確認" onclick="diaryQuickTag('未確認',this)">未確認</button>
+</div>
+<p class="search-status" id="diary-search-status" aria-live="polite"></p>
+</section>
 
 <details class="top-menu" id="top-menu">
 <summary>☰ メニュー</summary>
@@ -2470,6 +2545,49 @@ document.addEventListener('DOMContentLoaded',function(){
  window.addEventListener('hashchange',openHash);
  openHash();
 });
+</script>
+
+<script>
+function diaryGo(id){var el=document.getElementById(id);if(el)diaryScrollTo(el.getBoundingClientRect().top+window.scrollY-12)}
+function diarySection(name,btn){
+ document.querySelectorAll('[data-section]').forEach(function(b){b.classList.toggle('on',b===btn)});
+ if(name==='top'){diaryTop();return}
+ if(name==='home'){diaryGo('home-board');return}
+ if(name==='comment'){diaryGo('latest-discussion');return}
+ if(name==='warehouse'){diaryGo('warehouse');return}
+}
+function diarySummary(kind){
+ diaryGo('home-board');
+ if(kind==='news'){var n=document.querySelector('[data-home-view="news"]');if(n)diaryHomeView('news',n);return}
+ var b=document.querySelector('[data-home-view="tasks"]');if(b)diaryHomeView('tasks',b);
+ var f=document.querySelector('[data-status-filter="'+kind+'"]');if(f)diaryStatusFilter(kind,f);
+}
+function diarySearch(q){
+ q=(q||'').trim();
+ var posts=document.querySelectorAll('main > .card, main > .entry, main > article.card');
+ var hit=0;
+ posts.forEach(function(post){
+  if(!('searchPrevDisplay' in post.dataset))post.dataset.searchPrevDisplay=post.style.display||'';
+  if(!q){post.style.display=post.dataset.searchPrevDisplay;return}
+  var show=(post.textContent||'').indexOf(q)>=0;
+  post.style.display=show?'':'none';
+  if(show)hit++;
+ });
+ var st=document.getElementById('diary-search-status');
+ if(st)st.textContent=q?('「'+q+'」の投稿 '+hit+'件'):'';
+}
+function diarySearchClear(){
+ var input=document.getElementById('diary-search');if(input)input.value='';
+ document.querySelectorAll('[data-quick-tag]').forEach(function(b){b.classList.remove('on')});
+ diarySearch('');
+}
+function diaryQuickTag(tag,btn){
+ var input=document.getElementById('diary-search');
+ var already=btn.classList.contains('on');
+ document.querySelectorAll('[data-quick-tag]').forEach(function(b){b.classList.toggle('on',!already&&b===btn)});
+ if(input)input.value=already?'':tag;
+ diarySearch(already?'':tag);
+}
 </script>
 <script>/* コントラスト禁止ガード: 黒背景に黒文字・白背景に白文字に限らず、背景色と同じ（近い）文字色など、読めない組み合わせを色を問わず初めから禁止する。
    文字要素の色と実効背景のコントラスト比が4.5未満なら、黒(#111)か白のうち読める方へ自動で直す。 */
